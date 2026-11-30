@@ -32,8 +32,8 @@ describe("eval-layers/personal-data inventory", () => {
 
     expect(rawHits).toEqual([
       expect.objectContaining({
-        subjectKey: "raw_hit:username",
-        labels: ["username"],
+        subjectKey: "raw_hit:pd:Username",
+        labels: ["pd:Username"],
         evidenceLocations: [
           {
             filePath: "application.yml",
@@ -45,8 +45,8 @@ describe("eval-layers/personal-data inventory", () => {
     ]);
     expect(occurrences).toEqual([
       expect.objectContaining({
-        subjectKey: "occurrence:username:application.yml:3",
-        labels: ["username"],
+        subjectKey: "occurrence:pd:Username:application.yml:3",
+        labels: ["pd:Username"],
         evidenceLocations: [
           {
             filePath: "application.yml",
@@ -67,8 +67,8 @@ describe("eval-layers/personal-data inventory", () => {
 
     expect(findings).toHaveLength(1);
     expect(findings[0]).toEqual({
-      subjectKey: "data_item:username",
-      labels: ["username"],
+      subjectKey: "data_item:pd:Username",
+      labels: ["pd:Username"],
       evidenceLocations: [
         { filePath: "a.yml", startLine: 1, endLine: 1 },
         { filePath: "b.yml", startLine: 1, endLine: 1 },
@@ -84,8 +84,8 @@ describe("eval-layers/personal-data inventory", () => {
     const itemsPayload = buildPersonalDataFindingsPayload(inventory, "data-items");
 
     expect(rawPayload.filesScanned).toEqual(itemsPayload.filesScanned);
-    expect(rawPayload.findings[0]?.subjectKey).toBe("raw_hit:username");
-    expect(itemsPayload.findings[0]?.subjectKey).toBe("data_item:username");
+    expect(rawPayload.findings[0]?.subjectKey).toBe("raw_hit:pd:Username");
+    expect(itemsPayload.findings[0]?.subjectKey).toBe("data_item:pd:Username");
   });
 });
 
@@ -110,8 +110,8 @@ describe("eval-layers/collectPersonalDataFindings", () => {
 
     expect(result.findings).toEqual([
       expect.objectContaining({
-        subjectKey: "raw_hit:username",
-        labels: ["username"],
+        subjectKey: "raw_hit:pd:Username",
+        labels: ["pd:Username"],
         evidenceLocations: [
           {
             filePath: "application.yml",
@@ -134,8 +134,8 @@ describe("eval-layers/collectPersonalDataFindings", () => {
 
     expect(result.findings).toEqual([
       expect.objectContaining({
-        subjectKey: "occurrence:username:application.yml:3",
-        labels: ["username"],
+        subjectKey: "occurrence:pd:Username:application.yml:3",
+        labels: ["pd:Username"],
       }),
     ]);
   });

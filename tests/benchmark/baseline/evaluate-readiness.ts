@@ -1,10 +1,7 @@
 import path from "path";
 
 import { CANONICAL_CONTRACT_VERSION } from "../../../src/eval/canonical/contract";
-import {
-  FORBIDDEN_CATEGORY_LEAVES,
-  normalizeConceptToken,
-} from "../../../src/eval/canonical/concept-map.validate";
+import { tryConceptAncestry } from "../../../src/eval/canonical/concept-map";
 import {
   hasFlowEndpoints,
   isAcceptedEvaluablePositive,
@@ -86,11 +83,9 @@ function buildInvariants(): InvariantVersions {
   };
 }
 
-function isForbiddenConceptLeaf(conceptLeaf: string): boolean {
-  const normalized = normalizeConceptToken(conceptLeaf);
-  return FORBIDDEN_CATEGORY_LEAVES.some(
-    (leaf) => normalizeConceptToken(leaf) === normalized,
-  );
+/** Personal-data layers name a concept from patterns/personal-data-taxonomy.yaml (DATAP-947). */
+function isUnknownPersonalDataConcept(layer: HeadlineLayer, conceptLeaf: string): boolean {
+  return (layer === "occurrences" || layer === "data-items") && tryConceptAncestry(conceptLeaf) === undefined;
 }
 
 export function checkLegacyOutcomesResolved(benchmarkRoot: string): ReadinessBlocker[] {
@@ -182,10 +177,10 @@ function contractBlockersForAnnotation(
     });
   }
 
-  if (isForbiddenConceptLeaf(record.classification.conceptLeaf)) {
+  if (isUnknownPersonalDataConcept(headlineLayer, record.classification.conceptLeaf)) {
     blockers.push({
-      code: "FORBIDDEN_CONCEPT_LEAF",
-      message: `${annotation.id}: forbidden category leaf '${record.classification.conceptLeaf}'`,
+      code: "UNKNOWN_PERSONAL_DATA_CONCEPT",
+      message: `${annotation.id}: '${record.classification.conceptLeaf}' is not a concept in patterns/personal-data-taxonomy.yaml`,
       layer: headlineLayer,
       repoKey,
     });
@@ -511,7 +506,7 @@ export function checkFingerprintDigests(
     corpusGoldDigest: digestCorpusGold(benchmarkRoot),
     taxonomyDigest: digestFile(path.join(packageRoot, "patterns", "component-taxonomy.yaml")),
     conceptMapDigest: digestFile(
-      path.join(packageRoot, "patterns", "personal-data-concept-map.yaml"),
+      path.join(packageRoot, "patterns", "personal-data-taxonomy.yaml"),
     ),
     adapterMapDigest: resolveScannerAdapterMapVersion(),
   };

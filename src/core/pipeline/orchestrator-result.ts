@@ -22,7 +22,7 @@ export interface ScanOccurrence {
   location?: "code" | "comment";
   /** Comments immediately around a code match. */
   commentContext?: CommentContext;
-  /** Data item group, e.g. `email:customer`, when the scanner can tell. */
+  /** Data item group, e.g. `pd:EmailAddress:customer`, when the scanner can tell. */
   group?: string;
   /** The evidence that named the group (see `PiiSignalHit.groupBasis`). */
   groupBasis?: string;
@@ -33,7 +33,7 @@ export interface ScanOccurrence {
 }
 
 export interface ScanDataItemGroup {
-  /** Group id, e.g. `email:customer`. */
+  /** Group id, e.g. `pd:EmailAddress:customer`. */
   id: string;
   occurrenceIds: string[];
 }

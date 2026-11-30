@@ -10,63 +10,63 @@
  */
 export const PII_SIGNAL_ALIASES: Readonly<Record<string, string>> = {
   // EVIDENCE_ALIAS_TO_RULE (migration compat)
-  mail: "email",
-  user_email: "email",
-  invite_email: "email",
-  e_mail: "email",
-  phone: "phone_number",
-  mobile: "phone_number",
-  tel: "phone_number",
-  firstname: "first_name",
-  lastname: "last_name",
-  pass: "password",
-  passwd: "password",
-  ssn: "ssn",
-  social_security: "ssn",
+  mail: "pd:EmailAddress",
+  user_email: "pd:EmailAddress",
+  invite_email: "pd:EmailAddress",
+  e_mail: "pd:EmailAddress",
+  phone: "pd:TelephoneNumber",
+  mobile: "pd:TelephoneNumber",
+  tel: "pd:TelephoneNumber",
+  firstname: "dpx:FirstName",
+  lastname: "dpx:LastName",
+  pass: "pd:Password",
+  passwd: "pd:Password",
+  ssn: "dpx:SocialSecurityNumber",
+  social_security: "dpx:SocialSecurityNumber",
 
   // Email compound tokens
-  external_email: "email",
-  new_email: "email",
-  comment_author_email: "email",
-  staff_email: "email",
-  author_email: "email",
-  from_address: "email",
-  normalizedemail: "email",
-  usernameoremail: "email",
+  external_email: "pd:EmailAddress",
+  new_email: "pd:EmailAddress",
+  comment_author_email: "pd:EmailAddress",
+  staff_email: "pd:EmailAddress",
+  author_email: "pd:EmailAddress",
+  from_address: "pd:EmailAddress",
+  normalizedemail: "pd:EmailAddress",
+  usernameoremail: "pd:EmailAddress",
 
   // Password compound tokens
-  user_pass: "password",
-  share_password: "password",
-  new_password: "password",
-  plain: "password",
+  user_pass: "pd:Password",
+  share_password: "pd:Password",
+  new_password: "pd:Password",
+  plain: "pd:Password",
 
   // Username compound tokens
-  user_login: "username",
-  external_username: "username",
-  user_nicename: "username",
+  user_login: "pd:Username",
+  external_username: "pd:Username",
+  user_nicename: "pd:Username",
 
   // Phone compound tokens
-  fax: "phone_number",
-  new_phone: "phone_number",
+  fax: "pd:TelephoneNumber",
+  new_phone: "pd:TelephoneNumber",
 
   // Date of birth
-  birthday: "date_of_birth",
-  bday: "date_of_birth",
+  birthday: "pd:BirthDate",
+  bday: "pd:BirthDate",
 
   // National identifier
-  social_security_number: "ssn",
+  social_security_number: "dpx:SocialSecurityNumber",
 
   // Go / framework-specific compound tokens
-  fieldnameemail: "email",
+  fieldnameemail: "pd:EmailAddress",
 
   // Accessor methods that imply stored personal-data fields
-  getemail: "email",
-  get_email: "email",
-  getpassword: "password",
-  get_password: "password",
+  getemail: "pd:EmailAddress",
+  get_email: "pd:EmailAddress",
+  getpassword: "pd:Password",
+  get_password: "pd:Password",
 
   // Bare field name — matched only with declaration context (see CONTEXT_GATED_ADDRESS_TOKENS)
-  address: "address",
+  address: "pd:PhysicalAddress",
 };
 
 /** Tokens that map to password only in password-field context. */
@@ -131,7 +131,9 @@ export function isBareAddressFieldDeclaration(
     /\b(?:String|CharField|TextField|varchar|text)\s+address\b/i.test(line) ||
     /\baddress\s*=\s*models\./i.test(line) ||
     /\bprivate\s+\w+\s+address\s*;/.test(line) ||
-    /\bvalidates(?:_\w+)*\s+:\w*address\b/i.test(line)
+    // `(?:_\w+)?` matches what `(?:_\w+)*` did (`_` is a word character) without
+    // exponential backtracking on `validates_a_a_a...`.
+    /\bvalidates(?:_\w+)?\s+:\w*address\b/i.test(line)
   );
 }
 
@@ -195,7 +197,7 @@ function emailSuffixRuleId(token: string): string | undefined {
   const last = parts[parts.length - 1];
   const lastTwo = parts.slice(-2).join("_");
   return last === "email" || last === "emails" || lastTwo === "email_address" || lastTwo === "email_addresses"
-    ? "email"
+    ? "pd:EmailAddress"
     : undefined;
 }
 
@@ -214,7 +216,7 @@ const PHONE_CHECK_FIRST_WORD = new Set(["is", "ensure", "validate"]);
 
 function namesActionOrType(token: string, ruleId?: string): boolean {
   const parts = splitCamelCaseParts(token);
-  if (ruleId === "phone_number" && parts.length > 1 && PHONE_CHECK_FIRST_WORD.has(parts[0])) return true;
+  if (ruleId === "pd:TelephoneNumber" && parts.length > 1 && PHONE_CHECK_FIRST_WORD.has(parts[0])) return true;
   // A bare `mail` (`sendMail`) is governed by the mail-object rule below.
   const conceptWord = parts.some((part) => /^(?:emails?|phones?|mobile)$/.test(part));
   return parts.length > 1 && conceptWord && ACTION_OR_FLAG_FIRST_WORD.has(parts[0]);
@@ -268,15 +270,16 @@ export function resolveAliasRuleIdsForToken(
     // A multi-word PascalCase name (`MFAEnrollPhoneParams`, `MobileOtpType`) is a type or
     // class, never a phone value; ALL_CAPS constants (`ATTENDEE_PHONE_NUMBER_FIELD`) still count.
     if (
-      ruleId === "phone_number" &&
+      ruleId === "pd:TelephoneNumber" &&
       (NOT_PHONE_LAST_WORD.has(splitCamelCaseParts(token).slice(-1)[0] ?? "") ||
-        (/^[A-Z][A-Za-z0-9]*[a-z][A-Za-z0-9]*$/.test(token) && splitCamelCaseParts(token).length > 1))
+        // `[A-Z0-9]*` stops at the first lowercase letter: same matches, linear time.
+        (/^[A-Z][A-Z0-9]*[a-z][A-Za-z0-9]*$/.test(token) && splitCamelCaseParts(token).length > 1))
     ) {
       continue;
     }
     // A multi-word name that starts with a flag or action word names a flag or a function
     // (`hideOrganizerEmail`, `noEmail`, `normalizeEmail`, `sendSmsToPhone`), not a value.
-    if ((ruleId === "email" || ruleId === "phone_number") && namesActionOrType(token, ruleId)) {
+    if ((ruleId === "pd:EmailAddress" || ruleId === "pd:TelephoneNumber") && namesActionOrType(token, ruleId)) {
       continue;
     }
     // `mail` inside a longer name is a mail message (`inbound_mail`, `mail_subject`,

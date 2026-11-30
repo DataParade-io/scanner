@@ -72,8 +72,9 @@ describe("flow endpoint matching", () => {
     expect(typedComponentEndpointsMatch(expected, actual)).toBe(false);
   });
 
-  it("treats email and email_address as equivalent flow data categories", () => {
-    expect(flowDataCategoriesMatch(["email"], ["email_address"])).toBe(true);
-    expect(flowDataCategoriesMatch(["email_address"], ["email"])).toBe(true);
+  it("compares flow data categories as taxonomy concepts, with no pre-DPV aliases (DATAP-947)", () => {
+    expect(flowDataCategoriesMatch(["pd:EmailAddress"], ["pd:EmailAddress"])).toBe(true);
+    expect(flowDataCategoriesMatch(["pd:EmailAddress"], ["email"])).toBe(false);
+    expect(flowDataCategoriesMatch(["email_address"], ["pd:EmailAddress"])).toBe(false);
   });
 });

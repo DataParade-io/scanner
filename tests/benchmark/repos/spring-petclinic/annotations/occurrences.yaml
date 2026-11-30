@@ -2,7 +2,7 @@ annotations:
   - id: spring-petclinic-telephone-signal
     layer: occurrences
     subject:
-      key: occurrence:phone_number
+      key: occurrence:pd:TelephoneNumber
       name: telephone
     evidence:
       file_path: src/main/java/org/springframework/samples/petclinic/owner/Owner.java
@@ -11,7 +11,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - phone_number
+        - pd:TelephoneNumber
     rationale: The @Pattern(regexp = "\\d{10}") on telephone is an explicit phone-number signal on the owner entity.
     provenance:
       proposed_by: composer-2.5-swarm
@@ -22,7 +22,7 @@ annotations:
   - id: spring-petclinic-first-name-signal
     layer: occurrences
     subject:
-      key: occurrence:person_name
+      key: occurrence:pd:Name
       name: firstName
     evidence:
       file_path: src/main/java/org/springframework/samples/petclinic/model/Person.java
@@ -31,7 +31,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - person_name
+        - pd:Name
         - legacy-key:pii:person_name
     rationale: The firstName field name on Person is a person-name PII signal.
     provenance:
@@ -43,7 +43,7 @@ annotations:
   - id: spring-petclinic-pet-birthdate-not-human-dob-signal
     layer: occurrences
     subject:
-      key: occurrence:date_of_birth
+      key: occurrence:pd:BirthDate
       name: birthDate
     evidence:
       file_path: src/main/java/org/springframework/samples/petclinic/owner/Pet.java
@@ -62,7 +62,7 @@ annotations:
   - id: spring-petclinic-owner-first-name-pii-signal
     layer: occurrences
     subject:
-      key: occurrence:person_name
+      key: occurrence:pd:Name
       name: firstName
     evidence:
       file_path: src/main/java/org/springframework/samples/petclinic/model/Person.java
@@ -71,7 +71,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - person_name
+        - pd:Name
         - legacy-key:pii:person_name
     rationale: Person.firstName is a persisted given name on Owner (and other person subtypes).
     provenance:
@@ -83,7 +83,7 @@ annotations:
   - id: spring-petclinic-owner-last-name-pii-signal
     layer: occurrences
     subject:
-      key: occurrence:person_name
+      key: occurrence:pd:Name
       name: lastName
     evidence:
       file_path: src/main/java/org/springframework/samples/petclinic/model/Person.java
@@ -92,7 +92,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - person_name
+        - pd:Name
         - legacy-key:pii:person_name
     rationale: Person.lastName is a persisted family name used for owner search and display.
     provenance:
@@ -104,7 +104,7 @@ annotations:
   - id: spring-petclinic-owner-address-pii-signal
     layer: occurrences
     subject:
-      key: occurrence:street_address
+      key: occurrence:pd:Street
       name: address
     evidence:
       file_path: src/main/java/org/springframework/samples/petclinic/owner/Owner.java
@@ -113,7 +113,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - street_address
+        - pd:Street
         - legacy-key:pii:street_address
     rationale: Owner.address is a required street address column on the customer record.
     provenance:
@@ -125,7 +125,7 @@ annotations:
   - id: spring-petclinic-owner-city-pii-signal
     layer: occurrences
     subject:
-      key: occurrence:city
+      key: occurrence:pd:City
       name: city
     evidence:
       file_path: src/main/java/org/springframework/samples/petclinic/owner/Owner.java
@@ -134,7 +134,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - city
+        - pd:City
         - legacy-key:pii:city
     rationale: Owner.city is a required city column on the customer address.
     provenance:
@@ -146,7 +146,7 @@ annotations:
   - id: spring-petclinic-owner-telephone-pii-signal
     layer: occurrences
     subject:
-      key: occurrence:phone_number
+      key: occurrence:pd:TelephoneNumber
       name: telephone
     evidence:
       file_path: src/main/java/org/springframework/samples/petclinic/owner/Owner.java
@@ -155,7 +155,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - phone_number
+        - pd:TelephoneNumber
     rationale: Owner.telephone is validated as a 10-digit phone number on the customer record.
     provenance:
       proposed_by: pii-signal-backport

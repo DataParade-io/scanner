@@ -44,18 +44,18 @@ describe("canonical evaluator isolation", () => {
     ).toThrow(/requires occurrence: prefix/);
   });
 
-  it("maps occurrence:email to concept leaf email_address via concept-map fallback", () => {
+  it("maps occurrence:pd:EmailAddress to concept leaf email_address via concept-map fallback", () => {
     const { record } = loadCanonicalGoldFromAnnotation(
       annotationRow({
         id: "iso-rule-map",
         layer: "occurrences",
-        subject: { key: "occurrence:email" },
-        expected: { status: "positive", labels: ["email"] },
+        subject: { key: "occurrence:pd:EmailAddress" },
+        expected: { status: "positive", labels: ["pd:EmailAddress"] },
       }),
     );
 
-    expect(record.identity.identityKey).toBe("occurrence:email");
-    expect(record.classification.conceptLeaf).toBe("email_address");
+    expect(record.identity.identityKey).toBe("occurrence:pd:EmailAddress");
+    expect(record.classification.conceptLeaf).toBe("pd:EmailAddress");
     expect(record.classification.conceptLeaf).not.toBe("email");
   });
 
@@ -63,8 +63,8 @@ describe("canonical evaluator isolation", () => {
     const expectation = withId(
       buildAcceptedGoldExpectation({
         layer: "occurrences",
-        identityKey: "occurrence:email",
-        conceptLeaf: "email_address",
+        identityKey: "occurrence:pd:EmailAddress",
+        conceptLeaf: "pd:EmailAddress",
         evidenceLocations: [evidence],
         observedTokenCandidates: [
           {
@@ -82,7 +82,7 @@ describe("canonical evaluator isolation", () => {
       buildScannerFinding({
         layer: "occurrences",
         identityKey: "occurrence:phone",
-        conceptLeaf: "phone_number",
+        conceptLeaf: "pd:TelephoneNumber",
         evidenceLocations: [evidence],
         observedTokenCandidates: [
           {

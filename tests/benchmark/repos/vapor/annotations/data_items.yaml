@@ -11,7 +11,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - username
+        - pd:Username
     rationale: username is stored on BasicAuthorization and serialized back into the Authorization header.
     provenance:
       proposed_by: composer-2.5-swarm
@@ -21,11 +21,12 @@ annotations:
       reviewed_at: 2026-08-30
     candidate:
       kind: data_item
-      proposed_identity_key: data_item:username
-      proposed_concept_leaf: username
+      proposed_identity_key: data_item:pd:Username
+      proposed_concept_leaf: pd:Username
       proposed_ancestry:
-        - user_identifier
-        - username
+        - pd:External
+        - pd:Identifying
+        - pd:Username
       candidate_confidence: high
       candidate_notes: "Tier A: suffix maps to closed concept map; legacy subject.key preserved pending human acceptance."
       evidence_validation: verified
@@ -41,7 +42,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - password
+        - pd:Password
     rationale: password is a credential field carried in BasicAuthorization and encoded into the Authorization header.
     provenance:
       proposed_by: composer-2.5-swarm
@@ -51,10 +52,12 @@ annotations:
       reviewed_at: 2026-08-30
     candidate:
       kind: data_item
-      proposed_identity_key: data_item:password
-      proposed_concept_leaf: password
+      proposed_identity_key: data_item:pd:Password
+      proposed_concept_leaf: pd:Password
       proposed_ancestry:
-        - password
+        - pd:Internal
+        - pd:Authenticating
+        - pd:Password
       candidate_confidence: high
       candidate_notes: "Tier A: suffix maps to closed concept map; legacy subject.key preserved pending human acceptance."
       evidence_validation: verified
@@ -70,7 +73,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - access_token
+        - dpx:AccessToken
     rationale: token is the bearer credential value set and read from the Authorization header.
     provenance:
       proposed_by: composer-2.5-swarm

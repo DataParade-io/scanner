@@ -2,7 +2,7 @@ annotations:
   - id: vgs-django-ssn-pii-signal
     layer: occurrences
     subject:
-      key: occurrence:national_identifier
+      key: occurrence:pd:OfficialID
       name: social_security_number
     evidence:
       file_path: app/models.py
@@ -11,7 +11,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - national_identifier
+        - pd:OfficialID
         - legacy-key:pii:national_identifier
     rationale: PiiData.social_security_number stores SSN as a CharField.
     provenance:
@@ -23,7 +23,7 @@ annotations:
   - id: vgs-django-dln-pii-signal
     layer: occurrences
     subject:
-      key: occurrence:national_identifier
+      key: occurrence:pd:OfficialID
       name: driver_license_number
     evidence:
       file_path: app/models.py
@@ -32,7 +32,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - national_identifier
+        - pd:OfficialID
         - legacy-key:pii:national_identifier
     rationale: PiiData.driver_license_number stores a driver license identifier.
     provenance:

@@ -137,9 +137,10 @@ export {
   ruleIdToAncestry,
   ruleIdToConceptLeaf,
   tryRuleIdToConceptEntry,
-  FORBIDDEN_CATEGORY_LEAVES,
+  categoryOnlyConcepts,
   normalizeConceptToken,
-  validatePersonalDataConceptMapDocument,
+  ruleIdForFieldSuffix,
+  tryConceptAncestry,
 } from "../../../src/eval/canonical/concept-map";
 export type { PersonalDataConceptMap, PersonalDataConceptMapEntry } from "../../../src/eval/canonical/concept-map";
 

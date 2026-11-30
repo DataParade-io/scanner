@@ -2,7 +2,7 @@ annotations:
   - id: discourse-email-validation-signal
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: email
     evidence:
       file_path: app/models/user_email.rb
@@ -11,7 +11,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - email_address
+        - pd:EmailAddress
     rationale: "validates :email, presence: true marks email as required identity data on UserEmail records."
     provenance:
       proposed_by: composer-2.5-swarm
@@ -22,7 +22,7 @@ annotations:
   - id: discourse-username-schema-signal
     layer: occurrences
     subject:
-      key: occurrence:user_identifier
+      key: occurrence:pd:UID
       name: username
     evidence:
       file_path: app/models/user.rb
@@ -31,7 +31,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - user_identifier
+        - pd:UID
         - legacy-key:pii:user_identifier
     rationale: The users.username column is a required unique login identifier.
     provenance:
@@ -43,7 +43,7 @@ annotations:
   - id: discourse-unhashed-auth-token-signal
     layer: occurrences
     subject:
-      key: occurrence:access_token
+      key: occurrence:dpx:AccessToken
       name: unhashed_auth_token
     evidence:
       file_path: app/models/user_auth_token.rb
@@ -52,7 +52,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - access_token
+        - dpx:AccessToken
         - legacy-key:pii:access_token
     rationale: unhashed_auth_token holds the live session bearer value separate from the stored hash.
     provenance:
@@ -64,7 +64,7 @@ annotations:
   - id: discourse-raw-password-signal
     layer: occurrences
     subject:
-      key: occurrence:credential_secret
+      key: occurrence:pd:SecretText
       name: password
     evidence:
       file_path: app/models/user_password.rb
@@ -73,7 +73,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - credential_secret
+        - pd:SecretText
         - legacy-key:pii:credential_secret
     rationale: password= stores the plaintext @raw_password before hashing on save.
     provenance:
@@ -85,7 +85,7 @@ annotations:
   - id: discourse-totp-provisioning-signal
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: totp_provisioning_uri
     evidence:
       file_path: app/models/user_second_factor.rb
@@ -94,7 +94,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - email_address
+        - pd:EmailAddress
     rationale: totp_provisioning_uri embeds user.email in the TOTP enrollment URI.
     provenance:
       proposed_by: composer-2.5-swarm
@@ -105,7 +105,7 @@ annotations:
   - id: discourse-google-client-secret-not-email
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: google_oauth2_client_secret
     evidence:
       file_path: config/site_settings.yml
@@ -124,7 +124,7 @@ annotations:
   - id: discourse-bio-raw-ambiguous-signal
     layer: occurrences
     subject:
-      key: occurrence:person_name
+      key: occurrence:pd:Name
       name: bio_raw
     evidence:
       file_path: app/models/user_profile.rb
@@ -144,7 +144,7 @@ annotations:
   - id: discourse-user-id-pii-signal
     layer: occurrences
     subject:
-      key: occurrence:user_identifier
+      key: occurrence:pd:UID
       name: id
     evidence:
       file_path: app/models/user.rb
@@ -153,7 +153,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - user_identifier
+        - pd:UID
         - legacy-key:pii:user_identifier
     rationale: The users table primary key id uniquely identifies each account.
     provenance:
@@ -165,7 +165,7 @@ annotations:
   - id: discourse-name-pii-signal
     layer: occurrences
     subject:
-      key: occurrence:person_name
+      key: occurrence:pd:Name
       name: name
     evidence:
       file_path: app/models/user.rb
@@ -174,7 +174,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - person_name
+        - pd:Name
         - legacy-key:pii:person_name
     rationale: The users.name column stores the user's display name separate from username.
     provenance:
@@ -186,7 +186,7 @@ annotations:
   - id: discourse-date-of-birth-pii-signal
     layer: occurrences
     subject:
-      key: occurrence:date_of_birth
+      key: occurrence:pd:BirthDate
       name: date_of_birth
     evidence:
       file_path: app/models/user.rb
@@ -195,7 +195,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - date_of_birth
+        - pd:BirthDate
     rationale: date_of_birth is a date column on users for optional birth-date profile data.
     provenance:
       proposed_by: pii-signal-backport
@@ -206,7 +206,7 @@ annotations:
   - id: discourse-user-email-pii-signal
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: email
     evidence:
       file_path: app/models/user_email.rb
@@ -215,7 +215,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - email_address
+        - pd:EmailAddress
     rationale: user_emails.email is a required string column validated as an email address.
     provenance:
       proposed_by: pii-signal-backport
@@ -226,7 +226,7 @@ annotations:
   - id: discourse-password-hash-pii-signal
     layer: occurrences
     subject:
-      key: occurrence:password_verifier
+      key: occurrence:dpx:PasswordVerifier
       name: password_hash
     evidence:
       file_path: app/models/user_password.rb
@@ -235,7 +235,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - password_verifier
+        - dpx:PasswordVerifier
         - legacy-key:pii:password_verifier
     rationale: password_hash stores the PBKDF2 verifier used to confirm passwords, not the plaintext secret.
     provenance:
@@ -247,7 +247,7 @@ annotations:
   - id: discourse-api-key-bearer-pii-signal
     layer: occurrences
     subject:
-      key: occurrence:access_token
+      key: occurrence:dpx:AccessToken
       name: key
     evidence:
       file_path: app/models/user_api_key.rb
@@ -256,7 +256,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - access_token
+        - dpx:AccessToken
         - legacy-key:pii:access_token
     rationale: The key getter returns the freshly generated bearer secret available only immediately after creation.
     provenance:
@@ -268,7 +268,7 @@ annotations:
   - id: discourse-oauth2-email-pii-signal
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: email
     evidence:
       file_path: app/models/oauth2_user_info.rb
@@ -277,7 +277,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - email_address
+        - pd:EmailAddress
     rationale: oauth2_user_infos.email stores the email returned by an external OAuth provider.
     provenance:
       proposed_by: pii-signal-backport
@@ -288,7 +288,7 @@ annotations:
   - id: discourse-oauth2-uid-pii-signal
     layer: occurrences
     subject:
-      key: occurrence:user_identifier
+      key: occurrence:pd:UID
       name: uid
     evidence:
       file_path: app/models/oauth2_user_info.rb
@@ -297,7 +297,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - user_identifier
+        - pd:UID
         - legacy-key:pii:user_identifier
     rationale: uid is the provider-scoped external account identifier with a unique index on uid and provider.
     provenance:
@@ -309,7 +309,7 @@ annotations:
   - id: discourse-oauth2-name-pii-signal
     layer: occurrences
     subject:
-      key: occurrence:person_name
+      key: occurrence:pd:Name
       name: name
     evidence:
       file_path: app/models/oauth2_user_info.rb
@@ -318,7 +318,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - person_name
+        - pd:Name
         - legacy-key:pii:person_name
     rationale: oauth2_user_infos.name stores the display name supplied by the OAuth provider.
     provenance:
@@ -330,7 +330,7 @@ annotations:
   - id: discourse-associated-provider-uid-pii-signal
     layer: occurrences
     subject:
-      key: occurrence:user_identifier
+      key: occurrence:pd:UID
       name: provider_uid
     evidence:
       file_path: app/models/user_associated_account.rb
@@ -339,7 +339,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - user_identifier
+        - pd:UID
         - legacy-key:pii:user_identifier
     rationale: provider_uid is the external authenticator's stable account id for the linked user.
     provenance:
@@ -351,7 +351,7 @@ annotations:
   - id: discourse-user-ip-address-pii-signal
     layer: occurrences
     subject:
-      key: occurrence:user_identifier
+      key: occurrence:pd:UID
       name: ip_address
     evidence:
       file_path: app/models/user.rb
@@ -360,7 +360,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - user_identifier
+        - pd:UID
         - legacy-key:pii:user_identifier
     rationale: User.ip_address is the last-seen client IP stored on the account.
     provenance:
@@ -372,7 +372,7 @@ annotations:
   - id: discourse-registration-ip-pii-signal
     layer: occurrences
     subject:
-      key: occurrence:user_identifier
+      key: occurrence:pd:UID
       name: registration_ip_address
     evidence:
       file_path: app/models/user.rb
@@ -381,7 +381,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - user_identifier
+        - pd:UID
         - legacy-key:pii:user_identifier
     rationale: Schema documents registration_ip_address as an inet column on users.
     provenance:
@@ -393,7 +393,7 @@ annotations:
   - id: discourse-invite-email-pii-signal
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: email
     evidence:
       file_path: app/models/invite.rb
@@ -402,7 +402,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - email_address
+        - pd:EmailAddress
     rationale: Invite.email is the invited person's mailbox when the invite is email-bound.
     provenance:
       proposed_by: pii-signal-backport
@@ -413,7 +413,7 @@ annotations:
   - id: discourse-invite-email-token-pii-signal
     layer: occurrences
     subject:
-      key: occurrence:access_token
+      key: occurrence:dpx:AccessToken
       name: email_token
     evidence:
       file_path: app/models/invite.rb
@@ -422,7 +422,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - access_token
+        - dpx:AccessToken
         - legacy-key:pii:access_token
     rationale: Invite.email_token is a secret redemption token tied to the invite email.
     provenance:
@@ -434,7 +434,7 @@ annotations:
   - id: discourse-ip-history-pii-signal
     layer: occurrences
     subject:
-      key: occurrence:user_identifier
+      key: occurrence:pd:UID
       name: ip_address
     evidence:
       file_path: app/models/user_ip_address_history.rb
@@ -443,7 +443,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - user_identifier
+        - pd:UID
         - legacy-key:pii:user_identifier
     rationale: UserIpAddressHistory.ip_address records prior login IPs per user.
     provenance:
@@ -455,7 +455,7 @@ annotations:
   - id: discourse-user-password-raw-pii-signal
     layer: occurrences
     subject:
-      key: occurrence:credential_secret
+      key: occurrence:pd:SecretText
       name: password
     evidence:
       file_path: app/models/user_password.rb
@@ -464,7 +464,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - credential_secret
+        - pd:SecretText
         - legacy-key:pii:credential_secret
     rationale: UserPassword#password= holds the submitted plaintext until hashing.
     provenance:
@@ -476,7 +476,7 @@ annotations:
   - id: discourse-email-token-email-pii-signal
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: email
     evidence:
       file_path: app/models/email_token.rb
@@ -485,7 +485,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - email_address
+        - pd:EmailAddress
     rationale: email_tokens.email is the mailbox being confirmed or reset.
     provenance:
       proposed_by: pii-signal-backport
@@ -496,7 +496,7 @@ annotations:
   - id: discourse-email-token-hash-pii-signal
     layer: occurrences
     subject:
-      key: occurrence:access_token
+      key: occurrence:dpx:AccessToken
       name: token_hash
     evidence:
       file_path: app/models/email_token.rb
@@ -505,7 +505,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - access_token
+        - dpx:AccessToken
         - legacy-key:pii:access_token
     rationale: email_tokens.token_hash stores the hashed email confirmation token.
     provenance:
@@ -517,7 +517,7 @@ annotations:
   - id: discourse-email-token-raw-pii-signal
     layer: occurrences
     subject:
-      key: occurrence:access_token
+      key: occurrence:dpx:AccessToken
       name: token
     evidence:
       file_path: app/models/email_token.rb
@@ -526,7 +526,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - access_token
+        - dpx:AccessToken
         - legacy-key:pii:access_token
     rationale: EmailToken#token exposes the unhashed confirmation token until persist.
     provenance:
@@ -538,7 +538,7 @@ annotations:
   - id: discourse-auth-token-hash-pii-signal
     layer: occurrences
     subject:
-      key: occurrence:access_token
+      key: occurrence:dpx:AccessToken
       name: auth_token
     evidence:
       file_path: app/models/user_auth_token.rb
@@ -547,7 +547,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - access_token
+        - dpx:AccessToken
         - legacy-key:pii:access_token
     rationale: user_auth_tokens.auth_token is the hashed session cookie token.
     provenance:
@@ -559,7 +559,7 @@ annotations:
   - id: discourse-auth-token-client-ip-pii-signal
     layer: occurrences
     subject:
-      key: occurrence:user_identifier
+      key: occurrence:pd:UID
       name: client_ip
     evidence:
       file_path: app/models/user_auth_token.rb
@@ -568,7 +568,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - user_identifier
+        - pd:UID
         - legacy-key:pii:user_identifier
     rationale: user_auth_tokens.client_ip records the session client address.
     provenance:
@@ -580,7 +580,7 @@ annotations:
   - id: discourse-sso-external-email-pii-signal
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: external_email
     evidence:
       file_path: app/models/single_sign_on_record.rb
@@ -589,7 +589,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - email_address
+        - pd:EmailAddress
     rationale: SSO records store the identity-provider email.
     provenance:
       proposed_by: pii-signal-backport
@@ -600,7 +600,7 @@ annotations:
   - id: discourse-sso-external-name-pii-signal
     layer: occurrences
     subject:
-      key: occurrence:person_name
+      key: occurrence:pd:Name
       name: external_name
     evidence:
       file_path: app/models/single_sign_on_record.rb
@@ -609,7 +609,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - person_name
+        - pd:Name
         - legacy-key:pii:person_name
     rationale: SSO records store the identity-provider display name.
     provenance:
@@ -621,7 +621,7 @@ annotations:
   - id: discourse-sso-external-username-pii-signal
     layer: occurrences
     subject:
-      key: occurrence:user_identifier
+      key: occurrence:pd:UID
       name: external_username
     evidence:
       file_path: app/models/single_sign_on_record.rb
@@ -630,7 +630,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - user_identifier
+        - pd:UID
         - legacy-key:pii:user_identifier
     rationale: SSO records store the identity-provider username.
     provenance:
@@ -642,7 +642,7 @@ annotations:
   - id: discourse-sso-external-id-pii-signal
     layer: occurrences
     subject:
-      key: occurrence:user_identifier
+      key: occurrence:pd:UID
       name: external_id
     evidence:
       file_path: app/models/single_sign_on_record.rb
@@ -651,7 +651,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - user_identifier
+        - pd:UID
         - legacy-key:pii:user_identifier
     rationale: SSO external_id is the unique identity-provider subject.
     provenance:
@@ -663,7 +663,7 @@ annotations:
   - id: discourse-incoming-from-address-pii-signal
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: from_address
     evidence:
       file_path: app/models/incoming_email.rb
@@ -672,7 +672,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - email_address
+        - pd:EmailAddress
     rationale: incoming_emails.from_address is the sender mailbox of inbound mail.
     provenance:
       proposed_by: pii-signal-backport
@@ -683,7 +683,7 @@ annotations:
   - id: discourse-email-change-new-email-pii-signal
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: new_email
     evidence:
       file_path: app/models/email_change_request.rb
@@ -692,7 +692,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - email_address
+        - pd:EmailAddress
     rationale: email_change_requests.new_email is the mailbox being switched to.
     provenance:
       proposed_by: pii-signal-backport
@@ -703,7 +703,7 @@ annotations:
   - id: discourse-screened-email-pii-signal
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: email
     evidence:
       file_path: app/models/screened_email.rb
@@ -712,7 +712,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - email_address
+        - pd:EmailAddress
     rationale: screened_emails.email is a watched signup mailbox.
     provenance:
       proposed_by: pii-signal-backport
@@ -723,7 +723,7 @@ annotations:
   - id: discourse-unsubscribe-key-pii-signal
     layer: occurrences
     subject:
-      key: occurrence:access_token
+      key: occurrence:dpx:AccessToken
       name: key
     evidence:
       file_path: app/models/unsubscribe_key.rb
@@ -732,7 +732,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - access_token
+        - dpx:AccessToken
         - legacy-key:pii:access_token
     rationale: unsubscribe_keys.key is a secret one-click unsubscribe token.
     provenance:
@@ -744,7 +744,7 @@ annotations:
   - id: discourse-totp-data-pii-signal
     layer: occurrences
     subject:
-      key: occurrence:credential_secret
+      key: occurrence:pd:SecretText
       name: data
     evidence:
       file_path: app/models/user_second_factor.rb
@@ -753,7 +753,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - credential_secret
+        - pd:SecretText
         - legacy-key:pii:credential_secret
     rationale: user_second_factors.data stores TOTP secret or backup-code material.
     provenance:
@@ -765,7 +765,7 @@ annotations:
   - id: discourse-webauthn-credential-id-pii-signal
     layer: occurrences
     subject:
-      key: occurrence:user_identifier
+      key: occurrence:pd:UID
       name: credential_id
     evidence:
       file_path: app/models/user_security_key.rb
@@ -774,7 +774,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - user_identifier
+        - pd:UID
         - legacy-key:pii:user_identifier
     rationale: user_security_keys.credential_id uniquely identifies a passkey.
     provenance:

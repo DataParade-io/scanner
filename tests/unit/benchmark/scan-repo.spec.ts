@@ -43,7 +43,7 @@ describe("benchmark/scanRepoByManifestLayers personal-data inventory", () => {
     expect(rawHits.length).toBeGreaterThan(0);
     expect(dataItems.length).toBeGreaterThan(0);
 
-    const usernameItem = dataItems.find((finding) => finding.key === "data_item:username");
+    const usernameItem = dataItems.find((finding) => finding.key === "data_item:pd:Username");
     expect(usernameItem?.sourceLines).toEqual(
       expect.arrayContaining([
         expect.objectContaining({ file_path: "a.yml", start_line: 1, end_line: 1 }),

@@ -19,7 +19,7 @@ function dataItemRecord(
     layer: "data_items",
     subject: { key: "data_item:id", name: "id" },
     evidence: { file_path: "app/models/user.rb", start_line: 10, end_line: 10 },
-    expected: { status: "positive", labels: ["user_identifier"] },
+    expected: { status: "positive", labels: ["pd:UID"] },
     rationale: "Primary key column",
     provenance: {
       proposed_by: "test",
@@ -42,7 +42,7 @@ describe("data-item migration", () => {
       dataItemRecord({
         id: "tier-b",
         subject: { key: "data_item:mail", name: "mail" },
-        expected: { status: "positive", labels: ["email_address"] },
+        expected: { status: "positive", labels: ["pd:EmailAddress"] },
       }),
       "verified",
     ).bucket;
@@ -54,7 +54,7 @@ describe("data-item migration", () => {
       dataItemRecord({
         id: "tier-a",
         subject: { key: "data_item:first_name", name: "firstName" },
-        expected: { status: "positive", labels: ["person_name"] },
+        expected: { status: "positive", labels: ["pd:Name"] },
       }),
       "verified",
     ).bucket;
@@ -66,13 +66,13 @@ describe("data-item migration", () => {
       dataItemRecord({
         id: "redmine-email-address",
         subject: { key: "data_item:address", name: "address" },
-        expected: { status: "positive", labels: ["email_address"] },
+        expected: { status: "positive", labels: ["pd:EmailAddress"] },
       }),
       "skipped",
     );
     expect(result.bucket).toBe("tier_b_label_guided");
-    expect(result.mapEntry?.ruleId).toBe("email");
-    expect(result.mapEntry?.conceptLeaf).toBe("email_address");
+    expect(result.mapEntry?.ruleId).toBe("pd:EmailAddress");
+    expect(result.mapEntry?.conceptLeaf).toBe("pd:EmailAddress");
   });
 
   it("classifies password_verifier label vs password suffix as tier C", () => {
@@ -80,7 +80,7 @@ describe("data-item migration", () => {
       dataItemRecord({
         id: "directus-user-password",
         subject: { key: "data_item:password", name: "password" },
-        expected: { status: "positive", labels: ["password_verifier"] },
+        expected: { status: "positive", labels: ["dpx:PasswordVerifier"] },
       }),
       "skipped",
     );
@@ -93,7 +93,7 @@ describe("data-item migration", () => {
       dataItemRecord({
         id: "redmine-plain-password",
         subject: { key: "data_item:password", name: "password" },
-        expected: { status: "positive", labels: ["credential_secret"] },
+        expected: { status: "positive", labels: ["pd:SecretText"] },
       }),
       "skipped",
     ).bucket;
@@ -105,7 +105,7 @@ describe("data-item migration", () => {
       dataItemRecord({
         id: "directus-user-first-name",
         subject: { key: "data_item:first_name", name: "first_name" },
-        expected: { status: "positive", labels: ["person_name"] },
+        expected: { status: "positive", labels: ["pd:Name"] },
       }),
       "skipped",
     ).bucket;
@@ -116,15 +116,15 @@ describe("data-item migration", () => {
     const record = dataItemRecord({
       id: "candidate-row",
       subject: { key: "data_item:mail", name: "mail" },
-      expected: { status: "positive", labels: ["email_address"] },
+      expected: { status: "positive", labels: ["pd:EmailAddress"] },
     });
     const candidate = buildDataItemCandidate(
       "tier_b_label_guided",
       lookupSuffixInConceptMap("email")!,
       "verified",
     );
-    expect(candidate.proposed_identity_key).toBe("data_item:email");
-    expect(candidate.proposed_concept_leaf).toBe("email_address");
+    expect(candidate.proposed_identity_key).toBe("data_item:pd:EmailAddress");
+    expect(candidate.proposed_concept_leaf).toBe("pd:EmailAddress");
     expect(record.subject.key).toBe("data_item:mail");
   });
 
@@ -158,8 +158,8 @@ describe("data-item migration", () => {
       }),
     );
 
-    expect(record.identity.identityKey).toBe("data_item:email");
-    expect(record.classification.conceptLeaf).toBe("email_address");
+    expect(record.identity.identityKey).toBe("data_item:pd:EmailAddress");
+    expect(record.classification.conceptLeaf).toBe("pd:EmailAddress");
     expect(isAcceptedEvaluablePositive(record)).toBe(false);
     expect(
       record.observedTokenCandidates?.some(

@@ -63,8 +63,11 @@ describe("imported corpus gold", () => {
 
   // KDATAP-973b69: +1 held-out packet (chatwoot, occurrence gold only).
   // KDATAP-b8e4a8: +1 held-out packet (calcom, occurrence gold only).
-  it("ships 31 pinned packets", () => {
-    expect(repoKeys).toHaveLength(31);
+  // DATAP-818: +7 raw-HTTP packets (omni-ai-automation, marketmenow, jarviscore, scanner-fixtures,
+  // scanner-fixtures-cross-file, scanner-fixtures-kwargs, scanner-fixtures-passthrough).
+  // DATAP-818: +2 packets (scanner-fixtures-typescript, scanner-fixtures-sdk-names).
+  it("ships 40 pinned packets", () => {
+    expect(repoKeys).toHaveLength(40);
   });
 
   it("loads accepted annotations for every declared layer", () => {
@@ -96,10 +99,11 @@ describe("imported corpus gold", () => {
     // KDATAP-d31b6d: 129 internal Ruby classes demoted accepted → rejected by component taxonomy.
     // Task 5.2: +53 accepted data_actions cases across 11 Tier A/B packets.
     // Tier C: +67 accepted (drupal 7, nopcommerce 8, magento 11, wordpress 15, discourse 26).
-    // KDATAP-1c4998: -6 accepted occurrence:email records superseded by the proposed email labeling packets.
-    // KDATAP-3ccf91: -1 accepted occurrence:phone_number record (saleor-phone-pii-signal) superseded by the phone labeling packets.
+    // KDATAP-1c4998: -6 accepted occurrence:pd:EmailAddress records superseded by the proposed email labeling packets.
+    // KDATAP-3ccf91: -1 accepted occurrence:pd:TelephoneNumber record (saleor-phone-pii-signal) superseded by the phone labeling packets.
     // Rails ActiveRecord models are no longer components (a89f3fea): -129 accepted components.
-    expect(acceptedEvalCases).toBe(872);
+    // DATAP-818: +34 accepted third_party components and +34 accepted flows in the seven raw-HTTP packets.
+    expect(acceptedEvalCases).toBe(960);
   });
 
   it("emits canonical gold expectations from corpus annotations (KDATAP-521953)", () => {
@@ -169,7 +173,8 @@ describe("imported corpus gold", () => {
       }
     }
 
-    expect(scopedPackets).toBe(29);
+    // DATAP-818: +7 raw-HTTP packets with reviewed components and data_flows scopes.
+    expect(scopedPackets).toBe(38);
   });
 
   it("does not use actor:user in component gold (KDATAP-ea44fe)", () => {
@@ -298,18 +303,18 @@ describe("imported corpus gold", () => {
 
     expect(legacyFiles).toEqual([]);
     expect(piiKeyViolations).toEqual([]);
-    // KDATAP-1c4998: -6 accepted occurrence:email records superseded by the proposed email labeling packets.
-    // KDATAP-3ccf91: -1 accepted occurrence:phone_number record superseded by the phone labeling packets.
+    // KDATAP-1c4998: -6 accepted occurrence:pd:EmailAddress records superseded by the proposed email labeling packets.
+    // KDATAP-3ccf91: -1 accepted occurrence:pd:TelephoneNumber record superseded by the phone labeling packets.
     expect(acceptedOccurrences).toBe(64);
     expect(adjudicationOccurrences).toBe(278);
   });
 
-  it("maps accepted corpus occurrence:email to concept leaf email_address (KDATAP-fafa9f)", () => {
+  it("maps accepted corpus occurrence:pd:EmailAddress to concept leaf email_address (KDATAP-fafa9f)", () => {
     const repoDir = path.join(benchmarkRoot, "repos", "directus");
     const annotations = loadAnnotations(repoDir, "occurrences");
     const sample = annotations.find(
       (entry) =>
-        entry.subject.key === "occurrence:email" &&
+        entry.subject.key === "occurrence:pd:EmailAddress" &&
         entry.provenance.review_state === "accepted",
     );
     expect(sample).toBeDefined();
@@ -318,8 +323,8 @@ describe("imported corpus gold", () => {
       warn: () => undefined,
     });
 
-    expect(record.identity.identityKey).toBe("occurrence:email");
-    expect(record.classification.conceptLeaf).toBe("email_address");
+    expect(record.identity.identityKey).toBe("occurrence:pd:EmailAddress");
+    expect(record.classification.conceptLeaf).toBe("pd:EmailAddress");
     expect(record.disposition).toBe("accepted");
     expect(
       record.observedTokenCandidates?.some(

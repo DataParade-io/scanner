@@ -10,9 +10,10 @@ import { loadAnnotations, loadBenchmarkManifest } from "../../../benchmark/manif
 import { resolveDefaultBenchmarkRoot } from "../../../benchmark/paths";
 import { listBenchmarkRepoKeys } from "../../../benchmark/run-benchmark";
 import {
-  FORBIDDEN_CATEGORY_LEAVES,
+  categoryOnlyConcepts,
   loadPersonalDataConceptMap,
   normalizeConceptToken,
+  ruleIdForFieldSuffix,
   tryRuleIdToConceptEntry,
 } from "../../../../src/eval/canonical/concept-map";
 import { loadCanonicalGoldFromAnnotation } from "../gold/loader";
@@ -87,7 +88,7 @@ import {
 } from "../../../../src/pii-signals/pii-signal-aliases";
 
 const FORBIDDEN_CATEGORY_SET = new Set(
-  FORBIDDEN_CATEGORY_LEAVES.map((leaf) => normalizeConceptToken(leaf)),
+  categoryOnlyConcepts().map((leaf) => normalizeConceptToken(leaf)),
 );
 
 const CACHE_ROOT = path.join(__dirname, "..", "..", "..", "benchmark", ".cache", "repos");
@@ -121,7 +122,7 @@ export interface MapLookupResult {
 
 export function lookupSuffixInConceptMap(suffix: string): MapLookupResult | undefined {
   const normalized = normalizeToken(suffix);
-  const byRule = tryRuleIdToConceptEntry(normalized);
+  const byRule = tryRuleIdToConceptEntry(ruleIdForFieldSuffix(normalized) ?? normalized);
   if (byRule) {
     return {
       ruleId: byRule.ruleId,
@@ -239,7 +240,7 @@ function suffixLabelConflictsWithMap(
   label: string,
 ): boolean {
   const normalizedLabel = normalizeToken(label);
-  if (normalizedLabel === "password_verifier" && suffixEntry.ruleId === "password") {
+  if (normalizedLabel === normalizeConceptToken("dpx:PasswordVerifier") && suffixEntry.ruleId === "pd:Password") {
     return true;
   }
   const labelEntry = lookupLabelInConceptMap(label);
@@ -274,7 +275,7 @@ export function classifyDataItemRow(
   const mapEntry = lookupSuffixInConceptMap(suffix);
   if (mapEntry) {
     if (label && suffixLabelConflictsWithMap(mapEntry, label)) {
-      if (normalizeToken(label) === "password_verifier") {
+      if (normalizeToken(label) === normalizeConceptToken("dpx:PasswordVerifier")) {
         return { bucket: "tier_c_category_unmapped", evidenceValidation };
       }
       const labelEntry = lookupLabelInConceptMap(label);

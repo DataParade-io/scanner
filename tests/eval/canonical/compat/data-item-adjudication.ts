@@ -6,7 +6,7 @@ import type { AnnotationRecord, DataItemEvidenceValidation } from "../../../benc
 import { loadBenchmarkManifest } from "../../../benchmark/manifest";
 import { resolveDefaultBenchmarkRoot } from "../../../benchmark/paths";
 import {
-  FORBIDDEN_CATEGORY_LEAVES,
+  categoryOnlyConcepts,
   loadPersonalDataConceptMap,
   normalizeConceptToken,
 } from "../../../../src/eval/canonical/concept-map";
@@ -85,7 +85,7 @@ const NEVER_AUTO_MAP_SUFFIXES = new Set([
 ]);
 
 const FORBIDDEN_CATEGORY_SET = new Set(
-  FORBIDDEN_CATEGORY_LEAVES.map((leaf) => normalizeConceptToken(leaf)),
+  categoryOnlyConcepts().map((leaf) => normalizeConceptToken(leaf)),
 );
 
 let validConceptLeaves: Set<string> | undefined;
@@ -167,7 +167,7 @@ function suffixLabelConflictsWithMap(
   label: string,
 ): boolean {
   const normalizedLabel = normalizeToken(label);
-  if (normalizedLabel === "password_verifier" && suffixEntry.ruleId === "password") {
+  if (normalizedLabel === normalizeConceptToken("dpx:PasswordVerifier") && suffixEntry.ruleId === "pd:Password") {
     return true;
   }
   const labelEntry = lookupLabelInConceptMap(label);
@@ -186,7 +186,7 @@ function resolveMapEntry(
   const suffixEntry = lookupSuffixInConceptMap(suffix);
   if (suffixEntry) {
     if (label && suffixLabelConflictsWithMap(suffixEntry, label)) {
-      if (normalizeToken(label) === "password_verifier") {
+      if (normalizeToken(label) === normalizeConceptToken("dpx:PasswordVerifier")) {
         return undefined;
       }
       return lookupLabelInConceptMap(label) ?? undefined;
@@ -342,7 +342,7 @@ export function adjudicateDataItemRow(input: AdjudicateRowInput): AdjudicationLe
     };
   }
 
-  if (label && normalizeToken(label) === "password_verifier") {
+  if (label && normalizeToken(label) === normalizeConceptToken("dpx:PasswordVerifier")) {
     return {
       ...base,
       disposition: "unresolved",

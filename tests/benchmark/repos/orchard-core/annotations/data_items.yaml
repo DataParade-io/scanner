@@ -11,7 +11,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - email_address
+        - pd:EmailAddress
     rationale: User.Email is the persisted mailbox used for login and account recovery.
     provenance:
       proposed_by: composer-2.5-swarm
@@ -21,10 +21,12 @@ annotations:
       reviewed_at: 2026-08-30
     candidate:
       kind: data_item
-      proposed_identity_key: data_item:email
-      proposed_concept_leaf: email_address
+      proposed_identity_key: data_item:pd:EmailAddress
+      proposed_concept_leaf: pd:EmailAddress
       proposed_ancestry:
-        - email_address
+        - pd:Tracking
+        - pd:Contact
+        - pd:EmailAddress
       candidate_confidence: high
       candidate_notes: "Tier A: suffix maps to closed concept map; legacy subject.key preserved pending human acceptance."
       evidence_validation: verified
@@ -40,7 +42,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - password_verifier
+        - dpx:PasswordVerifier
     rationale: PasswordHash stores the hashed credential managed by ASP.NET Core Identity.
     provenance:
       proposed_by: composer-2.5-swarm
@@ -60,7 +62,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - phone_number
+        - pd:TelephoneNumber
     rationale: PhoneNumber is a persisted contact field on the user document.
     provenance:
       proposed_by: composer-2.5-swarm
@@ -70,10 +72,12 @@ annotations:
       reviewed_at: 2026-08-30
     candidate:
       kind: data_item
-      proposed_identity_key: data_item:phone_number
-      proposed_concept_leaf: phone_number
+      proposed_identity_key: data_item:pd:TelephoneNumber
+      proposed_concept_leaf: pd:TelephoneNumber
       proposed_ancestry:
-        - phone_number
+        - pd:Tracking
+        - pd:Contact
+        - pd:TelephoneNumber
       candidate_confidence: high
       candidate_notes: "Tier B: expected.labels concept_leaf maps to rule_id; legacy subject.key preserved pending human acceptance."
       evidence_validation: verified
@@ -89,7 +93,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - user_identifier
+        - pd:UID
     rationale: UserId is the stable string identifier generated and indexed by UserStore.
     provenance:
       proposed_by: composer-2.5-swarm
@@ -109,7 +113,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - username
+        - pd:Username
     rationale: LoginForm.UserName is the credential handle submitted at sign-in.
     provenance:
       proposed_by: composer-2.5-swarm
@@ -119,11 +123,12 @@ annotations:
       reviewed_at: 2026-08-30
     candidate:
       kind: data_item
-      proposed_identity_key: data_item:username
-      proposed_concept_leaf: username
+      proposed_identity_key: data_item:pd:Username
+      proposed_concept_leaf: pd:Username
       proposed_ancestry:
-        - user_identifier
-        - username
+        - pd:External
+        - pd:Identifying
+        - pd:Username
       candidate_confidence: high
       candidate_notes: "Tier A: suffix maps to closed concept map; legacy subject.key preserved pending human acceptance."
       evidence_validation: verified
@@ -139,7 +144,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - password
+        - pd:Password
     rationale: LoginForm.Password is the plaintext credential checked by UserService.AuthenticateAsync.
     provenance:
       proposed_by: composer-2.5-swarm
@@ -149,10 +154,12 @@ annotations:
       reviewed_at: 2026-08-30
     candidate:
       kind: data_item
-      proposed_identity_key: data_item:password
-      proposed_concept_leaf: password
+      proposed_identity_key: data_item:pd:Password
+      proposed_concept_leaf: pd:Password
       proposed_ancestry:
-        - password
+        - pd:Internal
+        - pd:Authenticating
+        - pd:Password
       candidate_confidence: high
       candidate_notes: "Tier A: suffix maps to closed concept map; legacy subject.key preserved pending human acceptance."
       evidence_validation: verified
@@ -168,7 +175,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - access_token
+        - dpx:AccessToken
     rationale: ResetToken holds the generated password-reset token for the user.
     provenance:
       proposed_by: composer-2.5-swarm
@@ -188,7 +195,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - email_address
+        - pd:EmailAddress
     rationale: ForgotPasswordForm.UsernameOrEmail accepts either login name or mailbox for recovery lookup.
     provenance:
       proposed_by: composer-2.5-swarm
@@ -198,10 +205,12 @@ annotations:
       reviewed_at: 2026-08-30
     candidate:
       kind: data_item
-      proposed_identity_key: data_item:email
-      proposed_concept_leaf: email_address
+      proposed_identity_key: data_item:pd:EmailAddress
+      proposed_concept_leaf: pd:EmailAddress
       proposed_ancestry:
-        - email_address
+        - pd:Tracking
+        - pd:Contact
+        - pd:EmailAddress
       candidate_confidence: high
       candidate_notes: "Tier B: expected.labels concept_leaf maps to rule_id; legacy subject.key preserved pending human acceptance."
       evidence_validation: verified
@@ -217,7 +226,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - client_secret
+        - dpx:ClientSecret
     rationale: ClientSecret is the confidential credential for an OpenId client application.
     provenance:
       proposed_by: composer-2.5-swarm
@@ -237,7 +246,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - user_identifier
+        - pd:UID
     rationale: OpenIdToken.Subject binds the issued token to the authenticated principal.
     provenance:
       proposed_by: composer-2.5-swarm
@@ -257,7 +266,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - access_token
+        - dpx:AccessToken
     rationale: Payload stores reference-token data that may be encrypted at rest.
     provenance:
       proposed_by: composer-2.5-swarm
@@ -334,7 +343,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - username
+        - pd:Username
     rationale: User.UserName is the account login name.
     provenance:
       proposed_by: grok-4.6-data-item-fill2
@@ -344,11 +353,12 @@ annotations:
       reviewed_at: 2026-08-30
     candidate:
       kind: data_item
-      proposed_identity_key: data_item:username
-      proposed_concept_leaf: username
+      proposed_identity_key: data_item:pd:Username
+      proposed_concept_leaf: pd:Username
       proposed_ancestry:
-        - user_identifier
-        - username
+        - pd:External
+        - pd:Identifying
+        - pd:Username
       candidate_confidence: high
       candidate_notes: "Tier A: suffix maps to closed concept map; legacy subject.key preserved pending human acceptance."
       evidence_validation: verified
@@ -364,7 +374,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - email_address
+        - pd:EmailAddress
     rationale: User.NormalizedEmail is the canonical mailbox used for lookup.
     provenance:
       proposed_by: grok-4.6-data-item-fill2
@@ -374,10 +384,12 @@ annotations:
       reviewed_at: 2026-08-30
     candidate:
       kind: data_item
-      proposed_identity_key: data_item:email
-      proposed_concept_leaf: email_address
+      proposed_identity_key: data_item:pd:EmailAddress
+      proposed_concept_leaf: pd:EmailAddress
       proposed_ancestry:
-        - email_address
+        - pd:Tracking
+        - pd:Contact
+        - pd:EmailAddress
       candidate_confidence: high
       candidate_notes: "Tier B: expected.labels concept_leaf maps to rule_id; legacy subject.key preserved pending human acceptance."
       evidence_validation: verified
@@ -393,7 +405,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - access_token
+        - dpx:AccessToken
     rationale: User.SecurityStamp is the identity stamp used to invalidate sessions.
     provenance:
       proposed_by: grok-4.6-data-item-fill2

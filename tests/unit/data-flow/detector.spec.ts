@@ -1537,7 +1537,7 @@ void fetch("https://clipdrop-api.co/remove-background/v1", { method: "POST" });
         true,
       );
       expect(
-        selfLoops.some((flow) => flow.dataCategories?.includes("password")),
+        selfLoops.some((flow) => flow.dataCategories?.includes("pd:Password")),
       ).toBe(true);
     });
   });

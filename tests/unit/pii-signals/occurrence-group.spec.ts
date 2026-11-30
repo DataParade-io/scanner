@@ -27,17 +27,17 @@ describe("occurrenceQualifier", () => {
     ["customer_email = cast(str, get_customer_email_for_voucher_usage(checkout))", "customer_for_voucher_usage"],
     ["const user = await this.getUserByEmail(email);", undefined],
   ])("%s -> %s", (line, expected) => {
-    expect(occurrenceQualifier(line, "email")).toBe(expected);
+    expect(occurrenceQualifier(line, "pd:EmailAddress")).toBe(expected);
   });
 
   it("handles multi-word signal ids", () => {
-    expect(occurrenceQualifier("billing_phone_number = x", "phone_number")).toBe("billing");
-    expect(occurrenceQualifier("phone_number = x", "phone_number")).toBeUndefined();
+    expect(occurrenceQualifier("billing_phone_number = x", "pd:TelephoneNumber")).toBe("billing");
+    expect(occurrenceQualifier("phone_number = x", "pd:TelephoneNumber")).toBeUndefined();
   });
 
   it("builds group ids from the signal id", () => {
-    expect(occurrenceGroup("email", "const staffEmail = x;")).toBe("email:staff");
-    expect(occurrenceGroup("email", "const email = x;")).toBeUndefined();
+    expect(occurrenceGroup("pd:EmailAddress", "const staffEmail = x;")).toBe("pd:EmailAddress:staff");
+    expect(occurrenceGroup("pd:EmailAddress", "const email = x;")).toBeUndefined();
   });
 });
 
@@ -53,10 +53,10 @@ describe("data item groups in scan output", () => {
     const inventory = buildPersonalDataInventoryFromIngest([file("src/a.js", "javascript", content)], []);
     const { occurrences, dataItems } = buildScanPersonalDataLayers(inventory);
 
-    const email = dataItems.find((item) => item.id === "data_item:email");
+    const email = dataItems.find((item) => item.id === "data_item:pd:EmailAddress");
     expect(email?.groups?.map((group) => [group.id, group.occurrenceIds.length])).toEqual([
-      ["email:member", 2],
-      ["email:staff", 1],
+      ["pd:EmailAddress:member", 2],
+      ["pd:EmailAddress:staff", 1],
     ]);
     expect(email?.occurrenceIds).toHaveLength(4);
     const commentOccurrence = occurrences.find((occurrence) => occurrence.startLine === 5);
@@ -72,7 +72,7 @@ describe("assignDeclarationGroups", () => {
     group?: string,
     location: "code" | "comment" = "code",
   ) => ({
-    id: "email",
+    id: "pd:EmailAddress",
     location,
     evidence: { filePath },
     ...(group ? { group } : {}),
@@ -80,23 +80,23 @@ describe("assignDeclarationGroups", () => {
   });
 
   it("gives unqualified occurrences the qualifier of their shared declaration", () => {
-    const out = assignDeclarationGroups([hit("a.js", 3, "email:member"), hit("a.js", 3), hit("a.js", 9)]);
-    expect(out.map((h) => h.group)).toEqual(["email:member", "email:member", "email@a.js:9"]);
+    const out = assignDeclarationGroups([hit("src/a.js", 3, "pd:EmailAddress:member"), hit("src/a.js", 3), hit("src/a.js", 9)]);
+    expect(out.map((h) => h.group)).toEqual(["pd:EmailAddress:member", "pd:EmailAddress:member", "pd:EmailAddress@src/a.js:9"]);
   });
 
   it("joins declarations in different files through a shared qualifier", () => {
     const out = assignDeclarationGroups([
-      hit("a.js", 3, "email:member"),
+      hit("a.js", 3, "pd:EmailAddress:member"),
       hit("a.js", 3),
-      hit("b.js", 7, "email:member"),
+      hit("b.js", 7, "pd:EmailAddress:member"),
       hit("b.js", 7),
     ]);
-    expect(new Set(out.map((h) => h.group))).toEqual(new Set(["email:member"]));
+    expect(new Set(out.map((h) => h.group))).toEqual(new Set(["pd:EmailAddress:member"]));
   });
 
   it("names a declaration-only set after its smallest declaration and never groups comments", () => {
-    const out = assignDeclarationGroups([hit("b.js", 4), hit("b.js", 4), hit("b.js", 4, undefined, "comment"), hit("c.js", undefined)]);
-    expect(out.map((h) => h.group)).toEqual(["email@b.js:4", "email@b.js:4", undefined, undefined]);
+    const out = assignDeclarationGroups([hit("src/b.js", 4), hit("src/b.js", 4), hit("src/b.js", 4, undefined, "comment"), hit("src/c.js", undefined)]);
+    expect(out.map((h) => h.group)).toEqual(["pd:EmailAddress@src/b.js:4", "pd:EmailAddress@src/b.js:4", undefined, undefined]);
   });
 
   it("does not join the same declaration line across different files", () => {
@@ -126,23 +126,23 @@ describe("model file anchoring", () => {
 
   it("joins unqualified occurrences in a model file to its entity group", () => {
     const code = (filePath: string, group?: string) => ({
-      id: "email",
+      id: "pd:EmailAddress",
       location: "code" as const,
       evidence: { filePath },
       ...(group ? { group } : {}),
     });
     const out = assignDeclarationGroups([
       code("a/member-repository.js"),
-      code("b/service.js", "email:member"),
+      code("b/service.js", "pd:EmailAddress:member"),
       code("a/order-repository.js"),
     ]);
-    expect(out.map((hit) => hit.group)).toEqual(["email:member", "email:member", "email:order"]);
+    expect(out.map((hit) => hit.group)).toEqual(["pd:EmailAddress:member", "pd:EmailAddress:member", "pd:EmailAddress:order"]);
   });
 });
 
 describe("field links", () => {
   const code = (filePath: string, fieldKeys: Array<{ key: string; definition: boolean }>, group?: string) => ({
-    id: "email",
+    id: "pd:EmailAddress",
     location: "code" as const,
     evidence: { filePath },
     fieldKeys,
@@ -153,58 +153,58 @@ describe("field links", () => {
     const out = assignDeclarationGroups([
       code("models.py", [{ key: "checkout.email", definition: true }]),
       code("a.py", [{ key: "checkout.email", definition: false }]),
-      code("b.py", [{ key: "checkout.email", definition: false }], "email:customer"),
+      code("b.py", [{ key: "checkout.email", definition: false }], "pd:EmailAddress:customer"),
     ]);
     expect(out[0].group).toBe(out[1].group);
-    expect(out[2].group).toBe("email:customer");
-    expect(out[0].group).not.toBe("email:customer");
+    expect(out[2].group).toBe("pd:EmailAddress:customer");
+    expect(out[0].group).not.toBe("pd:EmailAddress:customer");
   });
 
   it("names only definitions by entity field; reads keep the line qualifier", () => {
     const out = assignDeclarationGroups([
       code("a.py", [{ key: "thing.email", definition: false }]),
-      code("b.py", [{ key: "newsletter.sender_email", definition: false }], "email:sender"),
-      code("c.py", [{ key: "checkout.email", definition: false }], "email:customer"),
+      code("b.py", [{ key: "newsletter.sender_email", definition: false }], "pd:EmailAddress:sender"),
+      code("c.py", [{ key: "checkout.email", definition: false }], "pd:EmailAddress:customer"),
     ]);
-    expect(out.map((hit) => hit.group)).toEqual([undefined, "email:sender", "email:customer"]);
+    expect(out.map((hit) => hit.group)).toEqual([undefined, "pd:EmailAddress:sender", "pd:EmailAddress:customer"]);
   });
 });
 
 describe("cannot-link", () => {
   it("keeps a shared declaration together under its first name", () => {
     const out = assignDeclarationGroups([
-      { id: "email", location: "code" as const, evidence: { filePath: "a.js" }, group: "email:member", declaration: { line: 3, kind: "parameter" } },
-      { id: "email", location: "code" as const, evidence: { filePath: "a.js" }, group: "email:customer", declaration: { line: 3, kind: "parameter" } },
-      { id: "email", location: "code" as const, evidence: { filePath: "a.js" }, declaration: { line: 3, kind: "parameter" } },
+      { id: "pd:EmailAddress", location: "code" as const, evidence: { filePath: "a.js" }, group: "pd:EmailAddress:member", declaration: { line: 3, kind: "parameter" } },
+      { id: "pd:EmailAddress", location: "code" as const, evidence: { filePath: "a.js" }, group: "pd:EmailAddress:customer", declaration: { line: 3, kind: "parameter" } },
+      { id: "pd:EmailAddress", location: "code" as const, evidence: { filePath: "a.js" }, declaration: { line: 3, kind: "parameter" } },
     ]);
-    expect(out.map((hit) => hit.group)).toEqual(["email:member", "email:member", "email:member"]);
+    expect(out.map((hit) => hit.group)).toEqual(["pd:EmailAddress:member", "pd:EmailAddress:member", "pd:EmailAddress:member"]);
   });
 
   it("never merges two differently named groups through a field link", () => {
     const out = assignDeclarationGroups([
-      { id: "email", location: "code" as const, evidence: { filePath: "m.py" }, fieldKeys: [{ key: "order.email", definition: true }] },
-      { id: "email", location: "code" as const, evidence: { filePath: "a.py" }, group: "email:customer", declaration: { line: 1, kind: "local" } },
-      { id: "email", location: "code" as const, evidence: { filePath: "a.py" }, declaration: { line: 1, kind: "local" }, fieldKeys: [{ key: "order.email", definition: false }] },
+      { id: "pd:EmailAddress", location: "code" as const, evidence: { filePath: "m.py" }, fieldKeys: [{ key: "order.email", definition: true }] },
+      { id: "pd:EmailAddress", location: "code" as const, evidence: { filePath: "a.py" }, group: "pd:EmailAddress:customer", declaration: { line: 1, kind: "local" } },
+      { id: "pd:EmailAddress", location: "code" as const, evidence: { filePath: "a.py" }, declaration: { line: 1, kind: "local" }, fieldKeys: [{ key: "order.email", definition: false }] },
     ]);
-    expect(out[0].group).toBe("email:order");
-    expect(out[1].group).toBe("email:customer");
-    expect(out[2].group).toBe("email:customer");
+    expect(out[0].group).toBe("pd:EmailAddress:order");
+    expect(out[1].group).toBe("pd:EmailAddress:customer");
+    expect(out[2].group).toBe("pd:EmailAddress:customer");
   });
 });
 
 describe("model file anchoring to a defined field", () => {
   it("anchors a model file to a group named only by a field definition", () => {
     const out = assignDeclarationGroups([
-      { id: "email", location: "code" as const, evidence: { filePath: "data/schema.js" }, fieldKeys: [{ key: "user.email", definition: true }] },
-      { id: "email", location: "code" as const, evidence: { filePath: "core/models/user.js" }, fieldKeys: [] },
+      { id: "pd:EmailAddress", location: "code" as const, evidence: { filePath: "data/schema.js" }, fieldKeys: [{ key: "user.email", definition: true }] },
+      { id: "pd:EmailAddress", location: "code" as const, evidence: { filePath: "core/models/user.js" }, fieldKeys: [] },
     ]);
-    expect(out.map((hit) => (hit as { group?: string }).group)).toEqual(["email:user", "email:user"]);
+    expect(out.map((hit) => (hit as { group?: string }).group)).toEqual(["pd:EmailAddress:user", "pd:EmailAddress:user"]);
   });
 });
 
 describe("call links", () => {
   const hit = (filePath: string, extra: Record<string, unknown>) => ({
-    id: "email",
+    id: "pd:EmailAddress",
     location: "code" as const,
     evidence: { filePath },
     ...extra,
@@ -213,33 +213,33 @@ describe("call links", () => {
   it("joins an argument to the callee's parameter declaration", () => {
     const out = assignDeclarationGroups([
       hit("lib/mail.js", { declaration: { line: 1, kind: "parameter" } }),
-      hit("app/a.js", { group: "email:member", callLinks: ["email@lib/mail.js:1"] }),
+      hit("app/a.js", { group: "pd:EmailAddress:member", callLinks: ["pd:EmailAddress@lib/mail.js:1"] }),
     ]);
-    expect(out.map((h) => (h as { group?: string }).group)).toEqual(["email:member", "email:member"]);
+    expect(out.map((h) => (h as { group?: string }).group)).toEqual(["pd:EmailAddress:member", "pd:EmailAddress:member"]);
   });
 
   it("refuses a link between differently named sets", () => {
     const out = assignDeclarationGroups([
-      hit("lib/mail.js", { group: "email:staff", declaration: { line: 1, kind: "parameter" } }),
-      hit("app/a.js", { group: "email:member", callLinks: ["email@lib/mail.js:1"] }),
+      hit("lib/mail.js", { group: "pd:EmailAddress:staff", declaration: { line: 1, kind: "parameter" } }),
+      hit("app/a.js", { group: "pd:EmailAddress:member", callLinks: ["pd:EmailAddress@lib/mail.js:1"] }),
     ]);
-    expect(out.map((h) => (h as { group?: string }).group)).toEqual(["email:staff", "email:member"]);
+    expect(out.map((h) => (h as { group?: string }).group)).toEqual(["pd:EmailAddress:staff", "pd:EmailAddress:member"]);
   });
 
   it("joins two callers of the same parameter", () => {
     const out = assignDeclarationGroups([
       hit("lib/mail.js", { declaration: { line: 1, kind: "parameter" } }),
-      hit("app/a.js", { group: "email:member", callLinks: ["email@lib/mail.js:1"] }),
-      hit("app/b.js", { declaration: { line: 3, kind: "local" }, callLinks: ["email@lib/mail.js:1"] }),
+      hit("app/a.js", { group: "pd:EmailAddress:member", callLinks: ["pd:EmailAddress@lib/mail.js:1"] }),
+      hit("app/b.js", { declaration: { line: 3, kind: "local" }, callLinks: ["pd:EmailAddress@lib/mail.js:1"] }),
     ]);
-    expect(out.map((h) => (h as { group?: string }).group)).toEqual(["email:member", "email:member", "email:member"]);
+    expect(out.map((h) => (h as { group?: string }).group)).toEqual(["pd:EmailAddress:member", "pd:EmailAddress:member", "pd:EmailAddress:member"]);
   });
 });
 
 describe("model file anchoring by majority", () => {
   it("names a set spanning several role files by the entity most of its members vote for", () => {
     const hit = (filePath: string) => ({
-      id: "email",
+      id: "pd:EmailAddress",
       location: "code" as const,
       evidence: { filePath },
       declaration: { line: 1, kind: "parameter" },
@@ -247,11 +247,11 @@ describe("model file anchoring by majority", () => {
     });
     const shared = (filePath: string) => ({ ...hit(filePath), declaration: { line: 10, kind: "parameter" } });
     const out = assignDeclarationGroups([
-      { ...hit("api/src/controllers/auth.ts"), callLinks: ["email@api/src/services/users.ts:10"] },
+      { ...hit("api/src/controllers/auth.ts"), callLinks: ["pd:EmailAddress@api/src/services/users.ts:10"] },
       shared("api/src/services/users.ts"),
       shared("api/src/services/users.ts"),
     ] as never[]) as Array<{ group?: string }>;
-    expect(out.map((h) => h.group)).toEqual(["email:user", "email:user", "email:user"]);
+    expect(out.map((h) => h.group)).toEqual(["pd:EmailAddress:user", "pd:EmailAddress:user", "pd:EmailAddress:user"]);
   });
 });
 
@@ -269,7 +269,7 @@ describe("classEntity", () => {
 
 describe("receiver entity anchoring", () => {
   const hit = (filePath: string, extra: Record<string, unknown> = {}) => ({
-    id: "email",
+    id: "pd:EmailAddress",
     location: "code" as const,
     evidence: { filePath },
     ...extra,
@@ -280,16 +280,16 @@ describe("receiver entity anchoring", () => {
       hit("api/src/services/members.ts", { receiverEntity: "user" }),
       hit("api/src/services/members.ts"),
     ] as never[]) as Array<{ group?: string }>;
-    expect(out.map((h) => h.group)).toEqual(["email:user", "email:member"]);
+    expect(out.map((h) => h.group)).toEqual(["pd:EmailAddress:user", "pd:EmailAddress:member"]);
   });
 
   it("never overrides a line qualifier, and keeps cannot-link", () => {
     const out = assignDeclarationGroups([
-      hit("a.ts", { receiverEntity: "user", group: "email:customer" }),
+      hit("a.ts", { receiverEntity: "user", group: "pd:EmailAddress:customer" }),
       hit("b.ts", { receiverEntity: "user", declaration: { line: 3, kind: "local" } }),
-      hit("b.ts", { group: "email:member", declaration: { line: 3, kind: "local" } }),
+      hit("b.ts", { group: "pd:EmailAddress:member", declaration: { line: 3, kind: "local" } }),
     ] as never[]) as Array<{ group?: string }>;
-    expect(out.map((h) => h.group)).toEqual(["email:customer", "email:member", "email:member"]);
+    expect(out.map((h) => h.group)).toEqual(["pd:EmailAddress:customer", "pd:EmailAddress:member", "pd:EmailAddress:member"]);
   });
 
   it("takes the majority receiver of a joined set", () => {
@@ -299,7 +299,7 @@ describe("receiver entity anchoring", () => {
       hit("a.ts", { ...shared, receiverEntity: "user" }),
       hit("a.ts", { ...shared, receiverEntity: "user" }),
     ] as never[]) as Array<{ group?: string }>;
-    expect(out.map((h) => h.group)).toEqual(["email:user", "email:user", "email:user"]);
+    expect(out.map((h) => h.group)).toEqual(["pd:EmailAddress:user", "pd:EmailAddress:user", "pd:EmailAddress:user"]);
   });
 });
 
@@ -315,7 +315,7 @@ describe("classEntity", () => {
   });
 
   it("treats key as a container word in qualifiers", () => {
-    expect(occurrenceQualifier("const email = userInfo[emailKey];", "email")).toBeUndefined();
+    expect(occurrenceQualifier("const email = userInfo[emailKey];", "pd:EmailAddress")).toBeUndefined();
   });
 });
 
@@ -327,7 +327,7 @@ describe("user receiver", () => {
     ["const to = staffUser.email;", "staff"],
     ["const u = newUser.email;", undefined],
   ])("%s -> %s", (line, expected) => {
-    expect(occurrenceQualifier(line, "email")).toBe(expected);
+    expect(occurrenceQualifier(line, "pd:EmailAddress")).toBe(expected);
   });
 });
 
@@ -339,7 +339,7 @@ describe("local copies keep the source identity", () => {
     ["customer_email = order.user_email", "customer"],
     ["const senderEmail = settings.email;", "settings"],
   ])("%s -> %s", (line, expected) => {
-    expect(occurrenceQualifier(line, "email")).toBe(expected);
+    expect(occurrenceQualifier(line, "pd:EmailAddress")).toBe(expected);
   });
 });
 
@@ -351,7 +351,7 @@ describe("receiver chains and concept modifiers", () => {
     ["const didRemoveSuppression = await emailSuppressionList.removeEmail(member.email);", "member"],
     ["requestUserEmail: frame.user ? frame.user.get('email') : null,", "request"],
   ])("%s -> %s", (line, expected) => {
-    expect(occurrenceQualifier(line, "email")).toBe(expected);
+    expect(occurrenceQualifier(line, "pd:EmailAddress")).toBe(expected);
   });
 });
 
@@ -361,7 +361,7 @@ describe("assigned function definitions", () => {
     ["  sendResetEmail: async (to) => {", undefined],
     ["const customerEmail = order.customer.email;", "customer"],
   ])("%s -> %s", (line, expected) => {
-    expect(occurrenceQualifier(line, "email")).toBe(expected);
+    expect(occurrenceQualifier(line, "pd:EmailAddress")).toBe(expected);
   });
 });
 
@@ -372,24 +372,24 @@ describe("lookup names", () => {
     ["const emailForUser = x;", undefined],
     ["const senderEmail = x;", "sender"],
   ])("%s -> %s", (line, expected) => {
-    expect(occurrenceQualifier(line, "email")).toBe(expected);
+    expect(occurrenceQualifier(line, "pd:EmailAddress")).toBe(expected);
   });
 });
 
 describe("weak receiver names", () => {
   it("let table evidence name a set before a receiver variable's name", () => {
     const out = assignDeclarationGroups([
-      { id: "email", location: "code" as const, evidence: { filePath: "sso.ts" }, group: "email:profile", weakGroup: true, declaration: { line: 1, kind: "parameter" } },
-      { id: "email", location: "code" as const, evidence: { filePath: "sso.ts" }, tableEntity: "user", declaration: { line: 1, kind: "parameter" } },
+      { id: "pd:EmailAddress", location: "code" as const, evidence: { filePath: "sso.ts" }, group: "pd:EmailAddress:profile", weakGroup: true, declaration: { line: 1, kind: "parameter" } },
+      { id: "pd:EmailAddress", location: "code" as const, evidence: { filePath: "sso.ts" }, tableEntity: "user", declaration: { line: 1, kind: "parameter" } },
     ] as never[]) as Array<{ group?: string }>;
-    expect(out.map((hit) => hit.group)).toEqual(["email:user", "email:user"]);
+    expect(out.map((hit) => hit.group)).toEqual(["pd:EmailAddress:user", "pd:EmailAddress:user"]);
   });
 
   it("still name a set that has no stronger evidence", () => {
     const out = assignDeclarationGroups([
-      { id: "email", location: "code" as const, evidence: { filePath: "a.ts" }, group: "email:member", weakGroup: true },
+      { id: "pd:EmailAddress", location: "code" as const, evidence: { filePath: "a.ts" }, group: "pd:EmailAddress:member", weakGroup: true },
     ] as never[]) as Array<{ group?: string }>;
-    expect(out.map((hit) => hit.group)).toEqual(["email:member"]);
+    expect(out.map((hit) => hit.group)).toEqual(["pd:EmailAddress:member"]);
   });
 });
 
@@ -397,17 +397,17 @@ describe("applyGroupLabels", () => {
   it("merges groups that share an external data-item label and leaves others alone", () => {
     const out = applyGroupLabels(
       [
-        { id: "email", group: "email:member" },
-        { id: "email", group: "email@a.js:12#email" },
-        { id: "email", group: "email:sender" },
-        { id: "email" },
+        { id: "pd:EmailAddress", group: "pd:EmailAddress:member" },
+        { id: "pd:EmailAddress", group: "pd:EmailAddress@src/a.js:12#email" },
+        { id: "pd:EmailAddress", group: "pd:EmailAddress:sender" },
+        { id: "pd:EmailAddress" },
       ],
-      { "email:member": "ghost:members.email", "email@a.js:12#email": "ghost:members.email" },
+      { "pd:EmailAddress:member": "ghost:members.email", "pd:EmailAddress@src/a.js:12#email": "ghost:members.email" },
     );
     expect(out.map((hit) => hit.group)).toEqual([
-      "email:ghost:members.email",
-      "email:ghost:members.email",
-      "email:sender",
+      "pd:EmailAddress:ghost:members.email",
+      "pd:EmailAddress:ghost:members.email",
+      "pd:EmailAddress:sender",
       undefined,
     ]);
   });
@@ -415,7 +415,7 @@ describe("applyGroupLabels", () => {
 
 describe("group basis for column evidence", () => {
   const hit = (filePath: string, extra: Record<string, unknown>) => ({
-    id: "email",
+    id: "pd:EmailAddress",
     location: "code" as const,
     evidence: { filePath, endLine: 1 },
     ...extra,
@@ -423,13 +423,13 @@ describe("group basis for column evidence", () => {
 
   it("reports column for sets held by a declared catalog column, and record-key for record keys", () => {
     const out = assignDeclarationGroups([
-      hit("models.py", { group: "email:user", column: "users.email", columnDeclared: true }),
+      hit("models.py", { group: "pd:EmailAddress:user", column: "users.email", columnDeclared: true }),
       hit("events.py", { column: "order_events.parameters", columnRecord: true }),
-      hit("a.js", { group: "email:sender" }),
+      hit("a.js", { group: "pd:EmailAddress:sender" }),
     ] as never[]) as Array<{ group?: string; groupBasis?: string; groupColumn?: string }>;
-    expect(out[0]).toMatchObject({ group: "email:user", groupBasis: "column", groupColumn: "users.email" });
+    expect(out[0]).toMatchObject({ group: "pd:EmailAddress:user", groupBasis: "column", groupColumn: "users.email" });
     expect(out[1]).toMatchObject({ groupBasis: "record-key", groupColumn: "order_events.parameters" });
-    expect(out[2]).toMatchObject({ group: "email:sender", groupBasis: "name" });
+    expect(out[2]).toMatchObject({ group: "pd:EmailAddress:sender", groupBasis: "name" });
     expect(out[2].groupColumn).toBeUndefined();
   });
 });

@@ -1,5 +1,5 @@
 import { resolveAliasRuleIdsForToken } from "./pii-signal-aliases";
-import { loadPiiSignalRules } from "./pii-signal-rules";
+import { loadPiiSignalRules, ruleNameWords } from "./pii-signal-rules";
 
 /**
  * A predicate telling whether one source token (an identifier, property name, or
@@ -8,7 +8,7 @@ import { loadPiiSignalRules } from "./pii-signal-rules";
  */
 export function signalTokenMatcher(signalId: string, filePath: string): (token: string) => boolean {
   const rule = loadPiiSignalRules().find((candidate) => candidate.id === signalId);
-  const conceptWords = splitWords(signalId);
+  const conceptWords = ruleNameWords(signalId);
   return (token) => {
     if (rule?.patterns.some((pattern) => pattern.test(token))) return true;
     // Compound names around the concept: `sender_email`, `customerEmail`, `to_emails`.

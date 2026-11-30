@@ -1,118 +1,107 @@
 # PII signal rules consumed by `src/ai-enrichment/pii-signal-rules.ts`.
 # Rule schema:
-# - id: unique rule identifier
-# - category: one of [identifiers, profile_data, credentials]
-# - labels: canonical output labels emitted in thirdPartyDataFlow.dataShared
+# - id: the personal-data type the rule detects, a concept CURIE from
+#   personal-data-taxonomy.yaml (DPV-based, DATAP-947). It is the data item id, the
+#   occurrence label and the label in thirdPartyDataFlow.dataShared. One rule per type.
+# - category: report bucket for thirdPartyDataFlow.dataShared, one of
+#   [identifiers, profile_data, credentials]; not a data type
+# - name_words: the words a source identifier uses for the type, in order (`email`;
+#   `phone`, `number`). Grouping and column matching find compound names by them
+#   (`customer_email`, `billingPhoneNumber`).
 # - patterns: regex strings (compiled case-insensitive)
 # Matching notes:
 # - Rules are evaluated per source line.
 # - A match still requires operation-context gating in the data-flow pass.
-# - Prefer snake_case labels for consistency.
 pii_signal_rules:
-  - id: first_name
+  - id: dpx:FirstName
     category: profile_data
-    labels:
-      - first_name
+    name_words: [first, name]
     patterns:
       - "\\b(first[_-]?name|firstname|given[_-]?name|forename|f[_-]?name|fname)\\b"
 
-  - id: last_name
+  - id: dpx:LastName
     category: profile_data
-    labels:
-      - last_name
+    name_words: [last, name]
     patterns:
       - "\\b(last[_-]?name|lastname|family[_-]?name|surname|l[_-]?name|lname)\\b"
 
-  - id: full_name
+  - id: dpx:FullName
     category: profile_data
-    labels:
-      - full_name
+    name_words: [full, name]
     patterns:
       - "\\b(full[_-]?name|fullname|display[_-]?name|legal[_-]?name|person[_-]?name)\\b"
 
-  - id: date_of_birth
+  - id: pd:BirthDate
     category: profile_data
-    labels:
-      - date_of_birth
+    name_words: [date, of, birth]
     patterns:
       - "\\b(date[_-]?of[_-]?birth|dob|d\\.o\\.b|birth[_-]?date|birthdate|bday)\\b"
 
-  - id: phone_number
+  - id: pd:TelephoneNumber
     category: profile_data
-    labels:
-      - phone_number
+    name_words: [phone, number]
     patterns:
       - "\\b(phone|phone[_-]?number|telephone|tel|mobile|mobile[_-]?number|cell|msisdn)\\b"
 
-  - id: address
+  - id: pd:PhysicalAddress
     category: profile_data
-    labels:
-      - address
+    name_words: [address]
     patterns:
       - "\\b(street[_-]?address|mailing[_-]?address|home[_-]?address|billing[_-]?address|shipping[_-]?address|postal[_-]?address|zip[_-]?code|postal[_-]?code|postcode)\\b"
 
-  - id: ssn
+  - id: dpx:SocialSecurityNumber
     category: identifiers
-    labels:
-      - social_security_number
+    name_words: [ssn]
     patterns:
       - "\\b(ssn|social[_-]?security[_-]?number|socialsecuritynumber|nin|national[_-]?insurance[_-]?number)\\b"
 
-  - id: passport
+  - id: pd:Passport
     category: identifiers
-    labels:
-      - passport_number
+    name_words: [passport]
     patterns:
       - "\\b(passport[_-]?number|passport[_-]?no|pp[_-]?number|travel[_-]?document[_-]?number)\\b"
 
-  - id: national_id
+  - id: dpx:NationalIdentityNumber
     category: identifiers
-    labels:
-      - national_id
+    name_words: [national, id]
     patterns:
       - "\\b(national[_-]?id|national[_-]?identifier|nid|id[_-]?number|government[_-]?id|gov[_-]?id)\\b"
 
-  - id: drivers_license
+  - id: dpx:DriversLicenseNumber
     category: identifiers
-    labels:
-      - drivers_license_number
+    name_words: [drivers, license]
     patterns:
       - "\\b(driver['’]?s?[_-]?license|driverslicense|driving[_-]?license|driver[_-]?licence|dl[_-]?number|license[_-]?number|licence[_-]?number)\\b"
 
-  - id: tax_id
+  - id: dpx:TaxIdentificationNumber
     category: identifiers
-    labels:
-      - tax_identifier
+    name_words: [tax, id]
     patterns:
       - "\\b(tax[_-]?id|taxid|tin|ein|vat[_-]?number|fiscal[_-]?code)\\b"
 
-  - id: account_number
+  - id: pd:FinancialAccountNumber
     category: identifiers
-    labels:
-      - account_number
+    name_words: [account, number]
     patterns:
       - "\\b(account[_-]?number|acct[_-]?number|iban|routing[_-]?number|sort[_-]?code|swift|bic)\\b"
 
-  - id: username
+  - id: pd:Username
     category: credentials
-    labels:
-      - username
+    name_words: [username]
     patterns:
       - "\\b(username|user[_-]?name|login|login[_-]?id|userid|user[_-]?id)\\b"
 
-  - id: email
+  - id: pd:EmailAddress
     category: credentials
-    labels:
-      - user_email
+    name_words: [email]
     patterns:
       - "\\b(email|email[_-]?address)\\b"
       # A bare `mail` is an address unless it is used as a constant, a call, or an object
       # whose member is not an address list (`Mail::Field`, `mail.subject`, `mail(`).
       - "\\bmail\\b(?!\\s*(?:::|\\(|\\.(?!(?:to|from|cc|bcc|reply_to|sender|recipients)\\b)))"
 
-  - id: password
+  - id: pd:Password
     category: credentials
-    labels:
-      - user_password
+    name_words: [password]
     patterns:
       - "\\b(password|passwd|pass|pwd|passphrase|secret)\\b"

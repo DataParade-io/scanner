@@ -7,7 +7,7 @@ Feature: Ground-truth repository evaluation
   Scenario Outline: Corpus names a GitHub repo known to track SSNs
     Given the "<repo>" benchmark packet
     Then its manifest pins "<github>"
-    And accepted gold includes a social_security_number data item
+    And accepted gold includes a dpx:SocialSecurityNumber data item
 
     Examples:
       | repo        | github                                        |

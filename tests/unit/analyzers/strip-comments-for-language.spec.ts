@@ -63,7 +63,7 @@ describe("stripCommentsForLanguage", () => {
 describe("personal-data inventory tags comment matches", () => {
   function emailHits(path: string, language: FileInfo["language"], lines: string[]) {
     const { hits } = buildPersonalDataInventoryFromIngest([file(path, language, lines.join("\n"))], []);
-    return hits.filter((hit) => hit.id === "email");
+    return hits.filter((hit) => hit.id === "pd:EmailAddress");
   }
 
   it("keeps comment matches tagged as comment and code matches tagged as code", () => {
@@ -77,9 +77,9 @@ describe("personal-data inventory tags comment matches", () => {
   it("occurrence and data-item projections use code matches only", () => {
     const content = ["// email the member", "const email = member.get('email');"].join("\n");
     const inventory = buildPersonalDataInventoryFromIngest([file("src/a.js", "javascript", content)], []);
-    const occurrences = projectPersonalDataFindings(inventory, "occurrences").filter((f) => f.subjectKey.startsWith("occurrence:email"));
+    const occurrences = projectPersonalDataFindings(inventory, "occurrences").filter((f) => f.subjectKey.startsWith("occurrence:pd:EmailAddress"));
     expect(occurrences.map((f) => f.evidenceLocations[0]?.startLine)).toEqual([2]);
-    const raw = projectPersonalDataFindings(inventory, "raw-hits").filter((f) => f.subjectKey.includes("email"));
+    const raw = projectPersonalDataFindings(inventory, "raw-hits").filter((f) => f.subjectKey.includes("pd:EmailAddress"));
     expect(raw).toHaveLength(2);
   });
 

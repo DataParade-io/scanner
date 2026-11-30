@@ -7,13 +7,13 @@ const rawHitEvalCaseList: EvalCase[] = [
     id: "raw-jvm-yaml-username",
     fixture: "jvm-manifests-basic",
     layer: "raw-hits",
-    subject: { key: "raw_hit:username", name: "username pattern" },
+    subject: { key: "raw_hit:pd:Username", name: "username pattern" },
     evidence: {
       file_path: "src/main/resources/application.yml",
       start_line: 6,
       end_line: 6,
     },
-    expected: { status: "positive", labels: ["username"] },
+    expected: { status: "positive", labels: ["pd:Username"] },
     rationale:
       "YAML datasource username property triggers the username heuristic rule on this line.",
   },
@@ -21,13 +21,13 @@ const rawHitEvalCaseList: EvalCase[] = [
     id: "raw-jvm-yaml-username-bootstrap",
     fixture: "jvm-manifests-basic",
     layer: "raw-hits",
-    subject: { key: "raw_hit:username", name: "username pattern" },
+    subject: { key: "raw_hit:pd:Username", name: "username pattern" },
     evidence: {
       file_path: "src/main/resources/bootstrap.yml",
       start_line: 6,
       end_line: 6,
     },
-    expected: { status: "positive", labels: ["username"] },
+    expected: { status: "positive", labels: ["pd:Username"] },
     rationale:
       "Bootstrap datasource username is a second username hit; exhaustive precision requires this span.",
   },
@@ -35,13 +35,13 @@ const rawHitEvalCaseList: EvalCase[] = [
     id: "raw-jvm-yaml-password",
     fixture: "jvm-manifests-basic",
     layer: "raw-hits",
-    subject: { key: "raw_hit:password", name: "password pattern" },
+    subject: { key: "raw_hit:pd:Password", name: "password pattern" },
     evidence: {
       file_path: "src/main/resources/application.yml",
       start_line: 7,
       end_line: 7,
     },
-    expected: { status: "positive", labels: ["user_password"] },
+    expected: { status: "positive", labels: ["pd:Password"] },
     rationale:
       "YAML datasource password property triggers the password heuristic rule on this line.",
   },
@@ -49,13 +49,13 @@ const rawHitEvalCaseList: EvalCase[] = [
     id: "raw-java-email-parameter",
     fixture: "java-basic",
     layer: "raw-hits",
-    subject: { key: "raw_hit:email", name: "email pattern" },
+    subject: { key: "raw_hit:pd:EmailAddress", name: "email pattern" },
     evidence: {
       file_path: "src/main/java/com/acme/billing/data/CustomerRepository.java",
       start_line: 9,
       end_line: 9,
     },
-    expected: { status: "positive", labels: ["user_email"] },
+    expected: { status: "positive", labels: ["pd:EmailAddress"] },
     rationale:
       "Repository method parameter named email triggers the email heuristic on this line.",
   },
@@ -63,13 +63,13 @@ const rawHitEvalCaseList: EvalCase[] = [
     id: "raw-dotnet-connection-username",
     fixture: "dotnet-manifests-basic",
     layer: "raw-hits",
-    subject: { key: "raw_hit:username", name: "username pattern" },
+    subject: { key: "raw_hit:pd:Username", name: "username pattern" },
     evidence: {
       file_path: "src/Api/appsettings.json",
       start_line: 8,
       end_line: 8,
     },
-    expected: { status: "positive", labels: ["username"] },
+    expected: { status: "positive", labels: ["pd:Username"] },
     rationale:
       "Connection string Username token triggers the username heuristic on this line.",
   },
@@ -77,7 +77,7 @@ const rawHitEvalCaseList: EvalCase[] = [
     id: "raw-tf-address-not-profile",
     fixture: "terraform-basic",
     layer: "raw-hits",
-    subject: { key: "raw_hit:address", name: "address pattern" },
+    subject: { key: "raw_hit:pd:PhysicalAddress", name: "address pattern" },
     evidence: { file_path: "main.tf", start_line: 29, end_line: 29 },
     expected: { status: "negative", labels: [] },
     rationale:
@@ -87,7 +87,7 @@ const rawHitEvalCaseList: EvalCase[] = [
     id: "raw-ts-passport-auth-not-number",
     fixture: "typescript-basic",
     layer: "raw-hits",
-    subject: { key: "raw_hit:passport", name: "passport pattern" },
+    subject: { key: "raw_hit:pd:Passport", name: "passport pattern" },
     evidence: { file_path: "server.ts", start_line: 23, end_line: 23 },
     expected: { status: "negative", labels: [] },
     rationale:
@@ -97,7 +97,7 @@ const rawHitEvalCaseList: EvalCase[] = [
     id: "raw-tf-bind-address-not-profile",
     fixture: "terraform-basic",
     layer: "raw-hits",
-    subject: { key: "raw_hit:address", name: "address pattern" },
+    subject: { key: "raw_hit:pd:PhysicalAddress", name: "address pattern" },
     evidence: { file_path: "main.tf", start_line: 36, end_line: 36 },
     expected: { status: "negative", labels: [] },
     rationale:
@@ -107,7 +107,7 @@ const rawHitEvalCaseList: EvalCase[] = [
     id: "raw-ts-passport-strategy-not-number",
     fixture: "typescript-basic",
     layer: "raw-hits",
-    subject: { key: "raw_hit:passport", name: "passport pattern" },
+    subject: { key: "raw_hit:pd:Passport", name: "passport pattern" },
     evidence: { file_path: "server.ts", start_line: 31, end_line: 31 },
     expected: { status: "negative", labels: [] },
     rationale:
@@ -117,7 +117,7 @@ const rawHitEvalCaseList: EvalCase[] = [
     id: "raw-py-no-email",
     fixture: "python-basic",
     layer: "raw-hits",
-    subject: { key: "raw_hit:email", name: "email pattern" },
+    subject: { key: "raw_hit:pd:EmailAddress", name: "email pattern" },
     evidence: { file_path: "app.py", start_line: 11, end_line: 11 },
     expected: { status: "negative", labels: [] },
     rationale:

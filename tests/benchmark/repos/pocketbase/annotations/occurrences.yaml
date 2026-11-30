@@ -2,7 +2,7 @@ annotations:
   - id: pocketbase-email-field-type-signal
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: email
     evidence:
       file_path: core/field_email.go
@@ -11,7 +11,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - email_address
+        - pd:EmailAddress
     rationale: EmailField is declared for storing a single email string address on auth records.
     provenance:
       proposed_by: composer-2.5-swarm
@@ -22,7 +22,7 @@ annotations:
   - id: pocketbase-field-name-email-signal
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: FieldNameEmail
     evidence:
       file_path: core/field.go
@@ -31,7 +31,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - email_address
+        - pd:EmailAddress
     rationale: FieldNameEmail names the canonical auth collection email column used across record and token code.
     provenance:
       proposed_by: composer-2.5-swarm
@@ -42,7 +42,7 @@ annotations:
   - id: pocketbase-password-bcrypt-signal
     layer: occurrences
     subject:
-      key: occurrence:password_verifier
+      key: occurrence:dpx:PasswordVerifier
       name: password
     evidence:
       file_path: core/field_password.go
@@ -51,7 +51,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - password_verifier
+        - dpx:PasswordVerifier
         - legacy-key:pii:password_verifier
     rationale: PasswordField documents bcrypt hashed strings for the auth collection password system field.
     provenance:
@@ -63,7 +63,7 @@ annotations:
   - id: pocketbase-jwt-auth-token-signal
     layer: occurrences
     subject:
-      key: occurrence:access_token
+      key: occurrence:dpx:AccessToken
       name: auth
     evidence:
       file_path: core/record_tokens.go
@@ -72,7 +72,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - access_token
+        - dpx:AccessToken
         - legacy-key:pii:access_token
     rationale: TokenTypeAuth labels the JWT bearer tokens returned by NewAuthToken.
     provenance:
@@ -84,7 +84,7 @@ annotations:
   - id: pocketbase-record-id-signal
     layer: occurrences
     subject:
-      key: occurrence:user_identifier
+      key: occurrence:pd:UID
       name: id
     evidence:
       file_path: core/db_model.go
@@ -93,7 +93,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - user_identifier
+        - pd:UID
         - legacy-key:pii:user_identifier
     rationale: BaseModel.Id is the primary key copied into TokenClaimId JWT claims.
     provenance:
@@ -105,7 +105,7 @@ annotations:
   - id: pocketbase-token-claim-email-signal
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: TokenClaimEmail
     evidence:
       file_path: core/record_tokens.go
@@ -114,7 +114,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - email_address
+        - pd:EmailAddress
     rationale: TokenClaimEmail names the JWT claim carrying the account email in verification and reset flows.
     provenance:
       proposed_by: composer-2.5-swarm
@@ -125,7 +125,7 @@ annotations:
   - id: pocketbase-token-key-signal
     layer: occurrences
     subject:
-      key: occurrence:credential_secret
+      key: occurrence:pd:SecretText
       name: tokenKey
     evidence:
       file_path: core/field.go
@@ -134,7 +134,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - credential_secret
+        - pd:SecretText
         - legacy-key:pii:credential_secret
     rationale: FieldNameTokenKey identifies the per-record secret mixed into JWT signing keys.
     provenance:
@@ -146,7 +146,7 @@ annotations:
   - id: pocketbase-verified-not-email-signal
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: verified
     evidence:
       file_path: core/record_model_auth.go
@@ -165,7 +165,7 @@ annotations:
   - id: pocketbase-email-field-pii-signal
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: email
     evidence:
       file_path: core/record_model_auth.go
@@ -174,7 +174,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - email_address
+        - pd:EmailAddress
     rationale: Record.Email returns the auth collection email field used as the account address.
     provenance:
       proposed_by: pii-signal-backport
@@ -185,7 +185,7 @@ annotations:
   - id: pocketbase-password-hash-pii-signal
     layer: occurrences
     subject:
-      key: occurrence:password_verifier
+      key: occurrence:dpx:PasswordVerifier
       name: password
     evidence:
       file_path: core/field_password.go
@@ -194,7 +194,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - password_verifier
+        - dpx:PasswordVerifier
         - legacy-key:pii:password_verifier
     rationale: PasswordFieldValue.Hash stores the bcrypt verifier persisted to the database.
     provenance:
@@ -206,7 +206,7 @@ annotations:
   - id: pocketbase-token-key-pii-signal
     layer: occurrences
     subject:
-      key: occurrence:credential_secret
+      key: occurrence:pd:SecretText
       name: tokenKey
     evidence:
       file_path: core/record_model_auth.go
@@ -215,7 +215,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - credential_secret
+        - pd:SecretText
         - legacy-key:pii:credential_secret
     rationale: TokenKey is combined with collection token secrets to sign JWT auth tokens.
     provenance:
@@ -227,7 +227,7 @@ annotations:
   - id: pocketbase-jwt-auth-token-pii-signal
     layer: occurrences
     subject:
-      key: occurrence:access_token
+      key: occurrence:dpx:AccessToken
       name: auth_token
     evidence:
       file_path: core/record_tokens.go
@@ -236,7 +236,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - access_token
+        - dpx:AccessToken
         - legacy-key:pii:access_token
     rationale: NewAuthToken returns a signed JWT bearer credential for authenticated API access.
     provenance:
@@ -248,7 +248,7 @@ annotations:
   - id: pocketbase-token-claim-new-email-pii-signal
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: TokenClaimNewEmail
     evidence:
       file_path: core/record_tokens.go
@@ -257,7 +257,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - email_address
+        - pd:EmailAddress
     rationale: TokenClaimNewEmail carries the requested replacement email in email-change tokens.
     provenance:
       proposed_by: pii-signal-backport
@@ -268,7 +268,7 @@ annotations:
   - id: pocketbase-auth-token-secret-pii-signal
     layer: occurrences
     subject:
-      key: occurrence:credential_secret
+      key: occurrence:pd:SecretText
       name: Secret
     evidence:
       file_path: core/collection_model_auth_options.go
@@ -277,7 +277,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - credential_secret
+        - pd:SecretText
         - legacy-key:pii:credential_secret
     rationale: AuthToken.Secret is a random signing key combined with tokenKey to mint JWT credentials.
     provenance:
@@ -289,7 +289,7 @@ annotations:
   - id: pocketbase-external-provider-id-pii-signal
     layer: occurrences
     subject:
-      key: occurrence:user_identifier
+      key: occurrence:pd:UID
       name: providerId
     evidence:
       file_path: core/external_auth_model.go
@@ -298,7 +298,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - user_identifier
+        - pd:UID
         - legacy-key:pii:user_identifier
     rationale: ProviderId stores the external OAuth provider's subject identifier for the linked account.
     provenance:
@@ -310,7 +310,7 @@ annotations:
   - id: pocketbase-plain-password-transient-pii-signal
     layer: occurrences
     subject:
-      key: occurrence:credential_secret
+      key: occurrence:pd:SecretText
       name: Plain
     evidence:
       file_path: core/field_password.go
@@ -319,7 +319,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - credential_secret
+        - pd:SecretText
         - legacy-key:pii:credential_secret
     rationale: PasswordFieldValue.Plain holds the supplied password before bcrypt hashing on write.
     provenance:
@@ -331,7 +331,7 @@ annotations:
   - id: pocketbase-set-password-pii-signal
     layer: occurrences
     subject:
-      key: occurrence:credential_secret
+      key: occurrence:pd:SecretText
       name: password
     evidence:
       file_path: core/record_model_auth.go
@@ -340,7 +340,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - credential_secret
+        - pd:SecretText
         - legacy-key:pii:credential_secret
     rationale: SetPassword writes a plaintext password onto the auth record before hashing.
     provenance:
@@ -352,7 +352,7 @@ annotations:
   - id: pocketbase-smtp-username-pii-signal
     layer: occurrences
     subject:
-      key: occurrence:user_identifier
+      key: occurrence:pd:UID
       name: Username
     evidence:
       file_path: core/settings_model.go
@@ -361,7 +361,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - user_identifier
+        - pd:UID
         - legacy-key:pii:user_identifier
     rationale: SMTP Username is the mailbox/login used to send mail from the app.
     provenance:
@@ -373,7 +373,7 @@ annotations:
   - id: pocketbase-smtp-password-pii-signal
     layer: occurrences
     subject:
-      key: occurrence:credential_secret
+      key: occurrence:pd:SecretText
       name: Password
     evidence:
       file_path: core/settings_model.go
@@ -382,7 +382,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - credential_secret
+        - pd:SecretText
         - legacy-key:pii:credential_secret
     rationale: SMTP Password is the mail-server credential used to send mail.
     provenance:

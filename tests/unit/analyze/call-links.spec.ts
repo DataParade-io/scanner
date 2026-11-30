@@ -121,7 +121,7 @@ describe("cross-file call links in the inventory", () => {
 
   const groupOf = (files: FileInfo[], path: string, line: number): string | undefined =>
     buildPersonalDataInventoryFromIngest(files, []).hits.find(
-      (hit) => hit.id === "email" && hit.evidence.filePath === path && hit.evidence.endLine === line,
+      (hit) => hit.id === "pd:EmailAddress" && hit.evidence.filePath === path && hit.evidence.endLine === line,
     )?.group;
 
   it("joins an argument to the parameter of a uniquely named function in another file", () => {
@@ -129,8 +129,8 @@ describe("cross-file call links in the inventory", () => {
       file("lib/mail.js", "javascript", ["function dispatch(email, api) {}"]),
       file("app/a.js", "javascript", ["const memberEmail = load();", "dispatch(memberEmail, api);"]),
     ];
-    expect(groupOf(files, "lib/mail.js", 1)).toBe("email:member");
-    expect(groupOf(files, "app/a.js", 2)).toBe("email:member");
+    expect(groupOf(files, "lib/mail.js", 1)).toBe("pd:EmailAddress:member");
+    expect(groupOf(files, "app/a.js", 2)).toBe("pd:EmailAddress:member");
   });
 
   it("skips ambiguous callee names", () => {

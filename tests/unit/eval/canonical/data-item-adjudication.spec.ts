@@ -13,7 +13,7 @@ function dataItemRecord(
     layer: "data_items",
     subject: { key: "data_item:id", name: "id" },
     evidence: { file_path: "app/models/user.rb", start_line: 10, end_line: 10 },
-    expected: { status: "positive", labels: ["user_identifier"] },
+    expected: { status: "positive", labels: ["pd:UID"] },
     rationale: "Primary key column",
     provenance: {
       proposed_by: "test",
@@ -38,7 +38,7 @@ describe("data-item adjudication", () => {
     const record = dataItemRecord({
       id: "tier-a",
       subject: { key: "data_item:first_name", name: "firstName" },
-      expected: { status: "positive", labels: ["person_name"] },
+      expected: { status: "positive", labels: ["pd:Name"] },
     });
     const classified = classifyDataItemRow(record, "verified");
     const entry = adjudicateDataItemRow({
@@ -49,7 +49,7 @@ describe("data-item adjudication", () => {
       contextSpan: "class User { private String firstName; }",
     });
     expect(entry.disposition).toBe("accept");
-    expect(entry.conceptLeaf).toBe("first_name");
+    expect(entry.conceptLeaf).toBe("dpx:FirstName");
     expect(entry.confidence).toBe("high");
   });
 
@@ -57,7 +57,7 @@ describe("data-item adjudication", () => {
     const record = dataItemRecord({
       id: "verifier",
       subject: { key: "data_item:password", name: "password" },
-      expected: { status: "positive", labels: ["password_verifier"] },
+      expected: { status: "positive", labels: ["dpx:PasswordVerifier"] },
     });
     const classified = classifyDataItemRow(record, "verified");
     const entry = adjudicateDataItemRow({
@@ -111,7 +111,7 @@ describe("data-item adjudication", () => {
     const record = dataItemRecord({
       id: "mislabeled-address",
       subject: { key: "data_item:address", name: "address" },
-      expected: { status: "positive", labels: ["email_address"] },
+      expected: { status: "positive", labels: ["pd:EmailAddress"] },
     });
     const classified = classifyDataItemRow(record, "verified");
     expect(classified.bucket).toBe("tier_b_label_guided");
@@ -123,7 +123,7 @@ describe("data-item adjudication", () => {
       contextSpan: "@Column private String address;",
     });
     expect(entry.disposition).toBe("accept");
-    expect(entry.conceptLeaf).toBe("email_address");
+    expect(entry.conceptLeaf).toBe("pd:EmailAddress");
     expect(entry.labelCorrection).toBeUndefined();
   });
 
@@ -131,7 +131,7 @@ describe("data-item adjudication", () => {
     const record = dataItemRecord({
       id: "person-name-first",
       subject: { key: "data_item:first_name", name: "firstName" },
-      expected: { status: "positive", labels: ["person_name"] },
+      expected: { status: "positive", labels: ["pd:Name"] },
     });
     const classified = classifyDataItemRow(record, "verified");
     const entry = adjudicateDataItemRow({
@@ -142,7 +142,7 @@ describe("data-item adjudication", () => {
       contextSpan: "private String firstName;",
     });
     expect(entry.disposition).toBe("accept");
-    expect(entry.labelCorrection?.after).toEqual(["first_name"]);
+    expect(entry.labelCorrection?.after).toEqual(["dpx:FirstName"]);
   });
 
   it("assertAcceptCeiling throws when accepts exceed limit", () => {

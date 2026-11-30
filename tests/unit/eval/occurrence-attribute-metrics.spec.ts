@@ -18,9 +18,9 @@ function occurrenceCase(id: string, line: number, attributes?: OccurrenceAttribu
     id,
     fixture: FIXTURE,
     layer: "occurrences",
-    subject: { key: "occurrence:email", name: "email" },
+    subject: { key: "occurrence:pd:EmailAddress", name: "email" },
     evidence: { file_path: FILE, start_line: line, end_line: line },
-    expected: { status: "positive", labels: ["email"] },
+    expected: { status: "positive", labels: ["pd:EmailAddress"] },
     rationale: "synthetic occurrence",
     ...(attributes ? { occurrenceAttributes: attributes } : {}),
   };
@@ -28,8 +28,8 @@ function occurrenceCase(id: string, line: number, attributes?: OccurrenceAttribu
 
 function occurrenceFinding(line: number, attributes?: OccurrenceAttributeValues): LayerFinding {
   return {
-    key: "occurrence:email",
-    labels: ["email"],
+    key: "occurrence:pd:EmailAddress",
+    labels: ["pd:EmailAddress"],
     sourceFilePaths: [FILE],
     sourceLines: [{ file_path: FILE, start_line: line, end_line: line }],
     layer: "occurrences",
@@ -141,7 +141,7 @@ describe("evaluateCanonical occurrence attributes", () => {
 
   it("leaves other layers without attribute metrics", () => {
     const report = evaluateCanonical(
-      [{ ...occurrenceCase("d1", 2), layer: "data-items", subject: { key: "data_item:email" } }],
+      [{ ...occurrenceCase("d1", 2), layer: "data-items", subject: { key: "data_item:pd:EmailAddress" } }],
       [scan([])],
     );
     expect(report.scores.occurrenceAttributes).toBeUndefined();
@@ -167,12 +167,12 @@ describe("mergeAttributeScores", () => {
 
 describe("concept-scoped precision", () => {
   function phoneFinding(line: number): LayerFinding {
-    return { ...occurrenceFinding(line), key: "occurrence:phone_number", labels: ["phone_number"] };
+    return { ...occurrenceFinding(line), key: "occurrence:pd:TelephoneNumber", labels: ["pd:TelephoneNumber"] };
   }
 
   it("counts only the listed concept's findings in a concept-scoped file", () => {
     const cases = [
-      { ...occurrenceCase("m1", 2), conceptScopes: [{ subjectKeys: ["occurrence:email"], files: [FILE] }] },
+      { ...occurrenceCase("m1", 2), conceptScopes: [{ subjectKeys: ["occurrence:pd:EmailAddress"], files: [FILE] }] },
     ];
     const report = evaluateCanonical(cases, [scan([occurrenceFinding(2), occurrenceFinding(7), phoneFinding(9)])]);
     // email findings on 2 (matched) and 7 (unmatched) count; the phone finding is outside the email closed world

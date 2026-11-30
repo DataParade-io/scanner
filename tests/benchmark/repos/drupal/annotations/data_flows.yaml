@@ -88,7 +88,7 @@ annotations:
       target_entity_id: drupal::drupal-session-database
       proposed_flow_type: api_call
       proposed_data_categories:
-        - session
+        - dpx:SessionToken
     flow_canonical:
       identity_key: flow:asset:database->asset:database
       disposition_candidate: intra_component_lineage
@@ -105,7 +105,7 @@ annotations:
           component_subtype: database
       flow_type: api_call
       data_categories:
-        - session
+        - dpx:SessionToken
   - id: drupal-finalizer-uid-to-session
     layer: data_flows
     subject:
@@ -274,8 +274,8 @@ annotations:
       source_entity_id: drupal::drupal-password-reset-api
       target_entity_id: drupal::drupal-password-reset-api
       proposed_data_categories:
-        - password
-        - email_address
+        - pd:Password
+        - pd:EmailAddress
     flow_canonical:
       identity_key: flow:asset:api->asset:api
       disposition_candidate: intra_component_lineage
@@ -291,8 +291,8 @@ annotations:
           endpoint_key: api
           component_subtype: api
       data_categories:
-        - password
-        - email_address
+        - pd:Password
+        - pd:EmailAddress
   - id: drupal-one-time-login-url-flow
     layer: data_flows
     subject:

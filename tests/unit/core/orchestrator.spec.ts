@@ -425,26 +425,26 @@ describe("core/pipeline/orchestrator - DP-P0-CLI-401", () => {
 
     const loginOccurrence = occurrences.find(
       (row) =>
-        row.id === "occurrence:email:src/auth/login.ts:13" &&
+        row.id === "occurrence:pd:EmailAddress:src/auth/login.ts:13" &&
         row.filePath === "src/auth/login.ts" &&
         row.startLine === 13,
     );
     expect(loginOccurrence).toEqual(
       expect.objectContaining({
-        id: "occurrence:email:src/auth/login.ts:13",
+        id: "occurrence:pd:EmailAddress:src/auth/login.ts:13",
         filePath: "src/auth/login.ts",
         startLine: 13,
         endLine: 13,
-        labels: ["user_email"],
+        labels: ["pd:EmailAddress"],
       }),
     );
 
-    const emailDataItem = dataItems.find((row) => row.id === "data_item:email");
-    expect(emailDataItem?.occurrenceIds).toContain("occurrence:email:src/auth/login.ts:13");
+    const emailDataItem = dataItems.find((row) => row.id === "data_item:pd:EmailAddress");
+    expect(emailDataItem?.occurrenceIds).toContain("occurrence:pd:EmailAddress:src/auth/login.ts:13");
     expect(emailDataItem).toEqual(
       expect.objectContaining({
-        id: "data_item:email",
-        labels: ["user_email"],
+        id: "data_item:pd:EmailAddress",
+        labels: ["pd:EmailAddress"],
       }),
     );
   });
@@ -461,15 +461,15 @@ describe("core/pipeline/orchestrator - DP-P0-CLI-401", () => {
     const config = createDefaultScanConfiguration({ enableAiInference: false });
     const { occurrences, dataItems } = await scan(fixturesRoot, config);
 
-    const emailOccurrences = occurrences.filter((row) => row.id.startsWith("occurrence:email:"));
+    const emailOccurrences = occurrences.filter((row) => row.id.startsWith("occurrence:pd:EmailAddress:"));
     expect(emailOccurrences.length).toBe(2);
     expect(new Set(emailOccurrences.map((row) => row.id)).size).toBe(2);
 
-    const emailDataItem = dataItems.find((row) => row.id === "data_item:email");
+    const emailDataItem = dataItems.find((row) => row.id === "data_item:pd:EmailAddress");
     expect(emailDataItem).toEqual({
-      id: "data_item:email",
+      id: "data_item:pd:EmailAddress",
       occurrenceIds: emailOccurrences.map((row) => row.id).sort((a, b) => a.localeCompare(b)),
-      labels: ["user_email"],
+      labels: ["pd:EmailAddress"],
     });
   });
 

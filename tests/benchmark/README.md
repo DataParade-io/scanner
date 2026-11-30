@@ -1,6 +1,6 @@
 # Scanner evaluation benchmark corpus
 
-Imported from the public `dataparade-cli` snapshot (2026-08-31) so a CLI release sync cannot delete this gold. The canonical home is this repo (`DataParade-io/scanner`), not the GPL publish mirror.
+Imported from the public `dataparade-cli` snapshot (2026-08-31) so a CLI release sync cannot delete this gold. The canonical home is this repo (`DataParade-io/scanner`), not the public CLI mirror.
 
 Versioned ground-truth data for deterministic scanner evaluation. Labels are curated independently of scanner output. Headline denominators use `review_state: accepted`.
 
@@ -31,7 +31,7 @@ tests/benchmark/
 
 ## Current corpus packets
 
-Thirty-one pinned packets live under `repos/`: the original ten (gitea, saleor, keycloak, hyperswitch-vault, medusa-customer, posthog-user, yjdh-employee, vgs-django, easy-school, ory-kratos-password) plus 19 expansion repos (discourse, redmine, wordpress, magento, nopcommerce, orchard-core, spring-petclinic, pocketbase, ghost, directus, spree, strapi, flask-login, exposed, vapor, supabase-js, auth0-express, drupal, medusa), plus the held-out chatwoot (KDATAP-973b69) and calcom (KDATAP-b8e4a8) packets, which carry proposed email and phone_number occurrence gold only.
+Thirty-one pinned packets live under `repos/`: the original ten (gitea, saleor, keycloak, hyperswitch-vault, medusa-customer, posthog-user, yjdh-employee, vgs-django, easy-school, ory-kratos-password) plus 19 expansion repos (discourse, redmine, wordpress, magento, nopcommerce, orchard-core, spring-petclinic, pocketbase, ghost, directus, spree, strapi, flask-login, exposed, vapor, supabase-js, auth0-express, drupal, medusa), plus the held-out chatwoot (KDATAP-973b69) and calcom (KDATAP-b8e4a8) packets, which carry proposed `pd:EmailAddress` and `pd:TelephoneNumber` occurrence gold only.
 
 `vgs-django` and `easy-school` remain the starter packets for unit tests. License notes in those manifests are unchanged.
 
@@ -109,6 +109,34 @@ pnpm run benchmark:run --include-proposed vgs-django
 
 The corpus runner tags findings by layer (`scanRepoByManifestLayers`) so PII regex hits cannot pollute component precision. `pnpm run benchmark:run` compiles with `tsc` then executes `dist/tests/benchmark/run-benchmark.js`.
 
+## Third-party vendor labels (opt-in, diagnostic)
+
+`repos/<key>/annotations/third_parties.yaml` holds one record per vendor that the packet's in-scope code sends data to (DATAP-789, DATAP-895). Types and validation live in `third-party-labels.ts`. A record names the vendor by its components-layer identity key (`third_party:<vendor>`), so it adds no node type. It adds:
+
+- `data_categories`: what the code sends, from a closed list in `third-party-labels.ts`.
+- `subprocessor`: `yes`, `no` or `unknown`.
+- `route`: `sdk`, `raw_http` or `both`.
+- `provenance`: the manifest entry, the imports and every in-scope call site, by file and line.
+- `uncertain`: true where the labeller was not sure.
+
+The labels are closed-world over the manifest scope. A vendor SDK declared in a manifest but never imported or called anywhere in the clone has a record with `sends_data: false`; it is listed apart and not scored. Supply-chain facts (dependency counts, CVEs, maintainers) are not labelled.
+
+`benchmark:run` prints a vendor block for packets that have the file. `benchmark:third-parties` scores every such packet and, with `--write-report`, writes `reports/third-party-vendors.{json,md}`:
+
+```bash
+pnpm run benchmark:third-parties                    # all packets with labels, proposed labels included
+pnpm run benchmark:third-parties -- --accepted-only # headline: accepted labels only
+pnpm run benchmark:third-parties -- --check-only    # check cited files and lines against the clones, no scan
+```
+
+Scoring is per vendor:
+
+- **Recall:** a gold vendor counts only when the scanner reports it at a file the label cites.
+- **Vendor recall:** counts the vendor wherever the scanner reports it.
+- **Precision:** reported in-scope vendors that are gold, over all reported in-scope vendors.
+
+Each miss gets one cause: `no_sdk_mapping` (SDK route, not reported), `raw_http_missed` (raw HTTP route, not reported), or `provenance_wrong` (reported, but only at files the label does not cite).
+
 ## Four-layer scorecard vector (opt-in)
 
 `benchmark:scorecard` emits the headline evaluation vector: `occurrences`, `data-items`, `components`, and `data-flows`. Raw hits are included only as a diagnostic sidecar and never participate in headline gates. Corpus and fixture `data-actions` remain diagnostic-only — scored by `benchmark:run` / `eval:data-actions`, excluded from `scorecard-vector/3` headlines, and not part of the `diagnostic.raw-hits` sidecar.
@@ -178,7 +206,7 @@ Two lanes keep pull requests fast while still exercising the full pinned corpus 
 - `tests/unit/benchmark/baseline-artifact.spec.ts` — `baseline-artifact/1` schema + JSON↔MD round-trip
 - `tests/unit/benchmark/scorecard-vector.spec.ts` and `run-four-layer-scorecard.spec.ts` — `scorecard-vector/3`
 - `tests/unit/eval/canonical-computability.spec.ts` — per-metric computability states
-- `tests/unit/benchmark/ci-smoke-digests.spec.ts` — pinned corpus/taxonomy/concept-map/adapter digests under `tests/fixtures/baseline/pins/`
+- `tests/unit/benchmark/ci-smoke-digests.spec.ts` — pinned corpus/component-taxonomy/personal-data-taxonomy/adapter digests under `tests/fixtures/baseline/pins/`
 - `tests/unit/docs/evaluation-docs-contract.spec.ts` — evaluation prose aligned with layer constants and contract versions
 
 Corpus YAML for all 31 packets is still validated offline via `tests/unit/benchmark/corpus-gold.spec.ts` inside the regular `pnpm test` job. Lockfile drift is enforced by `pnpm install --frozen-lockfile` in CI (no separate lock digest pin).

@@ -49,7 +49,7 @@ Feature: Canonical evaluation representation
 
   # Source: KDATAP-95cfe1
   Scenario: Contradictory observed tokens require adjudication
-    Given a data item with contradictory observed tokens such as pii:email_address and clientID
+    Given a data item with contradictory observed tokens such as pii:pd:EmailAddress and clientID
     When the gold adapter normalizes the expectation
     Then the contradictory values are retained with validation state
     And the record requires adjudication rather than automatic acceptance

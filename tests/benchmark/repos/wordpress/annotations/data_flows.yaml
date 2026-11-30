@@ -28,7 +28,7 @@ annotations:
       target_entity_id: wordpress::wordpress-auth-cookie-service
       proposed_flow_type: database_query
       proposed_data_categories:
-        - password
+        - pd:Password
     flow_canonical:
       identity_key: flow:asset:auth_service->asset:auth_service
       disposition_candidate: intra_component_lineage
@@ -45,7 +45,7 @@ annotations:
           component_subtype: auth_service
       flow_type: database_query
       data_categories:
-        - password
+        - pd:Password
   - id: wordpress-password-to-hash
     layer: data_flows
     subject:
@@ -74,7 +74,7 @@ annotations:
       source_entity_id: wordpress::wordpress-wp-insert-user
       target_entity_id: wordpress::wordpress-wp-insert-user
       proposed_data_categories:
-        - password
+        - pd:Password
     flow_canonical:
       identity_key: flow:asset:service->asset:service
       disposition_candidate: intra_component_lineage
@@ -90,7 +90,7 @@ annotations:
           endpoint_key: service
           component_subtype: service
       data_categories:
-        - password
+        - pd:Password
   - id: wordpress-session-to-usermeta
     layer: data_flows
     subject:
@@ -139,7 +139,7 @@ annotations:
       source_entity_id: wordpress::wordpress-auth-cookie-service
       target_entity_id: wordpress::wordpress-auth-cookie-service
       proposed_data_categories:
-        - session
+        - dpx:SessionToken
     flow_canonical:
       identity_key: flow:asset:auth_service->asset:auth_service
       disposition_candidate: intra_component_lineage
@@ -155,7 +155,7 @@ annotations:
           endpoint_key: auth_service
           component_subtype: auth_service
       data_categories:
-        - session
+        - dpx:SessionToken
   - id: wordpress-authenticate-check-password
     layer: data_flows
     subject:
@@ -184,7 +184,7 @@ annotations:
       source_entity_id: wordpress::wordpress-wp-check-password
       target_entity_id: wordpress::wordpress-wp-check-password
       proposed_data_categories:
-        - password
+        - pd:Password
     flow_canonical:
       identity_key: flow:asset:auth_service->asset:auth_service
       disposition_candidate: intra_component_lineage
@@ -200,7 +200,7 @@ annotations:
           endpoint_key: auth_service
           component_subtype: auth_service
       data_categories:
-        - password
+        - pd:Password
   - id: wordpress-insert-user-database
     layer: data_flows
     subject:
@@ -1089,7 +1089,7 @@ annotations:
       source_entity_id: wordpress::wordpress-wp-generate-password
       target_entity_id: wordpress::wordpress-wp-generate-password
       proposed_data_categories:
-        - password
+        - pd:Password
     flow_canonical:
       identity_key: flow:asset:auth_service->asset:auth_service
       disposition_candidate: intra_component_lineage
@@ -1105,7 +1105,7 @@ annotations:
           endpoint_key: auth_service
           component_subtype: auth_service
       data_categories:
-        - password
+        - pd:Password
   - id: wordpress-new-user-notification-email
     layer: data_flows
     subject:
@@ -1154,7 +1154,7 @@ annotations:
       source_entity_id: wordpress::wordpress-wp-hash-password
       target_entity_id: wordpress::wordpress-wp-hash-password
       proposed_data_categories:
-        - password
+        - pd:Password
     flow_canonical:
       identity_key: flow:asset:auth_service->asset:auth_service
       disposition_candidate: intra_component_lineage
@@ -1170,7 +1170,7 @@ annotations:
           endpoint_key: auth_service
           component_subtype: auth_service
       data_categories:
-        - password
+        - pd:Password
   - id: wordpress-check-password-flow
     layer: data_flows
     subject:
@@ -1199,7 +1199,7 @@ annotations:
       source_entity_id: wordpress::wordpress-wp-check-password
       target_entity_id: wordpress::wordpress-wp-check-password
       proposed_data_categories:
-        - password
+        - pd:Password
     flow_canonical:
       identity_key: flow:asset:auth_service->asset:auth_service
       disposition_candidate: intra_component_lineage
@@ -1215,7 +1215,7 @@ annotations:
           endpoint_key: auth_service
           component_subtype: auth_service
       data_categories:
-        - password
+        - pd:Password
   - id: wordpress-set-password-flow
     layer: data_flows
     subject:
@@ -1245,7 +1245,7 @@ annotations:
       target_entity_id: wordpress::wordpress-wp-set-password
       proposed_flow_type: database_query
       proposed_data_categories:
-        - password
+        - pd:Password
     flow_canonical:
       identity_key: flow:asset:auth_service->asset:auth_service
       disposition_candidate: intra_component_lineage
@@ -1262,7 +1262,7 @@ annotations:
           component_subtype: auth_service
       flow_type: database_query
       data_categories:
-        - password
+        - pd:Password
   - id: wordpress-authenticate-flow
     layer: data_flows
     subject:
@@ -1291,9 +1291,9 @@ annotations:
       source_entity_id: wordpress::wordpress-wp-authenticate
       target_entity_id: wordpress::wordpress-wp-authenticate
       proposed_data_categories:
-        - password
-        - email
-        - address
+        - pd:Password
+        - pd:EmailAddress
+        - pd:PhysicalAddress
     flow_canonical:
       identity_key: flow:asset:auth_service->asset:auth_service
       disposition_candidate: intra_component_lineage
@@ -1309,9 +1309,9 @@ annotations:
           endpoint_key: auth_service
           component_subtype: auth_service
       data_categories:
-        - password
-        - email
-        - address
+        - pd:Password
+        - pd:EmailAddress
+        - pd:PhysicalAddress
   - id: wordpress-app-password-auth-flow
     layer: data_flows
     subject:
@@ -1340,7 +1340,7 @@ annotations:
       source_entity_id: wordpress::wordpress-wp-authenticate-app-password
       target_entity_id: wordpress::wordpress-wp-authenticate-app-password
       proposed_data_categories:
-        - password
+        - pd:Password
     flow_canonical:
       identity_key: flow:asset:auth_service->asset:auth_service
       disposition_candidate: intra_component_lineage
@@ -1356,7 +1356,7 @@ annotations:
           endpoint_key: auth_service
           component_subtype: auth_service
       data_categories:
-        - password
+        - pd:Password
   - id: wordpress-validate-app-password-flow
     layer: data_flows
     subject:
@@ -1465,8 +1465,8 @@ annotations:
       source_entity_id: wordpress::wordpress-wp-create-user
       target_entity_id: wordpress::wordpress-wp-create-user
       proposed_data_categories:
-        - password
-        - email
+        - pd:Password
+        - pd:EmailAddress
     flow_canonical:
       identity_key: flow:asset:service->asset:service
       disposition_candidate: intra_component_lineage
@@ -1482,8 +1482,8 @@ annotations:
           endpoint_key: service
           component_subtype: service
       data_categories:
-        - password
-        - email
+        - pd:Password
+        - pd:EmailAddress
   - id: wordpress-insert-user-flow
     layer: data_flows
     subject:
@@ -1573,8 +1573,8 @@ annotations:
       source_entity_id: wordpress::wordpress-get-user-by
       target_entity_id: wordpress::wordpress-get-user-by
       proposed_data_categories:
-        - email
-        - address
+        - pd:EmailAddress
+        - pd:PhysicalAddress
     flow_canonical:
       identity_key: flow:asset:service->asset:service
       disposition_candidate: intra_component_lineage
@@ -1590,8 +1590,8 @@ annotations:
           endpoint_key: service
           component_subtype: service
       data_categories:
-        - email
-        - address
+        - pd:EmailAddress
+        - pd:PhysicalAddress
   - id: wordpress-username-exists-flow
     layer: data_flows
     subject:
@@ -1680,7 +1680,7 @@ annotations:
       source_entity_id: wordpress::wordpress-check-password-reset-key
       target_entity_id: wordpress::wordpress-check-password-reset-key
       proposed_data_categories:
-        - password
+        - pd:Password
     flow_canonical:
       identity_key: flow:asset:auth_service->asset:auth_service
       disposition_candidate: intra_component_lineage
@@ -1696,7 +1696,7 @@ annotations:
           endpoint_key: auth_service
           component_subtype: auth_service
       data_categories:
-        - password
+        - pd:Password
   - id: wordpress-session-token-read-flow
     layer: data_flows
     subject:

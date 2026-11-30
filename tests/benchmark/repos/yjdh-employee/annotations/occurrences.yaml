@@ -2,7 +2,7 @@ annotations:
   - id: yjdh-employee-id-pii-signal
     layer: occurrences
     subject:
-      key: occurrence:user_identifier
+      key: occurrence:pd:UID
       name: id
     evidence:
       file_path: backend/benefit/applications/api/v1/serializers/employee.py
@@ -11,7 +11,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - user_identifier
+        - pd:UID
         - legacy-key:pii:user_identifier
     rationale: Employee serializer exposes the employee record identifier
     provenance:
@@ -23,7 +23,7 @@ annotations:
   - id: yjdh-first-name-pii-signal
     layer: occurrences
     subject:
-      key: occurrence:person_name
+      key: occurrence:pd:Name
       name: first_name
     evidence:
       file_path: backend/benefit/applications/api/v1/serializers/employee.py
@@ -32,7 +32,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - person_name
+        - pd:Name
         - legacy-key:pii:person_name
     rationale: Employee first name
     provenance:
@@ -44,7 +44,7 @@ annotations:
   - id: yjdh-last-name-pii-signal
     layer: occurrences
     subject:
-      key: occurrence:person_name
+      key: occurrence:pd:Name
       name: last_name
     evidence:
       file_path: backend/benefit/applications/api/v1/serializers/employee.py
@@ -53,7 +53,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - person_name
+        - pd:Name
         - legacy-key:pii:person_name
     rationale: Employee last name
     provenance:
@@ -65,7 +65,7 @@ annotations:
   - id: yjdh-finnish-social-security-number-pii-signal
     layer: occurrences
     subject:
-      key: occurrence:national_identifier
+      key: occurrence:pd:OfficialID
       name: social_security_number
     evidence:
       file_path: backend/benefit/applications/api/v1/serializers/employee.py
@@ -74,7 +74,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - national_identifier
+        - pd:OfficialID
         - legacy-key:pii:national_identifier
     rationale: Explicit Finnish social-security-number field validated by the Finnish HETU library in this file
     provenance:
@@ -86,7 +86,7 @@ annotations:
   - id: yjdh-job-title-pii-signal
     layer: occurrences
     subject:
-      key: occurrence:employment_information
+      key: occurrence:pd:Professional
       name: job_title
     evidence:
       file_path: backend/benefit/applications/api/v1/serializers/employee.py
@@ -95,7 +95,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - employment_information
+        - pd:Professional
         - legacy-key:pii:employment_information
     rationale: Employee job title describes employment information
     provenance:
@@ -107,7 +107,7 @@ annotations:
   - id: yjdh-monthly-pay-pii-signal
     layer: occurrences
     subject:
-      key: occurrence:compensation
+      key: occurrence:pd:Salary
       name: monthly_pay
     evidence:
       file_path: backend/benefit/applications/api/v1/serializers/employee.py
@@ -116,7 +116,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - compensation
+        - pd:Salary
         - legacy-key:pii:compensation
     rationale: Employee monthly pay is compensation information
     provenance:
@@ -128,7 +128,7 @@ annotations:
   - id: yjdh-vacation-money-pii-signal
     layer: occurrences
     subject:
-      key: occurrence:compensation
+      key: occurrence:pd:Salary
       name: vacation_money
     evidence:
       file_path: backend/benefit/applications/api/v1/serializers/employee.py
@@ -137,7 +137,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - compensation
+        - pd:Salary
         - legacy-key:pii:compensation
     rationale: Vacation-money value is compensation information
     provenance:
@@ -149,7 +149,7 @@ annotations:
   - id: yjdh-other-expenses-pii-signal
     layer: occurrences
     subject:
-      key: occurrence:compensation
+      key: occurrence:pd:Salary
       name: other_expenses
     evidence:
       file_path: backend/benefit/applications/api/v1/serializers/employee.py
@@ -158,7 +158,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - compensation
+        - pd:Salary
         - legacy-key:pii:compensation
     rationale: Employee expense value is financial employment information
     provenance:
@@ -170,7 +170,7 @@ annotations:
   - id: yjdh-working-hours-pii-signal
     layer: occurrences
     subject:
-      key: occurrence:employment_information
+      key: occurrence:pd:Professional
       name: working_hours
     evidence:
       file_path: backend/benefit/applications/api/v1/serializers/employee.py
@@ -179,7 +179,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - employment_information
+        - pd:Professional
         - legacy-key:pii:employment_information
     rationale: Employee working-hours value describes employment conditions
     provenance:
@@ -191,7 +191,7 @@ annotations:
   - id: yjdh-residence-flag-pii-signal
     layer: occurrences
     subject:
-      key: occurrence:residence_information
+      key: occurrence:pd:Residency
       name: is_living_in_helsinki
     evidence:
       file_path: backend/benefit/applications/api/v1/serializers/employee.py
@@ -200,7 +200,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - residence_information
+        - pd:Residency
         - legacy-key:pii:residence_information
     rationale: Boolean explicitly indicates whether the employee resides in Helsinki
     provenance:
@@ -212,7 +212,7 @@ annotations:
   - id: yjdh-commission-amount-pii-signal
     layer: occurrences
     subject:
-      key: occurrence:compensation
+      key: occurrence:pd:Salary
       name: commission_amount
     evidence:
       file_path: backend/benefit/applications/api/v1/serializers/employee.py
@@ -221,7 +221,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - compensation
+        - pd:Salary
         - legacy-key:pii:compensation
     rationale: Employee commission amount is compensation information
     provenance:
@@ -233,7 +233,7 @@ annotations:
   - id: yjdh-birthday-pii-signal
     layer: occurrences
     subject:
-      key: occurrence:date_of_birth
+      key: occurrence:pd:BirthDate
       name: birthday
     evidence:
       file_path: backend/benefit/applications/api/v1/serializers/employee.py
@@ -242,7 +242,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - date_of_birth
+        - pd:BirthDate
     rationale: Employee birthday is directly exposed and marked read-only in the API serializer
     provenance:
       proposed_by: pii-signal-backport
@@ -253,7 +253,7 @@ annotations:
   - id: yjdh-ssn-validation-pii-signal
     layer: occurrences
     subject:
-      key: occurrence:national_identifier
+      key: occurrence:pd:OfficialID
       name: social_security_number
     evidence:
       file_path: backend/benefit/applications/api/v1/serializers/employee.py
@@ -262,7 +262,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - national_identifier
+        - pd:OfficialID
         - legacy-key:pii:national_identifier
     rationale: Dedicated validation confirms the field has Finnish social-security-number semantics
     provenance:
@@ -274,7 +274,7 @@ annotations:
   - id: yjdh-search-ssn-pii-signal
     layer: occurrences
     subject:
-      key: occurrence:national_identifier
+      key: occurrence:pd:OfficialID
       name: social_security_number
     evidence:
       file_path: backend/benefit/applications/api/v1/serializers/employee.py
@@ -283,7 +283,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - national_identifier
+        - pd:OfficialID
         - legacy-key:pii:national_identifier
     rationale: Search serializer exposes the same named national identifier
     provenance:
@@ -295,7 +295,7 @@ annotations:
   - id: yjdh-email-applications-admin-L115
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: company_contact_person_email
     evidence:
       file_path: backend/benefit/applications/admin.py
@@ -304,7 +304,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - email_address
+        - pd:EmailAddress
     rationale: Admin list_display column that shows Application.company_contact_person_email.
     provenance:
       proposed_by: claude-opus-5-5
@@ -317,7 +317,7 @@ annotations:
   - id: yjdh-email-applications-admin-L132
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: company_contact_person_email
     evidence:
       file_path: backend/benefit/applications/admin.py
@@ -326,7 +326,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - email_address
+        - pd:EmailAddress
     rationale: "Admin search_fields entry: looks applications up by the Application.company_contact_person_email column."
     provenance:
       proposed_by: claude-opus-5-5
@@ -339,7 +339,7 @@ annotations:
   - id: yjdh-email-applications-application_batch_views-L83
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: applications__company_contact_person_email
     evidence:
       file_path: backend/benefit/applications/api/v1/application_batch_views.py
@@ -348,7 +348,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - email_address
+        - pd:EmailAddress
     rationale: Batch search field that looks batches up by their applications' company_contact_person_email column.
     provenance:
       proposed_by: claude-opus-5-5
@@ -361,7 +361,7 @@ annotations:
   - id: yjdh-email-applications-application_views-L234
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: company_contact_person_email
     evidence:
       file_path: backend/benefit/applications/api/v1/application_views.py
@@ -370,7 +370,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - email_address
+        - pd:EmailAddress
     rationale: "Application API search_fields: lookup by the Application.company_contact_person_email column."
     provenance:
       proposed_by: claude-opus-5-5
@@ -383,7 +383,7 @@ annotations:
   - id: yjdh-email-applications-application-L204
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: company_contact_person_email
     evidence:
       file_path: backend/benefit/applications/api/v1/serializers/application.py
@@ -392,7 +392,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - email_address
+        - pd:EmailAddress
     rationale: Application serializer field list exposes and accepts company_contact_person_email (read from and written to the column).
     provenance:
       proposed_by: claude-opus-5-5
@@ -405,7 +405,7 @@ annotations:
   - id: yjdh-email-applications-application-L355
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: company_contact_person_email
     evidence:
       file_path: backend/benefit/applications/api/v1/serializers/application.py
@@ -414,7 +414,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - email_address
+        - pd:EmailAddress
     rationale: extra_kwargs key configuring the company_contact_person_email serializer field.
     provenance:
       proposed_by: claude-opus-5-5
@@ -427,7 +427,7 @@ annotations:
   - id: yjdh-email-applications-application-L356
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: help_text
     evidence:
       file_path: backend/benefit/applications/api/v1/serializers/application.py
@@ -436,7 +436,7 @@ annotations:
     expected:
       status: negative
       labels:
-        - email_address
+        - pd:EmailAddress
     rationale: Help text describing the field; prose, not an address.
     provenance:
       proposed_by: claude-opus-5-5
@@ -448,7 +448,7 @@ annotations:
   - id: yjdh-email-applications-application-L945
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: company_contact_person_email
     evidence:
       file_path: backend/benefit/applications/api/v1/serializers/application.py
@@ -457,7 +457,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - email_address
+        - pd:EmailAddress
     rationale: Names company_contact_person_email as a field required before submission; the validation reads that column's value.
     provenance:
       proposed_by: claude-opus-5-5
@@ -470,7 +470,7 @@ annotations:
   - id: yjdh-email-applications-batch-L59
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: expert_inspector_email
     evidence:
       file_path: backend/benefit/applications/api/v1/serializers/batch.py
@@ -479,7 +479,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - email_address
+        - pd:EmailAddress
     rationale: Batch serializer field list exposes and accepts ApplicationBatch.expert_inspector_email.
     provenance:
       proposed_by: claude-opus-5-5
@@ -492,7 +492,7 @@ annotations:
   - id: yjdh-email-applications-batch-L62
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: p2p_inspector_email
     evidence:
       file_path: backend/benefit/applications/api/v1/serializers/batch.py
@@ -501,7 +501,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - email_address
+        - pd:EmailAddress
     rationale: Batch serializer field list exposes and accepts ApplicationBatch.p2p_inspector_email.
     provenance:
       proposed_by: claude-opus-5-5
@@ -514,7 +514,7 @@ annotations:
   - id: yjdh-email-applications-batch-L89
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: expert_inspector_email
     evidence:
       file_path: backend/benefit/applications/api/v1/serializers/batch.py
@@ -523,7 +523,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - email_address
+        - pd:EmailAddress
     rationale: extra_kwargs key configuring the expert_inspector_email serializer field.
     provenance:
       proposed_by: claude-opus-5-5
@@ -536,7 +536,7 @@ annotations:
   - id: yjdh-email-applications-batch-L91
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: help_text
     evidence:
       file_path: backend/benefit/applications/api/v1/serializers/batch.py
@@ -545,7 +545,7 @@ annotations:
     expected:
       status: negative
       labels:
-        - email_address
+        - pd:EmailAddress
     rationale: Help text describing the field; prose, not an address.
     provenance:
       proposed_by: claude-opus-5-5
@@ -557,7 +557,7 @@ annotations:
   - id: yjdh-email-applications-employee-L22
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: email
     evidence:
       file_path: backend/benefit/applications/api/v1/serializers/employee.py
@@ -566,7 +566,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - email_address
+        - pd:EmailAddress
     rationale: Employee serializer field list exposes and accepts Employee.email.
     provenance:
       proposed_by: claude-opus-5-5
@@ -579,7 +579,7 @@ annotations:
   - id: yjdh-email-applications-check_and_notify_ending_benefits-L10
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: get_email_template_context
     evidence:
       file_path: backend/benefit/applications/management/commands/check_and_notify_ending_benefits.py
@@ -588,7 +588,7 @@ annotations:
     expected:
       status: negative
       labels:
-        - email_address
+        - pd:EmailAddress
     rationale: Imports a notification helper whose name mentions email; a function name, not an address.
     provenance:
       proposed_by: claude-opus-5-5
@@ -600,7 +600,7 @@ annotations:
   - id: yjdh-email-applications-check_and_notify_ending_benefits-L11
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: render_email_template
     evidence:
       file_path: backend/benefit/applications/management/commands/check_and_notify_ending_benefits.py
@@ -609,7 +609,7 @@ annotations:
     expected:
       status: negative
       labels:
-        - email_address
+        - pd:EmailAddress
     rationale: Imports a notification helper whose name mentions email; a function name, not an address.
     provenance:
       proposed_by: claude-opus-5-5
@@ -621,7 +621,7 @@ annotations:
   - id: yjdh-email-applications-check_and_notify_ending_benefits-L12
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: send_email_to_applicant
     evidence:
       file_path: backend/benefit/applications/management/commands/check_and_notify_ending_benefits.py
@@ -630,7 +630,7 @@ annotations:
     expected:
       status: negative
       labels:
-        - email_address
+        - pd:EmailAddress
     rationale: Imports a notification helper whose name mentions email; a function name, not an address.
     provenance:
       proposed_by: claude-opus-5-5
@@ -642,7 +642,7 @@ annotations:
   - id: yjdh-email-applications-check_and_notify_ending_benefits-L65
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: get_benefit_notice_email_notification_subject
     evidence:
       file_path: backend/benefit/applications/management/commands/check_and_notify_ending_benefits.py
@@ -651,7 +651,7 @@ annotations:
     expected:
       status: negative
       labels:
-        - email_address
+        - pd:EmailAddress
     rationale: Function declaration whose name mentions email (notification subject or template helper); not an address.
     provenance:
       proposed_by: claude-opus-5-5
@@ -663,7 +663,7 @@ annotations:
   - id: yjdh-email-applications-check_and_notify_ending_benefits-L70
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: mail
     evidence:
       file_path: backend/benefit/applications/management/commands/check_and_notify_ending_benefits.py
@@ -672,7 +672,7 @@ annotations:
     expected:
       status: negative
       labels:
-        - email_address
+        - pd:EmailAddress
     rationale: Docstring about sending a notification mail; prose, not an address.
     provenance:
       proposed_by: claude-opus-5-5
@@ -684,7 +684,7 @@ annotations:
   - id: yjdh-email-applications-check_and_notify_ending_benefits-L72
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: get_email_template_context
     evidence:
       file_path: backend/benefit/applications/management/commands/check_and_notify_ending_benefits.py
@@ -693,7 +693,7 @@ annotations:
     expected:
       status: negative
       labels:
-        - email_address
+        - pd:EmailAddress
     rationale: Builds the email template context (application number, company name, dates, language); no address in it.
     provenance:
       proposed_by: claude-opus-5-5
@@ -705,7 +705,7 @@ annotations:
   - id: yjdh-email-applications-check_and_notify_ending_benefits-L78
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: get_benefit_notice_email_notification_subject
     evidence:
       file_path: backend/benefit/applications/management/commands/check_and_notify_ending_benefits.py
@@ -714,7 +714,7 @@ annotations:
     expected:
       status: negative
       labels:
-        - email_address
+        - pd:EmailAddress
     rationale: Builds the email subject line; text, not an address.
     provenance:
       proposed_by: claude-opus-5-5
@@ -726,7 +726,7 @@ annotations:
   - id: yjdh-email-applications-check_and_notify_ending_benefits-L79
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: render_email_template
     evidence:
       file_path: backend/benefit/applications/management/commands/check_and_notify_ending_benefits.py
@@ -735,7 +735,7 @@ annotations:
     expected:
       status: negative
       labels:
-        - email_address
+        - pd:EmailAddress
     rationale: Renders an email template body; template name and context, not an address.
     provenance:
       proposed_by: claude-opus-5-5
@@ -747,7 +747,7 @@ annotations:
   - id: yjdh-email-applications-check_and_notify_ending_benefits-L80
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: render_email_template
     evidence:
       file_path: backend/benefit/applications/management/commands/check_and_notify_ending_benefits.py
@@ -756,7 +756,7 @@ annotations:
     expected:
       status: negative
       labels:
-        - email_address
+        - pd:EmailAddress
     rationale: Renders an email template body; template name and context, not an address.
     provenance:
       proposed_by: claude-opus-5-5
@@ -768,7 +768,7 @@ annotations:
   - id: yjdh-email-applications-check_and_notify_ending_benefits-L82
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: send_email_to_applicant
     evidence:
       file_path: backend/benefit/applications/management/commands/check_and_notify_ending_benefits.py
@@ -777,7 +777,7 @@ annotations:
     expected:
       status: negative
       labels:
-        - email_address
+        - pd:EmailAddress
     rationale: Call to a notification helper named for email; it passes the application object, the line holds no address.
     provenance:
       proposed_by: claude-opus-5-5
@@ -789,7 +789,7 @@ annotations:
   - id: yjdh-email-applications-check_drafts_to_delete-L10
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: get_email_template_context
     evidence:
       file_path: backend/benefit/applications/management/commands/check_drafts_to_delete.py
@@ -798,7 +798,7 @@ annotations:
     expected:
       status: negative
       labels:
-        - email_address
+        - pd:EmailAddress
     rationale: Imports a notification helper whose name mentions email; a function name, not an address.
     provenance:
       proposed_by: claude-opus-5-5
@@ -810,7 +810,7 @@ annotations:
   - id: yjdh-email-applications-check_drafts_to_delete-L11
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: render_email_template
     evidence:
       file_path: backend/benefit/applications/management/commands/check_drafts_to_delete.py
@@ -819,7 +819,7 @@ annotations:
     expected:
       status: negative
       labels:
-        - email_address
+        - pd:EmailAddress
     rationale: Imports a notification helper whose name mentions email; a function name, not an address.
     provenance:
       proposed_by: claude-opus-5-5
@@ -831,7 +831,7 @@ annotations:
   - id: yjdh-email-applications-check_drafts_to_delete-L12
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: send_email_to_applicant
     evidence:
       file_path: backend/benefit/applications/management/commands/check_drafts_to_delete.py
@@ -840,7 +840,7 @@ annotations:
     expected:
       status: negative
       labels:
-        - email_address
+        - pd:EmailAddress
     rationale: Imports a notification helper whose name mentions email; a function name, not an address.
     provenance:
       proposed_by: claude-opus-5-5
@@ -852,7 +852,7 @@ annotations:
   - id: yjdh-email-applications-check_drafts_to_delete-L74
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: get_draft_notice_email_notification_subject
     evidence:
       file_path: backend/benefit/applications/management/commands/check_drafts_to_delete.py
@@ -861,7 +861,7 @@ annotations:
     expected:
       status: negative
       labels:
-        - email_address
+        - pd:EmailAddress
     rationale: Function declaration whose name mentions email (notification subject or template helper); not an address.
     provenance:
       proposed_by: claude-opus-5-5
@@ -873,7 +873,7 @@ annotations:
   - id: yjdh-email-applications-check_drafts_to_delete-L79
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: mail
     evidence:
       file_path: backend/benefit/applications/management/commands/check_drafts_to_delete.py
@@ -882,7 +882,7 @@ annotations:
     expected:
       status: negative
       labels:
-        - email_address
+        - pd:EmailAddress
     rationale: Docstring about sending a notification mail; prose, not an address.
     provenance:
       proposed_by: claude-opus-5-5
@@ -894,7 +894,7 @@ annotations:
   - id: yjdh-email-applications-check_drafts_to_delete-L83
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: get_email_template_context
     evidence:
       file_path: backend/benefit/applications/management/commands/check_drafts_to_delete.py
@@ -903,7 +903,7 @@ annotations:
     expected:
       status: negative
       labels:
-        - email_address
+        - pd:EmailAddress
     rationale: Builds the email template context (application number, company name, dates, language); no address in it.
     provenance:
       proposed_by: claude-opus-5-5
@@ -915,7 +915,7 @@ annotations:
   - id: yjdh-email-applications-check_drafts_to_delete-L86
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: get_draft_notice_email_notification_subject
     evidence:
       file_path: backend/benefit/applications/management/commands/check_drafts_to_delete.py
@@ -924,7 +924,7 @@ annotations:
     expected:
       status: negative
       labels:
-        - email_address
+        - pd:EmailAddress
     rationale: Builds the email subject line; text, not an address.
     provenance:
       proposed_by: claude-opus-5-5
@@ -936,7 +936,7 @@ annotations:
   - id: yjdh-email-applications-check_drafts_to_delete-L87
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: render_email_template
     evidence:
       file_path: backend/benefit/applications/management/commands/check_drafts_to_delete.py
@@ -945,7 +945,7 @@ annotations:
     expected:
       status: negative
       labels:
-        - email_address
+        - pd:EmailAddress
     rationale: Renders an email template body; template name and context, not an address.
     provenance:
       proposed_by: claude-opus-5-5
@@ -957,7 +957,7 @@ annotations:
   - id: yjdh-email-applications-check_drafts_to_delete-L88
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: render_email_template
     evidence:
       file_path: backend/benefit/applications/management/commands/check_drafts_to_delete.py
@@ -966,7 +966,7 @@ annotations:
     expected:
       status: negative
       labels:
-        - email_address
+        - pd:EmailAddress
     rationale: Renders an email template body; template name and context, not an address.
     provenance:
       proposed_by: claude-opus-5-5
@@ -978,7 +978,7 @@ annotations:
   - id: yjdh-email-applications-check_drafts_to_delete-L90
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: send_email_to_applicant
     evidence:
       file_path: backend/benefit/applications/management/commands/check_drafts_to_delete.py
@@ -987,7 +987,7 @@ annotations:
     expected:
       status: negative
       labels:
-        - email_address
+        - pd:EmailAddress
     rationale: Call to a notification helper named for email; it passes the application object, the line holds no address.
     provenance:
       proposed_by: claude-opus-5-5
@@ -999,7 +999,7 @@ annotations:
   - id: yjdh-email-applications-request_payslip-L12
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: get_email_template_context
     evidence:
       file_path: backend/benefit/applications/management/commands/request_payslip.py
@@ -1008,7 +1008,7 @@ annotations:
     expected:
       status: negative
       labels:
-        - email_address
+        - pd:EmailAddress
     rationale: Imports a notification helper whose name mentions email; a function name, not an address.
     provenance:
       proposed_by: claude-opus-5-5
@@ -1020,7 +1020,7 @@ annotations:
   - id: yjdh-email-applications-request_payslip-L13
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: render_email_template
     evidence:
       file_path: backend/benefit/applications/management/commands/request_payslip.py
@@ -1029,7 +1029,7 @@ annotations:
     expected:
       status: negative
       labels:
-        - email_address
+        - pd:EmailAddress
     rationale: Imports a notification helper whose name mentions email; a function name, not an address.
     provenance:
       proposed_by: claude-opus-5-5
@@ -1041,7 +1041,7 @@ annotations:
   - id: yjdh-email-applications-request_payslip-L14
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: send_email_to_applicant
     evidence:
       file_path: backend/benefit/applications/management/commands/request_payslip.py
@@ -1050,7 +1050,7 @@ annotations:
     expected:
       status: negative
       labels:
-        - email_address
+        - pd:EmailAddress
     rationale: Imports a notification helper whose name mentions email; a function name, not an address.
     provenance:
       proposed_by: claude-opus-5-5
@@ -1062,7 +1062,7 @@ annotations:
   - id: yjdh-email-applications-request_payslip-L80
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: get_benefit_notice_email_notification_subject
     evidence:
       file_path: backend/benefit/applications/management/commands/request_payslip.py
@@ -1071,7 +1071,7 @@ annotations:
     expected:
       status: negative
       labels:
-        - email_address
+        - pd:EmailAddress
     rationale: Function declaration whose name mentions email (notification subject or template helper); not an address.
     provenance:
       proposed_by: claude-opus-5-5
@@ -1083,7 +1083,7 @@ annotations:
   - id: yjdh-email-applications-request_payslip-L87
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: mail
     evidence:
       file_path: backend/benefit/applications/management/commands/request_payslip.py
@@ -1092,7 +1092,7 @@ annotations:
     expected:
       status: negative
       labels:
-        - email_address
+        - pd:EmailAddress
     rationale: Docstring about sending a notification mail; prose, not an address.
     provenance:
       proposed_by: claude-opus-5-5
@@ -1104,7 +1104,7 @@ annotations:
   - id: yjdh-email-applications-request_payslip-L89
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: get_email_template_context
     evidence:
       file_path: backend/benefit/applications/management/commands/request_payslip.py
@@ -1113,7 +1113,7 @@ annotations:
     expected:
       status: negative
       labels:
-        - email_address
+        - pd:EmailAddress
     rationale: Builds the email template context (application number, company name, dates, language); no address in it.
     provenance:
       proposed_by: claude-opus-5-5
@@ -1125,7 +1125,7 @@ annotations:
   - id: yjdh-email-applications-request_payslip-L90
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: get_benefit_notice_email_notification_subject
     evidence:
       file_path: backend/benefit/applications/management/commands/request_payslip.py
@@ -1134,7 +1134,7 @@ annotations:
     expected:
       status: negative
       labels:
-        - email_address
+        - pd:EmailAddress
     rationale: Builds the email subject line; text, not an address.
     provenance:
       proposed_by: claude-opus-5-5
@@ -1146,7 +1146,7 @@ annotations:
   - id: yjdh-email-applications-request_payslip-L91
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: render_email_template
     evidence:
       file_path: backend/benefit/applications/management/commands/request_payslip.py
@@ -1155,7 +1155,7 @@ annotations:
     expected:
       status: negative
       labels:
-        - email_address
+        - pd:EmailAddress
     rationale: Renders an email template body; template name and context, not an address.
     provenance:
       proposed_by: claude-opus-5-5
@@ -1167,7 +1167,7 @@ annotations:
   - id: yjdh-email-applications-request_payslip-L92
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: render_email_template
     evidence:
       file_path: backend/benefit/applications/management/commands/request_payslip.py
@@ -1176,7 +1176,7 @@ annotations:
     expected:
       status: negative
       labels:
-        - email_address
+        - pd:EmailAddress
     rationale: Renders an email template body; template name and context, not an address.
     provenance:
       proposed_by: claude-opus-5-5
@@ -1188,7 +1188,7 @@ annotations:
   - id: yjdh-email-applications-request_payslip-L94
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: send_email_to_applicant
     evidence:
       file_path: backend/benefit/applications/management/commands/request_payslip.py
@@ -1197,7 +1197,7 @@ annotations:
     expected:
       status: negative
       labels:
-        - email_address
+        - pd:EmailAddress
     rationale: Call to a notification helper named for email; it passes the application object, the line holds no address.
     provenance:
       proposed_by: claude-opus-5-5
@@ -1209,7 +1209,7 @@ annotations:
   - id: yjdh-email-applications-models-L449
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: company_contact_person_email
     evidence:
       file_path: backend/benefit/applications/models.py
@@ -1218,7 +1218,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - email_address
+        - pd:EmailAddress
     rationale: "Model column definition: the stored Application.company_contact_person_email, the applicant company's contact person address used for notifications."
     provenance:
       proposed_by: claude-opus-5-5
@@ -1235,7 +1235,7 @@ annotations:
   - id: yjdh-email-applications-models-L450
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: verbose_name
     evidence:
       file_path: backend/benefit/applications/models.py
@@ -1244,7 +1244,7 @@ annotations:
     expected:
       status: negative
       labels:
-        - email_address
+        - pd:EmailAddress
     rationale: Field options and verbose label of the column defined on the line above; a label, not an address.
     provenance:
       proposed_by: claude-opus-5-5
@@ -1256,7 +1256,7 @@ annotations:
   - id: yjdh-email-applications-models-L860
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: p2p_inspector_email
     evidence:
       file_path: backend/benefit/applications/models.py
@@ -1265,7 +1265,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - email_address
+        - pd:EmailAddress
     rationale: "Model column definition: the stored ApplicationBatch.p2p_inspector_email of the City P2P inspector."
     provenance:
       proposed_by: claude-opus-5-5
@@ -1282,7 +1282,7 @@ annotations:
   - id: yjdh-email-applications-models-L861
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: verbose_name
     evidence:
       file_path: backend/benefit/applications/models.py
@@ -1291,7 +1291,7 @@ annotations:
     expected:
       status: negative
       labels:
-        - email_address
+        - pd:EmailAddress
     rationale: Field options and verbose label of the column defined on the line above; a label, not an address.
     provenance:
       proposed_by: claude-opus-5-5
@@ -1303,7 +1303,7 @@ annotations:
   - id: yjdh-email-applications-models-L870
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: expert_inspector_email
     evidence:
       file_path: backend/benefit/applications/models.py
@@ -1312,7 +1312,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - email_address
+        - pd:EmailAddress
     rationale: "Model column definition: the stored ApplicationBatch.expert_inspector_email of the City expert inspector (handler for Talpa)."
     provenance:
       proposed_by: claude-opus-5-5
@@ -1329,7 +1329,7 @@ annotations:
   - id: yjdh-email-applications-models-L871
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: verbose_name
     evidence:
       file_path: backend/benefit/applications/models.py
@@ -1338,7 +1338,7 @@ annotations:
     expected:
       status: negative
       labels:
-        - email_address
+        - pd:EmailAddress
     rationale: Field options and verbose label of the column defined on the line above; a label, not an address.
     provenance:
       proposed_by: claude-opus-5-5
@@ -1350,7 +1350,7 @@ annotations:
   - id: yjdh-email-applications-models-L936
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: p2p_inspector_email
     evidence:
       file_path: backend/benefit/applications/models.py
@@ -1359,7 +1359,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - email_address
+        - pd:EmailAddress
     rationale: Reads self.p2p_inspector_email as a field required to complete a P2P-accepted batch.
     provenance:
       proposed_by: claude-opus-5-5
@@ -1376,7 +1376,7 @@ annotations:
   - id: yjdh-email-applications-models-L979
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: p2p_inspector_email
     evidence:
       file_path: backend/benefit/applications/models.py
@@ -1385,7 +1385,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - email_address
+        - pd:EmailAddress
     rationale: Writes self.p2p_inspector_email from the p2p_settings AhjoSetting; the line names the stored column as its write target, so it is that column's item.
     provenance:
       proposed_by: claude-opus-5-5
@@ -1402,7 +1402,7 @@ annotations:
   - id: yjdh-email-applications-models-L1106
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: email
     evidence:
       file_path: backend/benefit/applications/models.py
@@ -1411,7 +1411,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - email_address
+        - pd:EmailAddress
     rationale: "Model column definition: the stored Employee.email of the employee the benefit application is for."
     provenance:
       proposed_by: claude-opus-5-5
@@ -1428,7 +1428,7 @@ annotations:
   - id: yjdh-email-applications-models-L1177
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: email
     evidence:
       file_path: backend/benefit/applications/models.py
@@ -1437,7 +1437,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - email_address
+        - pd:EmailAddress
     rationale: Employee __str__ reads self.email (Employee.email).
     provenance:
       proposed_by: claude-opus-5-5
@@ -1454,7 +1454,7 @@ annotations:
   - id: yjdh-email-applications-ahjo_payload-L263
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: sender_initiator
     evidence:
       file_path: backend/benefit/applications/services/ahjo_payload.py
@@ -1463,7 +1463,7 @@ annotations:
     expected:
       status: negative
       labels:
-        - email_address
+        - pd:EmailAddress
     rationale: Ahjo agent role name; not an address.
     provenance:
       proposed_by: claude-opus-5-5
@@ -1475,7 +1475,7 @@ annotations:
   - id: yjdh-email-applications-ahjo_payload-L269
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: company_contact_person_email
     evidence:
       file_path: backend/benefit/applications/services/ahjo_payload.py
@@ -1484,7 +1484,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - email_address
+        - pd:EmailAddress
     rationale: Ahjo case payload Email of the sender_initiator agent reads application.company_contact_person_email; a payload key carries its source's item.
     provenance:
       proposed_by: claude-opus-5-5
@@ -1501,7 +1501,7 @@ annotations:
   - id: yjdh-email-applications-application_alteration_csv_report-L53
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: email
     evidence:
       file_path: backend/benefit/applications/services/application_alteration_csv_report.py
@@ -1510,7 +1510,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - email_address
+        - pd:EmailAddress
     rationale: Local email reads settings.DEFAULT_SYSTEM_EMAIL, the service's configured contact address.
     provenance:
       proposed_by: claude-opus-5-5
@@ -1527,7 +1527,7 @@ annotations:
   - id: yjdh-email-applications-application_alteration_csv_report-L55
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: email
     evidence:
       file_path: backend/benefit/applications/services/application_alteration_csv_report.py
@@ -1536,7 +1536,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - email_address
+        - pd:EmailAddress
     rationale: Writes the configured DEFAULT_SYSTEM_EMAIL (local email) into the recovery invoice 'Lisätietoja antaa' column next to the handler's name.
     provenance:
       proposed_by: claude-opus-5-5
@@ -1553,7 +1553,7 @@ annotations:
   - id: yjdh-email-applications-application_alteration_csv_report-L65
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: company_contact_person_email
     evidence:
       file_path: backend/benefit/applications/services/application_alteration_csv_report.py
@@ -1562,7 +1562,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - email_address
+        - pd:EmailAddress
     rationale: Reads application.company_contact_person_email into the billing contact person column of the recovery CSV.
     provenance:
       proposed_by: claude-opus-5-5
@@ -1579,7 +1579,7 @@ annotations:
   - id: yjdh-email-applications-applications_csv_report-L234
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: company_contact_person_email
     evidence:
       file_path: backend/benefit/applications/services/applications_csv_report.py
@@ -1588,7 +1588,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - email_address
+        - pd:EmailAddress
     rationale: CSV column source selecting Application.company_contact_person_email by name.
     provenance:
       proposed_by: claude-opus-5-5
@@ -1601,7 +1601,7 @@ annotations:
   - id: yjdh-email-applications-applications_csv_report-L266
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: email
     evidence:
       file_path: backend/benefit/applications/services/applications_csv_report.py
@@ -1610,7 +1610,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - email_address
+        - pd:EmailAddress
     rationale: CSV column source selecting Employee.email by dotted name.
     provenance:
       proposed_by: claude-opus-5-5
@@ -1623,7 +1623,7 @@ annotations:
   - id: yjdh-email-applications-applications_csv_report-L333
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: p2p_inspector_email
     evidence:
       file_path: backend/benefit/applications/services/applications_csv_report.py
@@ -1632,7 +1632,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - email_address
+        - pd:EmailAddress
     rationale: CSV column source selecting ApplicationBatch.p2p_inspector_email by dotted name.
     provenance:
       proposed_by: claude-opus-5-5
@@ -1645,7 +1645,7 @@ annotations:
   - id: yjdh-email-applications-clone_application-L66
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: company_contact_person_email
     evidence:
       file_path: backend/benefit/applications/services/clone_application.py
@@ -1654,7 +1654,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - email_address
+        - pd:EmailAddress
     rationale: "Clone writes the base application's company_contact_person_email into the new Application row's same column: rows copied within one column are the same item."
     provenance:
       proposed_by: claude-opus-5-5
@@ -1671,7 +1671,7 @@ annotations:
   - id: yjdh-email-applications-talpa_csv_service-L73
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: p2p_inspector_email
     evidence:
       file_path: backend/benefit/applications/services/talpa_csv_service.py
@@ -1680,7 +1680,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - email_address
+        - pd:EmailAddress
     rationale: Talpa CSV column source selecting ApplicationBatch.p2p_inspector_email by dotted name.
     provenance:
       proposed_by: claude-opus-5-5
@@ -1693,7 +1693,7 @@ annotations:
   - id: yjdh-email-applications-application_handler-L94
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: Email
     evidence:
       file_path: backend/benefit/applications/templates/application_handler.html
@@ -1702,7 +1702,7 @@ annotations:
     expected:
       status: negative
       labels:
-        - email_address
+        - pd:EmailAddress
     rationale: Translated field label; not an address.
     provenance:
       proposed_by: claude-opus-5-5
@@ -1714,7 +1714,7 @@ annotations:
   - id: yjdh-email-applications-application_handler-L95
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: company_contact_person_email
     evidence:
       file_path: backend/benefit/applications/templates/application_handler.html
@@ -1723,7 +1723,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - email_address
+        - pd:EmailAddress
     rationale: Handler PDF template renders application.company_contact_person_email.
     provenance:
       proposed_by: claude-opus-5-5
@@ -1740,7 +1740,7 @@ annotations:
   - id: yjdh-email-applications-application_handler-L377
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: p2p_inspector_email
     evidence:
       file_path: backend/benefit/applications/templates/application_handler.html
@@ -1749,7 +1749,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - email_address
+        - pd:EmailAddress
     rationale: Handler PDF template renders batch.p2p_inspector_email.
     provenance:
       proposed_by: claude-opus-5-5
@@ -1766,7 +1766,7 @@ annotations:
   - id: yjdh-email-applications-application-L90
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: Email
     evidence:
       file_path: backend/benefit/applications/templates/application.html
@@ -1775,7 +1775,7 @@ annotations:
     expected:
       status: negative
       labels:
-        - email_address
+        - pd:EmailAddress
     rationale: Translated field label; not an address.
     provenance:
       proposed_by: claude-opus-5-5
@@ -1787,7 +1787,7 @@ annotations:
   - id: yjdh-email-applications-application-L91
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: company_contact_person_email
     evidence:
       file_path: backend/benefit/applications/templates/application.html
@@ -1796,7 +1796,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - email_address
+        - pd:EmailAddress
     rationale: Application PDF template renders application.company_contact_person_email.
     provenance:
       proposed_by: claude-opus-5-5
@@ -1813,7 +1813,7 @@ annotations:
   - id: yjdh-email-calculator-admin-L72
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: application__company_contact_person_email
     evidence:
       file_path: backend/benefit/calculator/admin.py
@@ -1822,7 +1822,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - email_address
+        - pd:EmailAddress
     rationale: "Calculation admin search field: lookup by the application's company_contact_person_email column."
     provenance:
       proposed_by: claude-opus-5-5
@@ -1835,7 +1835,7 @@ annotations:
   - id: yjdh-email-helsinkibenefit-settings-L135
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: EMAIL_USE_TLS
     evidence:
       file_path: backend/benefit/helsinkibenefit/settings.py
@@ -1844,7 +1844,7 @@ annotations:
     expected:
       status: negative
       labels:
-        - email_address
+        - pd:EmailAddress
     rationale: SMTP transport setting; not an address.
     provenance:
       proposed_by: claude-opus-5-5
@@ -1856,7 +1856,7 @@ annotations:
   - id: yjdh-email-helsinkibenefit-settings-L136
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: EMAIL_HOST
     evidence:
       file_path: backend/benefit/helsinkibenefit/settings.py
@@ -1865,7 +1865,7 @@ annotations:
     expected:
       status: negative
       labels:
-        - email_address
+        - pd:EmailAddress
     rationale: SMTP relay host setting; not an address.
     provenance:
       proposed_by: claude-opus-5-5
@@ -1877,7 +1877,7 @@ annotations:
   - id: yjdh-email-helsinkibenefit-settings-L137
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: EMAIL_HOST_USER
     evidence:
       file_path: backend/benefit/helsinkibenefit/settings.py
@@ -1886,7 +1886,7 @@ annotations:
     expected:
       status: negative
       labels:
-        - email_address
+        - pd:EmailAddress
     rationale: SMTP login name for the relay (default empty); a credential, not used as a mail address.
     provenance:
       proposed_by: claude-opus-5-5
@@ -1898,7 +1898,7 @@ annotations:
   - id: yjdh-email-helsinkibenefit-settings-L138
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: EMAIL_HOST_PASSWORD
     evidence:
       file_path: backend/benefit/helsinkibenefit/settings.py
@@ -1907,7 +1907,7 @@ annotations:
     expected:
       status: negative
       labels:
-        - email_address
+        - pd:EmailAddress
     rationale: SMTP password setting; not an address.
     provenance:
       proposed_by: claude-opus-5-5
@@ -1919,7 +1919,7 @@ annotations:
   - id: yjdh-email-helsinkibenefit-settings-L139
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: EMAIL_PORT
     evidence:
       file_path: backend/benefit/helsinkibenefit/settings.py
@@ -1928,7 +1928,7 @@ annotations:
     expected:
       status: negative
       labels:
-        - email_address
+        - pd:EmailAddress
     rationale: SMTP port setting; not an address.
     provenance:
       proposed_by: claude-opus-5-5
@@ -1940,7 +1940,7 @@ annotations:
   - id: yjdh-email-helsinkibenefit-settings-L140
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: EMAIL_TIMEOUT
     evidence:
       file_path: backend/benefit/helsinkibenefit/settings.py
@@ -1949,7 +1949,7 @@ annotations:
     expected:
       status: negative
       labels:
-        - email_address
+        - pd:EmailAddress
     rationale: SMTP timeout setting; not an address.
     provenance:
       proposed_by: claude-opus-5-5
@@ -1961,7 +1961,7 @@ annotations:
   - id: yjdh-email-helsinkibenefit-settings-L141
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: DEFAULT_FROM_EMAIL
     evidence:
       file_path: backend/benefit/helsinkibenefit/settings.py
@@ -1970,7 +1970,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - email_address
+        - pd:EmailAddress
     rationale: "Env schema default for DEFAULT_FROM_EMAIL: the configured sender address of outgoing notifications (noreply-helsinkilisa@hel.fi)."
     provenance:
       proposed_by: claude-opus-5-5
@@ -1987,7 +1987,7 @@ annotations:
   - id: yjdh-email-helsinkibenefit-settings-L142
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: DEFAULT_SYSTEM_EMAIL
     evidence:
       file_path: backend/benefit/helsinkibenefit/settings.py
@@ -1996,7 +1996,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - email_address
+        - pd:EmailAddress
     rationale: "Env schema default for DEFAULT_SYSTEM_EMAIL: the service's configured contact address (helsinkilisa@hel.fi)."
     provenance:
       proposed_by: claude-opus-5-5
@@ -2013,7 +2013,7 @@ annotations:
   - id: yjdh-email-helsinkibenefit-settings-L353
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: MJML_COMPILED_EMAIL_TEMPLATE_PATHS
     evidence:
       file_path: backend/benefit/helsinkibenefit/settings.py
@@ -2022,7 +2022,7 @@ annotations:
     expected:
       status: negative
       labels:
-        - email_address
+        - pd:EmailAddress
     rationale: Template directory list for compiled email templates; not an address.
     provenance:
       proposed_by: claude-opus-5-5
@@ -2034,7 +2034,7 @@ annotations:
   - id: yjdh-email-helsinkibenefit-settings-L354
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: emails
     evidence:
       file_path: backend/benefit/helsinkibenefit/settings.py
@@ -2043,7 +2043,7 @@ annotations:
     expected:
       status: negative
       labels:
-        - email_address
+        - pd:EmailAddress
     rationale: Template directory path; not an address.
     provenance:
       proposed_by: claude-opus-5-5
@@ -2055,7 +2055,7 @@ annotations:
   - id: yjdh-email-helsinkibenefit-settings-L355
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: emails
     evidence:
       file_path: backend/benefit/helsinkibenefit/settings.py
@@ -2064,7 +2064,7 @@ annotations:
     expected:
       status: negative
       labels:
-        - email_address
+        - pd:EmailAddress
     rationale: Template directory path; not an address.
     provenance:
       proposed_by: claude-opus-5-5
@@ -2076,7 +2076,7 @@ annotations:
   - id: yjdh-email-helsinkibenefit-settings-L361
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: MJML_COMPILED_EMAIL_TEMPLATE_PATHS
     evidence:
       file_path: backend/benefit/helsinkibenefit/settings.py
@@ -2085,7 +2085,7 @@ annotations:
     expected:
       status: negative
       labels:
-        - email_address
+        - pd:EmailAddress
     rationale: Template directory list; not an address.
     provenance:
       proposed_by: claude-opus-5-5
@@ -2097,7 +2097,7 @@ annotations:
   - id: yjdh-email-helsinkibenefit-settings-L374
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: EMAIL_USE_TLS
     evidence:
       file_path: backend/benefit/helsinkibenefit/settings.py
@@ -2106,7 +2106,7 @@ annotations:
     expected:
       status: negative
       labels:
-        - email_address
+        - pd:EmailAddress
     rationale: SMTP transport setting; not an address.
     provenance:
       proposed_by: claude-opus-5-5
@@ -2118,7 +2118,7 @@ annotations:
   - id: yjdh-email-helsinkibenefit-settings-L375
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: EMAIL_HOST
     evidence:
       file_path: backend/benefit/helsinkibenefit/settings.py
@@ -2127,7 +2127,7 @@ annotations:
     expected:
       status: negative
       labels:
-        - email_address
+        - pd:EmailAddress
     rationale: SMTP relay host setting; not an address.
     provenance:
       proposed_by: claude-opus-5-5
@@ -2139,7 +2139,7 @@ annotations:
   - id: yjdh-email-helsinkibenefit-settings-L376
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: EMAIL_HOST_USER
     evidence:
       file_path: backend/benefit/helsinkibenefit/settings.py
@@ -2148,7 +2148,7 @@ annotations:
     expected:
       status: negative
       labels:
-        - email_address
+        - pd:EmailAddress
     rationale: SMTP login name for the relay; a credential, not used as a mail address.
     provenance:
       proposed_by: claude-opus-5-5
@@ -2160,7 +2160,7 @@ annotations:
   - id: yjdh-email-helsinkibenefit-settings-L377
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: EMAIL_HOST_PASSWORD
     evidence:
       file_path: backend/benefit/helsinkibenefit/settings.py
@@ -2169,7 +2169,7 @@ annotations:
     expected:
       status: negative
       labels:
-        - email_address
+        - pd:EmailAddress
     rationale: SMTP password setting; not an address.
     provenance:
       proposed_by: claude-opus-5-5
@@ -2181,7 +2181,7 @@ annotations:
   - id: yjdh-email-helsinkibenefit-settings-L378
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: EMAIL_PORT
     evidence:
       file_path: backend/benefit/helsinkibenefit/settings.py
@@ -2190,7 +2190,7 @@ annotations:
     expected:
       status: negative
       labels:
-        - email_address
+        - pd:EmailAddress
     rationale: SMTP port setting; not an address.
     provenance:
       proposed_by: claude-opus-5-5
@@ -2202,7 +2202,7 @@ annotations:
   - id: yjdh-email-helsinkibenefit-settings-L379
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: EMAIL_TIMEOUT
     evidence:
       file_path: backend/benefit/helsinkibenefit/settings.py
@@ -2211,7 +2211,7 @@ annotations:
     expected:
       status: negative
       labels:
-        - email_address
+        - pd:EmailAddress
     rationale: SMTP timeout setting; not an address.
     provenance:
       proposed_by: claude-opus-5-5
@@ -2223,7 +2223,7 @@ annotations:
   - id: yjdh-email-helsinkibenefit-settings-L380
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: DEFAULT_FROM_EMAIL
     evidence:
       file_path: backend/benefit/helsinkibenefit/settings.py
@@ -2232,7 +2232,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - email_address
+        - pd:EmailAddress
     rationale: "Settings constant DEFAULT_FROM_EMAIL: the configured sender address of outgoing notifications."
     provenance:
       proposed_by: claude-opus-5-5
@@ -2249,7 +2249,7 @@ annotations:
   - id: yjdh-email-helsinkibenefit-settings-L501
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: EMAIL_BACKEND
     evidence:
       file_path: backend/benefit/helsinkibenefit/settings.py
@@ -2258,7 +2258,7 @@ annotations:
     expected:
       status: negative
       labels:
-        - email_address
+        - pd:EmailAddress
     rationale: Mail backend class setting; not an address.
     provenance:
       proposed_by: claude-opus-5-5
@@ -2270,7 +2270,7 @@ annotations:
   - id: yjdh-email-helsinkibenefit-settings-L536
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: OIDC_RP_SCOPES
     evidence:
       file_path: backend/benefit/helsinkibenefit/settings.py
@@ -2279,7 +2279,7 @@ annotations:
     expected:
       status: negative
       labels:
-        - email_address
+        - pd:EmailAddress
     rationale: OIDC scope names requested at sign-in ('email' is a scope name); not an address.
     provenance:
       proposed_by: claude-opus-5-5
@@ -2291,7 +2291,7 @@ annotations:
   - id: yjdh-email-helsinkibenefit-settings-L582
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: email
     evidence:
       file_path: backend/benefit/helsinkibenefit/settings.py
@@ -2300,7 +2300,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - email_address
+        - pd:EmailAddress
     rationale: ADFS CLAIM_MAPPING writes the 'mail' claim into the User.email field of handlers signing in through Azure ADFS; the line names the stored field as its write target.
     provenance:
       proposed_by: claude-opus-5-5
@@ -2313,7 +2313,7 @@ annotations:
   - id: yjdh-email-helsinkibenefit-settings-L649
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: email
     evidence:
       file_path: backend/benefit/helsinkibenefit/settings.py
@@ -2322,7 +2322,7 @@ annotations:
     expected:
       status: negative
       labels:
-        - email_address
+        - pd:EmailAddress
     rationale: Comment about environment-specific settings; not an address.
     provenance:
       proposed_by: claude-opus-5-5
@@ -2334,7 +2334,7 @@ annotations:
   - id: yjdh-email-helsinkibenefit-settings-L679
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: DEFAULT_SYSTEM_EMAIL
     evidence:
       file_path: backend/benefit/helsinkibenefit/settings.py
@@ -2343,7 +2343,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - email_address
+        - pd:EmailAddress
     rationale: "Settings constant DEFAULT_SYSTEM_EMAIL: the service's configured contact address."
     provenance:
       proposed_by: claude-opus-5-5
@@ -2360,7 +2360,7 @@ annotations:
   - id: yjdh-email-messages-automatic_messages-L25
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: get_default_email_notification_subject
     evidence:
       file_path: backend/benefit/messages/automatic_messages.py
@@ -2369,7 +2369,7 @@ annotations:
     expected:
       status: negative
       labels:
-        - email_address
+        - pd:EmailAddress
     rationale: Function declaration whose name mentions email (notification subject or template helper); not an address.
     provenance:
       proposed_by: claude-opus-5-5
@@ -2381,7 +2381,7 @@ annotations:
   - id: yjdh-email-messages-automatic_messages-L34
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: get_additional_information_email_notification_subject
     evidence:
       file_path: backend/benefit/messages/automatic_messages.py
@@ -2390,7 +2390,7 @@ annotations:
     expected:
       status: negative
       labels:
-        - email_address
+        - pd:EmailAddress
     rationale: Function declaration whose name mentions email (notification subject or template helper); not an address.
     provenance:
       proposed_by: claude-opus-5-5
@@ -2402,7 +2402,7 @@ annotations:
   - id: yjdh-email-messages-automatic_messages-L38
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: _message_notification_email_body
     evidence:
       file_path: backend/benefit/messages/automatic_messages.py
@@ -2411,7 +2411,7 @@ annotations:
     expected:
       status: negative
       labels:
-        - email_address
+        - pd:EmailAddress
     rationale: Function declaration for the notification body text; not an address.
     provenance:
       proposed_by: claude-opus-5-5
@@ -2423,7 +2423,7 @@ annotations:
   - id: yjdh-email-messages-automatic_messages-L61
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: get_email_template_context
     evidence:
       file_path: backend/benefit/messages/automatic_messages.py
@@ -2432,7 +2432,7 @@ annotations:
     expected:
       status: negative
       labels:
-        - email_address
+        - pd:EmailAddress
     rationale: Function declaration building the template context (no address in the context).
     provenance:
       proposed_by: claude-opus-5-5
@@ -2444,7 +2444,7 @@ annotations:
   - id: yjdh-email-messages-automatic_messages-L81
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: render_email_template
     evidence:
       file_path: backend/benefit/messages/automatic_messages.py
@@ -2453,7 +2453,7 @@ annotations:
     expected:
       status: negative
       labels:
-        - email_address
+        - pd:EmailAddress
     rationale: Function declaration whose name mentions email (notification subject or template helper); not an address.
     provenance:
       proposed_by: claude-opus-5-5
@@ -2465,7 +2465,7 @@ annotations:
   - id: yjdh-email-messages-automatic_messages-L82
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: email_context
     evidence:
       file_path: backend/benefit/messages/automatic_messages.py
@@ -2474,7 +2474,7 @@ annotations:
     expected:
       status: negative
       labels:
-        - email_address
+        - pd:EmailAddress
     rationale: Parameter holding the template context dict; not an address.
     provenance:
       proposed_by: claude-opus-5-5
@@ -2486,7 +2486,7 @@ annotations:
   - id: yjdh-email-messages-automatic_messages-L84
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: email_context
     evidence:
       file_path: backend/benefit/messages/automatic_messages.py
@@ -2495,7 +2495,7 @@ annotations:
     expected:
       status: negative
       labels:
-        - email_address
+        - pd:EmailAddress
     rationale: Reads the language from the template context; not an address.
     provenance:
       proposed_by: claude-opus-5-5
@@ -2507,7 +2507,7 @@ annotations:
   - id: yjdh-email-messages-automatic_messages-L85
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: email_context
     evidence:
       file_path: backend/benefit/messages/automatic_messages.py
@@ -2516,7 +2516,7 @@ annotations:
     expected:
       status: negative
       labels:
-        - email_address
+        - pd:EmailAddress
     rationale: Renders a template with the context; not an address.
     provenance:
       proposed_by: claude-opus-5-5
@@ -2528,7 +2528,7 @@ annotations:
   - id: yjdh-email-messages-automatic_messages-L88
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: send_email_to_applicant
     evidence:
       file_path: backend/benefit/messages/automatic_messages.py
@@ -2537,7 +2537,7 @@ annotations:
     expected:
       status: negative
       labels:
-        - email_address
+        - pd:EmailAddress
     rationale: Function declaration; the name mentions email, the parameters are the application and message parts.
     provenance:
       proposed_by: claude-opus-5-5
@@ -2549,7 +2549,7 @@ annotations:
   - id: yjdh-email-messages-automatic_messages-L96
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: email
     evidence:
       file_path: backend/benefit/messages/automatic_messages.py
@@ -2558,7 +2558,7 @@ annotations:
     expected:
       status: negative
       labels:
-        - email_address
+        - pd:EmailAddress
     rationale: Docstring describing the subject parameter; prose.
     provenance:
       proposed_by: claude-opus-5-5
@@ -2570,7 +2570,7 @@ annotations:
   - id: yjdh-email-messages-automatic_messages-L97
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: email
     evidence:
       file_path: backend/benefit/messages/automatic_messages.py
@@ -2579,7 +2579,7 @@ annotations:
     expected:
       status: negative
       labels:
-        - email_address
+        - pd:EmailAddress
     rationale: Docstring describing the body parameter; prose.
     provenance:
       proposed_by: claude-opus-5-5
@@ -2591,7 +2591,7 @@ annotations:
   - id: yjdh-email-messages-automatic_messages-L99
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: company_contact_person_email
     evidence:
       file_path: backend/benefit/messages/automatic_messages.py
@@ -2600,7 +2600,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - email_address
+        - pd:EmailAddress
     rationale: Checks application.company_contact_person_email before sending.
     provenance:
       proposed_by: claude-opus-5-5
@@ -2617,7 +2617,7 @@ annotations:
   - id: yjdh-email-messages-automatic_messages-L100
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: company_contact_person_email
     evidence:
       file_path: backend/benefit/messages/automatic_messages.py
@@ -2626,7 +2626,7 @@ annotations:
     expected:
       status: negative
       labels:
-        - email_address
+        - pd:EmailAddress
     rationale: Comment naming the field; prose, not a read.
     provenance:
       proposed_by: claude-opus-5-5
@@ -2638,7 +2638,7 @@ annotations:
   - id: yjdh-email-messages-automatic_messages-L102
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: company_contact_person_email
     evidence:
       file_path: backend/benefit/messages/automatic_messages.py
@@ -2647,7 +2647,7 @@ annotations:
     expected:
       status: negative
       labels:
-        - email_address
+        - pd:EmailAddress
     rationale: Log message text naming the missing field; the value is not logged.
     provenance:
       proposed_by: claude-opus-5-5
@@ -2659,7 +2659,7 @@ annotations:
   - id: yjdh-email-messages-automatic_messages-L111
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: get_default_email_notification_subject
     evidence:
       file_path: backend/benefit/messages/automatic_messages.py
@@ -2668,7 +2668,7 @@ annotations:
     expected:
       status: negative
       labels:
-        - email_address
+        - pd:EmailAddress
     rationale: Builds the email subject line; text, not an address.
     provenance:
       proposed_by: claude-opus-5-5
@@ -2680,7 +2680,7 @@ annotations:
   - id: yjdh-email-messages-automatic_messages-L116
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: _message_notification_email_body
     evidence:
       file_path: backend/benefit/messages/automatic_messages.py
@@ -2689,7 +2689,7 @@ annotations:
     expected:
       status: negative
       labels:
-        - email_address
+        - pd:EmailAddress
     rationale: Builds the default message body; not an address.
     provenance:
       proposed_by: claude-opus-5-5
@@ -2701,7 +2701,7 @@ annotations:
   - id: yjdh-email-messages-automatic_messages-L119
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: DEFAULT_FROM_EMAIL
     evidence:
       file_path: backend/benefit/messages/automatic_messages.py
@@ -2710,7 +2710,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - email_address
+        - pd:EmailAddress
     rationale: send_mail from_email reads settings.DEFAULT_FROM_EMAIL, the configured sender address.
     provenance:
       proposed_by: claude-opus-5-5
@@ -2727,7 +2727,7 @@ annotations:
   - id: yjdh-email-messages-automatic_messages-L120
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: company_contact_person_email
     evidence:
       file_path: backend/benefit/messages/automatic_messages.py
@@ -2736,7 +2736,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - email_address
+        - pd:EmailAddress
     rationale: send_mail recipient_list reads application.company_contact_person_email.
     provenance:
       proposed_by: claude-opus-5-5
@@ -2753,7 +2753,7 @@ annotations:
   - id: yjdh-email-messages-automatic_messages-L124
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: email_domain
     evidence:
       file_path: backend/benefit/messages/automatic_messages.py
@@ -2762,7 +2762,7 @@ annotations:
     expected:
       status: negative
       labels:
-        - email_address
+        - pd:EmailAddress
     rationale: Initialises email_domain to the placeholder 'n/a'; no address on the line.
     provenance:
       proposed_by: claude-opus-5-5
@@ -2774,7 +2774,7 @@ annotations:
   - id: yjdh-email-messages-automatic_messages-L125
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: company_contact_person_email
     evidence:
       file_path: backend/benefit/messages/automatic_messages.py
@@ -2783,7 +2783,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - email_address
+        - pd:EmailAddress
     rationale: Reads application.company_contact_person_email to test for '@'.
     provenance:
       proposed_by: claude-opus-5-5
@@ -2800,7 +2800,7 @@ annotations:
   - id: yjdh-email-messages-automatic_messages-L126
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: company_contact_person_email
     evidence:
       file_path: backend/benefit/messages/automatic_messages.py
@@ -2809,7 +2809,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - email_address
+        - pd:EmailAddress
     rationale: Reads application.company_contact_person_email and keeps its domain part.
     provenance:
       proposed_by: claude-opus-5-5
@@ -2826,7 +2826,7 @@ annotations:
   - id: yjdh-email-messages-automatic_messages-L128
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: email_domain
     evidence:
       file_path: backend/benefit/messages/automatic_messages.py
@@ -2835,7 +2835,7 @@ annotations:
     expected:
       status: negative
       labels:
-        - email_address
+        - pd:EmailAddress
     rationale: Sentry message with the address masked as xxx@<domain>; only the domain part leaves, not the address.
     provenance:
       proposed_by: claude-opus-5-5
@@ -2847,7 +2847,7 @@ annotations:
   - id: yjdh-email-messages-automatic_messages-L148
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: sender
     evidence:
       file_path: backend/benefit/messages/automatic_messages.py
@@ -2856,7 +2856,7 @@ annotations:
     expected:
       status: negative
       labels:
-        - email_address
+        - pd:EmailAddress
     rationale: Message.sender foreign key to the handler user; a user reference, not an address.
     provenance:
       proposed_by: claude-opus-5-5
@@ -2868,7 +2868,7 @@ annotations:
   - id: yjdh-email-messages-automatic_messages-L157
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: get_email_template_context
     evidence:
       file_path: backend/benefit/messages/automatic_messages.py
@@ -2877,7 +2877,7 @@ annotations:
     expected:
       status: negative
       labels:
-        - email_address
+        - pd:EmailAddress
     rationale: Builds the email template context (application number, company name, dates, language); no address in it.
     provenance:
       proposed_by: claude-opus-5-5
@@ -2889,7 +2889,7 @@ annotations:
   - id: yjdh-email-messages-automatic_messages-L161
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: render_email_template
     evidence:
       file_path: backend/benefit/messages/automatic_messages.py
@@ -2898,7 +2898,7 @@ annotations:
     expected:
       status: negative
       labels:
-        - email_address
+        - pd:EmailAddress
     rationale: Renders an email template body; template name and context, not an address.
     provenance:
       proposed_by: claude-opus-5-5
@@ -2910,7 +2910,7 @@ annotations:
   - id: yjdh-email-messages-automatic_messages-L164
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: render_email_template
     evidence:
       file_path: backend/benefit/messages/automatic_messages.py
@@ -2919,7 +2919,7 @@ annotations:
     expected:
       status: negative
       labels:
-        - email_address
+        - pd:EmailAddress
     rationale: Renders an email template body; template name and context, not an address.
     provenance:
       proposed_by: claude-opus-5-5
@@ -2931,7 +2931,7 @@ annotations:
   - id: yjdh-email-messages-automatic_messages-L167
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: send_email_to_applicant
     evidence:
       file_path: backend/benefit/messages/automatic_messages.py
@@ -2940,7 +2940,7 @@ annotations:
     expected:
       status: negative
       labels:
-        - email_address
+        - pd:EmailAddress
     rationale: Call to a notification helper named for email; it passes the application object, the line holds no address.
     provenance:
       proposed_by: claude-opus-5-5
@@ -2952,7 +2952,7 @@ annotations:
   - id: yjdh-email-messages-automatic_messages-L169
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: get_additional_information_email_notification_subject
     evidence:
       file_path: backend/benefit/messages/automatic_messages.py
@@ -2961,7 +2961,7 @@ annotations:
     expected:
       status: negative
       labels:
-        - email_address
+        - pd:EmailAddress
     rationale: Builds the email subject line; text, not an address.
     provenance:
       proposed_by: claude-opus-5-5
@@ -2973,7 +2973,7 @@ annotations:
   - id: yjdh-email-messages-models-L23
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: sender
     evidence:
       file_path: backend/benefit/messages/models.py
@@ -2982,7 +2982,7 @@ annotations:
     expected:
       status: negative
       labels:
-        - email_address
+        - pd:EmailAddress
     rationale: Message.sender foreign key to a user; a user reference, not an address.
     provenance:
       proposed_by: claude-opus-5-5
@@ -2994,7 +2994,7 @@ annotations:
   - id: yjdh-email-messages-models-L24
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: sender
     evidence:
       file_path: backend/benefit/messages/models.py
@@ -3003,7 +3003,7 @@ annotations:
     expected:
       status: negative
       labels:
-        - email_address
+        - pd:EmailAddress
     rationale: Verbose name of the sender foreign key; a label.
     provenance:
       proposed_by: claude-opus-5-5
@@ -3015,7 +3015,7 @@ annotations:
   - id: yjdh-email-messages-serializers-L75
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: sender
     evidence:
       file_path: backend/benefit/messages/serializers.py
@@ -3024,7 +3024,7 @@ annotations:
     expected:
       status: negative
       labels:
-        - email_address
+        - pd:EmailAddress
     rationale: Comment about the sender foreign key; prose.
     provenance:
       proposed_by: claude-opus-5-5
@@ -3036,7 +3036,7 @@ annotations:
   - id: yjdh-email-messages-serializers-L77
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: sender
     evidence:
       file_path: backend/benefit/messages/serializers.py
@@ -3045,7 +3045,7 @@ annotations:
     expected:
       status: negative
       labels:
-        - email_address
+        - pd:EmailAddress
     rationale: Sets the message sender to the request user object; a user reference, not an address.
     provenance:
       proposed_by: claude-opus-5-5
@@ -3057,7 +3057,7 @@ annotations:
   - id: yjdh-email-messages-serializers-L83
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: sender
     evidence:
       file_path: backend/benefit/messages/serializers.py
@@ -3066,7 +3066,7 @@ annotations:
     expected:
       status: negative
       labels:
-        - email_address
+        - pd:EmailAddress
     rationale: Serializer field for the sender's full name; not an address.
     provenance:
       proposed_by: claude-opus-5-5
@@ -3078,7 +3078,7 @@ annotations:
   - id: yjdh-email-messages-serializers-L84
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: get_sender_name
     evidence:
       file_path: backend/benefit/messages/serializers.py
@@ -3087,7 +3087,7 @@ annotations:
     expected:
       status: negative
       labels:
-        - email_address
+        - pd:EmailAddress
     rationale: Method name and help text for the sender name; not an address.
     provenance:
       proposed_by: claude-opus-5-5
@@ -3099,7 +3099,7 @@ annotations:
   - id: yjdh-email-messages-serializers-L87
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: get_sender_name
     evidence:
       file_path: backend/benefit/messages/serializers.py
@@ -3108,7 +3108,7 @@ annotations:
     expected:
       status: negative
       labels:
-        - email_address
+        - pd:EmailAddress
     rationale: Method returning the sender's name; not an address.
     provenance:
       proposed_by: claude-opus-5-5
@@ -3120,7 +3120,7 @@ annotations:
   - id: yjdh-email-messages-serializers-L88
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: sender
     evidence:
       file_path: backend/benefit/messages/serializers.py
@@ -3129,7 +3129,7 @@ annotations:
     expected:
       status: negative
       labels:
-        - email_address
+        - pd:EmailAddress
     rationale: Reads the sender's first and last name; not an address.
     provenance:
       proposed_by: claude-opus-5-5
@@ -3141,7 +3141,7 @@ annotations:
   - id: yjdh-email-messages-serializers-L91
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: sender
     evidence:
       file_path: backend/benefit/messages/serializers.py
@@ -3150,7 +3150,7 @@ annotations:
     expected:
       status: negative
       labels:
-        - email_address
+        - pd:EmailAddress
     rationale: Adds the sender (name) field to the field list; not an address.
     provenance:
       proposed_by: claude-opus-5-5
@@ -3162,7 +3162,7 @@ annotations:
   - id: yjdh-email-messages-views-L14
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: get_default_email_notification_subject
     evidence:
       file_path: backend/benefit/messages/views.py
@@ -3171,7 +3171,7 @@ annotations:
     expected:
       status: negative
       labels:
-        - email_address
+        - pd:EmailAddress
     rationale: Imports a notification helper whose name mentions email; a function name, not an address.
     provenance:
       proposed_by: claude-opus-5-5
@@ -3183,7 +3183,7 @@ annotations:
   - id: yjdh-email-messages-views-L15
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: get_email_template_context
     evidence:
       file_path: backend/benefit/messages/views.py
@@ -3192,7 +3192,7 @@ annotations:
     expected:
       status: negative
       labels:
-        - email_address
+        - pd:EmailAddress
     rationale: Imports a notification helper whose name mentions email; a function name, not an address.
     provenance:
       proposed_by: claude-opus-5-5
@@ -3204,7 +3204,7 @@ annotations:
   - id: yjdh-email-messages-views-L16
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: render_email_template
     evidence:
       file_path: backend/benefit/messages/views.py
@@ -3213,7 +3213,7 @@ annotations:
     expected:
       status: negative
       labels:
-        - email_address
+        - pd:EmailAddress
     rationale: Imports a notification helper whose name mentions email; a function name, not an address.
     provenance:
       proposed_by: claude-opus-5-5
@@ -3225,7 +3225,7 @@ annotations:
   - id: yjdh-email-messages-views-L17
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: send_email_to_applicant
     evidence:
       file_path: backend/benefit/messages/views.py
@@ -3234,7 +3234,7 @@ annotations:
     expected:
       status: negative
       labels:
-        - email_address
+        - pd:EmailAddress
     rationale: Imports a notification helper whose name mentions email; a function name, not an address.
     provenance:
       proposed_by: claude-opus-5-5
@@ -3246,7 +3246,7 @@ annotations:
   - id: yjdh-email-messages-views-L61
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: email
     evidence:
       file_path: backend/benefit/messages/views.py
@@ -3255,7 +3255,7 @@ annotations:
     expected:
       status: negative
       labels:
-        - email_address
+        - pd:EmailAddress
     rationale: Comment; prose, not an address.
     provenance:
       proposed_by: claude-opus-5-5
@@ -3267,7 +3267,7 @@ annotations:
   - id: yjdh-email-messages-views-L67
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: get_default_email_notification_subject
     evidence:
       file_path: backend/benefit/messages/views.py
@@ -3276,7 +3276,7 @@ annotations:
     expected:
       status: negative
       labels:
-        - email_address
+        - pd:EmailAddress
     rationale: Builds the email subject line; text, not an address.
     provenance:
       proposed_by: claude-opus-5-5
@@ -3288,7 +3288,7 @@ annotations:
   - id: yjdh-email-messages-views-L68
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: get_email_template_context
     evidence:
       file_path: backend/benefit/messages/views.py
@@ -3297,7 +3297,7 @@ annotations:
     expected:
       status: negative
       labels:
-        - email_address
+        - pd:EmailAddress
     rationale: Builds the email template context (application number, company name, dates, language); no address in it.
     provenance:
       proposed_by: claude-opus-5-5
@@ -3309,7 +3309,7 @@ annotations:
   - id: yjdh-email-messages-views-L69
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: render_email_template
     evidence:
       file_path: backend/benefit/messages/views.py
@@ -3318,7 +3318,7 @@ annotations:
     expected:
       status: negative
       labels:
-        - email_address
+        - pd:EmailAddress
     rationale: Renders an email template body; template name and context, not an address.
     provenance:
       proposed_by: claude-opus-5-5
@@ -3330,7 +3330,7 @@ annotations:
   - id: yjdh-email-messages-views-L70
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: render_email_template
     evidence:
       file_path: backend/benefit/messages/views.py
@@ -3339,7 +3339,7 @@ annotations:
     expected:
       status: negative
       labels:
-        - email_address
+        - pd:EmailAddress
     rationale: Renders an email template body; template name and context, not an address.
     provenance:
       proposed_by: claude-opus-5-5
@@ -3351,7 +3351,7 @@ annotations:
   - id: yjdh-email-messages-views-L74
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: send_email_to_applicant
     evidence:
       file_path: backend/benefit/messages/views.py
@@ -3360,7 +3360,7 @@ annotations:
     expected:
       status: negative
       labels:
-        - email_address
+        - pd:EmailAddress
     rationale: Call to a notification helper named for email; it passes the application object, the line holds no address.
     provenance:
       proposed_by: claude-opus-5-5
@@ -3372,7 +3372,7 @@ annotations:
   - id: yjdh-email-terms-admin-L55
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: approved_by__email
     evidence:
       file_path: backend/benefit/terms/admin.py
@@ -3381,7 +3381,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - email_address
+        - pd:EmailAddress
     rationale: ApplicantTermsApproval admin list filter on the approving user's User.email.
     provenance:
       proposed_by: claude-opus-5-5
@@ -3393,7 +3393,7 @@ annotations:
   - id: yjdh-email-terms-admin-L62
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: approved_by__email
     evidence:
       file_path: backend/benefit/terms/admin.py
@@ -3402,7 +3402,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - email_address
+        - pd:EmailAddress
     rationale: ApplicantTermsApproval admin search by the approving user's User.email.
     provenance:
       proposed_by: claude-opus-5-5
@@ -3414,7 +3414,7 @@ annotations:
   - id: yjdh-email-terms-admin-L79
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: approved_by__email
     evidence:
       file_path: backend/benefit/terms/admin.py
@@ -3423,7 +3423,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - email_address
+        - pd:EmailAddress
     rationale: TermsOfServiceApproval admin list filter on the approving user's User.email; terms of service are approved by the signed-in applicant (BFIsApplicant, terms/api/v1/views.py:56).
     provenance:
       proposed_by: claude-opus-5-5
@@ -3436,7 +3436,7 @@ annotations:
   - id: yjdh-email-terms-admin-L86
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: approved_by__email
     evidence:
       file_path: backend/benefit/terms/admin.py
@@ -3445,7 +3445,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - email_address
+        - pd:EmailAddress
     rationale: TermsOfServiceApproval admin search by the approving applicant's User.email.
     provenance:
       proposed_by: claude-opus-5-5
@@ -3458,7 +3458,7 @@ annotations:
   - id: yjdh-email-terms-models-L250
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: email
     evidence:
       file_path: backend/benefit/terms/models.py
@@ -3467,7 +3467,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - email_address
+        - pd:EmailAddress
     rationale: ApplicantTermsApproval __str__ reads approved_by.email (User.email of the approver).
     provenance:
       proposed_by: claude-opus-5-5
@@ -3480,7 +3480,7 @@ annotations:
   - id: yjdh-email-terms-models-L293
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: email
     evidence:
       file_path: backend/benefit/terms/models.py
@@ -3489,7 +3489,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - email_address
+        - pd:EmailAddress
     rationale: TermsOfServiceApproval __str__ reads approved_by.email, the applicant who approved the terms of service (User.email).
     provenance:
       proposed_by: claude-opus-5-5
@@ -3503,7 +3503,7 @@ annotations:
   - id: yjdh-email-users-models-L26
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: email
     evidence:
       file_path: backend/benefit/users/models.py
@@ -3512,7 +3512,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - email_address
+        - pd:EmailAddress
     rationale: GDPR serialize_fields exports User.email to the Helsinki profile GDPR API, which serves applicant (citizen) accounts; handlers sign in through ADFS and have no profile.
     provenance:
       proposed_by: claude-opus-5-5
@@ -3525,7 +3525,7 @@ annotations:
   - id: yjdh-phone-applications-application-L76
     layer: occurrences
     subject:
-      key: occurrence:phone_number
+      key: occurrence:pd:TelephoneNumber
       name: PhoneNumberField
     evidence:
       file_path: backend/benefit/applications/api/v1/serializers/application.py
@@ -3534,7 +3534,7 @@ annotations:
     expected:
       status: negative
       labels:
-        - phone_number
+        - pd:TelephoneNumber
     rationale: Imports the phone serializer field class; a type, not a phone number.
     provenance:
       proposed_by: claude-opus-5-5
@@ -3546,7 +3546,7 @@ annotations:
   - id: yjdh-phone-applications-application-L203
     layer: occurrences
     subject:
-      key: occurrence:phone_number
+      key: occurrence:pd:TelephoneNumber
       name: company_contact_person_phone_number
     evidence:
       file_path: backend/benefit/applications/api/v1/serializers/application.py
@@ -3555,7 +3555,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - phone_number
+        - pd:TelephoneNumber
     rationale: Application serializer field list exposes and accepts company_contact_person_phone_number.
     provenance:
       proposed_by: claude-opus-5-5
@@ -3568,7 +3568,7 @@ annotations:
   - id: yjdh-phone-applications-application-L350
     layer: occurrences
     subject:
-      key: occurrence:phone_number
+      key: occurrence:pd:TelephoneNumber
       name: company_contact_person_phone_number
     evidence:
       file_path: backend/benefit/applications/api/v1/serializers/application.py
@@ -3577,7 +3577,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - phone_number
+        - pd:TelephoneNumber
     rationale: extra_kwargs key configuring the company_contact_person_phone_number serializer field.
     provenance:
       proposed_by: claude-opus-5-5
@@ -3590,7 +3590,7 @@ annotations:
   - id: yjdh-phone-applications-application-L352
     layer: occurrences
     subject:
-      key: occurrence:phone_number
+      key: occurrence:pd:TelephoneNumber
       name: help_text
     evidence:
       file_path: backend/benefit/applications/api/v1/serializers/application.py
@@ -3599,7 +3599,7 @@ annotations:
     expected:
       status: negative
       labels:
-        - phone_number
+        - pd:TelephoneNumber
     rationale: Help text describing the field; prose, not a phone number.
     provenance:
       proposed_by: claude-opus-5-5
@@ -3611,7 +3611,7 @@ annotations:
   - id: yjdh-phone-applications-application-L498
     layer: occurrences
     subject:
-      key: occurrence:phone_number
+      key: occurrence:pd:TelephoneNumber
       name: company_contact_person_phone_number
     evidence:
       file_path: backend/benefit/applications/api/v1/serializers/application.py
@@ -3620,7 +3620,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - phone_number
+        - pd:TelephoneNumber
     rationale: Serializer field declaration for company_contact_person_phone_number (normalised national format), read from and written to Application.company_contact_person_phone_number.
     provenance:
       proposed_by: claude-opus-5-5
@@ -3637,7 +3637,7 @@ annotations:
   - id: yjdh-phone-applications-application-L501
     layer: occurrences
     subject:
-      key: occurrence:phone_number
+      key: occurrence:pd:TelephoneNumber
       name: help_text
     evidence:
       file_path: backend/benefit/applications/api/v1/serializers/application.py
@@ -3646,7 +3646,7 @@ annotations:
     expected:
       status: negative
       labels:
-        - phone_number
+        - pd:TelephoneNumber
     rationale: Help text describing the field; prose, not a phone number.
     provenance:
       proposed_by: claude-opus-5-5
@@ -3658,7 +3658,7 @@ annotations:
   - id: yjdh-phone-applications-application-L944
     layer: occurrences
     subject:
-      key: occurrence:phone_number
+      key: occurrence:pd:TelephoneNumber
       name: company_contact_person_phone_number
     evidence:
       file_path: backend/benefit/applications/api/v1/serializers/application.py
@@ -3667,7 +3667,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - phone_number
+        - pd:TelephoneNumber
     rationale: Names company_contact_person_phone_number as a field required before submission; the validation reads that column's value.
     provenance:
       proposed_by: claude-opus-5-5
@@ -3680,7 +3680,7 @@ annotations:
   - id: yjdh-phone-applications-models-L13
     layer: occurrences
     subject:
-      key: occurrence:phone_number
+      key: occurrence:pd:TelephoneNumber
       name: PhoneNumberField
     evidence:
       file_path: backend/benefit/applications/models.py
@@ -3689,7 +3689,7 @@ annotations:
     expected:
       status: negative
       labels:
-        - phone_number
+        - pd:TelephoneNumber
     rationale: Imports the phone model field class; a type, not a phone number.
     provenance:
       proposed_by: claude-opus-5-5
@@ -3701,7 +3701,7 @@ annotations:
   - id: yjdh-phone-applications-models-L445
     layer: occurrences
     subject:
-      key: occurrence:phone_number
+      key: occurrence:pd:TelephoneNumber
       name: company_contact_person_phone_number
     evidence:
       file_path: backend/benefit/applications/models.py
@@ -3710,7 +3710,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - phone_number
+        - pd:TelephoneNumber
     rationale: "Model column definition: the stored Application.company_contact_person_phone_number of the applicant company's contact person."
     provenance:
       proposed_by: claude-opus-5-5
@@ -3727,7 +3727,7 @@ annotations:
   - id: yjdh-phone-applications-models-L446
     layer: occurrences
     subject:
-      key: occurrence:phone_number
+      key: occurrence:pd:TelephoneNumber
       name: verbose_name
     evidence:
       file_path: backend/benefit/applications/models.py
@@ -3736,7 +3736,7 @@ annotations:
     expected:
       status: negative
       labels:
-        - phone_number
+        - pd:TelephoneNumber
     rationale: Verbose label of the column defined on the line above; a label, not a phone number.
     provenance:
       proposed_by: claude-opus-5-5
@@ -3748,7 +3748,7 @@ annotations:
   - id: yjdh-phone-applications-models-L1102
     layer: occurrences
     subject:
-      key: occurrence:phone_number
+      key: occurrence:pd:TelephoneNumber
       name: phone_number
     evidence:
       file_path: backend/benefit/applications/models.py
@@ -3757,7 +3757,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - phone_number
+        - pd:TelephoneNumber
     rationale: "Model column definition: the stored Employee.phone_number of the employee the application is for."
     provenance:
       proposed_by: claude-opus-5-5
@@ -3774,7 +3774,7 @@ annotations:
   - id: yjdh-phone-applications-models-L1103
     layer: occurrences
     subject:
-      key: occurrence:phone_number
+      key: occurrence:pd:TelephoneNumber
       name: verbose_name
     evidence:
       file_path: backend/benefit/applications/models.py
@@ -3783,7 +3783,7 @@ annotations:
     expected:
       status: negative
       labels:
-        - phone_number
+        - pd:TelephoneNumber
     rationale: Verbose label of the column defined on the line above; a label, not a phone number.
     provenance:
       proposed_by: claude-opus-5-5
@@ -3795,7 +3795,7 @@ annotations:
   - id: yjdh-phone-applications-application_alteration_csv_report-L66
     layer: occurrences
     subject:
-      key: occurrence:phone_number
+      key: occurrence:pd:TelephoneNumber
       name: company_contact_person_phone_number
     evidence:
       file_path: backend/benefit/applications/services/application_alteration_csv_report.py
@@ -3804,7 +3804,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - phone_number
+        - pd:TelephoneNumber
     rationale: Reads application.company_contact_person_phone_number into the billing contact person column of the recovery CSV.
     provenance:
       proposed_by: claude-opus-5-5
@@ -3821,7 +3821,7 @@ annotations:
   - id: yjdh-phone-applications-application_alteration_csv_report-L101
     layer: occurrences
     subject:
-      key: occurrence:phone_number
+      key: occurrence:pd:TelephoneNumber
       name: get_csv_cell_list_lines_generator
     evidence:
       file_path: backend/benefit/applications/services/application_alteration_csv_report.py
@@ -3830,7 +3830,7 @@ annotations:
     expected:
       status: negative
       labels:
-        - phone_number
+        - pd:TelephoneNumber
     rationale: CSV generator method name ('cell'); not a phone number.
     provenance:
       proposed_by: claude-opus-5-5
@@ -3842,7 +3842,7 @@ annotations:
   - id: yjdh-phone-applications-application_alteration_csv_report-L103
     layer: occurrences
     subject:
-      key: occurrence:phone_number
+      key: occurrence:pd:TelephoneNumber
       name: get_csv_cell_list_lines_generator
     evidence:
       file_path: backend/benefit/applications/services/application_alteration_csv_report.py
@@ -3851,7 +3851,7 @@ annotations:
     expected:
       status: negative
       labels:
-        - phone_number
+        - pd:TelephoneNumber
     rationale: CSV generator call ('cell'); not a phone number.
     provenance:
       proposed_by: claude-opus-5-5
@@ -3863,7 +3863,7 @@ annotations:
   - id: yjdh-phone-applications-applications_csv_report-L238
     layer: occurrences
     subject:
-      key: occurrence:phone_number
+      key: occurrence:pd:TelephoneNumber
       name: company_contact_person_phone_number
     evidence:
       file_path: backend/benefit/applications/services/applications_csv_report.py
@@ -3872,7 +3872,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - phone_number
+        - pd:TelephoneNumber
     rationale: CSV column source selecting Application.company_contact_person_phone_number by name.
     provenance:
       proposed_by: claude-opus-5-5
@@ -3885,7 +3885,7 @@ annotations:
   - id: yjdh-phone-applications-applications_csv_report-L265
     layer: occurrences
     subject:
-      key: occurrence:phone_number
+      key: occurrence:pd:TelephoneNumber
       name: phone_number
     evidence:
       file_path: backend/benefit/applications/services/applications_csv_report.py
@@ -3894,7 +3894,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - phone_number
+        - pd:TelephoneNumber
     rationale: CSV column source selecting Employee.phone_number by dotted name.
     provenance:
       proposed_by: claude-opus-5-5
@@ -3907,7 +3907,7 @@ annotations:
   - id: yjdh-phone-applications-applications_csv_report-L505
     layer: occurrences
     subject:
-      key: occurrence:phone_number
+      key: occurrence:pd:TelephoneNumber
       name: get_csv_cell_list_lines_generator
     evidence:
       file_path: backend/benefit/applications/services/applications_csv_report.py
@@ -3916,7 +3916,7 @@ annotations:
     expected:
       status: negative
       labels:
-        - phone_number
+        - pd:TelephoneNumber
     rationale: CSV generator method name ('cell'); not a phone number.
     provenance:
       proposed_by: claude-opus-5-5
@@ -3928,7 +3928,7 @@ annotations:
   - id: yjdh-phone-applications-applications_csv_report-L507
     layer: occurrences
     subject:
-      key: occurrence:phone_number
+      key: occurrence:pd:TelephoneNumber
       name: get_csv_cell_list_lines_generator
     evidence:
       file_path: backend/benefit/applications/services/applications_csv_report.py
@@ -3937,7 +3937,7 @@ annotations:
     expected:
       status: negative
       labels:
-        - phone_number
+        - pd:TelephoneNumber
     rationale: CSV generator call ('cell'); not a phone number.
     provenance:
       proposed_by: claude-opus-5-5
@@ -3949,7 +3949,7 @@ annotations:
   - id: yjdh-phone-applications-clone_application-L69
     layer: occurrences
     subject:
-      key: occurrence:phone_number
+      key: occurrence:pd:TelephoneNumber
       name: company_contact_person_phone_number
     evidence:
       file_path: backend/benefit/applications/services/clone_application.py
@@ -3958,7 +3958,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - phone_number
+        - pd:TelephoneNumber
     rationale: "Clone writes the base application's company_contact_person_phone_number into the new Application row's same column: rows copied within one column are the same item."
     provenance:
       proposed_by: claude-opus-5-5
@@ -3975,7 +3975,7 @@ annotations:
   - id: yjdh-phone-applications-application_handler-L90
     layer: occurrences
     subject:
-      key: occurrence:phone_number
+      key: occurrence:pd:TelephoneNumber
       name: Telephone
     evidence:
       file_path: backend/benefit/applications/templates/application_handler.html
@@ -3984,7 +3984,7 @@ annotations:
     expected:
       status: negative
       labels:
-        - phone_number
+        - pd:TelephoneNumber
     rationale: Translated field label; not a phone number.
     provenance:
       proposed_by: claude-opus-5-5
@@ -3996,7 +3996,7 @@ annotations:
   - id: yjdh-phone-applications-application_handler-L91
     layer: occurrences
     subject:
-      key: occurrence:phone_number
+      key: occurrence:pd:TelephoneNumber
       name: company_contact_person_phone_number
     evidence:
       file_path: backend/benefit/applications/templates/application_handler.html
@@ -4005,7 +4005,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - phone_number
+        - pd:TelephoneNumber
     rationale: Handler PDF template renders application.company_contact_person_phone_number.
     provenance:
       proposed_by: claude-opus-5-5
@@ -4022,7 +4022,7 @@ annotations:
   - id: yjdh-phone-applications-application-L86
     layer: occurrences
     subject:
-      key: occurrence:phone_number
+      key: occurrence:pd:TelephoneNumber
       name: Telephone
     evidence:
       file_path: backend/benefit/applications/templates/application.html
@@ -4031,7 +4031,7 @@ annotations:
     expected:
       status: negative
       labels:
-        - phone_number
+        - pd:TelephoneNumber
     rationale: Translated field label; not a phone number.
     provenance:
       proposed_by: claude-opus-5-5
@@ -4043,7 +4043,7 @@ annotations:
   - id: yjdh-phone-applications-application-L87
     layer: occurrences
     subject:
-      key: occurrence:phone_number
+      key: occurrence:pd:TelephoneNumber
       name: company_contact_person_phone_number
     evidence:
       file_path: backend/benefit/applications/templates/application.html
@@ -4052,7 +4052,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - phone_number
+        - pd:TelephoneNumber
     rationale: Application PDF template renders application.company_contact_person_phone_number.
     provenance:
       proposed_by: claude-opus-5-5
@@ -4069,7 +4069,7 @@ annotations:
   - id: yjdh-phone-common-utils-L11
     layer: occurrences
     subject:
-      key: occurrence:phone_number
+      key: occurrence:pd:TelephoneNumber
       name: phonenumber_field
     evidence:
       file_path: backend/benefit/common/utils.py
@@ -4078,7 +4078,7 @@ annotations:
     expected:
       status: negative
       labels:
-        - phone_number
+        - pd:TelephoneNumber
     rationale: Imports the phonenumber_field library module; not a phone number.
     provenance:
       proposed_by: claude-opus-5-5
@@ -4090,7 +4090,7 @@ annotations:
   - id: yjdh-phone-common-utils-L12
     layer: occurrences
     subject:
-      key: occurrence:phone_number
+      key: occurrence:pd:TelephoneNumber
       name: PhoneNumberField
     evidence:
       file_path: backend/benefit/common/utils.py
@@ -4099,7 +4099,7 @@ annotations:
     expected:
       status: negative
       labels:
-        - phone_number
+        - pd:TelephoneNumber
     rationale: Imports the library phone serializer field class; a type, not a phone number.
     provenance:
       proposed_by: claude-opus-5-5
@@ -4111,7 +4111,7 @@ annotations:
   - id: yjdh-phone-common-utils-L209
     layer: occurrences
     subject:
-      key: occurrence:phone_number
+      key: occurrence:pd:TelephoneNumber
       name: PhoneNumberField
     evidence:
       file_path: backend/benefit/common/utils.py
@@ -4120,7 +4120,7 @@ annotations:
     expected:
       status: negative
       labels:
-        - phone_number
+        - pd:TelephoneNumber
     rationale: Class declaration of the project's phone serializer field; a type name, not a phone number.
     provenance:
       proposed_by: claude-opus-5-5
@@ -4132,7 +4132,7 @@ annotations:
   - id: yjdh-phone-common-utils-L210
     layer: occurrences
     subject:
-      key: occurrence:phone_number
+      key: occurrence:pd:TelephoneNumber
       name: value
     evidence:
       file_path: backend/benefit/common/utils.py
@@ -4141,7 +4141,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - phone_number
+        - pd:TelephoneNumber
     rationale: "Added beyond the token candidates: to_representation parameter value is the phone number being serialized; the class is used only by the company_contact_person_phone_number serializer field (serializers/application.py:498)."
     provenance:
       proposed_by: claude-opus-5-5
@@ -4158,7 +4158,7 @@ annotations:
   - id: yjdh-phone-common-utils-L211
     layer: occurrences
     subject:
-      key: occurrence:phone_number
+      key: occurrence:pd:TelephoneNumber
       name: value
     evidence:
       file_path: backend/benefit/common/utils.py
@@ -4167,7 +4167,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - phone_number
+        - pd:TelephoneNumber
     rationale: "Added beyond the token candidates: tests the contact person phone value for emptiness."
     provenance:
       proposed_by: claude-opus-5-5
@@ -4184,7 +4184,7 @@ annotations:
   - id: yjdh-phone-common-utils-L213
     layer: occurrences
     subject:
-      key: occurrence:phone_number
+      key: occurrence:pd:TelephoneNumber
       name: value
     evidence:
       file_path: backend/benefit/common/utils.py
@@ -4193,7 +4193,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - phone_number
+        - pd:TelephoneNumber
     rationale: "Added beyond the token candidates: returns the contact person phone in national format (0 + national_number)."
     provenance:
       proposed_by: claude-opus-5-5
@@ -4210,7 +4210,7 @@ annotations:
   - id: yjdh-phone-helsinkibenefit-settings-L325
     layer: occurrences
     subject:
-      key: occurrence:phone_number
+      key: occurrence:pd:TelephoneNumber
       name: phonenumber_field
     evidence:
       file_path: backend/benefit/helsinkibenefit/settings.py
@@ -4219,7 +4219,7 @@ annotations:
     expected:
       status: negative
       labels:
-        - phone_number
+        - pd:TelephoneNumber
     rationale: Django app name in INSTALLED_APPS; not a phone number.
     provenance:
       proposed_by: claude-opus-5-5
@@ -4231,7 +4231,7 @@ annotations:
   - id: yjdh-phone-helsinkibenefit-settings-L486
     layer: occurrences
     subject:
-      key: occurrence:phone_number
+      key: occurrence:pd:TelephoneNumber
       name: PHONENUMBER_DB_FORMAT
     evidence:
       file_path: backend/benefit/helsinkibenefit/settings.py
@@ -4240,7 +4240,7 @@ annotations:
     expected:
       status: negative
       labels:
-        - phone_number
+        - pd:TelephoneNumber
     rationale: Storage format setting for phone fields; configuration, not a phone number.
     provenance:
       proposed_by: claude-opus-5-5
@@ -4252,7 +4252,7 @@ annotations:
   - id: yjdh-phone-helsinkibenefit-settings-L487
     layer: occurrences
     subject:
-      key: occurrence:phone_number
+      key: occurrence:pd:TelephoneNumber
       name: PHONENUMBER_DEFAULT_REGION
     evidence:
       file_path: backend/benefit/helsinkibenefit/settings.py
@@ -4261,7 +4261,7 @@ annotations:
     expected:
       status: negative
       labels:
-        - phone_number
+        - pd:TelephoneNumber
     rationale: Default region setting for phone parsing; configuration, not a phone number.
     provenance:
       proposed_by: claude-opus-5-5

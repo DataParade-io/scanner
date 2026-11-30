@@ -320,9 +320,9 @@ Given("an expectation whose concept leaf is driver licence", function (this: Can
     withId(
       buildAcceptedGoldExpectation({
         layer: "occurrences",
-        identityKey: "occurrence:driver-licence",
-        conceptLeaf: "driver_licence",
-        conceptAncestry: ["national_identifier", "driver_licence"],
+        identityKey: "occurrence:dpx:DriversLicenseNumber",
+        conceptLeaf: "dpx:DriversLicenseNumber",
+        conceptAncestry: ["pd:External", "pd:Identifying", "pd:OfficialID", "dpx:DriversLicenseNumber"],
         evidenceLocations: evidence,
       }),
       "driver-exp",
@@ -332,9 +332,9 @@ Given("an expectation whose concept leaf is driver licence", function (this: Can
     withId(
       buildScannerFinding({
         layer: "occurrences",
-        identityKey: "occurrence:driver-licence",
-        conceptLeaf: "national_identifier",
-        conceptAncestry: ["national_identifier"],
+        identityKey: "occurrence:dpx:DriversLicenseNumber",
+        conceptLeaf: "pd:OfficialID",
+        conceptAncestry: ["pd:External", "pd:Identifying", "pd:OfficialID"],
         evidenceLocations: evidence,
       }),
       "ancestor-find",
@@ -376,15 +376,15 @@ Given(
 );
 
 Given(
-  "a data item with contradictory observed tokens such as pii:email_address and clientID",
+  "a data item with contradictory observed tokens such as pii:pd:EmailAddress and clientID",
   function (this: CanonicalWorld) {
     this.legacyInput = {
       id: "contradictory-data-item",
       layer: "data_items",
-      subject: { key: "data_item:email_address", name: "clientID" },
+      subject: { key: "data_item:pd:EmailAddress", name: "clientID" },
       evidence: sampleEvidence("src/form.ts", 10, 10),
       rationale: "cucumber gold adapter scenario",
-      expected: { status: "ambiguous", labels: ["pii:email_address"] },
+      expected: { status: "ambiguous", labels: ["pii:pd:EmailAddress"] },
       provenance: acceptedProvenance,
     };
   },
@@ -468,7 +468,7 @@ Then("the contradictory values are retained with validation state", function (th
   const record = normalizedRecord(this);
   const values = record.observedTokenCandidates?.map((token) => token.value) ?? [];
   assert.ok(values.includes("clientID"));
-  assert.ok(values.includes("pii:email_address"));
+  assert.ok(values.includes("pii:pd:EmailAddress"));
   for (const token of record.observedTokenCandidates ?? []) {
     assert.ok(token.validationState);
     assert.ok(token.provenance);
@@ -983,8 +983,8 @@ Given(
       withId(
         buildAcceptedGoldExpectation({
           layer: "occurrences",
-          identityKey: "occurrence:email",
-          conceptLeaf: "email_address",
+          identityKey: "occurrence:pd:EmailAddress",
+          conceptLeaf: "pd:EmailAddress",
           evidenceLocations: [sampleEvidence("src/email.ts", 1, 1)],
           declaredCapabilitySupported: { supported: true },
         }),
@@ -1037,8 +1037,8 @@ Given(
       withId(
         buildAcceptedGoldExpectation({
           layer: "occurrences",
-          identityKey: "occurrence:email",
-          conceptLeaf: "email_address",
+          identityKey: "occurrence:pd:EmailAddress",
+          conceptLeaf: "pd:EmailAddress",
           evidenceLocations: [sampleEvidence("src/email.ts", 1, 1)],
         }),
         "accepted-positive",

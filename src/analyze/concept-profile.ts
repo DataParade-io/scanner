@@ -3,6 +3,7 @@ import path from "path";
 import YAML from "yaml";
 import { z } from "zod";
 import { findPackageRoot } from "../package-root";
+import { ruleNameWords } from "../pii-signals/pii-signal-rules";
 
 /**
  * Per-concept hints of the declared-column catalog, read from `patterns/concept-profiles.yaml`
@@ -51,13 +52,14 @@ export function normalizeTypeName(type: string): string {
 }
 
 /**
- * The profile of a concept id (`email`, `phone_number`). A concept without an entry gets
- * an empty one plus the types named like the concept (`phonenumber`, `phonenumberfield`).
+ * The profile of a concept id (`pd:EmailAddress`, `pd:TelephoneNumber`). A concept without an entry gets
+ * an empty one plus the types named by the concept's rule words (`phonenumber`, `phonenumberfield`).
  */
 export function conceptProfile(concept: string): ConceptProfile {
   const catalog = loadCatalog();
   const entry = catalog.concept_profiles.find((profile) => profile.id === concept);
-  const own = normalizeTypeName(concept);
+  // A type named like the concept's words (`PhoneNumberField`), never like its CURIE.
+  const own = ruleNameWords(concept).join("");
   return {
     typeHints: new Set([own, `${own}field`, ...(entry?.type_hints ?? []).map(normalizeTypeName)]),
     roleWords: new Set(entry?.role_words ?? []),

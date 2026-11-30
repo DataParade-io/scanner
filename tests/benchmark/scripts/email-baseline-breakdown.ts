@@ -28,7 +28,7 @@ function bump(counts: Counts, key: string, hit: boolean): void {
 async function main(): Promise<void> {
   const [outPath, ...restArgs] = process.argv.slice(2);
   const conceptArg = restArgs.find((arg) => arg.startsWith("--concept="));
-  const concept = conceptArg ? conceptArg.slice("--concept=".length) : "email";
+  const concept = conceptArg ? conceptArg.slice("--concept=".length) : "pd:EmailAddress";
   const subjectKey = `occurrence:${concept}`;
   const repoArgs = restArgs.filter((arg) => arg !== conceptArg);
   const repos = repoArgs.length > 0 ? repoArgs : ["ghost", "saleor"];

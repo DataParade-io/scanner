@@ -11,7 +11,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - email_address
+        - pd:EmailAddress
     rationale: members.email is a required unique column validated as an email address for site subscribers.
     provenance:
       proposed_by: composer-2.5-swarm
@@ -21,10 +21,12 @@ annotations:
       reviewed_at: 2026-08-30
     candidate:
       kind: data_item
-      proposed_identity_key: data_item:email
-      proposed_concept_leaf: email_address
+      proposed_identity_key: data_item:pd:EmailAddress
+      proposed_concept_leaf: pd:EmailAddress
       proposed_ancestry:
-        - email_address
+        - pd:Tracking
+        - pd:Contact
+        - pd:EmailAddress
       candidate_confidence: high
       candidate_notes: "Tier A: suffix maps to closed concept map; legacy subject.key preserved pending human acceptance."
       evidence_validation: verified
@@ -40,7 +42,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - person_name
+        - pd:Name
     rationale: members.name stores the subscriber display name collected during signup and profile updates.
     provenance:
       proposed_by: composer-2.5-swarm
@@ -60,7 +62,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - password
+        - pd:Password
     rationale: users.password is a required hashed credential column for Ghost staff login.
     provenance:
       proposed_by: composer-2.5-swarm
@@ -70,10 +72,12 @@ annotations:
       reviewed_at: 2026-08-30
     candidate:
       kind: data_item
-      proposed_identity_key: data_item:password
-      proposed_concept_leaf: password
+      proposed_identity_key: data_item:pd:Password
+      proposed_concept_leaf: pd:Password
       proposed_ancestry:
-        - password
+        - pd:Internal
+        - pd:Authenticating
+        - pd:Password
       candidate_confidence: low
       evidence_validation: verified
   - id: ghost-member-uuid-item
@@ -88,7 +92,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - user_identifier
+        - pd:UID
     rationale: members.uuid is a unique identifier assigned to each member record.
     provenance:
       proposed_by: composer-2.5-swarm
@@ -146,7 +150,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - user_identifier
+        - pd:UID
     rationale: users.id is the staff user primary key.
     provenance:
       proposed_by: grok-4.6-data-item-fill
@@ -166,7 +170,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - person_name
+        - pd:Name
     rationale: users.name is the staff member's display name.
     provenance:
       proposed_by: grok-4.6-data-item-fill
@@ -186,7 +190,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - email_address
+        - pd:EmailAddress
     rationale: users.email is the required unique staff mailbox.
     provenance:
       proposed_by: grok-4.6-data-item-fill
@@ -196,10 +200,12 @@ annotations:
       reviewed_at: 2026-08-30
     candidate:
       kind: data_item
-      proposed_identity_key: data_item:email
-      proposed_concept_leaf: email_address
+      proposed_identity_key: data_item:pd:EmailAddress
+      proposed_concept_leaf: pd:EmailAddress
       proposed_ancestry:
-        - email_address
+        - pd:Tracking
+        - pd:Contact
+        - pd:EmailAddress
       candidate_confidence: high
       candidate_notes: "Tier B: expected.labels concept_leaf maps to rule_id; legacy subject.key preserved pending human acceptance."
       evidence_validation: verified
@@ -215,7 +221,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - password
+        - pd:Password
     rationale: users.password is the stored staff password hash column.
     provenance:
       proposed_by: grok-4.6-data-item-fill
@@ -225,10 +231,12 @@ annotations:
       reviewed_at: 2026-08-30
     candidate:
       kind: data_item
-      proposed_identity_key: data_item:password
-      proposed_concept_leaf: password
+      proposed_identity_key: data_item:pd:Password
+      proposed_concept_leaf: pd:Password
       proposed_ancestry:
-        - password
+        - pd:Internal
+        - pd:Authenticating
+        - pd:Password
       candidate_confidence: low
       evidence_validation: verified
   - id: ghost-staff-user-slug
@@ -243,7 +251,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - user_identifier
+        - pd:UID
     rationale: users.slug is the unique staff profile slug.
     provenance:
       proposed_by: grok-4.6-data-item-fill2
@@ -263,7 +271,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - residence_information
+        - pd:Residency
     rationale: users.location is free-text staff location on the profile.
     provenance:
       proposed_by: grok-4.6-data-item-fill2
@@ -283,7 +291,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - access_token
+        - dpx:AccessToken
     rationale: invites.token is the unique staff-invite redemption secret.
     provenance:
       proposed_by: grok-4.6-data-item-fill2
@@ -303,7 +311,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - email_address
+        - pd:EmailAddress
     rationale: invites.email is the invited staff member's mailbox.
     provenance:
       proposed_by: grok-4.6-data-item-fill2
@@ -313,10 +321,12 @@ annotations:
       reviewed_at: 2026-08-30
     candidate:
       kind: data_item
-      proposed_identity_key: data_item:email
-      proposed_concept_leaf: email_address
+      proposed_identity_key: data_item:pd:EmailAddress
+      proposed_concept_leaf: pd:EmailAddress
       proposed_ancestry:
-        - email_address
+        - pd:Tracking
+        - pd:Contact
+        - pd:EmailAddress
       candidate_confidence: high
       candidate_notes: "Tier B: expected.labels concept_leaf maps to rule_id; legacy subject.key preserved pending human acceptance."
       evidence_validation: verified
@@ -332,7 +342,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - access_token
+        - dpx:AccessToken
     rationale: sessions.session_id is the unique staff session cookie identifier.
     provenance:
       proposed_by: grok-4.6-data-item-fill2
@@ -352,7 +362,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - residence_information
+        - pd:Residency
     rationale: members.geolocation stores member location derived from IP.
     provenance:
       proposed_by: grok-4.6-data-item-fill2
@@ -372,7 +382,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - access_token
+        - dpx:AccessToken
     rationale: tokens.token is a stored member/auth token value.
     provenance:
       proposed_by: grok-4.6-data-item-fill2
