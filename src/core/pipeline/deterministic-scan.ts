@@ -2,6 +2,7 @@ import path from "path";
 
 import { annotateFlowAuthentication } from "../../data-flow/flow-authentication";
 import { annotateFlowControls } from "../../data-flow/flow-controls";
+import { annotateFlowDataCategories } from "../../data-flow/flow-data-categories";
 import { completeFlowInteractionDescriptions } from "../../data-flow/flow-interaction-description";
 import { applyHumanInteractionChannels } from "../../data-flow/human-interaction-channels";
 
@@ -174,6 +175,13 @@ export async function runDeterministicScanPhases(
   } catch (err) {
     const message = err instanceof Error ? err.message : "Unknown error during flow controls.";
     errors.push(`flow-controls: ${message}`);
+  }
+
+  try {
+    annotateFlowDataCategories(dataFlows, files);
+  } catch (err) {
+    const message = err instanceof Error ? err.message : "Unknown error during flow data categories.";
+    errors.push(`flow-data-categories: ${message}`);
   }
 
   try {

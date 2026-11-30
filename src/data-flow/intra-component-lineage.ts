@@ -84,7 +84,7 @@ function isTestFile(filePath: string): boolean {
   return TEST_FILE_PATH_PATTERNS.some((pattern) => pattern.test(normalized));
 }
 
-function isCommentLine(line: string): boolean {
+export function isCommentLine(line: string): boolean {
   const trimmed = line.trim();
   return (
     trimmed.startsWith("//") ||
@@ -187,7 +187,8 @@ function shouldInferCategoriesFromSpanOnly(span: string, contextSpan: string): b
   );
 }
 
-function collectDataCategories(span: string, contextSpan: string): string[] {
+/** Data categories that a line of code (`span`) and the code around it name. */
+export function collectDataCategories(span: string, contextSpan: string): string[] {
   if (isAuthEmitterFilterSpan(span, contextSpan)) {
     const text = `${span}\n${contextSpan}`;
     const categories = new Set<string>();
