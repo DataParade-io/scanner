@@ -36,7 +36,7 @@ export function buildBaselineFingerprint(input: BuildFingerprintInput): Baseline
     scorecardVectorContractVersion: SCORECARD_VECTOR_CONTRACT_VERSION,
     taxonomyDigest: digestFile(path.join(packageRoot, "patterns", "component-taxonomy.yaml")),
     conceptMapDigest: digestFile(
-      path.join(packageRoot, "patterns", "personal-data-concept-map.yaml"),
+      path.join(packageRoot, "patterns", "personal-data-taxonomy.yaml"),
     ),
     adapterMapDigest: resolveScannerAdapterMapVersion(),
     dependencyLockDigest: digestFile(path.join(packageRoot, "pnpm-lock.yaml")),

@@ -9,7 +9,7 @@ vendors:
   sends_data: true
   route: both
   subprocessor: "yes"
-  data_categories: [prompt_content, message_content, file_content]
+  data_categories: [prompt_content, pd:Communication, file_content]
   provenance:
     manifest:
     - {file_path: api/package.json, line: 72, package: '@ai-sdk/openai'}
@@ -33,7 +33,7 @@ vendors:
   sends_data: true
   route: both
   subprocessor: "yes"
-  data_categories: [prompt_content, message_content, file_content]
+  data_categories: [prompt_content, pd:Communication, file_content]
   provenance:
     manifest:
     - {file_path: api/package.json, line: 69, package: '@ai-sdk/anthropic'}
@@ -60,7 +60,7 @@ vendors:
   sends_data: true
   route: both
   subprocessor: "yes"
-  data_categories: [prompt_content, message_content, file_content]
+  data_categories: [prompt_content, pd:Communication, file_content]
   provenance:
     manifest:
     - {file_path: api/package.json, line: 71, package: '@ai-sdk/google'}
@@ -85,7 +85,7 @@ vendors:
   sends_data: true
   route: sdk
   subprocessor: "yes"
-  data_categories: [telemetry, user_id, prompt_content]
+  data_categories: [telemetry, pd:UID, prompt_content]
   provenance:
     manifest:
     - {file_path: api/package.json, line: 101, package: '@langfuse/otel'}
@@ -105,7 +105,7 @@ vendors:
   sends_data: true
   route: sdk
   subprocessor: "yes"
-  data_categories: [telemetry, user_id, prompt_content]
+  data_categories: [telemetry, pd:UID, prompt_content]
   provenance:
     manifest:
     - {file_path: api/package.json, line: 100, package: '@braintrust/otel'}
@@ -126,7 +126,7 @@ vendors:
   sends_data: true
   route: sdk
   subprocessor: "yes"
-  data_categories: [email, message_content, file_content]
+  data_categories: [pd:EmailAddress, pd:Communication, file_content]
   provenance:
     manifest:
     - {file_path: api/package.json, line: 75, package: '@aws-sdk/client-sesv2'}
@@ -152,7 +152,7 @@ vendors:
   sends_data: true
   route: sdk
   subprocessor: "yes"
-  data_categories: [email, message_content]
+  data_categories: [pd:EmailAddress, pd:Communication]
   provenance:
     manifest:
     - {file_path: api/package.json, line: 248, package: nodemailer-mailgun-transport}
@@ -173,7 +173,7 @@ vendors:
   sends_data: true
   route: sdk
   subprocessor: "yes"
-  data_categories: [email, message_content]
+  data_categories: [pd:EmailAddress, pd:Communication]
   provenance:
     manifest:
     - {file_path: api/package.json, line: 246, package: mailtrap}
@@ -282,7 +282,7 @@ vendors:
   sends_data: true
   route: sdk
   subprocessor: "no"
-  data_categories: [access_token, configuration]
+  data_categories: [dpx:AccessToken, configuration]
   provenance:
     manifest:
     - {file_path: api/package.json, line: 103, package: '@netlify/api'}
@@ -304,7 +304,7 @@ vendors:
   sends_data: true
   route: raw_http
   subprocessor: "no"
-  data_categories: [access_token, configuration]
+  data_categories: [dpx:AccessToken, configuration]
   provenance:
     manifest: []
     imports: []
@@ -325,7 +325,7 @@ vendors:
   sends_data: true
   route: both
   subprocessor: "no"
-  data_categories: [email, telemetry, usage_events, credentials]
+  data_categories: [pd:EmailAddress, telemetry, usage_events, pd:Authenticating]
   provenance:
     manifest:
     - {file_path: api/package.json, line: 84, package: '@directus/license'}

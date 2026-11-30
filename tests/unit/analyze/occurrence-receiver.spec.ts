@@ -240,7 +240,7 @@ describe("receiver entity in the inventory", () => {
       [],
     );
     const entity = (line: number) =>
-      inventory.hits.find((hit) => hit.id === "email" && hit.evidence.filePath === "src/auth.ts" && hit.evidence.endLine === line)
+      inventory.hits.find((hit) => hit.id === "pd:EmailAddress" && hit.evidence.filePath === "src/auth.ts" && hit.evidence.endLine === line)
         ?.receiverEntity;
     expect(entity(2)).toBe("user");
     expect(entity(3)).toBeUndefined();

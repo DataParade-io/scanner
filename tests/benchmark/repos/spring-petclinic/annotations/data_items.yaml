@@ -11,7 +11,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - first_name
+        - dpx:FirstName
     rationale: Person.firstName is a persisted given name on Owner (and other person subtypes).
     provenance:
       proposed_by: composer-2.5-swarm
@@ -21,11 +21,13 @@ annotations:
       reviewed_at: 2026-08-30
     candidate:
       kind: data_item
-      proposed_identity_key: data_item:first_name
-      proposed_concept_leaf: first_name
+      proposed_identity_key: data_item:dpx:FirstName
+      proposed_concept_leaf: dpx:FirstName
       proposed_ancestry:
-        - person_name
-        - first_name
+        - pd:External
+        - pd:Identifying
+        - pd:Name
+        - dpx:FirstName
       candidate_confidence: low
       evidence_validation: verified
   - id: spring-petclinic-owner-last-name
@@ -40,7 +42,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - last_name
+        - dpx:LastName
     rationale: Person.lastName is a persisted family name used for owner search and display.
     provenance:
       proposed_by: composer-2.5-swarm
@@ -50,11 +52,13 @@ annotations:
       reviewed_at: 2026-08-30
     candidate:
       kind: data_item
-      proposed_identity_key: data_item:last_name
-      proposed_concept_leaf: last_name
+      proposed_identity_key: data_item:dpx:LastName
+      proposed_concept_leaf: dpx:LastName
       proposed_ancestry:
-        - person_name
-        - last_name
+        - pd:External
+        - pd:Identifying
+        - pd:Name
+        - dpx:LastName
       candidate_confidence: low
       evidence_validation: verified
   - id: spring-petclinic-owner-address
@@ -69,7 +73,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - address
+        - pd:PhysicalAddress
     rationale: Owner.address is a required street address column on the customer record.
     provenance:
       proposed_by: composer-2.5-swarm
@@ -79,11 +83,12 @@ annotations:
       reviewed_at: 2026-08-30
     candidate:
       kind: data_item
-      proposed_identity_key: data_item:address
-      proposed_concept_leaf: address
+      proposed_identity_key: data_item:pd:PhysicalAddress
+      proposed_concept_leaf: pd:PhysicalAddress
       proposed_ancestry:
-        - street_address
-        - address
+        - pd:Tracking
+        - pd:Location
+        - pd:PhysicalAddress
       candidate_confidence: high
       candidate_notes: "Tier A: suffix maps to closed concept map; legacy subject.key preserved pending human acceptance."
       evidence_validation: verified
@@ -99,7 +104,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - city
+        - pd:City
     rationale: Owner.city is a required city column on the customer address.
     provenance:
       proposed_by: composer-2.5-swarm
@@ -119,7 +124,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - phone_number
+        - pd:TelephoneNumber
     rationale: Owner.telephone is validated as a 10-digit phone number on the customer record.
     provenance:
       proposed_by: composer-2.5-swarm
@@ -129,10 +134,12 @@ annotations:
       reviewed_at: 2026-08-30
     candidate:
       kind: data_item
-      proposed_identity_key: data_item:phone_number
-      proposed_concept_leaf: phone_number
+      proposed_identity_key: data_item:pd:TelephoneNumber
+      proposed_concept_leaf: pd:TelephoneNumber
       proposed_ancestry:
-        - phone_number
+        - pd:Tracking
+        - pd:Contact
+        - pd:TelephoneNumber
       candidate_confidence: high
       candidate_notes: "Tier B: expected.labels concept_leaf maps to rule_id; legacy subject.key preserved pending human acceptance."
       evidence_validation: verified

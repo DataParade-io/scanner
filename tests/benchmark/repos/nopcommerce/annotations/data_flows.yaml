@@ -27,7 +27,7 @@ annotations:
       source_entity_id: nopcommerce::nopcommerce-customer-actor
       target_entity_id: nopcommerce::nopcommerce-customer-actor
       proposed_data_categories:
-        - password
+        - pd:Password
     flow_canonical:
       identity_key: flow:actor:customer->actor:customer
       disposition_candidate: intra_component_lineage
@@ -43,7 +43,7 @@ annotations:
           endpoint_key: customer
           component_subtype: customer
       data_categories:
-        - password
+        - pd:Password
   - id: nopcommerce-signin-to-cookie-claims
     layer: data_flows
     subject:
@@ -73,9 +73,9 @@ annotations:
       target_entity_id: nopcommerce::nopcommerce-customer-actor
       proposed_flow_type: api_call
       proposed_data_categories:
-        - email
-        - session
-        - phone_number
+        - pd:EmailAddress
+        - dpx:SessionToken
+        - pd:TelephoneNumber
     flow_canonical:
       identity_key: flow:actor:customer->actor:customer
       disposition_candidate: intra_component_lineage
@@ -92,9 +92,9 @@ annotations:
           component_subtype: customer
       flow_type: api_call
       data_categories:
-        - email
-        - session
-        - phone_number
+        - pd:EmailAddress
+        - dpx:SessionToken
+        - pd:TelephoneNumber
   - id: nopcommerce-cookie-claim-to-customer-lookup
     layer: data_flows
     subject:
@@ -123,7 +123,7 @@ annotations:
       source_entity_id: nopcommerce::nopcommerce-customer-actor
       target_entity_id: nopcommerce::nopcommerce-customer-actor
       proposed_data_categories:
-        - email
+        - pd:EmailAddress
     flow_canonical:
       identity_key: flow:actor:customer->actor:customer
       disposition_candidate: intra_component_lineage
@@ -139,7 +139,7 @@ annotations:
           endpoint_key: customer
           component_subtype: customer
       data_categories:
-        - email
+        - pd:EmailAddress
   - id: nopcommerce-register-to-password-hash
     layer: data_flows
     subject:
@@ -188,7 +188,7 @@ annotations:
       source_entity_id: nopcommerce::nopcommerce-customer-actor
       target_entity_id: nopcommerce::nopcommerce-customer-actor
       proposed_data_categories:
-        - password
+        - pd:Password
     flow_canonical:
       identity_key: flow:actor:customer->actor:customer
       disposition_candidate: intra_component_lineage
@@ -204,7 +204,7 @@ annotations:
           endpoint_key: customer
           component_subtype: customer
       data_categories:
-        - password
+        - pd:Password
   - id: nopcommerce-password-hash-to-repository
     layer: data_flows
     subject:
@@ -234,7 +234,7 @@ annotations:
       target_entity_id: nopcommerce::nopcommerce-customer-password-entity
       proposed_flow_type: database_query
       proposed_data_categories:
-        - password
+        - pd:Password
     flow_canonical:
       identity_key: flow:asset:database->asset:database
       disposition_candidate: intra_component_lineage
@@ -251,7 +251,7 @@ annotations:
           component_subtype: database
       flow_type: database_query
       data_categories:
-        - password
+        - pd:Password
   - id: nopcommerce-email-to-customer-lookup
     layer: data_flows
     subject:
@@ -280,7 +280,7 @@ annotations:
       source_entity_id: nopcommerce::nopcommerce-customer-actor
       target_entity_id: nopcommerce::nopcommerce-customer-actor
       proposed_data_categories:
-        - password
+        - pd:Password
     flow_canonical:
       identity_key: flow:actor:customer->actor:customer
       disposition_candidate: intra_component_lineage
@@ -296,7 +296,7 @@ annotations:
           endpoint_key: customer
           component_subtype: customer
       data_categories:
-        - password
+        - pd:Password
   - id: nopcommerce-external-params-to-record
     layer: data_flows
     subject:
@@ -386,7 +386,7 @@ annotations:
       target_entity_id: nopcommerce::nopcommerce-customer-actor
       proposed_flow_type: database_query
       proposed_data_categories:
-        - password
+        - pd:Password
     flow_canonical:
       identity_key: flow:actor:customer->actor:customer
       disposition_candidate: intra_component_lineage
@@ -403,7 +403,7 @@ annotations:
           component_subtype: customer
       flow_type: database_query
       data_categories:
-        - password
+        - pd:Password
   - id: nopcommerce-phone-login-to-customer
     layer: data_flows
     subject:

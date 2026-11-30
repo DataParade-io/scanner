@@ -6,6 +6,7 @@ import type { SchemaFile } from "../ingest/schema-files";
 import { analyzeSource, isAnalysisEngineReady } from "./engine/engine";
 import type { BindingUse, FunctionDefinition, InvocationArgument } from "./engine/types";
 import { packForFile } from "./languages";
+import { loadPiiSignalRules } from "../pii-signals/pii-signal-rules";
 
 /**
  * Code navigator over the tree-sitter engine (KDATAP-059e1e): LSP-style answers
@@ -35,7 +36,7 @@ export interface NavRequest {
   file?: string;
   line?: number;
   name?: string;
-  /** `columns`: the concept whose stored columns are listed (`email`). */
+  /** `columns`: the concept whose stored columns are listed (`pd:EmailAddress`). */
   concept?: string;
   /** `columns`: `"configured"` adds configured address keys (settings, config, env). */
   include?: string;
@@ -685,6 +686,9 @@ export class CodeNavigator {
           return done("members", this.members(request.name, request.owner, limit));
         case "columns":
           if (!request.concept) return fail("columns needs a concept");
+          if (!loadPiiSignalRules().some((rule) => rule.id === request.concept)) {
+            return fail(`columns: '${request.concept}' is not a detected type; use a detector rule id such as pd:EmailAddress`);
+          }
           return done("columns", this.columns(request.concept, Number.isInteger(request.limit) && (request.limit ?? 0) > 0 ? (request.limit as number) : COLUMNS_DEFAULT_LIMIT, request.include === "configured" ? "configured" : undefined));
         case "writers":
           if (!request.name) return fail("writers needs a name");

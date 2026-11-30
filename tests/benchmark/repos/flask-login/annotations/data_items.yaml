@@ -11,7 +11,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - user_identifier
+        - pd:UID
     rationale: get_id serializes self.id as the stable user identifier Flask-Login stores in the session.
     provenance:
       proposed_by: composer-2.5-swarm
@@ -31,7 +31,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - user_identifier
+        - pd:UID
     rationale: session["_user_id"] is the stored user identifier used to reload the authenticated user.
     provenance:
       proposed_by: composer-2.5-swarm
@@ -51,7 +51,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - access_token
+        - dpx:AccessToken
     rationale: encode_cookie(str(session["_user_id"])) is the remember-me cookie payload that re-authenticates the user.
     provenance:
       proposed_by: composer-2.5-swarm

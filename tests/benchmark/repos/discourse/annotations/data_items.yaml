@@ -11,7 +11,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - user_identifier
+        - pd:UID
     rationale: The users table primary key id uniquely identifies each account.
     provenance:
       proposed_by: composer-2.5-swarm
@@ -31,7 +31,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - username
+        - pd:Username
     rationale: username is the required login handle stored on the users table with a unique index.
     provenance:
       proposed_by: composer-2.5-swarm
@@ -41,11 +41,12 @@ annotations:
       reviewed_at: 2026-08-30
     candidate:
       kind: data_item
-      proposed_identity_key: data_item:username
-      proposed_concept_leaf: username
+      proposed_identity_key: data_item:pd:Username
+      proposed_concept_leaf: pd:Username
       proposed_ancestry:
-        - user_identifier
-        - username
+        - pd:External
+        - pd:Identifying
+        - pd:Username
       candidate_confidence: high
       candidate_notes: "Tier A: suffix maps to closed concept map; legacy subject.key preserved pending human acceptance."
       evidence_validation: verified
@@ -61,7 +62,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - person_name
+        - pd:Name
     rationale: The users.name column stores the user's display name separate from username.
     provenance:
       proposed_by: composer-2.5-swarm
@@ -81,7 +82,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - date_of_birth
+        - pd:BirthDate
     rationale: date_of_birth is a date column on users for optional birth-date profile data.
     provenance:
       proposed_by: composer-2.5-swarm
@@ -91,10 +92,13 @@ annotations:
       reviewed_at: 2026-08-30
     candidate:
       kind: data_item
-      proposed_identity_key: data_item:date_of_birth
-      proposed_concept_leaf: date_of_birth
+      proposed_identity_key: data_item:pd:BirthDate
+      proposed_concept_leaf: pd:BirthDate
       proposed_ancestry:
-        - date_of_birth
+        - pd:External
+        - pd:PhysicalCharacteristic
+        - pd:Age
+        - pd:BirthDate
       candidate_confidence: high
       candidate_notes: "Tier A: suffix maps to closed concept map; legacy subject.key preserved pending human acceptance."
       evidence_validation: verified
@@ -129,7 +133,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - email_address
+        - pd:EmailAddress
     rationale: user_emails.email is a required string column validated as an email address.
     provenance:
       proposed_by: composer-2.5-swarm
@@ -139,10 +143,12 @@ annotations:
       reviewed_at: 2026-08-30
     candidate:
       kind: data_item
-      proposed_identity_key: data_item:email
-      proposed_concept_leaf: email_address
+      proposed_identity_key: data_item:pd:EmailAddress
+      proposed_concept_leaf: pd:EmailAddress
       proposed_ancestry:
-        - email_address
+        - pd:Tracking
+        - pd:Contact
+        - pd:EmailAddress
       candidate_confidence: high
       candidate_notes: "Tier A: suffix maps to closed concept map; legacy subject.key preserved pending human acceptance."
       evidence_validation: verified
@@ -177,7 +183,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - password_verifier
+        - dpx:PasswordVerifier
     rationale: password_hash stores the PBKDF2 verifier used to confirm passwords, not the plaintext secret.
     provenance:
       proposed_by: composer-2.5-swarm
@@ -216,7 +222,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - access_token
+        - dpx:AccessToken
     rationale: The key getter returns the freshly generated bearer secret available only immediately after creation.
     provenance:
       proposed_by: composer-2.5-swarm
@@ -255,7 +261,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - email_address
+        - pd:EmailAddress
     rationale: oauth2_user_infos.email stores the email returned by an external OAuth provider.
     provenance:
       proposed_by: composer-2.5-swarm
@@ -265,10 +271,12 @@ annotations:
       reviewed_at: 2026-08-30
     candidate:
       kind: data_item
-      proposed_identity_key: data_item:email
-      proposed_concept_leaf: email_address
+      proposed_identity_key: data_item:pd:EmailAddress
+      proposed_concept_leaf: pd:EmailAddress
       proposed_ancestry:
-        - email_address
+        - pd:Tracking
+        - pd:Contact
+        - pd:EmailAddress
       candidate_confidence: high
       candidate_notes: "Tier A: suffix maps to closed concept map; legacy subject.key preserved pending human acceptance."
       evidence_validation: verified
@@ -284,7 +292,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - user_identifier
+        - pd:UID
     rationale: uid is the provider-scoped external account identifier with a unique index on uid and provider.
     provenance:
       proposed_by: composer-2.5-swarm
@@ -304,7 +312,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - person_name
+        - pd:Name
     rationale: oauth2_user_infos.name stores the display name supplied by the OAuth provider.
     provenance:
       proposed_by: composer-2.5-swarm
@@ -324,7 +332,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - user_identifier
+        - pd:UID
     rationale: provider_uid is the external authenticator's stable account id for the linked user.
     provenance:
       proposed_by: composer-2.5-swarm
@@ -382,7 +390,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - user_identifier
+        - pd:UID
     rationale: User.ip_address is the last-seen client IP stored on the account.
     provenance:
       proposed_by: grok-4.6-data-item-fill
@@ -402,7 +410,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - user_identifier
+        - pd:UID
     rationale: Schema documents registration_ip_address as an inet column on users.
     provenance:
       proposed_by: grok-4.6-data-item-fill
@@ -422,7 +430,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - email_address
+        - pd:EmailAddress
     rationale: Invite.email is the invited person's mailbox when the invite is email-bound.
     provenance:
       proposed_by: grok-4.6-data-item-fill
@@ -432,10 +440,12 @@ annotations:
       reviewed_at: 2026-08-30
     candidate:
       kind: data_item
-      proposed_identity_key: data_item:email
-      proposed_concept_leaf: email_address
+      proposed_identity_key: data_item:pd:EmailAddress
+      proposed_concept_leaf: pd:EmailAddress
       proposed_ancestry:
-        - email_address
+        - pd:Tracking
+        - pd:Contact
+        - pd:EmailAddress
       candidate_confidence: high
       candidate_notes: "Tier B: expected.labels concept_leaf maps to rule_id; legacy subject.key preserved pending human acceptance."
       evidence_validation: verified
@@ -451,7 +461,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - access_token
+        - dpx:AccessToken
     rationale: Invite.email_token is a secret redemption token tied to the invite email.
     provenance:
       proposed_by: grok-4.6-data-item-fill
@@ -471,7 +481,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - user_identifier
+        - pd:UID
     rationale: UserIpAddressHistory.ip_address records prior login IPs per user.
     provenance:
       proposed_by: grok-4.6-data-item-fill
@@ -491,7 +501,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - credential_secret
+        - pd:SecretText
     rationale: UserPassword#password= holds the submitted plaintext until hashing.
     provenance:
       proposed_by: grok-4.6-data-item-fill
@@ -511,7 +521,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - email_address
+        - pd:EmailAddress
     rationale: email_tokens.email is the mailbox being confirmed or reset.
     provenance:
       proposed_by: grok-4.6-data-item-fill2
@@ -521,10 +531,12 @@ annotations:
       reviewed_at: 2026-08-30
     candidate:
       kind: data_item
-      proposed_identity_key: data_item:email
-      proposed_concept_leaf: email_address
+      proposed_identity_key: data_item:pd:EmailAddress
+      proposed_concept_leaf: pd:EmailAddress
       proposed_ancestry:
-        - email_address
+        - pd:Tracking
+        - pd:Contact
+        - pd:EmailAddress
       candidate_confidence: high
       candidate_notes: "Tier A: suffix maps to closed concept map; legacy subject.key preserved pending human acceptance."
       evidence_validation: verified
@@ -540,7 +552,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - access_token
+        - dpx:AccessToken
     rationale: email_tokens.token_hash stores the hashed email confirmation token.
     provenance:
       proposed_by: grok-4.6-data-item-fill2
@@ -560,7 +572,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - access_token
+        - dpx:AccessToken
     rationale: EmailToken#token exposes the unhashed confirmation token until persist.
     provenance:
       proposed_by: grok-4.6-data-item-fill2
@@ -580,7 +592,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - access_token
+        - dpx:AccessToken
     rationale: user_auth_tokens.auth_token is the hashed session cookie token.
     provenance:
       proposed_by: grok-4.6-data-item-fill2
@@ -600,7 +612,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - user_identifier
+        - pd:UID
     rationale: user_auth_tokens.client_ip records the session client address.
     provenance:
       proposed_by: grok-4.6-data-item-fill2
@@ -620,7 +632,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - access_token
+        - dpx:AccessToken
     rationale: unhashed_auth_token holds the raw session token before hashing.
     provenance:
       proposed_by: grok-4.6-data-item-fill2
@@ -640,7 +652,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - email_address
+        - pd:EmailAddress
     rationale: SSO records store the identity-provider email.
     provenance:
       proposed_by: grok-4.6-data-item-fill2
@@ -650,10 +662,12 @@ annotations:
       reviewed_at: 2026-08-30
     candidate:
       kind: data_item
-      proposed_identity_key: data_item:email
-      proposed_concept_leaf: email_address
+      proposed_identity_key: data_item:pd:EmailAddress
+      proposed_concept_leaf: pd:EmailAddress
       proposed_ancestry:
-        - email_address
+        - pd:Tracking
+        - pd:Contact
+        - pd:EmailAddress
       candidate_confidence: high
       candidate_notes: "Tier B: expected.labels concept_leaf maps to rule_id; legacy subject.key preserved pending human acceptance."
       evidence_validation: verified
@@ -669,7 +683,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - person_name
+        - pd:Name
     rationale: SSO records store the identity-provider display name.
     provenance:
       proposed_by: grok-4.6-data-item-fill2
@@ -689,7 +703,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - username
+        - pd:Username
     rationale: SSO records store the identity-provider username.
     provenance:
       proposed_by: grok-4.6-data-item-fill2
@@ -699,11 +713,12 @@ annotations:
       reviewed_at: 2026-08-30
     candidate:
       kind: data_item
-      proposed_identity_key: data_item:username
-      proposed_concept_leaf: username
+      proposed_identity_key: data_item:pd:Username
+      proposed_concept_leaf: pd:Username
       proposed_ancestry:
-        - user_identifier
-        - username
+        - pd:External
+        - pd:Identifying
+        - pd:Username
       candidate_confidence: low
       evidence_validation: verified
   - id: discourse-sso-external-id
@@ -718,7 +733,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - user_identifier
+        - pd:UID
     rationale: SSO external_id is the unique identity-provider subject.
     provenance:
       proposed_by: grok-4.6-data-item-fill2
@@ -738,7 +753,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - email_address
+        - pd:EmailAddress
     rationale: incoming_emails.from_address is the sender mailbox of inbound mail.
     provenance:
       proposed_by: grok-4.6-data-item-fill2
@@ -748,10 +763,12 @@ annotations:
       reviewed_at: 2026-08-30
     candidate:
       kind: data_item
-      proposed_identity_key: data_item:email
-      proposed_concept_leaf: email_address
+      proposed_identity_key: data_item:pd:EmailAddress
+      proposed_concept_leaf: pd:EmailAddress
       proposed_ancestry:
-        - email_address
+        - pd:Tracking
+        - pd:Contact
+        - pd:EmailAddress
       candidate_confidence: high
       candidate_notes: "Tier B: expected.labels concept_leaf maps to rule_id; legacy subject.key preserved pending human acceptance."
       evidence_validation: verified
@@ -767,7 +784,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - email_address
+        - pd:EmailAddress
     rationale: email_change_requests.new_email is the mailbox being switched to.
     provenance:
       proposed_by: grok-4.6-data-item-fill2
@@ -777,10 +794,12 @@ annotations:
       reviewed_at: 2026-08-30
     candidate:
       kind: data_item
-      proposed_identity_key: data_item:email
-      proposed_concept_leaf: email_address
+      proposed_identity_key: data_item:pd:EmailAddress
+      proposed_concept_leaf: pd:EmailAddress
       proposed_ancestry:
-        - email_address
+        - pd:Tracking
+        - pd:Contact
+        - pd:EmailAddress
       candidate_confidence: high
       candidate_notes: "Tier B: expected.labels concept_leaf maps to rule_id; legacy subject.key preserved pending human acceptance."
       evidence_validation: verified
@@ -796,7 +815,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - email_address
+        - pd:EmailAddress
     rationale: screened_emails.email is a watched signup mailbox.
     provenance:
       proposed_by: grok-4.6-data-item-fill2
@@ -806,10 +825,12 @@ annotations:
       reviewed_at: 2026-08-30
     candidate:
       kind: data_item
-      proposed_identity_key: data_item:email
-      proposed_concept_leaf: email_address
+      proposed_identity_key: data_item:pd:EmailAddress
+      proposed_concept_leaf: pd:EmailAddress
       proposed_ancestry:
-        - email_address
+        - pd:Tracking
+        - pd:Contact
+        - pd:EmailAddress
       candidate_confidence: high
       candidate_notes: "Tier A: suffix maps to closed concept map; legacy subject.key preserved pending human acceptance."
       evidence_validation: verified
@@ -825,7 +846,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - access_token
+        - dpx:AccessToken
     rationale: unsubscribe_keys.key is a secret one-click unsubscribe token.
     provenance:
       proposed_by: grok-4.6-data-item-fill2
@@ -845,7 +866,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - credential_secret
+        - pd:SecretText
     rationale: user_second_factors.data stores TOTP secret or backup-code material.
     provenance:
       proposed_by: grok-4.6-data-item-fill2
@@ -865,7 +886,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - user_identifier
+        - pd:UID
     rationale: user_security_keys.credential_id uniquely identifies a passkey.
     provenance:
       proposed_by: grok-4.6-data-item-fill2

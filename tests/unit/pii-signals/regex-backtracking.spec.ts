@@ -108,21 +108,21 @@ describe("PII signal matching on long lines", () => {
       hits = matchPiiSignalsInFile({ filePath: "icon.tsx", content }).map((hit) => hit.id);
     });
     expect(ms).toBeLessThan(1000);
-    expect(hits).toEqual(["email"]);
+    expect(hits).toEqual(["pd:EmailAddress"]);
   });
 
   it("keeps the same hits on paths, prose and PII-like strings", () => {
-    expect(ids("src/a.ts", "const email = req.body.email;")).toEqual(["email"]);
+    expect(ids("src/a.ts", "const email = req.body.email;")).toEqual(["pd:EmailAddress"]);
     expect(ids("src/a.ts", "throw new Error('Email not found.');")).toEqual([]);
-    expect(ids("src/a.ts", "throw new Error('Email address is required');")).toEqual(["email"]);
+    expect(ids("src/a.ts", "throw new Error('Email address is required');")).toEqual(["pd:EmailAddress"]);
     expect(ids("src/a.ts", "const p = fetch('/api/users/email');")).toEqual([]);
-    expect(ids("src/a.rb", 'logger.info "Logout failed for #{channel.email}."')).toEqual(["email"]);
-    expect(ids("src/a.ts", "const msg = `Sent mail to ${user.email} today.`;")).toEqual(["email"]);
+    expect(ids("src/a.rb", 'logger.info "Logout failed for #{channel.email}."')).toEqual(["pd:EmailAddress"]);
+    expect(ids("src/a.ts", "const msg = `Sent mail to ${user.email} today.`;")).toEqual(["pd:EmailAddress"]);
     expect(ids("src/a.ts", 'const msg = "Please enter a valid email address!";')).toEqual([]);
     expect(
       ids("src/a.ts", "const contact = { email: 'jane@example.com', phone: '+1 555 0100' };"),
-    ).toEqual(["phone_number", "email"]);
-    expect(ids("src/a.ts", '<path d="M48.43 58V53.63H50.06 email" />')).toEqual(["email"]);
+    ).toEqual(["pd:TelephoneNumber", "pd:EmailAddress"]);
+    expect(ids("src/a.ts", '<path d="M48.43 58V53.63H50.06 email" />')).toEqual(["pd:EmailAddress"]);
   });
 });
 
@@ -133,8 +133,8 @@ describe("address and phone alias patterns", () => {
     expect(isBareAddressFieldDeclaration("validates__ :address", 12)).toBe(true);
     expect(isBareAddressFieldDeclaration("validates_ :address", 11)).toBe(false);
     expect(ids("app/models/user.rb", "validates :email_address, presence: true")).toEqual([
-      "email",
-      "address",
+      "pd:EmailAddress",
+      "pd:PhysicalAddress",
     ]);
   });
 
@@ -145,8 +145,8 @@ describe("address and phone alias patterns", () => {
 
   it("still treats a multi-word PascalCase phone name as a type", () => {
     expect(ids("src/a.ts", "const MFAEnrollPhoneParams = {};")).toEqual([]);
-    expect(ids("src/a.ts", "const phoneNumber = user.phone_number;")).toEqual(["phone_number"]);
-    expect(ids("src/a.ts", "const ATTENDEE_PHONE_NUMBER_FIELD = 'phone';")).toEqual(["phone_number"]);
+    expect(ids("src/a.ts", "const phoneNumber = user.phone_number;")).toEqual(["pd:TelephoneNumber"]);
+    expect(ids("src/a.ts", "const ATTENDEE_PHONE_NUMBER_FIELD = 'phone';")).toEqual(["pd:TelephoneNumber"]);
   });
 
   it("checks a long PascalCase phone token in linear time", () => {
@@ -155,7 +155,7 @@ describe("address and phone alias patterns", () => {
     const ms = elapsedMs(() => {
       ruleIds = resolveAliasRuleIdsForToken(token, token, 0, "a.ts");
     });
-    expect(ruleIds).toEqual(["phone_number"]);
+    expect(ruleIds).toEqual(["pd:TelephoneNumber"]);
     expect(ms).toBeLessThan(200);
   });
 });
@@ -220,8 +220,8 @@ describe("Java field and occurrence qualifier patterns", () => {
       hit.evidence.endLine,
     ]);
     expect(spans).toEqual([
-      ["email", 2, 2],
-      ["email", 2, 4],
+      ["pd:EmailAddress", 2, 2],
+      ["pd:EmailAddress", 2, 4],
     ]);
   });
 
@@ -231,11 +231,11 @@ describe("Java field and occurrence qualifier patterns", () => {
   });
 
   it("keeps the qualifiers of local copies and assigned functions", () => {
-    expect(occurrenceQualifier("const parentMemberEmail = parentMember.get('email')", "email")).toBe("member");
-    expect(occurrenceQualifier("const verificationEmail: string = user?.email ?? input.email", "email")).toBe("user");
-    expect(occurrenceQualifier("customer_email = order.email", "email")).toBe("order");
-    expect(occurrenceQualifier("const sendEmail = async (to) => x", "email")).toBeUndefined();
-    expect(occurrenceQualifier("sendEmail: (a: string): void => {}", "email")).toBeUndefined();
+    expect(occurrenceQualifier("const parentMemberEmail = parentMember.get('email')", "pd:EmailAddress")).toBe("member");
+    expect(occurrenceQualifier("const verificationEmail: string = user?.email ?? input.email", "pd:EmailAddress")).toBe("user");
+    expect(occurrenceQualifier("customer_email = order.email", "pd:EmailAddress")).toBe("order");
+    expect(occurrenceQualifier("const sendEmail = async (to) => x", "pd:EmailAddress")).toBeUndefined();
+    expect(occurrenceQualifier("sendEmail: (a: string): void => {}", "pd:EmailAddress")).toBeUndefined();
   });
 
   it("qualifies a line with a long type annotation or arrow signature in linear time", () => {
@@ -244,7 +244,7 @@ describe("Java field and occurrence qualifier patterns", () => {
       `const parentMemberEmail${SPACES}:${SPACES}!`,
       `sendUserEmail = ():${SPACES}!`,
     ]) {
-      expect(elapsedMs(() => occurrenceQualifier(line, "email"))).toBeLessThan(500);
+      expect(elapsedMs(() => occurrenceQualifier(line, "pd:EmailAddress"))).toBeLessThan(500);
     }
   });
 });

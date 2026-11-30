@@ -30,9 +30,9 @@ describe("ci smoke digest pins", () => {
     expect(digestFile(taxonomyPath)).toBe(readPinnedDigest("taxonomy.digest"));
   });
 
-  it("matches pinned personal-data concept map digest", () => {
-    const conceptMapPath = path.join(PACKAGE_ROOT, "patterns/personal-data-concept-map.yaml");
-    expect(digestFile(conceptMapPath)).toBe(readPinnedDigest("concept-map.digest"));
+  it("matches pinned personal-data taxonomy digest", () => {
+    const conceptMapPath = path.join(PACKAGE_ROOT, "patterns/personal-data-taxonomy.yaml");
+    expect(digestFile(conceptMapPath)).toBe(readPinnedDigest("personal-data-taxonomy.digest"));
   });
 
   it("matches pinned scanner adapter map digest", () => {

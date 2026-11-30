@@ -2,7 +2,7 @@ annotations:
   - id: spree-customer-email-signal
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: email
     evidence:
       file_path: spree/core/app/models/spree/customer.rb
@@ -11,7 +11,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - email_address
+        - pd:EmailAddress
     rationale: validates :email on Customer is an explicit email-address PII signal.
     provenance:
       proposed_by: composer-2.5-swarm
@@ -22,7 +22,7 @@ annotations:
   - id: spree-address-phone-signal
     layer: occurrences
     subject:
-      key: occurrence:phone_number
+      key: occurrence:pd:TelephoneNumber
       name: phone
     evidence:
       file_path: spree/core/app/models/spree/address.rb
@@ -31,7 +31,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - phone_number
+        - pd:TelephoneNumber
     rationale: validates :phone on Address signals a collected phone number at checkout.
     provenance:
       proposed_by: composer-2.5-swarm
@@ -42,7 +42,7 @@ annotations:
   - id: spree-address-firstname-signal
     layer: occurrences
     subject:
-      key: occurrence:person_name
+      key: occurrence:pd:Name
       name: firstname
     evidence:
       file_path: spree/core/app/models/spree/address.rb
@@ -51,7 +51,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - person_name
+        - pd:Name
         - legacy-key:pii:person_name
     rationale: validates :firstname on Address is a person-name PII signal.
     provenance:
@@ -63,7 +63,7 @@ annotations:
   - id: spree-address-street-signal
     layer: occurrences
     subject:
-      key: occurrence:street_address
+      key: occurrence:pd:Street
       name: address1
     evidence:
       file_path: spree/core/app/models/spree/address.rb
@@ -72,7 +72,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - street_address
+        - pd:Street
         - legacy-key:pii:street_address
     rationale: validates :address1 on Address signals a street-address field.
     provenance:
@@ -84,7 +84,7 @@ annotations:
   - id: spree-oauth-access-token-signal
     layer: occurrences
     subject:
-      key: occurrence:access_token
+      key: occurrence:dpx:AccessToken
       name: access_token
     evidence:
       file_path: spree/core/app/models/spree/user_identity.rb
@@ -93,7 +93,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - access_token
+        - dpx:AccessToken
         - legacy-key:pii:access_token
     rationale: UserIdentity documents encrypted OAuth access_token storage on the identity row.
     provenance:
@@ -105,7 +105,7 @@ annotations:
   - id: spree-credit-card-last-digits-signal
     layer: occurrences
     subject:
-      key: occurrence:card_number
+      key: occurrence:pd:PaymentCardNumber
       name: last_digits
     evidence:
       file_path: spree/core/app/models/spree/credit_card.rb
@@ -114,7 +114,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - card_number
+        - pd:PaymentCardNumber
         - legacy-key:pii:card_number
     rationale: set_last_digits derives last_digits from the card number, a card-number PII signal.
     provenance:
@@ -126,7 +126,7 @@ annotations:
   - id: spree-accepts-marketing-not-email-signal
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: accepts_email_marketing
     evidence:
       file_path: spree/core/app/models/spree/customer.rb
@@ -145,7 +145,7 @@ annotations:
   - id: spree-cc-type-not-card-number-signal
     layer: occurrences
     subject:
-      key: occurrence:card_number
+      key: occurrence:pd:PaymentCardNumber
       name: cc_type
     evidence:
       file_path: spree/core/app/models/spree/credit_card.rb
@@ -165,7 +165,7 @@ annotations:
   - id: spree-customer-first-name-pii-signal
     layer: occurrences
     subject:
-      key: occurrence:person_name
+      key: occurrence:pd:Name
       name: first_name
     evidence:
       file_path: spree/core/app/models/concerns/spree/customer_methods.rb
@@ -174,7 +174,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - person_name
+        - pd:Name
         - legacy-key:pii:person_name
     rationale: first_name is normalized and searchable on the customer record.
     provenance:
@@ -186,7 +186,7 @@ annotations:
   - id: spree-customer-last-name-pii-signal
     layer: occurrences
     subject:
-      key: occurrence:person_name
+      key: occurrence:pd:Name
       name: last_name
     evidence:
       file_path: spree/core/app/models/concerns/spree/customer_methods.rb
@@ -195,7 +195,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - person_name
+        - pd:Name
         - legacy-key:pii:person_name
     rationale: last_name is normalized and searchable on the customer record.
     provenance:
@@ -207,7 +207,7 @@ annotations:
   - id: spree-customer-phone-pii-signal
     layer: occurrences
     subject:
-      key: occurrence:phone_number
+      key: occurrence:pd:TelephoneNumber
       name: phone
     evidence:
       file_path: spree/core/app/models/concerns/spree/customer_methods.rb
@@ -216,7 +216,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - phone_number
+        - pd:TelephoneNumber
     rationale: phone is a whitelisted customer attribute copied from checkout addresses.
     provenance:
       proposed_by: pii-signal-backport
@@ -227,7 +227,7 @@ annotations:
   - id: spree-address-street-pii-signal
     layer: occurrences
     subject:
-      key: occurrence:street_address
+      key: occurrence:pd:Street
       name: address1
     evidence:
       file_path: spree/core/app/models/spree/address.rb
@@ -236,7 +236,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - street_address
+        - pd:Street
         - legacy-key:pii:street_address
     rationale: address1 is a core address field validated and sent to payment gateways.
     provenance:
@@ -248,7 +248,7 @@ annotations:
   - id: spree-address-zipcode-pii-signal
     layer: occurrences
     subject:
-      key: occurrence:postal_code
+      key: occurrence:pd:PostalCode
       name: zipcode
     evidence:
       file_path: spree/core/app/models/spree/address.rb
@@ -257,7 +257,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - postal_code
+        - pd:PostalCode
         - legacy-key:pii:postal_code
     rationale: zipcode is validated when required and included in gateway billing payloads.
     provenance:
@@ -269,7 +269,7 @@ annotations:
   - id: spree-order-email-pii-signal
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: email
     evidence:
       file_path: spree/core/app/models/spree/order.rb
@@ -278,7 +278,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - email_address
+        - pd:EmailAddress
     rationale: Order email is validated at checkout and copied from the associated customer.
     provenance:
       proposed_by: pii-signal-backport
@@ -289,7 +289,7 @@ annotations:
   - id: spree-oauth-access-token-pii-signal
     layer: occurrences
     subject:
-      key: occurrence:access_token
+      key: occurrence:dpx:AccessToken
       name: access_token
     evidence:
       file_path: spree/core/app/models/spree/user_identity.rb
@@ -298,7 +298,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - access_token
+        - dpx:AccessToken
         - legacy-key:pii:access_token
     rationale: UserIdentity persists encrypted OAuth access tokens when refreshing provider logins.
     provenance:
@@ -310,7 +310,7 @@ annotations:
   - id: spree-address-city-pii-signal
     layer: occurrences
     subject:
-      key: occurrence:city
+      key: occurrence:pd:City
       name: city
     evidence:
       file_path: spree/core/app/models/spree/address.rb
@@ -319,7 +319,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - city
+        - pd:City
         - legacy-key:pii:city
     rationale: Address.city is the required locality on a postal address.
     provenance:

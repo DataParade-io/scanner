@@ -35,7 +35,7 @@ const { scanResult } = await scan("/path/to/repo", config);
 
 *One `scan()` runs two tracks over the same files: system structure (components and data flows) and personal-data occurrences grouped into data items. Dashed parts are optional.*
 
-Occurrences of one concept (for example `email`) are joined into data items by ordered evidence phases; shown below.
+Occurrences of one concept (for example `pd:EmailAddress`) are joined into data items by ordered evidence phases; shown below.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="./docs/images/occurrence-grouping-dark.svg">

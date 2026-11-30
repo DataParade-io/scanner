@@ -38,7 +38,7 @@ evidence:
   end_line: 42
 expected:
   status: positive # positive | negative | ambiguous
-  labels: [phone_number]
+  labels: [pd:TelephoneNumber]
 rationale: Why the source represents or does not represent the concept.
 provenance:
   proposed_by: agent-or-human
@@ -76,7 +76,7 @@ before:
   labels: []
 after:
   status: positive
-  labels: [user_email]
+  labels: [pd:EmailAddress]
 evidence: Source and taxonomy evidence supporting the correction.
 rationale: Why the earlier annotation was wrong or became obsolete.
 reviewed_by: human-identity

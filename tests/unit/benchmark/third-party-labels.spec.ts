@@ -32,7 +32,7 @@ function vendor(overrides: Record<string, unknown> = {}) {
     sends_data: true,
     route: "sdk",
     subprocessor: "yes",
-    data_categories: ["payment_card", "email"],
+    data_categories: ["pd:PaymentCard", "pd:EmailAddress"],
     provenance: {
       manifest: [{ file_path: "package.json", line: 10, package: "stripe" }],
       imports: [{ file_path: "src/api/pay.ts", line: 1, module: "stripe" }],

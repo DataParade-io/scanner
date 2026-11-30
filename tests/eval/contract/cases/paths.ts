@@ -7,13 +7,13 @@ export const pathContractScenarios: ContractScenario[] = [
   {
     name: "normalizes leading ./ and backslashes for evidence paths",
     cases: [
-      positiveCase("normalized-path", "occurrences", "occurrence:email", "./src\\app.yml", 1, 1, [
-        "user_email",
+      positiveCase("normalized-path", "occurrences", "occurrence:pd:EmailAddress", "./src\\app.yml", 1, 1, [
+        "pd:EmailAddress",
       ]),
     ],
     scanResults: [
       scanResult(
-        [finding("occurrence:email", VALID_PATH, 1, 1, ["user_email"], "occurrences")],
+        [finding("occurrence:pd:EmailAddress", VALID_PATH, 1, 1, ["pd:EmailAddress"], "occurrences")],
         "occurrences",
         [{ path: VALID_PATH, reason: "successfully_processed" }],
       ),
@@ -35,13 +35,13 @@ export const pathContractScenarios: ContractScenario[] = [
   {
     name: "rejects absolute evidence paths at evaluator boundary",
     cases: [
-      positiveCase("absolute-path", "occurrences", "occurrence:email", "/etc/passwd", 1, 1, [
-        "user_email",
+      positiveCase("absolute-path", "occurrences", "occurrence:pd:EmailAddress", "/etc/passwd", 1, 1, [
+        "pd:EmailAddress",
       ]),
     ],
     scanResults: [
       scanResult(
-        [finding("occurrence:email", VALID_PATH, 1, 1, ["user_email"], "occurrences")],
+        [finding("occurrence:pd:EmailAddress", VALID_PATH, 1, 1, ["pd:EmailAddress"], "occurrences")],
         "occurrences",
         [{ path: VALID_PATH, reason: "successfully_processed" }],
       ),
@@ -63,13 +63,13 @@ export const pathContractScenarios: ContractScenario[] = [
   {
     name: "rejects traversing evidence paths at evaluator boundary",
     cases: [
-      positiveCase("traversing-path", "occurrences", "occurrence:email", "../secret.yml", 1, 1, [
-        "user_email",
+      positiveCase("traversing-path", "occurrences", "occurrence:pd:EmailAddress", "../secret.yml", 1, 1, [
+        "pd:EmailAddress",
       ]),
     ],
     scanResults: [
       scanResult(
-        [finding("occurrence:email", VALID_PATH, 1, 1, ["user_email"], "occurrences")],
+        [finding("occurrence:pd:EmailAddress", VALID_PATH, 1, 1, ["pd:EmailAddress"], "occurrences")],
         "occurrences",
         [{ path: VALID_PATH, reason: "successfully_processed" }],
       ),
@@ -91,13 +91,13 @@ export const pathContractScenarios: ContractScenario[] = [
   {
     name: "rejects malformed evidence paths at evaluator boundary",
     cases: [
-      positiveCase("malformed-path", "occurrences", "occurrence:email", "src//app.yml", 1, 1, [
-        "user_email",
+      positiveCase("malformed-path", "occurrences", "occurrence:pd:EmailAddress", "src//app.yml", 1, 1, [
+        "pd:EmailAddress",
       ]),
     ],
     scanResults: [
       scanResult(
-        [finding("occurrence:email", VALID_PATH, 1, 1, ["user_email"], "occurrences")],
+        [finding("occurrence:pd:EmailAddress", VALID_PATH, 1, 1, ["pd:EmailAddress"], "occurrences")],
         "occurrences",
         [{ path: VALID_PATH, reason: "successfully_processed" }],
       ),

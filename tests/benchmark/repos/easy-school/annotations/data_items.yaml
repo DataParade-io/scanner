@@ -11,7 +11,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - user_identifier
+        - pd:UID
     rationale: admission_no is the unique student identifier.
     provenance:
       proposed_by: grok-4.6-data-item-fill
@@ -31,7 +31,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - first_name
+        - dpx:FirstName
     rationale: Student first_name is a given name stored on the registry.
     provenance:
       proposed_by: grok-4.6-data-item-fill
@@ -41,11 +41,13 @@ annotations:
       reviewed_at: 2026-08-30
     candidate:
       kind: data_item
-      proposed_identity_key: data_item:first_name
-      proposed_concept_leaf: first_name
+      proposed_identity_key: data_item:dpx:FirstName
+      proposed_concept_leaf: dpx:FirstName
       proposed_ancestry:
-        - person_name
-        - first_name
+        - pd:External
+        - pd:Identifying
+        - pd:Name
+        - dpx:FirstName
       candidate_confidence: high
       candidate_notes: "Tier A: suffix maps to closed concept map; legacy subject.key preserved pending human acceptance."
       evidence_validation: verified
@@ -61,7 +63,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - last_name
+        - dpx:LastName
     rationale: Student last_name is a family name stored on the registry.
     provenance:
       proposed_by: grok-4.6-data-item-fill
@@ -71,11 +73,13 @@ annotations:
       reviewed_at: 2026-08-30
     candidate:
       kind: data_item
-      proposed_identity_key: data_item:last_name
-      proposed_concept_leaf: last_name
+      proposed_identity_key: data_item:dpx:LastName
+      proposed_concept_leaf: dpx:LastName
       proposed_ancestry:
-        - person_name
-        - last_name
+        - pd:External
+        - pd:Identifying
+        - pd:Name
+        - dpx:LastName
       candidate_confidence: high
       candidate_notes: "Tier A: suffix maps to closed concept map; legacy subject.key preserved pending human acceptance."
       evidence_validation: verified
@@ -91,7 +95,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - date_of_birth
+        - pd:BirthDate
     rationale: date_of_birth is the student's birth date.
     provenance:
       proposed_by: grok-4.6-data-item-fill
@@ -101,10 +105,13 @@ annotations:
       reviewed_at: 2026-08-30
     candidate:
       kind: data_item
-      proposed_identity_key: data_item:date_of_birth
-      proposed_concept_leaf: date_of_birth
+      proposed_identity_key: data_item:pd:BirthDate
+      proposed_concept_leaf: pd:BirthDate
       proposed_ancestry:
-        - date_of_birth
+        - pd:External
+        - pd:PhysicalCharacteristic
+        - pd:Age
+        - pd:BirthDate
       candidate_confidence: high
       candidate_notes: "Tier A: suffix maps to closed concept map; legacy subject.key preserved pending human acceptance."
       evidence_validation: verified
@@ -120,7 +127,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - address
+        - pd:PhysicalAddress
     rationale: address is the student's postal address string.
     provenance:
       proposed_by: grok-4.6-data-item-fill
@@ -130,11 +137,12 @@ annotations:
       reviewed_at: 2026-08-30
     candidate:
       kind: data_item
-      proposed_identity_key: data_item:address
-      proposed_concept_leaf: address
+      proposed_identity_key: data_item:pd:PhysicalAddress
+      proposed_concept_leaf: pd:PhysicalAddress
       proposed_ancestry:
-        - street_address
-        - address
+        - pd:Tracking
+        - pd:Location
+        - pd:PhysicalAddress
       candidate_confidence: high
       candidate_notes: "Tier A: suffix maps to closed concept map; legacy subject.key preserved pending human acceptance."
       evidence_validation: verified
@@ -150,7 +158,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - person_name
+        - pd:Name
     rationale: Guardian.name is the parent or guardian's personal name.
     provenance:
       proposed_by: grok-4.6-data-item-fill
@@ -170,7 +178,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - social_security_number
+        - dpx:SocialSecurityNumber
     rationale: Guardian.social_security_number is a national identifier CharField.
     provenance:
       proposed_by: grok-4.6-data-item-fill
@@ -180,11 +188,13 @@ annotations:
       reviewed_at: 2026-08-30
     candidate:
       kind: data_item
-      proposed_identity_key: data_item:ssn
-      proposed_concept_leaf: social_security_number
+      proposed_identity_key: data_item:dpx:SocialSecurityNumber
+      proposed_concept_leaf: dpx:SocialSecurityNumber
       proposed_ancestry:
-        - national_identifier
-        - social_security_number
+        - pd:External
+        - pd:Identifying
+        - pd:OfficialID
+        - dpx:SocialSecurityNumber
       candidate_confidence: high
       candidate_notes: "Tier A: suffix maps to closed concept map; legacy subject.key preserved pending human acceptance."
       evidence_validation: verified
@@ -200,7 +210,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - phone_number
+        - pd:TelephoneNumber
     rationale: Guardian.phone_number is a contact telephone.
     provenance:
       proposed_by: grok-4.6-data-item-fill
@@ -210,10 +220,12 @@ annotations:
       reviewed_at: 2026-08-30
     candidate:
       kind: data_item
-      proposed_identity_key: data_item:phone_number
-      proposed_concept_leaf: phone_number
+      proposed_identity_key: data_item:pd:TelephoneNumber
+      proposed_concept_leaf: pd:TelephoneNumber
       proposed_ancestry:
-        - phone_number
+        - pd:Tracking
+        - pd:Contact
+        - pd:TelephoneNumber
       candidate_confidence: high
       candidate_notes: "Tier A: suffix maps to closed concept map; legacy subject.key preserved pending human acceptance."
       evidence_validation: verified
@@ -229,7 +241,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - employment_information
+        - pd:Professional
     rationale: Guardian.profession is the parent or guardian's occupation.
     provenance:
       proposed_by: grok-4.6-data-item-fill2

@@ -398,7 +398,7 @@ export function adjudicateDataItemRowSlice2(input: AdjudicateSlice2Input): Adjud
         "Source confirms password hash or verifier storage, not plaintext password data item.",
       );
     }
-    if (mapEntry?.ruleId === "password" && evidenceValidation === "verified") {
+    if (mapEntry?.ruleId === "pd:Password" && evidenceValidation === "verified") {
       return buildEntry(
         base,
         "accept",
@@ -468,7 +468,7 @@ export function adjudicateDataItemRowSlice2(input: AdjudicateSlice2Input): Adjud
     );
   }
 
-  if (isPasswordVerifierField(span, contextSpan, suffix) && mapEntry.ruleId === "password") {
+  if (isPasswordVerifierField(span, contextSpan, suffix) && mapEntry.ruleId === "pd:Password") {
     return buildEntry(
       base,
       "reject",

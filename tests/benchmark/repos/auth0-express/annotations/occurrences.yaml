@@ -2,7 +2,7 @@ annotations:
   - id: auth0-express-access-token-signal
     layer: occurrences
     subject:
-      key: occurrence:access_token
+      key: occurrence:dpx:AccessToken
       name: access_token
     evidence:
       file_path: lib/context.js
@@ -11,7 +11,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - access_token
+        - dpx:AccessToken
         - legacy-key:pii:access_token
     rationale: access_token from the refresh grant is written into the encrypted session and used for API access.
     provenance:
@@ -23,7 +23,7 @@ annotations:
   - id: auth0-express-id-token-signal
     layer: occurrences
     subject:
-      key: occurrence:access_token
+      key: occurrence:dpx:AccessToken
       name: id_token
     evidence:
       file_path: lib/context.js
@@ -43,7 +43,7 @@ annotations:
   - id: auth0-express-sub-signal
     layer: occurrences
     subject:
-      key: occurrence:user_identifier
+      key: occurrence:pd:UID
       name: sub
     evidence:
       file_path: lib/context.js
@@ -52,7 +52,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - user_identifier
+        - pd:UID
         - legacy-key:pii:user_identifier
     rationale: claims.sub is the stable subject identifier used to detect same-user re-login versus account switch.
     provenance:
@@ -64,7 +64,7 @@ annotations:
   - id: auth0-express-client-id-not-email
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: clientID
     evidence:
       file_path: lib/config.js
@@ -83,7 +83,7 @@ annotations:
   - id: auth0-express-refresh-token-item-pii-signal
     layer: occurrences
     subject:
-      key: occurrence:credential_secret
+      key: occurrence:pd:SecretText
       name: refresh_token
     evidence:
       file_path: lib/context.js
@@ -92,7 +92,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - credential_secret
+        - pd:SecretText
         - legacy-key:pii:credential_secret
     rationale: refresh_token is stored in the session and sent to the token endpoint on refresh; it is a credential secret, not the API access_token.
     provenance:
@@ -104,7 +104,7 @@ annotations:
   - id: auth0-express-sid-item-pii-signal
     layer: occurrences
     subject:
-      key: occurrence:user_identifier
+      key: occurrence:pd:UID
       name: sid
     evidence:
       file_path: lib/context.js
@@ -113,7 +113,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - user_identifier
+        - pd:UID
         - legacy-key:pii:user_identifier
     rationale: session.sid stores the Auth0 session identifier separately because refresh ID tokens may omit sid.
     provenance:

@@ -11,7 +11,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - email_address
+        - pd:EmailAddress
     rationale: Explicit Django email field for the analytics user
     provenance:
       proposed_by: corpus-curation-agent
@@ -19,10 +19,12 @@ annotations:
       review_state: accepted
     candidate:
       kind: data_item
-      proposed_identity_key: data_item:email
-      proposed_concept_leaf: email_address
+      proposed_identity_key: data_item:pd:EmailAddress
+      proposed_concept_leaf: pd:EmailAddress
       proposed_ancestry:
-        - email_address
+        - pd:Tracking
+        - pd:Contact
+        - pd:EmailAddress
       candidate_confidence: high
       candidate_notes: "Tier A: suffix maps to closed concept map; legacy subject.key preserved pending human acceptance."
       evidence_validation: verified
@@ -38,7 +40,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - email_address
+        - pd:EmailAddress
     rationale: Explicit pending email address awaiting verification
     provenance:
       proposed_by: corpus-curation-agent
@@ -46,10 +48,12 @@ annotations:
       review_state: accepted
     candidate:
       kind: data_item
-      proposed_identity_key: data_item:email
-      proposed_concept_leaf: email_address
+      proposed_identity_key: data_item:pd:EmailAddress
+      proposed_concept_leaf: pd:EmailAddress
       proposed_ancestry:
-        - email_address
+        - pd:Tracking
+        - pd:Contact
+        - pd:EmailAddress
       candidate_confidence: high
       candidate_notes: "Tier B: expected.labels concept_leaf maps to rule_id; legacy subject.key preserved pending human acceptance."
       evidence_validation: verified
@@ -65,7 +69,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - user_identifier
+        - pd:UID
     rationale: Unique pseudonymous identifier for the user
     provenance:
       proposed_by: corpus-curation-agent
@@ -237,7 +241,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - credential_secret
+        - pd:SecretText
     rationale: Explicit temporary token field is secret-like authentication material
     provenance:
       proposed_by: corpus-curation-agent

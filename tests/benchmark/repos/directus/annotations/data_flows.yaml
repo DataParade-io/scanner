@@ -27,7 +27,7 @@ annotations:
       source_entity_id: directus::directus-local-auth-driver
       target_entity_id: directus::directus-local-auth-driver
       proposed_data_categories:
-        - email_address
+        - pd:EmailAddress
     flow_canonical:
       identity_key: flow:asset:auth_service->asset:auth_service
       disposition_candidate: intra_component_lineage
@@ -43,7 +43,7 @@ annotations:
           endpoint_key: auth_service
           component_subtype: auth_service
       data_categories:
-        - email_address
+        - pd:EmailAddress
   - id: directus-login-to-sessions-table
     layer: data_flows
     subject:
@@ -112,7 +112,7 @@ annotations:
       source_entity_id: directus::directus-local-verify
       target_entity_id: directus::directus-local-verify
       proposed_data_categories:
-        - password
+        - pd:Password
     flow_canonical:
       identity_key: flow:asset:auth_service->asset:auth_service
       disposition_candidate: intra_component_lineage
@@ -128,7 +128,7 @@ annotations:
           endpoint_key: auth_service
           component_subtype: auth_service
       data_categories:
-        - password
+        - pd:Password
   - id: directus-login-select-user
     layer: data_flows
     subject:
@@ -217,7 +217,7 @@ annotations:
       source_entity_id: directus::directus-local-auth-driver
       target_entity_id: directus::directus-local-auth-driver
       proposed_data_categories:
-        - email_address
+        - pd:EmailAddress
     flow_canonical:
       identity_key: flow:asset:auth_service->asset:auth_service
       disposition_candidate: intra_component_lineage
@@ -233,7 +233,7 @@ annotations:
           endpoint_key: auth_service
           component_subtype: auth_service
       data_categories:
-        - email_address
+        - pd:EmailAddress
   - id: directus-auth-driver-users-service
     layer: data_flows
     subject:
@@ -283,8 +283,8 @@ annotations:
       target_entity_id: directus::directus-auth-emitter-filter
       proposed_flow_type: database_query
       proposed_data_categories:
-        - password
-        - email
+        - pd:Password
+        - pd:EmailAddress
     flow_canonical:
       identity_key: flow:asset:service->asset:service
       disposition_candidate: intra_component_lineage
@@ -301,8 +301,8 @@ annotations:
           component_subtype: service
       flow_type: database_query
       data_categories:
-        - password
-        - email
+        - pd:Password
+        - pd:EmailAddress
   - id: directus-inactive-user-reject
     layer: data_flows
     subject:
@@ -351,8 +351,8 @@ annotations:
       source_entity_id: directus::directus-extract-token-middleware
       target_entity_id: directus::directus-extract-token-middleware
       proposed_data_categories:
-        - access_token
-        - session
+        - dpx:AccessToken
+        - dpx:SessionToken
     flow_canonical:
       identity_key: flow:asset:auth_service->asset:auth_service
       disposition_candidate: intra_component_lineage
@@ -368,8 +368,8 @@ annotations:
           endpoint_key: auth_service
           component_subtype: auth_service
       data_categories:
-        - access_token
-        - session
+        - dpx:AccessToken
+        - dpx:SessionToken
   - id: directus-clear-invalid-session-cookie
     layer: data_flows
     subject:

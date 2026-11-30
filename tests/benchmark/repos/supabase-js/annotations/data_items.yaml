@@ -11,7 +11,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - access_token
+        - dpx:AccessToken
     rationale: access_token is stored on Session and propagated to Authorization headers via fetchWithAuth.
     provenance:
       proposed_by: composer-2.5-swarm
@@ -31,7 +31,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - credential_secret
+        - pd:SecretText
     rationale: refresh_token is persisted in the session and posted to the refresh grant endpoint; it is a credential secret, not the API bearer access_token.
     provenance:
       proposed_by: composer-2.5-swarm
@@ -51,7 +51,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - user_identifier
+        - pd:UID
     rationale: User.id is the stable Supabase Auth user identifier returned in sessions.
     provenance:
       proposed_by: composer-2.5-swarm
@@ -71,7 +71,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - email_address
+        - pd:EmailAddress
     rationale: User.email is a personal contact field on the authenticated user object.
     provenance:
       proposed_by: composer-2.5-swarm
@@ -81,10 +81,12 @@ annotations:
       reviewed_at: 2026-08-30
     candidate:
       kind: data_item
-      proposed_identity_key: data_item:email
-      proposed_concept_leaf: email_address
+      proposed_identity_key: data_item:pd:EmailAddress
+      proposed_concept_leaf: pd:EmailAddress
       proposed_ancestry:
-        - email_address
+        - pd:Tracking
+        - pd:Contact
+        - pd:EmailAddress
       candidate_confidence: high
       candidate_notes: "Tier A: suffix maps to closed concept map; legacy subject.key preserved pending human acceptance."
       evidence_validation: verified
@@ -119,7 +121,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - email_address
+        - pd:EmailAddress
     rationale: User.new_email is the pending mailbox during email change.
     provenance:
       proposed_by: grok-4.6-data-item-fill2
@@ -129,10 +131,12 @@ annotations:
       reviewed_at: 2026-08-30
     candidate:
       kind: data_item
-      proposed_identity_key: data_item:email
-      proposed_concept_leaf: email_address
+      proposed_identity_key: data_item:pd:EmailAddress
+      proposed_concept_leaf: pd:EmailAddress
       proposed_ancestry:
-        - email_address
+        - pd:Tracking
+        - pd:Contact
+        - pd:EmailAddress
       candidate_confidence: high
       candidate_notes: "Tier B: expected.labels concept_leaf maps to rule_id; legacy subject.key preserved pending human acceptance."
       evidence_validation: verified
@@ -148,7 +152,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - phone_number
+        - pd:TelephoneNumber
     rationale: User.phone is the account telephone number.
     provenance:
       proposed_by: grok-4.6-data-item-fill2
@@ -158,10 +162,12 @@ annotations:
       reviewed_at: 2026-08-30
     candidate:
       kind: data_item
-      proposed_identity_key: data_item:phone_number
-      proposed_concept_leaf: phone_number
+      proposed_identity_key: data_item:pd:TelephoneNumber
+      proposed_concept_leaf: pd:TelephoneNumber
       proposed_ancestry:
-        - phone_number
+        - pd:Tracking
+        - pd:Contact
+        - pd:TelephoneNumber
       candidate_confidence: high
       candidate_notes: "Tier B: expected.labels concept_leaf maps to rule_id; legacy subject.key preserved pending human acceptance."
       evidence_validation: verified
@@ -177,7 +183,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - phone_number
+        - pd:TelephoneNumber
     rationale: User.new_phone is the pending telephone during phone change.
     provenance:
       proposed_by: grok-4.6-data-item-fill2
@@ -187,10 +193,12 @@ annotations:
       reviewed_at: 2026-08-30
     candidate:
       kind: data_item
-      proposed_identity_key: data_item:phone_number
-      proposed_concept_leaf: phone_number
+      proposed_identity_key: data_item:pd:TelephoneNumber
+      proposed_concept_leaf: pd:TelephoneNumber
       proposed_ancestry:
-        - phone_number
+        - pd:Tracking
+        - pd:Contact
+        - pd:TelephoneNumber
       candidate_confidence: high
       candidate_notes: "Tier B: expected.labels concept_leaf maps to rule_id; legacy subject.key preserved pending human acceptance."
       evidence_validation: verified

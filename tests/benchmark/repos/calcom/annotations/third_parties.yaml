@@ -12,7 +12,7 @@ vendors:
   data_categories:
   - error_report
   - telemetry
-  - user_id
+  - pd:UID
   provenance:
     manifest:
     - file_path: apps/web/package.json
@@ -323,7 +323,7 @@ vendors:
   route: sdk
   subprocessor: 'yes'
   data_categories:
-  - user_id
+  - pd:UID
   - configuration
   provenance:
     manifest:
@@ -358,9 +358,9 @@ vendors:
   route: sdk
   subprocessor: 'yes'
   data_categories:
-  - user_id
-  - person_name
-  - email
+  - pd:UID
+  - pd:Name
+  - pd:EmailAddress
   - profile
   - usage_events
   provenance:
@@ -392,9 +392,9 @@ vendors:
   route: sdk
   subprocessor: 'no'
   data_categories:
-  - access_token
-  - email
-  - person_name
+  - dpx:AccessToken
+  - pd:EmailAddress
+  - pd:Name
   provenance:
     manifest: []
     imports: []
@@ -414,8 +414,8 @@ vendors:
   route: sdk
   subprocessor: 'yes'
   data_categories:
-  - access_token
-  - user_id
+  - dpx:AccessToken
+  - pd:UID
   - document
   - non_personal
   provenance:
@@ -457,9 +457,9 @@ vendors:
   route: sdk
   subprocessor: 'no'
   data_categories:
-  - access_token
-  - email
-  - person_name
+  - dpx:AccessToken
+  - pd:EmailAddress
+  - pd:Name
   provenance:
     manifest: []
     imports: []
@@ -479,8 +479,8 @@ vendors:
   route: raw_http
   subprocessor: 'yes'
   data_categories:
-  - access_token
-  - user_id
+  - dpx:AccessToken
+  - pd:UID
   - document
   provenance:
     manifest: []
@@ -503,8 +503,8 @@ vendors:
   route: both
   subprocessor: 'yes'
   data_categories:
-  - ip_address
-  - device_id
+  - pd:IPAddress
+  - pd:DeviceBased
   - configuration
   provenance:
     manifest:
@@ -535,9 +535,9 @@ vendors:
   route: raw_http
   subprocessor: 'yes'
   data_categories:
-  - ip_address
+  - pd:IPAddress
   - configuration
-  - credentials
+  - pd:Authenticating
   provenance:
     manifest: []
     imports: []
@@ -559,10 +559,10 @@ vendors:
   route: sdk
   subprocessor: 'yes'
   data_categories:
-  - email
-  - person_name
+  - pd:EmailAddress
+  - pd:Name
   - usage_events
-  - credentials
+  - pd:Authenticating
   provenance:
     manifest:
     - file_path: packages/lib/package.json
@@ -590,10 +590,10 @@ vendors:
   route: raw_http
   subprocessor: 'yes'
   data_categories:
-  - email
-  - person_name
+  - pd:EmailAddress
+  - pd:Name
   - document
-  - access_token
+  - dpx:AccessToken
   provenance:
     manifest: []
     imports: []
@@ -615,10 +615,10 @@ vendors:
   route: sdk
   subprocessor: 'yes'
   data_categories:
-  - user_id
-  - email
-  - username
-  - message_content
+  - pd:UID
+  - pd:EmailAddress
+  - pd:Username
+  - pd:Communication
   provenance:
     manifest:
     - file_path: packages/lib/package.json
@@ -646,8 +646,8 @@ vendors:
   route: sdk
   subprocessor: 'yes'
   data_categories:
-  - user_id
-  - ip_address
+  - pd:UID
+  - pd:IPAddress
   provenance:
     manifest:
     - file_path: packages/lib/package.json
@@ -674,7 +674,7 @@ vendors:
   route: sdk
   subprocessor: 'yes'
   data_categories:
-  - post_content
+  - pd:SocialMediaCommunication
   provenance:
     manifest:
     - file_path: packages/lib/package.json
@@ -701,7 +701,7 @@ vendors:
   route: raw_http
   subprocessor: 'no'
   data_categories:
-  - email
+  - pd:EmailAddress
   provenance:
     manifest: []
     imports: []
@@ -720,7 +720,7 @@ vendors:
   route: raw_http
   subprocessor: 'no'
   data_categories:
-  - person_name
+  - pd:Name
   provenance:
     manifest: []
     imports: []
@@ -740,9 +740,9 @@ vendors:
   route: raw_http
   subprocessor: 'yes'
   data_categories:
-  - email
-  - message_content
-  - credentials
+  - pd:EmailAddress
+  - pd:Communication
+  - pd:Authenticating
   provenance:
     manifest: []
     imports: []
@@ -764,7 +764,7 @@ vendors:
   route: raw_http
   subprocessor: 'yes'
   data_categories:
-  - credentials
+  - pd:Authenticating
   provenance:
     manifest: []
     imports: []

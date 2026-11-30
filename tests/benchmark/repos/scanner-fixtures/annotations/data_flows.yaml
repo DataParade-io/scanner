@@ -35,10 +35,10 @@ annotations:
         endpoint_key: meta_conversions_api
         component_subtype: analytics
     data_categories:
-    - email
-    - phone_number
-    - ip_address
-    - device_info
+    - pd:EmailAddress
+    - pd:TelephoneNumber
+    - pd:IPAddress
+    - pd:DeviceBased
 - id: scanner-fixtures-google-analytics-flow
   layer: data_flows
   subject:
@@ -75,8 +75,8 @@ annotations:
         endpoint_key: google_analytics
         component_subtype: analytics
     data_categories:
-    - user_id
-    - payment
+    - pd:UID
+    - pd:Transaction
 - id: scanner-fixtures-make-webhook-flow
   layer: data_flows
   subject:
@@ -113,10 +113,10 @@ annotations:
         endpoint_key: make
         component_subtype: saas_service
     data_categories:
-    - name
-    - email
-    - phone_number
-    - message_content
+    - pd:Name
+    - pd:EmailAddress
+    - pd:TelephoneNumber
+    - pd:Communication
 - id: scanner-fixtures-shopify-mcp-flow
   layer: data_flows
   subject:
@@ -153,7 +153,7 @@ annotations:
         endpoint_key: shopify
         component_subtype: saas_service
     data_categories:
-    - email
+    - pd:EmailAddress
 - id: scanner-fixtures-telegram-flow
   layer: data_flows
   subject:
@@ -189,8 +189,8 @@ annotations:
         endpoint_key: telegram
         component_subtype: messaging
     data_categories:
-    - message_content
-    - user_id
+    - pd:Communication
+    - pd:UID
 - id: scanner-fixtures-cerebras-flow
   layer: data_flows
   subject:
@@ -227,7 +227,7 @@ annotations:
         endpoint_key: cerebras
         component_subtype: ai_provider
     data_categories:
-    - message_content
+    - pd:Communication
 - id: scanner-fixtures-openrouter-flow
   layer: data_flows
   subject:
@@ -264,7 +264,7 @@ annotations:
         endpoint_key: openrouter
         component_subtype: ai_provider
     data_categories:
-    - message_content
+    - pd:Communication
 - id: scanner-fixtures-phoenix-flow
   layer: data_flows
   subject:
@@ -301,7 +301,7 @@ annotations:
         endpoint_key: arize_phoenix
         component_subtype: monitoring
     data_categories:
-    - message_content
+    - pd:Communication
 - id: scanner-fixtures-crisp-flow
   layer: data_flows
   subject:
@@ -338,7 +338,7 @@ annotations:
         endpoint_key: crisp
         component_subtype: messaging
     data_categories:
-    - message_content
+    - pd:Communication
 - id: scanner-fixtures-unknown-outbound-flow
   layer: data_flows
   subject:
@@ -375,6 +375,6 @@ annotations:
         endpoint_key: unknown
         component_subtype: saas_service
     data_categories:
-    - user_id
-    - email
-    - name
+    - pd:UID
+    - pd:EmailAddress
+    - pd:Name

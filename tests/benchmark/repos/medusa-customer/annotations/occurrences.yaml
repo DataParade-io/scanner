@@ -2,7 +2,7 @@ annotations:
   - id: medusa-user-id-pii-signal
     layer: occurrences
     subject:
-      key: occurrence:user_identifier
+      key: occurrence:pd:UID
       name: id
     evidence:
       file_path: packages/modules/user/src/models/user.ts
@@ -11,7 +11,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - user_identifier
+        - pd:UID
         - legacy-key:pii:user_identifier
     rationale: Primary key of the user model
     provenance:
@@ -23,7 +23,7 @@ annotations:
   - id: medusa-user-first-name-pii-signal
     layer: occurrences
     subject:
-      key: occurrence:person_name
+      key: occurrence:pd:Name
       name: first_name
     evidence:
       file_path: packages/modules/user/src/models/user.ts
@@ -32,7 +32,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - person_name
+        - pd:Name
         - legacy-key:pii:person_name
     rationale: User first-name model property
     provenance:
@@ -44,7 +44,7 @@ annotations:
   - id: medusa-user-last-name-pii-signal
     layer: occurrences
     subject:
-      key: occurrence:person_name
+      key: occurrence:pd:Name
       name: last_name
     evidence:
       file_path: packages/modules/user/src/models/user.ts
@@ -53,7 +53,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - person_name
+        - pd:Name
         - legacy-key:pii:person_name
     rationale: User last-name model property
     provenance:
@@ -65,7 +65,7 @@ annotations:
   - id: medusa-user-email-pii-signal
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: email
     evidence:
       file_path: packages/modules/user/src/models/user.ts
@@ -74,7 +74,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - email_address
+        - pd:EmailAddress
     rationale: User email model property
     provenance:
       proposed_by: pii-signal-backport
@@ -85,7 +85,7 @@ annotations:
   - id: medusa-customer-id-pii-signal
     layer: occurrences
     subject:
-      key: occurrence:user_identifier
+      key: occurrence:pd:UID
       name: id
     evidence:
       file_path: packages/modules/customer/src/models/customer.ts
@@ -94,7 +94,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - user_identifier
+        - pd:UID
         - legacy-key:pii:user_identifier
     rationale: Primary key of the customer record
     provenance:
@@ -106,7 +106,7 @@ annotations:
   - id: medusa-customer-first-name-pii-signal
     layer: occurrences
     subject:
-      key: occurrence:person_name
+      key: occurrence:pd:Name
       name: first_name
     evidence:
       file_path: packages/modules/customer/src/models/customer.ts
@@ -115,7 +115,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - person_name
+        - pd:Name
         - legacy-key:pii:person_name
     rationale: Customer first-name model property
     provenance:
@@ -127,7 +127,7 @@ annotations:
   - id: medusa-customer-last-name-pii-signal
     layer: occurrences
     subject:
-      key: occurrence:person_name
+      key: occurrence:pd:Name
       name: last_name
     evidence:
       file_path: packages/modules/customer/src/models/customer.ts
@@ -136,7 +136,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - person_name
+        - pd:Name
         - legacy-key:pii:person_name
     rationale: Customer last-name model property
     provenance:
@@ -148,7 +148,7 @@ annotations:
   - id: medusa-customer-email-pii-signal
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: email
     evidence:
       file_path: packages/modules/customer/src/models/customer.ts
@@ -157,7 +157,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - email_address
+        - pd:EmailAddress
     rationale: Customer email model property
     provenance:
       proposed_by: pii-signal-backport
@@ -168,7 +168,7 @@ annotations:
   - id: medusa-customer-phone-pii-signal
     layer: occurrences
     subject:
-      key: occurrence:phone_number
+      key: occurrence:pd:TelephoneNumber
       name: phone
     evidence:
       file_path: packages/modules/customer/src/models/customer.ts
@@ -177,7 +177,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - phone_number
+        - pd:TelephoneNumber
     rationale: Customer phone model property
     provenance:
       proposed_by: pii-signal-backport
@@ -188,7 +188,7 @@ annotations:
   - id: medusa-invite-email-pii-signal
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: email
     evidence:
       file_path: packages/modules/user/src/models/invite.ts
@@ -197,7 +197,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - email_address
+        - pd:EmailAddress
     rationale: Invitation target email address
     provenance:
       proposed_by: pii-signal-backport

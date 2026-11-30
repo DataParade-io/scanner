@@ -13,7 +13,7 @@ annotations:
 - id: saleor-checkout_cleaner-L105
   layer: occurrences
   subject:
-    key: occurrence:email
+    key: occurrence:pd:EmailAddress
     name: validate_checkout_email
   evidence:
     file_path: saleor/checkout/checkout_cleaner.py
@@ -22,7 +22,7 @@ annotations:
   expected:
     status: negative
     labels:
-    - email_address
+    - pd:EmailAddress
   rationale: Function name for validating checkout email; not reading or passing an address value.
   provenance:
     proposed_by: claude-haiku-4-5-20251001
@@ -34,7 +34,7 @@ annotations:
 - id: saleor-checkout_cleaner-L106
   layer: occurrences
   subject:
-    key: occurrence:email
+    key: occurrence:pd:EmailAddress
     name: email
   evidence:
     file_path: saleor/checkout/checkout_cleaner.py
@@ -43,7 +43,7 @@ annotations:
   expected:
     status: positive
     labels:
-    - email_address
+    - pd:EmailAddress
   rationale: Reads checkout.email to check if the email field is set.
   provenance:
     proposed_by: claude-haiku-4-5-20251001
@@ -60,7 +60,7 @@ annotations:
 - id: saleor-checkout_cleaner-L108
   layer: occurrences
   subject:
-    key: occurrence:email
+    key: occurrence:pd:EmailAddress
     name: email
   evidence:
     file_path: saleor/checkout/checkout_cleaner.py
@@ -69,7 +69,7 @@ annotations:
   expected:
     status: negative
     labels:
-    - email_address
+    - pd:EmailAddress
   rationale: Error message prose about requiring checkout email; no address value.
   provenance:
     proposed_by: claude-haiku-4-5-20251001
@@ -81,7 +81,7 @@ annotations:
 - id: saleor-checkout_cleaner-L109
   layer: occurrences
   subject:
-    key: occurrence:email
+    key: occurrence:pd:EmailAddress
     name: EMAIL_NOT_SET
   evidence:
     file_path: saleor/checkout/checkout_cleaner.py
@@ -90,7 +90,7 @@ annotations:
   expected:
     status: negative
     labels:
-    - email_address
+    - pd:EmailAddress
   rationale: Error code enum value; not an email address.
   provenance:
     proposed_by: claude-haiku-4-5-20251001
@@ -102,7 +102,7 @@ annotations:
 - id: saleor-checkout_cleaner-L135
   layer: occurrences
   subject:
-    key: occurrence:email
+    key: occurrence:pd:EmailAddress
     name: assigned_to_email
   evidence:
     file_path: saleor/checkout/checkout_cleaner.py
@@ -111,7 +111,7 @@ annotations:
   expected:
     status: positive
     labels:
-    - email_address
+    - pd:EmailAddress
   rationale: Filters gift cards by assigned_to_email field presence in query.
   provenance:
     proposed_by: claude-haiku-4-5-20251001
@@ -124,7 +124,7 @@ annotations:
 - id: saleor-checkout_cleaner-L196
   layer: occurrences
   subject:
-    key: occurrence:email
+    key: occurrence:pd:EmailAddress
     name: validate_checkout_email
   evidence:
     file_path: saleor/checkout/checkout_cleaner.py
@@ -133,7 +133,7 @@ annotations:
   expected:
     status: negative
     labels:
-    - email_address
+    - pd:EmailAddress
   rationale: Calls the validate_checkout_email function; function name-based call.
   provenance:
     proposed_by: claude-haiku-4-5-20251001
@@ -145,7 +145,7 @@ annotations:
 - id: saleor-complete_checkout-L19
   layer: occurrences
   subject:
-    key: occurrence:email
+    key: occurrence:pd:EmailAddress
     name: retrieve_user_by_email
   evidence:
     file_path: saleor/checkout/complete_checkout.py
@@ -154,7 +154,7 @@ annotations:
   expected:
     status: negative
     labels:
-    - email_address
+    - pd:EmailAddress
   rationale: Import statement for retrieve_user_by_email function; module import.
   provenance:
     proposed_by: claude-haiku-4-5-20251001
@@ -166,7 +166,7 @@ annotations:
 - id: saleor-complete_checkout-L34
   layer: occurrences
   subject:
-    key: occurrence:email
+    key: occurrence:pd:EmailAddress
     name: get_customer_email_for_voucher_usage
   evidence:
     file_path: saleor/checkout/complete_checkout.py
@@ -175,7 +175,7 @@ annotations:
   expected:
     status: negative
     labels:
-    - email_address
+    - pd:EmailAddress
   rationale: Import statement for get_customer_email_for_voucher_usage function.
   provenance:
     proposed_by: claude-haiku-4-5-20251001
@@ -187,7 +187,7 @@ annotations:
 - id: saleor-complete_checkout-L128
   layer: occurrences
   subject:
-    key: occurrence:email
+    key: occurrence:pd:EmailAddress
     name: customer_email
   evidence:
     file_path: saleor/checkout/complete_checkout.py
@@ -196,7 +196,7 @@ annotations:
   expected:
     status: positive
     labels:
-    - email_address
+    - pd:EmailAddress
   rationale: Assigns customer_email from get_customer_email_for_voucher_usage call result.
   provenance:
     proposed_by: claude-haiku-4-5-20251001
@@ -213,7 +213,7 @@ annotations:
 - id: saleor-complete_checkout-L130
   layer: occurrences
   subject:
-    key: occurrence:email
+    key: occurrence:pd:EmailAddress
     name: customer_email
   evidence:
     file_path: saleor/checkout/complete_checkout.py
@@ -222,7 +222,7 @@ annotations:
   expected:
     status: positive
     labels:
-    - email_address
+    - pd:EmailAddress
   rationale: Passes customer_email as parameter to increase_checkout_voucher_usage function.
   provenance:
     proposed_by: claude-haiku-4-5-20251001
@@ -239,7 +239,7 @@ annotations:
 - id: saleor-complete_checkout-L142
   layer: occurrences
   subject:
-    key: occurrence:email
+    key: occurrence:pd:EmailAddress
     name: customer_email
   evidence:
     file_path: saleor/checkout/complete_checkout.py
@@ -248,7 +248,7 @@ annotations:
   expected:
     status: positive
     labels:
-    - email_address
+    - pd:EmailAddress
   rationale: Function parameter for email address in _increase_checkout_voucher_usage.
   provenance:
     proposed_by: claude-haiku-4-5-20251001
@@ -266,7 +266,7 @@ annotations:
 - id: saleor-complete_checkout-L150
   layer: occurrences
   subject:
-    key: occurrence:email
+    key: occurrence:pd:EmailAddress
     name: customer_email
   evidence:
     file_path: saleor/checkout/complete_checkout.py
@@ -275,7 +275,7 @@ annotations:
   expected:
     status: positive
     labels:
-    - email_address
+    - pd:EmailAddress
   rationale: Passes customer_email parameter to increase_voucher_usage function.
   provenance:
     proposed_by: claude-haiku-4-5-20251001
@@ -292,7 +292,7 @@ annotations:
 - id: saleor-complete_checkout-L160
   layer: occurrences
   subject:
-    key: occurrence:email
+    key: occurrence:pd:EmailAddress
     name: user_email
   evidence:
     file_path: saleor/checkout/complete_checkout.py
@@ -301,7 +301,7 @@ annotations:
   expected:
     status: positive
     labels:
-    - email_address
+    - pd:EmailAddress
   rationale: Function parameter for optional email address in _release_checkout_voucher_usage.
   provenance:
     proposed_by: claude-haiku-4-5-20251001
@@ -319,7 +319,7 @@ annotations:
 - id: saleor-complete_checkout-L176
   layer: occurrences
   subject:
-    key: occurrence:email
+    key: occurrence:pd:EmailAddress
     name: user_email
   evidence:
     file_path: saleor/checkout/complete_checkout.py
@@ -328,7 +328,7 @@ annotations:
   expected:
     status: positive
     labels:
-    - email_address
+    - pd:EmailAddress
   rationale: Passes user_email parameter to release_voucher_code_usage function.
   provenance:
     proposed_by: claude-haiku-4-5-20251001
@@ -346,7 +346,7 @@ annotations:
 - id: saleor-complete_checkout-L286
   layer: occurrences
   subject:
-    key: occurrence:email
+    key: occurrence:pd:EmailAddress
     name: user_email
   evidence:
     file_path: saleor/checkout/complete_checkout.py
@@ -355,7 +355,7 @@ annotations:
   expected:
     status: positive
     labels:
-    - email_address
+    - pd:EmailAddress
   rationale: Object key for user email in order data dictionary.
   provenance:
     proposed_by: claude-haiku-4-5-20251001
@@ -372,7 +372,7 @@ annotations:
 - id: saleor-complete_checkout-L753
   layer: occurrences
   subject:
-    key: occurrence:email
+    key: occurrence:pd:EmailAddress
     name: user_email
   evidence:
     file_path: saleor/checkout/complete_checkout.py
@@ -381,7 +381,7 @@ annotations:
   expected:
     status: positive
     labels:
-    - email_address
+    - pd:EmailAddress
   rationale: Assigns user_email from get_customer_email_for_voucher_usage call result.
   provenance:
     proposed_by: claude-haiku-4-5-20251001
@@ -398,7 +398,7 @@ annotations:
 - id: saleor-complete_checkout-L758
   layer: occurrences
   subject:
-    key: occurrence:email
+    key: occurrence:pd:EmailAddress
     name: user_email
   evidence:
     file_path: saleor/checkout/complete_checkout.py
@@ -407,7 +407,7 @@ annotations:
   expected:
     status: positive
     labels:
-    - email_address
+    - pd:EmailAddress
   rationale: Passes user_email parameter to _release_checkout_voucher_usage function.
   provenance:
     proposed_by: claude-haiku-4-5-20251001
@@ -424,7 +424,7 @@ annotations:
 - id: saleor-complete_checkout-L788
   layer: occurrences
   subject:
-    key: occurrence:email
+    key: occurrence:pd:EmailAddress
     name: email
   evidence:
     file_path: saleor/checkout/complete_checkout.py
@@ -433,7 +433,7 @@ annotations:
   expected:
     status: negative
     labels:
-    - email_address
+    - pd:EmailAddress
   rationale: Docstring comment about language for sending email; prose.
   provenance:
     proposed_by: claude-haiku-4-5-20251001
@@ -445,7 +445,7 @@ annotations:
 - id: saleor-complete_checkout-L888
   layer: occurrences
   subject:
-    key: occurrence:email
+    key: occurrence:pd:EmailAddress
     name: customer_email
   evidence:
     file_path: saleor/checkout/complete_checkout.py
@@ -454,7 +454,7 @@ annotations:
   expected:
     status: positive
     labels:
-    - email_address
+    - pd:EmailAddress
   rationale: Passes user_email value as keyword argument in function call.
   provenance:
     proposed_by: claude-haiku-4-5-20251001
@@ -471,7 +471,7 @@ annotations:
 - id: saleor-complete_checkout-L905
   layer: occurrences
   subject:
-    key: occurrence:email
+    key: occurrence:pd:EmailAddress
     name: email
   evidence:
     file_path: saleor/checkout/complete_checkout.py
@@ -480,7 +480,7 @@ annotations:
   expected:
     status: negative
     labels:
-    - email_address
+    - pd:EmailAddress
   rationale: Comment about sending order confirmation email; prose.
   provenance:
     proposed_by: claude-haiku-4-5-20251001
@@ -492,7 +492,7 @@ annotations:
 - id: saleor-complete_checkout-L1163
   layer: occurrences
   subject:
-    key: occurrence:email
+    key: occurrence:pd:EmailAddress
     name: user_email
   evidence:
     file_path: saleor/checkout/complete_checkout.py
@@ -501,7 +501,7 @@ annotations:
   expected:
     status: positive
     labels:
-    - email_address
+    - pd:EmailAddress
   rationale: Assigns user_email from get_customer_email_for_voucher_usage call result.
   provenance:
     proposed_by: claude-haiku-4-5-20251001
@@ -518,7 +518,7 @@ annotations:
 - id: saleor-complete_checkout-L1168
   layer: occurrences
   subject:
-    key: occurrence:email
+    key: occurrence:pd:EmailAddress
     name: user_email
   evidence:
     file_path: saleor/checkout/complete_checkout.py
@@ -527,7 +527,7 @@ annotations:
   expected:
     status: positive
     labels:
-    - email_address
+    - pd:EmailAddress
   rationale: Passes user_email parameter to _release_checkout_voucher_usage function.
   provenance:
     proposed_by: claude-haiku-4-5-20251001
@@ -544,7 +544,7 @@ annotations:
 - id: saleor-complete_checkout-L1229
   layer: occurrences
   subject:
-    key: occurrence:email
+    key: occurrence:pd:EmailAddress
     name: customer_email
   evidence:
     file_path: saleor/checkout/complete_checkout.py
@@ -553,7 +553,7 @@ annotations:
   expected:
     status: positive
     labels:
-    - email_address
+    - pd:EmailAddress
   rationale: Assigns customer_email from get_customer_email_for_voucher_usage call result.
   provenance:
     proposed_by: claude-haiku-4-5-20251001
@@ -570,7 +570,7 @@ annotations:
 - id: saleor-complete_checkout-L1232
   layer: occurrences
   subject:
-    key: occurrence:email
+    key: occurrence:pd:EmailAddress
     name: customer_email
   evidence:
     file_path: saleor/checkout/complete_checkout.py
@@ -579,7 +579,7 @@ annotations:
   expected:
     status: positive
     labels:
-    - email_address
+    - pd:EmailAddress
   rationale: Passes customer_email parameter to _increase_checkout_voucher_usage function.
   provenance:
     proposed_by: claude-haiku-4-5-20251001
@@ -596,7 +596,7 @@ annotations:
 - id: saleor-complete_checkout-L1353
   layer: occurrences
   subject:
-    key: occurrence:email
+    key: occurrence:pd:EmailAddress
     name: customer_email
   evidence:
     file_path: saleor/checkout/complete_checkout.py
@@ -605,7 +605,7 @@ annotations:
   expected:
     status: positive
     labels:
-    - email_address
+    - pd:EmailAddress
   rationale: Passes order.user_email as customer_email parameter in function call.
   provenance:
     proposed_by: claude-haiku-4-5-20251001
@@ -622,7 +622,7 @@ annotations:
 - id: saleor-complete_checkout-L1370
   layer: occurrences
   subject:
-    key: occurrence:email
+    key: occurrence:pd:EmailAddress
     name: email
   evidence:
     file_path: saleor/checkout/complete_checkout.py
@@ -631,7 +631,7 @@ annotations:
   expected:
     status: negative
     labels:
-    - email_address
+    - pd:EmailAddress
   rationale: Comment about sending order confirmation email; prose.
   provenance:
     proposed_by: claude-haiku-4-5-20251001
@@ -643,7 +643,7 @@ annotations:
 - id: saleor-complete_checkout-L1583
   layer: occurrences
   subject:
-    key: occurrence:email
+    key: occurrence:pd:EmailAddress
     name: email
   evidence:
     file_path: saleor/checkout/complete_checkout.py
@@ -652,7 +652,7 @@ annotations:
   expected:
     status: negative
     labels:
-    - email_address
+    - pd:EmailAddress
   rationale: Docstring comment about language for sending email; prose.
   provenance:
     proposed_by: claude-haiku-4-5-20251001
@@ -664,7 +664,7 @@ annotations:
 - id: saleor-complete_checkout-L1691
   layer: occurrences
   subject:
-    key: occurrence:email
+    key: occurrence:pd:EmailAddress
     name: email
   evidence:
     file_path: saleor/checkout/complete_checkout.py
@@ -673,7 +673,7 @@ annotations:
   expected:
     status: negative
     labels:
-    - email_address
+    - pd:EmailAddress
   rationale: Comment about checkout email matching; prose.
   provenance:
     proposed_by: claude-haiku-4-5-20251001
@@ -685,7 +685,7 @@ annotations:
 - id: saleor-complete_checkout-L1693
   layer: occurrences
   subject:
-    key: occurrence:email
+    key: occurrence:pd:EmailAddress
     name: email
   evidence:
     file_path: saleor/checkout/complete_checkout.py
@@ -694,7 +694,7 @@ annotations:
   expected:
     status: positive
     labels:
-    - email_address
+    - pd:EmailAddress
   rationale: Checks checkout_info.checkout.email to determine if checkout has email set.
   provenance:
     proposed_by: claude-haiku-4-5-20251001
@@ -711,7 +711,7 @@ annotations:
 - id: saleor-complete_checkout-L1694
   layer: occurrences
   subject:
-    key: occurrence:email
+    key: occurrence:pd:EmailAddress
     name: email
   evidence:
     file_path: saleor/checkout/complete_checkout.py
@@ -720,7 +720,7 @@ annotations:
   expected:
     status: positive
     labels:
-    - email_address
+    - pd:EmailAddress
   rationale: Passes checkout email to retrieve_user_by_email function to find matching user.
   provenance:
     proposed_by: claude-haiku-4-5-20251001
@@ -737,7 +737,7 @@ annotations:
 - id: saleor-complete_checkout-L2024
   layer: occurrences
   subject:
-    key: occurrence:email
+    key: occurrence:pd:EmailAddress
     name: email
   evidence:
     file_path: saleor/checkout/complete_checkout.py
@@ -746,7 +746,7 @@ annotations:
   expected:
     status: positive
     labels:
-    - email_address
+    - pd:EmailAddress
   rationale: Gets customer email from checkout_info for use in function call.
   provenance:
     proposed_by: claude-haiku-4-5-20251001
@@ -760,7 +760,7 @@ annotations:
 - id: saleor-error_codes-L31
   layer: occurrences
   subject:
-    key: occurrence:email
+    key: occurrence:pd:EmailAddress
     name: EMAIL_NOT_SET
   evidence:
     file_path: saleor/checkout/error_codes.py
@@ -769,7 +769,7 @@ annotations:
   expected:
     status: negative
     labels:
-    - email_address
+    - pd:EmailAddress
   rationale: Enum member for error code; not an email address value.
   provenance:
     proposed_by: claude-haiku-4-5-20251001
@@ -781,7 +781,7 @@ annotations:
 - id: saleor-error_codes-L53
   layer: occurrences
   subject:
-    key: occurrence:email
+    key: occurrence:pd:EmailAddress
     name: EMAIL_NOT_SET
   evidence:
     file_path: saleor/checkout/error_codes.py
@@ -790,7 +790,7 @@ annotations:
   expected:
     status: negative
     labels:
-    - email_address
+    - pd:EmailAddress
   rationale: Enum member for error code in OrderCreateFromCheckoutErrorCode; not an address.
   provenance:
     proposed_by: claude-haiku-4-5-20251001
@@ -802,7 +802,7 @@ annotations:
 - id: saleor-models-L132
   layer: occurrences
   subject:
-    key: occurrence:email
+    key: occurrence:pd:EmailAddress
     name: email
   evidence:
     file_path: saleor/checkout/models.py
@@ -811,7 +811,7 @@ annotations:
   expected:
     status: positive
     labels:
-    - email_address
+    - pd:EmailAddress
   rationale: Model field definition for email address in Checkout model.
   provenance:
     proposed_by: claude-haiku-4-5-20251001
@@ -828,7 +828,7 @@ annotations:
 - id: saleor-models-L368
   layer: occurrences
   subject:
-    key: occurrence:email
+    key: occurrence:pd:EmailAddress
     name: get_customer_email
   evidence:
     file_path: saleor/checkout/models.py
@@ -837,7 +837,7 @@ annotations:
   expected:
     status: negative
     labels:
-    - email_address
+    - pd:EmailAddress
   rationale: Method declaration that returns email; function name declaration is negative.
   provenance:
     proposed_by: claude-haiku-4-5-20251001
@@ -849,7 +849,7 @@ annotations:
 - id: saleor-models-L369
   layer: occurrences
   subject:
-    key: occurrence:email
+    key: occurrence:pd:EmailAddress
     name: email
   evidence:
     file_path: saleor/checkout/models.py
@@ -858,7 +858,7 @@ annotations:
   expected:
     status: positive
     labels:
-    - email_address
+    - pd:EmailAddress
   rationale: Reads self.email field to check if email is set.
   provenance:
     proposed_by: claude-haiku-4-5-20251001
@@ -875,7 +875,7 @@ annotations:
 - id: saleor-models-L370
   layer: occurrences
   subject:
-    key: occurrence:email
+    key: occurrence:pd:EmailAddress
     name: email
   evidence:
     file_path: saleor/checkout/models.py
@@ -884,7 +884,7 @@ annotations:
   expected:
     status: positive
     labels:
-    - email_address
+    - pd:EmailAddress
   rationale: Returns self.email address value from the method.
   provenance:
     proposed_by: claude-haiku-4-5-20251001
@@ -901,7 +901,7 @@ annotations:
 - id: saleor-checkout-models-L372
   layer: occurrences
   subject:
-    key: occurrence:email
+    key: occurrence:pd:EmailAddress
     name: email
   evidence:
     file_path: saleor/checkout/models.py
@@ -910,7 +910,7 @@ annotations:
   expected:
     status: positive
     labels:
-    - email_address
+    - pd:EmailAddress
   rationale: Returns user.email address from the user object.
   provenance:
     proposed_by: claude-haiku-4-5-20251001
@@ -927,7 +927,7 @@ annotations:
 - id: saleor-actions-L361
   layer: occurrences
   subject:
-    key: occurrence:email
+    key: occurrence:pd:EmailAddress
     name: send_confirmation_email
   evidence:
     file_path: saleor/order/actions.py
@@ -936,7 +936,7 @@ annotations:
   expected:
     status: negative
     labels:
-    - email_address
+    - pd:EmailAddress
   rationale: Function parameter for boolean flag controlling email sending; not an address.
   provenance:
     proposed_by: claude-haiku-4-5-20251001
@@ -948,7 +948,7 @@ annotations:
 - id: saleor-actions-L366
   layer: occurrences
   subject:
-    key: occurrence:email
+    key: occurrence:pd:EmailAddress
     name: email
   evidence:
     file_path: saleor/order/actions.py
@@ -957,7 +957,7 @@ annotations:
   expected:
     status: negative
     labels:
-    - email_address
+    - pd:EmailAddress
   rationale: Docstring prose about triggering email; no address value.
   provenance:
     proposed_by: claude-haiku-4-5-20251001
@@ -969,7 +969,7 @@ annotations:
 - id: saleor-actions-L375
   layer: occurrences
   subject:
-    key: occurrence:email
+    key: occurrence:pd:EmailAddress
     name: send_confirmation_email
   evidence:
     file_path: saleor/order/actions.py
@@ -978,7 +978,7 @@ annotations:
   expected:
     status: negative
     labels:
-    - email_address
+    - pd:EmailAddress
   rationale: Checks send_confirmation_email flag; not reading an email address.
   provenance:
     proposed_by: claude-haiku-4-5-20251001
@@ -990,7 +990,7 @@ annotations:
 - id: saleor-actions-L396
   layer: occurrences
   subject:
-    key: occurrence:email
+    key: occurrence:pd:EmailAddress
     name: customer_email
   evidence:
     file_path: saleor/order/actions.py
@@ -999,7 +999,7 @@ annotations:
   expected:
     status: positive
     labels:
-    - email_address
+    - pd:EmailAddress
   rationale: Reads order_info.customer_email to check if it has a value.
   provenance:
     proposed_by: claude-haiku-4-5-20251001
@@ -1013,7 +1013,7 @@ annotations:
 - id: saleor-actions-L1008
   layer: occurrences
   subject:
-    key: occurrence:email
+    key: occurrence:pd:EmailAddress
     name: email
   evidence:
     file_path: saleor/order/actions.py
@@ -1022,7 +1022,7 @@ annotations:
   expected:
     status: positive
     labels:
-    - email_address
+    - pd:EmailAddress
   rationale: Reads order.user_email and assigns to replacement order.
   provenance:
     proposed_by: claude-haiku-4-5-20251001
@@ -1038,7 +1038,7 @@ annotations:
 - id: saleor-actions-L1258
   layer: occurrences
   subject:
-    key: occurrence:email
+    key: occurrence:pd:EmailAddress
     name: email
   evidence:
     file_path: saleor/order/actions.py
@@ -1047,7 +1047,7 @@ annotations:
   expected:
     status: negative
     labels:
-    - email_address
+    - pd:EmailAddress
   rationale: Docstring parameter about notification flag; prose describing feature.
   provenance:
     proposed_by: claude-haiku-4-5-20251001
@@ -1059,7 +1059,7 @@ annotations:
 - id: saleor-actions-L1601
   layer: occurrences
   subject:
-    key: occurrence:email
+    key: occurrence:pd:EmailAddress
     name: user_email
   evidence:
     file_path: saleor/order/actions.py
@@ -1068,7 +1068,7 @@ annotations:
   expected:
     status: positive
     labels:
-    - email_address
+    - pd:EmailAddress
   rationale: Reads original_order.user_email and assigns to replacement order.
   provenance:
     proposed_by: claude-haiku-4-5-20251001
@@ -1085,7 +1085,7 @@ annotations:
 - id: saleor-utils-L455
   layer: occurrences
   subject:
-    key: occurrence:email
+    key: occurrence:pd:EmailAddress
     name: used_by_email
   evidence:
     file_path: saleor/order/utils.py
@@ -1094,7 +1094,7 @@ annotations:
   expected:
     status: positive
     labels:
-    - email_address
+    - pd:EmailAddress
   rationale: Assigns customer email from get_customer_email() method call.
   provenance:
     proposed_by: claude-haiku-4-5-20251001
@@ -1111,7 +1111,7 @@ annotations:
 - id: saleor-utils-L464
   layer: occurrences
   subject:
-    key: occurrence:email
+    key: occurrence:pd:EmailAddress
     name: used_by_email
   evidence:
     file_path: saleor/order/utils.py
@@ -1120,7 +1120,7 @@ annotations:
   expected:
     status: positive
     labels:
-    - email_address
+    - pd:EmailAddress
   rationale: Passes used_by_email parameter to set_gift_card_user function.
   provenance:
     proposed_by: claude-haiku-4-5-20251001
@@ -1137,7 +1137,7 @@ annotations:
 - id: saleor-utils-L474
   layer: occurrences
   subject:
-    key: occurrence:email
+    key: occurrence:pd:EmailAddress
     name: used_by_email
   evidence:
     file_path: saleor/order/utils.py
@@ -1146,7 +1146,7 @@ annotations:
   expected:
     status: negative
     labels:
-    - email_address
+    - pd:EmailAddress
   rationale: Field name string in update_fields list; specifies which fields to update.
   provenance:
     proposed_by: claude-haiku-4-5-20251001
@@ -1158,7 +1158,7 @@ annotations:
 - id: saleor-utils-L517
   layer: occurrences
   subject:
-    key: occurrence:email
+    key: occurrence:pd:EmailAddress
     name: used_by_email
   evidence:
     file_path: saleor/order/utils.py
@@ -1167,7 +1167,7 @@ annotations:
   expected:
     status: positive
     labels:
-    - email_address
+    - pd:EmailAddress
   rationale: Function parameter holding email address for set_gift_card_user.
   provenance:
     proposed_by: claude-haiku-4-5-20251001
@@ -1185,7 +1185,7 @@ annotations:
 - id: saleor-utils-L523
   layer: occurrences
   subject:
-    key: occurrence:email
+    key: occurrence:pd:EmailAddress
     name: email
   evidence:
     file_path: saleor/order/utils.py
@@ -1194,7 +1194,7 @@ annotations:
   expected:
     status: positive
     labels:
-    - email_address
+    - pd:EmailAddress
   rationale: Filters User objects by email field to find matching user.
   provenance:
     proposed_by: claude-haiku-4-5-20251001
@@ -1211,7 +1211,7 @@ annotations:
 - id: saleor-utils-L525
   layer: occurrences
   subject:
-    key: occurrence:email
+    key: occurrence:pd:EmailAddress
     name: used_by_email
   evidence:
     file_path: saleor/order/utils.py
@@ -1220,7 +1220,7 @@ annotations:
   expected:
     status: positive
     labels:
-    - email_address
+    - pd:EmailAddress
   rationale: Assigns used_by_email parameter value to gift_card.used_by_email field.
   provenance:
     proposed_by: claude-haiku-4-5-20251001
@@ -1238,7 +1238,7 @@ annotations:
 - id: saleor-utils-L714
   layer: occurrences
   subject:
-    key: occurrence:email
+    key: occurrence:pd:EmailAddress
     name: user_email
   evidence:
     file_path: saleor/order/utils.py
@@ -1247,7 +1247,7 @@ annotations:
   expected:
     status: positive
     labels:
-    - email_address
+    - pd:EmailAddress
   rationale: Filters orders by user_email field to match with user email.
   provenance:
     proposed_by: claude-haiku-4-5-20251001

@@ -2,7 +2,7 @@ annotations:
   - id: wordpress-user-login-signal
     layer: occurrences
     subject:
-      key: occurrence:user_identifier
+      key: occurrence:pd:UID
       name: user_login
     evidence:
       file_path: src/wp-includes/user.php
@@ -11,7 +11,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - user_identifier
+        - pd:UID
         - legacy-key:pii:user_identifier
     rationale: wp_signon credentials document user_login as the username used to authenticate.
     provenance:
@@ -23,7 +23,7 @@ annotations:
   - id: wordpress-user-password-signal
     layer: occurrences
     subject:
-      key: occurrence:credential_secret
+      key: occurrence:pd:SecretText
       name: user_password
     evidence:
       file_path: src/wp-includes/user.php
@@ -32,7 +32,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - credential_secret
+        - pd:SecretText
         - legacy-key:pii:credential_secret
     rationale: user_password in wp_signon credentials is the plaintext password submitted at login.
     provenance:
@@ -44,7 +44,7 @@ annotations:
   - id: wordpress-rest-email-signal
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: email
     evidence:
       file_path: src/wp-includes/rest-api/endpoints/class-wp-rest-users-controller.php
@@ -53,7 +53,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - email_address
+        - pd:EmailAddress
     rationale: REST user schema marks email as required with format email for edit context.
     provenance:
       proposed_by: composer-2.5-swarm
@@ -64,7 +64,7 @@ annotations:
   - id: wordpress-rest-password-signal
     layer: occurrences
     subject:
-      key: occurrence:credential_secret
+      key: occurrence:pd:SecretText
       name: password
     evidence:
       file_path: src/wp-includes/rest-api/endpoints/class-wp-rest-users-controller.php
@@ -73,7 +73,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - credential_secret
+        - pd:SecretText
         - legacy-key:pii:credential_secret
     rationale: password is a required REST create field described as the user password and never displayed.
     provenance:
@@ -85,7 +85,7 @@ annotations:
   - id: wordpress-session-token-signal
     layer: occurrences
     subject:
-      key: occurrence:access_token
+      key: occurrence:dpx:AccessToken
       name: session_token
     evidence:
       file_path: src/wp-includes/class-wp-session-tokens.php
@@ -94,7 +94,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - access_token
+        - dpx:AccessToken
         - legacy-key:pii:access_token
     rationale: wp_generate_password creates the random session token returned to the cookie layer.
     provenance:
@@ -106,7 +106,7 @@ annotations:
   - id: wordpress-display-name-not-email
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: display_name
     evidence:
       file_path: src/wp-includes/class-wp-user.php
@@ -125,7 +125,7 @@ annotations:
   - id: wordpress-user-pass-hash-not-plaintext
     layer: occurrences
     subject:
-      key: occurrence:credential_secret
+      key: occurrence:pd:SecretText
       name: user_pass
     evidence:
       file_path: src/wp-includes/class-wp-user.php
@@ -145,7 +145,7 @@ annotations:
   - id: wordpress-rest-user-id-pii-signal
     layer: occurrences
     subject:
-      key: occurrence:user_identifier
+      key: occurrence:pd:UID
       name: id
     evidence:
       file_path: src/wp-includes/rest-api/endpoints/class-wp-rest-users-controller.php
@@ -154,7 +154,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - user_identifier
+        - pd:UID
         - legacy-key:pii:user_identifier
     rationale: The REST user schema id property is the unique numeric identifier for each user.
     provenance:
@@ -166,7 +166,7 @@ annotations:
   - id: wordpress-user-login-pii-signal
     layer: occurrences
     subject:
-      key: occurrence:user_identifier
+      key: occurrence:pd:UID
       name: user_login
     evidence:
       file_path: src/wp-includes/class-wp-user.php
@@ -175,7 +175,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - user_identifier
+        - pd:UID
         - legacy-key:pii:user_identifier
     rationale: user_login is the account's login username on the WP_User object.
     provenance:
@@ -187,7 +187,7 @@ annotations:
   - id: wordpress-user-email-pii-signal
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: user_email
     evidence:
       file_path: src/wp-includes/class-wp-user.php
@@ -196,7 +196,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - email_address
+        - pd:EmailAddress
     rationale: user_email is the email address field on the core user record.
     provenance:
       proposed_by: pii-signal-backport
@@ -207,7 +207,7 @@ annotations:
   - id: wordpress-user-pass-pii-signal
     layer: occurrences
     subject:
-      key: occurrence:password_verifier
+      key: occurrence:dpx:PasswordVerifier
       name: user_pass
     evidence:
       file_path: src/wp-includes/class-wp-user.php
@@ -216,7 +216,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - password_verifier
+        - dpx:PasswordVerifier
         - legacy-key:pii:password_verifier
     rationale: user_pass holds the bcrypt (or legacy) password hash stored in the users table.
     provenance:
@@ -228,7 +228,7 @@ annotations:
   - id: wordpress-display-name-pii-signal
     layer: occurrences
     subject:
-      key: occurrence:person_name
+      key: occurrence:pd:Name
       name: display_name
     evidence:
       file_path: src/wp-includes/class-wp-user.php
@@ -237,7 +237,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - person_name
+        - pd:Name
         - legacy-key:pii:person_name
     rationale: display_name is the public name shown for the user account.
     provenance:
@@ -249,7 +249,7 @@ annotations:
   - id: wordpress-first-name-pii-signal
     layer: occurrences
     subject:
-      key: occurrence:person_name
+      key: occurrence:pd:Name
       name: first_name
     evidence:
       file_path: src/wp-includes/class-wp-user.php
@@ -258,7 +258,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - person_name
+        - pd:Name
         - legacy-key:pii:person_name
     rationale: first_name is user metadata for the person's given name.
     provenance:
@@ -270,7 +270,7 @@ annotations:
   - id: wordpress-last-name-pii-signal
     layer: occurrences
     subject:
-      key: occurrence:person_name
+      key: occurrence:pd:Name
       name: last_name
     evidence:
       file_path: src/wp-includes/class-wp-user.php
@@ -279,7 +279,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - person_name
+        - pd:Name
         - legacy-key:pii:person_name
     rationale: last_name is user metadata for the person's family name.
     provenance:
@@ -291,7 +291,7 @@ annotations:
   - id: wordpress-rest-email-schema-pii-signal
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: email
     evidence:
       file_path: src/wp-includes/rest-api/endpoints/class-wp-rest-users-controller.php
@@ -300,7 +300,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - email_address
+        - pd:EmailAddress
     rationale: The REST schema email property is required, typed string, and format email for user creation.
     provenance:
       proposed_by: pii-signal-backport
@@ -311,7 +311,7 @@ annotations:
   - id: wordpress-user-id-property-pii-signal
     layer: occurrences
     subject:
-      key: occurrence:user_identifier
+      key: occurrence:pd:UID
       name: ID
     evidence:
       file_path: src/wp-includes/class-wp-user.php
@@ -320,7 +320,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - user_identifier
+        - pd:UID
         - legacy-key:pii:user_identifier
     rationale: WP_User::$ID is the numeric user primary key.
     provenance:
@@ -332,7 +332,7 @@ annotations:
   - id: wordpress-nickname-pii-signal
     layer: occurrences
     subject:
-      key: occurrence:person_name
+      key: occurrence:pd:Name
       name: nickname
     evidence:
       file_path: src/wp-includes/class-wp-user.php
@@ -341,7 +341,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - person_name
+        - pd:Name
         - legacy-key:pii:person_name
     rationale: nickname is a display alias on the WP_User profile.
     provenance:
@@ -353,7 +353,7 @@ annotations:
   - id: wordpress-user-nicename-pii-signal
     layer: occurrences
     subject:
-      key: occurrence:user_identifier
+      key: occurrence:pd:UID
       name: user_nicename
     evidence:
       file_path: src/wp-includes/class-wp-user.php
@@ -362,7 +362,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - user_identifier
+        - pd:UID
         - legacy-key:pii:user_identifier
     rationale: user_nicename is the URL-safe account slug for the user.
     provenance:
@@ -374,7 +374,7 @@ annotations:
   - id: wordpress-comment-author-pii-signal
     layer: occurrences
     subject:
-      key: occurrence:person_name
+      key: occurrence:pd:Name
       name: comment_author
     evidence:
       file_path: src/wp-includes/class-wp-comment.php
@@ -383,7 +383,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - person_name
+        - pd:Name
         - legacy-key:pii:person_name
     rationale: comment_author is the public name of the commenter.
     provenance:
@@ -395,7 +395,7 @@ annotations:
   - id: wordpress-comment-author-email-pii-signal
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: comment_author_email
     evidence:
       file_path: src/wp-includes/class-wp-comment.php
@@ -404,7 +404,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - email_address
+        - pd:EmailAddress
     rationale: comment_author_email is the commenter's email address.
     provenance:
       proposed_by: pii-signal-backport
@@ -415,7 +415,7 @@ annotations:
   - id: wordpress-application-password-hash-pii-signal
     layer: occurrences
     subject:
-      key: occurrence:password_verifier
+      key: occurrence:dpx:PasswordVerifier
       name: password
     evidence:
       file_path: src/wp-includes/class-wp-application-passwords.php
@@ -424,7 +424,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - password_verifier
+        - dpx:PasswordVerifier
         - legacy-key:pii:password_verifier
     rationale: The stored application password field is a one-way hash, not plaintext.
     provenance:
@@ -436,7 +436,7 @@ annotations:
   - id: wordpress-comment-author-ip-pii-signal
     layer: occurrences
     subject:
-      key: occurrence:user_identifier
+      key: occurrence:pd:UID
       name: comment_author_IP
     evidence:
       file_path: src/wp-includes/class-wp-comment.php
@@ -445,7 +445,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - user_identifier
+        - pd:UID
         - legacy-key:pii:user_identifier
     rationale: comment_author_IP stores the commenter's client IP on the comment object.
     provenance:
@@ -457,7 +457,7 @@ annotations:
   - id: wordpress-rest-username-schema-pii-signal
     layer: occurrences
     subject:
-      key: occurrence:user_identifier
+      key: occurrence:pd:UID
       name: username
     evidence:
       file_path: src/wp-includes/rest-api/endpoints/class-wp-rest-users-controller.php
@@ -466,7 +466,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - user_identifier
+        - pd:UID
         - legacy-key:pii:user_identifier
     rationale: REST user schema username is the account login name.
     provenance:
@@ -478,7 +478,7 @@ annotations:
   - id: wordpress-rest-password-schema-pii-signal
     layer: occurrences
     subject:
-      key: occurrence:credential_secret
+      key: occurrence:pd:SecretText
       name: password
     evidence:
       file_path: src/wp-includes/rest-api/endpoints/class-wp-rest-users-controller.php
@@ -487,7 +487,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - credential_secret
+        - pd:SecretText
         - legacy-key:pii:credential_secret
     rationale: REST user schema password is the submitted plaintext password (never returned).
     provenance:
@@ -499,7 +499,7 @@ annotations:
   - id: wordpress-rest-prepare-email-pii-signal
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: user_email
     evidence:
       file_path: src/wp-includes/rest-api/endpoints/class-wp-rest-users-controller.php
@@ -508,7 +508,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - email_address
+        - pd:EmailAddress
     rationale: prepare_item_for_database copies request email onto user_email.
     provenance:
       proposed_by: pii-signal-backport
@@ -519,7 +519,7 @@ annotations:
   - id: wordpress-rest-comment-author-email-schema-pii-signal
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: author_email
     evidence:
       file_path: src/wp-includes/rest-api/endpoints/class-wp-rest-comments-controller.php
@@ -528,7 +528,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - email_address
+        - pd:EmailAddress
     rationale: Comment REST schema author_email is the commenter's mailbox.
     provenance:
       proposed_by: pii-signal-backport
@@ -539,7 +539,7 @@ annotations:
   - id: wordpress-rest-comment-author-ip-schema-pii-signal
     layer: occurrences
     subject:
-      key: occurrence:user_identifier
+      key: occurrence:pd:UID
       name: author_ip
     evidence:
       file_path: src/wp-includes/rest-api/endpoints/class-wp-rest-comments-controller.php
@@ -548,7 +548,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - user_identifier
+        - pd:UID
         - legacy-key:pii:user_identifier
     rationale: Comment REST schema author_ip is the commenter's IP address.
     provenance:
@@ -560,7 +560,7 @@ annotations:
   - id: wordpress-rest-comment-author-name-schema-pii-signal
     layer: occurrences
     subject:
-      key: occurrence:person_name
+      key: occurrence:pd:Name
       name: author_name
     evidence:
       file_path: src/wp-includes/rest-api/endpoints/class-wp-rest-comments-controller.php
@@ -569,7 +569,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - person_name
+        - pd:Name
         - legacy-key:pii:person_name
     rationale: Comment REST schema author_name is the commenter's display name.
     provenance:
@@ -581,7 +581,7 @@ annotations:
   - id: wordpress-application-password-plaintext-pii-signal
     layer: occurrences
     subject:
-      key: occurrence:credential_secret
+      key: occurrence:pd:SecretText
       name: new_password
     evidence:
       file_path: src/wp-includes/class-wp-application-passwords.php
@@ -590,7 +590,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - credential_secret
+        - pd:SecretText
         - legacy-key:pii:credential_secret
     rationale: wp_generate_password produces the plaintext application password before hashing.
     provenance:
@@ -602,7 +602,7 @@ annotations:
   - id: wordpress-application-password-uuid-pii-signal
     layer: occurrences
     subject:
-      key: occurrence:user_identifier
+      key: occurrence:pd:UID
       name: uuid
     evidence:
       file_path: src/wp-includes/class-wp-application-passwords.php
@@ -611,7 +611,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - user_identifier
+        - pd:UID
         - legacy-key:pii:user_identifier
     rationale: uuid uniquely identifies a stored application-password credential.
     provenance:

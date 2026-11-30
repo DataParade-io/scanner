@@ -96,7 +96,7 @@ Never promoted to canonical identity automatically. Never used to rescue a canon
 | Third parties | Vendor candidate cross-checked against asserted vendor | Auto-copy into canonical vendor; mismatch without adjudication |
 | Data flows | Legacy display and migration provenance only | Endpoint or semantic matching field |
 
-Contradictory observed tokens (for example `email_address` paired with `clientID`) are retained and routed to adjudication.
+Contradictory observed tokens (for example `pd:EmailAddress` paired with `clientID`) are retained and routed to adjudication.
 
 ---
 
@@ -171,7 +171,7 @@ Baseline series 1 uses an approved canonical graph-flow subset declared upfront 
 | Layer | Rule |
 | --- | --- |
 | Exact-leaf | Credited only when the finding's asserted concept leaf matches the expectation's asserted leaf. |
-| Ancestor-category | Reported separately. An ancestor match (for example `national_identifier` when the leaf is `driver_licence`) does not credit exact-leaf correctness. |
+| Ancestor-category | Reported separately. An ancestor match (for example `pd:OfficialID` when the leaf is `dpx:DriversLicenseNumber`) does not credit exact-leaf correctness. |
 
 ---
 

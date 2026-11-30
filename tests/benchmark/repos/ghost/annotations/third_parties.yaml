@@ -10,7 +10,7 @@ vendors:
   sends_data: true
   route: sdk
   subprocessor: "yes"
-  data_categories: [email, person_name, user_id, transaction, order]
+  data_categories: [pd:EmailAddress, pd:Name, pd:UID, pd:Transaction, pd:Purchase]
   provenance:
     manifest:
     - {file_path: ghost/core/package.json, line: 241, package: stripe}
@@ -48,7 +48,7 @@ vendors:
   sends_data: true
   route: sdk
   subprocessor: "yes"
-  data_categories: [email, person_name, message_content, usage_events]
+  data_categories: [pd:EmailAddress, pd:Name, pd:Communication, usage_events]
   provenance:
     manifest:
     - {file_path: ghost/core/package.json, line: 207, package: mailgun.js}
@@ -123,7 +123,7 @@ vendors:
   sends_data: true
   route: raw_http
   subprocessor: "no"
-  data_categories: [post_content, person_name, usage_events]
+  data_categories: [pd:SocialMediaCommunication, pd:Name, usage_events]
   provenance:
     manifest:
     - {file_path: ghost/core/package.json, line: 86, package: '@slack/webhook'}
@@ -144,7 +144,7 @@ vendors:
   sends_data: true
   route: raw_http
   subprocessor: "yes"
-  data_categories: [usage_events, user_id, ip_address]
+  data_categories: [usage_events, pd:UID, pd:IPAddress]
   provenance:
     manifest: []
     imports: []
@@ -164,7 +164,7 @@ vendors:
   sends_data: true
   route: raw_http
   subprocessor: "yes"
-  data_categories: [ip_address]
+  data_categories: [pd:IPAddress]
   provenance:
     manifest: []
     imports: []
@@ -183,7 +183,7 @@ vendors:
   sends_data: true
   route: raw_http
   subprocessor: "no"
-  data_categories: [email]
+  data_categories: [pd:EmailAddress]
   provenance:
     manifest: []
     imports: []
@@ -316,7 +316,7 @@ vendors:
   sends_data: true
   route: sdk
   subprocessor: "yes"
-  data_categories: [transaction]
+  data_categories: [pd:Transaction]
   provenance:
     manifest:
     - {file_path: ghost/core/package.json, line: 145, package: '@x402/core'}
@@ -341,7 +341,7 @@ vendors:
   sends_data: true
   route: sdk
   subprocessor: "unknown"
-  data_categories: [transaction]
+  data_categories: [pd:Transaction]
   provenance:
     manifest:
     - {file_path: ghost/core/package.json, line: 222, package: mppx}

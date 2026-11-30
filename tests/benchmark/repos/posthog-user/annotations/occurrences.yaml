@@ -2,7 +2,7 @@ annotations:
   - id: posthog-email-pii-signal
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: email
     evidence:
       file_path: posthog/models/user.py
@@ -11,7 +11,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - email_address
+        - pd:EmailAddress
     rationale: Explicit Django email field for the analytics user
     provenance:
       proposed_by: pii-signal-backport
@@ -22,7 +22,7 @@ annotations:
   - id: posthog-pending-email-pii-signal
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: pending_email
     evidence:
       file_path: posthog/models/user.py
@@ -31,7 +31,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - email_address
+        - pd:EmailAddress
     rationale: Explicit pending email address awaiting verification
     provenance:
       proposed_by: pii-signal-backport
@@ -42,7 +42,7 @@ annotations:
   - id: posthog-distinct-id-pii-signal
     layer: occurrences
     subject:
-      key: occurrence:user_identifier
+      key: occurrence:pd:UID
       name: distinct_id
     evidence:
       file_path: posthog/models/user.py
@@ -51,7 +51,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - user_identifier
+        - pd:UID
         - legacy-key:pii:user_identifier
     rationale: Unique pseudonymous identifier for the user
     provenance:
@@ -63,7 +63,7 @@ annotations:
   - id: posthog-temporary-token-pii-signal
     layer: occurrences
     subject:
-      key: occurrence:credential_secret
+      key: occurrence:pd:SecretText
       name: temporary_token
     evidence:
       file_path: posthog/models/user.py
@@ -72,7 +72,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - credential_secret
+        - pd:SecretText
         - legacy-key:pii:credential_secret
     rationale: Explicit temporary token field is secret-like authentication material
     provenance:

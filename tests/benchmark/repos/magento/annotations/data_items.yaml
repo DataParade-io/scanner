@@ -11,7 +11,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - user_identifier
+        - pd:UID
     rationale: ID is the primary customer entity identifier.
     provenance:
       proposed_by: composer-2.5-swarm
@@ -31,7 +31,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - email_address
+        - pd:EmailAddress
     rationale: EMAIL is the customer's login and contact email address.
     provenance:
       proposed_by: composer-2.5-swarm
@@ -41,10 +41,12 @@ annotations:
       reviewed_at: 2026-08-30
     candidate:
       kind: data_item
-      proposed_identity_key: data_item:email
-      proposed_concept_leaf: email_address
+      proposed_identity_key: data_item:pd:EmailAddress
+      proposed_concept_leaf: pd:EmailAddress
       proposed_ancestry:
-        - email_address
+        - pd:Tracking
+        - pd:Contact
+        - pd:EmailAddress
       candidate_confidence: high
       candidate_notes: "Tier A: suffix maps to closed concept map; legacy subject.key preserved pending human acceptance."
       evidence_validation: verified
@@ -60,7 +62,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - first_name
+        - dpx:FirstName
     rationale: FIRSTNAME stores the customer's given name.
     provenance:
       proposed_by: composer-2.5-swarm
@@ -70,11 +72,13 @@ annotations:
       reviewed_at: 2026-08-30
     candidate:
       kind: data_item
-      proposed_identity_key: data_item:first_name
-      proposed_concept_leaf: first_name
+      proposed_identity_key: data_item:dpx:FirstName
+      proposed_concept_leaf: dpx:FirstName
       proposed_ancestry:
-        - person_name
-        - first_name
+        - pd:External
+        - pd:Identifying
+        - pd:Name
+        - dpx:FirstName
       candidate_confidence: low
       evidence_validation: verified
   - id: magento-customer-lastname
@@ -89,7 +93,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - last_name
+        - dpx:LastName
     rationale: LASTNAME stores the customer's family name.
     provenance:
       proposed_by: composer-2.5-swarm
@@ -99,11 +103,13 @@ annotations:
       reviewed_at: 2026-08-30
     candidate:
       kind: data_item
-      proposed_identity_key: data_item:last_name
-      proposed_concept_leaf: last_name
+      proposed_identity_key: data_item:dpx:LastName
+      proposed_concept_leaf: dpx:LastName
       proposed_ancestry:
-        - person_name
-        - last_name
+        - pd:External
+        - pd:Identifying
+        - pd:Name
+        - dpx:LastName
       candidate_confidence: low
       evidence_validation: verified
   - id: magento-customer-dob
@@ -118,7 +124,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - date_of_birth
+        - pd:BirthDate
     rationale: DOB holds the customer's date of birth.
     provenance:
       proposed_by: composer-2.5-swarm
@@ -128,10 +134,13 @@ annotations:
       reviewed_at: 2026-08-30
     candidate:
       kind: data_item
-      proposed_identity_key: data_item:date_of_birth
-      proposed_concept_leaf: date_of_birth
+      proposed_identity_key: data_item:pd:BirthDate
+      proposed_concept_leaf: pd:BirthDate
       proposed_ancestry:
-        - date_of_birth
+        - pd:External
+        - pd:PhysicalCharacteristic
+        - pd:Age
+        - pd:BirthDate
       candidate_confidence: high
       candidate_notes: "Tier B: expected.labels concept_leaf maps to rule_id; legacy subject.key preserved pending human acceptance."
       evidence_validation: verified
@@ -147,7 +156,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - street_address
+        - pd:Street
     rationale: STREET is the multi-line street address on customer addresses.
     provenance:
       proposed_by: composer-2.5-swarm
@@ -167,7 +176,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - phone_number
+        - pd:TelephoneNumber
     rationale: TELEPHONE stores the contact phone number on an address.
     provenance:
       proposed_by: composer-2.5-swarm
@@ -177,10 +186,12 @@ annotations:
       reviewed_at: 2026-08-30
     candidate:
       kind: data_item
-      proposed_identity_key: data_item:phone_number
-      proposed_concept_leaf: phone_number
+      proposed_identity_key: data_item:pd:TelephoneNumber
+      proposed_concept_leaf: pd:TelephoneNumber
       proposed_ancestry:
-        - phone_number
+        - pd:Tracking
+        - pd:Contact
+        - pd:TelephoneNumber
       candidate_confidence: high
       candidate_notes: "Tier B: expected.labels concept_leaf maps to rule_id; legacy subject.key preserved pending human acceptance."
       evidence_validation: verified
@@ -196,7 +207,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - user_identifier
+        - pd:UID
     rationale: CUSTOMER_ID links an address record to its owning customer account.
     provenance:
       proposed_by: composer-2.5-swarm
@@ -216,7 +227,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - password_verifier
+        - dpx:PasswordVerifier
     rationale: getPasswordHash retrieves the stored password verifier hash used during authentication.
     provenance:
       proposed_by: composer-2.5-swarm
@@ -236,7 +247,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - access_token
+        - dpx:AccessToken
     rationale: rp_token is the reset-password link token emailed to customers.
     provenance:
       proposed_by: composer-2.5-swarm
@@ -256,7 +267,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - password
+        - pd:Password
     rationale: login['password'] is the plaintext credential submitted on the login form.
     provenance:
       proposed_by: composer-2.5-swarm
@@ -266,10 +277,12 @@ annotations:
       reviewed_at: 2026-08-30
     candidate:
       kind: data_item
-      proposed_identity_key: data_item:password
-      proposed_concept_leaf: password
+      proposed_identity_key: data_item:pd:Password
+      proposed_concept_leaf: pd:Password
       proposed_ancestry:
-        - password
+        - pd:Internal
+        - pd:Authenticating
+        - pd:Password
       candidate_confidence: high
       candidate_notes: "Tier A: suffix maps to closed concept map; legacy subject.key preserved pending human acceptance."
       evidence_validation: verified
@@ -361,7 +374,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - city
+        - pd:City
     rationale: AddressInterface::getCity is the locality of a customer address.
     provenance:
       proposed_by: grok-4.6-data-item-fill
@@ -381,7 +394,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - postal_code
+        - pd:PostalCode
     rationale: AddressInterface::getPostcode is the postal code of a customer address.
     provenance:
       proposed_by: grok-4.6-data-item-fill
@@ -401,7 +414,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - first_name
+        - dpx:FirstName
     rationale: Address firstname is the given name on a shipping or billing address.
     provenance:
       proposed_by: grok-4.6-data-item-fill
@@ -411,11 +424,13 @@ annotations:
       reviewed_at: 2026-08-30
     candidate:
       kind: data_item
-      proposed_identity_key: data_item:first_name
-      proposed_concept_leaf: first_name
+      proposed_identity_key: data_item:dpx:FirstName
+      proposed_concept_leaf: dpx:FirstName
       proposed_ancestry:
-        - person_name
-        - first_name
+        - pd:External
+        - pd:Identifying
+        - pd:Name
+        - dpx:FirstName
       candidate_confidence: low
       evidence_validation: verified
   - id: magento-address-lastname
@@ -430,7 +445,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - last_name
+        - dpx:LastName
     rationale: Address lastname is the family name on a shipping or billing address.
     provenance:
       proposed_by: grok-4.6-data-item-fill
@@ -440,11 +455,13 @@ annotations:
       reviewed_at: 2026-08-30
     candidate:
       kind: data_item
-      proposed_identity_key: data_item:last_name
-      proposed_concept_leaf: last_name
+      proposed_identity_key: data_item:dpx:LastName
+      proposed_concept_leaf: dpx:LastName
       proposed_ancestry:
-        - person_name
-        - last_name
+        - pd:External
+        - pd:Identifying
+        - pd:Name
+        - dpx:LastName
       candidate_confidence: low
       evidence_validation: verified
   - id: magento-customer-prefix
@@ -459,7 +476,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - person_name
+        - pd:Name
     rationale: Customer prefix is an honorific name part on the account.
     provenance:
       proposed_by: grok-4.6-data-item-fill
@@ -479,7 +496,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - person_name
+        - pd:Name
     rationale: Customer suffix is a name suffix on the account.
     provenance:
       proposed_by: grok-4.6-data-item-fill
@@ -499,7 +516,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - employment_information
+        - pd:Professional
     rationale: AddressInterface::getCompany is the organization name on a customer address.
     provenance:
       proposed_by: grok-4.6-data-item-fill2
@@ -519,7 +536,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - phone_number
+        - pd:TelephoneNumber
     rationale: AddressInterface::getFax is a fax telephone number on the address.
     provenance:
       proposed_by: grok-4.6-data-item-fill2
@@ -529,10 +546,12 @@ annotations:
       reviewed_at: 2026-08-30
     candidate:
       kind: data_item
-      proposed_identity_key: data_item:phone_number
-      proposed_concept_leaf: phone_number
+      proposed_identity_key: data_item:pd:TelephoneNumber
+      proposed_concept_leaf: pd:TelephoneNumber
       proposed_ancestry:
-        - phone_number
+        - pd:Tracking
+        - pd:Contact
+        - pd:TelephoneNumber
       candidate_confidence: high
       candidate_notes: "Tier B: expected.labels concept_leaf maps to rule_id; legacy subject.key preserved pending human acceptance."
       evidence_validation: verified
@@ -548,7 +567,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - person_name
+        - pd:Name
     rationale: Address prefix is an honorific name part on the postal address.
     provenance:
       proposed_by: grok-4.6-data-item-fill2
@@ -568,7 +587,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - person_name
+        - pd:Name
     rationale: Address suffix is a name suffix on the postal address.
     provenance:
       proposed_by: grok-4.6-data-item-fill2
@@ -588,7 +607,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - national_identifier
+        - pd:OfficialID
     rationale: AddressInterface::getVatId is a tax/VAT identifier on the address.
     provenance:
       proposed_by: grok-4.6-data-item-fill2

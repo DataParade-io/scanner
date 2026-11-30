@@ -45,7 +45,7 @@ describe("benchmark/manifest corpus occurrence keys", () => {
     const username = annotations.find((row) => row.id === "keycloak-username");
     expect(username?.candidate?.kind).toBe("data_item");
     if (username?.candidate?.kind === "data_item") {
-      expect(username.candidate.proposed_identity_key).toBe("data_item:username");
+      expect(username.candidate.proposed_identity_key).toBe("data_item:pd:Username");
     }
   });
 });

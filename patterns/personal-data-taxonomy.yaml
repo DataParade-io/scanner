@@ -1,0 +1,155 @@
+# Personal-data taxonomy (DATAP-947), built on the W3C Data Privacy Vocabulary (DPV 2.3).
+#
+# Every personal-data type the scanner names is a concept here, written as a compact IRI
+# (CURIE): the prefix names the namespace below. DPV's personal-data extension (`pd:`)
+# gives the top of the hierarchy; our more specific types (`dpx:`) sit beneath a DPV
+# concept. `broader` is the direct parent; `dpv:PersonalData` is the root and is not
+# listed. Ancestry, IRIs and validation come from this file only (see
+# src/pii-signals/personal-data-taxonomy.ts and docs/dpv-taxonomy.md).
+#
+# Rules:
+# - `pd:` concepts use DPV's own term name and parent. Add one only if DPV defines it.
+# - `dpx:` concepts are ours. Each has a `broader` concept and a `definition`, and its
+#   local name never repeats a DPV term.
+# - Detector rules (pii-signals.rules.yaml) and data-flow categories name concepts from
+#   this file; a name that is not here fails validation.
+version: "2.0.0"
+dpv_version: "2.3"
+namespaces:
+  dpv: "https://w3id.org/dpv#"
+  pd: "https://w3id.org/dpv/pd#"
+  dpx: "https://dataparade.io/ns/dpx#"
+concepts:
+  # External: characteristics that can be observed.
+  - id: pd:External
+    broader: dpv:PersonalData
+  - id: pd:Identifying
+    broader: pd:External
+  - id: pd:Name
+    broader: pd:Identifying
+  - id: dpx:FirstName
+    broader: pd:Name
+    definition: Given name or forename.
+  - id: dpx:LastName
+    broader: pd:Name
+    definition: Family name or surname.
+  - id: dpx:FullName
+    broader: pd:Name
+    definition: Whole name as one value, such as a display or legal name.
+  - id: pd:Username
+    broader: pd:Identifying
+  - id: pd:UID
+    broader: pd:Identifying
+  - id: pd:OfficialID
+    broader: pd:Identifying
+  - id: pd:Passport
+    broader: pd:OfficialID
+  - id: dpx:SocialSecurityNumber
+    broader: pd:OfficialID
+    definition: Social security or national insurance number.
+  - id: dpx:NationalIdentityNumber
+    broader: pd:OfficialID
+    definition: Number of a national identity card or other government-issued identifier.
+  - id: dpx:DriversLicenseNumber
+    broader: pd:OfficialID
+    definition: Number of a driving licence.
+  - id: dpx:TaxIdentificationNumber
+    broader: pd:OfficialID
+    definition: Tax or VAT identification number.
+  - id: pd:PhysicalCharacteristic
+    broader: pd:External
+  - id: pd:Age
+    broader: pd:PhysicalCharacteristic
+  - id: pd:BirthDate
+    broader: pd:Age
+  - id: pd:MedicalHealth
+    broader: pd:External
+
+  # Tracking: information used to track or contact an individual.
+  - id: pd:Tracking
+    broader: dpv:PersonalData
+  - id: pd:Contact
+    broader: pd:Tracking
+  - id: pd:EmailAddress
+    broader: pd:Contact
+  - id: pd:TelephoneNumber
+    broader: pd:Contact
+  - id: pd:Location
+    broader: pd:Tracking
+  - id: pd:PhysicalAddress
+    broader: pd:Location
+  - id: pd:Street
+    broader: pd:PhysicalAddress
+  - id: pd:PostalCode
+    broader: pd:PhysicalAddress
+  - id: pd:City
+    broader: pd:PhysicalAddress
+  - id: pd:Region
+    broader: pd:PhysicalAddress
+  - id: pd:Residency
+    broader: pd:Location
+  - id: pd:DeviceBased
+    broader: pd:Tracking
+  - id: pd:IPAddress
+    broader: pd:DeviceBased
+
+  # Internal: characteristics that cannot be observed, including authentication.
+  - id: pd:Internal
+    broader: dpv:PersonalData
+  - id: pd:Authenticating
+    broader: pd:Internal
+  - id: pd:Password
+    broader: pd:Authenticating
+  - id: dpx:PasswordVerifier
+    broader: pd:Authenticating
+    definition: Value derived from a password to check it, such as a hash, salt or verifier.
+  - id: pd:SecretText
+    broader: pd:Authenticating
+  - id: dpx:ClientSecret
+    broader: pd:SecretText
+    definition: Secret an application uses to authenticate itself, such as an OAuth client secret.
+  - id: dpx:AccessToken
+    broader: pd:Authenticating
+    definition: Bearer, API or refresh token that grants access on an individual's behalf.
+  - id: dpx:SessionToken
+    broader: pd:Authenticating
+    definition: Session identifier or session cookie that keeps an individual signed in.
+
+  # Financial.
+  - id: pd:Financial
+    broader: dpv:PersonalData
+  - id: pd:FinancialAccount
+    broader: pd:Financial
+  - id: pd:AccountIdentifier
+    broader: pd:FinancialAccount
+  - id: pd:FinancialAccountNumber
+    broader: pd:AccountIdentifier
+  - id: pd:BankAccount
+    broader: pd:FinancialAccount
+  - id: pd:PaymentCard
+    broader: pd:FinancialAccount
+  - id: pd:PaymentCardNumber
+    broader: pd:PaymentCard
+  - id: pd:PaymentCardExpiry
+    broader: pd:PaymentCard
+  - id: dpx:CardholderName
+    broader: pd:PaymentCard
+    definition: Name printed on a payment card.
+  - id: pd:Transactional
+    broader: pd:Financial
+  - id: pd:Transaction
+    broader: pd:Transactional
+  - id: pd:Purchase
+    broader: pd:Transactional
+
+  # Social.
+  - id: pd:Social
+    broader: dpv:PersonalData
+  - id: pd:Communication
+    broader: pd:Social
+  - id: pd:SocialMediaCommunication
+    broader: pd:Communication
+  - id: pd:Professional
+    broader: pd:Social
+  - id: pd:Salary
+    broader: pd:Professional

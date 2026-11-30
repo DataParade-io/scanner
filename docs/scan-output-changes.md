@@ -4,6 +4,55 @@ This page lists changes to the scan result that consumers can see. The newest ch
 first. Read it before you upgrade the scanner in a tool that stores or compares scan
 results.
 
+## BREAKING: personal-data types are W3C DPV concepts
+
+DATAP-947. Every personal-data type name changed. There is no migration path and no alias:
+scans from before this change cannot be compared with scans after it.
+
+Types are now concepts from the W3C Data Privacy Vocabulary (DPV 2.3), written as CURIEs:
+DPV-PD terms with `pd:`, and our more specific types, which sit beneath a DPV concept, with
+`dpx:`. The taxonomy, its IRIs and the extension rules are in [dpv-taxonomy.md](./dpv-taxonomy.md).
+
+What changed in the output:
+
+- `dataCategories` on data flows holds CURIEs (`["pd:EmailAddress", "pd:Password"]`).
+  `email` and `email_address` both became `pd:EmailAddress`, so one flow no longer carries two
+  spellings.
+- Data item ids, occurrence ids, occurrence and data item `labels`, and group ids start with
+  the type: `data_item:pd:EmailAddress`, `occurrence:pd:EmailAddress:src/a.ts:3`,
+  `pd:EmailAddress:customer`. A data item's `labels` is its type; the rule-specific labels
+  `user_email` and `user_password` are gone.
+- `thirdPartyDataFlow.dataShared[].labels` for personal data hold CURIEs. The `category`
+  buckets (`identifiers`, `profile_data`, `credentials`) are unchanged.
+- Detector rule ids in `patterns/pii-signals.rules.yaml` are the CURIEs. Rules no longer have
+  `labels`; they have `name_words`. `patterns/personal-data-concept-map.yaml` is replaced by
+  `patterns/personal-data-taxonomy.yaml`.
+- Flows sort their categories by CURIE, so `dpx:` types come before `pd:` types.
+
+| Old | New |
+| --- | --- |
+| `first_name` | `dpx:FirstName` |
+| `last_name` | `dpx:LastName` |
+| `full_name` | `dpx:FullName` |
+| `date_of_birth` | `pd:BirthDate` |
+| `phone_number` | `pd:TelephoneNumber` |
+| `address` | `pd:PhysicalAddress` |
+| `ssn`, `social_security_number` | `dpx:SocialSecurityNumber` |
+| `passport`, `passport_number` | `pd:Passport` |
+| `national_id` | `dpx:NationalIdentityNumber` |
+| `drivers_license`, `drivers_license_number` | `dpx:DriversLicenseNumber` |
+| `tax_id`, `tax_identifier` | `dpx:TaxIdentificationNumber` |
+| `account_number` | `pd:FinancialAccountNumber` |
+| `username` | `pd:Username` |
+| `email`, `email_address`, `user_email` | `pd:EmailAddress` |
+| `password`, `user_password` | `pd:Password` |
+| `access_token` | `dpx:AccessToken` |
+| `session` | `dpx:SessionToken` |
+| `payment_card` | `pd:PaymentCard` |
+
+A tool that stores or matches these names must switch to the CURIEs, and must not split a
+data item or group id at its first colon: the type itself contains one.
+
 ## Flow labels, interaction channels and structural flows
 
 Pull requests 122, 124 and 123. Kanbus: KDATAP-ea0f50.

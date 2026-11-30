@@ -27,9 +27,9 @@ annotations:
       source_entity_id: strapi::strapi-auth-service
       target_entity_id: strapi::strapi-auth-service
       proposed_data_categories:
-        - password
-        - email
-        - session
+        - pd:Password
+        - pd:EmailAddress
+        - dpx:SessionToken
     flow_canonical:
       identity_key: flow:asset:auth_service->asset:auth_service
       disposition_candidate: intra_component_lineage
@@ -45,9 +45,9 @@ annotations:
           endpoint_key: auth_service
           component_subtype: auth_service
       data_categories:
-        - password
-        - email
-        - session
+        - pd:Password
+        - pd:EmailAddress
+        - dpx:SessionToken
   - id: strapi-credentials-to-db-query
     layer: data_flows
     subject:
@@ -156,7 +156,7 @@ annotations:
       source_entity_id: strapi::strapi-bcrypt-hash-service
       target_entity_id: strapi::strapi-bcrypt-hash-service
       proposed_data_categories:
-        - password
+        - pd:Password
     flow_canonical:
       identity_key: flow:asset:auth_service->asset:auth_service
       disposition_candidate: intra_component_lineage
@@ -172,7 +172,7 @@ annotations:
           endpoint_key: auth_service
           component_subtype: auth_service
       data_categories:
-        - password
+        - pd:Password
   - id: strapi-login-password-compare
     layer: data_flows
     subject:
@@ -201,7 +201,7 @@ annotations:
       source_entity_id: strapi::strapi-validate-password-service
       target_entity_id: strapi::strapi-validate-password-service
       proposed_data_categories:
-        - password
+        - pd:Password
     flow_canonical:
       identity_key: flow:asset:auth_service->asset:auth_service
       disposition_candidate: intra_component_lineage
@@ -217,7 +217,7 @@ annotations:
           endpoint_key: auth_service
           component_subtype: auth_service
       data_categories:
-        - password
+        - pd:Password
   - id: strapi-assign-reset-token
     layer: data_flows
     subject:
@@ -266,9 +266,9 @@ annotations:
       source_entity_id: strapi::strapi-auth-service
       target_entity_id: strapi::strapi-auth-service
       proposed_data_categories:
-        - password
-        - email
-        - session
+        - pd:Password
+        - pd:EmailAddress
+        - dpx:SessionToken
     flow_canonical:
       identity_key: flow:asset:auth_service->asset:auth_service
       disposition_candidate: intra_component_lineage
@@ -284,9 +284,9 @@ annotations:
           endpoint_key: auth_service
           component_subtype: auth_service
       data_categories:
-        - password
-        - email
-        - session
+        - pd:Password
+        - pd:EmailAddress
+        - dpx:SessionToken
   - id: strapi-login-passport-authenticate
     layer: data_flows
     subject:
@@ -335,7 +335,7 @@ annotations:
       source_entity_id: strapi::strapi-forgot-password-service
       target_entity_id: strapi::strapi-forgot-password-service
       proposed_data_categories:
-        - email_address
+        - pd:EmailAddress
     flow_canonical:
       identity_key: flow:asset:service->asset:service
       disposition_candidate: intra_component_lineage
@@ -351,7 +351,7 @@ annotations:
           endpoint_key: service
           component_subtype: service
       data_categories:
-        - email_address
+        - pd:EmailAddress
   - id: strapi-reset-email-send
     layer: data_flows
     subject:
@@ -381,10 +381,10 @@ annotations:
       target_entity_id: strapi::strapi-forgot-password-service
       proposed_flow_type: api_call
       proposed_data_categories:
-        - email_address
-        - username
-        - first_name
-        - last_name
+        - pd:EmailAddress
+        - pd:Username
+        - dpx:FirstName
+        - dpx:LastName
     flow_canonical:
       identity_key: flow:asset:service->asset:service
       disposition_candidate: intra_component_lineage
@@ -401,10 +401,10 @@ annotations:
           component_subtype: service
       flow_type: api_call
       data_categories:
-        - email_address
-        - username
-        - first_name
-        - last_name
+        - pd:EmailAddress
+        - pd:Username
+        - dpx:FirstName
+        - dpx:LastName
   - id: strapi-token-create-random
     layer: data_flows
     subject:

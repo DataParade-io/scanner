@@ -2,7 +2,7 @@ annotations:
   - id: ory-hashed-password-pii-signal
     layer: occurrences
     subject:
-      key: occurrence:password_verifier
+      key: occurrence:dpx:PasswordVerifier
       name: HashedPassword
     evidence:
       file_path: identity/credentials_password.go
@@ -11,7 +11,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - password_verifier
+        - dpx:PasswordVerifier
         - legacy-key:pii:password_verifier
     rationale: Source explicitly identifies this value as a hash representation of the password.
     provenance:

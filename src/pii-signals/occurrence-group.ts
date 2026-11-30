@@ -1,8 +1,9 @@
 import { appendFileSync } from "fs";
+import { ruleNameWords } from "./pii-signal-rules";
 /**
  * First-pass grouping of code occurrences into data items (KDATAP-c8a46a).
  *
- * One signal concept such as `email` usually covers several real data items: a
+ * One signal concept such as `pd:EmailAddress` usually covers several real data items: a
  * member's account email, a staff user's email, a newsletter sender address. This
  * grouper reads the qualifier on the matched line:
  *
@@ -63,7 +64,7 @@ export function qualify(
   line: string,
   signalId: string,
 ): { qualifier: string; fromReceiver: boolean; weak?: boolean } | undefined {
-  const conceptWords = identifierWords(signalId);
+  const conceptWords = ruleNameWords(signalId);
   // The first qualified identifier wins, unless a later one on the line is a more
   // specific form of it: `customer_email = get_customer_email_for_voucher_usage(...)`
   // -> `customer_for_voucher_usage`, since the value comes from that source.
@@ -162,7 +163,7 @@ export function qualify(
   return undefined;
 }
 
-/** Group id for a code occurrence of a signal, e.g. `email:customer`, or undefined. */
+/** Group id for a code occurrence of a signal, e.g. `pd:EmailAddress:customer`, or undefined. */
 export function occurrenceGroup(signalId: string, line: string): string | undefined {
   const qualifier = occurrenceQualifier(line, signalId);
   return qualifier ? `${signalId}:${qualifier}` : undefined;
@@ -210,8 +211,8 @@ export function modelFileEntity(filePath: string): string | undefined {
 
 /**
  * Group name of an entity field: the entity plus the field's own qualifier.
- * `member.email` -> `email:member`, `newsletter.sender_email` -> `email:newsletter_sender`,
- * `order.user_email` -> `email:order` (`user` is generic).
+ * `member.email` -> `pd:EmailAddress:member`, `newsletter.sender_email` -> `pd:EmailAddress:newsletter_sender`,
+ * `order.user_email` -> `pd:EmailAddress:order` (`user` is generic).
  */
 function entityFieldName(signalId: string, fieldKey: string): string {
   const [entity, field] = [fieldKey.slice(0, fieldKey.indexOf(".")), fieldKey.slice(fieldKey.indexOf(".") + 1)];
@@ -221,7 +222,7 @@ function entityFieldName(signalId: string, fieldKey: string): string {
 
 /**
  * The name a occurrence brings to grouping: the entity field it defines
- * (`sender_email` under `newsletters:` -> `email:newsletter_sender`), else the line's
+ * (`sender_email` under `newsletters:` -> `pd:EmailAddress:newsletter_sender`), else the line's
  * qualifier. Reads keep the line's qualifier and reach the definition through field
  * links, so `gift_card.assigned_to_email` and `assigned_to_email=` stay compatible.
  */
@@ -314,7 +315,7 @@ export function declarationNodeId(signalId: string, filePath: string, line: numb
  * joined set (KDATAP-c8a46a). A declaration never spans two data items in the labeled
  * corpus, so it is a safe join. Occurrences joined through a declaration take the set's
  * qualifier group; a set with no qualifier is named after its declaration, e.g.
- * `email@src/a.js:12`. Sets that share a qualifier are joined too, so the qualifier
+ * `pd:EmailAddress@src/a.js:12`. Sets that share a qualifier are joined too, so the qualifier
  * links declarations across files.
  */
 export function assignDeclarationGroups<T extends GroupableHit>(hits: T[]): T[] {
@@ -345,7 +346,7 @@ function assignOnce<T extends GroupableHit>(hits: T[], contestedNames: ReadonlyS
   };
   // Each set carries at most one qualifier name. A join that would put two differently
   // named sets together is refused (cannot-link), so one bridging line never merges
-  // `email:member` with `email:customer`.
+  // `pd:EmailAddress:member` with `pd:EmailAddress:customer`.
   const nameOf = new Map<string, string>();
   // A set also carries the stored column its occurrences name; two different columns are
   // never one data item (KDATAP-7a094c), so a join that would put them together is refused.
@@ -410,7 +411,7 @@ function assignOnce<T extends GroupableHit>(hits: T[], contestedNames: ReadonlyS
     }
     return node;
   };
-  // A name carried by the declarations of two or more columns (`phone_number:address` over
+  // A name carried by the declarations of two or more columns (`pd:TelephoneNumber:address` over
   // five tables' phone fields) names no one of them. Order must not decide who claims it:
   // such a name is claimed by none, columned sets keep their own identity, and the
   // occurrences with no column join each other under it (KDATAP-fb8019).
@@ -573,7 +574,7 @@ function assignOnce<T extends GroupableHit>(hits: T[], contestedNames: ReadonlyS
   });
 
   // A set with neither a name nor a declaration is named after its first member's
-  // location (`email~src/a.js:12`). It creates no pairs by itself, but gives an external
+  // location (`pd:EmailAddress~src/a.js:12`). It creates no pairs by itself, but gives an external
   // data-item label (applyGroupLabels) a name to attach to.
   const locationNameByRoot = new Map<string, string>();
   hits.forEach((hit, index) => {
@@ -610,7 +611,7 @@ function assignOnce<T extends GroupableHit>(hits: T[], contestedNames: ReadonlyS
 
 /**
  * Merge groups by external data-item labels (KDATAP-c8a46a, DPKB-196f76). The labels
- * map a deterministic group name (`email:member`, `email@a.js:12#email`) to a data-item
+ * map a deterministic group name (`pd:EmailAddress:member`, `pd:EmailAddress@src/a.js:12#email`) to a data-item
  * key chosen by a classifier outside the scanner (`ghost:members.email`). Groups that
  * share a key become one group, named by the key; groups without a label are unchanged.
  * The scanner stays deterministic: the mapping is an input, not a model call.

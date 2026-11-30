@@ -68,8 +68,8 @@ describe("scanner canonical adapters", () => {
   it("maps personal-data labels to observed tokens, not classification", () => {
     const finding = adaptPersonalDataFinding(
       {
-        subjectKey: "occurrence:username",
-        labels: ["username", "credentials"],
+        subjectKey: "occurrence:pd:Username",
+        labels: ["pd:Username", "credentials"],
         evidenceLocations: [
           {
             filePath: "src/config.yml",
@@ -81,11 +81,11 @@ describe("scanner canonical adapters", () => {
       "occurrences",
     );
 
-    expect(extractPersonalDataRuleId("occurrence:username")).toBe("username");
-    expect(finding.classification.conceptLeaf).toBe(ruleIdToConceptLeaf("username"));
-    expect(finding.identity.identityKey).toBe("occurrence:username");
+    expect(extractPersonalDataRuleId("occurrence:pd:Username")).toBe("pd:Username");
+    expect(finding.classification.conceptLeaf).toBe(ruleIdToConceptLeaf("pd:Username"));
+    expect(finding.identity.identityKey).toBe("occurrence:pd:Username");
     expect(finding.observedTokenCandidates?.map((token) => token.value)).toEqual([
-      "username",
+      "pd:Username",
       "credentials",
     ]);
     expect(finding.classification.conceptLeaf).not.toBe("credentials");
@@ -224,7 +224,7 @@ describe("scanner canonical adapters", () => {
         sourceComponentId: "db",
         targetComponentId: "db",
         type: "data_transfer",
-        dataCategories: ["password"],
+        dataCategories: ["pd:Password"],
         sourceLocation: {
           filePath: "app/models/user_password.rb",
           startLine: 47,
@@ -236,7 +236,7 @@ describe("scanner canonical adapters", () => {
     );
 
     expect(adapted.flowEndpoints?.source.endpointKey).toBe("auth_service");
-    expect(adapted.flowAssertion?.dataCategories).toEqual(["password"]);
+    expect(adapted.flowAssertion?.dataCategories).toEqual(["pd:Password"]);
   });
 
   it("infers email_provider identity for SendGrid webhook routes", () => {
@@ -334,7 +334,7 @@ describe("scanner canonical adapters", () => {
         sourceComponentId: "db",
         targetComponentId: "db",
         type: "data_transfer",
-        dataCategories: ["password"],
+        dataCategories: ["pd:Password"],
         sourceLocation: {
           filePath: "app/models/user_password.rb",
           startLine: 47,
@@ -424,9 +424,9 @@ describe("scanner canonical adapters", () => {
       scanCanonicalRawHits("jvm-manifests-basic"),
     ]);
     const occurrence = occurrences.findings.find(
-      (entry) => entry.identity.identityKey === "occurrence:username",
+      (entry) => entry.identity.identityKey === "occurrence:pd:Username",
     );
-    const raw = rawHits.findings.find((entry) => entry.identity.identityKey === "raw_hit:username");
+    const raw = rawHits.findings.find((entry) => entry.identity.identityKey === "raw_hit:pd:Username");
     expect(occurrence).toBeDefined();
     expect(raw).toBeDefined();
     expect(occurrence!.classification.conceptLeaf).toBe(raw!.classification.conceptLeaf);

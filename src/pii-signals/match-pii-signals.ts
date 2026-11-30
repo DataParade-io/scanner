@@ -26,7 +26,7 @@ export interface PiiSignalHit {
   location?: "code" | "comment";
   /** Comments immediately around a code match (KDATAP-b512a8). */
   commentContext?: CommentContext;
-  /** Data item group of a code match, e.g. `email:customer` (KDATAP-c8a46a). */
+  /** Data item group of a code match, e.g. `pd:EmailAddress:customer` (KDATAP-c8a46a). */
   group?: string;
   /**
    * The evidence that named the group: `declaration`, `name` (a qualifier or defined
@@ -182,7 +182,7 @@ function matchAliasHitsOnLine(
       hits.push({
         id: rule.id,
         category: rule.category,
-        labels: [...rule.labels],
+        labels: [rule.id],
         evidence: {
           filePath,
           startLine: lineIndex + 1,
@@ -270,7 +270,7 @@ export function matchPiiSignalsInFile(
       hits.push({
         id: rule.id,
         category: rule.category,
-        labels: [...rule.labels],
+        labels: [rule.id],
         evidence: {
           filePath: input.filePath,
           startLine: lineIndex + 1,

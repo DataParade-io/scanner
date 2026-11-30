@@ -44,7 +44,7 @@ describe("eval/layers/data-items", () => {
     );
     expect(jvmScan).toBeDefined();
     const usernameFindings = jvmScan!.findings.filter(
-      (finding) => finding.key === "data_item:username",
+      (finding) => finding.key === "data_item:pd:Username",
     );
     expect(usernameFindings).toHaveLength(1);
     expect(usernameFindings[0]?.sourceLines).toEqual(

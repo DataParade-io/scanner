@@ -13,13 +13,15 @@ const LAYER_BY_EVAL: Record<PersonalDataEvalLayer, CanonicalLayer> = {
 const RULE_ID_PREFIXES = ["raw_hit:", "occurrence:", "data_item:"] as const;
 
 export function extractPersonalDataRuleId(subjectKey: string): string {
-  const normalized = subjectKey.trim().toLowerCase();
+  const trimmed = subjectKey.trim();
   for (const prefix of RULE_ID_PREFIXES) {
-    if (normalized.startsWith(prefix)) {
-      const rest = normalized.slice(prefix.length);
+    if (trimmed.toLowerCase().startsWith(prefix)) {
+      const rest = trimmed.slice(prefix.length);
       if (prefix === "occurrence:") {
-        const ruleEnd = rest.indexOf(":");
-        return ruleEnd === -1 ? rest : rest.slice(0, ruleEnd);
+        // `occurrence:<prefix>:<Name>:<file>:<line>`: the rule id is a CURIE, so it ends at
+        // the second colon.
+        const rule = /^[^:]+:[^:]+/.exec(rest);
+        return rule ? rule[0] : rest;
       }
       return rest;
     }
@@ -61,8 +63,9 @@ export function adaptPersonalDataFinding(
   layer: PersonalDataEvalLayer,
   adapterMapVersion: string = resolveScannerAdapterMapVersion(),
 ): CanonicalScannerFinding {
-  const ruleId = extractPersonalDataRuleId(finding.subjectKey);
-  const conceptLeaf = ruleIdToConceptLeaf(ruleId);
+  // The taxonomy's spelling of the rule's concept (`pd:EmailAddress`), whatever the key's case.
+  const ruleId = ruleIdToConceptLeaf(extractPersonalDataRuleId(finding.subjectKey));
+  const conceptLeaf = ruleId;
   const conceptAncestry = ruleIdToAncestry(ruleId);
   const observedTokenCandidates = labelObservedTokens(finding.labels);
 

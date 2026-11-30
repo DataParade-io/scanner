@@ -78,8 +78,10 @@ const GROUP_BASIS_CONFIDENCE: Record<string, [Confidence, number]> = {
 
 const at = (line: number | undefined): string | null => (line === undefined ? null : `L${line}`);
 
+/** The concept CURIE of `occurrence:<prefix>:<Name>:<file>:<line>` (`pd:EmailAddress`). */
 function conceptOf(occurrenceId: string): string {
-  return occurrenceId.split(":")[1] ?? "";
+  const [, prefix, name] = occurrenceId.split(":");
+  return prefix && name ? `${prefix}:${name}` : "";
 }
 
 function firstColumn(content: string, line: number): number {

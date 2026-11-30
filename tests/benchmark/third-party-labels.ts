@@ -29,37 +29,37 @@ export const THIRD_PARTY_ROUTES: readonly ThirdPartyRoute[] = ["sdk", "raw_http"
 export const SUBPROCESSOR_STATUSES: readonly SubprocessorStatus[] = ["yes", "no", "unknown"];
 
 /**
- * Data categories a vendor record may name. Personal categories reuse the concept leaves
- * of `patterns/personal-data-concept-map.yaml` where one exists; the rest name what a
- * vendor receives that the personal-data taxonomy has no leaf for.
+ * Data categories a vendor record may name. Personal categories are concepts of
+ * `patterns/personal-data-taxonomy.yaml` (W3C DPV, DATAP-947); the rest name what a vendor
+ * receives that is not personal data, in snake_case.
  */
 export const THIRD_PARTY_DATA_CATEGORIES: readonly string[] = [
   // people and accounts
-  "email",
-  "person_name",
-  "phone_number",
-  "address",
-  "date_of_birth",
-  "government_id",
-  "user_id",
-  "username",
-  "ip_address",
-  "device_id",
-  "location",
+  "pd:EmailAddress",
+  "pd:Name",
+  "pd:TelephoneNumber",
+  "pd:PhysicalAddress",
+  "pd:BirthDate",
+  "pd:OfficialID",
+  "pd:UID",
+  "pd:Username",
+  "pd:IPAddress",
+  "pd:DeviceBased",
+  "pd:Location",
   "profile",
   // secrets and sessions
-  "password",
-  "access_token",
-  "credentials",
-  "session",
+  "pd:Password",
+  "dpx:AccessToken",
+  "pd:Authenticating",
+  "dpx:SessionToken",
   // money
-  "payment_card",
-  "bank_account",
-  "transaction",
-  "order",
+  "pd:PaymentCard",
+  "pd:BankAccount",
+  "pd:Transaction",
+  "pd:Purchase",
   // content
-  "message_content",
-  "post_content",
+  "pd:Communication",
+  "pd:SocialMediaCommunication",
   "prompt_content",
   "file_content",
   "media",
