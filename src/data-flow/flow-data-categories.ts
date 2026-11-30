@@ -1,0 +1,82 @@
+/**
+ * Observed data categories on flows between two components (DATAP-856).
+ *
+ * Intra-component lineage names the categories of the code at its evidence line. A flow
+ * between two components gets them the same way, from the code that sends the data: for
+ * each evidence location, the request window around the call (see flow-authentication.ts).
+ * When the location is an SDK import, the calls are the lines that use what the import
+ * binds, and each of their request windows is read. Comments and Python docstrings are not
+ * read.
+ *
+ * An empty list means no category was seen. It does not mean the flow carries no data.
+ */
+import type { DetectedDataFlow } from "../core/types/data-flow";
+import type { FileInfo, SourceLocation } from "../core/types/file";
+import {
+  IMPORT_LINE,
+  loadFlowAuthenticationRules,
+  locationsOf,
+  requestWindow,
+  type FlowAuthenticationRules,
+} from "./flow-authentication";
+import { docstringLines, importedNames } from "./flow-controls";
+import { collectDataCategories, isCommentLine } from "./intra-component-lineage";
+
+/** Line indexes (0-based) of the code that sends data at one evidence location. */
+function sendingLines(lines: string[], location: SourceLocation, windowRules: FlowAuthenticationRules): Set<number> {
+  const read = new Set<number>();
+  const index = location.startLine - 1;
+  if (index < 0 || index >= lines.length) return read;
+
+  if (!IMPORT_LINE.test(lines[index]!)) {
+    for (const i of requestWindow(lines, index, windowRules)) read.add(i);
+    return read;
+  }
+  const uses = importedNames(lines[index]!).map((n) => new RegExp(`\\b${n.replace(/\$/g, "\\$")}\\b`));
+  for (let i = 0; i < lines.length; i += 1) {
+    if (i === index || IMPORT_LINE.test(lines[i]!) || !uses.some((u) => u.test(lines[i]!))) continue;
+    for (const j of requestWindow(lines, i, windowRules)) read.add(j);
+  }
+  return read;
+}
+
+/** Observed data categories for one flow, or undefined when the flow is not checked. */
+export function flowDataCategories(
+  flow: DetectedDataFlow,
+  linesByPath: ReadonlyMap<string, string[]>,
+  windowRules: FlowAuthenticationRules = loadFlowAuthenticationRules(),
+): string[] | undefined {
+  if (flow.sourceComponentId === flow.targetComponentId) return undefined;
+  const locations = locationsOf(flow);
+  if (locations.length === 0) return undefined;
+
+  const categories = new Set<string>();
+  for (const location of locations) {
+    const lines = linesByPath.get(location.filePath);
+    if (!lines) continue;
+    const docstring = location.filePath.endsWith(".py") ? docstringLines(lines) : undefined;
+    for (const i of sendingLines(lines, location, windowRules)) {
+      const line = lines[i]!;
+      if (isCommentLine(line) || docstring?.[i]) continue;
+      for (const category of collectDataCategories(line, "")) categories.add(category);
+    }
+  }
+  return [...categories].sort((a, b) => a.localeCompare(b));
+}
+
+/**
+ * Sets `dataCategories` on each flow between two components. Intra-component flows keep
+ * the categories lineage gave them. Mutates the flows.
+ */
+export function annotateFlowDataCategories(flows: DetectedDataFlow[], files: FileInfo[]): void {
+  if (flows.length === 0) return;
+  const windowRules = loadFlowAuthenticationRules();
+  const linesByPath = new Map<string, string[]>();
+  for (const file of files) {
+    if (typeof file.content === "string") linesByPath.set(file.path, file.content.split(/\r?\n/));
+  }
+  for (const flow of flows) {
+    const categories = flowDataCategories(flow, linesByPath, windowRules);
+    if (categories) flow.dataCategories = categories;
+  }
+}

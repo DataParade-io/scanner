@@ -83,7 +83,7 @@ const TRIPLE_QUOTE = /[rRbBuUfF]{0,2}("""|\'\'\')/g;
 const docstringCache = new WeakMap<string[], boolean[]>();
 
 /** For each line, whether it is part of a Python triple-quoted string. */
-function docstringLines(lines: string[]): boolean[] {
+export function docstringLines(lines: string[]): boolean[] {
   const cachedLines = docstringCache.get(lines);
   if (cachedLines) return cachedLines;
   const out = new Array<boolean>(lines.length).fill(false);
