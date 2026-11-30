@@ -27,7 +27,7 @@ annotations:
       source_entity_id: ghost::ghost-router-controller-api
       target_entity_id: ghost::ghost-router-controller-api
       proposed_data_categories:
-        - email
+        - pd:EmailAddress
     flow_canonical:
       identity_key: flow:asset:api->asset:api
       disposition_candidate: intra_component_lineage
@@ -43,7 +43,7 @@ annotations:
           endpoint_key: api
           component_subtype: api
       data_categories:
-        - email
+        - pd:EmailAddress
   - id: ghost-token-to-member-lookup
     layer: data_flows
     subject:
@@ -73,7 +73,7 @@ annotations:
       target_entity_id: ghost::ghost-member-repository-service
       proposed_flow_type: api_call
       proposed_data_categories:
-        - email
+        - pd:EmailAddress
     flow_canonical:
       identity_key: flow:asset:service->asset:service
       disposition_candidate: intra_component_lineage
@@ -90,7 +90,7 @@ annotations:
           component_subtype: service
       flow_type: api_call
       data_categories:
-        - email
+        - pd:EmailAddress
   - id: ghost-member-create-to-database
     layer: data_flows
     subject:
@@ -140,7 +140,7 @@ annotations:
       target_entity_id: ghost::ghost-member-controller-api
       proposed_flow_type: database_query
       proposed_data_categories:
-        - email
+        - pd:EmailAddress
     flow_canonical:
       identity_key: flow:asset:api->asset:api
       disposition_candidate: intra_component_lineage
@@ -157,7 +157,7 @@ annotations:
           component_subtype: api
       flow_type: database_query
       data_categories:
-        - email
+        - pd:EmailAddress
   - id: ghost-not-auth0-login-flow
     layer: data_flows
     subject:
@@ -265,8 +265,8 @@ annotations:
       source_entity_id: ghost::ghost-payments-service
       target_entity_id: ghost::ghost-payments-service
       proposed_data_categories:
-        - email
-        - session
+        - pd:EmailAddress
+        - dpx:SessionToken
     flow_canonical:
       identity_key: flow:asset:service->asset:service
       disposition_candidate: intra_component_lineage
@@ -282,8 +282,8 @@ annotations:
           endpoint_key: service
           component_subtype: service
       data_categories:
-        - email
-        - session
+        - pd:EmailAddress
+        - dpx:SessionToken
   - id: ghost-staff-setup-credentials
     layer: data_flows
     subject:
@@ -353,7 +353,7 @@ annotations:
       target_entity_id: ghost::ghost-payments-service
       proposed_flow_type: api_call
       proposed_data_categories:
-        - email_address
+        - pd:EmailAddress
     flow_canonical:
       identity_key: flow:asset:service->asset:service
       disposition_candidate: intra_component_lineage
@@ -370,7 +370,7 @@ annotations:
           component_subtype: service
       flow_type: api_call
       data_categories:
-        - email_address
+        - pd:EmailAddress
   - id: ghost-jwt-member-request-property
     layer: data_flows
     subject:
@@ -482,9 +482,9 @@ annotations:
       source_entity_id: ghost::ghost-payments-service
       target_entity_id: ghost::ghost-payments-service
       proposed_data_categories:
-        - email
-        - session
-        - payment_card
+        - pd:EmailAddress
+        - dpx:SessionToken
+        - pd:PaymentCard
     flow_canonical:
       identity_key: flow:asset:service->asset:service
       disposition_candidate: intra_component_lineage
@@ -500,9 +500,9 @@ annotations:
           endpoint_key: service
           component_subtype: service
       data_categories:
-        - email
-        - session
-        - payment_card
+        - pd:EmailAddress
+        - dpx:SessionToken
+        - pd:PaymentCard
   - id: ghost-repository-transient-id-cycle
     layer: data_flows
     subject:

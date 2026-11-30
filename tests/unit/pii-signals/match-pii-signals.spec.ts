@@ -24,25 +24,25 @@ describe("matchPiiSignalsInFile", () => {
     expect(hits).toEqual(
       expect.arrayContaining([
         expect.objectContaining({
-          id: "username",
+          id: "pd:Username",
           category: "credentials",
-          labels: ["username"],
+          labels: ["pd:Username"],
           evidence: {
             filePath: "application.yml",
             startLine: 3,
             endLine: 3,
-            reason: "matched pii:username signal",
+            reason: "matched pii:pd:Username signal",
           },
         }),
         expect.objectContaining({
-          id: "password",
+          id: "pd:Password",
           category: "credentials",
-          labels: ["user_password"],
+          labels: ["pd:Password"],
           evidence: {
             filePath: "application.yml",
             startLine: 4,
             endLine: 4,
-            reason: "matched pii:password signal",
+            reason: "matched pii:pd:Password signal",
           },
         }),
       ]),
@@ -58,14 +58,14 @@ describe("matchPiiSignalsInFile", () => {
 
     expect(hits).toEqual([
       {
-        id: "email",
+        id: "pd:EmailAddress",
         category: "credentials",
-        labels: ["user_email"],
+        labels: ["pd:EmailAddress"],
         evidence: {
           filePath: "CustomerRepository.java",
           startLine: 1,
           endLine: 1,
-          reason: "matched pii:email signal",
+          reason: "matched pii:pd:EmailAddress signal",
         },
       },
     ]);
@@ -100,11 +100,11 @@ describe("matchPiiSignalsInFile", () => {
       rules,
     );
 
-    expect(hits.map((hit) => hit.id)).toEqual(["username", "password"]);
+    expect(hits.map((hit) => hit.id)).toEqual(["pd:Username", "pd:Password"]);
   });
 
   it("formats pii signal identity for eval subjects", () => {
-    expect(piiSignalIdentity("email")).toBe("raw_hit:email");
+    expect(piiSignalIdentity("pd:EmailAddress")).toBe("raw_hit:pd:EmailAddress");
   });
 
   it("matches user_email via identifier alias", () => {
@@ -116,10 +116,10 @@ describe("matchPiiSignalsInFile", () => {
 
     expect(hits).toEqual([
       expect.objectContaining({
-        id: "email",
+        id: "pd:EmailAddress",
         evidence: expect.objectContaining({
           startLine: 1,
-          reason: "matched pii:email alias:user_email",
+          reason: "matched pii:pd:EmailAddress alias:user_email",
         }),
       }),
     ]);
@@ -134,9 +134,9 @@ describe("matchPiiSignalsInFile", () => {
 
     expect(hits).toEqual([
       expect.objectContaining({
-        id: "password",
+        id: "pd:Password",
         evidence: expect.objectContaining({
-          reason: "matched pii:password alias:user_pass",
+          reason: "matched pii:pd:Password alias:user_pass",
         }),
       }),
     ]);
@@ -151,9 +151,9 @@ describe("matchPiiSignalsInFile", () => {
 
     expect(hits).toEqual([
       expect.objectContaining({
-        id: "email",
+        id: "pd:EmailAddress",
         evidence: expect.objectContaining({
-          reason: "matched pii:email alias:external_email",
+          reason: "matched pii:pd:EmailAddress alias:external_email",
         }),
       }),
     ]);
@@ -168,9 +168,9 @@ describe("matchPiiSignalsInFile", () => {
 
     expect(hits).toEqual([
       expect.objectContaining({
-        id: "date_of_birth",
+        id: "pd:BirthDate",
         evidence: expect.objectContaining({
-          reason: "matched pii:date_of_birth alias:birthday",
+          reason: "matched pii:pd:BirthDate alias:birthday",
         }),
       }),
     ]);
@@ -185,9 +185,9 @@ describe("matchPiiSignalsInFile", () => {
       matchPiiSignalsInFile({ filePath: "models.py", content: pythonField }, rules),
     ).toEqual([
       expect.objectContaining({
-        id: "address",
+        id: "pd:PhysicalAddress",
         evidence: expect.objectContaining({
-          reason: "matched pii:address alias:address",
+          reason: "matched pii:pd:PhysicalAddress alias:address",
         }),
       }),
     ]);
@@ -196,7 +196,7 @@ describe("matchPiiSignalsInFile", () => {
       matchPiiSignalsInFile({ filePath: "Owner.java", content: javaField }, rules),
     ).toEqual([
       expect.objectContaining({
-        id: "address",
+        id: "pd:PhysicalAddress",
       }),
     ]);
   });
@@ -216,7 +216,7 @@ describe("matchPiiSignalsInFile", () => {
 
     expect(hits).toEqual([
       expect.objectContaining({
-        id: "first_name",
+        id: "dpx:FirstName",
         evidence: expect.objectContaining({
           startLine: 2,
           endLine: 4,
@@ -234,9 +234,9 @@ describe("matchPiiSignalsInFile", () => {
 
     expect(hits).toEqual([
       expect.objectContaining({
-        id: "email",
+        id: "pd:EmailAddress",
         evidence: expect.objectContaining({
-          reason: "matched pii:email alias:getEmail",
+          reason: "matched pii:pd:EmailAddress alias:getEmail",
         }),
       }),
     ]);
@@ -250,9 +250,9 @@ describe("matchPiiSignalsInFile", () => {
 
     expect(hits).toEqual([
       expect.objectContaining({
-        id: "address",
+        id: "pd:PhysicalAddress",
         evidence: expect.objectContaining({
-          reason: "matched pii:address alias:address",
+          reason: "matched pii:pd:PhysicalAddress alias:address",
         }),
       }),
     ]);
@@ -272,17 +272,17 @@ describe("matchPiiSignalsInFile", () => {
     expect(hits).toEqual(
       expect.arrayContaining([
         expect.objectContaining({
-          id: "first_name",
+          id: "dpx:FirstName",
           evidence: expect.objectContaining({
             startLine: 1,
-            reason: "matched pii:first_name alias:getFirstname",
+            reason: "matched pii:dpx:FirstName alias:getFirstname",
           }),
         }),
         expect.objectContaining({
-          id: "phone_number",
+          id: "pd:TelephoneNumber",
           evidence: expect.objectContaining({
             startLine: 2,
-            reason: "matched pii:phone_number alias:getFax",
+            reason: "matched pii:pd:TelephoneNumber alias:getFax",
           }),
         }),
       ]),

@@ -32,11 +32,11 @@ Personal-data headline layers share heuristic rules (`patterns/pii-signals.rules
 
 | Layer | Subject key format | Example |
 | --- | --- | --- |
-| Occurrence | `occurrence:<key>` | `occurrence:email` |
+| Occurrence | `occurrence:<key>` | `occurrence:pd:EmailAddress` |
 | Data item | `data_item:<key>` | `data_item:email` |
 | Raw hit (diagnostic) | `raw_hit:<key>` | `raw_hit:email` |
 
-Occurrence keys use `occurrence:<rule_id>` when aligned to a reviewed rule from `patterns/pii-signals.rules.yaml`, or `occurrence:<taxonomy_suffix>` for adjudication bookmarks. The concept leaf asserted in canonical gold may differ from the rule id; see [`canonical-representation.md`](./canonical-representation.md).
+Occurrence keys use `occurrence:<rule_id>`, where a rule id is the personal-data type it detects: a concept CURIE from `patterns/personal-data-taxonomy.yaml` (W3C DPV, DATAP-947), such as `occurrence:pd:EmailAddress`. Labels name taxonomy concepts at any depth (`pd:Name`, `dpx:FirstName`); the concept ancestry comes from the taxonomy. See [`canonical-representation.md`](./canonical-representation.md) and `docs/dpv-taxonomy.md`.
 
 ### Graph
 
@@ -147,7 +147,7 @@ A layer-wide exhaustive scope is closed-world for every concept in its files. Wh
 ```yaml
 concept_scopes:
   occurrences:
-    - subject_keys: [occurrence:email]
+    - subject_keys: [occurrence:pd:EmailAddress]
       exhaustive_scope_files: [ghost/core/core/server/models/member.js]
       provenance: {proposed_by: ..., proposed_at: ..., review_state: accepted}
 ```

@@ -25,7 +25,7 @@ describe("Prisma client calls name their model", () => {
       "}", //                                                             10
     ]);
     const { hits } = buildPersonalDataInventoryFromIngest([source], []);
-    const tableAt = (line: number) => hits.find((hit) => hit.id === "email" && hit.evidence.endLine === line)?.tableEntity;
+    const tableAt = (line: number) => hits.find((hit) => hit.id === "pd:EmailAddress" && hit.evidence.endLine === line)?.tableEntity;
     expect([tableAt(5), tableAt(8), tableAt(9)]).toEqual(["attendee", "booking_report", undefined]);
   });
 });

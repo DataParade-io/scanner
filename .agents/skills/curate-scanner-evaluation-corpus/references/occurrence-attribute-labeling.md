@@ -27,7 +27,7 @@ annotations:
   - id: ghost-member-L650
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: email
     evidence:
       file_path: ghost/core/core/server/models/member.js
@@ -36,7 +36,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - email_address
+        - pd:EmailAddress
     rationale: Reads the member's email address to decide whether to build a Gravatar URL.
     provenance:
       proposed_by: <your model id>
@@ -51,7 +51,7 @@ annotations:
       owner: ghost/core
 ```
 
-Fixed values for the email concept: `subject.key: occurrence:email`, `expected.labels: [email_address]`, `layer: occurrences`, `review_state: proposed`, and `start_line` equal to `end_line` equal to the candidate line.
+Fixed values for the email concept: `subject.key: occurrence:pd:EmailAddress`, `expected.labels: [pd:EmailAddress]` (concepts come from `patterns/personal-data-taxonomy.yaml`), `layer: occurrences`, `review_state: proposed`, and `start_line` equal to `end_line` equal to the candidate line.
 
 - `id`: `<repo>-<file name without extension>-L<line>`. If two files in the batch share a name, add the parent directory: `ghost-endpoints-members-L81`.
 - `subject.name`: the token exactly as written in the occurrence you chose (see syntax_kind), for example `requestUserEmail`, `email`, `email_recipients`.

@@ -2,7 +2,7 @@ annotations:
   - id: redmine-login-identifier-signal
     layer: occurrences
     subject:
-      key: occurrence:user_identifier
+      key: occurrence:pd:UID
       name: login
     evidence:
       file_path: app/models/user.rb
@@ -11,7 +11,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - user_identifier
+        - pd:UID
         - legacy-key:pii:user_identifier
     rationale: validates_presence_of and validates_uniqueness_of :login mark login as the account identifier.
     provenance:
@@ -23,7 +23,7 @@ annotations:
   - id: redmine-firstname-signal
     layer: occurrences
     subject:
-      key: occurrence:person_name
+      key: occurrence:pd:Name
       name: firstname
     evidence:
       file_path: app/models/user.rb
@@ -32,7 +32,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - person_name
+        - pd:Name
         - legacy-key:pii:person_name
     rationale: validates_length_of :firstname marks the stored given-name field.
     provenance:
@@ -44,7 +44,7 @@ annotations:
   - id: redmine-lastname-signal
     layer: occurrences
     subject:
-      key: occurrence:person_name
+      key: occurrence:pd:Name
       name: lastname
     evidence:
       file_path: app/models/user.rb
@@ -53,7 +53,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - person_name
+        - pd:Name
         - legacy-key:pii:person_name
     rationale: validates_length_of :lastname marks the stored family-name field.
     provenance:
@@ -65,7 +65,7 @@ annotations:
   - id: redmine-email-address-signal
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: address
     evidence:
       file_path: app/models/email_address.rb
@@ -74,7 +74,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - email_address
+        - pd:EmailAddress
     rationale: validates_format_of :address with URI::MailTo::EMAIL_REGEXP is an explicit email-address signal.
     provenance:
       proposed_by: composer-2.5-swarm
@@ -85,7 +85,7 @@ annotations:
   - id: redmine-api-token-signal
     layer: occurrences
     subject:
-      key: occurrence:access_token
+      key: occurrence:dpx:AccessToken
       name: api
     evidence:
       file_path: app/models/token.rb
@@ -105,7 +105,7 @@ annotations:
   - id: redmine-hashed-password-signal
     layer: occurrences
     subject:
-      key: occurrence:password_verifier
+      key: occurrence:dpx:PasswordVerifier
       name: hashed_password
     evidence:
       file_path: app/models/user.rb
@@ -114,7 +114,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - password_verifier
+        - dpx:PasswordVerifier
         - legacy-key:pii:password_verifier
     rationale: salt_password stores SHA1(salt + SHA1(password)) in hashed_password as the password verifier.
     provenance:
@@ -126,7 +126,7 @@ annotations:
   - id: redmine-ldap-attr-mail-signal
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: attr_mail
     evidence:
       file_path: app/models/auth_source_ldap.rb
@@ -135,7 +135,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - email_address
+        - pd:EmailAddress
     rationale: LDAP search requests self.attr_mail as an email attribute mapped from the external directory.
     provenance:
       proposed_by: composer-2.5-swarm
@@ -146,7 +146,7 @@ annotations:
   - id: redmine-mail-notification-not-email
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: mail_notification
     evidence:
       file_path: app/models/user.rb
@@ -165,7 +165,7 @@ annotations:
   - id: redmine-user-login-pii-signal
     layer: occurrences
     subject:
-      key: occurrence:user_identifier
+      key: occurrence:pd:UID
       name: login
     evidence:
       file_path: app/models/user.rb
@@ -174,7 +174,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - user_identifier
+        - pd:UID
         - legacy-key:pii:user_identifier
     rationale: login is validated as the unique sign-in identifier for each user account.
     provenance:
@@ -186,7 +186,7 @@ annotations:
   - id: redmine-user-mail-accessor-pii-signal
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: mail
     evidence:
       file_path: app/models/user.rb
@@ -195,7 +195,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - email_address
+        - pd:EmailAddress
     rationale: User#mail reads and writes the default email_address.address value.
     provenance:
       proposed_by: pii-signal-backport
@@ -206,7 +206,7 @@ annotations:
   - id: redmine-hashed-password-pii-signal
     layer: occurrences
     subject:
-      key: occurrence:password_verifier
+      key: occurrence:dpx:PasswordVerifier
       name: hashed_password
     evidence:
       file_path: app/models/user.rb
@@ -215,7 +215,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - password_verifier
+        - dpx:PasswordVerifier
         - legacy-key:pii:password_verifier
     rationale: salt_password assigns SHA1(salt + SHA1(password)) to hashed_password as the stored verifier.
     provenance:
@@ -227,7 +227,7 @@ annotations:
   - id: redmine-plain-password-pii-signal
     layer: occurrences
     subject:
-      key: occurrence:credential_secret
+      key: occurrence:pd:SecretText
       name: password
     evidence:
       file_path: app/models/user.rb
@@ -236,7 +236,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - credential_secret
+        - pd:SecretText
         - legacy-key:pii:credential_secret
     rationale: password is a transient credential supplied during login and hashed before persistence.
     provenance:
@@ -248,7 +248,7 @@ annotations:
   - id: redmine-api-key-pii-signal
     layer: occurrences
     subject:
-      key: occurrence:access_token
+      key: occurrence:dpx:AccessToken
       name: api_key
     evidence:
       file_path: app/models/user.rb
@@ -257,7 +257,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - access_token
+        - dpx:AccessToken
         - legacy-key:pii:access_token
     rationale: api_key returns api_token.value, a bearer credential used to access the API.
     provenance:
@@ -269,7 +269,7 @@ annotations:
   - id: redmine-token-value-pii-signal
     layer: occurrences
     subject:
-      key: occurrence:access_token
+      key: occurrence:dpx:AccessToken
       name: value
     evidence:
       file_path: app/models/token.rb
@@ -278,7 +278,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - access_token
+        - dpx:AccessToken
         - legacy-key:pii:access_token
     rationale: generate_new_token assigns Token.generate_token_value to value, the stored bearer secret for session and API tokens.
     provenance:
@@ -290,7 +290,7 @@ annotations:
   - id: redmine-twofa-totp-key-pii-signal
     layer: occurrences
     subject:
-      key: occurrence:credential_secret
+      key: occurrence:pd:SecretText
       name: twofa_totp_key
     evidence:
       file_path: app/models/user.rb
@@ -299,7 +299,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - credential_secret
+        - pd:SecretText
         - legacy-key:pii:credential_secret
     rationale: twofa_totp_key is stored ciphered and backs two-factor authentication secrets.
     provenance:
@@ -311,7 +311,7 @@ annotations:
   - id: redmine-auth-source-password-pii-signal
     layer: occurrences
     subject:
-      key: occurrence:credential_secret
+      key: occurrence:pd:SecretText
       name: account_password
     evidence:
       file_path: app/models/auth_source.rb
@@ -320,7 +320,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - credential_secret
+        - pd:SecretText
         - legacy-key:pii:credential_secret
     rationale: account_password is a ciphered bind credential for external auth source connections.
     provenance:
@@ -332,7 +332,7 @@ annotations:
   - id: redmine-remote-ip-pii-signal
     layer: occurrences
     subject:
-      key: occurrence:user_identifier
+      key: occurrence:pd:UID
       name: remote_ip
     evidence:
       file_path: app/models/user.rb
@@ -341,7 +341,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - user_identifier
+        - pd:UID
         - legacy-key:pii:user_identifier
     rationale: User#remote_ip is the transient client IP used during login.
     provenance:

@@ -13,7 +13,7 @@ describe("pii-signal-aliases", () => {
         18,
         "class-wp-user.php",
       ),
-    ).toEqual(["email"]);
+    ).toEqual(["pd:EmailAddress"]);
   });
 
   it("resolves suffix tokens for validation method names", () => {
@@ -24,7 +24,7 @@ describe("pii-signal-aliases", () => {
         4,
         "employee.py",
       ),
-    ).toEqual(["ssn"]);
+    ).toEqual(["dpx:SocialSecurityNumber"]);
   });
 
   it("gates bare address on property access", () => {
@@ -44,7 +44,7 @@ describe("pii-signal-aliases", () => {
         "validates_presence_of :".length,
         "email_address.rb",
       ),
-    ).toEqual(["address"]);
+    ).toEqual(["pd:PhysicalAddress"]);
   });
 
   it("gates plain password outside password modules", () => {
@@ -57,10 +57,10 @@ describe("pii-signal-aliases", () => {
   });
 
   it.each([
-    ["recipient_email", ["email"]],
-    ["customerEmail", ["email"]],
-    ["to_emails", ["email"]],
-    ["billing_email_address", ["email"]],
+    ["recipient_email", ["pd:EmailAddress"]],
+    ["customerEmail", ["pd:EmailAddress"]],
+    ["to_emails", ["pd:EmailAddress"]],
+    ["billing_email_address", ["pd:EmailAddress"]],
     ["email_count", []],
     ["emailType", []],
   ])("matches names ending in the email concept: %s", (token, expected) => {

@@ -1,7 +1,7 @@
 import { matchPiiSignalsInFile } from "../../../src/pii-signals/match-pii-signals";
 
 const isPhone = (line: string, filePath = "app/a.ts"): boolean =>
-  matchPiiSignalsInFile({ filePath, content: line }).some((hit) => hit.id === "phone_number");
+  matchPiiSignalsInFile({ filePath, content: line }).some((hit) => hit.id === "pd:TelephoneNumber");
 
 describe("phone words inside longer names", () => {
   it("counts names that hold a phone value", () => {

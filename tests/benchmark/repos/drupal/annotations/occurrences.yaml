@@ -2,7 +2,7 @@ annotations:
   - id: drupal-name-signal
     layer: occurrences
     subject:
-      key: occurrence:user_identifier
+      key: occurrence:pd:UID
       name: name
     evidence:
       file_path: core/modules/user/src/Entity/User.php
@@ -11,7 +11,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - user_identifier
+        - pd:UID
         - legacy-key:pii:user_identifier
     rationale: The name base field is the required username used for login and display.
     provenance:
@@ -23,7 +23,7 @@ annotations:
   - id: drupal-mail-signal
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: mail
     evidence:
       file_path: core/modules/user/src/Entity/User.php
@@ -32,7 +32,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - email_address
+        - pd:EmailAddress
     rationale: mail is an email base field with UserMailUnique and UserMailRequired constraints.
     provenance:
       proposed_by: composer-2.5-swarm
@@ -43,7 +43,7 @@ annotations:
   - id: drupal-pass-signal
     layer: occurrences
     subject:
-      key: occurrence:password_verifier
+      key: occurrence:dpx:PasswordVerifier
       name: pass
     evidence:
       file_path: core/modules/user/src/Entity/User.php
@@ -52,7 +52,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - password_verifier
+        - dpx:PasswordVerifier
         - legacy-key:pii:password_verifier
     rationale: pass is the hashed password field described as the password of this user.
     provenance:
@@ -64,7 +64,7 @@ annotations:
   - id: drupal-init-email-signal
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: init
     evidence:
       file_path: core/modules/user/src/Entity/User.php
@@ -73,7 +73,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - email_address
+        - pd:EmailAddress
     rationale: init stores the email address used for initial account creation.
     provenance:
       proposed_by: composer-2.5-swarm
@@ -84,7 +84,7 @@ annotations:
   - id: drupal-uid-signal
     layer: occurrences
     subject:
-      key: occurrence:user_identifier
+      key: occurrence:pd:UID
       name: uid
     evidence:
       file_path: core/modules/user/src/Entity/User.php
@@ -93,7 +93,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - user_identifier
+        - pd:UID
         - legacy-key:pii:user_identifier
     rationale: uid is the numeric user ID stored in session and database queries.
     provenance:
@@ -105,7 +105,7 @@ annotations:
   - id: drupal-one-time-hash-signal
     layer: occurrences
     subject:
-      key: occurrence:access_token
+      key: occurrence:dpx:AccessToken
       name: hash
     evidence:
       file_path: core/modules/user/src/OneTimeAuthentication.php
@@ -114,7 +114,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - access_token
+        - dpx:AccessToken
         - legacy-key:pii:access_token
     rationale: hash in generateOneTimeLoginUrl is the one-time login bearer code in password-reset URLs.
     provenance:
@@ -126,7 +126,7 @@ annotations:
   - id: drupal-timezone-not-email-signal
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: timezone
     evidence:
       file_path: core/modules/user/src/Entity/User.php
@@ -145,7 +145,7 @@ annotations:
   - id: drupal-csrf-token-not-access-token
     layer: occurrences
     subject:
-      key: occurrence:access_token
+      key: occurrence:dpx:AccessToken
       name: csrf_token
     evidence:
       file_path: core/modules/user/src/Controller/UserAuthenticationController.php
@@ -165,7 +165,7 @@ annotations:
   - id: drupal-get-email-pii-signal
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: getEmail
     evidence:
       file_path: core/modules/user/src/Entity/User.php
@@ -174,7 +174,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - email_address
+        - pd:EmailAddress
     rationale: getEmail returns the mail field value for the user account.
     provenance:
       proposed_by: pii-signal-backport
@@ -185,7 +185,7 @@ annotations:
   - id: drupal-get-account-name-pii-signal
     layer: occurrences
     subject:
-      key: occurrence:user_identifier
+      key: occurrence:pd:UID
       name: getAccountName
     evidence:
       file_path: core/modules/user/src/Entity/User.php
@@ -194,7 +194,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - user_identifier
+        - pd:UID
         - legacy-key:pii:user_identifier
     rationale: getAccountName returns the stored username string.
     provenance:
@@ -206,7 +206,7 @@ annotations:
   - id: drupal-login-pass-credential-pii-signal
     layer: occurrences
     subject:
-      key: occurrence:credential_secret
+      key: occurrence:pd:SecretText
       name: pass
     evidence:
       file_path: core/modules/user/src/Form/UserLoginForm.php
@@ -215,7 +215,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - credential_secret
+        - pd:SecretText
         - legacy-key:pii:credential_secret
     rationale: The login form pass element accepts the plaintext password submitted by the user.
     provenance:
@@ -227,7 +227,7 @@ annotations:
   - id: drupal-http-login-pass-pii-signal
     layer: occurrences
     subject:
-      key: occurrence:credential_secret
+      key: occurrence:pd:SecretText
       name: credentials.pass
     evidence:
       file_path: core/modules/user/src/Controller/UserAuthenticationController.php
@@ -236,7 +236,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - credential_secret
+        - pd:SecretText
         - legacy-key:pii:credential_secret
     rationale: credentials['pass'] is the plaintext password from the JSON login request body.
     provenance:

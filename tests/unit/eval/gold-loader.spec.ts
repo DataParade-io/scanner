@@ -102,19 +102,19 @@ describe("loadCanonicalGoldFromAnnotation (corpus-shaped rows)", () => {
     expect(isAcceptedEvaluablePositive(record)).toBe(false);
   });
 
-  it("maps canonical occurrence:email using expected labels", () => {
+  it("maps canonical occurrence:pd:EmailAddress using expected labels", () => {
     const { record } = loadCanonicalGoldFromAnnotation(
       corpusAnnotation({
         id: "corpus-occurrence-email",
         layer: "occurrences",
-        subject: { key: "occurrence:email" },
-        expected: { status: "positive", labels: ["email_address"] },
+        subject: { key: "occurrence:pd:EmailAddress" },
+        expected: { status: "positive", labels: ["pd:EmailAddress"] },
       }),
     );
 
-    expect(record.identity.identityKey).toBe("occurrence:email");
-    expect(record.classification.conceptLeaf).toBe("email_address");
-    expect(record.classification.conceptLeaf).not.toBe(ruleIdToConceptLeaf("username"));
+    expect(record.identity.identityKey).toBe("occurrence:pd:EmailAddress");
+    expect(record.classification.conceptLeaf).toBe("pd:EmailAddress");
+    expect(record.classification.conceptLeaf).not.toBe(ruleIdToConceptLeaf("pd:Username"));
   });
 
   it("falls back to concept-map for occurrence rule-id suffixes when labels are empty", () => {
@@ -122,13 +122,13 @@ describe("loadCanonicalGoldFromAnnotation (corpus-shaped rows)", () => {
       corpusAnnotation({
         id: "corpus-occurrence-email",
         layer: "occurrences",
-        subject: { key: "occurrence:email" },
+        subject: { key: "occurrence:pd:EmailAddress" },
         expected: { status: "positive", labels: [] },
       }),
     );
 
-    expect(record.classification.conceptLeaf).toBe("email_address");
-    expect(record.classification.conceptAncestry).toEqual(["email_address"]);
+    expect(record.classification.conceptLeaf).toBe("pd:EmailAddress");
+    expect(record.classification.conceptAncestry).toEqual(["pd:Tracking", "pd:Contact", "pd:EmailAddress"]);
     expect(diagnostics).toEqual([]);
   });
 });
@@ -222,15 +222,15 @@ describe("loadCanonicalGoldFromEvalCase (fixture gold)", () => {
     expect(record.classification.conceptLeaf).toBe("disclose");
   });
 
-  it("maps fixture occurrence:username through concept-map fallback", () => {
+  it("maps fixture occurrence:pd:Username through concept-map fallback", () => {
     const fixtureCase = occurrenceEvalCases.find((entry) => entry.id === "occurrence-jvm-yaml-username");
     expect(fixtureCase).toBeDefined();
 
     const { record } = loadCanonicalGoldFromEvalCase(fixtureCase!);
 
-    expect(record.identity.identityKey).toBe("occurrence:username");
-    expect(record.classification.conceptLeaf).toBe("username");
-    expect(record.classification.conceptAncestry).toEqual(["user_identifier", "username"]);
+    expect(record.identity.identityKey).toBe("occurrence:pd:Username");
+    expect(record.classification.conceptLeaf).toBe("pd:Username");
+    expect(record.classification.conceptAncestry).toEqual(["pd:External", "pd:Identifying", "pd:Username"]);
   });
 
   it("preserves accepted flow_canonical through eval-case round-trip", () => {

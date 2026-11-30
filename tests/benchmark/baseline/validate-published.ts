@@ -77,7 +77,7 @@ function assertFingerprintDigests(
     corpusGoldDigest: digestCorpusGold(benchmarkRoot),
     taxonomyDigest: digestFile(path.join(packageRoot, "patterns", "component-taxonomy.yaml")),
     conceptMapDigest: digestFile(
-      path.join(packageRoot, "patterns", "personal-data-concept-map.yaml"),
+      path.join(packageRoot, "patterns", "personal-data-taxonomy.yaml"),
     ),
     adapterMapDigest: resolveScannerAdapterMapVersion(),
   };

@@ -1,6 +1,6 @@
 import path from "path";
 import type { FileInfo } from "../core/types/file";
-import { loadPiiSignalRules } from "../pii-signals/pii-signal-rules";
+import { loadPiiSignalRules, ruleNameWords } from "../pii-signals/pii-signal-rules";
 import { signalTokenMatcher } from "../pii-signals/signal-token";
 import { conceptProfile, normalizeTypeName } from "./concept-profile";
 import type { Node } from "web-tree-sitter";
@@ -173,7 +173,7 @@ const SETTING_READER = /^(?:get_?(?:setting|config|conf|env|environment)s?|geten
 
 /**
  * Whether a source token (a column name, a settings key) is an occurrence of the concept.
- * It uses the scanner's own signal rules for the concept id (`phone_number`: phone,
+ * It uses the scanner's own signal rules for the concept id (`pd:TelephoneNumber`: phone,
  * telephone, tel, mobile, cell, msisdn): the signal's token rule, and the rule's patterns
  * against the token's words, so `billing_phone` and `shippingPhone` match as well as `phone`.
  */
@@ -638,7 +638,7 @@ function writesConceptValue(value: string, concept: string, _filePath: string): 
   if (NOT_A_VALUE_NAME.test(name) || name === name.toUpperCase()) return false;
   // The concept's own head word names it (`sender_email`, `phone_identity`); the detection
   // matcher's looser tokens (`mail`, `address`) are not enough to call a column a copy.
-  const head = concept.split("_")[0].toLowerCase();
+  const head = ruleNameWords(concept)[0];
   return wordsOf(name).some((word) => word === head || word === `${head}s`);
 }
 

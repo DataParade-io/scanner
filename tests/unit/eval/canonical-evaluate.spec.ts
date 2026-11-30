@@ -34,9 +34,9 @@ function dataItemCase(id: string, filePath: string, line: number): EvalCase {
     id,
     fixture: FIXTURE,
     layer: "data-items",
-    subject: { key: "data_item:email", name: "data_item:email" },
+    subject: { key: "data_item:pd:EmailAddress", name: "data_item:pd:EmailAddress" },
     evidence: { file_path: filePath, start_line: line, end_line: line },
-    expected: { status: "positive", labels: ["email"] },
+    expected: { status: "positive", labels: ["pd:EmailAddress"] },
     rationale: "synthetic data-item",
   };
 }
@@ -49,8 +49,8 @@ describe("evaluateCanonical assignment", () => {
     ];
     const findings: LayerFinding[] = [
       {
-        key: "data_item:email",
-        labels: ["email"],
+        key: "data_item:pd:EmailAddress",
+        labels: ["pd:EmailAddress"],
         sourceFilePaths: ["src/a.yml"],
         sourceLines: [{ file_path: "src/a.yml", start_line: 1, end_line: 1 }],
         layer: "data-items",
@@ -114,7 +114,7 @@ function occurrenceCase(id: string, filePath: string, scope?: string[]): EvalCas
     id,
     fixture: FIXTURE,
     layer: "occurrences",
-    subject: { key: "occurrence:email" },
+    subject: { key: "occurrence:pd:EmailAddress" },
     evidence: { file_path: filePath, start_line: 1, end_line: 1 },
     expected: { status: "positive", labels: ["occurrence"] },
     rationale: "test",
@@ -127,7 +127,7 @@ describe("evaluateCanonical metric computability", () => {
     const cases = [occurrenceCase("m1", "src/app.ts")];
     const findings: LayerFinding[] = [
       {
-        key: "occurrence:email",
+        key: "occurrence:pd:EmailAddress",
         labels: ["occurrence"],
         sourceFilePaths: ["src/app.ts"],
         sourceLines: [{ file_path: "src/app.ts", start_line: 1, end_line: 1 }],

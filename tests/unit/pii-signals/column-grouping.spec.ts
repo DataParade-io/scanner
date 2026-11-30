@@ -53,7 +53,7 @@ describe("occurrence column identity", () => {
 
 describe("column cannot-link in assignDeclarationGroups", () => {
   const hit = (filePath: string, line: number, group: string | undefined, column?: string) => ({
-    id: "phone_number",
+    id: "pd:TelephoneNumber",
     location: "code" as const,
     evidence: { filePath, endLine: line },
     ...(group ? { group } : {}),
@@ -65,14 +65,14 @@ describe("column cannot-link in assignDeclarationGroups", () => {
     process.env.DATAPARADE_REFUSED_LOG = log;
     try {
       const out = assignDeclarationGroups([
-        hit("cart/address.ts", 5, "phone_number:address", "cart_address.phone"),
-        hit("order/address.ts", 5, "phone_number:address", "order_address.phone"),
-        hit("order/service.ts", 9, "phone_number:address"),
+        hit("cart/address.ts", 5, "pd:TelephoneNumber:address", "cart_address.phone"),
+        hit("order/address.ts", 5, "pd:TelephoneNumber:address", "order_address.phone"),
+        hit("order/service.ts", 9, "pd:TelephoneNumber:address"),
       ]);
-      expect(out[0].group).toBe("phone_number:address");
+      expect(out[0].group).toBe("pd:TelephoneNumber:address");
       expect(out[1].group).not.toBe(out[0].group);
       // The unnamed-by-column occurrence joins the name's set that took the name first.
-      expect(out[2].group).toBe("phone_number:address");
+      expect(out[2].group).toBe("pd:TelephoneNumber:address");
       const refused = fs.readFileSync(log, "utf8").trim().split("\n").map((line) => JSON.parse(line));
       expect(refused).toEqual([expect.objectContaining({ phase: "column", joinedBy: "name", a: "order_address.phone", b: "cart_address.phone" })]);
     } finally {
@@ -82,8 +82,8 @@ describe("column cannot-link in assignDeclarationGroups", () => {
 
   it("still joins occurrences of the same column", () => {
     const out = assignDeclarationGroups([
-      hit("a.ts", 5, "phone_number:address", "cart_address.phone"),
-      hit("b.ts", 7, "phone_number:address", "cart_address.phone"),
+      hit("a.ts", 5, "pd:TelephoneNumber:address", "cart_address.phone"),
+      hit("b.ts", 7, "pd:TelephoneNumber:address", "cart_address.phone"),
     ]);
     expect(out[0].group).toBe(out[1].group);
   });
@@ -111,7 +111,7 @@ describe("column identity in the scan's grouping", () => {
   it("splits phone declarations of different tables whose models share an entity name", () => {
     const groups = groupsOf(
       [file("cart/src/models/address.ts", "typescript", dml("cart_address")), file("order/src/models/address.ts", "typescript", dml("order_address"))],
-      "phone_number",
+      "pd:TelephoneNumber",
     );
     expect(groups["cart/src/models/address.ts:3"]).toBeDefined();
     expect(groups["cart/src/models/address.ts:3"]).not.toBe(groups["order/src/models/address.ts:3"]);
@@ -134,13 +134,13 @@ describe("column identity in the scan's grouping", () => {
       "  });",
       "}",
     ];
-    const groups = groupsOf([file("schema.js", "javascript", schema), file("handler.js", "javascript", handler)], "email");
+    const groups = groupsOf([file("schema.js", "javascript", schema), file("handler.js", "javascript", handler)], "pd:EmailAddress");
     expect(groups["schema.js:3"]).not.toBe(groups["schema.js:4"]);
     expect(groups["handler.js:3"]).not.toBe(groups["handler.js:4"]);
     // Each copy line carries the column its key names, not the column it reads.
     const columns = Object.fromEntries(
       buildPersonalDataInventoryFromIngest([file("schema.js", "javascript", schema), file("handler.js", "javascript", handler)], [])
-        .hits.filter((h) => h.id === "email" && h.location !== "comment")
+        .hits.filter((h) => h.id === "pd:EmailAddress" && h.location !== "comment")
         .map((h) => [`${h.evidence.filePath}:${h.evidence.endLine}`, h.column]),
     );
     expect(columns["handler.js:3"]).toBe("members_email_change_events.from_email");
@@ -151,15 +151,15 @@ describe("column identity in the scan's grouping", () => {
   it("builds the catalog per signal: a phone column is not an email column", () => {
     const files = [file("cart/src/models/address.ts", "typescript", dml("cart_address"))];
     const inventory = buildPersonalDataInventoryFromIngest(files, []);
-    const phone = inventory.hits.filter((h) => h.id === "phone_number" && h.location !== "comment");
+    const phone = inventory.hits.filter((h) => h.id === "pd:TelephoneNumber" && h.location !== "comment");
     expect(phone.map((h) => h.column)).toEqual(["cart_address.phone"]);
-    expect(inventory.hits.filter((h) => h.id === "email").every((h) => h.column === undefined)).toBe(true);
+    expect(inventory.hits.filter((h) => h.id === "pd:EmailAddress").every((h) => h.column === undefined)).toBe(true);
   });
 });
 
 describe("order-independent name claims", () => {
   const hit = (filePath: string, line: number, group: string | undefined, column?: string, declared = false) => ({
-    id: "phone_number",
+    id: "pd:TelephoneNumber",
     location: "code" as const,
     evidence: { filePath, endLine: line },
     ...(group ? { group } : {}),
@@ -177,10 +177,10 @@ describe("order-independent name claims", () => {
 
   it("lets no column claim a name that several columns' declarations carry, whatever the order", () => {
     const hits = [
-      hit("cart/address.ts", 5, "phone_number:address", "cart_address.phone", true),
-      hit("order/address.ts", 5, "phone_number:address", "order_address.phone", true),
-      hit("types/a.ts", 12, "phone_number:address"),
-      hit("types/a.ts", 26, "phone_number:address"),
+      hit("cart/address.ts", 5, "pd:TelephoneNumber:address", "cart_address.phone", true),
+      hit("order/address.ts", 5, "pd:TelephoneNumber:address", "order_address.phone", true),
+      hit("types/a.ts", 12, "pd:TelephoneNumber:address"),
+      hit("types/a.ts", 26, "pd:TelephoneNumber:address"),
     ];
     const expected = ["cart/address.ts:5", "order/address.ts:5", "types/a.ts:12+types/a.ts:26"];
     expect(partition(hits)).toEqual(expected);
@@ -191,10 +191,10 @@ describe("order-independent name claims", () => {
     // Only the cart declaration carries the name on its own line; the order model reaches it
     // through its file (models/address.ts). The uncolumned type lines must follow neither.
     const hits = [
-      hit("cart/src/models/address.ts", 5, "phone_number:address", "cart_address.phone", true),
+      hit("cart/src/models/address.ts", 5, "pd:TelephoneNumber:address", "cart_address.phone", true),
       hit("order/src/models/address.ts", 5, undefined, "order_address.phone", true),
-      hit("types/a.ts", 12, "phone_number:address"),
-      hit("types/a.ts", 26, "phone_number:address"),
+      hit("types/a.ts", 12, "pd:TelephoneNumber:address"),
+      hit("types/a.ts", 26, "pd:TelephoneNumber:address"),
     ];
     const expected = ["cart/src/models/address.ts:5", "order/src/models/address.ts:5", "types/a.ts:12+types/a.ts:26"];
     expect(partition(hits)).toEqual(expected);
@@ -203,9 +203,9 @@ describe("order-independent name claims", () => {
 
   it("still lets the one declared column carry its name, with the occurrences that have none", () => {
     const hits = [
-      hit("a/models.ts", 3, "phone_number:member", "members.phone", true),
-      hit("a/service.ts", 9, "phone_number:member"),
-      hit("a/copy.ts", 4, "phone_number:member", "events.from_phone"),
+      hit("a/models.ts", 3, "pd:TelephoneNumber:member", "members.phone", true),
+      hit("a/service.ts", 9, "pd:TelephoneNumber:member"),
+      hit("a/copy.ts", 4, "pd:TelephoneNumber:member", "events.from_phone"),
     ];
     // The copy line carries another column and stays out; the read joins the declaration.
     expect(partition(hits)).toEqual(["a/copy.ts:4", "a/models.ts:3+a/service.ts:9"]);
@@ -255,14 +255,14 @@ describe("keys written into JSON record columns", () => {
       [],
     );
     const column = (filePath: string, line: number) =>
-      inventory.hits.find((h) => h.id === "email" && h.location !== "comment" && h.evidence.filePath === filePath && h.evidence.endLine === line)?.column;
+      inventory.hits.find((h) => h.id === "pd:EmailAddress" && h.location !== "comment" && h.evidence.filePath === filePath && h.evidence.endLine === line)?.column;
     expect(column("events.py", 8)).toBe("OrderEvent.parameters.email");
     expect(column("tasks.py", 3)).toBe("OrderEvent.parameters.email");
     expect(column("tasks.py", 7)).toBe("OrderEvent.parameters.email");
     // The real column keeps its own identity, and the record key never joins it.
     expect(column("models.py", 7)).toBe("Customer.email");
     const groups = Object.fromEntries(
-      inventory.hits.filter((h) => h.id === "email" && h.location !== "comment").map((h) => [`${h.evidence.filePath}:${h.evidence.endLine}`, h.group]),
+      inventory.hits.filter((h) => h.id === "pd:EmailAddress" && h.location !== "comment").map((h) => [`${h.evidence.filePath}:${h.evidence.endLine}`, h.group]),
     );
     expect(groups["events.py:8"]).not.toBe(groups["models.py:7"]);
   });

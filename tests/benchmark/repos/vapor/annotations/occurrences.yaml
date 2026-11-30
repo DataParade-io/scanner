@@ -2,7 +2,7 @@ annotations:
   - id: vapor-username-signal
     layer: occurrences
     subject:
-      key: occurrence:user_identifier
+      key: occurrence:pd:UID
       name: username
     evidence:
       file_path: Sources/Vapor/Authentication/BasicAuthorization.swift
@@ -11,7 +11,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - user_identifier
+        - pd:UID
         - legacy-key:pii:user_identifier
     rationale: BasicAuthorization.username is a live login identifier parsed from the Authorization header and may be an email address.
     provenance:
@@ -23,7 +23,7 @@ annotations:
   - id: vapor-password-signal
     layer: occurrences
     subject:
-      key: occurrence:password
+      key: occurrence:pd:Password
       name: password
     evidence:
       file_path: Sources/Vapor/Authentication/BasicAuthorization.swift
@@ -32,7 +32,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - credential_secret
+        - pd:SecretText
     rationale: BasicAuthorization.password holds the plaintext credential decoded from the Basic auth header.
     provenance:
       proposed_by: composer-2.5-swarm
@@ -43,7 +43,7 @@ annotations:
   - id: vapor-bearer-token-signal
     layer: occurrences
     subject:
-      key: occurrence:access_token
+      key: occurrence:dpx:AccessToken
       name: token
     evidence:
       file_path: Sources/Vapor/Authentication/BearerAuthorization.swift
@@ -52,7 +52,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - access_token
+        - dpx:AccessToken
         - legacy-key:pii:access_token
     rationale: BearerAuthorization.token is the bearer secret extracted from the Authorization header.
     provenance:
@@ -64,7 +64,7 @@ annotations:
   - id: vapor-realm-not-pii
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: realm
     evidence:
       file_path: Sources/Vapor/Authentication/Authenticator.swift

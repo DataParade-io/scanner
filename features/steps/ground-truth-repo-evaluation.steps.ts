@@ -19,8 +19,8 @@ setDefaultTimeout(180_000);
 const repoRoot = join(__dirname, "..", "..");
 const reposRoot = join(repoRoot, "tests", "benchmark", "repos");
 
-const SSN_DATA_ITEM_KEYS = new Set(["data_item:ssn", "data_item:social_security_number"]);
-const SSN_LABELS = new Set(["ssn", "social_security_number"]);
+const SSN_DATA_ITEM_KEYS = new Set(["data_item:dpx:socialsecuritynumber"]);
+const SSN_LABELS = new Set(["dpx:socialsecuritynumber"]);
 
 interface GroundTruthWorld {
   repoKey?: string;
@@ -139,7 +139,7 @@ Then("its manifest pins {string}", function (github: string) {
   assert.match(manifest.commit, /^[a-f0-9]{40}$/);
 });
 
-Then("accepted gold includes a social_security_number data item", function () {
+Then("accepted gold includes a dpx:SocialSecurityNumber data item", function () {
   const w = getWorld(this);
   assert.ok(w.repoDir, "benchmark packet must be loaded");
 
@@ -155,16 +155,15 @@ Then("accepted gold includes a social_security_number data item", function () {
       ? annotation.candidate.proposed_identity_key.toLowerCase()
       : "";
     return (
-      labels.includes("social_security_number") ||
-      key === "data_item:social_security_number" ||
+      labels.includes("dpx:socialsecuritynumber") ||
       key === "data_item:ssn" ||
-      proposed === "data_item:ssn"
+      proposed === "data_item:dpx:socialsecuritynumber"
     );
   });
 
   assert.ok(
     ssn,
-    "expected an accepted social_security_number data-item annotation",
+    "expected an accepted dpx:SocialSecurityNumber data-item annotation",
   );
 });
 

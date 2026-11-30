@@ -502,9 +502,10 @@ export function inferFlowTypeFromSpan(span: string, contextSpan: string): DataFl
   return "data_transfer";
 }
 
-const DATA_CATEGORY_PATTERNS: Array<{ category: string; patterns: RegExp[] }> = [
+/** Personal-data types (taxonomy concept CURIEs) that a span names, by pattern (DATAP-947). */
+export const DATA_CATEGORY_PATTERNS: Array<{ category: string; patterns: RegExp[] }> = [
   {
-    category: "password",
+    category: "pd:Password",
     patterns: [
       /\bpassword\b/i,
       /\bpasswd\b/i,
@@ -516,9 +517,9 @@ const DATA_CATEGORY_PATTERNS: Array<{ category: string; patterns: RegExp[] }> = 
       /sendPasswordReset/i,
     ],
   },
-  { category: "email", patterns: [/\bemail\b/i, /\bvalidates\s+:email\b/i, /\bvalidates\s+:primary\b/i, /\bEmailToken\b/i] },
+  { category: "pd:EmailAddress", patterns: [/\bemail\b/i, /\bvalidates\s+:email\b/i, /\bvalidates\s+:primary\b/i, /\bEmailToken\b/i] },
   {
-    category: "access_token",
+    category: "dpx:AccessToken",
     patterns: [
       /\baccess_token\b/i,
       /\bid_token\b/i,
@@ -529,40 +530,18 @@ const DATA_CATEGORY_PATTERNS: Array<{ category: string; patterns: RegExp[] }> = 
     ],
   },
   {
-    category: "session",
+    category: "dpx:SessionToken",
     patterns: [/\bsession\b/i, /\bcookie\b/i, /\bsession_store\b/i],
   },
   {
-    category: "username",
+    category: "pd:Username",
     patterns: [/\bbelongs_to\s+:customer\b/i, /\bhas_one\s+:user\b/i],
   },
-  { category: "social_security_number", patterns: [/\bssn\b/i, /social_security/i] },
-  { category: "phone_number", patterns: [/\bphone\b/i] },
-  { category: "address", patterns: [/\baddress\b/i] },
-  { category: "payment_card", patterns: [/\bcard\b/i, /\bpayment\b/i] },
+  { category: "dpx:SocialSecurityNumber", patterns: [/\bssn\b/i, /social_security/i] },
+  { category: "pd:TelephoneNumber", patterns: [/\bphone\b/i] },
+  { category: "pd:PhysicalAddress", patterns: [/\baddress\b/i] },
+  { category: "pd:PaymentCard", patterns: [/\bcard\b/i, /\bpayment\b/i] },
 ];
-
-const PII_RULE_ID_TO_CATEGORY: Record<string, string> = {
-  email: "email",
-  password: "password",
-  ssn: "social_security_number",
-  address: "address",
-  phone_number: "phone_number",
-  username: "username",
-  first_name: "first_name",
-  last_name: "last_name",
-  full_name: "full_name",
-  date_of_birth: "date_of_birth",
-  passport: "passport_number",
-  national_id: "national_id",
-  drivers_license: "drivers_license_number",
-  tax_id: "tax_identifier",
-  account_number: "account_number",
-};
-
-export function piiRuleIdToDataCategory(ruleId: string): string {
-  return PII_RULE_ID_TO_CATEGORY[ruleId] ?? ruleId;
-}
 
 export function inferDataCategoriesFromSpan(span: string, contextSpan: string): string[] {
   const text = `${span}\n${contextSpan}`;
@@ -574,16 +553,16 @@ export function inferDataCategoriesFromSpan(span: string, contextSpan: string): 
   }
   if (hasPersonalDataAssociationReference(span, contextSpan)) {
     if (/password|user_password|hashed_password|check_password|has_secure_password/i.test(text)) {
-      categories.add("password");
+      categories.add("pd:Password");
     }
     if (/\b(?:validates|normalizes)\s+:email\b|:email\b|primary_email|user_email|:primary\b/i.test(text)) {
-      categories.add("email");
+      categories.add("pd:EmailAddress");
     }
     if (/session|session_store|cookie/i.test(text)) {
-      categories.add("session");
+      categories.add("dpx:SessionToken");
     }
     if (/\bbelongs_to\s+:customer\b/i.test(text)) {
-      categories.add("username");
+      categories.add("pd:Username");
     }
   }
   return [...categories].sort((left, right) => left.localeCompare(right));

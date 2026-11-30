@@ -5,15 +5,15 @@ export const duplicateFindingsScenarios: ContractScenario[] = [
   {
     name: "duplicate findings matching one gold row leave assignment ambiguous",
     cases: [
-      positiveCase("gold-email", "occurrences", "occurrence:email", "src/app.yml", 1, 1, [
-        "user_email",
+      positiveCase("gold-email", "occurrences", "occurrence:pd:EmailAddress", "src/app.yml", 1, 1, [
+        "pd:EmailAddress",
       ]),
     ],
     scanResults: [
       scanResult(
         [
-          finding("occurrence:email", "src/app.yml", 1, 1, ["user_email"], "occurrences"),
-          finding("occurrence:email", "src/app.yml", 1, 1, ["user_email"], "occurrences"),
+          finding("occurrence:pd:EmailAddress", "src/app.yml", 1, 1, ["pd:EmailAddress"], "occurrences"),
+          finding("occurrence:pd:EmailAddress", "src/app.yml", 1, 1, ["pd:EmailAddress"], "occurrences"),
         ],
         "occurrences",
       ),

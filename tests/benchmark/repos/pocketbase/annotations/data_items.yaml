@@ -11,7 +11,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - user_identifier
+        - pd:UID
     rationale: BaseModel.Id is the primary key embedded in JWT TokenClaimId for auth records.
     provenance:
       proposed_by: composer-2.5-swarm
@@ -31,7 +31,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - email_address
+        - pd:EmailAddress
     rationale: Record.Email returns the auth collection email field used as the account address.
     provenance:
       proposed_by: composer-2.5-swarm
@@ -41,10 +41,12 @@ annotations:
       reviewed_at: 2026-08-30
     candidate:
       kind: data_item
-      proposed_identity_key: data_item:email
-      proposed_concept_leaf: email_address
+      proposed_identity_key: data_item:pd:EmailAddress
+      proposed_concept_leaf: pd:EmailAddress
       proposed_ancestry:
-        - email_address
+        - pd:Tracking
+        - pd:Contact
+        - pd:EmailAddress
       candidate_confidence: high
       candidate_notes: "Tier A: suffix maps to closed concept map; legacy subject.key preserved pending human acceptance."
       evidence_validation: verified
@@ -60,7 +62,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - password_verifier
+        - dpx:PasswordVerifier
     rationale: PasswordFieldValue.Hash stores the bcrypt verifier persisted to the database.
     provenance:
       proposed_by: composer-2.5-swarm
@@ -80,7 +82,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - credential_secret
+        - pd:SecretText
     rationale: TokenKey is combined with collection token secrets to sign JWT auth tokens.
     provenance:
       proposed_by: composer-2.5-swarm
@@ -100,7 +102,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - access_token
+        - dpx:AccessToken
     rationale: NewAuthToken returns a signed JWT bearer credential for authenticated API access.
     provenance:
       proposed_by: composer-2.5-swarm
@@ -120,7 +122,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - email_address
+        - pd:EmailAddress
     rationale: TokenClaimEmail is embedded in verification and password-reset JWT payloads carrying the account email.
     provenance:
       proposed_by: composer-2.5-swarm
@@ -130,10 +132,12 @@ annotations:
       reviewed_at: 2026-08-30
     candidate:
       kind: data_item
-      proposed_identity_key: data_item:email
-      proposed_concept_leaf: email_address
+      proposed_identity_key: data_item:pd:EmailAddress
+      proposed_concept_leaf: pd:EmailAddress
       proposed_ancestry:
-        - email_address
+        - pd:Tracking
+        - pd:Contact
+        - pd:EmailAddress
       candidate_confidence: high
       candidate_notes: "Tier A: suffix maps to closed concept map; legacy subject.key preserved pending human acceptance."
       evidence_validation: verified
@@ -149,7 +153,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - email_address
+        - pd:EmailAddress
     rationale: TokenClaimNewEmail carries the requested replacement email in email-change tokens.
     provenance:
       proposed_by: composer-2.5-swarm
@@ -159,10 +163,12 @@ annotations:
       reviewed_at: 2026-08-30
     candidate:
       kind: data_item
-      proposed_identity_key: data_item:email
-      proposed_concept_leaf: email_address
+      proposed_identity_key: data_item:pd:EmailAddress
+      proposed_concept_leaf: pd:EmailAddress
       proposed_ancestry:
-        - email_address
+        - pd:Tracking
+        - pd:Contact
+        - pd:EmailAddress
       candidate_confidence: high
       candidate_notes: "Tier B: expected.labels concept_leaf maps to rule_id; legacy subject.key preserved pending human acceptance."
       evidence_validation: verified
@@ -178,7 +184,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - credential_secret
+        - pd:SecretText
     rationale: AuthToken.Secret is a random signing key combined with tokenKey to mint JWT credentials.
     provenance:
       proposed_by: composer-2.5-swarm
@@ -198,7 +204,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - user_identifier
+        - pd:UID
     rationale: ProviderId stores the external OAuth provider's subject identifier for the linked account.
     provenance:
       proposed_by: composer-2.5-swarm
@@ -218,7 +224,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - password
+        - pd:Password
     rationale: PasswordFieldValue.Plain holds the supplied password before bcrypt hashing on write.
     provenance:
       proposed_by: composer-2.5-swarm
@@ -228,10 +234,12 @@ annotations:
       reviewed_at: 2026-08-30
     candidate:
       kind: data_item
-      proposed_identity_key: data_item:password
-      proposed_concept_leaf: password
+      proposed_identity_key: data_item:pd:Password
+      proposed_concept_leaf: pd:Password
       proposed_ancestry:
-        - password
+        - pd:Internal
+        - pd:Authenticating
+        - pd:Password
       candidate_confidence: high
       candidate_notes: "Tier A: suffix maps to closed concept map; legacy subject.key preserved pending human acceptance."
       evidence_validation: verified
@@ -323,7 +331,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - password
+        - pd:Password
     rationale: SetPassword writes a plaintext password onto the auth record before hashing.
     provenance:
       proposed_by: grok-4.6-data-item-fill2
@@ -333,10 +341,12 @@ annotations:
       reviewed_at: 2026-08-30
     candidate:
       kind: data_item
-      proposed_identity_key: data_item:password
-      proposed_concept_leaf: password
+      proposed_identity_key: data_item:pd:Password
+      proposed_concept_leaf: pd:Password
       proposed_ancestry:
-        - password
+        - pd:Internal
+        - pd:Authenticating
+        - pd:Password
       candidate_confidence: high
       candidate_notes: "Tier A: suffix maps to closed concept map; legacy subject.key preserved pending human acceptance."
       evidence_validation: verified
@@ -352,7 +362,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - username
+        - pd:Username
     rationale: SMTP Username is the mailbox/login used to send mail from the app.
     provenance:
       proposed_by: grok-4.6-data-item-fill2
@@ -362,11 +372,12 @@ annotations:
       reviewed_at: 2026-08-30
     candidate:
       kind: data_item
-      proposed_identity_key: data_item:username
-      proposed_concept_leaf: username
+      proposed_identity_key: data_item:pd:Username
+      proposed_concept_leaf: pd:Username
       proposed_ancestry:
-        - user_identifier
-        - username
+        - pd:External
+        - pd:Identifying
+        - pd:Username
       candidate_confidence: high
       candidate_notes: "Tier A: suffix maps to closed concept map; legacy subject.key preserved pending human acceptance."
       evidence_validation: verified
@@ -382,7 +393,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - password
+        - pd:Password
     rationale: SMTP Password is the mail-server credential used to send mail.
     provenance:
       proposed_by: grok-4.6-data-item-fill2
@@ -392,10 +403,12 @@ annotations:
       reviewed_at: 2026-08-30
     candidate:
       kind: data_item
-      proposed_identity_key: data_item:password
-      proposed_concept_leaf: password
+      proposed_identity_key: data_item:pd:Password
+      proposed_concept_leaf: pd:Password
       proposed_ancestry:
-        - password
+        - pd:Internal
+        - pd:Authenticating
+        - pd:Password
       candidate_confidence: high
       candidate_notes: "Tier A: suffix maps to closed concept map; legacy subject.key preserved pending human acceptance."
       evidence_validation: verified

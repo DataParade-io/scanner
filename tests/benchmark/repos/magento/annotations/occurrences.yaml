@@ -2,7 +2,7 @@ annotations:
   - id: magento-email-signal
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: EMAIL
     evidence:
       file_path: app/code/Magento/Customer/Api/Data/CustomerInterface.php
@@ -11,7 +11,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - email_address
+        - pd:EmailAddress
     rationale: The EMAIL constant and getEmail docblock identify the customer's email address field.
     provenance:
       proposed_by: composer-2.5-swarm
@@ -22,7 +22,7 @@ annotations:
   - id: magento-firstname-signal
     layer: occurrences
     subject:
-      key: occurrence:person_name
+      key: occurrence:pd:Name
       name: FIRSTNAME
     evidence:
       file_path: app/code/Magento/Customer/Api/Data/CustomerInterface.php
@@ -31,7 +31,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - person_name
+        - pd:Name
         - legacy-key:pii:person_name
     rationale: FIRSTNAME is the canonical first-name field on the customer entity.
     provenance:
@@ -43,7 +43,7 @@ annotations:
   - id: magento-dob-signal
     layer: occurrences
     subject:
-      key: occurrence:date_of_birth
+      key: occurrence:pd:BirthDate
       name: DOB
     evidence:
       file_path: app/code/Magento/Customer/Api/Data/CustomerInterface.php
@@ -52,7 +52,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - date_of_birth
+        - pd:BirthDate
     rationale: DOB is the date-of-birth attribute with an explicit privacy warning in getDob documentation.
     provenance:
       proposed_by: composer-2.5-swarm
@@ -63,7 +63,7 @@ annotations:
   - id: magento-telephone-signal
     layer: occurrences
     subject:
-      key: occurrence:phone_number
+      key: occurrence:pd:TelephoneNumber
       name: TELEPHONE
     evidence:
       file_path: app/code/Magento/Customer/Api/Data/AddressInterface.php
@@ -72,7 +72,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - phone_number
+        - pd:TelephoneNumber
     rationale: TELEPHONE names the address telephone number field with getTelephone/setTelephone accessors.
     provenance:
       proposed_by: composer-2.5-swarm
@@ -83,7 +83,7 @@ annotations:
   - id: magento-street-signal
     layer: occurrences
     subject:
-      key: occurrence:street_address
+      key: occurrence:pd:Street
       name: STREET
     evidence:
       file_path: app/code/Magento/Customer/Api/Data/AddressInterface.php
@@ -92,7 +92,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - street_address
+        - pd:Street
         - legacy-key:pii:street_address
     rationale: STREET is the street address array on customer address records.
     provenance:
@@ -104,7 +104,7 @@ annotations:
   - id: magento-rp-token-signal
     layer: occurrences
     subject:
-      key: occurrence:access_token
+      key: occurrence:dpx:AccessToken
       name: rp_token
     evidence:
       file_path: app/code/Magento/Customer/Model/ForgotPasswordToken/GetCustomerByToken.php
@@ -113,7 +113,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - access_token
+        - dpx:AccessToken
         - legacy-key:pii:access_token
     rationale: rp_token is the reset-password bearer token used to look up and authorize password changes.
     provenance:
@@ -125,7 +125,7 @@ annotations:
   - id: magento-password-hash-not-access-token
     layer: occurrences
     subject:
-      key: occurrence:access_token
+      key: occurrence:dpx:AccessToken
       name: password_hash
     evidence:
       file_path: app/code/Magento/Customer/Model/Authentication.php
@@ -145,7 +145,7 @@ annotations:
   - id: magento-gender-not-dob-signal
     layer: occurrences
     subject:
-      key: occurrence:date_of_birth
+      key: occurrence:pd:BirthDate
       name: GENDER
     evidence:
       file_path: app/code/Magento/Customer/Api/Data/CustomerInterface.php
@@ -164,7 +164,7 @@ annotations:
   - id: magento-customer-id-pii-signal
     layer: occurrences
     subject:
-      key: occurrence:user_identifier
+      key: occurrence:pd:UID
       name: ID
     evidence:
       file_path: app/code/Magento/Customer/Api/Data/CustomerInterface.php
@@ -173,7 +173,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - user_identifier
+        - pd:UID
         - legacy-key:pii:user_identifier
     rationale: ID is the primary customer entity identifier.
     provenance:
@@ -185,7 +185,7 @@ annotations:
   - id: magento-customer-lastname-pii-signal
     layer: occurrences
     subject:
-      key: occurrence:person_name
+      key: occurrence:pd:Name
       name: LASTNAME
     evidence:
       file_path: app/code/Magento/Customer/Api/Data/CustomerInterface.php
@@ -194,7 +194,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - person_name
+        - pd:Name
         - legacy-key:pii:person_name
     rationale: LASTNAME stores the customer's family name.
     provenance:
@@ -206,7 +206,7 @@ annotations:
   - id: magento-address-customer-id-pii-signal
     layer: occurrences
     subject:
-      key: occurrence:user_identifier
+      key: occurrence:pd:UID
       name: CUSTOMER_ID
     evidence:
       file_path: app/code/Magento/Customer/Api/Data/AddressInterface.php
@@ -215,7 +215,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - user_identifier
+        - pd:UID
         - legacy-key:pii:user_identifier
     rationale: CUSTOMER_ID links an address record to its owning customer account.
     provenance:
@@ -227,7 +227,7 @@ annotations:
   - id: magento-password-hash-pii-signal
     layer: occurrences
     subject:
-      key: occurrence:password_verifier
+      key: occurrence:dpx:PasswordVerifier
       name: password_hash
     evidence:
       file_path: app/code/Magento/Customer/Model/Authentication.php
@@ -236,7 +236,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - password_verifier
+        - dpx:PasswordVerifier
         - legacy-key:pii:password_verifier
     rationale: getPasswordHash retrieves the stored password verifier hash used during authentication.
     provenance:
@@ -248,7 +248,7 @@ annotations:
   - id: magento-login-password-pii-signal
     layer: occurrences
     subject:
-      key: occurrence:credential_secret
+      key: occurrence:pd:SecretText
       name: password
     evidence:
       file_path: app/code/Magento/Customer/Controller/Account/LoginPost.php
@@ -257,7 +257,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - credential_secret
+        - pd:SecretText
         - legacy-key:pii:credential_secret
     rationale: login['password'] is the plaintext credential submitted on the login form.
     provenance:
@@ -269,7 +269,7 @@ annotations:
   - id: magento-address-city-pii-signal
     layer: occurrences
     subject:
-      key: occurrence:city
+      key: occurrence:pd:City
       name: city
     evidence:
       file_path: app/code/Magento/Customer/Api/Data/AddressInterface.php
@@ -278,7 +278,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - city
+        - pd:City
         - legacy-key:pii:city
     rationale: AddressInterface::getCity is the locality of a customer address.
     provenance:
@@ -290,7 +290,7 @@ annotations:
   - id: magento-address-postcode-pii-signal
     layer: occurrences
     subject:
-      key: occurrence:postal_code
+      key: occurrence:pd:PostalCode
       name: postcode
     evidence:
       file_path: app/code/Magento/Customer/Api/Data/AddressInterface.php
@@ -299,7 +299,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - postal_code
+        - pd:PostalCode
         - legacy-key:pii:postal_code
     rationale: AddressInterface::getPostcode is the postal code of a customer address.
     provenance:
@@ -311,7 +311,7 @@ annotations:
   - id: magento-address-firstname-pii-signal
     layer: occurrences
     subject:
-      key: occurrence:person_name
+      key: occurrence:pd:Name
       name: firstname
     evidence:
       file_path: app/code/Magento/Customer/Api/Data/AddressInterface.php
@@ -320,7 +320,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - person_name
+        - pd:Name
         - legacy-key:pii:person_name
     rationale: Address firstname is the given name on a shipping or billing address.
     provenance:
@@ -332,7 +332,7 @@ annotations:
   - id: magento-address-lastname-pii-signal
     layer: occurrences
     subject:
-      key: occurrence:person_name
+      key: occurrence:pd:Name
       name: lastname
     evidence:
       file_path: app/code/Magento/Customer/Api/Data/AddressInterface.php
@@ -341,7 +341,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - person_name
+        - pd:Name
         - legacy-key:pii:person_name
     rationale: Address lastname is the family name on a shipping or billing address.
     provenance:
@@ -353,7 +353,7 @@ annotations:
   - id: magento-customer-prefix-pii-signal
     layer: occurrences
     subject:
-      key: occurrence:person_name
+      key: occurrence:pd:Name
       name: prefix
     evidence:
       file_path: app/code/Magento/Customer/Api/Data/CustomerInterface.php
@@ -362,7 +362,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - person_name
+        - pd:Name
         - legacy-key:pii:person_name
     rationale: Customer prefix is an honorific name part on the account.
     provenance:
@@ -374,7 +374,7 @@ annotations:
   - id: magento-customer-suffix-pii-signal
     layer: occurrences
     subject:
-      key: occurrence:person_name
+      key: occurrence:pd:Name
       name: suffix
     evidence:
       file_path: app/code/Magento/Customer/Api/Data/CustomerInterface.php
@@ -383,7 +383,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - person_name
+        - pd:Name
         - legacy-key:pii:person_name
     rationale: Customer suffix is a name suffix on the account.
     provenance:
@@ -395,7 +395,7 @@ annotations:
   - id: magento-address-company-pii-signal
     layer: occurrences
     subject:
-      key: occurrence:employment_information
+      key: occurrence:pd:Professional
       name: company
     evidence:
       file_path: app/code/Magento/Customer/Api/Data/AddressInterface.php
@@ -404,7 +404,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - employment_information
+        - pd:Professional
         - legacy-key:pii:employment_information
     rationale: AddressInterface::getCompany is the organization name on a customer address.
     provenance:
@@ -416,7 +416,7 @@ annotations:
   - id: magento-address-fax-pii-signal
     layer: occurrences
     subject:
-      key: occurrence:phone_number
+      key: occurrence:pd:TelephoneNumber
       name: fax
     evidence:
       file_path: app/code/Magento/Customer/Api/Data/AddressInterface.php
@@ -425,7 +425,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - phone_number
+        - pd:TelephoneNumber
     rationale: AddressInterface::getFax is a fax telephone number on the address.
     provenance:
       proposed_by: pii-signal-backport
@@ -436,7 +436,7 @@ annotations:
   - id: magento-address-prefix-pii-signal
     layer: occurrences
     subject:
-      key: occurrence:person_name
+      key: occurrence:pd:Name
       name: prefix
     evidence:
       file_path: app/code/Magento/Customer/Api/Data/AddressInterface.php
@@ -445,7 +445,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - person_name
+        - pd:Name
         - legacy-key:pii:person_name
     rationale: Address prefix is an honorific name part on the postal address.
     provenance:
@@ -457,7 +457,7 @@ annotations:
   - id: magento-address-suffix-pii-signal
     layer: occurrences
     subject:
-      key: occurrence:person_name
+      key: occurrence:pd:Name
       name: suffix
     evidence:
       file_path: app/code/Magento/Customer/Api/Data/AddressInterface.php
@@ -466,7 +466,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - person_name
+        - pd:Name
         - legacy-key:pii:person_name
     rationale: Address suffix is a name suffix on the postal address.
     provenance:
@@ -478,7 +478,7 @@ annotations:
   - id: magento-address-vat-id-pii-signal
     layer: occurrences
     subject:
-      key: occurrence:national_identifier
+      key: occurrence:pd:OfficialID
       name: vatId
     evidence:
       file_path: app/code/Magento/Customer/Api/Data/AddressInterface.php
@@ -487,7 +487,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - national_identifier
+        - pd:OfficialID
         - legacy-key:pii:national_identifier
     rationale: AddressInterface::getVatId is a tax/VAT identifier on the address.
     provenance:

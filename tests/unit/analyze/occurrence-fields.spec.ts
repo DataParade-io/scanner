@@ -117,12 +117,12 @@ describe("field links in grouping", () => {
       [],
     );
     const groupOf = (path: string, line: number) =>
-      hits.find((hit) => hit.id === "email" && hit.evidence.filePath === path && hit.evidence.startLine === line)?.group;
+      hits.find((hit) => hit.id === "pd:EmailAddress" && hit.evidence.filePath === path && hit.evidence.startLine === line)?.group;
     // The field, its self read, and a plain read in another file join.
     expect(groupOf("saleor/order/models.py", 5)).toBe(groupOf("saleor/order/models.py", 2));
     expect(groupOf("saleor/order/actions.py", 2)).toBe(groupOf("saleor/order/models.py", 2));
     // A line that names its own data item is a copy into it and stays apart.
-    expect(groupOf("saleor/checkout/complete.py", 2)).toBe("email:customer");
+    expect(groupOf("saleor/checkout/complete.py", 2)).toBe("pd:EmailAddress:customer");
   });
 });
 
@@ -149,9 +149,9 @@ describe("queried table entities", () => {
     );
     // The query lines (line 2 of each file) join through the one table they query.
     const groups = new Set(
-      hits.filter((hit) => hit.id === "email" && hit.location === "code" && hit.evidence.startLine === 2).map((hit) => hit.group),
+      hits.filter((hit) => hit.id === "pd:EmailAddress" && hit.location === "code" && hit.evidence.startLine === 2).map((hit) => hit.group),
     );
-    expect([...groups]).toEqual(["email:user"]);
+    expect([...groups]).toEqual(["pd:EmailAddress:user"]);
   });
 });
 
@@ -193,7 +193,7 @@ describe("passed variables declared on occurrence lines", () => {
       ],
       [],
     );
-    const email = hits.filter((hit) => hit.id === "email" && hit.location === "code");
+    const email = hits.filter((hit) => hit.id === "pd:EmailAddress" && hit.location === "code");
     const groupOf = (line: number) => email.find((hit) => hit.evidence.startLine === line)?.group;
     expect(groupOf(3)).toBeDefined();
     expect(groupOf(3)).toBe(groupOf(2));
@@ -222,7 +222,7 @@ describe("deferred calls", () => {
       ],
       [],
     );
-    const email = hits.filter((hit) => hit.id === "email" && hit.location === "code");
+    const email = hits.filter((hit) => hit.id === "pd:EmailAddress" && hit.location === "code");
     const groupOf = (path: string, line: number) =>
       email.find((hit) => hit.evidence.filePath === path && hit.evidence.startLine === line)?.group;
     expect(groupOf("app/notify.py", 3)).toBeDefined();

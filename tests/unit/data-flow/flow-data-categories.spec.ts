@@ -34,7 +34,7 @@ describe("flowDataCategories", () => {
       "}",
     ];
     const categories = flowDataCategories(flow([["notify.ts", lineOf(code, "fetch(")]]), files({ "notify.ts": code }));
-    expect(categories).toEqual(["email_address", "first_name"]);
+    expect(categories).toEqual(["dpx:FirstName", "pd:EmailAddress"]);
   });
 
   it("reads the calls that use an SDK import, but not comments or docstrings", () => {
@@ -51,7 +51,7 @@ describe("flowDataCategories", () => {
       "    )",
     ];
     const categories = flowDataCategories(flow([["gateway.py", 1]]), files({ "gateway.py": code }));
-    expect(categories).toEqual(["email_address"]);
+    expect(categories).toEqual(["pd:EmailAddress"]);
   });
 
   it("returns an empty list when the code names no category", () => {
@@ -67,8 +67,8 @@ describe("flowDataCategories", () => {
   });
 
   it("keeps the categories that intra-component lineage set", () => {
-    const intra = flow([["save.py", 2]], { targetComponentId: "cmp_app", dataCategories: ["password"] });
+    const intra = flow([["save.py", 2]], { targetComponentId: "cmp_app", dataCategories: ["pd:Password"] });
     annotateFlowDataCategories([intra], [{ path: "save.py", content: "def save(user):\n    user.email = email" } as never]);
-    expect(intra.dataCategories).toEqual(["password"]);
+    expect(intra.dataCategories).toEqual(["pd:Password"]);
   });
 });

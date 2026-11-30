@@ -11,7 +11,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - user_identifier
+        - pd:UID
     rationale: uid is the primary numeric identifier for user accounts.
     provenance:
       proposed_by: composer-2.5-swarm
@@ -31,7 +31,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - user_identifier
+        - pd:UID
     rationale: name is the required username submitted on login forms.
     provenance:
       proposed_by: composer-2.5-swarm
@@ -51,7 +51,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - email_address
+        - pd:EmailAddress
     rationale: mail is the user's email address field on the User entity.
     provenance:
       proposed_by: composer-2.5-swarm
@@ -61,10 +61,12 @@ annotations:
       reviewed_at: 2026-08-30
     candidate:
       kind: data_item
-      proposed_identity_key: data_item:email
-      proposed_concept_leaf: email_address
+      proposed_identity_key: data_item:pd:EmailAddress
+      proposed_concept_leaf: pd:EmailAddress
       proposed_ancestry:
-        - email_address
+        - pd:Tracking
+        - pd:Contact
+        - pd:EmailAddress
       candidate_confidence: high
       candidate_notes: "Tier B: expected.labels concept_leaf maps to rule_id; legacy subject.key preserved pending human acceptance."
       evidence_validation: verified
@@ -80,7 +82,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - password
+        - pd:Password
     rationale: pass stores the hashed password verifier checked during authentication.
     provenance:
       proposed_by: composer-2.5-swarm
@@ -90,10 +92,12 @@ annotations:
       reviewed_at: 2026-08-30
     candidate:
       kind: data_item
-      proposed_identity_key: data_item:password
-      proposed_concept_leaf: password
+      proposed_identity_key: data_item:pd:Password
+      proposed_concept_leaf: pd:Password
       proposed_ancestry:
-        - password
+        - pd:Internal
+        - pd:Authenticating
+        - pd:Password
       candidate_confidence: low
       evidence_validation: verified
   - id: drupal-init-email
@@ -108,7 +112,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - email_address
+        - pd:EmailAddress
     rationale: init records the email address supplied at account registration.
     provenance:
       proposed_by: composer-2.5-swarm
@@ -118,10 +122,12 @@ annotations:
       reviewed_at: 2026-08-30
     candidate:
       kind: data_item
-      proposed_identity_key: data_item:email
-      proposed_concept_leaf: email_address
+      proposed_identity_key: data_item:pd:EmailAddress
+      proposed_concept_leaf: pd:EmailAddress
       proposed_ancestry:
-        - email_address
+        - pd:Tracking
+        - pd:Contact
+        - pd:EmailAddress
       candidate_confidence: high
       candidate_notes: "Tier B: expected.labels concept_leaf maps to rule_id; legacy subject.key preserved pending human acceptance."
       evidence_validation: verified
@@ -137,7 +143,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - email_address
+        - pd:EmailAddress
     rationale: getEmail returns the mail field value for the user account.
     provenance:
       proposed_by: composer-2.5-swarm
@@ -147,10 +153,12 @@ annotations:
       reviewed_at: 2026-08-30
     candidate:
       kind: data_item
-      proposed_identity_key: data_item:email
-      proposed_concept_leaf: email_address
+      proposed_identity_key: data_item:pd:EmailAddress
+      proposed_concept_leaf: pd:EmailAddress
       proposed_ancestry:
-        - email_address
+        - pd:Tracking
+        - pd:Contact
+        - pd:EmailAddress
       candidate_confidence: high
       candidate_notes: "Tier B: expected.labels concept_leaf maps to rule_id; legacy subject.key preserved pending human acceptance."
       evidence_validation: verified
@@ -166,7 +174,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - user_identifier
+        - pd:UID
     rationale: getAccountName returns the stored username string.
     provenance:
       proposed_by: composer-2.5-swarm
@@ -186,7 +194,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - password
+        - pd:Password
     rationale: The login form pass element accepts the plaintext password submitted by the user.
     provenance:
       proposed_by: composer-2.5-swarm
@@ -196,10 +204,12 @@ annotations:
       reviewed_at: 2026-08-30
     candidate:
       kind: data_item
-      proposed_identity_key: data_item:password
-      proposed_concept_leaf: password
+      proposed_identity_key: data_item:pd:Password
+      proposed_concept_leaf: pd:Password
       proposed_ancestry:
-        - password
+        - pd:Internal
+        - pd:Authenticating
+        - pd:Password
       candidate_confidence: low
       evidence_validation: verified
   - id: drupal-http-login-pass
@@ -214,7 +224,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - password
+        - pd:Password
     rationale: credentials['pass'] is the plaintext password from the JSON login request body.
     provenance:
       proposed_by: composer-2.5-swarm
@@ -224,10 +234,12 @@ annotations:
       reviewed_at: 2026-08-30
     candidate:
       kind: data_item
-      proposed_identity_key: data_item:password
-      proposed_concept_leaf: password
+      proposed_identity_key: data_item:pd:Password
+      proposed_concept_leaf: pd:Password
       proposed_ancestry:
-        - password
+        - pd:Internal
+        - pd:Authenticating
+        - pd:Password
       candidate_confidence: low
       evidence_validation: verified
   - id: drupal-one-time-hash
@@ -242,7 +254,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - access_token
+        - dpx:AccessToken
     rationale: hash is the one-time login token embedded in password-reset URLs.
     provenance:
       proposed_by: composer-2.5-swarm

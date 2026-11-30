@@ -7,7 +7,7 @@ vendors:
   sends_data: true
   route: raw_http
   subprocessor: "no"
-  data_categories: [email, configuration]
+  data_categories: [pd:EmailAddress, configuration]
   provenance:
     manifest: []
     imports: []
@@ -54,7 +54,7 @@ vendors:
   sends_data: true
   route: raw_http
   subprocessor: "no"
-  data_categories: [credentials, government_id]
+  data_categories: [pd:Authenticating, pd:OfficialID]
   provenance:
     manifest: []
     imports: []
@@ -73,7 +73,7 @@ vendors:
   sends_data: true
   route: raw_http
   subprocessor: "no"
-  data_categories: [government_id]
+  data_categories: [pd:OfficialID]
   provenance:
     manifest: []
     imports: []
@@ -193,7 +193,7 @@ vendors:
   sends_data: true
   route: raw_http
   subprocessor: "yes"
-  data_categories: [ip_address, session]
+  data_categories: [pd:IPAddress, dpx:SessionToken]
   provenance:
     manifest: []
     imports: []
@@ -212,7 +212,7 @@ vendors:
   sends_data: true
   route: sdk
   subprocessor: "yes"
-  data_categories: [credentials, email, access_token]
+  data_categories: [pd:Authenticating, pd:EmailAddress, dpx:AccessToken]
   provenance:
     manifest:
     - {file_path: src/Libraries/Nop.Services/Nop.Services.csproj, line: 17, package: Google.Apis.Auth}
@@ -235,7 +235,7 @@ vendors:
   sends_data: true
   route: sdk
   subprocessor: "yes"
-  data_categories: [credentials, email, access_token]
+  data_categories: [pd:Authenticating, pd:EmailAddress, dpx:AccessToken]
   provenance:
     manifest: []
     imports:
@@ -274,7 +274,7 @@ vendors:
   sends_data: true
   route: sdk
   subprocessor: "unknown"
-  data_categories: [ip_address, usage_events]
+  data_categories: [pd:IPAddress, usage_events]
   provenance:
     manifest: []
     imports: []
@@ -293,7 +293,7 @@ vendors:
   sends_data: true
   route: both
   subprocessor: "yes"
-  data_categories: [email, person_name, address, date_of_birth, user_id, order, transaction, payment_card, credentials]
+  data_categories: [pd:EmailAddress, pd:Name, pd:PhysicalAddress, pd:BirthDate, pd:UID, pd:Purchase, pd:Transaction, pd:PaymentCard, pd:Authenticating]
   provenance:
     manifest: []
     imports: []
@@ -315,7 +315,7 @@ vendors:
   sends_data: true
   route: sdk
   subprocessor: "yes"
-  data_categories: [payment_card, transaction]
+  data_categories: [pd:PaymentCard, pd:Transaction]
   provenance:
     manifest: []
     imports: []
@@ -333,7 +333,7 @@ vendors:
   sends_data: true
   route: sdk
   subprocessor: "yes"
-  data_categories: [payment_card, transaction]
+  data_categories: [pd:PaymentCard, pd:Transaction]
   provenance:
     manifest: []
     imports: []
@@ -351,7 +351,7 @@ vendors:
   sends_data: true
   route: both
   subprocessor: "yes"
-  data_categories: [email, person_name, phone_number, address, order, message_content, usage_events]
+  data_categories: [pd:EmailAddress, pd:Name, pd:TelephoneNumber, pd:PhysicalAddress, pd:Purchase, pd:Communication, usage_events]
   provenance:
     manifest:
     - {file_path: src/Plugins/Nop.Plugin.Misc.Brevo/Nop.Plugin.Misc.Brevo.csproj, line: 57, package: brevo_csharp}
@@ -390,7 +390,7 @@ vendors:
   sends_data: true
   route: both
   subprocessor: "yes"
-  data_categories: [address, person_name, email, user_id, order, transaction]
+  data_categories: [pd:PhysicalAddress, pd:Name, pd:EmailAddress, pd:UID, pd:Purchase, pd:Transaction]
   provenance:
     manifest:
     - {file_path: src/Plugins/Nop.Plugin.Tax.Avalara/Nop.Plugin.Tax.Avalara.csproj, line: 103, package: Avalara.AvaTax}
@@ -422,7 +422,7 @@ vendors:
   sends_data: true
   route: raw_http
   subprocessor: "yes"
-  data_categories: [address, order, credentials]
+  data_categories: [pd:PhysicalAddress, pd:Purchase, pd:Authenticating]
   provenance:
     manifest: []
     imports: []
@@ -443,7 +443,7 @@ vendors:
   sends_data: true
   route: raw_http
   subprocessor: "no"
-  data_categories: [credentials, non_personal]
+  data_categories: [pd:Authenticating, non_personal]
   provenance:
     manifest: []
     imports: []
@@ -461,7 +461,7 @@ vendors:
   sends_data: true
   route: raw_http
   subprocessor: "yes"
-  data_categories: [email, person_name, phone_number, address, order, usage_events]
+  data_categories: [pd:EmailAddress, pd:Name, pd:TelephoneNumber, pd:PhysicalAddress, pd:Purchase, usage_events]
   provenance:
     manifest: []
     imports: []
@@ -521,7 +521,7 @@ vendors:
   sends_data: true
   route: sdk
   subprocessor: "yes"
-  data_categories: [phone_number, message_content]
+  data_categories: [pd:TelephoneNumber, pd:Communication]
   provenance:
     manifest:
     - {file_path: src/Plugins/Nop.Plugin.Sms.Twilio/Nop.Plugin.Sms.Twilio.csproj, line: 49, package: Twilio}
@@ -543,7 +543,7 @@ vendors:
   sends_data: true
   route: sdk
   subprocessor: "no"
-  data_categories: [credentials, access_token]
+  data_categories: [pd:Authenticating, dpx:AccessToken]
   provenance:
     manifest:
     - {file_path: src/Plugins/Nop.Plugin.ExternalAuth.Facebook/Nop.Plugin.ExternalAuth.Facebook.csproj, line: 61, package: Microsoft.AspNetCore.Authentication.Facebook}
@@ -566,7 +566,7 @@ vendors:
   sends_data: true
   route: both
   subprocessor: "yes"
-  data_categories: [email, person_name, phone_number, address, user_id, ip_address, order, usage_events]
+  data_categories: [pd:EmailAddress, pd:Name, pd:TelephoneNumber, pd:PhysicalAddress, pd:UID, pd:IPAddress, pd:Purchase, usage_events]
   provenance:
     manifest: []
     imports: []
@@ -589,7 +589,7 @@ vendors:
   sends_data: true
   route: both
   subprocessor: "yes"
-  data_categories: [user_id, ip_address, order, transaction, usage_events]
+  data_categories: [pd:UID, pd:IPAddress, pd:Purchase, pd:Transaction, usage_events]
   provenance:
     manifest: []
     imports: []
@@ -609,7 +609,7 @@ vendors:
   sends_data: true
   route: sdk
   subprocessor: "yes"
-  data_categories: [message_content, ip_address]
+  data_categories: [pd:Communication, pd:IPAddress]
   provenance:
     manifest: []
     imports: []

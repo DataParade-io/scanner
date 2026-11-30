@@ -31,7 +31,7 @@ tests/benchmark/
 
 ## Current corpus packets
 
-Thirty-one pinned packets live under `repos/`: the original ten (gitea, saleor, keycloak, hyperswitch-vault, medusa-customer, posthog-user, yjdh-employee, vgs-django, easy-school, ory-kratos-password) plus 19 expansion repos (discourse, redmine, wordpress, magento, nopcommerce, orchard-core, spring-petclinic, pocketbase, ghost, directus, spree, strapi, flask-login, exposed, vapor, supabase-js, auth0-express, drupal, medusa), plus the held-out chatwoot (KDATAP-973b69) and calcom (KDATAP-b8e4a8) packets, which carry proposed email and phone_number occurrence gold only.
+Thirty-one pinned packets live under `repos/`: the original ten (gitea, saleor, keycloak, hyperswitch-vault, medusa-customer, posthog-user, yjdh-employee, vgs-django, easy-school, ory-kratos-password) plus 19 expansion repos (discourse, redmine, wordpress, magento, nopcommerce, orchard-core, spring-petclinic, pocketbase, ghost, directus, spree, strapi, flask-login, exposed, vapor, supabase-js, auth0-express, drupal, medusa), plus the held-out chatwoot (KDATAP-973b69) and calcom (KDATAP-b8e4a8) packets, which carry proposed `pd:EmailAddress` and `pd:TelephoneNumber` occurrence gold only.
 
 `vgs-django` and `easy-school` remain the starter packets for unit tests. License notes in those manifests are unchanged.
 
@@ -206,7 +206,7 @@ Two lanes keep pull requests fast while still exercising the full pinned corpus 
 - `tests/unit/benchmark/baseline-artifact.spec.ts` — `baseline-artifact/1` schema + JSON↔MD round-trip
 - `tests/unit/benchmark/scorecard-vector.spec.ts` and `run-four-layer-scorecard.spec.ts` — `scorecard-vector/3`
 - `tests/unit/eval/canonical-computability.spec.ts` — per-metric computability states
-- `tests/unit/benchmark/ci-smoke-digests.spec.ts` — pinned corpus/taxonomy/concept-map/adapter digests under `tests/fixtures/baseline/pins/`
+- `tests/unit/benchmark/ci-smoke-digests.spec.ts` — pinned corpus/component-taxonomy/personal-data-taxonomy/adapter digests under `tests/fixtures/baseline/pins/`
 - `tests/unit/docs/evaluation-docs-contract.spec.ts` — evaluation prose aligned with layer constants and contract versions
 
 Corpus YAML for all 31 packets is still validated offline via `tests/unit/benchmark/corpus-gold.spec.ts` inside the regular `pnpm test` job. Lockfile drift is enforced by `pnpm install --frozen-lockfile` in CI (no separate lock digest pin).

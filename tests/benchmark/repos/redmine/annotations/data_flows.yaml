@@ -27,7 +27,7 @@ annotations:
       source_entity_id: redmine::redmine-user-auth-service
       target_entity_id: redmine::redmine-user-auth-service
       proposed_data_categories:
-        - password
+        - pd:Password
     flow_canonical:
       identity_key: flow:asset:auth_service->asset:auth_service
       disposition_candidate: intra_component_lineage
@@ -43,7 +43,7 @@ annotations:
           endpoint_key: auth_service
           component_subtype: auth_service
       data_categories:
-        - password
+        - pd:Password
   - id: redmine-mail-to-email-address
     layer: data_flows
     subject:
@@ -112,7 +112,7 @@ annotations:
       source_entity_id: redmine::redmine-auth-source-service
       target_entity_id: redmine::redmine-auth-source-service
       proposed_data_categories:
-        - password
+        - pd:Password
     flow_canonical:
       identity_key: flow:asset:auth_service->asset:auth_service
       disposition_candidate: intra_component_lineage
@@ -128,7 +128,7 @@ annotations:
           endpoint_key: auth_service
           component_subtype: auth_service
       data_categories:
-        - password
+        - pd:Password
   - id: redmine-session-token-create
     layer: data_flows
     subject:
@@ -157,7 +157,7 @@ annotations:
       source_entity_id: redmine::redmine-token-auth-service
       target_entity_id: redmine::redmine-token-auth-service
       proposed_data_categories:
-        - session
+        - dpx:SessionToken
     flow_canonical:
       identity_key: flow:asset:auth_service->asset:auth_service
       disposition_candidate: intra_component_lineage
@@ -173,7 +173,7 @@ annotations:
           endpoint_key: auth_service
           component_subtype: auth_service
       data_categories:
-        - session
+        - dpx:SessionToken
   - id: redmine-email-change-destroys-recovery-tokens
     layer: data_flows
     subject:
@@ -202,9 +202,9 @@ annotations:
       source_entity_id: redmine::redmine-token-auth-service
       target_entity_id: redmine::redmine-token-auth-service
       proposed_data_categories:
-        - password
-        - email
-        - address
+        - pd:Password
+        - pd:EmailAddress
+        - pd:PhysicalAddress
     flow_canonical:
       identity_key: flow:asset:auth_service->asset:auth_service
       disposition_candidate: intra_component_lineage
@@ -220,9 +220,9 @@ annotations:
           endpoint_key: auth_service
           component_subtype: auth_service
       data_categories:
-        - password
-        - email
-        - address
+        - pd:Password
+        - pd:EmailAddress
+        - pd:PhysicalAddress
   - id: redmine-external-auth-to-check-password
     layer: data_flows
     subject:
@@ -290,7 +290,7 @@ annotations:
       source_entity_id: redmine::redmine-user-auth-service
       target_entity_id: redmine::redmine-user-auth-service
       proposed_data_categories:
-        - password
+        - pd:Password
     flow_canonical:
       identity_key: flow:asset:auth_service->asset:auth_service
       disposition_candidate: intra_component_lineage
@@ -306,7 +306,7 @@ annotations:
           endpoint_key: auth_service
           component_subtype: auth_service
       data_categories:
-        - password
+        - pd:Password
   - id: redmine-autologin-key-to-user
     layer: data_flows
     subject:
@@ -378,7 +378,7 @@ annotations:
       source_entity_id: redmine::redmine-api-key-auth-service
       target_entity_id: redmine::redmine-api-key-auth-service
       proposed_data_categories:
-        - session
+        - dpx:SessionToken
     flow_canonical:
       identity_key: flow:asset:auth_service->asset:auth_service
       disposition_candidate: intra_component_lineage
@@ -394,7 +394,7 @@ annotations:
           endpoint_key: auth_service
           component_subtype: auth_service
       data_categories:
-        - session
+        - dpx:SessionToken
   - id: redmine-ldap-bind-password
     layer: data_flows
     subject:
@@ -423,7 +423,7 @@ annotations:
       source_entity_id: redmine::redmine-ldap-auth-provider
       target_entity_id: redmine::redmine-ldap-auth-provider
       proposed_data_categories:
-        - password
+        - pd:Password
     flow_canonical:
       identity_key: flow:third_party:auth_provider->third_party:auth_provider
       disposition_candidate: intra_component_lineage
@@ -441,7 +441,7 @@ annotations:
           component_subtype: auth_provider
           vendor: ldap
       data_categories:
-        - password
+        - pd:Password
   - id: redmine-ldap-login-to-dn
     layer: data_flows
     subject:
@@ -470,7 +470,7 @@ annotations:
       source_entity_id: redmine::redmine-ldap-auth-provider
       target_entity_id: redmine::redmine-ldap-auth-provider
       proposed_data_categories:
-        - password
+        - pd:Password
     flow_canonical:
       identity_key: flow:third_party:auth_provider->third_party:auth_provider
       disposition_candidate: intra_component_lineage
@@ -488,7 +488,7 @@ annotations:
           component_subtype: auth_provider
           vendor: ldap
       data_categories:
-        - password
+        - pd:Password
   - id: redmine-token-find-active-user
     layer: data_flows
     subject:
@@ -620,7 +620,7 @@ annotations:
       source_entity_id: redmine::redmine-email-address-model
       target_entity_id: redmine::redmine-email-address-model
       proposed_data_categories:
-        - email_address
+        - pd:EmailAddress
     flow_canonical:
       identity_key: flow:asset:database->asset:database
       disposition_candidate: intra_component_lineage
@@ -636,7 +636,7 @@ annotations:
           endpoint_key: database
           component_subtype: database
       data_categories:
-        - email_address
+        - pd:EmailAddress
   - id: redmine-password-check-local-hash
     layer: data_flows
     subject:
@@ -685,7 +685,7 @@ annotations:
       source_entity_id: redmine::redmine-auth-source-service
       target_entity_id: redmine::redmine-auth-source-service
       proposed_data_categories:
-        - password
+        - pd:Password
     flow_canonical:
       identity_key: flow:asset:auth_service->asset:auth_service
       disposition_candidate: intra_component_lineage
@@ -701,4 +701,4 @@ annotations:
           endpoint_key: auth_service
           component_subtype: auth_service
       data_categories:
-        - password
+        - pd:Password

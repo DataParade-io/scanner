@@ -15,7 +15,7 @@ describe("import statements", () => {
   });
 
   it("leave other code on the line alone", () => {
-    expect(ids("core/api.js", "const email = req.body.email;")).toEqual(["email"]);
-    expect(ids("core/api.js", "const email = require('../config').get('email');")).toEqual(["email"]);
+    expect(ids("core/api.js", "const email = req.body.email;")).toEqual(["pd:EmailAddress"]);
+    expect(ids("core/api.js", "const email = require('../config').get('email');")).toEqual(["pd:EmailAddress"]);
   });
 });

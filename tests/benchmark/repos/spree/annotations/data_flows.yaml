@@ -27,7 +27,7 @@ annotations:
       source_entity_id: spree::spree-order-model
       target_entity_id: spree::spree-order-model
       proposed_data_categories:
-        - email
+        - pd:EmailAddress
     flow_canonical:
       identity_key: flow:asset:database->asset:database
       disposition_candidate: intra_component_lineage
@@ -43,7 +43,7 @@ annotations:
           endpoint_key: database
           component_subtype: database
       data_categories:
-        - email
+        - pd:EmailAddress
   - id: spree-address-to-gateway
     layer: data_flows
     subject:
@@ -132,9 +132,9 @@ annotations:
       source_entity_id: spree::spree-address-model
       target_entity_id: spree::spree-address-model
       proposed_data_categories:
-        - phone_number
-        - first_name
-        - last_name
+        - pd:TelephoneNumber
+        - dpx:FirstName
+        - dpx:LastName
     flow_canonical:
       identity_key: flow:asset:database->asset:database
       disposition_candidate: intra_component_lineage
@@ -150,9 +150,9 @@ annotations:
           endpoint_key: database
           component_subtype: database
       data_categories:
-        - phone_number
-        - first_name
-        - last_name
+        - pd:TelephoneNumber
+        - dpx:FirstName
+        - dpx:LastName
   - id: spree-customer-to-gateway-customer
     layer: data_flows
     subject:
@@ -364,7 +364,7 @@ annotations:
       source_entity_id: spree::spree-payment-model
       target_entity_id: spree::spree-payment-model
       proposed_data_categories:
-        - payment_card
+        - pd:PaymentCard
     flow_canonical:
       identity_key: flow:asset:database->asset:database
       disposition_candidate: intra_component_lineage
@@ -380,7 +380,7 @@ annotations:
           endpoint_key: database
           component_subtype: database
       data_categories:
-        - payment_card
+        - pd:PaymentCard
   - id: spree-create-account-from-order
     layer: data_flows
     subject:
@@ -409,7 +409,7 @@ annotations:
       source_entity_id: spree::spree-create-user-account-service
       target_entity_id: spree::spree-create-user-account-service
       proposed_data_categories:
-        - email
+        - pd:EmailAddress
     flow_canonical:
       identity_key: flow:asset:service->asset:service
       disposition_candidate: intra_component_lineage
@@ -425,7 +425,7 @@ annotations:
           endpoint_key: service
           component_subtype: service
       data_categories:
-        - email
+        - pd:EmailAddress
   - id: spree-gateway-customer-profile-id
     layer: data_flows
     subject:
@@ -494,7 +494,7 @@ annotations:
       source_entity_id: spree::spree-payment-method-model
       target_entity_id: spree::spree-payment-method-model
       proposed_data_categories:
-        - payment_card
+        - pd:PaymentCard
     flow_canonical:
       identity_key: flow:asset:service->asset:service
       disposition_candidate: intra_component_lineage
@@ -510,7 +510,7 @@ annotations:
           endpoint_key: service
           component_subtype: service
       data_categories:
-        - payment_card
+        - pd:PaymentCard
   - id: spree-address-clone-billing
     layer: data_flows
     subject:

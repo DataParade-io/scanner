@@ -13,7 +13,7 @@ annotations:
 - id: saleor-calculate_taxes-L40
   layer: occurrences
   subject:
-    key: occurrence:phone_number
+    key: occurrence:pd:TelephoneNumber
     name: phone
   evidence:
     file_path: saleor/checkout/webhooks/calculate_taxes.py
@@ -22,7 +22,7 @@ annotations:
   expected:
     status: positive
     labels:
-    - phone_number
+    - pd:TelephoneNumber
   rationale: Selects the address phone field by name for the tax calculation webhook payload of a checkout address.
   provenance:
     proposed_by: claude-sonnet-5-5
@@ -34,7 +34,7 @@ annotations:
 - id: saleor-anonymize-L9
   layer: occurrences
   subject:
-    key: occurrence:phone_number
+    key: occurrence:pd:TelephoneNumber
     name: phone
   evidence:
     file_path: saleor/core/anonymize.py
@@ -43,7 +43,7 @@ annotations:
   expected:
     status: negative
     labels:
-    - phone_number
+    - pd:TelephoneNumber
   rationale: Boolean flag parameter selecting a longer cutoff; carries no number.
   provenance:
     proposed_by: claude-sonnet-5-5
@@ -55,7 +55,7 @@ annotations:
 - id: saleor-anonymize-L15
   layer: occurrences
   subject:
-    key: occurrence:phone_number
+    key: occurrence:pd:TelephoneNumber
     name: phone
   evidence:
     file_path: saleor/core/anonymize.py
@@ -64,7 +64,7 @@ annotations:
   expected:
     status: negative
     labels:
-    - phone_number
+    - pd:TelephoneNumber
   rationale: Reads the boolean flag to choose the obfuscation cutoff; carries no number.
   provenance:
     proposed_by: claude-sonnet-5-5
@@ -76,7 +76,7 @@ annotations:
 - id: saleor-anonymize-L27
   layer: occurrences
   subject:
-    key: occurrence:phone_number
+    key: occurrence:pd:TelephoneNumber
     name: phone
   evidence:
     file_path: saleor/core/anonymize.py
@@ -85,7 +85,7 @@ annotations:
   expected:
     status: positive
     labels:
-    - phone_number
+    - pd:TelephoneNumber
   rationale: Overwrites address.phone, the stored Address.phone column, with an obfuscated value (phone=True is the flag).
   provenance:
     proposed_by: claude-sonnet-5-5
@@ -101,7 +101,7 @@ annotations:
 - id: saleor-notifications-L243
   layer: occurrences
   subject:
-    key: occurrence:phone_number
+    key: occurrence:pd:TelephoneNumber
     name: phone
   evidence:
     file_path: saleor/order/notifications.py
@@ -110,7 +110,7 @@ annotations:
   expected:
     status: positive
     labels:
-    - phone_number
+    - pd:TelephoneNumber
   rationale: Selects the address phone field by name for the order notification address payload.
   provenance:
     proposed_by: claude-sonnet-5-5
@@ -122,7 +122,7 @@ annotations:
 - id: saleor-notifications-L252
   layer: occurrences
   subject:
-    key: occurrence:phone_number
+    key: occurrence:pd:TelephoneNumber
     name: phone
   evidence:
     file_path: saleor/order/notifications.py
@@ -131,7 +131,7 @@ annotations:
   expected:
     status: positive
     labels:
-    - phone_number
+    - pd:TelephoneNumber
   rationale: Converts the phone value of the notification address payload to a string by key.
   provenance:
     proposed_by: claude-sonnet-5-5
@@ -143,7 +143,7 @@ annotations:
 - id: saleor-order_calculate_taxes-L119
   layer: occurrences
   subject:
-    key: occurrence:phone_number
+    key: occurrence:pd:TelephoneNumber
     name: phone
   evidence:
     file_path: saleor/order/webhooks/order_calculate_taxes.py
@@ -152,7 +152,7 @@ annotations:
   expected:
     status: positive
     labels:
-    - phone_number
+    - pd:TelephoneNumber
   rationale: Selects the address phone field by name for the order tax calculation webhook payload.
   provenance:
     proposed_by: claude-sonnet-5-5
@@ -164,7 +164,7 @@ annotations:
 - id: saleor-email_common-L127
   layer: occurrences
   subject:
-    key: occurrence:phone_number
+    key: occurrence:pd:TelephoneNumber
     name: include_phone
   evidence:
     file_path: saleor/plugins/email_common.py
@@ -173,7 +173,7 @@ annotations:
   expected:
     status: negative
     labels:
-    - phone_number
+    - pd:TelephoneNumber
   rationale: Boolean flag parameter controlling whether the phone is printed; carries no number.
   provenance:
     proposed_by: claude-sonnet-5-5
@@ -185,7 +185,7 @@ annotations:
 - id: saleor-email_common-L134
   layer: occurrences
   subject:
-    key: occurrence:phone_number
+    key: occurrence:pd:TelephoneNumber
     name: phone
   evidence:
     file_path: saleor/plugins/email_common.py
@@ -194,7 +194,7 @@ annotations:
   expected:
     status: positive
     labels:
-    - phone_number
+    - pd:TelephoneNumber
   rationale: Local holding the phone read from the address dict of the email payload.
   provenance:
     proposed_by: claude-sonnet-5-5
@@ -210,7 +210,7 @@ annotations:
 - id: saleor-email_common-L135
   layer: occurrences
   subject:
-    key: occurrence:phone_number
+    key: occurrence:pd:TelephoneNumber
     name: phone
   evidence:
     file_path: saleor/plugins/email_common.py
@@ -219,7 +219,7 @@ annotations:
   expected:
     status: positive
     labels:
-    - phone_number
+    - pd:TelephoneNumber
   rationale: Tests whether the address has a phone to print (include_phone is the flag).
   provenance:
     proposed_by: claude-sonnet-5-5
@@ -235,7 +235,7 @@ annotations:
 - id: saleor-email_common-L136
   layer: occurrences
   subject:
-    key: occurrence:phone_number
+    key: occurrence:pd:TelephoneNumber
     name: phone
   evidence:
     file_path: saleor/plugins/email_common.py
@@ -244,7 +244,7 @@ annotations:
   expected:
     status: positive
     labels:
-    - phone_number
+    - pd:TelephoneNumber
   rationale: Appends the phone to the formatted address lines.
   provenance:
     proposed_by: claude-sonnet-5-5
@@ -260,7 +260,7 @@ annotations:
 - id: saleor-settings-L338
   layer: occurrences
   subject:
-    key: occurrence:phone_number
+    key: occurrence:pd:TelephoneNumber
     name: phonenumber_field
   evidence:
     file_path: saleor/settings.py
@@ -269,7 +269,7 @@ annotations:
   expected:
     status: negative
     labels:
-    - phone_number
+    - pd:TelephoneNumber
   rationale: Django app name in INSTALLED_APPS; not a phone number.
   provenance:
     proposed_by: claude-sonnet-5-5

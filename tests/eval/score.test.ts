@@ -108,8 +108,8 @@ const scoreScenarios: ScoreScenario[] = [
   {
     name: "excludes unread positives from recall denominator",
     cases: [
-      positiveCase("unread-positive", "raw-hits", "raw_hit:email", "src/missing.yml", 1, 1, [
-        "user_email",
+      positiveCase("unread-positive", "raw-hits", "raw_hit:pd:EmailAddress", "src/missing.yml", 1, 1, [
+        "pd:EmailAddress",
       ]),
     ],
     scanResults: [scanResult([], "raw-hits", ["src/other.yml"])],
@@ -124,10 +124,10 @@ const scoreScenarios: ScoreScenario[] = [
   {
     name: "counts documentedGap positives in recall denominator",
     cases: [
-      positiveCase("documented-gap", "raw-hits", "raw_hit:email", "src/app.yml", 2, 2, [
-        "user_email",
+      positiveCase("documented-gap", "raw-hits", "raw_hit:pd:EmailAddress", "src/app.yml", 2, 2, [
+        "pd:EmailAddress",
       ], {
-        expected: { status: "positive", labels: ["user_email"], documentedGap: true },
+        expected: { status: "positive", labels: ["pd:EmailAddress"], documentedGap: true },
         rationale: "known miss still measured",
       }),
     ],
@@ -145,13 +145,13 @@ const scoreScenarios: ScoreScenario[] = [
   {
     name: "matches data-items on same file with line overlap",
     cases: [
-      positiveCase("same-file-match", "data-items", "data_item:username", "src/app.yml", 3, 3, [
+      positiveCase("same-file-match", "data-items", "data_item:pd:Username", "src/app.yml", 3, 3, [
         "username",
       ]),
     ],
     scanResults: [
       scanResult(
-        [finding("data_item:username", "src/app.yml", 3, 3, ["username"])],
+        [finding("data_item:pd:Username", "src/app.yml", 3, 3, ["username"])],
         "data-items",
       ),
     ],
@@ -169,16 +169,16 @@ const scoreScenarios: ScoreScenario[] = [
   {
     name: "does not match data-items across files with the same identity",
     cases: [
-      positiveCase("cross-file-miss", "data-items", "data_item:email", "src/a.yml", 1, 1, [
+      positiveCase("cross-file-miss", "data-items", "data_item:pd:EmailAddress", "src/a.yml", 1, 1, [
         "email",
       ]),
-      positiveCase("same-file-hit", "data-items", "data_item:email", "src/b.yml", 2, 2, [
+      positiveCase("same-file-hit", "data-items", "data_item:pd:EmailAddress", "src/b.yml", 2, 2, [
         "email",
       ]),
     ],
     scanResults: [
       scanResult(
-        [finding("data_item:email", "src/a.yml", 1, 1, ["email"])],
+        [finding("data_item:pd:EmailAddress", "src/a.yml", 1, 1, ["email"])],
         "data-items",
         ["src/a.yml", "src/b.yml"],
       ),
@@ -196,12 +196,12 @@ const scoreScenarios: ScoreScenario[] = [
   {
     name: "does not pair occurrences when identity keys differ",
     cases: [
-      positiveCase("label-mismatch", "occurrences", "occurrence:email", "src/app.yml", 4, 4, [
-        "user_email",
+      positiveCase("label-mismatch", "occurrences", "occurrence:pd:EmailAddress", "src/app.yml", 4, 4, [
+        "pd:EmailAddress",
       ]),
     ],
     scanResults: [
-      scanResult([finding("occurrence:username", "src/app.yml", 4, 4, ["username"])], "occurrences"),
+      scanResult([finding("occurrence:pd:Username", "src/app.yml", 4, 4, ["username"])], "occurrences"),
     ],
     expect: {
       evaluablePositives: 1,
@@ -216,15 +216,15 @@ const scoreScenarios: ScoreScenario[] = [
   {
     name: "counts unmatched scanner findings in exhaustive files as precision false positives",
     cases: [
-      positiveCase("email-hit", "raw-hits", "raw_hit:email", "src/app.yml", 1, 1, ["user_email"], {
+      positiveCase("email-hit", "raw-hits", "raw_hit:pd:EmailAddress", "src/app.yml", 1, 1, ["pd:EmailAddress"], {
         exhaustiveScopeFiles: ["src/app.yml"],
       }),
     ],
     scanResults: [
       scanResult(
         [
-          finding("raw_hit:email", "src/app.yml", 1, 1, ["user_email"]),
-          finding("raw_hit:username", "src/app.yml", 2, 2, ["username"]),
+          finding("raw_hit:pd:EmailAddress", "src/app.yml", 1, 1, ["pd:EmailAddress"]),
+          finding("raw_hit:pd:Username", "src/app.yml", 2, 2, ["username"]),
         ],
         "raw-hits",
       ),
@@ -304,11 +304,11 @@ const scoreScenarios: ScoreScenario[] = [
   {
     name: "does not count unread negatives toward negativeCasePassRate",
     cases: [
-      negativeCase("negative-unread", "raw-hits", "raw_hit:email", "src/missing.yml", 1, 1),
+      negativeCase("negative-unread", "raw-hits", "raw_hit:pd:EmailAddress", "src/missing.yml", 1, 1),
     ],
     scanResults: [
       scanResult(
-        [finding("raw_hit:email", "src/app.yml", 1, 1, ["user_email"])],
+        [finding("raw_hit:pd:EmailAddress", "src/app.yml", 1, 1, ["pd:EmailAddress"])],
         "raw-hits",
       ),
     ],
@@ -323,8 +323,8 @@ const scoreScenarios: ScoreScenario[] = [
   {
     name: "does not confer cross-layer eligibility from another layer ledger",
     cases: [
-      positiveCase("occurrences-positive", "occurrences", "occurrence:email", "src/pii.yml", 1, 1, [
-        "user_email",
+      positiveCase("occurrences-positive", "occurrences", "occurrence:pd:EmailAddress", "src/pii.yml", 1, 1, [
+        "pd:EmailAddress",
       ]),
     ],
     scanResults: [

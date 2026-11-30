@@ -11,7 +11,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - user_identifier
+        - pd:UID
     rationale: The REST user schema id property is the unique numeric identifier for each user.
     provenance:
       proposed_by: composer-2.5-swarm
@@ -31,7 +31,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - user_identifier
+        - pd:UID
     rationale: user_login is the account's login username on the WP_User object.
     provenance:
       proposed_by: composer-2.5-swarm
@@ -51,7 +51,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - email_address
+        - pd:EmailAddress
     rationale: user_email is the email address field on the core user record.
     provenance:
       proposed_by: composer-2.5-swarm
@@ -61,10 +61,12 @@ annotations:
       reviewed_at: 2026-08-30
     candidate:
       kind: data_item
-      proposed_identity_key: data_item:email
-      proposed_concept_leaf: email_address
+      proposed_identity_key: data_item:pd:EmailAddress
+      proposed_concept_leaf: pd:EmailAddress
       proposed_ancestry:
-        - email_address
+        - pd:Tracking
+        - pd:Contact
+        - pd:EmailAddress
       candidate_confidence: high
       candidate_notes: "Tier B: expected.labels concept_leaf maps to rule_id; legacy subject.key preserved pending human acceptance."
       evidence_validation: verified
@@ -80,7 +82,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - password
+        - pd:Password
     rationale: user_pass holds the bcrypt (or legacy) password hash stored in the users table.
     provenance:
       proposed_by: composer-2.5-swarm
@@ -90,10 +92,12 @@ annotations:
       reviewed_at: 2026-08-30
     candidate:
       kind: data_item
-      proposed_identity_key: data_item:password
-      proposed_concept_leaf: password
+      proposed_identity_key: data_item:pd:Password
+      proposed_concept_leaf: pd:Password
       proposed_ancestry:
-        - password
+        - pd:Internal
+        - pd:Authenticating
+        - pd:Password
       candidate_confidence: low
       candidate_notes: "Tier D: evidence alias hint maps to rule_id; requires human acceptance."
       evidence_validation: verified
@@ -109,7 +113,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - person_name
+        - pd:Name
     rationale: display_name is the public name shown for the user account.
     provenance:
       proposed_by: composer-2.5-swarm
@@ -129,7 +133,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - first_name
+        - dpx:FirstName
     rationale: first_name is user metadata for the person's given name.
     provenance:
       proposed_by: composer-2.5-swarm
@@ -139,11 +143,13 @@ annotations:
       reviewed_at: 2026-08-30
     candidate:
       kind: data_item
-      proposed_identity_key: data_item:first_name
-      proposed_concept_leaf: first_name
+      proposed_identity_key: data_item:dpx:FirstName
+      proposed_concept_leaf: dpx:FirstName
       proposed_ancestry:
-        - person_name
-        - first_name
+        - pd:External
+        - pd:Identifying
+        - pd:Name
+        - dpx:FirstName
       candidate_confidence: high
       candidate_notes: "Tier A: suffix maps to closed concept map; legacy subject.key preserved pending human acceptance."
       evidence_validation: verified
@@ -159,7 +165,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - last_name
+        - dpx:LastName
     rationale: last_name is user metadata for the person's family name.
     provenance:
       proposed_by: composer-2.5-swarm
@@ -169,11 +175,13 @@ annotations:
       reviewed_at: 2026-08-30
     candidate:
       kind: data_item
-      proposed_identity_key: data_item:last_name
-      proposed_concept_leaf: last_name
+      proposed_identity_key: data_item:dpx:LastName
+      proposed_concept_leaf: dpx:LastName
       proposed_ancestry:
-        - person_name
-        - last_name
+        - pd:External
+        - pd:Identifying
+        - pd:Name
+        - dpx:LastName
       candidate_confidence: high
       candidate_notes: "Tier A: suffix maps to closed concept map; legacy subject.key preserved pending human acceptance."
       evidence_validation: verified
@@ -246,7 +254,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - email_address
+        - pd:EmailAddress
     rationale: The REST schema email property is required, typed string, and format email for user creation.
     provenance:
       proposed_by: composer-2.5-swarm
@@ -256,10 +264,12 @@ annotations:
       reviewed_at: 2026-08-30
     candidate:
       kind: data_item
-      proposed_identity_key: data_item:email
-      proposed_concept_leaf: email_address
+      proposed_identity_key: data_item:pd:EmailAddress
+      proposed_concept_leaf: pd:EmailAddress
       proposed_ancestry:
-        - email_address
+        - pd:Tracking
+        - pd:Contact
+        - pd:EmailAddress
       candidate_confidence: high
       candidate_notes: "Tier A: suffix maps to closed concept map; legacy subject.key preserved pending human acceptance."
       evidence_validation: verified
@@ -275,7 +285,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - password
+        - pd:Password
     rationale: wp_insert_user documents user_pass as plaintext for new users before hashing; role as credential_secret vs verifier depends on call path.
     provenance:
       proposed_by: composer-2.5-swarm
@@ -285,10 +295,12 @@ annotations:
       reviewed_at: 2026-08-30
     candidate:
       kind: data_item
-      proposed_identity_key: data_item:password
-      proposed_concept_leaf: password
+      proposed_identity_key: data_item:pd:Password
+      proposed_concept_leaf: pd:Password
       proposed_ancestry:
-        - password
+        - pd:Internal
+        - pd:Authenticating
+        - pd:Password
       candidate_confidence: low
       candidate_notes: "Tier D: evidence alias hint maps to rule_id; requires human acceptance."
       evidence_validation: verified
@@ -323,7 +335,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - user_identifier
+        - pd:UID
     rationale: WP_User::$ID is the numeric user primary key.
     provenance:
       proposed_by: grok-4.6-data-item-fill
@@ -343,7 +355,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - person_name
+        - pd:Name
     rationale: nickname is a display alias on the WP_User profile.
     provenance:
       proposed_by: grok-4.6-data-item-fill
@@ -363,7 +375,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - user_identifier
+        - pd:UID
     rationale: user_nicename is the URL-safe account slug for the user.
     provenance:
       proposed_by: grok-4.6-data-item-fill
@@ -383,7 +395,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - person_name
+        - pd:Name
     rationale: comment_author is the public name of the commenter.
     provenance:
       proposed_by: grok-4.6-data-item-fill
@@ -403,7 +415,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - email_address
+        - pd:EmailAddress
     rationale: comment_author_email is the commenter's email address.
     provenance:
       proposed_by: grok-4.6-data-item-fill
@@ -413,10 +425,12 @@ annotations:
       reviewed_at: 2026-08-30
     candidate:
       kind: data_item
-      proposed_identity_key: data_item:email
-      proposed_concept_leaf: email_address
+      proposed_identity_key: data_item:pd:EmailAddress
+      proposed_concept_leaf: pd:EmailAddress
       proposed_ancestry:
-        - email_address
+        - pd:Tracking
+        - pd:Contact
+        - pd:EmailAddress
       candidate_confidence: high
       candidate_notes: "Tier B: expected.labels concept_leaf maps to rule_id; legacy subject.key preserved pending human acceptance."
       evidence_validation: verified
@@ -432,7 +446,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - password_verifier
+        - dpx:PasswordVerifier
     rationale: The stored application password field is a one-way hash, not plaintext.
     provenance:
       proposed_by: grok-4.6-data-item-fill
@@ -452,7 +466,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - user_identifier
+        - pd:UID
     rationale: comment_author_IP stores the commenter's client IP on the comment object.
     provenance:
       proposed_by: grok-4.6-data-item-fill2
@@ -472,7 +486,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - username
+        - pd:Username
     rationale: REST user schema username is the account login name.
     provenance:
       proposed_by: grok-4.6-data-item-fill2
@@ -482,11 +496,12 @@ annotations:
       reviewed_at: 2026-08-30
     candidate:
       kind: data_item
-      proposed_identity_key: data_item:username
-      proposed_concept_leaf: username
+      proposed_identity_key: data_item:pd:Username
+      proposed_concept_leaf: pd:Username
       proposed_ancestry:
-        - user_identifier
-        - username
+        - pd:External
+        - pd:Identifying
+        - pd:Username
       candidate_confidence: high
       candidate_notes: "Tier A: suffix maps to closed concept map; legacy subject.key preserved pending human acceptance."
       evidence_validation: verified
@@ -502,7 +517,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - password
+        - pd:Password
     rationale: REST user schema password is the submitted plaintext password (never returned).
     provenance:
       proposed_by: grok-4.6-data-item-fill2
@@ -512,10 +527,12 @@ annotations:
       reviewed_at: 2026-08-30
     candidate:
       kind: data_item
-      proposed_identity_key: data_item:password
-      proposed_concept_leaf: password
+      proposed_identity_key: data_item:pd:Password
+      proposed_concept_leaf: pd:Password
       proposed_ancestry:
-        - password
+        - pd:Internal
+        - pd:Authenticating
+        - pd:Password
       candidate_confidence: high
       candidate_notes: "Tier A: suffix maps to closed concept map; legacy subject.key preserved pending human acceptance."
       evidence_validation: verified
@@ -531,7 +548,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - email_address
+        - pd:EmailAddress
     rationale: prepare_item_for_database copies request email onto user_email.
     provenance:
       proposed_by: grok-4.6-data-item-fill2
@@ -541,10 +558,12 @@ annotations:
       reviewed_at: 2026-08-30
     candidate:
       kind: data_item
-      proposed_identity_key: data_item:email
-      proposed_concept_leaf: email_address
+      proposed_identity_key: data_item:pd:EmailAddress
+      proposed_concept_leaf: pd:EmailAddress
       proposed_ancestry:
-        - email_address
+        - pd:Tracking
+        - pd:Contact
+        - pd:EmailAddress
       candidate_confidence: high
       candidate_notes: "Tier B: expected.labels concept_leaf maps to rule_id; legacy subject.key preserved pending human acceptance."
       evidence_validation: verified
@@ -560,7 +579,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - email_address
+        - pd:EmailAddress
     rationale: Comment REST schema author_email is the commenter's mailbox.
     provenance:
       proposed_by: grok-4.6-data-item-fill2
@@ -570,10 +589,12 @@ annotations:
       reviewed_at: 2026-08-30
     candidate:
       kind: data_item
-      proposed_identity_key: data_item:email
-      proposed_concept_leaf: email_address
+      proposed_identity_key: data_item:pd:EmailAddress
+      proposed_concept_leaf: pd:EmailAddress
       proposed_ancestry:
-        - email_address
+        - pd:Tracking
+        - pd:Contact
+        - pd:EmailAddress
       candidate_confidence: high
       candidate_notes: "Tier B: expected.labels concept_leaf maps to rule_id; legacy subject.key preserved pending human acceptance."
       evidence_validation: verified
@@ -589,7 +610,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - user_identifier
+        - pd:UID
     rationale: Comment REST schema author_ip is the commenter's IP address.
     provenance:
       proposed_by: grok-4.6-data-item-fill2
@@ -609,7 +630,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - person_name
+        - pd:Name
     rationale: Comment REST schema author_name is the commenter's display name.
     provenance:
       proposed_by: grok-4.6-data-item-fill2
@@ -629,7 +650,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - credential_secret
+        - pd:SecretText
     rationale: wp_generate_password produces the plaintext application password before hashing.
     provenance:
       proposed_by: grok-4.6-data-item-fill2
@@ -649,7 +670,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - user_identifier
+        - pd:UID
     rationale: uuid uniquely identifies a stored application-password credential.
     provenance:
       proposed_by: grok-4.6-data-item-fill2

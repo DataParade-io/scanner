@@ -26,7 +26,7 @@ export const FLOW_ADJUDICATION_SLICE2_TASK = "KDATAP-a7c36b";
 
 const CATEGORY_PATTERN_TO_RULE: Array<{ ruleId: string; patterns: RegExp[] }> = [
   {
-    ruleId: "password",
+    ruleId: "pd:Password",
     patterns: [
       /\bpassword\b/i,
       /\bpasswd\b/i,
@@ -38,15 +38,15 @@ const CATEGORY_PATTERN_TO_RULE: Array<{ ruleId: string; patterns: RegExp[] }> = 
       /password_hash/i,
     ],
   },
-  { ruleId: "email", patterns: [] },
-  { ruleId: "phone_number", patterns: [/\bphone\b/i] },
-  { ruleId: "address", patterns: [] },
-  { ruleId: "ssn", patterns: [/\bssn\b/i, /social_security/i] },
-  { ruleId: "username", patterns: [/\busername\b/i] },
-  { ruleId: "first_name", patterns: [/\bfirst_name\b/i, /\bfirstname\b/i] },
-  { ruleId: "last_name", patterns: [/\blast_name\b/i, /\blastname\b/i] },
-  { ruleId: "full_name", patterns: [/\bfull_name\b/i, /\bfullname\b/i] },
-  { ruleId: "account_number", patterns: [/\baccount_number\b/i] },
+  { ruleId: "pd:EmailAddress", patterns: [] },
+  { ruleId: "pd:TelephoneNumber", patterns: [/\bphone\b/i] },
+  { ruleId: "pd:PhysicalAddress", patterns: [] },
+  { ruleId: "dpx:SocialSecurityNumber", patterns: [/\bssn\b/i, /social_security/i] },
+  { ruleId: "pd:Username", patterns: [/\busername\b/i] },
+  { ruleId: "dpx:FirstName", patterns: [/\bfirst_name\b/i, /\bfirstname\b/i] },
+  { ruleId: "dpx:LastName", patterns: [/\blast_name\b/i, /\blastname\b/i] },
+  { ruleId: "dpx:FullName", patterns: [/\bfull_name\b/i, /\bfullname\b/i] },
+  { ruleId: "pd:FinancialAccountNumber", patterns: [/\baccount_number\b/i] },
 ];
 
 const UNMAPPABLE_CATEGORY_PATTERNS: RegExp[] = [
@@ -118,10 +118,10 @@ function matchesPostalAddress(text: string): boolean {
 }
 
 function ruleIdMatchesSpan(ruleId: string, text: string, patterns: RegExp[]): boolean {
-  if (ruleId === "email") {
+  if (ruleId === "pd:EmailAddress") {
     return matchesEmailCategory(text);
   }
-  if (ruleId === "address") {
+  if (ruleId === "pd:PhysicalAddress") {
     return matchesPostalAddress(text);
   }
   return patterns.some((pattern) => pattern.test(text));

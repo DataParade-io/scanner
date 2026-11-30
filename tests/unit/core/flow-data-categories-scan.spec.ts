@@ -12,7 +12,7 @@ describe("scan: flows between components carry data categories", () => {
     const categoriesTo = (target: string) =>
       result.scanResult.dataFlows.find((f) => name.get(f.targetComponentId) === target)?.dataCategories;
 
-    expect(categoriesTo("Stripe")).toEqual(["address", "email_address", "phone_number"]);
-    expect(categoriesTo("Sendgrid")).toEqual(["email_address", "first_name"]);
+    expect(categoriesTo("Stripe")).toEqual(["pd:EmailAddress", "pd:PhysicalAddress", "pd:TelephoneNumber"]);
+    expect(categoriesTo("Sendgrid")).toEqual(["dpx:FirstName", "pd:EmailAddress"]);
   });
 });

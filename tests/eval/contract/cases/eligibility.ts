@@ -12,7 +12,7 @@ function eligibilityScenario(
   return {
     name: `eligibility reason ${reason} ${readable ? "is readable" : "excludes case from recall"}`,
     cases: [
-      positiveCase(id, "occurrences", "occurrence:email", EVIDENCE_PATH, 1, 1, ["user_email"]),
+      positiveCase(id, "occurrences", "occurrence:pd:EmailAddress", EVIDENCE_PATH, 1, 1, ["pd:EmailAddress"]),
     ],
     scanResults: [
       scanResult([], "occurrences", [{ path: EVIDENCE_PATH, reason }]),

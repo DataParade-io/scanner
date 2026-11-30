@@ -11,7 +11,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - user_identifier
+        - pd:UID
     rationale: Primary key of the user model
     provenance:
       proposed_by: corpus-curation-agent
@@ -29,7 +29,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - first_name
+        - dpx:FirstName
     rationale: User first-name model property
     provenance:
       proposed_by: corpus-curation-agent
@@ -37,11 +37,13 @@ annotations:
       review_state: accepted
     candidate:
       kind: data_item
-      proposed_identity_key: data_item:first_name
-      proposed_concept_leaf: first_name
+      proposed_identity_key: data_item:dpx:FirstName
+      proposed_concept_leaf: dpx:FirstName
       proposed_ancestry:
-        - person_name
-        - first_name
+        - pd:External
+        - pd:Identifying
+        - pd:Name
+        - dpx:FirstName
       candidate_confidence: high
       candidate_notes: "Tier A: suffix maps to closed concept map; legacy subject.key preserved pending human acceptance."
       evidence_validation: verified
@@ -57,7 +59,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - last_name
+        - dpx:LastName
     rationale: User last-name model property
     provenance:
       proposed_by: corpus-curation-agent
@@ -65,11 +67,13 @@ annotations:
       review_state: accepted
     candidate:
       kind: data_item
-      proposed_identity_key: data_item:last_name
-      proposed_concept_leaf: last_name
+      proposed_identity_key: data_item:dpx:LastName
+      proposed_concept_leaf: dpx:LastName
       proposed_ancestry:
-        - person_name
-        - last_name
+        - pd:External
+        - pd:Identifying
+        - pd:Name
+        - dpx:LastName
       candidate_confidence: high
       candidate_notes: "Tier A: suffix maps to closed concept map; legacy subject.key preserved pending human acceptance."
       evidence_validation: verified
@@ -85,7 +89,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - email_address
+        - pd:EmailAddress
     rationale: User email model property
     provenance:
       proposed_by: corpus-curation-agent
@@ -93,10 +97,12 @@ annotations:
       review_state: accepted
     candidate:
       kind: data_item
-      proposed_identity_key: data_item:email
-      proposed_concept_leaf: email_address
+      proposed_identity_key: data_item:pd:EmailAddress
+      proposed_concept_leaf: pd:EmailAddress
       proposed_ancestry:
-        - email_address
+        - pd:Tracking
+        - pd:Contact
+        - pd:EmailAddress
       candidate_confidence: high
       candidate_notes: "Tier A: suffix maps to closed concept map; legacy subject.key preserved pending human acceptance."
       evidence_validation: verified
@@ -146,7 +152,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - user_identifier
+        - pd:UID
     rationale: Primary key of the customer record
     provenance:
       proposed_by: corpus-curation-agent
@@ -181,7 +187,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - first_name
+        - dpx:FirstName
     rationale: Customer first-name model property
     provenance:
       proposed_by: corpus-curation-agent
@@ -189,11 +195,13 @@ annotations:
       review_state: accepted
     candidate:
       kind: data_item
-      proposed_identity_key: data_item:first_name
-      proposed_concept_leaf: first_name
+      proposed_identity_key: data_item:dpx:FirstName
+      proposed_concept_leaf: dpx:FirstName
       proposed_ancestry:
-        - person_name
-        - first_name
+        - pd:External
+        - pd:Identifying
+        - pd:Name
+        - dpx:FirstName
       candidate_confidence: high
       candidate_notes: "Tier A: suffix maps to closed concept map; legacy subject.key preserved pending human acceptance."
       evidence_validation: verified
@@ -209,7 +217,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - last_name
+        - dpx:LastName
     rationale: Customer last-name model property
     provenance:
       proposed_by: corpus-curation-agent
@@ -217,11 +225,13 @@ annotations:
       review_state: accepted
     candidate:
       kind: data_item
-      proposed_identity_key: data_item:last_name
-      proposed_concept_leaf: last_name
+      proposed_identity_key: data_item:dpx:LastName
+      proposed_concept_leaf: dpx:LastName
       proposed_ancestry:
-        - person_name
-        - last_name
+        - pd:External
+        - pd:Identifying
+        - pd:Name
+        - dpx:LastName
       candidate_confidence: high
       candidate_notes: "Tier A: suffix maps to closed concept map; legacy subject.key preserved pending human acceptance."
       evidence_validation: verified
@@ -237,7 +247,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - email_address
+        - pd:EmailAddress
     rationale: Customer email model property
     provenance:
       proposed_by: corpus-curation-agent
@@ -245,10 +255,12 @@ annotations:
       review_state: accepted
     candidate:
       kind: data_item
-      proposed_identity_key: data_item:email
-      proposed_concept_leaf: email_address
+      proposed_identity_key: data_item:pd:EmailAddress
+      proposed_concept_leaf: pd:EmailAddress
       proposed_ancestry:
-        - email_address
+        - pd:Tracking
+        - pd:Contact
+        - pd:EmailAddress
       candidate_confidence: high
       candidate_notes: "Tier A: suffix maps to closed concept map; legacy subject.key preserved pending human acceptance."
       evidence_validation: verified
@@ -264,7 +276,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - phone_number
+        - pd:TelephoneNumber
     rationale: Customer phone model property
     provenance:
       proposed_by: corpus-curation-agent
@@ -272,10 +284,12 @@ annotations:
       review_state: accepted
     candidate:
       kind: data_item
-      proposed_identity_key: data_item:phone_number
-      proposed_concept_leaf: phone_number
+      proposed_identity_key: data_item:pd:TelephoneNumber
+      proposed_concept_leaf: pd:TelephoneNumber
       proposed_ancestry:
-        - phone_number
+        - pd:Tracking
+        - pd:Contact
+        - pd:TelephoneNumber
       candidate_confidence: high
       candidate_notes: "Tier B: expected.labels concept_leaf maps to rule_id; legacy subject.key preserved pending human acceptance."
       evidence_validation: verified
@@ -359,7 +373,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - email_address
+        - pd:EmailAddress
     rationale: Invitation target email address
     provenance:
       proposed_by: corpus-curation-agent
@@ -367,10 +381,12 @@ annotations:
       review_state: accepted
     candidate:
       kind: data_item
-      proposed_identity_key: data_item:email
-      proposed_concept_leaf: email_address
+      proposed_identity_key: data_item:pd:EmailAddress
+      proposed_concept_leaf: pd:EmailAddress
       proposed_ancestry:
-        - email_address
+        - pd:Tracking
+        - pd:Contact
+        - pd:EmailAddress
       candidate_confidence: high
       candidate_notes: "Tier A: suffix maps to closed concept map; legacy subject.key preserved pending human acceptance."
       evidence_validation: verified

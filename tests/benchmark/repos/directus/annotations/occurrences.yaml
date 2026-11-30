@@ -2,7 +2,7 @@ annotations:
   - id: directus-email-signal
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: email
     evidence:
       file_path: api/src/types/auth.ts
@@ -11,7 +11,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - email_address
+        - pd:EmailAddress
     rationale: User.email is the login identifier validated by Joi and queried case-insensitively during local authentication.
     provenance:
       proposed_by: composer-2.5-swarm
@@ -22,7 +22,7 @@ annotations:
   - id: directus-password-signal
     layer: occurrences
     subject:
-      key: occurrence:password
+      key: occurrence:pd:Password
       name: password
     evidence:
       file_path: api/src/types/auth.ts
@@ -31,7 +31,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - password_verifier
+        - dpx:PasswordVerifier
     rationale: User.password stores the argon2 password hash verified by LocalAuthDriver.verify during login.
     provenance:
       proposed_by: composer-2.5-swarm
@@ -42,7 +42,7 @@ annotations:
   - id: directus-external-identifier-signal
     layer: occurrences
     subject:
-      key: occurrence:user_identifier
+      key: occurrence:pd:UID
       name: external_identifier
     evidence:
       file_path: api/src/types/auth.ts
@@ -51,7 +51,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - user_identifier
+        - pd:UID
         - legacy-key:pii:user_identifier
     rationale: external_identifier links a Directus user to an external SSO identity provider subject.
     provenance:
@@ -63,7 +63,7 @@ annotations:
   - id: directus-provider-not-pii
     layer: occurrences
     subject:
-      key: occurrence:user_identifier
+      key: occurrence:pd:UID
       name: provider
     evidence:
       file_path: api/src/types/auth.ts
@@ -83,7 +83,7 @@ annotations:
   - id: directus-user-id-pii-signal
     layer: occurrences
     subject:
-      key: occurrence:user_identifier
+      key: occurrence:pd:UID
       name: id
     evidence:
       file_path: api/src/types/auth.ts
@@ -92,7 +92,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - user_identifier
+        - pd:UID
         - legacy-key:pii:user_identifier
     rationale: User.id is the primary key returned from directus_users and embedded in JWT claims.
     provenance:
@@ -104,7 +104,7 @@ annotations:
   - id: directus-user-first-name-pii-signal
     layer: occurrences
     subject:
-      key: occurrence:person_name
+      key: occurrence:pd:Name
       name: first_name
     evidence:
       file_path: api/src/types/auth.ts
@@ -113,7 +113,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - person_name
+        - pd:Name
         - legacy-key:pii:person_name
     rationale: first_name is a persisted given name on the Directus user record.
     provenance:
@@ -125,7 +125,7 @@ annotations:
   - id: directus-user-last-name-pii-signal
     layer: occurrences
     subject:
-      key: occurrence:person_name
+      key: occurrence:pd:Name
       name: last_name
     evidence:
       file_path: api/src/types/auth.ts
@@ -134,7 +134,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - person_name
+        - pd:Name
         - legacy-key:pii:person_name
     rationale: last_name is a persisted family name on the Directus user record.
     provenance:
@@ -146,7 +146,7 @@ annotations:
   - id: directus-session-token-pii-signal
     layer: occurrences
     subject:
-      key: occurrence:credential_secret
+      key: occurrence:pd:SecretText
       name: token
     evidence:
       file_path: api/src/services/authentication.ts
@@ -155,7 +155,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - credential_secret
+        - pd:SecretText
         - legacy-key:pii:credential_secret
     rationale: The refresh token inserted into directus_sessions is a credential used to obtain new access tokens, not the access token itself.
     provenance:
@@ -167,7 +167,7 @@ annotations:
   - id: directus-access-token-jwt-pii-signal
     layer: occurrences
     subject:
-      key: occurrence:access_token
+      key: occurrence:dpx:AccessToken
       name: accessToken
     evidence:
       file_path: api/src/services/authentication.ts
@@ -176,7 +176,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - access_token
+        - dpx:AccessToken
         - legacy-key:pii:access_token
     rationale: jwt.sign produces the short-lived access token returned to clients after login.
     provenance:
@@ -188,7 +188,7 @@ annotations:
   - id: directus-session-token-type-pii-signal
     layer: occurrences
     subject:
-      key: occurrence:access_token
+      key: occurrence:dpx:AccessToken
       name: token
     evidence:
       file_path: api/src/types/auth.ts
@@ -197,7 +197,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - access_token
+        - dpx:AccessToken
         - legacy-key:pii:access_token
     rationale: Session.token is the session cookie/token string.
     provenance:
@@ -209,7 +209,7 @@ annotations:
   - id: directus-share-password-pii-signal
     layer: occurrences
     subject:
-      key: occurrence:credential_secret
+      key: occurrence:pd:SecretText
       name: share_password
     evidence:
       file_path: api/src/types/auth.ts
@@ -218,7 +218,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - credential_secret
+        - pd:SecretText
         - legacy-key:pii:credential_secret
     rationale: ShareData.share_password is an optional password protecting a share link.
     provenance:
@@ -230,7 +230,7 @@ annotations:
   - id: directus-local-L21
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: email
     evidence:
       file_path: api/src/auth/drivers/local.ts
@@ -239,7 +239,7 @@ annotations:
     expected:
       status: positive
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Checks if the payload contains an email address for login authentication.
     provenance:
       proposed_by: claude-haiku-4-5-20251001
@@ -256,7 +256,7 @@ annotations:
   - id: directus-local-L28
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: email
     evidence:
       file_path: api/src/auth/drivers/local.ts
@@ -265,7 +265,7 @@ annotations:
     expected:
       status: positive
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Passes the lower-cased payload address into the user lookup.
     provenance:
       proposed_by: claude-haiku-4-5-20251001
@@ -282,7 +282,7 @@ annotations:
   - id: directus-local-L57
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: email
     evidence:
       file_path: api/src/auth/drivers/local.ts
@@ -291,7 +291,7 @@ annotations:
     expected:
       status: positive
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Schema validation rule requiring a valid email address for login.
     provenance:
       proposed_by: claude-haiku-4-5-20251001
@@ -308,7 +308,7 @@ annotations:
   - id: directus-saml-L57
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: emailKey
     evidence:
       file_path: api/src/auth/drivers/saml.ts
@@ -317,7 +317,7 @@ annotations:
     expected:
       status: negative
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Configuration key name specifying which SAML attribute holds the email address, not an address itself.
     provenance:
       proposed_by: claude-haiku-4-5-20251001
@@ -329,7 +329,7 @@ annotations:
   - id: directus-saml-L59
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: email
     evidence:
       file_path: api/src/auth/drivers/saml.ts
@@ -338,7 +338,7 @@ annotations:
     expected:
       status: positive
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Reads email address from SAML payload using the configured email attribute key.
     provenance:
       proposed_by: claude-haiku-4-5-20251001
@@ -355,7 +355,7 @@ annotations:
   - id: directus-saml-L83
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: email
     evidence:
       file_path: api/src/auth/drivers/saml.ts
@@ -364,7 +364,7 @@ annotations:
     expected:
       status: positive
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Sets the user's email address in the payload for new user creation from SAML attributes.
     provenance:
       proposed_by: claude-haiku-4-5-20251001
@@ -381,7 +381,7 @@ annotations:
   - id: directus-auth-L199
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: email
     evidence:
       file_path: api/src/controllers/auth.ts
@@ -390,7 +390,7 @@ annotations:
     expected:
       status: positive
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Validates that the password reset request contains an email address string.
     provenance:
       proposed_by: claude-haiku-4-5-20251001
@@ -407,7 +407,7 @@ annotations:
   - id: directus-auth-L200
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: email
     evidence:
       file_path: api/src/controllers/auth.ts
@@ -416,7 +416,7 @@ annotations:
     expected:
       status: negative
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Error message prose stating that email field is required; not reading or writing an address.
     provenance:
       proposed_by: claude-haiku-4-5-20251001
@@ -428,7 +428,7 @@ annotations:
   - id: directus-auth-L214
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: email
     evidence:
       file_path: api/src/controllers/auth.ts
@@ -437,7 +437,7 @@ annotations:
     expected:
       status: positive
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Passes the email address from request body to the password reset service.
     provenance:
       proposed_by: claude-haiku-4-5-20251001
@@ -454,7 +454,7 @@ annotations:
   - id: directus-auth-L220
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: email
     evidence:
       file_path: api/src/controllers/auth.ts
@@ -463,7 +463,7 @@ annotations:
     expected:
       status: negative
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Log message mentioning email in error context; not reading or writing an address value.
     provenance:
       proposed_by: claude-haiku-4-5-20251001
@@ -475,7 +475,7 @@ annotations:
   - id: directus-users-L286
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: email
     evidence:
       file_path: api/src/controllers/users.ts
@@ -484,7 +484,7 @@ annotations:
     expected:
       status: positive
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Schema validation requiring email address as a string or array of email addresses for user invite.
     provenance:
       proposed_by: claude-haiku-4-5-20251001
@@ -501,7 +501,7 @@ annotations:
   - id: directus-users-L303
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: email
     evidence:
       file_path: api/src/controllers/users.ts
@@ -510,7 +510,7 @@ annotations:
     expected:
       status: positive
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Passes email address from request body to the user invitation service.
     provenance:
       proposed_by: claude-haiku-4-5-20251001
@@ -527,7 +527,7 @@ annotations:
   - id: directus-users-L458
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: email
     evidence:
       file_path: api/src/controllers/users.ts
@@ -536,7 +536,7 @@ annotations:
     expected:
       status: positive
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Schema validation requiring a valid email address for user registration endpoint.
     provenance:
       proposed_by: claude-haiku-4-5-20251001
@@ -553,7 +553,7 @@ annotations:
   - id: directus-users-L483
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: verify-email
     evidence:
       file_path: api/src/controllers/users.ts
@@ -562,7 +562,7 @@ annotations:
     expected:
       status: negative
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: URL path for email verification endpoint; not reading or writing an address value.
     provenance:
       proposed_by: claude-haiku-4-5-20251001
@@ -574,7 +574,7 @@ annotations:
   - id: directus-add-auth-provider-L8
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: email
     evidence:
       file_path: api/src/database/migrations/20210903A-add-auth-provider.ts
@@ -583,7 +583,7 @@ annotations:
     expected:
       status: positive
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Drops unique constraint on the email column in the users table.
     provenance:
       proposed_by: claude-haiku-4-5-20251001
@@ -596,7 +596,7 @@ annotations:
   - id: directus-add-auth-provider-L16
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: email
     evidence:
       file_path: api/src/database/migrations/20210903A-add-auth-provider.ts
@@ -605,7 +605,7 @@ annotations:
     expected:
       status: positive
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Changes the type of the email column to make it nullable.
     provenance:
       proposed_by: claude-haiku-4-5-20251001
@@ -618,7 +618,7 @@ annotations:
   - id: directus-add-auth-provider-L22
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: email
     evidence:
       file_path: api/src/database/migrations/20210903A-add-auth-provider.ts
@@ -627,7 +627,7 @@ annotations:
     expected:
       status: positive
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Recreates the unique constraint on the email column after schema changes.
     provenance:
       proposed_by: claude-haiku-4-5-20251001
@@ -640,7 +640,7 @@ annotations:
   - id: directus-add-auth-provider-L38
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: email
     evidence:
       file_path: api/src/database/migrations/20210903A-add-auth-provider.ts
@@ -649,7 +649,7 @@ annotations:
     expected:
       status: positive
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Reverts email column type back to non-nullable in the down migration.
     provenance:
       proposed_by: claude-haiku-4-5-20251001
@@ -662,7 +662,7 @@ annotations:
   - id: directus-public-registration-L6
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: public_registration_verify_email
     evidence:
       file_path: api/src/database/migrations/20240422A-public-registration.ts
@@ -671,7 +671,7 @@ annotations:
     expected:
       status: negative
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Boolean flag setting whether email verification is required for public registration; not an address.
     provenance:
       proposed_by: claude-haiku-4-5-20251001
@@ -683,7 +683,7 @@ annotations:
   - id: directus-public-registration-L9
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: public_registration_email_filter
     evidence:
       file_path: api/src/database/migrations/20240422A-public-registration.ts
@@ -692,7 +692,7 @@ annotations:
     expected:
       status: negative
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: JSON column for email filtering rules; holds configuration, not email addresses.
     provenance:
       proposed_by: claude-haiku-4-5-20251001
@@ -704,7 +704,7 @@ annotations:
   - id: directus-public-registration-L17
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: public_registration_verify_email
     evidence:
       file_path: api/src/database/migrations/20240422A-public-registration.ts
@@ -713,7 +713,7 @@ annotations:
     expected:
       status: negative
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Dropping the email verification flag column; configuration setting, not address data.
     provenance:
       proposed_by: claude-haiku-4-5-20251001
@@ -725,7 +725,7 @@ annotations:
   - id: directus-public-registration-L19
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: public_registration_email_filter
     evidence:
       file_path: api/src/database/migrations/20240422A-public-registration.ts
@@ -734,7 +734,7 @@ annotations:
     expected:
       status: negative
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Dropping the email filter configuration column in down migration.
     provenance:
       proposed_by: claude-haiku-4-5-20251001
@@ -746,7 +746,7 @@ annotations:
   - id: directus-sso-enabled-L53
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: email
     evidence:
       file_path: api/src/license/entitlements/lib/sso-enabled.ts
@@ -755,7 +755,7 @@ annotations:
     expected:
       status: positive
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Type annotation declaring a payload field to hold email address for SSO admin resolution.
     provenance:
       proposed_by: claude-haiku-4-5-20251001
@@ -772,7 +772,7 @@ annotations:
   - id: directus-sso-enabled-L57
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: email
     evidence:
       file_path: api/src/license/entitlements/lib/sso-enabled.ts
@@ -781,7 +781,7 @@ annotations:
     expected:
       status: positive
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Checks if admin email is present and non-empty before assigning it.
     provenance:
       proposed_by: claude-haiku-4-5-20251001
@@ -798,7 +798,7 @@ annotations:
   - id: directus-sso-enabled-L58
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: email
     evidence:
       file_path: api/src/license/entitlements/lib/sso-enabled.ts
@@ -807,7 +807,7 @@ annotations:
     expected:
       status: positive
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Reads the admin address from the resolution to copy into the payload.
     provenance:
       proposed_by: claude-haiku-4-5-20251001
@@ -824,7 +824,7 @@ annotations:
   - id: directus-mailer-L18
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: EMAIL_TRANSPORT
     evidence:
       file_path: api/src/mailer.ts
@@ -833,7 +833,7 @@ annotations:
     expected:
       status: negative
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Environment variable name for email transport configuration; not an address.
     provenance:
       proposed_by: claude-haiku-4-5-20251001
@@ -845,7 +845,7 @@ annotations:
   - id: directus-mailer-L23
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: EMAIL_SENDMAIL_NEW_LINE
     evidence:
       file_path: api/src/mailer.ts
@@ -854,7 +854,7 @@ annotations:
     expected:
       status: negative
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Sendmail transport configuration for line ending; not an address.
     provenance:
       proposed_by: claude-haiku-4-5-20251001
@@ -866,7 +866,7 @@ annotations:
   - id: directus-mailer-L24
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: EMAIL_SENDMAIL_PATH
     evidence:
       file_path: api/src/mailer.ts
@@ -875,7 +875,7 @@ annotations:
     expected:
       status: negative
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Sendmail executable path configuration; not an address.
     provenance:
       proposed_by: claude-haiku-4-5-20251001
@@ -887,7 +887,7 @@ annotations:
   - id: directus-mailer-L27
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: SendEmailCommand
     evidence:
       file_path: api/src/mailer.ts
@@ -896,7 +896,7 @@ annotations:
     expected:
       status: negative
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Import of AWS SES email sending command module; not an address.
     provenance:
       proposed_by: claude-haiku-4-5-20251001
@@ -908,7 +908,7 @@ annotations:
   - id: directus-mailer-L29
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: EMAIL_SES_
     evidence:
       file_path: api/src/mailer.ts
@@ -917,7 +917,7 @@ annotations:
     expected:
       status: negative
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Prefix for SES email service configuration environment variables; not an address.
     provenance:
       proposed_by: claude-haiku-4-5-20251001
@@ -929,7 +929,7 @@ annotations:
   - id: directus-mailer-L34
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: SendEmailCommand
     evidence:
       file_path: api/src/mailer.ts
@@ -938,7 +938,7 @@ annotations:
     expected:
       status: negative
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Transport configuration for AWS SES email sending; not an address.
     provenance:
       proposed_by: claude-haiku-4-5-20251001
@@ -950,7 +950,7 @@ annotations:
   - id: directus-mailer-L39
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: EMAIL_SMTP_USER
     evidence:
       file_path: api/src/mailer.ts
@@ -959,7 +959,7 @@ annotations:
     expected:
       status: negative
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: SMTP username configuration check; not an email address.
     provenance:
       proposed_by: claude-haiku-4-5-20251001
@@ -971,7 +971,7 @@ annotations:
   - id: directus-mailer-L41
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: EMAIL_SMTP_USER
     evidence:
       file_path: api/src/mailer.ts
@@ -980,7 +980,7 @@ annotations:
     expected:
       status: negative
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: SMTP username configuration value; not an email address.
     provenance:
       proposed_by: claude-haiku-4-5-20251001
@@ -992,7 +992,7 @@ annotations:
   - id: directus-mailer-L42
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: EMAIL_SMTP_PASSWORD
     evidence:
       file_path: api/src/mailer.ts
@@ -1001,7 +1001,7 @@ annotations:
     expected:
       status: negative
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: SMTP password configuration value; not an email address.
     provenance:
       proposed_by: claude-haiku-4-5-20251001
@@ -1013,7 +1013,7 @@ annotations:
   - id: directus-mailer-L46
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: EMAIL_SMTP_TLS_
     evidence:
       file_path: api/src/mailer.ts
@@ -1022,7 +1022,7 @@ annotations:
     expected:
       status: negative
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Prefix for SMTP TLS configuration environment variables; not an address.
     provenance:
       proposed_by: claude-haiku-4-5-20251001
@@ -1034,7 +1034,7 @@ annotations:
   - id: directus-mailer-L49
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: EMAIL_SMTP_NAME
     evidence:
       file_path: api/src/mailer.ts
@@ -1043,7 +1043,7 @@ annotations:
     expected:
       status: negative
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: SMTP server name configuration; not an address.
     provenance:
       proposed_by: claude-haiku-4-5-20251001
@@ -1055,7 +1055,7 @@ annotations:
   - id: directus-mailer-L50
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: EMAIL_SMTP_POOL
     evidence:
       file_path: api/src/mailer.ts
@@ -1064,7 +1064,7 @@ annotations:
     expected:
       status: negative
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: SMTP connection pool configuration; not an address.
     provenance:
       proposed_by: claude-haiku-4-5-20251001
@@ -1076,7 +1076,7 @@ annotations:
   - id: directus-mailer-L51
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: EMAIL_SMTP_HOST
     evidence:
       file_path: api/src/mailer.ts
@@ -1085,7 +1085,7 @@ annotations:
     expected:
       status: negative
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: SMTP host configuration; not an address.
     provenance:
       proposed_by: claude-haiku-4-5-20251001
@@ -1097,7 +1097,7 @@ annotations:
   - id: directus-mailer-L52
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: EMAIL_SMTP_PORT
     evidence:
       file_path: api/src/mailer.ts
@@ -1106,7 +1106,7 @@ annotations:
     expected:
       status: negative
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: SMTP port configuration; not an address.
     provenance:
       proposed_by: claude-haiku-4-5-20251001
@@ -1118,7 +1118,7 @@ annotations:
   - id: directus-mailer-L53
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: EMAIL_SMTP_SECURE
     evidence:
       file_path: api/src/mailer.ts
@@ -1127,7 +1127,7 @@ annotations:
     expected:
       status: negative
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: SMTP SSL/TLS security configuration; not an address.
     provenance:
       proposed_by: claude-haiku-4-5-20251001
@@ -1139,7 +1139,7 @@ annotations:
   - id: directus-mailer-L54
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: EMAIL_SMTP_IGNORE_TLS
     evidence:
       file_path: api/src/mailer.ts
@@ -1148,7 +1148,7 @@ annotations:
     expected:
       status: negative
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: SMTP TLS configuration flag; not an address.
     provenance:
       proposed_by: claude-haiku-4-5-20251001
@@ -1160,7 +1160,7 @@ annotations:
   - id: directus-mailer-L64
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: EMAIL_MAILGUN_API_KEY
     evidence:
       file_path: api/src/mailer.ts
@@ -1169,7 +1169,7 @@ annotations:
     expected:
       status: negative
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Mailgun API key configuration; not an address.
     provenance:
       proposed_by: claude-haiku-4-5-20251001
@@ -1181,7 +1181,7 @@ annotations:
   - id: directus-mailer-L65
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: EMAIL_MAILGUN_DOMAIN
     evidence:
       file_path: api/src/mailer.ts
@@ -1190,7 +1190,7 @@ annotations:
     expected:
       status: negative
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Mailgun domain configuration; not an address.
     provenance:
       proposed_by: claude-haiku-4-5-20251001
@@ -1202,7 +1202,7 @@ annotations:
   - id: directus-mailer-L67
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: EMAIL_MAILGUN_HOST
     evidence:
       file_path: api/src/mailer.ts
@@ -1211,7 +1211,7 @@ annotations:
     expected:
       status: negative
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Mailgun service host configuration; not an address.
     provenance:
       proposed_by: claude-haiku-4-5-20251001
@@ -1223,7 +1223,7 @@ annotations:
   - id: directus-mailer-L73
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: EMAIL_MAILTRAP_
     evidence:
       file_path: api/src/mailer.ts
@@ -1232,7 +1232,7 @@ annotations:
     expected:
       status: negative
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Prefix for Mailtrap email service configuration environment variables; not an address.
     provenance:
       proposed_by: claude-haiku-4-5-20251001
@@ -1244,7 +1244,7 @@ annotations:
   - id: directus-mailer-L77
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: EMAIL_MAILTRAP_TOKEN
     evidence:
       file_path: api/src/mailer.ts
@@ -1253,7 +1253,7 @@ annotations:
     expected:
       status: negative
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Error message prose about missing Mailtrap configuration; not an address value.
     provenance:
       proposed_by: claude-haiku-4-5-20251001
@@ -1265,7 +1265,7 @@ annotations:
   - id: directus-mailer-L82
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: email
     evidence:
       file_path: api/src/mailer.ts
@@ -1274,7 +1274,7 @@ annotations:
     expected:
       status: negative
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Warning message prose about email transport configuration; not an address value.
     provenance:
       proposed_by: claude-haiku-4-5-20251001
@@ -1286,7 +1286,7 @@ annotations:
   - id: directus-index-L16
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: useEmailRateLimiterQueue
     evidence:
       file_path: api/src/services/mail/index.ts
@@ -1295,7 +1295,7 @@ annotations:
     expected:
       status: negative
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Imports the email rate limiter module; module handle, not an address.
     provenance:
       proposed_by: claude-haiku-4-5-20251001
@@ -1307,7 +1307,7 @@ annotations:
   - id: directus-index-L24
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: EMAIL_TEMPLATES_PATH
     evidence:
       file_path: api/src/services/mail/index.ts
@@ -1316,7 +1316,7 @@ annotations:
     expected:
       status: negative
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Configuration variable for template path; setting flag, not an address.
     provenance:
       proposed_by: claude-haiku-4-5-20251001
@@ -1328,7 +1328,7 @@ annotations:
   - id: directus-index-L28
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: EmailOptions
     evidence:
       file_path: api/src/services/mail/index.ts
@@ -1337,7 +1337,7 @@ annotations:
     expected:
       status: negative
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Type name for email options object; function/feature name, not an address.
     provenance:
       proposed_by: claude-haiku-4-5-20251001
@@ -1349,7 +1349,7 @@ annotations:
   - id: directus-index-L54
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: EMAIL_VERIFY_SETUP
     evidence:
       file_path: api/src/services/mail/index.ts
@@ -1358,7 +1358,7 @@ annotations:
     expected:
       status: negative
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Configuration flag to verify email setup; setting, not an address.
     provenance:
       proposed_by: claude-haiku-4-5-20251001
@@ -1370,7 +1370,7 @@ annotations:
   - id: directus-index-L57
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: Email
     evidence:
       file_path: api/src/services/mail/index.ts
@@ -1379,7 +1379,7 @@ annotations:
     expected:
       status: negative
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Error message text about email connection failure; prose, not an address.
     provenance:
       proposed_by: claude-haiku-4-5-20251001
@@ -1391,7 +1391,7 @@ annotations:
   - id: directus-index-L64
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: EmailOptions
     evidence:
       file_path: api/src/services/mail/index.ts
@@ -1400,7 +1400,7 @@ annotations:
     expected:
       status: negative
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Method name for sending email; function name, not an address.
     provenance:
       proposed_by: claude-haiku-4-5-20251001
@@ -1412,7 +1412,7 @@ annotations:
   - id: directus-index-L65
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: useEmailRateLimiterQueue
     evidence:
       file_path: api/src/services/mail/index.ts
@@ -1421,7 +1421,7 @@ annotations:
     expected:
       status: negative
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Calls email rate limiter function; function call, not an address.
     provenance:
       proposed_by: claude-haiku-4-5-20251001
@@ -1433,7 +1433,7 @@ annotations:
   - id: directus-index-L67
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: email
     evidence:
       file_path: api/src/services/mail/index.ts
@@ -1442,7 +1442,7 @@ annotations:
     expected:
       status: negative
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Event name for email sending feature; feature/event name, not an address.
     provenance:
       proposed_by: claude-haiku-4-5-20251001
@@ -1454,7 +1454,7 @@ annotations:
   - id: directus-index-L71
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: emailOptions
     evidence:
       file_path: api/src/services/mail/index.ts
@@ -1463,7 +1463,7 @@ annotations:
     expected:
       status: negative
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Destructures options object; variable, not an address.
     provenance:
       proposed_by: claude-haiku-4-5-20251001
@@ -1475,7 +1475,7 @@ annotations:
   - id: directus-index-L78
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: emailOptions
     evidence:
       file_path: api/src/services/mail/index.ts
@@ -1484,7 +1484,7 @@ annotations:
     expected:
       status: positive
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Validates that from field has required name and address properties for email sender.
     provenance:
       proposed_by: claude-haiku-4-5-20251001
@@ -1501,7 +1501,7 @@ annotations:
   - id: directus-index-L82
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: emailOptions
     evidence:
       file_path: api/src/services/mail/index.ts
@@ -1510,7 +1510,7 @@ annotations:
     expected:
       status: positive
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Declares variable to hold email sender address information.
     provenance:
       proposed_by: claude-haiku-4-5-20251001
@@ -1527,7 +1527,7 @@ annotations:
   - id: directus-index-L83
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: emailOptions
     evidence:
       file_path: api/src/services/mail/index.ts
@@ -1536,7 +1536,7 @@ annotations:
     expected:
       status: positive
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Reads sender email address from options when already in object form.
     provenance:
       proposed_by: claude-haiku-4-5-20251001
@@ -1553,7 +1553,7 @@ annotations:
   - id: directus-index-L86
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: emailOptions
     evidence:
       file_path: api/src/services/mail/index.ts
@@ -1562,7 +1562,7 @@ annotations:
     expected:
       status: positive
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Sets sender address field from email options or environment default address.
     provenance:
       proposed_by: claude-haiku-4-5-20251001
@@ -1579,7 +1579,7 @@ annotations:
   - id: directus-index-L101
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: email
     evidence:
       file_path: api/src/services/mail/index.ts
@@ -1588,7 +1588,7 @@ annotations:
     expected:
       status: negative
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Comment about email client line length behavior; prose comment.
     provenance:
       proposed_by: claude-haiku-4-5-20251001
@@ -1600,7 +1600,7 @@ annotations:
   - id: directus-index-L108
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: emailOptions
     evidence:
       file_path: api/src/services/mail/index.ts
@@ -1609,7 +1609,7 @@ annotations:
     expected:
       status: positive
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Passes email options containing sender and recipient email addresses to sendMail.
     provenance:
       proposed_by: claude-haiku-4-5-20251001
@@ -1626,7 +1626,7 @@ annotations:
   - id: directus-index-L113
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: EMAIL_TEMPLATES_PATH
     evidence:
       file_path: api/src/services/mail/index.ts
@@ -1635,7 +1635,7 @@ annotations:
     expected:
       status: negative
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Configuration variable for custom email templates directory path; setting, not an address.
     provenance:
       proposed_by: claude-haiku-4-5-20251001
@@ -1648,7 +1648,7 @@ annotations:
   - id: directus-rate-limiter-L2
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: EmailLimitExceededError
     evidence:
       file_path: api/src/services/mail/rate-limiter.ts
@@ -1657,7 +1657,7 @@ annotations:
     expected:
       status: negative
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Imports error class; import statement, not an address.
     provenance:
       proposed_by: claude-haiku-4-5-20251001
@@ -1669,7 +1669,7 @@ annotations:
   - id: directus-rate-limiter-L7
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: emailRateLimiterQueue
     evidence:
       file_path: api/src/services/mail/rate-limiter.ts
@@ -1678,7 +1678,7 @@ annotations:
     expected:
       status: negative
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Module-level rate limiter variable; rate limiter tool, not an address.
     provenance:
       proposed_by: claude-haiku-4-5-20251001
@@ -1690,7 +1690,7 @@ annotations:
   - id: directus-rate-limiter-L11
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: RATE_LIMITER_EMAIL_ENABLED
     evidence:
       file_path: api/src/services/mail/rate-limiter.ts
@@ -1699,7 +1699,7 @@ annotations:
     expected:
       status: negative
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Configuration flag to enable email rate limiting; setting, not an address.
     provenance:
       proposed_by: claude-haiku-4-5-20251001
@@ -1711,7 +1711,7 @@ annotations:
   - id: directus-rate-limiter-L12
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: emailRateLimiterQueue
     evidence:
       file_path: api/src/services/mail/rate-limiter.ts
@@ -1720,7 +1720,7 @@ annotations:
     expected:
       status: negative
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Initializes rate limiter for email; rate limiting tool, not an address.
     provenance:
       proposed_by: claude-haiku-4-5-20251001
@@ -1732,7 +1732,7 @@ annotations:
   - id: directus-rate-limiter-L13
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: RATE_LIMITER_EMAIL_QUEUE_SIZE
     evidence:
       file_path: api/src/services/mail/rate-limiter.ts
@@ -1741,7 +1741,7 @@ annotations:
     expected:
       status: negative
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Configuration for rate limiter queue size; setting, not an address.
     provenance:
       proposed_by: claude-haiku-4-5-20251001
@@ -1753,7 +1753,7 @@ annotations:
   - id: directus-rate-limiter-L17
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: useEmailRateLimiterQueue
     evidence:
       file_path: api/src/services/mail/rate-limiter.ts
@@ -1762,7 +1762,7 @@ annotations:
     expected:
       status: negative
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Function name for rate limiter; function/tool name, not an address.
     provenance:
       proposed_by: claude-haiku-4-5-20251001
@@ -1774,7 +1774,7 @@ annotations:
   - id: directus-rate-limiter-L18
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: emailRateLimiterQueue
     evidence:
       file_path: api/src/services/mail/rate-limiter.ts
@@ -1783,7 +1783,7 @@ annotations:
     expected:
       status: negative
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Null check on rate limiter variable; rate limiter check, not an address.
     provenance:
       proposed_by: claude-haiku-4-5-20251001
@@ -1795,7 +1795,7 @@ annotations:
   - id: directus-rate-limiter-L21
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: emailRateLimiterQueue
     evidence:
       file_path: api/src/services/mail/rate-limiter.ts
@@ -1804,7 +1804,7 @@ annotations:
     expected:
       status: negative
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Calls rate limiter to consume tokens; rate limiting operation, not an address.
     provenance:
       proposed_by: claude-haiku-4-5-20251001
@@ -1816,7 +1816,7 @@ annotations:
   - id: directus-rate-limiter-L24
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: EmailLimitExceededError
     evidence:
       file_path: api/src/services/mail/rate-limiter.ts
@@ -1825,7 +1825,7 @@ annotations:
     expected:
       status: negative
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Throws rate limit exceeded error; error handling, not an address.
     provenance:
       proposed_by: claude-haiku-4-5-20251001
@@ -1837,7 +1837,7 @@ annotations:
   - id: directus-rate-limiter-L25
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: RATE_LIMITER_EMAIL_POINTS
     evidence:
       file_path: api/src/services/mail/rate-limiter.ts
@@ -1846,7 +1846,7 @@ annotations:
     expected:
       status: negative
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Configuration for rate limit points; setting, not an address.
     provenance:
       proposed_by: claude-haiku-4-5-20251001
@@ -1858,7 +1858,7 @@ annotations:
   - id: directus-rate-limiter-L26
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: RATE_LIMITER_EMAIL_DURATION
     evidence:
       file_path: api/src/services/mail/rate-limiter.ts
@@ -1867,7 +1867,7 @@ annotations:
     expected:
       status: negative
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Configuration for rate limit duration; setting, not an address.
     provenance:
       proposed_by: claude-haiku-4-5-20251001
@@ -1879,7 +1879,7 @@ annotations:
   - id: directus-rate-limiter-L28
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: RATE_LIMITER_EMAIL_ERROR_MESSAGE
     evidence:
       file_path: api/src/services/mail/rate-limiter.ts
@@ -1888,7 +1888,7 @@ annotations:
     expected:
       status: negative
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Configuration for rate limit error message; setting, not an address.
     provenance:
       proposed_by: claude-haiku-4-5-20251001
@@ -1901,7 +1901,7 @@ annotations:
   - id: directus-mail-rate-limiter-L2
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: EmailLimitExceededError
     evidence:
       file_path: api/src/operations/mail/rate-limiter.ts
@@ -1910,7 +1910,7 @@ annotations:
     expected:
       status: negative
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Imports error class; import statement, not an address.
     provenance:
       proposed_by: claude-haiku-4-5-20251001
@@ -1922,7 +1922,7 @@ annotations:
   - id: directus-mail-rate-limiter-L7
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: emailRateLimiter
     evidence:
       file_path: api/src/operations/mail/rate-limiter.ts
@@ -1931,7 +1931,7 @@ annotations:
     expected:
       status: negative
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Module-level rate limiter variable for flows; rate limiter tool, not an address.
     provenance:
       proposed_by: claude-haiku-4-5-20251001
@@ -1943,7 +1943,7 @@ annotations:
   - id: directus-mail-rate-limiter-L11
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: RATE_LIMITER_EMAIL_FLOWS_ENABLED
     evidence:
       file_path: api/src/operations/mail/rate-limiter.ts
@@ -1952,7 +1952,7 @@ annotations:
     expected:
       status: negative
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Configuration flag to enable email flow rate limiting; setting, not an address.
     provenance:
       proposed_by: claude-haiku-4-5-20251001
@@ -1964,7 +1964,7 @@ annotations:
   - id: directus-mail-rate-limiter-L12
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: emailRateLimiter
     evidence:
       file_path: api/src/operations/mail/rate-limiter.ts
@@ -1973,7 +1973,7 @@ annotations:
     expected:
       status: negative
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Initializes rate limiter for email flows; rate limiting tool, not an address.
     provenance:
       proposed_by: claude-haiku-4-5-20251001
@@ -1985,7 +1985,7 @@ annotations:
   - id: directus-mail-rate-limiter-L15
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: useFlowsEmailRateLimiter
     evidence:
       file_path: api/src/operations/mail/rate-limiter.ts
@@ -1994,7 +1994,7 @@ annotations:
     expected:
       status: negative
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Function name for flow rate limiter; function/tool name, not an address.
     provenance:
       proposed_by: claude-haiku-4-5-20251001
@@ -2006,7 +2006,7 @@ annotations:
   - id: directus-mail-rate-limiter-L16
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: emailRateLimiter
     evidence:
       file_path: api/src/operations/mail/rate-limiter.ts
@@ -2015,7 +2015,7 @@ annotations:
     expected:
       status: negative
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Null check on rate limiter; rate limiter check, not an address.
     provenance:
       proposed_by: claude-haiku-4-5-20251001
@@ -2027,7 +2027,7 @@ annotations:
   - id: directus-mail-rate-limiter-L19
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: emailRateLimiter
     evidence:
       file_path: api/src/operations/mail/rate-limiter.ts
@@ -2036,7 +2036,7 @@ annotations:
     expected:
       status: negative
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Calls rate limiter consume method; rate limiting operation, not an address.
     provenance:
       proposed_by: claude-haiku-4-5-20251001
@@ -2048,7 +2048,7 @@ annotations:
   - id: directus-mail-rate-limiter-L22
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: EmailLimitExceededError
     evidence:
       file_path: api/src/operations/mail/rate-limiter.ts
@@ -2057,7 +2057,7 @@ annotations:
     expected:
       status: negative
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Throws rate limit exceeded error; error handling, not an address.
     provenance:
       proposed_by: claude-haiku-4-5-20251001
@@ -2069,7 +2069,7 @@ annotations:
   - id: directus-mail-rate-limiter-L23
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: RATE_LIMITER_EMAIL_FLOWS_POINTS
     evidence:
       file_path: api/src/operations/mail/rate-limiter.ts
@@ -2078,7 +2078,7 @@ annotations:
     expected:
       status: negative
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Configuration for rate limit points; setting, not an address.
     provenance:
       proposed_by: claude-haiku-4-5-20251001
@@ -2090,7 +2090,7 @@ annotations:
   - id: directus-mail-rate-limiter-L25
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: RATE_LIMITER_EMAIL_FLOWS_DURATION
     evidence:
       file_path: api/src/operations/mail/rate-limiter.ts
@@ -2099,7 +2099,7 @@ annotations:
     expected:
       status: negative
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Configuration for rate limit duration; setting, not an address.
     provenance:
       proposed_by: claude-haiku-4-5-20251001
@@ -2111,7 +2111,7 @@ annotations:
   - id: directus-mail-rate-limiter-L27
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: RATE_LIMITER_EMAIL_FLOWS_ERROR_MESSAGE
     evidence:
       file_path: api/src/operations/mail/rate-limiter.ts
@@ -2120,7 +2120,7 @@ annotations:
     expected:
       status: negative
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Configuration check for error message; setting, not an address.
     provenance:
       proposed_by: claude-haiku-4-5-20251001
@@ -2132,7 +2132,7 @@ annotations:
   - id: directus-mail-rate-limiter-L28
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: RATE_LIMITER_EMAIL_FLOWS_ERROR_MESSAGE
     evidence:
       file_path: api/src/operations/mail/rate-limiter.ts
@@ -2141,7 +2141,7 @@ annotations:
     expected:
       status: negative
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Configuration value for error message; setting, not an address.
     provenance:
       proposed_by: claude-haiku-4-5-20251001
@@ -2154,7 +2154,7 @@ annotations:
   - id: directus-notifications-L23
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: sendEmail
     evidence:
       file_path: api/src/services/notifications.ts
@@ -2163,7 +2163,7 @@ annotations:
     expected:
       status: negative
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Calls sendEmail method; function call, not an address.
     provenance:
       proposed_by: claude-haiku-4-5-20251001
@@ -2175,7 +2175,7 @@ annotations:
   - id: directus-notifications-L28
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: sendEmail
     evidence:
       file_path: api/src/services/notifications.ts
@@ -2184,7 +2184,7 @@ annotations:
     expected:
       status: negative
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Defines sendEmail method; function declaration, not an address.
     provenance:
       proposed_by: claude-haiku-4-5-20251001
@@ -2196,7 +2196,7 @@ annotations:
   - id: directus-notifications-L29
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: recipient
     evidence:
       file_path: api/src/services/notifications.ts
@@ -2205,7 +2205,7 @@ annotations:
     expected:
       status: negative
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Checks if recipient exists; recipient here is a user ID, not an email address.
     provenance:
       proposed_by: claude-haiku-4-5-20251001
@@ -2217,7 +2217,7 @@ annotations:
   - id: directus-notifications-L32
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: recipient
     evidence:
       file_path: api/src/services/notifications.ts
@@ -2226,7 +2226,7 @@ annotations:
     expected:
       status: negative
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Reads user by recipient ID; recipient is user ID, not an address.
     provenance:
       proposed_by: claude-haiku-4-5-20251001
@@ -2238,7 +2238,7 @@ annotations:
   - id: directus-notifications-L33
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: email
     evidence:
       file_path: api/src/services/notifications.ts
@@ -2247,7 +2247,7 @@ annotations:
     expected:
       status: positive
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Selects email field from user record for reading recipient address.
     provenance:
       proposed_by: claude-haiku-4-5-20251001
@@ -2260,7 +2260,7 @@ annotations:
   - id: directus-notifications-L36
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: email
     evidence:
       file_path: api/src/services/notifications.ts
@@ -2269,7 +2269,7 @@ annotations:
     expected:
       status: positive
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Checks if user has email address and email notifications enabled before sending.
     provenance:
       proposed_by: claude-haiku-4-5-20251001
@@ -2286,7 +2286,7 @@ annotations:
   - id: directus-notifications-L66
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: email
     evidence:
       file_path: api/src/services/notifications.ts
@@ -2295,7 +2295,7 @@ annotations:
     expected:
       status: positive
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Passes recipient email address as destination for sending notification email.
     provenance:
       proposed_by: claude-haiku-4-5-20251001
@@ -2313,7 +2313,7 @@ annotations:
   - id: directus-comments-L69
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: sender
     evidence:
       file_path: api/src/services/comments.ts
@@ -2322,7 +2322,7 @@ annotations:
     expected:
       status: negative
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Reads sender user record; the following line selects specific fields including email.
     provenance:
       proposed_by: claude-haiku-4-5-20251001
@@ -2334,7 +2334,7 @@ annotations:
   - id: directus-comments-L70
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: email
     evidence:
       file_path: api/src/services/comments.ts
@@ -2343,7 +2343,7 @@ annotations:
     expected:
       status: positive
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Selects email field from sender user record for reading address.
     provenance:
       proposed_by: claude-haiku-4-5-20251001
@@ -2356,7 +2356,7 @@ annotations:
   - id: directus-comments-L77
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: email
     evidence:
       file_path: api/src/services/comments.ts
@@ -2365,7 +2365,7 @@ annotations:
     expected:
       status: positive
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Selects email field from user record for reading address.
     provenance:
       proposed_by: claude-haiku-4-5-20251001
@@ -2378,7 +2378,7 @@ annotations:
   - id: directus-comments-L111
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: email
     evidence:
       file_path: api/src/services/comments.ts
@@ -2387,7 +2387,7 @@ annotations:
     expected:
       status: positive
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Selects email field from user records for reading address.
     provenance:
       proposed_by: claude-haiku-4-5-20251001
@@ -2400,7 +2400,7 @@ annotations:
   - id: directus-comments-L141
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: sender
     evidence:
       file_path: api/src/services/comments.ts
@@ -2409,7 +2409,7 @@ annotations:
     expected:
       status: negative
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Template placeholder rendering the sender as a name, not an address.
     provenance:
       proposed_by: claude-haiku-4-5-20251001
@@ -2421,7 +2421,7 @@ annotations:
   - id: directus-comments-L149
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: recipient
     evidence:
       file_path: api/src/services/comments.ts
@@ -2430,7 +2430,7 @@ annotations:
     expected:
       status: negative
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Sets recipient field to user ID; recipient is person ID, not email address.
     provenance:
       proposed_by: claude-haiku-4-5-20251001
@@ -2442,7 +2442,7 @@ annotations:
   - id: directus-comments-L150
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: sender
     evidence:
       file_path: api/src/services/comments.ts
@@ -2451,7 +2451,7 @@ annotations:
     expected:
       status: negative
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Sets sender field to user ID; sender is person ID, not email address.
     provenance:
       proposed_by: claude-haiku-4-5-20251001
@@ -2464,7 +2464,7 @@ annotations:
   - id: directus-shares-L179
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: email
     evidence:
       file_path: api/src/services/shares.ts
@@ -2473,7 +2473,7 @@ annotations:
     expected:
       status: negative
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Comment about sending share link to email addresses; prose documentation.
     provenance:
       proposed_by: claude-haiku-4-5-20251001
@@ -2485,7 +2485,7 @@ annotations:
   - id: directus-shares-L182
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: emails
     evidence:
       file_path: api/src/services/shares.ts
@@ -2494,7 +2494,7 @@ annotations:
     expected:
       status: positive
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Inline type member emails holding the recipient addresses, defined on this line.
     provenance:
       proposed_by: claude-haiku-4-5-20251001
@@ -2511,7 +2511,7 @@ annotations:
   - id: directus-shares-L195
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: email
     evidence:
       file_path: api/src/services/shares.ts
@@ -2520,7 +2520,7 @@ annotations:
     expected:
       status: positive
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Selects email field from user record for sending share invitation.
     provenance:
       proposed_by: claude-haiku-4-5-20251001
@@ -2533,7 +2533,7 @@ annotations:
   - id: directus-shares-L206
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: email
     evidence:
       file_path: api/src/services/shares.ts
@@ -2542,7 +2542,7 @@ annotations:
     expected:
       status: positive
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Iterates over array of recipient email addresses to send share invites.
     provenance:
       proposed_by: claude-haiku-4-5-20251001
@@ -2559,7 +2559,7 @@ annotations:
   - id: directus-shares-L215
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: email
     evidence:
       file_path: api/src/services/shares.ts
@@ -2568,7 +2568,7 @@ annotations:
     expected:
       status: positive
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Passes recipient email address as destination for sending share invitation.
     provenance:
       proposed_by: claude-haiku-4-5-20251001
@@ -2585,7 +2585,7 @@ annotations:
   - id: directus-init-L77
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: email
     evidence:
       file_path: api/src/cli/commands/init/index.ts
@@ -2594,7 +2594,7 @@ annotations:
     expected:
       status: positive
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Prompt input name string that selects the email address answer.
     provenance:
       proposed_by: claude-haiku-4-5-20251001
@@ -2607,7 +2607,7 @@ annotations:
   - id: directus-init-L78
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: Email
     evidence:
       file_path: api/src/cli/commands/init/index.ts
@@ -2616,7 +2616,7 @@ annotations:
     expected:
       status: negative
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Prompt message text displayed to the user; prose, not an address.
     provenance:
       proposed_by: claude-haiku-4-5-20251001
@@ -2629,7 +2629,7 @@ annotations:
   - id: directus-init-L81
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: emailSchema
     evidence:
       file_path: api/src/cli/commands/init/index.ts
@@ -2638,7 +2638,7 @@ annotations:
     expected:
       status: negative
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Joi validation schema method for email; validation configuration, not an address.
     provenance:
       proposed_by: claude-haiku-4-5-20251001
@@ -2651,7 +2651,7 @@ annotations:
   - id: directus-init-L82
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: emailSchema
     evidence:
       file_path: api/src/cli/commands/init/index.ts
@@ -2660,7 +2660,7 @@ annotations:
     expected:
       status: negative
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Variable name for validation schema, not an address.
     provenance:
       proposed_by: claude-haiku-4-5-20251001
@@ -2673,7 +2673,7 @@ annotations:
   - id: directus-init-L83
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: email
     evidence:
       file_path: api/src/cli/commands/init/index.ts
@@ -2682,7 +2682,7 @@ annotations:
     expected:
       status: negative
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Error message prose that mentions email, not an address value.
     provenance:
       proposed_by: claude-haiku-4-5-20251001
@@ -2695,7 +2695,7 @@ annotations:
   - id: directus-init-L111
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: email
     evidence:
       file_path: api/src/cli/commands/init/index.ts
@@ -2704,7 +2704,7 @@ annotations:
     expected:
       status: positive
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Reading the admin user email address from input and passing to user creation.
     provenance:
       proposed_by: claude-haiku-4-5-20251001
@@ -2721,7 +2721,7 @@ annotations:
   - id: directus-notification-L8
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: recipient
     evidence:
       file_path: api/src/operations/notification/index.ts
@@ -2730,7 +2730,7 @@ annotations:
     expected:
       status: negative
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Type field for recipient user ID, not an email address.
     provenance:
       proposed_by: claude-haiku-4-5-20251001
@@ -2743,7 +2743,7 @@ annotations:
   - id: directus-notification-L20
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: recipient
     evidence:
       file_path: api/src/operations/notification/index.ts
@@ -2752,7 +2752,7 @@ annotations:
     expected:
       status: negative
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Parameter destructuring for recipient user ID, not an email address.
     provenance:
       proposed_by: claude-haiku-4-5-20251001
@@ -2765,7 +2765,7 @@ annotations:
   - id: directus-notification-L46
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: recipient
     evidence:
       file_path: api/src/operations/notification/index.ts
@@ -2774,7 +2774,7 @@ annotations:
     expected:
       status: negative
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Converting recipient parameter (user ID) to array; not handling an email address.
     provenance:
       proposed_by: claude-haiku-4-5-20251001
@@ -2787,7 +2787,7 @@ annotations:
   - id: directus-notification-L48
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: recipient
     evidence:
       file_path: api/src/operations/notification/index.ts
@@ -2796,7 +2796,7 @@ annotations:
     expected:
       status: negative
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Assigning recipient user ID to notification record field; not an email address.
     provenance:
       proposed_by: claude-haiku-4-5-20251001
@@ -2809,7 +2809,7 @@ annotations:
   - id: directus-notification-L49
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: sender
     evidence:
       file_path: api/src/operations/notification/index.ts
@@ -2818,7 +2818,7 @@ annotations:
     expected:
       status: negative
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Assigning sender user ID to notification record field; not an email address.
     provenance:
       proposed_by: claude-haiku-4-5-20251001
@@ -2831,7 +2831,7 @@ annotations:
   - id: directus-add-notifications-L11
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: recipient
     evidence:
       file_path: api/src/database/migrations/20211118A-add-notifications.ts
@@ -2840,7 +2840,7 @@ annotations:
     expected:
       status: negative
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Database column definition for recipient user ID foreign key; not an email address.
     provenance:
       proposed_by: claude-haiku-4-5-20251001
@@ -2853,7 +2853,7 @@ annotations:
   - id: directus-add-notifications-L12
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: sender
     evidence:
       file_path: api/src/database/migrations/20211118A-add-notifications.ts
@@ -2862,7 +2862,7 @@ annotations:
     expected:
       status: negative
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Database column definition for sender user ID foreign key; not an email address.
     provenance:
       proposed_by: claude-haiku-4-5-20251001
@@ -2875,7 +2875,7 @@ annotations:
   - id: directus-add-notifications-L20
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: email_notifications
     evidence:
       file_path: api/src/database/migrations/20211118A-add-notifications.ts
@@ -2884,7 +2884,7 @@ annotations:
     expected:
       status: negative
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Boolean flag for email notification settings; not an email address.
     provenance:
       proposed_by: claude-haiku-4-5-20251001
@@ -2897,7 +2897,7 @@ annotations:
   - id: directus-add-notifications-L23
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: email_notifications
     evidence:
       file_path: api/src/database/migrations/20211118A-add-notifications.ts
@@ -2906,7 +2906,7 @@ annotations:
     expected:
       status: negative
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Updating the email notifications boolean flag during migration; not an address.
     provenance:
       proposed_by: claude-haiku-4-5-20251001
@@ -2919,7 +2919,7 @@ annotations:
   - id: directus-add-notifications-L30
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: email_notifications
     evidence:
       file_path: api/src/database/migrations/20211118A-add-notifications.ts
@@ -2928,7 +2928,7 @@ annotations:
     expected:
       status: negative
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Dropping the email notifications column in downgrade migration; column name, not an address.
     provenance:
       proposed_by: claude-haiku-4-5-20251001
@@ -2941,7 +2941,7 @@ annotations:
   - id: directus-mail-L3
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: EmailOptions
     evidence:
       file_path: api/src/operations/mail/index.ts
@@ -2950,7 +2950,7 @@ annotations:
     expected:
       status: negative
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Type import for email options; import statement, not an address.
     provenance:
       proposed_by: claude-haiku-4-5-20251001
@@ -2963,7 +2963,7 @@ annotations:
   - id: directus-mail-L6
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: useFlowsEmailRateLimiter
     evidence:
       file_path: api/src/operations/mail/index.ts
@@ -2972,7 +2972,7 @@ annotations:
     expected:
       status: negative
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Import of email rate limiter module; import statement, not an address.
     provenance:
       proposed_by: claude-haiku-4-5-20251001
@@ -2985,7 +2985,7 @@ annotations:
   - id: directus-mail-L29
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: useFlowsEmailRateLimiter
     evidence:
       file_path: api/src/operations/mail/index.ts
@@ -2994,7 +2994,7 @@ annotations:
     expected:
       status: negative
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Calling email rate limiter function; feature/operation control, not an address.
     provenance:
       proposed_by: claude-haiku-4-5-20251001
@@ -3007,7 +3007,7 @@ annotations:
   - id: directus-mail-L32
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: EmailOptions
     evidence:
       file_path: api/src/operations/mail/index.ts
@@ -3016,7 +3016,7 @@ annotations:
     expected:
       status: negative
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Type annotation for email options object; type name, not an address.
     provenance:
       proposed_by: claude-haiku-4-5-20251001
@@ -3029,7 +3029,7 @@ annotations:
   - id: directus-export-L183
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: email
     evidence:
       file_path: api/src/services/export.ts
@@ -3038,7 +3038,7 @@ annotations:
     expected:
       status: positive
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Reading the user email address field for export completion notification.
     provenance:
       proposed_by: claude-haiku-4-5-20251001
@@ -3051,7 +3051,7 @@ annotations:
   - id: directus-export-L195
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: recipient
     evidence:
       file_path: api/src/services/export.ts
@@ -3060,7 +3060,7 @@ annotations:
     expected:
       status: negative
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Recipient field set to user ID for notification; not an email address.
     provenance:
       proposed_by: claude-haiku-4-5-20251001
@@ -3073,7 +3073,7 @@ annotations:
   - id: directus-export-L196
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: sender
     evidence:
       file_path: api/src/services/export.ts
@@ -3082,7 +3082,7 @@ annotations:
     expected:
       status: negative
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Sender field set to user ID for notification; not an email address.
     provenance:
       proposed_by: claude-haiku-4-5-20251001
@@ -3095,7 +3095,7 @@ annotations:
   - id: directus-export-L212
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: recipient
     evidence:
       file_path: api/src/services/export.ts
@@ -3104,7 +3104,7 @@ annotations:
     expected:
       status: negative
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Recipient field set to user ID in error notification; not an email address.
     provenance:
       proposed_by: claude-haiku-4-5-20251001
@@ -3117,7 +3117,7 @@ annotations:
   - id: directus-export-L213
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: sender
     evidence:
       file_path: api/src/services/export.ts
@@ -3126,7 +3126,7 @@ annotations:
     expected:
       status: negative
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Sender field set to user ID in error notification; not an email address.
     provenance:
       proposed_by: claude-haiku-4-5-20251001
@@ -3139,7 +3139,7 @@ annotations:
   - id: directus-manager-L651
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: email
     evidence:
       file_path: api/src/license/manager.ts
@@ -3148,7 +3148,7 @@ annotations:
     expected:
       status: positive
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Reading admin user email field to check license requirements.
     provenance:
       proposed_by: claude-haiku-4-5-20251001
@@ -3161,7 +3161,7 @@ annotations:
   - id: directus-manager-L654
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: ADMIN_MISSING_EMAIL
     evidence:
       file_path: api/src/license/manager.ts
@@ -3170,7 +3170,7 @@ annotations:
     expected:
       status: negative
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Error code string for missing admin email; status indicator, not an address.
     provenance:
       proposed_by: claude-haiku-4-5-20251001
@@ -3183,7 +3183,7 @@ annotations:
   - id: directus-manager-L656
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: email
     evidence:
       file_path: api/src/license/manager.ts
@@ -3192,7 +3192,7 @@ annotations:
     expected:
       status: positive
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Checking if admin user email field is null for license validation.
     provenance:
       proposed_by: claude-haiku-4-5-20251001
@@ -3209,7 +3209,7 @@ annotations:
   - id: directus-manager-L657
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: ADMIN_MISSING_EMAIL
     evidence:
       file_path: api/src/license/manager.ts
@@ -3218,7 +3218,7 @@ annotations:
     expected:
       status: negative
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Pushing error code for missing admin email; status indicator, not an address.
     provenance:
       proposed_by: claude-haiku-4-5-20251001
@@ -3231,7 +3231,7 @@ annotations:
   - id: directus-manager-L717
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: email
     evidence:
       file_path: api/src/license/manager.ts
@@ -3240,7 +3240,7 @@ annotations:
     expected:
       status: negative
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Comment describing setting admin email and password; documentation prose.
     provenance:
       proposed_by: claude-haiku-4-5-20251001
@@ -3253,7 +3253,7 @@ annotations:
   - id: directus-server-L82
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: public_registration_verify_email
     evidence:
       file_path: api/src/services/server.ts
@@ -3262,7 +3262,7 @@ annotations:
     expected:
       status: negative
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Setting name for public registration email verification flag; configuration, not an address.
     provenance:
       proposed_by: claude-haiku-4-5-20251001
@@ -3275,7 +3275,7 @@ annotations:
   - id: directus-server-L252
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: testEmail
     evidence:
       file_path: api/src/services/server.ts
@@ -3284,7 +3284,7 @@ annotations:
     expected:
       status: negative
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Calling testEmail health check function; feature testing, not an address.
     provenance:
       proposed_by: claude-haiku-4-5-20251001
@@ -3297,7 +3297,7 @@ annotations:
   - id: directus-server-L445
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: testEmail
     evidence:
       file_path: api/src/services/server.ts
@@ -3306,7 +3306,7 @@ annotations:
     expected:
       status: negative
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Function declaration for email health check; feature function, not an address.
     provenance:
       proposed_by: claude-haiku-4-5-20251001
@@ -3319,7 +3319,7 @@ annotations:
   - id: directus-server-L446
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: email
     evidence:
       file_path: api/src/services/server.ts
@@ -3328,7 +3328,7 @@ annotations:
     expected:
       status: negative
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Checking if email service is enabled; feature flag, not an address.
     provenance:
       proposed_by: claude-haiku-4-5-20251001
@@ -3341,7 +3341,7 @@ annotations:
   - id: directus-server-L451
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: email
     evidence:
       file_path: api/src/services/server.ts
@@ -3350,7 +3350,7 @@ annotations:
     expected:
       status: negative
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Health check key for email connection; service identifier, not an address.
     provenance:
       proposed_by: claude-haiku-4-5-20251001
@@ -3363,7 +3363,7 @@ annotations:
   - id: directus-server-L454
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: email
     evidence:
       file_path: api/src/services/server.ts
@@ -3372,7 +3372,7 @@ annotations:
     expected:
       status: negative
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Component type identifier for email health check; service type, not an address.
     provenance:
       proposed_by: claude-haiku-4-5-20251001
@@ -3385,7 +3385,7 @@ annotations:
   - id: directus-server-L463
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: email
     evidence:
       file_path: api/src/services/server.ts
@@ -3394,7 +3394,7 @@ annotations:
     expected:
       status: negative
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Setting health check status for email service; service status, not an address.
     provenance:
       proposed_by: claude-haiku-4-5-20251001
@@ -3407,7 +3407,7 @@ annotations:
   - id: directus-server-L464
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: email
     evidence:
       file_path: api/src/services/server.ts
@@ -3416,7 +3416,7 @@ annotations:
     expected:
       status: negative
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Setting error output for email health check; service output, not an address.
     provenance:
       proposed_by: claude-haiku-4-5-20251001
@@ -3429,7 +3429,7 @@ annotations:
   - id: directus-graphql-system-global-L60
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: email
     evidence:
       file_path: api/src/services/graphql/resolvers/system-global.ts
@@ -3438,7 +3438,7 @@ annotations:
     expected:
       status: positive
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: GraphQL schema definition for email field in password reset mutation argument.
     provenance:
       proposed_by: claude-haiku-4-5-20251001
@@ -3455,7 +3455,7 @@ annotations:
   - id: directus-graphql-system-global-L234
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: email
     evidence:
       file_path: api/src/services/graphql/resolvers/system-global.ts
@@ -3464,7 +3464,7 @@ annotations:
     expected:
       status: positive
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: GraphQL schema definition for email field in invite user mutation argument.
     provenance:
       proposed_by: claude-haiku-4-5-20251001
@@ -3481,7 +3481,7 @@ annotations:
   - id: directus-graphql-system-global-L250
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: email
     evidence:
       file_path: api/src/services/graphql/resolvers/system-global.ts
@@ -3490,7 +3490,7 @@ annotations:
     expected:
       status: positive
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Passing email address from GraphQL args to password reset service.
     provenance:
       proposed_by: claude-haiku-4-5-20251001
@@ -3507,7 +3507,7 @@ annotations:
   - id: directus-graphql-system-global-L434
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: email
     evidence:
       file_path: api/src/services/graphql/resolvers/system-global.ts
@@ -3516,7 +3516,7 @@ annotations:
     expected:
       status: positive
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: GraphQL schema definition for email field in user create mutation argument.
     provenance:
       proposed_by: claude-haiku-4-5-20251001
@@ -3533,7 +3533,7 @@ annotations:
   - id: directus-graphql-system-global-L450
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: email
     evidence:
       file_path: api/src/services/graphql/resolvers/system-global.ts
@@ -3542,7 +3542,7 @@ annotations:
     expected:
       status: positive
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Object key email whose value is the registrant address, defined on this line.
     provenance:
       proposed_by: claude-haiku-4-5-20251001
@@ -3559,7 +3559,7 @@ annotations:
   - id: directus-graphql-system-L63
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: public_registration_verify_email
     evidence:
       file_path: api/src/services/graphql/resolvers/system.ts
@@ -3568,7 +3568,7 @@ annotations:
     expected:
       status: negative
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: GraphQL field for public registration email verification setting; configuration flag.
     provenance:
       proposed_by: claude-haiku-4-5-20251001
@@ -3581,7 +3581,7 @@ annotations:
   - id: directus-graphql-system-L559
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: email
     evidence:
       file_path: api/src/services/graphql/resolvers/system.ts
@@ -3590,7 +3590,7 @@ annotations:
     expected:
       status: positive
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: GraphQL schema definition for email field in user invite mutation argument.
     provenance:
       proposed_by: claude-haiku-4-5-20251001
@@ -3607,7 +3607,7 @@ annotations:
   - id: directus-graphql-system-L569
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: email
     evidence:
       file_path: api/src/services/graphql/resolvers/system.ts
@@ -3616,7 +3616,7 @@ annotations:
     expected:
       status: positive
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Passing email address from GraphQL args to user invite service.
     provenance:
       proposed_by: claude-haiku-4-5-20251001
@@ -3633,7 +3633,7 @@ annotations:
   - id: directus-import-L197
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: email
     evidence:
       file_path: api/src/services/import/import.ts
@@ -3642,7 +3642,7 @@ annotations:
     expected:
       status: positive
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Reading user email field for import completion notification.
     provenance:
       proposed_by: claude-haiku-4-5-20251001
@@ -3655,7 +3655,7 @@ annotations:
   - id: directus-import-L201
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: recipient
     evidence:
       file_path: api/src/services/import/import.ts
@@ -3664,7 +3664,7 @@ annotations:
     expected:
       status: negative
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Recipient field set to user ID for import notification; not an email address.
     provenance:
       proposed_by: claude-haiku-4-5-20251001
@@ -3677,7 +3677,7 @@ annotations:
   - id: directus-import-L202
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: sender
     evidence:
       file_path: api/src/services/import/import.ts
@@ -3686,7 +3686,7 @@ annotations:
     expected:
       status: negative
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Sender field set to user ID for import notification; not an email address.
     provenance:
       proposed_by: claude-haiku-4-5-20251001
@@ -3699,7 +3699,7 @@ annotations:
   - id: directus-room-L479
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: sender
     evidence:
       file_path: api/src/websocket/collab/room.ts
@@ -3708,7 +3708,7 @@ annotations:
     expected:
       status: negative
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Parameter for WebSocket client that sends collaboration updates; not an email address.
     provenance:
       proposed_by: claude-haiku-4-5-20251001
@@ -3721,7 +3721,7 @@ annotations:
   - id: directus-room-L494
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: sender
     evidence:
       file_path: api/src/websocket/collab/room.ts
@@ -3730,7 +3730,7 @@ annotations:
     expected:
       status: negative
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Comparing WebSocket client UID with sender; not an email address.
     provenance:
       proposed_by: claude-haiku-4-5-20251001
@@ -3743,7 +3743,7 @@ annotations:
   - id: directus-room-L519
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: sender
     evidence:
       file_path: api/src/websocket/collab/room.ts
@@ -3752,7 +3752,7 @@ annotations:
     expected:
       status: negative
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Parameter for WebSocket client that unsets collaborative fields; not an email address.
     provenance:
       proposed_by: claude-haiku-4-5-20251001
@@ -3765,7 +3765,7 @@ annotations:
   - id: directus-room-L532
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: sender
     evidence:
       file_path: api/src/websocket/collab/room.ts
@@ -3774,7 +3774,7 @@ annotations:
     expected:
       status: negative
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Comparing WebSocket client UID with sender; not an email address.
     provenance:
       proposed_by: claude-haiku-4-5-20251001
@@ -3787,7 +3787,7 @@ annotations:
   - id: directus-room-L581
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: recipient
     evidence:
       file_path: api/src/websocket/collab/room.ts
@@ -3796,7 +3796,7 @@ annotations:
     expected:
       status: negative
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Comment about field recipients in collaboration; not an email address.
     provenance:
       proposed_by: claude-haiku-4-5-20251001
@@ -3809,7 +3809,7 @@ annotations:
   - id: directus-room-L604
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: sender
     evidence:
       file_path: api/src/websocket/collab/room.ts
@@ -3818,7 +3818,7 @@ annotations:
     expected:
       status: negative
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Parameter for WebSocket client that manages field focus; not an email address.
     provenance:
       proposed_by: claude-haiku-4-5-20251001
@@ -3831,7 +3831,7 @@ annotations:
   - id: directus-room-L610
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: sender
     evidence:
       file_path: api/src/websocket/collab/room.ts
@@ -3840,7 +3840,7 @@ annotations:
     expected:
       status: negative
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Reading focused field by sender UID; not an email address.
     provenance:
       proposed_by: claude-haiku-4-5-20251001
@@ -3853,7 +3853,7 @@ annotations:
   - id: directus-room-L611
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: sender
     evidence:
       file_path: api/src/websocket/collab/room.ts
@@ -3862,7 +3862,7 @@ annotations:
     expected:
       status: negative
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Deleting focused field by sender UID; not an email address.
     provenance:
       proposed_by: claude-haiku-4-5-20251001
@@ -3875,7 +3875,7 @@ annotations:
   - id: directus-room-L618
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: sender
     evidence:
       file_path: api/src/websocket/collab/room.ts
@@ -3884,7 +3884,7 @@ annotations:
     expected:
       status: negative
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Comparing current field focuser with sender UID; not an email address.
     provenance:
       proposed_by: claude-haiku-4-5-20251001
@@ -3897,7 +3897,7 @@ annotations:
   - id: directus-room-L622
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: sender
     evidence:
       file_path: api/src/websocket/collab/room.ts
@@ -3906,7 +3906,7 @@ annotations:
     expected:
       status: negative
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Setting focused field by sender UID; not an email address.
     provenance:
       proposed_by: claude-haiku-4-5-20251001
@@ -3919,7 +3919,7 @@ annotations:
   - id: directus-room-L633
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: sender
     evidence:
       file_path: api/src/websocket/collab/room.ts
@@ -3928,7 +3928,7 @@ annotations:
     expected:
       status: negative
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Comparing WebSocket client UID with sender; not an email address.
     provenance:
       proposed_by: claude-haiku-4-5-20251001
@@ -3941,7 +3941,7 @@ annotations:
   - id: directus-room-L645
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: sender
     evidence:
       file_path: api/src/websocket/collab/room.ts
@@ -3950,7 +3950,7 @@ annotations:
     expected:
       status: negative
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Sending sender UID in collaboration event; not an email address.
     provenance:
       proposed_by: claude-haiku-4-5-20251001
@@ -3962,7 +3962,7 @@ annotations:
   - id: directus-users-L50
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: email
     evidence:
       file_path: api/src/services/users.ts
@@ -3971,7 +3971,7 @@ annotations:
     expected:
       status: negative
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Comment about checking unique emails case-insensitive.
     provenance:
       proposed_by: claude-haiku-4-5
@@ -3983,7 +3983,7 @@ annotations:
   - id: directus-users-L51
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: email
     evidence:
       file_path: api/src/services/users.ts
@@ -3992,7 +3992,7 @@ annotations:
     expected:
       status: negative
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Comment about email uniqueness.
     provenance:
       proposed_by: claude-haiku-4-5
@@ -4004,7 +4004,7 @@ annotations:
   - id: directus-users-L53
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: emails
     evidence:
       file_path: api/src/services/users.ts
@@ -4013,7 +4013,7 @@ annotations:
     expected:
       status: positive
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Declares the emails parameter, the list of addresses checked for uniqueness.
     provenance:
       proposed_by: claude-haiku-4-5
@@ -4030,7 +4030,7 @@ annotations:
   - id: directus-users-L54
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: email
     evidence:
       file_path: api/src/services/users.ts
@@ -4039,7 +4039,7 @@ annotations:
     expected:
       status: positive
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Arrow parameter email is defined here and lower-cased.
     provenance:
       proposed_by: claude-haiku-4-5
@@ -4056,7 +4056,7 @@ annotations:
   - id: directus-users-L56
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: emails
     evidence:
       file_path: api/src/services/users.ts
@@ -4065,7 +4065,7 @@ annotations:
     expected:
       status: positive
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Reads the list of addresses to find duplicates.
     provenance:
       proposed_by: claude-haiku-4-5
@@ -4082,7 +4082,7 @@ annotations:
   - id: directus-users-L61
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: email
     evidence:
       file_path: api/src/services/users.ts
@@ -4091,7 +4091,7 @@ annotations:
     expected:
       status: positive
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Field name string that selects the email address in the uniqueness error.
     provenance:
       proposed_by: claude-haiku-4-5
@@ -4104,7 +4104,7 @@ annotations:
   - id: directus-users-L67
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: email
     evidence:
       file_path: api/src/services/users.ts
@@ -4113,7 +4113,7 @@ annotations:
     expected:
       status: positive
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Selects email column from directus_users table.
     provenance:
       proposed_by: claude-haiku-4-5
@@ -4126,7 +4126,7 @@ annotations:
   - id: directus-users-L69
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: emails
     evidence:
       file_path: api/src/services/users.ts
@@ -4135,7 +4135,7 @@ annotations:
     expected:
       status: positive
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Passes the list of addresses into the case-insensitive uniqueness query.
     provenance:
       proposed_by: claude-haiku-4-5
@@ -4152,7 +4152,7 @@ annotations:
   - id: directus-users-L80
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: email
     evidence:
       file_path: api/src/services/users.ts
@@ -4161,7 +4161,7 @@ annotations:
     expected:
       status: positive
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Field name string that selects the email address in the uniqueness error.
     provenance:
       proposed_by: claude-haiku-4-5
@@ -4174,7 +4174,7 @@ annotations:
   - id: directus-users-L81
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: emails
     evidence:
       file_path: api/src/services/users.ts
@@ -4183,7 +4183,7 @@ annotations:
     expected:
       status: positive
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Writes the list of addresses into the uniqueness error value.
       a single address.
     provenance:
@@ -4201,7 +4201,7 @@ annotations:
   - id: directus-users-L139
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: email
     evidence:
       file_path: api/src/services/users.ts
@@ -4210,7 +4210,7 @@ annotations:
     expected:
       status: negative
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Doc comment describing lookup by email.
     provenance:
       proposed_by: claude-haiku-4-5
@@ -4222,7 +4222,7 @@ annotations:
   - id: directus-users-L141
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: getUserByEmail
     evidence:
       file_path: api/src/services/users.ts
@@ -4231,7 +4231,7 @@ annotations:
     expected:
       status: negative
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Method name line; the address parameter is declared on the next line.
     provenance:
       proposed_by: claude-haiku-4-5
@@ -4243,7 +4243,7 @@ annotations:
   - id: directus-users-L142
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: email
     evidence:
       file_path: api/src/services/users.ts
@@ -4252,7 +4252,7 @@ annotations:
     expected:
       status: positive
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Parameter holding email address string.
     provenance:
       proposed_by: claude-haiku-4-5
@@ -4269,7 +4269,7 @@ annotations:
   - id: directus-users-L144
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: email
     evidence:
       file_path: api/src/services/users.ts
@@ -4278,7 +4278,7 @@ annotations:
     expected:
       status: positive
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Return type member email holding the address, defined on this line.
     provenance:
       proposed_by: claude-haiku-4-5
@@ -4295,7 +4295,7 @@ annotations:
   - id: directus-users-L147
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: email
     evidence:
       file_path: api/src/services/users.ts
@@ -4304,7 +4304,7 @@ annotations:
     expected:
       status: positive
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Selects email from database query.
     provenance:
       proposed_by: claude-haiku-4-5
@@ -4317,7 +4317,7 @@ annotations:
   - id: directus-users-L149
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: email
     evidence:
       file_path: api/src/services/users.ts
@@ -4326,7 +4326,7 @@ annotations:
     expected:
       status: positive
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Reads the address parameter to build the lower-cased lookup.
     provenance:
       proposed_by: claude-haiku-4-5
@@ -4343,7 +4343,7 @@ annotations:
   - id: directus-users-L156
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: email
     evidence:
       file_path: api/src/services/users.ts
@@ -4352,7 +4352,7 @@ annotations:
     expected:
       status: positive
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Declares the email parameter that holds the invited address.
     provenance:
       proposed_by: claude-haiku-4-5
@@ -4369,7 +4369,7 @@ annotations:
   - id: directus-users-L157
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: email
     evidence:
       file_path: api/src/services/users.ts
@@ -4378,7 +4378,7 @@ annotations:
     expected:
       status: positive
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Parameter holding email address for invite URL payload.
     provenance:
       proposed_by: claude-haiku-4-5
@@ -4395,7 +4395,7 @@ annotations:
   - id: directus-users-L170
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: emails
     evidence:
       file_path: api/src/services/users.ts
@@ -4404,7 +4404,7 @@ annotations:
     expected:
       status: negative
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Comment about validation of email array.
     provenance:
       proposed_by: claude-haiku-4-5
@@ -4416,7 +4416,7 @@ annotations:
   - id: directus-users-L172
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: validateEmail
     evidence:
       file_path: api/src/services/users.ts
@@ -4425,7 +4425,7 @@ annotations:
     expected:
       status: negative
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Function name for validation; function names are negative.
     provenance:
       proposed_by: claude-haiku-4-5
@@ -4437,7 +4437,7 @@ annotations:
   - id: directus-users-L173
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: emails
     evidence:
       file_path: api/src/services/users.ts
@@ -4446,7 +4446,7 @@ annotations:
     expected:
       status: positive
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Defines a local list of addresses from the input.
     provenance:
       proposed_by: claude-haiku-4-5
@@ -4463,7 +4463,7 @@ annotations:
   - id: directus-users-L175
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: email
     evidence:
       file_path: api/src/services/users.ts
@@ -4472,7 +4472,7 @@ annotations:
     expected:
       status: negative
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Joi validation schema for string that must be email format; schema definition,
       not an address.
     provenance:
@@ -4485,7 +4485,7 @@ annotations:
   - id: directus-users-L177
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: email
     evidence:
       file_path: api/src/services/users.ts
@@ -4494,7 +4494,7 @@ annotations:
     expected:
       status: positive
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Loop variable email is defined here and holds each address.
     provenance:
       proposed_by: claude-haiku-4-5
@@ -4511,7 +4511,7 @@ annotations:
   - id: directus-users-L178
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: email
     evidence:
       file_path: api/src/services/users.ts
@@ -4520,7 +4520,7 @@ annotations:
     expected:
       status: positive
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Validates individual email value.
     provenance:
       proposed_by: claude-haiku-4-5
@@ -4537,7 +4537,7 @@ annotations:
   - id: directus-users-L182
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: email
     evidence:
       file_path: api/src/services/users.ts
@@ -4546,7 +4546,7 @@ annotations:
     expected:
       status: positive
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Field name string that selects the email address in the validation error.
     provenance:
       proposed_by: claude-haiku-4-5
@@ -4559,7 +4559,7 @@ annotations:
   - id: directus-users-L183
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: email
     evidence:
       file_path: api/src/services/users.ts
@@ -4568,7 +4568,7 @@ annotations:
     expected:
       status: negative
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Error type string literal; not an address.
     provenance:
       proposed_by: claude-haiku-4-5
@@ -4580,7 +4580,7 @@ annotations:
   - id: directus-users-L210
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: email
     evidence:
       file_path: api/src/services/users.ts
@@ -4589,7 +4589,7 @@ annotations:
     expected:
       status: positive
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Checks if email field exists in data before validation.
     provenance:
       proposed_by: claude-haiku-4-5
@@ -4606,7 +4606,7 @@ annotations:
   - id: directus-users-L211
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: email
     evidence:
       file_path: api/src/services/users.ts
@@ -4615,7 +4615,7 @@ annotations:
     expected:
       status: positive
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Validates email field value.
     provenance:
       proposed_by: claude-haiku-4-5
@@ -4632,7 +4632,7 @@ annotations:
   - id: directus-users-L212
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: email
     evidence:
       file_path: api/src/services/users.ts
@@ -4641,7 +4641,7 @@ annotations:
     expected:
       status: positive
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Checks uniqueness of email address.
     provenance:
       proposed_by: claude-haiku-4-5
@@ -4658,7 +4658,7 @@ annotations:
   - id: directus-users-L241
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: emails
     evidence:
       file_path: api/src/services/users.ts
@@ -4667,7 +4667,7 @@ annotations:
     expected:
       status: positive
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Defines a local list of addresses collected from the payloads.
     provenance:
       proposed_by: claude-haiku-4-5
@@ -4684,7 +4684,7 @@ annotations:
   - id: directus-users-L247
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: emails
     evidence:
       file_path: api/src/services/users.ts
@@ -4693,7 +4693,7 @@ annotations:
     expected:
       status: negative
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Conditional check on email list length; email list, not an address.
     provenance:
       proposed_by: claude-haiku-4-5
@@ -4705,7 +4705,7 @@ annotations:
   - id: directus-users-L248
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: emails
     evidence:
       file_path: api/src/services/users.ts
@@ -4714,7 +4714,7 @@ annotations:
     expected:
       status: positive
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Validates array of email addresses.
     provenance:
       proposed_by: claude-haiku-4-5
@@ -4731,7 +4731,7 @@ annotations:
   - id: directus-users-L249
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: emails
     evidence:
       file_path: api/src/services/users.ts
@@ -4740,7 +4740,7 @@ annotations:
     expected:
       status: positive
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Checks uniqueness of email array.
     provenance:
       proposed_by: claude-haiku-4-5
@@ -4757,7 +4757,7 @@ annotations:
   - id: directus-users-L271
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: emails
     evidence:
       file_path: api/src/services/users.ts
@@ -4766,7 +4766,7 @@ annotations:
     expected:
       status: negative
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Comment about avoiding email validation work in createOne.
     provenance:
       proposed_by: claude-haiku-4-5
@@ -4778,7 +4778,7 @@ annotations:
   - id: directus-users-L272
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: email
     evidence:
       file_path: api/src/services/users.ts
@@ -4787,7 +4787,7 @@ annotations:
     expected:
       status: negative
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Comment about email query per email in createOne.
     provenance:
       proposed_by: claude-haiku-4-5
@@ -4799,7 +4799,7 @@ annotations:
   - id: directus-users-L291
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: email
     evidence:
       file_path: api/src/services/users.ts
@@ -4808,7 +4808,7 @@ annotations:
     expected:
       status: positive
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Checks if email field is being updated.
     provenance:
       proposed_by: claude-haiku-4-5
@@ -4825,7 +4825,7 @@ annotations:
   - id: directus-users-L295
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: email
     evidence:
       file_path: api/src/services/users.ts
@@ -4834,7 +4834,7 @@ annotations:
     expected:
       status: positive
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Field name string that selects the email address in the uniqueness error.
     provenance:
       proposed_by: claude-haiku-4-5
@@ -4847,7 +4847,7 @@ annotations:
   - id: directus-users-L296
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: email
     evidence:
       file_path: api/src/services/users.ts
@@ -4856,7 +4856,7 @@ annotations:
     expected:
       status: positive
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Email value being updated.
     provenance:
       proposed_by: claude-haiku-4-5
@@ -4873,7 +4873,7 @@ annotations:
   - id: directus-users-L300
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: email
     evidence:
       file_path: api/src/services/users.ts
@@ -4882,7 +4882,7 @@ annotations:
     expected:
       status: positive
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Validates email field value.
     provenance:
       proposed_by: claude-haiku-4-5
@@ -4899,7 +4899,7 @@ annotations:
   - id: directus-users-L301
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: email
     evidence:
       file_path: api/src/services/users.ts
@@ -4908,7 +4908,7 @@ annotations:
     expected:
       status: positive
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Checks uniqueness of new email address.
     provenance:
       proposed_by: claude-haiku-4-5
@@ -4925,7 +4925,7 @@ annotations:
   - id: directus-users-L396
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: sender
     evidence:
       file_path: api/src/services/users.ts
@@ -4934,7 +4934,7 @@ annotations:
     expected:
       status: negative
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Notification sender column update; sender is person/user id, not email
       address.
     provenance:
@@ -4947,7 +4947,7 @@ annotations:
   - id: directus-users-L356
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: email
     evidence:
       file_path: api/src/services/users.ts
@@ -4956,7 +4956,7 @@ annotations:
     expected:
       status: positive
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Checks if email is being updated to clear user sessions.
     provenance:
       proposed_by: claude-haiku-4-5
@@ -4973,7 +4973,7 @@ annotations:
   - id: directus-users-L408
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: email
     evidence:
       file_path: api/src/services/users.ts
@@ -4982,7 +4982,7 @@ annotations:
     expected:
       status: positive
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Declares the email parameter holding the address or addresses to invite.
     provenance:
       proposed_by: claude-haiku-4-5
@@ -4999,7 +4999,7 @@ annotations:
   - id: directus-users-L419
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: emails
     evidence:
       file_path: api/src/services/users.ts
@@ -5008,7 +5008,7 @@ annotations:
     expected:
       status: positive
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Defines a local list of addresses from the email parameter.
     provenance:
       proposed_by: claude-haiku-4-5
@@ -5025,7 +5025,7 @@ annotations:
   - id: directus-users-L426
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: email
     evidence:
       file_path: api/src/services/users.ts
@@ -5034,7 +5034,7 @@ annotations:
     expected:
       status: positive
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Loop variable email is defined here and holds each address.
     provenance:
       proposed_by: claude-haiku-4-5
@@ -5051,7 +5051,7 @@ annotations:
   - id: directus-users-L428
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: email
     evidence:
       file_path: api/src/services/users.ts
@@ -5060,7 +5060,7 @@ annotations:
     expected:
       status: positive
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Passes the address to the user lookup.
     provenance:
       proposed_by: claude-haiku-4-5
@@ -5077,7 +5077,7 @@ annotations:
   - id: directus-users-L432
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: email
     evidence:
       file_path: api/src/services/users.ts
@@ -5086,7 +5086,7 @@ annotations:
     expected:
       status: positive
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Creates user with email address.
     provenance:
       proposed_by: claude-haiku-4-5
@@ -5103,7 +5103,7 @@ annotations:
   - id: directus-users-L445
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: email
     evidence:
       file_path: api/src/services/users.ts
@@ -5112,7 +5112,7 @@ annotations:
     expected:
       status: positive
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: 'Reads the existing user''s address as the recipient.'
     provenance:
       proposed_by: claude-haiku-4-5
@@ -5129,7 +5129,7 @@ annotations:
   - id: directus-users-L450
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: email
     evidence:
       file_path: api/src/services/users.ts
@@ -5138,7 +5138,7 @@ annotations:
     expected:
       status: positive
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: 'Passes the existing user''s address into the invite URL.'
     provenance:
       proposed_by: claude-haiku-4-5
@@ -5155,7 +5155,7 @@ annotations:
   - id: directus-users-L451
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: email
     evidence:
       file_path: api/src/services/users.ts
@@ -5164,7 +5164,7 @@ annotations:
     expected:
       status: positive
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Template data key email whose value is the address, defined on this line.
     provenance:
       proposed_by: claude-haiku-4-5
@@ -5181,7 +5181,7 @@ annotations:
   - id: directus-users-L463
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: email
     evidence:
       file_path: api/src/services/users.ts
@@ -5190,7 +5190,7 @@ annotations:
     expected:
       status: positive
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Extracts email from JWT token.
     provenance:
       proposed_by: claude-haiku-4-5
@@ -5207,7 +5207,7 @@ annotations:
   - id: directus-users-L464
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: email
     evidence:
       file_path: api/src/services/users.ts
@@ -5216,7 +5216,7 @@ annotations:
     expected:
       status: positive
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Type member email holding the token address, defined on its own line.
     provenance:
       proposed_by: claude-haiku-4-5
@@ -5233,7 +5233,7 @@ annotations:
   - id: directus-users-L470
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: email
     evidence:
       file_path: api/src/services/users.ts
@@ -5242,7 +5242,7 @@ annotations:
     expected:
       status: positive
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Looks up user by email from token.
     provenance:
       proposed_by: claude-haiku-4-5
@@ -5259,7 +5259,7 @@ annotations:
   - id: directus-users-L506
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: public_registration_verify_email
     evidence:
       file_path: api/src/services/users.ts
@@ -5268,7 +5268,7 @@ annotations:
     expected:
       status: negative
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Settings key for email verification flag; not an address.
     provenance:
       proposed_by: claude-haiku-4-5
@@ -5280,7 +5280,7 @@ annotations:
   - id: directus-users-L508
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: public_registration_email_filter
     evidence:
       file_path: api/src/services/users.ts
@@ -5289,7 +5289,7 @@ annotations:
     expected:
       status: negative
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Settings key for email filter rules; not an address.
     provenance:
       proposed_by: claude-haiku-4-5
@@ -5301,7 +5301,7 @@ annotations:
   - id: directus-users-L517
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: hasEmailVerification
     evidence:
       file_path: api/src/services/users.ts
@@ -5310,7 +5310,7 @@ annotations:
     expected:
       status: negative
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Boolean flag for email verification; not an address.
     provenance:
       proposed_by: claude-haiku-4-5
@@ -5322,7 +5322,7 @@ annotations:
   - id: directus-users-L518
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: emailFilter
     evidence:
       file_path: api/src/services/users.ts
@@ -5331,7 +5331,7 @@ annotations:
     expected:
       status: negative
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Email filter rules; not an address.
     provenance:
       proposed_by: claude-haiku-4-5
@@ -5343,7 +5343,7 @@ annotations:
   - id: directus-users-L524
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: email
     evidence:
       file_path: api/src/services/users.ts
@@ -5352,7 +5352,7 @@ annotations:
     expected:
       status: positive
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Object key email whose value is the registrant address, defined on this line.
     provenance:
       proposed_by: claude-haiku-4-5
@@ -5369,7 +5369,7 @@ annotations:
   - id: directus-users-L527
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: hasEmailVerification
     evidence:
       file_path: api/src/services/users.ts
@@ -5378,7 +5378,7 @@ annotations:
     expected:
       status: negative
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Boolean condition for email verification; not an address.
     provenance:
       proposed_by: claude-haiku-4-5
@@ -5390,7 +5390,7 @@ annotations:
   - id: directus-users-L533
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: email
     evidence:
       file_path: api/src/services/users.ts
@@ -5399,7 +5399,7 @@ annotations:
     expected:
       status: positive
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Payload key email whose value is the registrant address, defined on this line.
     provenance:
       proposed_by: claude-haiku-4-5
@@ -5416,7 +5416,7 @@ annotations:
   - id: directus-users-L538
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: email
     evidence:
       file_path: api/src/services/users.ts
@@ -5425,7 +5425,7 @@ annotations:
     expected:
       status: positive
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Looks up existing user by email.
     provenance:
       proposed_by: claude-haiku-4-5
@@ -5442,7 +5442,7 @@ annotations:
   - id: directus-users-L543
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: email
     evidence:
       file_path: api/src/services/users.ts
@@ -5451,7 +5451,7 @@ annotations:
     expected:
       status: negative
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Comment about re-sending verification email.
     provenance:
       proposed_by: claude-haiku-4-5
@@ -5463,7 +5463,7 @@ annotations:
   - id: directus-users-L545
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: emails
     evidence:
       file_path: api/src/services/users.ts
@@ -5472,7 +5472,7 @@ annotations:
     expected:
       status: negative
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Comment about registered emails and unique constraints.
     provenance:
       proposed_by: claude-haiku-4-5
@@ -5484,7 +5484,7 @@ annotations:
   - id: directus-users-L550
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: hasEmailVerification
     evidence:
       file_path: api/src/services/users.ts
@@ -5493,7 +5493,7 @@ annotations:
     expected:
       status: negative
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Email verification flag condition; not an address.
     provenance:
       proposed_by: claude-haiku-4-5
@@ -5505,7 +5505,7 @@ annotations:
   - id: directus-users-L553
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: email
     evidence:
       file_path: api/src/services/users.ts
@@ -5514,7 +5514,7 @@ annotations:
     expected:
       status: negative
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Comment about email storage and database collation.
     provenance:
       proposed_by: claude-haiku-4-5
@@ -5526,7 +5526,7 @@ annotations:
   - id: directus-users-L554
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: verificationEmail
     evidence:
       file_path: api/src/services/users.ts
@@ -5535,7 +5535,7 @@ annotations:
     expected:
       status: positive
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Defines a local that holds the address to verify.
     provenance:
       proposed_by: claude-haiku-4-5
@@ -5552,7 +5552,7 @@ annotations:
   - id: directus-users-L556
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: email
     evidence:
       file_path: api/src/services/users.ts
@@ -5561,7 +5561,7 @@ annotations:
     expected:
       status: positive
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Token payload key email whose value is the address, defined on this line.
     provenance:
       proposed_by: claude-haiku-4-5
@@ -5578,7 +5578,7 @@ annotations:
   - id: directus-users-L559
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: EMAIL_VERIFICATION_TOKEN_TTL
     evidence:
       file_path: api/src/services/users.ts
@@ -5587,7 +5587,7 @@ annotations:
     expected:
       status: negative
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Environment variable name; not an address.
     provenance:
       proposed_by: claude-haiku-4-5
@@ -5599,7 +5599,7 @@ annotations:
   - id: directus-users-L566
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: verify-email
     evidence:
       file_path: api/src/services/users.ts
@@ -5608,7 +5608,7 @@ annotations:
     expected:
       status: negative
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: URL path string; not an address.
     provenance:
       proposed_by: claude-haiku-4-5
@@ -5620,7 +5620,7 @@ annotations:
   - id: directus-users-L573
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: verificationEmail
     evidence:
       file_path: api/src/services/users.ts
@@ -5629,7 +5629,7 @@ annotations:
     expected:
       status: positive
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Passes the verification address as the recipient.
     provenance:
       proposed_by: claude-haiku-4-5
@@ -5646,7 +5646,7 @@ annotations:
   - id: directus-users-L574
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: email
     evidence:
       file_path: api/src/services/users.ts
@@ -5655,7 +5655,7 @@ annotations:
     expected:
       status: negative
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Log message about email verification; prose.
     provenance:
       proposed_by: claude-haiku-4-5
@@ -5667,7 +5667,7 @@ annotations:
   - id: directus-users-L579
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: email
     evidence:
       file_path: api/src/services/users.ts
@@ -5676,7 +5676,7 @@ annotations:
     expected:
       status: positive
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Template data key email whose value is the address, defined on this line.
     provenance:
       proposed_by: claude-haiku-4-5
@@ -5693,7 +5693,7 @@ annotations:
   - id: directus-users-L586
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: email
     evidence:
       file_path: api/src/services/users.ts
@@ -5702,7 +5702,7 @@ annotations:
     expected:
       status: negative
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Error log message about email verification mail; prose.
     provenance:
       proposed_by: claude-haiku-4-5
@@ -5714,7 +5714,7 @@ annotations:
   - id: directus-users-L594
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: email
     evidence:
       file_path: api/src/services/users.ts
@@ -5723,7 +5723,7 @@ annotations:
     expected:
       status: positive
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Extracts email from JWT token.
     provenance:
       proposed_by: claude-haiku-4-5
@@ -5740,7 +5740,7 @@ annotations:
   - id: directus-users-L595
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: email
     evidence:
       file_path: api/src/services/users.ts
@@ -5749,7 +5749,7 @@ annotations:
     expected:
       status: positive
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Type member email holding the token address, defined on its own line.
     provenance:
       proposed_by: claude-haiku-4-5
@@ -5766,7 +5766,7 @@ annotations:
   - id: directus-users-L601
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: email
     evidence:
       file_path: api/src/services/users.ts
@@ -5775,7 +5775,7 @@ annotations:
     expected:
       status: positive
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Looks up user by email.
     provenance:
       proposed_by: claude-haiku-4-5
@@ -5792,7 +5792,7 @@ annotations:
   - id: directus-users-L612
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: email
     evidence:
       file_path: api/src/services/users.ts
@@ -5801,7 +5801,7 @@ annotations:
     expected:
       status: positive
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Declares the email parameter holding the address to reset.
     provenance:
       proposed_by: claude-haiku-4-5
@@ -5818,7 +5818,7 @@ annotations:
   - id: directus-users-L620
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: email
     evidence:
       file_path: api/src/services/users.ts
@@ -5827,7 +5827,7 @@ annotations:
     expected:
       status: positive
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Looks up user by email for password reset.
     provenance:
       proposed_by: claude-haiku-4-5
@@ -5844,7 +5844,7 @@ annotations:
   - id: directus-users-L638
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: email
     evidence:
       file_path: api/src/services/users.ts
@@ -5853,7 +5853,7 @@ annotations:
     expected:
       status: positive
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Token payload key email whose value is the address, defined on this line.
     provenance:
       proposed_by: claude-haiku-4-5
@@ -5870,7 +5870,7 @@ annotations:
   - id: directus-users-L649
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: email
     evidence:
       file_path: api/src/services/users.ts
@@ -5879,7 +5879,7 @@ annotations:
     expected:
       status: positive
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Recipient email for password reset mail.
     provenance:
       proposed_by: claude-haiku-4-5
@@ -5896,7 +5896,7 @@ annotations:
   - id: directus-users-L655
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: email
     evidence:
       file_path: api/src/services/users.ts
@@ -5905,7 +5905,7 @@ annotations:
     expected:
       status: positive
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Template data key email whose value is the address, defined on this line.
     provenance:
       proposed_by: claude-haiku-4-5
@@ -5922,7 +5922,7 @@ annotations:
   - id: directus-users-L667
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: email
     evidence:
       file_path: api/src/services/users.ts
@@ -5931,7 +5931,7 @@ annotations:
     expected:
       status: positive
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Extracts email from JWT token.
     provenance:
       proposed_by: claude-haiku-4-5
@@ -5948,7 +5948,7 @@ annotations:
   - id: directus-users-L668
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: email
     evidence:
       file_path: api/src/services/users.ts
@@ -5957,7 +5957,7 @@ annotations:
     expected:
       status: positive
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Type member email holding the token address, defined on its own line.
     provenance:
       proposed_by: claude-haiku-4-5
@@ -5974,7 +5974,7 @@ annotations:
   - id: directus-users-L683
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: email
     evidence:
       file_path: api/src/services/users.ts
@@ -5983,7 +5983,7 @@ annotations:
     expected:
       status: positive
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Looks up user by email.
     provenance:
       proposed_by: claude-haiku-4-5
@@ -6000,7 +6000,7 @@ annotations:
   - id: directus-ldap-L41
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: email
     evidence:
       file_path: api/src/auth/drivers/ldap.ts
@@ -6009,7 +6009,7 @@ annotations:
     expected:
       status: positive
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Type definition for a field that holds a user's email address in the UserInfo interface.
     provenance:
       proposed_by: claude-haiku-4-5-20251001
@@ -6026,7 +6026,7 @@ annotations:
   - id: directus-ldap-L148
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: email
     evidence:
       file_path: api/src/auth/drivers/ldap.ts
@@ -6035,7 +6035,7 @@ annotations:
     expected:
       status: positive
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Reads the email address from an LDAP directory entry using the mailAttribute configuration.
     provenance:
       proposed_by: claude-haiku-4-5-20251001
@@ -6052,7 +6052,7 @@ annotations:
   - id: directus-ldap-L149
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: email
     evidence:
       file_path: api/src/auth/drivers/ldap.ts
@@ -6061,7 +6061,7 @@ annotations:
     expected:
       status: positive
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Writes the email address to the user object if it exists in the LDAP entry.
     provenance:
       proposed_by: claude-haiku-4-5-20251001
@@ -6078,7 +6078,7 @@ annotations:
   - id: directus-ldap-L264
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: email
     evidence:
       file_path: api/src/auth/drivers/ldap.ts
@@ -6087,7 +6087,7 @@ annotations:
     expected:
       status: positive
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Passes the user's email address as a field when synchronizing user information during update.
     provenance:
       proposed_by: claude-haiku-4-5-20251001
@@ -6104,7 +6104,7 @@ annotations:
   - id: directus-ldap-L292
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: email
     evidence:
       file_path: api/src/auth/drivers/ldap.ts
@@ -6113,7 +6113,7 @@ annotations:
     expected:
       status: positive
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Passes the user's email address when creating a new user account from LDAP information.
     provenance:
       proposed_by: claude-haiku-4-5-20251001
@@ -6130,7 +6130,7 @@ annotations:
   - id: directus-oauth2-L114
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: email
     evidence:
       file_path: api/src/auth/drivers/oauth2.ts
@@ -6139,7 +6139,7 @@ annotations:
     expected:
       status: negative
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: OAuth scope string literal requesting email profile data from the provider; not an address value.
     provenance:
       proposed_by: claude-haiku-4-5-20251001
@@ -6151,7 +6151,7 @@ annotations:
   - id: directus-oauth2-L187
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: emailKey
     evidence:
       file_path: api/src/auth/drivers/oauth2.ts
@@ -6160,7 +6160,7 @@ annotations:
     expected:
       status: negative
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Configuration parameter destructured from config; not an address value itself.
     provenance:
       proposed_by: claude-haiku-4-5-20251001
@@ -6172,7 +6172,7 @@ annotations:
   - id: directus-oauth2-L189
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: email
     evidence:
       file_path: api/src/auth/drivers/oauth2.ts
@@ -6181,7 +6181,7 @@ annotations:
     expected:
       status: positive
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Reads the user's email address from OAuth provider data using configurable key or default 'email'.
     provenance:
       proposed_by: claude-haiku-4-5-20251001
@@ -6198,7 +6198,7 @@ annotations:
   - id: directus-oauth2-L190
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: email
     evidence:
       file_path: api/src/auth/drivers/oauth2.ts
@@ -6207,7 +6207,7 @@ annotations:
     expected:
       status: negative
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Comment explaining fallback logic; not an address value itself.
     provenance:
       proposed_by: claude-haiku-4-5-20251001
@@ -6219,7 +6219,7 @@ annotations:
   - id: directus-oauth2-L191
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: email
     evidence:
       file_path: api/src/auth/drivers/oauth2.ts
@@ -6228,7 +6228,7 @@ annotations:
     expected:
       status: positive
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Falls back to the email address when no identifier key value exists.
     provenance:
       proposed_by: claude-haiku-4-5-20251001
@@ -6245,7 +6245,7 @@ annotations:
   - id: directus-oauth2-L202
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: email
     evidence:
       file_path: api/src/auth/drivers/oauth2.ts
@@ -6254,7 +6254,7 @@ annotations:
     expected:
       status: positive
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Passes the user's email address when creating or updating user data from OAuth provider.
     provenance:
       proposed_by: claude-haiku-4-5-20251001
@@ -6271,7 +6271,7 @@ annotations:
   - id: directus-oauth2-L227
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: email
     evidence:
       file_path: api/src/auth/drivers/oauth2.ts
@@ -6280,7 +6280,7 @@ annotations:
     expected:
       status: positive
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Passes the OAuth payload's email address when syncing user information.
     provenance:
       proposed_by: claude-haiku-4-5-20251001
@@ -6297,7 +6297,7 @@ annotations:
   - id: directus-openid-L185
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: email
     evidence:
       file_path: api/src/auth/drivers/openid.ts
@@ -6306,7 +6306,7 @@ annotations:
     expected:
       status: negative
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: OpenID Connect scope string requesting email profile; not an address value itself.
     provenance:
       proposed_by: claude-haiku-4-5-20251001
@@ -6318,7 +6318,7 @@ annotations:
   - id: directus-openid-L268
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: requireVerifiedEmail
     evidence:
       file_path: api/src/auth/drivers/openid.ts
@@ -6327,7 +6327,7 @@ annotations:
     expected:
       status: negative
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Configuration parameter destructured from config; not an address value.
     provenance:
       proposed_by: claude-haiku-4-5-20251001
@@ -6339,7 +6339,7 @@ annotations:
   - id: directus-openid-L270
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: email
     evidence:
       file_path: api/src/auth/drivers/openid.ts
@@ -6348,7 +6348,7 @@ annotations:
     expected:
       status: positive
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Reads the user's email address from OpenID Connect provider data.
     provenance:
       proposed_by: claude-haiku-4-5-20251001
@@ -6365,7 +6365,7 @@ annotations:
   - id: directus-openid-L271
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: email
     evidence:
       file_path: api/src/auth/drivers/openid.ts
@@ -6374,7 +6374,7 @@ annotations:
     expected:
       status: negative
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Comment explaining fallback logic; not an address value.
     provenance:
       proposed_by: claude-haiku-4-5-20251001
@@ -6386,7 +6386,7 @@ annotations:
   - id: directus-openid-L272
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: email
     evidence:
       file_path: api/src/auth/drivers/openid.ts
@@ -6395,7 +6395,7 @@ annotations:
     expected:
       status: positive
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Falls back to the email address when no identifier key value exists.
     provenance:
       proposed_by: claude-haiku-4-5-20251001
@@ -6412,7 +6412,7 @@ annotations:
   - id: directus-openid-L283
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: email
     evidence:
       file_path: api/src/auth/drivers/openid.ts
@@ -6421,7 +6421,7 @@ annotations:
     expected:
       status: positive
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Passes the user's email address when creating user data from OpenID provider information.
     provenance:
       proposed_by: claude-haiku-4-5-20251001
@@ -6438,7 +6438,7 @@ annotations:
   - id: directus-openid-L308
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: email
     evidence:
       file_path: api/src/auth/drivers/openid.ts
@@ -6447,7 +6447,7 @@ annotations:
     expected:
       status: positive
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Passes the OpenID payload's email address when syncing user information.
     provenance:
       proposed_by: claude-haiku-4-5-20251001
@@ -6464,7 +6464,7 @@ annotations:
   - id: directus-openid-L334
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: isEmailVerified
     evidence:
       file_path: api/src/auth/drivers/openid.ts
@@ -6473,7 +6473,7 @@ annotations:
     expected:
       status: negative
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: OpenID claim 'email_verified' is a boolean flag, not the address itself.
     provenance:
       proposed_by: claude-haiku-4-5-20251001
@@ -6485,7 +6485,7 @@ annotations:
   - id: directus-openid-L337
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: isEmailVerified
     evidence:
       file_path: api/src/auth/drivers/openid.ts
@@ -6494,7 +6494,7 @@ annotations:
     expected:
       status: negative
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Conditional check of email verification status; not an address value.
     provenance:
       proposed_by: claude-haiku-4-5-20251001
@@ -6506,7 +6506,7 @@ annotations:
   - id: directus-create-L8
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: email
     evidence:
       file_path: api/src/cli/commands/users/create.ts
@@ -6515,7 +6515,7 @@ annotations:
     expected:
       status: positive
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Destructured parameter receiving the email address for user creation.
     provenance:
       proposed_by: claude-haiku-4-5-20251001
@@ -6532,7 +6532,7 @@ annotations:
   - id: directus-create-L12
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: email
     evidence:
       file_path: api/src/cli/commands/users/create.ts
@@ -6541,7 +6541,7 @@ annotations:
     expected:
       status: positive
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Type definition for optional email field in command parameters.
     provenance:
       proposed_by: claude-haiku-4-5-20251001
@@ -6558,7 +6558,7 @@ annotations:
   - id: directus-create-L19
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: email
     evidence:
       file_path: api/src/cli/commands/users/create.ts
@@ -6567,7 +6567,7 @@ annotations:
     expected:
       status: positive
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Checks that email address is provided for user creation.
     provenance:
       proposed_by: claude-haiku-4-5-20251001
@@ -6584,7 +6584,7 @@ annotations:
   - id: directus-create-L20
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: Email
     evidence:
       file_path: api/src/cli/commands/users/create.ts
@@ -6593,7 +6593,7 @@ annotations:
     expected:
       status: negative
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Error message prose listing required fields; not an address value.
     provenance:
       proposed_by: claude-haiku-4-5-20251001
@@ -6605,7 +6605,7 @@ annotations:
   - id: directus-create-L31
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: email
     evidence:
       file_path: api/src/cli/commands/users/create.ts
@@ -6614,7 +6614,7 @@ annotations:
     expected:
       status: positive
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Passes the email address to the user creation service.
     provenance:
       proposed_by: claude-haiku-4-5-20251001
@@ -6631,7 +6631,7 @@ annotations:
   - id: directus-passwd-L7
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: email
     evidence:
       file_path: api/src/cli/commands/users/passwd.ts
@@ -6640,7 +6640,7 @@ annotations:
     expected:
       status: positive
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Destructured parameter email holds the address for the password reset.
     provenance:
       proposed_by: claude-haiku-4-5-20251001
@@ -6657,7 +6657,7 @@ annotations:
   - id: directus-passwd-L11
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: email
     evidence:
       file_path: api/src/cli/commands/users/passwd.ts
@@ -6666,7 +6666,7 @@ annotations:
     expected:
       status: positive
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Checks that email is provided for password change command.
     provenance:
       proposed_by: claude-haiku-4-5-20251001
@@ -6683,7 +6683,7 @@ annotations:
   - id: directus-passwd-L12
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: Email
     evidence:
       file_path: api/src/cli/commands/users/passwd.ts
@@ -6692,7 +6692,7 @@ annotations:
     expected:
       status: negative
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Error message prose listing required fields; not an address value.
     provenance:
       proposed_by: claude-haiku-4-5-20251001
@@ -6704,7 +6704,7 @@ annotations:
   - id: directus-passwd-L24
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: email
     evidence:
       file_path: api/src/cli/commands/users/passwd.ts
@@ -6713,7 +6713,7 @@ annotations:
     expected:
       status: positive
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Passes the lower-cased address into the user lookup.
     provenance:
       proposed_by: claude-haiku-4-5-20251001
@@ -6730,7 +6730,7 @@ annotations:
   - id: directus-passwd-L31
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: email
     evidence:
       file_path: api/src/cli/commands/users/passwd.ts
@@ -6739,7 +6739,7 @@ annotations:
     expected:
       status: negative
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Error message prose about not finding a user; not an address value.
     provenance:
       proposed_by: claude-haiku-4-5-20251001
@@ -6751,7 +6751,7 @@ annotations:
   - id: directus-authentication-L53
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: email
     evidence:
       file_path: api/src/services/authentication.ts
@@ -6760,7 +6760,7 @@ annotations:
     expected:
       status: negative
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Comment explaining method purpose; not an address value.
     provenance:
       proposed_by: claude-haiku-4-5-20251001
@@ -6772,7 +6772,7 @@ annotations:
   - id: directus-authentication-L109
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: email
     evidence:
       file_path: api/src/services/authentication.ts
@@ -6781,7 +6781,7 @@ annotations:
     expected:
       status: positive
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Selects email field when retrieving user record for authentication.
     provenance:
       proposed_by: claude-haiku-4-5-20251001
@@ -6794,7 +6794,7 @@ annotations:
   - id: directus-authentication-L348
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: user_email
     evidence:
       file_path: api/src/services/authentication.ts
@@ -6803,7 +6803,7 @@ annotations:
     expected:
       status: positive
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Select alias key user_email for the address column, defined on this line.
     provenance:
       proposed_by: claude-haiku-4-5-20251001
@@ -6820,7 +6820,7 @@ annotations:
   - id: directus-authentication-L409
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: email
     evidence:
       file_path: api/src/services/authentication.ts
@@ -6829,7 +6829,7 @@ annotations:
     expected:
       status: positive
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Includes email address in authentication response payload.
     provenance:
       proposed_by: claude-haiku-4-5-20251001
@@ -6846,7 +6846,7 @@ annotations:
   - id: directus-authentication-L562
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: email
     evidence:
       file_path: api/src/services/authentication.ts
@@ -6855,7 +6855,7 @@ annotations:
     expected:
       status: positive
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Selects email field in query for user authentication data retrieval.
     provenance:
       proposed_by: claude-haiku-4-5-20251001
@@ -6868,7 +6868,7 @@ annotations:
   - id: directus-authentication-L597
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: email
     evidence:
       file_path: api/src/services/authentication.ts
@@ -6877,7 +6877,7 @@ annotations:
     expected:
       status: positive
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Specifies email field for database query selection.
     provenance:
       proposed_by: claude-haiku-4-5-20251001
@@ -6890,7 +6890,7 @@ annotations:
   - id: directus-tfa-L34
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: email
     evidence:
       file_path: api/src/services/tfa.ts
@@ -6899,7 +6899,7 @@ annotations:
     expected:
       status: positive
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Selects email field when retrieving user TFA settings.
     provenance:
       proposed_by: claude-haiku-4-5-20251001
@@ -6912,7 +6912,7 @@ annotations:
   - id: directus-tfa-L43
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: email
     evidence:
       file_path: api/src/services/tfa.ts
@@ -6921,7 +6921,7 @@ annotations:
     expected:
       status: negative
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Comment explaining requirement for email; not an address value itself.
     provenance:
       proposed_by: claude-haiku-4-5-20251001
@@ -6933,7 +6933,7 @@ annotations:
   - id: directus-tfa-L44
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: email
     evidence:
       file_path: api/src/services/tfa.ts
@@ -6942,7 +6942,7 @@ annotations:
     expected:
       status: positive
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Checks if user has an email address for TFA setup.
     provenance:
       proposed_by: claude-haiku-4-5-20251001
@@ -6959,7 +6959,7 @@ annotations:
   - id: directus-tfa-L45
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: email
     evidence:
       file_path: api/src/services/tfa.ts
@@ -6968,7 +6968,7 @@ annotations:
     expected:
       status: negative
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Error message prose about TFA requirement; not an address value.
     provenance:
       proposed_by: claude-haiku-4-5-20251001
@@ -6980,7 +6980,7 @@ annotations:
   - id: directus-tfa-L55
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: email
     evidence:
       file_path: api/src/services/tfa.ts
@@ -6989,7 +6989,7 @@ annotations:
     expected:
       status: negative
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Comment explaining fallback logic; not an address value.
     provenance:
       proposed_by: claude-haiku-4-5-20251001
@@ -7001,7 +7001,7 @@ annotations:
   - id: directus-tfa-L56
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: email
     evidence:
       file_path: api/src/services/tfa.ts
@@ -7010,7 +7010,7 @@ annotations:
     expected:
       status: positive
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Uses user's email as account name for TFA when available.
     provenance:
       proposed_by: claude-haiku-4-5-20251001
@@ -7027,7 +7027,7 @@ annotations:
   - id: directus-create-admin-L33
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: email
     evidence:
       file_path: api/src/utils/create-admin.ts
@@ -7036,7 +7036,7 @@ annotations:
     expected:
       status: positive
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Type definition for optional email parameter in admin user creation.
     provenance:
       proposed_by: claude-haiku-4-5-20251001
@@ -7053,7 +7053,7 @@ annotations:
   - id: directus-create-admin-L42
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: adminEmail
     evidence:
       file_path: api/src/utils/create-admin.ts
@@ -7062,7 +7062,7 @@ annotations:
     expected:
       status: positive
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Defines a local that holds the admin address.
     provenance:
       proposed_by: claude-haiku-4-5-20251001
@@ -7079,7 +7079,7 @@ annotations:
   - id: directus-create-admin-L46
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: adminEmail
     evidence:
       file_path: api/src/utils/create-admin.ts
@@ -7088,7 +7088,7 @@ annotations:
     expected:
       status: positive
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Checks if admin email is provided before proceeding with user creation.
     provenance:
       proposed_by: claude-haiku-4-5-20251001
@@ -7105,7 +7105,7 @@ annotations:
   - id: directus-create-admin-L68
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: email
     evidence:
       file_path: api/src/utils/create-admin.ts
@@ -7114,7 +7114,7 @@ annotations:
     expected:
       status: positive
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Passes the admin email address when creating the admin user.
     provenance:
       proposed_by: claude-haiku-4-5-20251001
@@ -7131,7 +7131,7 @@ annotations:
   - id: directus-mcp-oauth-L963
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: txUserEmail
     evidence:
       file_path: api/src/services/mcp-oauth/index.ts
@@ -7140,7 +7140,7 @@ annotations:
     expected:
       status: positive
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Destructures the user address into the local txUserEmail.
     provenance:
       proposed_by: claude-haiku-4-5-20251001
@@ -7157,7 +7157,7 @@ annotations:
   - id: directus-mcp-oauth-L1009
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: userEmail
     evidence:
       file_path: api/src/services/mcp-oauth/index.ts
@@ -7166,7 +7166,7 @@ annotations:
     expected:
       status: positive
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Passes user email to OAuth token exchange result.
     provenance:
       proposed_by: claude-haiku-4-5-20251001
@@ -7183,7 +7183,7 @@ annotations:
   - id: directus-mcp-oauth-L1021
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: userEmail
     evidence:
       file_path: api/src/services/mcp-oauth/index.ts
@@ -7192,7 +7192,7 @@ annotations:
     expected:
       status: positive
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Destructured user email from OAuth token exchange result.
     provenance:
       proposed_by: claude-haiku-4-5-20251001
@@ -7209,7 +7209,7 @@ annotations:
   - id: directus-mcp-oauth-L1038
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: userEmail
     evidence:
       file_path: api/src/services/mcp-oauth/index.ts
@@ -7218,7 +7218,7 @@ annotations:
     expected:
       status: positive
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Includes user email in OAuth grant audit comment for logging.
     provenance:
       proposed_by: claude-haiku-4-5-20251001
@@ -7235,7 +7235,7 @@ annotations:
   - id: directus-mcp-oauth-L1160
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: email
     evidence:
       file_path: api/src/services/mcp-oauth/index.ts
@@ -7244,7 +7244,7 @@ annotations:
     expected:
       status: positive
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Destructured email field when retrieving active user for token refresh.
     provenance:
       proposed_by: claude-haiku-4-5-20251001
@@ -7261,7 +7261,7 @@ annotations:
   - id: directus-mcp-oauth-L1262
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: email
     evidence:
       file_path: api/src/services/mcp-oauth/index.ts
@@ -7270,7 +7270,7 @@ annotations:
     expected:
       status: positive
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Includes user email in OAuth token refresh audit comment for logging.
     provenance:
       proposed_by: claude-haiku-4-5-20251001
@@ -7287,7 +7287,7 @@ annotations:
   - id: directus-mcp-oauth-L1343
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: email
     evidence:
       file_path: api/src/services/mcp-oauth/index.ts
@@ -7296,7 +7296,7 @@ annotations:
     expected:
       status: positive
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Selects email field when querying user record for OAuth token revocation.
     provenance:
       proposed_by: claude-haiku-4-5-20251001
@@ -7309,7 +7309,7 @@ annotations:
   - id: directus-mcp-oauth-L1344
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: userEmail
     evidence:
       file_path: api/src/services/mcp-oauth/index.ts
@@ -7318,7 +7318,7 @@ annotations:
     expected:
       status: positive
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Extracts user email for OAuth token revocation audit logging.
     provenance:
       proposed_by: claude-haiku-4-5-20251001
@@ -7335,7 +7335,7 @@ annotations:
   - id: directus-mcp-oauth-L1350
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: userEmail
     evidence:
       file_path: api/src/services/mcp-oauth/index.ts
@@ -7344,7 +7344,7 @@ annotations:
     expected:
       status: positive
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Includes user email in OAuth token revocation audit comment.
     provenance:
       proposed_by: claude-haiku-4-5-20251001
@@ -7361,7 +7361,7 @@ annotations:
   - id: directus-mcp-oauth-L1962
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: email
     evidence:
       file_path: api/src/services/mcp-oauth/index.ts
@@ -7370,7 +7370,7 @@ annotations:
     expected:
       status: positive
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Type annotation for return value containing email address.
     provenance:
       proposed_by: claude-haiku-4-5-20251001
@@ -7387,7 +7387,7 @@ annotations:
   - id: directus-mcp-oauth-L1963
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: email
     evidence:
       file_path: api/src/services/mcp-oauth/index.ts
@@ -7396,7 +7396,7 @@ annotations:
     expected:
       status: positive
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Selects email field when querying user record to check if user is active.
     provenance:
       proposed_by: claude-haiku-4-5-20251001
@@ -7409,7 +7409,7 @@ annotations:
   - id: directus-mcp-oauth-L1969
     layer: occurrences
     subject:
-      key: occurrence:email
+      key: occurrence:pd:EmailAddress
       name: email
     evidence:
       file_path: api/src/services/mcp-oauth/index.ts
@@ -7418,7 +7418,7 @@ annotations:
     expected:
       status: positive
       labels:
-      - email_address
+      - pd:EmailAddress
     rationale: Returns the user's email address from query result or falls back to 'unknown'.
     provenance:
       proposed_by: claude-haiku-4-5-20251001

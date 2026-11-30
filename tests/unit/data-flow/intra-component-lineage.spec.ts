@@ -204,7 +204,7 @@ describe("data-flow/intra-component-lineage", () => {
       expect(flows.every((flow) => flow.sourceComponentId === "auth_service")).toBe(true);
       expect(flows.every((flow) => flow.targetComponentId === "auth_service")).toBe(true);
       expect(flows[0]?.type).toBe("data_transfer");
-      expect(flows[0]?.dataCategories).toContain("password");
+      expect(flows[0]?.dataCategories).toContain("pd:Password");
       expect(flows[0]?.confidence).toBe(0.75);
     });
 
@@ -239,7 +239,7 @@ describe("data-flow/intra-component-lineage", () => {
       expect(flows.every((flow) => flow.sourceComponentId === "customer_actor")).toBe(true);
       expect(flows.every((flow) => flow.targetComponentId === "customer_actor")).toBe(true);
       expect(flows[0]?.type).toBe("database_query");
-      expect(flows[0]?.dataCategories).toContain("email_address");
+      expect(flows[0]?.dataCategories).toContain("pd:EmailAddress");
     });
 
     it("emits a self-loop flow for JWT signing with tokenKey", () => {
@@ -382,7 +382,7 @@ describe("data-flow/intra-component-lineage", () => {
 
       const { flows } = detectIntraComponentLineage([file], components, 0);
       expect(flows.length).toBeGreaterThanOrEqual(1);
-      expect(flows.some((flow) => flow.dataCategories?.includes("session"))).toBe(true);
+      expect(flows.some((flow) => flow.dataCategories?.includes("dpx:SessionToken"))).toBe(true);
     });
 
     it("emits a self-loop flow for SaveAsync session handling", () => {
@@ -434,7 +434,7 @@ describe("data-flow/intra-component-lineage", () => {
       expect(flows[0]?.sourceComponentId).toBe("session_auth");
       expect(flows[0]?.targetComponentId).toBe("session_auth");
       expect(flows[0]?.sourceLocation?.startLine).toBe(3);
-      expect(flows[0]?.dataCategories).toContain("session");
+      expect(flows[0]?.dataCategories).toContain("dpx:SessionToken");
     });
 
     it("emits a self-loop flow for has_one :user_password in User model", () => {
@@ -461,7 +461,7 @@ describe("data-flow/intra-component-lineage", () => {
       expect(flows[0]?.sourceComponentId).toBe("user_actor");
       expect(flows[0]?.sourceLocation?.startLine).toBe(2);
       expect(flows[0]?.type).toBe("data_transfer");
-      expect(flows[0]?.dataCategories).toContain("password");
+      expect(flows[0]?.dataCategories).toContain("pd:Password");
     });
 
     it("emits a self-loop flow for belongs_to :customer in Order model", () => {
@@ -516,7 +516,7 @@ describe("data-flow/intra-component-lineage", () => {
       const { flows } = detectIntraComponentLineage([file], components, 0);
       expect(flows.length).toBeGreaterThanOrEqual(1);
       expect(flows[0]?.sourceLocation?.startLine).toBe(2);
-      expect(flows[0]?.dataCategories).toContain("email_address");
+      expect(flows[0]?.dataCategories).toContain("pd:EmailAddress");
     });
 
     it("emits a self-loop flow for check_password in user.rb method", () => {
@@ -543,7 +543,7 @@ describe("data-flow/intra-component-lineage", () => {
 
       const { flows } = detectIntraComponentLineage([file], components, 0);
       expect(flows.length).toBeGreaterThanOrEqual(1);
-      expect(flows.some((flow) => flow.dataCategories?.includes("password"))).toBe(true);
+      expect(flows.some((flow) => flow.dataCategories?.includes("pd:Password"))).toBe(true);
       expect(flows.some((flow) => flow.type === "data_transfer")).toBe(true);
     });
 
@@ -570,7 +570,7 @@ describe("data-flow/intra-component-lineage", () => {
       const { flows } = detectIntraComponentLineage([file], components, 0);
       const primaryFlow = flows.find((flow) => flow.sourceLocation?.startLine === 3);
       expect(primaryFlow).toBeDefined();
-      expect(primaryFlow?.dataCategories).toEqual(["email_address"]);
+      expect(primaryFlow?.dataCategories).toEqual(["pd:EmailAddress"]);
     });
 
     it("emits a self-loop flow for scope :totps in UserSecondFactor model", () => {
@@ -740,7 +740,7 @@ describe("data-flow/intra-component-lineage", () => {
       const { flows } = detectIntraComponentLineage([file], components, 0);
       const ssoFlow = flows.find((flow) => flow.sourceLocation?.startLine === 2);
       expect(ssoFlow).toBeDefined();
-      expect(ssoFlow?.dataCategories).toEqual(["session"]);
+      expect(ssoFlow?.dataCategories).toEqual(["dpx:SessionToken"]);
     });
 
     it("emits a self-loop flow for after_create on User model", () => {
@@ -840,7 +840,7 @@ describe("data-flow/intra-component-lineage", () => {
       );
       expect(authenticateFlow).toBeDefined();
       expect(authenticateFlow?.sourceComponentId).toBe("login_post_api");
-      expect(authenticateFlow?.dataCategories).toEqual(["password", "session"]);
+      expect(authenticateFlow?.dataCategories).toEqual(["dpx:SessionToken", "pd:Password"]);
     });
 
     it("anchors Magento LoginPost authenticate in the materialized corpus file", () => {
@@ -974,7 +974,7 @@ describe("data-flow/intra-component-lineage", () => {
       const emailLookup = flows.find(
         (flow) =>
           flow.type === "data_transfer" &&
-          flow.dataCategories?.includes("email_address") &&
+          flow.dataCategories?.includes("pd:EmailAddress") &&
           flow.sourceLocation &&
           flow.sourceLocation.startLine <= 35 &&
           flow.sourceLocation.endLine >= 25,
@@ -983,13 +983,13 @@ describe("data-flow/intra-component-lineage", () => {
       const passwordVerify = flows.find(
         (flow) =>
           flow.type === "data_transfer" &&
-          flow.dataCategories?.includes("password") &&
+          flow.dataCategories?.includes("pd:Password") &&
           flow.sourceLocation &&
           flow.sourceLocation.startLine <= 45 &&
           flow.sourceLocation.endLine >= 39,
       );
       expect(passwordVerify).toBeDefined();
-      expect(passwordVerify?.dataCategories).toEqual(["password"]);
+      expect(passwordVerify?.dataCategories).toEqual(["pd:Password"]);
     });
 
     it("emits flows at WordPress gold evidence lines for accepted canonical cases", () => {

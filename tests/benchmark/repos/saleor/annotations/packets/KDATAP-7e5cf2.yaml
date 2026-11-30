@@ -8,7 +8,7 @@ annotations:
 - id: saleor-tasks-L22
   layer: occurrences
   subject:
-    key: occurrence:email
+    key: occurrence:pd:EmailAddress
     name: send_email
   evidence:
     file_path: saleor/plugins/sendgrid/tasks.py
@@ -17,7 +17,7 @@ annotations:
   expected:
     status: negative
     labels:
-    - email_address
+    - pd:EmailAddress
   rationale: Function named send_email; declaration line, not address value
   provenance:
     proposed_by: claude-haiku-4-5
@@ -29,7 +29,7 @@ annotations:
 - id: saleor-sendgrid-tasks-L23
   layer: occurrences
   subject:
-    key: occurrence:email
+    key: occurrence:pd:EmailAddress
     name: recipient_email
   evidence:
     file_path: saleor/plugins/sendgrid/tasks.py
@@ -38,7 +38,7 @@ annotations:
   expected:
     status: positive
     labels:
-    - email_address
+    - pd:EmailAddress
   rationale: Extracts recipient email from payload dict
   provenance:
     proposed_by: claude-haiku-4-5
@@ -54,7 +54,7 @@ annotations:
 - id: saleor-tasks-L25
   layer: occurrences
   subject:
-    key: occurrence:email
+    key: occurrence:pd:EmailAddress
     name: from_email
   evidence:
     file_path: saleor/plugins/sendgrid/tasks.py
@@ -63,7 +63,7 @@ annotations:
   expected:
     status: positive
     labels:
-    - email_address
+    - pd:EmailAddress
   rationale: Reads sender_address from configuration object
   provenance:
     proposed_by: claude-haiku-4-5
@@ -80,7 +80,7 @@ annotations:
 - id: saleor-sendgrid-tasks-L26
   layer: occurrences
   subject:
-    key: occurrence:email
+    key: occurrence:pd:EmailAddress
     name: to_emails
   evidence:
     file_path: saleor/plugins/sendgrid/tasks.py
@@ -89,7 +89,7 @@ annotations:
   expected:
     status: positive
     labels:
-    - email_address
+    - pd:EmailAddress
   rationale: Passes recipient email to Mail constructor
   provenance:
     proposed_by: claude-haiku-4-5
@@ -105,7 +105,7 @@ annotations:
 - id: saleor-tasks-L41
   layer: occurrences
   subject:
-    key: occurrence:email
+    key: occurrence:pd:EmailAddress
     name: send_account_confirmation_email_task
   evidence:
     file_path: saleor/plugins/sendgrid/tasks.py
@@ -114,7 +114,7 @@ annotations:
   expected:
     status: negative
     labels:
-    - email_address
+    - pd:EmailAddress
   rationale: Function name mentions email; declaration line only
   provenance:
     proposed_by: claude-haiku-4-5
@@ -126,7 +126,7 @@ annotations:
 - id: saleor-sendgrid-tasks-L43
   layer: occurrences
   subject:
-    key: occurrence:email
+    key: occurrence:pd:EmailAddress
     name: send_email
   evidence:
     file_path: saleor/plugins/sendgrid/tasks.py
@@ -135,7 +135,7 @@ annotations:
   expected:
     status: negative
     labels:
-    - email_address
+    - pd:EmailAddress
   rationale: Call to send_email function on its own line
   provenance:
     proposed_by: claude-haiku-4-5
@@ -147,7 +147,7 @@ annotations:
 - id: saleor-tasks-L56
   layer: occurrences
   subject:
-    key: occurrence:email
+    key: occurrence:pd:EmailAddress
     name: send_password_reset_email_task
   evidence:
     file_path: saleor/plugins/sendgrid/tasks.py
@@ -156,7 +156,7 @@ annotations:
   expected:
     status: negative
     labels:
-    - email_address
+    - pd:EmailAddress
   rationale: Function name mentions email; declaration line only
   provenance:
     proposed_by: claude-haiku-4-5
@@ -168,7 +168,7 @@ annotations:
 - id: saleor-sendgrid-tasks-L61
   layer: occurrences
   subject:
-    key: occurrence:email
+    key: occurrence:pd:EmailAddress
     name: send_email
   evidence:
     file_path: saleor/plugins/sendgrid/tasks.py
@@ -177,7 +177,7 @@ annotations:
   expected:
     status: negative
     labels:
-    - email_address
+    - pd:EmailAddress
   rationale: Call to send_email function on its own line
   provenance:
     proposed_by: claude-haiku-4-5
@@ -189,7 +189,7 @@ annotations:
 - id: saleor-sendgrid-tasks-L76
   layer: occurrences
   subject:
-    key: occurrence:email
+    key: occurrence:pd:EmailAddress
     name: send_request_email_change_email_task
   evidence:
     file_path: saleor/plugins/sendgrid/tasks.py
@@ -198,7 +198,7 @@ annotations:
   expected:
     status: negative
     labels:
-    - email_address
+    - pd:EmailAddress
   rationale: Function name mentions email; declaration line only
   provenance:
     proposed_by: claude-haiku-4-5
@@ -210,7 +210,7 @@ annotations:
 - id: saleor-sendgrid-tasks-L79
   layer: occurrences
   subject:
-    key: occurrence:email
+    key: occurrence:pd:EmailAddress
     name: send_email
   evidence:
     file_path: saleor/plugins/sendgrid/tasks.py
@@ -219,7 +219,7 @@ annotations:
   expected:
     status: negative
     labels:
-    - email_address
+    - pd:EmailAddress
   rationale: Call to send_email function
   provenance:
     proposed_by: claude-haiku-4-5
@@ -231,7 +231,7 @@ annotations:
 - id: saleor-sendgrid-tasks-L81
   layer: occurrences
   subject:
-    key: occurrence:email
+    key: occurrence:pd:EmailAddress
     name: account_change_email_request_template_id
   evidence:
     file_path: saleor/plugins/sendgrid/tasks.py
@@ -240,7 +240,7 @@ annotations:
   expected:
     status: negative
     labels:
-    - email_address
+    - pd:EmailAddress
   rationale: Template ID reference; configuration field, not address
   provenance:
     proposed_by: claude-haiku-4-5
@@ -252,7 +252,7 @@ annotations:
 - id: saleor-tasks-L85
   layer: occurrences
   subject:
-    key: occurrence:email
+    key: occurrence:pd:EmailAddress
     name: customer_email_change_request_event
   evidence:
     file_path: saleor/plugins/sendgrid/tasks.py
@@ -261,7 +261,7 @@ annotations:
   expected:
     status: negative
     labels:
-    - email_address
+    - pd:EmailAddress
   rationale: Function call; function name about email events, not address
   provenance:
     proposed_by: claude-haiku-4-5
@@ -273,7 +273,7 @@ annotations:
 - id: saleor-tasks-L88
   layer: occurrences
   subject:
-    key: occurrence:email
+    key: occurrence:pd:EmailAddress
     name: old_email
   evidence:
     file_path: saleor/plugins/sendgrid/tasks.py
@@ -282,7 +282,7 @@ annotations:
   expected:
     status: positive
     labels:
-    - email_address
+    - pd:EmailAddress
   rationale: Extracts old email from payload dict
   provenance:
     proposed_by: claude-haiku-4-5
@@ -299,7 +299,7 @@ annotations:
 - id: saleor-tasks-L89
   layer: occurrences
   subject:
-    key: occurrence:email
+    key: occurrence:pd:EmailAddress
     name: new_email
   evidence:
     file_path: saleor/plugins/sendgrid/tasks.py
@@ -308,7 +308,7 @@ annotations:
   expected:
     status: positive
     labels:
-    - email_address
+    - pd:EmailAddress
   rationale: Extracts recipient email as new_email value
   provenance:
     proposed_by: claude-haiku-4-5
@@ -325,7 +325,7 @@ annotations:
 - id: saleor-tasks-L100
   layer: occurrences
   subject:
-    key: occurrence:email
+    key: occurrence:pd:EmailAddress
     name: send_user_change_email_notification_task
   evidence:
     file_path: saleor/plugins/sendgrid/tasks.py
@@ -334,7 +334,7 @@ annotations:
   expected:
     status: negative
     labels:
-    - email_address
+    - pd:EmailAddress
   rationale: Function name mentions email; declaration line only
   provenance:
     proposed_by: claude-haiku-4-5
@@ -346,7 +346,7 @@ annotations:
 - id: saleor-tasks-L103
   layer: occurrences
   subject:
-    key: occurrence:email
+    key: occurrence:pd:EmailAddress
     name: send_email
   evidence:
     file_path: saleor/plugins/sendgrid/tasks.py
@@ -355,7 +355,7 @@ annotations:
   expected:
     status: negative
     labels:
-    - email_address
+    - pd:EmailAddress
   rationale: Call to send_email function
   provenance:
     proposed_by: claude-haiku-4-5
@@ -367,7 +367,7 @@ annotations:
 - id: saleor-tasks-L105
   layer: occurrences
   subject:
-    key: occurrence:email
+    key: occurrence:pd:EmailAddress
     name: account_change_email_confirm_template_id
   evidence:
     file_path: saleor/plugins/sendgrid/tasks.py
@@ -376,7 +376,7 @@ annotations:
   expected:
     status: negative
     labels:
-    - email_address
+    - pd:EmailAddress
   rationale: Template ID reference; config field, not address
   provenance:
     proposed_by: claude-haiku-4-5
@@ -388,7 +388,7 @@ annotations:
 - id: saleor-tasks-L109
   layer: occurrences
   subject:
-    key: occurrence:email
+    key: occurrence:pd:EmailAddress
     name: old_email
   evidence:
     file_path: saleor/plugins/sendgrid/tasks.py
@@ -397,7 +397,7 @@ annotations:
   expected:
     status: positive
     labels:
-    - email_address
+    - pd:EmailAddress
   rationale: Extracts old email from payload dict
   provenance:
     proposed_by: claude-haiku-4-5
@@ -414,7 +414,7 @@ annotations:
 - id: saleor-sendgrid-tasks-L110
   layer: occurrences
   subject:
-    key: occurrence:email
+    key: occurrence:pd:EmailAddress
     name: new_email
   evidence:
     file_path: saleor/plugins/sendgrid/tasks.py
@@ -423,7 +423,7 @@ annotations:
   expected:
     status: positive
     labels:
-    - email_address
+    - pd:EmailAddress
   rationale: Extracts new email from payload dict
   provenance:
     proposed_by: claude-haiku-4-5
@@ -440,7 +440,7 @@ annotations:
 - id: saleor-sendgrid-tasks-L113
   layer: occurrences
   subject:
-    key: occurrence:email
+    key: occurrence:pd:EmailAddress
     name: customer_email_changed_event
   evidence:
     file_path: saleor/plugins/sendgrid/tasks.py
@@ -449,7 +449,7 @@ annotations:
   expected:
     status: negative
     labels:
-    - email_address
+    - pd:EmailAddress
   rationale: Function call; event function name, not address value
   provenance:
     proposed_by: claude-haiku-4-5
@@ -461,7 +461,7 @@ annotations:
 - id: saleor-sendgrid-tasks-L124
   layer: occurrences
   subject:
-    key: occurrence:email
+    key: occurrence:pd:EmailAddress
     name: send_account_delete_confirmation_email_task
   evidence:
     file_path: saleor/plugins/sendgrid/tasks.py
@@ -470,7 +470,7 @@ annotations:
   expected:
     status: negative
     labels:
-    - email_address
+    - pd:EmailAddress
   rationale: Function name mentions email; declaration line only
   provenance:
     proposed_by: claude-haiku-4-5
@@ -482,7 +482,7 @@ annotations:
 - id: saleor-tasks-L126
   layer: occurrences
   subject:
-    key: occurrence:email
+    key: occurrence:pd:EmailAddress
     name: send_email
   evidence:
     file_path: saleor/plugins/sendgrid/tasks.py
@@ -491,7 +491,7 @@ annotations:
   expected:
     status: negative
     labels:
-    - email_address
+    - pd:EmailAddress
   rationale: Call to send_email function
   provenance:
     proposed_by: claude-haiku-4-5
@@ -503,7 +503,7 @@ annotations:
 - id: saleor-tasks-L139
   layer: occurrences
   subject:
-    key: occurrence:email
+    key: occurrence:pd:EmailAddress
     name: send_set_user_password_email_task
   evidence:
     file_path: saleor/plugins/sendgrid/tasks.py
@@ -512,7 +512,7 @@ annotations:
   expected:
     status: negative
     labels:
-    - email_address
+    - pd:EmailAddress
   rationale: Function name mentions email; declaration line only
   provenance:
     proposed_by: claude-haiku-4-5
@@ -524,7 +524,7 @@ annotations:
 - id: saleor-tasks-L141
   layer: occurrences
   subject:
-    key: occurrence:email
+    key: occurrence:pd:EmailAddress
     name: send_email
   evidence:
     file_path: saleor/plugins/sendgrid/tasks.py
@@ -533,7 +533,7 @@ annotations:
   expected:
     status: negative
     labels:
-    - email_address
+    - pd:EmailAddress
   rationale: Call to send_email function
   provenance:
     proposed_by: claude-haiku-4-5
@@ -545,7 +545,7 @@ annotations:
 - id: saleor-tasks-L154
   layer: occurrences
   subject:
-    key: occurrence:email
+    key: occurrence:pd:EmailAddress
     name: send_invoice_email_task
   evidence:
     file_path: saleor/plugins/sendgrid/tasks.py
@@ -554,7 +554,7 @@ annotations:
   expected:
     status: negative
     labels:
-    - email_address
+    - pd:EmailAddress
   rationale: Function name mentions email; declaration line only
   provenance:
     proposed_by: claude-haiku-4-5
@@ -566,7 +566,7 @@ annotations:
 - id: saleor-tasks-L157
   layer: occurrences
   subject:
-    key: occurrence:email
+    key: occurrence:pd:EmailAddress
     name: send_email
   evidence:
     file_path: saleor/plugins/sendgrid/tasks.py
@@ -575,7 +575,7 @@ annotations:
   expected:
     status: negative
     labels:
-    - email_address
+    - pd:EmailAddress
   rationale: Call to send_email function
   provenance:
     proposed_by: claude-haiku-4-5
@@ -587,7 +587,7 @@ annotations:
 - id: saleor-tasks-L167
   layer: occurrences
   subject:
-    key: occurrence:email
+    key: occurrence:pd:EmailAddress
     name: customer_email
   evidence:
     file_path: saleor/plugins/sendgrid/tasks.py
@@ -596,7 +596,7 @@ annotations:
   expected:
     status: positive
     labels:
-    - email_address
+    - pd:EmailAddress
   rationale: Passes recipient email as customer_email parameter
   provenance:
     proposed_by: claude-haiku-4-5
@@ -612,7 +612,7 @@ annotations:
 - id: saleor-sendgrid-tasks-L173
   layer: occurrences
   subject:
-    key: occurrence:email
+    key: occurrence:pd:EmailAddress
     name: email
   evidence:
     file_path: saleor/plugins/sendgrid/tasks.py
@@ -621,7 +621,7 @@ annotations:
   expected:
     status: positive
     labels:
-    - email_address
+    - pd:EmailAddress
   rationale: Passes recipient email as email parameter
   provenance:
     proposed_by: claude-haiku-4-5
@@ -637,7 +637,7 @@ annotations:
 - id: saleor-tasks-L183
   layer: occurrences
   subject:
-    key: occurrence:email
+    key: occurrence:pd:EmailAddress
     name: send_order_confirmation_email_task
   evidence:
     file_path: saleor/plugins/sendgrid/tasks.py
@@ -646,7 +646,7 @@ annotations:
   expected:
     status: negative
     labels:
-    - email_address
+    - pd:EmailAddress
   rationale: Function name mentions email; declaration line only
   provenance:
     proposed_by: claude-haiku-4-5
@@ -658,7 +658,7 @@ annotations:
 - id: saleor-tasks-L184
   layer: occurrences
   subject:
-    key: occurrence:email
+    key: occurrence:pd:EmailAddress
     name: email
   evidence:
     file_path: saleor/plugins/sendgrid/tasks.py
@@ -667,7 +667,7 @@ annotations:
   expected:
     status: negative
     labels:
-    - email_address
+    - pd:EmailAddress
   rationale: Docstring text mentioning email; comment text
   provenance:
     proposed_by: claude-haiku-4-5
@@ -679,7 +679,7 @@ annotations:
 - id: saleor-sendgrid-tasks-L186
   layer: occurrences
   subject:
-    key: occurrence:email
+    key: occurrence:pd:EmailAddress
     name: send_email
   evidence:
     file_path: saleor/plugins/sendgrid/tasks.py
@@ -688,7 +688,7 @@ annotations:
   expected:
     status: negative
     labels:
-    - email_address
+    - pd:EmailAddress
   rationale: Call to send_email function
   provenance:
     proposed_by: claude-haiku-4-5
@@ -700,7 +700,7 @@ annotations:
 - id: saleor-sendgrid-tasks-L195
   layer: occurrences
   subject:
-    key: occurrence:email
+    key: occurrence:pd:EmailAddress
     name: customer_email
   evidence:
     file_path: saleor/plugins/sendgrid/tasks.py
@@ -709,7 +709,7 @@ annotations:
   expected:
     status: positive
     labels:
-    - email_address
+    - pd:EmailAddress
   rationale: Passes recipient email as customer_email parameter
   provenance:
     proposed_by: claude-haiku-4-5
@@ -726,7 +726,7 @@ annotations:
 - id: saleor-tasks-L205
   layer: occurrences
   subject:
-    key: occurrence:email
+    key: occurrence:pd:EmailAddress
     name: send_fulfillment_confirmation_email_task
   evidence:
     file_path: saleor/plugins/sendgrid/tasks.py
@@ -735,7 +735,7 @@ annotations:
   expected:
     status: negative
     labels:
-    - email_address
+    - pd:EmailAddress
   rationale: Function name mentions email; declaration line only
   provenance:
     proposed_by: claude-haiku-4-5
@@ -747,7 +747,7 @@ annotations:
 - id: saleor-sendgrid-tasks-L207
   layer: occurrences
   subject:
-    key: occurrence:email
+    key: occurrence:pd:EmailAddress
     name: send_email
   evidence:
     file_path: saleor/plugins/sendgrid/tasks.py
@@ -756,7 +756,7 @@ annotations:
   expected:
     status: negative
     labels:
-    - email_address
+    - pd:EmailAddress
   rationale: Call to send_email function
   provenance:
     proposed_by: claude-haiku-4-5
@@ -768,7 +768,7 @@ annotations:
 - id: saleor-sendgrid-tasks-L217
   layer: occurrences
   subject:
-    key: occurrence:email
+    key: occurrence:pd:EmailAddress
     name: customer_email
   evidence:
     file_path: saleor/plugins/sendgrid/tasks.py
@@ -777,7 +777,7 @@ annotations:
   expected:
     status: positive
     labels:
-    - email_address
+    - pd:EmailAddress
   rationale: Passes recipient email as customer_email parameter
   provenance:
     proposed_by: claude-haiku-4-5
@@ -794,7 +794,7 @@ annotations:
 - id: saleor-sendgrid-tasks-L227
   layer: occurrences
   subject:
-    key: occurrence:email
+    key: occurrence:pd:EmailAddress
     name: send_fulfillment_update_email_task
   evidence:
     file_path: saleor/plugins/sendgrid/tasks.py
@@ -803,7 +803,7 @@ annotations:
   expected:
     status: negative
     labels:
-    - email_address
+    - pd:EmailAddress
   rationale: Function name mentions email; declaration line only
   provenance:
     proposed_by: claude-haiku-4-5
@@ -815,7 +815,7 @@ annotations:
 - id: saleor-sendgrid-tasks-L229
   layer: occurrences
   subject:
-    key: occurrence:email
+    key: occurrence:pd:EmailAddress
     name: send_email
   evidence:
     file_path: saleor/plugins/sendgrid/tasks.py
@@ -824,7 +824,7 @@ annotations:
   expected:
     status: negative
     labels:
-    - email_address
+    - pd:EmailAddress
   rationale: Call to send_email function
   provenance:
     proposed_by: claude-haiku-4-5
@@ -836,7 +836,7 @@ annotations:
 - id: saleor-tasks-L242
   layer: occurrences
   subject:
-    key: occurrence:email
+    key: occurrence:pd:EmailAddress
     name: send_payment_confirmation_email_task
   evidence:
     file_path: saleor/plugins/sendgrid/tasks.py
@@ -845,7 +845,7 @@ annotations:
   expected:
     status: negative
     labels:
-    - email_address
+    - pd:EmailAddress
   rationale: Function name mentions email; declaration line only
   provenance:
     proposed_by: claude-haiku-4-5
@@ -857,7 +857,7 @@ annotations:
 - id: saleor-tasks-L244
   layer: occurrences
   subject:
-    key: occurrence:email
+    key: occurrence:pd:EmailAddress
     name: send_email
   evidence:
     file_path: saleor/plugins/sendgrid/tasks.py
@@ -866,7 +866,7 @@ annotations:
   expected:
     status: negative
     labels:
-    - email_address
+    - pd:EmailAddress
   rationale: Call to send_email function
   provenance:
     proposed_by: claude-haiku-4-5
@@ -878,7 +878,7 @@ annotations:
 - id: saleor-tasks-L253
   layer: occurrences
   subject:
-    key: occurrence:email
+    key: occurrence:pd:EmailAddress
     name: customer_email
   evidence:
     file_path: saleor/plugins/sendgrid/tasks.py
@@ -887,7 +887,7 @@ annotations:
   expected:
     status: positive
     labels:
-    - email_address
+    - pd:EmailAddress
   rationale: Passes recipient email as customer_email parameter
   provenance:
     proposed_by: claude-haiku-4-5
@@ -904,7 +904,7 @@ annotations:
 - id: saleor-tasks-L263
   layer: occurrences
   subject:
-    key: occurrence:email
+    key: occurrence:pd:EmailAddress
     name: send_order_canceled_email_task
   evidence:
     file_path: saleor/plugins/sendgrid/tasks.py
@@ -913,7 +913,7 @@ annotations:
   expected:
     status: negative
     labels:
-    - email_address
+    - pd:EmailAddress
   rationale: Function name mentions email; declaration line only
   provenance:
     proposed_by: claude-haiku-4-5
@@ -925,7 +925,7 @@ annotations:
 - id: saleor-sendgrid-tasks-L265
   layer: occurrences
   subject:
-    key: occurrence:email
+    key: occurrence:pd:EmailAddress
     name: send_email
   evidence:
     file_path: saleor/plugins/sendgrid/tasks.py
@@ -934,7 +934,7 @@ annotations:
   expected:
     status: negative
     labels:
-    - email_address
+    - pd:EmailAddress
   rationale: Call to send_email function
   provenance:
     proposed_by: claude-haiku-4-5
@@ -946,7 +946,7 @@ annotations:
 - id: saleor-tasks-L275
   layer: occurrences
   subject:
-    key: occurrence:email
+    key: occurrence:pd:EmailAddress
     name: customer_email
   evidence:
     file_path: saleor/plugins/sendgrid/tasks.py
@@ -955,7 +955,7 @@ annotations:
   expected:
     status: positive
     labels:
-    - email_address
+    - pd:EmailAddress
   rationale: Passes recipient email as customer_email parameter
   provenance:
     proposed_by: claude-haiku-4-5
@@ -972,7 +972,7 @@ annotations:
 - id: saleor-sendgrid-tasks-L285
   layer: occurrences
   subject:
-    key: occurrence:email
+    key: occurrence:pd:EmailAddress
     name: send_order_refund_email_task
   evidence:
     file_path: saleor/plugins/sendgrid/tasks.py
@@ -981,7 +981,7 @@ annotations:
   expected:
     status: negative
     labels:
-    - email_address
+    - pd:EmailAddress
   rationale: Function name mentions email; declaration line only
   provenance:
     proposed_by: claude-haiku-4-5
@@ -993,7 +993,7 @@ annotations:
 - id: saleor-sendgrid-tasks-L287
   layer: occurrences
   subject:
-    key: occurrence:email
+    key: occurrence:pd:EmailAddress
     name: send_email
   evidence:
     file_path: saleor/plugins/sendgrid/tasks.py
@@ -1002,7 +1002,7 @@ annotations:
   expected:
     status: negative
     labels:
-    - email_address
+    - pd:EmailAddress
   rationale: Call to send_email function
   provenance:
     proposed_by: claude-haiku-4-5
@@ -1014,7 +1014,7 @@ annotations:
 - id: saleor-tasks-L297
   layer: occurrences
   subject:
-    key: occurrence:email
+    key: occurrence:pd:EmailAddress
     name: customer_email
   evidence:
     file_path: saleor/plugins/sendgrid/tasks.py
@@ -1023,7 +1023,7 @@ annotations:
   expected:
     status: positive
     labels:
-    - email_address
+    - pd:EmailAddress
   rationale: Passes recipient email as customer_email parameter
   provenance:
     proposed_by: claude-haiku-4-5
@@ -1040,7 +1040,7 @@ annotations:
 - id: saleor-tasks-L307
   layer: occurrences
   subject:
-    key: occurrence:email
+    key: occurrence:pd:EmailAddress
     name: send_gift_card_email_task
   evidence:
     file_path: saleor/plugins/sendgrid/tasks.py
@@ -1049,7 +1049,7 @@ annotations:
   expected:
     status: negative
     labels:
-    - email_address
+    - pd:EmailAddress
   rationale: Function name mentions email; declaration line only
   provenance:
     proposed_by: claude-haiku-4-5
@@ -1061,7 +1061,7 @@ annotations:
 - id: saleor-tasks-L309
   layer: occurrences
   subject:
-    key: occurrence:email
+    key: occurrence:pd:EmailAddress
     name: send_email
   evidence:
     file_path: saleor/plugins/sendgrid/tasks.py
@@ -1070,7 +1070,7 @@ annotations:
   expected:
     status: negative
     labels:
-    - email_address
+    - pd:EmailAddress
   rationale: Call to send_email function
   provenance:
     proposed_by: claude-haiku-4-5
@@ -1082,7 +1082,7 @@ annotations:
 - id: saleor-tasks-L314
   layer: occurrences
   subject:
-    key: occurrence:email
+    key: occurrence:pd:EmailAddress
     name: email_data
   evidence:
     file_path: saleor/plugins/sendgrid/tasks.py
@@ -1091,7 +1091,7 @@ annotations:
   expected:
     status: negative
     labels:
-    - email_address
+    - pd:EmailAddress
   rationale: Variable assignment to dict; no address value on this line
   provenance:
     proposed_by: claude-haiku-4-5
@@ -1103,7 +1103,7 @@ annotations:
 - id: saleor-tasks-L318
   layer: occurrences
   subject:
-    key: occurrence:email
+    key: occurrence:pd:EmailAddress
     name: email
   evidence:
     file_path: saleor/plugins/sendgrid/tasks.py
@@ -1112,7 +1112,7 @@ annotations:
   expected:
     status: positive
     labels:
-    - email_address
+    - pd:EmailAddress
   rationale: Adds recipient email as email field in dict
   provenance:
     proposed_by: claude-haiku-4-5
@@ -1129,7 +1129,7 @@ annotations:
 - id: saleor-tasks-L322
   layer: occurrences
   subject:
-    key: occurrence:email
+    key: occurrence:pd:EmailAddress
     name: gift_card_resent_event
   evidence:
     file_path: saleor/plugins/sendgrid/tasks.py
@@ -1138,7 +1138,7 @@ annotations:
   expected:
     status: negative
     labels:
-    - email_address
+    - pd:EmailAddress
   rationale: Function call with **email_data; event function name, not address
   provenance:
     proposed_by: claude-haiku-4-5
@@ -1150,7 +1150,7 @@ annotations:
 - id: saleor-tasks-L324
   layer: occurrences
   subject:
-    key: occurrence:email
+    key: occurrence:pd:EmailAddress
     name: gift_card_sent_event
   evidence:
     file_path: saleor/plugins/sendgrid/tasks.py
@@ -1159,7 +1159,7 @@ annotations:
   expected:
     status: negative
     labels:
-    - email_address
+    - pd:EmailAddress
   rationale: Function call with **email_data; event function name, not address
   provenance:
     proposed_by: claude-haiku-4-5
@@ -1171,7 +1171,7 @@ annotations:
 - id: saleor-tasks-L333
   layer: occurrences
   subject:
-    key: occurrence:email
+    key: occurrence:pd:EmailAddress
     name: send_order_confirmed_email_task
   evidence:
     file_path: saleor/plugins/sendgrid/tasks.py
@@ -1180,7 +1180,7 @@ annotations:
   expected:
     status: negative
     labels:
-    - email_address
+    - pd:EmailAddress
   rationale: Function name mentions email; declaration line only
   provenance:
     proposed_by: claude-haiku-4-5
@@ -1192,7 +1192,7 @@ annotations:
 - id: saleor-tasks-L335
   layer: occurrences
   subject:
-    key: occurrence:email
+    key: occurrence:pd:EmailAddress
     name: send_email
   evidence:
     file_path: saleor/plugins/sendgrid/tasks.py
@@ -1201,7 +1201,7 @@ annotations:
   expected:
     status: negative
     labels:
-    - email_address
+    - pd:EmailAddress
   rationale: Call to send_email function
   provenance:
     proposed_by: claude-haiku-4-5
@@ -1213,7 +1213,7 @@ annotations:
 - id: saleor-tasks-L345
   layer: occurrences
   subject:
-    key: occurrence:email
+    key: occurrence:pd:EmailAddress
     name: customer_email
   evidence:
     file_path: saleor/plugins/sendgrid/tasks.py
@@ -1222,7 +1222,7 @@ annotations:
   expected:
     status: positive
     labels:
-    - email_address
+    - pd:EmailAddress
   rationale: Passes recipient email as customer_email parameter
   provenance:
     proposed_by: claude-haiku-4-5
@@ -1239,7 +1239,7 @@ annotations:
 - id: saleor-tasks-L355
   layer: occurrences
   subject:
-    key: occurrence:email
+    key: occurrence:pd:EmailAddress
     name: send_email_with_dynamic_template_id
   evidence:
     file_path: saleor/plugins/sendgrid/tasks.py
@@ -1248,7 +1248,7 @@ annotations:
   expected:
     status: negative
     labels:
-    - email_address
+    - pd:EmailAddress
   rationale: Function name mentions email; declaration line only
   provenance:
     proposed_by: claude-haiku-4-5
@@ -1260,7 +1260,7 @@ annotations:
 - id: saleor-tasks-L359
   layer: occurrences
   subject:
-    key: occurrence:email
+    key: occurrence:pd:EmailAddress
     name: send_email
   evidence:
     file_path: saleor/plugins/sendgrid/tasks.py
@@ -1269,7 +1269,7 @@ annotations:
   expected:
     status: negative
     labels:
-    - email_address
+    - pd:EmailAddress
   rationale: Call to send_email function
   provenance:
     proposed_by: claude-haiku-4-5

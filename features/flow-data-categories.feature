@@ -11,5 +11,5 @@ Feature: Flows between components carry the data categories they send
   Scenario: An SDK call and an HTTP call to third parties carry the categories of their arguments
     Given the flow-data-categories fixture
     When it is scanned without AI inference
-    Then the flow to "Stripe" has the data categories "address, email_address, phone_number"
-    And the flow to "Sendgrid" has the data categories "email_address, first_name"
+    Then the flow to "Stripe" has the data categories "pd:EmailAddress, pd:PhysicalAddress, pd:TelephoneNumber"
+    And the flow to "Sendgrid" has the data categories "dpx:FirstName, pd:EmailAddress"

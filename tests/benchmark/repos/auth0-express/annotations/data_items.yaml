@@ -11,7 +11,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - access_token
+        - dpx:AccessToken
     rationale: session.access_token is persisted after refresh and exposed via req.oidc.accessToken.
     provenance:
       proposed_by: composer-2.5-swarm
@@ -31,7 +31,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - credential_secret
+        - pd:SecretText
     rationale: refresh_token is stored in the session and sent to the token endpoint on refresh; it is a credential secret, not the API access_token.
     provenance:
       proposed_by: composer-2.5-swarm
@@ -70,7 +70,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - user_identifier
+        - pd:UID
     rationale: previousSub from req.oidc.user.sub compares the authenticated subject across logins.
     provenance:
       proposed_by: composer-2.5-swarm
@@ -90,7 +90,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - user_identifier
+        - pd:UID
     rationale: session.sid stores the Auth0 session identifier separately because refresh ID tokens may omit sid.
     provenance:
       proposed_by: composer-2.5-swarm

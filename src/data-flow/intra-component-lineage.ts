@@ -18,7 +18,6 @@ import {
   isRouteDeclarationSpan,
   isRouteDeclarationWithPersonalData,
   PERSISTENCE_PATTERNS,
-  piiRuleIdToDataCategory,
   ROUTE_DECLARATION_PATTERNS,
 } from "./transformation-patterns";
 
@@ -156,13 +155,6 @@ function isAuthUserLookupSpan(span: string, contextSpan: string): boolean {
   );
 }
 
-function normalizeFlowDataCategory(category: string): string {
-  if (category === "email") {
-    return "email_address";
-  }
-  return category;
-}
-
 function isPasswordVerificationSpan(span: string): boolean {
   return /argon2\.verify|bcrypt\.compare|wp_check_password|check_password/i.test(span);
 }
@@ -193,10 +185,10 @@ export function collectDataCategories(span: string, contextSpan: string): string
     const text = `${span}\n${contextSpan}`;
     const categories = new Set<string>();
     if (/password/i.test(text)) {
-      categories.add("password");
+      categories.add("pd:Password");
     }
     if (/\bemail\b/i.test(text)) {
-      categories.add("email");
+      categories.add("pd:EmailAddress");
     }
     return [...categories].sort((left, right) => left.localeCompare(right));
   }
@@ -208,7 +200,7 @@ export function collectDataCategories(span: string, contextSpan: string): string
   if (!spanOnlyCategories && !shouldSkipPiiRuleCategoryHarvest(span)) {
     for (const rule of loadPiiSignalRules()) {
       if (rule.patterns.some((pattern) => pattern.test(span))) {
-        categories.add(piiRuleIdToDataCategory(rule.id));
+        categories.add(rule.id);
       }
     }
   }
@@ -218,27 +210,25 @@ export function collectDataCategories(span: string, contextSpan: string): string
   }
 
   if (/PasswordField|PasswordFieldValue|PlainPassword|GenerateFromPassword/i.test(span)) {
-    categories.add("password");
+    categories.add("pd:Password");
   }
   if (/EmailField|\.Email\s*\(/i.test(span)) {
-    categories.add("email");
+    categories.add("pd:EmailAddress");
   }
   if (/TokenKey|tokenKey/i.test(span)) {
-    categories.add("access_token");
+    categories.add("dpx:AccessToken");
   }
 
   if (categories.size === 0) {
     if (/PasswordField|PasswordFieldValue|GenerateFromPassword/i.test(contextSpan)) {
-      categories.add("password");
+      categories.add("pd:Password");
     }
     if (/EmailField|\.Email\s*\(/i.test(contextSpan)) {
-      categories.add("email");
+      categories.add("pd:EmailAddress");
     }
   }
 
-  return [...categories]
-    .map(normalizeFlowDataCategory)
-    .sort((left, right) => left.localeCompare(right));
+  return [...categories].sort((left, right) => left.localeCompare(right));
 }
 
 function intraComponentFlowType(span: string, contextSpan: string): DetectedDataFlow["type"] {

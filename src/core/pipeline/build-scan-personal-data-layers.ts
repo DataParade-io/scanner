@@ -87,7 +87,7 @@ export function buildScanPersonalDataLayers(
     // Sets keep first-seen order, as the arrays with an `includes` check did, without the
     // quadratic scan.
     entry.occurrenceIds.add(occurrenceId);
-    // A location-named singleton (`email~file:line`) is a occurrence no evidence grouped; it
+    // A location-named singleton (`pd:EmailAddress~file:line`) is a occurrence no evidence grouped; it
     // stays on the occurrence for external labels but is not listed as a data item group.
     if (hit.group && !hit.group.startsWith(`${hit.id}~`)) {
       const groupOccurrences = entry.groups.get(hit.group) ?? new Set<string>();

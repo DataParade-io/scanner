@@ -27,8 +27,8 @@ annotations:
       source_entity_id: magento::magento-login-post-api
       target_entity_id: magento::magento-login-post-api
       proposed_data_categories:
-        - password
-        - session
+        - pd:Password
+        - dpx:SessionToken
     flow_canonical:
       identity_key: flow:asset:api->asset:api
       disposition_candidate: intra_component_lineage
@@ -44,8 +44,8 @@ annotations:
           endpoint_key: api
           component_subtype: api
       data_categories:
-        - password
-        - session
+        - pd:Password
+        - dpx:SessionToken
   - id: magento-ajax-login-to-authenticate
     layer: data_flows
     subject:
@@ -647,7 +647,7 @@ annotations:
       source_entity_id: magento::magento-webapi-v1-attributemetadata-customeraddress-attribute-attributecode
       target_entity_id: magento::magento-webapi-v1-attributemetadata-customeraddress-attribute-attributecode
       proposed_data_categories:
-        - address
+        - pd:PhysicalAddress
     flow_canonical:
       identity_key: flow:asset:api->asset:api
       disposition_candidate: intra_component_lineage
@@ -663,7 +663,7 @@ annotations:
           endpoint_key: api
           component_subtype: api
       data_categories:
-        - address
+        - pd:PhysicalAddress
   - id: magento-webapi-v1-attributemetadata-customeraddress-form-formcode-flow
     layer: data_flows
     subject:
@@ -978,7 +978,7 @@ annotations:
       source_entity_id: magento::magento-webapi-v1-customers-email-activate
       target_entity_id: magento::magento-webapi-v1-customers-email-activate
       proposed_data_categories:
-        - email
+        - pd:EmailAddress
     flow_canonical:
       identity_key: flow:asset:api->asset:api
       disposition_candidate: intra_component_lineage
@@ -994,7 +994,7 @@ annotations:
           endpoint_key: api
           component_subtype: api
       data_categories:
-        - email
+        - pd:EmailAddress
   - id: magento-webapi-v1-customers-me-password-flow
     layer: data_flows
     subject:
@@ -1043,7 +1043,7 @@ annotations:
       source_entity_id: magento::magento-webapi-v1-customers-customerid-password-resetlinktoken-resetpasswordlinktoken
       target_entity_id: magento::magento-webapi-v1-customers-customerid-password-resetlinktoken-resetpasswordlinktoken
       proposed_data_categories:
-        - password
+        - pd:Password
     flow_canonical:
       identity_key: flow:asset:api->asset:api
       disposition_candidate: intra_component_lineage
@@ -1059,7 +1059,7 @@ annotations:
           endpoint_key: api
           component_subtype: api
       data_categories:
-        - password
+        - pd:Password
   - id: magento-webapi-v1-customers-password-flow
     layer: data_flows
     subject:
@@ -1088,7 +1088,7 @@ annotations:
       source_entity_id: magento::magento-webapi-v1-customers-password
       target_entity_id: magento::magento-webapi-v1-customers-password
       proposed_data_categories:
-        - password
+        - pd:Password
     flow_canonical:
       identity_key: flow:asset:api->asset:api
       disposition_candidate: intra_component_lineage
@@ -1104,7 +1104,7 @@ annotations:
           endpoint_key: api
           component_subtype: api
       data_categories:
-        - password
+        - pd:Password
   - id: magento-webapi-v1-customers-resetpassword-flow
     layer: data_flows
     subject:
@@ -1666,7 +1666,7 @@ annotations:
       source_entity_id: magento::magento-create-post-api
       target_entity_id: magento::magento-create-post-api
       proposed_data_categories:
-        - password
+        - pd:Password
     flow_canonical:
       identity_key: flow:asset:api->asset:api
       disposition_candidate: intra_component_lineage
@@ -1682,7 +1682,7 @@ annotations:
           endpoint_key: api
           component_subtype: api
       data_categories:
-        - password
+        - pd:Password
   - id: magento-forgot-password-to-initiate
     layer: data_flows
     subject:
@@ -1751,7 +1751,7 @@ annotations:
       source_entity_id: magento::magento-logout-controller
       target_entity_id: magento::magento-logout-controller
       proposed_data_categories:
-        - session
+        - dpx:SessionToken
     flow_canonical:
       identity_key: flow:asset:api->asset:api
       disposition_candidate: intra_component_lineage
@@ -1767,7 +1767,7 @@ annotations:
           endpoint_key: api
           component_subtype: api
       data_categories:
-        - session
+        - dpx:SessionToken
   - id: magento-edit-post-to-repository
     layer: data_flows
     subject:
@@ -1856,7 +1856,7 @@ annotations:
       source_entity_id: magento::magento-auth-failure-handler
       target_entity_id: magento::magento-auth-failure-handler
       proposed_data_categories:
-        - password
+        - pd:Password
     flow_canonical:
       identity_key: flow:asset:auth_service->asset:auth_service
       disposition_candidate: intra_component_lineage
@@ -1872,7 +1872,7 @@ annotations:
           endpoint_key: auth_service
           component_subtype: auth_service
       data_categories:
-        - password
+        - pd:Password
   - id: magento-session-logout-flow
     layer: data_flows
     subject:

@@ -2,11 +2,12 @@ import fs from "fs";
 import path from "path";
 import YAML from "yaml";
 import { z } from "zod";
+import { requirePersonalDataConcept } from "./personal-data-taxonomy";
 
 const piiSignalRuleSchema = z.object({
   id: z.string().min(1),
   category: z.enum(["identifiers", "profile_data", "credentials"]),
-  labels: z.array(z.string().min(1)).default([]),
+  name_words: z.array(z.string().regex(/^[a-z0-9]+$/)).min(1),
   patterns: z.array(z.string().min(1)).default([]),
 });
 
@@ -14,10 +15,17 @@ const piiSignalCatalogSchema = z.object({
   pii_signal_rules: z.array(piiSignalRuleSchema).default([]),
 });
 
+/**
+ * A detector rule. Its `id` is the personal-data type it detects: a concept CURIE from
+ * patterns/personal-data-taxonomy.yaml (`pd:EmailAddress`), used unchanged as the data item
+ * id and the occurrence label.
+ */
+
 export interface PiiSignalRule {
   id: string;
   category: "identifiers" | "profile_data" | "credentials";
-  labels: string[];
+  /** Lower-case words a source identifier uses for the type, in order (`phone`, `number`). */
+  nameWords: string[];
   patterns: RegExp[];
 }
 
@@ -71,12 +79,31 @@ export function loadPiiSignalRules(): PiiSignalRule[] {
     );
   }
 
-  cachedRules = normalized.pii_signal_rules.map((rule) => ({
-    id: rule.id.trim().toLowerCase(),
-    category: rule.category,
-    labels: rule.labels.map((label) => label.trim()).filter(Boolean),
-    patterns: rule.patterns.map((pattern) => new RegExp(pattern, "i")),
-  }));
+  const seen = new Set<string>();
+  cachedRules = normalized.pii_signal_rules.map((rule) => {
+    const id = rule.id.trim();
+    requirePersonalDataConcept(id);
+    if (seen.has(id)) {
+      throw new Error(`PII signal rules at '${configPath}': two rules detect '${id}'; one rule per type`);
+    }
+    seen.add(id);
+    return {
+      id,
+      category: rule.category,
+      nameWords: rule.name_words,
+      patterns: rule.patterns.map((pattern) => new RegExp(pattern, "i")),
+    };
+  });
   return cachedRules;
 }
 
+
+/**
+ * The words a source identifier uses for a rule's type (`pd:EmailAddress` -> `email`). Name
+ * heuristics match compound identifiers by these words, never by the type's CURIE.
+ */
+export function ruleNameWords(ruleId: string): string[] {
+  const rule = loadPiiSignalRules().find((candidate) => candidate.id === ruleId);
+  if (!rule) throw new Error(`No PII signal rule detects '${ruleId}'`);
+  return rule.nameWords;
+}

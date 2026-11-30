@@ -134,32 +134,32 @@ describe("declared column catalog", () => {
   });
 
   it("finds Django model fields and ignores relations, non-text fields and form fields", () => {
-    const entries = declaredColumns([file("shop/models.py", "python", DJANGO)], "email");
+    const entries = declaredColumns([file("shop/models.py", "python", DJANGO)], "pd:EmailAddress");
     expect(summary(entries)).toEqual(["Order.contact (orm-field)", "Order.user_email (orm-field)"]);
     expect(entries[1]).toMatchObject({ model: "Order", file: "shop/models.py", line: 4, type: "EmailField" });
   });
 
   it("finds TypeORM @Column properties with the entity table and column name option", () => {
-    const entries = declaredColumns([file("src/person.ts", "typescript", TYPEORM)], "email");
+    const entries = declaredColumns([file("src/person.ts", "typescript", TYPEORM)], "pd:EmailAddress");
     expect(summary(entries)).toEqual(["people.email (orm-field)", "people.mail_address (orm-field)"].sort());
     expect(entries.find((e) => e.column === "email")).toMatchObject({ model: "Person", line: 6 });
     expect(entries.find((e) => e.column === "mail_address")).toMatchObject({ line: 4, type: "varchar" });
   });
 
   it("finds Sequelize define and init attribute objects", () => {
-    const entries = declaredColumns([file("models/member.js", "javascript", SEQUELIZE)], "email");
+    const entries = declaredColumns([file("models/member.js", "javascript", SEQUELIZE)], "pd:EmailAddress");
     expect(summary(entries)).toEqual(["invites.inviteEmail (orm-field)", "members_tbl.email (orm-field)"]);
     expect(entries.find((e) => e.column === "email")).toMatchObject({ model: "Member", line: 3 });
     expect(entries.find((e) => e.column === "inviteEmail")).toMatchObject({ model: "Invite", type: "DataTypes.TEXT" });
   });
 
   it("finds Mongoose Schema keys, plain and with options", () => {
-    const entries = declaredColumns([file("models/user.js", "javascript", MONGOOSE)], "email");
+    const entries = declaredColumns([file("models/user.js", "javascript", MONGOOSE)], "pd:EmailAddress");
     expect(summary(entries)).toEqual(["userSchema.backupEmail (orm-field)", "userSchema.email (orm-field)"]);
   });
 
   it("finds ghost-style schema objects: the table key owns column keys with a type", () => {
-    const entries = declaredColumns([file("schema/schema.js", "javascript", GHOST_SCHEMA)], "email");
+    const entries = declaredColumns([file("schema/schema.js", "javascript", GHOST_SCHEMA)], "pd:EmailAddress");
     // `email_disabled` is boolean and `email_id` is a reference: neither stores an address.
     expect(summary(entries)).toEqual(["members.email (schema-object)", "suppressions.email (schema-object)"]);
     expect(entries[0]).toMatchObject({ line: 4, type: "string" });
@@ -168,7 +168,7 @@ describe("declared column catalog", () => {
   it("finds knex column calls and column helper calls, and collapses repeated migrations", () => {
     const entries = declaredColumns(
       [file("migrations/001.js", "javascript", KNEX_MIGRATION), file("migrations/002.js", "javascript", KNEX_LATER)],
-      "email",
+      "pd:EmailAddress",
     );
     expect(summary(entries)).toEqual([
       "directus_users.email (migration)",
@@ -190,7 +190,7 @@ describe("declared column catalog", () => {
   it("finds strapi content types in source and in schema.json", () => {
     const entries = declaredColumns(
       [file("admin/User.ts", "typescript", STRAPI_TS), file("up/user/schema.json", "json", STRAPI_JSON.split("\n"))],
-      "email",
+      "pd:EmailAddress",
     );
     expect(summary(entries)).toEqual(["admin_users.contact (content-type)", "admin_users.email (content-type)", "up_users.email (content-type)"]);
     expect(entries.find((e) => e.table === "admin_users" && e.column === "email")).toMatchObject({ model: "User", line: 6, type: "email" });
@@ -198,23 +198,24 @@ describe("declared column catalog", () => {
   });
 
   it("ignores JSON that is not a content-type schema", () => {
-    expect(declaredColumns([file("schema.json", "json", ["{ not json"]), file("package.json", "json", ['{"email":"x"}'])], "email")).toEqual([]);
+    expect(declaredColumns([file("schema.json", "json", ["{ not json"]), file("package.json", "json", ['{"email":"x"}'])], "pd:EmailAddress")).toEqual([]);
   });
 
   it("matches the concept's tokens like the scanner's signal, and by declared type", () => {
-    const entries = declaredColumns([file("shop/models.py", "python", DJANGO)], "email");
+    const entries = declaredColumns([file("shop/models.py", "python", DJANGO)], "pd:EmailAddress");
     // `contact` is catalogued because its field class is EmailField, not by its name.
     expect(entries.map((e) => e.column)).toContain("contact");
-    expect(declaredColumns([file("shop/models.py", "python", DJANGO)], "phone")).toEqual([]);
+    expect(declaredColumns([file("shop/models.py", "python", DJANGO)], "pd:TelephoneNumber")).toEqual([]);
   });
 
   it("answers the navigator columns op", () => {
     const nav = new CodeNavigator([file("shop/models.py", "python", DJANGO), file("up/schema.json", "json", ["{}"]), file("a/schema.json", "json", STRAPI_JSON.split("\n"))]);
-    const response = nav.handle({ op: "columns", concept: "email" }) as any;
-    expect(response).toMatchObject({ ok: true, op: "columns", concept: "email", total: 3, truncated: false });
+    const response = nav.handle({ op: "columns", concept: "pd:EmailAddress" }) as any;
+    expect(response).toMatchObject({ ok: true, op: "columns", concept: "pd:EmailAddress", total: 3, truncated: false });
+    expect(nav.handle({ op: "columns", concept: "email" })).toMatchObject({ ok: false });
     expect(response.columns.map((c: any) => `${c.table}.${c.column}`)).toEqual(["Order.contact", "Order.user_email", "up_users.email"]);
     expect(response.columns[0].locations).toEqual([{ file: "shop/models.py", line: 7 }]);
-    expect(nav.handle({ op: "columns", concept: "email", limit: 1 })).toMatchObject({ truncated: true });
+    expect(nav.handle({ op: "columns", concept: "pd:EmailAddress", limit: 1 })).toMatchObject({ truncated: true });
     expect(nav.handle({ op: "columns" })).toMatchObject({ ok: false });
   });
 });
@@ -276,10 +277,10 @@ describe("configured address keys", () => {
     await initAnalysisEngine(LANGUAGE_PACKS);
   });
 
-  const configured = (files: FileInfo[]): string[] => summary(declaredColumns(files, "email", { include: "configured" }));
+  const configured = (files: FileInfo[]): string[] => summary(declaredColumns(files, "pd:EmailAddress", { include: "configured" }));
 
   it("lists nothing configured unless asked", () => {
-    expect(declaredColumns([file("src/reads.js", "javascript", READS_JS)], "email")).toEqual([]);
+    expect(declaredColumns([file("src/reads.js", "javascript", READS_JS)], "pd:EmailAddress")).toEqual([]);
   });
 
   it("finds literal-key reads of settings, config and env, by receiver name", () => {
@@ -296,7 +297,7 @@ describe("configured address keys", () => {
   it("finds Django settings: environment reads, settings-module assignments and settings members", () => {
     const entries = declaredColumns(
       [file("shop/settings.py", "python", SETTINGS_PY), file("shop/send.py", "python", SEND_PY)],
-      "email",
+      "pd:EmailAddress",
       { include: "configured" },
     );
     expect(summary(entries)).toEqual([
@@ -317,7 +318,7 @@ describe("configured address keys", () => {
   it("finds keys in config files and default-settings JSON", () => {
     const entries = declaredColumns(
       [file("email/server/config.ts", "typescript", STRAPI_CONFIG), file("data/default-settings/default-settings.json", "json", DEFAULT_SETTINGS_JSON.split("\n"))],
-      "email",
+      "pd:EmailAddress",
       { include: "configured" },
     );
     expect(summary(entries)).toEqual([
@@ -331,9 +332,9 @@ describe("configured address keys", () => {
 
   it("returns configured entries from the navigator only with include", () => {
     const nav = new CodeNavigator([file("src/reads.js", "javascript", READS_JS), file("shop/models.py", "python", DJANGO)]);
-    const plain = nav.handle({ op: "columns", concept: "email" }) as any;
+    const plain = nav.handle({ op: "columns", concept: "pd:EmailAddress" }) as any;
     expect(plain.columns.map((c: any) => c.evidence)).toEqual(["orm-field", "orm-field"]);
-    const withConfigured = nav.handle({ op: "columns", concept: "email", include: "configured" }) as any;
+    const withConfigured = nav.handle({ op: "columns", concept: "pd:EmailAddress", include: "configured" }) as any;
     expect(withConfigured.columns.map((c: any) => c.evidence)).toContain("config");
     expect(withConfigured.columns.find((c: any) => c.column === "mail:from")).toMatchObject({ table: "config", evidence: "config", locations: [{ file: "src/reads.js", line: 1 }] });
   });
@@ -401,38 +402,38 @@ describe("record types", () => {
   });
 
   it("lists members of interfaces and object type aliases that have an id and a row timestamp", () => {
-    const entries = declaredColumns([file("auth/src/lib/types.ts", "typescript", RECORD_TS)], "email");
+    const entries = declaredColumns([file("auth/src/lib/types.ts", "typescript", RECORD_TS)], "pd:EmailAddress");
     // Parameter types and types without a row timestamp are not records; timestamps typed as
     // strings (`email_confirmed_at`) hold no address.
     expect(summary(entries)).toEqual(["User.email (record-type)", "User.new_email (record-type)"]);
     expect(entries[0]).toMatchObject({ model: "User", line: 4, type: "string" });
-    expect(summary(declaredColumns([file("auth/src/lib/types.ts", "typescript", RECORD_TS)], "phone_number"))).toEqual(["User.phone (record-type)"]);
+    expect(summary(declaredColumns([file("auth/src/lib/types.ts", "typescript", RECORD_TS)], "pd:TelephoneNumber"))).toEqual(["User.phone (record-type)"]);
   });
 
   it("does not read record types from generated API client files", () => {
-    expect(declaredColumns([file("src/graphql/types.generated.ts", "typescript", RECORD_TS)], "email")).toEqual([]);
+    expect(declaredColumns([file("src/graphql/types.generated.ts", "typescript", RECORD_TS)], "pd:EmailAddress")).toEqual([]);
   });
 
   it("uses record types only where the repository declares no storage for the concept", () => {
     const files = [file("auth/src/lib/types.ts", "typescript", RECORD_TS), file("db/models.ts", "typescript", TYPEORM)];
-    expect(summary(declaredColumns(files, "email"))).toEqual(["people.email (orm-field)", "people.mail_address (orm-field)"]);
+    expect(summary(declaredColumns(files, "pd:EmailAddress"))).toEqual(["people.email (orm-field)", "people.mail_address (orm-field)"]);
   });
 
   it("reads a nullable union by its non-null member", () => {
     const counts = ["interface Run { id: string; created_at: Date; email_sent_count: number | null; member_email: string | null }"];
-    expect(summary(declaredColumns([file("a/run.ts", "typescript", counts)], "email"))).toEqual(["Run.member_email (record-type)"]);
+    expect(summary(declaredColumns([file("a/run.ts", "typescript", counts)], "pd:EmailAddress"))).toEqual(["Run.member_email (record-type)"]);
   });
 
   it("does not read report column helpers with labels or dotted paths as migrations", () => {
     const report = ['CsvColumn("Employee email", "employee.email")', "helper.changeToType('users', 'email')"];
-    expect(summary(declaredColumns([file("reports/csv.py", "python", report.slice(0, 1)), file("m/1.js", "javascript", report.slice(1))], "email"))).toEqual([
+    expect(summary(declaredColumns([file("reports/csv.py", "python", report.slice(0, 1)), file("m/1.js", "javascript", report.slice(1))], "pd:EmailAddress"))).toEqual([
       "users.email (migration)",
     ]);
   });
 
   it("does not read test-tool configs as configured addresses", () => {
     const jest = ["module.exports = { collectCoverageFrom: ['src/**'] }"];
-    expect(declaredColumns([file("pkg/jest.config.js", "javascript", jest)], "email", { include: "configured" })).toEqual([]);
+    expect(declaredColumns([file("pkg/jest.config.js", "javascript", jest)], "pd:EmailAddress", { include: "configured" })).toEqual([]);
   });
 });
 
@@ -472,14 +473,14 @@ describe("storage schema files", () => {
 
   it("reads Prisma String fields with @map and @@map names, not relations or non-text fields", () => {
     const files = [schema("prisma/schema.prisma", "prisma", PRISMA)];
-    expect(summary(declaredColumns([], "email", {}, files))).toEqual(["users.email (prisma-model)"]);
-    expect(declaredColumns([], "email", {}, files)[0]).toMatchObject({ model: "User", line: 3 });
-    expect(summary(declaredColumns([], "phone_number", {}, files))).toEqual(["users.phone_number (prisma-model)"]);
+    expect(summary(declaredColumns([], "pd:EmailAddress", {}, files))).toEqual(["users.email (prisma-model)"]);
+    expect(declaredColumns([], "pd:EmailAddress", {}, files)[0]).toMatchObject({ model: "User", line: 3 });
+    expect(summary(declaredColumns([], "pd:TelephoneNumber", {}, files))).toEqual(["users.phone_number (prisma-model)"]);
   });
 
   it("reads CREATE TABLE column definitions and ALTER TABLE ADD COLUMN, skipping constraints and non-text types", () => {
     const files = [schema("db/schema.sql", "sql", SQL)];
-    expect(summary(declaredColumns([], "email", {}, files))).toEqual(["subscribers.email (sql-ddl)", "User.backupEmail (sql-ddl)"]);
+    expect(summary(declaredColumns([], "pd:EmailAddress", {}, files))).toEqual(["subscribers.email (sql-ddl)", "User.backupEmail (sql-ddl)"]);
   });
 
   it("keeps only schema columns that name the value: the concept last, or before an address word", () => {
@@ -488,8 +489,8 @@ describe("storage schema files", () => {
       "sql",
       "CREATE TABLE users (\n  email TEXT,\n  email_change_token TEXT,\n  emailHash TEXT,\n  email_type TEXT,\n  customEmailSubject TEXT,\n  auth_email_domains TEXT,\n  reply_to_email TEXT,\n  email_address TEXT,\n  mobile_footer TEXT\n);\nCREATE TABLE __new_users (\n  email TEXT\n);",
     );
-    expect(summary(declaredColumns([], "email", {}, [sql]))).toEqual(["users.email (sql-ddl)", "users.email_address (sql-ddl)", "users.reply_to_email (sql-ddl)"]);
-    expect(declaredColumns([], "phone_number", {}, [sql])).toEqual([]);
+    expect(summary(declaredColumns([], "pd:EmailAddress", {}, [sql]))).toEqual(["users.email (sql-ddl)", "users.email_address (sql-ddl)", "users.reply_to_email (sql-ddl)"]);
+    expect(declaredColumns([], "pd:TelephoneNumber", {}, [sql])).toEqual([]);
   });
 
   it("reads Rails schema.rb, Rails migrations and Laravel migrations", () => {
@@ -504,31 +505,31 @@ describe("storage schema files", () => {
       "laravel",
       "Schema::create('users', function (Blueprint $table) {\n    $table->id();\n    $table->string('email')->unique();\n    $table->timestamp('email_verified_at');\n});",
     );
-    expect(summary(declaredColumns([], "email", {}, [rails, migration]))).toEqual([
+    expect(summary(declaredColumns([], "pd:EmailAddress", {}, [rails, migration]))).toEqual([
       "invites.invitee_email (migration)",
       "user_emails.email (migration)",
       "users.email (migration)",
     ]);
-    expect(summary(declaredColumns([], "phone_number", {}, [rails]))).toEqual(["users.phone_number (migration)"]);
-    expect(summary(declaredColumns([], "email", {}, [laravel]))).toEqual(["users.email (migration)"]);
+    expect(summary(declaredColumns([], "pd:TelephoneNumber", {}, [rails]))).toEqual(["users.phone_number (migration)"]);
+    expect(summary(declaredColumns([], "pd:EmailAddress", {}, [laravel]))).toEqual(["users.email (migration)"]);
   });
 
   it("reads named @@map and @map arguments, and folds a model's SQL table into it", () => {
     const prisma = schema("prisma/schema.prisma", "prisma", 'model User {\n  email String\n  phone String? @map(name: "phone_number")\n  @@map(name: "users")\n}');
     const migration = schema("prisma/migrations/1/migration.sql", "sql", 'CREATE TABLE "users" (\n  "email" TEXT NOT NULL\n);');
-    expect(summary(declaredColumns([], "email", {}, [prisma, migration]))).toEqual(["users.email (prisma-model)"]);
-    expect(summary(declaredColumns([], "phone_number", {}, [prisma]))).toEqual(["users.phone_number (prisma-model)"]);
+    expect(summary(declaredColumns([], "pd:EmailAddress", {}, [prisma, migration]))).toEqual(["users.email (prisma-model)"]);
+    expect(summary(declaredColumns([], "pd:TelephoneNumber", {}, [prisma]))).toEqual(["users.phone_number (prisma-model)"]);
   });
 
   it("uses SQL DDL only for columns no model declares", () => {
     const prisma = schema("prisma/schema.prisma", "prisma", "model User {\n  email String\n}");
     const migration = schema("prisma/migrations/1/migration.sql", "sql", 'CREATE TABLE "User" (\n  "email" TEXT NOT NULL,\n  "alt_email" TEXT\n);');
-    expect(summary(declaredColumns([], "email", {}, [prisma, migration]))).toEqual(["User.alt_email (sql-ddl)", "User.email (prisma-model)"]);
+    expect(summary(declaredColumns([], "pd:EmailAddress", {}, [prisma, migration]))).toEqual(["User.alt_email (sql-ddl)", "User.email (prisma-model)"]);
   });
 
   it("drops the record-type fallback when a schema file declares storage", () => {
     const files = [file("auth/src/lib/types.ts", "typescript", RECORD_TS)];
-    expect(summary(declaredColumns(files, "email", {}, [schema("db/schema.sql", "sql", SQL)]))).toEqual(["subscribers.email (sql-ddl)", "User.backupEmail (sql-ddl)"]);
+    expect(summary(declaredColumns(files, "pd:EmailAddress", {}, [schema("db/schema.sql", "sql", SQL)]))).toEqual(["subscribers.email (sql-ddl)", "User.backupEmail (sql-ddl)"]);
   });
 });
 
@@ -551,8 +552,8 @@ describe("entity and struct declarations in Java, Go, SQLAlchemy and Drizzle", (
       "class EmailDto { String email; }", //       10
     ];
     const files = [file("model/UserEntity.java", "java", java)];
-    expect(summary(declaredColumns(files, "email"))).toEqual(["USER_ENTITY.EMAIL (orm-field)"]);
-    expect(declaredColumns(files, "email")[0]).toMatchObject({ model: "UserEntity", line: 5 });
+    expect(summary(declaredColumns(files, "pd:EmailAddress"))).toEqual(["USER_ENTITY.EMAIL (orm-field)"]);
+    expect(declaredColumns(files, "pd:EmailAddress")[0]).toMatchObject({ model: "UserEntity", line: 5 });
   });
 
   it("reads Go structs with ORM tags: tag column names, else snake case; string fields only", () => {
@@ -568,8 +569,8 @@ describe("entity and struct declarations in Java, Go, SQLAlchemy and Drizzle", (
       "type Payload struct { Email string `json:\"email\"` }", //   9
     ];
     const files = [file("models/user.go", "go", go)];
-    expect(summary(declaredColumns(files, "email"))).toEqual(["User.email (orm-field)", "User.notify_email (orm-field)"]);
-    expect(summary(declaredColumns(files, "phone_number"))).toEqual(["User.phone_no (orm-field)"]);
+    expect(summary(declaredColumns(files, "pd:EmailAddress"))).toEqual(["User.email (orm-field)", "User.notify_email (orm-field)"]);
+    expect(summary(declaredColumns(files, "pd:TelephoneNumber"))).toEqual(["User.phone_no (orm-field)"]);
   });
 
   it("reads SQLAlchemy mapped_column and Column fields, and not pydantic models", () => {
@@ -583,8 +584,8 @@ describe("entity and struct declarations in Java, Go, SQLAlchemy and Drizzle", (
       "    email: str = Field(None)", //                                        7
     ];
     const files = [file("db/models/users.py", "python", py)];
-    expect(summary(declaredColumns(files, "email"))).toEqual(["User.email (orm-field)"]);
-    expect(summary(declaredColumns(files, "phone_number"))).toEqual(["User.phone_no (orm-field)"]);
+    expect(summary(declaredColumns(files, "pd:EmailAddress"))).toEqual(["User.email (orm-field)"]);
+    expect(summary(declaredColumns(files, "pd:TelephoneNumber"))).toEqual(["User.phone_no (orm-field)"]);
   });
 
   it("reads Drizzle table objects: text columns, with the builder's column name", () => {
@@ -597,13 +598,13 @@ describe("entity and struct declarations in Java, Go, SQLAlchemy and Drizzle", (
       "});", //                                            6
     ];
     const files = [file("db/schema/user.ts", "typescript", ts)];
-    expect(summary(declaredColumns(files, "email"))).toEqual(["users.email (orm-field)"]);
-    expect(summary(declaredColumns(files, "phone_number"))).toEqual(["users.phone_number (orm-field)"]);
+    expect(summary(declaredColumns(files, "pd:EmailAddress"))).toEqual(["users.email (orm-field)"]);
+    expect(summary(declaredColumns(files, "pd:TelephoneNumber"))).toEqual(["users.phone_number (orm-field)"]);
   });
 
   it("reads a configured role word only when it ends the key or the key ends in an address word", () => {
     const config = ["module.exports = { from_city: 'x', fromPackage: 'y', mailFrom: 'a@b', support_address: 'c@d' }"];
-    expect(summary(declaredColumns([file("app/config.js", "javascript", config)], "email", { include: "configured" }))).toEqual([
+    expect(summary(declaredColumns([file("app/config.js", "javascript", config)], "pd:EmailAddress", { include: "configured" }))).toEqual([
       "config.mailFrom (config)",
       "config.support_address (config)",
     ]);
@@ -641,15 +642,15 @@ describe("copy columns", () => {
       "end", //                                                                        8
     ];
     const files = [file("app/mailboxes/mailbox_helper.rb", "ruby", ruby)];
-    const email = declaredColumns(files, "email", {}, [schemaRb("db/schema.rb")]);
+    const email = declaredColumns(files, "pd:EmailAddress", {}, [schemaRb("db/schema.rb")]);
     expect(summary(email)).toEqual(["contact_inboxes.source_id (copy-write)"]);
     expect(email[0]).toMatchObject({ file: "db/schema.rb", line: 2, writtenFrom: { file: "app/mailboxes/mailbox_helper.rb", line: 3, value: "sender_email" } });
-    expect(summary(declaredColumns(files, "phone_number", {}, [schemaRb("db/schema.rb")]))).toEqual(["contact_inboxes.source_id (copy-write)"]);
+    expect(summary(declaredColumns(files, "pd:TelephoneNumber", {}, [schemaRb("db/schema.rb")]))).toEqual(["contact_inboxes.source_id (copy-write)"]);
   });
 
   it("does not admit a column whose name the concept's value cannot be tied to one table", () => {
     const ruby = ["def f", "  Notifier.call(source_id: sender_email)", "end"];
-    expect(declaredColumns([file("app/x.rb", "ruby", ruby)], "email", {}, [schemaRb("db/schema.rb")])).toEqual([]);
+    expect(declaredColumns([file("app/x.rb", "ruby", ruby)], "pd:EmailAddress", {}, [schemaRb("db/schema.rb")])).toEqual([]);
   });
 });
 
@@ -659,7 +660,7 @@ describe("concept-generic catalog", () => {
   });
 
   it("finds phone columns by the signal rules and by type, on any model base", () => {
-    const entries = declaredColumns([file("account/models.py", "python", PHONE_PY)], "phone_number");
+    const entries = declaredColumns([file("account/models.py", "python", PHONE_PY)], "pd:TelephoneNumber");
     // `contact` is catalogued for its PhoneNumberField type; the boolean flag, the form field and
     // the Input class are not columns; `billing_phone` matches the phone rule inside a longer name.
     expect(summary(entries)).toEqual(["Address.billing_phone (orm-field)", "Address.contact (orm-field)", "Address.phone (orm-field)"]);
@@ -667,20 +668,20 @@ describe("concept-generic catalog", () => {
   });
 
   it("keeps the email catalog of the same file free of phone columns", () => {
-    expect(declaredColumns([file("account/models.py", "python", PHONE_PY)], "email")).toEqual([]);
+    expect(declaredColumns([file("account/models.py", "python", PHONE_PY)], "pd:EmailAddress")).toEqual([]);
   });
 
   it("parses Medusa DML models, with the define name as the table", () => {
-    const entries = declaredColumns([file("customer/models/customer.ts", "typescript", DML_TS)], "phone_number");
+    const entries = declaredColumns([file("customer/models/customer.ts", "typescript", DML_TS)], "pd:TelephoneNumber");
     expect(summary(entries)).toEqual(["customer.phone (orm-field)", "stock_location_address.phone (orm-field)"]);
     expect(entries[0]).toMatchObject({ model: "Customer", type: "text", line: 5 });
     expect(entries[1]).toMatchObject({ model: "StockLocationAddress", line: 11 });
     // The same models answer the email concept: `model.text().searchable()` is text.
-    expect(summary(declaredColumns([file("customer/models/customer.ts", "typescript", DML_TS)], "email"))).toEqual(["customer.email (orm-field)"]);
+    expect(summary(declaredColumns([file("customer/models/customer.ts", "typescript", DML_TS)], "pd:EmailAddress"))).toEqual(["customer.email (orm-field)"]);
   });
 
   it("uses the concept's role words for configured keys: phone keys must name the phone", () => {
-    const entries = declaredColumns([file("shop/settings.py", "python", PHONE_SETTINGS_PY)], "phone_number", { include: "configured" });
+    const entries = declaredColumns([file("shop/settings.py", "python", PHONE_SETTINGS_PY)], "pd:TelephoneNumber", { include: "configured" });
     expect(summary(entries)).toEqual([
       "env.SMS_SENDER_PHONE (env)",
       "env.SUPPORT_PHONE (env)",
@@ -693,11 +694,11 @@ describe("concept-generic catalog", () => {
   });
 
   it("reads concept profiles from data, with a default for unknown concepts", () => {
-    const phone = conceptProfile("phone_number");
+    const phone = conceptProfile("pd:TelephoneNumber");
     expect(phone.typeHints.has("possiblephonenumberfield")).toBe(true);
     expect(phone.roleWordsSuffice).toBe(false);
-    expect(conceptProfile("email").roleWordsSuffice).toBe(true);
-    const unknown = conceptProfile("date_of_birth");
+    expect(conceptProfile("pd:EmailAddress").roleWordsSuffice).toBe(true);
+    const unknown = conceptProfile("pd:BirthDate");
     expect([...unknown.typeHints]).toEqual(["dateofbirth", "dateofbirthfield"]);
     expect(unknown.negativeWords.has("enabled")).toBe(true);
     expect(normalizeTypeName("phonenumber_field.modelfields.PhoneNumberField")).toBe("phonenumberfield");
