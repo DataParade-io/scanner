@@ -175,6 +175,33 @@ describe("property-detection", () => {
       expect(out.authentication_method).toBeUndefined();
     });
 
+    it("sets https_enforced only when the call uses an https:// URL (DATAP-937)", () => {
+      const httpsCall = getPropertiesFromFinding(
+        makeFinding({
+          pattern: "external_api_call",
+          name: "Stripe",
+          properties: { serviceName: "stripe", url: "https://api.stripe.com/v1/charges" },
+        }),
+      );
+      const plainHttpCall = getPropertiesFromFinding(
+        makeFinding({
+          pattern: "external_api_call",
+          name: "Legacy",
+          properties: { serviceName: "legacy", url: "http://legacy.example.com/api" },
+        }),
+      );
+      const sdkCallWithoutUrl = getPropertiesFromFinding(
+        makeFinding({
+          pattern: "external_api_call",
+          name: "Stripe",
+          properties: { serviceName: "stripe", client: "stripe", sdkPackage: "stripe" },
+        }),
+      );
+      expect(httpsCall.https_enforced).toBe(true);
+      expect(plainHttpCall.https_enforced).toBeUndefined();
+      expect(sdkCallWithoutUrl.https_enforced).toBeUndefined();
+    });
+
     it("sets api_type graphql when url path is GraphQL", () => {
       const finding = makeFinding({
         pattern: "external_api_call",
@@ -200,6 +227,7 @@ describe("property-detection", () => {
       expect(out.request_validation).toBe(true);
       expect(out.connection_encryption).toBe(true);
       expect(out.api_type).toBe("rest");
+      expect(out.https_enforced).toBeUndefined();
     });
 
     it("sets api_type graphql for GraphQL route path", () => {

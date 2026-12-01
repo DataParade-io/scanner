@@ -29,6 +29,7 @@ regexes:
   content_backup: "backup|snapshot|replication|point_in_time"
   content_https: "https://|ssl:\\s*true|secure:\\s*true"
   graphql_endpoint: "/graphql|\\bgraphql\\b"
+  https_url: "^https://"
 
 # Env variable → cloud_provider value (order matters: first match wins)
 cloud_provider_env:
@@ -395,7 +396,9 @@ inference_rules:
             onMissing: skip
 
     - when:
-        always: true
+        regex:
+          input: url
+          regex: https_url
       set:
         https_enforced: true
 
@@ -408,7 +411,6 @@ inference_rules:
         request_validation: true
         connection_encryption: true
         api_type: graphql
-        https_enforced: true
 
     - when:
         allOf:
@@ -423,7 +425,6 @@ inference_rules:
         request_validation: true
         connection_encryption: true
         api_type: rest
-        https_enforced: true
     - when:
         regex:
           input: content
