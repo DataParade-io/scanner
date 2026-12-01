@@ -46,6 +46,32 @@ describe("JVM manifest parsers - Maven", () => {
     ]);
   });
 
+  it("ignores version pins in a parent pom's dependencyManagement and keeps line numbers", () => {
+    const parentPom = [
+      "<project>",
+      "  <packaging>pom</packaging>",
+      "  <dependencyManagement>",
+      "    <dependencies>",
+      "      <dependency>",
+      "        <groupId>com.mysql</groupId>",
+      "        <artifactId>mysql-connector-j</artifactId>",
+      "      </dependency>",
+      "    </dependencies>",
+      "  </dependencyManagement>",
+      "  <dependencies>",
+      "    <dependency>",
+      "      <groupId>org.projectlombok</groupId>",
+      "      <artifactId>lombok</artifactId>",
+      "    </dependency>",
+      "  </dependencies>",
+      "</project>",
+    ].join("\n");
+
+    const spans = extractCoordinatesFromPom(parentPom);
+    expect(manifestSpanNames(spans)).toEqual(["org.projectlombok:lombok"]);
+    expect(spans[0]?.startLine).toBe(12);
+  });
+
   it("rejects unresolved property placeholders", () => {
     const pom = [
       "<project><dependencies><dependency>",

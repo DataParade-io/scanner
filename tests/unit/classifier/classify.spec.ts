@@ -7,6 +7,7 @@ import {
   mergeGlobalIdentityProviderThirdParties,
   synthesizeSectionApiNodes,
   mergeDatabaseAssetsByType,
+  alignGenericSqlClientsWithSectionEngine,
   foldUnroutedInfrastructureIntoRoutedSection,
   injectApplicationAssetIfMissing,
   injectActorIfMissing,
@@ -1706,6 +1707,54 @@ describe("classifier/dedupe & application asset - DP-P0-CLI-204", () => {
       const merged = mergeGlobalIdentityProviderThirdParties(components);
       expect(merged).toHaveLength(2);
     });
+  });
+
+  it("folds a generic SQL client into the one SQL engine its section names (DATAP-782)", () => {
+    const springServiceDatabases: DetectedComponent[] = [
+      makeComponent({
+        id: "cmp_mybatis",
+        name: "Mybatis",
+        type: "asset",
+        subType: "database",
+        properties: { client: "mybatis", databaseType: "sql", section_id: "mall-admin" },
+      }),
+      makeComponent({
+        id: "cmp_datasource",
+        name: "Jdbc:mysql",
+        type: "asset",
+        subType: "database",
+        properties: { client: "spring_datasource", databaseType: "mysql", section_id: "mall-admin" },
+      }),
+      makeComponent({
+        id: "cmp_redis",
+        name: "Spring Data Redis",
+        type: "asset",
+        subType: "database",
+        properties: { client: "spring_data_redis", databaseType: "redis", section_id: "mall-admin" },
+      }),
+    ];
+
+    const databases = mergeDatabaseAssetsByType(
+      alignGenericSqlClientsWithSectionEngine(springServiceDatabases),
+    ).filter((component) => component.subType === "database");
+
+    expect(databases.map((component) => component.properties.databaseType).sort()).toEqual(["mysql", "redis"]);
+  });
+
+  it("leaves a generic SQL client alone when its section names several SQL engines", () => {
+    const petclinicDatabases: DetectedComponent[] = ["h2", "mysql", "postgres", "sql"].map((databaseType) =>
+      makeComponent({
+        id: `cmp_${databaseType}`,
+        name: databaseType,
+        type: "asset",
+        subType: "database",
+        properties: { databaseType, section_id: "root" },
+      }),
+    );
+
+    const aligned = alignGenericSqlClientsWithSectionEngine(petclinicDatabases);
+
+    expect(aligned.find((component) => component.id === "cmp_sql")?.properties.databaseType).toBe("sql");
   });
 
   it("mergeDatabaseAssetsByType merges database assets by canonical technology (postgres/supabase/pg → one, redis → one)", () => {

@@ -48,7 +48,7 @@ const dataActionEvalCaseList: EvalCase[] = [
     id: "java-jdbc-store",
     fixture: "java-basic",
     layer: "data-actions",
-    subject: { key: "asset:jdbc:postgresql", name: "Jdbc:postgresql" },
+    subject: { key: "asset:database", name: "Postgres" },
     evidence: {
       file_path:
         "src/main/java/com/acme/billing/config/DatabaseConfiguration.java",
@@ -56,7 +56,8 @@ const dataActionEvalCaseList: EvalCase[] = [
       end_line: 11,
     },
     expected: { status: "positive", labels: ["store"] },
-    rationale: "Hikari JDBC PostgreSQL URL is a database persistence target.",
+    rationale:
+      "Hikari JDBC PostgreSQL URL is a database persistence target. JDBC, Hikari and Spring Data JPA are one Postgres node (DATAP-782).",
   },
   {
     id: "ruby-postgres-store",
@@ -403,7 +404,7 @@ const dataActionEvalCaseList: EvalCase[] = [
     id: "java-jpa-delete",
     fixture: "java-basic",
     layer: "data-actions",
-    subject: { key: "asset:spring data jpa", name: "Spring data jpa" },
+    subject: { key: "asset:database", name: "Postgres" },
     evidence: {
       file_path: "src/main/java/com/acme/billing/web/CustomersController.java",
       start_line: 39,
@@ -575,22 +576,6 @@ const dataActionEvalCaseList: EvalCase[] = [
     expected: { status: "positive", labels: ["log"], documentedGap: true },
     rationale:
       "edge-proxy logs authorization metadata while also relaying upstream.",
-  },
-
-  // Existing fixture multi-verb: spring data jpa store + delete
-  {
-    id: "java-jpa-store",
-    fixture: "java-basic",
-    layer: "data-actions",
-    subject: { key: "asset:spring data jpa", name: "Spring data jpa" },
-    evidence: {
-      file_path: "src/main/java/com/acme/billing/data/CustomerRepository.java",
-      start_line: 8,
-      end_line: 8,
-    },
-    expected: { status: "positive", labels: ["store"] },
-    rationale:
-      "Spring Data JPA repository is a persistence asset (store); same subject also deletes via repository.delete.",
   },
 
   // Negatives — DA-1 actor must not carry dataActions

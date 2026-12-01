@@ -9,6 +9,8 @@ export const DEFAULT_EXCLUDED_DIRS = new Set([
   "__tests__",
   "__stories__",
   "e2e",
+  "e2e-tests",
+  "e2e_tests",
   "storybook-static",
   ".git",
   "dist",
@@ -48,6 +50,23 @@ export const DEFAULT_EXCLUDED_DIRS = new Set([
  *
  * @see createDefaultScanConfiguration — always prepends these before user `excludePaths`.
  */
+/**
+ * Translation catalogs hold UI strings in many languages. Words such as "social security
+ * number" in them are labels, not personal data, and they name no components.
+ */
+const TRANSLATION_CATALOG_DIRECTORY_NAMES = ["locales", "locale", "i18n", "l10n", "translations"] as const;
+const TRANSLATION_CATALOG_FILE_EXTENSIONS = ["json", "yml", "yaml"] as const;
+
+export const TRANSLATION_CATALOG_FILE_GLOBS: readonly string[] =
+  TRANSLATION_CATALOG_DIRECTORY_NAMES.flatMap((directoryName) =>
+    TRANSLATION_CATALOG_FILE_EXTENSIONS.flatMap((extension) => [
+      `**/${directoryName}/*.${extension}`,
+      `**/${directoryName}/**/*.${extension}`,
+      `${directoryName}/*.${extension}`,
+      `${directoryName}/**/*.${extension}`,
+    ]),
+  );
+
 export const DEFAULT_EXCLUDED_FILE_GLOBS: readonly string[] = [
   "**/*.spec.ts",
   "*.spec.ts",
@@ -65,6 +84,10 @@ export const DEFAULT_EXCLUDED_FILE_GLOBS: readonly string[] = [
   "*.test.js",
   "**/*.test.jsx",
   "*.test.jsx",
+  "**/*_test.go",
+  "*_test.go",
+  "**/*_spec.rb",
+  "*_spec.rb",
   "**/playwright.config.*",
   "playwright.config.*",
   "**/*.stories.ts",
@@ -97,6 +120,7 @@ export const DEFAULT_EXCLUDED_FILE_GLOBS: readonly string[] = [
   "wwwroot/lib/**",
   "**/Migrations/**",
   "Migrations/**",
+  ...TRANSLATION_CATALOG_FILE_GLOBS,
 ];
 
 export function shouldSkipDirectoryName(dirName: string): boolean {
