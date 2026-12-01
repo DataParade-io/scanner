@@ -9,7 +9,7 @@ import {
   ensureApplicationHubsForOccupiedSections,
   injectActorIfMissing,
   mergeDatabaseAssetsByType,
-  alignGenericEntityFrameworkWithProvider,
+  alignGenericSqlClientsWithSectionEngine,
   foldUnroutedInfrastructureIntoRoutedSection,
   synthesizeSectionApiNodes,
 } from "../../classifier/classify";
@@ -121,7 +121,7 @@ export function runClassifierPhase(
   const mergedDbComponents = mergeDatabaseAssetsByType(compactedAuthComponents);
   const foldedInfrastructure = dedupeComponents(
     mergeDatabaseAssetsByType(
-      alignGenericEntityFrameworkWithProvider(
+      alignGenericSqlClientsWithSectionEngine(
         foldUnroutedInfrastructureIntoRoutedSection(mergedDbComponents),
       ),
     ),

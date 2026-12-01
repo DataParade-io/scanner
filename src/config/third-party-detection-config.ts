@@ -18,6 +18,7 @@ export interface ThirdPartyHttpClientConfig {
   patternId: PatternId;
   callRegexes: RegExp[];
   confidence: number;
+  maximumDistinctHostsPerFile?: number;
 }
 
 export interface ThirdPartyServiceConfig {
@@ -70,6 +71,7 @@ interface RawHttpClient {
   patternId: string;
   regexes?: string[];
   confidence?: number;
+  max_distinct_hosts_per_file?: number;
 }
 
 interface RawService {
@@ -168,6 +170,9 @@ export function loadThirdPartyDetectionConfig(): ThirdPartyDetectionConfig {
         patternId,
         callRegexes: compileRegexList(hc.regexes),
         confidence: hc.confidence ?? DEFAULT_CONFIDENCE,
+        ...(typeof hc.max_distinct_hosts_per_file === "number"
+          ? { maximumDistinctHostsPerFile: hc.max_distinct_hosts_per_file }
+          : {}),
       });
     }
   }

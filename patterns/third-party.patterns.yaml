@@ -13,11 +13,14 @@ http_clients:
       - "\\b(fetch|axios\\.(get|post|put|delete|patch)|got)\\s*\\(\\s*[\"'`](https?:\\/\\/[^\"'`]+)[\"'`]"
     confidence: 0.9
   # Literal https URL in object config (e.g. axios({ url: "https://api.vendor/..." })).
+  # A file whose url: literals name more hosts than max_distinct_hosts_per_file is a list
+  # of links (partners, survey respondents, footer links), not integrations (DATAP-782).
   - clientId: object_url_literal_https
     patternId: external_api_call
     regexes:
       - "\\b(url)()\\s*:\\s*[\"'`](https?:\\/\\/[^\"'`]+)[\"'`]"
     confidence: 0.8
+    max_distinct_hosts_per_file: 4
 
 # url_host_patterns: optional overrides when the auto-derived registrable host
 # (last two DNS labels) is not the canonical catalog key — e.g. api.stripe.com → stripe.
