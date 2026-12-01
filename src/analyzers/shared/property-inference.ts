@@ -208,6 +208,7 @@ export function getPropertiesFromFinding(
     apiVersion:
       typeof props.apiVersion === "string" ? props.apiVersion : undefined,
     url: typeof props.url === "string" ? props.url : undefined,
+    sdkPackage: typeof props.sdkPackage === "string" ? props.sdkPackage : undefined,
     // Route inputs.
     httpMethods: props.httpMethods,
     path: typeof props.path === "string" ? props.path : undefined,

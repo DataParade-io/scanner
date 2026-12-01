@@ -150,15 +150,56 @@ describe("property-detection", () => {
   });
 
   describe("external_api_call", () => {
-    it("sets integration_method and authentication_method", () => {
+    it("sets integration_method but leaves properties without evidence unknown (DATAP-937)", () => {
       const finding = makeFinding({
         pattern: "external_api_call",
         name: "Stripe",
-        properties: { serviceName: "stripe" },
+        properties: { serviceName: "stripe", url: "https://api.stripe.com/v1/charges" },
       });
       const out = getPropertiesFromFinding(finding);
       expect(out.integration_method).toBe("api");
-      expect(out.authentication_method).toBe("api_key");
+      expect(out.authentication_method).toBeUndefined();
+      expect(out.api_type).toBeUndefined();
+      expect(out.integration_status).toBeUndefined();
+      expect(out.sdk_available).toBeUndefined();
+    });
+
+    it("sets sdk_available only when the finding comes from an SDK import", () => {
+      const finding = makeFinding({
+        pattern: "external_api_call",
+        name: "Stripe",
+        properties: { serviceName: "stripe", client: "stripe", sdkPackage: "stripe" },
+      });
+      const out = getPropertiesFromFinding(finding);
+      expect(out.sdk_available).toBe(true);
+      expect(out.authentication_method).toBeUndefined();
+    });
+
+    it("sets https_enforced only when the call uses an https:// URL (DATAP-937)", () => {
+      const httpsCall = getPropertiesFromFinding(
+        makeFinding({
+          pattern: "external_api_call",
+          name: "Stripe",
+          properties: { serviceName: "stripe", url: "https://api.stripe.com/v1/charges" },
+        }),
+      );
+      const plainHttpCall = getPropertiesFromFinding(
+        makeFinding({
+          pattern: "external_api_call",
+          name: "Legacy",
+          properties: { serviceName: "legacy", url: "http://legacy.example.com/api" },
+        }),
+      );
+      const sdkCallWithoutUrl = getPropertiesFromFinding(
+        makeFinding({
+          pattern: "external_api_call",
+          name: "Stripe",
+          properties: { serviceName: "stripe", client: "stripe", sdkPackage: "stripe" },
+        }),
+      );
+      expect(httpsCall.https_enforced).toBe(true);
+      expect(plainHttpCall.https_enforced).toBeUndefined();
+      expect(sdkCallWithoutUrl.https_enforced).toBeUndefined();
     });
 
     it("sets api_type graphql when url path is GraphQL", () => {
@@ -186,6 +227,7 @@ describe("property-detection", () => {
       expect(out.request_validation).toBe(true);
       expect(out.connection_encryption).toBe(true);
       expect(out.api_type).toBe("rest");
+      expect(out.https_enforced).toBeUndefined();
     });
 
     it("sets api_type graphql for GraphQL route path", () => {
