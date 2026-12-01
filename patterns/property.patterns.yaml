@@ -331,6 +331,9 @@ inference_rules:
       set:
         audit_logging_enabled: true
 
+  # Only evidence sets a property here (DATAP-937). The authentication method, the API
+  # style and whether the integration is active are not visible from a call alone, so they
+  # stay unknown. Authentication evidence for a flow comes from flow-authentication.rules.yaml.
   external_api_call:
     - when:
         regex:
@@ -338,9 +341,11 @@ inference_rules:
           regex: graphql_endpoint
       set:
         integration_method: api
-        authentication_method: api_key
-        integration_status: active
         api_type: graphql
+
+    - when:
+        exists: sdkPackage
+      set:
         sdk_available: true
 
     - when:
@@ -352,10 +357,6 @@ inference_rules:
                 regex: graphql_endpoint
       set:
         integration_method: api
-        authentication_method: api_key
-        integration_status: active
-        api_type: rest
-        sdk_available: true
         code_reference_package:
           lookup:
             map: external_api_known_package_names

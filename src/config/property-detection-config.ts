@@ -159,6 +159,7 @@ export function loadPropertyDetectionConfig(): PropertyDetectionConfig {
     "documentationUrl",
     "apiVersion",
     "url",
+    "sdkPackage",
     "httpMethods",
     "path",
   ]);
