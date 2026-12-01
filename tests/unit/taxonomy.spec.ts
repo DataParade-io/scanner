@@ -57,8 +57,7 @@ describe("component taxonomy is the single source of truth", () => {
     const config = loadPropertyDetectionConfig();
     const tsSubtypes = [
       ...config.enhance.mainAppSubtypes,
-      ...config.enhance.cloudAssetSubtypes,
-      ...config.enhance.onPremAssetSubtypes,
+      ...Object.keys(config.enhance.supportedOperationsBySubType),
     ];
     for (const st of tsSubtypes) {
       expect(taxonomySubtypeIds.has(st)).toBe(true);
