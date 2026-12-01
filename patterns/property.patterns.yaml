@@ -29,6 +29,7 @@ regexes:
   content_backup: "backup|snapshot|replication|point_in_time"
   content_https: "https://|ssl:\\s*true|secure:\\s*true"
   graphql_endpoint: "/graphql|\\bgraphql\\b"
+  https_url: "^https://"
 
 # Env variable → cloud_provider value (order matters: first match wins)
 cloud_provider_env:
@@ -331,6 +332,9 @@ inference_rules:
       set:
         audit_logging_enabled: true
 
+  # Only evidence sets a property here (DATAP-937). The authentication method, the API
+  # style and whether the integration is active are not visible from a call alone, so they
+  # stay unknown. Authentication evidence for a flow comes from flow-authentication.rules.yaml.
   external_api_call:
     - when:
         regex:
@@ -338,9 +342,11 @@ inference_rules:
           regex: graphql_endpoint
       set:
         integration_method: api
-        authentication_method: api_key
-        integration_status: active
         api_type: graphql
+
+    - when:
+        exists: sdkPackage
+      set:
         sdk_available: true
 
     - when:
@@ -352,10 +358,6 @@ inference_rules:
                 regex: graphql_endpoint
       set:
         integration_method: api
-        authentication_method: api_key
-        integration_status: active
-        api_type: rest
-        sdk_available: true
         code_reference_package:
           lookup:
             map: external_api_known_package_names
@@ -394,7 +396,9 @@ inference_rules:
             onMissing: skip
 
     - when:
-        always: true
+        regex:
+          input: url
+          regex: https_url
       set:
         https_enforced: true
 
@@ -407,7 +411,6 @@ inference_rules:
         request_validation: true
         connection_encryption: true
         api_type: graphql
-        https_enforced: true
 
     - when:
         allOf:
@@ -422,7 +425,6 @@ inference_rules:
         request_validation: true
         connection_encryption: true
         api_type: rest
-        https_enforced: true
     - when:
         regex:
           input: content

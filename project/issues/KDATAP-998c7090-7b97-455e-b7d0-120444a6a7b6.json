@@ -1,0 +1,35 @@
+{
+  "id": "KDATAP-998c7090-7b97-455e-b7d0-120444a6a7b6",
+  "title": "Stop stamping api_type, authentication_method, integration_status and sdk_available on every vendor finding (DATAP-937)",
+  "description": "property.patterns.yaml set api_type rest, authentication_method api_key, integration_status active and sdk_available true on every external_api_call finding with a serviceName. These are defaults, not evidence. Fix: api_type only from a GraphQL URL; sdk_available only when the finding comes from an SDK import (sdkPackage); the rest stay unknown. STRIDE does not read these component properties; it reads flow authentication evidence.",
+  "type": "task",
+  "status": "in_progress",
+  "priority": 2,
+  "assignee": null,
+  "creator": null,
+  "parent": "KDATAP-ea0f50b7-0c8a-4168-bfdb-af83a223d73a",
+  "labels": [],
+  "dependencies": [],
+  "comments": [
+    {
+      "id": "b0e523b6-9ca9-4910-bb6a-fd305d44f6b1",
+      "author": "unknown",
+      "text": "Done on fix/DATAP-937-no-default-vendor-properties. property.patterns.yaml: external_api_call keeps integration_method api, api_type graphql only for a GraphQL URL, sdk_available true only when sdkPackage exists (import-detected SDK). authentication_method, integration_status and api_type rest are no longer set. sdkPackage added as an inference input. STRIDE tests (tests/unit/threats) pass unchanged: STRIDE reads flow authentication evidence, not these properties. Full jest: 1817 pass; the 1 failure (read_decode_error) also fails on develop as root.",
+      "created_at": "2026-12-01T17:22:45.050832Z",
+      "comment_type": "default"
+    },
+    {
+      "id": "b393f227-d64e-4cd2-bd39-ad401742489e",
+      "author": "unknown",
+      "text": "https_enforced is now set only when an external call's URL starts with https:// (and from the existing content_https rule for routes). The unconditional true on external_api_call and on the two express_route rules is gone; no evidence leaves it unknown.",
+      "created_at": "2026-12-01T17:51:40.080281Z",
+      "comment_type": "default"
+    }
+  ],
+  "created_at": "2026-12-01T17:22:36.149586Z",
+  "updated_at": "2026-12-01T17:51:40.099066Z",
+  "closed_at": null,
+  "right_now_summary": null,
+  "right_now_updated_at": null,
+  "custom": {}
+}
