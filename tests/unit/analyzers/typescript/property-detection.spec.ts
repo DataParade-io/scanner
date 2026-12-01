@@ -28,7 +28,7 @@ describe("property-detection", () => {
       const out = getPropertiesFromFinding(finding);
       expect(out.mfa_required).toBe(true);
       expect(out.authentication_method).toBe("mfa");
-      expect(out.audit_logging_enabled).toBe(true);
+      expect(out.audit_logging_enabled).toBeUndefined();
       expect(out.propertyEvidence).toEqual({
         mfa_required: [
           {
@@ -39,14 +39,6 @@ describe("property-detection", () => {
           },
         ],
         authentication_method: [
-          {
-            filePath: "src/example.ts",
-            startLine: 1,
-            endLine: 1,
-            reason: "property.patterns.yaml:auth_middleware",
-          },
-        ],
-        audit_logging_enabled: [
           {
             filePath: "src/example.ts",
             startLine: 1,
@@ -77,7 +69,7 @@ describe("property-detection", () => {
       });
       const out = getPropertiesFromFinding(finding);
       expect(out.authentication_method).toBe("jwt");
-      expect(out.audit_logging_enabled).toBe(true);
+      expect(out.audit_logging_enabled).toBeUndefined();
     });
 
     it("sets authentication_method oauth_2_0 for oauth strategy", () => {
@@ -102,24 +94,24 @@ describe("property-detection", () => {
       expect(out.cloud_provider).toBe("AWS");
     });
 
-    it("sets encrypt_at_rest for ENCRYPTION_KEY", () => {
+    it("does not read encryption at rest from the name ENCRYPTION_KEY (DATAP-969)", () => {
       const finding = makeFinding({
         pattern: "env_variable",
         name: "process.env.ENCRYPTION_KEY",
         properties: { key: "ENCRYPTION_KEY" },
       });
       const out = getPropertiesFromFinding(finding);
-      expect(out.encrypt_at_rest).toBe("aes_256");
+      expect(out.encrypt_at_rest).toBeUndefined();
     });
 
-    it("sets connection_encryption for DATABASE_URL", () => {
+    it("does not read connection encryption from the name DATABASE_URL (DATAP-969)", () => {
       const finding = makeFinding({
         pattern: "env_variable",
         name: "process.env.DATABASE_URL",
         properties: { key: "DATABASE_URL" },
       });
       const out = getPropertiesFromFinding(finding);
-      expect(out.connection_encryption).toBe(true);
+      expect(out.connection_encryption).toBeUndefined();
     });
   });
 
@@ -145,7 +137,7 @@ describe("property-detection", () => {
       const content = "new Pool({ ssl: true });";
       const out = getPropertiesFromFinding(finding, content);
       expect(out.connection_encryption).toBe(true);
-      expect(out.audit_logging_enabled).toBe(true);
+      expect(out.audit_logging_enabled).toBeUndefined();
     });
   });
 
@@ -217,15 +209,15 @@ describe("property-detection", () => {
   });
 
   describe("express_route", () => {
-    it("sets request_validation and connection_encryption", () => {
+    it("sets api_type rest but not request validation or connection encryption, which a route does not show (DATAP-969)", () => {
       const finding = makeFinding({
         pattern: "express_route",
         name: "GET /api",
         properties: { httpMethods: ["GET"], path: "/api" },
       });
       const out = getPropertiesFromFinding(finding);
-      expect(out.request_validation).toBe(true);
-      expect(out.connection_encryption).toBe(true);
+      expect(out.request_validation).toBeUndefined();
+      expect(out.connection_encryption).toBeUndefined();
       expect(out.api_type).toBe("rest");
       expect(out.https_enforced).toBeUndefined();
     });

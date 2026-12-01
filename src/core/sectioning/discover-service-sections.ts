@@ -38,6 +38,8 @@ export interface ServiceSection {
   manifestPaths: string[];
   /** npm/pnpm `name` from package.json when this section has one. */
   packageName?: string;
+  /** `version` and `repository` from that package.json, with the line each is on, as evidence (DATAP-969). */
+  packageManifest?: PackageManifestEvidence;
   /**
    * Workspace-level package hub for monorepo rollup (see inferred monorepo depth).
    * When unset, all `service` sections are treated as primary.
@@ -308,17 +310,66 @@ function labelFromSectionDir(
   return basename;
 }
 
-async function readPackageJsonName(manifestAbsPath: string): Promise<string | undefined> {
+export interface PackageManifestFieldEvidence {
+  value: string;
+  manifestPath: string;
+  line: number;
+}
+
+export interface PackageManifestEvidence {
+  version?: PackageManifestFieldEvidence;
+  repositoryUrl?: PackageManifestFieldEvidence;
+}
+
+interface PackageJsonIdentity {
+  name?: string;
+  manifest: PackageManifestEvidence;
+}
+
+function lineOfTopLevelKey(raw: string, key: string): number {
+  const lines = raw.split(/\r?\n/);
+  const keyPattern = new RegExp(`^\\s{0,4}"${key}"\\s*:`);
+  const index = lines.findIndex((line) => keyPattern.test(line));
+  return index === -1 ? 1 : index + 1;
+}
+
+function repositoryUrlFromPackageJsonField(repository: unknown): string | undefined {
+  const raw =
+    typeof repository === "string"
+      ? repository
+      : repository && typeof repository === "object" && typeof (repository as { url?: unknown }).url === "string"
+        ? (repository as { url: string }).url
+        : undefined;
+  const trimmed = raw?.trim();
+  if (!trimmed) return undefined;
+  const hostShorthand = /^(github|gitlab|bitbucket):([\w.-]+\/[\w.-]+)$/.exec(trimmed);
+  if (hostShorthand) {
+    const hostByShorthand: Record<string, string> = { github: "github.com", gitlab: "gitlab.com", bitbucket: "bitbucket.org" };
+    return `https://${hostByShorthand[hostShorthand[1]]}/${hostShorthand[2]}`;
+  }
+  if (/^[\w.-]+\/[\w.-]+$/.test(trimmed)) return `https://github.com/${trimmed}`;
+  return trimmed.replace(/^git\+/, "").replace(/^git:\/\//, "https://").replace(/\.git$/, "");
+}
+
+async function readPackageJsonIdentity(manifestAbsPath: string, manifestRelPosix: string): Promise<PackageJsonIdentity> {
   try {
     const raw = await fs.readFile(manifestAbsPath, "utf8");
-    const parsed = JSON.parse(raw) as { name?: unknown };
-    if (typeof parsed.name === "string" && parsed.name.trim()) {
-      return parsed.name.trim();
+    const parsed = JSON.parse(raw) as { name?: unknown; version?: unknown; repository?: unknown };
+    const manifest: PackageManifestEvidence = {};
+    if (typeof parsed.version === "string" && parsed.version.trim()) {
+      manifest.version = { value: parsed.version.trim(), manifestPath: manifestRelPosix, line: lineOfTopLevelKey(raw, "version") };
     }
+    const repositoryUrl = repositoryUrlFromPackageJsonField(parsed.repository);
+    if (repositoryUrl) {
+      manifest.repositoryUrl = { value: repositoryUrl, manifestPath: manifestRelPosix, line: lineOfTopLevelKey(raw, "repository") };
+    }
+    return {
+      ...(typeof parsed.name === "string" && parsed.name.trim() ? { name: parsed.name.trim() } : {}),
+      manifest,
+    };
   } catch {
-    // ignore unreadable or invalid package.json
+    return { manifest: {} };
   }
-  return undefined;
 }
 
 function sectionHasPackageManifest(manifestPaths: string[]): boolean {
@@ -462,7 +513,7 @@ export function rollupSectionIdToMonorepoDepth(
 }
 
 function ensureMonorepoParentPackageSections(
-  bySectionDir: Map<string, { manifestPaths: string[]; packageName?: string }>,
+  bySectionDir: Map<string, { manifestPaths: string[]; packageName?: string; packageManifest?: PackageManifestEvidence }>,
   monorepoDepth: number,
 ): void {
   for (const sectionDir of [...bySectionDir.keys()]) {
@@ -498,7 +549,7 @@ export async function discoverServiceSections(
   // Keyed by directory (relative to root). Root uses ''.
   const bySectionDir = new Map<
     string,
-    { manifestPaths: string[]; packageName?: string }
+    { manifestPaths: string[]; packageName?: string; packageManifest?: PackageManifestEvidence }
   >();
   const packageJsonRelPaths: string[] = [];
 
@@ -528,10 +579,14 @@ export async function discoverServiceSections(
     const sectionDir = dir === "." ? "" : dir;
     const entry = bySectionDir.get(sectionDir);
     if (!entry) continue;
-    const packageName = await readPackageJsonName(
+    const packageIdentity = await readPackageJsonIdentity(
       path.join(rootDirAbs, manifestRelPosix),
+      manifestRelPosix,
     );
-    if (packageName) entry.packageName = packageName;
+    if (packageIdentity.name) entry.packageName = packageIdentity.name;
+    if (packageIdentity.manifest.version || packageIdentity.manifest.repositoryUrl) {
+      entry.packageManifest = packageIdentity.manifest;
+    }
   }
 
   let monorepoDepth = opts.monorepoPackageSectionPathDepth;
@@ -608,6 +663,7 @@ export async function discoverServiceSections(
         sectionDir,
         manifestPaths: v.manifestPaths.sort((a, b) => a.localeCompare(b)),
         packageName: v.packageName,
+        ...(v.packageManifest ? { packageManifest: v.packageManifest } : {}),
         ...(isTerraformStack ? { isTerraformStack: true as const } : {}),
       };
     })

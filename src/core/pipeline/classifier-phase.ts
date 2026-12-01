@@ -1,3 +1,4 @@
+import { fillMainApplicationPropertiesFromSectionEvidence } from "../../classifier/section-application-properties";
 import type { DetectedComponent, RawFinding } from "../types";
 import type { ServiceSection } from "../sectioning/discover-service-sections";
 import {
@@ -140,7 +141,10 @@ export function runClassifierPhase(
     withOccupiedSectionHubs,
     { projectName: options.projectName },
   );
-  const enhanced = enhanceComponents(withApplication);
+  const enhanced = fillMainApplicationPropertiesFromSectionEvidence(
+    enhanceComponents(withApplication),
+    sections,
+  );
   const mergedFrameworkHelpers =
     collapseManifestFrontendFrameworkAssets(enhanced);
   const withSectionApiNodes = synthesizeSectionApiNodes(mergedFrameworkHelpers);
