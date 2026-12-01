@@ -72,3 +72,77 @@ describe("flowDataCategories", () => {
     expect(intra.dataCategories).toEqual(["pd:Password"]);
   });
 });
+
+describe("flowDataCategories: names that are not data the flow sends (DATAP-962)", () => {
+  it("does not read Python's pass statement as a password", () => {
+    const code = [
+      "import stripe",
+      "",
+      "",
+      "def charge(order, amount):",
+      "    try:",
+      "        return stripe.PaymentIntent.create(amount=amount, receipt_email=order.email)",
+      "    except stripe.error.CardError:",
+      "        pass",
+      "    except KeyError: pass  # nothing to refund",
+    ];
+    const categories = flowDataCategories(flow([["gateway.py", lineOf(code, "PaymentIntent")]]), files({ "gateway.py": code }));
+    expect(categories).toEqual(["pd:EmailAddress"]);
+  });
+
+  it("still reads a pass variable that holds a password", () => {
+    const code = [
+      "def login(client, user):",
+      '    return client.post("https://auth.vendor.io/login", data={"user": user.name, "pass": user.pass})',
+    ];
+    const categories = flowDataCategories(flow([["login.py", 2]]), files({ "login.py": code }));
+    expect(categories).toContain("pd:Password");
+  });
+
+  it("does not give a Sentry flow the categories its scrubber removes", () => {
+    const code = [
+      "import sentry_sdk",
+      "from sentry_sdk.scrubber import DEFAULT_PII_DENYLIST, EventScrubber",
+      "",
+      "",
+      "def init_sentry(dsn):",
+      "    pii_denylist = DEFAULT_PII_DENYLIST + [",
+      '        "first_name",',
+      '        "email",',
+      '        "street_address",',
+      "    ]",
+      "    sentry_sdk.init(",
+      "        dsn,",
+      "        send_default_pii=False,",
+      "        event_scrubber=EventScrubber(",
+      "            pii_denylist=pii_denylist,",
+      '            denylist=["password"],',
+      "        ),",
+      "    )",
+    ];
+    const categories = flowDataCategories(flow([["settings.py", 1]]), files({ "settings.py": code }));
+    expect(categories).toEqual([]);
+  });
+
+  it("does not read the fields a before_send filter deletes", () => {
+    const code = [
+      'import * as Sentry from "@sentry/node";',
+      "",
+      "Sentry.init({",
+      "  dsn: process.env.SENTRY_DSN,",
+      "  beforeSend(event) {",
+      "    delete event.user.email;",
+      "    delete event.user.phone;",
+      "    return event;",
+      "  },",
+      "});",
+      "",
+      "export function report(error: Error, userId: string) {",
+      "  Sentry.captureException(error, { user: { id: userId } });",
+      "}",
+    ];
+    const categories = flowDataCategories(flow([["sentry.ts", 1]]), files({ "sentry.ts": code }));
+    expect(categories).not.toContain("pd:EmailAddress");
+    expect(categories).not.toContain("pd:TelephoneNumber");
+  });
+});

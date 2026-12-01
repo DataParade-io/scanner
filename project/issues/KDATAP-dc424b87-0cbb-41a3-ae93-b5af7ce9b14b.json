@@ -3,16 +3,24 @@
   "title": "Sentry flows take categories from the fields an app strips out of events",
   "description": "Follow-up, not fixed in DATAP-856/947. Saleor configures Sentry to scrub a list of personal-data field names from events before they are sent. The flow-category pass reads that list in the request window and gives the Sentry flow those categories, when the code says the opposite: the fields are removed. Fix: a list of field names passed to a scrubber, denylist or before_send filter does not make them categories of the flow.",
   "type": "task",
-  "status": "open",
+  "status": "in_progress",
   "priority": 2,
   "assignee": null,
   "creator": null,
   "parent": "KDATAP-f89c4ac3-b305-40cf-b23a-192a63285e61",
   "labels": [],
   "dependencies": [],
-  "comments": [],
+  "comments": [
+    {
+      "id": "541bc329-6876-4de3-a9f0-558903661354",
+      "author": "unknown",
+      "text": "DATAP-962 PR: the flow-category pass skips lines that list fields the app removes (src/data-flow/removed-field-lists.ts): a line naming a denylist, scrubber, redaction or before_send filter, the bracketed list it opens, and a Python filter function's body. Regression test uses the Saleor shape (DEFAULT_PII_DENYLIST + [...], EventScrubber(pii_denylist=...)) and fails before the change.",
+      "created_at": "2026-12-01T17:17:04.163369Z",
+      "comment_type": "default"
+    }
+  ],
   "created_at": "2026-11-30T17:05:20.565233Z",
-  "updated_at": "2026-11-30T17:05:20.565283Z",
+  "updated_at": "2026-12-01T17:17:04.183147Z",
   "closed_at": null,
   "right_now_summary": null,
   "right_now_updated_at": null,

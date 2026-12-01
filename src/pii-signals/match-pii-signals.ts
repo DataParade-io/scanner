@@ -1,6 +1,7 @@
 import type { PiiSignalRule } from "./pii-signal-rules";
 import type { CommentContext } from "./comment-context";
 import { loadPiiSignalRules } from "./pii-signal-rules";
+import { blankPythonPassStatements } from "./python-pass-statement";
 import type { OccurrenceDeclaration } from "../analyze/occurrence-declaration";
 import {
   extractLineIdentifierTokens,
@@ -254,7 +255,7 @@ export function matchPiiSignalsInFile(
   for (let lineIndex = 0; lineIndex < lines.length; lineIndex += 1) {
     // A translation key names a message, not a value: it is blanked before matching.
     const raw = lines[lineIndex] ?? "";
-    const line = (IMPORT_LINE.test(raw) ? "" : raw)
+    const line = blankPythonPassStatements(IMPORT_LINE.test(raw) ? "" : raw)
       .replace(TRANSLATION_KEY, '$1""')
       .replace(PATH_OR_PROSE_STRING, '""')
       .replace(EMAIL_CLASS_REFERENCE, "$1Klass")

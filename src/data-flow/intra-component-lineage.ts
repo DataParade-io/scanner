@@ -2,6 +2,7 @@ import type { DetectedComponent } from "../core/types/component";
 import type { DetectedDataFlow } from "../core/types/data-flow";
 import type { FileInfo } from "../core/types/file";
 import { loadPiiSignalRules } from "../pii-signals/pii-signal-rules";
+import { blankPythonPassStatements } from "../pii-signals/python-pass-statement";
 import { resolveComponentForEvidence } from "./component-evidence-resolution";
 import { normalizeProjectPath } from "./import-graph";
 import {
@@ -180,7 +181,9 @@ function shouldInferCategoriesFromSpanOnly(span: string, contextSpan: string): b
 }
 
 /** Data categories that a line of code (`span`) and the code around it name. */
-export function collectDataCategories(span: string, contextSpan: string): string[] {
+export function collectDataCategories(spanWithPassStatements: string, contextSpanWithPassStatements: string): string[] {
+  const span = blankPythonPassStatements(spanWithPassStatements);
+  const contextSpan = blankPythonPassStatements(contextSpanWithPassStatements);
   if (isAuthEmitterFilterSpan(span, contextSpan)) {
     const text = `${span}\n${contextSpan}`;
     const categories = new Set<string>();
