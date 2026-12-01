@@ -63,6 +63,7 @@ export function detectTypeScriptJavaScriptExternalApisFromHttpClients(
     resolved.coveredSpans.some((span) => line >= span.startLine && line <= span.endLine);
 
   for (const client of config.thirdParty.httpClients) {
+    const findingsFromThisClient: RawFinding[] = [];
     for (const regex of client.callRegexes) {
       const httpMatches = findLineMatches(content, regex);
       for (const { line, match } of httpMatches) {
@@ -80,7 +81,7 @@ export function detectTypeScriptJavaScriptExternalApisFromHttpClients(
           inferServiceNameFromUrl(url, urlHostPatterns) ??
           defaultServiceNameFromLiteralPublicUrl(url);
 
-        findings.push({
+        findingsFromThisClient.push({
           pattern: client.patternId,
           name: url,
           confidence: client.confidence,
@@ -94,9 +95,31 @@ export function detectTypeScriptJavaScriptExternalApisFromHttpClients(
         });
       }
     }
+    if (isListOfLinksRatherThanIntegrations(findingsFromThisClient, client.maximumDistinctHostsPerFile)) {
+      continue;
+    }
+    findings.push(...findingsFromThisClient);
   }
 
   return findings;
+}
+
+function isListOfLinksRatherThanIntegrations(
+  findingsFromOneClientInOneFile: readonly RawFinding[],
+  maximumDistinctHostsPerFile: number | undefined,
+): boolean {
+  if (maximumDistinctHostsPerFile === undefined) return false;
+  const distinctHosts = new Set<string>();
+  for (const finding of findingsFromOneClientInOneFile) {
+    const url = finding.properties?.url;
+    if (typeof url !== "string") continue;
+    try {
+      distinctHosts.add(new URL(url).hostname.toLowerCase().replace(/^www\./, ""));
+    } catch {
+      continue;
+    }
+  }
+  return distinctHosts.size > maximumDistinctHostsPerFile;
 }
 
 export function detectTypeScriptRoutesFromConfig(

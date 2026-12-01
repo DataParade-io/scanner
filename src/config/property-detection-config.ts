@@ -15,8 +15,6 @@ import { DETECTABLE_PROPERTY_KEYS } from "../classifier/enhance-defaults";
 export interface EnhanceConfig {
   mainAppSubtypes: Set<string>;
   defaultThirdPartyHosting: string;
-  cloudAssetSubtypes: Set<string>;
-  onPremAssetSubtypes: Set<string>;
   supportedOperationsBySubType: Record<string, string[]>;
 }
 
@@ -41,8 +39,6 @@ interface RawConfig {
   enhance?: {
     main_app_subtypes?: string[];
     default_third_party_hosting?: string;
-    cloud_asset_subtypes?: string[];
-    on_prem_asset_subtypes?: string[];
     supported_operations?: Record<string, string[]>;
   };
 }
@@ -446,16 +442,6 @@ export function loadPropertyDetectionConfig(): PropertyDetectionConfig {
       typeof rawEnhance?.default_third_party_hosting === "string"
         ? rawEnhance.default_third_party_hosting
         : "saas",
-    cloudAssetSubtypes: toSet(rawEnhance?.cloud_asset_subtypes, [
-      "api",
-      "service",
-      "database",
-      "cache",
-      "container",
-      "auth_service",
-      "function",
-    ]),
-    onPremAssetSubtypes: toSet(rawEnhance?.on_prem_asset_subtypes, ["config"]),
     supportedOperationsBySubType:
       rawEnhance?.supported_operations && typeof rawEnhance.supported_operations === "object"
         ? rawEnhance.supported_operations

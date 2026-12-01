@@ -445,67 +445,63 @@ export function mergeGlobalIdentityProviderThirdParties(
   return out;
 }
 
-const SPECIFIC_EF_ENGINES = new Set([
+const SPECIFIC_SQL_ENGINES = new Set([
   "sqlite",
   "postgres",
   "mssql",
   "mysql",
+  "mariadb",
+  "oracle",
+  "h2",
   "cosmosdb",
 ]);
 
-function clientIdsOf(component: DetectedComponent): string[] {
-  const raw = component.properties?.client;
-  if (typeof raw === "string" && raw.trim()) return [raw.trim()];
-  if (!Array.isArray(raw)) return [];
-  return raw.filter((value): value is string => typeof value === "string");
+function isGenericSqlDatabaseType(databaseType: unknown): boolean {
+  return databaseType === "sql" || databaseType == null || databaseType === "";
 }
 
 /**
- * A DbContext or package reference with no provider call is `sql`. When the
- * same section also registers one Entity Framework engine, that generic node
- * is the same database.
+ * An ORM or SQL client that does not name its engine (MyBatis, a DbContext with no
+ * provider call, JdbcTemplate) is `sql`. When the same section names exactly one SQL
+ * engine elsewhere (a datasource URL, a driver dependency, an EF provider call), that
+ * generic node is the same database (DATAP-782).
  */
-export function alignGenericEntityFrameworkWithProvider(
+export function alignGenericSqlClientsWithSectionEngine(
   components: DetectedComponent[],
 ): DetectedComponent[] {
   if (!components?.length) return [];
 
-  const bySection = new Map<string, DetectedComponent[]>();
+  const databaseComponentsBySection = new Map<string, DetectedComponent[]>();
   for (const component of components) {
     if (component.type !== "asset" || component.subType !== "database")
       continue;
     const sectionId = getSectionIdFromProperties(component.properties);
-    const list = bySection.get(sectionId);
+    const list = databaseComponentsBySection.get(sectionId);
     if (list) list.push(component);
-    else bySection.set(sectionId, [component]);
+    else databaseComponentsBySection.set(sectionId, [component]);
   }
 
-  const retarget = new Map<string, string>();
-  for (const group of bySection.values()) {
-    const engines = new Set<string>();
-    for (const component of group) {
-      if (!clientIdsOf(component).includes("entity_framework_core")) continue;
-      const dbType = component.properties?.databaseType;
-      if (typeof dbType === "string" && SPECIFIC_EF_ENGINES.has(dbType)) {
-        engines.add(dbType);
+  const engineByGenericComponentId = new Map<string, string>();
+  for (const sectionDatabaseComponents of databaseComponentsBySection.values()) {
+    const namedEngines = new Set<string>();
+    for (const component of sectionDatabaseComponents) {
+      const databaseType = component.properties?.databaseType;
+      if (typeof databaseType === "string" && SPECIFIC_SQL_ENGINES.has(databaseType)) {
+        namedEngines.add(databaseType);
       }
     }
-    if (engines.size !== 1) continue;
-    const engine = [...engines][0];
-    for (const component of group) {
-      const clients = clientIdsOf(component);
-      if (clients.length !== 1 || clients[0] !== "entity_framework_core")
-        continue;
-      const dbType = component.properties?.databaseType;
-      if (dbType === "sql" || dbType == null || dbType === "") {
-        retarget.set(component.id, engine);
+    if (namedEngines.size !== 1) continue;
+    const onlyEngine = [...namedEngines][0];
+    for (const component of sectionDatabaseComponents) {
+      if (isGenericSqlDatabaseType(component.properties?.databaseType)) {
+        engineByGenericComponentId.set(component.id, onlyEngine);
       }
     }
   }
-  if (retarget.size === 0) return components;
+  if (engineByGenericComponentId.size === 0) return components;
 
   return components.map((component) => {
-    const engine = retarget.get(component.id);
+    const engine = engineByGenericComponentId.get(component.id);
     if (!engine) return component;
     return {
       ...component,

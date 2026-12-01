@@ -50,7 +50,7 @@ describe("classifier/enhance - DP-P0-CLI-203", () => {
     expect(comp.properties.data_categories).toEqual([]);
     expect(comp.properties.data_subject_categories).toEqual([]);
     expect(comp.properties.encrypt_at_rest).toBeDefined();
-    expect(comp.properties.audit_logging_enabled).toBe(false);
+    expect(comp.properties.audit_logging_enabled).toBeNull();
     expect(comp.properties.risk_rating).toBeDefined();
   });
 
@@ -360,40 +360,21 @@ describe("classifier/enhance - DP-P0-CLI-203", () => {
   });
 
   describe("asset: all properties", () => {
-    it("sets hosting_type to cloud for api/database assets", () => {
-      const apiComp = enhanceComponent(
-        makeComponent({
-          id: "c1",
-          name: "api",
-          type: "asset",
-          subType: "api",
-          properties: {},
-        }),
-      );
-      const dbComp = enhanceComponent(
-        makeComponent({
-          id: "c2",
-          name: "db",
-          type: "asset",
-          subType: "database",
-          properties: {},
-        }),
-      );
-      expect(apiComp.properties.hosting_type).toBe("cloud");
-      expect(dbComp.properties.hosting_type).toBe("cloud");
+    it("leaves hosting_type unknown, because a subtype does not say where an asset runs (DATAP-969)", () => {
+      for (const subType of ["api", "database", "config"]) {
+        const comp = enhanceComponent(
+          makeComponent({ id: `c_${subType}`, name: subType, type: "asset", subType, properties: {} }),
+        );
+        expect(comp.properties.hosting_type).toBeNull();
+      }
     });
 
-    it("sets hosting_type to on_premise for config assets", () => {
+    it("leaves yes/no properties unknown rather than false when nothing was detected (DATAP-969)", () => {
       const comp = enhanceComponent(
-        makeComponent({
-          id: "c1",
-          name: "config",
-          type: "asset",
-          subType: "config",
-          properties: {},
-        }),
+        makeComponent({ id: "c1", name: "api", type: "asset", subType: "api", properties: {} }),
       );
-      expect(comp.properties.hosting_type).toBe("on_premise");
+      const falseByDefault = Object.entries(comp.properties).filter(([, value]) => value === false);
+      expect(falseByDefault).toEqual([]);
     });
 
     it("sets database_engine from databaseType for database subType", () => {
@@ -497,7 +478,7 @@ describe("classifier/enhance - DP-P0-CLI-203", () => {
       expect(comp.properties.isDataSubject).toBe(true);
     });
 
-    it("does not set isDataSubject to true for non-customer actor (default remains false)", () => {
+    it("does not set isDataSubject for a non-customer actor (it stays unknown)", () => {
       const comp = enhanceComponent(
         makeComponent({
           id: "c1",
@@ -507,7 +488,7 @@ describe("classifier/enhance - DP-P0-CLI-203", () => {
           properties: {},
         }),
       );
-      expect(comp.properties.isDataSubject).toBe(false);
+      expect(comp.properties.isDataSubject).toBeNull();
     });
   });
 });

@@ -118,11 +118,7 @@ function enhanceAsset(
   properties: Record<string, unknown>,
 ): void {
   const { subType } = component;
-  const {
-    cloudAssetSubtypes,
-    onPremAssetSubtypes,
-    supportedOperationsBySubType,
-  } = loadPropertyDetectionConfig().enhance;
+  const { supportedOperationsBySubType } = loadPropertyDetectionConfig().enhance;
 
   // technology_stack: infer from databaseType or known name (only when we have a value)
   const techStack = inferTechnologyStack(component);
@@ -133,33 +129,6 @@ function enhanceAsset(
       "technology_stack",
       techStack,
       "inferTechnologyStack",
-    );
-  }
-
-  // hosting_type: cloud for api/database/cache/etc., on_premise for config
-  if (subType && cloudAssetSubtypes.has(subType)) {
-    setHeuristicIfMissing(
-      component,
-      properties,
-      "hosting_type",
-      "cloud",
-      "enhanceAsset",
-    );
-  } else if (subType && onPremAssetSubtypes.has(subType)) {
-    setHeuristicIfMissing(
-      component,
-      properties,
-      "hosting_type",
-      "on_premise",
-      "enhanceAsset",
-    );
-  } else {
-    setHeuristicIfMissing(
-      component,
-      properties,
-      "hosting_type",
-      "cloud",
-      "enhanceAsset",
     );
   }
 
@@ -177,6 +146,17 @@ function enhanceAsset(
     }
   }
 
+  const singleCloudProvider = cloudProviderOfSingleCloudManagedStore(component);
+  if (singleCloudProvider) {
+    setHeuristicIfMissing(
+      component,
+      properties,
+      "cloud_provider",
+      singleCloudProvider,
+      "cloudProviderOfSingleCloudManagedStore",
+    );
+  }
+
   // supported_operations: by subType from config
   if (subType && supportedOperationsBySubType[subType]?.length) {
     setHeuristicIfMissing(
@@ -187,6 +167,22 @@ function enhanceAsset(
       "enhanceAsset",
     );
   }
+}
+
+/**
+ * A store that only one cloud sells (DynamoDB, Cosmos DB) names its provider: the client
+ * that reaches it is the evidence (DATAP-969). Postgres, Redis and the like run anywhere,
+ * so they get no provider from this.
+ */
+const CLOUD_PROVIDER_BY_SINGLE_CLOUD_DATABASE_TYPE: Record<string, string> = {
+  dynamodb: "aws",
+  cosmosdb: "azure",
+};
+
+function cloudProviderOfSingleCloudManagedStore(component: DetectedComponent): string | undefined {
+  const databaseType = component.properties.databaseType;
+  if (typeof databaseType !== "string") return undefined;
+  return CLOUD_PROVIDER_BY_SINGLE_CLOUD_DATABASE_TYPE[databaseType.trim().toLowerCase()];
 }
 
 function inferTechnologyStack(component: DetectedComponent): string {

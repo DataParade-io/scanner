@@ -73,7 +73,7 @@ export function isExcludedByUserPatterns(
   return false;
 }
 
-function getFileLanguage(filePath: string): FileLanguage | undefined {
+export function getFileLanguage(filePath: string): FileLanguage | undefined {
   const ext = path.extname(filePath).toLowerCase();
   const base = path.basename(filePath).toLowerCase();
 

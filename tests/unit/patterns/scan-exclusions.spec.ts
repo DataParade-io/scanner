@@ -93,4 +93,35 @@ describe("patterns/scan-exclusions", () => {
       fs.rmSync(tempRoot, { recursive: true, force: true });
     }
   });
+  it("skips e2e-tests and e2e_tests folders", () => {
+    expect(shouldSkipDirectoryName("e2e-tests")).toBe(true);
+    expect(shouldSkipDirectoryName("e2e_tests")).toBe(true);
+  });
+
+  it("does not ingest translation catalogs, Go tests or RSpec specs, but keeps code beside them", async () => {
+    const temporaryRepositoryRoot = fs.mkdtempSync(path.join(os.tmpdir(), "dp-translation-catalogs-"));
+    const writeRepositoryFile = (relativePath: string, content: string): void => {
+      fs.mkdirSync(path.dirname(path.join(temporaryRepositoryRoot, relativePath)), { recursive: true });
+      fs.writeFileSync(path.join(temporaryRepositoryRoot, relativePath), content, "utf8");
+    };
+    try {
+      writeRepositoryFile("config/locales/de.yml", "de:\n  ssn: Sozialversicherungsnummer\n");
+      writeRepositoryFile("app/javascript/mastodon/locales/de.json", '{"ssn": "Sozialversicherungsnummer"}\n');
+      writeRepositoryFile("locales/en.json", '{"ssn": "Social security number"}\n');
+      writeRepositoryFile("src/i18n/fr/messages.yaml", "ssn: numero\n");
+      writeRepositoryFile("src/i18n/index.ts", "export const ssnLabel = 'ssn';\n");
+      writeRepositoryFile("server/store/user_store_test.go", "package store\n");
+      writeRepositoryFile("server/store/user_store.go", "package store\n");
+      writeRepositoryFile("spec/models/user_spec.rb", "describe User do; end\n");
+      writeRepositoryFile("app/models/user.rb", "class User; end\n");
+
+      const ingestResult = await ingestFileSystem(temporaryRepositoryRoot, {
+        excludePaths: [...DEFAULT_EXCLUDED_FILE_GLOBS],
+      });
+      const ingestedPaths = ingestResult.map((file) => file.path).sort();
+      expect(ingestedPaths).toEqual(["app/models/user.rb", "server/store/user_store.go", "src/i18n/index.ts"]);
+    } finally {
+      fs.rmSync(temporaryRepositoryRoot, { recursive: true, force: true });
+    }
+  });
 });

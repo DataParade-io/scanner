@@ -11,7 +11,9 @@
  *
  * An empty list means no category was seen. It does not mean the flow carries no data.
  */
+import type { DetectedComponent } from "../core/types/component";
 import type { DetectedDataFlow } from "../core/types/data-flow";
+import { appendPropertyEvidence, type PropertyEvidenceRef } from "../classifier/property-evidence";
 import type { FileInfo, SourceLocation } from "../core/types/file";
 import {
   IMPORT_LINE,
@@ -92,5 +94,47 @@ export function annotateFlowDataCategories(flows: DetectedDataFlow[], files: Fil
   for (const flow of flows) {
     const categories = flowDataCategories(flow, linesByPath, windowRules);
     if (categories) flow.dataCategories = categories;
+  }
+}
+
+/**
+ * A vendor receives the data categories its inbound flows carry. Each category on
+ * `data_categories_received` cites the lines of the flow that sends it (DATAP-969).
+ * Mutates the components.
+ */
+export function propagateFlowDataCategoriesToReceivingThirdParties(
+  components: DetectedComponent[],
+  flows: readonly DetectedDataFlow[],
+): void {
+  const thirdPartiesById = new Map(
+    components.filter((component) => component.type === "third_party").map((component) => [component.id, component]),
+  );
+  const categoriesByThirdPartyId = new Map<string, Set<string>>();
+  const evidenceByThirdPartyId = new Map<string, PropertyEvidenceRef[]>();
+  for (const flow of flows) {
+    if (!thirdPartiesById.has(flow.targetComponentId) || !flow.dataCategories?.length) continue;
+    const categories = categoriesByThirdPartyId.get(flow.targetComponentId) ?? new Set<string>();
+    for (const category of flow.dataCategories) categories.add(category);
+    categoriesByThirdPartyId.set(flow.targetComponentId, categories);
+    const evidence = evidenceByThirdPartyId.get(flow.targetComponentId) ?? [];
+    for (const location of locationsOf(flow)) {
+      evidence.push({
+        filePath: location.filePath,
+        startLine: location.startLine,
+        endLine: location.endLine,
+        reason: `data categories on the flow ${flow.id}`,
+      });
+    }
+    evidenceByThirdPartyId.set(flow.targetComponentId, evidence);
+  }
+  for (const [thirdPartyId, categories] of categoriesByThirdPartyId) {
+    const thirdParty = thirdPartiesById.get(thirdPartyId)!;
+    const alreadyReceived = Array.isArray(thirdParty.properties.data_categories_received)
+      ? thirdParty.properties.data_categories_received.filter((value): value is string => typeof value === "string")
+      : [];
+    thirdParty.properties.data_categories_received = [...new Set([...alreadyReceived, ...categories])].sort((a, b) =>
+      a.localeCompare(b),
+    );
+    appendPropertyEvidence(thirdParty.properties, "data_categories_received", evidenceByThirdPartyId.get(thirdPartyId) ?? []);
   }
 }

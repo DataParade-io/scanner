@@ -5,7 +5,7 @@ export {
 export {
   dedupeComponents,
   mergeDatabaseAssetsByType,
-  alignGenericEntityFrameworkWithProvider,
+  alignGenericSqlClientsWithSectionEngine,
   compactAuthServiceComponents,
   foldUnroutedInfrastructureIntoRoutedSection,
   mergeGlobalIdentityProviderThirdParties,

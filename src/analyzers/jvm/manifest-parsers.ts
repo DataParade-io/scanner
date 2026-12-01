@@ -67,6 +67,16 @@ function firstTagValue(block: string, tag: string): string | undefined {
 }
 
 /**
+ * A parent pom's `<dependencyManagement>` only pins versions for its modules; the
+ * modules that declare the dependency are the ones that use it (DATAP-782).
+ */
+function blankOutDependencyManagementKeepingLineNumbers(content: string): string {
+  return content.replace(/<dependencyManagement>[\s\S]*?<\/dependencyManagement>/g, (section) =>
+    section.replace(/[^\n]/g, " "),
+  );
+}
+
+/**
  * Maven `pom.xml`. The `<parent>` coordinate is included: on Spring Boot
  * projects it is `spring-boot-starter-parent`, which is often the clearest
  * statement of what the module is.
@@ -93,9 +103,10 @@ export function extractCoordinatesFromPom(
   }
 
   const dependencyRegex = /<dependency>([\s\S]*?)<\/dependency>/g;
+  const contentWithoutVersionPins = blankOutDependencyManagementKeepingLineNumbers(content);
   let match: RegExpExecArray | null;
 
-  while ((match = dependencyRegex.exec(content)) !== null) {
+  while ((match = dependencyRegex.exec(contentWithoutVersionPins)) !== null) {
     const block = match[1];
 
     // Test-scoped dependencies describe the test harness, not the service.
