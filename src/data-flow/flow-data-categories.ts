@@ -5,8 +5,9 @@
  * between two components gets them the same way, from the code that sends the data: for
  * each evidence location, the request window around the call (see flow-authentication.ts).
  * When the location is an SDK import, the calls are the lines that use what the import
- * binds, and each of their request windows is read. Comments and Python docstrings are not
- * read.
+ * binds, and each of their request windows is read. Comments, Python docstrings and the
+ * lists of fields that the app removes before sending (a scrubber's denylist, a `before_send`
+ * filter) are not read.
  *
  * An empty list means no category was seen. It does not mean the flow carries no data.
  */
@@ -21,6 +22,18 @@ import {
 } from "./flow-authentication";
 import { docstringLines, importedNames } from "./flow-controls";
 import { collectDataCategories, isCommentLine } from "./intra-component-lineage";
+import { linesListingRemovedFields } from "./removed-field-lists";
+
+const removedFieldLinesByFileLines = new WeakMap<string[], Set<number>>();
+
+function removedFieldLinesOf(lines: string[]): Set<number> {
+  let removedFieldLines = removedFieldLinesByFileLines.get(lines);
+  if (!removedFieldLines) {
+    removedFieldLines = linesListingRemovedFields(lines);
+    removedFieldLinesByFileLines.set(lines, removedFieldLines);
+  }
+  return removedFieldLines;
+}
 
 /** Line indexes (0-based) of the code that sends data at one evidence location. */
 function sendingLines(lines: string[], location: SourceLocation, windowRules: FlowAuthenticationRules): Set<number> {
@@ -55,9 +68,10 @@ export function flowDataCategories(
     const lines = linesByPath.get(location.filePath);
     if (!lines) continue;
     const docstring = location.filePath.endsWith(".py") ? docstringLines(lines) : undefined;
+    const removedFieldLines = removedFieldLinesOf(lines);
     for (const i of sendingLines(lines, location, windowRules)) {
       const line = lines[i]!;
-      if (isCommentLine(line) || docstring?.[i]) continue;
+      if (isCommentLine(line) || docstring?.[i] || removedFieldLines.has(i)) continue;
       for (const category of collectDataCategories(line, "")) categories.add(category);
     }
   }
