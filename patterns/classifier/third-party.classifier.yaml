@@ -140,6 +140,29 @@ third_parties:
     type: third_party
     subType: ai_provider
 
+  # Listed before aws: the Cognito SDK also matches "@aws-sdk/" (DATAP-967).
+  - serviceName: amazon_cognito
+    matchKeys:
+      - amazon_cognito
+      - amazoncognito.com
+      - client-cognito-identity
+      - amazon-cognito-identity-js
+    type: third_party
+    subType: auth_provider
+
+  - serviceName: posthog
+    matchKeys:
+      - posthog
+    type: third_party
+    subType: analytics
+
+  - serviceName: gitlab
+    matchKeys:
+      - gitlab
+      - "@gitbeaker/"
+    type: third_party
+    subType: saas_service
+
   # Cloud providers.
   - serviceName: aws
     matchKeys:

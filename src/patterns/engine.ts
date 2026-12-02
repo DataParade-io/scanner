@@ -151,6 +151,21 @@ function detectThirdPartyServicesFromImportsWithConfig(
   if (imports.length === 0) return [];
 
   const findings: RawFinding[] = [];
+  const productSpecificFragmentsMatchedByImport = new Map<ImportLike, string[]>();
+  for (const svc of config.thirdParty.services) {
+    for (const imp of imports) {
+      for (const fragment of svc.importFragments) {
+        if (!importMatchesFragment(imp, fragment)) continue;
+        const fragmentsForImport = productSpecificFragmentsMatchedByImport.get(imp) ?? [];
+        fragmentsForImport.push(fragment);
+        productSpecificFragmentsMatchedByImport.set(imp, fragmentsForImport);
+      }
+    }
+  }
+  const isFamilyFragmentOutrankedByProductFragment = (imp: ImportLike, familyFragment: string): boolean =>
+    (productSpecificFragmentsMatchedByImport.get(imp) ?? []).some(
+      (otherFragment) => otherFragment.length > familyFragment.length && otherFragment.includes(familyFragment),
+    );
 
   for (const svc of config.thirdParty.services) {
     const seenSpans = new Set<string>();
@@ -159,8 +174,10 @@ function detectThirdPartyServicesFromImportsWithConfig(
       // Instrumentation packages for a vendor SDK (`openinference.instrumentation.openai`,
       // `@opentelemetry/instrumentation-aws-sdk`) trace calls; they do not call the vendor.
       if (INSTRUMENTATION_PACKAGE.test(imp.module)) continue;
-      const matches = svc.importFragments.some((frag) =>
-        importMatchesFragment(imp, frag),
+      // A product SDK (`@aws-sdk/client-cognito-identity-provider`) names that product, so the
+      // vendor-family fragment it also contains (`@aws-sdk/`, `aws-sdk`) does not add a second vendor.
+      const matches = svc.importFragments.some(
+        (frag) => importMatchesFragment(imp, frag) && !isFamilyFragmentOutrankedByProductFragment(imp, frag),
       );
       if (!matches) continue;
 

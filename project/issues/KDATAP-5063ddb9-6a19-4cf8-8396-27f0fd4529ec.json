@@ -1,0 +1,35 @@
+{
+  "id": "KDATAP-5063ddb9-6a19-4cf8-8396-27f0fd4529ec",
+  "title": "DATAP-967: detect PostHog, GitLab and Amazon Cognito",
+  "description": "From the DATAP-963 dogfood of the DataParade monorepo: PostHog (posthog-js / posthog-node), GitLab (gitlab.com API, @gitbeaker) and Amazon Cognito (@aws-sdk/client-cognito-identity-provider, amazon-cognito-identity-js) are not detected. Add them to the third-party catalog, Cognito ahead of the generic AWS SDK match, each with file evidence.",
+  "type": "task",
+  "status": "in_progress",
+  "priority": 2,
+  "assignee": null,
+  "creator": null,
+  "parent": null,
+  "labels": [
+    "crawl"
+  ],
+  "dependencies": [],
+  "comments": [
+    {
+      "id": "3836ed68-4f0d-4345-81a3-242aff26f3ff",
+      "author": "unknown",
+      "text": "Added amazon_cognito, posthog and gitlab to the third-party catalogs (Cognito ahead of aws). A product SDK import (e.g. @aws-sdk/client-cognito-identity-provider) no longer also yields the vendor-family match (@aws-sdk/, aws-sdk) for the same import. On the DataParade monorepo: Amazon Cognito (backend/lambdas) and PostHog (backend, frontend, landing) now appear. GitLab is caught for gitlab.com API calls and @gitbeaker, but our monorepo calls it through a configurable base URL, so it still does not show there; same for Anthropic in the CLI presets, the realtime host, the MCP server node and SAM templates as a source (left for follow-up). Full jest: only read_decode_error fails (environment-only); taxonomy digest pin updated; cucumber: only the 3 proxy scenarios fail, as on develop.",
+      "created_at": "2026-12-01T22:04:51.939735Z",
+      "comment_type": "default"
+    }
+  ],
+  "created_at": "2026-12-01T21:58:05.841913Z",
+  "updated_at": "2026-12-01T22:04:51.960665Z",
+  "closed_at": null,
+  "right_now_summary": null,
+  "right_now_updated_at": null,
+  "custom": {},
+  "agent": {
+    "platform": "claude_code",
+    "model": "claude",
+    "name": "Claude Code cloud session"
+  }
+}
