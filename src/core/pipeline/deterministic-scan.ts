@@ -24,6 +24,7 @@ import type { DetectedComponent } from "../types/component";
 import { validateScanResult } from "../schema/scan-result.schema";
 import { dropCrossSectionServiceFlows } from "../../data-flow/drop-cross-section-flows";
 import { runStructuralScanPhase } from "./structural-scan";
+import { organizationDomainsConfiguredOrDeclaredByRepository } from "../../patterns/detectors/repo-declared-domains";
 import { runClassifierPhase } from "./classifier-phase";
 import { runDataFlowPhase } from "./dataflow-phase";
 import { runDataActionPhase } from "../../data-actions";
@@ -36,7 +37,6 @@ import { enrichOrchestratorResultWithPersonalDataLayers } from "./enrich-persona
 import { assignStableEntityIds } from "./stable-entity-ids";
 import { applyTerraformMinimalServiceScanResult } from "./terraform-minimal-services";
 import type { ServiceSection } from "../sectioning/discover-service-sections";
-import { normalizeOrganizationDomains } from "../../classifier/external-url-third-party";
 
 export function emitScanProgress(
   onProgress: ((progress: ScanProgress) => void) | undefined,
@@ -99,10 +99,6 @@ export async function runDeterministicScanPhases(
   const errors = workState?.errors ?? [];
 
   const projectNameFromPath = path.basename(rootPath.toString());
-  const organizationDomains = normalizeOrganizationDomains(
-    config.organizationDomains,
-  );
-
   emitScanProgress(onProgress, "ingest", 0.05, 0, `Ingesting files from ${rootPath}...`);
   emitScanProgress(onProgress, "analyze", 0.25, 0, "Running structural scan...");
 
@@ -122,6 +118,10 @@ export async function runDeterministicScanPhases(
     ingestOutcomes,
     allIngestedFiles,
   } = structural;
+  const organizationDomains = organizationDomainsConfiguredOrDeclaredByRepository(
+    config.organizationDomains,
+    files,
+  );
 
   emitScanProgress(
     onProgress,

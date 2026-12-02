@@ -1,6 +1,7 @@
 import type { FileInfo } from "../../core/types/file";
 import {
   isReservedPlaceholderHost,
+  normalizeOrganizationDomains,
   registrableDomainOf,
 } from "../../classifier/external-url-third-party";
 import { loadThirdPartyDetectionConfig, platformOfHost } from "../../config/third-party-detection-config";
@@ -78,4 +79,12 @@ export function collectRepoDeclaredDomains(files: readonly FileInfo[]): string[]
     domains.add(domain);
   }
   return [...domains].sort();
+}
+
+export function organizationDomainsConfiguredOrDeclaredByRepository(
+  configuredOrganizationDomains: readonly string[] | undefined,
+  files: readonly FileInfo[],
+): string[] {
+  const normalizedConfiguredDomains = normalizeOrganizationDomains(configuredOrganizationDomains);
+  return normalizedConfiguredDomains.length > 0 ? normalizedConfiguredDomains : collectRepoDeclaredDomains(files);
 }
