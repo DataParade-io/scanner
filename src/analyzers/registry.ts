@@ -22,6 +22,7 @@ import type { TerraformModuleCallManifest } from "./terraform/terraform-module-m
 import { detectRubyDatabaseYmlFromConfig } from "../patterns/detectors/ruby";
 import { loadUnifiedPatternConfig } from "../patterns/config";
 import { isRailsDatabaseYmlPath, normalizeRubyPath } from "./ruby/parser";
+import { detectCloudFormationResources, looksLikeCloudFormationTemplate } from "./cloudformation/detector";
 import { runWithOrganizationDomainsScope } from "../classifier/organization-domains-scan-scope";
 import { runWithPythonModuleIndex } from "../patterns/detectors/source-module-index";
 import { organizationDomainsConfiguredOrDeclaredByRepository } from "../patterns/detectors/repo-declared-domains";
@@ -90,6 +91,11 @@ export function runAnalyzers(
     for (const file of files) {
       if (file.language === "terraform") {
         findings.push(...detectTerraformPatterns(file, tfConfig, tfOpts));
+        continue;
+      }
+
+      if (looksLikeCloudFormationTemplate(file)) {
+        findings.push(...detectCloudFormationResources(file));
         continue;
       }
 

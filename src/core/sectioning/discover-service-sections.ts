@@ -743,7 +743,12 @@ export function tagFindingsWithServiceSections(
   const monorepoRollupDepth = opts?.monorepoPackageSectionPathDepth;
 
   for (const finding of findings) {
-    const filePathRelPosix = toPosixPath(finding.location.filePath);
+    const codeFolderOfDeployedResource = finding.properties?.code_folder;
+    const pathThatDecidesSection =
+      typeof codeFolderOfDeployedResource === "string" && codeFolderOfDeployedResource
+        ? codeFolderOfDeployedResource
+        : finding.location.filePath;
+    const filePathRelPosix = toPosixPath(pathThatDecidesSection);
     const section = resolveSectionForFinding(
       filePathRelPosix,
       sections,
