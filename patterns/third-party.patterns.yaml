@@ -122,6 +122,38 @@ services:
       - generativelanguage.googleapis.com
       - aiplatform.googleapis.com
       - vertexai.googleapis.com
+  # Listed before aws so the Cognito SDK resolves to Cognito, not the generic AWS SDK match (DATAP-967).
+  - serviceName: amazon_cognito
+    patternId: external_api_call
+    importFragments:
+      - "@aws-sdk/client-cognito-identity-provider"
+      - "@aws-sdk/client-cognito-identity"
+      - amazon-cognito-identity-js
+      - "@aws-amplify/auth"
+    confidence: 0.85
+    url_host_patterns:
+      - amazoncognito.com
+  - serviceName: posthog
+    patternId: external_api_call
+    importFragments:
+      - posthog-js
+      - posthog-node
+      - posthog-react-native
+      - posthog
+    confidence: 0.85
+    url_host_patterns:
+      - posthog.com
+      - i.posthog.com
+      - us.i.posthog.com
+      - eu.i.posthog.com
+  - serviceName: gitlab
+    patternId: external_api_call
+    importFragments:
+      - "@gitbeaker/"
+      - python-gitlab
+    confidence: 0.85
+    url_host_patterns:
+      - gitlab.com
   - serviceName: aws
     patternId: external_api_call
     importFragments:

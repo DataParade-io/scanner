@@ -1,5 +1,6 @@
 import { getSectionIdFromProperties } from "../../classifier/sectioning";
 import type { DetectedComponent } from "../types/component";
+import { isRepositoryWideVendorCandidate, normalizedVendorName } from "../../classifier/merge-shared-vendors-across-sections";
 
 function normalizeName(name: string): string {
   return name.trim().toLowerCase().replace(/\s+/g, " ");
@@ -47,6 +48,11 @@ export function stableComponentKey(component: DetectedComponent): string {
   ) {
     const sid = getSectionIdFromProperties(component.properties);
     return `managed:${managedBy.trim()}|${String(managedKey).trim()}|${sid}`;
+  }
+
+  // A vendor is one node across the repository (DATAP-966), so its key names only the vendor.
+  if (isRepositoryWideVendorCandidate(component)) {
+    return `vendor:${component.type}|${normalizedVendorName(component)}`;
   }
 
   const sid = getSectionIdFromProperties(component.properties);

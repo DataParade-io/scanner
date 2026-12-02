@@ -23,7 +23,10 @@ import type {
 import type { DetectedComponent } from "../types/component";
 import { validateScanResult } from "../schema/scan-result.schema";
 import { dropCrossSectionServiceFlows } from "../../data-flow/drop-cross-section-flows";
+import { mergeSharedVendorsAcrossSections } from "../../classifier/merge-shared-vendors-across-sections";
+import { detectCrossSectionRouteCalls } from "../../data-flow/cross-section-route-calls";
 import { runStructuralScanPhase } from "./structural-scan";
+import { organizationDomainsConfiguredOrDeclaredByRepository } from "../../patterns/detectors/repo-declared-domains";
 import { runClassifierPhase } from "./classifier-phase";
 import { runDataFlowPhase } from "./dataflow-phase";
 import { runDataActionPhase } from "../../data-actions";
@@ -36,7 +39,6 @@ import { enrichOrchestratorResultWithPersonalDataLayers } from "./enrich-persona
 import { assignStableEntityIds } from "./stable-entity-ids";
 import { applyTerraformMinimalServiceScanResult } from "./terraform-minimal-services";
 import type { ServiceSection } from "../sectioning/discover-service-sections";
-import { normalizeOrganizationDomains } from "../../classifier/external-url-third-party";
 
 export function emitScanProgress(
   onProgress: ((progress: ScanProgress) => void) | undefined,
@@ -99,10 +101,6 @@ export async function runDeterministicScanPhases(
   const errors = workState?.errors ?? [];
 
   const projectNameFromPath = path.basename(rootPath.toString());
-  const organizationDomains = normalizeOrganizationDomains(
-    config.organizationDomains,
-  );
-
   emitScanProgress(onProgress, "ingest", 0.05, 0, `Ingesting files from ${rootPath}...`);
   emitScanProgress(onProgress, "analyze", 0.25, 0, "Running structural scan...");
 
@@ -122,6 +120,10 @@ export async function runDeterministicScanPhases(
     ingestOutcomes,
     allIngestedFiles,
   } = structural;
+  const organizationDomains = organizationDomainsConfiguredOrDeclaredByRepository(
+    config.organizationDomains,
+    files,
+  );
 
   emitScanProgress(
     onProgress,
@@ -160,6 +162,12 @@ export async function runDeterministicScanPhases(
           : "Unknown error during data-flow detection.";
       errors.push(`data-flow: ${message}`);
       dataFlows = [];
+    }
+    try {
+      dataFlows.push(...detectCrossSectionRouteCalls(files, components, sections));
+    } catch (err) {
+      const message = err instanceof Error ? err.message : "Unknown error during cross-section route matching.";
+      errors.push(`cross-section-routes: ${message}`);
     }
   }
 
@@ -229,6 +237,9 @@ export function finalizeDeterministicScanResult(
   const { warnings, errors } = work;
 
   dataFlows = dropCrossSectionServiceFlows(components, dataFlows);
+  const sharedVendors = mergeSharedVendorsAcrossSections(components, dataFlows);
+  components = sharedVendors.components;
+  dataFlows = sharedVendors.dataFlows;
 
   emitScanProgress(
     onProgress,
@@ -269,11 +280,14 @@ export function finalizeDeterministicScanResult(
   completeFlowInteractionDescriptions(reduced.dataFlows, reduced.components);
   // Content-derived component and flow ids (stable across re-scans); rewrites
   // every component/flow reference, including AI summaries and proposal details.
-  const scanResult: ScanResult = assignStableEntityIds({
-    ...reduced,
-    aiInferenceSummary: input.aiInferenceSummary,
-    structuralEnrichmentSummary: input.structuralEnrichmentSummary,
-  });
+  const scanResult: ScanResult = assignStableEntityIds(
+    {
+      ...reduced,
+      aiInferenceSummary: input.aiInferenceSummary,
+      structuralEnrichmentSummary: input.structuralEnrichmentSummary,
+    },
+    sharedVendors.mergedComponentIdToSurvivingComponentId,
+  );
 
   const validation = validateScanResult(scanResult);
   if (!validation.ok) {

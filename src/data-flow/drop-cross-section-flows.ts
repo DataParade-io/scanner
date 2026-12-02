@@ -1,6 +1,7 @@
 import type { DetectedComponent } from "../core/types/component";
 import type { DetectedDataFlow } from "../core/types/data-flow";
 import { isConcreteServiceSectionId } from "../core/sectioning/section-runtime";
+import { CROSS_SECTION_ROUTE_MATCH_REASON } from "./cross-section-route-calls";
 
 function sectionIdOf(component: DetectedComponent | undefined): string {
   const sid = component?.properties?.section_id;
@@ -35,6 +36,7 @@ export function dropCrossSectionServiceFlows(
       return true;
     }
     if (flow.targetScopeReason === "servicestack-client-call") return true;
+    if (flow.targetScopeReason === CROSS_SECTION_ROUTE_MATCH_REASON) return true;
 
     return false;
   });
