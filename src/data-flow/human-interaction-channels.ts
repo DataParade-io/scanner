@@ -13,6 +13,8 @@ export const AI_AGENT_ACTOR_SUBTYPE = "automated_service";
 export const AI_AGENT_ACTOR_KIND_PROPERTY = "actorKind";
 export const AI_AGENT_ACTOR_KIND = "ai_agent";
 export const AI_AGENT_ACTOR_NAME = "AI agent";
+export const MCP_SERVER_COMPONENT_NAME = "MCP server";
+const MCP_SERVER_PROTOCOL_PROPERTY = "exposed_protocol";
 const INJECTED_DEFAULT_SOURCE_CONTEXT = "injected_default";
 const INJECTED_CHANNEL_ACTOR_SOURCE_CONTEXT = "injected_for_interaction_channel";
 
@@ -562,10 +564,32 @@ export function applyHumanInteractionChannels(
       confidence: 0.6,
       relationship: "interacts",
     });
+    const mcpServer: DetectedComponent = {
+      id: `cmp_channel_${nextComponentSuffix++}`,
+      name: MCP_SERVER_COMPONENT_NAME,
+      type: "asset",
+      subType: "api",
+      description: `The MCP server that ${hub.name} exposes to AI agents`,
+      confidence: 0.8,
+      detectedFrom: [],
+      sourceLocations: mcpEvidence.map((evidence) => ({
+        filePath: evidence.filePath,
+        startLine: evidence.line,
+        endLine: evidence.line,
+      })),
+      properties: {
+        [MCP_SERVER_PROTOCOL_PROPERTY]: "mcp",
+        ...(surface.mcpServerTransport ? { transport: surface.mcpServerTransport } : {}),
+        sourceContext: INJECTED_CHANNEL_ACTOR_SOURCE_CONTEXT,
+        section_id: sectionIdOfComponent(hub),
+        section_role: hub.properties?.section_role ?? "service",
+      },
+    };
+    additionalComponents.push(mcpServer);
     additionalFlows.push({
       id: `flow_channel_${nextFlowSuffix++}`,
       sourceComponentId: aiAgent.id,
-      targetComponentId: hub.id,
+      targetComponentId: mcpServer.id,
       type: "api_call",
       confidence: 0.7,
       sourceLocation: firstEvidenceAsSourceLocation(mcpEvidence),
@@ -574,6 +598,16 @@ export function applyHumanInteractionChannels(
       channelEvidence: mcpEvidence,
       protocol: "mcp",
       ...(surface.mcpServerTransport ? { transport: surface.mcpServerTransport } : {}),
+    });
+    additionalFlows.push({
+      id: `flow_channel_${nextFlowSuffix++}`,
+      sourceComponentId: mcpServer.id,
+      targetComponentId: hub.id,
+      type: "api_call",
+      confidence: 0.7,
+      sourceLocation: firstEvidenceAsSourceLocation(mcpEvidence),
+      relationship: "uses_in_process",
+      description: `MCP tool calls run inside ${hub.name}`,
     });
   }
 
