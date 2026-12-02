@@ -380,7 +380,10 @@ function remapComponentProperties(
  * `managed_by_provider`, data-action topology evidence, and AI inference
  * summaries/proposal details. Idempotent: running it on its own output is a no-op.
  */
-export function assignStableEntityIdsWithMaps(scanResult: ScanResult): StableEntityIdAssignment {
+export function assignStableEntityIdsWithMaps(
+  scanResult: ScanResult,
+  mergedComponentIdToSurvivingComponentId: ReadonlyMap<string, string> = new Map(),
+): StableEntityIdAssignment {
   const components = scanResult.components;
   const { ids: componentIds, uniqueKeys } = computeComponentAssignment(components);
 
@@ -391,6 +394,13 @@ export function assignStableEntityIdsWithMaps(scanResult: ScanResult): StableEnt
     componentIdMap.set(component.id, componentIds[index]);
     keyByOldId.set(component.id, uniqueKeys[index]);
   });
+  // AI summaries and proposal details still name merged-away vendor copies; point them at the merged node.
+  for (const [mergedComponentId, survivingComponentId] of mergedComponentIdToSurvivingComponentId) {
+    const survivingStableId = componentIdMap.get(survivingComponentId);
+    if (survivingStableId !== undefined && !componentIdMap.has(mergedComponentId)) {
+      componentIdMap.set(mergedComponentId, survivingStableId);
+    }
+  }
 
   const flows = scanResult.dataFlows;
   const flowEntries: Keyed<DetectedDataFlow>[] = flows.map((flow) => ({
@@ -468,8 +478,11 @@ export function assignStableEntityIdsWithMaps(scanResult: ScanResult): StableEnt
 }
 
 /** {@link assignStableEntityIdsWithMaps}, returning only the rewritten scan result. */
-export function assignStableEntityIds(scanResult: ScanResult): ScanResult {
-  return assignStableEntityIdsWithMaps(scanResult).scanResult;
+export function assignStableEntityIds(
+  scanResult: ScanResult,
+  mergedComponentIdToSurvivingComponentId?: ReadonlyMap<string, string>,
+): ScanResult {
+  return assignStableEntityIdsWithMaps(scanResult, mergedComponentIdToSurvivingComponentId).scanResult;
 }
 
 /**

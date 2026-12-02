@@ -23,6 +23,7 @@ import type {
 import type { DetectedComponent } from "../types/component";
 import { validateScanResult } from "../schema/scan-result.schema";
 import { dropCrossSectionServiceFlows } from "../../data-flow/drop-cross-section-flows";
+import { mergeSharedVendorsAcrossSections } from "../../classifier/merge-shared-vendors-across-sections";
 import { runStructuralScanPhase } from "./structural-scan";
 import { runClassifierPhase } from "./classifier-phase";
 import { runDataFlowPhase } from "./dataflow-phase";
@@ -229,6 +230,9 @@ export function finalizeDeterministicScanResult(
   const { warnings, errors } = work;
 
   dataFlows = dropCrossSectionServiceFlows(components, dataFlows);
+  const sharedVendors = mergeSharedVendorsAcrossSections(components, dataFlows);
+  components = sharedVendors.components;
+  dataFlows = sharedVendors.dataFlows;
 
   emitScanProgress(
     onProgress,
@@ -269,11 +273,14 @@ export function finalizeDeterministicScanResult(
   completeFlowInteractionDescriptions(reduced.dataFlows, reduced.components);
   // Content-derived component and flow ids (stable across re-scans); rewrites
   // every component/flow reference, including AI summaries and proposal details.
-  const scanResult: ScanResult = assignStableEntityIds({
-    ...reduced,
-    aiInferenceSummary: input.aiInferenceSummary,
-    structuralEnrichmentSummary: input.structuralEnrichmentSummary,
-  });
+  const scanResult: ScanResult = assignStableEntityIds(
+    {
+      ...reduced,
+      aiInferenceSummary: input.aiInferenceSummary,
+      structuralEnrichmentSummary: input.structuralEnrichmentSummary,
+    },
+    sharedVendors.mergedComponentIdToSurvivingComponentId,
+  );
 
   const validation = validateScanResult(scanResult);
   if (!validation.ok) {
