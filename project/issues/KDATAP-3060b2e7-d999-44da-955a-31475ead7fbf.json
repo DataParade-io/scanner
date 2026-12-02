@@ -1,0 +1,30 @@
+{
+  "id": "KDATAP-3060b2e7-d999-44da-955a-31475ead7fbf",
+  "title": "DATAP-966: one node per vendor across sections",
+  "description": "Copies of the same vendor in different workspace sections (4x Sentry, 3x AWS on the DataParade monorepo) become one node in the shared section (section_id global, used_by_section_ids lists the sections), with merged evidence and an edge from each section. Vendor stable keys become vendor:<type>|<name> so ids no longer depend on section or file (Ryan chose new vendor ids on 2026-12-02).",
+  "type": "task",
+  "status": "open",
+  "priority": 2,
+  "assignee": null,
+  "creator": null,
+  "parent": null,
+  "labels": [
+    "crawl"
+  ],
+  "dependencies": [],
+  "comments": [
+    {
+      "id": "a2425d30-5f8c-4312-b2c3-6811b41c4a81",
+      "author": "unknown",
+      "text": "Merge runs in finalizeDeterministicScanResult after the CLI's fallbacks, so each section's hub edge to its copy is kept and re-pointed at the merged node. Merged-away ids alias to the surviving id for AI summaries. On the DataParade monorepo through the CLI: third-party nodes 15 -> 6, every section keeps its edge; flows unchanged (226). Full jest: only read_decode_error fails (environment-only). The CLI needs the vendor identity scheme (branch fix/DATAP-966-vendor-identity in dataparade) when the pin is bumped.",
+      "created_at": "2026-12-02T00:29:54.374907Z",
+      "comment_type": "default"
+    }
+  ],
+  "created_at": "2026-12-02T00:29:45.490524Z",
+  "updated_at": "2026-12-02T00:29:54.395570Z",
+  "closed_at": null,
+  "right_now_summary": null,
+  "right_now_updated_at": null,
+  "custom": {}
+}
