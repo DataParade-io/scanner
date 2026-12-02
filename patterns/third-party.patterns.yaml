@@ -12,13 +12,14 @@ http_clients:
     regexes:
       - "\\b(fetch|axios\\.(get|post|put|delete|patch)|got)\\s*\\(\\s*[\"'`](https?:\\/\\/[^\"'`]+)[\"'`]"
     confidence: 0.9
-  # Literal https URL in object config (e.g. axios({ url: "https://api.vendor/..." })).
+  # Literal https URL in object config (e.g. axios({ url: "https://api.vendor/..." }), or a
+  # provider table's `defaultEndpoint: "https://api.vendor/v1/messages"`).
   # A file whose url: literals name more hosts than max_distinct_hosts_per_file is a list
   # of links (partners, survey respondents, footer links), not integrations (DATAP-782).
   - clientId: object_url_literal_https
     patternId: external_api_call
     regexes:
-      - "\\b(url)()\\s*:\\s*[\"'`](https?:\\/\\/[^\"'`]+)[\"'`]"
+      - "\\b(url|endpoint|[A-Za-z]+Endpoint|baseUrl|baseURL|apiUrl|apiBaseUrl)()\\s*:\\s*[\"'`](https?:\\/\\/[^\"'`]+)[\"'`]"
     confidence: 0.8
     max_distinct_hosts_per_file: 4
 
