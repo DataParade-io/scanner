@@ -23,6 +23,7 @@ import type {
 import type { DetectedComponent } from "../types/component";
 import { validateScanResult } from "../schema/scan-result.schema";
 import { dropCrossSectionServiceFlows } from "../../data-flow/drop-cross-section-flows";
+import { detectCrossSectionRouteCalls } from "../../data-flow/cross-section-route-calls";
 import { runStructuralScanPhase } from "./structural-scan";
 import { runClassifierPhase } from "./classifier-phase";
 import { runDataFlowPhase } from "./dataflow-phase";
@@ -160,6 +161,12 @@ export async function runDeterministicScanPhases(
           : "Unknown error during data-flow detection.";
       errors.push(`data-flow: ${message}`);
       dataFlows = [];
+    }
+    try {
+      dataFlows.push(...detectCrossSectionRouteCalls(files, components, sections));
+    } catch (err) {
+      const message = err instanceof Error ? err.message : "Unknown error during cross-section route matching.";
+      errors.push(`cross-section-routes: ${message}`);
     }
   }
 
