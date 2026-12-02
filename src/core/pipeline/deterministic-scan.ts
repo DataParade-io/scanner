@@ -25,6 +25,7 @@ import { validateScanResult } from "../schema/scan-result.schema";
 import { dropCrossSectionServiceFlows } from "../../data-flow/drop-cross-section-flows";
 import { mergeSharedVendorsAcrossSections } from "../../classifier/merge-shared-vendors-across-sections";
 import { detectCrossSectionRouteCalls } from "../../data-flow/cross-section-route-calls";
+import { detectLambdaInvocationsByFunctionName, withLambdaInvocationsReplacingPlaceholderHubLinks } from "../../data-flow/lambda-invocations-by-function-name";
 import { runStructuralScanPhase } from "./structural-scan";
 import { organizationDomainsConfiguredOrDeclaredByRepository } from "../../patterns/detectors/repo-declared-domains";
 import { runClassifierPhase } from "./classifier-phase";
@@ -168,6 +169,12 @@ export async function runDeterministicScanPhases(
     } catch (err) {
       const message = err instanceof Error ? err.message : "Unknown error during cross-section route matching.";
       errors.push(`cross-section-routes: ${message}`);
+    }
+    try {
+      dataFlows = withLambdaInvocationsReplacingPlaceholderHubLinks(dataFlows, detectLambdaInvocationsByFunctionName(files, components, sections));
+    } catch (err) {
+      const message = err instanceof Error ? err.message : "Unknown error during Lambda invocation matching.";
+      errors.push(`lambda-invocations: ${message}`);
     }
   }
 
