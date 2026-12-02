@@ -24,6 +24,7 @@ import { loadUnifiedPatternConfig } from "../patterns/config";
 import { isRailsDatabaseYmlPath, normalizeRubyPath } from "./ruby/parser";
 import { runWithOrganizationDomainsScope } from "../classifier/organization-domains-scan-scope";
 import { runWithPythonModuleIndex } from "../patterns/detectors/source-module-index";
+import { organizationDomainsConfiguredOrDeclaredByRepository } from "../patterns/detectors/repo-declared-domains";
 
 const typeScriptAnalyzer = createTypeScriptAnalyzer();
 const pythonAnalyzer = createPythonAnalyzer();
@@ -85,7 +86,7 @@ export function runAnalyzers(
         }
       : undefined;
 
-  return runWithOrganizationDomainsScope(opts?.organizationDomains, () => runWithPythonModuleIndex(files, () => {
+  return runWithOrganizationDomainsScope(organizationDomainsConfiguredOrDeclaredByRepository(opts?.organizationDomains, files), () => runWithPythonModuleIndex(files, () => {
     for (const file of files) {
       if (file.language === "terraform") {
         findings.push(...detectTerraformPatterns(file, tfConfig, tfOpts));
