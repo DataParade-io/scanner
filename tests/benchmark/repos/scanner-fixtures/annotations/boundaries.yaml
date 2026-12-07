@@ -1,0 +1,55 @@
+version: boundary-labels/1
+scope_note: Vendor APIs that fixture code calls with a literal URL. The fixture application is left out.
+labels:
+- id: scanner-fixtures-crisp-third-party
+  type: element_boundary
+  subject_key: third_party:crisp
+  element: Crisp API
+  expected_boundary_kind: third_party
+  evidence:
+  - file_path: raw-http-integrations/python/support_desk.py
+    line: 12
+    note: api_root = https://api.crisp.chat/v1
+  rationale: Crisp is a vendor outside the system.
+  review_state: proposed
+  proposed_by: claude-sonnet-5.5
+  proposed_at: '2026-12-07'
+- id: scanner-fixtures-telegram-third-party
+  type: element_boundary
+  subject_key: third_party:telegram
+  element: Telegram Bot API
+  expected_boundary_kind: third_party
+  evidence:
+  - file_path: raw-http-integrations/python/notify_with_retries.py
+    line: 16
+    note: https://api.telegram.org/bot.../sendMessage
+  rationale: Telegram is a vendor outside the system.
+  review_state: proposed
+  proposed_by: claude-sonnet-5.5
+  proposed_at: '2026-12-07'
+- id: scanner-fixtures-crisp-flow-crosses
+  type: flow_crossing
+  subject_key: flow:asset:application->third_party:crisp
+  element: Application to Crisp
+  expected_crossing: true
+  evidence:
+  - file_path: raw-http-integrations/python/support_desk.py
+    line: 23
+    note: session.post to the Crisp API
+  rationale: The code posts to a vendor API.
+  review_state: proposed
+  proposed_by: claude-sonnet-5.5
+  proposed_at: '2026-12-07'
+- id: scanner-fixtures-telegram-flow-crosses
+  type: flow_crossing
+  subject_key: flow:asset:application->third_party:telegram
+  element: Application to Telegram
+  expected_crossing: true
+  evidence:
+  - file_path: raw-http-integrations/python/notify_with_retries.py
+    line: 16
+    note: client.post to api.telegram.org
+  rationale: The code posts to a vendor API.
+  review_state: proposed
+  proposed_by: claude-sonnet-5.5
+  proposed_at: '2026-12-07'

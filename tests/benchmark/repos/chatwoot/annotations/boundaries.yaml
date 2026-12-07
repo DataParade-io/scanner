@@ -1,0 +1,69 @@
+version: boundary-labels/1
+scope_note: Vendors and the Redis store that Rails code uses by name. The Vue dashboard and the Rails app share one section in the scan, so no
+  label rests on them.
+labels:
+- id: chatwoot-stripe-third-party
+  type: element_boundary
+  subject_key: third_party:stripe
+  element: Stripe SDK
+  expected_boundary_kind: third_party
+  evidence:
+  - file_path: config/initializers/stripe.rb
+    line: 1
+    note: require 'stripe'
+  rationale: Stripe is a vendor outside the system.
+  review_state: proposed
+  proposed_by: claude-sonnet-5.5
+  proposed_at: '2026-12-07'
+- id: chatwoot-hcaptcha-third-party
+  type: element_boundary
+  subject_key: third_party:hcaptcha
+  element: hCaptcha verification API
+  expected_boundary_kind: third_party
+  evidence:
+  - file_path: lib/chatwoot_captcha.rb
+    line: 15
+    note: HTTParty.post to hcaptcha.com/siteverify
+  rationale: hCaptcha is a vendor outside the system.
+  review_state: proposed
+  proposed_by: claude-sonnet-5.5
+  proposed_at: '2026-12-07'
+- id: chatwoot-redis-data-store
+  type: element_boundary
+  subject_key: asset:cache
+  element: Redis connection
+  expected_boundary_kind: data_store
+  evidence:
+  - file_path: config/initializers/01_redis.rb
+    line: 10
+    note: Redis.new
+  rationale: Redis is a separate data store.
+  review_state: proposed
+  proposed_by: claude-sonnet-5.5
+  proposed_at: '2026-12-07'
+- id: chatwoot-hcaptcha-flow-crosses
+  type: flow_crossing
+  subject_key: flow:asset:api->third_party:hcaptcha
+  element: Rails app to hCaptcha
+  expected_crossing: true
+  evidence:
+  - file_path: lib/chatwoot_captcha.rb
+    line: 15
+    note: HTTParty.post to https://hcaptcha.com/siteverify
+  rationale: The app sends an HTTPS request to a vendor, so the flow leaves the system.
+  review_state: proposed
+  proposed_by: claude-sonnet-5.5
+  proposed_at: '2026-12-07'
+- id: chatwoot-aws-ses-flow-crosses
+  type: flow_crossing
+  subject_key: flow:asset:api->third_party:aws
+  element: Rails app to AWS SES
+  expected_crossing: true
+  evidence:
+  - file_path: app/services/email/ses_suppression_service.rb
+    line: 1
+    note: require 'aws-sdk-sesv2'
+  rationale: The service calls the AWS SES API, a vendor outside the system.
+  review_state: proposed
+  proposed_by: claude-sonnet-5.5
+  proposed_at: '2026-12-07'

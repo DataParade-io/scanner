@@ -1,0 +1,56 @@
+version: boundary-labels/1
+scope_note: 'Vendor APIs that adapters call with a literal base URL. The adapters application itself is left out: it is a Python command line
+  tool, not a service.'
+labels:
+- id: marketmenow-reddit-third-party
+  type: element_boundary
+  subject_key: third_party:reddit
+  element: Reddit API
+  expected_boundary_kind: third_party
+  evidence:
+  - file_path: src/adapters/reddit/client.py
+    line: 10
+    note: _BASE = https://www.reddit.com
+  rationale: Reddit is a vendor outside the system.
+  review_state: proposed
+  proposed_by: claude-sonnet-5.5
+  proposed_at: '2026-12-07'
+- id: marketmenow-linkedin-third-party
+  type: element_boundary
+  subject_key: third_party:linkedin
+  element: LinkedIn API
+  expected_boundary_kind: third_party
+  evidence:
+  - file_path: src/adapters/linkedin/api_client.py
+    line: 12
+    note: _BASE_URL = https://api.linkedin.com
+  rationale: LinkedIn is a vendor outside the system.
+  review_state: proposed
+  proposed_by: claude-sonnet-5.5
+  proposed_at: '2026-12-07'
+- id: marketmenow-reddit-flow-crosses
+  type: flow_crossing
+  subject_key: flow:asset:application->third_party:reddit
+  element: Adapter to Reddit
+  expected_crossing: true
+  evidence:
+  - file_path: src/adapters/reddit/client.py
+    line: 47
+    note: request to the Reddit API
+  rationale: The adapter calls a vendor API over HTTPS.
+  review_state: proposed
+  proposed_by: claude-sonnet-5.5
+  proposed_at: '2026-12-07'
+- id: marketmenow-linkedin-flow-crosses
+  type: flow_crossing
+  subject_key: flow:asset:application->third_party:linkedin
+  element: Adapter to LinkedIn
+  expected_crossing: true
+  evidence:
+  - file_path: src/adapters/linkedin/api_client.py
+    line: 44
+    note: POST to the LinkedIn API
+  rationale: The adapter calls a vendor API over HTTPS.
+  review_state: proposed
+  proposed_by: claude-sonnet-5.5
+  proposed_at: '2026-12-07'

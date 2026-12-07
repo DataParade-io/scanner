@@ -1,0 +1,17 @@
+version: boundary-labels/1
+scope_note: Only the Express route handlers of Juice Shop. Vendors, the database and the frontend are left out because the packet scope or the
+  scanner key does not show them clearly.
+labels:
+- id: juice-shop-express-api-service
+  type: element_boundary
+  subject_key: asset:api
+  element: Express route handler (routes/dataErasure.ts)
+  expected_boundary_kind: service
+  evidence:
+  - file_path: routes/dataErasure.ts
+    line: 24
+    note: Express router handler
+  rationale: 'Route handlers run in the backend server process that the team runs: the service boundary.'
+  review_state: proposed
+  proposed_by: claude-sonnet-5.5
+  proposed_at: '2026-12-07'

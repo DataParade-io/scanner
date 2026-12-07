@@ -1,0 +1,388 @@
+{
+  "version": "boundary-report/1",
+  "reviewStates": [
+    "proposed",
+    "accepted"
+  ],
+  "rulesVersion": 1,
+  "packets": [
+    {
+      "repoKey": "chatwoot",
+      "commit": "80086e5afabc15c9b3803ffbc5e2f25f9469af11",
+      "score": {
+        "elements": {
+          "labels": 3,
+          "hits": 3,
+          "accuracy": 1,
+          "byKind": {
+            "third_party": {
+              "labels": 2,
+              "hits": 2
+            },
+            "data_store": {
+              "labels": 1,
+              "hits": 1
+            }
+          }
+        },
+        "flows": {
+          "labels": 2,
+          "hits": 2,
+          "accuracy": 1,
+          "truePositives": 2,
+          "falsePositives": 0,
+          "falseNegatives": 0,
+          "trueNegatives": 0,
+          "recall": 1,
+          "precision": 1
+        },
+        "missesByCause": {
+          "element_missing": 0,
+          "no_boundary": 0,
+          "wrong_kind": 0,
+          "wrong_crossing": 0
+        },
+        "outcomes": [
+          {
+            "id": "chatwoot-stripe-third-party",
+            "type": "element_boundary",
+            "subject_key": "third_party:stripe",
+            "expected": "third_party",
+            "predicted": "third_party",
+            "hit": true
+          },
+          {
+            "id": "chatwoot-hcaptcha-third-party",
+            "type": "element_boundary",
+            "subject_key": "third_party:hcaptcha",
+            "expected": "third_party",
+            "predicted": "third_party",
+            "hit": true
+          },
+          {
+            "id": "chatwoot-redis-data-store",
+            "type": "element_boundary",
+            "subject_key": "asset:cache",
+            "expected": "data_store",
+            "predicted": "data_store",
+            "hit": true
+          },
+          {
+            "id": "chatwoot-hcaptcha-flow-crosses",
+            "type": "flow_crossing",
+            "subject_key": "flow:asset:api->third_party:hcaptcha",
+            "expected": "crosses",
+            "predicted": "crosses",
+            "hit": true
+          },
+          {
+            "id": "chatwoot-aws-ses-flow-crosses",
+            "type": "flow_crossing",
+            "subject_key": "flow:asset:api->third_party:aws",
+            "expected": "crosses",
+            "predicted": "crosses",
+            "hit": true
+          }
+        ]
+      }
+    },
+    {
+      "repoKey": "directus",
+      "commit": "a6c460a765c590c15b2e4d71e820247cbc25179e",
+      "score": {
+        "elements": {
+          "labels": 2,
+          "hits": 2,
+          "accuracy": 1,
+          "byKind": {
+            "service": {
+              "labels": 1,
+              "hits": 1
+            },
+            "third_party": {
+              "labels": 1,
+              "hits": 1
+            }
+          }
+        },
+        "flows": {
+          "labels": 3,
+          "hits": 3,
+          "accuracy": 1,
+          "truePositives": 2,
+          "falsePositives": 0,
+          "falseNegatives": 0,
+          "trueNegatives": 1,
+          "recall": 1,
+          "precision": 1
+        },
+        "missesByCause": {
+          "element_missing": 0,
+          "no_boundary": 0,
+          "wrong_kind": 0,
+          "wrong_crossing": 0
+        },
+        "outcomes": [
+          {
+            "id": "directus-items-service",
+            "type": "element_boundary",
+            "subject_key": "asset:service",
+            "expected": "service",
+            "predicted": "service",
+            "hit": true
+          },
+          {
+            "id": "directus-google-ai-third-party",
+            "type": "element_boundary",
+            "subject_key": "third_party:google_ai",
+            "expected": "third_party",
+            "predicted": "third_party",
+            "hit": true
+          },
+          {
+            "id": "directus-google-ai-flow-crosses",
+            "type": "flow_crossing",
+            "subject_key": "flow:asset:api->third_party:google_ai",
+            "expected": "crosses",
+            "predicted": "crosses",
+            "hit": true
+          },
+          {
+            "id": "directus-ses-flow-crosses",
+            "type": "flow_crossing",
+            "subject_key": "flow:asset:api->third_party:aws",
+            "expected": "crosses",
+            "predicted": "crosses",
+            "hit": true
+          },
+          {
+            "id": "directus-api-service-flow-stays-inside",
+            "type": "flow_crossing",
+            "subject_key": "flow:asset:api->asset:service",
+            "expected": "does not cross",
+            "predicted": "does not cross",
+            "hit": true
+          }
+        ]
+      }
+    },
+    {
+      "repoKey": "juice-shop",
+      "commit": "ab1f9935be5aaaaab0e9f9cfe5daf6f237764f23",
+      "score": {
+        "elements": {
+          "labels": 1,
+          "hits": 1,
+          "accuracy": 1,
+          "byKind": {
+            "service": {
+              "labels": 1,
+              "hits": 1
+            }
+          }
+        },
+        "flows": {
+          "labels": 0,
+          "hits": 0,
+          "accuracy": null,
+          "truePositives": 0,
+          "falsePositives": 0,
+          "falseNegatives": 0,
+          "trueNegatives": 0,
+          "recall": null,
+          "precision": null
+        },
+        "missesByCause": {
+          "element_missing": 0,
+          "no_boundary": 0,
+          "wrong_kind": 0,
+          "wrong_crossing": 0
+        },
+        "outcomes": [
+          {
+            "id": "juice-shop-express-api-service",
+            "type": "element_boundary",
+            "subject_key": "asset:api",
+            "expected": "service",
+            "predicted": "service",
+            "hit": true
+          }
+        ]
+      }
+    },
+    {
+      "repoKey": "marketmenow",
+      "commit": "538bdd047ac648e2869450dc3e7766318288ef68",
+      "score": {
+        "elements": {
+          "labels": 2,
+          "hits": 2,
+          "accuracy": 1,
+          "byKind": {
+            "third_party": {
+              "labels": 2,
+              "hits": 2
+            }
+          }
+        },
+        "flows": {
+          "labels": 2,
+          "hits": 2,
+          "accuracy": 1,
+          "truePositives": 2,
+          "falsePositives": 0,
+          "falseNegatives": 0,
+          "trueNegatives": 0,
+          "recall": 1,
+          "precision": 1
+        },
+        "missesByCause": {
+          "element_missing": 0,
+          "no_boundary": 0,
+          "wrong_kind": 0,
+          "wrong_crossing": 0
+        },
+        "outcomes": [
+          {
+            "id": "marketmenow-reddit-third-party",
+            "type": "element_boundary",
+            "subject_key": "third_party:reddit",
+            "expected": "third_party",
+            "predicted": "third_party",
+            "hit": true
+          },
+          {
+            "id": "marketmenow-linkedin-third-party",
+            "type": "element_boundary",
+            "subject_key": "third_party:linkedin",
+            "expected": "third_party",
+            "predicted": "third_party",
+            "hit": true
+          },
+          {
+            "id": "marketmenow-reddit-flow-crosses",
+            "type": "flow_crossing",
+            "subject_key": "flow:asset:application->third_party:reddit",
+            "expected": "crosses",
+            "predicted": "crosses",
+            "hit": true
+          },
+          {
+            "id": "marketmenow-linkedin-flow-crosses",
+            "type": "flow_crossing",
+            "subject_key": "flow:asset:application->third_party:linkedin",
+            "expected": "crosses",
+            "predicted": "crosses",
+            "hit": true
+          }
+        ]
+      }
+    },
+    {
+      "repoKey": "scanner-fixtures",
+      "commit": "c3e6111d99b032b96db3b3cdb5da079ff529cdbe",
+      "score": {
+        "elements": {
+          "labels": 2,
+          "hits": 2,
+          "accuracy": 1,
+          "byKind": {
+            "third_party": {
+              "labels": 2,
+              "hits": 2
+            }
+          }
+        },
+        "flows": {
+          "labels": 2,
+          "hits": 2,
+          "accuracy": 1,
+          "truePositives": 2,
+          "falsePositives": 0,
+          "falseNegatives": 0,
+          "trueNegatives": 0,
+          "recall": 1,
+          "precision": 1
+        },
+        "missesByCause": {
+          "element_missing": 0,
+          "no_boundary": 0,
+          "wrong_kind": 0,
+          "wrong_crossing": 0
+        },
+        "outcomes": [
+          {
+            "id": "scanner-fixtures-crisp-third-party",
+            "type": "element_boundary",
+            "subject_key": "third_party:crisp",
+            "expected": "third_party",
+            "predicted": "third_party",
+            "hit": true
+          },
+          {
+            "id": "scanner-fixtures-telegram-third-party",
+            "type": "element_boundary",
+            "subject_key": "third_party:telegram",
+            "expected": "third_party",
+            "predicted": "third_party",
+            "hit": true
+          },
+          {
+            "id": "scanner-fixtures-crisp-flow-crosses",
+            "type": "flow_crossing",
+            "subject_key": "flow:asset:application->third_party:crisp",
+            "expected": "crosses",
+            "predicted": "crosses",
+            "hit": true
+          },
+          {
+            "id": "scanner-fixtures-telegram-flow-crosses",
+            "type": "flow_crossing",
+            "subject_key": "flow:asset:application->third_party:telegram",
+            "expected": "crosses",
+            "predicted": "crosses",
+            "hit": true
+          }
+        ]
+      }
+    }
+  ],
+  "totals": {
+    "elements": {
+      "labels": 10,
+      "hits": 10,
+      "accuracy": 1,
+      "byKind": {
+        "third_party": {
+          "labels": 7,
+          "hits": 7
+        },
+        "data_store": {
+          "labels": 1,
+          "hits": 1
+        },
+        "service": {
+          "labels": 2,
+          "hits": 2
+        }
+      }
+    },
+    "flows": {
+      "labels": 9,
+      "hits": 9,
+      "accuracy": 1,
+      "truePositives": 8,
+      "falsePositives": 0,
+      "falseNegatives": 0,
+      "trueNegatives": 1,
+      "recall": 1,
+      "precision": 1
+    },
+    "missesByCause": {
+      "element_missing": 0,
+      "no_boundary": 0,
+      "wrong_kind": 0,
+      "wrong_crossing": 0
+    }
+  }
+}
