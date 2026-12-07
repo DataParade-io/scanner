@@ -1,56 +1,107 @@
 version: boundary-labels/1
-scope_note: 'Vendor APIs that adapters call with a literal base URL. The adapters application itself is left out: it is a Python command line
-  tool, not a service.'
+scope_note: "Vendor APIs that the adapters call at a literal base URL. The adapters themselves are left out: they are a Python command line tool and no deployable process is in the scope. The Postgres service in docker-compose.yml is outside the scoped files."
 labels:
-- id: marketmenow-reddit-third-party
-  type: element_boundary
-  subject_key: third_party:reddit
-  element: Reddit API
-  expected_boundary_kind: third_party
-  evidence:
-  - file_path: src/adapters/reddit/client.py
-    line: 10
-    note: _BASE = https://www.reddit.com
-  rationale: Reddit is a vendor outside the system.
-  review_state: proposed
-  proposed_by: claude-sonnet-5.5
-  proposed_at: '2026-12-07'
-- id: marketmenow-linkedin-third-party
-  type: element_boundary
-  subject_key: third_party:linkedin
-  element: LinkedIn API
-  expected_boundary_kind: third_party
-  evidence:
-  - file_path: src/adapters/linkedin/api_client.py
-    line: 12
-    note: _BASE_URL = https://api.linkedin.com
-  rationale: LinkedIn is a vendor outside the system.
-  review_state: proposed
-  proposed_by: claude-sonnet-5.5
-  proposed_at: '2026-12-07'
-- id: marketmenow-reddit-flow-crosses
-  type: flow_crossing
-  subject_key: flow:asset:application->third_party:reddit
-  element: Adapter to Reddit
-  expected_crossing: true
-  evidence:
-  - file_path: src/adapters/reddit/client.py
-    line: 47
-    note: request to the Reddit API
-  rationale: The adapter calls a vendor API over HTTPS.
-  review_state: proposed
-  proposed_by: claude-sonnet-5.5
-  proposed_at: '2026-12-07'
-- id: marketmenow-linkedin-flow-crosses
-  type: flow_crossing
-  subject_key: flow:asset:application->third_party:linkedin
-  element: Adapter to LinkedIn
-  expected_crossing: true
-  evidence:
-  - file_path: src/adapters/linkedin/api_client.py
-    line: 44
-    note: POST to the LinkedIn API
-  rationale: The adapter calls a vendor API over HTTPS.
-  review_state: proposed
-  proposed_by: claude-sonnet-5.5
-  proposed_at: '2026-12-07'
+  - id: marketmenow-reddit-third-party
+    type: element_boundary
+    subject_key: third_party:reddit
+    element: Reddit API
+    expected_boundary_kind: third_party
+    evidence:
+      - file_path: src/adapters/reddit/client.py
+        line: 10
+        note: https://www.reddit.com and https://oauth.reddit.com
+    rationale: The adapter calls https://www.reddit.com and https://oauth.reddit.com, a vendor API outside the code base.
+    review_state: proposed
+    proposed_by: claude-opus-5.5-blind-relabel
+    proposed_at: 2026-12-07
+  - id: marketmenow-linkedin-third-party
+    type: element_boundary
+    subject_key: third_party:linkedin
+    element: LinkedIn REST API
+    expected_boundary_kind: third_party
+    evidence:
+      - file_path: src/adapters/linkedin/api_client.py
+        line: 12
+        note: https://api.linkedin.com
+    rationale: The adapter calls https://api.linkedin.com, a vendor API outside the code base.
+    review_state: proposed
+    proposed_by: claude-opus-5.5-blind-relabel
+    proposed_at: 2026-12-07
+  - id: marketmenow-instagram-third-party
+    type: element_boundary
+    subject_key: third_party:instagram
+    element: Instagram Graph API
+    expected_boundary_kind: third_party
+    evidence:
+      - file_path: src/adapters/instagram/adapter.py
+        line: 14
+        note: https://graph.instagram.com
+    rationale: The adapter calls https://graph.instagram.com, a vendor API outside the code base.
+    review_state: proposed
+    proposed_by: claude-opus-5.5-blind-relabel
+    proposed_at: 2026-12-07
+  - id: marketmenow-facebook-graph-third-party
+    type: element_boundary
+    subject_key: third_party:facebook_graph
+    element: Facebook Graph API
+    expected_boundary_kind: third_party
+    evidence:
+      - file_path: src/adapters/instagram/token_manager.py
+        line: 7
+        note: https://graph.facebook.com
+    rationale: The adapter calls https://graph.facebook.com, a vendor API outside the code base.
+    review_state: proposed
+    proposed_by: claude-opus-5.5-blind-relabel
+    proposed_at: 2026-12-07
+  - id: marketmenow-reddit-flow-crosses
+    type: flow_crossing
+    subject_key: flow:asset:application->third_party:reddit
+    element: app to Reddit API
+    expected_crossing: true
+    evidence:
+      - file_path: src/adapters/reddit/client.py
+        line: 10
+        note: https://www.reddit.com and https://oauth.reddit.com
+    rationale: The adapter sends HTTP requests to https://www.reddit.com and https://oauth.reddit.com, run by the vendor.
+    review_state: proposed
+    proposed_by: claude-opus-5.5-blind-relabel
+    proposed_at: 2026-12-07
+  - id: marketmenow-linkedin-flow-crosses
+    type: flow_crossing
+    subject_key: flow:asset:application->third_party:linkedin
+    element: app to LinkedIn REST API
+    expected_crossing: true
+    evidence:
+      - file_path: src/adapters/linkedin/api_client.py
+        line: 12
+        note: https://api.linkedin.com
+    rationale: The adapter sends HTTP requests to https://api.linkedin.com, run by the vendor.
+    review_state: proposed
+    proposed_by: claude-opus-5.5-blind-relabel
+    proposed_at: 2026-12-07
+  - id: marketmenow-instagram-flow-crosses
+    type: flow_crossing
+    subject_key: flow:asset:application->third_party:instagram
+    element: app to Instagram Graph API
+    expected_crossing: true
+    evidence:
+      - file_path: src/adapters/instagram/adapter.py
+        line: 14
+        note: https://graph.instagram.com
+    rationale: The adapter sends HTTP requests to https://graph.instagram.com, run by the vendor.
+    review_state: proposed
+    proposed_by: claude-opus-5.5-blind-relabel
+    proposed_at: 2026-12-07
+  - id: marketmenow-facebook-graph-flow-crosses
+    type: flow_crossing
+    subject_key: flow:asset:application->third_party:facebook_graph
+    element: app to Facebook Graph API
+    expected_crossing: true
+    evidence:
+      - file_path: src/adapters/instagram/token_manager.py
+        line: 7
+        note: https://graph.facebook.com
+    rationale: The adapter sends HTTP requests to https://graph.facebook.com, run by the vendor.
+    review_state: proposed
+    proposed_by: claude-opus-5.5-blind-relabel
+    proposed_at: 2026-12-07

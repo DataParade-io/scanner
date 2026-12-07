@@ -1,71 +1,179 @@
 version: boundary-labels/1
-scope_note: Service classes of the API, vendors with a literal or SDK call, and one call inside the API process.
+scope_note: The api/ package only. Labels cover the Express API as one process, its SQL database, and AI and mail vendors that the code names with a fixed vendor SDK. Admin-configured endpoints (openai-compatible, SMTP, LDAP, OAuth, flows) are left out.
 labels:
-- id: directus-items-service
-  type: element_boundary
-  subject_key: asset:service
-  element: ItemsService and the other service classes of the API
-  expected_boundary_kind: service
-  evidence:
-  - file_path: api/src/services/items.ts
-    line: 40
-    note: export class ItemsService
-  rationale: 'Service classes run in the API server process: the service boundary.'
-  review_state: proposed
-  proposed_by: claude-sonnet-5.5
-  proposed_at: '2026-12-07'
-- id: directus-google-ai-third-party
-  type: element_boundary
-  subject_key: third_party:google_ai
-  element: Google Generative Language API
-  expected_boundary_kind: third_party
-  evidence:
-  - file_path: api/src/ai/files/adapters/google.ts
-    line: 6
-    note: baseUrl = https://generativelanguage.googleapis.com/...
-  rationale: Google is a vendor outside the system.
-  review_state: proposed
-  proposed_by: claude-sonnet-5.5
-  proposed_at: '2026-12-07'
-- id: directus-google-ai-flow-crosses
-  type: flow_crossing
-  subject_key: flow:asset:api->third_party:google_ai
-  element: API to Google Generative Language API
-  expected_crossing: true
-  evidence:
-  - file_path: api/src/ai/files/adapters/google.ts
-    line: 13
-    note: fetch(baseUrl, POST)
-  rationale: The API sends an HTTPS request to a vendor.
-  review_state: proposed
-  proposed_by: claude-sonnet-5.5
-  proposed_at: '2026-12-07'
-- id: directus-ses-flow-crosses
-  type: flow_crossing
-  subject_key: flow:asset:api->third_party:aws
-  element: API to AWS SES and S3
-  expected_crossing: true
-  evidence:
-  - file_path: api/src/mailer.ts
-    line: 27
-    note: SESv2Client from @aws-sdk/client-sesv2
-  rationale: The API calls AWS services through the AWS SDK.
-  review_state: proposed
-  proposed_by: claude-sonnet-5.5
-  proposed_at: '2026-12-07'
-- id: directus-api-service-flow-stays-inside
-  type: flow_crossing
-  subject_key: flow:asset:api->asset:service
-  element: API exposes its service classes
-  expected_crossing: false
-  evidence:
-  - file_path: api/src/controllers/items.ts
-    line: 9
-    note: controller imports ItemsService
-  - file_path: api/src/services/items.ts
-    line: 40
-    note: ItemsService class
-  rationale: 'Controllers import the service classes and call them in the same Node process: the call does not cross a boundary.'
-  review_state: proposed
-  proposed_by: claude-sonnet-5.5
-  proposed_at: '2026-12-07'
+  - id: directus-users-service
+    type: element_boundary
+    subject_key: asset:service
+    element: UsersService (backend service class)
+    expected_boundary_kind: service
+    evidence:
+      - file_path: api/src/services/users.ts
+        line: 42
+        note: class UsersService
+      - file_path: api/src/server.ts
+        line: 38
+        note: http.createServer
+      - file_path: Dockerfile
+        line: 81
+        note: node docker-entrypoint.cjs, port 8055
+    rationale: The class runs inside the Directus API server, the one process that the team deploys.
+    review_state: proposed
+    proposed_by: claude-opus-5.5-blind-relabel
+    proposed_at: 2026-12-07
+  - id: directus-auth-service
+    type: element_boundary
+    subject_key: asset:auth_service
+    element: AuthenticationService (login logic)
+    expected_boundary_kind: service
+    evidence:
+      - file_path: api/src/services/authentication.ts
+        line: 44
+        note: class AuthenticationService
+      - file_path: api/src/server.ts
+        line: 38
+    rationale: Login code runs in the same API server process.
+    review_state: proposed
+    proposed_by: claude-opus-5.5-blind-relabel
+    proposed_at: 2026-12-07
+  - id: directus-database-data-store
+    type: element_boundary
+    subject_key: asset:database
+    element: SQL database through knex
+    expected_boundary_kind: data_store
+    evidence:
+      - file_path: api/src/database/index.ts
+        line: 12
+        note: import knex
+      - file_path: api/src/services/users.ts
+        line: 44
+        note: getDatabase()
+    rationale: All records are read and written through a knex connection to a SQL database.
+    review_state: proposed
+    proposed_by: claude-opus-5.5-blind-relabel
+    proposed_at: 2026-12-07
+  - id: directus-openai-third-party
+    type: element_boundary
+    subject_key: third_party:openai
+    element: OpenAI
+    expected_boundary_kind: third_party
+    evidence:
+      - file_path: api/src/ai/providers/registry.ts
+        line: 57
+        note: createOpenAI
+    rationale: The provider registry uses the OpenAI SDK with a vendor API key.
+    review_state: proposed
+    proposed_by: claude-opus-5.5-blind-relabel
+    proposed_at: 2026-12-07
+  - id: directus-anthropic-third-party
+    type: element_boundary
+    subject_key: third_party:anthropic
+    element: Anthropic
+    expected_boundary_kind: third_party
+    evidence:
+      - file_path: api/src/ai/providers/registry.ts
+        line: 60
+        note: createAnthropicWithFileSupport
+    rationale: The provider registry uses the Anthropic SDK with a vendor API key.
+    review_state: proposed
+    proposed_by: claude-opus-5.5-blind-relabel
+    proposed_at: 2026-12-07
+  - id: directus-google-gemini-third-party
+    type: element_boundary
+    subject_key: third_party:google_gemini
+    element: Google Gemini
+    expected_boundary_kind: third_party
+    evidence:
+      - file_path: api/src/ai/providers/registry.ts
+        line: 63
+        note: createGoogleGenerativeAI
+    rationale: The provider registry uses the Google generative AI SDK with a vendor API key.
+    review_state: proposed
+    proposed_by: claude-opus-5.5-blind-relabel
+    proposed_at: 2026-12-07
+  - id: directus-aws-ses-third-party
+    type: element_boundary
+    subject_key: third_party:aws
+    element: Amazon SES
+    expected_boundary_kind: third_party
+    evidence:
+      - file_path: api/src/mailer.ts
+        line: 27
+        note: SESv2Client
+    rationale: The ses mail transport sends mail through the AWS SES client.
+    review_state: proposed
+    proposed_by: claude-opus-5.5-blind-relabel
+    proposed_at: 2026-12-07
+  - id: directus-openai-flow-crosses
+    type: flow_crossing
+    subject_key: flow:asset:service->third_party:openai
+    element: API to OpenAI
+    expected_crossing: true
+    evidence:
+      - file_path: api/src/ai/providers/registry.ts
+        line: 57
+    rationale: Prompts leave the system to the vendor API.
+    review_state: proposed
+    proposed_by: claude-opus-5.5-blind-relabel
+    proposed_at: 2026-12-07
+  - id: directus-anthropic-flow-crosses
+    type: flow_crossing
+    subject_key: flow:asset:service->third_party:anthropic
+    element: API to Anthropic
+    expected_crossing: true
+    evidence:
+      - file_path: api/src/ai/providers/registry.ts
+        line: 60
+    rationale: Prompts leave the system to the vendor API.
+    review_state: proposed
+    proposed_by: claude-opus-5.5-blind-relabel
+    proposed_at: 2026-12-07
+  - id: directus-gemini-flow-crosses
+    type: flow_crossing
+    subject_key: flow:asset:service->third_party:google_gemini
+    element: API to Google Gemini
+    expected_crossing: true
+    evidence:
+      - file_path: api/src/ai/providers/registry.ts
+        line: 63
+    rationale: Prompts leave the system to the vendor API.
+    review_state: proposed
+    proposed_by: claude-opus-5.5-blind-relabel
+    proposed_at: 2026-12-07
+  - id: directus-ses-flow-crosses
+    type: flow_crossing
+    subject_key: flow:asset:service->third_party:aws
+    element: API to Amazon SES
+    expected_crossing: true
+    evidence:
+      - file_path: api/src/mailer.ts
+        line: 27
+    rationale: Mail content leaves the system to AWS.
+    review_state: proposed
+    proposed_by: claude-opus-5.5-blind-relabel
+    proposed_at: 2026-12-07
+  - id: directus-service-database-flow-crosses
+    type: flow_crossing
+    subject_key: flow:asset:service->asset:database
+    element: UsersService to the SQL database
+    expected_crossing: true
+    evidence:
+      - file_path: api/src/services/users.ts
+        line: 44
+    rationale: The service reaches the database over a knex connection, and the database is a separate data store.
+    review_state: proposed
+    proposed_by: claude-opus-5.5-blind-relabel
+    proposed_at: 2026-12-07
+  - id: directus-auth-service-flow-stays-inside
+    type: flow_crossing
+    subject_key: flow:asset:auth_service->asset:service
+    element: AuthenticationService to UsersService
+    expected_crossing: false
+    evidence:
+      - file_path: api/src/services/authentication.ts
+        line: 44
+      - file_path: api/src/services/users.ts
+        line: 42
+    rationale: Both classes are loaded in the one API process and call each other directly.
+    review_state: proposed
+    proposed_by: claude-opus-5.5-blind-relabel
+    proposed_at: 2026-12-07
