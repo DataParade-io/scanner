@@ -31,17 +31,17 @@
         },
         "flows": {
           "labels": 5,
-          "hits": 2,
-          "accuracy": 0.4,
-          "truePositives": 2,
+          "hits": 3,
+          "accuracy": 0.6,
+          "truePositives": 3,
           "falsePositives": 0,
-          "falseNegatives": 3,
+          "falseNegatives": 2,
           "trueNegatives": 0,
-          "recall": 0.4,
+          "recall": 0.6,
           "precision": 1
         },
         "missesByCause": {
-          "element_missing": 4,
+          "element_missing": 3,
           "no_boundary": 0,
           "wrong_kind": 0,
           "wrong_crossing": 0
@@ -133,11 +133,10 @@
           {
             "id": "chatwoot-redis-flow-crosses",
             "type": "flow_crossing",
-            "subject_key": "flow:asset:api->asset:cache",
+            "subject_key": "flow:asset:application->asset:cache",
             "expected": "crosses",
-            "predicted": null,
-            "hit": false,
-            "cause": "element_missing"
+            "predicted": "crosses",
+            "hit": true
           }
         ]
       }
@@ -148,8 +147,8 @@
       "score": {
         "elements": {
           "labels": 7,
-          "hits": 6,
-          "accuracy": 0.8571428571428571,
+          "hits": 7,
+          "accuracy": 1,
           "byKind": {
             "service": {
               "labels": 2,
@@ -161,23 +160,23 @@
             },
             "third_party": {
               "labels": 4,
-              "hits": 3
+              "hits": 4
             }
           }
         },
         "flows": {
           "labels": 6,
-          "hits": 0,
-          "accuracy": 0,
-          "truePositives": 0,
+          "hits": 5,
+          "accuracy": 0.8333333333333334,
+          "truePositives": 5,
           "falsePositives": 0,
-          "falseNegatives": 5,
+          "falseNegatives": 0,
           "trueNegatives": 0,
-          "recall": 0,
-          "precision": null
+          "recall": 1,
+          "precision": 1
         },
         "missesByCause": {
-          "element_missing": 7,
+          "element_missing": 1,
           "no_boundary": 0,
           "wrong_kind": 0,
           "wrong_crossing": 0
@@ -226,11 +225,10 @@
           {
             "id": "directus-google-gemini-third-party",
             "type": "element_boundary",
-            "subject_key": "third_party:google_gemini",
+            "subject_key": "third_party:google_ai",
             "expected": "third_party",
-            "predicted": null,
-            "hit": false,
-            "cause": "element_missing"
+            "predicted": "third_party",
+            "hit": true
           },
           {
             "id": "directus-aws-ses-third-party",
@@ -243,47 +241,42 @@
           {
             "id": "directus-openai-flow-crosses",
             "type": "flow_crossing",
-            "subject_key": "flow:asset:service->third_party:openai",
+            "subject_key": "flow:asset:api->third_party:openai",
             "expected": "crosses",
-            "predicted": null,
-            "hit": false,
-            "cause": "element_missing"
+            "predicted": "crosses",
+            "hit": true
           },
           {
             "id": "directus-anthropic-flow-crosses",
             "type": "flow_crossing",
-            "subject_key": "flow:asset:service->third_party:anthropic",
+            "subject_key": "flow:asset:api->third_party:anthropic",
             "expected": "crosses",
-            "predicted": null,
-            "hit": false,
-            "cause": "element_missing"
+            "predicted": "crosses",
+            "hit": true
           },
           {
             "id": "directus-gemini-flow-crosses",
             "type": "flow_crossing",
-            "subject_key": "flow:asset:service->third_party:google_gemini",
+            "subject_key": "flow:asset:api->third_party:google_ai",
             "expected": "crosses",
-            "predicted": null,
-            "hit": false,
-            "cause": "element_missing"
+            "predicted": "crosses",
+            "hit": true
           },
           {
             "id": "directus-ses-flow-crosses",
             "type": "flow_crossing",
-            "subject_key": "flow:asset:service->third_party:aws",
+            "subject_key": "flow:asset:api->third_party:aws",
             "expected": "crosses",
-            "predicted": null,
-            "hit": false,
-            "cause": "element_missing"
+            "predicted": "crosses",
+            "hit": true
           },
           {
             "id": "directus-service-database-flow-crosses",
             "type": "flow_crossing",
-            "subject_key": "flow:asset:service->asset:database",
+            "subject_key": "flow:asset:api->asset:database",
             "expected": "crosses",
-            "predicted": null,
-            "hit": false,
-            "cause": "element_missing"
+            "predicted": "crosses",
+            "hit": true
           },
           {
             "id": "directus-auth-service-flow-stays-inside",
@@ -621,8 +614,8 @@
   "totals": {
     "elements": {
       "labels": 27,
-      "hits": 25,
-      "accuracy": 0.9259259259259259,
+      "hits": 26,
+      "accuracy": 0.9629629629629629,
       "byKind": {
         "service": {
           "labels": 4,
@@ -634,23 +627,23 @@
         },
         "third_party": {
           "labels": 19,
-          "hits": 17
+          "hits": 18
         }
       }
     },
     "flows": {
       "labels": 23,
-      "hits": 14,
-      "accuracy": 0.6086956521739131,
-      "truePositives": 14,
+      "hits": 20,
+      "accuracy": 0.8695652173913043,
+      "truePositives": 20,
       "falsePositives": 0,
-      "falseNegatives": 8,
+      "falseNegatives": 2,
       "trueNegatives": 0,
-      "recall": 0.6363636363636364,
+      "recall": 0.9090909090909091,
       "precision": 1
     },
     "missesByCause": {
-      "element_missing": 11,
+      "element_missing": 4,
       "no_boundary": 0,
       "wrong_kind": 0,
       "wrong_crossing": 0

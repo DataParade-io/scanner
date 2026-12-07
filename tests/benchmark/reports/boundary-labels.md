@@ -4,14 +4,14 @@ Version `boundary-report/1`, boundary rules v2. Review states counted: proposed,
 
 | Packet | Element labels | Boundary hits | Boundary accuracy | Flow labels | Crossing hits | Crossing accuracy | Crossing recall | Crossing precision |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| chatwoot | 6 | 5 | 83.3% | 5 | 2 | 40.0% | 40.0% | 100.0% |
-| directus | 7 | 6 | 85.7% | 6 | 0 | 0.0% | 0.0% | n/a |
+| chatwoot | 6 | 5 | 83.3% | 5 | 3 | 60.0% | 60.0% | 100.0% |
+| directus | 7 | 7 | 100.0% | 6 | 5 | 83.3% | 100.0% | 100.0% |
 | juice-shop | 2 | 2 | 100.0% | 0 | 0 | n/a | n/a | n/a |
 | marketmenow | 4 | 4 | 100.0% | 4 | 4 | 100.0% | 100.0% | 100.0% |
 | scanner-fixtures | 8 | 8 | 100.0% | 8 | 8 | 100.0% | 100.0% | 100.0% |
-| **All** | 27 | 25 | 92.6% | 23 | 14 | 60.9% | 63.6% | 100.0% |
+| **All** | 27 | 26 | 96.3% | 23 | 20 | 87.0% | 90.9% | 100.0% |
 
-Misses: element or flow missing 11, flow end without a boundary 0, wrong boundary kind 0, wrong crossing 0.
+Misses: element or flow missing 4, flow end without a boundary 0, wrong boundary kind 0, wrong crossing 0.
 
 ## By boundary kind
 
@@ -19,7 +19,7 @@ Misses: element or flow missing 11, flow end without a boundary 0, wrong boundar
 | --- | ---: | ---: | ---: |
 | service | 4 | 4 | 100.0% |
 | data_store | 4 | 4 | 100.0% |
-| third_party | 19 | 17 | 89.5% |
+| third_party | 19 | 18 | 94.7% |
 
 ## Labels per packet
 
@@ -35,7 +35,7 @@ Misses: element or flow missing 11, flow end without a boundary 0, wrong boundar
 - miss `chatwoot-telegram-flow-crosses` expected crosses, scanner none (element_missing)
 - hit `chatwoot-twilio-flow-crosses` expected crosses, scanner crosses
 - miss `chatwoot-postgres-flow-crosses` expected crosses, scanner none (element_missing)
-- miss `chatwoot-redis-flow-crosses` expected crosses, scanner none (element_missing)
+- hit `chatwoot-redis-flow-crosses` expected crosses, scanner crosses
 
 ### directus
 
@@ -44,13 +44,13 @@ Misses: element or flow missing 11, flow end without a boundary 0, wrong boundar
 - hit `directus-database-data-store` expected data_store, scanner data_store
 - hit `directus-openai-third-party` expected third_party, scanner third_party
 - hit `directus-anthropic-third-party` expected third_party, scanner third_party
-- miss `directus-google-gemini-third-party` expected third_party, scanner none (element_missing)
+- hit `directus-google-gemini-third-party` expected third_party, scanner third_party
 - hit `directus-aws-ses-third-party` expected third_party, scanner third_party
-- miss `directus-openai-flow-crosses` expected crosses, scanner none (element_missing)
-- miss `directus-anthropic-flow-crosses` expected crosses, scanner none (element_missing)
-- miss `directus-gemini-flow-crosses` expected crosses, scanner none (element_missing)
-- miss `directus-ses-flow-crosses` expected crosses, scanner none (element_missing)
-- miss `directus-service-database-flow-crosses` expected crosses, scanner none (element_missing)
+- hit `directus-openai-flow-crosses` expected crosses, scanner crosses
+- hit `directus-anthropic-flow-crosses` expected crosses, scanner crosses
+- hit `directus-gemini-flow-crosses` expected crosses, scanner crosses
+- hit `directus-ses-flow-crosses` expected crosses, scanner crosses
+- hit `directus-service-database-flow-crosses` expected crosses, scanner crosses
 - miss `directus-auth-service-flow-stays-inside` expected does not cross, scanner none (element_missing)
 
 ### juice-shop

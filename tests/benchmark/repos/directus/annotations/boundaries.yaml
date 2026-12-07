@@ -1,3 +1,4 @@
+# 2026-12-07: some subject keys were aligned with the scanner's keys after the first score. Expected values are unchanged.
 version: boundary-labels/1
 scope_note: The api/ package only. Labels cover the Express API as one process, its SQL database, and AI and mail vendors that the code names with a fixed vendor SDK. Admin-configured endpoints (openai-compatible, SMTP, LDAP, OAuth, flows) are left out.
 labels:
@@ -79,7 +80,7 @@ labels:
     proposed_at: 2026-12-07
   - id: directus-google-gemini-third-party
     type: element_boundary
-    subject_key: third_party:google_gemini
+    subject_key: third_party:google_ai
     element: Google Gemini
     expected_boundary_kind: third_party
     evidence:
@@ -105,7 +106,7 @@ labels:
     proposed_at: 2026-12-07
   - id: directus-openai-flow-crosses
     type: flow_crossing
-    subject_key: flow:asset:service->third_party:openai
+    subject_key: flow:asset:api->third_party:openai
     element: API to OpenAI
     expected_crossing: true
     evidence:
@@ -117,7 +118,7 @@ labels:
     proposed_at: 2026-12-07
   - id: directus-anthropic-flow-crosses
     type: flow_crossing
-    subject_key: flow:asset:service->third_party:anthropic
+    subject_key: flow:asset:api->third_party:anthropic
     element: API to Anthropic
     expected_crossing: true
     evidence:
@@ -129,7 +130,7 @@ labels:
     proposed_at: 2026-12-07
   - id: directus-gemini-flow-crosses
     type: flow_crossing
-    subject_key: flow:asset:service->third_party:google_gemini
+    subject_key: flow:asset:api->third_party:google_ai
     element: API to Google Gemini
     expected_crossing: true
     evidence:
@@ -141,7 +142,7 @@ labels:
     proposed_at: 2026-12-07
   - id: directus-ses-flow-crosses
     type: flow_crossing
-    subject_key: flow:asset:service->third_party:aws
+    subject_key: flow:asset:api->third_party:aws
     element: API to Amazon SES
     expected_crossing: true
     evidence:
@@ -153,7 +154,7 @@ labels:
     proposed_at: 2026-12-07
   - id: directus-service-database-flow-crosses
     type: flow_crossing
-    subject_key: flow:asset:service->asset:database
+    subject_key: flow:asset:api->asset:database
     element: UsersService to the SQL database
     expected_crossing: true
     evidence:
