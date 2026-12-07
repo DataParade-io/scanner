@@ -1,0 +1,51 @@
+# Trust boundary inference (DATAP-913).
+#
+# Where each component sits, from code evidence alone: section, package, deployment and
+# file path. The rules in src/boundaries/trust-boundaries.ts read this file. Bump the
+# version when a change here changes which boundary a component gets.
+#
+# Boundary kinds: system, browser, service, worker, data_store, third_party, external_actor, other.
+# Order of the decision for one component (first match wins):
+#   1. third_party component         -> its own third_party boundary, outside the system.
+#   2. actor component               -> the shared external_actor boundary, outside the system.
+#   3. data store (STRIDE kind)      -> its own data_store boundary, inside the system.
+#   4. worker evidence               -> the worker boundary of its section, inside the system.
+#   5. section has a frontend framework:
+#        an API route handler        -> the service boundary of its section
+#        any other component         -> the browser boundary of its section
+#   6. anything else                 -> the boundary of its section (service when the section has
+#        server-side code, otherwise other).
+# A flow whose two ends are in different innermost boundaries crosses. Two components in
+# one section, with the same rules, are in one boundary, so a call inside one section does not cross.
+version: 1
+
+# Confidence of the inside edge for each rule.
+confidence:
+  third_party: 0.95
+  actor: 0.9
+  data_store: 0.9
+  worker_handler: 0.9
+  worker_deployment: 0.9
+  worker_path: 0.7
+  browser: 0.8
+  frontend_server_route: 0.6
+  section: 0.7
+
+# A component is a worker when any of these hold.
+worker:
+  # Values of the `framework` property.
+  frameworks: [aws_lambda, serverless, azure_functions, google_cloud_functions]
+  # detectedFrom patterns.
+  patterns: [lambda_handler]
+  # subType of the component.
+  sub_types: [function]
+  # Terraform address of a function resource or a queue worker.
+  terraform_address: "(^|\\.)(aws_lambda_function|aws_serverlessapplicationrepository_cloudformation_stack|azurerm_function_app|azurerm_linux_function_app|google_cloudfunctions2?_function)\\."
+  # A path segment of the section id, such as backend/lambdas.
+  section_path_segments: [lambda, lambdas, workers]
+
+# Component sub types that are server-side code in a section with a frontend framework.
+frontend_server_sub_types: [api]
+
+# Component sub types that show server-side code in a section (it is a service, not other).
+server_sub_types: [api, service, function, auth_service]
