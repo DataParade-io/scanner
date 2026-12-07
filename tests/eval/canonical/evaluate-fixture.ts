@@ -25,7 +25,7 @@ import { computeMetricComputability } from "../../../src/eval/canonical/computab
 import { isAcceptedEvaluablePositive } from "../../../src/eval/canonical/types";
 import type { CanonicalGoldExpectation } from "../../../src/eval/canonical/types";
 import type { EvalConceptScope, LayerFinding, ScopeDenominators } from "../types";
-import { computeDfd3KindMetric, type MatchedDfd3KindPair } from "../../../src/eval/canonical/dfd3-kind-metrics";
+import { computeDfd3KindMetric, pairDfd3KindByEndpoints, type MatchedDfd3KindPair } from "../../../src/eval/canonical/dfd3-kind-metrics";
 import {
   computeOccurrenceAttributeMetrics,
   computePairwiseGrouping,
@@ -277,6 +277,7 @@ export function evaluateCanonical(
   const occurrencePairs: MatchedOccurrencePair[] = [];
   const dfd3Pairs: MatchedDfd3KindPair[] = [];
   const dfd3FindingKinds: Array<LayerFinding["dfd3Kind"]> = [];
+  let dfd3Unpaired = 0;
   const groupedOccurrences: GroupedOccurrence[] = [];
   const occurrenceFindings: LayerFinding[] = [];
 
@@ -353,14 +354,28 @@ export function evaluateCanonical(
         (finding) => finding.layer === undefined || finding.layer === bucket.layer,
       );
       dfd3FindingKinds.push(...layerFindings.map((finding) => finding.dfd3Kind));
-      const findingById = new Map(findings.map((finding, index) => [finding.id, layerFindings[index]]));
-      const caseById = new Map(bucket.cases.map((caseRecord) => [caseRecord.id, caseRecord]));
-      for (const pair of report.assignment.pairs) {
-        const caseRecord = caseById.get(pair.expectationId);
-        if (!caseRecord || caseRecord.expected.status !== "positive") {
-          continue;
+      if (bucket.layer === "data-flows") {
+        // The kind of a flow is paired on endpoints and evidence, not on the strict assignment.
+        const paired = pairDfd3KindByEndpoints(
+          bucket.cases.map((caseRecord, index) =>
+            caseRecord.expected.status === "positive"
+              ? { ...expectations[index]!, dfd3Kind: caseRecord.dfd3Kind }
+              : { evidenceLocations: [] },
+          ),
+          findings.map((finding, index) => ({ ...finding, dfd3Kind: layerFindings[index]?.dfd3Kind })),
+        );
+        dfd3Pairs.push(...paired.pairs);
+        dfd3Unpaired += paired.unpaired;
+      } else {
+        const findingById = new Map(findings.map((finding, index) => [finding.id, layerFindings[index]]));
+        const caseById = new Map(bucket.cases.map((caseRecord) => [caseRecord.id, caseRecord]));
+        for (const pair of report.assignment.pairs) {
+          const caseRecord = caseById.get(pair.expectationId);
+          if (!caseRecord || caseRecord.expected.status !== "positive") {
+            continue;
+          }
+          dfd3Pairs.push({ gold: caseRecord.dfd3Kind, finding: findingById.get(pair.findingId)?.dfd3Kind });
         }
-        dfd3Pairs.push({ gold: caseRecord.dfd3Kind, finding: findingById.get(pair.findingId)?.dfd3Kind });
       }
     }
 
@@ -424,7 +439,7 @@ export function evaluateCanonical(
   );
   if (layer === "components" || layer === "data-flows") {
     const declared = dfd3FindingKinds.some((kind) => kind !== undefined);
-    scores.dfd3Kind = computeDfd3KindMetric(dfd3Pairs, declared);
+    scores.dfd3Kind = computeDfd3KindMetric(dfd3Pairs, declared, dfd3Unpaired);
   }
   if (layer === "occurrences") {
     const findingAttributes = occurrenceFindings.map((finding) => finding.occurrenceAttributes);

@@ -57,7 +57,7 @@ export function toDataFlowLayerFinding(
     })),
     flowEndpoints: adapted.flowEndpoints,
     flowAssertion: adapted.flowAssertion,
-    ...(dfd3FlowFacts(flow).kind === "data_flow" ? { dfd3Kind: "data_flow" as const } : {}),
+    dfd3Kind: dfd3FlowFacts(flow).kind,
   };
 }
 

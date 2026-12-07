@@ -7,7 +7,7 @@ import type {
 } from "../benchmark/schema";
 import type { AssertedFlowEndpoints } from "../../src/eval/canonical/graph/types";
 import type { FlowAssertion } from "../../src/eval/canonical/types";
-import type { Dfd3ElementKind } from "../../src/eval/canonical/dfd3-kind-metrics";
+import type { Dfd3ElementKind, Dfd3KindScore } from "../../src/eval/canonical/dfd3-kind-metrics";
 import type {
   AttributeMetricScore,
   OccurrenceAttributeValues,
@@ -179,7 +179,7 @@ export interface EvalScores {
   /** Occurrences layer only: pairwise declaration-grouping precision and recall. */
   grouping?: PairwiseGroupingScores;
   /** Components and data-flows layers: DFD3 kind accuracy over matched pairs whose gold asserts it (DATAP-1001). */
-  dfd3Kind?: AttributeMetricScore;
+  dfd3Kind?: Dfd3KindScore;
 }
 
 export interface EvalCaseResult {
