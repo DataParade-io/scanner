@@ -55,6 +55,15 @@ describe("inferTrustBoundaries", () => {
     expect(kindOf("tool")).toBe("other");
   });
 
+  it("treats a section with a server framework as a service, even with a route-handler frontend hint", () => {
+    const g = inferTrustBoundaries([
+      comp("app", { section: "api", subType: "api", properties: { framework: ["express", "next_or_react_route"] } }),
+      comp("svc", { section: "api" }),
+    ]);
+    const kinds = g.inside.filter((e) => ["app", "svc"].includes(e.source)).map((e) => g.boundaries.find((b) => b.id === e.target)!.kind);
+    expect(kinds).toEqual(["service", "service"]);
+  });
+
   it("puts two components of one section in one boundary", () => {
     expect(boundaryOf("svc_a")).toBe(boundaryOf("svc_b"));
     expect(boundaryOf("api")).toBe(boundaryOf("svc_a"));

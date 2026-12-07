@@ -13,7 +13,7 @@ import { z } from "zod";
 
 import { getSectionIdFromProperties, getSectionLabelFromProperties } from "../classifier/sectioning";
 import type { DetectedComponent } from "../core/types/component";
-import { FRONTEND_FRAMEWORK_HINTS_SET } from "../patterns/frontend-frameworks";
+import { FRONTEND_FRAMEWORK_HINTS_SET, SERVER_FRAMEWORK_HINTS } from "../patterns/frontend-frameworks";
 import { strideComponentKind } from "../threats/stride";
 
 export const TRUST_BOUNDARY_KINDS = [
@@ -131,6 +131,10 @@ function hasFrontendFramework(component: BoundaryComponent): boolean {
   return strings(component.properties?.framework).some((fw) => FRONTEND_FRAMEWORK_HINTS_SET.has(fw.toLowerCase()));
 }
 
+function hasServerFramework(component: BoundaryComponent): boolean {
+  return strings(component.properties?.framework).some((fw) => SERVER_FRAMEWORK_HINTS.has(fw.toLowerCase()));
+}
+
 function isManifestComponent(component: BoundaryComponent): boolean {
   return strings(component.properties?.sourceContext).includes("dependency_manifest");
 }
@@ -190,18 +194,23 @@ export function inferTrustBoundaries(
     return id;
   };
 
-  const frontendSections = new Set<string>();
+  const frontendHints = new Set<string>();
+  const serverFrameworkSections = new Set<string>();
   const serverSections = new Set<string>();
   const sectionLabels = new Map<string, string>();
   for (const c of components) {
     const sectionId = getSectionIdFromProperties(c.properties);
     const label = getSectionLabelFromProperties(c.properties);
     if (label && !sectionLabels.has(sectionId)) sectionLabels.set(sectionId, label);
-    if (hasFrontendFramework(c)) frontendSections.add(sectionId);
+    if (hasFrontendFramework(c)) frontendHints.add(sectionId);
+    if (hasServerFramework(c)) serverFrameworkSections.add(sectionId);
     if (c.type === "asset" && c.subType && rules.server_sub_types.includes(c.subType) && !isManifestComponent(c)) {
       serverSections.add(sectionId);
     }
   }
+  // A server framework (Express, Nest) in the section wins: the route-handler heuristic also
+  // reports `next_or_react_route` for plain Express routes (Directus), and that is a server.
+  const frontendSections = new Set([...frontendHints].filter((id) => !serverFrameworkSections.has(id)));
   const labelOf = (sectionId: string): string => sectionLabels.get(sectionId) ?? sectionId;
 
   const sorted = [...components].sort((a, b) => a.id.localeCompare(b.id));
