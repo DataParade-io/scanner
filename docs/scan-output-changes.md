@@ -4,6 +4,27 @@ This page lists changes to the scan result that consumers can see. The newest ch
 first. Read it before you upgrade the scanner in a tool that stores or compares scan
 results.
 
+## STRIDE statuses for processes and data stores
+
+DATAP-977. The STRIDE table is version 4: `ruleId` and `statusRuleId` read `stride/v4/...`.
+Statuses keyed on a v3 rule id do not carry over.
+
+- A component has a new optional field, `controls`: lines of code evidence (`control`, `effect`,
+  `filePath`, `line`) found by `patterns/stride-code-controls.rules.yaml`. It is set only on
+  processes and data stores that have evidence. `strideThreatsForComponent` reads it for those
+  two kinds, so process and data-store threats can now be `open` or `mitigated`.
+- Open from code: SQL or `$where` text built from request input (process T, I, D; data store T, I),
+  a raw request value as a document filter (data store T), request input run as code (process T,
+  I, E), an object looked up by a request id with no owner key (process E), an administrator
+  account with a literal password in seed data (process S).
+- Mitigated from code: app-wide rate-limit middleware (process D), sign-in throttles and
+  one-time-password checks (authentication process S).
+- A data store takes a code match only when the scan has exactly one database.
+- A timeout set where a shared client is built (`self.client = ...` in `__init__`,
+  `this.client = axios.create({ timeout })` in a constructor) now counts for calls through
+  that client in the same class. More data flows have `timeout` evidence, so more flows are
+  `mitigated` for D.
+
 ## BREAKING: personal-data types are W3C DPV concepts
 
 DATAP-947. Every personal-data type name changed. There is no migration path and no alias:
