@@ -36,10 +36,27 @@ describe("DFD3 kind of a component", () => {
     }
   });
 
-  it("is the STRIDE element kind", () => {
+  it("is the STRIDE element kind, except for sub types that STRIDE does not list as data stores", () => {
     for (const s of taxonomy.subtypes) {
       expect(dfd3KindOfComponent({ type: s.type, subType: s.id })).toBe(strideComponentKind({ type: s.type, subType: s.id }));
     }
+    expect(strideComponentKind({ type: "asset", subType: "file_storage" })).toBe("process");
+    expect(dfd3KindOfComponent({ type: "asset", subType: "file_storage" })).toBe("data_store");
+  });
+
+  it("gives every sub type that a pattern file emits exactly one kind, and names those missing from the taxonomy", () => {
+    const patterns = path.join(__dirname, "../../../patterns");
+    const emitted = new Set<string>();
+    for (const file of fs.readdirSync(patterns).filter((f) => f.endsWith(".yaml"))) {
+      for (const m of fs.readFileSync(path.join(patterns, file), "utf8").matchAll(/componentSubType:\s*([a-z_]+)/g)) emitted.add(m[1]!);
+    }
+    for (const subType of emitted) {
+      expect(dfd3KindCandidates({ type: "asset", subType })).toHaveLength(1);
+    }
+    const inTaxonomy = new Set(taxonomy.subtypes.map((s) => s.id));
+    // Emitted by the topology rules but not declared in patterns/component-taxonomy.yaml (found by DATAP-1001).
+    // queue and message_queue are drawn as processes: whether a queue is a data store is not settled.
+    expect([...emitted].filter((s) => !inTaxonomy.has(s)).sort()).toEqual(["compute_service", "file_storage", "message_queue", "queue"]);
   });
 
   it("gives an unknown type and an asset with no sub type the kinds the rules give", () => {
