@@ -7,6 +7,7 @@ import type {
 } from "../benchmark/schema";
 import type { AssertedFlowEndpoints } from "../../src/eval/canonical/graph/types";
 import type { FlowAssertion } from "../../src/eval/canonical/types";
+import type { Dfd3ElementKind } from "../../src/eval/canonical/dfd3-kind-metrics";
 import type {
   AttributeMetricScore,
   OccurrenceAttributeValues,
@@ -74,6 +75,8 @@ export interface EvalCase {
   dataItemCandidate?: DataItemAnnotationCandidate;
   /** Asserted occurrence attributes (occurrences layer only, KDATAP-8b2c8a). */
   occurrenceAttributes?: OccurrenceAttributeValues;
+  /** Asserted DFD3 kind (components and data-flows layers, DATAP-1001). */
+  dfd3Kind?: Dfd3ElementKind;
 }
 
 export interface EvalConceptScope {
@@ -100,6 +103,8 @@ export interface LayerFinding {
   flowAssertion?: FlowAssertion;
   /** Attributes the scanner reports on a occurrence finding, when it emits them. */
   occurrenceAttributes?: OccurrenceAttributeValues;
+  /** The DFD3 kind the scanner gives a component or data flow finding (DATAP-1001). */
+  dfd3Kind?: Dfd3ElementKind;
 }
 
 export interface FixtureScanResult {
@@ -173,6 +178,8 @@ export interface EvalScores {
   occurrenceAttributes?: Record<ScoredOccurrenceAttribute, AttributeMetricScore>;
   /** Occurrences layer only: pairwise declaration-grouping precision and recall. */
   grouping?: PairwiseGroupingScores;
+  /** Components and data-flows layers: DFD3 kind accuracy over matched pairs whose gold asserts it (DATAP-1001). */
+  dfd3Kind?: AttributeMetricScore;
 }
 
 export interface EvalCaseResult {

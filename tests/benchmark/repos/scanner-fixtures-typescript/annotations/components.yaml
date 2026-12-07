@@ -13,6 +13,8 @@ annotations:
     labels:
     - ai_provider
   rationale: chatProxy posts the visitor's messages and id to api.mistral.ai with fetch.
+  dfd3_attributes:
+    dfd3_kind: external_entity
   provenance:
     proposed_by: claude-opus-5.5
     proposed_at: '2026-10-30'
@@ -40,6 +42,8 @@ annotations:
     - saas_service
   rationale: saveSignup posts email and name to `${apiBase}/...`, where apiBase defaults to DEFAULT_API_BASE on
     api.airtable.com (line 5).
+  dfd3_attributes:
+    dfd3_kind: external_entity
   provenance:
     proposed_by: claude-opus-5.5
     proposed_at: '2026-10-30'
@@ -67,6 +71,8 @@ annotations:
     - crm
   rationale: upsertContact posts contact details through the crm axios instance whose baseURL is api.hubapi.com
     (line 5).
+  dfd3_attributes:
+    dfd3_kind: external_entity
   provenance:
     proposed_by: claude-opus-5.5
     proposed_at: '2026-10-30'
@@ -94,6 +100,8 @@ annotations:
     - messaging
   rationale: notifyOps posts the order id and customer email to ALERTS_WEBHOOK_URL, imported from settings.ts, default
     hooks.slack.com.
+  dfd3_attributes:
+    dfd3_kind: external_entity
   provenance:
     proposed_by: claude-opus-5.5
     proposed_at: '2026-10-30'
@@ -246,6 +254,8 @@ annotations:
     - api
   rationale: placeOrder posts to an axios instance whose base URL comes only from VITE_ORDERS_API_URL; the scanner
     must show an outbound API call with an unknown host.
+  dfd3_attributes:
+    dfd3_kind: process
   provenance:
     proposed_by: claude-opus-5.5
     proposed_at: '2026-10-30'
@@ -272,6 +282,8 @@ annotations:
     - api
   rationale: updateProfile calls the shared axios instance exported by lib/http.ts, whose base URL comes only from
     VITE_BACKEND_URL; an outbound API call with an unknown host.
+  dfd3_attributes:
+    dfd3_kind: process
   provenance:
     proposed_by: claude-opus-5.5
     proposed_at: '2026-10-30'
@@ -298,6 +310,8 @@ annotations:
     - api
   rationale: sendToAgent posts the user's message to the team's own service on a *.run.app host (line 4); an outbound
     API call to a first-party service on Google Cloud Run.
+  dfd3_attributes:
+    dfd3_kind: process
   provenance:
     proposed_by: claude-opus-5.5
     proposed_at: '2026-10-30'

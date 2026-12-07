@@ -189,3 +189,14 @@ export type {
   TrustBoundaryKind,
   TrustBoundaryRules,
 } from "./boundaries/trust-boundaries";
+export { auditDfd3Kinds, dfd3BoundaryFacts, dfd3ComponentFacts, dfd3FlowFacts, dfd3KindCandidates, dfd3KindOfComponent } from "./dfd3/dfd3";
+export type {
+  Dfd3Audit,
+  Dfd3BoundaryFacts,
+  Dfd3Component,
+  Dfd3ComponentFacts,
+  Dfd3ComponentKind,
+  Dfd3Flow,
+  Dfd3FlowFacts,
+  Dfd3Kind,
+} from "./dfd3/dfd3";

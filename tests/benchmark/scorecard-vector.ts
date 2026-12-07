@@ -402,6 +402,7 @@ function aggregateLayerScores(
     denominators,
     metricComputability,
     ...aggregateOccurrenceExtras(reports),
+    ...aggregateDfd3Kind(reports),
   };
 }
 
@@ -419,6 +420,11 @@ export function mergeAttributeScores(scores: AttributeMetricScore[]): AttributeM
     ? "scanner_capability_not_declared"
     : "not_asserted_by_gold";
   return { state, value: null, numerator, denominator };
+}
+
+function aggregateDfd3Kind(reports: EvalScoreReport[]): Pick<EvalScores, "dfd3Kind"> {
+  const withKind = reports.filter((report) => report.scores.dfd3Kind !== undefined);
+  return withKind.length > 0 ? { dfd3Kind: mergeAttributeScores(withKind.map((report) => report.scores.dfd3Kind!)) } : {};
 }
 
 function aggregateOccurrenceExtras(reports: EvalScoreReport[]): Pick<EvalScores, "occurrenceAttributes" | "grouping"> {
@@ -633,6 +639,9 @@ export function formatScorecardVectorMarkdown(vector: ScorecardVector): string {
       for (const attribute of SCORED_OCCURRENCE_ATTRIBUTES) {
         lines.push(`- Attribute ${attribute}: ${formatAttributeScore(entry.scores.occurrenceAttributes[attribute])}`);
       }
+    }
+    if (entry.scores.dfd3Kind) {
+      lines.push(`- Property dfd3_kind: ${formatAttributeScore(entry.scores.dfd3Kind)}`);
     }
     if (entry.scores.grouping) {
       lines.push(`- Grouping pairwise precision: ${formatAttributeScore(entry.scores.grouping.precision)}`);

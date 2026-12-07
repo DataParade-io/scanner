@@ -116,6 +116,12 @@ Each score carries a state:
 
 Packet scores merge by summing numerators and denominators of computable packets.
 
+## DFD3 kind (a property inside the components and data-flows layers)
+
+DFD3 shapes (DATAP-1001) are not a layer. A gold record on the components layer may assert `dfd3_attributes: {dfd3_kind: process | data_store | external_entity}`, and a record on the data-flows layer `dfd3_attributes: {dfd3_kind: data_flow}`. The kind is scored like the occurrence attributes: accuracy over the matched positive pairs whose gold asserts it, reported as `dfd3Kind` next to the layer's headline metrics (`Property dfd3_kind` in the scorecard). It never changes a headline denominator. States are the same as for the occurrence attributes (`computable`, `not_asserted_by_gold`, `scanner_capability_not_declared`); packet scores merge by summing numerators and denominators.
+
+Only definite labels are written: a vendor or a person (`actor` customer) is an external entity, a database, cache or storage is a data store, an API or service in the scanned code is a process, and an accepted `graph_edge` flow is a data flow. Components with an uncertain kind (`config`, `container`, `application`, `auth_service` that may be a session store, admins and employees) have no label. A flow that is not communication between elements (`intra_component_lineage`) has no label. The scanner's kind comes from `src/dfd3/dfd3.ts`, which uses the STRIDE element mapping. Trust boundary shape labels are not here: they belong to the STRIDE and trust boundary layer (DATAP-998).
+
 ## Labeling packets
 
 Agents write proposed occurrence gold to a packet, never directly to `annotations/occurrences.yaml`. One packet covers one labeling batch at `repos/<repo>/annotations/packets/<kanbus-issue-id>.yaml`:
