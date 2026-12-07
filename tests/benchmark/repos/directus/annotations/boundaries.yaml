@@ -18,7 +18,7 @@ labels:
         note: node docker-entrypoint.cjs, port 8055
     rationale: The class runs inside the Directus API server, the one process that the team deploys.
     review_state: proposed
-    proposed_by: claude-opus-5.5-blind-relabel
+    proposed_by: claude-sonnet-5.5-blind-relabel
     proposed_at: 2026-12-07
   - id: directus-auth-service
     type: element_boundary
@@ -33,7 +33,7 @@ labels:
         line: 38
     rationale: Login code runs in the same API server process.
     review_state: proposed
-    proposed_by: claude-opus-5.5-blind-relabel
+    proposed_by: claude-sonnet-5.5-blind-relabel
     proposed_at: 2026-12-07
   - id: directus-database-data-store
     type: element_boundary
@@ -49,7 +49,7 @@ labels:
         note: getDatabase()
     rationale: All records are read and written through a knex connection to a SQL database.
     review_state: proposed
-    proposed_by: claude-opus-5.5-blind-relabel
+    proposed_by: claude-sonnet-5.5-blind-relabel
     proposed_at: 2026-12-07
   - id: directus-openai-third-party
     type: element_boundary
@@ -62,7 +62,7 @@ labels:
         note: createOpenAI
     rationale: The provider registry uses the OpenAI SDK with a vendor API key.
     review_state: proposed
-    proposed_by: claude-opus-5.5-blind-relabel
+    proposed_by: claude-sonnet-5.5-blind-relabel
     proposed_at: 2026-12-07
   - id: directus-anthropic-third-party
     type: element_boundary
@@ -75,7 +75,7 @@ labels:
         note: createAnthropicWithFileSupport
     rationale: The provider registry uses the Anthropic SDK with a vendor API key.
     review_state: proposed
-    proposed_by: claude-opus-5.5-blind-relabel
+    proposed_by: claude-sonnet-5.5-blind-relabel
     proposed_at: 2026-12-07
   - id: directus-google-gemini-third-party
     type: element_boundary
@@ -88,7 +88,7 @@ labels:
         note: createGoogleGenerativeAI
     rationale: The provider registry uses the Google generative AI SDK with a vendor API key.
     review_state: proposed
-    proposed_by: claude-opus-5.5-blind-relabel
+    proposed_by: claude-sonnet-5.5-blind-relabel
     proposed_at: 2026-12-07
   - id: directus-aws-ses-third-party
     type: element_boundary
@@ -101,7 +101,7 @@ labels:
         note: SESv2Client
     rationale: The ses mail transport sends mail through the AWS SES client.
     review_state: proposed
-    proposed_by: claude-opus-5.5-blind-relabel
+    proposed_by: claude-sonnet-5.5-blind-relabel
     proposed_at: 2026-12-07
   - id: directus-openai-flow-crosses
     type: flow_crossing
@@ -113,7 +113,7 @@ labels:
         line: 57
     rationale: Prompts leave the system to the vendor API.
     review_state: proposed
-    proposed_by: claude-opus-5.5-blind-relabel
+    proposed_by: claude-sonnet-5.5-blind-relabel
     proposed_at: 2026-12-07
   - id: directus-anthropic-flow-crosses
     type: flow_crossing
@@ -125,7 +125,7 @@ labels:
         line: 60
     rationale: Prompts leave the system to the vendor API.
     review_state: proposed
-    proposed_by: claude-opus-5.5-blind-relabel
+    proposed_by: claude-sonnet-5.5-blind-relabel
     proposed_at: 2026-12-07
   - id: directus-gemini-flow-crosses
     type: flow_crossing
@@ -137,7 +137,7 @@ labels:
         line: 63
     rationale: Prompts leave the system to the vendor API.
     review_state: proposed
-    proposed_by: claude-opus-5.5-blind-relabel
+    proposed_by: claude-sonnet-5.5-blind-relabel
     proposed_at: 2026-12-07
   - id: directus-ses-flow-crosses
     type: flow_crossing
@@ -149,7 +149,7 @@ labels:
         line: 27
     rationale: Mail content leaves the system to AWS.
     review_state: proposed
-    proposed_by: claude-opus-5.5-blind-relabel
+    proposed_by: claude-sonnet-5.5-blind-relabel
     proposed_at: 2026-12-07
   - id: directus-service-database-flow-crosses
     type: flow_crossing
@@ -161,7 +161,7 @@ labels:
         line: 44
     rationale: The service reaches the database over a knex connection, and the database is a separate data store.
     review_state: proposed
-    proposed_by: claude-opus-5.5-blind-relabel
+    proposed_by: claude-sonnet-5.5-blind-relabel
     proposed_at: 2026-12-07
   - id: directus-auth-service-flow-stays-inside
     type: flow_crossing
@@ -175,5 +175,5 @@ labels:
         line: 42
     rationale: Both classes are loaded in the one API process and call each other directly.
     review_state: proposed
-    proposed_by: claude-opus-5.5-blind-relabel
+    proposed_by: claude-sonnet-5.5-blind-relabel
     proposed_at: 2026-12-07

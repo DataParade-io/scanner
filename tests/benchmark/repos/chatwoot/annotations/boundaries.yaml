@@ -15,7 +15,7 @@ labels:
         note: web process
     rationale: The Rails server is its own container and process, run by the team.
     review_state: proposed
-    proposed_by: claude-opus-5.5-blind-relabel
+    proposed_by: claude-sonnet-5.5-blind-relabel
     proposed_at: 2026-12-07
   - id: chatwoot-postgres-data-store
     type: element_boundary
@@ -31,7 +31,7 @@ labels:
         note: postgres container
     rationale: The application stores its records in PostgreSQL, a separate container that is reached over the network.
     review_state: proposed
-    proposed_by: claude-opus-5.5-blind-relabel
+    proposed_by: claude-sonnet-5.5-blind-relabel
     proposed_at: 2026-12-07
   - id: chatwoot-redis-cache
     type: element_boundary
@@ -47,7 +47,7 @@ labels:
         note: REDIS_URL
     rationale: Redis is its own container, reached by URL; it holds cache, Sidekiq queue and Action Cable data.
     review_state: proposed
-    proposed_by: claude-opus-5.5-blind-relabel
+    proposed_by: claude-sonnet-5.5-blind-relabel
     proposed_at: 2026-12-07
   - id: chatwoot-hcaptcha-third-party
     type: element_boundary
@@ -60,7 +60,7 @@ labels:
         note: POST https://hcaptcha.com/siteverify
     rationale: The server posts the captcha token to hcaptcha.com, a vendor service.
     review_state: proposed
-    proposed_by: claude-opus-5.5-blind-relabel
+    proposed_by: claude-sonnet-5.5-blind-relabel
     proposed_at: 2026-12-07
   - id: chatwoot-telegram-third-party
     type: element_boundary
@@ -73,7 +73,7 @@ labels:
         note: https://api.telegram.org/bot...
     rationale: The channel model calls api.telegram.org, a vendor API.
     review_state: proposed
-    proposed_by: claude-opus-5.5-blind-relabel
+    proposed_by: claude-sonnet-5.5-blind-relabel
     proposed_at: 2026-12-07
   - id: chatwoot-twilio-third-party
     type: element_boundary
@@ -86,7 +86,7 @@ labels:
         note: Twilio::REST::Client.new
     rationale: The SMS channel calls the Twilio REST API through the vendor client.
     review_state: proposed
-    proposed_by: claude-opus-5.5-blind-relabel
+    proposed_by: claude-sonnet-5.5-blind-relabel
     proposed_at: 2026-12-07
   - id: chatwoot-hcaptcha-flow-crosses
     type: flow_crossing
@@ -98,7 +98,7 @@ labels:
         line: 15
     rationale: The server request leaves the system to hcaptcha.com.
     review_state: proposed
-    proposed_by: claude-opus-5.5-blind-relabel
+    proposed_by: claude-sonnet-5.5-blind-relabel
     proposed_at: 2026-12-07
   - id: chatwoot-telegram-flow-crosses
     type: flow_crossing
@@ -110,7 +110,7 @@ labels:
         line: 35
     rationale: The request goes to api.telegram.org.
     review_state: proposed
-    proposed_by: claude-opus-5.5-blind-relabel
+    proposed_by: claude-sonnet-5.5-blind-relabel
     proposed_at: 2026-12-07
   - id: chatwoot-twilio-flow-crosses
     type: flow_crossing
@@ -122,7 +122,7 @@ labels:
         line: 72
     rationale: The request goes to the Twilio API.
     review_state: proposed
-    proposed_by: claude-opus-5.5-blind-relabel
+    proposed_by: claude-sonnet-5.5-blind-relabel
     proposed_at: 2026-12-07
   - id: chatwoot-postgres-flow-crosses
     type: flow_crossing
@@ -137,7 +137,7 @@ labels:
         line: 38
     rationale: The app reaches PostgreSQL over the network in another container.
     review_state: proposed
-    proposed_by: claude-opus-5.5-blind-relabel
+    proposed_by: claude-sonnet-5.5-blind-relabel
     proposed_at: 2026-12-07
   - id: chatwoot-redis-flow-crosses
     type: flow_crossing
@@ -151,5 +151,5 @@ labels:
         line: 51
     rationale: The app reaches Redis by URL in another container.
     review_state: proposed
-    proposed_by: claude-opus-5.5-blind-relabel
+    proposed_by: claude-sonnet-5.5-blind-relabel
     proposed_at: 2026-12-07
