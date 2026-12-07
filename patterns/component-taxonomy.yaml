@@ -72,6 +72,32 @@ subtypes:
       The main application or top-level deployable unit (e.g. Terraform
       stack root, monorepo app package).
 
+  - id: file_storage
+    type: asset
+    description: >-
+      A file or object store that the provider topology rules model
+      (e.g. Aws S3, Google Cloud Storage, Supabase Storage). It holds
+      data at rest, like storage.
+
+  - id: compute_service
+    type: asset
+    description: >-
+      A managed compute node that the provider topology rules model
+      (e.g. Aws Lambda, an RDS cluster instance). It runs code or a
+      database engine; it is not an HTTP API entry point.
+
+  - id: queue
+    type: asset
+    description: >-
+      A queue or topic that a Terraform resource declares (e.g.
+      aws_sqs_queue, aws_sns_topic).
+
+  - id: message_queue
+    type: asset
+    description: >-
+      A message broker that the provider topology rules model (e.g.
+      Google Pub Sub). Its flows have type `message_queue`.
+
   - id: function
     type: asset
     description: >-
