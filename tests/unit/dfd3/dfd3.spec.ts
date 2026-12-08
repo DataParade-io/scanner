@@ -96,9 +96,9 @@ describe("DFD3 facts of a flow", () => {
   });
 });
 
-describe("DFD3 facts of a trust boundary", () => {
+describe("DFD3 facts of a boundary", () => {
   it("draws a box for the system and its parts, not for vendors and people", () => {
-    expect(dfd3BoundaryFacts({ name: "backend", kind: "service" })).toEqual({ kind: "trust_boundary", label: "backend", box: true });
+    expect(dfd3BoundaryFacts({ name: "backend", kind: "service" })).toEqual({ kind: "boundary", label: "backend", box: true });
     expect(dfd3BoundaryFacts({ name: "System", kind: "system" }).box).toBe(true);
     expect(dfd3BoundaryFacts({ name: "Stripe", kind: "third_party" }).box).toBe(false);
     expect(dfd3BoundaryFacts({ name: "Users", kind: "external_actor" }).box).toBe(false);

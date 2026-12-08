@@ -11,7 +11,7 @@
  *   of sub type database, cache, storage or config.
  * - data flow (rule 1.4, communication between processes, stores and entities): a data flow whose
  *   `relationship` is not structural.
- * - trust boundary (rule 1.5, a closed shape): a trust boundary node (DATAP-913).
+ * - boundary (rule 1.5, a closed shape): a boundary node (DATAP-913).
  *
  * The component mapping is the STRIDE element mapping (`component_kinds` in
  * patterns/stride.rules.yaml), so a component has the same kind in a diagram and in the threat
@@ -21,11 +21,11 @@
  * boundaries always. {@link auditDfd3Kinds} finds the exceptions.
  */
 import type { FlowProtocol, FlowRelationship, FlowTransport } from "../core/types/data-flow";
-import type { TrustBoundaryKind } from "../boundaries/trust-boundaries";
+import type { BoundaryKind } from "../boundaries/boundaries";
 import { isStructuralFlowForStride, loadStrideRules, strideComponentKind, type StrideRules } from "../threats/stride";
 
 export type Dfd3ComponentKind = "process" | "data_store" | "external_entity";
-export type Dfd3Kind = Dfd3ComponentKind | "data_flow" | "trust_boundary";
+export type Dfd3Kind = Dfd3ComponentKind | "data_flow" | "boundary";
 
 export interface Dfd3Component {
   type: string;
@@ -72,9 +72,9 @@ export interface Dfd3FlowFacts {
   twoWay?: boolean;
 }
 
-/** What a DFD3 shape shows for a trust boundary. */
+/** What a DFD3 shape shows for a boundary. */
 export interface Dfd3BoundaryFacts {
-  kind: "trust_boundary";
+  kind: "boundary";
   /** Rule 4: every element has a label. */
   label: string;
   /**
@@ -129,10 +129,10 @@ export function dfd3FlowFacts(flow: Dfd3Flow, rules: StrideRules = loadStrideRul
   };
 }
 
-const NO_BOX: ReadonlySet<TrustBoundaryKind> = new Set(["third_party", "external_actor"]);
+const NO_BOX: ReadonlySet<BoundaryKind> = new Set(["third_party", "external_actor"]);
 
-export function dfd3BoundaryFacts(boundary: { name: string; kind: TrustBoundaryKind }): Dfd3BoundaryFacts {
-  return { kind: "trust_boundary", label: boundary.name, box: !NO_BOX.has(boundary.kind) };
+export function dfd3BoundaryFacts(boundary: { name: string; kind: BoundaryKind }): Dfd3BoundaryFacts {
+  return { kind: "boundary", label: boundary.name, box: !NO_BOX.has(boundary.kind) };
 }
 
 /** A label for a flow: its protocol and transport, else its type. */
