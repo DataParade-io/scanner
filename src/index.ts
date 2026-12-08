@@ -150,10 +150,10 @@ export type {
 export {
   annotateFlowAuthentication,
   flowAuthentication,
-  loadFlowAuthenticationRules,
+  flowAuthenticationRules,
 } from "./data-flow/flow-authentication";
 export type { FlowAuthenticationRules } from "./data-flow/flow-authentication";
-export { annotateFlowControls, flowControls, loadFlowControlRules } from "./data-flow/flow-controls";
+export { annotateFlowControls, flowControls, flowControlRules } from "./data-flow/flow-controls";
 export type { FlowControlRules } from "./data-flow/flow-controls";
 export {
   loadStrideRules,

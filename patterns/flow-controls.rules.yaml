@@ -8,61 +8,194 @@
 # The scan reads the same window as flow-authentication.rules.yaml: the enclosing
 # function, a few lines after the call, and top-level URL constants the window names.
 # When a flow cites an SDK import, the scan reads the whole file but keeps only the
-# controls marked sdk: true (a client constructor takes them).
+# rules whose outcome has sdk: true (a client constructor takes them).
 #
 # No match gives no evidence. It never means the control is missing.
+schema: rules/v1
+pack: flow-controls
+kind: flow_control
 version: 1
+description: >
+  Control evidence on data flows: TLS, plain HTTP, disabled certificate checks and request
+  timeouts. A match is evidence of a control. No match never means the control is missing.
 
-skip_flow_types: [database_query]
+settings:
+  skip_flow_types: [database_query]
+  # Top-level constants that hold a URL, such as CRISP_API_BASE or GITHUB_API_URL.
+  url_constant: '\b([A-Z][A-Z0-9_]*(?:URL|URI|BASE|API|ENDPOINT|HOST)[A-Z0-9_]*)\b'
+  # Lines that are comments are not read. Python docstrings are not read either.
+  comment_line: '^\s*(?:#|//|\*|/\*)'
 
-# Top-level constants that hold a URL, such as CRISP_API_BASE or GITHUB_API_URL.
-url_constant: '\b([A-Z][A-Z0-9_]*(?:URL|URI|BASE|API|ENDPOINT|HOST)[A-Z0-9_]*)\b'
+fragments:
+  # Hosts that are local or only name an example. http:// to them is not a weakness.
+  local_host: 'localhost\b|127\.0\.0\.1|0\.0\.0\.0'
 
-# Lines that are comments are not read. Python docstrings are not read either.
-comment_line: '^\s*(?:#|//|\*|/\*)'
+rules:
+  - id: flow-controls/tls
+    languages: [any]
+    match:
+      any:
+        # Documentation links are not requests.
+        - 'https://(?!docs\.|developers?\.|help\.|support\.|github\.com/[\w.-]+/[\w.-]+/(?:blob|tree)/)'
+        - 'wss://'
+    outcome: { control: tls, effect: mitigates }
+    reason: An https:// or wss:// URL means the request is encrypted in transit.
+    fixtures:
+      positive:
+        - code: |
+            const res = await fetch("https://api.example-vendor.io/v1/items");
+          line: 1
+          outcome: { control: tls }
+        - code: |
+            const socket = new WebSocket("wss://stream.example-vendor.io/feed");
+          outcome: { control: tls }
+      negative:
+        - code: |
+            // See https://docs.example-vendor.io/api for the request format.
+            const res = await fetch(process.env.API_URL);
+        - code: |
+            # Source: https://github.com/acme/widgets/blob/main/README.md
+            requests.get(settings.API_URL)
 
-controls:
-  - id: tls
-    effect: mitigates
-    patterns:
-      # Documentation links are not requests.
-      - 'https://(?!docs\.|developers?\.|help\.|support\.|github\.com/[\w.-]+/[\w.-]+/(?:blob|tree)/)'
-      - 'wss://'
+  - id: flow-controls/plaintext-http
+    languages: [any]
+    match:
+      any:
+        # http:// to a remote host. Local and documentation hosts are not counted.
+        - 'http://(?!{local_host}|\[::1\]|host\.docker\.internal|[\w.-]*\.local\b|[\w.-]*\.internal\b|[\w.-]*\.svc\b|example\.(?:com|org)|www\.w3\.org|schemas\.|json-schema\.org|\{|\$\{)[\w.-]+'
+        - 'ws://(?!{local_host})[\w.-]+'
+    outcome: { control: plaintext_http, effect: weakens }
+    reason: An http:// or ws:// URL to a remote host means the request is not encrypted in transit.
+    fixtures:
+      positive:
+        - code: |
+            resp = requests.get("http://api.example-vendor.io/v1/items")
+          line: 1
+          outcome: { control: plaintext_http }
+        - code: |
+            const socket = new WebSocket("ws://stream.example-vendor.io/feed");
+          outcome: { control: plaintext_http }
+      negative:
+        - code: |
+            const res = await fetch("http://localhost:3000/health");
+        - code: |
+            client = Client("http://db.internal:8080")
+        - code: |
+            const url = `http://${host}/path`;
+        - code: |
+            const socket = new WebSocket("ws://127.0.0.1:9000");
 
-  - id: plaintext_http
-    effect: weakens
-    patterns:
-      # http:// to a remote host. Local and documentation hosts are not counted.
-      - 'http://(?!localhost\b|127\.0\.0\.1|0\.0\.0\.0|\[::1\]|host\.docker\.internal|[\w.-]*\.local\b|[\w.-]*\.internal\b|[\w.-]*\.svc\b|example\.(?:com|org)|www\.w3\.org|schemas\.|json-schema\.org|\{|\$\{)[\w.-]+'
-      - 'ws://(?!localhost\b|127\.0\.0\.1|0\.0\.0\.0)[\w.-]+'
+  - id: flow-controls/tls-verify-disabled
+    languages: [any]
+    match:
+      any:
+        - '\bverify\s*=\s*False\b'
+        - '\bssl\s*=\s*False\b'
+        - 'rejectUnauthorized\s*:\s*false'
+        - 'InsecureSkipVerify\s*:\s*true'
+        - '\bCERT_NONE\b'
+        - 'NODE_TLS_REJECT_UNAUTHORIZED'
+    outcome: { control: tls_verify_disabled, effect: weakens, sdk: true }
+    reason: The code turns off certificate verification, so a request can reach an impostor.
+    fixtures:
+      positive:
+        - code: |
+            resp = requests.get(url, verify=False)
+          line: 1
+          outcome: { control: tls_verify_disabled }
+        - code: |
+            conn = connect(host, ssl=False)
+          outcome: { control: tls_verify_disabled }
+        - code: |
+            const agent = new https.Agent({ rejectUnauthorized: false });
+          outcome: { control: tls_verify_disabled }
+        - code: |
+            tr := &http.Transport{TLSClientConfig: &tls.Config{InsecureSkipVerify: true}}
+          outcome: { control: tls_verify_disabled }
+        - code: |
+            ctx.verify_mode = ssl.CERT_NONE
+          outcome: { control: tls_verify_disabled }
+        - code: |
+            process.env.NODE_TLS_REJECT_UNAUTHORIZED = "0";
+          outcome: { control: tls_verify_disabled }
+      negative:
+        - code: |
+            resp = requests.get(url, verify=True)
+        - code: |
+            const agent = new https.Agent({ rejectUnauthorized: true });
+        - code: |
+            tr := &http.Transport{TLSClientConfig: &tls.Config{InsecureSkipVerify: false}}
 
-  - id: tls_verify_disabled
-    effect: weakens
-    sdk: true
-    patterns:
-      - '\bverify\s*=\s*False\b'
-      - '\bssl\s*=\s*False\b'
-      - 'rejectUnauthorized\s*:\s*false'
-      - 'InsecureSkipVerify\s*:\s*true'
-      - '\bCERT_NONE\b'
-      - 'NODE_TLS_REJECT_UNAUTHORIZED'
+  - id: flow-controls/timeout
+    languages: [any]
+    match:
+      any:
+        - '\btimeout\s*[=:]\s*(?:[1-9]|0\.\d|httpx\.Timeout|aiohttp\.ClientTimeout|ClientTimeout|[A-Z][A-Z0-9_]*TIMEOUT)'
+        - 'AbortSignal\.timeout\('
+        - 'context\.WithTimeout\('
+        - '\bTimeout:\s*\d'
+        - '\.timeout\(\s*\d'
+        # Ruby Net::HTTP, Faraday and HTTParty.
+        - '\b(?:open|read|write)_timeout\s*[=:]\s*\d'
+    outcome: { control: timeout, effect: mitigates, sdk: true }
+    reason: The request or client sets a timeout, so a slow peer cannot hold it open without limit.
+    fixtures:
+      positive:
+        - code: |
+            resp = requests.get(url, timeout=10)
+          line: 1
+          outcome: { control: timeout }
+        - code: |
+            resp = httpx.get(url, timeout=httpx.Timeout(5.0))
+          outcome: { control: timeout }
+        - code: |
+            const res = await axios.get(url, { timeout: REQUEST_TIMEOUT });
+          outcome: { control: timeout }
+        - code: |
+            const res = await fetch(url, { signal: AbortSignal.timeout(5000) });
+          outcome: { control: timeout }
+        - code: |
+            ctx, cancel := context.WithTimeout(ctx, 5*time.Second)
+          outcome: { control: timeout }
+        - code: |
+            client := &http.Client{Timeout: 10 * time.Second}
+          outcome: { control: timeout }
+        - code: |
+            req.timeout(30)
+          outcome: { control: timeout }
+        - code: |
+            http.read_timeout = 15
+          outcome: { control: timeout }
+      negative:
+        - code: |
+            resp = requests.get(url)
+        - code: |
+            const res = await axios.get(url, { timeout: 0 });
+        - code: |
+            resp = requests.get(url, timeout=None)
 
-  - id: timeout
-    effect: mitigates
-    sdk: true
-    patterns:
-      - '\btimeout\s*[=:]\s*(?:[1-9]|0\.\d|httpx\.Timeout|aiohttp\.ClientTimeout|ClientTimeout|[A-Z][A-Z0-9_]*TIMEOUT)'
-      - 'AbortSignal\.timeout\('
-      - 'context\.WithTimeout\('
-      - '\bTimeout:\s*\d'
-      - '\.timeout\(\s*\d'
-      # Ruby Net::HTTP, Faraday and HTTParty.
-      - '\b(?:open|read|write)_timeout\s*[=:]\s*\d'
-
-  - id: timeout_disabled
-    effect: weakens
-    sdk: true
-    patterns:
-      - '\btimeout\s*=\s*None\b'
-      # axios, node-fetch and others read 0 as "no timeout".
-      - '\btimeout\s*[=:]\s*0\s*(?:[,)}]|$)'
+  - id: flow-controls/timeout-disabled
+    languages: [any]
+    match:
+      any:
+        - '\btimeout\s*=\s*None\b'
+        # axios, node-fetch and others read 0 as "no timeout".
+        - '\btimeout\s*[=:]\s*0\s*(?:[,)}]|$)'
+    outcome: { control: timeout_disabled, effect: weakens, sdk: true }
+    reason: The code sets the timeout to None or 0, which means the request may wait without limit.
+    fixtures:
+      positive:
+        - code: |
+            resp = requests.get(url, timeout=None)
+          line: 1
+          outcome: { control: timeout_disabled }
+        - code: |
+            const res = await axios.get(url, { timeout: 0 });
+          outcome: { control: timeout_disabled }
+      negative:
+        - code: |
+            resp = requests.get(url, timeout=10)
+        - code: |
+            const res = await axios.get(url, { timeout: 0.5 });
+        - code: |
+            resp = requests.get(url)

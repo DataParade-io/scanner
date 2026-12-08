@@ -1,3 +1,6 @@
+> Packs in the `rules/v1` format (`schema: rules/v1`, for example `flow-controls.rules.yaml`) are
+> described in [docs/rules/README.md](../docs/rules/README.md). New rules go there.
+
 # TypeScript / JavaScript Patterns
 
 This document describes the TypeScript/JavaScript patterns implemented by the
