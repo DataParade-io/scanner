@@ -1,8 +1,8 @@
 # Scanner scorecard vector
 
 Contract: scorecard-vector/3
-Generated: 2026-12-07T23:47:56.810Z
-Scanner: 61be84ff0a5af0508decbc80b76178a5d779ce5c
+Generated: 2026-12-08T12:41:14.444Z
+Scanner: 025751b60cd4ba7d62baef9d9f2d1e143f5165ea
 Review states: accepted
 Packets: 8
 
@@ -51,7 +51,7 @@ Packets: 8
 - Denominators: evaluablePositives=98, exhaustiveScopedFindings=48
 - Population: acceptedCanonical=98, evaluable=98, matched=30
 - Coverage: entityWeighted=92/98, distinctFiles=64/66
-- Migration incomplete: 8
+- Migration incomplete: 9
 - Property dfd3_kind: 100.0% (20/20); confusion (gold -> scanner): external_entity -> external_entity 18; process -> process 1; data_store -> data_store 1
 
 ### data-flows
@@ -65,7 +65,7 @@ Packets: 8
 - Denominators: evaluablePositives=50, exhaustiveScopedFindings=456
 - Population: acceptedCanonical=0, evaluable=50, matched=14
 - Coverage: entityWeighted=0/0, distinctFiles=40/40
-- Property dfd3_kind: 83.3% (20/24); confusion (gold -> scanner): data_flow -> data_flow 13, none 1; none -> none 7, data_flow 3; unpaired gold: 15
+- Property dfd3_kind: 89.5% (17/19); confusion (gold -> scanner): data_flow -> data_flow 14, none 1; none -> none 3, data_flow 1; unpaired gold: 12
 
 ## Packet: marketmenow
 

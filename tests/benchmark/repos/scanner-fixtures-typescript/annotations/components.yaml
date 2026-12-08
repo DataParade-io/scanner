@@ -219,15 +219,15 @@ annotations:
     key: asset:service
     name: service
   evidence:
-    file_path: raw-http-integrations/typescript/src/chatProxy.ts
-    start_line: 4
-    end_line: 14
+    file_path: raw-http-integrations/typescript/src/recordsApi.ts
+    start_line: 6
+    end_line: 17
   expected:
     status: ambiguous
     labels:
     - service
-  rationale: Calling code for the outbound flows. No HTTP handler is in scope, so the source is a generic service;
-    ambiguous so it does not score.
+  rationale: Calling code for the outbound flows from plain functions such as saveSignup. No HTTP handler is in scope, so
+    the source is a generic service; ambiguous so it does not score.
   provenance:
     proposed_by: claude-opus-5.5
     proposed_at: '2026-10-30'
@@ -239,6 +239,32 @@ annotations:
     identity_key: asset:service
     component_type: asset
     component_subtype: service
+- id: scanner-fixtures-typescript-chat-proxy-api
+  layer: components
+  subject:
+    key: asset:api
+    name: api
+  evidence:
+    file_path: raw-http-integrations/typescript/src/chatProxy.ts
+    start_line: 4
+    end_line: 15
+  expected:
+    status: positive
+    labels:
+    - api
+  rationale: chatProxy is an Express route handler (line 1 comment, line 4 takes an express Request and Response and
+    answers with res.status(...).json), so the source of the outbound Mistral call is an API surface, not a generic service.
+  dfd3_attributes:
+    dfd3_kind: process
+  provenance:
+    proposed_by: claude-opus-5.5
+    proposed_at: '2026-12-08'
+    review_state: proposed
+  canonical:
+    entity_id: scanner-fixtures-typescript::scanner-fixtures-typescript-chat-proxy-api
+    identity_key: asset:api
+    component_type: asset
+    component_subtype: api
 - id: scanner-fixtures-typescript-outbound-orders
   layer: components
   subject:

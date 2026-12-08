@@ -96,7 +96,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - data_flow
+        - in_process_flow
     rationale: LocalAuthDriver.verify compares the login password to the bcrypt hash on the user row.
     dfd3_attributes:
       dfd3_kind: none
@@ -272,8 +272,6 @@ annotations:
       labels:
         - data_flow
     rationale: AuthenticationService emits an auth.login filter with the pending user id and provider.
-    dfd3_attributes:
-      dfd3_kind: none
     provenance:
       proposed_by: composer-2.5-swarm
       proposed_at: 2026-08-30
@@ -341,7 +339,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - data_flow
+        - in_process_flow
     rationale: extract-token pulls the bearer or session cookie token onto req.token for downstream auth.
     dfd3_attributes:
       dfd3_kind: none
@@ -410,7 +408,7 @@ annotations:
     expected:
       status: positive
       labels:
-        - data_flow
+        - in_process_flow
     rationale: UsersService is constructed for the directus_users collection used throughout auth flows.
     dfd3_attributes:
       dfd3_kind: none

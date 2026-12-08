@@ -2,8 +2,8 @@ annotations:
 - id: scanner-fixtures-typescript-mistral-flow
   layer: data_flows
   subject:
-    key: flow:asset:service->third_party:mistral
-    name: Service to mistral
+    key: flow:asset:api->third_party:mistral
+    name: Api to mistral
   evidence:
     file_path: raw-http-integrations/typescript/src/chatProxy.ts
     start_line: 6
@@ -12,7 +12,8 @@ annotations:
     status: positive
     labels:
     - data_flow
-  rationale: chatProxy posts the visitor's messages and id to api.mistral.ai with fetch.
+  rationale: chatProxy posts the visitor's messages and id to api.mistral.ai with fetch. chatProxy is an Express route handler
+    (line 1 comment, line 4 takes an express Request and Response), so the source is asset:api.
   dfd3_attributes:
     dfd3_kind: data_flow
   provenance:
@@ -22,15 +23,15 @@ annotations:
     reviewed_by: ryan-porter
     reviewed_at: '2026-10-30'
   flow_canonical:
-    identity_key: flow:asset:service->third_party:ai_provider
+    identity_key: flow:asset:api->third_party:ai_provider
     disposition_candidate: graph_edge
-    source_entity_id: scanner-fixtures-typescript::scanner-fixtures-typescript-service
+    source_entity_id: scanner-fixtures-typescript::scanner-fixtures-typescript-chat-proxy-api
     target_entity_id: scanner-fixtures-typescript::scanner-fixtures-typescript-mistral
     endpoints:
       source:
         component_type: asset
-        endpoint_key: service
-        component_subtype: service
+        endpoint_key: api
+        component_subtype: api
       target:
         component_type: third_party
         endpoint_key: mistral
