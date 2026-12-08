@@ -21,7 +21,8 @@ export function renderRuleCatalog(engine: RuleEngine): string {
     out.push("| Rule | Languages | Outcome | Reason | Fixtures (+/-) |", "| --- | --- | --- | --- | --- |");
     for (const rule of pack.rules) {
       const outcome = Object.entries(rule.outcome as Record<string, unknown>)
-        .map(([k, v]) => `${k}=${String(v)}`)
+        .filter(([, v]) => v !== false)
+        .map(([k, v]) => `${k}=${typeof v === "object" && v !== null && !Array.isArray(v) ? JSON.stringify(v) : String(v)}`)
         .join(", ");
       out.push(
         `| \`${rule.id}\` | ${rule.languages.join(", ")} | ${cell(outcome)} | ${cell(rule.reason)} | ${rule.fixtures.positive.length}/${rule.fixtures.negative.length} |`,

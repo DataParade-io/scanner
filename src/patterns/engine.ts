@@ -82,7 +82,7 @@ export interface PatternContext {
   file: FileInfo;
   /**
    * When true for TypeScript/JavaScript, scan file lines using
-   * `third-party.patterns.yaml` `http_clients` regexes (fetch/axios/got, etc.).
+   * the `third-party-http-clients` rule pack (fetch/axios/got, etc.).
    * Kept opt-in so other `matchPatterns` callers (routes/DB/auth/env) that pass
    * `normalizedPath` do not duplicate the same external-API line findings.
    */

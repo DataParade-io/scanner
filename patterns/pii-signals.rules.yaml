@@ -1,107 +1,239 @@
-# PII signal rules consumed by `src/ai-enrichment/pii-signal-rules.ts`.
-# Rule schema:
-# - id: the personal-data type the rule detects, a concept CURIE from
-#   personal-data-taxonomy.yaml (DPV-based, DATAP-947). It is the data item id, the
-#   occurrence label and the label in thirdPartyDataFlow.dataShared. One rule per type.
-# - category: report bucket for thirdPartyDataFlow.dataShared, one of
-#   [identifiers, profile_data, credentials]; not a data type
-# - name_words: the words a source identifier uses for the type, in order (`email`;
-#   `phone`, `number`). Grouping and column matching find compound names by them
-#   (`customer_email`, `billingPhoneNumber`).
-# - patterns: regex strings (compiled case-insensitive)
-# Matching notes:
-# - Rules are evaluated per source line.
-# - A match still requires operation-context gating in the data-flow pass.
-pii_signal_rules:
-  - id: dpx:FirstName
-    category: profile_data
-    name_words: [first, name]
-    patterns:
-      - "\\b(first[_-]?name|firstname|given[_-]?name|forename|f[_-]?name|fname)\\b"
+schema: rules/v1
+pack: pii-signals
+kind: pii_signal
+version: 1
+description: >-
+  Words in source code (variable, column and field names) that name a type of personal data.
+  The concept in each outcome is the type's CURIE in personal-data-taxonomy.yaml (DATAP-947);
+  it is the data item id, the occurrence label and the label in thirdPartyDataFlow.dataShared.
+  There is one rule per type. A match still needs operation-context gating in the data-flow pass.
+settings: {}
+rules:
+  - id: pii-signals/first-name
+    languages: [any]
+    match:
+      any:
+        - '\b(first[_-]?name|firstname|given[_-]?name|forename|f[_-]?name|fname)\b'
+      flags: i
+    outcome: {concept: dpx:FirstName, category: profile_data, name_words: [first, name]}
+    reason: A first, given or forename identifier names a person's first name.
+    fixtures:
+      positive:
+        - code: 'user.first_name = form.first_name.data'
+          outcome: {concept: dpx:FirstName}
+      negative:
+        - code: 'user.nickname = form.nickname.data'
 
-  - id: dpx:LastName
-    category: profile_data
-    name_words: [last, name]
-    patterns:
-      - "\\b(last[_-]?name|lastname|family[_-]?name|surname|l[_-]?name|lname)\\b"
+  - id: pii-signals/last-name
+    languages: [any]
+    match:
+      any:
+        - '\b(last[_-]?name|lastname|family[_-]?name|surname|l[_-]?name|lname)\b'
+      flags: i
+    outcome: {concept: dpx:LastName, category: profile_data, name_words: [last, name]}
+    reason: A last, family or surname identifier names a person's last name.
+    fixtures:
+      positive:
+        - code: 'const surname = req.body.surname;'
+          outcome: {concept: dpx:LastName}
+      negative:
+        - code: 'const company = req.body.company;'
 
-  - id: dpx:FullName
-    category: profile_data
-    name_words: [full, name]
-    patterns:
-      - "\\b(full[_-]?name|fullname|display[_-]?name|legal[_-]?name|person[_-]?name)\\b"
+  - id: pii-signals/full-name
+    languages: [any]
+    match:
+      any:
+        - '\b(full[_-]?name|fullname|display[_-]?name|legal[_-]?name|person[_-]?name)\b'
+      flags: i
+    outcome: {concept: dpx:FullName, category: profile_data, name_words: [full, name]}
+    reason: A full, display or legal name identifier names a person's whole name.
+    fixtures:
+      positive:
+        - code: 'display_name = profile.display_name'
+          outcome: {concept: dpx:FullName}
+      negative:
+        - code: 'avatar_url = profile.avatar_url'
 
-  - id: pd:BirthDate
-    category: profile_data
-    name_words: [date, of, birth]
-    patterns:
-      - "\\b(date[_-]?of[_-]?birth|dob|d\\.o\\.b|birth[_-]?date|birthdate|bday)\\b"
+  - id: pii-signals/birth-date
+    languages: [any]
+    match:
+      any:
+        - '\b(date[_-]?of[_-]?birth|dob|d\.o\.b|birth[_-]?date|birthdate|bday)\b'
+      flags: i
+    outcome: {concept: pd:BirthDate, category: profile_data, name_words: [date, of, birth]}
+    reason: A date of birth or dob identifier holds a person's birth date.
+    fixtures:
+      positive:
+        - code: 'birth_date DATE NOT NULL,'
+          outcome: {concept: pd:BirthDate}
+      negative:
+        - code: 'created_at TIMESTAMP NOT NULL,'
 
-  - id: pd:TelephoneNumber
-    category: profile_data
-    name_words: [phone, number]
-    patterns:
-      - "\\b(phone|phone[_-]?number|telephone|tel|mobile|mobile[_-]?number|cell|msisdn)\\b"
+  - id: pii-signals/telephone-number
+    languages: [any]
+    match:
+      any:
+        - '\b(phone|phone[_-]?number|telephone|tel|mobile|mobile[_-]?number|cell|msisdn)\b'
+      flags: i
+    outcome: {concept: pd:TelephoneNumber, category: profile_data, name_words: [phone, number]}
+    reason: A phone, mobile or msisdn identifier holds a person's telephone number.
+    fixtures:
+      positive:
+        - code: 'phone_number VARCHAR(20),'
+          outcome: {concept: pd:TelephoneNumber}
+      negative:
+        - code: 'price NUMERIC(10, 2),'
 
-  - id: pd:PhysicalAddress
-    category: profile_data
-    name_words: [address]
-    patterns:
-      - "\\b(street[_-]?address|mailing[_-]?address|home[_-]?address|billing[_-]?address|shipping[_-]?address|postal[_-]?address|zip[_-]?code|postal[_-]?code|postcode)\\b"
+  - id: pii-signals/physical-address
+    languages: [any]
+    match:
+      any:
+        - '\b(street[_-]?address|mailing[_-]?address|home[_-]?address|billing[_-]?address|shipping[_-]?address|postal[_-]?address|zip[_-]?code|postal[_-]?code|postcode)\b'
+      flags: i
+    outcome: {concept: pd:PhysicalAddress, category: profile_data, name_words: [address]}
+    reason: A street, billing, shipping or postal address identifier holds a person's physical address.
+    fixtures:
+      positive:
+        - code: 'billing_address = order.billing_address'
+          outcome: {concept: pd:PhysicalAddress}
+      negative:
+        - code: 'ip_address = request.remote_addr'
 
-  - id: dpx:SocialSecurityNumber
-    category: identifiers
-    name_words: [ssn]
-    patterns:
-      - "\\b(ssn|social[_-]?security[_-]?number|socialsecuritynumber|nin|national[_-]?insurance[_-]?number)\\b"
+  - id: pii-signals/social-security-number
+    languages: [any]
+    match:
+      any:
+        - '\b(ssn|social[_-]?security[_-]?number|socialsecuritynumber|nin|national[_-]?insurance[_-]?number)\b'
+      flags: i
+    outcome: {concept: dpx:SocialSecurityNumber, category: identifiers, name_words: [ssn]}
+    reason: An ssn or social security number identifier holds a person's national insurance number.
+    fixtures:
+      positive:
+        - code: 'ssn = payload.get(''ssn'')'
+          outcome: {concept: dpx:SocialSecurityNumber}
+      negative:
+        - code: 'sku = payload.get(''sku'')'
 
-  - id: pd:Passport
-    category: identifiers
-    name_words: [passport]
-    patterns:
-      - "\\b(passport[_-]?number|passport[_-]?no|pp[_-]?number|travel[_-]?document[_-]?number)\\b"
+  - id: pii-signals/passport
+    languages: [any]
+    match:
+      any:
+        - '\b(passport[_-]?number|passport[_-]?no|pp[_-]?number|travel[_-]?document[_-]?number)\b'
+      flags: i
+    outcome: {concept: pd:Passport, category: identifiers, name_words: [passport]}
+    reason: A passport number identifier holds a person's passport number.
+    fixtures:
+      positive:
+        - code: 'passport_number: string;'
+          outcome: {concept: pd:Passport}
+      negative:
+        - code: 'passenger_count: number;'
 
-  - id: dpx:NationalIdentityNumber
-    category: identifiers
-    name_words: [national, id]
-    patterns:
-      - "\\b(national[_-]?id|national[_-]?identifier|nid|id[_-]?number|government[_-]?id|gov[_-]?id)\\b"
+  - id: pii-signals/national-identity-number
+    languages: [any]
+    match:
+      any:
+        - '\b(national[_-]?id|national[_-]?identifier|nid|id[_-]?number|government[_-]?id|gov[_-]?id)\b'
+      flags: i
+    outcome: {concept: dpx:NationalIdentityNumber, category: identifiers, name_words: [national, id]}
+    reason: A national id or government id identifier holds a person's national identity number.
+    fixtures:
+      positive:
+        - code: 'national_id = form[''national_id'']'
+          outcome: {concept: dpx:NationalIdentityNumber}
+      negative:
+        - code: 'national_park = form[''park'']'
 
-  - id: dpx:DriversLicenseNumber
-    category: identifiers
-    name_words: [drivers, license]
-    patterns:
-      - "\\b(driver['’]?s?[_-]?license|driverslicense|driving[_-]?license|driver[_-]?licence|dl[_-]?number|license[_-]?number|licence[_-]?number)\\b"
+  - id: pii-signals/drivers-license-number
+    languages: [any]
+    match:
+      any:
+        - '\b(driver[''’]?s?[_-]?license|driverslicense|driving[_-]?license|driver[_-]?licence|dl[_-]?number|license[_-]?number|licence[_-]?number)\b'
+      flags: i
+    outcome: {concept: dpx:DriversLicenseNumber, category: identifiers, name_words: [drivers, license]}
+    reason: A drivers license identifier holds a person's driving licence number.
+    fixtures:
+      positive:
+        - code: 'drivers_license = record.drivers_license'
+          outcome: {concept: dpx:DriversLicenseNumber}
+      negative:
+        - code: 'license_plate = vehicle.plate'
 
-  - id: dpx:TaxIdentificationNumber
-    category: identifiers
-    name_words: [tax, id]
-    patterns:
-      - "\\b(tax[_-]?id|taxid|tin|ein|vat[_-]?number|fiscal[_-]?code)\\b"
+  - id: pii-signals/tax-identification-number
+    languages: [any]
+    match:
+      any:
+        - '\b(tax[_-]?id|taxid|tin|ein|vat[_-]?number|fiscal[_-]?code)\b'
+      flags: i
+    outcome: {concept: dpx:TaxIdentificationNumber, category: identifiers, name_words: [tax, id]}
+    reason: A tax id, vat number or fiscal code identifier holds a person's or company's tax identification number.
+    fixtures:
+      positive:
+        - code: 'tax_id = customer.tax_id'
+          outcome: {concept: dpx:TaxIdentificationNumber}
+      negative:
+        - code: 'tax_rate = 0.2'
 
-  - id: pd:FinancialAccountNumber
-    category: identifiers
-    name_words: [account, number]
-    patterns:
-      - "\\b(account[_-]?number|acct[_-]?number|iban|routing[_-]?number|sort[_-]?code|swift|bic)\\b"
+  - id: pii-signals/financial-account-number
+    languages: [any]
+    match:
+      any:
+        - '\b(account[_-]?number|acct[_-]?number|iban|routing[_-]?number|sort[_-]?code|swift|bic)\b'
+      flags: i
+    outcome: {concept: pd:FinancialAccountNumber, category: identifiers, name_words: [account, number]}
+    reason: An account number, IBAN or routing number identifier holds a financial account number.
+    fixtures:
+      positive:
+        - code: 'iban = account.iban'
+          outcome: {concept: pd:FinancialAccountNumber}
+      negative:
+        - code: 'balance = account.balance'
 
-  - id: pd:Username
-    category: credentials
-    name_words: [username]
-    patterns:
-      - "\\b(username|user[_-]?name|login|login[_-]?id|userid|user[_-]?id)\\b"
+  - id: pii-signals/username
+    languages: [any]
+    match:
+      any:
+        - '\b(username|user[_-]?name|login|login[_-]?id|userid|user[_-]?id)\b'
+      flags: i
+    outcome: {concept: pd:Username, category: credentials, name_words: [username]}
+    reason: A username, login or user id identifier holds the name a person signs in with.
+    fixtures:
+      positive:
+        - code: 'username = request.form[''username'']'
+          outcome: {concept: pd:Username}
+      negative:
+        - code: 'display_color = prefs.color'
 
-  - id: pd:EmailAddress
-    category: credentials
-    name_words: [email]
-    patterns:
-      - "\\b(email|email[_-]?address)\\b"
-      # A bare `mail` is an address unless it is used as a constant, a call, or an object
-      # whose member is not an address list (`Mail::Field`, `mail.subject`, `mail(`).
-      - "\\bmail\\b(?!\\s*(?:::|\\(|\\.(?!(?:to|from|cc|bcc|reply_to|sender|recipients)\\b)))"
+  - id: pii-signals/email-address
+    languages: [any]
+    match:
+      any:
+        - '\b(email|email[_-]?address)\b'
+        - '\bmail\b(?!\s*(?:::|\(|\.(?!(?:to|from|cc|bcc|reply_to|sender|recipients)\b)))'
+      flags: i
+    outcome: {concept: pd:EmailAddress, category: credentials, name_words: [email]}
+    reason: An email identifier holds a person's email address; a bare mail counts unless it is used as a constant, a call or a non-address member.
+    fixtures:
+      positive:
+        - code: 'user.email = form.email.data'
+          outcome: {concept: pd:EmailAddress}
+        - code: 'mail = params[:mail]'
+          outcome: {concept: pd:EmailAddress}
+      negative:
+        - code: 'field = Mail::Field.new(header)'
 
-  - id: pd:Password
-    category: credentials
-    name_words: [password]
-    patterns:
-      - "\\b(password|passwd|pass|pwd|passphrase|secret)\\b"
+  - id: pii-signals/password
+    languages: [any]
+    match:
+      any:
+        - '\b(password|passwd|pass|pwd|passphrase|secret)\b'
+      flags: i
+    outcome: {concept: pd:Password, category: credentials, name_words: [password]}
+    reason: A password, passphrase or secret identifier holds a credential a person signs in with.
+    fixtures:
+      positive:
+        - code: 'password = form.password.data'
+          outcome: {concept: pd:Password}
+      negative:
+        - code: 'passenger = form.passenger.data'
+

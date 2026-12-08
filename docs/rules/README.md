@@ -143,13 +143,32 @@ repo of that project. Delete it, or write the general rule that the code is an e
 These are parsers, not decisions. They need what a rule cannot give: every match of a regex on a
 file, or the groups of one syntax. Listed in the DATAP-1004 step 3 pull request.
 
+- `flow-controls` (5 rules) and `flow-authentication` (6 rules). Step 1.
+- Step 2a, signal packs. Each pack's old loader is gone; call sites read the pack through
+  `getRuleEngine()`. The kinds are in `src/rules/kinds-signals.ts`.
+
+| Pack | Kind | Rules | Notes |
+| --- | --- | ---: | --- |
+| `data-action` | `data_action` | 69 | Outcome `action`, `qualifier`, `require_pii_cooccurrence`, `assert_relay_with_corroboration`. The kill-switch is `settings.enabled`. The old rule id `da-<name>` is now `data-action/<name>`. |
+| `pii-signals` | `pii_signal` | 16 | The type's CURIE stays as data in `outcome.concept`. The rule id is `pii-signals/<name>`. |
+| `non-pii-signals` | `non_pii_signal` | 8 | Nothing in the scanner reads this pack yet. |
+| `actor-signals` | `actor_signal` | 11 | Absorbs `actor.patterns.yaml`. File path rules are tested on paths. A rule with an `actor` emits a finding; the others are file filters. |
+| `property-signals` | `property_signal` | 10 | The named regexes of `property.patterns.yaml`. The inference rules there name them by `outcome.signal`. |
+| `third-party-http-clients` | `http_client_call` | 2 | The `http_clients` of `third-party.patterns.yaml`; read by the TypeScript detector. |
+
+## Stays as data (not match rules)
+
+| File | Why |
+| --- | --- |
+| `third-party.patterns.yaml` (services, `url_routes`, `url_path_routes`, `llm_model_prefixes`, `google_api_services`, `platform_hosts`) | Host, package and URL lookup tables. A route rule tests two inputs (URL path and the calling code's names), which a rule on one string cannot express. |
+| `property.patterns.yaml` (`cloud_provider_env`, `known_database_names`, `enhance`, lookup maps, `inference_rules`) | Mapping tables and a small condition language over finding properties. Its regexes moved to `property-signals`. |
+| `provider-topology.rules.yaml` | Provider policy: confidence floors, name lists and managed-resource tables. No regex. |
+| `terraform.patterns.yaml` | Block grammar and reference extraction (capture groups and templates), and the resource type to subtype lookup (about 100 prefix rows, merged with generated hints). A parser and a lookup table, not match rules. |
+
 ## Not migrated yet (files in `patterns/`)
 
 | Pack | Shape today | Fit |
 | --- | --- | --- |
-| `data-action.rules.yaml` | `data_action_rules[]` with `patterns`, `languages`, `action` | Direct: `outcome {action, qualifier, ...}`; add fixtures |
-| `pii-signals.rules.yaml`, `non-pii-signals.rules.yaml` | `*_rules[]` with `patterns` (case-insensitive), `category`, `labels` | Direct: `flags: i`, outcome per kind |
 | `<language>.patterns.yaml` (typescript, python, go, jvm, php, csharp, cpp, ruby) | Sections (`routes`, `db_clients`, `auth`, `external_apis`, ...) with different shapes per language | Needs one kind per section; the largest piece of work |
-| `third-party.patterns.yaml`, `actor.patterns.yaml`, `property.patterns.yaml` | Named regexes, host and package tables, inference rules | Tables stay data; the regex rules move |
-| `provider-topology.rules.yaml`, `terraform.patterns.yaml`, `stride.rules.yaml` | Topology policy and lookup tables | Mostly tables, not match rules; keep as data, add a kind only for real match rules |
+| `stride.rules.yaml` | Mapping tables | Data, not rules |
 | `component-taxonomy.yaml`, `personal-data-taxonomy.yaml`, `concept-profiles.yaml`, `classifier/*` | Vocabulary and mapping tables | Data, not rules; out of scope |

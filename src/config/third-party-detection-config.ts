@@ -12,6 +12,7 @@ import {
   type PatternId,
   PATTERN_IDS,
 } from "../core/types/detection";
+import { getRuleEngine } from "../rules";
 
 export interface ThirdPartyHttpClientConfig {
   clientId: string;
@@ -66,14 +67,6 @@ export interface ThirdPartyDetectionConfig {
   platformHosts: Array<{ pattern: RegExp; platform: string; name: string }>;
 }
 
-interface RawHttpClient {
-  clientId: string;
-  patternId: string;
-  regexes?: string[];
-  confidence?: number;
-  max_distinct_hosts_per_file?: number;
-}
-
 interface RawService {
   serviceName: string;
   patternId: string;
@@ -88,7 +81,6 @@ interface RawUrlRoute {
 }
 
 interface RawConfig {
-  http_clients?: RawHttpClient[];
   services?: RawService[];
   url_routes?: RawUrlRoute[];
   url_path_routes?: Array<{ path?: string; hint?: string; serviceName: string; subType?: string }>;
@@ -116,11 +108,6 @@ function compileRegex(pattern: string): RegExp {
     const msg = err instanceof Error ? err.message : String(err);
     throw new Error(`third-party-detection regex '${pattern}' invalid: ${msg}`);
   }
-}
-
-function compileRegexList(patterns: string[] | undefined): RegExp[] {
-  if (!patterns || patterns.length === 0) return [];
-  return patterns.map((p) => compileRegex(p));
 }
 
 function validatePatternId(rawValue: unknown, context: string): PatternId {
@@ -158,24 +145,18 @@ export function loadThirdPartyDetectionConfig(): ThirdPartyDetectionConfig {
     );
   }
 
-  const httpClients: ThirdPartyHttpClientConfig[] = [];
-  if (Array.isArray(parsed.http_clients)) {
-    for (const hc of parsed.http_clients) {
-      const patternId = validatePatternId(
-        hc.patternId,
-        `third-party-detection.http_clients['${hc.clientId}']`,
-      );
-      httpClients.push({
-        clientId: hc.clientId,
-        patternId,
-        callRegexes: compileRegexList(hc.regexes),
-        confidence: hc.confidence ?? DEFAULT_CONFIDENCE,
-        ...(typeof hc.max_distinct_hosts_per_file === "number"
-          ? { maximumDistinctHostsPerFile: hc.max_distinct_hosts_per_file }
-          : {}),
-      });
-    }
-  }
+  // The HTTP client rules are the third-party-http-clients rule pack.
+  const httpClients: ThirdPartyHttpClientConfig[] = getRuleEngine()
+    .pack("third-party-http-clients", "http_client_call")
+    .rules.map((rule) => ({
+      clientId: rule.outcome.client_id,
+      patternId: rule.outcome.pattern_id,
+      callRegexes: [...rule.regexes],
+      confidence: rule.outcome.confidence,
+      ...(rule.outcome.max_distinct_hosts_per_file !== undefined
+        ? { maximumDistinctHostsPerFile: rule.outcome.max_distinct_hosts_per_file }
+        : {}),
+    }));
 
   const services: ThirdPartyServiceConfig[] = [];
   if (Array.isArray(parsed.services)) {

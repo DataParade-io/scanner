@@ -273,11 +273,11 @@ const redisConfig = config.redis;
 `DetectedComponent` entries with `type: "actor"` alongside assets and third
 parties.
 
-Actor detection is configured in a shared YAML file:
+Actor detection is configured in a rule pack:
 
--- `cli/patterns/actor.patterns.yaml` – defines regexes and rules for emitting
-  `web_actor` and `service_actor` findings, and attaches basic properties such
-  as `actorType`, `roleNames`, and `sourceContext`.
+- `patterns/actor-signals.rules.yaml` – rules for emitting `web_actor` and
+  `service_actor` findings, with basic properties such as `actorType`,
+  `roleNames`, and `sourceContext`. Each rule has fixtures.
 
 The classifier maps these pattern IDs to actors via `classifier/components.classifier.yaml`:
 
@@ -286,7 +286,7 @@ The classifier maps these pattern IDs to actors via `classifier/components.class
 
 ### Signals used by the TS/JS analyzer
 
-The TypeScript/JavaScript analyzer loads `actor.patterns.yaml` through
+The TypeScript/JavaScript analyzer reads the `actor-signals` pack through
 `cli/src/config/actor-detection-config.ts` and applies rules in
 `cli/src/analyzers/typescript/actor-detection.ts`. Current heuristics include:
 
@@ -310,7 +310,7 @@ The TypeScript/JavaScript analyzer loads `actor.patterns.yaml` through
     - `properties.sourceContext = "backend_role_check"`.
 
 Other language analyzers can reuse the same `web_actor` / `service_actor`
-pattern IDs by loading `actor.patterns.yaml` and emitting compatible
+pattern IDs by reading the `actor-signals` pack and emitting compatible
 `RawFinding`s; the classifier does not need to change for each language.
 
 ---

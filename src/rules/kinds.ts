@@ -6,6 +6,8 @@
  */
 import { z } from "zod";
 
+import { signalKinds } from "./kinds-signals";
+
 /** Flow control evidence (patterns/flow-controls.rules.yaml). */
 const flowControl = {
   settings: z.strictObject({
@@ -129,6 +131,8 @@ export const ruleKinds = {
   data_category: dataCategory,
   subtype_preference: subtypePreference,
   interaction_channel: interactionChannel,
+  // Step 2a: signal packs (kinds-signals.ts).
+  ...signalKinds,
 } as const;
 
 export type RuleKind = keyof typeof ruleKinds;
