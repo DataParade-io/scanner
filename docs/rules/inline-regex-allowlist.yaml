@@ -1,0 +1,379 @@
+# Inline regexes allowed in src/ (DATAP-1004).
+#
+# Scanner heuristics go in rule packs (patterns/*.rules.yaml) with fixtures. A file may keep
+# regexes in TypeScript only when it is listed here with the exact count and a reason:
+#   parser        reads syntax (tokens, declarations, blocks); it extracts, it does not decide
+#   utility       text handling with no meaning about code (escaping, normalizing, splitting)
+#   rule-engine   the rule engine itself
+#   eval-tooling  benchmark and evaluation code that a scan does not run
+#   not-migrated  a heuristic that must still move to a pack (the goal is none)
+# Give parser and utility entries a note that says what the regexes read.
+# tests/unit/rules/inline-regex-guard.spec.ts checks this file. Counts: pnpm run rules:regex-report
+
+files:
+  src/analyze/code-navigator.ts:
+    count: 4
+    reason: not-migrated
+  src/analyze/column-catalog.ts:
+    count: 85
+    reason: not-migrated
+  src/analyze/concept-profile.ts:
+    count: 1
+    reason: not-migrated
+  src/analyze/engine/analyzed-file.ts:
+    count: 29
+    reason: not-migrated
+  src/analyze/json-record-keys.ts:
+    count: 2
+    reason: not-migrated
+  src/analyze/occurrence-declaration.ts:
+    count: 1
+    reason: not-migrated
+  src/analyze/occurrence-fields.ts:
+    count: 4
+    reason: not-migrated
+  src/analyze/occurrence-receiver.ts:
+    count: 1
+    reason: not-migrated
+  src/analyzers/cpp/manifest-parsers.ts:
+    count: 10
+    reason: not-migrated
+  src/analyzers/cpp/parser.ts:
+    count: 9
+    reason: not-migrated
+  src/analyzers/csharp/global-usings.ts:
+    count: 1
+    reason: not-migrated
+  src/analyzers/csharp/manifest-parsers.ts:
+    count: 6
+    reason: not-migrated
+  src/analyzers/csharp/parser.ts:
+    count: 12
+    reason: not-migrated
+  src/analyzers/go/manifest-parsers.ts:
+    count: 12
+    reason: not-migrated
+  src/analyzers/go/parser.ts:
+    count: 9
+    reason: not-migrated
+  src/analyzers/jvm/manifest-parsers.ts:
+    count: 21
+    reason: not-migrated
+  src/analyzers/jvm/parser.ts:
+    count: 20
+    reason: not-migrated
+  src/analyzers/php/manifest-parsers.ts:
+    count: 1
+    reason: not-migrated
+  src/analyzers/php/parser.ts:
+    count: 14
+    reason: not-migrated
+  src/analyzers/php/patterns.ts:
+    count: 1
+    reason: not-migrated
+  src/analyzers/python/manifest-parsers.ts:
+    count: 14
+    reason: not-migrated
+  src/analyzers/python/parser.ts:
+    count: 11
+    reason: not-migrated
+  src/analyzers/ruby/manifest-parsers.ts:
+    count: 12
+    reason: not-migrated
+  src/analyzers/ruby/parser.ts:
+    count: 11
+    reason: not-migrated
+  src/analyzers/ruby/patterns.ts:
+    count: 2
+    reason: not-migrated
+  src/analyzers/shared/c-family-calls.ts:
+    count: 2
+    reason: not-migrated
+  src/analyzers/shared/manifest-fs.ts:
+    count: 7
+    reason: not-migrated
+  src/analyzers/shared/manifest-span.ts:
+    count: 2
+    reason: not-migrated
+  src/analyzers/shared/strip-comments-for-language.ts:
+    count: 1
+    reason: not-migrated
+  src/analyzers/terraform/detector.ts:
+    count: 1
+    reason: not-migrated
+  src/analyzers/terraform/parser.ts:
+    count: 5
+    reason: not-migrated
+  src/analyzers/terraform/terraform-detection-config.ts:
+    count: 1
+    reason: not-migrated
+  src/analyzers/terraform/terraform-module-manifest.ts:
+    count: 2
+    reason: not-migrated
+  src/analyzers/terraform/terraform-utility-resource.ts:
+    count: 1
+    reason: not-migrated
+  src/classifier/application-injection.ts:
+    count: 3
+    reason: not-migrated
+  src/classifier/component-factory.ts:
+    count: 11
+    reason: not-migrated
+  src/classifier/config.ts:
+    count: 1
+    reason: not-migrated
+  src/classifier/enhance.ts:
+    count: 3
+    reason: not-migrated
+  src/classifier/external-url-third-party.ts:
+    count: 15
+    reason: not-migrated
+  src/classifier/main-application-selection.ts:
+    count: 2
+    reason: not-migrated
+  src/classifier/merge-shared-vendors-across-sections.ts:
+    count: 2
+    reason: not-migrated
+  src/classifier/naming.ts:
+    count: 5
+    reason: not-migrated
+  src/classifier/postprocessing.ts:
+    count: 4
+    reason: not-migrated
+  src/classifier/terraform-provider-hub.ts:
+    count: 1
+    reason: not-migrated
+  src/config/third-party-detection-config.ts:
+    count: 9
+    reason: not-migrated
+  src/core/pipeline/build-scan-personal-data-layers.ts:
+    count: 1
+    reason: not-migrated
+  src/core/pipeline/infer-data-flow-protocol.ts:
+    count: 1
+    reason: not-migrated
+  src/core/pipeline/stable-component-ids.ts:
+    count: 2
+    reason: not-migrated
+  src/core/pipeline/stable-entity-ids.ts:
+    count: 5
+    reason: not-migrated
+  src/core/pipeline/structural-scan.ts:
+    count: 6
+    reason: not-migrated
+  src/core/pipeline/terraform-flow-utils.ts:
+    count: 2
+    reason: not-migrated
+  src/core/pipeline/terraform-minimal-services.ts:
+    count: 4
+    reason: not-migrated
+  src/core/sectioning/discover-service-sections.ts:
+    count: 15
+    reason: not-migrated
+  src/core/sectioning/section-runtime.ts:
+    count: 9
+    reason: not-migrated
+  src/core/terraform/component-predicates.ts:
+    count: 1
+    reason: not-migrated
+  src/data-actions/derive-from-patterns.ts:
+    count: 2
+    reason: not-migrated
+  src/data-actions/derive-from-subtypes.ts:
+    count: 2
+    reason: not-migrated
+  src/data-actions/taxonomy.ts:
+    count: 2
+    reason: not-migrated
+  src/data-flow/auth-middleware-target.ts:
+    count: 3
+    reason: not-migrated
+  src/data-flow/cross-section-route-calls.ts:
+    count: 9
+    reason: not-migrated
+  src/data-flow/detect.ts:
+    count: 2
+    reason: not-migrated
+  src/data-flow/ensure-actor-flow.ts:
+    count: 2
+    reason: not-migrated
+  src/data-flow/ensure-manifest-declared-flows.ts:
+    count: 2
+    reason: not-migrated
+  src/data-flow/flow-authentication.ts:
+    count: 12
+    reason: not-migrated
+  src/data-flow/flow-controls.ts:
+    count: 17
+    reason: not-migrated
+  src/data-flow/flow-data-categories.ts:
+    count: 3
+    reason: not-migrated
+  src/data-flow/flow-interaction-description.ts:
+    count: 1
+    reason: not-migrated
+  src/data-flow/hub-link-policy.ts:
+    count: 1
+    reason: not-migrated
+  src/data-flow/human-interaction-channels.ts:
+    count: 15
+    reason: not-migrated
+  src/data-flow/import-graph.ts:
+    count: 10
+    reason: not-migrated
+  src/data-flow/internal-fetch.ts:
+    count: 7
+    reason: not-migrated
+  src/data-flow/intra-component-lineage.ts:
+    count: 28
+    reason: not-migrated
+  src/data-flow/removed-field-lists.ts:
+    count: 6
+    reason: not-migrated
+  src/data-flow/source-attribution.ts:
+    count: 3
+    reason: not-migrated
+  src/data-flow/target-matching.ts:
+    count: 2
+    reason: not-migrated
+  src/eval-layers/build-layer-ledger.ts:
+    count: 6
+    reason: not-migrated
+  src/eval-layers/personal-data-inventory.ts:
+    count: 8
+    reason: not-migrated
+  src/eval/canonical/assignment.ts:
+    count: 2
+    reason: not-migrated
+  src/eval/canonical/graph/precision.ts:
+    count: 2
+    reason: not-migrated
+  src/eval/canonical/identity.ts:
+    count: 2
+    reason: not-migrated
+  src/eval/canonical/match.ts:
+    count: 4
+    reason: not-migrated
+  src/eval/canonical/scanner/components.ts:
+    count: 1
+    reason: not-migrated
+  src/eval/canonical/scanner/data-flows.ts:
+    count: 13
+    reason: not-migrated
+  src/eval/canonical/scanner/personal-data.ts:
+    count: 1
+    reason: not-migrated
+  src/eval/path.ts:
+    count: 5
+    reason: not-migrated
+  src/graph/build-dataparade-graph.ts:
+    count: 3
+    reason: not-migrated
+  src/graph/structure-index.ts:
+    count: 1
+    reason: not-migrated
+  src/ingest/eligibility.ts:
+    count: 2
+    reason: not-migrated
+  src/ingest/file-system.ts:
+    count: 2
+    reason: not-migrated
+  src/ingest/gitignore.ts:
+    count: 9
+    reason: not-migrated
+  src/ingest/schema-files.ts:
+    count: 3
+    reason: not-migrated
+  src/ingest/sensitive-paths.ts:
+    count: 1
+    reason: not-migrated
+  src/patterns/detectors/cpp.ts:
+    count: 4
+    reason: not-migrated
+  src/patterns/detectors/csharp.ts:
+    count: 16
+    reason: not-migrated
+  src/patterns/detectors/git-remote-owner.ts:
+    count: 6
+    reason: not-migrated
+  src/patterns/detectors/go.ts:
+    count: 5
+    reason: not-migrated
+  src/patterns/detectors/helpers.ts:
+    count: 4
+    reason: not-migrated
+  src/patterns/detectors/jvm.ts:
+    count: 11
+    reason: not-migrated
+  src/patterns/detectors/php.ts:
+    count: 11
+    reason: not-migrated
+  src/patterns/detectors/python-outbound-http.ts:
+    count: 20
+    reason: not-migrated
+  src/patterns/detectors/python-source.ts:
+    count: 27
+    reason: not-migrated
+  src/patterns/detectors/python.ts:
+    count: 14
+    reason: not-migrated
+  src/patterns/detectors/repo-declared-domains.ts:
+    count: 4
+    reason: not-migrated
+  src/patterns/detectors/ruby.ts:
+    count: 8
+    reason: not-migrated
+  src/patterns/detectors/source-module-index.ts:
+    count: 5
+    reason: not-migrated
+  src/patterns/detectors/typescript-outbound-http.ts:
+    count: 11
+    reason: not-migrated
+  src/patterns/detectors/typescript.ts:
+    count: 4
+    reason: not-migrated
+  src/patterns/engine.ts:
+    count: 3
+    reason: not-migrated
+  src/patterns/frontend-frameworks.ts:
+    count: 1
+    reason: not-migrated
+  src/pii-signals/comment-context.ts:
+    count: 4
+    reason: not-migrated
+  src/pii-signals/match-pii-signals.ts:
+    count: 12
+    reason: not-migrated
+  src/pii-signals/occurrence-group.ts:
+    count: 16
+    reason: not-migrated
+  src/pii-signals/personal-data-taxonomy.ts:
+    count: 1
+    reason: not-migrated
+  src/pii-signals/pii-signal-aliases.ts:
+    count: 19
+    reason: not-migrated
+  src/pii-signals/python-pass-statement.ts:
+    count: 1
+    reason: not-migrated
+  src/pii-signals/signal-token.ts:
+    count: 2
+    reason: not-migrated
+  src/rules/catalog.ts:
+    count: 3
+    reason: rule-engine
+  src/rules/engine.ts:
+    count: 6
+    reason: rule-engine
+  src/rules/kinds-signals.ts:
+    count: 3
+    reason: rule-engine
+  src/rules/kinds.ts:
+    count: 3
+    reason: rule-engine
+  src/rules/schema.ts:
+    count: 3
+    reason: rule-engine
+  src/structure/graphify.ts:
+    count: 2
+    reason: not-migrated
