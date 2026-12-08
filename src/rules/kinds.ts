@@ -7,6 +7,7 @@
 import { z } from "zod";
 
 import { dataflowPiiKinds } from "./kinds-dataflow-pii";
+import { analyzeKinds } from "./kinds-analyze";
 import { signalKinds } from "./kinds-signals";
 import { PATTERN_IDS, type PatternId } from "../core/types/detection";
 
@@ -336,6 +337,7 @@ export const ruleKinds = {
   ...signalKinds,
   // Step 4: dataflow-pii slice (kinds-dataflow-pii.ts).
   ...dataflowPiiKinds,
+  ...analyzeKinds,
 } as const;
 
 export type RuleKind = keyof typeof ruleKinds;

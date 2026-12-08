@@ -11,6 +11,7 @@ import { packForFile } from "./languages";
 import { recordFacts, type RecordFacts } from "./json-record-keys";
 import { schemaFileKind, type SchemaFile } from "../ingest/schema-files";
 import { classEntity } from "../pii-signals/occurrence-group";
+import { contentHas, migrationLine, nameHas, nameValue } from "./column-rules";
 
 /**
  * Catalog of the stored columns a repository declares (KDATAP-33da4c): the closed set of
@@ -99,10 +100,6 @@ export interface ColumnEntry {
 /** A declaration found in one file, before the concept filter and the collapse. */
 export type ColumnCandidate = Omit<ColumnEntry, "locations">;
 
-/** Column types that cannot hold an address; such columns are not catalogued. */
-const NON_TEXT_TYPE =
-  /^(?:int|integer|bigint|biginteger|smallint|tinyint|mediumint|serial|float|double|real|decimal|numeric|number|boolean|bool|bit|date|datetime|datetime2|timestamp|timestamptz|time|increments|bigincrements|uuid|binary|blob|enum|bignumber|hasone|hasmany|belongsto|manytomany|id|boolean(?:field)?|(?:positive|small|big)?(?:integer|auto)field|decimalfield|floatfield|datefield|datetimefield|timefield|durationfield|uuidfield|foreignkey|onetoonefield|manytomanyfield|relation|media|component|dynamiczone|password|uid)$/i;
-
 /** Knex column builder methods; the first argument is the column name. */
 const KNEX_COLUMN_METHODS = new Set([
   "string", "text", "integer", "bigInteger", "boolean", "date", "dateTime", "datetime", "timestamp",
@@ -114,22 +111,14 @@ const KNEX_COLUMN_METHODS = new Set([
 const KNEX_TABLE_CALLS = new Set(["createTable", "createTableIfNotExists", "table", "alterTable", "createTableLike"]);
 
 /** Helper calls taking a table and a column name as their first two string arguments. */
-const COLUMN_HELPER = /(?:column|totype)/i;
-const DESTRUCTIVE_HELPER = /^(?:drop|remove|delete|rename)/i;
 const SQL_IDENTIFIER = /^[A-Za-z_][A-Za-z0-9_]*$/;
-
-/** Drizzle column builders that hold text. */
-const DRIZZLE_TEXT = /^(?:text|varchar|char|citext)$/;
-
-/** ORM field class names that point at another model rather than store a value. */
-const DJANGO_RELATION = /^(?:ForeignKey|OneToOneField|ManyToManyField|GenericForeignKey)$/;
 
 function isNonText(type: string | undefined): boolean {
   if (type === undefined) return false;
   // A nullable union (`number | null`) is its non-null member.
   const members = type.split("|").map((t) => t.trim()).filter((t) => t && !/^(?:null|undefined)$/.test(t));
   const single = members.length === 1 ? members[0] : type;
-  return NON_TEXT_TYPE.test(single.replace(/^.*\./, "").trim());
+  return nameHas(single.replace(/^.*\./, "").trim(), "non_text_type");
 }
 
 /** Column candidates declared in one analyzed file, for any concept. */
@@ -162,14 +151,11 @@ function wordsOf(name: string): string[] {
 function configuredTable(name: string | undefined): ConfiguredTable | undefined {
   if (!name) return undefined;
   const words = wordsOf(name);
-  if (words.some((word) => /^(?:env|environ|environment|getenv)$/.test(word))) return "env";
-  if (words.some((word) => /^settings?$/.test(word))) return "settings";
-  if (words.some((word) => /^(?:config|conf|configuration)$/.test(word))) return "config";
+  if (words.some((word) => nameHas(word, "env_word"))) return "env";
+  if (words.some((word) => nameHas(word, "settings_word"))) return "settings";
+  if (words.some((word) => nameHas(word, "config_word"))) return "config";
   return undefined;
 }
-
-/** Functions that read a setting by a literal key: `getSetting('k')`, `os.getenv('X')`. */
-const SETTING_READER = /^(?:get_?(?:setting|config|conf|env|environment)s?|getenv)$/i;
 
 /**
  * Whether a source token (a column name, a settings key) is an occurrence of the concept.
@@ -225,16 +211,12 @@ export function isConfiguredAddressKey(key: string, concept: string, filePath: s
 
 /** A settings module (`settings.py`, `settings/base.py`) whose module variables are settings. */
 function isPythonSettingsModule(filePath: string): boolean {
-  return /(?:^|\/)settings(?:\/[^/]+)?\.py$/.test(filePath) || /(?:^|\/)settings\.py$/.test(filePath);
+  return nameHas(filePath, "python_settings_module");
 }
 
-/** A config or default-settings source file, whose object keys are configured values. */
-/** Build, test and lint tool configs (`jest.config.js`): they configure tooling, not the app's addresses. */
-const TOOL_CONFIG = /(?:^|\/)(?:jest|vitest|vite|webpack|rollup|babel|eslint|prettier|tailwind|postcss|tsup|karma|playwright|cypress|commitlint|lint-staged|stylelint)\.config\./i;
-
 function isConfigFile(filePath: string): boolean {
-  if (TOOL_CONFIG.test(filePath)) return false;
-  return /(?:^|\/)(?:config|settings|default[-_.]?settings|defaults?)(?:\.[\w-]+)*\.(?:js|ts|mjs|cjs)$/i.test(filePath) || /\.config\.(?:js|ts|mjs|cjs)$/i.test(filePath);
+  if (nameHas(filePath, "tool_config_file")) return false;
+  return nameHas(filePath, "app_config_file");
 }
 
 /** Literal-key reads, env and settings member reads, settings-module variables, config keys. */
@@ -249,7 +231,7 @@ function configuredCandidates(file: AnalyzedFile, filePath: string): ColumnCandi
   }
   for (const call of file.invocations()) {
     const key = stringArgument(call.arguments[0]);
-    if (key !== undefined && SETTING_READER.test(call.callee)) add(configuredTable(call.callee) ?? "settings", key, call.line);
+    if (key !== undefined && nameHas(call.callee, "setting_reader")) add(configuredTable(call.callee) ?? "settings", key, call.line);
   }
   if (isPythonSettingsModule(filePath)) {
     for (const variable of file.moduleVariables()) add("settings", variable.name, variable.line);
@@ -265,7 +247,7 @@ function configuredCandidates(file: AnalyzedFile, filePath: string): ColumnCandi
  * with a `defaultValue` or a `type`. Returns nothing for other JSON.
  */
 export function defaultSettingsCandidates(file: FileInfo): ColumnCandidate[] {
-  if (!/default[-_.]?settings[^/]*\.json$/i.test(file.path)) return [];
+  if (!nameHas(file.path, "default_settings_json")) return [];
   let parsed: unknown;
   try {
     parsed = JSON.parse(file.content);
@@ -290,24 +272,24 @@ function ormFieldCandidates(field: FieldDeclaration, filePath: string): ColumnCa
   const where = { file: filePath, line: field.line, evidence: "orm-field" as const };
   const init = field.initializer;
   // Pydantic `Field(...)` on a `BaseModel` is a message schema, not storage.
-  if (init?.callee === "Field" || field.ownerBases.some((base) => /(?:^|\.)BaseModel$/.test(base))) return [];
+  if (init?.callee === "Field" || field.ownerBases.some((base) => nameHas(base, "pydantic_base"))) return [];
   // SQLAlchemy: `email: Mapped[str] = mapped_column(String)`, `phone = Column("phone_no", String)`.
-  if (init && /^(?:mapped_column|Column)$/.test(init.callee) && field.owner && field.ownerBases.length > 0) {
+  if (init && nameHas(init.callee, "sqlalchemy_column_call") && field.owner && field.ownerBases.length > 0) {
     const mapped = /^Mapped\[(.*)\]$/.exec(field.typeAnnotation ?? "")?.[1];
-    if (mapped !== undefined && (isNonText(mapped.replace(/Optional\[(.*)\]/, "$1")) || !/\bstr\b/.test(mapped))) return [];
+    if (mapped !== undefined && (isNonText(mapped.replace(/Optional\[(.*)\]/, "$1")) || !nameHas(mapped, "python_str_type"))) return [];
     const named = init.strings[0];
     const column = named && SQL_IDENTIFIER.test(named) ? named : field.name;
     return [{ table: field.owner, model: field.owner, column, ...(mapped ? { type: mapped } : {}), ...where }];
   }
-  if (init && /Field$/.test(init.callee) && !DJANGO_RELATION.test(init.callee)) {
+  if (init && nameHas(init.callee, "orm_field_class") && !nameHas(init.callee, "relation_field_class")) {
     // A model's field is `models.X`, or a bare imported field class (`PhoneNumberField`) on a
     // class with a base; `forms.X` and `serializers.X` are not columns.
     const qualified = init.calleeText.includes(".");
-    const isModel = init.calleeText.startsWith("models.") || field.ownerBases.some((base) => /Model$/.test(base)) || (!qualified && field.ownerBases.some((base) => !/(?:Form|Serializer|Filter|Schema|Input|ObjectType|Mutation)$/.test(base)));
+    const isModel = init.calleeText.startsWith("models.") || field.ownerBases.some((base) => nameHas(base, "model_base")) || (!qualified && field.ownerBases.some((base) => !nameHas(base, "non_model_base")));
     if (!isModel || isNonText(init.callee)) return [];
     return [{ ...(field.owner ? { table: field.owner, model: field.owner } : {}), column: field.name, type: init.callee, ...where }];
   }
-  const column = field.decorators.find((decorator) => /^(?:Column|PrimaryColumn)$/.test(decorator.name));
+  const column = field.decorators.find((decorator) => nameHas(decorator.name, "typeorm_column_decorator"));
   if (!column) return [];
   const type = column.options["type"] ?? column.strings[0] ?? field.typeAnnotation;
   if (isNonText(type)) return [];
@@ -344,9 +326,9 @@ function keyCandidates(key: KeyDeclaration, filePath: string): ColumnCandidate[]
     return [{ ...(table ? { table } : {}), ...(model ? { model } : {}), type, evidence: "orm-field", ...base }];
   }
   // Drizzle: `pgTable('users', { email: text('email').unique() })`, the call's first string is the column.
-  if (container && key.path.length === 0 && /^(?:pg|sqlite|mysql)Table$/.test(container.callee) && container.position === 1) {
+  if (container && key.path.length === 0 && nameHas(container.callee, "drizzle_table_call") && container.position === 1) {
     const type = key.value.callRoot?.method;
-    if (!type || !DRIZZLE_TEXT.test(type) || key.value.callRoot?.receiver) return [];
+    if (!type || !nameHas(type, "drizzle_text_type") || key.value.callRoot?.receiver) return [];
     const column = /^[A-Za-z_]+\(\s*["'`]([A-Za-z0-9_]+)["'`]/.exec(key.value.text)?.[1] ?? key.name;
     const table = container.strings[0] ?? container.assignedTo;
     return [{ ...(table ? { table } : {}), ...(container.assignedTo ? { model: container.assignedTo } : {}), type, evidence: "orm-field", ...base, column }];
@@ -379,22 +361,16 @@ function keyCandidates(key: KeyDeclaration, filePath: string): ColumnCandidate[]
   return [];
 }
 
-/** A record's row timestamps: `created_at`, `updatedAt`, `inserted_at`. */
-const ROW_TIMESTAMP = /^(?:created|updated|inserted)(?:_at|At)$/;
-
 /** Members of TypeScript record types: named object types with an `id` and a row timestamp. */
-/** Generated API client types (`*.generated.ts`, `generated/types.gen.ts`) describe a server's API, not storage. */
-const GENERATED_FILE = /(?:^|\/)(?:__generated__|generated)\/|\.(?:generated|gen)\.[cm]?[jt]sx?$/;
-
 function recordTypeCandidates(file: AnalyzedFile, filePath: string): ColumnCandidate[] {
   const out: ColumnCandidate[] = [];
-  if (GENERATED_FILE.test(filePath)) return out;
+  if (nameHas(filePath, "generated_file")) return out;
   for (const record of file.recordTypes()) {
     const names = new Set(record.members.map((member) => member.name));
-    if (!names.has("id") || ![...names].some((name) => ROW_TIMESTAMP.test(name))) continue;
+    if (!names.has("id") || ![...names].some((name) => nameHas(name, "row_timestamp_member"))) continue;
     for (const member of record.members) {
       // Timestamps typed as strings (`email_confirmed_at`) hold no address.
-      if (member.name === "id" || /(?:_at|At)$/.test(member.name) || isNonText(member.type)) continue;
+      if (member.name === "id" || nameHas(member.name, "timestamp_suffix") || isNonText(member.type)) continue;
       out.push({ table: record.name, model: record.name, column: member.name, ...(member.type ? { type: member.type } : {}), file: filePath, line: member.line, evidence: "record-type" });
     }
   }
@@ -402,9 +378,6 @@ function recordTypeCandidates(file: AnalyzedFile, filePath: string): ColumnCandi
 }
 
 // ---- storage schema files (KDATAP-fded10) -------------------------------------------
-
-/** Prisma scalar types that cannot hold an address; only `String` fields are columns here. */
-const PRISMA_TEXT = /^String\??$/;
 
 /** `model X { ... }` blocks of a Prisma schema: `String` fields, with `@map` and `@@map` names. */
 export function prismaCandidates(file: SchemaFile): ColumnCandidate[] {
@@ -436,7 +409,7 @@ export function prismaCandidates(file: SchemaFile): ColumnCandidate[] {
       return;
     }
     const field = /^([A-Za-z_][A-Za-z0-9_]*)\s+([A-Za-z_][A-Za-z0-9_]*\??(?:\[\])?)(.*)$/.exec(line);
-    if (!field || !PRISMA_TEXT.test(field[2]) || field[3].includes("@relation")) return;
+    if (!field || !nameHas(field[2], "prisma_string_type") || field[3].includes("@relation")) return;
     const column = /@map\(\s*(?:name\s*:\s*)?["']([^"']+)["']/.exec(field[3])?.[1] ?? field[1];
     fields.push({ name: field[1], column, line: index + 1 });
   });
@@ -541,8 +514,8 @@ export function jpaCandidates(file: FileInfo): ColumnCandidate[] {
   );
 }
 
-/** Struct tag keys of Go ORMs and SQL mappers. */
-const GO_ORM_TAG = /\b(?:gorm|xorm|db|bun|sql|pg)\s*:\s*"([^"]*)"/g;
+/** The `key:"body"` pairs of a Go struct tag; which keys an ORM reads is in patterns/column-catalog.rules.yaml. */
+const TAG_PAIR = /\b([A-Za-z_]\w*)\s*:\s*"([^"]*)"/g;
 
 function snakeCase(name: string): string {
   return name.replace(/([a-z0-9])([A-Z])/g, "$1_$2").replace(/([A-Z])([A-Z][a-z])/g, "$1_$2").toLowerCase();
@@ -550,19 +523,20 @@ function snakeCase(name: string): string {
 
 /** The column a Go struct tag names: `gorm:"column:x"`, `db:"x"`, `bun:"x"`, `xorm:"'x'"`; else the field in snake case. */
 function goTagColumn(tag: string, field: string): string | undefined {
-  for (const [, body] of tag.matchAll(GO_ORM_TAG)) {
+  for (const [, key, body] of tag.matchAll(TAG_PAIR)) {
+    if (!nameHas(key, "go_orm_tag_key")) continue;
     if (body === "-" || body.startsWith("-;")) return undefined;
     const explicit = /(?:^|;)\s*column:([A-Za-z0-9_]+)/.exec(body)?.[1] ?? /'([A-Za-z0-9_]+)'/.exec(body)?.[1];
     if (explicit) return explicit;
     const first = body.split(",")[0];
-    if (/^[a-z][a-z0-9_]*$/.test(first) && !/^(?:pk|notnull|not|null|unique|index|autoincr|default|type|size)$/.test(first)) return first;
+    if (/^[a-z][a-z0-9_]*$/.test(first) && !nameHas(first, "go_orm_tag_keyword")) return first;
   }
   return snakeCase(field);
 }
 
 /** Go structs mapped by an ORM or SQL mapper tag: string fields, one column each. */
 export function goStructCandidates(file: FileInfo): ColumnCandidate[] {
-  if (!/`[^`]*\b(?:gorm|xorm|db|bun|sql|pg)\s*:"/.test(file.content)) return [];
+  if (!contentHas(file.content, "go_orm_struct_source")) return [];
   return (
     withParseTree("go", file.content, (root) => {
       const out: ColumnCandidate[] = [];
@@ -571,17 +545,15 @@ export function goStructCandidates(file: FileInfo): ColumnCandidate[] {
         const struct = spec?.childForFieldName("type");
         if (!model || struct?.type !== "struct_type") continue;
         const fields = struct.namedChildren.find((c) => c?.type === "field_declaration_list")?.namedChildren ?? [];
-        if (!fields.some((f) => f?.childForFieldName("tag") && GO_ORM_TAG.test(f.childForFieldName("tag")?.text ?? ""))) continue;
+        if (!fields.some((f) => f?.childForFieldName("tag") && nameHas(f.childForFieldName("tag")?.text ?? "", "go_orm_tag"))) continue;
         for (const field of fields) {
-          GO_ORM_TAG.lastIndex = 0;
           const name = field?.childForFieldName("name");
           const type = field?.childForFieldName("type")?.text.replace(/^\*/, "");
-          if (!field || !name || !type || !/^(?:string|sql\.NullString|null\.String)$/.test(type)) continue;
+          if (!field || !name || !type || !nameHas(type, "go_string_type")) continue;
           const column = goTagColumn(field.childForFieldName("tag")?.text ?? "", name.text);
           if (!column) continue;
           out.push({ table: model, model, column, type, file: file.path, line: name.startPosition.row + 1, evidence: "orm-field" });
         }
-        GO_ORM_TAG.lastIndex = 0;
       }
       return out;
     }) ?? []
@@ -607,7 +579,7 @@ function copyWriteCandidates(file: AnalyzedFile, filePath: string): ColumnCandid
   const out: ColumnCandidate[] = [];
   for (const call of file.invocations()) {
     for (const argument of call.arguments) {
-      if (!argument.keyword || !SQL_IDENTIFIER.test(argument.keyword) || GENERIC_KEYWORD.test(argument.keyword)) continue;
+      if (!argument.keyword || !SQL_IDENTIFIER.test(argument.keyword) || nameHas(argument.keyword, "generic_keyword")) continue;
       out.push({
         ...((call.receiverClass ?? call.receiverConstant ?? call.receiverAssociation)
           ? { model: call.receiverClass ?? call.receiverConstant ?? call.receiverAssociation }
@@ -619,9 +591,6 @@ function copyWriteCandidates(file: AnalyzedFile, filePath: string): ColumnCandid
   }
   return out;
 }
-
-/** Keywords too generic to name one column (`value: email`, `to: phone`). */
-const GENERIC_KEYWORD = /^(?:value|values|data|name|key|id|to|from|text|body|content|params|attributes|options|args|input|payload|message|target|recipient|recipients|address|identifier|uid|user|contact|query|search|term|filter|where|q)$/i;
 
 /** The value a copy write stores names the concept: its last identifier (`contact.phone_number`, `phone`). */
 function writesConceptValue(value: string, concept: string, _filePath: string): boolean {
@@ -635,7 +604,7 @@ function writesConceptValue(value: string, concept: string, _filePath: string): 
   while (segments.length > 1 && VALUE_TRANSFORMS.has(segments[segments.length - 1])) segments.pop();
   const name = segments[segments.length - 1] ?? "";
   // A constant names a kind, not a value (`CustomerEvents.EMAIL_CHANGE_REQUEST`).
-  if (NOT_A_VALUE_NAME.test(name) || name === name.toUpperCase()) return false;
+  if (nameHas(name, "not_a_value_name") || name === name.toUpperCase()) return false;
   // The concept's own head word names it (`sender_email`, `phone_identity`); the detection
   // matcher's looser tokens (`mail`, `address`) are not enough to call a column a copy.
   const head = ruleNameWords(concept)[0];
@@ -651,12 +620,6 @@ const VALUE_TRANSFORMS = new Set([
 /** A variable or member chain with optional calls and index reads. */
 const VALUE_CHAIN = /^[@$]{0,2}[A-Za-z_]\w*[?!]?(?:\[[^\]]*\]|\([^()]*\)|(?:\.|&\.|::|->)[A-Za-z_]\w*[?!]?)*$/;
 
-/** Names of something about a value, not the value (`email_count`, `phone_verified_at`). */
-const NOT_A_VALUE_NAME = /(?:^|_)(?:count|at|verified|confirmed|enabled|disabled|type|status|template|subject|body|domains?|token|hash)$/i;
-
-/** Rails and Laravel column types that hold text. */
-const MIGRATION_TEXT = /^(?:string|text|citext|char|varchar|mediumtext|longtext|tinytext)$/i;
-
 /**
  * Rails `create_table :users do |t| t.string :email` and `add_column :users, :email, :string`;
  * Laravel `Schema::create('users', function (Blueprint $table) { $table->string('email') })`
@@ -665,44 +628,32 @@ const MIGRATION_TEXT = /^(?:string|text|citext|char|varchar|mediumtext|longtext|
  */
 export function migrationFileCandidates(file: SchemaFile): ColumnCandidate[] {
   const out: ColumnCandidate[] = [];
-  const name = String.raw`["':]?([A-Za-z_][A-Za-z0-9_]*)["']?`;
-  const openTable =
-    file.kind === "rails"
-      ? new RegExp(String.raw`^\s*create_table\s*\(?\s*${name}`)
-      : new RegExp(String.raw`Schema::(?:create|table)\s*\(\s*${name}`);
-  const column =
-    file.kind === "rails"
-      ? new RegExp(String.raw`^\s*t\.([a-z_]+)\s*\(?\s*${name}`)
-      : new RegExp(String.raw`\$table->([A-Za-z_]+)\s*\(\s*${name}`);
-  const addColumn = file.kind === "rails" ? new RegExp(String.raw`^\s*add_column\s*\(?\s*${name}\s*,\s*${name}\s*,\s*${name}`) : undefined;
+  const source = file.kind === "rails" ? "rails" : "laravel";
   let table: string | undefined;
   file.content.split(/\r?\n/).forEach((line, index) => {
-    const opened = openTable.exec(line);
+    const opened = migrationLine(line, source, "open_table");
     if (opened) {
-      table = opened[1];
+      table = opened.table;
       return;
     }
-    const added = addColumn?.exec(line);
-    if (added && MIGRATION_TEXT.test(added[3])) {
-      out.push({ table: added[1], column: added[2], type: added[3], file: file.path, line: index + 1, evidence: "migration" });
+    const added = source === "rails" ? migrationLine(line, source, "add_column") : undefined;
+    if (added?.type !== undefined && added.table !== undefined && added.column !== undefined && nameHas(added.type, "migration_text_type")) {
+      out.push({ table: added.table, column: added.column, type: added.type, file: file.path, line: index + 1, evidence: "migration" });
       return;
     }
-    const def = table !== undefined ? column.exec(line) : null;
-    if (def && MIGRATION_TEXT.test(def[1])) {
-      out.push({ table, column: def[2], type: def[1], file: file.path, line: index + 1, evidence: "migration" });
+    const def = table !== undefined ? migrationLine(line, source, "column") : undefined;
+    if (def?.type !== undefined && def.column !== undefined && nameHas(def.type, "migration_text_type")) {
+      out.push({ table, column: def.column, type: def.type, file: file.path, line: index + 1, evidence: "migration" });
     }
   });
   return out;
 }
 
-/** Migration scratch tables (`__new_users` in Drizzle sqlite rebuilds, `_prisma_migrations`). */
-const SCRATCH_TABLE = /^_/;
-
 /** Candidates of one storage schema file. */
 export function schemaFileCandidates(file: SchemaFile): ColumnCandidate[] {
   const candidates =
     file.kind === "prisma" ? prismaCandidates(file) : file.kind === "sql" ? sqlCandidates(file) : migrationFileCandidates(file);
-  return candidates.filter((candidate) => !SCRATCH_TABLE.test(candidate.table ?? ""));
+  return candidates.filter((candidate) => !nameHas(candidate.table ?? "", "migration_scratch_table"));
 }
 
 /** Knex column calls inside a table call, and helpers taking a table and a column name. */
@@ -716,7 +667,7 @@ function migrationCandidates(file: AnalyzedFile, filePath: string): ColumnCandid
       const table = call.ancestors?.find((ancestor) => KNEX_TABLE_CALLS.has(ancestor.callee) && ancestor.firstString !== undefined);
       if (!table || isNonText(call.callee === "specificType" ? stringArgument(call.arguments[1]) : call.callee)) continue;
       out.push({ table: table.firstString, column: first, type: call.callee, ...where });
-    } else if (COLUMN_HELPER.test(call.callee) && !DESTRUCTIVE_HELPER.test(call.callee)) {
+    } else if (nameHas(call.callee, "migration_column_helper") && !nameHas(call.callee, "destructive_migration_helper")) {
       const column = stringArgument(call.arguments[1]);
       // Table and column names are identifiers; a label and a dotted path
       // (`CsvColumn("Employee email", "employee.email")`) name a report column, not storage.
@@ -871,7 +822,7 @@ function copyColumns(candidates: readonly ColumnCandidate[], concept: string): C
     // The call's model names the table, else the column name belongs to one table only.
     // A builder, creator or factory named after a model writes that model
     // (ContactInboxWithContactBuilder -> contact_inbox).
-    const entity = write.model ? ownerEntity(write.model.replace(/(?:Builder|Creator|Factory|Form)$/, "")) : undefined;
+    const entity = write.model ? ownerEntity((nameValue(write.model, "model_writer_suffix") ?? write.model)) : undefined;
     const ownsEntity = (o: { entities: Set<string> }): boolean =>
       entity !== undefined && [...o.entities].some((e) => entity === e || entity.startsWith(`${e}_`));
     const tied = owners.filter(ownsEntity);

@@ -13,28 +13,36 @@
 files:
   src/analyze/code-navigator.ts:
     count: 4
-    reason: not-migrated
+    reason: parser
+    note: 'A class or interface keyword scan that lists declared class names, line splitting, and path separator normalization.'
   src/analyze/column-catalog.ts:
-    count: 85
-    reason: not-migrated
+    count: 45
+    reason: parser
+    note: 'Reads syntax: Prisma model and field lines, SQL CREATE TABLE and ALTER TABLE definitions with their parentheses and SQL constraint keywords, Go struct tag pairs and tag options, string-literal arguments, Python Mapped[...] and Optional[...] annotations, identifier validation, and case, quote, comment and line splitting. Which types, names, calls and paths mean what is in patterns/column-catalog.rules.yaml and patterns/migration-calls.rules.yaml.'
   src/analyze/concept-profile.ts:
     count: 1
-    reason: not-migrated
+    reason: utility
+    note: 'Drops punctuation from a type name before it is compared.'
   src/analyze/engine/analyzed-file.ts:
-    count: 29
-    reason: not-migrated
+    count: 22
+    reason: parser
+    note: 'Tree-sitter node type names, string and Ruby symbol literal unquoting, quote, colon and scope-operator stripping, and Optional[...], Promise<...> and union-with-null type syntax. Naming conventions (class suffixes, ActiveRecord bases, class name shape) are in patterns/column-catalog.rules.yaml.'
   src/analyze/json-record-keys.ts:
-    count: 2
-    reason: not-migrated
+    count: 1
+    reason: utility
+    note: 'Drops the module prefix of a type name (models.JSONField) before the rule pack is asked.'
   src/analyze/occurrence-declaration.ts:
     count: 1
-    reason: not-migrated
+    reason: parser
+    note: 'Tests that a site name is identifier-like, not string text.'
   src/analyze/occurrence-fields.ts:
-    count: 4
-    reason: not-migrated
+    count: 3
+    reason: parser
+    note: 'Regex escaping, and two patterns built from a name that read the syntax of a getter definition and of a member read (obj.field, obj.get(field), obj[field]).'
   src/analyze/occurrence-receiver.ts:
     count: 1
-    reason: not-migrated
+    reason: parser
+    note: 'Finds quoted string literals in a source line.'
   src/analyzers/cpp/manifest-parsers.ts:
     count: 10
     reason: not-migrated
