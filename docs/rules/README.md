@@ -186,6 +186,18 @@ Each pack's old loader is gone; call sites read the pack through
 | `property-signals` | `property_signal` | 10 | The named regexes of `property.patterns.yaml`. The inference rules there name them by `outcome.signal`. |
 | `third-party-http-clients` | `http_client_call` | 2 | The `http_clients` of `third-party.patterns.yaml`; read by the TypeScript detector. |
 
+### analyze (step 4)
+
+What a name, a type or a path means to the analysis engine (`src/analyze/`). Callers read the packs
+through `src/analyze/column-rules.ts`, which caches the answers.
+
+| Pack | Kind | What it decides |
+| --- | --- | --- |
+| `column-catalog` | `span_signal` | Which column types cannot hold text, which ORM field classes and bases make a model, which calls read a setting, which suffixes mark a timestamp, a service class or a model writer, and what a path says about a settings module, a tool config, a config file or a generated file |
+| `migration-calls` | `migration_call` | The lines of a Rails or Laravel migration that open a table or declare a column; the table, column and type are captures |
+
+Still in TypeScript: SQL DDL, Prisma schema, Go struct tag and tree-sitter node type parsing.
+
 ## Stays as data (not match rules)
 
 | File | Why |
