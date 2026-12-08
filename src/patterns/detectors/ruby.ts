@@ -268,12 +268,6 @@ export function detectRubyServicesFromConfig(
   if (ctx.language !== "ruby") return [];
 
   const normalizedPath = normalizedPathOf(ctx);
-  if (
-    !pathMatches(normalizedPath, /(?:^|\/)app\/(?:services|models\/concerns)\//)
-  ) {
-    // Individual service rules also have filePathRegex; still allow rule-level gates.
-  }
-
   const lines = sourceOf(ctx).split(/\r?\n/);
   const findings: RawFinding[] = [];
 

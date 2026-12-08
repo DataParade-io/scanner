@@ -186,6 +186,26 @@ Each pack's old loader is gone; call sites read the pack through
 | `property-signals` | `property_signal` | 10 | The named regexes of `property.patterns.yaml`. The inference rules there name them by `outcome.signal`. |
 | `third-party-http-clients` | `http_client_call` | 2 | The `http_clients` of `third-party.patterns.yaml`; read by the TypeScript detector. |
 
+### patterns (step 4)
+
+The language detectors in `src/patterns/` no longer hold heuristics. The question each one asks is a
+signal in one `span_signal` pack, read through `src/patterns/detectors/detector-signals.ts`.
+
+| Pack | Kind | What it decides |
+| --- | --- | --- |
+| `detector-signals` | `span_signal` | Instrumentation packages (they trace a vendor SDK, they do not call it); the env vars that name a site URL; Python calls that read the environment, cast, join URLs or declare a property; the Django `as_view`, DRF router and FastAPI and Flask route lines; the Python authorization header dict; the libraries that mark a Python file as one that sends requests; `fetch(` and the ServiceStack `client.api(new Request())` call in TypeScript; which paths a module index reads |
+
+`TextMatch` now carries `length`, so a caller that needs the matched text reads
+`text.slice(index, index + length)`.
+
+The call-name lists of the section packs (`call_names`) stay data in the packs. `src/rules/call-names.ts`
+is the one place that turns a list into a matcher (escaping, the characters allowed before and after a
+name, PHP's `new \Class`, `Class::` and `->method` forms), so the C/C++, C#, Go, Java/Kotlin and PHP
+detectors hold no regex for it. What is left in `src/patterns/` is parsing (URLs, annotations, route
+templates, git config, the Python tokenizer) and text utilities (line splitting, path separators).
+
+Removed with no pack: a Ruby check for `app/services` paths in `detectRubyServices` whose branch was empty.
+
 ## Stays as data (not match rules)
 
 | File | Why |

@@ -288,56 +288,69 @@ files:
     count: 1
     reason: not-migrated
   src/patterns/detectors/cpp.ts:
-    count: 4
-    reason: not-migrated
+    count: 2
+    reason: utility
+    note: "Splits file content into lines."
   src/patterns/detectors/csharp.ts:
-    count: 16
-    reason: not-migrated
+    count: 14
+    reason: parser
+    note: "Reads attribute text, ASP.NET route templates (Controller suffix, [controller], [action], slashes), the verb token of a ServiceStack attribute and line breaks."
   src/patterns/detectors/git-remote-owner.ts:
     count: 6
-    reason: not-migrated
+    reason: parser
+    note: "Reads .git files and git config: gitdir pointer, [remote origin] section, url lines, scp-style remote URLs; strips a name to letters and digits."
   src/patterns/detectors/go.ts:
-    count: 5
-    reason: not-migrated
+    count: 3
+    reason: utility
+    note: "Splits file content into lines."
   src/patterns/detectors/helpers.ts:
-    count: 4
-    reason: not-migrated
+    count: 2
+    reason: utility
+    note: "Splits file content into lines."
   src/patterns/detectors/jvm.ts:
-    count: 11
-    reason: not-migrated
+    count: 9
+    reason: parser
+    note: "Reads annotation arguments (value, path, method), annotation text, route slashes and line breaks."
   src/patterns/detectors/php.ts:
-    count: 11
-    reason: not-migrated
+    count: 4
+    reason: utility
+    note: "Splits file content into lines."
   src/patterns/detectors/python-outbound-http.ts:
-    count: 20
-    reason: not-migrated
+    count: 14
+    reason: parser
+    note: "Reads URL text (scheme, host, port, path, {placeholders}), type annotation names, an import line and line breaks; trims slashes."
   src/patterns/detectors/python-source.ts:
     count: 27
-    reason: not-migrated
+    reason: parser
+    note: "Python tokenizer and statement reader: string prefixes, identifiers, numbers, def, class, with, return, from/import statements, keywords."
   src/patterns/detectors/python.ts:
-    count: 14
-    reason: not-migrated
-  src/patterns/detectors/repo-declared-domains.ts:
-    count: 4
-    reason: not-migrated
+    count: 7
+    reason: parser
+    note: "Reads the quoted key of a line, the method list of an @api_view decorator, quote characters and line breaks."
   src/patterns/detectors/ruby.ts:
-    count: 8
-    reason: not-migrated
+    count: 7
+    reason: utility
+    note: "Normalizes backslashes in paths and splits file content into lines."
   src/patterns/detectors/source-module-index.ts:
-    count: 5
-    reason: not-migrated
-  src/patterns/detectors/typescript-outbound-http.ts:
-    count: 11
-    reason: not-migrated
-  src/patterns/detectors/typescript.ts:
     count: 4
-    reason: not-migrated
+    reason: utility
+    note: "Normalizes path separators, strips a .js specifier extension and counts the leading dots of a relative module."
+  src/patterns/detectors/typescript-outbound-http.ts:
+    count: 7
+    reason: parser
+    note: "Reads URL text (scheme check, trailing and leading slashes), the {env:NAME} placeholder, a relative import statement and line breaks."
+  src/patterns/detectors/typescript.ts:
+    count: 2
+    reason: utility
+    note: "Splits file content into lines and normalizes backslashes in paths."
   src/patterns/engine.ts:
-    count: 3
-    reason: not-migrated
+    count: 2
+    reason: utility
+    note: "Splits file content into lines."
   src/patterns/frontend-frameworks.ts:
     count: 1
-    reason: not-migrated
+    reason: utility
+    note: "Splits a framework name into words."
   src/pii-signals/comment-context.ts:
     count: 4
     reason: not-migrated
@@ -359,6 +372,10 @@ files:
   src/pii-signals/signal-token.ts:
     count: 2
     reason: not-migrated
+  src/rules/call-names.ts:
+    count: 9
+    reason: rule-engine
+    note: "Turns the call_names lists of the section packs into matchers (escaping, alternation, PHP call-name syntax). The lists stay in the packs."
   src/rules/catalog.ts:
     count: 3
     reason: rule-engine

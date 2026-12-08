@@ -1,4 +1,5 @@
 import type { ImportLike, PatternContext } from "../engine";
+import { detectorSignals } from "./detector-signals";
 import type { UnifiedPatternConfig } from "../config";
 import {
   defaultServiceNameFromLiteralPublicUrl,
@@ -329,8 +330,8 @@ export function detectPythonRoutesFromConfig(
         if (!match) continue;
 
         const routePath = match[2] ?? match[1];
-        const isClassBasedView = /\.as_view\s*\(/.test(text);
-        const isDrfRouterPath = /router\./.test(text);
+        const isClassBasedView = detectorSignals().has(text, "py_django_as_view");
+        const isDrfRouterPath = detectorSignals().has(text, "py_drf_router_call");
 
         findings.push({
           pattern: fw.patternId,
@@ -358,15 +359,11 @@ export function detectPythonRoutesFromConfig(
         normalizedLowerPath.endsWith("urls.py") &&
         (hasDrfImport || content.includes("router.register("))
       ) {
-        const routerRegisterRegex =
-          /router\.register\(\s*["'`]([^"'`]+)["'`]\s*,\s*([A-Za-z_][A-Za-z0-9_]*)/;
         for (let i = 0; i < lines.length; i += 1) {
           const text = lines[i].trim();
-          const registerMatch = text.match(routerRegisterRegex);
-          if (!registerMatch) continue;
-
-          const routePath = registerMatch[1];
-          const viewsetName = registerMatch[2];
+          const routePath = detectorSignals().value(text, "py_drf_router_register_path");
+          const viewsetName = detectorSignals().value(text, "py_drf_router_register_viewset");
+          if (routePath === undefined || viewsetName === undefined) continue;
 
           findings.push({
             pattern: fw.patternId,
@@ -429,18 +426,18 @@ export function detectPythonRoutesFromConfig(
         if (!hasDecorator) continue;
 
         const decorator = fn.decorators.find((d: string) => d.startsWith("app."));
-        const methodMatch = decorator?.match(/^app\.([a-zA-Z_]+)/);
-        const method = methodMatch?.[1]?.toUpperCase() ?? "GET";
+        const decoratorMethod = decorator ? detectorSignals().value(decorator, "py_fastapi_decorator_method") : undefined;
+        const method = decoratorMethod?.toUpperCase() ?? "GET";
 
         let path: string | undefined;
         const startLine = fn.location.startLine;
         if (startLine > 1) {
           const decoratorLine = lines[startLine - 2]?.trim();
-          const decoratorPathMatch = decoratorLine?.match(
-            /@app\.[a-zA-Z_]+\(\s*["'`]([^"'`]+)["'`]/,
-          );
-          if (decoratorPathMatch) {
-            path = decoratorPathMatch[1];
+          const decoratorPath = decoratorLine
+            ? detectorSignals().value(decoratorLine, "py_fastapi_decorator_path")
+            : undefined;
+          if (decoratorPath !== undefined) {
+            path = decoratorPath;
           }
         }
 
@@ -467,11 +464,11 @@ export function detectPythonRoutesFromConfig(
         const startLine = fn.location.startLine;
         if (startLine > 1) {
           const decoratorLine = lines[startLine - 2]?.trim();
-          const flaskPathMatch = decoratorLine?.match(
-            /@(app|bp|blueprint)\.route\(\s*["'`]([^"'`]+)["'`]/,
-          );
-          if (flaskPathMatch) {
-            path = flaskPathMatch[2];
+          const flaskPath = decoratorLine
+            ? detectorSignals().value(decoratorLine, "py_flask_route_path")
+            : undefined;
+          if (flaskPath !== undefined) {
+            path = flaskPath;
           }
         }
 
@@ -740,5 +737,5 @@ export function detectPythonServerlessHandlersFromConfig(
  * does not show it is outbound.
  */
 function isOutgoingHeaderDictLine(line: string | undefined): boolean {
-  return line !== undefined && /["']Authorization["']\s*:/.test(line);
+  return line !== undefined && detectorSignals().has(line, "py_outgoing_authorization_header");
 }
