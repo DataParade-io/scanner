@@ -10,12 +10,13 @@ classifier and data-flow detector.
 
 Patterns are configured in two layers:
 
-- A **YAML configuration file** at `cli/patterns/typescript.patterns.yaml`
-  which defines pattern IDs, known libraries/SDKs, regexes, and confidences.
+- **Rule packs** in `cli/patterns/` (`routes`, `db-clients`, `auth-libraries`,
+  `serverless-handlers`, `external-apis` and `env-config` `.rules.yaml`, shared by all
+  languages; see [docs/rules/README.md](../docs/rules/README.md)) which define pattern IDs,
+  known libraries/SDKs, regexes, confidences and fixtures. The TypeScript rules name `typescript`.
 - A **TypeScript execution engine** (`cli/src/analyzers/typescript/typescript-detection.ts`
-  and `cli/src/analyzers/typescript/typescript-detection-config.ts`) that loads the YAML,
-  validates it, compiles regexes, and applies them to `FileInfo` plus the TS/JS
-  code model.
+  and `cli/src/analyzers/typescript/typescript-rules.ts`) that reads the rules from the rule
+  engine and applies them to `FileInfo` plus the TS/JS code model.
 
 Each detected match produces a `RawFinding` object using the shared `PatternId`
 union from `cli/src/core/types/detection.ts`. The YAML file controls **what**

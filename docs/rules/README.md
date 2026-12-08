@@ -113,10 +113,39 @@ come back in pack order, so YAML order is the precedence order for a caller that
 - The code that decides where to read: the request window, helper lookup, docstring and
   comment skipping. That is "how", and stays in TypeScript (`src/data-flow/flow-*.ts`).
 
+## Language detection packs
+
+The eight language pattern files are now six section packs shared by all languages. A rule names its
+language in `languages`; the engine and the fixtures are the same as for any other pack.
+
+| Pack | Kind | Section |
+| --- | --- | --- |
+| `routes` | `route` | HTTP and RPC route frameworks |
+| `db-clients` | `db_client` | Database and cache clients, connection strings, `database.yml` |
+| `auth-libraries` | `auth_library` | Authentication libraries, headers, annotations |
+| `serverless-handlers` | `serverless_handler` | Lambda, Azure Functions, Cloud Functions |
+| `external-apis` | `external_api` | HTTP and RPC client libraries, request URLs |
+| `env-config` | `env_config` | Environment reads, config files, loaders, config keys |
+
+A section pack has two parts, because most of a library entry is data and only some of it is a regex:
+
+- `settings.entries`: facts about one library or framework (component pattern, confidence, the modules
+  that import it, call-name lists). No regexes. An entry is identified by language and `id`.
+- `rules`: the regexes. A rule's outcome is `{ entry, role }`. `role` says what the regex finds for the
+  entry (`call`, `creation`, `content`, `file_path`, `route_pattern`, `url` ...), so one entry can have
+  several rules. A route rule also carries `method_group`, `path_group`, `default_method`.
+
+`src/analyzers/shared/detection-rules.ts` joins entries and rules for a language, and each analyzer
+(`src/analyzers/<language>/<language>-rules.ts`) turns that into the typed config its detector reads.
+No regex is written in TypeScript there. Name lists (`call_names`, `imports`, ...) stay data in the
+entries.
+
 ## Migrated
 
-- `flow-controls` (5 rules) and `flow-authentication` (6 rules). Their loaders are gone.
-- Data-flow heuristics (DATAP-1004 step 3). Callers are in `src/data-flow/`; the YAML says what the code means.
+- `flow-controls` (5 rules) and `flow-authentication` (6 rules). Step 1.
+- The language packs above (step 2b), for TypeScript, Python, Ruby, Java/Kotlin, Go, PHP, C# and C/C++.
+  The eight `<language>.patterns.yaml` files and their config loaders are gone.
+- Data-flow heuristics (step 3). Callers are in `src/data-flow/`; the YAML says what the code means.
 
 | Pack | Kind | What it decides |
 | --- | --- | --- |
@@ -143,9 +172,10 @@ repo of that project. Delete it, or write the general rule that the code is an e
 These are parsers, not decisions. They need what a rule cannot give: every match of a regex on a
 file, or the groups of one syntax. Listed in the DATAP-1004 step 3 pull request.
 
-- `flow-controls` (5 rules) and `flow-authentication` (6 rules). Step 1.
-- Step 2a, signal packs. Each pack's old loader is gone; call sites read the pack through
-  `getRuleEngine()`. The kinds are in `src/rules/kinds-signals.ts`.
+### Signal packs (step 2a)
+
+Each pack's old loader is gone; call sites read the pack through
+`getRuleEngine()`. The kinds are in `src/rules/kinds-signals.ts`.
 
 | Pack | Kind | Rules | Notes |
 | --- | --- | ---: | --- |
@@ -169,6 +199,5 @@ file, or the groups of one syntax. Listed in the DATAP-1004 step 3 pull request.
 
 | Pack | Shape today | Fit |
 | --- | --- | --- |
-| `<language>.patterns.yaml` (typescript, python, go, jvm, php, csharp, cpp, ruby) | Sections (`routes`, `db_clients`, `auth`, `external_apis`, ...) with different shapes per language | Needs one kind per section; the largest piece of work |
-| `stride.rules.yaml` | Mapping tables | Data, not rules |
+| `stride.rules.yaml`, `boundaries.rules.yaml`, DFD3 tables | Mapping tables and inference rules (on open PRs #151–#153) | Move after those PRs merge |
 | `component-taxonomy.yaml`, `personal-data-taxonomy.yaml`, `concept-profiles.yaml`, `classifier/*` | Vocabulary and mapping tables | Data, not rules; out of scope |
