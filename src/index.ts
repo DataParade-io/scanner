@@ -173,19 +173,19 @@ export type {
 } from "./threats/stride";
 export {
   INSIDE_EVIDENCE_KINDS,
-  TRUST_BOUNDARY_KINDS,
-  inferTrustBoundaries,
-  loadTrustBoundaryRules,
-  trustBoundaryCrossings,
-} from "./boundaries/trust-boundaries";
+  BOUNDARY_KINDS,
+  inferBoundaries,
+  loadBoundaryRules,
+  boundaryCrossings,
+} from "./boundaries/boundaries";
 export type {
   BoundaryComponent,
   InsideEdge,
   InsideEvidence,
   InsideEvidenceKind,
-  TrustBoundary,
-  TrustBoundaryCrossing,
-  TrustBoundaryGraph,
-  TrustBoundaryKind,
-  TrustBoundaryRules,
-} from "./boundaries/trust-boundaries";
+  Boundary,
+  BoundaryCrossing,
+  BoundaryGraph,
+  BoundaryKind,
+  BoundaryRules,
+} from "./boundaries/boundaries";
