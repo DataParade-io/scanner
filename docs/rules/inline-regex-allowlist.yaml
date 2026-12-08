@@ -37,82 +37,104 @@ files:
     reason: not-migrated
   src/analyzers/cpp/manifest-parsers.ts:
     count: 10
-    reason: not-migrated
+    reason: parser
+    note: 'Reads Conan, vcpkg and CMake dependency declarations (section headers, quoted names, find_package-style calls) and checks a token is a package name.'
   src/analyzers/cpp/parser.ts:
     count: 9
-    reason: not-migrated
+    reason: parser
+    note: 'Reads C and C++ syntax: include, namespace, using, class and struct heads, function signatures, base-class access words, plus path normalization.'
   src/analyzers/csharp/global-usings.ts:
     count: 1
-    reason: not-migrated
+    reason: utility
+    note: 'Turns backslashes in a path into slashes.'
   src/analyzers/csharp/manifest-parsers.ts:
-    count: 6
-    reason: not-migrated
+    count: 5
+    reason: parser
+    note: 'Reads PackageReference, packages.config and Paket lines and checks a token is a package name. The connection-string engine rules moved to connection-strings.'
   src/analyzers/csharp/parser.ts:
     count: 12
-    reason: not-migrated
+    reason: parser
+    note: 'Reads C# syntax: using, namespace, type and member declarations, attribute lists and arrow bodies, plus path normalization and whitespace splitting.'
   src/analyzers/go/manifest-parsers.ts:
     count: 12
-    reason: not-migrated
+    reason: parser
+    note: 'Reads go.mod and go.work lines (module, require and use directives and blocks) and checks a token is a module path.'
   src/analyzers/go/parser.ts:
     count: 9
-    reason: not-migrated
+    reason: parser
+    note: 'Reads Go syntax: package, import, func and type declarations, plus path normalization.'
   src/analyzers/jvm/manifest-parsers.ts:
-    count: 21
-    reason: not-migrated
+    count: 18
+    reason: parser
+    note: 'Reads pom.xml tags, Gradle catalog entries and Spring property lines, and takes the JDBC or URI scheme out of a datasource value. The Gradle configuration list and the datasource key rule moved to manifest-patterns and connection-strings.'
   src/analyzers/jvm/parser.ts:
     count: 20
-    reason: not-migrated
+    reason: parser
+    note: 'Reads Java and Kotlin syntax: package, import, type, function and method declarations, annotations, extends and implements lists, plus path normalization. The modifier lists are language keywords.'
   src/analyzers/php/manifest-parsers.ts:
     count: 1
-    reason: not-migrated
+    reason: parser
+    note: 'Checks that a composer.json key has the vendor/package shape.'
   src/analyzers/php/parser.ts:
     count: 14
-    reason: not-migrated
+    reason: parser
+    note: 'Reads PHP syntax: namespace, use, require, class and function declarations and call forms, plus path normalization.'
   src/analyzers/php/patterns.ts:
     count: 1
-    reason: not-migrated
+    reason: utility
+    note: 'Splits an import path at slashes.'
   src/analyzers/python/manifest-parsers.ts:
     count: 14
-    reason: not-migrated
+    reason: parser
+    note: 'Reads requirements, pyproject and Pipfile lines: section headers, quoted names, key = value pairs and package names.'
   src/analyzers/python/parser.ts:
     count: 11
-    reason: not-migrated
+    reason: parser
+    note: 'Reads Python syntax: import, def, async def, decorator and call forms, indentation, plus path normalization.'
   src/analyzers/ruby/manifest-parsers.ts:
     count: 12
-    reason: not-migrated
+    reason: parser
+    note: 'Reads Gemfile and Gemfile.lock lines: gem, group, do and end blocks, and lock spec lines.'
   src/analyzers/ruby/parser.ts:
-    count: 11
-    reason: not-migrated
+    count: 8
+    reason: parser
+    note: 'Reads Ruby syntax: require, class, module, def, and new calls, end lines, plus path normalization. The skipped-path rule, the Redis.new call and the database.yml path now come from rule packs.'
   src/analyzers/ruby/patterns.ts:
     count: 2
-    reason: not-migrated
+    reason: utility
+    note: 'Splits an import path at slashes.'
   src/analyzers/shared/c-family-calls.ts:
     count: 2
-    reason: not-migrated
+    reason: parser
+    note: 'Reads call expressions (qualified name followed by an open parenthesis) in C-family code.'
   src/analyzers/shared/manifest-fs.ts:
     count: 7
-    reason: not-migrated
+    reason: utility
+    note: 'Turns a glob into a regex (escaping and wildcard translation) and trims path separators.'
   src/analyzers/shared/manifest-span.ts:
     count: 2
-    reason: not-migrated
+    reason: parser
+    note: 'Reads JSON key tokens and the next opening brace to find the line span of a key.'
   src/analyzers/shared/strip-comments-for-language.ts:
     count: 1
-    reason: not-migrated
+    reason: parser
+    note: 'Finds the line that opens a Python docstring so the comment stripper can skip it.'
   src/analyzers/terraform/detector.ts:
     count: 1
-    reason: not-migrated
+    reason: utility
+    note: 'Splits a block body into lines.'
   src/analyzers/terraform/parser.ts:
     count: 5
-    reason: not-migrated
+    reason: parser
+    note: 'Reads Terraform syntax: line splits, $N templates in reference rules, backslash normalization, and the .tf or .tfvars suffix used for a section label.'
   src/analyzers/terraform/terraform-detection-config.ts:
     count: 1
-    reason: not-migrated
+    reason: utility
+    note: 'Compiles the regex strings that patterns/terraform.patterns.yaml lists (block grammar, references, type hints). Those rows are data; this is only the compiler.'
   src/analyzers/terraform/terraform-module-manifest.ts:
     count: 2
-    reason: not-migrated
-  src/analyzers/terraform/terraform-utility-resource.ts:
-    count: 1
-    reason: not-migrated
+    reason: parser
+    note: 'Reads the source = "..." line of a Terraform module block and normalizes backslashes.'
   src/classifier/application-injection.ts:
     count: 3
     reason: not-migrated

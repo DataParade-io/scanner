@@ -1,0 +1,136 @@
+schema: rules/v1
+pack: connection-strings
+kind: connection_hint
+version: 1
+description: >-
+  What a connection string or a datasource property says. A database_type rule reads an ADO.NET or URI
+  connection string and names the engine, first match wins. A datasource_key rule reads a Spring property
+  key and says that its value is a datasource URL.
+settings:
+  fallback_database_type: sql
+rules:
+  - id: connection-strings/mongodb-uri
+    languages: [csharp]
+    match:
+      any: ['mongodb://', 'mongodb\+srv://']
+      flags: i
+    outcome: { role: database_type, database_type: mongodb }
+    reason: A mongodb or mongodb+srv URI names MongoDB.
+    fixtures:
+      positive:
+        - code: 'mongodb://db.internal:27017/app'
+          outcome: { role: database_type, database_type: mongodb }
+        - code: 'MongoDB+SRV://cluster0.example.net/app'
+          outcome: { role: database_type, database_type: mongodb }
+      negative:
+        - code: 'Host=db;Database=app'
+
+  - id: connection-strings/cosmosdb-account-endpoint
+    languages: [csharp]
+    match:
+      any: ['^(?=.*accountendpoint=)(?=.*documents\.azure\.com)']
+      flags: i
+    outcome: { role: database_type, database_type: cosmosdb }
+    reason: An AccountEndpoint on documents.azure.com is an Azure Cosmos DB account.
+    fixtures:
+      positive:
+        - code: 'AccountEndpoint=https://acct.documents.azure.com:443/;AccountKey=x;'
+          outcome: { role: database_type, database_type: cosmosdb }
+      negative:
+        - code: 'AccountEndpoint=https://acct.blob.core.windows.net/;'
+
+  - id: connection-strings/redis-connection-string
+    languages: [csharp]
+    match:
+      any: ['abortconnect=', '(?:^|[,;])\s*[^,;]*:6379\b']
+      flags: i
+    outcome: { role: database_type, database_type: redis }
+    reason: abortConnect is a StackExchange.Redis option, and port 6379 is the Redis port.
+    fixtures:
+      positive:
+        - code: 'cache.internal:6379,abortConnect=false'
+          outcome: { role: database_type, database_type: redis }
+        - code: 'localhost:6379'
+          outcome: { role: database_type, database_type: redis }
+      negative:
+        - code: 'Server=db;Port=63790'
+
+  - id: connection-strings/postgres-connection-string
+    languages: [csharp]
+    match:
+      any: ['host=', 'postgres', 'port=5432']
+      flags: i
+    outcome: { role: database_type, database_type: postgres }
+    reason: Npgsql connection strings use Host=, and port 5432 is the PostgreSQL port.
+    fixtures:
+      positive:
+        - code: 'Host=db;Database=app;Username=u'
+          outcome: { role: database_type, database_type: postgres }
+        - code: 'Server=db;Port=5432;Database=app'
+          outcome: { role: database_type, database_type: postgres }
+      negative:
+        - code: 'Server=db;Database=app'
+
+  - id: connection-strings/mysql-connection-string
+    languages: [csharp]
+    match:
+      any: ['uid=', 'mysql', 'port=3306']
+      flags: i
+    outcome: { role: database_type, database_type: mysql }
+    reason: MySQL connection strings use Uid=, and port 3306 is the MySQL port.
+    fixtures:
+      positive:
+        - code: 'Server=db;Uid=app;Pwd=x;Database=app'
+          outcome: { role: database_type, database_type: mysql }
+        - code: 'Server=db;Port=3306;Database=app'
+          outcome: { role: database_type, database_type: mysql }
+      negative:
+        - code: 'Server=db;User Id=app'
+
+  - id: connection-strings/sqlite-connection-string
+    languages: [csharp]
+    match:
+      any: ['\.db', 'sqlite']
+      flags: i
+    outcome: { role: database_type, database_type: sqlite }
+    reason: A data file that ends in .db, or a mention of SQLite, names a SQLite database.
+    fixtures:
+      positive:
+        - code: 'Data Source=app.db'
+          outcome: { role: database_type, database_type: sqlite }
+        - code: 'Data Source=:memory:;Provider=Sqlite'
+          outcome: { role: database_type, database_type: sqlite }
+      negative:
+        - code: 'Data Source=db-server'
+
+  - id: connection-strings/mssql-connection-string
+    languages: [csharp]
+    match:
+      any: ['initial catalog=', 'integrated security=', 'trustservercertificate=', 'server=']
+      flags: i
+    outcome: { role: database_type, database_type: mssql }
+    reason: Initial Catalog, Integrated Security and TrustServerCertificate are SQL Server connection options.
+    fixtures:
+      positive:
+        - code: 'Server=tcp:db,1433;Initial Catalog=app;Integrated Security=true'
+          outcome: { role: database_type, database_type: mssql }
+      negative:
+        - code: 'Data Source=db;Catalog=app'
+
+  - id: connection-strings/spring-datasource-url-key
+    languages: [jvm]
+    match:
+      any: ['(?:^|\.)(?:url|uri|jdbc-url|jdbcUrl|contact-points|contactPoints|uris|host)$']
+    outcome: { role: datasource_key }
+    reason: A Spring property whose last part is url, uri, jdbc-url, host or a contact-points list holds a connection address.
+    fixtures:
+      positive:
+        - code: 'spring.datasource.url'
+          outcome: { role: datasource_key }
+        - code: 'spring.data.mongodb.uri'
+          outcome: { role: datasource_key }
+        - code: 'spring.cassandra.contactPoints'
+          outcome: { role: datasource_key }
+      negative:
+        - code: 'spring.datasource.username'
+        - code: 'spring.application.name'

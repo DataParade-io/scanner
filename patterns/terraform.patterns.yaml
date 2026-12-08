@@ -52,6 +52,14 @@ satellite_resource_rules:
       regex: '^\s*bucket\s*=\s*((?:[a-z][a-z0-9_]*)\.([a-z0-9_]+))(?:\.[a-z0-9_.]+)?\s*$'
       capture_group: 1
 
+# Resource types that are not services in the dataflow graph. A type is left out when it starts with a prefix.
+# Utility providers (names, sleeps, TLS keys) are helpers. IAM and identity resources are properties of a
+# workload (Lambda, ECS, ...), not separate services. Utility prefixes are case-sensitive; identity prefixes
+# are compared in lower case.
+omitted_resource_types:
+  utility_prefixes: [random_, time_, null_, tls_, terraform_]
+  identity_prefixes: [aws_iam_]
+
 # resource_type regex: first match wins (list order matters).
 resource_type_hints:
   - id: aws_db_instance

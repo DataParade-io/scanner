@@ -6,6 +6,7 @@
  */
 import { z } from "zod";
 
+import { analyzerKinds } from "./kinds-analyzers";
 import { signalKinds } from "./kinds-signals";
 import { PATTERN_IDS, type PatternId } from "../core/types/detection";
 
@@ -344,6 +345,7 @@ export const ruleKinds = {
   env_config: envConfigKind,
   // Step 2a: signal packs (kinds-signals.ts).
   ...signalKinds,
+  ...analyzerKinds,
 } as const;
 
 export type RuleKind = keyof typeof ruleKinds;

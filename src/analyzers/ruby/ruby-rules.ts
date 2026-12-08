@@ -83,6 +83,8 @@ export interface RubyPatternConfig {
     httpClients: RubyExternalHttpClientConfig[];
   };
   services: RubyServiceConfig[];
+  /** Calls the parser records by their text, from the `creation` rules of db-clients (a Redis.new call). */
+  recordedCallRegexes: RegExp[];
 }
 
 
@@ -161,6 +163,7 @@ function build(): RubyPatternConfig {
         confidence: entry.confidence,
       })),
     },
+    recordedCallRegexes: dbs.flatMap(({ rules }) => regexesFor(rules, "creation")),
     // No Ruby service rules exist today; the detector loop stays for when they do.
     services: [],
   };

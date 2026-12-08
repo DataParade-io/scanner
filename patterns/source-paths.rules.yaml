@@ -120,3 +120,25 @@ rules:
           outcome: { signal: module_hint, value: Billing }
       negative:
         - code: 'packages/core/lib/billing.ts'
+
+  - id: source-paths/ruby-skipped-path
+    languages: [ruby]
+    match:
+      any: ['(?:^|\/)(?:spec|test|vendor|tmp|log|coverage|db\/migrate)(?:\/|$)', '(?:^|\/)db\/schema\.rb$']
+      flags: i
+    outcome: { signal: ruby_skipped_path }
+    reason: Specs, vendored gems, temp and log output, coverage reports, migrations and the schema dump are not service code.
+    fixtures:
+      positive:
+        - code: 'spec/models/user_spec.rb'
+          outcome: { signal: ruby_skipped_path }
+        - code: 'vendor/bundle/ruby/gems/foo.rb'
+          outcome: { signal: ruby_skipped_path }
+        - code: 'db/migrate/20240101_add_users.rb'
+          outcome: { signal: ruby_skipped_path }
+        - code: 'db/schema.rb'
+          outcome: { signal: ruby_skipped_path }
+      negative:
+        - code: 'app/models/user.rb'
+        - code: 'lib/logger/formatter.rb'
+        - code: 'app/db/migration_helper.rb'
