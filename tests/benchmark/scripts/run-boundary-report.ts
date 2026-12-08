@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Trust boundary label report (DATAP-913 step 5).
+ * Boundary label report (DATAP-913 step 5).
  *
  *   node dist/tests/benchmark/scripts/run-boundary-report.js
  *   node dist/tests/benchmark/scripts/run-boundary-report.js chatwoot directus

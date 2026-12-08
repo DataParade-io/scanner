@@ -1,4 +1,4 @@
-# Trust boundary label report
+# Boundary label report
 
 Version `boundary-report/1`, boundary rules v2. Review states counted: proposed, accepted. Boundary accuracy is the share of labelled elements whose innermost boundary kind is the labelled one. Crossing accuracy is the share of labelled flows whose crossing is the labelled one; recall and precision treat crossing as the positive class. Labels are definite cases only, not exhaustive.
 

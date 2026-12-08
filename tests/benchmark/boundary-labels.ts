@@ -1,5 +1,5 @@
 /**
- * Trust boundary labels (DATAP-913 step 5): hand-reviewed expected trust boundaries for the
+ * Boundary labels (DATAP-913 step 5): hand-reviewed expected boundaries for the
  * elements and flows of a STRIDE packet, in `annotations/boundaries.yaml`, next to stride.yaml.
  * Two kinds of label, both definite cases only (uncertain cases are left out, so the labels are
  * not exhaustive):
@@ -11,7 +11,7 @@ import fs from "fs";
 import path from "path";
 import YAML from "yaml";
 
-import { TRUST_BOUNDARY_KINDS, type TrustBoundaryKind } from "../../src/boundaries/trust-boundaries";
+import { BOUNDARY_KINDS, type BoundaryKind } from "../../src/boundaries/boundaries";
 import type { ReviewState } from "./schema";
 import { REVIEW_STATES } from "./schema";
 
@@ -34,7 +34,7 @@ export interface BoundaryLabel {
   subject_key: string;
   /** What the element or flow is, in words. */
   element: string;
-  expected_boundary_kind?: TrustBoundaryKind;
+  expected_boundary_kind?: BoundaryKind;
   expected_crossing?: boolean;
   evidence: BoundaryLabelLocation[];
   rationale: string;
@@ -127,7 +127,7 @@ export function parseBoundaryLabels(raw: unknown, filePath: string): BoundaryLab
     };
     if (type === "element_boundary") {
       if (record.expected_crossing !== undefined) fail(where, "an element_boundary label has no expected_crossing");
-      label.expected_boundary_kind = oneOf(record.expected_boundary_kind, TRUST_BOUNDARY_KINDS, `${where}.expected_boundary_kind`);
+      label.expected_boundary_kind = oneOf(record.expected_boundary_kind, BOUNDARY_KINDS, `${where}.expected_boundary_kind`);
     } else {
       if (record.expected_boundary_kind !== undefined) fail(where, "a flow_crossing label has no expected_boundary_kind");
       if (typeof record.expected_crossing !== "boolean") fail(`${where}.expected_crossing`, "expected true or false");
@@ -147,7 +147,7 @@ export function loadBoundaryLabels(repoDir: string): BoundaryLabelsFile | null {
 /** The innermost boundary kind of every component, and the crossing of every flow, of a scan. */
 export interface PredictedBoundaries {
   /** Component key to the innermost boundary kind of each component with that key. */
-  elements: Map<string, TrustBoundaryKind[]>;
+  elements: Map<string, BoundaryKind[]>;
   /** Flow key to the crossing of each flow with that key; a flow with an unknown end has none. */
   flows: Map<string, boolean[]>;
 }

@@ -1,13 +1,13 @@
 /**
- * Trust boundary label report (DATAP-913 step 5): scan each STRIDE packet that has
- * `annotations/boundaries.yaml`, infer trust boundaries, and score boundary assignment per
+ * Boundary label report (DATAP-913 step 5): scan each STRIDE packet that has
+ * `annotations/boundaries.yaml`, infer boundaries, and score boundary assignment per
  * element and crossing detection per flow against the labels. Reuses the packets, clones and
  * label checks of the STRIDE report (DATAP-977). Diagnostic only; not part of the four-layer scorecard.
  */
 import fs from "fs";
 import path from "path";
 
-import { inferTrustBoundaries, trustBoundaryCrossings, type TrustBoundaryKind } from "../../src/boundaries/trust-boundaries";
+import { inferBoundaries, boundaryCrossings, type BoundaryKind } from "../../src/boundaries/boundaries";
 import type { DetectedComponent } from "../../src/core/types/component";
 import type { DetectedDataFlow } from "../../src/core/types/data-flow";
 import { createDefaultScanConfiguration, scan } from "../../src/core/pipeline/orchestrator";
@@ -47,12 +47,12 @@ export function predictBoundaries(
   components: DetectedComponent[],
   dataFlows: DetectedDataFlow[],
 ): { predicted: PredictedBoundaries; rulesVersion: number } {
-  const graph = inferTrustBoundaries(components);
+  const graph = inferBoundaries(components);
   const kindOf = new Map(graph.boundaries.map((b) => [b.id, b.kind]));
   const boundaryOf = new Map(graph.inside.map((e) => [e.source, e.target]));
   const componentsById = new Map(components.map((c) => [c.id, c]));
-  const crossing = new Set(trustBoundaryCrossings(dataFlows, graph).map((c) => c.flowId));
-  const elements = new Map<string, TrustBoundaryKind[]>();
+  const crossing = new Set(boundaryCrossings(dataFlows, graph).map((c) => c.flowId));
+  const elements = new Map<string, BoundaryKind[]>();
   for (const c of components) {
     const kind = kindOf.get(boundaryOf.get(c.id) ?? "");
     if (!kind) continue;
@@ -168,7 +168,7 @@ function pct(value: number | null): string {
 
 export function renderBoundaryReportMarkdown(report: BoundaryReport): string {
   const out: string[] = [];
-  out.push("# Trust boundary label report");
+  out.push("# Boundary label report");
   out.push("");
   out.push(
     `Version \`${report.version}\`, boundary rules v${report.rulesVersion}. Review states counted: ${report.reviewStates.join(", ")}. ` +
