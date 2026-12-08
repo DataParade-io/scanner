@@ -275,6 +275,90 @@ export class LoadedPack<K extends RuleKind = RuleKind> {
     }
     return out;
   }
+
+  /**
+   * Every match of every span-scope rule on a text, with captures filled into the outcome.
+   * Use it to read all the declarations or calls of one shape in a file (`matchContent` gives
+   * only the first match of a rule). Matches come back rule by rule in priority order, and
+   * within a rule by position. A rule with several regexes gives the matches of each regex,
+   * regex by regex. Guards read the lines of the text.
+   */
+  matchAll(text: string, opts: MatchOptions<KindOutcome<K>> = {}): Array<ContentHit<KindOutcome<K>>> {
+    const out: Array<ContentHit<KindOutcome<K>>> = [];
+    const rules = this.applicable(opts).filter((r) => r.scope === "span");
+    if (rules.length === 0) return out;
+    const ctx = contentContext(text);
+    for (const rule of rules) {
+      const hits: Array<ContentHit<KindOutcome<K>>> = [];
+      for (const re of rule.regexes) {
+        const global = globalRegex(re);
+        global.lastIndex = 0;
+        for (const m of text.matchAll(global)) {
+          if (rule.guards && !guardsHold(rule.guards, ctx, countNewlines(text, m.index))) continue;
+          hits.push({ rule, outcome: resolveOutcome(rule, m), reason: rule.reason, index: m.index, length: m[0].length });
+        }
+      }
+      if (rule.regexes.length > 1) hits.sort((a, b) => a.index - b.index);
+      out.push(...hits);
+    }
+    return out;
+  }
+
+  /**
+   * Rewrites a text: every match of every span-scope rule is replaced by `replacement(outcome)`,
+   * rule by rule in priority order, so a later rule reads the text that the earlier rules left.
+   * The outcome has its captures filled in, so a replacement can use `$1`.
+   */
+  replaceAll(text: string, replacement: (outcome: KindOutcome<K>) => string, opts: MatchOptions<KindOutcome<K>> = {}): string {
+    let current = text;
+    for (const rule of this.applicable(opts)) {
+      if (rule.scope !== "span") continue;
+      for (const re of rule.regexes) {
+        const global = globalRegex(re);
+        global.lastIndex = 0;
+        let m = global.exec(current);
+        if (!m) continue;
+        const ctx = rule.guards ? contentContext(current) : undefined;
+        let result = "";
+        let copied = 0;
+        while (m) {
+          if (m[0].length === 0) global.lastIndex += 1;
+          if (!ctx || guardsHold(rule.guards!, ctx, countNewlines(current, m.index))) {
+            result += current.slice(copied, m.index) + replacement(resolveOutcome(rule, m) as KindOutcome<K>);
+            copied = m.index + m[0].length;
+          }
+          m = global.exec(current);
+        }
+        global.lastIndex = 0;
+        current = result + current.slice(copied);
+      }
+    }
+    return current;
+  }
+}
+
+/** One match of a rule on a text (`matchAll`). */
+export interface ContentHit<O> {
+  rule: Rule<O>;
+  /** The outcome, with capture templates filled in. */
+  outcome: O;
+  reason: string;
+  /** 0-based offset of the match in the text. */
+  index: number;
+  /** Length of the matched text. */
+  length: number;
+}
+
+const globalRegexes = new WeakMap<RegExp, RegExp>();
+
+/** The global form of a compiled rule regex. Built once. Reset `lastIndex` before an `exec` loop. */
+function globalRegex(re: RegExp): RegExp {
+  let global = globalRegexes.get(re);
+  if (!global) {
+    global = new RegExp(re.source, re.flags.includes("g") ? re.flags : `${re.flags}g`);
+    globalRegexes.set(re, global);
+  }
+  return global;
 }
 
 // ---------------------------------------------------------------------------------------
