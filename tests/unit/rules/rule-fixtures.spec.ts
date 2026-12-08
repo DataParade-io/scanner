@@ -19,8 +19,8 @@ function run(rule: Rule<unknown>, pack: (typeof engine.packs)[number], code: str
   const file = { path: "fixture", lines };
   const opts = { language: languageOf(rule, language), frameworks, filter: (r: Rule<never>) => r.id === rule.id };
   const p = pack as unknown as {
-    matchLines(f: typeof file, o: typeof opts): Array<{ outcome: Record<string, unknown>; evidence: { startLine: number } }>;
-    matchSpan(f: typeof file, s: { startIndex: number; endIndex: number }, o: typeof opts): Array<{ outcome: Record<string, unknown>; evidence: { startLine: number } }>;
+    matchLines(f: typeof file, o: typeof opts): Array<{ outcome: Record<string, unknown>; evidence: { startLine: number; endLine: number } }>;
+    matchSpan(f: typeof file, s: { startIndex: number; endIndex: number }, o: typeof opts): Array<{ outcome: Record<string, unknown>; evidence: { startLine: number; endLine: number } }>;
   };
   return rule.scope === "line" ? p.matchLines(file, opts) : p.matchSpan(file, { startIndex: 0, endIndex: lines.length - 1 }, opts);
 }
@@ -41,6 +41,7 @@ describe("rule packs", () => {
               expect(matches[0]!.outcome[key]).toEqual(value);
             }
             if (fixture.line !== undefined) expect(matches.map((m) => m.evidence.startLine)).toContain(fixture.line);
+            if (fixture.end_line !== undefined) expect(matches.map((m) => m.evidence.endLine)).toContain(fixture.end_line);
           });
         });
         rule.fixtures.negative.forEach((fixture, n) => {

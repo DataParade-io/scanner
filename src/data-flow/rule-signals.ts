@@ -1,0 +1,72 @@
+/**
+ * Reading named signals from a span_signal rule pack (DATAP-1004 step 3).
+ *
+ * A pack such as patterns/flow-structure.rules.yaml says which code carries which signal. This
+ * module only asks the question: "does this text carry signal X", and "what value does the best
+ * rule of signal X give". The regexes stay in the pack.
+ */
+import { getRuleEngine, type LoadedPack } from "../rules";
+
+type SignalPack = LoadedPack<"span_signal">;
+
+const packs = new Map<string, SignalPack>();
+
+function signalPack(id: string): SignalPack {
+  let pack = packs.get(id);
+  if (!pack) {
+    pack = getRuleEngine().pack(id, "span_signal");
+    packs.set(id, pack);
+  }
+  return pack;
+}
+
+/** A reader for one span_signal pack. */
+export interface SignalReader {
+  /** True when the text carries at least one of the signals. */
+  has(text: string, ...signals: string[]): boolean;
+  /** The `value` of the best rule (by priority) of the signal that matches the text. */
+  value(text: string, signal: string): string | undefined;
+  /** The signals that the text carries. */
+  signals(text: string): Set<string>;
+  /** Line numbers (0-based) in a file that carry the signal. Guards read the whole file. */
+  linesWith(lines: readonly string[], signal: string, language?: string): Map<number, string | undefined>;
+}
+
+const readers = new Map<string, SignalReader>();
+
+/** Reader for the span_signal pack with this id. */
+export function signalsOf(packId: string): SignalReader {
+  let reader = readers.get(packId);
+  if (reader) return reader;
+  const pack = signalPack(packId);
+  const bySignal = pack.byOutcome("signal");
+  reader = {
+    has(text, ...signals) {
+      for (const signal of signals) {
+        const rules = bySignal.get(signal);
+        if (rules && pack.firstStringIn(rules, text)) return true;
+      }
+      return false;
+    },
+    value(text, signal) {
+      const rules = bySignal.get(signal);
+      return rules ? pack.firstStringIn(rules, text)?.outcome.value : undefined;
+    },
+    signals(text) {
+      const found = new Set<string>();
+      for (const [signal, rules] of bySignal) if (pack.firstStringIn(rules, text)) found.add(signal);
+      return found;
+    },
+    linesWith(lines, signal, language) {
+      const found = new Map<number, string | undefined>();
+      if (!bySignal.has(signal)) return found;
+      for (const match of pack.matchLines({ path: "", lines }, { language, filter: (rule) => rule.outcome.signal === signal })) {
+        const index = match.evidence.startLine - 1;
+        if (!found.has(index)) found.set(index, match.outcome.value);
+      }
+      return found;
+    },
+  };
+  readers.set(packId, reader);
+  return reader;
+}

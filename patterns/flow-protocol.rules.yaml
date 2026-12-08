@@ -1,0 +1,174 @@
+schema: rules/v1
+pack: flow-protocol
+kind: span_signal
+version: 1
+description: >-
+  The wire protocol that a name or a URL implies, and small naming hints around network calls:
+  the protocol of a database engine, a GraphQL endpoint, a base URL variable, the HTTP method
+  named near a call, a path that is test or fixture code, a name that lists fields an app removes.
+rules:
+  - id: flow-protocol/sql-engine
+    languages: [any]
+    priority: 60
+    match:
+      any: ['postgres|pg\b|mysql|mariadb|sqlite|mssql|sql ?server|oracle|cockroach|aurora|^sql$|jdbc|sequelize|typeorm|prisma|knex|activerecord|django']
+      flags: i
+    outcome: { signal: database_engine_protocol, value: sql }
+    reason: These database engines and SQL libraries speak SQL.
+    fixtures:
+      positive:
+        - code: 'PostgreSQL'
+          outcome: { signal: database_engine_protocol, value: sql }
+        - code: 'Sequelize'
+          outcome: { signal: database_engine_protocol, value: sql }
+      negative:
+        - code: 'DynamoDB'
+
+  - id: flow-protocol/mongodb-engine
+    languages: [any]
+    priority: 50
+    match:
+      any: ['mongo']
+      flags: i
+    outcome: { signal: database_engine_protocol, value: mongodb_wire }
+    reason: MongoDB speaks the MongoDB wire protocol.
+    fixtures:
+      positive:
+        - code: 'MongoDB Atlas'
+          outcome: { signal: database_engine_protocol, value: mongodb_wire }
+      negative:
+        - code: 'Memcached'
+
+  - id: flow-protocol/redis-engine
+    languages: [any]
+    priority: 40
+    match:
+      any: ['redis|valkey|elasticache']
+      flags: i
+    outcome: { signal: database_engine_protocol, value: redis }
+    reason: Redis, Valkey and ElastiCache speak the Redis protocol.
+    fixtures:
+      positive:
+        - code: 'ElastiCache cluster'
+          outcome: { signal: database_engine_protocol, value: redis }
+      negative:
+        - code: 'Memcached'
+
+  - id: flow-protocol/kafka-engine
+    languages: [any]
+    priority: 30
+    match:
+      any: ['kafka|msk']
+      flags: i
+    outcome: { signal: database_engine_protocol, value: kafka }
+    reason: Kafka and Amazon MSK speak the Kafka protocol.
+    fixtures:
+      positive:
+        - code: 'Amazon MSK'
+          outcome: { signal: database_engine_protocol, value: kafka }
+      negative:
+        - code: 'Amazon SQS'
+
+  - id: flow-protocol/amqp-engine
+    languages: [any]
+    priority: 20
+    match:
+      any: ['rabbit|amqp']
+      flags: i
+    outcome: { signal: database_engine_protocol, value: amqp }
+    reason: RabbitMQ speaks AMQP.
+    fixtures:
+      positive:
+        - code: 'RabbitMQ'
+          outcome: { signal: database_engine_protocol, value: amqp }
+      negative:
+        - code: 'Amazon SQS'
+
+  - id: flow-protocol/mqtt-engine
+    languages: [any]
+    priority: 10
+    match:
+      any: ['mqtt']
+      flags: i
+    outcome: { signal: database_engine_protocol, value: mqtt }
+    reason: An MQTT broker speaks MQTT.
+    fixtures:
+      positive:
+        - code: 'Mosquitto MQTT broker'
+          outcome: { signal: database_engine_protocol, value: mqtt }
+      negative:
+        - code: 'Amazon SQS'
+
+  - id: flow-protocol/graphql-url
+    languages: [any]
+    match:
+      any: ['\bgraphql\b|\/graphql\b']
+      flags: i
+    outcome: { signal: graphql_url }
+    reason: A URL with graphql in it is a GraphQL endpoint.
+    fixtures:
+      positive:
+        - code: 'https://api.example.com/graphql'
+          outcome: { signal: graphql_url }
+      negative:
+        - code: 'https://api.example.com/v1/users'
+
+  - id: flow-protocol/base-url-name
+    languages: [any]
+    match:
+      any: ['url|api|base|host|origin|endpoint|server']
+      flags: i
+    outcome: { signal: base_url_name }
+    reason: A variable named url, api, base, host, origin, endpoint or server holds the base URL of a request.
+    fixtures:
+      positive:
+        - code: 'apiBase'
+          outcome: { signal: base_url_name }
+      negative:
+        - code: 'userId'
+
+  - id: flow-protocol/http-method-near-call
+    languages: [any]
+    match:
+      any: ['\bmethod\s*:\s*[\x22\x27\x60](GET|POST|PUT|PATCH|DELETE|HEAD|OPTIONS)[\x22\x27\x60]']
+      flags: i
+    outcome: { signal: http_method, value: '$1' }
+    reason: A method option next to a request names its HTTP method.
+    fixtures:
+      positive:
+        - code: ", { method: 'post', body })"
+          outcome: { signal: http_method, value: post }
+      negative:
+        - code: ', { headers, body })'
+
+  - id: flow-protocol/test-or-fixture-path
+    languages: [any]
+    match:
+      any: ['(?:^|\/)(?:__tests__|__mocks__|tests?|fixtures?|e2e)\/|\.(?:spec|test|stories)\.[cm]?[jt]sx?$']
+      flags: i
+    outcome: { signal: test_or_fixture_path }
+    reason: Tests, mocks, fixtures, end-to-end tests and stories call routes that are not part of the running application.
+    fixtures:
+      positive:
+        - code: 'web/src/__mocks__/api.ts'
+          outcome: { signal: test_or_fixture_path }
+        - code: 'web/src/Button.stories.tsx'
+          outcome: { signal: test_or_fixture_path }
+      negative:
+        - code: 'web/src/api.ts'
+
+  - id: flow-protocol/removed-field-list-name
+    languages: [any]
+    match:
+      any: ['deny_?list|block_?list|black_?list|scrub|redact|before_?send|before_?breadcrumb|sensitive_?(?:fields|keys)|sanitiz\w*?_?(?:fields|keys)']
+      flags: i
+    outcome: { signal: removed_field_list_name }
+    reason: A scrubber, a deny list or a before_send filter names fields that the app removes before data leaves it.
+    fixtures:
+      positive:
+        - code: 'sentry_sdk.init(before_send=scrub_event)'
+          outcome: { signal: removed_field_list_name }
+        - code: 'const SENSITIVE_KEYS = ["password"];'
+          outcome: { signal: removed_field_list_name }
+      negative:
+        - code: 'sentry_sdk.init(dsn=DSN)'

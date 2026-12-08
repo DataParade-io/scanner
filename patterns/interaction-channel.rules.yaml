@@ -1,0 +1,379 @@
+schema: rules/v1
+pack: interaction-channel
+kind: interaction_channel
+version: 1
+description: >-
+  How a person or an AI agent uses a service: a command line, a web page, a mobile or desktop
+  app, a direct API or an MCP server. A rule is a framework or library entry point in the source
+  of the service. Each rule runs on the whole text of a source file (language list in settings).
+  The package.json dependencies that show a channel are in settings.
+settings:
+  code_languages: [typescript, javascript, python, go, ruby, java, kotlin, csharp, php, rust]
+  package_dependencies:
+    cli: [commander, yargs, "@oclif/core", oclif, meow, cac, citty, clipanion, sade, caporal]
+    web_gui: [next, react-dom, vue, nuxt, svelte, "@sveltejs/kit", "@angular/core", solid-js, "@remix-run/react", gatsby, astro, preact]
+    mobile_app: [react-native, expo]
+    desktop_app: [electron, "@tauri-apps/api"]
+    api_direct: [express, "@nestjs/core", fastify, koa, hono, "@hapi/hapi", restify]
+  ignored_path: '(?:^|\/)(?:examples?|samples?|demos?|templates?)\/|(?:\.(?:test|spec)\.[cm]?[jt]sx?$|_test\.(?:go|py)$|(?:^|\/)(?:__tests__|tests?|spec|fixtures?)\/)'
+  view_template_path: '(?:^|\/)app\/views\/.+\.(?:erb|haml|slim)$'
+  go_command_directory: '(?:^|\/)cmd\/'
+  go_main_package: '^\s*package\s+main\b'
+  python_packaging_file: '(?:^|\/)(?:pyproject\.toml|setup\.cfg|setup\.py)$'
+rules:
+  - id: interaction-channel/mcp-server-typescript-sdk
+    languages: [any]
+    match:
+      any: ['new\s+McpServer\s*\(|@modelcontextprotocol\/sdk\/server']
+      scope: span
+    outcome: { channel: mcp, signal: 'MCP server (TypeScript SDK)' }
+    reason: 'MCP server (TypeScript SDK) in the source means the service offers the mcp channel.'
+    fixtures:
+      positive:
+        - code: 'const server = new McpServer({ name: ''tools'', version: ''1.0.0'' });'
+          outcome: { channel: mcp }
+      negative:
+        - code: 'const client = new Client({ name: ''tools'' });'
+
+  - id: interaction-channel/mcp-server-fastmcp
+    languages: [any]
+    match:
+      any: ['\bFastMCP\s*\(']
+      scope: span
+    outcome: { channel: mcp, signal: 'MCP server (FastMCP)' }
+    reason: 'MCP server (FastMCP) in the source means the service offers the mcp channel.'
+    fixtures:
+      positive:
+        - code: 'mcp = FastMCP("tools")'
+          outcome: { channel: mcp }
+      negative:
+        - code: 'mcp = FastAPI()'
+
+  - id: interaction-channel/mcp-server-python-sdk
+    languages: [any]
+    match:
+      any: ['^\s*from\s+mcp\.server\b']
+      scope: span
+      flags: m
+    outcome: { channel: mcp, signal: 'MCP server (Python SDK)' }
+    reason: 'MCP server (Python SDK) in the source means the service offers the mcp channel.'
+    fixtures:
+      positive:
+        - code: 'from mcp.server import Server'
+          outcome: { channel: mcp }
+      negative:
+        - code: 'from mcp.client import Client'
+
+  - id: interaction-channel/mcp-server-mcp-go
+    languages: [any]
+    match:
+      any: ['"github\.com\/mark3labs\/mcp-go\/server"']
+      scope: span
+    outcome: { channel: mcp, signal: 'MCP server (mcp-go)' }
+    reason: 'MCP server (mcp-go) in the source means the service offers the mcp channel.'
+    fixtures:
+      positive:
+        - code: 'import "github.com/mark3labs/mcp-go/server"'
+          outcome: { channel: mcp }
+      negative:
+        - code: 'import "github.com/mark3labs/mcp-go/client"'
+
+  - id: interaction-channel/click
+    languages: [any]
+    match:
+      any: ['^\s*(?:import\s+click\b|from\s+click\s+import\b)']
+      scope: span
+      flags: m
+    outcome: { channel: cli, signal: 'click', entry_point: python }
+    reason: 'click in the source means the service offers the cli channel when the file is a command-line entry point.'
+    fixtures:
+      positive:
+        - code: 'import click'
+          outcome: { channel: cli }
+      negative:
+        - code: 'import clickhouse_driver'
+
+  - id: interaction-channel/typer
+    languages: [any]
+    match:
+      any: ['^\s*(?:import\s+typer\b|from\s+typer\s+import\b)']
+      scope: span
+      flags: m
+    outcome: { channel: cli, signal: 'typer', entry_point: python }
+    reason: 'typer in the source means the service offers the cli channel when the file is a command-line entry point.'
+    fixtures:
+      positive:
+        - code: 'import typer'
+          outcome: { channel: cli }
+      negative:
+        - code: 'import typed_ast'
+
+  - id: interaction-channel/argparse
+    languages: [any]
+    match:
+      any: ['\bargparse\.ArgumentParser\s*\(']
+      scope: span
+    outcome: { channel: cli, signal: 'argparse', entry_point: python }
+    reason: 'argparse in the source means the service offers the cli channel when the file is a command-line entry point.'
+    fixtures:
+      positive:
+        - code: 'parser = argparse.ArgumentParser(description=''sync'')'
+          outcome: { channel: cli }
+      negative:
+        - code: 'parser = optparse.OptionParser()'
+
+  - id: interaction-channel/cobra
+    languages: [any]
+    match:
+      any: ['"github\.com\/spf13\/cobra"']
+      scope: span
+    outcome: { channel: cli, signal: 'cobra', entry_point: go }
+    reason: 'cobra in the source means the service offers the cli channel when the file is a command-line entry point.'
+    fixtures:
+      positive:
+        - code: 'import "github.com/spf13/cobra"'
+          outcome: { channel: cli }
+      negative:
+        - code: 'import "github.com/spf13/viper"'
+
+  - id: interaction-channel/urfave-cli
+    languages: [any]
+    match:
+      any: ['"github\.com\/urfave\/cli(?:\/v\d+)?"']
+      scope: span
+    outcome: { channel: cli, signal: 'urfave/cli', entry_point: go }
+    reason: 'urfave/cli in the source means the service offers the cli channel when the file is a command-line entry point.'
+    fixtures:
+      positive:
+        - code: 'import "github.com/urfave/cli/v2"'
+          outcome: { channel: cli }
+      negative:
+        - code: 'import "github.com/urfave/negroni"'
+
+  - id: interaction-channel/go-html-template
+    languages: [any]
+    match:
+      any: ['"html\/template"']
+      scope: span
+    outcome: { channel: web_gui, signal: 'Go html/template' }
+    reason: 'Go html/template in the source means the service offers the web_gui channel.'
+    fixtures:
+      positive:
+        - code: 'import "html/template"'
+          outcome: { channel: web_gui }
+      negative:
+        - code: 'import "text/template"'
+
+  - id: interaction-channel/nestjs-application
+    languages: [any]
+    match:
+      any: ['\bNestFactory\.create\s*[<(]']
+      scope: span
+    outcome: { channel: api_direct, signal: 'NestJS application' }
+    reason: 'NestJS application in the source means the service offers the api_direct channel.'
+    fixtures:
+      positive:
+        - code: 'const app = await NestFactory.create(AppModule);'
+          outcome: { channel: api_direct }
+      negative:
+        - code: 'const app = await Factory.create(AppModule);'
+
+  - id: interaction-channel/express-application
+    languages: [any]
+    match:
+      any: ['\bexpress\(\s*\)']
+      scope: span
+    outcome: { channel: api_direct, signal: 'Express application' }
+    reason: 'Express application in the source means the service offers the api_direct channel.'
+    fixtures:
+      positive:
+        - code: 'const app = express();'
+          outcome: { channel: api_direct }
+      negative:
+        - code: 'const app = connect();'
+
+  - id: interaction-channel/fastify-application
+    languages: [any]
+    match:
+      any: ['\b(?:fastify|Fastify)\(\s*\{?']
+      scope: span
+    outcome: { channel: api_direct, signal: 'Fastify application' }
+    reason: 'Fastify application in the source means the service offers the api_direct channel.'
+    fixtures:
+      positive:
+        - code: 'const app = fastify({ logger: true });'
+          outcome: { channel: api_direct }
+      negative:
+        - code: 'const app = createServer();'
+
+  - id: interaction-channel/hono-application
+    languages: [any]
+    match:
+      any: ['\bnew\s+Hono\s*\(']
+      scope: span
+    outcome: { channel: api_direct, signal: 'Hono application' }
+    reason: 'Hono application in the source means the service offers the api_direct channel.'
+    fixtures:
+      positive:
+        - code: 'const app = new Hono();'
+          outcome: { channel: api_direct }
+      negative:
+        - code: 'const app = new Router();'
+
+  - id: interaction-channel/fastapi
+    languages: [any]
+    match:
+      any: ['^\s*from\s+fastapi\s+import\b']
+      scope: span
+      flags: m
+    outcome: { channel: api_direct, signal: 'FastAPI' }
+    reason: 'FastAPI in the source means the service offers the api_direct channel.'
+    fixtures:
+      positive:
+        - code: 'from fastapi import FastAPI'
+          outcome: { channel: api_direct }
+      negative:
+        - code: 'from starlette import routing'
+
+  - id: interaction-channel/flask
+    languages: [any]
+    match:
+      any: ['^\s*from\s+flask\s+import\b']
+      scope: span
+      flags: m
+    outcome: { channel: api_direct, signal: 'Flask' }
+    reason: 'Flask in the source means the service offers the api_direct channel.'
+    fixtures:
+      positive:
+        - code: 'from flask import Flask'
+          outcome: { channel: api_direct }
+      negative:
+        - code: 'from flask_cors import CORS'
+
+  - id: interaction-channel/django-rest-framework
+    languages: [any]
+    match:
+      any: ['^\s*from\s+rest_framework\b']
+      scope: span
+      flags: m
+    outcome: { channel: api_direct, signal: 'Django REST framework' }
+    reason: 'Django REST framework in the source means the service offers the api_direct channel.'
+    fixtures:
+      positive:
+        - code: 'from rest_framework import viewsets'
+          outcome: { channel: api_direct }
+      negative:
+        - code: 'from django.views import View'
+
+  - id: interaction-channel/graphene
+    languages: [any]
+    match:
+      any: ['^\s*import\s+graphene\b']
+      scope: span
+      flags: m
+    outcome: { channel: api_direct, signal: 'Graphene' }
+    reason: 'Graphene in the source means the service offers the api_direct channel.'
+    fixtures:
+      positive:
+        - code: 'import graphene'
+          outcome: { channel: api_direct }
+      negative:
+        - code: 'import graphql'
+
+  - id: interaction-channel/gin
+    languages: [any]
+    match:
+      any: ['"github\.com\/gin-gonic\/gin"']
+      scope: span
+    outcome: { channel: api_direct, signal: 'gin' }
+    reason: 'gin in the source means the service offers the api_direct channel.'
+    fixtures:
+      positive:
+        - code: 'import "github.com/gin-gonic/gin"'
+          outcome: { channel: api_direct }
+      negative:
+        - code: 'import "github.com/gin-contrib/cors"'
+
+  - id: interaction-channel/chi
+    languages: [any]
+    match:
+      any: ['"github\.com\/go-chi\/chi(?:\/v\d+)?"']
+      scope: span
+    outcome: { channel: api_direct, signal: 'chi' }
+    reason: 'chi in the source means the service offers the api_direct channel.'
+    fixtures:
+      positive:
+        - code: 'import "github.com/go-chi/chi/v5"'
+          outcome: { channel: api_direct }
+      negative:
+        - code: 'import "github.com/go-chi/cors"'
+
+  - id: interaction-channel/echo
+    languages: [any]
+    match:
+      any: ['"github\.com\/labstack\/echo(?:\/v\d+)?"']
+      scope: span
+    outcome: { channel: api_direct, signal: 'echo' }
+    reason: 'echo in the source means the service offers the api_direct channel.'
+    fixtures:
+      positive:
+        - code: 'import "github.com/labstack/echo/v4"'
+          outcome: { channel: api_direct }
+      negative:
+        - code: 'import "github.com/labstack/gommon"'
+
+  - id: interaction-channel/fiber
+    languages: [any]
+    match:
+      any: ['"github\.com\/gofiber\/fiber(?:\/v\d+)?"']
+      scope: span
+    outcome: { channel: api_direct, signal: 'fiber' }
+    reason: 'fiber in the source means the service offers the api_direct channel.'
+    fixtures:
+      positive:
+        - code: 'import "github.com/gofiber/fiber/v2"'
+          outcome: { channel: api_direct }
+      negative:
+        - code: 'import "github.com/gofiber/template"'
+
+  - id: interaction-channel/rails-api-controller
+    languages: [any]
+    match:
+      any: ['<\s*ActionController::API\b']
+      scope: span
+    outcome: { channel: api_direct, signal: 'Rails API controller' }
+    reason: 'Rails API controller in the source means the service offers the api_direct channel.'
+    fixtures:
+      positive:
+        - code: 'class ApplicationController < ActionController::API'
+          outcome: { channel: api_direct }
+      negative:
+        - code: 'class ApplicationController < ActionController::Base'
+
+  - id: interaction-channel/mcp-stdio-transport
+    languages: [any]
+    match:
+      any: ['StdioServerTransport|stdio_server\s*\(|transport\s*=\s*[\x22\x27]stdio[\x22\x27]']
+      scope: span
+    outcome: { channel: mcp, signal: MCP stdio transport, transport: stdio }
+    reason: A stdio server transport means the MCP server talks over standard input and output.
+    fixtures:
+      positive:
+        - code: 'await server.connect(new StdioServerTransport());'
+          outcome: { transport: stdio }
+      negative:
+        - code: 'await server.connect(new StreamableHTTPServerTransport());'
+
+  - id: interaction-channel/mcp-http-transport
+    languages: [any]
+    match:
+      any: ['StreamableHTTPServerTransport|SSEServerTransport|transport\s*=\s*[\x22\x27](?:sse|streamable-http|http)[\x22\x27]']
+      scope: span
+    outcome: { channel: mcp, signal: MCP HTTP transport, transport: http }
+    reason: An SSE or streamable HTTP transport means the MCP server talks over HTTP.
+    fixtures:
+      positive:
+        - code: 'mcp.run(transport="streamable-http")'
+          outcome: { transport: http }
+      negative:
+        - code: 'mcp.run(transport="stdio")'

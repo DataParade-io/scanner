@@ -1,50 +1,34 @@
 import type { DetectedComponent } from "../core/types/component";
-import type { DetectedDataFlow } from "../core/types/data-flow";
+import type { DataFlowType, DetectedDataFlow } from "../core/types/data-flow";
 import type { FileInfo } from "../core/types/file";
 import { loadPiiSignalRules } from "../pii-signals/pii-signal-rules";
 import { blankPythonPassStatements } from "../pii-signals/python-pass-statement";
 import { resolveComponentForEvidence } from "./component-evidence-resolution";
 import { normalizeProjectPath } from "./import-graph";
+import { signalsOf } from "./rule-signals";
 import {
-  CRYPTO_AUTH_PATTERNS,
+  findEnclosingPersonalDataRouteLine,
+  flowStructure,
   hasIntraComponentTransformationEvidence,
   hasPersonalDataAssociationReference,
+  hasPersonalDataRouteReference,
   hasStrongTransformationOnSpan,
+  hasStructureSignal,
   inferDataCategoriesFromSpan,
   inferFlowTypeFromSpan,
-  findEnclosingPersonalDataRouteLine,
-  hasPersonalDataRouteReference,
   isOrmModelSpan,
   isRailsFileLevelDeclarationSpan,
   isRouteDeclarationSpan,
   isRouteDeclarationWithPersonalData,
-  PERSISTENCE_PATTERNS,
-  ROUTE_DECLARATION_PATTERNS,
+  isSchemaDeclarationSpan,
 } from "./transformation-patterns";
 
 const CONTEXT_LINE_RADIUS = 15;
 const INTRA_LINEAGE_CONFIDENCE = 0.75;
 
-const TEST_FILE_PATH_PATTERNS = [
-  /_test\./i,
-  /\.test\./i,
-  /\.spec\./i,
-  /\/tests?\//i,
-  /\/__tests__\//i,
-  /Test\.java$/i,
-];
-
-const PERSONAL_DATA_FIELD_PATTERNS = [
-  /PasswordField/i,
-  /PasswordFieldValue/i,
-  /EmailField/i,
-  /\.Email\s*\(/i,
-  /TokenKey/i,
-  /tokenKey/i,
-  /PlainPassword/i,
-  /user_pass/i,
-];
-
+// Scope headers and class headers: the syntax that opens a function or a type. They find where
+// a scope starts, so a span can be read with the code of its function. They do not decide what a
+// line means, so they are not rules.
 const SCOPE_ENCLOSING_DEF_PATTERNS = [
   /^\s*(export\s+)?(async\s+)?function\s+\w+/,
   /^\s*func\s+\w+/,
@@ -66,11 +50,6 @@ const SCOPE_ENCLOSING_DEF_PATTERNS = [
   /^\s*(public|private|protected|internal|virtual|override|async|\s)+Task\s+\w+\s*\(/,
 ];
 
-const FUNCTION_DEF_PATTERNS = [
-  ...SCOPE_ENCLOSING_DEF_PATTERNS,
-  /^\s*(public|private|protected|static|async)?\s*(?!if\b|while\b|for\b|switch\b|catch\b|elseif\b|else\b|foreach\b|do\b|unless\b|until\b)[_\w]+\s*\([^)]*\)\s*$/,
-];
-
 const CLASS_DEF_PATTERNS = [
   /^\s*(export\s+)?class\s+\w+/,
   /^\s*class\s+\w+/,
@@ -80,8 +59,7 @@ const CLASS_DEF_PATTERNS = [
 ];
 
 function isTestFile(filePath: string): boolean {
-  const normalized = normalizeProjectPath(filePath);
-  return TEST_FILE_PATH_PATTERNS.some((pattern) => pattern.test(normalized));
+  return signalsOf("source-paths").has(normalizeProjectPath(filePath), "test_file");
 }
 
 export function isCommentLine(line: string): boolean {
@@ -116,10 +94,6 @@ function hasPersonalDataReference(span: string, contextSpan: string): boolean {
     }
   }
 
-  if (PERSONAL_DATA_FIELD_PATTERNS.some((pattern) => pattern.test(text))) {
-    return true;
-  }
-
   if (inferDataCategoriesFromSpan(span, contextSpan).length > 0) {
     return true;
   }
@@ -131,74 +105,26 @@ function hasPersonalDataReference(span: string, contextSpan: string): boolean {
   return false;
 }
 
-function isRubyAuthMethodSpan(span: string): boolean {
-  return /\b(?:check_password|try_to_login!?|find_by_login)\b/i.test(span);
-}
-
-function isAuthCredentialTransformationSpan(span: string): boolean {
-  return (
-    /->authenticate\s*\(/i.test(span) ||
-    /customerAccountManagement->authenticate/i.test(span) ||
-    /\bwp_signon\b/i.test(span) ||
-    /\bwp_authenticate\b/i.test(span) ||
-    /argon2\.verify/i.test(span) ||
-    /bcrypt\.compare/i.test(span) ||
-    /\b(?:hash_key|key_hash)\b/i.test(span) ||
-    /ApiKey\.hash_key/i.test(span)
-  );
-}
-
-function isAuthUserLookupSpan(span: string, contextSpan: string): boolean {
-  const text = `${span}\n${contextSpan}`;
-  return (
-    /directus_users/i.test(text) &&
-    /\.from\(|whereRaw|\.select\(/i.test(span)
-  );
-}
-
-function isPasswordVerificationSpan(span: string): boolean {
-  return /argon2\.verify|bcrypt\.compare|wp_check_password|check_password/i.test(span);
-}
-
 function shouldCollectCategoriesFromSpanOnly(span: string, contextSpan: string): boolean {
   return (
     isRailsFileLevelDeclarationSpan(span) ||
     isRouteDeclarationSpan(span, contextSpan) ||
-    isAuthUserLookupSpan(span, contextSpan) ||
-    isPasswordVerificationSpan(span)
+    hasStructureSignal(span, "password_verification")
   );
 }
 
 function shouldSkipPiiRuleCategoryHarvest(span: string): boolean {
-  return isRubyAuthMethodSpan(span) || isAuthCredentialTransformationSpan(span);
-}
-
-function shouldInferCategoriesFromSpanOnly(span: string, contextSpan: string): boolean {
-  return (
-    shouldCollectCategoriesFromSpanOnly(span, contextSpan) ||
-    /argon2\.verify|bcrypt\.compare/i.test(span)
-  );
+  return hasStructureSignal(span, "auth_credential_call");
 }
 
 /** Data categories that a line of code (`span`) and the code around it name. */
 export function collectDataCategories(spanWithPassStatements: string, contextSpanWithPassStatements: string): string[] {
   const span = blankPythonPassStatements(spanWithPassStatements);
   const contextSpan = blankPythonPassStatements(contextSpanWithPassStatements);
-  if (isAuthEmitterFilterSpan(span, contextSpan)) {
-    const text = `${span}\n${contextSpan}`;
-    const categories = new Set<string>();
-    if (/password/i.test(text)) {
-      categories.add("pd:Password");
-    }
-    if (/\bemail\b/i.test(text)) {
-      categories.add("pd:EmailAddress");
-    }
-    return [...categories].sort((left, right) => left.localeCompare(right));
-  }
 
   const categories = new Set<string>();
   const spanOnlyCategories = shouldCollectCategoriesFromSpanOnly(span, contextSpan);
-  const inferContext = shouldInferCategoriesFromSpanOnly(span, contextSpan) ? span : contextSpan;
+  const inferContext = spanOnlyCategories ? span : contextSpan;
 
   if (!spanOnlyCategories && !shouldSkipPiiRuleCategoryHarvest(span)) {
     for (const rule of loadPiiSignalRules()) {
@@ -212,171 +138,66 @@ export function collectDataCategories(spanWithPassStatements: string, contextSpa
     categories.add(category);
   }
 
-  if (/PasswordField|PasswordFieldValue|PlainPassword|GenerateFromPassword/i.test(span)) {
-    categories.add("pd:Password");
-  }
-  if (/EmailField|\.Email\s*\(/i.test(span)) {
-    categories.add("pd:EmailAddress");
-  }
-  if (/TokenKey|tokenKey/i.test(span)) {
-    categories.add("dpx:AccessToken");
-  }
-
-  if (categories.size === 0) {
-    if (/PasswordField|PasswordFieldValue|GenerateFromPassword/i.test(contextSpan)) {
-      categories.add("pd:Password");
-    }
-    if (/EmailField|\.Email\s*\(/i.test(contextSpan)) {
-      categories.add("pd:EmailAddress");
-    }
-  }
-
   return [...categories].sort((left, right) => left.localeCompare(right));
 }
 
-function intraComponentFlowType(span: string, contextSpan: string): DetectedDataFlow["type"] {
-  const text = `${span}\n${contextSpan}`;
-  if (/emitter\.emitFilter\s*\(/i.test(span) && /auth\.login/i.test(text)) {
+/**
+ * The flow type of an intra-component flow. A database call through an ORM or query builder
+ * (`queryCall`) is a database_query. A model declaration keeps the type that the flow-type rules
+ * give. Everything else is an in-process data_transfer, unless the rules see a database.
+ */
+function intraComponentFlowType(span: string, contextSpan: string, queryCall: boolean): DetectedDataFlow["type"] {
+  if (queryCall) {
     return "database_query";
   }
 
-  if (isUserCollectionBindingSpan(span)) {
-    return "data_transfer";
-  }
-
-  if (
-    isAuthCredentialTransformationSpan(span) ||
-    isAuthUserLookupSpan(span, contextSpan) ||
-    isPasswordVerificationSpan(span)
-  ) {
-    return "data_transfer";
-  }
-
-  if (/\b(?:check_password|try_to_login!?|find_by_login)\b/i.test(span)) {
+  if (hasStructureSignal(span, "auth_credential_call", "password_verification")) {
     return "data_transfer";
   }
 
   if (isRailsFileLevelDeclarationSpan(span)) {
-    if (/\bafter_(?:create|save|update)\s+:/i.test(span)) {
-      return "database_query";
-    }
-    return "data_transfer";
+    return (flowStructure().value(span, "rails_persistence_callback") as DataFlowType | undefined) ?? "data_transfer";
   }
 
-  if (isOrmModelSpan(span) || isOrmModelSpan(contextSpan)) {
-    return inferFlowTypeFromSpan(span, contextSpan);
-  }
   const inferred = inferFlowTypeFromSpan(span, contextSpan);
-  if (inferred === "database_query") {
+  if (isOrmModelSpan(span) || isOrmModelSpan(contextSpan)) {
     return inferred;
   }
-  if (
-    inferred === "api_call" &&
-    /sendEmailWithMagicLink|decodeToken|createCustomer|createCheckoutSession|this\.\w+Service|notificationHandler|SignInAsync|SignOutAsync/i.test(
-      text,
-    )
-  ) {
-    return inferred;
-  }
-  return "data_transfer";
+  return inferred === "database_query" ? inferred : "data_transfer";
 }
 
-function spanAnchorsEvidence(span: string, contextSpan: string): boolean {
+function spanAnchorsEvidence(span: string, contextSpan: string, queryCall: boolean): boolean {
   if (isFileLevelDeclaration(span, contextSpan)) {
     return true;
   }
-  return hasStrongTransformationOnSpan(span);
+  return queryCall || hasStrongTransformationOnSpan(span);
 }
 
-function hasCustomerEntityInScope(scopeText: string, span: string): boolean {
-  if (!/\bCustomer(?:Password)?\s+\w+/i.test(scopeText)) {
+function coOccursInFunctionScope(span: string, scopeText: string, queryCall: boolean): boolean {
+  if (!queryCall && !hasStrongTransformationOnSpan(span)) {
     return false;
   }
-  return /repository\.\w*Insert/i.test(span) || /InsertCustomer/i.test(span);
-}
-
-function hasUserCollectionReference(span: string, scopeText: string): boolean {
-  return /directus_users|super\(\s*['"]directus_users['"]/i.test(`${span}\n${scopeText}`);
-}
-
-function isUserCollectionBindingSpan(span: string): boolean {
-  return /super\(\s*['"]directus_users['"]/i.test(span);
-}
-
-function isAuthEmitterFilterSpan(span: string, contextSpan: string): boolean {
-  const text = `${span}\n${contextSpan}`;
-  return /emitter\.emitFilter\s*\(/i.test(span) && /auth\.login/i.test(text);
-}
-
-function isWordPressAuthFunctionDefinitionSpan(span: string): boolean {
-  return /^\s*function\s+(?:wp_(?:authenticate(?:_application_password|_username_password)?|check_password|hash_password|set_password|signon|create_user|get_user|set_auth_cookie|validate_auth_cookie|clear_auth_cookie|get_current_user|validate_application_password)|get_users|check_password_reset_key|username_exists|email_exists)\b/i.test(
-    span,
-  );
-}
-
-function isWordPressAuthCallSpan(span: string): boolean {
-  return /\b(?:wp_(?:authenticate|check_password|hash_password|set_password|signon|create_user|set_auth_cookie|generate_auth_cookie|get_users)|get_user_by|check_password_reset_key)\s*\(/i.test(
-    span,
-  ) || /::hash_password\s*\(/i.test(span);
-}
-
-function isHighSignalPersonalDataTransformationSpan(span: string): boolean {
-  return (
-    /sendPasswordReset|createValidator\s*\(\s*['"]customer['"]\s*,\s*['"]save['"]\s*\)|processAuthenticationFailure/i.test(
-      span,
-    ) || isWordPressAuthCallSpan(span)
-  );
-}
-
-function coOccursInFunctionScope(span: string, scopeText: string, contextSpan: string): boolean {
-  if (!hasStrongTransformationOnSpan(span)) {
-    return false;
-  }
-  if (isUserCollectionBindingSpan(span) || isAuthEmitterFilterSpan(span, contextSpan)) {
+  // A call into the WordPress user API always handles credentials or identity.
+  if (hasStructureSignal(span, "wordpress_auth_call")) {
     return true;
   }
-  if (isHighSignalPersonalDataTransformationSpan(span)) {
-    return true;
-  }
-  return (
-    hasPersonalDataReference(span, scopeText) ||
-    hasCustomerEntityInScope(scopeText, span) ||
-    hasUserCollectionReference(span, scopeText)
-  );
+  return hasPersonalDataReference(span, scopeText);
 }
 
+/** An import, or a line that holds only a quoted string, is not a statement that moves data. */
 function isImportOrLiteralLine(span: string): boolean {
   const trimmed = span.trim();
-  if (/^export\s+\*\s+from/i.test(trimmed)) {
+  if (hasStructureSignal(trimmed, "barrel_export")) {
     return false;
   }
-  if (/^import\s/.test(trimmed)) {
-    return true;
-  }
-  if (/^["'][^"']*["'],?\s*$/.test(trimmed)) {
-    return true;
-  }
-  return false;
+  return hasStructureSignal(trimmed, "import_line", "string_literal_line");
 }
 
 function isFileLevelDeclaration(span: string, contextSpan: string): boolean {
-  const text = `${span}\n${contextSpan}`;
-  if (ROUTE_DECLARATION_PATTERNS.some((pattern) => pattern.test(text))) {
+  if (isRouteDeclarationSpan(span, contextSpan)) {
     return true;
   }
-  if (isRailsFileLevelDeclarationSpan(span)) {
-    return true;
-  }
-  if (isWordPressAuthFunctionDefinitionSpan(span)) {
-    return true;
-  }
-  if (
-    isOrmModelSpan(span) &&
-    /EmailField|PasswordField|PlainPassword|user_pass/i.test(span)
-  ) {
-    return true;
-  }
-  return false;
+  return isRailsFileLevelDeclarationSpan(span);
 }
 
 function countIndent(line: string): number {
@@ -551,31 +372,12 @@ function isBareScopeHeaderSpan(span: string, contextSpan: string): boolean {
   if (isRouteDeclarationSpan(span, contextSpan) || isRailsFileLevelDeclarationSpan(span)) {
     return false;
   }
-  if (isWordPressAuthFunctionDefinitionSpan(span)) {
-    return false;
-  }
-  if (/^\s*(?:async\s+)?def\s+/.test(span)) {
-    return false;
-  }
-  if (/->|=>|=\s*(?:\$this->|\w+::)/.test(span)) {
-    return false;
-  }
-  return true;
+  return !hasStructureSignal(span, "def_line", "call_or_arrow");
 }
 
-function isSpanAnchoredDedupeSpan(span: string, contextSpan: string): boolean {
-  if (isUserCollectionBindingSpan(span) || isAuthEmitterFilterSpan(span, contextSpan)) {
-    return true;
-  }
-  return (
-    isUserCollectionBindingSpan(span) ||
-    isAuthEmitterFilterSpan(span, contextSpan) ||
-    isWordPressAuthFunctionDefinitionSpan(span) ||
-    isWordPressAuthCallSpan(span) ||
-    /session->logout|->createAccount\(|sendPasswordResetConfirmationEmail|createValidator\s*\(\s*['"]customer['"]/i.test(
-      span,
-    )
-  );
+/** A call into the WordPress user API is its own flow; it does not share the slot of its function. */
+function isSpanAnchoredDedupeSpan(span: string): boolean {
+  return hasStructureSignal(span, "wordpress_auth_call");
 }
 
 function shouldPreferCandidateFlow(
@@ -606,16 +408,13 @@ function shouldPreferCandidateFlow(
 }
 
 function transformationPriority(span: string, contextSpan: string): number {
-  if (
-    CRYPTO_AUTH_PATTERNS.some((pattern) => pattern.test(span)) &&
-    /[\.(]|:=/.test(span)
-  ) {
+  if (hasStructureSignal(span, "crypto_auth") && hasStructureSignal(span, "call_or_assignment")) {
     return 4;
   }
-  if (CRYPTO_AUTH_PATTERNS.some((pattern) => pattern.test(span))) {
+  if (hasStructureSignal(span, "crypto_auth")) {
     return 3;
   }
-  if (PERSISTENCE_PATTERNS.some((pattern) => pattern.test(span))) {
+  if (hasStructureSignal(span, "persistence")) {
     return 2;
   }
   if (isOrmModelSpan(span) || isOrmModelSpan(contextSpan)) {
@@ -625,22 +424,9 @@ function transformationPriority(span: string, contextSpan: string): number {
 }
 
 function transformationScore(span: string, contextSpan: string): number {
-  if (isWordPressAuthFunctionDefinitionSpan(span)) {
-    return 5000;
-  }
-  let score = transformationPriority(span, contextSpan) * 1000;
-  if (/GenerateFromPassword|DriverValue|\.Email\s*\(/i.test(span)) {
-    score += 200;
-  } else if (/customerAccountManagement->authenticate|->authenticate\s*\(/i.test(span)) {
-    score += 300;
-  } else if (/session->logout|->createAccount\(|sendPasswordResetConfirmationEmail/i.test(span)) {
-    score += 250;
-  } else if (isWordPressAuthCallSpan(span)) {
-    score += 200;
-  } else if (/bcrypt\.|\.save\s*\(/i.test(span)) {
-    score += 100;
-  }
-  return score;
+  // The pack ranks lines of one scope: an authenticate call above a password hash above a save.
+  const rank = Number(flowStructure().value(span, "evidence_score") ?? 0);
+  return transformationPriority(span, contextSpan) * 1000 + rank;
 }
 
 function dedupeKey(
@@ -671,11 +457,14 @@ export function detectIntraComponentLineage(
 
     const lines = file.content.split(/\r?\n/);
     const enclosingScope = enclosingScopeFinder(lines);
+    // Lines that call the database through an ORM or query builder. The rules read the whole
+    // file, so an import elsewhere in the file can say which library the call belongs to.
+    const queryCalls = flowStructure().linesWith(lines, "orm_query_call", file.language);
 
     for (let lineIndex = 0; lineIndex < lines.length; lineIndex += 1) {
       const spanLine = lineIndex + 1;
       const span = lines[lineIndex] ?? "";
-      if (isCommentLine(span) || isImportOrLiteralLine(span)) {
+      if (isCommentLine(span) || isImportOrLiteralLine(span) || isSchemaDeclarationSpan(span)) {
         continue;
       }
 
@@ -687,6 +476,7 @@ export function detectIntraComponentLineage(
       const enclosingRouteLine = findEnclosingPersonalDataRouteLine(lines, lineIndex);
       const insidePersonalDataRouteBlock =
         enclosingRouteLine !== undefined && spanLine > enclosingRouteLine;
+      const queryCall = !insidePersonalDataRouteBlock && queryCalls.has(lineIndex);
 
       let flowSpan = span;
       let flowContextSpan = contextSpan;
@@ -701,10 +491,10 @@ export function detectIntraComponentLineage(
           continue;
         }
       } else {
-        if (!hasIntraComponentTransformationEvidence(span, contextSpan)) {
+        if (!queryCall && !hasIntraComponentTransformationEvidence(span, contextSpan)) {
           continue;
         }
-        if (!spanAnchorsEvidence(span, contextSpan)) {
+        if (!spanAnchorsEvidence(span, contextSpan, queryCall)) {
           continue;
         }
 
@@ -716,9 +506,7 @@ export function detectIntraComponentLineage(
             ? `${span}\n${contextSpan}`
           : isRailsFileLevelDeclarationSpan(span)
             ? `${span}\n${contextSpan}`
-            : isWordPressAuthFunctionDefinitionSpan(span)
-              ? `${span}\n${contextSpan}`
-              : contextSpan;
+            : contextSpan;
           if (
             !hasPersonalDataReference(span, piiScope) &&
             !hasPersonalDataAssociationReference(span, piiScope)
@@ -728,17 +516,16 @@ export function detectIntraComponentLineage(
           if (!hasStrongTransformationOnSpan(span)) {
             continue;
           }
-        } else if (!coOccursInFunctionScope(span, scope.text, contextSpan)) {
+        } else if (!coOccursInFunctionScope(span, scope.text, queryCall)) {
           continue;
         }
       }
 
       const fileLevelFlow =
         insidePersonalDataRouteBlock ||
-        isFileLevelDeclaration(span, contextSpan) ||
-        isRubyAuthMethodSpan(span);
+        isFileLevelDeclaration(span, contextSpan);
 
-      const flowType = intraComponentFlowType(flowSpan, flowContextSpan);
+      const flowType = intraComponentFlowType(flowSpan, flowContextSpan, queryCall);
       let evidenceStartLine = spanLine;
       let evidenceEndLine = spanLine;
       if (insidePersonalDataRouteBlock) {
@@ -767,7 +554,7 @@ export function detectIntraComponentLineage(
         ? insidePersonalDataRouteBlock
           ? enclosingRouteLine
           : spanLine
-        : isSpanAnchoredDedupeSpan(span, contextSpan)
+        : isSpanAnchoredDedupeSpan(span)
           ? spanLine
           : scope.startLine;
       const key = dedupeKey(component.id, flowType, file.path, dedupeAnchorLine);

@@ -29,6 +29,8 @@ const positiveFixture = z.strictObject({
   frameworks: z.array(z.string().min(1)).optional(),
   /** 1-based line where the evidence must start. Omit to accept any line. */
   line: z.number().int().positive().optional(),
+  /** 1-based line where the evidence must end (span evidence). Omit to accept any line. */
+  end_line: z.number().int().positive().optional(),
   /** Expected outcome. Every key listed must equal the matched rule's outcome. */
   outcome: z.record(z.string(), z.unknown()),
 });
@@ -38,6 +40,38 @@ const negativeFixture = z.strictObject({
   code: z.string().min(1),
   language: z.string().min(1).optional(),
   frameworks: z.array(z.string().min(1)).optional(),
+});
+
+/**
+ * Context guards. A rule that matches is kept only when every guard holds. A guard reads the
+ * file (or, for a string match, the lines of that string) around the match line.
+ */
+const requiresSchema = z.strictObject({
+  /** The file must contain a match of at least one of these regexes, such as an import. */
+  file_has: z.array(z.string().min(1)).min(1).optional(),
+  /** The file must contain no match of any of these regexes. */
+  file_lacks: z.array(z.string().min(1)).min(1).optional(),
+  /** A regex must match within `lines` lines before or after the match line (the line itself counts). */
+  near: z
+    .strictObject({
+      any: z.array(z.string().min(1)).min(1),
+      lines: z.number().int().positive().optional(),
+      lines_before: z.number().int().nonnegative().optional(),
+      lines_after: z.number().int().nonnegative().optional(),
+    })
+    .refine((n) => n.lines !== undefined || n.lines_before !== undefined || n.lines_after !== undefined, "near needs lines, or lines_before or lines_after")
+    .optional(),
+  /**
+   * The match line is inside a span. The span starts at the nearest line above (or at) the match
+   * that matches `start`, within `max_lines`, and ends at the first later line that matches `end`.
+   */
+  inside: z
+    .strictObject({
+      start: z.string().min(1),
+      end: z.string().min(1).optional(),
+      max_lines: z.number().int().positive().default(60),
+    })
+    .optional(),
 });
 
 export const ruleSchema = z.strictObject({
@@ -52,7 +86,17 @@ export const ruleSchema = z.strictObject({
     scope: z.enum(["line", "span"]).default("line"),
     flags: z.string().regex(/^[imsu]*$/, "flags may be i, m, s, u").default(""),
   }),
-  /** What the rule asserts. The shape depends on the pack kind. */
+  /**
+   * Order of precedence. A rule with a higher number comes first in every result, so a caller
+   * that keeps the first match gets the highest priority. Equal priorities keep YAML order.
+   */
+  priority: z.number().int().default(0),
+  /** Context guards. See requiresSchema. */
+  requires: requiresSchema.optional(),
+  /**
+   * What the rule asserts. The shape depends on the pack kind. A string value may use the
+   * captures of the matching regex: `$1`, `${name}` for `(?<name>...)`, and `$$` for a dollar sign.
+   */
   outcome: z.record(z.string(), z.unknown()),
   /** What a match records. */
   evidence: z.enum(["line", "span"]).default("line"),
@@ -79,6 +123,7 @@ export const packSchema = z.strictObject({
   rules: z.array(z.unknown()).min(1),
 });
 
+export type RuleRequires = z.output<typeof requiresSchema>;
 export type RuleSource = z.output<typeof ruleSchema>;
 export type PackSource = z.output<typeof packSchema>;
 export type PositiveFixture = z.output<typeof positiveFixture>;

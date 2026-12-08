@@ -30,21 +30,59 @@ rules:
   - id: flow-controls/tls        # unique across all packs; starts with "<pack>/"
     languages: [any]             # language names, or any
     frameworks: []               # optional; the rule applies when the code uses one of them
+    priority: 0                  # optional; higher comes first in every result
     match:
       any: ['https://']          # the rule matches when any regex matches
       scope: line                # line (default) or span (regex over joined lines)
       flags: ''                  # i, m, s, u
+    requires:                    # optional context guards; every guard must hold
+      file_has: ['^import .*\bpg\b']      # the file has a line that matches (an import)
+      file_lacks: ['dry_run']              # the file has no line that matches
+      near: { any: ['\btls\b'], lines: 5 } # a line within 5 lines before or after (lines_before, lines_after)
+      inside: { start: '^class\s', end: '^end\b', max_lines: 60 }  # in a span that opens at start and has not closed
     outcome: { control: tls, effect: mitigates }   # shape depends on the kind
     evidence: line               # line (default) or span: what a match records
     reason: One sentence.
     fixtures:
-      positive: [{ code: '...', outcome: { control: tls }, line: 1 }]   # at least one
-      negative: [{ code: '...' }]                                       # at least one
+      positive: [{ code: '...', outcome: { control: tls }, line: 1, end_line: 1 }]   # at least one
+      negative: [{ code: '...' }]                                                    # at least one
 ```
 
 Rules for fragments: `{name}` is replaced by the fragment text, verbatim, so wrap
 alternations in `(?:...)` when you need to. Fragments can use fragments. An unknown
 `{name}` is an error; write `\{name}` for a literal brace. `{2,}` and `{n}` are not names.
+
+### Priority
+
+`priority` is an integer, 0 by default. Every result lists rules by priority, highest first; rules with
+equal priority keep their YAML order. A caller that keeps the first match (`firstString`, or the first
+element of `matchString`) gets first-match-wins by priority. `patterns/flow-type.rules.yaml` works this
+way: the highest-priority rule that matches gives the flow type.
+
+### Context guards (`requires`)
+
+A guard narrows a rule that is too broad on one line. The regex must match first; then every guard
+must hold, or the match is dropped. Guards read lines: the lines of the file for `matchLines`,
+`matchSpan` and `matchContent`, and the lines of the string for `matchString`. A guard regex uses the
+rule's flags and fragments. `file_has` is the way to say "only when this library is imported". A
+guard regex does not cross lines. `near` counts the match line. `inside` finds the nearest line at or
+above the match that matches `start`, within `max_lines`, and fails when a line that matches `end`
+comes between that line and the match.
+
+### Captures in outcomes
+
+A string value in `outcome` can use the captures of the regex that matched: `$1`, `${name}` for a
+named group `(?<name>...)`, and `$$` for a dollar sign. The engine fills them in on every match, so
+`RuleMatch.outcome` and `TextMatch.outcome` hold the filled values. A reference to a group that a regex
+does not have is a load error. Use captures only on fields that are free strings; an enum field
+cannot hold a template.
+
+### Fixtures
+
+A fixture is code, and the code can have many lines. The engine runs the rule over all lines, so a
+guard can see its context in the fixture. A positive fixture can state `line` (and `end_line` for span
+evidence) to say where the evidence is. A negative fixture for a rule with a guard should show the
+guard blocking a line that the regex alone would match.
 
 A pack that does not load stops the scanner at startup. The error lists every problem with the
 file and the rule id. A rule without a positive and a negative fixture does not load.
@@ -57,6 +95,10 @@ pack.settings.url_constant;
 pack.matchLines({ path, lines }, { indexes, skipLine, language, frameworks, filter }); // RuleMatch[]
 pack.matchSpan({ path, lines }, { startIndex, endIndex }, opts);  // span-scope rules
 pack.matchText("https://x", opts);                                // a single string, rules back
+pack.matchString(text, opts);        // every matching rule, with captures filled in, in priority order
+pack.firstString(text, opts);        // the best match only
+pack.matchContent({ path, content }, opts);   // span rules over a whole file held as one string
+pack.byOutcome("signal");            // rules grouped by an outcome field
 ```
 
 A `RuleMatch` holds `ruleId`, `pack`, `outcome`, `reason` and `evidence { filePath, startLine,
@@ -74,6 +116,31 @@ come back in pack order, so YAML order is the precedence order for a caller that
 ## Migrated
 
 - `flow-controls` (5 rules) and `flow-authentication` (6 rules). Their loaders are gone.
+- Data-flow heuristics (DATAP-1004 step 3). Callers are in `src/data-flow/`; the YAML says what the code means.
+
+| Pack | Kind | What it decides |
+| --- | --- | --- |
+| `flow-type` | `flow_type` | The flow type (api_call, database_query, message_queue, ...) that code implies. First match by priority wins |
+| `flow-structure` | `span_signal` | Whether a line transforms data in one component (hashing, persistence, lookup, model declaration, route declaration), the query-through-ORM rules, and the Rails association rule |
+| `data-category` | `data_category` | The personal-data categories that code names |
+| `source-paths` | `span_signal` | What a file path says: test file, Rails model, controller, middleware, routes file |
+| `component-resolution` | `subtype_preference` | Which component sub type probably owns a piece of evidence |
+| `interaction-channel` | `interaction_channel` | How people and agents use a service: CLI, web GUI, API, MCP; and the MCP transport |
+| `flow-protocol` | `span_signal` | The protocol of a database engine, GraphQL URLs, base-URL names, test paths, removed-field lists |
+
+A `span_signal` rule names a signal. The caller asks "does this text carry signal X"
+(`src/data-flow/rule-signals.ts`). A rule can also carry a `value` (an URL, a score, a flow type).
+
+### Rules that do not belong in a pack
+
+A rule in a pack names a framework or a library API. A rule that names one project's own
+identifiers does not belong in a pack, because it only helps that project and a benchmark
+repo of that project. Delete it, or write the general rule that the code is an example of.
+
+### Still in TypeScript under `src/data-flow/`
+
+These are parsers, not decisions. They need what a rule cannot give: every match of a regex on a
+file, or the groups of one syntax. Listed in the DATAP-1004 step 3 pull request.
 
 ## Not migrated yet (files in `patterns/`)
 

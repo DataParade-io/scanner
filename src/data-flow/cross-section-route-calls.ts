@@ -3,6 +3,7 @@ import type { DetectedDataFlow } from "../core/types/data-flow";
 import type { FileInfo, SourceLocation } from "../core/types/file";
 import type { ServiceSection } from "../core/sectioning/discover-service-sections";
 import { findApplicationHubForFlows } from "./application-hub";
+import { signalsOf } from "./rule-signals";
 
 /**
  * Calls from one workspace section to another section's HTTP API (DATAP-968).
@@ -32,16 +33,14 @@ interface ClientCallWithLiteralPath {
 }
 
 const SOURCE_LANGUAGES_WITH_HTTP_CLIENTS = new Set(["typescript", "javascript"]);
-const TEST_OR_FIXTURE_PATH = /(?:^|\/)(?:__tests__|__mocks__|tests?|fixtures?|e2e)\/|\.(?:spec|test|stories)\.[cm]?[jt]sx?$/i;
 const NEST_GLOBAL_PREFIX = /\bsetGlobalPrefix\(\s*['"`]([^'"`]*)['"`]/;
 const NEST_CONTROLLER_DECORATOR =
   /@Controller\(\s*(?:['"`]([^'"`]*)['"`]|\{[^}]*?\bpath\s*:\s*['"`]([^'"`]*)['"`][^}]*\}|\{[^}]*\})?\s*\)/g;
 const NEST_METHOD_DECORATOR = /@(Get|Post|Put|Patch|Delete|All|Head|Options)\(\s*(?:['"`]([^'"`]*)['"`])?\s*\)/g;
 const EXPRESS_STYLE_ROUTE = /\b(?:app|router|server|api)\.(get|post|put|patch|delete|all)\(\s*['"`](\/[^'"`]*)['"`]/g;
 const TEMPLATE_LITERAL_STARTING_WITH_EXPRESSION = /`\$\{([^}`]+)\}((?:\$\{[^}`]*\}|[^`$]|\$(?!\{))*)`/g;
-const BASE_URL_EXPRESSION_NAME = /url|api|base|host|origin|endpoint|server/i;
 const FILE_LEVEL_STRING_CONSTANT = /\b(?:const|let|var)\s+([A-Za-z_$][\w$]*)\s*(?::\s*string\s*)?=\s*['"`]([^'"`$]*)['"`]/g;
-const HTTP_METHOD_NEAR_CALL = /\bmethod\s*:\s*['"`](GET|POST|PUT|PATCH|DELETE|HEAD|OPTIONS)['"`]/i;
+const flowProtocols = () => signalsOf("flow-protocol");
 const CHARACTERS_AFTER_CALL_SEARCHED_FOR_METHOD = 400;
 const MINIMUM_MATCHING_LITERAL_SEGMENTS = 2;
 const ROUTES_NAMED_IN_DESCRIPTION = 5;
@@ -133,7 +132,7 @@ function collectClientCallsInFile(file: FileInfo, sectionId: string): ClientCall
   const calls: ClientCallWithLiteralPath[] = [];
   for (const templateLiteral of content.matchAll(TEMPLATE_LITERAL_STARTING_WITH_EXPRESSION)) {
     const baseExpression = templateLiteral[1];
-    if (!BASE_URL_EXPRESSION_NAME.test(baseExpression)) continue;
+    if (!flowProtocols().has(baseExpression, "base_url_name")) continue;
     const pathSegments = routePathSegmentsFromClientTemplate(substituteKnownPathConstants(templateLiteral[2], fileLevelStringConstants));
     if (!pathSegments || pathSegments.length === 0) continue;
     const offset = templateLiteral.index ?? 0;
@@ -143,7 +142,7 @@ function collectClientCallsInFile(file: FileInfo, sectionId: string): ClientCall
     const startLine = lineNumberAtOffset(content, offset);
     calls.push({
       sectionId,
-      method: HTTP_METHOD_NEAR_CALL.exec(textAfterTemplateUntilStatementEnds)?.[1]?.toUpperCase(),
+      method: flowProtocols().value(textAfterTemplateUntilStatementEnds, "http_method")?.toUpperCase(),
       pathSegments,
       location: { filePath: file.path, startLine, endLine: startLine, code: lines[startLine - 1] },
     });
@@ -183,7 +182,7 @@ export function detectCrossSectionRouteCalls(
   if (sections.length < 2) return [];
   const sourceFilesBySection = new Map<string, FileInfo[]>();
   for (const file of files) {
-    if (!file.content || !SOURCE_LANGUAGES_WITH_HTTP_CLIENTS.has(file.language) || TEST_OR_FIXTURE_PATH.test(file.path)) continue;
+    if (!file.content || !SOURCE_LANGUAGES_WITH_HTTP_CLIENTS.has(file.language) || flowProtocols().has(file.path, "test_or_fixture_path")) continue;
     const sectionId = sectionIdForFilePath(file.path, sections);
     if (!sectionId) continue;
     sourceFilesBySection.set(sectionId, [...(sourceFilesBySection.get(sectionId) ?? []), file]);

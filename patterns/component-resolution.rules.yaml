@@ -1,0 +1,129 @@
+schema: rules/v1
+pack: component-resolution
+kind: subtype_preference
+version: 1
+description: >-
+  Which component sub type probably owns a piece of evidence. Each match adds a preferred sub
+  type. The caller keeps the sub types in priority order, drops duplicates, and picks the one
+  sub type that is unique among the components close to the evidence. Rules with on=path read
+  the file path. Rules with after_flow_type run after the sub types that the flow type adds.
+rules:
+  - id: component-resolution/mvc-controller-path
+    languages: [any]
+    priority: 100
+    match:
+      any: ['\/Controller\/']
+      flags: i
+    outcome: { prefer: api, on: path }
+    reason: A file in a Controller directory belongs to the API component.
+    fixtures:
+      positive:
+        - code: 'app/code/Shop/Account/Controller/Login/Post.php'
+          outcome: { prefer: api }
+      negative:
+        - code: 'app/code/Shop/Account/Model/Login.php'
+
+  - id: component-resolution/auth-code
+    languages: [any]
+    priority: 90
+    match:
+      any: ['jwt', 'authenticate', 'signon', 'session_store', 'has_secure_password']
+      flags: i
+    outcome: { prefer: auth_service }
+    reason: Token signing, authentication and session setup belong to an auth service.
+    fixtures:
+      positive:
+        - code: '    token = jwt.encode(claims, key)'
+          outcome: { prefer: auth_service }
+      negative:
+        - code: '    total = sum(prices)'
+
+  - id: component-resolution/database-code
+    languages: [any]
+    priority: 80
+    match:
+      any: ['CharField', 'models\.', 'bcrypt', 'GenerateFromPassword', 'wpdb', '\.save\s*\(', 'has_one|has_many|belongs_to|ActiveRecord']
+      flags: i
+    outcome: { prefer: database }
+    reason: Model fields, record saves and password hashes belong to the database component.
+    fixtures:
+      positive:
+        - code: '    email = models.EmailField(unique=True)'
+          outcome: { prefer: database }
+      negative:
+        - code: '    total = sum(prices)'
+
+  - id: component-resolution/customer-code
+    languages: [any]
+    priority: 70
+    match:
+      any: ['customer', 'actor']
+      flags: i
+    outcome: { prefer: customer }
+    reason: Code that names a customer or an actor is about the customer component.
+    fixtures:
+      positive:
+        - code: '    $customer = $this->customers->load($id);'
+          outcome: { prefer: customer }
+      negative:
+        - code: '    $order = $this->orders->load($id);'
+
+  - id: component-resolution/session-setup
+    languages: [any]
+    priority: 60
+    match:
+      any: ['session_store', 'has_secure_password']
+      flags: i
+    outcome: { prefer: auth_service, first: true }
+    reason: Session setup and a secure-password model name the auth service first.
+    fixtures:
+      positive:
+        - code: '  has_secure_password'
+          outcome: { prefer: auth_service, first: true }
+      negative:
+        - code: '  has_many :posts'
+
+  - id: component-resolution/route-table
+    languages: [any]
+    priority: 50
+    match:
+      any: ['routes\.rb']
+      flags: i
+    outcome: { prefer: api }
+    reason: The Rails route table belongs to the API component.
+    fixtures:
+      positive:
+        - code: '# config/routes.rb'
+          outcome: { prefer: api }
+      negative:
+        - code: '# config/application.rb'
+
+  - id: component-resolution/repository-code
+    languages: [any]
+    priority: 20
+    match:
+      any: ['repository', 'repositories\/']
+      flags: i
+    outcome: { prefer: service, after_flow_type: true }
+    reason: A repository belongs to a service component.
+    fixtures:
+      positive:
+        - code: '    await this.userRepository.find(id);'
+          outcome: { prefer: service }
+      negative:
+        - code: '    await this.users.find(id);'
+
+  - id: component-resolution/controller-directory
+    languages: [any]
+    priority: 10
+    match:
+      any: ['controllers?\/']
+      flags: i
+    outcome: { prefer: api, after_flow_type: true }
+    reason: A controllers directory holds the API component.
+    fixtures:
+      positive:
+        - code: '# app/controllers/sessions_controller.rb'
+          outcome: { prefer: api }
+      negative:
+        - code: '# app/models/session.rb'

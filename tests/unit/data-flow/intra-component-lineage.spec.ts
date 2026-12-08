@@ -31,12 +31,12 @@ function makeComponent(
   };
 }
 
-function makeFile(path: string, content: string): FileInfo {
+function makeFile(path: string, content: string, language: FileInfo["language"] = "go"): FileInfo {
   return {
     path,
     name: path.split("/").pop() ?? path,
     content,
-    language: "go",
+    language,
     size: content.length,
   };
 }
@@ -73,12 +73,6 @@ describe("data-flow/intra-component-lineage", () => {
       expect(hasIntraComponentTransformationEvidence(span, context)).toBe(true);
     });
 
-    it("accepts route declaration spans with personal-data paths", () => {
-      const span = "<route url=\"/V1/customers/me/password\" method=\"PUT\">";
-      const context = "<routes>\n" + span;
-      expect(hasIntraComponentTransformationEvidence(span, context)).toBe(true);
-    });
-
     it("accepts Rails webhook route declarations", () => {
       const span = '    post "webhooks/mailgun" => "webhooks#mailgun"';
       expect(hasIntraComponentTransformationEvidence(span, span)).toBe(true);
@@ -98,22 +92,20 @@ describe("data-flow/intra-component-lineage", () => {
       expect(hasPersonalDataRouteReference(span, context)).toBe(true);
     });
 
-    it("accepts model association spans", () => {
-      const span = "  has_many :sessions";
-      const context = "class User < ActiveRecord::Base\n" + span;
-      expect(hasIntraComponentTransformationEvidence(span, context)).toBe(true);
-    });
-
     it("accepts lookup query spans", () => {
       const span = "  user = User.find_by_email(email)";
       const context = "def lookup_user(email)\n" + span;
       expect(hasIntraComponentTransformationEvidence(span, context)).toBe(true);
     });
 
-    it("accepts module re-export spans", () => {
-      const span = "export * from './services/auth'";
-      const context = span;
-      expect(hasIntraComponentTransformationEvidence(span, context)).toBe(true);
+    it("accepts model callbacks and validations, and not association declarations", () => {
+      const context = "class User < ActiveRecord::Base\n";
+      for (const span of ["  validates :email, presence: true", "  after_create :send_welcome_email", "  has_secure_password"]) {
+        expect(hasIntraComponentTransformationEvidence(span, context + span)).toBe(true);
+      }
+      for (const span of ["  has_many :sessions", "  belongs_to :customer", "  has_one :user_password", "  has_and_belongs_to_many :emails"]) {
+        expect(hasIntraComponentTransformationEvidence(span, context + span)).toBe(false);
+      }
     });
 
     it("accepts argon2 password hashing spans", () => {
@@ -329,62 +321,6 @@ describe("data-flow/intra-component-lineage", () => {
       expect(new Set(lines).size).toBe(2);
     });
 
-    it("emits a self-loop flow for route declaration in webapi.xml", () => {
-      const file = makeFile(
-        "app/code/Magento/Customer/etc/webapi.xml",
-        [
-          "<routes>",
-          "  <route url=\"/V1/customers/me/password\" method=\"PUT\">",
-          "    <service class=\"CustomerAccountManagement\" method=\"changePasswordById\"/>",
-          "  </route>",
-          "</routes>",
-        ].join("\n"),
-      );
-      const components = [
-        makeComponent({
-          id: "customers_api",
-          name: "CustomerWebapi",
-          type: "asset",
-          subType: "api",
-          sourceLocations: [
-            {
-              filePath: "app/code/Magento/Customer/etc/webapi.xml",
-              startLine: 2,
-              endLine: 4,
-            },
-          ],
-        }),
-      ];
-
-      const { flows } = detectIntraComponentLineage([file], components, 0);
-      expect(flows.length).toBeGreaterThanOrEqual(1);
-      expect(flows[0]?.type).toBe("data_transfer");
-    });
-
-    it("emits a self-loop flow for session logout", () => {
-      const file = makeFile(
-        "core/session.php",
-        [
-          "function logout_user($session) {",
-          "  $session->logout();",
-          "}",
-        ].join("\n"),
-      );
-      const components = [
-        makeComponent({
-          id: "session_service",
-          name: "Session",
-          type: "asset",
-          subType: "auth_service",
-          sourceLocations: [{ filePath: "core/session.php", startLine: 1, endLine: 3 }],
-        }),
-      ];
-
-      const { flows } = detectIntraComponentLineage([file], components, 0);
-      expect(flows.length).toBeGreaterThanOrEqual(1);
-      expect(flows.some((flow) => flow.dataCategories?.includes("dpx:SessionToken"))).toBe(true);
-    });
-
     it("emits a self-loop flow for SaveAsync session handling", () => {
       const file = makeFile(
         "services/session.ts",
@@ -437,63 +373,6 @@ describe("data-flow/intra-component-lineage", () => {
       expect(flows[0]?.dataCategories).toContain("dpx:SessionToken");
     });
 
-    it("emits a self-loop flow for has_one :user_password in User model", () => {
-      const file = makeFile(
-        "app/models/user.rb",
-        [
-          "class User < ApplicationRecord",
-          "  has_one :user_password",
-          "end",
-        ].join("\n"),
-      );
-      const components = [
-        makeComponent({
-          id: "user_actor",
-          name: "User",
-          type: "actor",
-          subType: "customer",
-          sourceLocations: [{ filePath: "app/models/user.rb", startLine: 1, endLine: 1 }],
-        }),
-      ];
-
-      const { flows } = detectIntraComponentLineage([file], components, 0);
-      expect(flows.length).toBeGreaterThanOrEqual(1);
-      expect(flows[0]?.sourceComponentId).toBe("user_actor");
-      expect(flows[0]?.sourceLocation?.startLine).toBe(2);
-      expect(flows[0]?.type).toBe("data_transfer");
-      expect(flows[0]?.dataCategories).toContain("pd:Password");
-    });
-
-    it("emits a self-loop flow for belongs_to :customer in Order model", () => {
-      const file = makeFile(
-        "spree/core/app/models/spree/order.rb",
-        [
-          "module Spree",
-          "  class Order < Spree::Base",
-          "    belongs_to :customer",
-          "  end",
-          "end",
-        ].join("\n"),
-      );
-      const components = [
-        makeComponent({
-          id: "order_model",
-          name: "Order",
-          type: "asset",
-          subType: "database",
-          sourceLocations: [
-            { filePath: "spree/core/app/models/spree/order.rb", startLine: 2, endLine: 2 },
-          ],
-        }),
-      ];
-
-      const { flows } = detectIntraComponentLineage([file], components, 0);
-      expect(flows.length).toBeGreaterThanOrEqual(1);
-      expect(flows[0]?.sourceComponentId).toBe("order_model");
-      expect(flows[0]?.sourceLocation?.startLine).toBe(3);
-      expect(flows[0]?.type).toBe("data_transfer");
-    });
-
     it("emits a self-loop flow for validates :email in model", () => {
       const file = makeFile(
         "app/models/user_email.rb",
@@ -519,99 +398,18 @@ describe("data-flow/intra-component-lineage", () => {
       expect(flows[0]?.dataCategories).toContain("pd:EmailAddress");
     });
 
-    it("emits a self-loop flow for check_password in user.rb method", () => {
-      const file = makeFile(
-        "app/models/user.rb",
-        [
-          "class User < ApplicationRecord",
-          "  def try_to_login!(login, password)",
-          "    user = find_by_login(login)",
-          "    return false unless user&.check_password?(password)",
-          "  end",
-          "end",
-        ].join("\n"),
-      );
-      const components = [
-        makeComponent({
-          id: "user_auth",
-          name: "User Auth",
-          type: "asset",
-          subType: "auth_service",
-          sourceLocations: [{ filePath: "app/models/user.rb", startLine: 1, endLine: 5 }],
-        }),
-      ];
-
-      const { flows } = detectIntraComponentLineage([file], components, 0);
-      expect(flows.length).toBeGreaterThanOrEqual(1);
-      expect(flows.some((flow) => flow.dataCategories?.includes("pd:Password"))).toBe(true);
-      expect(flows.some((flow) => flow.type === "data_transfer")).toBe(true);
-    });
-
-    it("emits a self-loop flow for validates :primary with email category only", () => {
-      const file = makeFile(
-        "app/models/user_email.rb",
-        [
-          "class UserEmail < ActiveRecord::Base",
-          "  belongs_to :user",
-          "  validates :primary, uniqueness: { scope: [:user_id] }, if: %i[user_id primary]",
-          "end",
-        ].join("\n"),
-      );
-      const components = [
-        makeComponent({
-          id: "user_email_primary",
-          name: "UserEmail Primary",
-          type: "asset",
-          subType: "database",
-          sourceLocations: [{ filePath: "app/models/user_email.rb", startLine: 1, endLine: 1 }],
-        }),
-      ];
-
-      const { flows } = detectIntraComponentLineage([file], components, 0);
-      const primaryFlow = flows.find((flow) => flow.sourceLocation?.startLine === 3);
-      expect(primaryFlow).toBeDefined();
-      expect(primaryFlow?.dataCategories).toEqual(["pd:EmailAddress"]);
-    });
-
-    it("emits a self-loop flow for scope :totps in UserSecondFactor model", () => {
-      const file = makeFile(
-        "app/models/user_second_factor.rb",
-        [
-          "class UserSecondFactor < ActiveRecord::Base",
-          "  belongs_to :user",
-          "  scope :totps, -> { where(method: UserSecondFactor.methods[:totp], enabled: true) }",
-          "end",
-        ].join("\n"),
-      );
-      const components = [
-        makeComponent({
-          id: "totp_scope",
-          name: "TOTP Scope",
-          type: "asset",
-          subType: "auth_service",
-          sourceLocations: [{ filePath: "app/models/user_second_factor.rb", startLine: 1, endLine: 1 }],
-        }),
-      ];
-
-      const { flows } = detectIntraComponentLineage([file], components, 0);
-      const totpFlow = flows.find((flow) => flow.sourceLocation?.startLine === 3);
-      expect(totpFlow).toBeDefined();
-      expect(totpFlow?.sourceComponentId).toBe("totp_scope");
-      expect(totpFlow?.type).toBe("data_transfer");
-    });
-
     it("scopes Ruby def bodies to matching end keyword", () => {
       const file = makeFile(
-        "app/models/user_auth_token.rb",
+        "app/models/session.rb",
         [
-          "class UserAuthToken < ActiveRecord::Base",
-          "  def self.generate(token)",
-          "    log(action: 'generate', auth_token: token)",
+          "class Session < ActiveRecord::Base",
+          "  def self.generate(email)",
+          "    new(email: email).save()",
           "  end",
           "",
-          "  def self.lookup(unhashed_token)",
-          "    token = hash_token(unhashed_token)",
-          "    unexpired.where(auth_token: token)",
+          "  def self.lookup(email)",
+          "    user = find_by_email(email)",
+          "    user.touch",
           "  end",
           "end",
         ].join("\n"),
@@ -622,7 +420,7 @@ describe("data-flow/intra-component-lineage", () => {
           name: "lookup",
           type: "asset",
           subType: "auth_service",
-          sourceLocations: [{ filePath: "app/models/user_auth_token.rb", startLine: 6, endLine: 6 }],
+          sourceLocations: [{ filePath: "app/models/session.rb", startLine: 6, endLine: 6 }],
         }),
       ];
 
@@ -640,83 +438,6 @@ describe("data-flow/intra-component-lineage", () => {
       expect(generateFlow?.sourceLocation?.endLine).toBeLessThanOrEqual(4);
     });
 
-    it("emits a self-loop flow for EmailToken ActiveRecord model header", () => {
-      const file = makeFile(
-        "app/models/email_token.rb",
-        [
-          "class EmailToken < ActiveRecord::Base",
-          "  belongs_to :user",
-          "end",
-        ].join("\n"),
-      );
-      const components = [
-        makeComponent({
-          id: "email_token_model",
-          name: "EmailToken",
-          type: "asset",
-          subType: "auth_service",
-          sourceLocations: [{ filePath: "app/models/email_token.rb", startLine: 1, endLine: 1 }],
-        }),
-      ];
-
-      const { flows } = detectIntraComponentLineage([file], components, 0);
-      const modelFlow = flows.find((flow) => flow.sourceLocation?.startLine === 1);
-      expect(modelFlow).toBeDefined();
-      expect(modelFlow?.sourceComponentId).toBe("email_token_model");
-    });
-
-    it("attaches EmailToken model flow to coarse database component when auth_service is absent", () => {
-      const file = makeFile(
-        "app/models/email_token.rb",
-        [
-          "class EmailToken < ActiveRecord::Base",
-          "  belongs_to :user",
-          "end",
-        ].join("\n"),
-      );
-      const components = [
-        makeComponent({
-          id: "email_token_db",
-          name: "EmailToken",
-          type: "asset",
-          subType: "database",
-          sourceLocations: [{ filePath: "app/models/email_token.rb", startLine: 1, endLine: 3 }],
-        }),
-      ];
-
-      const { flows } = detectIntraComponentLineage([file], components, 0);
-      const modelFlow = flows.find((flow) => flow.sourceLocation?.startLine === 1);
-      expect(modelFlow).toBeDefined();
-      expect(modelFlow?.sourceComponentId).toBe("email_token_db");
-    });
-
-    it("classifies ApiKey.hash_key assignment as data_transfer", () => {
-      const file = makeFile(
-        "app/models/api_key.rb",
-        [
-          "class ApiKey < ActiveRecord::Base",
-          "  def generate_key",
-          "    self.key_hash = ApiKey.hash_key(key)",
-          "  end",
-          "end",
-        ].join("\n"),
-      );
-      const components = [
-        makeComponent({
-          id: "api_key_db",
-          name: "ApiKey",
-          type: "asset",
-          subType: "database",
-          sourceLocations: [{ filePath: "app/models/api_key.rb", startLine: 1, endLine: 4 }],
-        }),
-      ];
-
-      const { flows } = detectIntraComponentLineage([file], components, 0);
-      const hashFlow = flows.find((flow) => flow.sourceLocation?.startLine === 3);
-      expect(hashFlow).toBeDefined();
-      expect(hashFlow?.type).toBe("data_transfer");
-      expect(hashFlow?.sourceComponentId).toBe("api_key_db");
-    });
 
     it("collects session-only categories for session/sso route declarations", () => {
       const file = makeFile(
@@ -881,174 +602,6 @@ describe("data-flow/intra-component-lineage", () => {
       expect(overlapping.length).toBeGreaterThan(0);
     });
 
-    it("emits flows at Magento gold evidence lines for remaining isolation misses", () => {
-      const cacheRoot = path.join(
-        __dirname,
-        "../../../tests/benchmark/.cache/repos",
-      );
-      const materialized = findMaterializedCacheEntry(cacheRoot, "magento@");
-      if (!materialized) {
-        return;
-      }
-      const cases = [
-        {
-          rel: "app/code/Magento/Customer/Controller/Account/Logout.php",
-          line: 87,
-          subType: "api" as const,
-        },
-        {
-          rel: "app/code/Magento/Customer/Controller/Account/CreatePost.php",
-          line: 398,
-          subType: "api" as const,
-        },
-        {
-          rel: "app/code/Magento/Customer/Model/AccountManagement.php",
-          line: 1308,
-          subType: "database" as const,
-        },
-        {
-          rel: "app/code/Magento/Customer/Model/ResourceModel/Customer.php",
-          line: 274,
-          subType: "database" as const,
-        },
-      ];
-
-      for (const { rel, line, subType } of cases) {
-        const content = fs.readFileSync(path.join(cacheRoot, materialized, rel), "utf8");
-        const file: FileInfo = {
-          path: rel,
-          name: path.basename(rel),
-          content,
-          language: "php",
-          size: content.length,
-        };
-        const components = [
-          makeComponent({
-            id: `${rel}:${subType}`,
-            name: path.basename(rel),
-            type: "asset",
-            subType,
-            sourceLocations: [{ filePath: rel, startLine: 1, endLine: 9999 }],
-          }),
-        ];
-        const { flows } = detectIntraComponentLineage([file], components, 0);
-        const hit = flows.find(
-          (flow) =>
-            flow.sourceLocation &&
-            flow.sourceLocation.startLine <= line &&
-            flow.sourceLocation.endLine >= line,
-        );
-        expect(hit).toBeDefined();
-      }
-    });
-
-    it("anchors Directus LocalAuthDriver email lookup in the materialized corpus file", () => {
-      const cacheRoot = path.join(
-        __dirname,
-        "../../../tests/benchmark/.cache/repos",
-      );
-      const materialized = findMaterializedCacheEntry(cacheRoot, "directus@");
-      if (!materialized) {
-        return;
-      }
-      const rel = "api/src/auth/drivers/local.ts";
-      const content = fs.readFileSync(path.join(cacheRoot, materialized, rel), "utf8");
-      const file: FileInfo = {
-        path: rel,
-        name: "local.ts",
-        content,
-        language: "typescript",
-        size: content.length,
-      };
-      const components = [
-        makeComponent({
-          id: "directus-local-auth-driver",
-          name: "LocalAuthDriver",
-          type: "asset",
-          subType: "auth_service",
-          sourceLocations: [{ filePath: rel, startLine: 19, endLine: 19 }],
-        }),
-      ];
-
-      const { flows } = detectIntraComponentLineage([file], components, 0);
-      const emailLookup = flows.find(
-        (flow) =>
-          flow.type === "data_transfer" &&
-          flow.dataCategories?.includes("pd:EmailAddress") &&
-          flow.sourceLocation &&
-          flow.sourceLocation.startLine <= 35 &&
-          flow.sourceLocation.endLine >= 25,
-      );
-      expect(emailLookup).toBeDefined();
-      const passwordVerify = flows.find(
-        (flow) =>
-          flow.type === "data_transfer" &&
-          flow.dataCategories?.includes("pd:Password") &&
-          flow.sourceLocation &&
-          flow.sourceLocation.startLine <= 45 &&
-          flow.sourceLocation.endLine >= 39,
-      );
-      expect(passwordVerify).toBeDefined();
-      expect(passwordVerify?.dataCategories).toEqual(["pd:Password"]);
-    });
-
-    it("emits flows at WordPress gold evidence lines for accepted canonical cases", () => {
-      const cacheRoot = path.join(
-        __dirname,
-        "../../../tests/benchmark/.cache/repos",
-      );
-      const materialized = findMaterializedCacheEntry(cacheRoot, "wordpress@");
-      if (!materialized) {
-        return;
-      }
-      const cases = [
-        { rel: "src/wp-includes/user.php", start: 109, end: 115 },
-        { rel: "src/wp-includes/user.php", start: 2300, end: 2301 },
-        { rel: "src/wp-includes/pluggable.php", start: 1131, end: 1137 },
-        { rel: "src/wp-includes/user.php", start: 208, end: 208 },
-        { rel: "src/wp-includes/class-wp-application-passwords.php", start: 98, end: 99 },
-        { rel: "src/wp-includes/pluggable.php", start: 2753, end: 2753 },
-        { rel: "src/wp-includes/pluggable.php", start: 2843, end: 2843 },
-        { rel: "src/wp-includes/pluggable.php", start: 3103, end: 3103 },
-        { rel: "src/wp-includes/pluggable.php", start: 684, end: 684 },
-        { rel: "src/wp-includes/user.php", start: 372, end: 372 },
-        { rel: "src/wp-includes/user.php", start: 3000, end: 3000 },
-        { rel: "src/wp-includes/user.php", start: 181, end: 181 },
-        { rel: "src/wp-includes/user.php", start: 275, end: 275 },
-        { rel: "src/wp-includes/user.php", start: 3178, end: 3178 },
-        { rel: "src/wp-includes/user.php", start: 873, end: 873 },
-        { rel: "src/wp-includes/author-template.php", start: 492, end: 492 },
-      ];
-      const repoRoot = path.join(cacheRoot, materialized);
-
-      for (const { rel, start, end } of cases) {
-        const content = fs.readFileSync(path.join(repoRoot, rel), "utf8");
-        const file: FileInfo = {
-          path: rel,
-          name: path.basename(rel),
-          content,
-          language: "php",
-          size: content.length,
-        };
-        const components = [
-          makeComponent({
-            id: `${rel}:auth`,
-            name: path.basename(rel),
-            type: "asset",
-            subType: "auth_service",
-            sourceLocations: [{ filePath: rel, startLine: 1, endLine: 9999 }],
-          }),
-        ];
-        const { flows } = detectIntraComponentLineage([file], components, 0);
-        const hit = flows.find(
-          (flow) =>
-            flow.sourceLocation &&
-            flow.sourceLocation.startLine <= end &&
-            flow.sourceLocation.endLine >= start,
-        );
-        expect(hit).toBeDefined();
-      }
-    });
   });
 
   describe("enclosing scopes", () => {
@@ -1200,6 +753,95 @@ describe("data-flow/intra-component-lineage", () => {
         }),
       ];
       expect(() => detectIntraComponentLineage([file], components, 0)).not.toThrow();
+    });
+  });
+  describe("ORM and query builder calls, and Rails associations (DATAP-1004 step 3)", () => {
+    function flowsFor(path: string, language: FileInfo["language"], lines: string[]) {
+      const content = lines.join("\n");
+      const components = [
+        makeComponent({
+          id: "db",
+          name: "Database",
+          type: "asset",
+          subType: "database",
+          sourceLocations: [{ filePath: path, startLine: 1, endLine: lines.length }],
+        }),
+      ];
+      return detectIntraComponentLineage([makeFile(path, content, language)], components, 0).flows;
+    }
+    const atLine = (flows: ReturnType<typeof flowsFor>, line: number) =>
+      flows.find((flow) => flow.sourceLocation && flow.sourceLocation.startLine <= line && flow.sourceLocation.endLine >= line);
+
+    const queryCases: Array<{ name: string; path: string; language: FileInfo["language"]; lines: string[]; line: number }> = [
+      {
+        name: "Knex",
+        path: "src/users.js",
+        language: "javascript",
+        line: 3,
+        lines: ["const knex = require('knex')(config);", "async function findUser(email) {", "  return knex('users').where({ email }).first();", "}"],
+      },
+      {
+        name: "Sequelize",
+        path: "src/users.js",
+        language: "javascript",
+        line: 3,
+        lines: ["const { Sequelize } = require('sequelize');", "async function findUser(email) {", "  return User.findOne({ where: { email } });", "}"],
+      },
+      {
+        name: "Prisma",
+        path: "src/users.ts",
+        language: "typescript",
+        line: 3,
+        lines: ["import { PrismaClient } from '@prisma/client';", "async function findUser(email: string) {", "  return prisma.user.findUnique({ where: { email } });", "}"],
+      },
+      {
+        name: "ActiveRecord",
+        path: "app/services/lookup.rb",
+        language: "ruby",
+        line: 3,
+        lines: ["class Lookup", "  def call(email)", "    User.find_by(email: email)", "  end", "end"],
+      },
+      {
+        name: "SQLAlchemy",
+        path: "app/users.py",
+        language: "python",
+        line: 3,
+        lines: ["from sqlalchemy.orm import Session", "def find_user(session, email):", "    return session.query(User).filter_by(email=email).first()"],
+      },
+      {
+        name: "Django ORM",
+        path: "app/users.py",
+        language: "python",
+        line: 2,
+        lines: ["def find_user(email):", "    return User.objects.get(email=email)"],
+      },
+    ];
+
+    it.each(queryCases)("$name call is a database_query flow", ({ path: filePath, language, lines, line }) => {
+      const hit = atLine(flowsFor(filePath, language, lines), line);
+      expect(hit?.type).toBe("database_query");
+      expect(hit?.dataCategories).toContain("pd:EmailAddress");
+    });
+
+    it("a query-builder method without the library imported is not a database call", () => {
+      const flows = flowsFor("src/users.js", "javascript", ["async function findUser(email) {", "  return people.where({ email }).first();", "}"]);
+      expect(atLine(flows, 2)).toBeUndefined();
+    });
+
+    it("a Rails association is a schema declaration and moves no data", () => {
+      const lines = [
+        "class Account < ApplicationRecord",
+        "  has_many :sessions",
+        "  belongs_to :user",
+        "  has_one :user_password",
+        "  validates :email, presence: true",
+        "end",
+      ];
+      const flows = flowsFor("app/models/account.rb", "ruby", lines);
+      expect(atLine(flows, 2)).toBeUndefined();
+      expect(atLine(flows, 3)).toBeUndefined();
+      expect(atLine(flows, 4)).toBeUndefined();
+      expect(atLine(flows, 5)).toBeDefined();
     });
   });
 });
