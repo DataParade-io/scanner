@@ -126,6 +126,7 @@ come back in pack order, so YAML order is the precedence order for a caller that
 | `source-paths` | `span_signal` | What a file path says: test file, Rails model, controller, middleware, routes file |
 | `component-resolution` | `subtype_preference` | Which component sub type probably owns a piece of evidence |
 | `interaction-channel` | `interaction_channel` | How people and agents use a service: CLI, web GUI, API, MCP; and the MCP transport |
+| `framework-manifest` | `span_signal` | Which framework a package.json or composer.json names (Strapi, Medusa, Magento). `src/data-flow/framework-detection.ts` gives each file the frameworks of the manifests above it, and rules with `frameworks: [...]` apply only there |
 | `flow-protocol` | `span_signal` | The protocol of a database engine, GraphQL URLs, base-URL names, test paths, removed-field lists |
 
 A `span_signal` rule names a signal. The caller asks "does this text carry signal X"

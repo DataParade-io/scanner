@@ -29,7 +29,7 @@ export interface SignalReader {
   /** The signals that the text carries. */
   signals(text: string): Set<string>;
   /** Line numbers (0-based) in a file that carry the signal. Guards read the whole file. */
-  linesWith(lines: readonly string[], signal: string, language?: string): Map<number, string | undefined>;
+  linesWith(lines: readonly string[], signal: string, language?: string, frameworks?: readonly string[]): Map<number, string | undefined>;
 }
 
 const readers = new Map<string, SignalReader>();
@@ -57,10 +57,10 @@ export function signalsOf(packId: string): SignalReader {
       for (const [signal, rules] of bySignal) if (pack.firstStringIn(rules, text)) found.add(signal);
       return found;
     },
-    linesWith(lines, signal, language) {
+    linesWith(lines, signal, language, frameworks) {
       const found = new Map<number, string | undefined>();
       if (!bySignal.has(signal)) return found;
-      for (const match of pack.matchLines({ path: "", lines }, { language, filter: (rule) => rule.outcome.signal === signal })) {
+      for (const match of pack.matchLines({ path: "", lines }, { language, frameworks, filter: (rule) => rule.outcome.signal === signal })) {
         const index = match.evidence.startLine - 1;
         if (!found.has(index)) found.set(index, match.outcome.value);
       }

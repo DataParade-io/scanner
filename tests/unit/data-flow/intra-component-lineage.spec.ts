@@ -844,4 +844,45 @@ describe("data-flow/intra-component-lineage", () => {
       expect(atLine(flows, 5)).toBeDefined();
     });
   });
+  describe("framework APIs run only under their framework (DATAP-1004 step 3)", () => {
+    function run(language: FileInfo["language"], path: string, lines: string[], manifest?: { path: string; content: string }) {
+      const content = lines.join("\n");
+      const components = [
+        makeComponent({
+          id: "svc",
+          name: "Service",
+          type: "asset",
+          subType: "service",
+          sourceLocations: [{ filePath: path, startLine: 1, endLine: lines.length }],
+        }),
+      ];
+      const files = [makeFile(path, content, language)];
+      if (manifest) files.push({ ...makeFile(manifest.path, manifest.content, "json"), name: manifest.path.split("/").pop()! });
+      return detectIntraComponentLineage(files, components, 0).flows.find((flow) => flow.sourceLocation?.filePath === path);
+    }
+
+    const strapiLines = ["module.exports = {", "  async find(email) {", "    return strapi.db.query('api::user.user').findOne({ where: { email } });", "  },", "};"];
+
+    it("Strapi db.query is a database_query when the package depends on @strapi", () => {
+      const flow = run("javascript", "src/api/user/service.js", strapiLines, {
+        path: "package.json",
+        content: JSON.stringify({ name: "shop", dependencies: { "@strapi/strapi": "4.0.0" } }),
+      });
+      expect(flow?.type).toBe("database_query");
+    });
+
+    it("the same call without a Strapi manifest is not framework evidence", () => {
+      expect(run("javascript", "src/api/user/service.js", strapiLines)).toBeUndefined();
+      expect(
+        run("javascript", "src/api/user/service.js", strapiLines, { path: "package.json", content: JSON.stringify({ name: "shop", dependencies: { express: "4" } }) }),
+      ).toBeUndefined();
+    });
+
+    it("a Magento composer package gates the customer session API", () => {
+      const lines = ["class Post", "{", "    public function execute($email, $password)", "    {", "        $this->session->setCustomerDataAsLoggedIn($customer);", "    }", "}"];
+      const manifest = { path: "composer.json", content: JSON.stringify({ name: "magento/module-customer", require: { "magento/framework": "*" } }) };
+      expect(run("php", "Controller/Account/Post.php", lines, manifest)).toBeDefined();
+      expect(run("php", "Controller/Account/Post.php", lines)).toBeUndefined();
+    });
+  });
 });

@@ -496,6 +496,76 @@ rules:
         - code: '    user = users_by_email.get(email)'
           language: python
 
+  # ---- Framework APIs. They apply only under the framework (manifest named in framework-manifest) ----
+  - id: flow-structure/strapi-database-api
+    languages: [javascript, typescript]
+    frameworks: [strapi]
+    match:
+      any: ['\bstrapi\.db\.query\s*\(', '\bentityService\.(?:create|update|delete|findMany|findOne)\s*\(']
+    outcome: { signal: framework_evidence, value: database_query }
+    reason: The Strapi database layer and entity service read and write content records.
+    fixtures:
+      positive:
+        - code: "    const user = await strapi.db.query('plugin::users-permissions.user').findOne({ where: { email } });"
+          language: typescript
+          frameworks: [strapi]
+          outcome: { signal: framework_evidence, value: database_query }
+        - code: '    await strapi.entityService.create(uid, { data });'
+          language: typescript
+          frameworks: [strapi]
+          outcome: { signal: framework_evidence, value: database_query }
+      negative:
+        - code: "    const user = await strapi.db.query('plugin::users-permissions.user').findOne({ where: { email } });"
+          language: typescript
+          frameworks: []
+        - code: '    await entityService.create(uid, { data });'
+          language: typescript
+          frameworks: []
+
+  - id: flow-structure/medusa-data-model
+    languages: [javascript, typescript]
+    frameworks: [medusa]
+    match:
+      any: ['\bmodel\.define\s*\(', '\bmodel\.(?:text|id|number|boolean|json|bigNumber|enum)\s*\(']
+    outcome: { signal: framework_evidence }
+    reason: A Medusa data model declaration names the stored fields of a module.
+    fixtures:
+      positive:
+        - code: '  email: model.text(),'
+          language: typescript
+          frameworks: [medusa]
+          outcome: { signal: framework_evidence }
+      negative:
+        - code: '  email: model.text(),'
+          language: typescript
+          frameworks: []
+
+  - id: flow-structure/magento-customer-api
+    languages: [php]
+    frameworks: [magento]
+    match:
+      any:
+        - '->setCustomerDataAsLoggedIn\s*\('
+        - 'session->logout\s*\('
+        - '->createAccount\s*\('
+        - 'createValidator\s*\(\s*[\x22\x27]customer[\x22\x27]'
+    outcome: { signal: framework_evidence }
+    reason: The Magento customer session and account management contracts sign customers in and out and create accounts.
+    fixtures:
+      positive:
+        - code: '            $this->session->setCustomerDataAsLoggedIn($customer);'
+          language: php
+          frameworks: [magento]
+          outcome: { signal: framework_evidence }
+        - code: '        $customer = $this->accountManagement->createAccount($data, $password);'
+          language: php
+          frameworks: [magento]
+          outcome: { signal: framework_evidence }
+      negative:
+        - code: '            $this->session->setCustomerDataAsLoggedIn($customer);'
+          language: php
+          frameworks: []
+
   # ---- A model declaration is not a flow (DATAP-1004 step 3) ------------------------------
   - id: flow-structure/rails-association-declaration
     languages: [ruby]

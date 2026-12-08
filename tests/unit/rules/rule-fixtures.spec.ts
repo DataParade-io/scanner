@@ -17,7 +17,7 @@ function languageOf(rule: Rule<unknown>, fixtureLanguage?: string): string | und
 function run(rule: Rule<unknown>, pack: (typeof engine.packs)[number], code: string, language?: string, frameworks?: string[]) {
   const lines = code.replace(/\n$/, "").split("\n");
   const file = { path: "fixture", lines };
-  const opts = { language: languageOf(rule, language), frameworks, filter: (r: Rule<never>) => r.id === rule.id };
+  const opts = { language: languageOf(rule, language), frameworks: frameworks ?? (rule.frameworks.length > 0 ? [] : undefined), filter: (r: Rule<never>) => r.id === rule.id };
   const p = pack as unknown as {
     matchLines(f: typeof file, o: typeof opts): Array<{ outcome: Record<string, unknown>; evidence: { startLine: number; endLine: number } }>;
     matchSpan(f: typeof file, s: { startIndex: number; endIndex: number }, o: typeof opts): Array<{ outcome: Record<string, unknown>; evidence: { startLine: number; endLine: number } }>;

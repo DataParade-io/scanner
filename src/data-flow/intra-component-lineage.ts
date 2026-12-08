@@ -5,6 +5,7 @@ import { loadPiiSignalRules } from "../pii-signals/pii-signal-rules";
 import { blankPythonPassStatements } from "../pii-signals/python-pass-statement";
 import { resolveComponentForEvidence } from "./component-evidence-resolution";
 import { normalizeProjectPath } from "./import-graph";
+import { frameworkLookup } from "./framework-detection";
 import { signalsOf } from "./rule-signals";
 import {
   findEnclosingPersonalDataRouteLine,
@@ -143,12 +144,12 @@ export function collectDataCategories(spanWithPassStatements: string, contextSpa
 
 /**
  * The flow type of an intra-component flow. A database call through an ORM or query builder
- * (`queryCall`) is a database_query. A model declaration keeps the type that the flow-type rules
+ * or a framework API that rules give a type (`callFlowType`) has that type. A model declaration keeps the type that the flow-type rules
  * give. Everything else is an in-process data_transfer, unless the rules see a database.
  */
-function intraComponentFlowType(span: string, contextSpan: string, queryCall: boolean): DetectedDataFlow["type"] {
-  if (queryCall) {
-    return "database_query";
+function intraComponentFlowType(span: string, contextSpan: string, callFlowType: DataFlowType | undefined): DetectedDataFlow["type"] {
+  if (callFlowType) {
+    return callFlowType;
   }
 
   if (hasStructureSignal(span, "auth_credential_call", "password_verification")) {
@@ -423,9 +424,12 @@ function transformationPriority(span: string, contextSpan: string): number {
   return 0;
 }
 
-function transformationScore(span: string, contextSpan: string): number {
+/** A call into the framework API of the file ranks like a session or account call. */
+const FRAMEWORK_CALL_RANK = 250;
+
+function transformationScore(span: string, contextSpan: string, frameworkCall = false): number {
   // The pack ranks lines of one scope: an authenticate call above a password hash above a save.
-  const rank = Number(flowStructure().value(span, "evidence_score") ?? 0);
+  const rank = Math.max(Number(flowStructure().value(span, "evidence_score") ?? 0), frameworkCall ? FRAMEWORK_CALL_RANK : 0);
   return transformationPriority(span, contextSpan) * 1000 + rank;
 }
 
@@ -449,6 +453,7 @@ export function detectIntraComponentLineage(
     { flow: DetectedDataFlow; score: number }
   >();
   let flowIndex = startIndex;
+  const frameworksOf = frameworkLookup(files);
 
   for (const file of files) {
     if (isTestFile(file.path)) {
@@ -459,7 +464,11 @@ export function detectIntraComponentLineage(
     const enclosingScope = enclosingScopeFinder(lines);
     // Lines that call the database through an ORM or query builder. The rules read the whole
     // file, so an import elsewhere in the file can say which library the call belongs to.
-    const queryCalls = flowStructure().linesWith(lines, "orm_query_call", file.language);
+    const frameworks = frameworksOf(file.path);
+    const queryCalls = flowStructure().linesWith(lines, "orm_query_call", file.language, frameworks);
+    // Calls into the APIs of the framework that the file runs under, such as Strapi or Medusa.
+    const frameworkCalls = flowStructure().linesWith(lines, "framework_evidence", file.language, frameworks);
+    for (const [index, flowType] of frameworkCalls) if (!queryCalls.has(index)) queryCalls.set(index, flowType);
 
     for (let lineIndex = 0; lineIndex < lines.length; lineIndex += 1) {
       const spanLine = lineIndex + 1;
@@ -525,7 +534,11 @@ export function detectIntraComponentLineage(
         insidePersonalDataRouteBlock ||
         isFileLevelDeclaration(span, contextSpan);
 
-      const flowType = intraComponentFlowType(flowSpan, flowContextSpan, queryCall);
+      const flowType = intraComponentFlowType(
+        flowSpan,
+        flowContextSpan,
+        queryCall ? (queryCalls.get(lineIndex) as DataFlowType | undefined) : undefined,
+      );
       let evidenceStartLine = spanLine;
       let evidenceEndLine = spanLine;
       if (insidePersonalDataRouteBlock) {
@@ -559,7 +572,7 @@ export function detectIntraComponentLineage(
           : scope.startLine;
       const key = dedupeKey(component.id, flowType, file.path, dedupeAnchorLine);
       const categories = collectDataCategories(flowSpan, flowContextSpan);
-      const score = transformationScore(flowSpan, flowContextSpan);
+      const score = transformationScore(flowSpan, flowContextSpan, !insidePersonalDataRouteBlock && frameworkCalls.has(lineIndex));
       const candidate = {
         id: "",
         sourceComponentId: component.id,
