@@ -6,6 +6,7 @@
  */
 import { z } from "zod";
 
+import { dataflowPiiKinds } from "./kinds-dataflow-pii";
 import { signalKinds } from "./kinds-signals";
 import { PATTERN_IDS, type PatternId } from "../core/types/detection";
 
@@ -14,10 +15,6 @@ const flowControl = {
   settings: z.strictObject({
     /** Flow types that are not checked. */
     skip_flow_types: z.array(z.string()).default([]),
-    /** Top-level constants that hold a URL; the window is searched for these names. */
-    url_constant: z.string().min(1),
-    /** Lines that are comments and are not read. */
-    comment_line: z.string().min(1),
   }),
   outcome: z.strictObject({
     control: z.string().min(1),
@@ -105,13 +102,6 @@ const interactionChannel = {
     code_languages: z.array(z.string().min(1)).min(1),
     /** Package names in package.json `dependencies` that show a channel, per channel. */
     package_dependencies: z.partialRecord(z.enum(INTERACTION_CHANNELS), z.array(z.string().min(1)).min(1)),
-    /** Paths inside a section that are not read: tests and examples. */
-    ignored_path: z.string().min(1),
-    /** A Rails view template: evidence of a web GUI. */
-    view_template_path: z.string().min(1),
-    go_command_directory: z.string().min(1),
-    go_main_package: z.string().min(1),
-    python_packaging_file: z.string().min(1),
   }),
   outcome: z.strictObject({
     channel: z.enum(INTERACTION_CHANNELS),
@@ -344,6 +334,8 @@ export const ruleKinds = {
   env_config: envConfigKind,
   // Step 2a: signal packs (kinds-signals.ts).
   ...signalKinds,
+  // Step 4: dataflow-pii slice (kinds-dataflow-pii.ts).
+  ...dataflowPiiKinds,
 } as const;
 
 export type RuleKind = keyof typeof ruleKinds;

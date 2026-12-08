@@ -9,6 +9,7 @@ import type { FileInfo } from "../core/types/file";
 import type { ServiceSection } from "../core/sectioning/discover-service-sections";
 import { getRuleEngine } from "../rules";
 import { findApplicationHubForFlows } from "./application-hub";
+import { signalsOf } from "./rule-signals";
 
 export const AI_AGENT_ACTOR_SUBTYPE = "automated_service";
 export const AI_AGENT_ACTOR_KIND_PROPERTY = "actorKind";
@@ -37,13 +38,13 @@ function channelRules() {
     pack,
     codeLanguages: new Set<string>(settings.code_languages),
     packageDependencies: Object.entries(settings.package_dependencies) as Array<[DetectedChannel, string[]]>,
-    ignoredPath: new RegExp(settings.ignored_path),
-    viewTemplatePath: new RegExp(settings.view_template_path),
-    goCommandDirectory: new RegExp(settings.go_command_directory),
-    goMainPackage: new RegExp(settings.go_main_package, "m"),
-    pythonPackagingFile: new RegExp(settings.python_packaging_file),
   };
 }
+
+// What a path or a file says (patterns/source-paths.rules.yaml, patterns/data-flow-lines.rules.yaml).
+const isExampleOrTestPath = (filePath: string): boolean => signalsOf("source-paths").has(filePath, "example_or_test_path");
+const isRailsViewTemplate = (filePath: string): boolean => signalsOf("source-paths").has(filePath, "rails_view_template");
+const isPythonPackagingFile = (filePath: string): boolean => signalsOf("source-paths").has(filePath, "python_packaging_file");
 
 let cachedChannelRules: ReturnType<typeof channelRules> | undefined;
 function rules(): ReturnType<typeof channelRules> {
@@ -80,7 +81,7 @@ const PYTHON_ENTRY_POINT_TARGET = /["']?\s*([A-Za-z_][\w.]*)\s*:\s*[A-Za-z_][\w.
 export function pythonConsoleScriptModules(files: FileInfo[]): Set<string> {
   const modules = new Set<string>();
   for (const file of files) {
-    if (typeof file.content !== "string" || !rules().pythonPackagingFile.test(file.path)) continue;
+    if (typeof file.content !== "string" || !isPythonPackagingFile(file.path)) continue;
     const blocks: string[] = [];
     if (file.path.endsWith("pyproject.toml")) {
       for (const block of file.content.split(/^(?=\[)/m)) {
@@ -116,7 +117,9 @@ function isPythonCommandLineEntryPoint(filePath: string, consoleScriptModules: S
 }
 
 function isGoCommandLineEntryPoint(file: FileInfo): boolean {
-  return rules().goCommandDirectory.test(file.path) || rules().goMainPackage.test(file.content);
+  return (
+    signalsOf("source-paths").has(file.path, "go_command_directory") || signalsOf("data-flow-lines").has(file.content, "go_main_package")
+  );
 }
 
 function lineNumberOfFirstMatch(content: string, pattern: RegExp): number {
@@ -233,7 +236,7 @@ export function detectSectionInteractionSurfaces(
     const pathInsideSection = owningSection.sectionDir
       ? file.path.slice(owningSection.sectionDir.length + 1)
       : file.path;
-    if (rules().ignoredPath.test(pathInsideSection)) continue;
+    if (isExampleOrTestPath(pathInsideSection)) continue;
 
     if (file.name === "package.json") {
       const reading = readPackageManifest(file);
@@ -246,7 +249,7 @@ export function detectSectionInteractionSurfaces(
       continue;
     }
 
-    if (rules().viewTemplatePath.test(file.path)) {
+    if (isRailsViewTemplate(file.path)) {
       addEvidence(surface, "web_gui", { signal: "Rails view template", filePath: file.path, line: 1 });
       continue;
     }
@@ -280,7 +283,7 @@ function mergeSurfacesUnderSectionDirectory(
   const nestedSurfaces = [...surfacesBySectionId.values()].filter(
     (surface) =>
       surface.sectionDirectory.startsWith(`${sectionId}/`) &&
-      !rules().ignoredPath.test(`${surface.sectionDirectory.slice(sectionId.length + 1)}/`),
+      !isExampleOrTestPath(`${surface.sectionDirectory.slice(sectionId.length + 1)}/`),
   );
   if (nestedSurfaces.length === 0) return undefined;
   const merged: SectionInteractionSurface = {

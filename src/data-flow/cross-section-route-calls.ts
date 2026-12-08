@@ -2,6 +2,7 @@ import type { DetectedComponent } from "../core/types/component";
 import type { DetectedDataFlow } from "../core/types/data-flow";
 import type { FileInfo, SourceLocation } from "../core/types/file";
 import type { ServiceSection } from "../core/sectioning/discover-service-sections";
+import { getRuleEngine, type ContentHit, type KindOutcome } from "../rules";
 import { findApplicationHubForFlows } from "./application-hub";
 import { signalsOf } from "./rule-signals";
 
@@ -33,11 +34,17 @@ interface ClientCallWithLiteralPath {
 }
 
 const SOURCE_LANGUAGES_WITH_HTTP_CLIENTS = new Set(["typescript", "javascript"]);
-const NEST_GLOBAL_PREFIX = /\bsetGlobalPrefix\(\s*['"`]([^'"`]*)['"`]/;
-const NEST_CONTROLLER_DECORATOR =
-  /@Controller\(\s*(?:['"`]([^'"`]*)['"`]|\{[^}]*?\bpath\s*:\s*['"`]([^'"`]*)['"`][^}]*\}|\{[^}]*\})?\s*\)/g;
-const NEST_METHOD_DECORATOR = /@(Get|Post|Put|Patch|Delete|All|Head|Options)\(\s*(?:['"`]([^'"`]*)['"`])?\s*\)/g;
-const EXPRESS_STYLE_ROUTE = /\b(?:app|router|server|api)\.(get|post|put|patch|delete|all)\(\s*['"`](\/[^'"`]*)['"`]/g;
+// Route declarations (NestJS decorators, Express-style calls) are rules in patterns/http-path-literals.rules.yaml.
+type HttpPathHit = ContentHit<KindOutcome<"http_path_literal">>;
+const declaredPaths = () => getRuleEngine().pack("http-path-literals", "http_path_literal");
+
+/** Every match of the route declaration rules of one role in a file, in the order of the text. */
+function pathHitsOfRole(content: string, language: string, role: "nest_global_prefix" | "nest_controller" | "nest_method" | "express_route"): HttpPathHit[] {
+  return declaredPaths()
+    .matchAll(content, { language, filter: (rule) => rule.outcome.role === role })
+    .sort((a, b) => a.index - b.index);
+}
+
 const TEMPLATE_LITERAL_STARTING_WITH_EXPRESSION = /`\$\{([^}`]+)\}((?:\$\{[^}`]*\}|[^`$]|\$(?!\{))*)`/g;
 const FILE_LEVEL_STRING_CONSTANT = /\b(?:const|let|var)\s+([A-Za-z_$][\w$]*)\s*(?::\s*string\s*)?=\s*['"`]([^'"`$]*)['"`]/g;
 const flowProtocols = () => signalsOf("flow-protocol");
@@ -68,29 +75,32 @@ function lineNumberAtOffset(content: string, offset: number): number {
   return lineNumber;
 }
 
-function collectNestRoutesInFile(content: string, sectionId: string, globalPrefix: string | undefined): DeclaredHttpRoute[] {
-  const controllerDecorators = [...content.matchAll(NEST_CONTROLLER_DECORATOR)];
+function collectNestRoutesInFile(content: string, language: string, sectionId: string, globalPrefix: string | undefined): DeclaredHttpRoute[] {
+  const controllerDecorators = pathHitsOfRole(content, language, "nest_controller");
   if (controllerDecorators.length === 0) return [];
   const routes: DeclaredHttpRoute[] = [];
-  for (const methodDecorator of content.matchAll(NEST_METHOD_DECORATOR)) {
-    const owningController = controllerDecorators.filter((controller) => (controller.index ?? 0) < (methodDecorator.index ?? 0)).pop();
+  for (const methodDecorator of pathHitsOfRole(content, language, "nest_method")) {
+    const owningController = controllerDecorators.filter((controller) => controller.index < methodDecorator.index).pop();
     if (!owningController) continue;
-    const controllerPath = owningController[1] ?? owningController[2];
+    const method = methodDecorator.outcome.method!.toUpperCase();
     routes.push({
       sectionId,
-      method: methodDecorator[1].toUpperCase() === "ALL" ? undefined : methodDecorator[1].toUpperCase(),
-      pathSegments: routePathSegmentsFromDeclaredPath(globalPrefix, controllerPath, methodDecorator[2]),
+      method: method === "ALL" ? undefined : method,
+      pathSegments: routePathSegmentsFromDeclaredPath(globalPrefix, owningController.outcome.path, methodDecorator.outcome.path),
     });
   }
   return routes;
 }
 
-function collectExpressStyleRoutesInFile(content: string, sectionId: string): DeclaredHttpRoute[] {
-  return [...content.matchAll(EXPRESS_STYLE_ROUTE)].map((routeDeclaration) => ({
-    sectionId,
-    method: routeDeclaration[1].toUpperCase() === "ALL" ? undefined : routeDeclaration[1].toUpperCase(),
-    pathSegments: routePathSegmentsFromDeclaredPath(routeDeclaration[2]),
-  }));
+function collectExpressStyleRoutesInFile(content: string, language: string, sectionId: string): DeclaredHttpRoute[] {
+  return pathHitsOfRole(content, language, "express_route").map((routeDeclaration) => {
+    const method = routeDeclaration.outcome.method!.toUpperCase();
+    return {
+      sectionId,
+      method: method === "ALL" ? undefined : method,
+      pathSegments: routePathSegmentsFromDeclaredPath(routeDeclaration.outcome.path),
+    };
+  });
 }
 
 function collectFileLevelStringConstants(content: string): Map<string, string> {
@@ -191,10 +201,12 @@ export function detectCrossSectionRouteCalls(
   const declaredRoutes: DeclaredHttpRoute[] = [];
   const clientCalls: ClientCallWithLiteralPath[] = [];
   for (const [sectionId, sectionFiles] of sourceFilesBySection) {
-    const globalPrefix = sectionFiles.map((file) => NEST_GLOBAL_PREFIX.exec(file.content ?? "")?.[1]).find((prefix) => prefix !== undefined);
+    const globalPrefix = sectionFiles
+      .map((file) => pathHitsOfRole(file.content ?? "", file.language, "nest_global_prefix")[0]?.outcome.path)
+      .find((prefix) => prefix !== undefined);
     for (const file of sectionFiles) {
       const content = file.content ?? "";
-      declaredRoutes.push(...collectNestRoutesInFile(content, sectionId, globalPrefix), ...collectExpressStyleRoutesInFile(content, sectionId));
+      declaredRoutes.push(...collectNestRoutesInFile(content, file.language, sectionId, globalPrefix), ...collectExpressStyleRoutesInFile(content, file.language, sectionId));
       clientCalls.push(...collectClientCallsInFile(file, sectionId));
     }
   }

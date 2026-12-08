@@ -28,6 +28,8 @@ export interface SignalReader {
   value(text: string, signal: string): string | undefined;
   /** The signals that the text carries. */
   signals(text: string): Set<string>;
+  /** The `value` of every match of the span-scope rules of the signal, in the order of the text. */
+  values(text: string, signal: string): string[];
   /** Line numbers (0-based) in a file that carry the signal. Guards read the whole file. */
   linesWith(lines: readonly string[], signal: string, language?: string, frameworks?: readonly string[]): Map<number, string | undefined>;
 }
@@ -56,6 +58,11 @@ export function signalsOf(packId: string): SignalReader {
       const found = new Set<string>();
       for (const [signal, rules] of bySignal) if (pack.firstStringIn(rules, text)) found.add(signal);
       return found;
+    },
+    values(text, signal) {
+      if (!bySignal.has(signal)) return [];
+      const hits = pack.matchAll(text, { filter: (rule) => rule.outcome.signal === signal });
+      return hits.sort((a, b) => a.index - b.index).flatMap((hit) => (hit.outcome.value === undefined ? [] : [hit.outcome.value]));
     },
     linesWith(lines, signal, language, frameworks) {
       const found = new Map<number, string | undefined>();

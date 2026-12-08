@@ -11,6 +11,7 @@
 import type { DetectedDataFlow, FlowControlEvidence } from "../core/types/data-flow";
 import type { FileInfo, SourceLocation } from "../core/types/file";
 import { getRuleEngine, type LoadedPack } from "../rules";
+import { signalsOf } from "./rule-signals";
 import {
   IMPORT_LINE,
   definitionLines,
@@ -29,10 +30,12 @@ const CONSTANT_LINES = 3;
 export interface FlowControlRules {
   version: number;
   skipFlowTypes: Set<string>;
-  urlConstant: RegExp;
-  commentLine: RegExp;
   pack: LoadedPack<"flow_control">;
 }
+
+const dataFlowLines = () => signalsOf("data-flow-lines");
+/** A line that starts with a comment marker. */
+const isCommentLine = (line: string): boolean => dataFlowLines().has(line, "comment_line");
 
 let cached: FlowControlRules | undefined;
 
@@ -43,8 +46,6 @@ export function flowControlRules(): FlowControlRules {
   cached = {
     version: pack.version,
     skipFlowTypes: new Set(pack.settings.skip_flow_types),
-    urlConstant: new RegExp(pack.settings.url_constant, "g"),
-    commentLine: new RegExp(pack.settings.comment_line),
     pack,
   };
   return cached;
@@ -112,8 +113,8 @@ function evidenceForLocation(
     const window = requestWindow(lines, index, windowRules);
     for (const i of window) read.add(i);
     const text = window.map((i) => lines[i]).join("\n");
-    rules.urlConstant.lastIndex = 0;
-    const names = new Set([...text.matchAll(rules.urlConstant)].map((m) => m[1]!));
+    // Top-level constants that hold a URL, such as CRISP_API_BASE (patterns/data-flow-lines.rules.yaml).
+    const names = new Set(dataFlowLines().values(text, "url_constant_name"));
     for (const name of names) {
       for (const i of definitionLines(lines, name, { helperLines: CONSTANT_LINES })) read.add(i);
     }
@@ -126,7 +127,7 @@ function evidenceForLocation(
       { path: location.filePath, lines },
       {
         indexes: [...read].sort((a, b) => a - b),
-        skipLine: (i) => rules.commentLine.test(lines[i]!) || docstring?.[i] === true,
+        skipLine: (i) => isCommentLine(lines[i]!) || docstring?.[i] === true,
         filter: sdkImport ? (r) => r.outcome.sdk : undefined,
       },
     )
@@ -155,7 +156,7 @@ function endpointEvidence(
     const lines = linesByPath.get(location.filePath);
     const docstring = lines && location.filePath.endsWith(".py") ? docstringLines(lines) : undefined;
     const i =
-      lines?.findIndex((l, n) => l.includes(origin) && !rules.commentLine.test(l) && !docstring?.[n]) ?? -1;
+      lines?.findIndex((l, n) => l.includes(origin) && !isCommentLine(l) && !docstring?.[n]) ?? -1;
     if (i >= 0) {
       at = { filePath: location.filePath, line: i + 1 };
       break;

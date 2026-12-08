@@ -5,6 +5,7 @@ import {
   getSectionIdFromFinding,
   isConcreteServiceSectionId,
 } from "./source-resolution";
+import { signalsOf } from "./rule-signals";
 
 /**
  * Map auth_middleware finding tokens (name / strategy) to normalized component
@@ -29,10 +30,14 @@ export function normalizeAuthFindingToken(
 ): string {
   const raw = (name || strategy || "").trim().toLowerCase();
   if (!raw) return "";
-  // Strip common suffixes/noise: "auth0 guard", "jwt middleware"
+  // Strip the noise words that only say "auth" ("auth0 guard", "jwt middleware"). The words are
+  // rules in patterns/data-flow-lines.rules.yaml. A word is a run of word characters, as in \b.
+  const noise = signalsOf("data-flow-lines");
   return (
     raw
-      .replace(/\b(guard|middleware|strategy|auth|authentication)\b/g, " ")
+      .split(/\W+/)
+      .filter((word) => !noise.has(word, "auth_noise_word"))
+      .join(" ")
       .replace(/[^a-z0-9]+/g, " ")
       .trim()
       .split(/\s+/)
