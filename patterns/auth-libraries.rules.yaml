@@ -53,7 +53,6 @@ settings:
     - { id: oauth2, language: go, pattern_id: auth_middleware, confidence: 0.85, group: library, strategy: oauth2, imports: [golang.org/x/oauth2], call_names: [oauth2.Config] }
     - { id: casbin, language: go, pattern_id: auth_middleware, confidence: 0.85, group: library, strategy: casbin, imports: [github.com/casbin/casbin] }
     - { id: bearer_token_header, language: go, pattern_id: auth_middleware, confidence: 0.7, group: library, strategy: bearer_token }
-    - { id: pocketbase_record_auth, language: go, pattern_id: auth_middleware, confidence: 0.85, group: library, strategy: jwt, imports: [github.com/pocketbase/pocketbase/tools/security, github.com/golang-jwt/jwt], call_names: [security.NewJWT] }
     - { id: golang_bcrypt, language: go, pattern_id: auth_middleware, confidence: 0.85, group: library, strategy: bcrypt, imports: [golang.org/x/crypto/bcrypt], call_names: [bcrypt.GenerateFromPassword, bcrypt.CompareHashAndPassword] }
     # php
     - { id: laravel_sanctum, language: php, pattern_id: auth_middleware, confidence: 0.9, group: library, strategy: sanctum, imports: ['Laravel\Sanctum'], packages: [laravel/sanctum] }
@@ -520,30 +519,6 @@ rules:
             id := r.Header.Get("X-Request-Id")
         - code: |
             log.Println("authorization failed")
-
-  - id: auth-libraries/go-pocketbase-record-auth-record-auth-methods
-    languages: [go]
-    match:
-      any:
-        - 'func\s+\([^)]*\)\s+ValidatePassword\s*\('
-        - 'func\s+\([^)]*\)\s+NewAuthToken\s*\('
-        - 'func\s+\([^)]*\)\s+NewStaticAuthToken\s*\('
-    outcome: { entry: pocketbase_record_auth, role: content }
-    reason: 'A record type that defines ValidatePassword, NewAuthToken or NewStaticAuthToken as methods implements record authentication.'
-    fixtures:
-      positive:
-        - code: |
-            func (m *Record) ValidatePassword(password string) bool {
-          outcome: { entry: pocketbase_record_auth, role: content }
-        - code: |
-            func (m *Record) NewAuthToken() (string, error) {
-          outcome: { entry: pocketbase_record_auth, role: content }
-        - code: |
-            func (m *Record) NewStaticAuthToken(d time.Duration) (string, error) {
-          outcome: { entry: pocketbase_record_auth, role: content }
-      negative:
-        - code: |
-            func ValidatePassword(password string) bool {
 
   - id: auth-libraries/php-bearer-token-header-content
     languages: [php]

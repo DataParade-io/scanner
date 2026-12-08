@@ -681,18 +681,21 @@ rules:
     match:
       any:
         - '\bRedis\.new\b'
-        - '\bDiscourse\.redis\b'
+        - '\b[A-Z]\w*\.redis\b'
         - '\bredis\.ping\b'
         - '\bREDIS\b'
     outcome: { entry: redis_initializer, role: content }
-    reason: 'Redis.new, Discourse.redis, redis.ping or a REDIS constant in an initializer opens a Redis connection.'
+    reason: 'Redis.new, a Module.redis accessor (Sidekiq.redis), redis.ping or a REDIS constant in an initializer opens a Redis connection.'
     fixtures:
       positive:
         - code: |
             $redis = Redis.new(url: ENV["REDIS_URL"])
           outcome: { entry: redis_initializer, role: content }
         - code: |
-            Discourse.redis.set(key, value)
+            Sidekiq.redis { |conn| conn.ping }
+          outcome: { entry: redis_initializer, role: content }
+        - code: |
+            Resque.redis.flushdb
           outcome: { entry: redis_initializer, role: content }
         - code: |
             redis.ping
@@ -705,6 +708,24 @@ rules:
             Rails.cache.fetch("menu") { build_menu }
         - code: |
             redirect_to root_path
+
+  - id: db-clients/ruby-redis-client-creation
+    languages: [ruby]
+    match:
+      any:
+        - '\bRedis\.new\b'
+    outcome: { entry: redis_initializer, role: creation }
+    reason: 'Redis.new builds a Redis client; the Ruby parser records the call by its text.'
+    fixtures:
+      positive:
+        - code: |
+            redis = Redis.new(url: ENV["REDIS_URL"])
+          outcome: { entry: redis_initializer, role: creation }
+      negative:
+        - code: |
+            Redis::Namespace.new(:app, redis: conn)
+        - code: |
+            redis.ping
 
   - id: db-clients/ruby-rails-cache-store-content
     languages: [ruby]

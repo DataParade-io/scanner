@@ -1,3 +1,13 @@
+import { loadTerraformPatternConfig, type TerraformOmittedResourceTypes } from "./terraform-detection-config";
+
+/** The prefix lists live in patterns/terraform.patterns.yaml (omitted_resource_types). They do not change in a run. */
+let omitted: TerraformOmittedResourceTypes | undefined;
+
+function omittedTypes(): TerraformOmittedResourceTypes {
+  omitted ??= loadTerraformPatternConfig().omittedResourceTypes;
+  return omitted;
+}
+
 /**
  * Terraform "utility" providers (names, sleeps, etc.) should not become
  * standalone infrastructure nodes in dataflow output.
@@ -5,7 +15,7 @@
 export function isTerraformUtilityResourceType(resourceType: string): boolean {
   const rt = resourceType.trim();
   if (!rt) return false;
-  return /^(random|time|null|tls|terraform)_/.test(rt);
+  return omittedTypes().utilityPrefixes.some((prefix) => rt.startsWith(prefix));
 }
 
 /**
@@ -17,7 +27,7 @@ export function isTerraformIdentityInfrastructureResourceType(
 ): boolean {
   const rt = resourceType.trim().toLowerCase();
   if (!rt) return false;
-  return rt.startsWith("aws_iam_");
+  return omittedTypes().identityPrefixes.some((prefix) => rt.startsWith(prefix));
 }
 
 /** Omit from graph: utilities plus non-service identity resources. */

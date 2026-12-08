@@ -161,6 +161,30 @@ entries.
 A `span_signal` rule names a signal. The caller asks "does this text carry signal X"
 (`src/data-flow/rule-signals.ts`). A rule can also carry a `value` (an URL, a score, a flow type).
 
+### analyzers (step 4)
+
+The language analyzers under `src/analyzers/` keep parsers (syntax, manifests) and text utilities. What
+the heuristics in them decided is now in packs. The kinds are in `src/rules/kinds-analyzers.ts`.
+
+| Pack | Kind | What it decides |
+| --- | --- | --- |
+| `connection-strings` | `connection_hint` | The engine behind an ADO.NET or URI connection string (`database_type` rules, first match wins, `settings.fallback_database_type` when none match) and which Spring property keys hold a datasource address (`datasource_key`) |
+| `manifest-patterns` | `manifest_pattern` | Which Gradle configurations put a dependency into the running application, and the two shapes that name it (string and map notation). Test configurations are left out on purpose |
+| `source-paths` (rule `ruby-skipped-path`) | `span_signal` | Ruby paths that are not service code: specs, vendor, tmp, log, coverage, migrations, schema dump |
+| `terraform.patterns.yaml` (`omitted_resource_types`) | data | Resource type prefixes that are not services in the graph: utility providers and IAM. Stays data, like the rest of that file |
+
+The `database.yml` path test of the Ruby analyzer reads the `database_yml` file path rule of `db-clients`, and
+the Ruby parser records a `Redis.new` call from the `creation` rule of `redis_initializer`.
+
+Repo-shaped rules from step 2b:
+
+- Go `pocketbase_record_auth` (entry and its method-name rule) is deleted. It fired on any Go file that
+  imports golang-jwt and was reported as "Pocketbase Record Auth" in Gitea and Kratos; `golang_jwt` already
+  covers that library. PocketBase's own `tools/security` import and `ValidatePassword` methods are one
+  project's identifiers.
+- Ruby `Discourse.redis` is now the general shape `Module.redis` (`Sidekiq.redis`, `Resque.redis`), a module
+  accessor that returns the application's Redis client.
+
 ### Rules that do not belong in a pack
 
 A rule in a pack names a framework or a library API. A rule that names one project's own
