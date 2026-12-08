@@ -1,0 +1,180 @@
+schema: rules/v1
+pack: actor-signals
+kind: actor_signal
+version: 1
+description: >-
+  Where an actor (an end user or a staff user) shows in code. A rule tests the file path or a
+  line of the file content. A rule with an actor emits a finding. A rule without one is a file
+  filter: another rule names it in in_files (the file path must match) or not_in_files (the
+  file path must not match). The fixtures of a file path rule are paths, not code.
+settings: {}
+rules:
+  - id: actor-signals/ui-role-check-file
+    languages: [any]
+    match:
+      any:
+        - '\.(?:cshtml|razor|html|vue|component\.ts)$'
+      flags: i
+    outcome: {input: file_path}
+    reason: 'A Razor, HTML, Vue or Angular component file: a role check there is user interface logic, not an actor.'
+    fixtures:
+      positive:
+        - code: 'Views/Admin/Index.cshtml'
+          outcome: {input: file_path}
+        - code: 'src/app/admin/panel.component.ts'
+          outcome: {input: file_path}
+      negative:
+        - code: 'src/api/admin.controller.ts'
+
+  - id: actor-signals/ruby-user-model-file
+    languages: [any]
+    match:
+      any:
+        - '(?:^|/)app/models/user\.rb$'
+      flags: i
+    outcome: {input: file_path}
+    reason: The Rails user model file.
+    fixtures:
+      positive:
+        - code: 'app/models/user.rb'
+          outcome: {input: file_path}
+      negative:
+        - code: 'app/models/user_profile.rb'
+
+  - id: actor-signals/ruby-customer-model-file
+    languages: [any]
+    match:
+      any:
+        - '(?:^|/)app/models/(?:.*/)?customer\.rb$'
+      flags: i
+    outcome: {input: file_path}
+    reason: A Rails customer model file, namespaced or not.
+    fixtures:
+      positive:
+        - code: 'app/models/spree/customer.rb'
+          outcome: {input: file_path}
+      negative:
+        - code: 'app/models/customer_note.rb'
+
+  - id: actor-signals/ruby-spree-customer-model-file
+    languages: [any]
+    match:
+      any:
+        - '(?:^|/)app/models/spree/customer\.rb$'
+      flags: i
+    outcome: {input: file_path}
+    reason: The Spree customer model file.
+    fixtures:
+      positive:
+        - code: 'app/models/spree/customer.rb'
+          outcome: {input: file_path}
+      negative:
+        - code: 'app/models/customer.rb'
+
+  - id: actor-signals/frontend-session-hook
+    languages: [any]
+    match:
+      any:
+        - 'hooks/useSession\.tsx?$'
+      flags: i
+    outcome: {input: file_path, actor: {pattern_id: web_actor, name: Customer, confidence: 0.9, properties: {actorType: customer, sourceContext: frontend_session}}}
+    reason: A useSession hook file holds the logged-in end user in a web front end.
+    fixtures:
+      positive:
+        - code: 'src/hooks/useSession.tsx'
+          outcome: {input: file_path}
+      negative:
+        - code: 'src/hooks/useCart.tsx'
+
+  - id: actor-signals/backend-req-user
+    languages: [any]
+    match:
+      any:
+        - '\breq\.user\b'
+      flags: i
+    outcome: {input: content, actor: {pattern_id: web_actor, name: Customer, confidence: 0.85, properties: {actorType: customer, sourceContext: backend_controller}}}
+    reason: Code that reads req.user acts for the authenticated end user.
+    fixtures:
+      positive:
+        - code: 'const userId = req.user.id;'
+          outcome: {input: content}
+      negative:
+        - code: 'const userId = req.params.id;'
+
+  - id: actor-signals/backend-admin-role
+    languages: [any]
+    match:
+      any:
+        - '\b(isAdmin|is_admin)\b|\brole[s]?\s*[:=]\s*[''"]admin[''"]'
+      flags: i
+    outcome: {input: content, not_in_files: ui-role-check-file, actor: {pattern_id: service_actor, name: Admin user, confidence: 0.8, properties: {actorType: employee, roleNames: [admin], sourceContext: backend_role_check}}}
+    reason: An admin check or an admin role assignment shows a back-office employee actor.
+    fixtures:
+      positive:
+        - code: 'if (user.isAdmin) { return next(); }'
+          outcome: {input: content}
+        - code: 'user.roles = ''admin'''
+          outcome: {input: content}
+      negative:
+        - code: 'if (user.isActive) { return next(); }'
+
+  - id: actor-signals/rails-user-model
+    languages: [any]
+    match:
+      any:
+        - '^\s*class\s+User\s*<\s*(?:ActiveRecord::Base|ApplicationRecord)'
+      flags: i
+    outcome: {input: content, in_files: ruby-user-model-file, actor: {pattern_id: web_actor, name: Customer, confidence: 0.9, properties: {actorType: customer, sourceContext: rails_user_model}}}
+    reason: The Rails User model is the end user of the application.
+    fixtures:
+      positive:
+        - code: 'class User < ApplicationRecord'
+          outcome: {input: content}
+      negative:
+        - code: 'class UserMailer < ApplicationMailer'
+
+  - id: actor-signals/rails-customer-model
+    languages: [any]
+    match:
+      any:
+        - '^\s*(?:class|module)\s+(?:Customer|Spree::Customer)\b'
+      flags: i
+    outcome: {input: content, in_files: ruby-customer-model-file, actor: {pattern_id: web_actor, name: Customer, confidence: 0.9, properties: {actorType: customer, sourceContext: rails_customer_model}}}
+    reason: A Rails Customer class or module is the end user of the shop.
+    fixtures:
+      positive:
+        - code: 'class Customer < ApplicationRecord'
+          outcome: {input: content}
+      negative:
+        - code: 'class CustomerMailer < ApplicationMailer'
+
+  - id: actor-signals/rails-spree-customer
+    languages: [any]
+    match:
+      any:
+        - '^\s*class\s+Customer\b'
+      flags: i
+    outcome: {input: content, in_files: ruby-spree-customer-model-file, actor: {pattern_id: web_actor, name: Customer, confidence: 0.9, properties: {actorType: customer, sourceContext: rails_spree_customer_model}}}
+    reason: The Spree Customer class is the end user of the shop.
+    fixtures:
+      positive:
+        - code: 'class Customer < Spree::Base'
+          outcome: {input: content}
+      negative:
+        - code: 'class CustomerReturn < Spree::Base'
+
+  - id: actor-signals/rails-redmine-user
+    languages: [any]
+    match:
+      any:
+        - '\b(?:try_to_login|check_password|hashed_password)\b'
+      flags: i
+    outcome: {input: content, in_files: ruby-user-model-file, actor: {pattern_id: service_actor, name: Employee, confidence: 0.85, properties: {actorType: employee, sourceContext: rails_redmine_user_model}}}
+    reason: Login and password checks in the Redmine user model show the staff users who sign in.
+    fixtures:
+      positive:
+        - code: 'def check_password?(clear_password)'
+          outcome: {input: content}
+      negative:
+        - code: 'def display_name'
+

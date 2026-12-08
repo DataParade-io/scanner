@@ -1,23 +1,10 @@
-# Shared property-detection config: regexes and rules to set component properties from findings.
+# Shared property-detection config: rules to set component properties from findings.
 # Aligns with enhance-defaults.ts: only properties listed in DETECTABLE_PROPERTY_KEYS can be set here.
 # Used by all language analyzers (TypeScript, Python, etc.).
 
-regexes:
-  # Auth
-  mfa_strategy: "mfa|totp|webauthn|2fa|two[-_]?factor|authenticator|duo|okta"
-  sso_strategy: "saml|oidc|openid|sso|oauth"
-  # Env: cloud
-  env_cloud_aws: "^AWS_|AWS_REGION|AWS_ACCESS_KEY|AWS_SECRET"
-  env_cloud_gcp: "^GCP_|GOOGLE_CLOUD|GCLOUD"
-  env_cloud_azure: "^AZURE_|ARM_"
-  # Env: IP / network
-  env_ip_allowlist: "^(ALLOWED_IPS|IP_WHITELIST|IP_ALLOWLIST)"
-  # Config
-  config_audit_logging: "^audit"
-  # Database / file content
-  database_ssl_content: "\\bssl\\s*:\\s*true|rejectUnauthorized|\\.ssl\\s*\\(|tls\\s*:|encrypt\\s*:\\s*true"
-  graphql_endpoint: "/graphql|\\bgraphql\\b"
-  https_url: "^https://"
+# The named regexes the rules below test (`regex: mfa_strategy`, `regex: env_cloud_aws`, ...)
+# are rules of the property-signals pack (patterns/property-signals.rules.yaml), each with
+# fixtures. A rule's outcome.signal is the name used here.
 
 # Env variable → cloud_provider value (order matters: first match wins)
 cloud_provider_env:
@@ -94,7 +81,7 @@ enhance:
 #
 # These rules map RawFinding → component properties by patternId. The engine
 # applies the rules in order and only relies on:
-# - `regexes` defined above (by name)
+# - the signals of the property-signals rule pack (by name)
 # - input values derived from finding.properties and file content
 # - assignments (constants, fromInput, lookup tables) declared here.
 
