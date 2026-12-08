@@ -1,9 +1,9 @@
 /**
- * Trust boundaries (DATAP-913). Infers `trust_boundary` nodes and one `inside` edge per
+ * Boundaries (DATAP-913). Infers `boundary` nodes and one `inside` edge per
  * element from code evidence alone, then calculates which flows cross a boundary.
- * The rules are patterns/trust-boundaries.rules.yaml. Crossings are never stored: a flow
+ * The rules are patterns/boundaries.rules.yaml. Crossings are never stored: a flow
  * crosses when its two ends are in different innermost boundaries, so every consumer
- * calls {@link trustBoundaryCrossings}.
+ * calls {@link boundaryCrossings}.
  */
 import { createHash } from "crypto";
 import fs from "fs";
@@ -16,7 +16,7 @@ import type { DetectedComponent } from "../core/types/component";
 import { FRONTEND_FRAMEWORK_HINTS_SET, SERVER_FRAMEWORK_HINTS } from "../patterns/frontend-frameworks";
 import { strideComponentKind } from "../threats/stride";
 
-export const TRUST_BOUNDARY_KINDS = [
+export const BOUNDARY_KINDS = [
   "system",
   "browser",
   "service",
@@ -26,16 +26,16 @@ export const TRUST_BOUNDARY_KINDS = [
   "external_actor",
   "other",
 ] as const;
-export type TrustBoundaryKind = (typeof TRUST_BOUNDARY_KINDS)[number];
+export type BoundaryKind = (typeof BOUNDARY_KINDS)[number];
 
 export const INSIDE_EVIDENCE_KINDS = ["file_path", "section", "package", "deployment", "component"] as const;
 export type InsideEvidenceKind = (typeof INSIDE_EVIDENCE_KINDS)[number];
 
-/** A `trust_boundary` node. */
-export interface TrustBoundary {
+/** A `boundary` node. */
+export interface Boundary {
   id: string;
   name: string;
-  kind: TrustBoundaryKind;
+  kind: BoundaryKind;
 }
 
 export interface InsideEvidence {
@@ -51,14 +51,14 @@ export interface InsideEdge {
   evidence: InsideEvidence[];
 }
 
-export interface TrustBoundaryGraph {
+export interface BoundaryGraph {
   rulesVersion: number;
-  boundaries: TrustBoundary[];
+  boundaries: Boundary[];
   inside: InsideEdge[];
 }
 
 /** A flow whose ends are in different innermost boundaries. */
-export interface TrustBoundaryCrossing {
+export interface BoundaryCrossing {
   flowId: string;
   /** Innermost boundary of the source end. */
   fromBoundaryId: string;
@@ -94,18 +94,18 @@ const rulesSchema = z.object({
   server_sub_types: stringList,
 });
 
-export type TrustBoundaryRules = z.infer<typeof rulesSchema>;
+export type BoundaryRules = z.infer<typeof rulesSchema>;
 
-let cached: TrustBoundaryRules | undefined;
+let cached: BoundaryRules | undefined;
 
 function rulesPath(): string {
   const parts = __dirname.split(path.sep);
   const distIndex = parts.lastIndexOf("dist");
   const root = distIndex !== -1 ? parts.slice(0, distIndex).join(path.sep) : path.resolve(__dirname, "..", "..");
-  return path.join(root, "patterns", "trust-boundaries.rules.yaml");
+  return path.join(root, "patterns", "boundaries.rules.yaml");
 }
 
-export function loadTrustBoundaryRules(): TrustBoundaryRules {
+export function loadBoundaryRules(): BoundaryRules {
   if (cached) return cached;
   cached = rulesSchema.parse(YAML.parse(fs.readFileSync(rulesPath(), "utf8")));
   return cached;
@@ -145,11 +145,11 @@ function firstFilePath(component: BoundaryComponent): string | undefined {
 }
 
 interface WorkerSignal {
-  confidence: keyof TrustBoundaryRules["confidence"];
+  confidence: keyof BoundaryRules["confidence"];
   evidence: InsideEvidence;
 }
 
-function workerSignal(component: BoundaryComponent, sectionId: string, rules: TrustBoundaryRules): WorkerSignal | undefined {
+function workerSignal(component: BoundaryComponent, sectionId: string, rules: BoundaryRules): WorkerSignal | undefined {
   const w = rules.worker;
   const framework = strings(component.properties?.framework).find((fw) => w.frameworks.includes(fw.toLowerCase()));
   if (framework) return { confidence: "worker_deployment", evidence: { kind: "deployment", ref: `framework:${framework}` } };
@@ -171,21 +171,21 @@ function workerSignal(component: BoundaryComponent, sectionId: string, rules: Tr
 }
 
 /**
- * Infer the trust boundaries of a scan and the `inside` edge of every component.
+ * Infer the boundaries of a scan and the `inside` edge of every component.
  * Deterministic: ids hash a stable key, and the output is sorted.
  */
-export function inferTrustBoundaries(
+export function inferBoundaries(
   components: BoundaryComponent[],
-  options: { systemName?: string; rules?: TrustBoundaryRules } = {},
-): TrustBoundaryGraph {
-  const rules = options.rules ?? loadTrustBoundaryRules();
-  const boundaries = new Map<string, TrustBoundary>();
+  options: { systemName?: string; rules?: BoundaryRules } = {},
+): BoundaryGraph {
+  const rules = options.rules ?? loadBoundaryRules();
+  const boundaries = new Map<string, Boundary>();
   const inside: InsideEdge[] = [];
 
   const systemId = boundaryId("system");
   boundaries.set(systemId, { id: systemId, name: options.systemName ?? "System", kind: "system" });
 
-  const addBoundary = (key: string, name: string, kind: TrustBoundaryKind, parent: string | undefined, confidence: number, evidence: InsideEvidence[]): string => {
+  const addBoundary = (key: string, name: string, kind: BoundaryKind, parent: string | undefined, confidence: number, evidence: InsideEvidence[]): string => {
     const id = boundaryId(key);
     if (!boundaries.has(id)) {
       boundaries.set(id, { id, name, kind });
@@ -259,7 +259,7 @@ export function inferTrustBoundaries(
         confidence = rules.confidence.frontend_server_route;
         evidence = [{ kind: "component", ref: `${c.type}/${c.subType}` }, ...sectionEvidence, ...fileEvidence];
       } else {
-        const kind: TrustBoundaryKind = serverSections.has(sectionId) ? "service" : "other";
+        const kind: BoundaryKind = serverSections.has(sectionId) ? "service" : "other";
         target = addBoundary(`${kind}:${sectionId}`, labelOf(sectionId), kind, systemId, rules.confidence.section, sectionEvidence);
         confidence = rules.confidence.section;
         evidence = [...sectionEvidence, ...fileEvidence];
@@ -290,17 +290,17 @@ function boundaryChain(elementId: string, parentOf: Map<string, string>): string
 }
 
 /**
- * Which flows cross a trust boundary. A flow crosses when its two ends are in different
+ * Which flows cross a boundary. A flow crosses when its two ends are in different
  * innermost boundaries. A flow with an end that has no `inside` edge is left out: nothing is
  * known about that end.
  */
-export function trustBoundaryCrossings(
+export function boundaryCrossings(
   flows: Array<{ id: string; sourceComponentId: string; targetComponentId: string }>,
-  graph: Pick<TrustBoundaryGraph, "inside">,
-): TrustBoundaryCrossing[] {
+  graph: Pick<BoundaryGraph, "inside">,
+): BoundaryCrossing[] {
   const parentOf = new Map<string, string>();
   for (const edge of graph.inside) if (!parentOf.has(edge.source)) parentOf.set(edge.source, edge.target);
-  const out: TrustBoundaryCrossing[] = [];
+  const out: BoundaryCrossing[] = [];
   for (const flow of flows) {
     const from = boundaryChain(flow.sourceComponentId, parentOf);
     const to = boundaryChain(flow.targetComponentId, parentOf);

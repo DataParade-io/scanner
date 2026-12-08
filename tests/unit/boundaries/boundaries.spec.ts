@@ -1,6 +1,6 @@
-import { inferTrustBoundaries, trustBoundaryCrossings, type BoundaryComponent } from "../../../src/boundaries/trust-boundaries";
+import { inferBoundaries, boundaryCrossings, type BoundaryComponent } from "../../../src/boundaries/boundaries";
 
-/** Trust boundary inference and the crossing calculation (DATAP-913). */
+/** Boundary inference and the crossing calculation (DATAP-913). */
 
 function comp(id: string, over: Partial<BoundaryComponent> & { section?: string; label?: string }): BoundaryComponent {
   const { section, label, properties, ...rest } = over;
@@ -30,7 +30,7 @@ const components: BoundaryComponent[] = [
   comp("tool", { section: "cli", subType: "application" }),
 ];
 
-const graph = inferTrustBoundaries(components);
+const graph = inferBoundaries(components);
 const kindOf = (id: string) => {
   const edge = graph.inside.find((e) => e.source === id)!;
   return graph.boundaries.find((b) => b.id === edge.target)!.kind;
@@ -38,7 +38,7 @@ const kindOf = (id: string) => {
 const boundaryOf = (id: string) => graph.inside.find((e) => e.source === id)!.target;
 const flow = (id: string, s: string, t: string) => ({ id, sourceComponentId: s, targetComponentId: t });
 
-describe("inferTrustBoundaries", () => {
+describe("inferBoundaries", () => {
   it("gives every component exactly one inside edge", () => {
     for (const c of components) expect(graph.inside.filter((e) => e.source === c.id)).toHaveLength(1);
   });
@@ -56,7 +56,7 @@ describe("inferTrustBoundaries", () => {
   });
 
   it("treats a section with a server framework as a service, even with a route-handler frontend hint", () => {
-    const g = inferTrustBoundaries([
+    const g = inferBoundaries([
       comp("app", { section: "api", subType: "api", properties: { framework: ["express", "next_or_react_route"] } }),
       comp("svc", { section: "api" }),
     ]);
@@ -88,11 +88,11 @@ describe("inferTrustBoundaries", () => {
   });
 
   it("is deterministic", () => {
-    expect(inferTrustBoundaries([...components].reverse())).toEqual(graph);
+    expect(inferBoundaries([...components].reverse())).toEqual(graph);
   });
 });
 
-describe("trustBoundaryCrossings", () => {
+describe("boundaryCrossings", () => {
   const flows = [
     flow("f_in_section", "svc_a", "svc_b"),
     flow("f_browser_api", "web", "api"),
@@ -101,7 +101,7 @@ describe("trustBoundaryCrossings", () => {
     flow("f_api_store", "api", "pg"),
     flow("f_unknown", "api", "missing"),
   ];
-  const crossings = trustBoundaryCrossings(flows, graph);
+  const crossings = boundaryCrossings(flows, graph);
   const ids = crossings.map((c) => c.flowId);
 
   it("does not cross for a call inside one section", () => {
