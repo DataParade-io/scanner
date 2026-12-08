@@ -1,0 +1,69 @@
+schema: rules/v1
+pack: path-conventions
+kind: span_signal
+version: 1
+description: >-
+  What a path or a directory name says about the code in it: a backend directory, a directory
+  of tests, fixtures or samples, and the files where Rails and Laravel declare their database
+  schema. Paths use forward slashes unless a rule says otherwise.
+rules:
+  - id: path-conventions/backend-directory
+    languages: [any]
+    match:
+      any: ['(^|[\\/])backend([\\/]|$)']
+    outcome: { signal: backend_directory }
+    reason: A path with a backend directory holds server-side code.
+    fixtures:
+      positive:
+        - code: 'backend/src/auth/login.ts'
+          outcome: { signal: backend_directory }
+        - code: 'apps\backend\auth.ts'
+          outcome: { signal: backend_directory }
+      negative:
+        - code: 'src/backends/login.ts'
+
+  - id: path-conventions/non-app-directory
+    languages: [any]
+    match:
+      any: ['^(?:tests?|__tests__|spec|fixtures?|e2e|seeds?|examples?|docs?|infra)$']
+      flags: i
+    outcome: { signal: non_app_directory }
+    reason: A directory named for tests, fixtures, seeds, examples, docs or infrastructure holds sample or test-server schemas, not the storage the application declares. The text is one directory name.
+    fixtures:
+      positive:
+        - code: 'tests'
+          outcome: { signal: non_app_directory }
+        - code: 'Fixtures'
+          outcome: { signal: non_app_directory }
+      negative:
+        - code: 'src'
+        - code: 'testing-utils'
+
+  - id: path-conventions/rails-schema-file
+    languages: [any]
+    match:
+      any: ['(?:^|\/)db\/(?:schema\.rb|migrate\/[^/]+\.rb)$']
+    outcome: { signal: rails_schema_file }
+    reason: Rails declares its tables in db/schema.rb and in the migrations under db/migrate.
+    fixtures:
+      positive:
+        - code: 'db/schema.rb'
+          outcome: { signal: rails_schema_file }
+        - code: 'app/db/migrate/20240101_create_users.rb'
+          outcome: { signal: rails_schema_file }
+      negative:
+        - code: 'db/seeds.rb'
+        - code: 'db/migrate/sub/x.rb'
+
+  - id: path-conventions/laravel-migration-file
+    languages: [any]
+    match:
+      any: ['(?:^|\/)database\/migrations\/[^/]+\.php$']
+    outcome: { signal: laravel_migration_file }
+    reason: Laravel declares its tables in the migrations under database/migrations.
+    fixtures:
+      positive:
+        - code: 'database/migrations/2024_01_01_create_users_table.php'
+          outcome: { signal: laravel_migration_file }
+      negative:
+        - code: 'database/seeders/UserSeeder.php'

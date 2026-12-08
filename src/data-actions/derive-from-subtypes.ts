@@ -4,6 +4,9 @@ import type {
   TopologyEvidence,
 } from "../core/types/data-action";
 import { componentMayCarryDataActions } from "../core/types/data-action";
+import { signalsOf } from "../data-flow/rule-signals";
+
+const terraformSignals = () => signalsOf("terraform-signals");
 
 /**
  * Asset subtypes that imply persistence (PRD §4.3 / DA-4).
@@ -38,11 +41,11 @@ function isTerraformComponent(component: DetectedComponent): boolean {
   if (typeof provider === "string" && provider.trim() !== "" && provider !== "unknown") {
     // Heuristic: terraform-detected assets often carry cloud_provider.
     return component.detectedFrom.some((ref) =>
-      /terraform|aws_|google_|azurerm_/i.test(ref.pattern),
+      terraformSignals().has(ref.pattern, "terraform_pattern_id"),
     );
   }
   return component.detectedFrom.some((ref) =>
-    /terraform/i.test(ref.pattern),
+    terraformSignals().has(ref.pattern, "terraform_named_pattern"),
   );
 }
 

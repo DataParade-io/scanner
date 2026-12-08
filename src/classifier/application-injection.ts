@@ -2,6 +2,7 @@ import type {
   DetectedComponent,
   DetectedFromRef,
 } from "../core/types/component";
+import { isHttpRouteLabel } from "./naming";
 import type { SourceLocation } from "../core/types/file";
 import type { ServiceSection } from "../core/sectioning/discover-service-sections";
 import { loadPropertyDetectionConfig } from "../config/property-detection-config";
@@ -136,7 +137,7 @@ function isSingleRouteApiAsset(component: DetectedComponent): boolean {
     return true;
   }
 
-  if (/^(get|post|put|delete|patch|options|head)\s+/.test(lower)) {
+  if (isHttpRouteLabel(lower)) {
     return true;
   }
 

@@ -1,6 +1,7 @@
 import type { FileInfo } from "../core/types/file";
 import type { LanguageParserStats } from "../core/types";
 import type { ScanConfiguration } from "../core/types/config";
+import { gitignorePatternToRegex } from "../ingest/gitignore";
 import { getAnalyzerForFile } from "../analyzers/registry";
 import {
   isLanguageSupportedForEvalLayer,
@@ -18,14 +19,6 @@ export interface OrchestratorLedgerInput {
   processedFiles: FileInfo[];
   config: ScanConfiguration;
   languageStats: LanguageParserStats[];
-}
-
-function patternToRegex(pattern: string): RegExp {
-  let escaped = pattern.replace(/[-\\^$+?.()|[\]{}*?]/g, "\\$&");
-  escaped = escaped.replace(/\\\*\\\*/g, ".*");
-  escaped = escaped.replace(/\\\*/g, "[^/]*");
-  escaped = escaped.replace(/\\\?/g, "[^/]");
-  return new RegExp(`^${escaped}$`);
 }
 
 function parserErrorPaths(languageStats: LanguageParserStats[]): Set<string> {
@@ -58,7 +51,7 @@ function wasExcludePathFiltered(
   if (!config.excludePaths || config.excludePaths.length === 0) {
     return false;
   }
-  const regexes = config.excludePaths.map((pattern) => patternToRegex(pattern));
+  const regexes = config.excludePaths.map((pattern) => gitignorePatternToRegex(pattern, false));
   return regexes.some((regex) => regex.test(file.path));
 }
 
