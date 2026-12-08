@@ -99,6 +99,8 @@ export interface TextMatch<O> {
   index: number;
   /** 1-based line of the match in the text. */
   line: number;
+  /** Length of the matched text, so a caller can read `text.slice(index, index + length)`. */
+  length: number;
 }
 
 export interface SourceFile {
@@ -176,7 +178,7 @@ export class LoadedPack<K extends RuleKind = RuleKind> {
     for (const rule of rules) {
       if (rule.scope !== "line" || !ruleApplies(rule, opts)) continue;
       const hit = matchRuleOnText(rule, text, ctx);
-      if (hit) return { rule, outcome: hit.outcome, reason: rule.reason, index: hit.index, line: lineOf(text, hit.index) };
+      if (hit) return { rule, outcome: hit.outcome, reason: rule.reason, index: hit.index, line: lineOf(text, hit.index), length: hit.length };
     }
     return undefined;
   }
@@ -192,7 +194,7 @@ export class LoadedPack<K extends RuleKind = RuleKind> {
     for (const rule of this.applicable(opts)) {
       if (rule.scope !== "line") continue;
       const hit = matchRuleOnText(rule, text, ctx);
-      if (hit) out.push({ rule, outcome: hit.outcome, reason: rule.reason, index: hit.index, line: lineOf(text, hit.index) });
+      if (hit) out.push({ rule, outcome: hit.outcome, reason: rule.reason, index: hit.index, line: lineOf(text, hit.index), length: hit.length });
     }
     return out;
   }
@@ -203,7 +205,7 @@ export class LoadedPack<K extends RuleKind = RuleKind> {
     for (const rule of this.applicable(opts)) {
       if (rule.scope !== "line") continue;
       const hit = matchRuleOnText(rule, text, ctx);
-      if (hit) return { rule, outcome: hit.outcome, reason: rule.reason, index: hit.index, line: lineOf(text, hit.index) };
+      if (hit) return { rule, outcome: hit.outcome, reason: rule.reason, index: hit.index, line: lineOf(text, hit.index), length: hit.length };
     }
     return undefined;
   }
