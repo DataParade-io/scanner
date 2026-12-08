@@ -1,0 +1,101 @@
+# Text that is not a value, blanked before a line is read for personal data (DATAP-1004 step 4).
+#
+# A translation key, a module path, a prose message and a mail class name contain the same words
+# as a field name (email, phone) and name no data. The scan replaces each with a neutral text, so
+# the PII rules do not fire on it. Rules run in the order written; each replaces every match.
+# src/pii-signals/text-blanking.ts applies them.
+schema: rules/v1
+pack: pii-text-blanking
+kind: text_rewrite
+version: 1
+description: >-
+  Blanks translation keys, module or URL paths, prose messages, Email and Mail class references
+  and Ruby email predicates in a line before PII matching.
+rules:
+  - id: pii-text-blanking/translation-key
+    languages: [any]
+    match:
+      any: ['(\b(?:I18n\.t|i18n\.t|translate|t|__|\$t)\(\s*)([''"`])[a-z][a-z0-9_]*(?:\.[a-z0-9_]+){2,}\2']
+      scope: span
+    outcome: { replacement: '$1""' }
+    reason: A dotted key passed to a translation call names a message, not a value. Other dotted keys (config('mail.from.address')) can name a configured address and are kept.
+    fixtures:
+      positive:
+        - code: "I18n.t('conversations.reply.email.header')"
+          outcome: { replacement: 'I18n.t(""' }
+        - code: 't("errors.contacts.phone_number.invalid")'
+          outcome: { replacement: 't(""' }
+      negative:
+        - code: "config('mail.from.address')"
+        - code: "t('email.header')"
+
+  # A prose message starts with a capital, holds at least two whitespace characters and ends in
+  # ., ! or ?. The first two runs exclude whitespace, so the two \s are always the first two
+  # whitespace characters and each run has one way to match. Runs that also matched whitespace
+  # backtracked O(n^3) on a long capitalised string that is not prose (an inline SVG path
+  # d="M1.5 2.5 ..."). tests/unit/pii-signals/regex-backtracking.spec.ts checks this.
+  - id: pii-text-blanking/path-or-prose-string
+    languages: [any]
+    match:
+      any:
+        - '([''"`])(?:[\w.@-]*\/[\w./@-]*|[A-Z](?:(?![$#]\{)[^''"`\s])*\s(?:(?![$#]\{)[^''"`\s])*\s(?:(?![$#]\{)[^''"`\n])*[.!?])\1'
+      scope: span
+    outcome: { replacement: '""' }
+    reason: A module path or URL path, or a prose message (a capital, two or more spaces, ends in . ! or ?), names a file or tells a person something. SQL, other strings and messages that interpolate a value keep matching.
+    fixtures:
+      positive:
+        - code: "const svc = require('../../services/email-service');"
+          outcome: { replacement: '""' }
+        - code: "throw new Error('Email not found.');"
+          outcome: { replacement: '""' }
+      negative:
+        - code: 'SELECT email FROM users'
+        - code: 'logger.warn("Logout failed for #{channel.email}.")'
+
+  - id: pii-text-blanking/email-class-reference
+    languages: [any]
+    match:
+      any: ['(::|\.)(?:Email|Mail)\b']
+      scope: span
+    outcome: { replacement: '$1Klass' }
+    reason: A capitalized Email or Mail class reference (Channel::Email, models.Email.findOne) is a model or module, not an address. Lowercase members (user.email) are untouched.
+    fixtures:
+      positive:
+        - code: 'Channel::Email.find(id)'
+          outcome: { replacement: '::Klass' }
+        - code: 'models.Email.findOne()'
+          outcome: { replacement: '.Klass' }
+      negative:
+        - code: 'user.email'
+        - code: 'user.Emailer'
+
+  - id: pii-text-blanking/email-namespace
+    languages: [any]
+    match:
+      any: ['\b(?:Email|Mail)(?=::)']
+      scope: span
+    outcome: { replacement: Klass }
+    reason: 'Email:: and Mail:: start a namespace (Email::Cleaner), not an address.'
+    fixtures:
+      positive:
+        - code: 'Email::Cleaner.run'
+          outcome: { replacement: Klass }
+      negative:
+        - code: 'email::value'
+
+  - id: pii-text-blanking/ruby-email-predicate
+    languages: [ruby]
+    match:
+      any: ['(\.|\b)e?mails?\?(?!\?)']
+      scope: span
+    outcome: { replacement: '$1kind?' }
+    reason: A Ruby predicate (inbox.email?, mail?) asks a yes/no question; it is not an address. In TypeScript email? is an optional field, so the rule is for Ruby only.
+    fixtures:
+      positive:
+        - code: 'return if inbox.email?'
+          outcome: { replacement: '.kind?' }
+        - code: 'if mail?'
+          outcome: { replacement: kind? }
+      negative:
+        - code: 'user.email'
+        - code: 'x = email ?? y'

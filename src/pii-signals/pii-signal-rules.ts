@@ -13,6 +13,8 @@ export interface PiiSignalRule {
   category: "identifiers" | "profile_data" | "credentials";
   /** Lower-case words a source identifier uses for the type, in order (`phone`, `number`). */
   nameWords: string[];
+  /** Whole identifiers that name the type (`user_email`, `fax`); the pack has them in `aliases`. */
+  aliases: string[];
   patterns: RegExp[];
 }
 
@@ -33,6 +35,7 @@ export function loadPiiSignalRules(): PiiSignalRule[] {
       id,
       category: rule.outcome.category,
       nameWords: rule.outcome.name_words,
+      aliases: rule.outcome.aliases,
       patterns: [...rule.regexes],
     };
   });

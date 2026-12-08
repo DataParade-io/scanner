@@ -91,7 +91,7 @@ file and the rule id. A rule without a positive and a negative fixture does not 
 
 ```ts
 const pack = getRuleEngine().pack("flow-controls", "flow_control"); // typed settings and outcomes
-pack.settings.url_constant;
+pack.settings.skip_flow_types;
 pack.matchLines({ path, lines }, { indexes, skipLine, language, frameworks, filter }); // RuleMatch[]
 pack.matchSpan({ path, lines }, { startIndex, endIndex }, opts);  // span-scope rules
 pack.matchText("https://x", opts);                                // a single string, rules back
@@ -185,6 +185,31 @@ Each pack's old loader is gone; call sites read the pack through
 | `actor-signals` | `actor_signal` | 11 | Absorbs `actor.patterns.yaml`. File path rules are tested on paths. A rule with an `actor` emits a finding; the others are file filters. |
 | `property-signals` | `property_signal` | 10 | The named regexes of `property.patterns.yaml`. The inference rules there name them by `outcome.signal`. |
 | `third-party-http-clients` | `http_client_call` | 2 | The `http_clients` of `third-party.patterns.yaml`; read by the TypeScript detector. |
+
+### dataflow-pii (step 4)
+
+Slice `src/data-flow/` and `src/pii-signals/`. The kinds are in `src/rules/kinds-dataflow-pii.ts`.
+
+| Pack | Kind | What it decides |
+| --- | --- | --- |
+| `http-path-literals` | `http_path_literal` | Route declarations (NestJS global prefix, `@Controller` and method decorators, Express-style `app.get`) and `fetch(` calls with a literal path. Read with `matchAll`; `method` and `path` are captures |
+| `data-flow-lines` | `span_signal` | Comment lines, URL constant names (`value` is the name), Go `package main`, and the noise words in auth middleware names |
+| `pii-name-heuristics` | `span_signal` | When a PII word names a value: address field declarations, `Plain` declarations, mail objects, PascalCase type names, the word user |
+| `pii-text-blanking` | `text_rewrite` | Text that is blanked before a line is read for PII: translation keys, module paths, prose messages, `Email`/`Mail` class names, Ruby `email?` |
+| `source-paths` (7 more rules) | `span_signal` | Example or test paths, Rails view templates, `cmd/`, Python packaging files, entity model files, command files, password module paths |
+| `pii-signals` (`aliases`) | `pii_signal` | Whole identifiers that name a type (`user_email`, `fax`). The old `PII_SIGNAL_ALIASES` table |
+
+Two engine calls were added for this slice, for rules with `scope: span`:
+
+- `pack.matchAll(text, opts)` gives every match of every rule with captures filled into the outcome
+  (`matchContent` gives only the first match of a rule). Matches come back rule by rule, and within a
+  rule by position. The `values(text, signal)` reader in `src/data-flow/rule-signals.ts` uses it.
+- `pack.replaceAll(text, (outcome) => string, opts)` replaces every match, rule by rule in order. The
+  outcome has its captures filled in, so a replacement can use `$1`.
+
+What stays as TypeScript here is syntax: function and class headers, import statements, string and
+comment stripping, bracket depth, Python docstrings, template literals, flow id numbers, identifier
+splitting. Each allowlist entry says what its regexes read.
 
 ## Stays as data (not match rules)
 

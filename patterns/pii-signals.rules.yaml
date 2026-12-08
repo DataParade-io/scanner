@@ -15,7 +15,7 @@ rules:
       any:
         - '\b(first[_-]?name|firstname|given[_-]?name|forename|f[_-]?name|fname)\b'
       flags: i
-    outcome: {concept: dpx:FirstName, category: profile_data, name_words: [first, name]}
+    outcome: {concept: dpx:FirstName, category: profile_data, name_words: [first, name], aliases: [firstname]}
     reason: A first, given or forename identifier names a person's first name.
     fixtures:
       positive:
@@ -30,7 +30,7 @@ rules:
       any:
         - '\b(last[_-]?name|lastname|family[_-]?name|surname|l[_-]?name|lname)\b'
       flags: i
-    outcome: {concept: dpx:LastName, category: profile_data, name_words: [last, name]}
+    outcome: {concept: dpx:LastName, category: profile_data, name_words: [last, name], aliases: [lastname]}
     reason: A last, family or surname identifier names a person's last name.
     fixtures:
       positive:
@@ -60,7 +60,7 @@ rules:
       any:
         - '\b(date[_-]?of[_-]?birth|dob|d\.o\.b|birth[_-]?date|birthdate|bday)\b'
       flags: i
-    outcome: {concept: pd:BirthDate, category: profile_data, name_words: [date, of, birth]}
+    outcome: {concept: pd:BirthDate, category: profile_data, name_words: [date, of, birth], aliases: [birthday, bday]}
     reason: A date of birth or dob identifier holds a person's birth date.
     fixtures:
       positive:
@@ -75,7 +75,7 @@ rules:
       any:
         - '\b(phone|phone[_-]?number|telephone|tel|mobile|mobile[_-]?number|cell|msisdn)\b'
       flags: i
-    outcome: {concept: pd:TelephoneNumber, category: profile_data, name_words: [phone, number]}
+    outcome: {concept: pd:TelephoneNumber, category: profile_data, name_words: [phone, number], aliases: [phone, mobile, tel, fax, new_phone]}
     reason: A phone, mobile or msisdn identifier holds a person's telephone number.
     fixtures:
       positive:
@@ -90,7 +90,7 @@ rules:
       any:
         - '\b(street[_-]?address|mailing[_-]?address|home[_-]?address|billing[_-]?address|shipping[_-]?address|postal[_-]?address|zip[_-]?code|postal[_-]?code|postcode)\b'
       flags: i
-    outcome: {concept: pd:PhysicalAddress, category: profile_data, name_words: [address]}
+    outcome: {concept: pd:PhysicalAddress, category: profile_data, name_words: [address], aliases: [address]}
     reason: A street, billing, shipping or postal address identifier holds a person's physical address.
     fixtures:
       positive:
@@ -105,7 +105,7 @@ rules:
       any:
         - '\b(ssn|social[_-]?security[_-]?number|socialsecuritynumber|nin|national[_-]?insurance[_-]?number)\b'
       flags: i
-    outcome: {concept: dpx:SocialSecurityNumber, category: identifiers, name_words: [ssn]}
+    outcome: {concept: dpx:SocialSecurityNumber, category: identifiers, name_words: [ssn], aliases: [ssn, social_security, social_security_number]}
     reason: An ssn or social security number identifier holds a person's national insurance number.
     fixtures:
       positive:
@@ -195,7 +195,7 @@ rules:
       any:
         - '\b(username|user[_-]?name|login|login[_-]?id|userid|user[_-]?id)\b'
       flags: i
-    outcome: {concept: pd:Username, category: credentials, name_words: [username]}
+    outcome: {concept: pd:Username, category: credentials, name_words: [username], aliases: [user_login, external_username, user_nicename]}
     reason: A username, login or user id identifier holds the name a person signs in with.
     fixtures:
       positive:
@@ -211,7 +211,7 @@ rules:
         - '\b(email|email[_-]?address)\b'
         - '\bmail\b(?!\s*(?:::|\(|\.(?!(?:to|from|cc|bcc|reply_to|sender|recipients)\b)))'
       flags: i
-    outcome: {concept: pd:EmailAddress, category: credentials, name_words: [email]}
+    outcome: {concept: pd:EmailAddress, category: credentials, name_words: [email], aliases: [mail, user_email, invite_email, e_mail, external_email, new_email, comment_author_email, staff_email, author_email, from_address, normalizedemail, usernameoremail, fieldnameemail, getemail, get_email]}
     reason: An email identifier holds a person's email address; a bare mail counts unless it is used as a constant, a call or a non-address member.
     fixtures:
       positive:
@@ -228,7 +228,7 @@ rules:
       any:
         - '\b(password|passwd|pass|pwd|passphrase|secret)\b'
       flags: i
-    outcome: {concept: pd:Password, category: credentials, name_words: [password]}
+    outcome: {concept: pd:Password, category: credentials, name_words: [password], aliases: [pass, passwd, user_pass, share_password, new_password, plain, getpassword, get_password]}
     reason: A password, passphrase or secret identifier holds a credential a person signs in with.
     fixtures:
       positive:

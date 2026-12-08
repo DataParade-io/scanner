@@ -1,13 +1,16 @@
-import {
-  IMPORT_LINE,
-  matchPiiSignalsInFile,
-  PATH_OR_PROSE_STRING,
-} from "../../../src/pii-signals/match-pii-signals";
+import { IMPORT_LINE, matchPiiSignalsInFile } from "../../../src/pii-signals/match-pii-signals";
+import { getRuleEngine } from "../../../src/rules";
 import { occurrenceQualifier } from "../../../src/pii-signals/occurrence-group";
 import {
   isBareAddressFieldDeclaration,
   resolveAliasRuleIdsForToken,
 } from "../../../src/pii-signals/pii-signal-aliases";
+
+/** The rule of patterns/pii-text-blanking.rules.yaml that blanks a path or a prose message. */
+const PATH_OR_PROSE_STRING = new RegExp(
+  getRuleEngine().pack("pii-text-blanking", "text_rewrite").rule("pii-text-blanking/path-or-prose-string")!.regexes[0]!.source,
+  "g",
+);
 
 /** PATH_OR_PROSE_STRING as added in 19ce1d13: O(n^3) on a long capitalised string. */
 const LEGACY_PATH_OR_PROSE_STRING =

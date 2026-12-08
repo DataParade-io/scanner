@@ -43,6 +43,11 @@ const piiSignal = {
     category: z.enum(["identifiers", "profile_data", "credentials"]),
     /** Words a source identifier uses for the type, in order (`phone`, `number`). */
     name_words: z.array(z.string().regex(/^[a-z0-9]+$/)).min(1),
+    /**
+     * Whole identifiers (lower-case, snake_case) that name the type although the line regex misses
+     * them (`user_email`, `fax`, `getpassword`). A name that ends in `_<alias>` names it too.
+     */
+    aliases: z.array(z.string().min(1)).default([]),
   }),
 };
 

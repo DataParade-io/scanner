@@ -187,55 +187,72 @@ files:
     reason: not-migrated
   src/data-flow/auth-middleware-target.ts:
     count: 3
-    reason: not-migrated
+    reason: utility
+    note: 'Splits a name into word runs, turns non-alphanumerics into spaces and splits on whitespace. The noise words (guard, middleware, ...) are rules in data-flow-lines.'
   src/data-flow/cross-section-route-calls.ts:
-    count: 9
-    reason: not-migrated
+    count: 5
+    reason: parser
+    note: 'Reads a template literal that starts with an expression, file-level string constants, ${name} substitutions, and splits lines and statements. The route declarations are rules in http-path-literals.'
   src/data-flow/detect.ts:
     count: 2
-    reason: not-migrated
+    reason: utility
+    note: 'Turns backslashes in a path into slashes.'
   src/data-flow/ensure-actor-flow.ts:
     count: 2
-    reason: not-migrated
+    reason: parser
+    note: 'Reads the number in a generated flow id (flow_12).'
   src/data-flow/ensure-manifest-declared-flows.ts:
     count: 2
-    reason: not-migrated
+    reason: parser
+    note: 'Turns backslashes in a path into slashes; reads the number in a generated flow id (flow_12).'
   src/data-flow/flow-authentication.ts:
     count: 12
-    reason: not-migrated
+    reason: parser
+    note: 'Reads syntax: where a function starts and ends (def, function, braces, decorators), an import line, strings and comments in a line, the argument that passes a credential (names come from the pack settings), and a definition by name. Plus regex escaping and a line split. What counts as authentication is the flow-authentication pack.'
   src/data-flow/flow-controls.ts:
-    count: 17
-    reason: not-migrated
+    count: 15
+    reason: parser
+    note: 'Reads Python triple-quoted strings (docstrings), the names that an import line binds, the origin of an endpoint URL, and word-boundary matches of those names. Plus a line split. Comment lines and URL constant names are rules in data-flow-lines; what counts as a control is the flow-controls pack.'
   src/data-flow/flow-data-categories.ts:
     count: 3
-    reason: not-migrated
+    reason: parser
+    note: 'Word-boundary match of the names that an import line binds, and a line split.'
   src/data-flow/flow-interaction-description.ts:
     count: 1
-    reason: not-migrated
+    reason: utility
+    note: 'Turns underscores in a flow type into spaces.'
   src/data-flow/hub-link-policy.ts:
     count: 1
-    reason: not-migrated
+    reason: parser
+    note: 'Reads the number in a generated flow id (flow_12).'
   src/data-flow/human-interaction-channels.ts:
-    count: 15
-    reason: not-migrated
+    count: 10
+    reason: parser
+    note: 'Reads pyproject.toml, setup.cfg and setup.py console script entries, TOML section headers, Python module paths and a JSON key by name. What a path or a Go file says (example or test path, Rails view, cmd/, package main, packaging file) is rules in source-paths and data-flow-lines; the channels are the interaction-channel pack.'
   src/data-flow/import-graph.ts:
     count: 10
-    reason: not-migrated
+    reason: parser
+    note: 'Reads import statements (default, namespace, named, side-effect, require) and relative module specifiers, and normalizes path separators.'
   src/data-flow/internal-fetch.ts:
-    count: 7
-    reason: not-migrated
+    count: 4
+    reason: utility
+    note: 'Collapses whitespace in a name and splits lines. The fetch( shapes are rules in http-path-literals.'
   src/data-flow/intra-component-lineage.ts:
     count: 28
-    reason: not-migrated
+    reason: parser
+    note: 'Reads where a scope opens: function, method, constructor, arrow function and class headers of each language, the indentation of a line, Ruby def/class/module and end, and a line split. They find the extent of a function or type. What a line means is the flow-structure pack.'
   src/data-flow/removed-field-lists.ts:
     count: 6
-    reason: not-migrated
+    reason: parser
+    note: 'Reads syntax: a Python def, strings and comments in a line, and brackets. Which names are removed-field lists is the flow-protocol pack.'
   src/data-flow/source-attribution.ts:
     count: 3
-    reason: not-migrated
+    reason: parser
+    note: 'Escapes an imported name and checks that it is called, and splits lines.'
   src/data-flow/target-matching.ts:
     count: 2
-    reason: not-migrated
+    reason: utility
+    note: 'Collapses whitespace in a key and tests for an http(s):// URL scheme.'
   src/eval-layers/build-layer-ledger.ts:
     count: 6
     reason: not-migrated
@@ -340,30 +357,37 @@ files:
     reason: not-migrated
   src/pii-signals/comment-context.ts:
     count: 4
-    reason: not-migrated
+    reason: parser
+    note: 'Reads a decorator or annotation line, splits lines and collapses whitespace in comment text.'
   src/pii-signals/match-pii-signals.ts:
-    count: 12
-    reason: not-migrated
+    count: 4
+    reason: parser
+    note: 'Reads syntax: a Java field declaration, an annotation line, an import statement, and a line split. The text that is blanked before matching (translation keys, paths, prose, Email class names) is the pii-text-blanking pack.'
   src/pii-signals/occurrence-group.ts:
-    count: 16
-    reason: not-migrated
+    count: 12
+    reason: parser
+    note: 'Reads identifiers and splits them into words, escapes names, reads an assignment, a function defined by assignment, a copy of a concept read, a property-read receiver chain, and a file extension. The entity paths and the word user are rules in source-paths and pii-name-heuristics.'
   src/pii-signals/personal-data-taxonomy.ts:
     count: 1
-    reason: not-migrated
+    reason: parser
+    note: 'Reads the shape of a concept CURIE (pd:EmailAddress).'
   src/pii-signals/pii-signal-aliases.ts:
-    count: 19
-    reason: not-migrated
+    count: 6
+    reason: utility
+    note: 'Reads identifier tokens in a line and splits identifiers into words (camelCase, snake_case, hyphens). The context tests (address field, Plain, mail object, PascalCase type, email and phone words) are rules in pii-name-heuristics and source-paths.'
   src/pii-signals/python-pass-statement.ts:
     count: 1
-    reason: not-migrated
+    reason: parser
+    note: 'Reads a Python pass statement.'
   src/pii-signals/signal-token.ts:
     count: 2
-    reason: not-migrated
+    reason: utility
+    note: 'Splits an identifier into words.'
   src/rules/catalog.ts:
     count: 3
     reason: rule-engine
   src/rules/engine.ts:
-    count: 6
+    count: 7
     reason: rule-engine
   src/rules/kinds-signals.ts:
     count: 3
