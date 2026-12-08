@@ -1,3 +1,4 @@
+import { signalsOf } from "../../data-flow/rule-signals";
 import { INJECTED_PROJECT_PLACEHOLDER_SOURCE_CONTEXT } from "../../classifier/application-injection";
 import { isTerraformModuleCallShellAsset } from "../../classifier/main-application-selection";
 import {
@@ -25,7 +26,7 @@ export {
   shouldKeepComponentInMixedAppTerraformScan,
 };
 
-const ECS_MODULE_ADDRESS = /^module\.ecs_[^.]+$/;
+const terraformSignals = () => signalsOf("terraform-signals");
 
 /**
  * Minimal service view is only for IaC-primary scans; mixed app+Terraform repos
@@ -55,15 +56,15 @@ function titleCaseWords(s: string): string {
 
 /** `module.ecs_frontend` → `ECS Frontend` */
 export function ecsModuleServiceLabel(terraformAddress: string): string {
-  const m = /^module\.ecs_(.+)$/.exec(terraformAddress.trim());
-  if (!m) return terraformAddress;
-  return `ECS ${titleCaseWords(m[1].replace(/_/g, " "))}`;
+  const name = terraformSignals().value(terraformAddress.trim(), "ecs_module_name");
+  if (name === undefined) return terraformAddress;
+  return `ECS ${titleCaseWords(name.replace(/_/g, " "))}`;
 }
 
 function isEcsModuleShell(c: DetectedComponent): boolean {
   if (c.type !== "asset") return false;
   const addr = trimTerraformAddress(c);
-  return addr.length > 0 && ECS_MODULE_ADDRESS.test(addr);
+  return addr.length > 0 && terraformSignals().has(addr, "ecs_module_shell");
 }
 
 export function isManagedServiceAsset(c: DetectedComponent): boolean {

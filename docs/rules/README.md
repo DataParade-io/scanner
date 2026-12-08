@@ -185,6 +185,29 @@ Repo-shaped rules from step 2b:
 - Ruby `Discourse.redis` is now the general shape `Module.redis` (`Sidekiq.redis`, `Resque.redis`), a module
   accessor that returns the application's Redis client.
 
+### classifier-core (step 4)
+
+Heuristics from `src/classifier`, `src/core`, `src/config`, `src/ingest`, `src/data-actions` and
+`src/eval-layers`. All packs are `span_signal` packs, read with `signalsOf(pack)`.
+
+| Pack | Rules | What it decides |
+| --- | ---: | --- |
+| `url-signals` | 5 | A URL built at run time (`dynamic_url`), a placeholder URL, and the hash, project number and region parts of a shared-hosting host label |
+| `path-conventions` | 4 | A backend directory, a test or sample directory name, the Rails and Laravel schema files |
+| `code-names` | 2 | A placeholder package name (`YOUR_APP_NAME`), a class name that owns data (`...Service`, `...Repository`) |
+| `terraform-signals` | 4 | The address of an ECS module, and a detection pattern id that comes from Terraform |
+| `orm-queries` | 3 | The table or model a call names: query builder, ORM entry point, Prisma client. The capture is the name |
+
+`src/rules/match-all.ts` (`matchAllOfSignal`) gives every match of a signal's rules, for a caller that must
+see all tables a function queries. It does not run context guards, so such a rule has none.
+
+The GraphQL test in `infer-data-flow-protocol.ts` reads the existing `flow-protocol/graphql-url` rule.
+The three copies of the glob translation now call `gitignorePatternToRegex`. The seven copies of the
+"METHOD /path" route label test now call `isHttpRouteLabel` (`src/classifier/naming.ts`).
+
+Removed: the evaluator rules that named four Discourse model files (`user_second_factor.rb`,
+`user_password.rb`, `email_token.rb`, `api_key.rb`) in `src/eval/canonical/scanner/data-flows.ts`.
+
 ### Rules that do not belong in a pack
 
 A rule in a pack names a framework or a library API. A rule that names one project's own

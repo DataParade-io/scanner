@@ -1,0 +1,41 @@
+schema: rules/v1
+pack: code-names
+kind: span_signal
+version: 1
+description: >-
+  What an identifier or a package name says: a placeholder package name from a project
+  template, and a class name that marks a data owner such as a service or repository.
+rules:
+  - id: code-names/placeholder-package-name
+    languages: [any]
+    match:
+      any: ['^(?=[^a-z]*$)[A-Z0-9][A-Z0-9_-]*[-_][A-Z0-9_-]*[A-Z0-9][A-Z0-9_-]*$']
+    outcome: { signal: placeholder_package_name }
+    reason: A package name in upper case with two or more words (YOUR_APP_NAME) is a template placeholder, not a real package. The text is the name without its scope.
+    fixtures:
+      positive:
+        - code: 'PROJECT_NAME'
+          outcome: { signal: placeholder_package_name }
+        - code: 'MY-APP-1'
+          outcome: { signal: placeholder_package_name }
+      negative:
+        - code: 'PROJECT'
+        - code: 'My_App'
+        - code: 'A_'
+        - code: 'my-app'
+
+  - id: code-names/data-owner-class
+    languages: [any]
+    match:
+      any: ['(Service|Services|Repository|Model|Store|Dao|DAO|Entity)$']
+    outcome: { signal: data_owner_class }
+    reason: A class whose name ends in Service, Repository, Model, Store, Dao or Entity owns data, so a hit inside it belongs to it.
+    fixtures:
+      positive:
+        - code: 'UsersService'
+          outcome: { signal: data_owner_class }
+        - code: 'AccountDAO'
+          outcome: { signal: data_owner_class }
+      negative:
+        - code: 'UserController'
+        - code: 'ServiceLocator'

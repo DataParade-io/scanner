@@ -144,77 +144,93 @@ files:
     reason: parser
     note: 'Reads the source = "..." line of a Terraform module block and normalizes backslashes.'
   src/classifier/application-injection.ts:
-    count: 3
-    reason: not-migrated
+    count: 2
+    reason: parser
+    note: Reads the "cmp_<n>" id format that the scanner itself writes, and converts path separators.
   src/classifier/component-factory.ts:
-    count: 11
-    reason: not-migrated
+    count: 9
+    reason: utility
+    note: Escapes characters, trims and splits names, converts path separators and strips an http(s) prefix. The route-label test is isHttpRouteLabel in naming.ts.
   src/classifier/config.ts:
     count: 1
-    reason: not-migrated
+    reason: parser
+    note: Compiles the regex strings written in the classifier config YAML tables (data; the tables stay data, see docs/rules/README.md). No pattern is written here.
   src/classifier/enhance.ts:
-    count: 3
-    reason: not-migrated
+    count: 1
+    reason: utility
+    note: Splits a name on white space.
   src/classifier/external-url-third-party.ts:
-    count: 15
-    reason: not-migrated
+    count: 13
+    reason: parser
+    note: 'Reads URL and host syntax: http(s) and www prefixes, a trailing dot, a dotted-quad address, the shape of a host name. What a URL means (dynamic, placeholder) is in patterns/url-signals.rules.yaml.'
   src/classifier/main-application-selection.ts:
-    count: 2
-    reason: not-migrated
+    count: 1
+    reason: utility
+    note: Strips an http(s) prefix from a string.
   src/classifier/merge-shared-vendors-across-sections.ts:
     count: 2
-    reason: not-migrated
+    reason: utility
+    note: Collapses white space and converts path separators in a key.
   src/classifier/naming.ts:
     count: 5
-    reason: not-migrated
+    reason: utility
+    note: Escapes characters, trims and splits names; isHttpRouteLabel reads the "METHOD /path" label format that the scanner writes for route components.
   src/classifier/postprocessing.ts:
-    count: 4
-    reason: not-migrated
+    count: 3
+    reason: utility
+    note: Converts path separators and normalizes separators in a name. The backend path test is in patterns/path-conventions.rules.yaml.
   src/classifier/terraform-provider-hub.ts:
     count: 1
-    reason: not-migrated
+    reason: parser
+    note: Strips the "provider." prefix of a Terraform address.
   src/config/third-party-detection-config.ts:
-    count: 9
-    reason: not-migrated
+    count: 6
+    reason: parser
+    note: Compiles the regex strings in third-party.patterns.yaml (host and URL lookup tables; the tables stay data, see docs/rules/README.md). The hash-suffix rules are in patterns/url-signals.rules.yaml.
   src/core/pipeline/build-scan-personal-data-layers.ts:
     count: 1
-    reason: not-migrated
-  src/core/pipeline/infer-data-flow-protocol.ts:
-    count: 1
-    reason: not-migrated
+    reason: utility
+    note: Splits text into lines.
   src/core/pipeline/stable-component-ids.ts:
     count: 2
-    reason: not-migrated
+    reason: utility
+    note: Collapses white space and converts path separators in id input.
   src/core/pipeline/stable-entity-ids.ts:
     count: 5
-    reason: not-migrated
+    reason: parser
+    note: Reads the "cmp_<hex>" and "flow_<hex>" id formats that the scanner writes; converts separators and white space.
   src/core/pipeline/structural-scan.ts:
-    count: 6
-    reason: not-migrated
+    count: 1
+    reason: utility
+    note: Splits text into lines. The glob translation is gitignorePatternToRegex.
   src/core/pipeline/terraform-flow-utils.ts:
     count: 2
-    reason: not-migrated
+    reason: parser
+    note: Reads the "flow_<n>" and "flow_minimal_<n>" id formats that the scanner writes.
   src/core/pipeline/terraform-minimal-services.ts:
-    count: 4
-    reason: not-migrated
+    count: 2
+    reason: utility
+    note: Splits a name into words and replaces underscores. The ECS module address rules are in patterns/terraform-signals.rules.yaml.
   src/core/sectioning/discover-service-sections.ts:
-    count: 15
-    reason: not-migrated
+    count: 10
+    reason: parser
+    note: Reads the repository field of package.json (host shorthand, git+ and .git forms), the line of a top-level JSON key, and path prefixes and suffixes. The glob translation is gitignorePatternToRegex.
   src/core/sectioning/section-runtime.ts:
-    count: 9
-    reason: not-migrated
+    count: 4
+    reason: utility
+    note: Converts path separators. The placeholder package name test is in patterns/code-names.rules.yaml.
   src/core/terraform/component-predicates.ts:
     count: 1
-    reason: not-migrated
+    reason: utility
+    note: Converts path separators.
   src/data-actions/derive-from-patterns.ts:
     count: 2
-    reason: not-migrated
-  src/data-actions/derive-from-subtypes.ts:
-    count: 2
-    reason: not-migrated
+    reason: utility
+    note: Converts path separators and splits text into lines.
   src/data-actions/taxonomy.ts:
     count: 2
-    reason: not-migrated
+    reason: utility
+    note: Normalizes a data action token to snake_case.
   src/data-flow/auth-middleware-target.ts:
     count: 3
     reason: utility
@@ -308,56 +324,69 @@ files:
     reason: utility
     note: Collapses whitespace in a key and tests for an http(s):// URL scheme.
   src/eval-layers/build-layer-ledger.ts:
-    count: 6
-    reason: not-migrated
+    count: 1
+    reason: eval-tooling
+    note: Reads the parser warning text for the evaluation ledger. Only the evaluation commands import this file; a scan does not.
   src/eval-layers/personal-data-inventory.ts:
-    count: 8
-    reason: not-migrated
+    count: 4
+    reason: parser
+    note: Splits text into lines, splits a table name on "::" and ".", and finds class and interface declarations. The query table, model and Prisma rules are in patterns/orm-queries.rules.yaml, the data owner class rule in patterns/code-names.rules.yaml.
   src/eval/canonical/assignment.ts:
     count: 2
-    reason: not-migrated
+    reason: eval-tooling
+    note: Normalizes an evidence path for the evaluator. Not used by a scan.
   src/eval/canonical/graph/precision.ts:
     count: 2
-    reason: not-migrated
+    reason: eval-tooling
+    note: Normalizes an evidence path for the evaluator. Not used by a scan.
   src/eval/canonical/identity.ts:
     count: 2
-    reason: not-migrated
+    reason: eval-tooling
+    note: Normalizes an evidence path for the evaluator. Not used by a scan.
   src/eval/canonical/match.ts:
     count: 4
-    reason: not-migrated
+    reason: eval-tooling
+    note: Normalizes names and evidence paths for the evaluator. Not used by a scan.
   src/eval/canonical/scanner/components.ts:
     count: 1
-    reason: not-migrated
+    reason: eval-tooling
+    note: Normalizes a vendor name for the evaluator. Not used by a scan.
   src/eval/canonical/scanner/data-flows.ts:
-    count: 13
-    reason: not-migrated
+    count: 2
+    reason: eval-tooling
+    note: 'Evaluator identity keys: the e-mail vendor webhook paths in flow code. Not used by a scan.'
   src/eval/canonical/scanner/personal-data.ts:
     count: 1
-    reason: not-migrated
+    reason: eval-tooling
+    note: Splits an identity key for the evaluator. Not used by a scan.
   src/eval/path.ts:
     count: 5
-    reason: not-migrated
+    reason: eval-tooling
+    note: Checks and normalizes the repo-relative path contract of the evaluator. Not used by a scan.
   src/graph/build-dataparade-graph.ts:
     count: 3
-    reason: not-migrated
+    reason: parser
+    note: Splits text into lines and strips the "data_item:" id prefix.
   src/graph/structure-index.ts:
     count: 1
-    reason: not-migrated
+    reason: parser
+    note: Reads the "L<n>" source location format of graphify nodes.
   src/ingest/eligibility.ts:
     count: 2
-    reason: not-migrated
+    reason: utility
+    note: Converts path separators and strips "./".
   src/ingest/file-system.ts:
     count: 2
-    reason: not-migrated
+    reason: utility
+    note: Strips "./" and a trailing slash from paths.
   src/ingest/gitignore.ts:
     count: 9
-    reason: not-migrated
-  src/ingest/schema-files.ts:
-    count: 3
-    reason: not-migrated
+    reason: parser
+    note: Translates .gitignore and exclude glob syntax (*, **, ?, anchors) to a regex and reads .gitignore lines.
   src/ingest/sensitive-paths.ts:
     count: 1
-    reason: not-migrated
+    reason: utility
+    note: Splits a path into its base name.
   src/patterns/detectors/cpp.ts:
     count: 2
     reason: utility
@@ -486,9 +515,14 @@ files:
   src/rules/kinds.ts:
     count: 3
     reason: rule-engine
+  src/rules/match-all.ts:
+    count: 1
+    reason: rule-engine
+    note: Global copy of a compiled rule regex, so a caller can read every match.
   src/rules/schema.ts:
     count: 3
     reason: rule-engine
   src/structure/graphify.ts:
     count: 2
-    reason: not-migrated
+    reason: parser
+    note: Splits a command line on white space and reads the graphify version output.

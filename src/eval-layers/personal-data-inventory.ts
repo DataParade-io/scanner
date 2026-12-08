@@ -9,6 +9,9 @@ import { LANGUAGE_PACKS, packForFile } from "../analyze/languages";
 import { resolveOccurrenceDeclaration } from "../analyze/occurrence-declaration";
 import { occurrenceReceiver, type ReceiverVia } from "../analyze/occurrence-receiver";
 import { collapseColumns, collectColumnFacts } from "../analyze/column-catalog";
+import { getRuleEngine } from "../rules";
+import { matchAllOfSignal } from "../rules/match-all";
+import { signalsOf } from "../data-flow/rule-signals";
 import { readSchemaFiles, type SchemaFile } from "../ingest/schema-files";
 import { recordKeyColumns } from "../analyze/json-record-keys";
 import { hasConceptProfile } from "../analyze/concept-profile";
@@ -157,11 +160,12 @@ function columnHintsOnLine(
   return keys.length > 0 || written.length > 0 ? { keys, writes: written } : undefined;
 }
 
-/** Query-builder calls that name a table: knex('t'), db('t'), .from('t'), .into('t'), .table('t'), joins. */
-const QUERIED_TABLE =
-  /(?:\b(?:knex|database|db|trx)|\.(?:from|into|table|join|innerJoin|leftJoin))\s*\(\s*['"`]([A-Za-z_]\w*)['"`]/g;
-/** ORM query entry points that name a model: `.query('admin::user')`, `getRepository('User')`. */
-const QUERIED_MODEL = /\.(?:query|getRepository|model)\s*\(\s*['"`]([A-Za-z_][\w:.\-]*)['"`]/g;
+/**
+ * Query-builder calls that name a table (`knex('t')`, `.from('t')`, joins) and ORM entry points that
+ * name a model (`.query('admin::user')`, `getRepository('User')`): patterns/orm-queries.rules.yaml.
+ */
+const ormQueries = () => getRuleEngine().pack("orm-queries", "span_signal");
+const codeNames = () => signalsOf("code-names");
 
 /**
  * The entity of the one table the function around a line queries through a query
@@ -179,8 +183,8 @@ function queriedTableEntity(analyzed: AnalyzedFile, lines: string[], line: numbe
   // several models (`this.model('Role')` next to a user lookup).
   const near = lines.slice(Math.max(scope.startLine, line - 2) - 1, Math.min(scope.endLine, line + 2)).join("\n");
   const tables = new Set([
-    ...[...text.matchAll(QUERIED_TABLE)].map((match) => match[1]),
-    ...[...near.matchAll(QUERIED_MODEL)].map((match) => match[1]),
+    ...matchAllOfSignal(ormQueries(), "queried_table", text).map((match) => match[1]),
+    ...matchAllOfSignal(ormQueries(), "queried_model", near).map((match) => match[1]),
   ]);
   if (tables.size !== 1) return undefined;
   // `admin::user`, `plugin::users-permissions.user`, `directus_users`: the last segment.
@@ -189,10 +193,6 @@ function queriedTableEntity(analyzed: AnalyzedFile, lines: string[], line: numbe
   if (!last) return undefined;
   return last.length > 3 && last.endsWith("s") && !last.endsWith("ss") ? last.slice(0, -1) : last;
 }
-
-/** A Prisma client model call: `prisma.attendee.create(`, `tx.bookingReport.findMany(`. */
-const PRISMA_MODEL_CALL =
-  /\.([a-z][A-Za-z0-9]*)\s*\.\s*(?:findMany|findFirst|findFirstOrThrow|findUnique|findUniqueOrThrow|create|createMany|createManyAndReturn|update|updateMany|upsert|delete|deleteMany|count|aggregate|groupBy)\s*\(/g;
 
 /**
  * The model of the Prisma client call whose arguments contain a line (KDATAP-fded10):
@@ -204,7 +204,8 @@ function enclosingPrismaModel(lines: string[], start: number, line: number): str
   // The occurrence's own line begins here: a call starting on it contains it.
   const ownLine = text.length - (lines[line - 1] ?? "").length;
   let found: string | undefined;
-  for (const match of text.matchAll(PRISMA_MODEL_CALL)) {
+  // A Prisma client model call: `prisma.attendee.create(`, `tx.bookingReport.findMany(`.
+  for (const match of matchAllOfSignal(ormQueries(), "prisma_model_call", text)) {
     if ((match.index ?? 0) >= ownLine) {
       found = match[1];
       continue;
@@ -221,8 +222,6 @@ function enclosingPrismaModel(lines: string[], start: number, line: number): str
   const words = identifierWords(found);
   return words.length > 0 ? words.join("_") : undefined;
 }
-
-const DATA_OWNER_CLASS = /(Service|Services|Repository|Model|Store|Dao|DAO|Entity)$/;
 
 function annotatedHitsForFile(
   file: FileInfo,
@@ -253,7 +252,7 @@ function withCallLinks(hits: PendingHit[], functions: ConceptFunctionIndex, clas
         // A name match is only trusted for classes that own data (UsersService,
         // MemberRepository), not for helpers an address is merely passed to
         // (gravatar -> Gravatar, commentEmailRenderer, settingHelper).
-        if (found?.size === 1 && DATA_OWNER_CLASS.test([...found][0])) {
+        if (found?.size === 1 && codeNames().has([...found][0], "data_owner_class")) {
           className = [...found][0];
           source = "name";
           break;

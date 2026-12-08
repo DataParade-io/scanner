@@ -1,4 +1,5 @@
 import type { DetectedComponent } from "../core/types/component";
+import { isHttpRouteLabel } from "./naming";
 import { getDefaultsForType } from "./enhance-defaults";
 import { loadPropertyDetectionConfig } from "../config/property-detection-config";
 import {
@@ -54,7 +55,7 @@ function normalizeApiDisplayName(
   const isGenericApiName =
     lower === "route handler" ||
     lower.startsWith("nest_controller") ||
-    /^(get|post|put|delete|patch|options|head)\s+/.test(lower);
+    isHttpRouteLabel(lower);
 
   if (!isGenericApiName) return name;
 
@@ -268,7 +269,7 @@ function isSingleRouteApiAsset(component: DetectedComponent): boolean {
     return true;
   }
 
-  if (/^(get|post|put|delete|patch|options|head)\s+/.test(lower)) {
+  if (isHttpRouteLabel(lower)) {
     return true;
   }
 

@@ -12,6 +12,7 @@ import {
   type PatternId,
   PATTERN_IDS,
 } from "../core/types/detection";
+import { signalsOf } from "../data-flow/rule-signals";
 import { getRuleEngine } from "../rules";
 
 export interface ThirdPartyHttpClientConfig {
@@ -246,10 +247,11 @@ export function platformServiceDisplayName(host: string): string | undefined {
   const h = host.toLowerCase();
   const entry = loadThirdPartyDetectionConfig().platformHosts.find((e) => e.pattern.test(h));
   if (!entry) return undefined;
+  const suffixes = signalsOf("url-signals");
   let label = h.split(".")[0] ?? h;
-  label = label
-    .replace(/-[a-z0-9]{8,12}-[a-z]{2}$/, "") // Cloud Run `service-<hash>-<region code>`
-    .replace(/-\d{6,}$/, "") // project number
-    .replace(/-[a-f0-9]{8,}$/, ""); // deploy hash
+  // Cloud Run `service-<hash>-<region code>`, then a project number, then a deploy hash.
+  for (const signal of ["strip_regional_hash", "strip_project_number", "strip_deploy_hash"]) {
+    label = suffixes.value(label, signal) ?? label;
+  }
   return `${label || h} (${entry.name})`;
 }

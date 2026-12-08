@@ -7,6 +7,7 @@ import {
   isConcreteServiceSectionId,
   sectionHasHttpRouteOrHandler,
 } from "../core/sectioning/section-runtime";
+import { signalsOf } from "../data-flow/rule-signals";
 import { hasTerraformAddress } from "../core/terraform/component-predicates";
 import { loadClassifierConfig, type NameNormalizationConfig } from "./config";
 import { normalizeComponentName, toDisplayName } from "./naming";
@@ -323,7 +324,7 @@ function getGlobalIdentityProviderMergeKey(
 /** Prefer merge base with repo paths under `backend/` so one IdP node stays section-scoped to API/auth code, not only the SPA. */
 function backendEvidencePathScore(component: DetectedComponent): number {
   const pathMatchesBackend = (filePath: string): boolean =>
-    /(^|[\\/])backend([\\/]|$)/.test(filePath);
+    signalsOf("path-conventions").has(filePath, "backend_directory");
 
   let n = 0;
   for (const loc of component.sourceLocations) {

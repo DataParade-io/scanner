@@ -1,4 +1,5 @@
 import type { DetectedComponent } from "../core/types/component";
+import { isHttpRouteLabel } from "./naming";
 import { isTerraformUtilityResourceType } from "../analyzers/terraform/terraform-utility-resource";
 import { loadPropertyDetectionConfig } from "../config/property-detection-config";
 import {
@@ -30,7 +31,7 @@ export function isSingleRouteApiAsset(component: DetectedComponent): boolean {
     return true;
   }
 
-  if (/^(get|post|put|delete|patch|options|head)\s+/.test(lower)) {
+  if (isHttpRouteLabel(lower)) {
     return true;
   }
 
