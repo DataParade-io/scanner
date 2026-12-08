@@ -40,10 +40,7 @@ export function detectPythonDatabaseConnectionsFromImportsAndContent(
 
   for (const db of config.python.dbClients) {
     const importLocations = pythonImportLocations(ctx, db.importModules);
-    const callRegex =
-      db.callNames.length > 0
-        ? new RegExp(`\\b(${db.callNames.join("|")})\\s*\\(`)
-        : undefined;
+    const callRegex = db.callRegex;
     const callLocations = callRegex
       ? locationsForContentRegexes(ctx.file, content, [callRegex])
       : [];
@@ -137,8 +134,7 @@ export function detectPythonAuthFromConfig(
   }
 
   for (const dec of authConfig.decorators) {
-    if (dec.callNames.length === 0) continue;
-    const re = new RegExp(`\\b(${dec.callNames.join("|")})\\b`);
+    const re = dec.callRegex;
     if (!re.test(content)) continue;
 
     for (const location of spansOrFileStart(

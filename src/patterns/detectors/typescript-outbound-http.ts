@@ -4,7 +4,7 @@
  *
  * It parses the file with the TypeScript compiler API (the TS analyzer's parser already
  * depends on it) and finds request calls: the global `fetch`, and the raw HTTP libraries
- * marked `rawHttp` in `typescript.patterns.yaml` (axios, got, ky, node-fetch ...), including
+ * marked `rawHttp` in `external-apis.rules.yaml` (axios, got, ky, node-fetch ...), including
  * instances made with `axios.create({ baseURL })` / `got.extend({ prefixUrl })`. The URL is
  * resolved from literals and template literals, `const` bindings, parameter defaults,
  * `??` / `||` defaults on `process.env`, object-literal constants, and `const` exports of
@@ -18,7 +18,7 @@ import * as ts from "typescript";
 
 import type { RawFinding } from "../../core/types/detection";
 import type { UnifiedPatternConfig } from "../config";
-import type { RawHttpClientConfig } from "../../analyzers/typescript/typescript-detection-config";
+import type { RawHttpClientConfig } from "../../analyzers/typescript/typescript-rules";
 import {
   DestinationRouter,
   OUTBOUND_HTTP_UNKNOWN_FINDING_NAME,

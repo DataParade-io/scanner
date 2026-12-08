@@ -71,9 +71,38 @@ come back in pack order, so YAML order is the precedence order for a caller that
 - The code that decides where to read: the request window, helper lookup, docstring and
   comment skipping. That is "how", and stays in TypeScript (`src/data-flow/flow-*.ts`).
 
+## Language detection packs
+
+The eight language pattern files are now six section packs shared by all languages. A rule names its
+language in `languages`; the engine and the fixtures are the same as for any other pack.
+
+| Pack | Kind | Section |
+| --- | --- | --- |
+| `routes` | `route` | HTTP and RPC route frameworks |
+| `db-clients` | `db_client` | Database and cache clients, connection strings, `database.yml` |
+| `auth-libraries` | `auth_library` | Authentication libraries, headers, annotations |
+| `serverless-handlers` | `serverless_handler` | Lambda, Azure Functions, Cloud Functions |
+| `external-apis` | `external_api` | HTTP and RPC client libraries, request URLs |
+| `env-config` | `env_config` | Environment reads, config files, loaders, config keys |
+
+A section pack has two parts, because most of a library entry is data and only some of it is a regex:
+
+- `settings.entries`: facts about one library or framework (component pattern, confidence, the modules
+  that import it, call-name lists). No regexes. An entry is identified by language and `id`.
+- `rules`: the regexes. A rule's outcome is `{ entry, role }`. `role` says what the regex finds for the
+  entry (`call`, `creation`, `content`, `file_path`, `route_pattern`, `url` ...), so one entry can have
+  several rules. A route rule also carries `method_group`, `path_group`, `default_method`.
+
+`src/analyzers/shared/detection-rules.ts` joins entries and rules for a language, and each analyzer
+(`src/analyzers/<language>/<language>-rules.ts`) turns that into the typed config its detector reads.
+No regex is written in TypeScript there. Name lists (`call_names`, `imports`, ...) stay data in the
+entries.
+
 ## Migrated
 
 - `flow-controls` (5 rules) and `flow-authentication` (6 rules). Their loaders are gone.
+- The language packs above, for TypeScript, Python, Ruby, Java/Kotlin, Go, PHP, C# and C/C++.
+  The eight `<language>.patterns.yaml` files and their config loaders are gone.
 
 ## Not migrated yet (files in `patterns/`)
 
@@ -81,7 +110,6 @@ come back in pack order, so YAML order is the precedence order for a caller that
 | --- | --- | --- |
 | `data-action.rules.yaml` | `data_action_rules[]` with `patterns`, `languages`, `action` | Direct: `outcome {action, qualifier, ...}`; add fixtures |
 | `pii-signals.rules.yaml`, `non-pii-signals.rules.yaml` | `*_rules[]` with `patterns` (case-insensitive), `category`, `labels` | Direct: `flags: i`, outcome per kind |
-| `<language>.patterns.yaml` (typescript, python, go, jvm, php, csharp, cpp, ruby) | Sections (`routes`, `db_clients`, `auth`, `external_apis`, ...) with different shapes per language | Needs one kind per section; the largest piece of work |
 | `third-party.patterns.yaml`, `actor.patterns.yaml`, `property.patterns.yaml` | Named regexes, host and package tables, inference rules | Tables stay data; the regex rules move |
 | `provider-topology.rules.yaml`, `terraform.patterns.yaml`, `stride.rules.yaml` | Topology policy and lookup tables | Mostly tables, not match rules; keep as data, add a kind only for real match rules |
 | `component-taxonomy.yaml`, `personal-data-taxonomy.yaml`, `concept-profiles.yaml`, `classifier/*` | Vocabulary and mapping tables | Data, not rules; out of scope |

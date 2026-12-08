@@ -1,0 +1,124 @@
+
+schema: rules/v1
+pack: serverless-handlers
+kind: serverless_handler
+version: 1
+description: >
+  Serverless function handlers (AWS Lambda, Azure Functions, Google Cloud Functions), for every
+  language. A rule is a regex that finds the handler in code.
+
+settings:
+  entries:
+    # typescript
+    - { id: aws_lambda, language: typescript, pattern_id: lambda_handler, confidence: 0.9, imports: [aws-lambda, '@types/aws-lambda'], type_names: [APIGatewayProxyEvent, APIGatewayProxyHandler] }
+    - { id: azure_functions, language: typescript, pattern_id: lambda_handler, confidence: 0.9, imports: ['@azure/functions'] }
+    - { id: gcp_functions, language: typescript, pattern_id: lambda_handler, confidence: 0.9, imports: ['@google-cloud/functions-framework', functions-framework] }
+    # python
+    - { id: aws_lambda, language: python, pattern_id: lambda_handler, confidence: 0.9, imports: [boto3] }
+    - { id: azure_functions, language: python, pattern_id: lambda_handler, confidence: 0.9, imports: [azure.functions], decorator_names: [FunctionName] }
+    - { id: gcp_functions, language: python, pattern_id: lambda_handler, confidence: 0.9, imports: [functions_framework], decorator_names: [functions_framework.http, functions_framework.cloud_event, http, cloud_event] }
+    # jvm
+    - { id: aws_lambda_java, language: jvm, pattern_id: lambda_handler, confidence: 0.9, imports: [com.amazonaws.services.lambda.runtime], packages: ['com.amazonaws:aws-lambda-java-core'], base_types: [RequestHandler, RequestStreamHandler], type_names: [Context] }
+    - { id: azure_functions_java, language: jvm, pattern_id: lambda_handler, confidence: 0.9, imports: [com.microsoft.azure.functions], packages: [com.microsoft.azure.functions], annotation_names: [FunctionName] }
+    - { id: gcp_functions_java, language: jvm, pattern_id: lambda_handler, confidence: 0.9, imports: [com.google.cloud.functions], packages: ['com.google.cloud.functions:functions-framework-api'], base_types: [HttpFunction, BackgroundFunction, CloudEventsFunction, RawBackgroundFunction] }
+    - { id: spring_cloud_function, language: jvm, pattern_id: lambda_handler, confidence: 0.8, imports: [org.springframework.cloud.function], packages: ['org.springframework.cloud:spring-cloud-function-adapter-aws', 'org.springframework.cloud:spring-cloud-starter-function-web'] }
+    # go
+    - { id: aws_lambda_go, language: go, pattern_id: lambda_handler, confidence: 0.9, imports: [github.com/aws/aws-lambda-go/lambda], call_names: [lambda.Start, lambda.StartWithOptions, lambda.StartHandler] }
+    - { id: gcp_functions_go, language: go, pattern_id: lambda_handler, confidence: 0.9, imports: [github.com/GoogleCloudPlatform/functions-framework-go], call_names: [functions.HTTP, functions.CloudEvent] }
+    # php
+    - { id: bref_lambda, language: php, pattern_id: lambda_handler, confidence: 0.85, imports: ['Bref\Context', 'Bref\Event'], packages: [bref/bref] }
+    # csharp
+    - { id: azure_functions, language: csharp, pattern_id: lambda_handler, confidence: 0.9, imports: [Microsoft.Azure.Functions.Worker, Microsoft.Azure.WebJobs], annotation_names: [Function, FunctionName] }
+    - { id: aws_lambda_dotnet, language: csharp, pattern_id: lambda_handler, confidence: 0.9, imports: [Amazon.Lambda.Core, Amazon.Lambda.APIGatewayEvents], annotation_names: [LambdaSerializer, LambdaFunction], type_names: [ILambdaContext] }
+    - { id: gcp_functions_dotnet, language: csharp, pattern_id: lambda_handler, confidence: 0.9, imports: [Google.Cloud.Functions.Framework], annotation_names: [FunctionsStartup], type_names: [IHttpFunction, ICloudEventFunction] }
+
+rules:
+  - id: serverless-handlers/typescript-aws-lambda-handler
+    languages: [typescript]
+    match:
+      any:
+        - '\bexport\s+(?:async\s+)?function\s+handler\b'
+        - '\bexport\s+const\s+handler\b'
+        - '\bexports\.handler\s*='
+    outcome: { entry: aws_lambda, role: handler }
+    reason: 'An exported function or constant named handler is an AWS Lambda entry point.'
+    fixtures:
+      positive:
+        - code: |
+            export const handler = async (event: APIGatewayProxyEvent) => {
+          outcome: { entry: aws_lambda, role: handler }
+        - code: |
+            export async function handler(event) {
+          outcome: { entry: aws_lambda, role: handler }
+        - code: |
+            exports.handler = async (event) => {
+          outcome: { entry: aws_lambda, role: handler }
+      negative:
+        - code: |
+            export function handlerFactory() {
+
+  - id: serverless-handlers/typescript-azure-functions-handler
+    languages: [typescript]
+    match:
+      any:
+        - '\bapp\.(?:http|timer|storage|queue|serviceBusQueue)\b'
+    outcome: { entry: azure_functions, role: handler }
+    reason: 'app.http, app.timer or another app.<trigger> registers an Azure Function.'
+    fixtures:
+      positive:
+        - code: |
+            app.http("getOrders", { methods: ["GET"], handler: getOrders });
+          outcome: { entry: azure_functions, role: handler }
+        - code: |
+            app.timer("nightly", { schedule: "0 0 * * *", handler });
+          outcome: { entry: azure_functions, role: handler }
+      negative:
+        - code: |
+            app.use(cors());
+
+  - id: serverless-handlers/typescript-gcp-functions-handler
+    languages: [typescript]
+    match:
+      any:
+        - '\bfunctions\.http\b'
+        - '\bfunctions\.cloudEvent\b'
+        - '\bhttp\s*\('
+    outcome: { entry: gcp_functions, role: handler }
+    reason: 'functions.http, functions.cloudEvent or http(...) registers a Google Cloud Function.'
+    fixtures:
+      positive:
+        - code: |
+            functions.http("helloHttp", (req, res) => res.send("hi"));
+          outcome: { entry: gcp_functions, role: handler }
+        - code: |
+            functions.cloudEvent("onUpload", handle);
+          outcome: { entry: gcp_functions, role: handler }
+        - code: |
+            http("hello", (req, res) => res.send("hi"));
+          outcome: { entry: gcp_functions, role: handler }
+      negative:
+        - code: |
+            import http from "node:http";
+
+  - id: serverless-handlers/python-aws-lambda-handler
+    languages: [python]
+    match:
+      any:
+        - '^def\s+lambda_handler\b'
+        - '^def\s+handler\b'
+    outcome: { entry: aws_lambda, role: handler }
+    reason: 'A module-level function named lambda_handler or handler is an AWS Lambda entry point.'
+    fixtures:
+      positive:
+        - code: |
+            def lambda_handler(event, context):
+          outcome: { entry: aws_lambda, role: handler }
+        - code: |
+            def handler(event, context):
+          outcome: { entry: aws_lambda, role: handler }
+      negative:
+        - code: |
+            def handler_factory():
+        - code: |
+            class Worker:
+                def handler(self, event):
