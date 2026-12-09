@@ -3,6 +3,7 @@ import path from "path";
 
 import type { RawFinding } from "../types/detection";
 import {
+  gitignorePatternToRegex,
   gitignoreRulesForDir,
   isPathIgnored,
   type IgnoreRule,
@@ -78,14 +79,6 @@ export interface DiscoverServiceSectionsResult {
   monorepoPackageSectionPathDepth?: number;
 }
 
-function patternToRegex(pattern: string): RegExp {
-  let escaped = pattern.replace(/[-\\^$+?.()|[\]{}*?]/g, "\\$&");
-  escaped = escaped.replace(/\\\*\\\*/g, ".*");
-  escaped = escaped.replace(/\\\*/g, "[^/]*");
-  escaped = escaped.replace(/\\\?/g, "[^/]");
-  return new RegExp(`^${escaped}$`);
-}
-
 function normalizeUserPattern(pattern: string): string {
   return toPosixPath(pattern.replace(/^\.\/+/, "").trim());
 }
@@ -104,7 +97,7 @@ function isExcludedByUserPatterns(
       if (rel === prefix || rel.startsWith(`${prefix}/`)) return true;
     }
 
-    if (patternToRegex(pattern).test(rel)) return true;
+    if (gitignorePatternToRegex(pattern, false).test(rel)) return true;
   }
   return false;
 }

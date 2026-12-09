@@ -10,7 +10,7 @@ import {
 } from "../shared/manifest-budgets";
 import { walkForManifests } from "../shared/manifest-fs";
 import type { ManifestPackageSpan } from "../shared/manifest-span";
-import { loadJvmPatternConfig } from "./jvm-detection-config";
+import { loadJvmPatternConfig } from "./jvm-rules";
 import {
   extractCoordinatesFromGradle,
   extractCoordinatesFromPom,

@@ -1,4 +1,5 @@
 import type { PatternContext } from "../engine";
+import { normalizePhpCallee, phpCallNamesRegex } from "../../rules/call-names";
 import type { UnifiedPatternConfig } from "../config";
 import { defaultServiceNameFromLiteralPublicUrl } from "../../classifier/external-url-third-party";
 import type { RawFinding } from "../../core/types/detection";
@@ -73,64 +74,12 @@ function presenceLocations(
   ]);
 }
 
-function escapeRegexLiteral(value: string): string {
-  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-}
-
-/**
- * Build a content-scan regex for configured call names.
- * - Strips a trailing `(` / `{` so YAML can list either `config` or `config(`.
- * - `new Class` also matches `new \Class`.
- * - Names ending in `::` match any method (`Eloquent::unguard()`).
- * - Names starting with `->` allow a receiver before the arrow (`$c->get(`).
- */
 function callNameRegex(callNames: string[]): RegExp {
-  const parts = callNames
-    .filter((name): name is string => typeof name === "string" && name.length > 0)
-    .map((raw) => {
-      const name = raw.replace(/[({]+$/, "");
-      if (!name) return null;
-
-      if (name.startsWith("new ")) {
-        const className = name.slice(4).replace(/^\\+/, "");
-        return `new\\s+\\\\?${escapeRegexLiteral(className)}`;
-      }
-
-      if (name.endsWith("::")) {
-        return `${escapeRegexLiteral(name)}\\w+`;
-      }
-
-      if (name.startsWith("->")) {
-        // Allow `$client->get(` / `$client?->get(` — word char before `->`.
-        return `\\??${escapeRegexLiteral(name)}`;
-      }
-
-      return escapeRegexLiteral(name);
-    })
-    .filter((part): part is string => part != null);
-
-  if (parts.length === 0) return /(?!)/; // never matches
-
-  const hasArrowOnly = parts.every((part) => part.includes("->"));
-  if (hasArrowOnly) {
-    return new RegExp(`(?:${parts.join("|")})\\s*[({]`);
-  }
-
-  // Mix of arrow and non-arrow: wrap arrow parts without the strict prefix.
-  const alternation = parts
-    .map((part) =>
-      part.includes("->")
-        ? part
-        : `(?:^|[^A-Za-z0-9_\\\\])${part}`,
-    )
-    .join("|");
-  return new RegExp(`(?:${alternation})\\s*[({]`);
+  return phpCallNamesRegex(callNames);
 }
 
 /** Normalize `new \Foo` → `new Foo` so FQCN builtins match configured call names. */
-function normalizeCallee(callee: string): string {
-  return callee.replace(/^new\s+\\+/, "new ");
-}
+const normalizeCallee = normalizePhpCallee;
 
 function calleeMatches(
   callee: string,

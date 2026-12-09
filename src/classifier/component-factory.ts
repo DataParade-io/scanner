@@ -33,7 +33,7 @@ import {
   mergePropertyEvidenceMaps,
 } from "./property-evidence";
 import { FRONTEND_FRAMEWORK_HINTS_SET } from "../patterns/frontend-frameworks";
-import { toDisplayName } from "./naming";
+import { toDisplayName, isHttpRouteLabel } from "./naming";
 
 interface FindingGroup {
   key: string;
@@ -102,7 +102,7 @@ function normalizeApiDisplayName(
   const isGenericApiName =
     lower === "route handler" ||
     lower.startsWith("nest_controller") ||
-    /^(get|post|put|delete|patch|options|head)\s+/.test(lower);
+    isHttpRouteLabel(lower);
   if (!isGenericApiName) return name;
 
   const sectionLabel = properties?.section_label;
@@ -215,7 +215,7 @@ function groupFindings(
           rawLower === "api" ||
           rawLower === "http api" ||
           rawLower === "route handler" ||
-          /^(get|post|put|delete|patch|options|head)\s+/.test(rawLower);
+          isHttpRouteLabel(rawLower);
         const routeLabel = normalizeApiDisplayName(
           finding.name,
           finding.properties,

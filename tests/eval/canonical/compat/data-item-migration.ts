@@ -83,7 +83,7 @@ const NEVER_AUTO_MAP_SUFFIXES = new Set([
 ]);
 
 import {
-  PII_SIGNAL_ALIASES,
+  piiSignalAliases,
   normalizeIdentifierToken,
 } from "../../../../src/pii-signals/pii-signal-aliases";
 
@@ -216,7 +216,7 @@ function resolveEvidenceHint(
   ].filter((value): value is string => Boolean(value));
 
   for (const token of candidates) {
-    const ruleId = PII_SIGNAL_ALIASES[normalizeIdentifierToken(token)];
+    const ruleId = piiSignalAliases()[normalizeIdentifierToken(token)];
     if (!ruleId) {
       continue;
     }

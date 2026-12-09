@@ -2,7 +2,11 @@ import type { DetectedComponent } from "../core/types/component";
 import type { DataFlowType } from "../core/types/data-flow";
 import type { SourceLocation } from "../core/types/file";
 import { normalizeProjectPath } from "./import-graph";
-import { hasStrongTransformationOnSpan } from "./transformation-patterns";
+import { getRuleEngine } from "../rules";
+import { signalsOf } from "./rule-signals";
+import { hasStrongTransformationOnSpan, hasStructureSignal } from "./transformation-patterns";
+
+const sourcePaths = () => signalsOf("source-paths");
 
 export interface EvidenceSpan {
   filePath: string;
@@ -191,6 +195,10 @@ function resolveNearestSpanInFile(
   return undefined;
 }
 
+/**
+ * Sub types that probably own the evidence, in order of preference. The component-resolution
+ * rules name them from the code and the path; the flow type adds its own between the two stages.
+ */
 function inferPreferredSubTypes(
   flowType: DataFlowType | undefined,
   span: string,
@@ -198,45 +206,25 @@ function inferPreferredSubTypes(
   filePath?: string,
 ): string[] {
   const text = `${span}\n${contextSpan}`;
+  const pack = getRuleEngine().pack("component-resolution", "subtype_preference");
   const preferred: string[] = [];
-
-  if (filePath && /\/Controller\//i.test(normalizeEvidencePath(filePath))) {
-    preferred.push("api");
-  }
-
-  if (/jwt|tokenkey|verification_token|authenticate|signon|auth_token|session_store|has_secure_password|check_password/i.test(text)) {
-    preferred.push("auth_service");
-  }
-  if (
-    /CharField|models\.|DriverValue|bcrypt|GenerateFromPassword|wpdb|\.save\s*\(/i.test(text) ||
-    /has_one|has_many|belongs_to|ActiveRecord/i.test(text)
-  ) {
-    preferred.push("database");
-  }
-  if (/customer|User\.email|actor|belongs_to\s+:customer/i.test(text)) {
-    preferred.push("customer");
-  }
-  if (/session_store|has_secure_password/i.test(text)) {
-    preferred.unshift("auth_service");
-  }
-  if (/<route\s+url=|routes\.rb|webapi\.xml/i.test(text)) {
-    preferred.push("api");
-  }
-  if (/export\s*\*\s*from|discoveryPath/i.test(text)) {
-    preferred.push("api");
-  }
+  const add = (stage: (outcome: { after_flow_type: boolean }) => boolean): void => {
+    for (const rule of pack.rules) {
+      if (!stage(rule.outcome)) continue;
+      const subject = rule.outcome.on === "path" ? (filePath ? normalizeEvidencePath(filePath) : undefined) : text;
+      if (subject === undefined || !pack.firstStringIn([rule], subject)) continue;
+      if (rule.outcome.first) preferred.unshift(rule.outcome.prefer);
+      else preferred.push(rule.outcome.prefer);
+    }
+  };
+  add((outcome) => !outcome.after_flow_type);
   if (flowType === "database_query") {
     preferred.push("database");
   }
   if (flowType === "api_call") {
     preferred.push("api");
   }
-  if (/repository|repositories\//i.test(text)) {
-    preferred.push("service");
-  }
-  if (/controllers?\/|router-controller|member-controller/i.test(text)) {
-    preferred.push("api");
-  }
+  add((outcome) => outcome.after_flow_type);
 
   return [...new Set(preferred)];
 }
@@ -282,189 +270,13 @@ function directoryOf(filePath: string): string {
   return slash >= 0 ? normalized.slice(0, slash) : "";
 }
 
-function moduleNameFromPath(filePath: string): string | undefined {
-  const normalized = normalizeEvidencePath(filePath);
-  const modulesMatch = normalized.match(/(?:^|\/)modules\/([^/]+)\.ts$/i);
-  if (modulesMatch) {
-    return modulesMatch[1];
-  }
-  const srcModulesMatch = normalized.match(/src\/modules\/([^/]+)\.ts$/i);
-  if (srcModulesMatch) {
-    return srcModulesMatch[1];
-  }
-  return undefined;
-}
-
-function resolveModuleReexport(
-  components: DetectedComponent[],
-  evidence: EvidenceSpan,
-  span: string,
-  contextSpan: string,
-): DetectedComponent | undefined {
-  const text = `${span}\n${contextSpan}`;
-  if (!/export\s*\*\s*from|discoveryPath/i.test(text)) {
-    return undefined;
-  }
-
-  const moduleName = moduleNameFromPath(evidence.filePath);
-  if (!moduleName) {
-    return undefined;
-  }
-
-  const normalizedModule = moduleName.toLowerCase().replace(/[^a-z0-9]+/g, "");
-  const candidates = components.filter((component) => {
-    const nameKey = component.name.toLowerCase().replace(/[^a-z0-9]+/g, "");
-    const idKey = component.id.toLowerCase().replace(/[^a-z0-9]+/g, "");
-    return (
-      nameKey.includes(normalizedModule) ||
-      idKey.includes(normalizedModule) ||
-      component.sourceLocations?.some((location) =>
-        normalizeEvidencePath(location.filePath).includes(moduleName),
-      )
-    );
-  });
-
-  if (candidates.length === 1) {
-    return candidates[0];
-  }
-
-  return resolveNearestSpanInFile(candidates, evidence);
-}
-
 function resolveRailsModelFile(
   components: DetectedComponent[],
   evidence: EvidenceSpan,
-  span: string = "",
   preferredSubTypes: string[] = [],
 ): DetectedComponent | undefined {
-  const path = normalizeEvidencePath(evidence.filePath);
-  if (!/(?:^|\/)app\/models\/.*\.rb$/i.test(path) && !/_model\.rb$/i.test(path)) {
+  if (!sourcePaths().has(normalizeEvidencePath(evidence.filePath), "rails_model_file")) {
     return undefined;
-  }
-
-  const isUserModel =
-    /(?:^|\/)app\/models\/user\.rb$/i.test(path) ||
-    /(?:^|\/)app\/models\/.*\/user\.rb$/i.test(path);
-  const isUserPasswordModel = /(?:^|\/)app\/models\/user_password\.rb$/i.test(path);
-
-  if (
-    isUserPasswordModel &&
-    /password_validator|UserPasswordValidator|raw_password/i.test(span)
-  ) {
-    const authServices = componentsInSameFile(components, evidence).filter(
-      (component) => component.subType === "auth_service",
-    );
-    if (authServices.length === 1) {
-      return authServices[0];
-    }
-    const nearestAuth = resolveNearestSpanInFile(authServices, evidence, ["auth_service"]);
-    if (nearestAuth) {
-      return nearestAuth;
-    }
-  }
-
-  if (
-    /user_second_factor\.rb$/i.test(path) &&
-    /\bscope\s+:\w*totp/i.test(span)
-  ) {
-    const authServices = componentsInSameFile(components, evidence).filter(
-      (component) => component.subType === "auth_service",
-    );
-    if (authServices.length === 1) {
-      return authServices[0];
-    }
-    const nearestAuth = resolveNearestSpanInFile(authServices, evidence, ["auth_service"]);
-    if (nearestAuth) {
-      return nearestAuth;
-    }
-  }
-
-  if (
-    /user_api_key\.rb$/i.test(path) &&
-    /\bhas_many\s+:scopes\b/i.test(span)
-  ) {
-    const authServices = componentsInSameFile(components, evidence).filter(
-      (component) => component.subType === "auth_service",
-    );
-    const nearestAuth = resolveNearestSpanInFile(authServices, evidence, ["auth_service"]);
-    if (nearestAuth) {
-      return nearestAuth;
-    }
-  }
-
-  if (
-    /user_auth_token\.rb$/i.test(path) &&
-    /\bdef self\.lookup\b/i.test(span)
-  ) {
-    const authServices = componentsInSameFile(components, evidence).filter(
-      (component) => component.subType === "auth_service",
-    );
-    const nearestAuth = resolveNearestSpanInFile(authServices, evidence, ["auth_service"]);
-    if (nearestAuth) {
-      return nearestAuth;
-    }
-  }
-
-  if (
-    /api_key\.rb$/i.test(path) &&
-    /(?:hash_key|key_hash)/i.test(span)
-  ) {
-    const authServices = componentsInSameFile(components, evidence).filter(
-      (component) => component.subType === "auth_service",
-    );
-    const nearestAuth = resolveNearestSpanInFile(authServices, evidence, ["auth_service"]);
-    if (nearestAuth) {
-      return nearestAuth;
-    }
-  }
-
-  if (
-    /email_token\.rb$/i.test(path) &&
-    /^\s*class\s+EmailToken\b/i.test(span)
-  ) {
-    const authServices = componentsInSameFile(components, evidence).filter(
-      (component) => component.subType === "auth_service",
-    );
-    const nearestAuth = resolveNearestSpanInFile(authServices, evidence, ["auth_service"]);
-    if (nearestAuth) {
-      return nearestAuth;
-    }
-  }
-
-  if (
-    isUserModel &&
-    /\bafter_(?:create|save|update)\s+:/i.test(span)
-  ) {
-    const customerActors = componentsInSameFile(components, evidence).filter(
-      (component) => component.type === "actor" && component.subType === "customer",
-    );
-    if (customerActors.length === 1) {
-      return customerActors[0];
-    }
-  }
-
-  if (
-    isUserModel &&
-    /password|email|user_password|has_one|belongs_to/i.test(span)
-  ) {
-    const customerActors = componentsInSameFile(components, evidence).filter(
-      (component) => component.type === "actor" && component.subType === "customer",
-    );
-    if (customerActors.length === 1) {
-      return customerActors[0];
-    }
-  }
-
-  if (
-    isUserModel &&
-    /check_password|try_to_login|hashed_password|authenticate/i.test(span)
-  ) {
-    const authServices = componentsInSameFile(components, evidence).filter(
-      (component) => component.subType === "auth_service",
-    );
-    if (authServices.length === 1) {
-      return authServices[0];
-    }
   }
 
   const strict = resolveStrictOverlap(components, evidence);
@@ -496,13 +308,11 @@ function resolveRailsInitializerFile(
   span: string,
   contextSpan: string,
 ): DetectedComponent | undefined {
-  const path = normalizeEvidencePath(evidence.filePath);
-  if (!/(?:^|\/)config\/initializers\/.*\.rb$/i.test(path)) {
+  if (!sourcePaths().has(normalizeEvidencePath(evidence.filePath), "rails_initializer_file")) {
     return undefined;
   }
 
-  const text = `${span}\n${contextSpan}`;
-  if (!/session_store|has_secure_password|authenticate/i.test(text)) {
+  if (!hasStructureSignal(`${span}\n${contextSpan}`, "rails_initializer_evidence")) {
     return undefined;
   }
 
@@ -527,16 +337,7 @@ function resolveRailsInitializerFile(
 }
 
 function pathModuleHint(filePath: string): string | undefined {
-  const normalized = normalizeEvidencePath(filePath);
-  const magentoMatch = normalized.match(/Magento\/([^/]+)/i);
-  if (magentoMatch) {
-    return magentoMatch[1].toLowerCase();
-  }
-  const modulesMatch = normalized.match(/(?:^|\/)modules\/([^/]+)/i);
-  if (modulesMatch) {
-    return modulesMatch[1].toLowerCase();
-  }
-  return undefined;
+  return sourcePaths().value(normalizeEvidencePath(filePath), "module_hint")?.toLowerCase();
 }
 
 function resolveModuleHintComponent(
@@ -578,8 +379,7 @@ function resolvePhpControllerFile(
   components: DetectedComponent[],
   evidence: EvidenceSpan,
 ): DetectedComponent | undefined {
-  const path = normalizeEvidencePath(evidence.filePath);
-  if (!/\/Controller\/.+\.php$/i.test(path)) {
+  if (!sourcePaths().has(normalizeEvidencePath(evidence.filePath), "php_controller_file")) {
     return undefined;
   }
 
@@ -597,10 +397,7 @@ function resolveTypeScriptAuthEvidenceFile(
   components: DetectedComponent[],
   evidence: EvidenceSpan,
 ): DetectedComponent | undefined {
-  const path = normalizeEvidencePath(evidence.filePath);
-  if (
-    !/\/(?:auth\/(?:drivers|middleware)|middleware)\/.+\.(?:ts|tsx|js|jsx)$/i.test(path)
-  ) {
+  if (!sourcePaths().has(normalizeEvidencePath(evidence.filePath), "ts_auth_evidence_file")) {
     return undefined;
   }
 
@@ -630,8 +427,7 @@ function resolveTypeScriptServiceFile(
   components: DetectedComponent[],
   evidence: EvidenceSpan,
 ): DetectedComponent | undefined {
-  const path = normalizeEvidencePath(evidence.filePath);
-  if (!/\/services\/.+\.(?:ts|tsx|js|jsx)$/i.test(path)) {
+  if (!sourcePaths().has(normalizeEvidencePath(evidence.filePath), "ts_service_file")) {
     return undefined;
   }
 
@@ -666,17 +462,16 @@ function resolveThirdPartyWebhookRoute(
   evidence: EvidenceSpan,
   span: string,
 ): DetectedComponent | undefined {
-  const path = normalizeEvidencePath(evidence.filePath);
-  if (!path.endsWith("routes.rb")) {
+  if (!sourcePaths().has(normalizeEvidencePath(evidence.filePath), "route_config_file")) {
     return undefined;
   }
 
-  const vendorMatch = span.match(/webhooks\/(sendgrid|mailgun|postmark|mandrill|sparkpost)/i);
-  if (!vendorMatch) {
+  const webhookVendor = signalsOf("flow-structure").value(span, "webhook_vendor");
+  if (!webhookVendor) {
     return undefined;
   }
 
-  const vendor = vendorMatch[1].toLowerCase();
+  const vendor = webhookVendor.toLowerCase();
   const strict = resolveStrictOverlap(components, evidence);
   if (strict && strict.type === "third_party") {
     return strict;
@@ -734,13 +529,7 @@ function resolveConfigRouteFile(
   span: string,
   preferredSubTypes: string[] = ["api"],
 ): DetectedComponent | undefined {
-  const path = normalizeEvidencePath(evidence.filePath);
-  const isRouteConfig =
-    path.endsWith("webapi.xml") ||
-    path.endsWith("routes.rb") ||
-    /\/etc\/webapi\.xml$/i.test(path);
-
-  if (!isRouteConfig) {
+  if (!sourcePaths().has(normalizeEvidencePath(evidence.filePath), "route_config_file")) {
     return undefined;
   }
 
@@ -749,7 +538,7 @@ function resolveConfigRouteFile(
     return webhookRoute;
   }
 
-  if (/webhooks\/(?:sendgrid|mailgun|postmark|mandrill|sparkpost)/i.test(span)) {
+  if (hasStructureSignal(span, "webhook_vendor")) {
     const overlapping = componentsInSameFile(components, evidence).filter((component) =>
       component.sourceLocations?.some((location) => spansOverlap(evidence, location)),
     );
@@ -789,58 +578,6 @@ function resolveConfigRouteFile(
   }
 
   return resolveModuleHintComponent(components, evidence, preferredSubTypes);
-}
-
-function pickDeterministicComponent(
-  components: DetectedComponent[],
-  subType: string,
-): DetectedComponent | undefined {
-  const matches = components.filter(
-    (component) => component.type === "asset" && component.subType === subType,
-  );
-  const main = matches.find(
-    (component) =>
-      component.properties?.isMainApplication === true ||
-      component.properties?.isMainApplication === "true",
-  );
-  if (main) {
-    return main;
-  }
-  if (matches.length > 0) {
-    return [...matches].sort((left, right) => left.id.localeCompare(right.id))[0];
-  }
-
-  if (subType === "service") {
-    const serviceLike = components.filter(
-      (component) =>
-        component.type === "asset" &&
-        (component.subType === "service" ||
-          /repository/i.test(component.name) ||
-          /repository/i.test(component.id)),
-    );
-    if (serviceLike.length > 0) {
-      return [...serviceLike].sort((left, right) => left.id.localeCompare(right.id))[0];
-    }
-  }
-
-  return undefined;
-}
-
-function resolveIntraComponentFallback(
-  components: DetectedComponent[],
-  evidence: EvidenceSpan,
-  span: string,
-): DetectedComponent | undefined {
-  const filePath = normalizeEvidencePath(evidence.filePath);
-
-  if (/field_password|field_email|record_tokens/i.test(filePath)) {
-    return pickDeterministicComponent(components, "database");
-  }
-  if (/router-controller|member-controller/i.test(filePath) && /sendEmailWithMagicLink|decodeToken|createCustomer|createCheckoutSession/i.test(span)) {
-    return pickDeterministicComponent(components, "api");
-  }
-
-  return undefined;
 }
 
 function resolveSameFileWithPreference(
@@ -909,11 +646,6 @@ export function resolveComponentForEvidence(
     return configRoute;
   }
 
-  const moduleReexport = resolveModuleReexport(components, evidence, span, contextSpan);
-  if (moduleReexport) {
-    return moduleReexport;
-  }
-
   const railsInitializer = resolveRailsInitializerFile(
     components,
     evidence,
@@ -924,12 +656,7 @@ export function resolveComponentForEvidence(
     return railsInitializer;
   }
 
-  const railsModel = resolveRailsModelFile(
-    components,
-    evidence,
-    span,
-    preferredSubTypes,
-  );
+  const railsModel = resolveRailsModelFile(components, evidence, preferredSubTypes);
   if (railsModel) {
     return railsModel;
   }
@@ -946,11 +673,6 @@ export function resolveComponentForEvidence(
   );
   if (sameFile) {
     return sameFile;
-  }
-
-  const fallback = resolveIntraComponentFallback(components, evidence, span);
-  if (fallback) {
-    return fallback;
   }
 
   return resolveDirectoryWithPreference(

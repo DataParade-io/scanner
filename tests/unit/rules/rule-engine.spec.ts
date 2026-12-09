@@ -11,8 +11,7 @@ kind: flow_control
 version: 1
 description: Demo pack.
 settings:
-  url_constant: 'X'
-  comment_line: '^#'
+  skip_flow_types: []
 ${extra.fragments ?? ""}
 rules:
   - id: demo/tls

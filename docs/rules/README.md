@@ -30,21 +30,59 @@ rules:
   - id: flow-controls/tls        # unique across all packs; starts with "<pack>/"
     languages: [any]             # language names, or any
     frameworks: []               # optional; the rule applies when the code uses one of them
+    priority: 0                  # optional; higher comes first in every result
     match:
       any: ['https://']          # the rule matches when any regex matches
       scope: line                # line (default) or span (regex over joined lines)
       flags: ''                  # i, m, s, u
+    requires:                    # optional context guards; every guard must hold
+      file_has: ['^import .*\bpg\b']      # the file has a line that matches (an import)
+      file_lacks: ['dry_run']              # the file has no line that matches
+      near: { any: ['\btls\b'], lines: 5 } # a line within 5 lines before or after (lines_before, lines_after)
+      inside: { start: '^class\s', end: '^end\b', max_lines: 60 }  # in a span that opens at start and has not closed
     outcome: { control: tls, effect: mitigates }   # shape depends on the kind
     evidence: line               # line (default) or span: what a match records
     reason: One sentence.
     fixtures:
-      positive: [{ code: '...', outcome: { control: tls }, line: 1 }]   # at least one
-      negative: [{ code: '...' }]                                       # at least one
+      positive: [{ code: '...', outcome: { control: tls }, line: 1, end_line: 1 }]   # at least one
+      negative: [{ code: '...' }]                                                    # at least one
 ```
 
 Rules for fragments: `{name}` is replaced by the fragment text, verbatim, so wrap
 alternations in `(?:...)` when you need to. Fragments can use fragments. An unknown
 `{name}` is an error; write `\{name}` for a literal brace. `{2,}` and `{n}` are not names.
+
+### Priority
+
+`priority` is an integer, 0 by default. Every result lists rules by priority, highest first; rules with
+equal priority keep their YAML order. A caller that keeps the first match (`firstString`, or the first
+element of `matchString`) gets first-match-wins by priority. `patterns/flow-type.rules.yaml` works this
+way: the highest-priority rule that matches gives the flow type.
+
+### Context guards (`requires`)
+
+A guard narrows a rule that is too broad on one line. The regex must match first; then every guard
+must hold, or the match is dropped. Guards read lines: the lines of the file for `matchLines`,
+`matchSpan` and `matchContent`, and the lines of the string for `matchString`. A guard regex uses the
+rule's flags and fragments. `file_has` is the way to say "only when this library is imported". A
+guard regex does not cross lines. `near` counts the match line. `inside` finds the nearest line at or
+above the match that matches `start`, within `max_lines`, and fails when a line that matches `end`
+comes between that line and the match.
+
+### Captures in outcomes
+
+A string value in `outcome` can use the captures of the regex that matched: `$1`, `${name}` for a
+named group `(?<name>...)`, and `$$` for a dollar sign. The engine fills them in on every match, so
+`RuleMatch.outcome` and `TextMatch.outcome` hold the filled values. A reference to a group that a regex
+does not have is a load error. Use captures only on fields that are free strings; an enum field
+cannot hold a template.
+
+### Fixtures
+
+A fixture is code, and the code can have many lines. The engine runs the rule over all lines, so a
+guard can see its context in the fixture. A positive fixture can state `line` (and `end_line` for span
+evidence) to say where the evidence is. A negative fixture for a rule with a guard should show the
+guard blocking a line that the regex alone would match.
 
 A pack that does not load stops the scanner at startup. The error lists every problem with the
 file and the rule id. A rule without a positive and a negative fixture does not load.
@@ -53,10 +91,14 @@ file and the rule id. A rule without a positive and a negative fixture does not 
 
 ```ts
 const pack = getRuleEngine().pack("flow-controls", "flow_control"); // typed settings and outcomes
-pack.settings.url_constant;
+pack.settings.skip_flow_types;
 pack.matchLines({ path, lines }, { indexes, skipLine, language, frameworks, filter }); // RuleMatch[]
 pack.matchSpan({ path, lines }, { startIndex, endIndex }, opts);  // span-scope rules
 pack.matchText("https://x", opts);                                // a single string, rules back
+pack.matchString(text, opts);        // every matching rule, with captures filled in, in priority order
+pack.firstString(text, opts);        // the best match only
+pack.matchContent({ path, content }, opts);   // span rules over a whole file held as one string
+pack.byOutcome("signal");            // rules grouped by an outcome field
 ```
 
 A `RuleMatch` holds `ruleId`, `pack`, `outcome`, `reason` and `evidence { filePath, startLine,
@@ -71,17 +113,195 @@ come back in pack order, so YAML order is the precedence order for a caller that
 - The code that decides where to read: the request window, helper lookup, docstring and
   comment skipping. That is "how", and stays in TypeScript (`src/data-flow/flow-*.ts`).
 
+## Language detection packs
+
+The eight language pattern files are now six section packs shared by all languages. A rule names its
+language in `languages`; the engine and the fixtures are the same as for any other pack.
+
+| Pack | Kind | Section |
+| --- | --- | --- |
+| `routes` | `route` | HTTP and RPC route frameworks |
+| `db-clients` | `db_client` | Database and cache clients, connection strings, `database.yml` |
+| `auth-libraries` | `auth_library` | Authentication libraries, headers, annotations |
+| `serverless-handlers` | `serverless_handler` | Lambda, Azure Functions, Cloud Functions |
+| `external-apis` | `external_api` | HTTP and RPC client libraries, request URLs |
+| `env-config` | `env_config` | Environment reads, config files, loaders, config keys |
+
+A section pack has two parts, because most of a library entry is data and only some of it is a regex:
+
+- `settings.entries`: facts about one library or framework (component pattern, confidence, the modules
+  that import it, call-name lists). No regexes. An entry is identified by language and `id`.
+- `rules`: the regexes. A rule's outcome is `{ entry, role }`. `role` says what the regex finds for the
+  entry (`call`, `creation`, `content`, `file_path`, `route_pattern`, `url` ...), so one entry can have
+  several rules. A route rule also carries `method_group`, `path_group`, `default_method`.
+
+`src/analyzers/shared/detection-rules.ts` joins entries and rules for a language, and each analyzer
+(`src/analyzers/<language>/<language>-rules.ts`) turns that into the typed config its detector reads.
+No regex is written in TypeScript there. Name lists (`call_names`, `imports`, ...) stay data in the
+entries.
+
 ## Migrated
 
-- `flow-controls` (5 rules) and `flow-authentication` (6 rules). Their loaders are gone.
+- `flow-controls` (5 rules) and `flow-authentication` (6 rules). Step 1.
+- The language packs above (step 2b), for TypeScript, Python, Ruby, Java/Kotlin, Go, PHP, C# and C/C++.
+  The eight `<language>.patterns.yaml` files and their config loaders are gone.
+- Data-flow heuristics (step 3). Callers are in `src/data-flow/`; the YAML says what the code means.
+
+| Pack | Kind | What it decides |
+| --- | --- | --- |
+| `flow-type` | `flow_type` | The flow type (api_call, database_query, message_queue, ...) that code implies. First match by priority wins |
+| `flow-structure` | `span_signal` | Whether a line transforms data in one component (hashing, persistence, lookup, model declaration, route declaration), the query-through-ORM rules, and the Rails association rule |
+| `data-category` | `data_category` | The personal-data categories that code names |
+| `source-paths` | `span_signal` | What a file path says: test file, Rails model, controller, middleware, routes file |
+| `component-resolution` | `subtype_preference` | Which component sub type probably owns a piece of evidence |
+| `interaction-channel` | `interaction_channel` | How people and agents use a service: CLI, web GUI, API, MCP; and the MCP transport |
+| `framework-manifest` | `span_signal` | Which framework a package.json or composer.json names (Strapi, Medusa, Magento). `src/data-flow/framework-detection.ts` gives each file the frameworks of the manifests above it, and rules with `frameworks: [...]` apply only there |
+| `flow-protocol` | `span_signal` | The protocol of a database engine, GraphQL URLs, base-URL names, test paths, removed-field lists |
+
+A `span_signal` rule names a signal. The caller asks "does this text carry signal X"
+(`src/data-flow/rule-signals.ts`). A rule can also carry a `value` (an URL, a score, a flow type).
+
+### analyzers (step 4)
+
+The language analyzers under `src/analyzers/` keep parsers (syntax, manifests) and text utilities. What
+the heuristics in them decided is now in packs. The kinds are in `src/rules/kinds-analyzers.ts`.
+
+| Pack | Kind | What it decides |
+| --- | --- | --- |
+| `connection-strings` | `connection_hint` | The engine behind an ADO.NET or URI connection string (`database_type` rules, first match wins, `settings.fallback_database_type` when none match) and which Spring property keys hold a datasource address (`datasource_key`) |
+| `manifest-patterns` | `manifest_pattern` | Which Gradle configurations put a dependency into the running application, and the two shapes that name it (string and map notation). Test configurations are left out on purpose |
+| `source-paths` (rule `ruby-skipped-path`) | `span_signal` | Ruby paths that are not service code: specs, vendor, tmp, log, coverage, migrations, schema dump |
+| `terraform.patterns.yaml` (`omitted_resource_types`) | data | Resource type prefixes that are not services in the graph: utility providers and IAM. Stays data, like the rest of that file |
+
+The `database.yml` path test of the Ruby analyzer reads the `database_yml` file path rule of `db-clients`, and
+the Ruby parser records a `Redis.new` call from the `creation` rule of `redis_initializer`.
+
+Repo-shaped rules from step 2b:
+
+- Go `pocketbase_record_auth` (entry and its method-name rule) is deleted. It fired on any Go file that
+  imports golang-jwt and was reported as "Pocketbase Record Auth" in Gitea and Kratos; `golang_jwt` already
+  covers that library. PocketBase's own `tools/security` import and `ValidatePassword` methods are one
+  project's identifiers.
+- Ruby `Discourse.redis` is now the general shape `Module.redis` (`Sidekiq.redis`, `Resque.redis`), a module
+  accessor that returns the application's Redis client.
+
+### classifier-core (step 4)
+
+Heuristics from `src/classifier`, `src/core`, `src/config`, `src/ingest`, `src/data-actions` and
+`src/eval-layers`. All packs are `span_signal` packs, read with `signalsOf(pack)`.
+
+| Pack | Rules | What it decides |
+| --- | ---: | --- |
+| `url-signals` | 5 | A URL built at run time (`dynamic_url`), a placeholder URL, and the hash, project number and region parts of a shared-hosting host label |
+| `path-conventions` | 4 | A backend directory, a test or sample directory name, the Rails and Laravel schema files |
+| `code-names` | 2 | A placeholder package name (`YOUR_APP_NAME`), a class name that owns data (`...Service`, `...Repository`) |
+| `terraform-signals` | 4 | The address of an ECS module, and a detection pattern id that comes from Terraform |
+| `orm-queries` | 3 | The table or model a call names: query builder, ORM entry point, Prisma client. The capture is the name |
+
+The `orm-queries` rules use `scope: span`, so the caller reads every match with `pack.matchAll`
+(filtered by signal) to see all tables a function queries.
+
+The GraphQL test in `infer-data-flow-protocol.ts` reads the existing `flow-protocol/graphql-url` rule.
+The three copies of the glob translation now call `gitignorePatternToRegex`. The seven copies of the
+"METHOD /path" route label test now call `isHttpRouteLabel` (`src/classifier/naming.ts`).
+
+Removed: the evaluator rules that named four Discourse model files (`user_second_factor.rb`,
+`user_password.rb`, `email_token.rb`, `api_key.rb`) in `src/eval/canonical/scanner/data-flows.ts`.
+
+### Rules that do not belong in a pack
+
+A rule in a pack names a framework or a library API. A rule that names one project's own
+identifiers does not belong in a pack, because it only helps that project and a benchmark
+repo of that project. Delete it, or write the general rule that the code is an example of.
+
+### Still in TypeScript under `src/data-flow/`
+
+These are parsers, not decisions. They need what a rule cannot give: every match of a regex on a
+file, or the groups of one syntax. Listed in the DATAP-1004 step 3 pull request.
+
+### Signal packs (step 2a)
+
+Each pack's old loader is gone; call sites read the pack through
+`getRuleEngine()`. The kinds are in `src/rules/kinds-signals.ts`.
+
+| Pack | Kind | Rules | Notes |
+| --- | --- | ---: | --- |
+| `data-action` | `data_action` | 69 | Outcome `action`, `qualifier`, `require_pii_cooccurrence`, `assert_relay_with_corroboration`. The kill-switch is `settings.enabled`. The old rule id `da-<name>` is now `data-action/<name>`. |
+| `pii-signals` | `pii_signal` | 16 | The type's CURIE stays as data in `outcome.concept`. The rule id is `pii-signals/<name>`. |
+| `non-pii-signals` | `non_pii_signal` | 8 | Nothing in the scanner reads this pack yet. |
+| `actor-signals` | `actor_signal` | 11 | Absorbs `actor.patterns.yaml`. File path rules are tested on paths. A rule with an `actor` emits a finding; the others are file filters. |
+| `property-signals` | `property_signal` | 10 | The named regexes of `property.patterns.yaml`. The inference rules there name them by `outcome.signal`. |
+| `third-party-http-clients` | `http_client_call` | 2 | The `http_clients` of `third-party.patterns.yaml`; read by the TypeScript detector. |
+
+### dataflow-pii (step 4)
+
+Slice `src/data-flow/` and `src/pii-signals/`. The kinds are in `src/rules/kinds-dataflow-pii.ts`.
+
+| Pack | Kind | What it decides |
+| --- | --- | --- |
+| `http-path-literals` | `http_path_literal` | Route declarations (NestJS global prefix, `@Controller` and method decorators, Express-style `app.get`) and `fetch(` calls with a literal path. Read with `matchAll`; `method` and `path` are captures |
+| `data-flow-lines` | `span_signal` | Comment lines, URL constant names (`value` is the name), Go `package main`, and the noise words in auth middleware names |
+| `pii-name-heuristics` | `span_signal` | When a PII word names a value: address field declarations, `Plain` declarations, mail objects, PascalCase type names, the word user |
+| `pii-text-blanking` | `text_rewrite` | Text that is blanked before a line is read for PII: translation keys, module paths, prose messages, `Email`/`Mail` class names, Ruby `email?` |
+| `source-paths` (7 more rules) | `span_signal` | Example or test paths, Rails view templates, `cmd/`, Python packaging files, entity model files, command files, password module paths |
+| `pii-signals` (`aliases`) | `pii_signal` | Whole identifiers that name a type (`user_email`, `fax`). The old `PII_SIGNAL_ALIASES` table |
+
+Two engine calls were added for this slice, for rules with `scope: span`:
+
+- `pack.matchAll(text, opts)` gives every match of every rule with captures filled into the outcome
+  (`matchContent` gives only the first match of a rule). Matches come back rule by rule, and within a
+  rule by position. The `values(text, signal)` reader in `src/data-flow/rule-signals.ts` uses it.
+- `pack.replaceAll(text, (outcome) => string, opts)` replaces every match, rule by rule in order. The
+  outcome has its captures filled in, so a replacement can use `$1`.
+
+What stays as TypeScript here is syntax: function and class headers, import statements, string and
+comment stripping, bracket depth, Python docstrings, template literals, flow id numbers, identifier
+splitting. Each allowlist entry says what its regexes read.
+
+### patterns (step 4)
+
+The language detectors in `src/patterns/` no longer hold heuristics. The question each one asks is a
+signal in one `span_signal` pack, read through `src/patterns/detectors/detector-signals.ts`.
+
+| Pack | Kind | What it decides |
+| --- | --- | --- |
+| `detector-signals` | `span_signal` | Instrumentation packages (they trace a vendor SDK, they do not call it); the env vars that name a site URL; Python calls that read the environment, cast, join URLs or declare a property; the Django `as_view`, DRF router and FastAPI and Flask route lines; the Python authorization header dict; the libraries that mark a Python file as one that sends requests; `fetch(` and the ServiceStack `client.api(new Request())` call in TypeScript; which paths a module index reads |
+
+`TextMatch` now carries `length`, so a caller that needs the matched text reads
+`text.slice(index, index + length)`.
+
+The call-name lists of the section packs (`call_names`) stay data in the packs. `src/rules/call-names.ts`
+is the one place that turns a list into a matcher (escaping, the characters allowed before and after a
+name, PHP's `new \Class`, `Class::` and `->method` forms), so the C/C++, C#, Go, Java/Kotlin and PHP
+detectors hold no regex for it. What is left in `src/patterns/` is parsing (URLs, annotations, route
+templates, git config, the Python tokenizer) and text utilities (line splitting, path separators).
+
+Removed with no pack: a Ruby check for `app/services` paths in `detectRubyServices` whose branch was empty.
+
+### analyze (step 4)
+
+What a name, a type or a path means to the analysis engine (`src/analyze/`). Callers read the packs
+through `src/analyze/column-rules.ts`, which caches the answers.
+
+| Pack | Kind | What it decides |
+| --- | --- | --- |
+| `column-catalog` | `span_signal` | Which column types cannot hold text, which ORM field classes and bases make a model, which calls read a setting, which suffixes mark a timestamp, a service class or a model writer, and what a path says about a settings module, a tool config, a config file or a generated file |
+| `migration-calls` | `migration_call` | The lines of a Rails or Laravel migration that open a table or declare a column; the table, column and type are captures |
+
+Still in TypeScript: SQL DDL, Prisma schema, Go struct tag and tree-sitter node type parsing.
+
+## Stays as data (not match rules)
+
+| File | Why |
+| --- | --- |
+| `third-party.patterns.yaml` (services, `url_routes`, `url_path_routes`, `llm_model_prefixes`, `google_api_services`, `platform_hosts`) | Host, package and URL lookup tables. A route rule tests two inputs (URL path and the calling code's names), which a rule on one string cannot express. |
+| `property.patterns.yaml` (`cloud_provider_env`, `known_database_names`, `enhance`, lookup maps, `inference_rules`) | Mapping tables and a small condition language over finding properties. Its regexes moved to `property-signals`. |
+| `provider-topology.rules.yaml` | Provider policy: confidence floors, name lists and managed-resource tables. No regex. |
+| `terraform.patterns.yaml` | Block grammar and reference extraction (capture groups and templates), and the resource type to subtype lookup (about 100 prefix rows, merged with generated hints). A parser and a lookup table, not match rules. |
 
 ## Not migrated yet (files in `patterns/`)
 
 | Pack | Shape today | Fit |
 | --- | --- | --- |
-| `data-action.rules.yaml` | `data_action_rules[]` with `patterns`, `languages`, `action` | Direct: `outcome {action, qualifier, ...}`; add fixtures |
-| `pii-signals.rules.yaml`, `non-pii-signals.rules.yaml` | `*_rules[]` with `patterns` (case-insensitive), `category`, `labels` | Direct: `flags: i`, outcome per kind |
-| `<language>.patterns.yaml` (typescript, python, go, jvm, php, csharp, cpp, ruby) | Sections (`routes`, `db_clients`, `auth`, `external_apis`, ...) with different shapes per language | Needs one kind per section; the largest piece of work |
-| `third-party.patterns.yaml`, `actor.patterns.yaml`, `property.patterns.yaml` | Named regexes, host and package tables, inference rules | Tables stay data; the regex rules move |
-| `provider-topology.rules.yaml`, `terraform.patterns.yaml`, `stride.rules.yaml` | Topology policy and lookup tables | Mostly tables, not match rules; keep as data, add a kind only for real match rules |
+| `stride.rules.yaml`, `boundaries.rules.yaml`, DFD3 tables | Mapping tables and inference rules (on open PRs #151–#153) | Move after those PRs merge |
 | `component-taxonomy.yaml`, `personal-data-taxonomy.yaml`, `concept-profiles.yaml`, `classifier/*` | Vocabulary and mapping tables | Data, not rules; out of scope |

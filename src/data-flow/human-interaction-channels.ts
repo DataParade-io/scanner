@@ -7,7 +7,9 @@ import type {
 } from "../core/types/data-flow";
 import type { FileInfo } from "../core/types/file";
 import type { ServiceSection } from "../core/sectioning/discover-service-sections";
+import { getRuleEngine } from "../rules";
 import { findApplicationHubForFlows } from "./application-hub";
+import { signalsOf } from "./rule-signals";
 
 export const AI_AGENT_ACTOR_SUBTYPE = "automated_service";
 export const AI_AGENT_ACTOR_KIND_PROPERTY = "actorKind";
@@ -28,12 +30,25 @@ export interface SectionInteractionSurface {
   mcpServerTransport?: FlowTransport;
 }
 
-interface CodeSignal {
-  channel: DetectedChannel;
-  signal: string;
-  pattern: RegExp;
-  /** Counts only in a file that is a real command-line entry point. */
-  entryPointOnly?: "python" | "go";
+/** The interaction-channel rule pack with its settings in the form the scan uses. */
+function channelRules() {
+  const pack = getRuleEngine().pack("interaction-channel", "interaction_channel");
+  const settings = pack.settings;
+  return {
+    pack,
+    codeLanguages: new Set<string>(settings.code_languages),
+    packageDependencies: Object.entries(settings.package_dependencies) as Array<[DetectedChannel, string[]]>,
+  };
+}
+
+// What a path or a file says (patterns/source-paths.rules.yaml, patterns/data-flow-lines.rules.yaml).
+const isExampleOrTestPath = (filePath: string): boolean => signalsOf("source-paths").has(filePath, "example_or_test_path");
+const isRailsViewTemplate = (filePath: string): boolean => signalsOf("source-paths").has(filePath, "rails_view_template");
+const isPythonPackagingFile = (filePath: string): boolean => signalsOf("source-paths").has(filePath, "python_packaging_file");
+
+let cachedChannelRules: ReturnType<typeof channelRules> | undefined;
+function rules(): ReturnType<typeof channelRules> {
+  return (cachedChannelRules ??= channelRules());
 }
 
 const CHANNEL_PRIORITY_FOR_HUMAN_ACTOR_EDGES: DetectedChannel[] = [
@@ -42,14 +57,6 @@ const CHANNEL_PRIORITY_FOR_HUMAN_ACTOR_EDGES: DetectedChannel[] = [
   "desktop_app",
   "api_direct",
   "cli",
-];
-
-const PACKAGE_DEPENDENCY_CHANNELS: Array<[DetectedChannel, string[]]> = [
-  ["cli", ["commander", "yargs", "@oclif/core", "oclif", "meow", "cac", "citty", "clipanion", "sade", "caporal"]],
-  ["web_gui", ["next", "react-dom", "vue", "nuxt", "svelte", "@sveltejs/kit", "@angular/core", "solid-js", "@remix-run/react", "gatsby", "astro", "preact"]],
-  ["mobile_app", ["react-native", "expo"]],
-  ["desktop_app", ["electron", "@tauri-apps/api"]],
-  ["api_direct", ["express", "@nestjs/core", "fastify", "koa", "hono", "@hapi/hapi", "restify"]],
 ];
 
 const CHANNELS_THAT_A_LIBRARY_DEPENDENCY_DOES_NOT_PROVE = new Set<DetectedChannel>([
@@ -65,35 +72,6 @@ const CHANNELS_THAT_A_COMMAND_LINE_PACKAGE_DEPENDENCY_DOES_NOT_PROVE = new Set<D
   "desktop_app",
 ]);
 
-const CODE_SIGNALS: CodeSignal[] = [
-  { channel: "mcp", signal: "MCP server (TypeScript SDK)", pattern: /new\s+McpServer\s*\(|@modelcontextprotocol\/sdk\/server/ },
-  { channel: "mcp", signal: "MCP server (FastMCP)", pattern: /\bFastMCP\s*\(/ },
-  { channel: "mcp", signal: "MCP server (Python SDK)", pattern: /^\s*from\s+mcp\.server\b/m },
-  { channel: "mcp", signal: "MCP server (mcp-go)", pattern: /"github\.com\/mark3labs\/mcp-go\/server"/ },
-  { channel: "cli", signal: "click", pattern: /^\s*(?:import\s+click\b|from\s+click\s+import\b)/m, entryPointOnly: "python" },
-  { channel: "cli", signal: "typer", pattern: /^\s*(?:import\s+typer\b|from\s+typer\s+import\b)/m, entryPointOnly: "python" },
-  { channel: "cli", signal: "argparse", pattern: /\bargparse\.ArgumentParser\s*\(/, entryPointOnly: "python" },
-  { channel: "cli", signal: "cobra", pattern: /"github\.com\/spf13\/cobra"/, entryPointOnly: "go" },
-  { channel: "cli", signal: "urfave/cli", pattern: /"github\.com\/urfave\/cli(?:\/v\d+)?"/, entryPointOnly: "go" },
-  { channel: "web_gui", signal: "Go html/template", pattern: /"html\/template"/ },
-  { channel: "api_direct", signal: "NestJS application", pattern: /\bNestFactory\.create\s*[<(]/ },
-  { channel: "api_direct", signal: "Express application", pattern: /\bexpress\(\s*\)/ },
-  { channel: "api_direct", signal: "Fastify application", pattern: /\b(?:fastify|Fastify)\(\s*\{?/ },
-  { channel: "api_direct", signal: "Hono application", pattern: /\bnew\s+Hono\s*\(/ },
-  { channel: "api_direct", signal: "FastAPI", pattern: /^\s*from\s+fastapi\s+import\b/m },
-  { channel: "api_direct", signal: "Flask", pattern: /^\s*from\s+flask\s+import\b/m },
-  { channel: "api_direct", signal: "Django REST framework", pattern: /^\s*from\s+rest_framework\b/m },
-  { channel: "api_direct", signal: "Graphene", pattern: /^\s*import\s+graphene\b/m },
-  { channel: "api_direct", signal: "gin", pattern: /"github\.com\/gin-gonic\/gin"/ },
-  { channel: "api_direct", signal: "chi", pattern: /"github\.com\/go-chi\/chi(?:\/v\d+)?"/ },
-  { channel: "api_direct", signal: "echo", pattern: /"github\.com\/labstack\/echo(?:\/v\d+)?"/ },
-  { channel: "api_direct", signal: "fiber", pattern: /"github\.com\/gofiber\/fiber(?:\/v\d+)?"/ },
-  { channel: "api_direct", signal: "Rails API controller", pattern: /<\s*ActionController::API\b/ },
-];
-
-const GO_MAIN_PACKAGE = /^\s*package\s+main\b/m;
-const GO_COMMAND_DIRECTORY = /(?:^|\/)cmd\//;
-const PYTHON_PACKAGING_FILE = /(?:^|\/)(?:pyproject\.toml|setup\.cfg|setup\.py)$/;
 const PYTHON_ENTRY_POINT_TARGET = /["']?\s*([A-Za-z_][\w.]*)\s*:\s*[A-Za-z_][\w.]*\s*["']?/g;
 
 /**
@@ -103,7 +81,7 @@ const PYTHON_ENTRY_POINT_TARGET = /["']?\s*([A-Za-z_][\w.]*)\s*:\s*[A-Za-z_][\w.
 export function pythonConsoleScriptModules(files: FileInfo[]): Set<string> {
   const modules = new Set<string>();
   for (const file of files) {
-    if (typeof file.content !== "string" || !PYTHON_PACKAGING_FILE.test(file.path)) continue;
+    if (typeof file.content !== "string" || !isPythonPackagingFile(file.path)) continue;
     const blocks: string[] = [];
     if (file.path.endsWith("pyproject.toml")) {
       for (const block of file.content.split(/^(?=\[)/m)) {
@@ -139,31 +117,10 @@ function isPythonCommandLineEntryPoint(filePath: string, consoleScriptModules: S
 }
 
 function isGoCommandLineEntryPoint(file: FileInfo): boolean {
-  return GO_COMMAND_DIRECTORY.test(file.path) || GO_MAIN_PACKAGE.test(file.content);
+  return (
+    signalsOf("source-paths").has(file.path, "go_command_directory") || signalsOf("data-flow-lines").has(file.content, "go_main_package")
+  );
 }
-
-const MCP_STDIO_TRANSPORT_PATTERN = /StdioServerTransport|stdio_server\s*\(|transport\s*=\s*["']stdio["']/;
-const MCP_HTTP_TRANSPORT_PATTERN =
-  /StreamableHTTPServerTransport|SSEServerTransport|transport\s*=\s*["'](?:sse|streamable-http|http)["']/;
-
-const TEST_FILE_PATH = /(?:\.(?:test|spec)\.[cm]?[jt]sx?$|_test\.(?:go|py)$|(?:^|\/)(?:__tests__|tests?|spec|fixtures?)\/)/;
-
-const EXAMPLE_OR_SAMPLE_PATH = /(?:^|\/)(?:examples?|samples?|demos?|templates?)\//;
-
-const CODE_LANGUAGES_WITH_SIGNALS = new Set<string>([
-  "typescript",
-  "javascript",
-  "python",
-  "go",
-  "ruby",
-  "java",
-  "kotlin",
-  "csharp",
-  "php",
-  "rust",
-]);
-
-const RAILS_VIEW_TEMPLATE_PATH = /(?:^|\/)app\/views\/.+\.(?:erb|haml|slim)$/;
 
 function lineNumberOfFirstMatch(content: string, pattern: RegExp): number {
   const match = pattern.exec(content);
@@ -230,7 +187,7 @@ function readPackageManifest(file: FileInfo): PackageManifestReading | undefined
       { signal: "package.json bin", filePath: file.path, line: lineNumberOfJsonKey(file.content, "bin") },
     ]);
   }
-  for (const [channel, packageNames] of PACKAGE_DEPENDENCY_CHANNELS) {
+  for (const [channel, packageNames] of rules().packageDependencies) {
     if (isLibraryPackage && CHANNELS_THAT_A_LIBRARY_DEPENDENCY_DOES_NOT_PROVE.has(channel)) continue;
     if (declaresBinary && CHANNELS_THAT_A_COMMAND_LINE_PACKAGE_DEPENDENCY_DOES_NOT_PROVE.has(channel)) continue;
     // A CLI library without a `bin` entry is used by scripts, not shipped as a command.
@@ -279,7 +236,7 @@ export function detectSectionInteractionSurfaces(
     const pathInsideSection = owningSection.sectionDir
       ? file.path.slice(owningSection.sectionDir.length + 1)
       : file.path;
-    if (EXAMPLE_OR_SAMPLE_PATH.test(pathInsideSection) || TEST_FILE_PATH.test(pathInsideSection)) continue;
+    if (isExampleOrTestPath(pathInsideSection)) continue;
 
     if (file.name === "package.json") {
       const reading = readPackageManifest(file);
@@ -292,27 +249,27 @@ export function detectSectionInteractionSurfaces(
       continue;
     }
 
-    if (RAILS_VIEW_TEMPLATE_PATH.test(file.path)) {
+    if (isRailsViewTemplate(file.path)) {
       addEvidence(surface, "web_gui", { signal: "Rails view template", filePath: file.path, line: 1 });
       continue;
     }
 
-    if (!CODE_LANGUAGES_WITH_SIGNALS.has(file.language)) continue;
+    if (!rules().codeLanguages.has(file.language)) continue;
 
-    for (const codeSignal of CODE_SIGNALS) {
-      if (!codeSignal.pattern.test(file.content)) continue;
-      if (codeSignal.entryPointOnly === "python" && !isPythonCommandLineEntryPoint(file.path, consoleScriptModules)) continue;
-      if (codeSignal.entryPointOnly === "go" && !isGoCommandLineEntryPoint(file)) continue;
-      addEvidence(surface, codeSignal.channel, {
-        signal: codeSignal.signal,
+    const codeMatches = rules().pack.matchContent({ path: file.path, content: file.content });
+    for (const match of codeMatches) {
+      if (match.outcome.transport) continue;
+      if (match.outcome.entry_point === "python" && !isPythonCommandLineEntryPoint(file.path, consoleScriptModules)) continue;
+      if (match.outcome.entry_point === "go" && !isGoCommandLineEntryPoint(file)) continue;
+      addEvidence(surface, match.outcome.channel as DetectedChannel, {
+        signal: match.outcome.signal,
         filePath: file.path,
-        line: lineNumberOfFirstMatch(file.content, codeSignal.pattern),
+        line: match.evidence.startLine,
       });
     }
 
     if (surface.evidenceByChannel.has("mcp") && surface.mcpServerTransport === undefined) {
-      if (MCP_STDIO_TRANSPORT_PATTERN.test(file.content)) surface.mcpServerTransport = "stdio";
-      else if (MCP_HTTP_TRANSPORT_PATTERN.test(file.content)) surface.mcpServerTransport = "http";
+      surface.mcpServerTransport = codeMatches.find((match) => match.outcome.transport)?.outcome.transport;
     }
   }
 
@@ -326,8 +283,7 @@ function mergeSurfacesUnderSectionDirectory(
   const nestedSurfaces = [...surfacesBySectionId.values()].filter(
     (surface) =>
       surface.sectionDirectory.startsWith(`${sectionId}/`) &&
-      !EXAMPLE_OR_SAMPLE_PATH.test(`${surface.sectionDirectory.slice(sectionId.length + 1)}/`) &&
-      !TEST_FILE_PATH.test(`${surface.sectionDirectory.slice(sectionId.length + 1)}/`),
+      !isExampleOrTestPath(`${surface.sectionDirectory.slice(sectionId.length + 1)}/`),
   );
   if (nestedSurfaces.length === 0) return undefined;
   const merged: SectionInteractionSurface = {

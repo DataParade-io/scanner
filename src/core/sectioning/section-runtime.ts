@@ -1,6 +1,7 @@
 import type { DetectedComponent } from "../types/component";
 import type { ServiceSection } from "./discover-service-sections";
 import { getSectionIdFromProperties } from "../../classifier/sectioning";
+import { signalsOf } from "../../data-flow/rule-signals";
 
 const MANIFEST_ONLY_PATH_SUFFIXES = [
   "package.json",
@@ -42,10 +43,8 @@ function packageNameLooksLikePlaceholderToken(packageName: string): boolean {
   const raw = packageName.trim();
   if (!raw) return false;
   const base = raw.includes("/") ? (raw.split("/").pop() ?? raw) : raw;
-  const unscoped = base.replace(/^@[^/]+\//, "").replace(/^@/, "");
-  if (/[a-z]/.test(unscoped)) return false;
-  if (!/^[A-Z0-9][A-Z0-9_-]*$/.test(unscoped)) return false;
-  return unscoped.split(/[-_]/).filter((p) => p.length > 0).length >= 2;
+  const unscoped = base.startsWith("@") ? base.slice(1) : base;
+  return signalsOf("code-names").has(unscoped, "placeholder_package_name");
 }
 
 /** Generator templates / placeholder manifests (not deployable workspace apps). */
