@@ -11,7 +11,7 @@ import {
   requirePersonalDataConcept,
   validatePersonalDataTaxonomyDocument,
 } from "../../../src/pii-signals/personal-data-taxonomy";
-import { DATA_CATEGORY_PATTERNS } from "../../../src/data-flow/transformation-patterns";
+import { getRuleEngine } from "../../../src/rules";
 
 const TAXONOMY_PATH = path.join(__dirname, "..", "..", "..", "patterns", "personal-data-taxonomy.yaml");
 
@@ -86,8 +86,8 @@ describe("personal-data taxonomy (DPV, DATAP-947)", () => {
     for (const rule of loadPiiSignalRules()) {
       expect(() => requirePersonalDataConcept(rule.id)).not.toThrow();
     }
-    for (const entry of DATA_CATEGORY_PATTERNS) {
-      expect(() => requirePersonalDataConcept(entry.category)).not.toThrow();
+    for (const rule of getRuleEngine().pack("data-category", "data_category").rules) {
+      expect(() => requirePersonalDataConcept(rule.outcome.category)).not.toThrow();
     }
   });
 

@@ -77,6 +77,17 @@ describe(".NET manifest parsers", () => {
     ).toBe("mssql");
   });
 
+  it("keeps the rule order and the fallback engine", () => {
+    // The first matching rule wins: a Cosmos endpoint is not MongoDB or Postgres.
+    expect(
+      inferDatabaseTypeFromConnectionString(
+        "AccountEndpoint=https://a.documents.azure.com:443/;AccountKey=k;",
+      ),
+    ).toBe("cosmosdb");
+    expect(inferDatabaseTypeFromConnectionString("Data Source=app.db")).toBe("sqlite");
+    expect(inferDatabaseTypeFromConnectionString("Data Source=db01;Catalog=app")).toBe("sql");
+  });
+
   it("reads ConnectionStrings without exposing the raw value", () => {
     const content = JSON.stringify({
       ConnectionStrings: {

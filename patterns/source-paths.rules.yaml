@@ -1,0 +1,251 @@
+schema: rules/v1
+pack: source-paths
+kind: span_signal
+version: 1
+description: >-
+  What a file path says about the file: a test file, a Rails model, a Rails initializer, a PHP
+  controller, a TypeScript middleware or service, a routes file. Paths use forward slashes.
+rules:
+  - id: source-paths/test-file
+    languages: [any]
+    match:
+      any: ['_test\.', '\.test\.', '\.spec\.', '\/tests?\/', '\/__tests__\/', 'Test\.java$']
+      flags: i
+    outcome: { signal: test_file }
+    reason: Test files hold fixtures and assertions, not the behaviour of the application.
+    fixtures:
+      positive:
+        - code: 'src/billing/charge.spec.ts'
+          outcome: { signal: test_file }
+        - code: 'app/test/factories/user.rb'
+          outcome: { signal: test_file }
+      negative:
+        - code: 'src/billing/charge.ts'
+        - code: 'src/latest/charge.ts'
+
+  - id: source-paths/rails-model-file
+    languages: [any]
+    match:
+      any: ['(?:^|\/)app\/models\/.*\.rb$', '_model\.rb$']
+      flags: i
+    outcome: { signal: rails_model_file }
+    reason: A Ruby file under app/models is a Rails model.
+    fixtures:
+      positive:
+        - code: 'app/models/account.rb'
+          outcome: { signal: rails_model_file }
+      negative:
+        - code: 'app/controllers/accounts_controller.rb'
+
+  - id: source-paths/rails-initializer-file
+    languages: [any]
+    match:
+      any: ['(?:^|\/)config\/initializers\/.*\.rb$']
+      flags: i
+    outcome: { signal: rails_initializer_file }
+    reason: A Ruby file under config/initializers runs at boot and configures the application.
+    fixtures:
+      positive:
+        - code: 'config/initializers/session_store.rb'
+          outcome: { signal: rails_initializer_file }
+      negative:
+        - code: 'config/routes.rb'
+
+  - id: source-paths/php-controller-file
+    languages: [any]
+    match:
+      any: ['\/Controller\/.+\.php$']
+      flags: i
+    outcome: { signal: php_controller_file }
+    reason: A PHP file in a Controller directory is an MVC controller.
+    fixtures:
+      positive:
+        - code: 'app/code/Shop/Account/Controller/Login/Post.php'
+          outcome: { signal: php_controller_file }
+      negative:
+        - code: 'app/code/Shop/Account/Model/Login.php'
+
+  - id: source-paths/typescript-middleware-file
+    languages: [any]
+    match:
+      any: ['\/(?:auth\/middleware|middleware)\/.+\.(?:ts|tsx|js|jsx)$']
+      flags: i
+    outcome: { signal: ts_auth_evidence_file }
+    reason: A script in a middleware directory checks requests before a handler runs, so it holds auth logic.
+    fixtures:
+      positive:
+        - code: 'src/middleware/authenticate.ts'
+          outcome: { signal: ts_auth_evidence_file }
+      negative:
+        - code: 'src/middlewares-list.ts'
+
+  - id: source-paths/typescript-service-file
+    languages: [any]
+    match:
+      any: ['\/services\/.+\.(?:ts|tsx|js|jsx)$']
+      flags: i
+    outcome: { signal: ts_service_file }
+    reason: A script in a services directory holds application services.
+    fixtures:
+      positive:
+        - code: 'src/services/mailer.ts'
+          outcome: { signal: ts_service_file }
+      negative:
+        - code: 'src/services/README.md'
+
+  - id: source-paths/route-config-file
+    languages: [any]
+    match:
+      any: ['routes\.rb$']
+      flags: i
+    outcome: { signal: route_config_file }
+    reason: routes.rb is the Rails route table.
+    fixtures:
+      positive:
+        - code: 'config/routes.rb'
+          outcome: { signal: route_config_file }
+      negative:
+        - code: 'config/routes.yml'
+
+  - id: source-paths/module-directory
+    languages: [any]
+    match:
+      any: ['(?:^|\/)modules\/([^/]+)']
+      flags: i
+    outcome: { signal: module_hint, value: '$1' }
+    reason: The directory under modules/ names the module that owns the file.
+    fixtures:
+      positive:
+        - code: 'packages/core/modules/Billing/service.ts'
+          outcome: { signal: module_hint, value: Billing }
+      negative:
+        - code: 'packages/core/lib/billing.ts'
+
+  # ---- Paths that interaction channels and PII grouping read (DATAP-1004 step 4) ----------
+  - id: source-paths/example-or-test-path
+    languages: [any]
+    match:
+      any: ['(?:^|\/)(?:examples?|samples?|demos?|templates?)\/|(?:\.(?:test|spec)\.[cm]?[jt]sx?$|_test\.(?:go|py)$|(?:^|\/)(?:__tests__|tests?|spec|fixtures?)\/)']
+    outcome: { signal: example_or_test_path }
+    reason: Examples, samples, demos, templates, tests and fixtures show how to use a service. They are not the service.
+    fixtures:
+      positive:
+        - code: 'examples/basic/server.ts'
+          outcome: { signal: example_or_test_path }
+        - code: 'src/cli/run.test.ts'
+          outcome: { signal: example_or_test_path }
+        - code: 'pkg/store/store_test.go'
+          outcome: { signal: example_or_test_path }
+        - code: 'spec/fixtures/app.rb'
+          outcome: { signal: example_or_test_path }
+      negative:
+        - code: 'src/cli/run.ts'
+        - code: 'src/testing-tools/index.ts'
+
+  - id: source-paths/rails-view-template
+    languages: [any]
+    match:
+      any: ['(?:^|\/)app\/views\/.+\.(?:erb|haml|slim)$']
+    outcome: { signal: rails_view_template }
+    reason: A template under app/views is a page that a Rails application serves to a browser.
+    fixtures:
+      positive:
+        - code: 'app/views/users/show.html.erb'
+          outcome: { signal: rails_view_template }
+      negative:
+        - code: 'app/mailers/user_mailer.rb'
+        - code: 'app/views/users/show.json.jbuilder'
+
+  - id: source-paths/go-command-directory
+    languages: [any]
+    match:
+      any: ['(?:^|\/)cmd\/']
+    outcome: { signal: go_command_directory }
+    reason: A file under cmd/ is a Go command, by the standard project layout.
+    fixtures:
+      positive:
+        - code: 'cmd/server/main.go'
+          outcome: { signal: go_command_directory }
+      negative:
+        - code: 'internal/cmdline/parse.go'
+
+  - id: source-paths/python-packaging-file
+    languages: [any]
+    match:
+      any: ['(?:^|\/)(?:pyproject\.toml|setup\.cfg|setup\.py)$']
+    outcome: { signal: python_packaging_file }
+    reason: pyproject.toml, setup.cfg and setup.py declare a Python package and its console scripts.
+    fixtures:
+      positive:
+        - code: 'tools/cli/pyproject.toml'
+          outcome: { signal: python_packaging_file }
+      negative:
+        - code: 'requirements.txt'
+
+  - id: source-paths/entity-model-file
+    languages: [any]
+    match:
+      any: ['(^|\/)(models?|services|controllers|repositories|resolvers|routes)\/[^/]+$|[-_](?:repository|service)\.[A-Za-z]+$|(^|\/)models?\.py$']
+    outcome: { signal: entity_model_file }
+    reason: A file whose folder names its role (models/, services/), or whose name ends in -repository or -service, is about one entity.
+    fixtures:
+      positive:
+        - code: 'models/member.js'
+          outcome: { signal: entity_model_file }
+        - code: 'src/member-repository.ts'
+          outcome: { signal: entity_model_file }
+        - code: 'app/models.py'
+          outcome: { signal: entity_model_file }
+      negative:
+        - code: 'src/utils/format.ts'
+
+  - id: source-paths/command-file
+    languages: [any]
+    match:
+      any: ['(^|\/)commands\/(?:[^/]+\/)?[^/]+$']
+    outcome: { signal: command_file }
+    reason: A file under commands/ is a command that acts on one entity (create-user, block_user).
+    fixtures:
+      positive:
+        - code: 'cli/commands/admin/create-user.ts'
+          outcome: { signal: command_file }
+        - code: 'management/commands/create_user.py'
+          outcome: { signal: command_file }
+      negative:
+        - code: 'src/commands.ts'
+
+  - id: source-paths/password-module-path
+    languages: [any]
+    match:
+      any: ['password']
+      flags: i
+    outcome: { signal: password_module_path }
+    reason: A path that names password belongs to a password module, such as a password field type.
+    fixtures:
+      positive:
+        - code: 'Models/PasswordField.cs'
+          outcome: { signal: password_module_path }
+      negative:
+        - code: 'Models/NameField.cs'
+
+  - id: source-paths/ruby-skipped-path
+    languages: [ruby]
+    match:
+      any: ['(?:^|\/)(?:spec|test|vendor|tmp|log|coverage|db\/migrate)(?:\/|$)', '(?:^|\/)db\/schema\.rb$']
+      flags: i
+    outcome: { signal: ruby_skipped_path }
+    reason: Specs, vendored gems, temp and log output, coverage reports, migrations and the schema dump are not service code.
+    fixtures:
+      positive:
+        - code: 'spec/models/user_spec.rb'
+          outcome: { signal: ruby_skipped_path }
+        - code: 'vendor/bundle/ruby/gems/foo.rb'
+          outcome: { signal: ruby_skipped_path }
+        - code: 'db/migrate/20240101_add_users.rb'
+          outcome: { signal: ruby_skipped_path }
+        - code: 'db/schema.rb'
+          outcome: { signal: ruby_skipped_path }
+      negative:
+        - code: 'app/models/user.rb'
+        - code: 'lib/logger/formatter.rb'
+        - code: 'app/db/migration_helper.rb'

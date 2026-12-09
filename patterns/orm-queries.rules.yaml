@@ -1,0 +1,55 @@
+schema: rules/v1
+pack: orm-queries
+kind: span_signal
+version: 1
+description: >-
+  Calls that name the table or model a function queries: query builders, ORM entry points and
+  the Prisma client. The first capture group is the table or model name.
+rules:
+  - id: orm-queries/query-builder-table
+    languages: [any]
+    match:
+      any: ['(?:\b(?:knex|database|db|trx)|\.(?:from|into|table|join|innerJoin|leftJoin))\s*\(\s*[''"`]([A-Za-z_]\w*)[''"`]']
+      scope: span
+    outcome: { signal: queried_table, value: '$1' }
+    reason: A query-builder call such as knex('t'), .from('t') or .join('t') names the table it reads.
+    fixtures:
+      positive:
+        - code: "const rows = await knex('users').select()"
+          outcome: { signal: queried_table, value: 'users' }
+        - code: 'query.from("directus_users")'
+          outcome: { signal: queried_table, value: 'directus_users' }
+      negative:
+        - code: "const x = items.map('a')"
+
+  - id: orm-queries/orm-model-entry
+    languages: [any]
+    match:
+      any: ['\.(?:query|getRepository|model)\s*\(\s*[''"`]([A-Za-z_][\w:.\-]*)[''"`]']
+      scope: span
+    outcome: { signal: queried_model, value: '$1' }
+    reason: An ORM entry point such as .query('admin::user'), getRepository('User') or .model('Role') names the model it works on.
+    fixtures:
+      positive:
+        - code: "strapi.query('admin::user').findOne()"
+          outcome: { signal: queried_model, value: 'admin::user' }
+        - code: "this.model('Role')"
+          outcome: { signal: queried_model, value: 'Role' }
+      negative:
+        - code: "db.table('users')"
+
+  - id: orm-queries/prisma-model-call
+    languages: [any]
+    match:
+      any: ['\.([a-z][A-Za-z0-9]*)\s*\.\s*(?:findMany|findFirst|findFirstOrThrow|findUnique|findUniqueOrThrow|create|createMany|createManyAndReturn|update|updateMany|upsert|delete|deleteMany|count|aggregate|groupBy)\s*\(']
+      scope: span
+    outcome: { signal: prisma_model_call, value: '$1' }
+    reason: A call such as prisma.attendee.create( runs a Prisma client operation on the model named before it.
+    fixtures:
+      positive:
+        - code: 'await prisma.attendee.create({ data: { email } })'
+          outcome: { signal: prisma_model_call, value: 'attendee' }
+        - code: 'tx.bookingReport.findMany({'
+          outcome: { signal: prisma_model_call, value: 'bookingReport' }
+      negative:
+        - code: 'list.map(x => x)'

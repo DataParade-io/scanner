@@ -124,10 +124,7 @@ export {
   deriveFromSubtypes,
   SUBTYPE_STORE_SUBTYPES,
   TERRAFORM_GATEWAY_SUBTYPES,
-  loadDataActionRuleCatalog,
-  loadDataActionRules,
-  clearDataActionRulesCacheForTest,
-  ruleAppliesToLanguage,
+  dataActionPack,
   DATA_ACTION_RULE_LANGUAGES,
   mergeAssignmentsOntoComponents,
   mergeOneAssignment,
@@ -138,8 +135,8 @@ export {
 export type {
   DataAction,
   DataActionFrameworkAnchor,
-  DataActionPatternRule,
-  DataActionRuleCatalog,
+  DataActionOutcome,
+  DataActionRule,
   DataActionRuleLanguage,
   DeriveFromPatternsOptions,
   RunDataActionPhaseOptions,
@@ -150,10 +147,10 @@ export type {
 export {
   annotateFlowAuthentication,
   flowAuthentication,
-  loadFlowAuthenticationRules,
+  flowAuthenticationRules,
 } from "./data-flow/flow-authentication";
 export type { FlowAuthenticationRules } from "./data-flow/flow-authentication";
-export { annotateFlowControls, flowControls, loadFlowControlRules } from "./data-flow/flow-controls";
+export { annotateFlowControls, flowControls, flowControlRules } from "./data-flow/flow-controls";
 export type { FlowControlRules } from "./data-flow/flow-controls";
 export {
   loadStrideRules,

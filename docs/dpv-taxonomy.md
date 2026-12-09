@@ -34,10 +34,11 @@ These names appear unchanged in the scan output:
   (`occurrence:pd:EmailAddress:<file>:<line>`) and occurrence and data item `labels`;
 - data item group ids, which start with the type (`pd:EmailAddress:customer`,
   `pd:EmailAddress@src/a.js:12#email`);
-- the detector rule ids in `patterns/pii-signals.rules.yaml` and the concept ids in
-  `patterns/concept-profiles.yaml`.
+- the `concept` of each detector rule in `patterns/pii-signals.rules.yaml` and the concept
+  ids in `patterns/concept-profiles.yaml`.
 
-A detector rule's id is the type it detects. Each rule also lists `name_words` (`email`;
+A detector rule's `concept` is the type it detects (its rule id is `pii-signals/<name>`, as for
+every rule pack). Each rule also lists `name_words` (`email`;
 `phone`, `number`): the words source identifiers use for the type. Grouping and column
 matching find compound names such as `customer_email` by those words, never by the CURIE.
 

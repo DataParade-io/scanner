@@ -1,0 +1,64 @@
+schema: rules/v1
+pack: terraform-signals
+kind: span_signal
+version: 1
+description: >-
+  Terraform facts that come from names: the address of an ECS module and the name of a
+  detection pattern that comes from Terraform.
+rules:
+  - id: terraform-signals/ecs-module-shell
+    languages: [any]
+    match:
+      any: ['^module\.ecs_[^.]+$']
+    outcome: { signal: ecs_module_shell }
+    reason: A Terraform module named ecs_<service> wraps one ECS service. Resources inside it have a longer address.
+    fixtures:
+      positive:
+        - code: 'module.ecs_frontend'
+          outcome: { signal: ecs_module_shell }
+      negative:
+        - code: 'module.ecs_frontend.aws_ecs_service.this'
+        - code: 'module.vpc'
+
+  - id: terraform-signals/ecs-module-name
+    languages: [any]
+    match:
+      any: ['^module\.ecs_(.+)$']
+    outcome: { signal: ecs_module_name, value: '$1' }
+    reason: The text after ecs_ in a module address is the name of the ECS service.
+    fixtures:
+      positive:
+        - code: 'module.ecs_user_api'
+          outcome: { signal: ecs_module_name, value: 'user_api' }
+      negative:
+        - code: 'module.rds_main'
+
+  - id: terraform-signals/terraform-pattern-id
+    languages: [any]
+    match:
+      any: ['terraform|aws_|google_|azurerm_']
+      flags: i
+    outcome: { signal: terraform_pattern_id }
+    reason: A detection pattern id with terraform or a cloud resource prefix comes from a Terraform file.
+    fixtures:
+      positive:
+        - code: 'terraform_resource'
+          outcome: { signal: terraform_pattern_id }
+        - code: 'aws_s3_bucket'
+          outcome: { signal: terraform_pattern_id }
+      negative:
+        - code: 'express_route'
+
+  - id: terraform-signals/terraform-named-pattern
+    languages: [any]
+    match:
+      any: ['terraform']
+      flags: i
+    outcome: { signal: terraform_named_pattern }
+    reason: A detection pattern id that names terraform comes from a Terraform file.
+    fixtures:
+      positive:
+        - code: 'terraform_module'
+          outcome: { signal: terraform_named_pattern }
+      negative:
+        - code: 'aws_s3_bucket'

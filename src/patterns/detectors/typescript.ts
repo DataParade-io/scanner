@@ -1,4 +1,5 @@
 import fs from "fs";
+import { signalHit } from "./detector-signals";
 import path from "path";
 
 import { detectTsOutboundHttp } from "./typescript-outbound-http";
@@ -15,6 +16,7 @@ import {
   createLocationFromLine,
   dedupeLocations,
   findLineMatches,
+  findLinesWhere,
   inferServiceNameFromUrl,
   locationsForContentRegexes,
   locationsForMatchingImports,
@@ -114,7 +116,8 @@ function isListOfLinksRatherThanIntegrations(
     const url = finding.properties?.url;
     if (typeof url !== "string") continue;
     try {
-      distinctHosts.add(new URL(url).hostname.toLowerCase().replace(/^www\./, ""));
+      const host = new URL(url).hostname.toLowerCase();
+      distinctHosts.add(host.startsWith("www.") ? host.slice(4) : host);
     } catch {
       continue;
     }
@@ -288,8 +291,6 @@ export function detectTypeScriptRoutesFromConfig(
   return findings;
 }
 
-const SERVICE_STACK_CLIENT_CALL = /client\.api\(\s*new\s+([A-Za-z_][\w]*)\s*\(/;
-
 let angularUiScanRoot: string | undefined;
 const angularPackageCache = new Map<string, boolean>();
 
@@ -356,17 +357,16 @@ function detectServiceStackClientCalls(
 ): RawFinding[] {
   if (!importsServiceStackClient(ctx)) return [];
   const findings: RawFinding[] = [];
-  for (const { line, match } of findLineMatches(
-    content,
-    SERVICE_STACK_CLIENT_CALL,
+  for (const { line, value: hit } of findLinesWhere(content, (text) =>
+    signalHit(text, "ts_servicestack_client_call"),
   )) {
-    const requestType = match[1];
+    const requestType = hit.value;
     if (!requestType) continue;
     findings.push({
       pattern: "external_api_call",
       name: requestType,
       confidence: 0.85,
-      location: createLocationFromLine(ctx.file, line, match[0]),
+      location: createLocationFromLine(ctx.file, line, hit.matched),
       properties: {
         link: "servicestack_request",
         requestType,

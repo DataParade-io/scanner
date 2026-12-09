@@ -1,0 +1,164 @@
+# Tests on identifiers and lines that decide whether a PII word names a value (DATAP-1004 step 4).
+#
+# The pii-signals pack says which words name a type of personal data. These rules say when such
+# a word does NOT name a value: a mail object, a PascalCase type, a function that sends mail. They
+# also say when a bare word does name a field (address in a declaration). Each rule gives a signal;
+# src/pii-signals/pii-signal-aliases.ts and occurrence-group.ts read them by name.
+#
+# address_field_declaration  a line declares a field called address (not a property read)
+# plain_declaration          `Plain <name>`: the Plain value of a password field type
+# email_phone_word           a word part of an identifier that names an email, a phone or mobile
+# mail_address_on_line       the line reads or sets an address field next to a mail word
+# mail_object_use            `mail` is used as a constant, a call or an object whose member is not an address list
+# pascal_case_name           a multi-word PascalCase identifier (a type or class), not an ALL_CAPS constant
+# user_word                  the word user or users
+schema: rules/v1
+pack: pii-name-heuristics
+kind: span_signal
+version: 1
+description: >-
+  Context tests for PII identifier matching: address field declarations, mail objects, type
+  names and the word user.
+rules:
+  - id: pii-name-heuristics/address-field-declaration
+    languages: [any]
+    match:
+      any:
+        - '\baddress\s*[=:;]'
+        - '\bprivate\s+\w+\s+address\s*;'
+    outcome: { signal: address_field_declaration }
+    reason: 'address followed by =, : or ; (or a private field named address) declares or assigns a field.'
+    fixtures:
+      positive:
+        - code: 'address: string;'
+          outcome: { signal: address_field_declaration }
+        - code: 'private String address;'
+          outcome: { signal: address_field_declaration }
+      negative:
+        - code: 'host = aws_db_instance.main.address'
+        - code: 'send(address)'
+
+  - id: pii-name-heuristics/address-field-declaration-typed
+    languages: [any]
+    match:
+      any:
+        - '\b(?:String|CharField|TextField|varchar|text)\s+address\b'
+        - '\baddress\s*=\s*models\.'
+        # (?:_\w+)? matches what (?:_\w+)* did (_ is a word character) without exponential
+        # backtracking on validates_a_a_a...
+        - '\bvalidates(?:_\w+)?\s+:\w*address\b'
+      flags: i
+    outcome: { signal: address_field_declaration }
+    reason: A column type before address, address = models.X, or a Rails validates :address declares a field.
+    fixtures:
+      positive:
+        - code: 'address = models.CharField(max_length=200)'
+          outcome: { signal: address_field_declaration }
+        - code: 'varchar address,'
+          outcome: { signal: address_field_declaration }
+        - code: 'validates :address, presence: true'
+          outcome: { signal: address_field_declaration }
+      negative:
+        - code: 'validates_presence_of :name'
+        - code: 'return user.address'
+
+  - id: pii-name-heuristics/plain-declaration
+    languages: [any]
+    match:
+      any: ['\bPlain\s+\w+']
+    outcome: { signal: plain_declaration }
+    reason: Plain followed by a name declares the plain-text value of a field type.
+    fixtures:
+      positive:
+        - code: 'public Plain PasswordValue;'
+          outcome: { signal: plain_declaration }
+        - code: 'Plain Password'
+          outcome: { signal: plain_declaration }
+      negative:
+        - code: 'const plainText = value;'
+        - code: 'Plain'
+
+  - id: pii-name-heuristics/email-phone-word
+    languages: [any]
+    match:
+      any: ['^(?:emails?|phones?|mobile)$']
+    outcome: { signal: email_phone_word }
+    reason: email, emails, phone, phones and mobile are the words that name the email and phone concepts inside an identifier.
+    fixtures:
+      positive:
+        - code: 'email'
+          outcome: { signal: email_phone_word }
+        - code: 'mobile'
+          outcome: { signal: email_phone_word }
+      negative:
+        - code: 'emailer'
+        - code: 'telephone'
+
+  - id: pii-name-heuristics/mail-address-on-line
+    languages: [any]
+    match:
+      any: ['(?:\.|\[\s*[''"]|\b)(?:from|to|cc|bcc|reply_?to|sender)\b(?:[''"]\s*\])?(?!\s*\()']
+      flags: i
+    outcome: { signal: mail_address_on_line }
+    reason: A line that reads or sets from, to, cc, bcc, reply_to or sender (not a call) handles an address field.
+    fixtures:
+      positive:
+        - code: "const mail: SendMailOptions = { from: sender, to: user };"
+          outcome: { signal: mail_address_on_line }
+        - code: "options['from'] = value"
+          outcome: { signal: mail_address_on_line }
+      negative:
+        - code: 'mail_subject = render(template)'
+        - code: 'mail.from(x)'
+
+  - id: pii-name-heuristics/mail-object-use
+    languages: [any]
+    match:
+      any: ['^\s*(?:::|\(|\.(?!(?:to|from|cc|bcc|reply_to|sender|recipients)\b))']
+    outcome: { signal: mail_object_use }
+    reason: The text after mail starts a constant (::), a call or a member that is not an address list, so mail is a message or mailer.
+    fixtures:
+      positive:
+        - code: '::Field'
+          outcome: { signal: mail_object_use }
+        - code: '(user, subject)'
+          outcome: { signal: mail_object_use }
+        - code: '.deliver_later'
+          outcome: { signal: mail_object_use }
+      negative:
+        - code: '.to = value'
+        - code: ' = params[:mail]'
+
+  - id: pii-name-heuristics/pascal-case-name
+    languages: [any]
+    match:
+      # [A-Z0-9]* stops at the first lowercase letter: linear time on a long token.
+      any: ['^[A-Z][A-Z0-9]*[a-z][A-Za-z0-9]*$']
+    outcome: { signal: pascal_case_name }
+    reason: An identifier that starts with a capital and holds a lower-case letter is a type or class name. ALL_CAPS names are constants and do not match.
+    fixtures:
+      positive:
+        - code: 'MFAEnrollPhoneParams'
+          outcome: { signal: pascal_case_name }
+        - code: 'MobileOtpType'
+          outcome: { signal: pascal_case_name }
+      negative:
+        - code: 'ATTENDEE_PHONE_NUMBER_FIELD'
+        - code: 'phoneNumber'
+
+  - id: pii-name-heuristics/user-word
+    languages: [any]
+    match:
+      any: ['^users?$']
+      flags: i
+    outcome: { signal: user_word }
+    reason: user or users names the user entity.
+    fixtures:
+      positive:
+        - code: 'user'
+          outcome: { signal: user_word }
+        - code: 'Users'
+          outcome: { signal: user_word }
+      negative:
+        - code: 'username'
+        - code: 'superuser'

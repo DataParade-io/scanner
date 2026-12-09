@@ -1,4 +1,5 @@
 import type { FileInfo } from "../../core/types/file";
+import { signalHits } from "./detector-signals";
 import {
   isReservedPlaceholderHost,
   normalizeOrganizationDomains,
@@ -20,9 +21,6 @@ import { loadThirdPartyDetectionConfig, platformOfHost } from "../../config/thir
  * placeholder and local hosts, and hosts of catalog vendors. `BASE_URL`/`API_URL` are not
  * read: they usually hold a vendor's API. README links and CNAME files are not ingested.
  */
-const SITE_URL_SETTING =
-  /\b(?:NEXT_PUBLIC_|VITE_|REACT_APP_|PUBLIC_)?(?:SITE|APP|WEBSITE|PUBLIC|CANONICAL|FRONTEND)_URL\b["']?\s*[:=]\s*["'`]?(https:\/\/[^"'`\s/]+)/g;
-
 const NEVER_OWN = new Set([
   "github.com", "githubusercontent.com", "gitlab.com", "bitbucket.org", "npmjs.com", "npmjs.org",
   "pypi.org", "readthedocs.io", "google.com", "medium.com", "notion.site", "localhost",
@@ -39,7 +37,8 @@ function hostOf(url: string): string | undefined {
 function isCatalogVendorHost(host: string): boolean {
   return loadThirdPartyDetectionConfig().services.some((svc) =>
     svc.urlHostPatterns.some((p) => {
-      const pattern = p.toLowerCase().replace(/^\./, "");
+      const lower = p.toLowerCase();
+      const pattern = lower.startsWith(".") ? lower.slice(1) : lower;
       return host === pattern || host.endsWith(`.${pattern}`);
     }),
   );
@@ -62,12 +61,12 @@ export function collectRepoDeclaredDomains(files: readonly FileInfo[]): string[]
       }
       continue;
     }
-    const isEnvExample = file.language === "env" || /^\.env\./.test(base);
+    const isEnvExample = file.language === "env" || base.startsWith(".env.");
     const isSource = file.language === "typescript" || file.language === "javascript" || file.language === "python";
     if (!isEnvExample && !isSource) continue;
-    if (!/_URL/.test(content)) continue;
-    for (const m of content.matchAll(SITE_URL_SETTING)) {
-      const host = hostOf(m[1]);
+    if (!content.includes("_URL")) continue;
+    for (const m of signalHits(content, "site_url_setting")) {
+      const host = m.value ? hostOf(m.value) : undefined;
       if (host) hosts.add(host);
     }
   }

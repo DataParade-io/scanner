@@ -20,10 +20,9 @@ consistently.
 
 ## Structure
 
-- **YAML configuration** at `cli/patterns/go.patterns.yaml` defines pattern
-  IDs, import paths, call names, route regexes, and confidences.
-- **Config loader** (`cli/src/analyzers/go/go-detection-config.ts`) validates
-  the YAML and compiles its regexes.
+- **Rule packs** are the section rule packs in `cli/patterns/` (`routes`, `db-clients`, `auth-libraries`, `serverless-handlers`, `external-apis`, `env-config` `.rules.yaml`; see [docs/rules/README.md](../docs/rules/README.md)). The rules for this language name it in `languages`.
+  Entries hold pattern IDs, import paths, call names, route regexes, and confidences.
+- **Config view** (`cli/src/analyzers/go/go-rules.ts`) joins entries with their rules into the typed config the detectors read.
 - **Parser** (`cli/src/analyzers/go/parser.ts`) produces a source-file model:
   package name, imports (with alias and blank-import flags), functions (with
   receiver types), types, and call sites.

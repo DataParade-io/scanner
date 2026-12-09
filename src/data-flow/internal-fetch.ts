@@ -3,6 +3,7 @@ import type { DetectedDataFlow } from "../core/types/data-flow";
 import type { RawFinding } from "../core/types/detection";
 import type { FileInfo, SourceLocation } from "../core/types/file";
 import type { ServiceSection } from "../core/sectioning/discover-service-sections";
+import { getRuleEngine } from "../rules";
 import { buildFlow } from "./flow-builder";
 import { findSourceComponent, getSectionIdFromComponent } from "./source-resolution";
 
@@ -118,11 +119,13 @@ export function detectInternalFetchCalls(
   const flows: DetectedDataFlow[] = [];
   let index = startIndex;
 
-  const stringFetchRegex = /fetch\(\s*(['"`])(\/[^'"`]+)\1/g;
-  const templateFetchRegex = /fetch\(\s*`(\/[^`]+)`/g;
-  // Matches template-string fetch calls where the backend path is appended to
-  // a base URL variable, e.g. fetch(`${API_BASE_URL}/auth/login`, ...)
-  const templateFetchWithBaseRegex = /fetch\(\s*`([^`]+)`/g;
+  // The `fetch(` shapes are rules in patterns/http-path-literals.rules.yaml. Matches come back
+  // rule by rule: string literals, then template literals that start with a path, then
+  // template literals that follow a base URL expression.
+  const fetchPathHits = (content: string, role: "fetch_string_path" | "fetch_template_path" | "fetch_template_with_base") =>
+    getRuleEngine()
+      .pack("http-path-literals", "http_path_literal")
+      .matchAll(content, { filter: (rule) => rule.outcome.role === role });
 
   const findNearestSectionIdForFilePath = (
     filePathRelPosix: string,
@@ -174,12 +177,10 @@ export function detectInternalFetchCalls(
 
     const lines = file.content.split(/\r?\n/);
 
-    const scan = (regex: RegExp) => {
-      regex.lastIndex = 0;
-      let match: RegExpExecArray | null;
-      while ((match = regex.exec(file.content)) !== null) {
-        const fullPath = match[2] ?? match[1];
-        if (!fullPath || typeof fullPath !== "string") continue;
+    const scan = (role: "fetch_string_path" | "fetch_template_path") => {
+      for (const hit of fetchPathHits(file.content, role)) {
+        const fullPath = hit.outcome.path;
+        if (!fullPath) continue;
 
         const target = findTargetApiComponentByPath(fullPath, components, {
           preferredSectionId: fileSectionId,
@@ -190,7 +191,7 @@ export function detectInternalFetchCalls(
         });
         if (!target) continue;
 
-        const offset = match.index;
+        const offset = hit.index;
         const prefix = file.content.slice(0, offset);
         const line = prefix.split(/\r?\n/).length;
 
@@ -225,14 +226,12 @@ export function detectInternalFetchCalls(
       }
     };
 
-    scan(stringFetchRegex);
-    scan(templateFetchRegex);
+    scan("fetch_string_path");
+    scan("fetch_template_path");
 
     // Extra pass for template strings that include a base URL expression.
-    templateFetchWithBaseRegex.lastIndex = 0;
-    let match: RegExpExecArray | null;
-    while ((match = templateFetchWithBaseRegex.exec(file.content)) !== null) {
-      const templateContent = match[1];
+    for (const hit of fetchPathHits(file.content, "fetch_template_with_base")) {
+      const templateContent = hit.outcome.path;
       if (typeof templateContent !== "string") continue;
 
       // Attempt to extract the trailing literal path after the last `${...}`.
@@ -256,7 +255,7 @@ export function detectInternalFetchCalls(
       });
       if (!target) continue;
 
-      const offset = match.index;
+      const offset = hit.index;
       const prefix = file.content.slice(0, offset);
       const line = prefix.split(/\r?\n/).length;
 

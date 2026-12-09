@@ -1,5 +1,7 @@
 import type { FileInfo, SourceLocation } from "../../core/types/file";
+import { signalsOf } from "../../data-flow/rule-signals";
 import { stripCommentsPreservingLayout } from "../shared/strip-comments";
+import { loadRubyPatternConfig } from "./ruby-rules";
 
 export interface RubyRequireEntry {
   path: string;
@@ -43,9 +45,6 @@ const MODULE_REGEX = /^\s*module\s+([A-Za-z_]\w*(?:::[A-Za-z_]\w*)*)/;
 const METHOD_DEF_REGEX = /^\s*def\s+(?:self\.)?([A-Za-z_]\w*[?!]?)/;
 const NEW_CALL_REGEX = /\bnew\s+([A-Za-z_:][\w:]*)\s*(?:\(|$)/g;
 
-const RUBY_SKIP_PATH_REGEX =
-  /(?:^|\/)(?:spec|test|vendor|tmp|log|coverage|db\/migrate)(?:\/|$)|(?:^|\/)db\/schema\.rb$/i;
-
 function normalizePath(p: string): string {
   if (!p) return "";
   const normalized = p.split("\\").join("/");
@@ -70,7 +69,7 @@ function emptyModel(
 }
 
 function isSkippedRubyPath(normalizedPath: string): boolean {
-  return RUBY_SKIP_PATH_REGEX.test(normalizedPath);
+  return signalsOf("source-paths").has(normalizedPath, "ruby_skipped_path");
 }
 
 function locationAt(
@@ -102,8 +101,11 @@ function extractCallsFromLine(
     });
   }
 
-  if (/\bRedis\.new\b/.test(line)) {
-    calls.push({ callee: "Redis.new", argumentsSnippet: "", location: loc });
+  for (const regex of loadRubyPatternConfig().recordedCallRegexes) {
+    const recorded = regex.exec(line);
+    if (recorded) {
+      calls.push({ callee: recorded[0], argumentsSnippet: "", location: loc });
+    }
   }
 
   return calls;
@@ -197,8 +199,9 @@ export function parseRubySourceFile(file: FileInfo): RubySourceFileModel {
   };
 }
 
+/** True for the Rails database config file; the path rule is the database_yml entry of the db-clients pack. */
 export function isRailsDatabaseYmlPath(normalizedPath: string): boolean {
-  return /(?:^|\/)config\/database\.ya?ml(?:\.example)?$/i.test(normalizedPath);
+  return loadRubyPatternConfig().databaseYml.filePathRegex.test(normalizedPath);
 }
 
 export function normalizeRubyPath(filePath: string): string {

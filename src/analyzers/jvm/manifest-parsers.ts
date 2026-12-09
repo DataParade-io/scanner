@@ -14,37 +14,14 @@
 
 import YAML from "yaml";
 
+import { getRuleEngine } from "../../rules";
+
 import {
+  allMatches,
   lineNumberAt,
   pushManifestSpan,
   type ManifestPackageSpan,
 } from "../shared/manifest-span";
-
-/**
- * Gradle configurations that put a dependency into the running application.
- *
- * Test configurations are absent by construction rather than filtered: they
- * are spelled `testImplementation`, `androidTestImplementation`, and so on,
- * so the capitalised infix means the `\b`-anchored lowercase names below
- * cannot match them. That keeps the test harness out of the service graph.
- */
-const GRADLE_DEPENDENCY_CONFIGURATIONS = [
-  "implementation",
-  "api",
-  "compileOnly",
-  "compileOnlyApi",
-  "runtimeOnly",
-  "developmentOnly",
-  "annotationProcessor",
-  "kapt",
-  "ksp",
-  "classpath",
-  "compile",
-  "providedRuntime",
-].join("|");
-
-/** Wrappers a coordinate may sit inside: `implementation(platform("g:a:v"))`. */
-const GRADLE_COORDINATE_WRAPPERS = "platform|enforcedPlatform|testFixtures";
 
 function normalizeCoordinate(
   groupId: string | undefined,
@@ -145,31 +122,30 @@ export function extractCoordinatesFromGradle(
 ): ManifestPackageSpan[] {
   const spans: ManifestPackageSpan[] = [];
 
-  const stringNotation = new RegExp(
-    `\\b(?:${GRADLE_DEPENDENCY_CONFIGURATIONS})\\s*\\(?\\s*(?:(?:${GRADLE_COORDINATE_WRAPPERS})\\s*\\(\\s*)?["']([^"']+)["']`,
-    "g",
-  );
-  const mapNotation = new RegExp(
-    `\\b(?:${GRADLE_DEPENDENCY_CONFIGURATIONS})\\s*\\(?\\s*group\\s*[:=]\\s*["']([^"']+)["']\\s*,\\s*name\\s*[:=]\\s*["']([^"']+)["']`,
-    "g",
-  );
+  // The shapes (and the configurations that count) are rules in patterns/manifest-patterns.rules.yaml.
+  const pack = getRuleEngine().pack("manifest-patterns", "manifest_pattern");
+  const rules = pack.rules.filter((rule) => rule.languages.includes("jvm"));
+  const regexesFor = (role: string): RegExp[] =>
+    rules.filter((rule) => rule.outcome.role === role).flatMap((rule) => [...rule.regexes]);
 
-  let match: RegExpExecArray | null;
-
-  while ((match = mapNotation.exec(content)) !== null) {
-    const coordinate = normalizeCoordinate(match[1], match[2]);
-    if (coordinate) {
-      pushManifestSpan(spans, coordinate, lineNumberAt(content, match.index));
+  for (const regex of regexesFor("gradle_map_notation")) {
+    for (const { match, index } of allMatches(regex, content)) {
+      const coordinate = normalizeCoordinate(match[1], match[2]);
+      if (coordinate) {
+        pushManifestSpan(spans, coordinate, lineNumberAt(content, index));
+      }
     }
   }
 
-  while ((match = stringNotation.exec(content)) !== null) {
-    const segments = match[1].split(":");
-    if (segments.length < 2) continue;
+  for (const regex of regexesFor("gradle_string_notation")) {
+    for (const { match, index } of allMatches(regex, content)) {
+      const segments = match[1].split(":");
+      if (segments.length < 2) continue;
 
-    const coordinate = normalizeCoordinate(segments[0], segments[1]);
-    if (coordinate) {
-      pushManifestSpan(spans, coordinate, lineNumberAt(content, match.index));
+      const coordinate = normalizeCoordinate(segments[0], segments[1]);
+      if (coordinate) {
+        pushManifestSpan(spans, coordinate, lineNumberAt(content, index));
+      }
     }
   }
 
@@ -231,8 +207,11 @@ export interface SpringDatasourceRef {
   driver: string;
 }
 
-const DATASOURCE_KEY_REGEX =
-  /(^|\.)(url|uri|jdbc-url|jdbcUrl|contact-points|contactPoints|uris|host)$/;
+/** True when a Spring property key holds a datasource address (connection-strings pack, datasource_key rules). */
+function isDatasourceKey(key: string): boolean {
+  const pack = getRuleEngine().pack("connection-strings", "connection_hint");
+  return pack.firstStringIn(pack.byOutcome("role").get("datasource_key") ?? [], key, { language: "jvm" }) !== undefined;
+}
 
 /**
  * Read the engine out of a Spring datasource URI.
@@ -274,7 +253,7 @@ export function extractDatasourceRefsFromProperties(
 
     const key = line.slice(0, separatorIndex).trim();
     const value = line.slice(separatorIndex + 1).trim();
-    if (!key || !value || !DATASOURCE_KEY_REGEX.test(key)) continue;
+    if (!key || !value || !isDatasourceKey(key)) continue;
 
     const driver = driverTokenFromUri(value);
     if (driver) {
@@ -339,7 +318,7 @@ export function extractDatasourceRefsFromYaml(
   const lines = content.split(/\r?\n/);
   let cursor = 0;
   for (const entry of flattened) {
-    if (!DATASOURCE_KEY_REGEX.test(entry.key)) continue;
+    if (!isDatasourceKey(entry.key)) continue;
     const driver = driverTokenFromUri(entry.value);
     if (!driver) continue;
     const leaf = entry.key.split(".").pop() ?? entry.key;
