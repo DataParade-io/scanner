@@ -198,8 +198,8 @@ Heuristics from `src/classifier`, `src/core`, `src/config`, `src/ingest`, `src/d
 | `terraform-signals` | 4 | The address of an ECS module, and a detection pattern id that comes from Terraform |
 | `orm-queries` | 3 | The table or model a call names: query builder, ORM entry point, Prisma client. The capture is the name |
 
-`src/rules/match-all.ts` (`matchAllOfSignal`) gives every match of a signal's rules, for a caller that must
-see all tables a function queries. It does not run context guards, so such a rule has none.
+The `orm-queries` rules use `scope: span`, so the caller reads every match with `pack.matchAll`
+(filtered by signal) to see all tables a function queries.
 
 The GraphQL test in `infer-data-flow-protocol.ts` reads the existing `flow-protocol/graphql-url` rule.
 The three copies of the glob translation now call `gitignorePatternToRegex`. The seven copies of the

@@ -10,6 +10,7 @@ rules:
     languages: [any]
     match:
       any: ['(?:\b(?:knex|database|db|trx)|\.(?:from|into|table|join|innerJoin|leftJoin))\s*\(\s*[''"`]([A-Za-z_]\w*)[''"`]']
+      scope: span
     outcome: { signal: queried_table, value: '$1' }
     reason: A query-builder call such as knex('t'), .from('t') or .join('t') names the table it reads.
     fixtures:
@@ -25,6 +26,7 @@ rules:
     languages: [any]
     match:
       any: ['\.(?:query|getRepository|model)\s*\(\s*[''"`]([A-Za-z_][\w:.\-]*)[''"`]']
+      scope: span
     outcome: { signal: queried_model, value: '$1' }
     reason: An ORM entry point such as .query('admin::user'), getRepository('User') or .model('Role') names the model it works on.
     fixtures:
@@ -40,6 +42,7 @@ rules:
     languages: [any]
     match:
       any: ['\.([a-z][A-Za-z0-9]*)\s*\.\s*(?:findMany|findFirst|findFirstOrThrow|findUnique|findUniqueOrThrow|create|createMany|createManyAndReturn|update|updateMany|upsert|delete|deleteMany|count|aggregate|groupBy)\s*\(']
+      scope: span
     outcome: { signal: prisma_model_call, value: '$1' }
     reason: A call such as prisma.attendee.create( runs a Prisma client operation on the model named before it.
     fixtures:

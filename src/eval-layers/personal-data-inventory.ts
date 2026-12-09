@@ -10,7 +10,6 @@ import { resolveOccurrenceDeclaration } from "../analyze/occurrence-declaration"
 import { occurrenceReceiver, type ReceiverVia } from "../analyze/occurrence-receiver";
 import { collapseColumns, collectColumnFacts } from "../analyze/column-catalog";
 import { getRuleEngine } from "../rules";
-import { matchAllOfSignal } from "../rules/match-all";
 import { signalsOf } from "../data-flow/rule-signals";
 import { readSchemaFiles, type SchemaFile } from "../ingest/schema-files";
 import { recordKeyColumns } from "../analyze/json-record-keys";
@@ -165,6 +164,14 @@ function columnHintsOnLine(
  * name a model (`.query('admin::user')`, `getRepository('User')`): patterns/orm-queries.rules.yaml.
  */
 const ormQueries = () => getRuleEngine().pack("orm-queries", "span_signal");
+
+/** Every match of the orm-queries rules of one signal, by position. The value is the captured name. */
+function ormMatches(signal: string, text: string): Array<{ value: string; index: number; length: number }> {
+  return ormQueries()
+    .matchAll(text, { filter: (rule) => rule.outcome.signal === signal })
+    .map((hit) => ({ value: hit.outcome.value ?? "", index: hit.index, length: hit.length }))
+    .sort((a, b) => a.index - b.index);
+}
 const codeNames = () => signalsOf("code-names");
 
 /**
@@ -183,8 +190,8 @@ function queriedTableEntity(analyzed: AnalyzedFile, lines: string[], line: numbe
   // several models (`this.model('Role')` next to a user lookup).
   const near = lines.slice(Math.max(scope.startLine, line - 2) - 1, Math.min(scope.endLine, line + 2)).join("\n");
   const tables = new Set([
-    ...matchAllOfSignal(ormQueries(), "queried_table", text).map((match) => match[1]),
-    ...matchAllOfSignal(ormQueries(), "queried_model", near).map((match) => match[1]),
+    ...ormMatches("queried_table", text).map((match) => match.value),
+    ...ormMatches("queried_model", near).map((match) => match.value),
   ]);
   if (tables.size !== 1) return undefined;
   // `admin::user`, `plugin::users-permissions.user`, `directus_users`: the last segment.
@@ -205,18 +212,18 @@ function enclosingPrismaModel(lines: string[], start: number, line: number): str
   const ownLine = text.length - (lines[line - 1] ?? "").length;
   let found: string | undefined;
   // A Prisma client model call: `prisma.attendee.create(`, `tx.bookingReport.findMany(`.
-  for (const match of matchAllOfSignal(ormQueries(), "prisma_model_call", text)) {
-    if ((match.index ?? 0) >= ownLine) {
-      found = match[1];
+  for (const match of ormMatches("prisma_model_call", text)) {
+    if (match.index >= ownLine) {
+      found = match.value;
       continue;
     }
     let depth = 0;
-    for (const char of text.slice((match.index ?? 0) + match[0].length - 1)) {
+    for (const char of text.slice(match.index + match.length - 1)) {
       if (char === "(") depth += 1;
       else if (char === ")") depth -= 1;
       if (depth === 0) break;
     }
-    if (depth > 0) found = match[1];
+    if (depth > 0) found = match.value;
   }
   if (!found) return undefined;
   const words = identifierWords(found);
