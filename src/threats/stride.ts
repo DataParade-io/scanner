@@ -2,7 +2,8 @@
  * STRIDE per element (DATAP-914): which threat categories apply to a component or flow.
  * The table is patterns/stride.rules.yaml. Every category starts as "unknown". The status
  * rules in the same file (DATAP-915) set "mitigated" or "open" from flow control and
- * authentication evidence. No evidence never sets "open".
+ * authentication evidence, and, for processes and data stores (DATAP-977), from code evidence
+ * on the component (patterns/stride-code-controls.rules.yaml). No evidence never sets "open".
  */
 import fs from "fs";
 import path from "path";
@@ -198,7 +199,7 @@ function flowStatus(flow: ThreatFlowInput, rule: StatusRule): { status: ThreatSt
  * is mitigated.
  */
 export function strideThreatsForComponent(
-  component: { type: string; subType?: string },
+  component: { type: string; subType?: string; controls?: FlowControlEvidence[] },
   flows: ThreatFlowInput[] = [],
   rules: StrideRules = loadStrideRules(),
 ): ElementThreat[] {
@@ -208,7 +209,13 @@ export function strideThreatsForComponent(
   const checked = flows.filter((flow) => isChecked(flow) && !isStructuralFlowForStride(flow, rules));
   return strideThreatsForKind(kind, rules).map((threat) => {
     const rule = statusRules[threat.category];
-    if (!rule || checked.length === 0) return threat;
+    if (!rule) return threat;
+    if (kind === "process" || kind === "data_store") {
+      // A process or data store reads the code evidence on the component itself, not its flows.
+      const own = flowStatus({ controls: component.controls }, rule);
+      return withStatus(threat, own.status, kind, own.evidence, rules);
+    }
+    if (checked.length === 0) return threat;
     const results = checked.map((f) => flowStatus(f, rule));
     const open = results.filter((r) => r.status === "open");
     if (open.length > 0) return withStatus(threat, "open", kind, open.flatMap((r) => r.evidence), rules);

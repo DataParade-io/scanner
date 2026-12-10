@@ -11,7 +11,7 @@
 # Rule ids carry the version (stride/v<version>/...). Bump it whenever a change here
 # changes which threats or statuses a scan reports, so results from different tables
 # are never compared as if they were the same.
-version: 3
+version: 4
 framework: stride
 
 categories:
@@ -67,8 +67,12 @@ component_kinds:
 # "open" when one flow has a weakening control; "mitigated" only when every checked flow
 # has a mitigating control.
 #
-# Not covered yet, so these stay "unknown": route authorization, rate limits, audit logs,
-# data-store encryption, and every process and data-store category.
+# A process or data store reads the code evidence on the component itself
+# (`controls`, from patterns/stride-code-controls.rules.yaml), not its flows.
+#
+# Not covered yet, so these stay "unknown": route authorization, audit logs, data-store
+# encryption, parameterized queries (one safe query does not make a process safe), and the
+# process and data-store categories not listed below.
 status_rules:
   data_flow:
     T:
@@ -84,3 +88,21 @@ status_rules:
     S:
       mitigated_by: [tls, "auth:signed_request", "auth:webhook_signature"]
       opened_by: [plaintext_http, tls_verify_disabled]
+  process:
+    S:
+      mitigated_by: [mfa_verification, login_throttle]
+      opened_by: [default_credentials]
+    T:
+      opened_by: [sql_string_built, nosql_where_injection, code_exec_injection]
+    I:
+      opened_by: [sql_string_built, nosql_where_injection, code_exec_injection]
+    D:
+      mitigated_by: [rate_limit]
+      opened_by: [nosql_where_injection]
+    E:
+      opened_by: [object_lookup_by_request_id, code_exec_injection]
+  data_store:
+    T:
+      opened_by: [sql_string_built, nosql_where_injection, nosql_operator_injection]
+    I:
+      opened_by: [sql_string_built, nosql_where_injection]

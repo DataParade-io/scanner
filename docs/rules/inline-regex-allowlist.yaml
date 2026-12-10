@@ -143,6 +143,10 @@ files:
     count: 2
     reason: parser
     note: 'Reads the source = "..." line of a Terraform module block and normalizes backslashes.'
+  src/boundaries/boundaries.ts:
+    count: 4
+    reason: not-migrated
+    note: 'Three path separator normalizations (utility). One compiles terraform_address from patterns/boundaries.rules.yaml, which is not a rules/v1 pack yet; it moves with the boundary table (DATAP-1004).'
   src/classifier/application-injection.ts:
     count: 2
     reason: parser
@@ -265,13 +269,13 @@ files:
       definition by name. Plus regex escaping and a line split. What counts as
       authentication is the flow-authentication pack."
   src/data-flow/flow-controls.ts:
-    count: 15
+    count: 19
     reason: parser
     note: Reads Python triple-quoted strings (docstrings), the names that an import
       line binds, the origin of an endpoint URL, and word-boundary matches of
       those names. Plus a line split. Comment lines and URL constant names are
       rules in data-flow-lines; what counts as a control is the flow-controls
-      pack.
+      pack. Also the shared-client lines (member calls on self or this, the assignment to that member, and string literals dropped before brackets are counted).
   src/data-flow/flow-data-categories.ts:
     count: 3
     reason: parser
@@ -522,3 +526,7 @@ files:
     count: 2
     reason: parser
     note: Splits a command line on white space and reads the graphify version output.
+  src/threats/component-controls.ts:
+    count: 20
+    reason: not-migrated
+    note: 'Compiles the patterns of patterns/stride-code-controls.rules.yaml, which is not a rules/v1 pack yet, plus the assignment, destructuring and taint-name parsing around them. It moves with the STRIDE tables (DATAP-1004).'

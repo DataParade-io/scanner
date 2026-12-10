@@ -132,6 +132,18 @@ annotations:
 
 `pnpm run benchmark:validate-packet <packet.yaml>` checks a packet and reports every problem at once. It requires the repo to be materialized at its pinned commit and `annotations/packets/<concept>-candidates.yaml` to exist. It rejects unknown fields, records that are not `occurrences` or not `proposed`, duplicate ids, evidence or declaration lines that do not exist at the pinned commit, evidence outside `packet.files`, and any candidate line in `packet.files` without exactly one record. A record on a line the candidate inventory missed is kept with a warning. Accepted packets are merged into `annotations/occurrences.yaml`.
 
+## STRIDE labels (diagnostic)
+
+STRIDE labels (DATAP-977) live next to `third_parties.yaml` at `repos/<repo>/annotations/stride.yaml` (`version: stride-labels/1`, loader `tests/benchmark/stride-labels.ts`). Like the vendor labels they are diagnostic: they are not a headline layer and not part of `scorecard-vector/3`.
+
+Each label says that one STRIDE category of one diagram element is definitely `open` (a weakness is visible in code) or definitely `mitigated` (a control is visible in code), with the code lines as `evidence`. `subject_key` uses the eval identity of the element: `${type}:${name}` for a component (assets and actors by subtype), `flow:<source>-><target>` for a data flow. `element_kind` is the STRIDE element kind from `patterns/stride.rules.yaml`. There is at most one label per element and category.
+
+Only definite cases are labeled; anything uncertain is left out. The labels are therefore not exhaustive: a scanner decision on an unlabeled element and category is listed in the report, never counted as wrong. A packet marked `example_app: true` is a deliberately vulnerable application (for example OWASP Juice Shop), and each of its labels must cite the public source that documents the flaw in `public_source`.
+
+A packet that has STRIDE labels but no four-layer gold lives in `tests/benchmark/stride-packets/<key>/` (`manifest.yaml` with `coverage.layers: []`, plus `annotations/stride.yaml`), not in `repos/`. It stays out of the corpus gold, its pinned digests and `benchmark:materialize --all`; materialize it by name (`pnpm run benchmark:materialize -- juice-shop`). The materializer fetches only the pinned commit (`--depth 1 --filter=blob:none`) within the sparse scope.
+
+`pnpm run benchmark:stride` scans each materialized packet that has `stride.yaml`, computes STRIDE threats the way the CLI does (`strideThreatsForComponent` over the flows to and from a component, `strideThreatsForFlow` per non-structural flow), and scores the labels. When several scanner elements share a key, `open` wins over `mitigated`. A label is a hit when the scanner gives the same status. Recall is hits over labels; precision is hits over labels where the scanner decided a status. A miss has one cause: `element_missing` (no scanner element with that key), `category_not_applied` (the element's STRIDE kind has no such category), `left_unknown` (no rule decided it) or `wrong_status`. `--check-only` checks every cited file and line against the clone; `--elements <repo>` lists the scanner's element keys and kinds, without statuses, for labelers.
+
 ## Corpus layout
 
 Benchmark manifests and annotation YAML use snake_case layer names (`occurrences`, `data_items`, `components`, `data_flows`). Occurrence annotations live at `annotations/occurrences.yaml` with `occurrence:<rule_id>` subject keys.

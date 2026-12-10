@@ -25,6 +25,8 @@ const MAX_LOCATIONS_PER_FLOW = 12;
 const MAX_EVIDENCE_PER_FLOW = 8;
 /** A URL constant is one line, or a short wrapped expression. */
 const CONSTANT_LINES = 3;
+/** A shared client's constructor call is read up to this many lines. */
+const CLIENT_STATEMENT_LINES = 20;
 
 /** The flow-controls rule pack, with its settings in the form the scan uses. */
 export interface FlowControlRules {
@@ -91,6 +93,59 @@ export function importedNames(line: string): string[] {
   return [...names].filter((n) => /^[A-Za-z_$][\w$]*$/.test(n));
 }
 
+function indentOf(line: string): number {
+  return line.length - line.trimStart().length;
+}
+
+/** Lines of the class that encloses `index`, or undefined when no class line is above it. */
+function enclosingClassRange(lines: string[], index: number): [number, number] | undefined {
+  for (let i = index; i >= 0; i -= 1) {
+    if (!/^\s*(?:export\s+)?(?:default\s+)?(?:abstract\s+)?class\s+\w+/.test(lines[i]!)) continue;
+    const indent = indentOf(lines[i]!);
+    let end = lines.length - 1;
+    for (let j = i + 1; j < lines.length; j += 1) {
+      if (lines[j]!.trim() !== "" && indentOf(lines[j]!) <= indent) {
+        end = j;
+        break;
+      }
+    }
+    return end >= index ? [i, end] : undefined;
+  }
+  return undefined;
+}
+
+/**
+ * Lines where a shared client is built: for a call through `self.client` or `this.client`
+ * in the window, each assignment `self.client = ...` in the same class, with the lines of
+ * the statement (to the closing bracket). A client built in `__init__` or a constructor
+ * (`this.client = axios.create({ timeout })`) is then read with the call that uses it.
+ */
+function clientBuildLines(lines: string[], window: number[]): number[] {
+  if (window.length === 0) return [];
+  const text = window.map((i) => lines[i]).join("\n");
+  const names = new Set([...text.matchAll(/\b(?:self|this)\.(\w+)\s*\.\s*\w+\s*\(/g)].map((m) => m[1]!));
+  if (names.size === 0) return [];
+  const range = enclosingClassRange(lines, window[0]!);
+  if (!range) return [];
+  const out = new Set<number>();
+  for (const name of names) {
+    const assign = new RegExp(`\\b(?:self|this)\\.${name}\\s*(?::[^=\\n]+)?=(?!=)`);
+    for (let i = range[0]; i <= range[1]; i += 1) {
+      if (!assign.test(lines[i]!)) continue;
+      let depth = 0;
+      for (let j = i; j <= Math.min(range[1], i + CLIENT_STATEMENT_LINES); j += 1) {
+        out.add(j);
+        for (const ch of lines[j]!.replace(/(["'`])(?:\\.|(?!\1).)*\1/g, "")) {
+          if ("([{".includes(ch)) depth += 1;
+          else if (")]}".includes(ch)) depth -= 1;
+        }
+        if (depth <= 0) break;
+      }
+    }
+  }
+  return [...out];
+}
+
 function evidenceForLocation(
   lines: string[],
   location: SourceLocation,
@@ -102,6 +157,8 @@ function evidenceForLocation(
 
   const sdkImport = IMPORT_LINE.test(lines[index]!);
   const read = new Set<number>();
+  /** Lines read for client-level controls only (`sdk: true`), such as a shared client's constructor. */
+  const clientLines = new Set<number>();
   if (sdkImport) {
     // Read only the lines that use what the import binds, such as `client = OpenAI(timeout=20)`.
     const names = importedNames(lines[index]!);
@@ -112,6 +169,7 @@ function evidenceForLocation(
   } else {
     const window = requestWindow(lines, index, windowRules);
     for (const i of window) read.add(i);
+    for (const i of clientBuildLines(lines, window)) if (!read.has(i)) clientLines.add(i);
     const text = window.map((i) => lines[i]).join("\n");
     // Top-level constants that hold a URL, such as CRISP_API_BASE (patterns/data-flow-lines.rules.yaml).
     const names = new Set(dataFlowLines().values(text, "url_constant_name"));
@@ -121,16 +179,19 @@ function evidenceForLocation(
   }
 
   const docstring = location.filePath.endsWith(".py") ? docstringLines(lines) : undefined;
-  // An SDK flow keeps only the rules whose outcome has sdk: true.
-  return rules.pack
-    .matchLines(
+  // An SDK flow keeps only the rules whose outcome has sdk: true. So do the lines that build a
+  // shared client: an option there configures the SDK, not a hand-written request.
+  const match = (indexes: number[], sdkOnly: boolean) =>
+    rules.pack.matchLines(
       { path: location.filePath, lines },
       {
-        indexes: [...read].sort((a, b) => a - b),
+        indexes,
         skipLine: (i) => isCommentLine(lines[i]!) || docstring?.[i] === true,
-        filter: sdkImport ? (r) => r.outcome.sdk : undefined,
+        filter: sdkOnly ? (r) => r.outcome.sdk : undefined,
       },
-    )
+    );
+  return [...match([...read].sort((a, b) => a - b), sdkImport), ...match([...clientLines].sort((a, b) => a - b), true)]
+    .sort((a, b) => a.evidence.startLine - b.evidence.startLine)
     .map((m) => ({
       control: m.outcome.control,
       effect: m.outcome.effect,

@@ -150,6 +150,7 @@ export {
   flowAuthenticationRules,
 } from "./data-flow/flow-authentication";
 export type { FlowAuthenticationRules } from "./data-flow/flow-authentication";
+export { annotateComponentControls, loadCodeControlRules } from "./threats/component-controls";
 export { annotateFlowControls, flowControls, flowControlRules } from "./data-flow/flow-controls";
 export type { FlowControlRules } from "./data-flow/flow-controls";
 export {
@@ -168,3 +169,21 @@ export type {
   ThreatFlowInput,
   ThreatStatus,
 } from "./threats/stride";
+export {
+  INSIDE_EVIDENCE_KINDS,
+  BOUNDARY_KINDS,
+  inferBoundaries,
+  loadBoundaryRules,
+  boundaryCrossings,
+} from "./boundaries/boundaries";
+export type {
+  BoundaryComponent,
+  InsideEdge,
+  InsideEvidence,
+  InsideEvidenceKind,
+  Boundary,
+  BoundaryCrossing,
+  BoundaryGraph,
+  BoundaryKind,
+  BoundaryRules,
+} from "./boundaries/boundaries";
