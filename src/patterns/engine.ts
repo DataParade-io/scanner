@@ -59,6 +59,7 @@ import {
   detectJvmServerlessHandlersFromConfig as detectJvmServerlessHandlersFromConfigAdapter,
 } from "./detectors/jvm";
 import { evidenceLineRange } from "./detectors/helpers";
+import { attributeFindingRules } from "./rule-attribution";
 import {
   detectTypeScriptJavaScriptExternalApisFromHttpClients as detectTypeScriptJavaScriptExternalApisFromHttpClientsAdapter,
   detectTypeScriptRoutesFromConfig as detectTypeScriptRoutesFromConfigAdapter,
@@ -267,6 +268,7 @@ function detectActorsFromConfig(
         endLine: lineMatch.line,
         code: lineMatch.code,
       },
+      producedByRules: [rule.id],
       properties: {
         ...rule.properties,
       },
@@ -358,5 +360,7 @@ export function matchPatterns(ctx: PatternContext): RawFinding[] {
   );
   findings.push(...detectTypeScriptExternalApisFromConfigAdapter(ctx, config));
 
-  return dropRedirectedOpenAiImportFindings(ctx, config, findings);
+  const kept = dropRedirectedOpenAiImportFindings(ctx, config, findings);
+  attributeFindingRules(kept, ctx.file, ctx.language, ctx.normalizedPath, ctx.strippedContent);
+  return kept;
 }
