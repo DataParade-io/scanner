@@ -134,13 +134,85 @@ describe("scanner canonical adapters", () => {
   it("emits typed flow endpoints only when parseTypedFlowKey succeeds", async () => {
     const scan = await scanCanonicalDataFlows("typescript-basic");
     const typed = scan.findings.find(
-      (entry) => entry.identity.identityKey === "flow:asset:api->third_party:stripe",
+      (entry) => entry.identity.identityKey === "flow:asset:api->third_party:payment_processor",
     );
     expect(typed).toBeDefined();
     expect(typed!.flowEndpoints).toBeDefined();
     expect(parseTypedFlowKey(typed!.identity.identityKey).parsed).toBe(true);
     expect(typed!.classification.conceptLeaf).toBe("api_call");
     expect(typed!.classification.conceptLeaf).not.toBe("data_transfer");
+  });
+
+  it("identifies a third party on a flow by its subtype and keeps the vendor on the endpoint", () => {
+    const source = component({ id: "s", name: "worker", type: "asset", subType: "service" });
+    const target = component({
+      id: "t",
+      name: "Meta Conversions Api",
+      type: "third_party",
+      subType: "analytics",
+      properties: { vendor: "Meta Conversions Api" },
+    });
+    const adapted = adaptDetectedDataFlow(
+      flow({ id: "f1", sourceComponentId: "s", targetComponentId: "t", type: "api_call" }),
+      new Map([
+        [source.id, source],
+        [target.id, target],
+      ]),
+    );
+
+    expect(adapted.identity.identityKey).toBe("flow:asset:service->third_party:analytics");
+    expect(adapted.flowEndpoints!.target).toMatchObject({
+      componentType: "third_party",
+      endpointKey: "meta_conversions_api",
+      componentSubtype: "analytics",
+      optionalAssertion: { vendor: "meta_conversions_api" },
+    });
+  });
+
+  it("falls back to the vendor when a third party has no subtype", () => {
+    const source = component({ id: "s", name: "worker", type: "asset", subType: "service" });
+    const target = component({ id: "t", name: "Acme", type: "third_party", properties: { vendor: "Acme Corp" } });
+    const adapted = adaptDetectedDataFlow(
+      flow({ id: "f1", sourceComponentId: "s", targetComponentId: "t", type: "api_call" }),
+      new Map([
+        [source.id, source],
+        [target.id, target],
+      ]),
+    );
+
+    expect(adapted.identity.identityKey).toBe("flow:asset:service->third_party:acme_corp");
+  });
+
+  it("reads the application hub as a service on a flow endpoint, and leaves other sub types alone", () => {
+    const hub = component({ id: "h", name: "adapters", type: "asset", subType: "application" });
+    const api = component({ id: "a", name: "routes", type: "asset", subType: "api" });
+    const vendor = component({ id: "t", name: "Stripe", type: "third_party", subType: "payment_processor" });
+    const componentsById = new Map([hub, api, vendor].map((c) => [c.id, c]));
+
+    const fromHub = adaptDetectedDataFlow(
+      flow({ id: "f1", sourceComponentId: "h", targetComponentId: "t", type: "api_call" }),
+      componentsById,
+    );
+    expect(fromHub.identity.identityKey).toBe("flow:asset:service->third_party:payment_processor");
+    expect(fromHub.flowEndpoints!.source).toMatchObject({ endpointKey: "service", componentSubtype: "service" });
+
+    const fromApi = adaptDetectedDataFlow(
+      flow({ id: "f2", sourceComponentId: "a", targetComponentId: "t", type: "api_call" }),
+      componentsById,
+    );
+    expect(fromApi.identity.identityKey).toBe("flow:asset:api->third_party:payment_processor");
+    expect(fromApi.flowEndpoints!.source).toMatchObject({ endpointKey: "api", componentSubtype: "api" });
+  });
+
+  it("does not change the identity of a component or of an actor flow", () => {
+    const hub = component({ id: "h", name: "adapters", type: "asset", subType: "application" });
+    expect(adaptDetectedComponent(hub).identity.identityKey).toBe("asset:application");
+    const actor = component({ id: "u", name: "User", type: "actor", subType: "customer" });
+    const adapted = adaptDetectedDataFlow(
+      flow({ id: "f1", sourceComponentId: "u", targetComponentId: "h", type: "api_call" }),
+      new Map([hub, actor].map((c) => [c.id, c])),
+    );
+    expect(adapted.identity.identityKey).toBe("flow:actor:customer->asset:service");
   });
 
   it("omits flowEndpoints for prose flow keys", () => {

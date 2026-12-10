@@ -15,11 +15,10 @@
  *
  * The component mapping is the STRIDE element mapping (`component_kinds` in
  * patterns/stride.rules.yaml), so a component has the same kind in a diagram and in the threat
- * model, with one exception: {@link EXTRA_DATA_STORE_SUB_TYPES}. The Terraform topology rules emit
- * the sub type `file_storage` (a bucket or file share), which the STRIDE table does not list, so
- * STRIDE reads it as a process. A file store is a data store in DFD3 (rule 1.3). The fix belongs in
- * the STRIDE table, with a rules version bump; until then the two differ for that sub type. Every element gets exactly one kind: components by the first matching STRIDE rule,
- * flows by their relationship, boundaries always. {@link auditDfd3Kinds} finds the exceptions.
+ * model. There is no second table here: the sub type `file_storage` (a bucket or file share) is a
+ * data store in the STRIDE table since version 4, as it is in DFD3 (rule 1.3). Every element gets
+ * exactly one kind: components by the first matching STRIDE rule, flows by their relationship,
+ * boundaries always. {@link auditDfd3Kinds} finds the exceptions.
  */
 import type { FlowProtocol, FlowRelationship, FlowTransport } from "../core/types/data-flow";
 import type { BoundaryKind } from "../boundaries/boundaries";
@@ -86,9 +85,6 @@ export interface Dfd3BoundaryFacts {
   box: boolean;
 }
 
-/** Sub types that DFD3 reads as a data store but the STRIDE table does not list (see the file comment). */
-export const EXTRA_DATA_STORE_SUB_TYPES: ReadonlySet<string> = new Set(["file_storage"]);
-
 /** Relationships where the caller (the flow's source) starts the connection. */
 const ORIGIN_AT_SOURCE: ReadonlySet<FlowRelationship> = new Set(["invokes", "queries", "publishes", "interacts", "authenticates_via"]);
 /** Request and response relationships. */
@@ -97,11 +93,7 @@ const TWO_WAY: ReadonlySet<FlowRelationship> = new Set(["invokes", "queries", "a
 /** The DFD3 kind of a component; undefined when no rule matches (the type is not actor, third_party or asset). */
 export function dfd3KindOfComponent(component: Pick<Dfd3Component, "type" | "subType">, rules: StrideRules = loadStrideRules()): Dfd3ComponentKind | undefined {
   const kind = strideComponentKind(component, rules);
-  if (kind === "data_flow") return undefined;
-  if (kind === "process" && component.type === "asset" && component.subType && EXTRA_DATA_STORE_SUB_TYPES.has(component.subType)) {
-    return "data_store";
-  }
-  return kind;
+  return kind === "data_flow" ? undefined : kind;
 }
 
 /** The kinds of every STRIDE rule that matches a component, except the catch-all of its type. */
@@ -109,7 +101,6 @@ export function dfd3KindCandidates(component: Pick<Dfd3Component, "type" | "subT
   const wants = (expected: string | string[] | undefined, value: string | undefined) =>
     expected === undefined || (value !== undefined && (Array.isArray(expected) ? expected.includes(value) : expected === value));
   const kinds = new Set<Dfd3ComponentKind>();
-  if (component.type === "asset" && component.subType && EXTRA_DATA_STORE_SUB_TYPES.has(component.subType)) kinds.add("data_store");
   for (const rule of rules.component_kinds) {
     // A rule without a sub type is the fallback for its type; a more specific rule before it wins.
     if (rule.when.subType === undefined && kinds.size > 0) continue;
