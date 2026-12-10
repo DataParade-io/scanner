@@ -314,6 +314,12 @@ have fixtures. The DFD3 component kinds are the STRIDE component rules; `src/dfd
 destructuring lines, the names of variables that hold request input, joining a multi-line statement,
 and the forms of interpolation. The regex that says what request input is, and every regex that decides, is in the pack.
 
+## Inline regex guard
+
+`tests/unit/rules/inline-regex-guard.spec.ts` checks `docs/rules/inline-regex-allowlist.yaml`. A file
+in `src/` may hold regexes only with a reason of `parser`, `utility`, `rule-engine` or `eval-tooling`.
+The reason `not-migrated` is banned: the guard reports it as an error. A heuristic goes in a pack.
+
 ## Stays as data (not match rules)
 
 | File | Why |

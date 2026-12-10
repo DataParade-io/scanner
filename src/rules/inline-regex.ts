@@ -3,7 +3,8 @@
  *
  * Scanner heuristics live in rule packs under patterns/, with fixtures. A regex written in
  * src/ is allowed only when docs/rules/inline-regex-allowlist.yaml lists its file, the number
- * of regexes, and why it is not a heuristic (a parser, a text utility). The test
+ * of regexes, and why it is not a heuristic (a parser, a text utility). The reason
+ * `not-migrated` is banned. The test
  * tests/unit/rules/inline-regex-guard.spec.ts fails when a file has more regexes than its
  * entry allows, or fewer (lower the entry), or when a file is not listed.
  *
@@ -24,9 +25,13 @@ export const ALLOWED_REASONS = [
   "rule-engine",
   /** Benchmark and evaluation tooling, not used by a scan. */
   "eval-tooling",
-  /** A heuristic that still must move to a pack. The goal of DATAP-1004 is none of these. */
-  "not-migrated",
 ] as const;
+
+/**
+ * A reason that was allowed while heuristics moved to packs. It is not allowed any more: a heuristic
+ * goes in a rule pack, and a regex that stays in src/ is a parser or a utility.
+ */
+export const BANNED_REASONS = ["not-migrated"] as const;
 export type AllowedReason = (typeof ALLOWED_REASONS)[number];
 
 export interface AllowlistEntry {
@@ -91,7 +96,11 @@ export function checkInlineRegexes(inventory: Map<string, number>, allowlist: Ma
     else if (count < entry.count) problems.push(`${file}: ${count} inline regexes, allowlist says ${entry.count}. Lower the entry.`);
   }
   for (const [file, entry] of allowlist) {
-    if (!(ALLOWED_REASONS as readonly string[]).includes(entry.reason)) problems.push(`${file}: unknown reason '${entry.reason}'.`);
+    if ((BANNED_REASONS as readonly string[]).includes(entry.reason)) {
+      problems.push(`${file}: reason '${entry.reason}' is not allowed. Move the heuristic to a rule pack under patterns/, or use parser or utility with a note that says what the regexes read.`);
+    } else if (!(ALLOWED_REASONS as readonly string[]).includes(entry.reason)) {
+      problems.push(`${file}: unknown reason '${entry.reason}'.`);
+    }
     if ((entry.reason === "parser" || entry.reason === "utility") && !entry.note?.trim()) {
       problems.push(`${file}: a ${entry.reason} entry needs a note that says what its regexes read.`);
     }
