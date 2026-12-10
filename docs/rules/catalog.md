@@ -706,7 +706,7 @@ File `patterns/name-normalization.rules.yaml`, kind `text_rewrite`, version 1.
 
 ## non-pii-signals
 
-Words in source code that show data which is not personal data by itself (tokens, device ids, telemetry, usage metadata, content and files sent to a vendor). A match gives the labels, capabilities and direction a third-party data flow may carry. Nothing in the scanner reads this pack yet.
+Words in source code that show data which is not personal data by itself (tokens, device ids, telemetry, usage metadata, content and files sent to a vendor). A match gives the labels, capabilities and direction a third-party data flow may carry. The CLI reads it through loadNonPiiSignalRules().
 
 File `patterns/non-pii-signals.rules.yaml`, kind `non_pii_signal`, version 1.
 
