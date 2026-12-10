@@ -5,6 +5,7 @@ import {
 } from "../../eval-layers/personal-data-inventory";
 import { readSchemaFiles } from "../../ingest/schema-files";
 import { buildScanPersonalDataLayers } from "./build-scan-personal-data-layers";
+import { attachRuleCatalog } from "./rule-catalog";
 import type { OrchestratorScanResult } from "./orchestrator-result";
 
 export async function enrichOrchestratorResultWithPersonalDataLayers(
@@ -22,5 +23,5 @@ export async function enrichOrchestratorResultWithPersonalDataLayers(
       )
     : await buildPersonalDataInventory(rootPath);
   const { occurrences, dataItems } = buildScanPersonalDataLayers(inventory);
-  return { ...result, occurrences, dataItems };
+  return attachRuleCatalog({ ...result, occurrences, dataItems });
 }

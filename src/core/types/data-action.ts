@@ -1,6 +1,7 @@
 import type { DataAction } from "../../data-actions/taxonomy";
 import type { ComponentType } from "./component";
 import type { SourceLocation } from "./file";
+import type { RuleProvenance } from "./provenance";
 
 /** Field-level provenance for a data-action assignment (Interview F1 alignment). */
 export type DataActionSource = "deterministic" | "ai" | "user";
@@ -40,7 +41,7 @@ export type DataActionEvidence = SourceLocation[] | TopologyEvidence;
  * One verb on a node with its own evidence, confidence, and provenance.
  * Nodes are set-valued: many assignments may coexist (PRD §4.2).
  */
-export interface DataActionAssignment {
+export interface DataActionAssignment extends RuleProvenance {
   action: DataAction;
   /** Transform only: reuse transformations vocab (`pseudonymized`, `anonymized`, …). */
   qualifier?: string;

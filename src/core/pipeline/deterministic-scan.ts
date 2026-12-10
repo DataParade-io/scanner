@@ -36,6 +36,7 @@ import {
   sortDataFlowsDeterministically,
 } from "./sorting";
 import type { OrchestratorScanResult } from "./orchestrator-result";
+import { attachRuleCatalog } from "./rule-catalog";
 import { enrichOrchestratorResultWithPersonalDataLayers } from "./enrich-personal-data-layers";
 import { assignStableEntityIds } from "./stable-entity-ids";
 import { applyTerraformMinimalServiceScanResult } from "./terraform-minimal-services";
@@ -305,7 +306,7 @@ export function finalizeDeterministicScanResult(
 
   emitScanProgress(onProgress, "output", 1, work.filesScanned, "Scan complete.");
 
-  return {
+  return attachRuleCatalog({
     scanResult,
     files: work.files,
     findings: work.findings,
@@ -318,7 +319,7 @@ export function finalizeDeterministicScanResult(
       languageStats: work.languageStats,
       config: work.config,
     },
-  };
+  });
 }
 
 /**

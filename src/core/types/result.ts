@@ -1,5 +1,6 @@
 import type { DetectedComponent } from "./component";
 import type { DetectedDataFlow } from "./data-flow";
+import type { ScanRuleRef } from "./provenance";
 
 export interface LanguageParserStats {
   language: string;
@@ -150,6 +151,11 @@ export interface TerraformScanSummary {
 }
 
 export interface ScanResult {
+  /**
+   * The rules named in any `producedByRules` of this scan, each once, sorted by id
+   * (DATAP-1009). Every id in a `producedByRules` resolves here.
+   */
+  rules?: ScanRuleRef[];
   components: DetectedComponent[];
   dataFlows: DetectedDataFlow[];
   filesScanned: number;
