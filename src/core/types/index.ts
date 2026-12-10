@@ -7,3 +7,4 @@ export * from "./config";
 export * from "./progress";
 export * from "./result";
 
+export * from "./provenance";

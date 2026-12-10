@@ -2,6 +2,7 @@ import type {
   DetectedComponent,
   DetectedFromRef,
 } from "../core/types/component";
+import { ruleIdField } from "../rules/provenance";
 import { isHttpRouteLabel } from "./naming";
 import type { SourceLocation } from "../core/types/file";
 import type { ServiceSection } from "../core/sectioning/discover-service-sections";
@@ -528,6 +529,8 @@ export function synthesizeSectionApiNodes(
         section_role: pickSectionRoleForSectionId(components, sectionId),
         isSectionApiNode: true,
       },
+      // The node stands on the route evidence of these components.
+      ...ruleIdField(...sectionComponents.filter((c) => c.detectedFrom.some((ref) => ref.pattern === "express_route"))),
     });
   }
 

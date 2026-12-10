@@ -1,5 +1,6 @@
 import type { FlowControlEvidence } from "./data-flow";
 import type { SourceLocation } from "./file";
+import type { RuleProvenance } from "./provenance";
 
 export type ComponentType = "asset" | "actor" | "third_party";
 
@@ -8,7 +9,7 @@ export interface DetectedFromRef {
   sourceLocation?: SourceLocation;
 }
 
-export interface DetectedComponent {
+export interface DetectedComponent extends RuleProvenance {
   id: string;
   name: string;
   type: ComponentType;

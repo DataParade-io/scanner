@@ -267,6 +267,7 @@ function detectActorsFromConfig(
         endLine: lineMatch.line,
         code: lineMatch.code,
       },
+      producedByRules: [rule.id],
       properties: {
         ...rule.properties,
       },

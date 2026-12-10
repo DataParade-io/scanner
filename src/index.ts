@@ -198,3 +198,14 @@ export type {
   Dfd3FlowFacts,
   Dfd3Kind,
 } from "./dfd3/dfd3";
+
+export { attachRuleCatalog } from "./core/pipeline/rule-catalog";
+export {
+  addRuleIds,
+  buildRuleCatalog,
+  collectRuleIds,
+  describeRule,
+  mergeRuleIds,
+  ruleIdField,
+} from "./rules/provenance";
+export { traceRules } from "./rules/trace";

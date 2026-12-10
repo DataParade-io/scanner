@@ -1,4 +1,6 @@
 import type { DetectedComponent } from "../core/types/component";
+import { ruleIdField } from "../rules/provenance";
+import { traceRules } from "../rules/trace";
 import type { DataFlowType, DetectedDataFlow } from "../core/types/data-flow";
 import type { RawFinding } from "../core/types/detection";
 import { describeFlowFromFinding } from "./flow-interaction-description";
@@ -93,11 +95,8 @@ export function buildFlow(
       ? finding.properties.url
       : undefined;
   const scope = inferTargetScope(sourceComponent, targetComponent);
-  const interactionDescription = describeFlowFromFinding(
-    finding,
-    type,
-    sourceComponent,
-    targetComponent,
+  const { value: interactionDescription, ruleIds: descriptionRuleIds } = traceRules(() =>
+    describeFlowFromFinding(finding, type, sourceComponent, targetComponent),
   );
   return {
     id: `flow_${index}`,
@@ -112,6 +111,8 @@ export function buildFlow(
     targetScopeConfidence: scope.targetScopeConfidence,
     targetScopeReason: scope.targetScopeReason,
     ...definedPropertiesOnly(interactionDescription),
+    // The finding's rules made the flow; the rules read for its description add to them (DATAP-1009).
+    ...ruleIdField(finding, descriptionRuleIds),
   };
 }
 

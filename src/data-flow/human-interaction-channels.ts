@@ -1,4 +1,5 @@
 import type { DetectedComponent } from "../core/types/component";
+import { addRuleIds, ruleIdField } from "../rules/provenance";
 import type {
   DetectedDataFlow,
   FlowTransport,
@@ -27,6 +28,8 @@ export interface SectionInteractionSurface {
   packageManifestCount: number;
   libraryPackageManifestCount: number;
   evidenceByChannel: Map<DetectedChannel, HumanInteractionChannelEvidence[]>;
+  /** Rules whose match gave the evidence of a channel (DATAP-1009). Channels read from settings have none. */
+  ruleIdsByChannel: Map<DetectedChannel, Set<string>>;
   mcpServerTransport?: FlowTransport;
 }
 
@@ -149,7 +152,13 @@ function addEvidence(
   surface: SectionInteractionSurface,
   channel: DetectedChannel,
   evidence: HumanInteractionChannelEvidence,
+  ruleId?: string,
 ): void {
+  if (ruleId) {
+    const ids = surface.ruleIdsByChannel.get(channel) ?? new Set<string>();
+    ids.add(ruleId);
+    surface.ruleIdsByChannel.set(channel, ids);
+  }
   const existingEvidence = surface.evidenceByChannel.get(channel) ?? [];
   if (existingEvidence.length >= 3) return;
   existingEvidence.push(evidence);
@@ -222,6 +231,7 @@ export function detectSectionInteractionSurfaces(
       packageManifestCount: 0,
       libraryPackageManifestCount: 0,
       evidenceByChannel: new Map(),
+      ruleIdsByChannel: new Map(),
     });
   }
 
@@ -265,7 +275,7 @@ export function detectSectionInteractionSurfaces(
         signal: match.outcome.signal,
         filePath: file.path,
         line: match.evidence.startLine,
-      });
+      }, match.ruleId);
     }
 
     if (surface.evidenceByChannel.has("mcp") && surface.mcpServerTransport === undefined) {
@@ -293,12 +303,20 @@ function mergeSurfacesUnderSectionDirectory(
     packageManifestCount: 0,
     libraryPackageManifestCount: 0,
     evidenceByChannel: new Map(),
+    ruleIdsByChannel: new Map(),
   };
   for (const nestedSurface of nestedSurfaces) {
     merged.packageManifestCount += nestedSurface.packageManifestCount;
     merged.libraryPackageManifestCount += nestedSurface.libraryPackageManifestCount;
     for (const [channel, evidenceList] of nestedSurface.evidenceByChannel) {
       for (const evidence of evidenceList) addEvidence(merged, channel, evidence);
+    }
+    for (const [channel, ids] of nestedSurface.ruleIdsByChannel) {
+      for (const id of ids) {
+        const own = merged.ruleIdsByChannel.get(channel) ?? new Set<string>();
+        own.add(id);
+        merged.ruleIdsByChannel.set(channel, own);
+      }
     }
     merged.mcpServerTransport ??= nestedSurface.mcpServerTransport;
   }
@@ -422,6 +440,7 @@ export function applyHumanInteractionChannels(
     if (!channel || !surface) continue;
     flow.channel = channel;
     flow.channelEvidence = surface.evidenceByChannel.get(channel);
+    addRuleIds(flow, [...(surface.ruleIdsByChannel.get(channel) ?? [])]);
   }
 
   let nextFlowSuffix = nextNumericSuffix(flows.map((flow) => flow.id), "flow_channel_");
@@ -480,6 +499,7 @@ export function applyHumanInteractionChannels(
       relationship: "interacts",
       channel: "cli",
       channelEvidence: cliEvidence,
+      ...ruleIdField([...(surface.ruleIdsByChannel.get("cli") ?? [])]),
     });
   }
 
@@ -507,6 +527,7 @@ export function applyHumanInteractionChannels(
         section_id: sectionIdOfComponent(hub),
         section_role: hub.properties?.section_role ?? "service",
       },
+      ...ruleIdField([...(surfacesBySectionId.get(surface.sectionId)?.ruleIdsByChannel.get("mcp") ?? [])]),
     };
     additionalComponents.push(aiAgent);
     const person = primaryHumanActor();
@@ -529,6 +550,7 @@ export function applyHumanInteractionChannels(
       channel: "mcp",
       channelEvidence: mcpEvidence,
       protocol: "mcp",
+      ...ruleIdField([...(surface.ruleIdsByChannel.get("mcp") ?? [])]),
       ...(surface.mcpServerTransport ? { transport: surface.mcpServerTransport } : {}),
     });
   }

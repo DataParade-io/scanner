@@ -1,4 +1,5 @@
 import type { PatternContext } from "../engine";
+import { regexRuleField } from "../../rules/provenance";
 import { detectorSignals } from "./detector-signals";
 import { CALL_SHAPES, callNamesRegex } from "../../rules/call-names";
 import type { UnifiedPatternConfig } from "../config";
@@ -250,6 +251,7 @@ export function detectCSharpEnvAndConfigFromConfig(
         pattern: envCfg.envVariable.patternId,
         name: key ? `Environment[${key}]` : "env_variable",
         confidence: envCfg.envVariable.confidence,
+        ...regexRuleField(envCfg.envVariable.regex),
         location: {
           filePath: ctx.file.path,
           startLine: i + 1,
@@ -277,6 +279,7 @@ export function detectCSharpEnvAndConfigFromConfig(
           pattern: envCfg.configurationKeys.patternId,
           name: `Configuration[${key}]`,
           confidence: envCfg.configurationKeys.confidence,
+          ...regexRuleField(regex),
           location: {
             filePath: ctx.file.path,
             startLine: i + 1,
@@ -296,6 +299,7 @@ export function detectCSharpEnvAndConfigFromConfig(
         pattern: envCfg.configFile.patternId,
         name: envCfg.configFile.name,
         confidence: envCfg.configFile.confidence,
+        ...regexRuleField(envCfg.configFile.fileNameRegex),
         location: {
           filePath: ctx.file.path,
           startLine: 1,
@@ -445,6 +449,7 @@ export function detectCSharpRoutesFromConfig(
             ? `${method} ${routePath ?? ""}`.trim()
             : `ROUTE ${routePath ?? ""}`.trim(),
           confidence: fw.confidence,
+          ...regexRuleField(routeRegex.regex),
           location: {
             filePath: ctx.file.path,
             startLine: i + 1,

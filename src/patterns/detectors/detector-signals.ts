@@ -17,6 +17,8 @@ export function detectorSignals(): ReturnType<typeof signalsOf> {
 export interface SignalHit {
   /** The `value` of the rule, with captures filled in. */
   value: string | undefined;
+  /** The id of the rule that matched (DATAP-1009). */
+  ruleId: string;
   /** The text that the rule matched. */
   matched: string;
   /** 0-based offset of the match in the text. */
@@ -28,7 +30,7 @@ export function signalHit(text: string, signal: string): SignalHit | undefined {
   const pack = getRuleEngine().pack(PACK_ID, "span_signal");
   const rules = pack.byOutcome("signal").get(signal);
   const hit = rules ? pack.firstStringIn(rules, text) : undefined;
-  return hit ? { value: hit.outcome.value, matched: text.slice(hit.index, hit.index + hit.length), index: hit.index } : undefined;
+  return hit ? { ruleId: hit.rule.id, value: hit.outcome.value, matched: text.slice(hit.index, hit.index + hit.length), index: hit.index } : undefined;
 }
 
 /** Every non-overlapping match of the signal in the text, left to right. */

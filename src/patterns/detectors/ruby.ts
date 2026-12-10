@@ -1,6 +1,8 @@
 import type { PatternContext } from "../engine";
 import type { UnifiedPatternConfig } from "../config";
 import type { RawFinding } from "../../core/types/detection";
+import type { RuleProvenance } from "../../core/types/provenance";
+import { regexRuleField } from "../../rules/provenance";
 
 function sourceOf(ctx: PatternContext): string {
   return ctx.strippedContent ?? ctx.file.content ?? "";
@@ -28,6 +30,7 @@ function pushLineFinding(
     lineIndex: number;
     lineText: string;
     properties?: Record<string, unknown>;
+    rules?: RuleProvenance;
   },
 ): void {
   findings.push({
@@ -40,6 +43,7 @@ function pushLineFinding(
       endLine: opts.lineIndex + 1,
       code: opts.lineText.trim(),
     },
+    ...(opts.rules ?? {}),
     properties: { ...(opts.properties ?? {}) },
   });
 }
@@ -101,6 +105,10 @@ export function detectRubyDatabaseYmlFromConfig(
         endLine: i + 1,
         code: text.trim(),
       },
+      ...regexRuleField(
+        dbYml.adapterRegex,
+        databaseName ? dbYml.databaseNameRegex : undefined,
+      ),
       properties: {
         client: databaseName ?? adapter,
         databaseType,
@@ -161,6 +169,7 @@ export function detectRubyRoutesFromConfig(
           confidence: fw.confidence,
           lineIndex: i,
           lineText: text,
+          rules: regexRuleField(routeRegex.regex),
           properties: {
             framework: fw.id,
             isSectionApiNode: true,
@@ -204,6 +213,7 @@ export function detectRubyAuthFromConfig(
         confidence: lib.confidence,
         lineIndex: i,
         lineText: text,
+        rules: regexRuleField(matchedRegex),
         properties: {
           framework: "rails",
           ...(lib.strategy ? { strategy: lib.strategy } : {}),
@@ -246,6 +256,7 @@ export function detectRubyCacheFromConfig(
         confidence: client.confidence,
         lineIndex: i,
         lineText: text,
+        rules: regexRuleField(matchedRegex),
         properties: {
           client: "redis",
           databaseType: client.databaseType,
@@ -286,6 +297,7 @@ export function detectRubyServicesFromConfig(
         confidence: svc.confidence,
         lineIndex: i,
         lineText: text,
+        rules: regexRuleField(svc.classRegex),
         properties: {
           framework: "rails",
           ...(svc.componentSubType
@@ -311,7 +323,10 @@ export function detectRubyExternalApisFromConfig(
   for (const client of config.ruby.externalApis.httpClients) {
     for (let i = 0; i < lines.length; i += 1) {
       const text = lines[i];
-      if (!client.contentRegexes.some((regex) => regex.test(text))) continue;
+      const matchedRegexes = client.contentRegexes.filter((regex) =>
+        regex.test(text),
+      );
+      if (matchedRegexes.length === 0) continue;
 
       const url = client.urlRegex.exec(text)?.[1];
       if (!url) continue;
@@ -321,6 +336,7 @@ export function detectRubyExternalApisFromConfig(
         confidence: client.confidence,
         lineIndex: i,
         lineText: text,
+        rules: regexRuleField(...matchedRegexes, client.urlRegex),
         properties: {
           client: client.clientName,
           httpClient: client.id,

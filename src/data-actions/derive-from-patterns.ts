@@ -124,6 +124,7 @@ export function deriveFromPatterns(
               source: "deterministic",
               confidence: 1,
               status: "candidate",
+              producedByRules: [match.ruleId],
               evidence: {
                 kind: "pattern_rule",
                 description: `matched ${match.ruleId} without assert flag`,
@@ -137,6 +138,7 @@ export function deriveFromPatterns(
             source: "deterministic",
             confidence: 1,
             status: "asserted",
+            producedByRules: [match.ruleId],
             evidence: {
               kind: "pattern_rule",
               description: `proxy/passthrough pattern ${match.ruleId}`,
@@ -153,6 +155,7 @@ export function deriveFromPatterns(
           source: "deterministic",
           confidence: 1,
           status: "asserted",
+          producedByRules: [match.ruleId],
           evidence: [
             {
               filePath: file.path,

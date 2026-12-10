@@ -16,6 +16,7 @@ import path from "path";
 import YAML from "yaml";
 import type { z } from "zod";
 
+import { recordRuleMatch } from "./trace";
 import { RULE_KIND_NAMES, ruleKinds, type KindOutcome, type KindSettings, type RuleKind } from "./kinds";
 import {
   ANY_LANGUAGE,
@@ -26,6 +27,17 @@ import {
   type PositiveFixture,
   type RuleRequires,
 } from "./schema";
+
+/**
+ * The rule that compiled each regex of a rule's `match.any` (DATAP-1009). A caller that holds a
+ * compiled regex from a rule can name the rule behind a match without keeping a rule object.
+ */
+const regexRuleIds = new WeakMap<RegExp, string>();
+
+/** The id of the rule whose pattern compiled to this regex, or undefined for a regex no rule owns. */
+export function ruleIdOfRegex(regex: RegExp | undefined): string | undefined {
+  return regex ? regexRuleIds.get(regex) : undefined;
+}
 
 export interface RuleProblem {
   file: string;
@@ -186,7 +198,10 @@ export class LoadedPack<K extends RuleKind = RuleKind> {
     for (const rule of rules) {
       if (rule.scope !== "line" || !ruleApplies(rule, opts)) continue;
       const hit = matchRuleOnText(rule, text, ctx);
-      if (hit) return { rule, outcome: hit.outcome, reason: rule.reason, index: hit.index, line: lineOf(text, hit.index), length: hit.length };
+      if (hit) {
+        recordRuleMatch(rule.id, rule.outcome);
+        return { rule, outcome: hit.outcome, reason: rule.reason, index: hit.index, line: lineOf(text, hit.index), length: hit.length };
+      }
     }
     return undefined;
   }
@@ -202,7 +217,10 @@ export class LoadedPack<K extends RuleKind = RuleKind> {
     for (const rule of this.applicable(opts)) {
       if (rule.scope !== "line") continue;
       const hit = matchRuleOnText(rule, text, ctx);
-      if (hit) out.push({ rule, outcome: hit.outcome, reason: rule.reason, index: hit.index, line: lineOf(text, hit.index), length: hit.length });
+      if (hit) {
+        recordRuleMatch(rule.id, rule.outcome);
+        out.push({ rule, outcome: hit.outcome, reason: rule.reason, index: hit.index, line: lineOf(text, hit.index), length: hit.length });
+      }
     }
     return out;
   }
@@ -213,7 +231,10 @@ export class LoadedPack<K extends RuleKind = RuleKind> {
     for (const rule of this.applicable(opts)) {
       if (rule.scope !== "line") continue;
       const hit = matchRuleOnText(rule, text, ctx);
-      if (hit) return { rule, outcome: hit.outcome, reason: rule.reason, index: hit.index, line: lineOf(text, hit.index), length: hit.length };
+      if (hit) {
+        recordRuleMatch(rule.id, rule.outcome);
+        return { rule, outcome: hit.outcome, reason: rule.reason, index: hit.index, line: lineOf(text, hit.index), length: hit.length };
+      }
     }
     return undefined;
   }
@@ -243,7 +264,10 @@ export class LoadedPack<K extends RuleKind = RuleKind> {
       if (line === undefined || opts.skipLine?.(i)) continue;
       for (const rule of rules) {
         const hit = matchRuleOnLine(rule, line, i, ctx);
-        if (hit) out.push(toMatch(rule, hit.outcome, { filePath: file.path, startLine: i + 1, endLine: i + 1 }));
+        if (hit) {
+          recordRuleMatch(rule.id, rule.outcome);
+          out.push(toMatch(rule, hit.outcome, { filePath: file.path, startLine: i + 1, endLine: i + 1 }));
+        }
       }
     }
     return out;
@@ -279,6 +303,7 @@ export class LoadedPack<K extends RuleKind = RuleKind> {
     for (const rule of rules) {
       const hit = matchRuleOnText(rule, file.content, ctx);
       if (!hit) continue;
+      recordRuleMatch(rule.id, rule.outcome);
       const startLine = base + 1 + countNewlines(file.content, hit.index);
       const endLine = base + 1 + countNewlines(file.content, hit.index + hit.length);
       out.push(toMatch(rule, hit.outcome, { filePath: file.path, startLine, endLine: rule.evidence === "span" ? endLine : startLine }));
@@ -305,6 +330,7 @@ export class LoadedPack<K extends RuleKind = RuleKind> {
         global.lastIndex = 0;
         for (const m of text.matchAll(global)) {
           if (rule.guards && !guardsHold(rule.guards, ctx, countNewlines(text, m.index))) continue;
+          recordRuleMatch(rule.id, rule.outcome);
           hits.push({ rule, outcome: resolveOutcome(rule, m), reason: rule.reason, index: m.index, length: m[0].length });
         }
       }
@@ -545,11 +571,24 @@ export class RuleEngine {
   }
 
   rule(id: string): Rule<unknown> | undefined {
-    for (const p of this.packs) {
-      const r = p.rules.find((x) => x.id === id);
-      if (r) return r as Rule<unknown>;
+    return this.ruleIndex().get(id)?.rule;
+  }
+
+  /** The rule with this id and the pack that holds it (DATAP-1009). Built on first use. */
+  ruleWithPack(id: string): { rule: Rule<unknown>; pack: LoadedPack } | undefined {
+    return this.ruleIndex().get(id);
+  }
+
+  private index: Map<string, { rule: Rule<unknown>; pack: LoadedPack }> | undefined;
+
+  private ruleIndex(): Map<string, { rule: Rule<unknown>; pack: LoadedPack }> {
+    if (!this.index) {
+      this.index = new Map();
+      for (const pack of this.packs) {
+        for (const rule of pack.rules) this.index.set(rule.id, { rule: rule as Rule<unknown>, pack });
+      }
     }
-    return undefined;
+    return this.index;
   }
 }
 
@@ -706,7 +745,9 @@ export function loadRuleEngine(dir: string = patternsDir()): RuleEngine {
       for (const pattern of rule.match.any ?? []) {
         try {
           const expanded = expandFragments(pattern, src.fragments);
-          regexes.push(new RegExp(expanded, rule.match.flags));
+          const compiled = new RegExp(expanded, rule.match.flags);
+          regexRuleIds.set(compiled, rule.id);
+          regexes.push(compiled);
           sources.push(expanded);
         } catch (e) {
           fail(`match "${pattern}": ${(e as Error).message}`);

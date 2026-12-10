@@ -10,6 +10,8 @@ import { requirePersonalDataConcept } from "./personal-data-taxonomy";
 
 export interface PiiSignalRule {
   id: string;
+  /** Id of the rule in the pii-signals pack (`pii-signals/email-address`), for provenance (DATAP-1009). */
+  ruleId: string;
   category: "identifiers" | "profile_data" | "credentials";
   /** Lower-case words a source identifier uses for the type, in order (`phone`, `number`). */
   nameWords: string[];
@@ -33,6 +35,7 @@ export function loadPiiSignalRules(): PiiSignalRule[] {
     seen.add(id);
     return {
       id,
+      ruleId: rule.id,
       category: rule.outcome.category,
       nameWords: rule.outcome.name_words,
       aliases: rule.outcome.aliases,
@@ -40,6 +43,11 @@ export function loadPiiSignalRules(): PiiSignalRule[] {
     };
   });
   return cachedRules;
+}
+
+/** The pii-signals rule that detects a personal-data concept, or undefined for a concept the pack does not detect. */
+export function piiRuleIdForConcept(concept: string): string | undefined {
+  return loadPiiSignalRules().find((candidate) => candidate.id === concept)?.ruleId;
 }
 
 /**

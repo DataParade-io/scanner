@@ -1,4 +1,5 @@
 import type { RawFinding, PatternId } from "../core/types/detection";
+import { ruleIdField } from "../rules/provenance";
 import type {
   ComponentType,
   DetectedComponent,
@@ -742,6 +743,7 @@ export function classifyRawFindings(
       detectedFrom,
       sourceLocations,
       properties: mergedProperties,
+      ...ruleIdField(...group.findings),
     };
 
     if (component.type === "third_party") {

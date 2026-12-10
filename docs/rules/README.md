@@ -369,12 +369,26 @@ that it matches and one that it does not (a catch-all `.*` has no negative). The
 compiles every regex with the flags of the loader and fails on a regex without an example, an example
 without a regex, an invalid regex, or a wrong example.
 
-## Not migrated yet (files in `patterns/`)
+## Not migrated yet
 
-| Pack | Shape today | Fit |
-| --- | --- | --- |
-| `stride.rules.yaml`, `boundaries.rules.yaml`, DFD3 tables | Mapping tables and inference rules (on open PRs #151–#153) | Move after those PRs merge |
-| `component-taxonomy.yaml`, `personal-data-taxonomy.yaml`, `concept-profiles.yaml`, `classifier/*` | Vocabulary and mapping tables | Data, not rules; out of scope |
+Nothing. Every scanner heuristic is a rule in a `rules/v1` pack (DATAP-1004), and the guard bans the
+`not-migrated` reason. `component-taxonomy.yaml`, `personal-data-taxonomy.yaml`, `concept-profiles.yaml`
+and `classifier/*` are vocabulary and mapping tables: data, not rules.
 
-| `terraform.patterns.yaml` | Block grammar and reference extraction (capture groups and templates), and the resource type to subtype lookup (about 100 prefix rows, merged with generated hints). A parser and a lookup table, not match rules. |
-| `component-taxonomy.yaml`, `personal-data-taxonomy.yaml`, `concept-profiles.yaml`, `classifier/*` | Vocabulary and mapping tables. Data, not rules; out of scope. |
+## Provenance (DATAP-1009)
+
+Facts name the rules that produced them in `producedByRules`, and `ScanResult.rules` lists those
+rules once (see [scan-output-changes.md](../scan-output-changes.md)). Code that builds a fact does not
+sort or deduplicate rule ids; it uses `src/rules/provenance.ts`:
+
+- `mergeRuleIds(...sources)`, `ruleIdField(...sources)` and `addRuleIds(fact, ...sources)` take ids,
+  facts with `producedByRules`, or engine matches, and give the sorted union. Every step that merges
+  facts (classifier merges, flow dedupe, data-action merge) calls one of them.
+- `traceRules(fn)` (`src/rules/trace.ts`) returns the rules that matched while `fn` ran. Use it around
+  the code that fills one fact, when passing ids through the helpers would touch many functions. Rules
+  of the packs that only filter lines are not recorded.
+- `ruleIdOfRegex(regex)` (engine) and `regexRuleField(...regexes)` (provenance): every compiled regex of
+  a rule remembers its rule id. A detector that creates a finding from a regex match spreads
+  `...regexRuleField(regex)` into it; `contentRegexHits` and `ruleFieldAtLocation` (detector helpers) do
+  the same for findings built from locations. Nothing infers a rule from the evidence afterwards.
+- `buildRuleCatalog(ids)` builds the `rules` list; `attachRuleCatalog` (pipeline) sets it on the result.

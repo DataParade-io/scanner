@@ -3,6 +3,7 @@ import { CALL_SHAPES, callNamesRegex } from "../../rules/call-names";
 import type { UnifiedPatternConfig } from "../config";
 import { defaultServiceNameFromLiteralPublicUrl } from "../../classifier/external-url-third-party";
 import type { RawFinding } from "../../core/types/detection";
+import { regexRuleField } from "../../rules/provenance";
 import {
   buildThirdPartyUrlHostPatterns,
   createLocationFromLine,
@@ -124,6 +125,7 @@ export function detectGoDatabaseConnectionsFromConfig(
           endLine: i + 1,
           code: lines[i].trim(),
         },
+        ...regexRuleField(sqlOpen.regex),
         properties: {
           client: sqlOpen.name,
           databaseType,
@@ -165,6 +167,7 @@ export function detectGoAuthFromConfig(
           name: lib.id,
           confidence: lib.confidence,
           location: createLocationFromLine(ctx.file, line, match[0]),
+          ...regexRuleField(regex),
           properties: {
             ...(lib.strategy ? { strategy: lib.strategy } : {}),
           },
@@ -237,6 +240,7 @@ export function detectGoEnvAndConfigFromConfig(
           endLine: i + 1,
           code: line.trim(),
         },
+        ...regexRuleField(envCfg.envVariable.regex),
         properties: key ? { key } : {},
       });
     }
@@ -288,6 +292,7 @@ export function detectGoEnvAndConfigFromConfig(
           startLine: 1,
           endLine: 1,
         },
+        ...regexRuleField(envCfg.configFile.fileNameRegex),
         properties: {},
       });
     }
@@ -340,6 +345,7 @@ export function detectGoRoutesFromConfig(
             endLine: i + 1,
             code: text,
           },
+          ...regexRuleField(routeRegex.regex),
           properties: {
             framework: fw.id,
             httpMethods: method ? [method] : [],

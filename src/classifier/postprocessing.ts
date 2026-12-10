@@ -2,6 +2,7 @@ import type {
   DetectedComponent,
   DetectedFromRef,
 } from "../core/types/component";
+import { ruleIdField } from "../rules/provenance";
 import type { SourceLocation } from "../core/types/file";
 import {
   isConcreteServiceSectionId,
@@ -282,6 +283,7 @@ export function dedupeComponents(
       detectedFrom,
       sourceLocations,
       properties: mergedProperties,
+      ...ruleIdField(...groupSorted),
     });
   }
 
@@ -424,6 +426,7 @@ export function mergeGlobalIdentityProviderThirdParties(
       detectedFrom,
       sourceLocations,
       properties: mergedProperties,
+      ...ruleIdField(...groupSorted),
     };
 
     mergedByCanonicalId.set(base.id, merged);
@@ -594,6 +597,7 @@ export function mergeDatabaseAssetsByType(
       detectedFrom,
       sourceLocations,
       properties: mergedProperties,
+      ...ruleIdField(...groupSorted),
     });
   }
 

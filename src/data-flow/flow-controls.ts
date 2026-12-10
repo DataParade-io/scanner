@@ -8,6 +8,8 @@
  *
  * No evidence means nothing was seen. It does not mean the control is missing.
  */
+import { addRuleIds } from "../rules/provenance";
+import { traceRules } from "../rules/trace";
 import type { DetectedDataFlow, FlowControlEvidence } from "../core/types/data-flow";
 import type { FileInfo, SourceLocation } from "../core/types/file";
 import { getRuleEngine, type LoadedPack } from "../rules";
@@ -274,8 +276,10 @@ export function annotateFlowControls(flows: DetectedDataFlow[], files: FileInfo[
     if (typeof file.content === "string") linesByPath.set(file.path, file.content.split(/\r?\n/));
   }
   for (const flow of flows) {
-    const controls = flowControls(flow, linesByPath, rules, windowRules);
-    if (controls) flow.controls = controls;
-    else delete flow.controls;
+    const { value: controls, ruleIds } = traceRules(() => flowControls(flow, linesByPath, rules, windowRules));
+    if (controls) {
+      flow.controls = controls;
+      addRuleIds(flow, ruleIds);
+    } else delete flow.controls;
   }
 }
