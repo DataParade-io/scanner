@@ -10,6 +10,7 @@
  */
 import { signalsOf } from "../data-flow/rule-signals";
 import { loadPiiSignalRules } from "./pii-signal-rules";
+import { wordList } from "../rules/word-list";
 
 /** Context tests on names and lines (patterns/pii-name-heuristics.rules.yaml). */
 const nameSignals = () => signalsOf("pii-name-heuristics");
@@ -155,13 +156,10 @@ function emailSuffixRuleId(token: string): string | undefined {
  * `normalizeEmail`). Getters (`getDefaultEmail()`) and checks (`isEmail`, `validateEmail`) are
  * left out: in the labeled corpus they return or declare the address.
  */
-const ACTION_OR_FLAG_FIRST_WORD = new Set([
-  "has", "can", "should", "no", "hide", "show", "send", "set", "normalize", "disable", "enable", "use",
-  "format", "extract", "fetch", "create", "update", "delete", "build", "handle", "mask", "sanitize", "allow", "skip", "resend",
-]);
+const ACTION_OR_FLAG_FIRST_WORD = wordList("pii-name-heuristics", "action_or_flag_first_word");
 
 /** For phone, checks name a test too (`isMobile`, `isValidPhoneNumber`, `ensureValidPhoneNumber`). */
-const PHONE_CHECK_FIRST_WORD = new Set(["is", "ensure", "validate"]);
+const PHONE_CHECK_FIRST_WORD = wordList("pii-name-heuristics", "phone_check_first_word");
 
 function namesActionOrType(token: string, ruleId?: string): boolean {
   const parts = splitCamelCaseParts(token);
@@ -172,14 +170,14 @@ function namesActionOrType(token: string, ruleId?: string): boolean {
 }
 
 /** Last words that make a phone-word identifier name something other than a phone number. */
-const NOT_PHONE_LAST_WORD = new Set(["contact", "contacts", "format", "at", "webview", "sdk", "base", "view", "step", "country", "schema"]);
+const NOT_PHONE_LAST_WORD = wordList("pii-name-heuristics", "not_phone_last_word");
 
 /** A single `mail`, or a `mail` compound naming an address (`mail_from`, `reply_to_mail`). */
 function MAIL_ADDRESS_COMPOUND(token: string): boolean {
   const parts = splitCamelCaseParts(token);
   return parts.length === 1 || parts.some((part) => MAIL_ADDRESS_WORD.has(part));
 }
-const MAIL_ADDRESS_WORD = new Set(["from", "to", "address", "addresses", "sender", "recipient", "recipients", "cc", "bcc", "reply"]);
+const MAIL_ADDRESS_WORD = wordList("pii-name-heuristics", "mail_address_word");
 // A line that reads or sets an address field (`emailOptions.from`, `to:`) next to a mail compound:
 // signal mail_address_on_line. `mail` used as a constant, a call, or an object whose member is not an
 // address list: signal mail_object_use. Both are rules in patterns/pii-name-heuristics.rules.yaml.

@@ -48,6 +48,11 @@ rules:
       negative: [{ code: '...' }]                                                    # at least one
 ```
 
+A rule that is a name list writes `match.words` in place of `match.any`: `words: [sqlite, postgres, ...]`.
+The engine escapes the words and anchors them (`^(?:w1|w2)$`), so the rule matches a text that equals
+one word (add flag `i` to ignore case). A rule has exactly one of `any` and `words`. Write the list in a
+pack, not in TypeScript: see "Name lists" below.
+
 Rules for fragments: `{name}` is replaced by the fragment text, verbatim, so wrap
 alternations in `(?:...)` when you need to. Fragments can use fragments. An unknown
 `{name}` is an error; write `\{name}` for a literal brace. `{2,}` and `{n}` are not names.
@@ -290,14 +295,49 @@ through `src/analyze/column-rules.ts`, which caches the answers.
 
 Still in TypeScript: SQL DDL, Prisma schema, Go struct tag and tree-sitter node type parsing.
 
+### Name lists (gap 1 of DATAP-1004)
+
+A word list that decides what a name means is a `span_signal` rule with `match.words` and a fixture, not
+a `Set` in TypeScript. Callers read it with `wordList(pack, signal).has(word)` from `src/rules/word-list.ts`,
+which gives the same `has` as the old Set and caches the answers. 32 collections moved into 49 word-list rules in 8 packs
+(`pii-name-heuristics`, `column-catalog`, `url-signals`, `terraform-signals`, `flow-structure`,
+`detector-signals`, `data-flow-lines`, and the new `classifier-names`).
+
+| Pack | Rules | What it decides |
+| --- | ---: | --- |
+| `classifier-names` | 3 | Database types that name one SQL engine, framework names that mark a backend, infra subtypes that never assert relay |
+
+A second guard, `src/rules/inline-vocabulary.ts`, counts string collections in `src/`: an array, a `Set`, a
+`Map` of arrays, or a table of strings with 5 or more string literals (property names do not count; types
+do not count). A file that keeps one lists it under `vocabularies:` in `docs/rules/inline-regex-allowlist.yaml`
+with the exact count, a reason and a note. The reasons are `type-enumeration`, `display-names`,
+`parser-keywords`, `config`, `plumbing` and `eval-tooling`; a detection vocabulary is none of them.
+`pnpm run rules:regex-report` prints the counts. `tests/unit/rules/inline-regex-guard.spec.ts` checks the section.
+
+The guard found 98 collections; after the move 66 are left, all with a reason. The STRIDE, boundary and DFD3
+tables are allowlisted and move with those tables.
+
+### name-normalization (gap 2)
+
+| Pack | Kind | Rules | What it decides |
+| --- | --- | ---: | --- |
+| `name-normalization` | `text_rewrite` | 4 | The suffixes `-service`, `-client`, `-api` and `-db` (also with `_` or a space) that `src/classifier/naming.ts` removes from a component name. They were `remove_suffix_patterns` in `patterns/classifier/components.classifier.yaml` |
+
 ## Stays as data (not match rules)
 
 | File | Why |
 | --- | --- |
-| `third-party.patterns.yaml` (services, `url_routes`, `url_path_routes`, `llm_model_prefixes`, `google_api_services`, `platform_hosts`) | Host, package and URL lookup tables. A route rule tests two inputs (URL path and the calling code's names), which a rule on one string cannot express. |
+| `third-party.patterns.yaml` (services, `url_routes`, `url_path_routes`, `llm_model_prefixes`, `google_api_services`, `platform_hosts`) | Host, package and URL lookup tables. A route rule tests two inputs (URL path and the calling code's names), which a rule on one string cannot express. Every regex has a positive and a negative example in `third-party.patterns.fixtures.yaml`. |
 | `property.patterns.yaml` (`cloud_provider_env`, `known_database_names`, `enhance`, lookup maps, `inference_rules`) | Mapping tables and a small condition language over finding properties. Its regexes moved to `property-signals`. |
 | `provider-topology.rules.yaml` | Provider policy: confidence floors, name lists and managed-resource tables. No regex. |
-| `terraform.patterns.yaml` | Block grammar and reference extraction (capture groups and templates), and the resource type to subtype lookup (about 100 prefix rows, merged with generated hints). A parser and a lookup table, not match rules. |
+| `terraform.patterns.yaml` | Block grammar and reference extraction (capture groups and templates), and the resource type to subtype lookup (about 100 prefix rows, merged with generated hints). A parser and a lookup table, not match rules. Every regex has a positive and a negative example in `terraform.patterns.fixtures.yaml`. |
+
+A regex in a data table is not untested. `patterns/third-party.patterns.fixtures.yaml` (30 distinct regexes) and
+`patterns/terraform.patterns.fixtures.yaml` (127 distinct regexes) list each regex string with at least one text
+that it matches and one that it does not (a catch-all `.*` has no negative). The generated
+`*-terraform-service-hints.generated.json` hint regexes are checked by shape. `tests/unit/rules/yaml-table-regex-fixtures.spec.ts`
+compiles every regex with the flags of the loader and fails on a regex without an example, an example
+without a regex, an invalid regex, or a wrong example.
 
 ## Not migrated yet (files in `patterns/`)
 

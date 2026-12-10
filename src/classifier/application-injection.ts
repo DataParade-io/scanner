@@ -31,6 +31,7 @@ import {
   compareDetectedFromRefs,
 } from "./postprocessing";
 import { NAME_FROM_PROJECT_PROPERTY } from "../core/pipeline/stable-component-ids";
+import { wordList } from "../rules/word-list";
 
 /** Synthetic main app created when no code hub exists (e.g. IaC-only scan). */
 export const INJECTED_PROJECT_PLACEHOLDER_SOURCE_CONTEXT =
@@ -67,17 +68,7 @@ function isLikelyBackendEntrypoint(mainApp: DetectedComponent): boolean {
     }
   }
 
-  const backendHints = new Set([
-    "express",
-    "nest",
-    "fastapi",
-    "flask",
-    "django",
-    "drf",
-    "starlette",
-    "bottle",
-    "serverless",
-  ]);
+  const backendHints = wordList("classifier-names", "backend_framework_hint");
 
   if (
     frameworks.some((f) => {

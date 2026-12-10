@@ -1,4 +1,5 @@
 import type { PatternContext } from "../engine";
+import { detectorSignals } from "./detector-signals";
 import { CALL_SHAPES, callNamesRegex } from "../../rules/call-names";
 import type { UnifiedPatternConfig } from "../config";
 import { defaultServiceNameFromLiteralPublicUrl } from "../../classifier/external-url-third-party";
@@ -25,25 +26,6 @@ const GENERIC_DATABASE_CALLS = new Set([
   "QueryAsync",
   "QueryFirstOrDefaultAsync",
 ]);
-
-const EF_PROVIDER_BY_CALL: Record<string, string> = {
-  UseSqlite: "sqlite",
-  UseNpgsql: "postgres",
-  UseSqlServer: "mssql",
-  UseMySql: "mysql",
-  UseMySQL: "mysql",
-  UseCosmos: "cosmosdb",
-};
-
-const SERVICESTACK_VERB_BY_INTERFACE: Record<string, string> = {
-  IGet: "GET",
-  IPost: "POST",
-  IPut: "PUT",
-  IDelete: "DELETE",
-  IPatch: "PATCH",
-  IHead: "HEAD",
-  IOptions: "OPTIONS",
-};
 
 /**
  * Parse an attribute as carried on `decorators`: `HttpGet("users/{id}")`
@@ -502,7 +484,7 @@ function matchedEntityFrameworkProvider(
   callNames: string[],
 ): string | undefined {
   for (const name of callNames) {
-    const provider = EF_PROVIDER_BY_CALL[name];
+    const provider = detectorSignals().value(name, "ef_provider_call");
     if (!provider) continue;
     if (callNameRegex([name]).test(content)) return provider;
   }
@@ -535,9 +517,8 @@ function serviceStackVerb(
   if (fromAttribute && /^[A-Z]+$/.test(fromAttribute)) return fromAttribute;
   for (const base of baseTypes ?? []) {
     const name = base.split("<")[0]?.trim();
-    if (name && SERVICESTACK_VERB_BY_INTERFACE[name]) {
-      return SERVICESTACK_VERB_BY_INTERFACE[name];
-    }
+    const verb = name ? detectorSignals().value(name, "servicestack_verb_interface") : undefined;
+    if (verb) return verb;
   }
   return "GET";
 }

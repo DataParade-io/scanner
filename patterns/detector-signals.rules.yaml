@@ -258,3 +258,247 @@ rules:
       negative:
         - { code: 'README.md' }
         - { code: 'src/client.json' }
+
+  - id: detector-signals/ef-provider-sqlite
+    languages: [any]
+    match:
+      words: ["UseSqlite"]
+    outcome: { signal: ef_provider_call, value: "sqlite" }
+    reason: "The Entity Framework Core provider call UseSqlite configures a sqlite database."
+    fixtures:
+      positive:
+        - code: "UseSqlite"
+          outcome: { signal: ef_provider_call, value: "sqlite" }
+      negative:
+        - code: "UseSqlitex"
+        - code: "zzz-not-listed"
+
+  - id: detector-signals/ef-provider-postgres
+    languages: [any]
+    match:
+      words: ["UseNpgsql"]
+    outcome: { signal: ef_provider_call, value: "postgres" }
+    reason: "The Entity Framework Core provider call UseNpgsql configures a postgres database."
+    fixtures:
+      positive:
+        - code: "UseNpgsql"
+          outcome: { signal: ef_provider_call, value: "postgres" }
+      negative:
+        - code: "UseNpgsqlx"
+        - code: "zzz-not-listed"
+
+  - id: detector-signals/ef-provider-mssql
+    languages: [any]
+    match:
+      words: ["UseSqlServer"]
+    outcome: { signal: ef_provider_call, value: "mssql" }
+    reason: "The Entity Framework Core provider call UseSqlServer configures a mssql database."
+    fixtures:
+      positive:
+        - code: "UseSqlServer"
+          outcome: { signal: ef_provider_call, value: "mssql" }
+      negative:
+        - code: "UseSqlServerx"
+        - code: "zzz-not-listed"
+
+  - id: detector-signals/ef-provider-mysql
+    languages: [any]
+    match:
+      words: ["UseMySql", "UseMySQL"]
+    outcome: { signal: ef_provider_call, value: "mysql" }
+    reason: "The Entity Framework Core provider call UseMySql configures a mysql database."
+    fixtures:
+      positive:
+        - code: "UseMySql"
+          outcome: { signal: ef_provider_call, value: "mysql" }
+      negative:
+        - code: "UseMySqlx"
+        - code: "zzz-not-listed"
+
+  - id: detector-signals/ef-provider-cosmosdb
+    languages: [any]
+    match:
+      words: ["UseCosmos"]
+    outcome: { signal: ef_provider_call, value: "cosmosdb" }
+    reason: "The Entity Framework Core provider call UseCosmos configures a cosmosdb database."
+    fixtures:
+      positive:
+        - code: "UseCosmos"
+          outcome: { signal: ef_provider_call, value: "cosmosdb" }
+      negative:
+        - code: "UseCosmosx"
+        - code: "zzz-not-listed"
+
+  - id: detector-signals/servicestack-get-interface
+    languages: [any]
+    match:
+      words: ["IGet"]
+    outcome: { signal: servicestack_verb_interface, value: "GET" }
+    reason: "A ServiceStack request DTO that implements IGet answers the GET verb."
+    fixtures:
+      positive:
+        - code: "IGet"
+          outcome: { signal: servicestack_verb_interface, value: "GET" }
+      negative:
+        - code: "IGetx"
+        - code: "zzz-not-listed"
+
+  - id: detector-signals/servicestack-post-interface
+    languages: [any]
+    match:
+      words: ["IPost"]
+    outcome: { signal: servicestack_verb_interface, value: "POST" }
+    reason: "A ServiceStack request DTO that implements IPost answers the POST verb."
+    fixtures:
+      positive:
+        - code: "IPost"
+          outcome: { signal: servicestack_verb_interface, value: "POST" }
+      negative:
+        - code: "IPostx"
+        - code: "zzz-not-listed"
+
+  - id: detector-signals/servicestack-put-interface
+    languages: [any]
+    match:
+      words: ["IPut"]
+    outcome: { signal: servicestack_verb_interface, value: "PUT" }
+    reason: "A ServiceStack request DTO that implements IPut answers the PUT verb."
+    fixtures:
+      positive:
+        - code: "IPut"
+          outcome: { signal: servicestack_verb_interface, value: "PUT" }
+      negative:
+        - code: "IPutx"
+        - code: "zzz-not-listed"
+
+  - id: detector-signals/servicestack-delete-interface
+    languages: [any]
+    match:
+      words: ["IDelete"]
+    outcome: { signal: servicestack_verb_interface, value: "DELETE" }
+    reason: "A ServiceStack request DTO that implements IDelete answers the DELETE verb."
+    fixtures:
+      positive:
+        - code: "IDelete"
+          outcome: { signal: servicestack_verb_interface, value: "DELETE" }
+      negative:
+        - code: "IDeletex"
+        - code: "zzz-not-listed"
+
+  - id: detector-signals/servicestack-patch-interface
+    languages: [any]
+    match:
+      words: ["IPatch"]
+    outcome: { signal: servicestack_verb_interface, value: "PATCH" }
+    reason: "A ServiceStack request DTO that implements IPatch answers the PATCH verb."
+    fixtures:
+      positive:
+        - code: "IPatch"
+          outcome: { signal: servicestack_verb_interface, value: "PATCH" }
+      negative:
+        - code: "IPatchx"
+        - code: "zzz-not-listed"
+
+  - id: detector-signals/servicestack-head-interface
+    languages: [any]
+    match:
+      words: ["IHead"]
+    outcome: { signal: servicestack_verb_interface, value: "HEAD" }
+    reason: "A ServiceStack request DTO that implements IHead answers the HEAD verb."
+    fixtures:
+      positive:
+        - code: "IHead"
+          outcome: { signal: servicestack_verb_interface, value: "HEAD" }
+      negative:
+        - code: "IHeadx"
+        - code: "zzz-not-listed"
+
+  - id: detector-signals/servicestack-options-interface
+    languages: [any]
+    match:
+      words: ["IOptions"]
+    outcome: { signal: servicestack_verb_interface, value: "OPTIONS" }
+    reason: "A ServiceStack request DTO that implements IOptions answers the OPTIONS verb."
+    fixtures:
+      positive:
+        - code: "IOptions"
+          outcome: { signal: servicestack_verb_interface, value: "OPTIONS" }
+      negative:
+        - code: "IOptionsx"
+        - code: "zzz-not-listed"
+
+  - id: detector-signals/org-name-suffix
+    languages: [any]
+    match:
+      words: ["labs", "inc", "app", "ai", "hq", "io"]
+    outcome: { signal: org_name_suffix }
+    reason: "A word that companies add to a name (Acme Labs, Acme AI); the name without it is the comparable organization name."
+    fixtures:
+      positive:
+        - code: "labs"
+          outcome: { signal: org_name_suffix }
+      negative:
+        - code: "labsx"
+        - code: "zzz-not-listed"
+
+  - id: detector-signals/python-string-method
+    languages: [any]
+    match:
+      words: ["rstrip", "strip", "lstrip", "lower", "format", "removesuffix", "removeprefix", "encode"]
+    outcome: { signal: python_string_method }
+    reason: "A string method that returns a string, so a call of it on a URL keeps the URL."
+    fixtures:
+      positive:
+        - code: "rstrip"
+          outcome: { signal: python_string_method }
+      negative:
+        - code: "rstripx"
+        - code: "zzz-not-listed"
+
+  - id: detector-signals/litellm-call
+    languages: [any]
+    match:
+      words: ["completion", "acompletion", "text_completion", "atext_completion", "embedding", "aembedding", "responses", "aresponses"]
+    outcome: { signal: litellm_call }
+    reason: "A LiteLLM function that sends a request to a model provider."
+    fixtures:
+      positive:
+        - code: "completion"
+          outcome: { signal: litellm_call }
+      negative:
+        - code: "completionx"
+        - code: "zzz-not-listed"
+
+  - id: detector-signals/route-handler-path-marker
+    languages: [any]
+    match:
+      any: ['/app/api/', '/routers/', '/routes/', '/controller', '/controllers/', '/views/', '/endpoints/']
+      scope: span
+    outcome: { signal: route_handler_path_marker }
+    reason: A directory that frameworks use for route handlers (Next.js app/api, routers, controllers, views) holds handler code.
+    fixtures:
+      positive:
+        - code: 'src/app/api/users/route.ts'
+          outcome: { signal: route_handler_path_marker }
+        - code: 'src/controllers/user.ts'
+          outcome: { signal: route_handler_path_marker }
+      negative:
+        - code: 'src/models/user.ts'
+        - code: 'src/app/pages/home.ts'
+
+  - id: detector-signals/route-handler-file-suffix
+    languages: [any]
+    match:
+      any: ['/route\.(?:ts|js|py)$', '/server\.(?:ts|js|py)$', '/(?:router|routes|views|main|app)\.py$']
+      scope: span
+    outcome: { signal: route_handler_file_suffix }
+    reason: A file that frameworks conventionally use for route handlers (route.ts, server.js, router.py, views.py, main.py).
+    fixtures:
+      positive:
+        - code: 'src/app/users/route.ts'
+          outcome: { signal: route_handler_file_suffix }
+        - code: 'api/views.py'
+          outcome: { signal: route_handler_file_suffix }
+      negative:
+        - code: 'src/app/users/route.tsx'
+        - code: 'api/models.py'
