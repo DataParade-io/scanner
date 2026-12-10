@@ -81,6 +81,18 @@ describe("context guards", () => {
         '{ code: "tls = true\\na = 1\\nb = 2\\nsend(x)" }',
       ) +
       rule(
+        "not-near",
+        "    match: { any: ['\\buse\\('] }\n    requires: { not_near: { any: ['\\bif\\b'], lines_before: 2, lines_after: 0, exclude_self: true } }\n    outcome: { control: not-near, effect: mitigates }",
+        '{ code: "if (a) {\\n  x()\\n}\\nuse(b)", line: 4, outcome: { control: not-near } }, { code: "if (a) use(b)", line: 1, outcome: { control: not-near } }',
+        '{ code: "if (a) {\\n  use(b)\\n}" }',
+      ) +
+      rule(
+        "near-other",
+        "    match: { any: ['\\bpair\\b'] }\n    requires: { near: { any: ['\\bpair\\b'], lines: 1, exclude_self: true } }\n    outcome: { control: near-other, effect: mitigates }",
+        '{ code: "pair\\npair", outcome: { control: near-other } }',
+        '{ code: "pair\\nx\\nx" }',
+      ) +
+      rule(
         "inside",
         "    match: { any: ['\\bhas_many\\b'] }\n    requires: { inside: { start: '^class\\s+\\w+\\s*<\\s*ApplicationRecord', end: '^end\\b', max_lines: 10 } }\n    outcome: { control: inside, effect: mitigates }",
         '{ code: "class Post < ApplicationRecord\\n  has_many :tags\\nend", line: 2, outcome: { control: inside } }',
@@ -104,6 +116,18 @@ describe("context guards", () => {
     expect(run("near", "tls = true\nx = 1\nsend(x)")).toEqual([3]);
     expect(run("near", "send(x)\ny = 1\ntls = on")).toEqual([1]);
     expect(run("near", "tls = true\na = 1\nb = 2\nsend(x)")).toEqual([]);
+  });
+
+  it("not_near drops the match when a regex matches in the window; exclude_self leaves the match line out", () => {
+    expect(run("not-near", "if (a) {\n  x()\n}\nuse(b)")).toEqual([4]);
+    expect(run("not-near", "if (a) {\n  use(b)\n}")).toEqual([]);
+    // The match line itself is not read, so an `if` on the same line does not drop it.
+    expect(run("not-near", "if (a) use(b)")).toEqual([1]);
+  });
+
+  it("near with exclude_self needs another line", () => {
+    expect(run("near-other", "pair\npair")).toEqual([1, 2]);
+    expect(run("near-other", "pair\nx\nx")).toEqual([]);
   });
 
   it("inside needs the match to sit in an open span", () => {
