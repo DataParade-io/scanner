@@ -1,8 +1,6 @@
 import type { AnalyzedFile } from "./engine/analyzed-file";
 import { entityName } from "../pii-signals/occurrence-group";
-
-const CONTAINER_OWNER =
-  /(Options|Answers?|Params|Parameters|Args|Arguments|Body|Input|Payload|Props|Config|Request|Response|Data|Dto|DTO)$/;
+import { nameHas } from "./column-rules";
 
 export interface OccurrenceFieldKey {
   /** `entity.field`, e.g. `order.user_email` or `member.email`. */
@@ -35,7 +33,7 @@ export function occurrenceFieldKeys(
   const add = (owner: string | undefined, field: string, definition: boolean) => {
     // A field of an options, answers, params or payload type describes an input shape, not
     // an entity: `interface CmdOptions { email?: string }`, `interface Answers {...}`.
-    if (owner && CONTAINER_OWNER.test(owner)) return;
+    if (owner && nameHas(owner, "input_shape_owner")) return;
     const entity = owner ? entityName(owner) : undefined;
     if (!entity) return;
     const key = `${entity}.${field}`;

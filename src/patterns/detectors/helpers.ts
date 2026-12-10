@@ -1,4 +1,5 @@
 import type { FileInfo, SourceLocation } from "../../core/types/file";
+import { literalsRegex } from "../../rules/call-names";
 import type { ImportLike, PatternContext } from "../engine";
 import type { UnifiedPatternConfig } from "../config";
 
@@ -76,10 +77,7 @@ export function locationsForSubstrings(
 ): SourceLocation[] {
   const usable = needles.filter((needle) => needle.length > 0);
   if (usable.length === 0) return [];
-  const pattern = usable
-    .map((needle) => needle.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"))
-    .join("|");
-  return locationsForContentRegexes(file, content, [new RegExp(pattern)]);
+  return locationsForContentRegexes(file, content, [literalsRegex(usable)]);
 }
 
 /**
@@ -117,7 +115,18 @@ export function findLineMatches(
   content: string,
   regex: RegExp,
 ): { line: number; match: RegExpMatchArray }[] {
-  const results: { line: number; match: RegExpMatchArray }[] = [];
+  return findLinesWhere(content, (lineText) => lineText.match(regex) ?? undefined).map(({ line, value }) => ({
+    line,
+    match: value,
+  }));
+}
+
+/** The first read of each line that is not a comment line; `read` returns undefined for no match. */
+export function findLinesWhere<T>(
+  content: string,
+  read: (lineText: string) => T | undefined,
+): { line: number; value: T }[] {
+  const results: { line: number; value: T }[] = [];
   const lines = content.split(/\r?\n/);
 
   for (let i = 0; i < lines.length; i += 1) {
@@ -130,11 +139,11 @@ export function findLineMatches(
     ) {
       continue;
     }
-    const match = lineText.match(regex);
-    if (match) {
+    const value = read(lineText);
+    if (value !== undefined) {
       results.push({
         line: i + 1,
-        match,
+        value,
       });
     }
   }

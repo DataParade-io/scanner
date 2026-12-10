@@ -41,6 +41,8 @@
   },
   "scripts": {
     "build": "tsc -p tsconfig.json",
+    "rules:catalog": "pnpm run build && node dist/src/rules/catalog-cli.js",
+    "rules:regex-report": "pnpm run build && node dist/src/rules/inline-regex.js",
     "scan": "node dist/src/bin/scan.js",
     "prepare": "npm run build",
     "prepublishOnly": "pnpm run build && pnpm run test",

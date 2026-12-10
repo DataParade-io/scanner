@@ -2,12 +2,14 @@ import type { RawFinding } from "../core/types/detection";
 import { loadClassifierConfig } from "./config";
 import { getActiveOrganizationDomains } from "./organization-domains-scan-scope";
 import { platformOfHost } from "../config/third-party-detection-config";
+import { signalsOf } from "../data-flow/rule-signals";
 
 /**
  * Structural heuristics (not a vendor list): URLs that are obviously templated or
- * env-driven should not be treated as static third-party endpoints.
+ * env-driven should not be treated as static third-party endpoints. The rules are in
+ * patterns/url-signals.rules.yaml.
  */
-const ENV_OR_DYNAMIC_URL = /\$\{|process\.env|import\.meta\.env|\bgetenv\s*\(/i;
+const urlSignals = () => signalsOf("url-signals");
 
 export interface ExternalHttpUrlOptions {
   /** When set (including `[]`), only this list is used; when omitted, active scan scope applies. */
@@ -88,7 +90,7 @@ export function externalApiCallFindingUrl(
       : "";
   const raw = fromProp || fromName;
   if (!raw || !/^https?:\/\//i.test(raw)) return undefined;
-  if (ENV_OR_DYNAMIC_URL.test(raw)) return undefined;
+  if (urlSignals().has(raw, "dynamic_url")) return undefined;
   return raw;
 }
 
@@ -156,8 +158,7 @@ export function shouldIgnoreExternalHttpUrl(
   if (typeof url !== "string") return true;
   const t = url.trim();
   if (!/^https?:\/\//i.test(t)) return true;
-  if (ENV_OR_DYNAMIC_URL.test(t)) return true;
-  if (/^https?:\/\/\.\.\.(\/|$)/i.test(t)) return true;
+  if (urlSignals().has(t, "dynamic_url", "placeholder_url")) return true;
   try {
     const hostnameRaw = new URL(t).hostname;
     if (hostnameRaw == null || !hostnameRaw || hostnameRaw.includes("${")) {

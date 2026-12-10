@@ -1,0 +1,872 @@
+
+schema: rules/v1
+pack: routes
+kind: route
+version: 1
+description: >
+  HTTP and RPC routes by framework, for every language. An entry names a framework and the modules
+  that load it. A rule is a regex that finds a route, a controller or a route file in code.
+
+settings:
+  entries:
+    # typescript
+    - { id: express, language: typescript, pattern_id: express_route, confidence: 0.9, imports: [express] }
+    - { id: nest, language: typescript, pattern_id: express_route, confidence: 0.85, imports: ['@nestjs/common', '@nestjs/core'] }
+    - { id: grpc, language: typescript, pattern_id: express_route, confidence: 0.8, imports: ['@grpc/grpc-js', grpc] }
+    - { id: next_route_handler, language: typescript, pattern_id: express_route, confidence: 0.75 }
+    # python
+    - { id: fastapi, language: python, pattern_id: express_route, confidence: 0.9, imports: [fastapi], decorator_prefixes: [app.get, app.post, app.put, app.delete, app.patch] }
+    - { id: flask, language: python, pattern_id: express_route, confidence: 0.9, imports: [flask], decorator_prefixes: [app.route, bp.route, blueprint.route] }
+    - { id: starlette, language: python, pattern_id: express_route, confidence: 0.85, imports: [starlette], decorator_prefixes: [app.route] }
+    - { id: bottle, language: python, pattern_id: express_route, confidence: 0.85, imports: [bottle], decorator_names: [route, get, post, put, delete] }
+    - { id: django_urls, language: python, pattern_id: express_route, confidence: 0.9, imports: [django.], urls_file_suffix: urls.py }
+    - { id: grpc, language: python, pattern_id: express_route, confidence: 0.8, imports: [grpc] }
+    # ruby
+    - { id: rails, language: ruby, pattern_id: express_route, confidence: 0.9 }
+    # jvm
+    - { id: spring_mvc, language: jvm, pattern_id: express_route, confidence: 0.9, imports: [org.springframework.web.bind.annotation, org.springframework.stereotype], controller_annotations: [RestController, Controller], controller_route_annotations: [RequestMapping], annotation_routes: [{ annotation: GetMapping, method: GET }, { annotation: PostMapping, method: POST }, { annotation: PutMapping, method: PUT }, { annotation: DeleteMapping, method: DELETE }, { annotation: PatchMapping, method: PATCH }, { annotation: RequestMapping, method: ANY }] }
+    - { id: spring_webflux_functional, language: jvm, pattern_id: express_route, confidence: 0.85, imports: [org.springframework.web.reactive.function.server] }
+    - { id: jaxrs, language: jvm, pattern_id: express_route, confidence: 0.9, imports: [jakarta.ws.rs, javax.ws.rs], controller_route_annotations: [Path], path_annotations: [Path], annotation_routes: [{ annotation: GET, method: GET }, { annotation: POST, method: POST }, { annotation: PUT, method: PUT }, { annotation: DELETE, method: DELETE }, { annotation: PATCH, method: PATCH }, { annotation: HEAD, method: HEAD }, { annotation: OPTIONS, method: OPTIONS }] }
+    - { id: micronaut, language: jvm, pattern_id: express_route, confidence: 0.9, imports: [io.micronaut.http.annotation], controller_annotations: [Controller], controller_route_annotations: [Controller], annotation_routes: [{ annotation: Get, method: GET }, { annotation: Post, method: POST }, { annotation: Put, method: PUT }, { annotation: Delete, method: DELETE }, { annotation: Patch, method: PATCH }, { annotation: Head, method: HEAD }, { annotation: Options, method: OPTIONS }] }
+    - { id: ktor, language: jvm, pattern_id: express_route, confidence: 0.9, imports: [io.ktor.server.routing, io.ktor.server.application, io.ktor.routing] }
+    - { id: javalin, language: jvm, pattern_id: express_route, confidence: 0.9, imports: [io.javalin] }
+    - { id: vertx_web, language: jvm, pattern_id: express_route, confidence: 0.85, imports: [io.vertx.ext.web] }
+    - { id: spark_java, language: jvm, pattern_id: express_route, confidence: 0.85, imports: [spark.Spark, spark.Service] }
+    - { id: grpc_jvm, language: jvm, pattern_id: express_route, confidence: 0.8, imports: [io.grpc] }
+    # go
+    - { id: net_http, language: go, pattern_id: express_route, confidence: 0.85, imports: [net/http] }
+    - { id: gorilla_mux, language: go, pattern_id: express_route, confidence: 0.9, imports: [github.com/gorilla/mux] }
+    - { id: chi, language: go, pattern_id: express_route, confidence: 0.9, imports: [github.com/go-chi/chi] }
+    - { id: gin, language: go, pattern_id: express_route, confidence: 0.9, imports: [github.com/gin-gonic/gin] }
+    - { id: echo, language: go, pattern_id: express_route, confidence: 0.9, imports: [github.com/labstack/echo] }
+    - { id: fiber, language: go, pattern_id: express_route, confidence: 0.9, imports: [github.com/gofiber/fiber] }
+    - { id: grpc, language: go, pattern_id: express_route, confidence: 0.8, imports: [google.golang.org/grpc] }
+    # php
+    - { id: laravel, language: php, pattern_id: express_route, confidence: 0.9 }
+    - { id: symfony, language: php, pattern_id: express_route, confidence: 0.85 }
+    - { id: slim, language: php, pattern_id: express_route, confidence: 0.9, imports: ['Slim\App', 'Slim\Routing'], packages: [slim/slim] }
+    - { id: magento, language: php, pattern_id: express_route, confidence: 0.85 }
+    # csharp
+    - { id: aspnet_core_mvc, language: csharp, pattern_id: express_route, confidence: 0.9, imports: [Microsoft.AspNetCore.Mvc], controller_annotations: [ApiController], controller_route_annotations: [Route], controller_base_types: [ControllerBase, Controller], annotation_routes: [{ annotation: HttpGet, method: GET }, { annotation: HttpPost, method: POST }, { annotation: HttpPut, method: PUT }, { annotation: HttpDelete, method: DELETE }, { annotation: HttpPatch, method: PATCH }, { annotation: HttpHead, method: HEAD }, { annotation: HttpOptions, method: OPTIONS }, { annotation: Route }] }
+    - { id: aspnet_core_minimal_api, language: csharp, pattern_id: express_route, confidence: 0.9 }
+    - { id: servicestack, language: csharp, pattern_id: express_route, confidence: 0.85, imports: [ServiceStack] }
+    - { id: aspnet_core_grpc, language: csharp, pattern_id: express_route, confidence: 0.8, imports: [Grpc.Core, Grpc.AspNetCore] }
+    # cpp
+    - { id: crow, language: cpp, pattern_id: express_route, confidence: 0.9, imports: [crow.h, crow_all.h, crow/app.h] }
+    - { id: cpp_httplib, language: cpp, pattern_id: express_route, confidence: 0.9, imports: [httplib.h] }
+    - { id: drogon, language: cpp, pattern_id: express_route, confidence: 0.9, imports: [drogon/drogon.h, drogon/HttpController.h, drogon/HttpSimpleController.h] }
+    - { id: pistache, language: cpp, pattern_id: express_route, confidence: 0.9, imports: [pistache/router.h, pistache/endpoint.h] }
+    - { id: oatpp, language: cpp, pattern_id: express_route, confidence: 0.9, imports: [oatpp/core/macro/codegen.hpp, oatpp/web/server/api/ApiController.hpp, oatpp/codegen/ApiController_define.hpp] }
+
+fragments:
+  bare_verb_call: '(?:^|[^.\w])(get|post|put|delete|patch|head|options)\s*\(\s*"([^"]+)"'
+  receiver_verb_call: '\b\w+\.(get|post|put|delete|patch|head|options)\s*\(\s*"([^"]+)"'
+
+rules:
+  - id: routes/typescript-express-call
+    languages: [typescript]
+    match:
+      any:
+        - '\b(app|router)\.(get|post|put|delete|patch|options|head)\(\s*["''`]([^"''`]+)["''`]'
+    outcome: { entry: express, role: call }
+    reason: 'A call to app or router with an HTTP method name and a literal path is an Express route.'
+    fixtures:
+      positive:
+        - code: |
+            app.get("/health", (req, res) => res.send("ok"));
+          outcome: { entry: express, role: call }
+        - code: |
+            const router = express.Router();
+            router.post("/orders", requireUser, createOrder);
+          outcome: { entry: express, role: call }
+      negative:
+        - code: |
+            const cache = new Map();
+            const hit = cache.get("orders");
+        - code: |
+            app.use(express.json());
+        - code: |
+            router.get(buildPath("users"), listUsers);
+
+  - id: routes/typescript-nest-controller-decorator
+    languages: [typescript]
+    match:
+      any:
+        - '@Controller\(\s*(?:["''`]([^"''`]*)["''`])?\s*\)'
+    outcome: { entry: nest, role: controller_decorator }
+    reason: 'A @Controller decorator with a literal prefix (or none) starts a NestJS controller.'
+    fixtures:
+      positive:
+        - code: |
+            @Controller('orders')
+            export class OrdersController {}
+          outcome: { entry: nest, role: controller_decorator }
+        - code: |
+            @Controller()
+            export class AppController {}
+          outcome: { entry: nest, role: controller_decorator }
+      negative:
+        - code: |
+            @Injectable()
+            export class OrdersService {}
+        - code: |
+            @Controller(ORDERS_PATH)
+            export class OrdersController {}
+
+  - id: routes/typescript-nest-route-decorator
+    languages: [typescript]
+    match:
+      any:
+        - '@(Get|Post|Put|Delete|Patch|Options|Head)\(\s*(?:["''`]([^"''`]*)["''`])?\s*\)'
+    outcome: { entry: nest, role: route_decorator }
+    reason: 'An @Get, @Post or similar decorator marks a NestJS route handler.'
+    fixtures:
+      positive:
+        - code: |
+            @Get(':id')
+            findOne(@Param('id') id: string) {}
+          outcome: { entry: nest, role: route_decorator }
+        - code: |
+            @Post()
+            create(@Body() dto: CreateOrderDto) {}
+          outcome: { entry: nest, role: route_decorator }
+      negative:
+        - code: |
+            findOne(@Param('id') id: string) {}
+        - code: |
+            @UseGuards(AuthGuard)
+            remove() {}
+
+  - id: routes/typescript-grpc-route-pattern
+    languages: [typescript]
+    match:
+      any:
+        - '\.addService\b'
+        - '\.bindAsync\b'
+    outcome: { entry: grpc, role: route_pattern, default_method: RPC }
+    reason: 'server.addService or server.bindAsync registers a gRPC service on a Node server.'
+    fixtures:
+      positive:
+        - code: |
+            server.addService(OrderService.service, handlers);
+          outcome: { entry: grpc, role: route_pattern }
+        - code: |
+            server.bindAsync('0.0.0.0:50051', creds, () => server.start());
+          outcome: { entry: grpc, role: route_pattern }
+      negative:
+        - code: |
+            server.listen(3000);
+        - code: |
+            container.addServices(extra);
+
+  - id: routes/typescript-next-route-handler-export
+    languages: [typescript]
+    match:
+      any:
+        - '\b(export\s+(async\s+)?function\s+|export\s+default\s+async\s+function\s+|export\s+const\s+\w+\s*=\s*async\s*)\w*\s*\('
+    outcome: { entry: next_route_handler, role: handler_export }
+    reason: 'An exported (async) function or async arrow constant is a Next.js route handler when it sits in a route file.'
+    fixtures:
+      positive:
+        - code: |
+            export async function GET(request: Request) {
+          outcome: { entry: next_route_handler, role: handler_export }
+        - code: |
+            export default async function handler(req, res) {
+          outcome: { entry: next_route_handler, role: handler_export }
+      negative:
+        - code: |
+            async function loadUser(id: string) {
+        - code: |
+            export const config = { runtime: "edge" };
+
+  - id: routes/python-django-urls-path-pattern
+    languages: [python]
+    match:
+      any:
+        - '(path|re_path|url)\(\s*[''\"]([^''\"]+)[''\"]'
+    outcome: { entry: django_urls, role: path_pattern }
+    reason: 'path(), re_path() or url() with a literal route string declares a Django URL.'
+    fixtures:
+      positive:
+        - code: |
+            path("users/<int:pk>/", views.user_detail, name="user-detail"),
+          outcome: { entry: django_urls, role: path_pattern }
+        - code: |
+            re_path('^archive/$', views.archive),
+          outcome: { entry: django_urls, role: path_pattern }
+      negative:
+        - code: |
+            from django.urls import path
+        - code: |
+            urlpatterns = [path(prefix, include(sub_urls))]
+
+  - id: routes/python-grpc-path-pattern
+    languages: [python]
+    match:
+      any:
+        - '\.add_(?:insecure_)?port\s*\(\s*[''\"]([^''\"]+)[''\"]'
+    outcome: { entry: grpc, role: path_pattern }
+    reason: 'server.add_insecure_port or add_port with a literal address starts a gRPC server.'
+    fixtures:
+      positive:
+        - code: |
+            server.add_insecure_port("[::]:50051")
+          outcome: { entry: grpc, role: path_pattern }
+        - code: |
+            server.add_port('0.0.0.0:50051')
+          outcome: { entry: grpc, role: path_pattern }
+      negative:
+        - code: |
+            server.start()
+        - code: |
+            server.add_insecure_port(address)
+
+  - id: routes/ruby-rails-file-path
+    languages: [ruby]
+    match:
+      any:
+        - '(?:^|/)config/routes\.rb$'
+    outcome: { entry: rails, role: file_path }
+    reason: 'config/routes.rb is the Rails route file.'
+    fixtures:
+      positive:
+        - code: |
+            config/routes.rb
+          outcome: { entry: rails, role: file_path }
+        - code: |
+            engines/blog/config/routes.rb
+          outcome: { entry: rails, role: file_path }
+      negative:
+        - code: |
+            config/routes.yml
+        - code: |
+            lib/routes.rb
+
+  - id: routes/ruby-rails-route-verb
+    languages: [ruby]
+    match:
+      any:
+        - '\b(get|post|put|patch|delete|options|match)\s+["'']([^"'']+)["'']'
+    outcome: { entry: rails, role: route_pattern, route_kind: verb, method_group: 1, path_group: 2 }
+    reason: 'A get, post, put, patch, delete, options or match line with a literal path declares one route.'
+    fixtures:
+      positive:
+        - code: |
+            get "/health", to: "health#show"
+          outcome: { entry: rails, role: route_pattern }
+        - code: |
+            post '/webhooks', to: 'webhooks#create'
+          outcome: { entry: rails, role: route_pattern }
+      negative:
+        - code: |
+            get :show
+        - code: |
+            target = get_target("x")
+
+  - id: routes/ruby-rails-route-resources
+    languages: [ruby]
+    match:
+      any:
+        - '\bresources\s+:([A-Za-z_]\w*)'
+        - '\bresources\s+["'']([^"'']+)["'']'
+    outcome: { entry: rails, role: route_pattern, route_kind: resources, path_group: 1 }
+    reason: 'resources declares the REST routes of a controller.'
+    fixtures:
+      positive:
+        - code: |
+            resources :orders, only: [:index, :show]
+          outcome: { entry: rails, role: route_pattern }
+        - code: |
+            resources 'admin/users'
+          outcome: { entry: rails, role: route_pattern }
+      negative:
+        - code: |
+            resource :session
+
+  - id: routes/ruby-rails-route-resource
+    languages: [ruby]
+    match:
+      any:
+        - '\bresource\s+:([A-Za-z_]\w*)'
+        - '\bresource\s+["'']([^"'']+)["'']'
+    outcome: { entry: rails, role: route_pattern, route_kind: resource, path_group: 1 }
+    reason: 'resource declares the routes of a singular controller.'
+    fixtures:
+      positive:
+        - code: |
+            resource :profile
+          outcome: { entry: rails, role: route_pattern }
+        - code: |
+            resource 'account'
+          outcome: { entry: rails, role: route_pattern }
+      negative:
+        - code: |
+            resources :orders
+
+  - id: routes/ruby-rails-route-namespace
+    languages: [ruby]
+    match:
+      any:
+        - '\bnamespace\s+:([A-Za-z_]\w*)'
+        - '\bnamespace\s+["'']([^"'']+)["'']'
+    outcome: { entry: rails, role: route_pattern, route_kind: namespace, path_group: 1 }
+    reason: 'namespace prefixes the routes inside it.'
+    fixtures:
+      positive:
+        - code: |
+            namespace :api do
+          outcome: { entry: rails, role: route_pattern }
+        - code: |
+            namespace "admin" do
+          outcome: { entry: rails, role: route_pattern }
+      negative:
+        - code: |
+            namespaced_route = true
+
+  - id: routes/ruby-rails-route-scope
+    languages: [ruby]
+    match:
+      any:
+        - '\bscope(?:\s+path:)?\s*["'']([^"'']+)["'']'
+    outcome: { entry: rails, role: route_pattern, route_kind: scope, path_group: 1 }
+    reason: 'scope with a literal path prefixes the routes inside it.'
+    fixtures:
+      positive:
+        - code: |
+            scope "/v1" do
+          outcome: { entry: rails, role: route_pattern }
+        - code: |
+            scope path: "/v2" do
+          outcome: { entry: rails, role: route_pattern }
+      negative:
+        - code: |
+            scope :published, -> { where(published: true) }
+
+  - id: routes/ruby-rails-route-member
+    languages: [ruby]
+    match:
+      any:
+        - '^\s*member\s+do\b'
+    outcome: { entry: rails, role: route_pattern, route_kind: member }
+    reason: 'A member block adds routes to one record of a resource.'
+    fixtures:
+      positive:
+        - code: |
+            resources :orders do
+              member do
+                post :cancel
+              end
+            end
+          outcome: { entry: rails, role: route_pattern }
+      negative:
+        - code: |
+            member = User.new
+
+  - id: routes/ruby-rails-route-collection
+    languages: [ruby]
+    match:
+      any:
+        - '^\s*collection\s+do\b'
+    outcome: { entry: rails, role: route_pattern, route_kind: collection }
+    reason: 'A collection block adds routes to the whole resource.'
+    fixtures:
+      positive:
+        - code: |
+            resources :orders do
+              collection do
+                get :search
+              end
+            end
+          outcome: { entry: rails, role: route_pattern }
+      negative:
+        - code: |
+            collection = items
+
+  - id: routes/ruby-rails-route-mount
+    languages: [ruby]
+    match:
+      any:
+        - '\bmount\s+.+?=>\s*["'']([^"'']+)["'']'
+    outcome: { entry: rails, role: route_pattern, route_kind: mount, path_group: 1 }
+    reason: 'mount with a path mounts a Rack app at that path.'
+    fixtures:
+      positive:
+        - code: |
+            mount Sidekiq::Web => "/sidekiq"
+          outcome: { entry: rails, role: route_pattern }
+      negative:
+        - code: |
+            mount Sidekiq::Web, at: "/sidekiq"
+
+  - id: routes/jvm-spring-webflux-functional-route-pattern
+    languages: [jvm]
+    match:
+      any:
+        - '\.(GET|POST|PUT|DELETE|PATCH|HEAD|OPTIONS)\s*\(\s*"([^"]+)"'
+    outcome: { entry: spring_webflux_functional, role: route_pattern, method_group: 1, path_group: 2 }
+    reason: 'A .GET, .POST or similar call with a literal path on a RouterFunction declares a route.'
+    fixtures:
+      positive:
+        - code: |
+            return RouterFunctions.route().GET("/orders", handler::list).build();
+          outcome: { entry: spring_webflux_functional, role: route_pattern }
+      negative:
+        - code: |
+            HttpMethod method = HttpMethod.GET;
+
+  - id: routes/jvm-ktor-route-verb
+    languages: [jvm]
+    match:
+      any:
+        - '{bare_verb_call}'
+    outcome: { entry: ktor, role: route_pattern, method_group: 1, path_group: 2 }
+    reason: 'A get, post or similar call with a literal path inside a Ktor routing block declares a route.'
+    fixtures:
+      positive:
+        - code: |
+            get("/orders") {
+                call.respond(orders)
+            }
+          outcome: { entry: ktor, role: route_pattern }
+      negative:
+        - code: |
+            val order = orders.get("id")
+
+  - id: routes/jvm-ktor-route-prefix
+    languages: [jvm]
+    match:
+      any:
+        - '(?:^|[^.\w])route\s*\(\s*"([^"]+)"'
+    outcome: { entry: ktor, role: route_pattern, path_group: 1 }
+    reason: 'A route call with a literal path groups routes under a prefix in Ktor.'
+    fixtures:
+      positive:
+        - code: |
+            route("/api/v1") {
+                get("/health") { call.respondText("ok") }
+            }
+          outcome: { entry: ktor, role: route_pattern }
+      negative:
+        - code: |
+            val handler = router.route("/x")
+
+  - id: routes/jvm-javalin-route-verb
+    languages: [jvm]
+    match:
+      any:
+        - '{receiver_verb_call}'
+    outcome: { entry: javalin, role: route_pattern, method_group: 1, path_group: 2 }
+    reason: 'app.get, app.post and the like with a literal path declare a Javalin route.'
+    fixtures:
+      positive:
+        - code: |
+            app.get("/orders", ctx -> ctx.json(orders));
+          outcome: { entry: javalin, role: route_pattern }
+      negative:
+        - code: |
+            Order o = orders.get(id);
+
+  - id: routes/jvm-vertx-web-route-verb
+    languages: [jvm]
+    match:
+      any:
+        - '{receiver_verb_call}'
+    outcome: { entry: vertx_web, role: route_pattern, method_group: 1, path_group: 2 }
+    reason: 'router.get, router.post and the like with a literal path declare a Vert.x route.'
+    fixtures:
+      positive:
+        - code: |
+            router.get("/orders").handler(this::list);
+          outcome: { entry: vertx_web, role: route_pattern }
+      negative:
+        - code: |
+            Order o = orders.get(id);
+
+  - id: routes/jvm-vertx-web-route-any
+    languages: [jvm]
+    match:
+      any:
+        - '\brouter\.route\s*\(\s*"([^"]+)"'
+    outcome: { entry: vertx_web, role: route_pattern, path_group: 1 }
+    reason: 'router.route with a literal path declares a Vert.x route for any method.'
+    fixtures:
+      positive:
+        - code: |
+            router.route("/static/*").handler(StaticHandler.create());
+          outcome: { entry: vertx_web, role: route_pattern }
+      negative:
+        - code: |
+            router.route().handler(BodyHandler.create());
+
+  - id: routes/jvm-spark-java-route-verb
+    languages: [jvm]
+    match:
+      any:
+        - '{bare_verb_call}'
+    outcome: { entry: spark_java, role: route_pattern, method_group: 1, path_group: 2 }
+    reason: 'A bare get, post or similar call with a literal path declares a Spark route.'
+    fixtures:
+      positive:
+        - code: |
+            get("/hello", (req, res) -> "Hello");
+          outcome: { entry: spark_java, role: route_pattern }
+      negative:
+        - code: |
+            String v = cache.get("hello");
+
+  - id: routes/jvm-grpc-jvm-route-service
+    languages: [jvm]
+    match:
+      any:
+        - '\baddService\s*\(\s*new\s+([A-Za-z_]\w*)'
+        - '\bextends\s+([A-Za-z_]\w*)ImplBase\b'
+    outcome: { entry: grpc_jvm, role: route_pattern, path_group: 1, default_method: RPC }
+    reason: 'addService(new <Service>) or a class that extends <Service>ImplBase registers a gRPC service.'
+    fixtures:
+      positive:
+        - code: |
+            Server server = ServerBuilder.forPort(50051).addService(new OrderServiceImpl()).build();
+          outcome: { entry: grpc_jvm, role: route_pattern }
+        - code: |
+            public class GreeterService extends GreeterImplBase {
+          outcome: { entry: grpc_jvm, role: route_pattern }
+      negative:
+        - code: |
+            Server server = ServerBuilder.forPort(50051).addService(service).build();
+
+  - id: routes/go-net-http-route-method-path
+    languages: [go]
+    match:
+      any:
+        - '\bHandle(?:Func)?\s*\(\s*"(GET|POST|PUT|DELETE|PATCH|HEAD|OPTIONS)\s+([^"]+)"'
+    outcome: { entry: net_http, role: route_pattern, method_group: 1, path_group: 2 }
+    reason: 'Handle or HandleFunc with a "METHOD /path" pattern declares a method-specific route (Go 1.22 mux).'
+    fixtures:
+      positive:
+        - code: |
+            mux.HandleFunc("GET /orders/{id}", getOrder)
+          outcome: { entry: net_http, role: route_pattern }
+      negative:
+        - code: |
+            mux.HandleFunc("/orders", list)
+
+  - id: routes/go-net-http-route-path
+    languages: [go]
+    match:
+      any:
+        - '\bHandle(?:Func)?\s*\(\s*"(?!(?:GET|POST|PUT|DELETE|PATCH|HEAD|OPTIONS)\s)([^"]+)"(?:(?!\.Methods\().)*$'
+    outcome: { entry: net_http, role: route_pattern, path_group: 1 }
+    reason: 'Handle or HandleFunc with a plain path declares a route for any method.'
+    fixtures:
+      positive:
+        - code: |
+            http.HandleFunc("/healthz", health)
+          outcome: { entry: net_http, role: route_pattern }
+      negative:
+        - code: |
+            mux.HandleFunc("GET /orders", list)
+        - code: |
+            r.HandleFunc("/orders", list).Methods("GET")
+
+  - id: routes/go-gorilla-mux-route-methods
+    languages: [go]
+    match:
+      any:
+        - '\bHandleFunc\s*\(\s*"([^"]+)"[^)]*\)\s*\.Methods\(\s*"([A-Z]+)"'
+    outcome: { entry: gorilla_mux, role: route_pattern, method_group: 2, path_group: 1 }
+    reason: 'HandleFunc with a path followed by .Methods("VERB") declares a gorilla/mux route.'
+    fixtures:
+      positive:
+        - code: |
+            r.HandleFunc("/orders", list).Methods("GET")
+          outcome: { entry: gorilla_mux, role: route_pattern }
+      negative:
+        - code: |
+            r.HandleFunc("/orders", list)
+
+  - id: routes/go-chi-route-verb
+    languages: [go]
+    match:
+      any:
+        - '\b[A-Za-z_]\w*\.(Get|Post|Put|Delete|Patch|Head|Options)\s*\(\s*"([^"]+)"'
+    outcome: { entry: chi, role: route_pattern, method_group: 1, path_group: 2 }
+    reason: 'router.Get, router.Post and the like with a literal path declare a chi route.'
+    fixtures:
+      positive:
+        - code: |
+            r.Get("/orders", listOrders)
+          outcome: { entry: chi, role: route_pattern }
+      negative:
+        - code: |
+            v := cfg.Get(key)
+
+  - id: routes/go-gin-route-verb
+    languages: [go]
+    match:
+      any:
+        - '\b[A-Za-z_]\w*\.(GET|POST|PUT|DELETE|PATCH|HEAD|OPTIONS|Any)\s*\(\s*"([^"]+)"'
+    outcome: { entry: gin, role: route_pattern, method_group: 1, path_group: 2 }
+    reason: 'router.GET, router.POST and the like with a literal path declare a Gin route.'
+    fixtures:
+      positive:
+        - code: |
+            router.GET("/orders", list)
+          outcome: { entry: gin, role: route_pattern }
+      negative:
+        - code: |
+            router.Use(gin.Logger())
+
+  - id: routes/go-echo-route-verb
+    languages: [go]
+    match:
+      any:
+        - '\b[A-Za-z_]\w*\.(GET|POST|PUT|DELETE|PATCH|HEAD|OPTIONS)\s*\(\s*"([^"]+)"'
+    outcome: { entry: echo, role: route_pattern, method_group: 1, path_group: 2 }
+    reason: 'e.GET, e.POST and the like with a literal path declare an Echo route.'
+    fixtures:
+      positive:
+        - code: |
+            e.POST("/orders", create)
+          outcome: { entry: echo, role: route_pattern }
+      negative:
+        - code: |
+            e.Use(middleware.Logger())
+
+  - id: routes/go-fiber-route-verb
+    languages: [go]
+    match:
+      any:
+        - '\b[A-Za-z_]\w*\.(Get|Post|Put|Delete|Patch|Head|Options|All)\s*\(\s*"([^"]+)"'
+    outcome: { entry: fiber, role: route_pattern, method_group: 1, path_group: 2 }
+    reason: 'app.Get, app.Post and the like with a literal path declare a Fiber route.'
+    fixtures:
+      positive:
+        - code: |
+            app.Get("/orders", list)
+          outcome: { entry: fiber, role: route_pattern }
+      negative:
+        - code: |
+            app.Listen(":3000")
+
+  - id: routes/go-grpc-route-register
+    languages: [go]
+    match:
+      any:
+        - '\bRegister([A-Za-z_]\w*)Server\s*\('
+    outcome: { entry: grpc, role: route_pattern, path_group: 1, default_method: RPC }
+    reason: 'A Register<Service>Server call registers a gRPC service.'
+    fixtures:
+      positive:
+        - code: |
+            pb.RegisterOrderServiceServer(s, &server{})
+          outcome: { entry: grpc, role: route_pattern }
+      negative:
+        - code: |
+            s := grpc.NewServer()
+
+  - id: routes/php-laravel-route-verb
+    languages: [php]
+    match:
+      any:
+        - '\bRoute::(get|post|put|patch|delete|options|any|match)\s*\(\s*["'']([^"'']+)["'']'
+    outcome: { entry: laravel, role: route_pattern, method_group: 1, path_group: 2 }
+    reason: 'Route::get, Route::post and the like with a literal path declare a Laravel route.'
+    fixtures:
+      positive:
+        - code: |
+            Route::get('/orders', [OrderController::class, 'index']);
+          outcome: { entry: laravel, role: route_pattern }
+      negative:
+        - code: |
+            $name = Route::currentRouteName();
+
+  - id: routes/php-symfony-route-attribute
+    languages: [php]
+    match:
+      any:
+        - '#\[Route\s*\(\s*["'']([^"'']+)["'']'
+        - '@Route\s*\(\s*["'']([^"'']+)["'']'
+    outcome: { entry: symfony, role: route_pattern, path_group: 1 }
+    reason: 'A #[Route] attribute or @Route annotation with a literal path declares a Symfony route.'
+    fixtures:
+      positive:
+        - code: |
+            #[Route('/orders', name: 'order_list')]
+          outcome: { entry: symfony, role: route_pattern }
+        - code: |
+            @Route("/orders/{id}")
+          outcome: { entry: symfony, role: route_pattern }
+      negative:
+        - code: |
+            #[IsGranted('ROLE_USER')]
+
+  - id: routes/php-slim-route-verb
+    languages: [php]
+    match:
+      any:
+        - '(?:^|[^A-Za-z0-9_])\$[A-Za-z_]\w*->(get|post|put|patch|delete|options|any|map)\s*\(\s*["'']([^"'']+)["'']'
+    outcome: { entry: slim, role: route_pattern, method_group: 1, path_group: 2 }
+    reason: '$app->get, $app->post and the like with a literal path declare a Slim route.'
+    fixtures:
+      positive:
+        - code: |
+            $app->get('/orders', OrderAction::class);
+          outcome: { entry: slim, role: route_pattern }
+      negative:
+        - code: |
+            $value = $bag->get($key);
+        - code: |
+            $app->run();
+
+  - id: routes/php-magento-route-action
+    languages: [php]
+    match:
+      any:
+        - 'class\s+(\w+)\s+extends\s+[^{]+implements\s+[^{]*Http(?:Get|Post|Put|Delete|Patch)ActionInterface'
+    outcome: { entry: magento, role: route_pattern, path_group: 1 }
+    reason: 'A Magento controller class implements an Http<Verb>ActionInterface.'
+    fixtures:
+      positive:
+        - code: |
+            class Index extends Action implements HttpGetActionInterface
+            {
+            }
+          outcome: { entry: magento, role: route_pattern }
+      negative:
+        - code: |
+            class Index extends Action implements ActionInterface
+            {
+            }
+
+  - id: routes/csharp-aspnet-core-minimal-api-route-verb
+    languages: [csharp]
+    match:
+      any:
+        - '\.Map(Get|Post|Put|Delete|Patch)\s*\(\s*@?"([^"]+)"'
+    outcome: { entry: aspnet_core_minimal_api, role: route_pattern, method_group: 1, path_group: 2 }
+    reason: 'app.MapGet, MapPost and the like with a literal path declare a minimal API route.'
+    fixtures:
+      positive:
+        - code: |
+            app.MapGet("/orders", () => orders);
+          outcome: { entry: aspnet_core_minimal_api, role: route_pattern }
+      negative:
+        - code: |
+            app.MapGet(path, handler);
+
+  - id: routes/csharp-aspnet-core-minimal-api-route-methods
+    languages: [csharp]
+    match:
+      any:
+        - '\.MapMethods\s*\(\s*@?"([^"]+)"'
+    outcome: { entry: aspnet_core_minimal_api, role: route_pattern, path_group: 1 }
+    reason: 'app.MapMethods with a literal path declares a minimal API route for the listed methods.'
+    fixtures:
+      positive:
+        - code: |
+            app.MapMethods("/orders", new[] { "GET" }, handler);
+          outcome: { entry: aspnet_core_minimal_api, role: route_pattern }
+      negative:
+        - code: |
+            app.MapControllers();
+
+  - id: routes/csharp-aspnet-core-grpc-route-service
+    languages: [csharp]
+    match:
+      any:
+        - '\.MapGrpcService\s*<\s*([A-Za-z_][\w.]*)\s*>'
+    outcome: { entry: aspnet_core_grpc, role: route_pattern, path_group: 1, default_method: RPC }
+    reason: 'MapGrpcService<T> registers a gRPC service.'
+    fixtures:
+      positive:
+        - code: |
+            app.MapGrpcService<OrderService>();
+          outcome: { entry: aspnet_core_grpc, role: route_pattern }
+      negative:
+        - code: |
+            app.MapGrpcReflectionService();
+
+  - id: routes/cpp-crow-route-macro
+    languages: [cpp]
+    match:
+      any:
+        - 'CROW_(?:BP_)?ROUTE\s*\(\s*[A-Za-z_][A-Za-z0-9_]*\s*,\s*"([^"]+)"'
+    outcome: { entry: crow, role: route_pattern, path_group: 1 }
+    reason: 'CROW_ROUTE or CROW_BP_ROUTE with a literal path declares a Crow route.'
+    fixtures:
+      positive:
+        - code: |
+            CROW_ROUTE(app, "/orders")([]() { return "ok"; });
+          outcome: { entry: crow, role: route_pattern }
+      negative:
+        - code: |
+            CROW_LOG_INFO << "started";
+
+  - id: routes/cpp-cpp-httplib-route-verb
+    languages: [cpp]
+    match:
+      any:
+        - '\b[A-Za-z_][A-Za-z0-9_]*\.(Get|Post|Put|Delete|Patch|Options)\s*\(\s*R?"([^"]+)"\s*,'
+    outcome: { entry: cpp_httplib, role: route_pattern, method_group: 1, path_group: 2 }
+    reason: 'server.Get, server.Post and the like with a literal path and a handler declare a cpp-httplib route.'
+    fixtures:
+      positive:
+        - code: |
+            svr.Get("/orders", [](const httplib::Request &req, httplib::Response &res) {
+          outcome: { entry: cpp_httplib, role: route_pattern }
+      negative:
+        - code: |
+            auto res = cli.Get("/orders");
+
+  - id: routes/cpp-drogon-route-handler
+    languages: [cpp]
+    match:
+      any:
+        - 'registerHandler\s*\(\s*"([^"]+)"'
+        - '(?:ADD_METHOD_TO|METHOD_ADD|ADD_METHOD_VIA_REGEX)\s*\(\s*[^,]+,\s*"([^"]+)"'
+    outcome: { entry: drogon, role: route_pattern, path_group: 1 }
+    reason: 'registerHandler or a controller METHOD_ADD macro with a literal path declares a Drogon route.'
+    fixtures:
+      positive:
+        - code: |
+            app().registerHandler("/orders", &listOrders);
+          outcome: { entry: drogon, role: route_pattern }
+        - code: |
+            METHOD_ADD(OrderCtrl::list, "/orders", Get);
+          outcome: { entry: drogon, role: route_pattern }
+      negative:
+        - code: |
+            app().addListener("0.0.0.0", 8080);
+
+  - id: routes/cpp-pistache-route-verb
+    languages: [cpp]
+    match:
+      any:
+        - 'Routes::(Get|Post|Put|Delete|Patch|Options)\s*\(\s*[A-Za-z_][A-Za-z0-9_]*\s*,\s*"([^"]+)"'
+    outcome: { entry: pistache, role: route_pattern, method_group: 1, path_group: 2 }
+    reason: 'Routes::Get, Routes::Post and the like with a literal path declare a Pistache route.'
+    fixtures:
+      positive:
+        - code: |
+            Routes::Get(router, "/orders", Routes::bind(&Handler::list, this));
+          outcome: { entry: pistache, role: route_pattern }
+      negative:
+        - code: |
+            Routes::bind(&Handler::list, this);
+
+  - id: routes/cpp-oatpp-route-endpoint
+    languages: [cpp]
+    match:
+      any:
+        - 'ENDPOINT\s*\(\s*"([A-Za-z]+)"\s*,\s*"([^"]+)"'
+    outcome: { entry: oatpp, role: route_pattern, method_group: 1, path_group: 2 }
+    reason: 'ENDPOINT with a method and a literal path declares an Oat++ route.'
+    fixtures:
+      positive:
+        - code: |
+            ENDPOINT("GET", "/orders", list) {
+          outcome: { entry: oatpp, role: route_pattern }
+      negative:
+        - code: |
+            ENDPOINT_INFO(list) {

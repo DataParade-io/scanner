@@ -8,66 +8,26 @@
  * tests/eval/canonical/compat/data-item-migration.ts; extensions cover
  * compound tokens that line-regex rules miss (user_email, user_pass, fax, …).
  */
-export const PII_SIGNAL_ALIASES: Readonly<Record<string, string>> = {
-  // EVIDENCE_ALIAS_TO_RULE (migration compat)
-  mail: "pd:EmailAddress",
-  user_email: "pd:EmailAddress",
-  invite_email: "pd:EmailAddress",
-  e_mail: "pd:EmailAddress",
-  phone: "pd:TelephoneNumber",
-  mobile: "pd:TelephoneNumber",
-  tel: "pd:TelephoneNumber",
-  firstname: "dpx:FirstName",
-  lastname: "dpx:LastName",
-  pass: "pd:Password",
-  passwd: "pd:Password",
-  ssn: "dpx:SocialSecurityNumber",
-  social_security: "dpx:SocialSecurityNumber",
+import { signalsOf } from "../data-flow/rule-signals";
+import { loadPiiSignalRules } from "./pii-signal-rules";
 
-  // Email compound tokens
-  external_email: "pd:EmailAddress",
-  new_email: "pd:EmailAddress",
-  comment_author_email: "pd:EmailAddress",
-  staff_email: "pd:EmailAddress",
-  author_email: "pd:EmailAddress",
-  from_address: "pd:EmailAddress",
-  normalizedemail: "pd:EmailAddress",
-  usernameoremail: "pd:EmailAddress",
+/** Context tests on names and lines (patterns/pii-name-heuristics.rules.yaml). */
+const nameSignals = () => signalsOf("pii-name-heuristics");
 
-  // Password compound tokens
-  user_pass: "pd:Password",
-  share_password: "pd:Password",
-  new_password: "pd:Password",
-  plain: "pd:Password",
+let cachedAliases: Readonly<Record<string, string>> | undefined;
 
-  // Username compound tokens
-  user_login: "pd:Username",
-  external_username: "pd:Username",
-  user_nicename: "pd:Username",
-
-  // Phone compound tokens
-  fax: "pd:TelephoneNumber",
-  new_phone: "pd:TelephoneNumber",
-
-  // Date of birth
-  birthday: "pd:BirthDate",
-  bday: "pd:BirthDate",
-
-  // National identifier
-  social_security_number: "dpx:SocialSecurityNumber",
-
-  // Go / framework-specific compound tokens
-  fieldnameemail: "pd:EmailAddress",
-
-  // Accessor methods that imply stored personal-data fields
-  getemail: "pd:EmailAddress",
-  get_email: "pd:EmailAddress",
-  getpassword: "pd:Password",
-  get_password: "pd:Password",
-
-  // Bare field name — matched only with declaration context (see CONTEXT_GATED_ADDRESS_TOKENS)
-  address: "pd:PhysicalAddress",
-};
+/**
+ * Normalized identifier -> the concept it names, from the `aliases` of patterns/pii-signals.rules.yaml.
+ * Whole identifiers only; a name that ends in `_<alias>` is found by `suffixAliasRuleId`.
+ */
+export function piiSignalAliases(): Readonly<Record<string, string>> {
+  if (!cachedAliases) {
+    const table: Record<string, string> = {};
+    for (const rule of loadPiiSignalRules()) for (const alias of rule.aliases) table[alias] = rule.id;
+    cachedAliases = table;
+  }
+  return cachedAliases;
+}
 
 /** Tokens that map to password only in password-field context. */
 export const CONTEXT_GATED_PASSWORD_TOKENS = new Set(["plain"]);
@@ -110,7 +70,7 @@ export function identifierLookupKeys(token: string): string[] {
 }
 
 export function lookupAliasRuleId(normalizedKey: string): string | undefined {
-  return PII_SIGNAL_ALIASES[normalizedKey];
+  return piiSignalAliases()[normalizedKey];
 }
 
 /**
@@ -122,19 +82,11 @@ export function isBareAddressFieldDeclaration(
   tokenStartIndex: number,
 ): boolean {
   const before = line.slice(0, tokenStartIndex);
-  if (before.endsWith(".") || /\.\s*$/.test(before)) {
+  if (before.trimEnd().endsWith(".")) {
     return false;
   }
 
-  return (
-    /\baddress\s*[=:;]/.test(line) ||
-    /\b(?:String|CharField|TextField|varchar|text)\s+address\b/i.test(line) ||
-    /\baddress\s*=\s*models\./i.test(line) ||
-    /\bprivate\s+\w+\s+address\s*;/.test(line) ||
-    // `(?:_\w+)?` matches what `(?:_\w+)*` did (`_` is a word character) without
-    // exponential backtracking on `validates_a_a_a...`.
-    /\bvalidates(?:_\w+)?\s+:\w*address\b/i.test(line)
-  );
+  return nameSignals().has(line, "address_field_declaration");
 }
 
 export interface LineIdentifierToken {
@@ -162,17 +114,14 @@ export function extractLineIdentifierTokens(line: string): LineIdentifierToken[]
 
 /** True when `Plain` names a password value inside a password field module. */
 export function isPlainPasswordFieldDeclaration(line: string, filePath: string): boolean {
-  if (!/\bPlain\b/.test(line)) {
+  if (!signalsOf("source-paths").has(filePath, "password_module_path")) {
     return false;
   }
-  if (!/password/i.test(filePath)) {
-    return false;
-  }
-  return /\bPlain\s+\w+/.test(line);
+  return nameSignals().has(line, "plain_declaration");
 }
 
 function suffixAliasRuleId(normalizedToken: string): string | undefined {
-  for (const [aliasKey, ruleId] of Object.entries(PII_SIGNAL_ALIASES)) {
+  for (const [aliasKey, ruleId] of Object.entries(piiSignalAliases())) {
     if (
       CONTEXT_GATED_ADDRESS_TOKENS.has(aliasKey) ||
       CONTEXT_GATED_PASSWORD_TOKENS.has(aliasKey)
@@ -218,7 +167,7 @@ function namesActionOrType(token: string, ruleId?: string): boolean {
   const parts = splitCamelCaseParts(token);
   if (ruleId === "pd:TelephoneNumber" && parts.length > 1 && PHONE_CHECK_FIRST_WORD.has(parts[0])) return true;
   // A bare `mail` (`sendMail`) is governed by the mail-object rule below.
-  const conceptWord = parts.some((part) => /^(?:emails?|phones?|mobile)$/.test(part));
+  const conceptWord = parts.some((part) => nameSignals().has(part, "email_phone_word"));
   return parts.length > 1 && conceptWord && ACTION_OR_FLAG_FIRST_WORD.has(parts[0]);
 }
 
@@ -231,11 +180,9 @@ function MAIL_ADDRESS_COMPOUND(token: string): boolean {
   return parts.length === 1 || parts.some((part) => MAIL_ADDRESS_WORD.has(part));
 }
 const MAIL_ADDRESS_WORD = new Set(["from", "to", "address", "addresses", "sender", "recipient", "recipients", "cc", "bcc", "reply"]);
-/** A line that reads or sets an address field (`emailOptions.from`, `to:`) next to a mail compound. */
-const MAIL_ADDRESS_ON_LINE = /(?:\.|\[\s*['"]|\b)(?:from|to|cc|bcc|reply_?to|sender)\b(?:['"]\s*\])?(?!\s*\()/i;
-
-/** `mail` used as a constant, a call, or an object whose member is not an address list. */
-const MAIL_OBJECT_USE = /^\s*(?:::|\(|\.(?!(?:to|from|cc|bcc|reply_to|sender|recipients)\b))/;
+// A line that reads or sets an address field (`emailOptions.from`, `to:`) next to a mail compound:
+// signal mail_address_on_line. `mail` used as a constant, a call, or an object whose member is not an
+// address list: signal mail_object_use. Both are rules in patterns/pii-name-heuristics.rules.yaml.
 
 export function resolveAliasRuleIdsForToken(
   token: string,
@@ -272,8 +219,7 @@ export function resolveAliasRuleIdsForToken(
     if (
       ruleId === "pd:TelephoneNumber" &&
       (NOT_PHONE_LAST_WORD.has(splitCamelCaseParts(token).slice(-1)[0] ?? "") ||
-        // `[A-Z0-9]*` stops at the first lowercase letter: same matches, linear time.
-        (/^[A-Z][A-Z0-9]*[a-z][A-Za-z0-9]*$/.test(token) && splitCamelCaseParts(token).length > 1))
+        (nameSignals().has(token, "pascal_case_name") && splitCamelCaseParts(token).length > 1))
     ) {
       continue;
     }
@@ -285,12 +231,12 @@ export function resolveAliasRuleIdsForToken(
     // `mail` inside a longer name is a mail message (`inbound_mail`, `mail_subject`,
     // `html_mail_body`) unless an address word goes with it (`mail_from`, `sender_mail`) or
     // the line reads an address field (`SendMailOptions['from']`).
-    if (key === "mail" && !MAIL_ADDRESS_COMPOUND(token) && !MAIL_ADDRESS_ON_LINE.test(line)) {
+    if (key === "mail" && !MAIL_ADDRESS_COMPOUND(token) && !nameSignals().has(line, "mail_address_on_line")) {
       continue;
     }
     // A bare `mail` used as an object or constant (`Mail::Field`, `mail.to`, `mail(`) is
     // a mail message or mailer, not an address.
-    if (key === "mail" && MAIL_OBJECT_USE.test(line.slice(tokenStartIndex + token.length))) {
+    if (key === "mail" && nameSignals().has(line.slice(tokenStartIndex + token.length), "mail_object_use")) {
       continue;
     }
     ruleIds.add(ruleId);

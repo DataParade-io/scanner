@@ -8,6 +8,7 @@
  * outbound-HTTP finding with no vendor. The HTTP library is never the destination.
  */
 
+import { detectorSignals } from "./detector-signals";
 import type { RawFinding } from "../../core/types/detection";
 import type { SourceLocation } from "../../core/types/file";
 import type { UnifiedPatternConfig } from "../config";
@@ -236,18 +237,18 @@ class Resolver {
   private evalCall(expr: Extract<PyExpr, { kind: "call" }>, ctx: EvalCtx): Val[] {
     const callee = dottedName(expr.func);
     // os.environ.get("X", default), os.getenv("X", default)
-    if (callee && /(^|\.)(environ\.get|getenv)$/.test(callee)) {
+    if (callee && detectorSignals().has(callee, "py_env_read_call")) {
       const fallback = expr.args[1] ?? expr.kwargs.find((k) => k.name === "default")?.value;
       // An empty default says nothing about the value: keep it as a placeholder.
       return fallback ? this.eval(fallback, ctx).filter((v) => v.text.length > 0) : [];
     }
     if (callee === "str" && expr.args[0]) return this.eval(expr.args[0], ctx);
     // Validator wrappers keep the value: cast(str, x), TypeAdapter(str).validate_python(x).
-    if (callee && /(^|\.)cast$/.test(callee) && expr.args.length === 2) return this.eval(expr.args[1], ctx);
+    if (callee && detectorSignals().has(callee, "py_cast_call") && expr.args.length === 2) return this.eval(expr.args[1], ctx);
     if (expr.func.kind === "attr" && VALIDATOR_METHODS.has(expr.func.attr) && expr.args.length === 1) {
       return this.eval(expr.args[0], ctx);
     }
-    if (callee && /(^|\.)urljoin$/.test(callee) && expr.args.length >= 2) {
+    if (callee && detectorSignals().has(callee, "py_urljoin_call") && expr.args.length >= 2) {
       const base = this.eval(expr.args[0], ctx);
       const rel = this.eval(expr.args[1], ctx);
       return product(base, rel.length > 0 ? rel : [placeholder("…", "/")]);
@@ -532,7 +533,7 @@ class Resolver {
     const out: Val[] = [];
     for (const member of cls.children) {
       if (member.kind !== "function") continue;
-      if (member.name === attr && member.decorators.some((d) => /(^|\.)(property|cached_property)$/.test(d))) {
+      if (member.name === attr && member.decorators.some((d) => detectorSignals().has(d, "py_property_decorator"))) {
         for (const ret of member.returns) {
           out.push(...this.eval(ret, { scope: member, line: lineOf(ret.start), hops: 0, depth: ctx.depth }));
         }
@@ -905,7 +906,7 @@ function moduleInfoFor(model: PySourceModel, libraries: RawHttpLibrary[]): Modul
       const dot = callee.lastIndexOf(".");
       return dot > 0 && litellmAliases.has(callee.slice(0, dot)) && LITELLM_CALLS.has(callee.slice(dot + 1));
     },
-    isAdkLiteLlm: (callee) => adkLiteLlmNames.has(callee) || /(^|\.)lite_llm\.LiteLlm$/.test(callee),
+    isAdkLiteLlm: (callee) => adkLiteLlmNames.has(callee) || detectorSignals().has(callee, "py_adk_litellm_class"),
     isGoogleBuild: (callee) => {
       if (googleBuildNames.has(callee)) return true;
       const dot = callee.lastIndexOf(".");
@@ -926,7 +927,7 @@ function detectUncached(input: PythonOutboundHttpInput): PythonOutboundHttpResul
   const empty = { findings: [], outgoingRequestLines: [], openAiClientsRedirected: false };
   // Files that import nothing outbound can still call a same-repo wrapper (call_model(**kw)),
   // so with the module index active any file with a same-repo-looking import is analyzed.
-  const mentionsOutbound = /\b(httpx|requests|aiohttp|openai|mcp|phoenix|google\.adk|litellm|googleapiclient)\b|['"](GET|POST|PUT|PATCH|DELETE)['"]/.test(content);
+  const mentionsOutbound = detectorSignals().has(content, "py_outbound_mention");
   const mayCallWrapper = pythonModuleIndexSize() > 1 && /^\s*(from\s+[\w.]+\s+import|import\s+\w)/m.test(content);
   if (!mentionsOutbound && !mayCallWrapper) {
     return empty;

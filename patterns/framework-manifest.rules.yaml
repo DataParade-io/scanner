@@ -1,0 +1,47 @@
+schema: rules/v1
+pack: framework-manifest
+kind: span_signal
+version: 1
+description: >-
+  Which framework a package manifest names. The caller reads the package name and the dependency
+  names of each package.json and composer.json and asks this pack. A file under a directory with
+  such a manifest runs under that framework, so rules with a `frameworks` gate apply to it.
+rules:
+  - id: framework-manifest/strapi
+    languages: [any]
+    match:
+      any: ['^@strapi\/']
+    outcome: { signal: framework, value: strapi }
+    reason: Packages under the @strapi scope are Strapi, or build on Strapi.
+    fixtures:
+      positive:
+        - code: '@strapi/strapi'
+          outcome: { signal: framework, value: strapi }
+      negative:
+        - code: 'strapi-fixtures'
+
+  - id: framework-manifest/medusa
+    languages: [any]
+    match:
+      any: ['^@medusajs\/']
+    outcome: { signal: framework, value: medusa }
+    reason: Packages under the @medusajs scope are Medusa, or build on Medusa.
+    fixtures:
+      positive:
+        - code: '@medusajs/framework'
+          outcome: { signal: framework, value: medusa }
+      negative:
+        - code: '@medusa/ui'
+
+  - id: framework-manifest/magento
+    languages: [any]
+    match:
+      any: ['^magento\/']
+    outcome: { signal: framework, value: magento }
+    reason: Composer packages under the magento vendor are Magento modules, or depend on them.
+    fixtures:
+      positive:
+        - code: 'magento/module-customer'
+          outcome: { signal: framework, value: magento }
+      negative:
+        - code: 'symfony/console'

@@ -1,0 +1,39 @@
+schema: rules/v1
+pack: third-party-http-clients
+kind: http_client_call
+version: 1
+description: >-
+  Source patterns for a call to an external API through a known HTTP client, with the URL in
+  a capture group. A file whose url literals name more hosts than max_distinct_hosts_per_file
+  is a list of links (partners, footer links), not integrations (DATAP-782). The service and host
+  tables stay in third-party.patterns.yaml.
+settings: {}
+rules:
+  - id: third-party-http-clients/fetch-axios-got
+    languages: [typescript, javascript]
+    match:
+      any:
+        - '\b(fetch|axios\.(get|post|put|delete|patch)|got)\s*\(\s*["''`](https?:\/\/[^"''`]+)["''`]'
+    outcome: {client_id: fetch_axios_got, pattern_id: external_api_call, confidence: 0.9}
+    reason: A fetch, axios or got call with a literal https URL calls an external API.
+    fixtures:
+      positive:
+        - code: 'const res = await axios.get("https://api.example.com/v1/charges");'
+          outcome: {client_id: fetch_axios_got}
+      negative:
+        - code: 'const res = await axios.get(`/api/${id}`);'
+
+  - id: third-party-http-clients/object-url-literal-https
+    languages: [typescript, javascript]
+    match:
+      any:
+        - '\b(url)()\s*:\s*["''`](https?:\/\/[^"''`]+)["''`]'
+    outcome: {client_id: object_url_literal_https, pattern_id: external_api_call, confidence: 0.8, max_distinct_hosts_per_file: 4}
+    reason: A url property holding a literal https URL in a request config calls an external API.
+    fixtures:
+      positive:
+        - code: 'const config = { url: "https://api.example.com/v1/items", method: "GET" };'
+          outcome: {client_id: object_url_literal_https}
+      negative:
+        - code: 'const config = { url: "/v1/items", method: "GET" };'
+
