@@ -1,0 +1,56 @@
+# DFD3 shapes: what a DFD3 diagram shows for a flow relationship or a boundary kind (DATAP-1001).
+#
+# DFD3 is Adam Shostack's data flow diagram notation: https://github.com/adamshostack/DFD3/
+# The component kinds (process, data store, external entity) are the STRIDE element kinds of
+# patterns/stride.rules.yaml, so a component has the same kind in a diagram and in the threat model.
+# These rules cover the rest. src/dfd3/dfd3.ts reads them with the signal as the question.
+#
+#   origin_at_source  Rule 1.4 (a dot can mark where the flow starts) and the "Double headed arrows"
+#                     rationale: the caller, the source of the flow, starts the connection.
+#   two_way           Rule 1.4 (flows are usually bidirectional): a request with a response.
+#   one_way           A publish: the flow goes one way.
+#   no_box            Rule 1.5 and rule 2: a boundary kind whose elements are external entities, drawn
+#                     outside the box of the system, so there is nothing to enclose.
+#
+# The facts come from the relationship or the kind, not from the code.
+schema: rules/v1
+pack: dfd3
+kind: span_signal
+version: 1
+description: >-
+  What DFD3 draws for a flow relationship (where the connection starts, one way or two ways) and for a
+  boundary kind (a box or no box).
+
+rules:
+  - id: dfd3/origin-at-source
+    languages: [any]
+    match: { any: ['^(?:invokes|queries|publishes|interacts|authenticates_via)$'] }
+    outcome: { signal: origin_at_source }
+    reason: With these relationships the caller starts the connection, so the flow starts at its source.
+    fixtures:
+      positive: [{ code: 'invokes', outcome: { signal: origin_at_source } }, { code: 'publishes', outcome: { signal: origin_at_source } }]
+      negative: [{ code: 'exposes' }, { code: 'depends_on' }]
+  - id: dfd3/two-way
+    languages: [any]
+    match: { any: ['^(?:invokes|queries|authenticates_via|interacts)$'] }
+    outcome: { signal: two_way }
+    reason: These relationships are a request with a response, so data flows both ways.
+    fixtures:
+      positive: [{ code: 'queries', outcome: { signal: two_way } }, { code: 'authenticates_via', outcome: { signal: two_way } }]
+      negative: [{ code: 'publishes' }]
+  - id: dfd3/one-way
+    languages: [any]
+    match: { any: ['^publishes$'] }
+    outcome: { signal: one_way }
+    reason: A publish sends data one way and expects no response.
+    fixtures:
+      positive: [{ code: 'publishes', outcome: { signal: one_way } }]
+      negative: [{ code: 'invokes' }]
+  - id: dfd3/no-box
+    languages: [any]
+    match: { any: ['^(?:third_party|external_actor)$'] }
+    outcome: { signal: no_box }
+    reason: Vendors and people are outside the system, so their boundary has no box to draw.
+    fixtures:
+      positive: [{ code: 'third_party', outcome: { signal: no_box } }, { code: 'external_actor', outcome: { signal: no_box } }]
+      negative: [{ code: 'service' }, { code: 'worker' }]

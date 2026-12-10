@@ -77,3 +77,129 @@ rules:
       negative:
         - code: 'auth0'
         - code: 'jwt'
+
+  - id: data-flow-lines/auth-component-alias-jwt
+    languages: [any]
+    match:
+      words: ["jwt"]
+    outcome: { signal: auth_component_alias, values: ["jwt", "jsonwebtoken", "jose"] }
+    reason: "An auth finding named jwt is the same library as the components jwt, jsonwebtoken, jose."
+    fixtures:
+      positive:
+        - code: "jwt"
+          outcome: { signal: auth_component_alias, values: ["jwt", "jsonwebtoken", "jose"] }
+      negative:
+        - code: "jwtx"
+        - code: "zzz-not-listed"
+
+  - id: data-flow-lines/auth-component-alias-devise
+    languages: [any]
+    match:
+      words: ["devise"]
+    outcome: { signal: auth_component_alias, values: ["devise"] }
+    reason: "An auth finding named devise is the same library as the components devise."
+    fixtures:
+      positive:
+        - code: "devise"
+          outcome: { signal: auth_component_alias, values: ["devise"] }
+      negative:
+        - code: "devisex"
+        - code: "zzz-not-listed"
+
+  - id: data-flow-lines/auth-component-alias-warden
+    languages: [any]
+    match:
+      words: ["warden"]
+    outcome: { signal: auth_component_alias, values: ["devise", "warden"] }
+    reason: "An auth finding named warden is the same library as the components devise, warden."
+    fixtures:
+      positive:
+        - code: "warden"
+          outcome: { signal: auth_component_alias, values: ["devise", "warden"] }
+      negative:
+        - code: "wardenx"
+        - code: "zzz-not-listed"
+
+  - id: data-flow-lines/auth-component-alias-passport
+    languages: [any]
+    match:
+      words: ["passport"]
+    outcome: { signal: auth_component_alias, values: ["passport"] }
+    reason: "An auth finding named passport is the same library as the components passport."
+    fixtures:
+      positive:
+        - code: "passport"
+          outcome: { signal: auth_component_alias, values: ["passport"] }
+      negative:
+        - code: "passportx"
+        - code: "zzz-not-listed"
+
+  - id: data-flow-lines/auth-component-alias-bcrypt
+    languages: [any]
+    match:
+      words: ["bcrypt"]
+    outcome: { signal: auth_component_alias, values: ["bcrypt", "bcryptjs"] }
+    reason: "An auth finding named bcrypt is the same library as the components bcrypt, bcryptjs."
+    fixtures:
+      positive:
+        - code: "bcrypt"
+          outcome: { signal: auth_component_alias, values: ["bcrypt", "bcryptjs"] }
+      negative:
+        - code: "bcryptx"
+        - code: "zzz-not-listed"
+
+  - id: data-flow-lines/auth-component-alias-omniauth
+    languages: [any]
+    match:
+      words: ["omniauth"]
+    outcome: { signal: auth_component_alias, values: ["omniauth", "omniauth-oauth2"] }
+    reason: "An auth finding named omniauth is the same library as the components omniauth, omniauth-oauth2."
+    fixtures:
+      positive:
+        - code: "omniauth"
+          outcome: { signal: auth_component_alias, values: ["omniauth", "omniauth-oauth2"] }
+      negative:
+        - code: "omniauthx"
+        - code: "zzz-not-listed"
+
+  - id: data-flow-lines/auth-component-alias-session-cookie
+    languages: [any]
+    match:
+      words: ["session_cookie", "rails_session"]
+    outcome: { signal: auth_component_alias, values: ["session", "rails_session", "cookie_store"] }
+    reason: "An auth finding named session_cookie is the same library as the components session, rails_session, cookie_store."
+    fixtures:
+      positive:
+        - code: "session_cookie"
+          outcome: { signal: auth_component_alias, values: ["session", "rails_session", "cookie_store"] }
+      negative:
+        - code: "session_cookiex"
+        - code: "zzz-not-listed"
+
+  - id: data-flow-lines/auth-component-alias-api-key
+    languages: [any]
+    match:
+      words: ["api_key"]
+    outcome: { signal: auth_component_alias, values: ["api_key", "apikey"] }
+    reason: "An auth finding named api_key is the same library as the components api_key, apikey."
+    fixtures:
+      positive:
+        - code: "api_key"
+          outcome: { signal: auth_component_alias, values: ["api_key", "apikey"] }
+      negative:
+        - code: "api_keyx"
+        - code: "zzz-not-listed"
+
+  - id: data-flow-lines/auth-component-alias-auth0
+    languages: [any]
+    match:
+      words: ["auth0"]
+    outcome: { signal: auth_component_alias, values: ["auth0"] }
+    reason: "An auth finding named auth0 is the same library as the components auth0."
+    fixtures:
+      positive:
+        - code: "auth0"
+          outcome: { signal: auth_component_alias, values: ["auth0"] }
+      negative:
+        - code: "auth0x"
+        - code: "zzz-not-listed"

@@ -94,10 +94,18 @@ export interface Rule<O> {
   readonly template?: Record<string, unknown>;
 }
 
+export interface NearGuard {
+  any: readonly RegExp[];
+  before: number;
+  after: number;
+  excludeSelf: boolean;
+}
+
 export interface CompiledGuards {
   fileHas?: readonly RegExp[];
   fileLacks?: readonly RegExp[];
-  near?: { any: readonly RegExp[]; before: number; after: number };
+  near?: NearGuard;
+  notNear?: NearGuard;
   inside?: { start: RegExp; end?: RegExp; maxLines: number };
 }
 
@@ -451,6 +459,17 @@ function matchRuleOnText<O>(
   return undefined;
 }
 
+/** Whether a regex of the guard matches a line in its window around `index`. */
+function nearMatches(near: NearGuard, lines: readonly string[], index: number): boolean {
+  const from = Math.max(0, index - near.before);
+  const to = Math.min(lines.length - 1, index + near.after);
+  for (let i = from; i <= to; i += 1) {
+    if (near.excludeSelf && i === index) continue;
+    if (near.any.some((re) => re.test(lines[i] ?? ""))) return true;
+  }
+  return false;
+}
+
 function guardsHold(g: CompiledGuards, ctx: GuardContext, index: number): boolean {
   const lines = linesOf(ctx);
   const has = (re: RegExp): boolean => {
@@ -463,13 +482,8 @@ function guardsHold(g: CompiledGuards, ctx: GuardContext, index: number): boolea
   };
   if (g.fileHas && !g.fileHas.some(has)) return false;
   if (g.fileLacks && g.fileLacks.some(has)) return false;
-  if (g.near) {
-    const from = Math.max(0, index - g.near.before);
-    const to = Math.min(lines.length - 1, index + g.near.after);
-    let found = false;
-    for (let i = from; i <= to && !found; i += 1) found = g.near.any.some((re) => re.test(lines[i] ?? ""));
-    if (!found) return false;
-  }
+  if (g.near && !nearMatches(g.near, lines, index)) return false;
+  if (g.notNear && nearMatches(g.notNear, lines, index)) return false;
   if (g.inside) {
     const floor = Math.max(0, index - g.inside.maxLines);
     let start = -1;
@@ -596,6 +610,10 @@ function issues(error: z.ZodError): string[] {
 
 const FRAGMENT_REF = /(?<!\\)\{([a-z_][a-z0-9_]*)\}/g;
 
+function escapeWord(word: string): string {
+  return word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
 /** Replaces {name} with the fragment's source, fragments in fragments included. */
 export function expandFragments(source: string, fragments: Readonly<Record<string, string>>, stack: string[] = []): string {
   return source.replace(FRAGMENT_REF, (_, name: string) => {
@@ -618,13 +636,14 @@ function compileGuards(
   if (fileHas) guards.fileHas = fileHas;
   const fileLacks = all(requires.file_lacks, "requires.file_lacks");
   if (fileLacks) guards.fileLacks = fileLacks;
-  if (requires.near) {
-    guards.near = {
-      any: all(requires.near.any, "requires.near")!,
-      before: requires.near.lines_before ?? requires.near.lines ?? 0,
-      after: requires.near.lines_after ?? requires.near.lines ?? 0,
-    };
-  }
+  const near = (n: NonNullable<RuleRequires["near"]>, where: string): NearGuard => ({
+    any: all(n.any, where)!,
+    before: n.lines_before ?? n.lines ?? 0,
+    after: n.lines_after ?? n.lines ?? 0,
+    excludeSelf: n.exclude_self,
+  });
+  if (requires.near) guards.near = near(requires.near, "requires.near");
+  if (requires.not_near) guards.notNear = near(requires.not_near, "requires.not_near");
   if (requires.inside) {
     const start = compile(requires.inside.start, "requires.inside.start");
     const end = requires.inside.end ? compile(requires.inside.end, "requires.inside.end") : undefined;
@@ -717,7 +736,13 @@ export function loadRuleEngine(dir: string = patternsDir()): RuleEngine {
 
       const sources: string[] = [];
       const regexes: RegExp[] = [];
-      for (const pattern of rule.match.any) {
+      if (rule.match.words) {
+        // A word list is an exact match of the whole text.
+        const expanded = `^(?:${rule.match.words.map(escapeWord).join("|")})$`;
+        regexes.push(new RegExp(expanded, rule.match.flags));
+        sources.push(expanded);
+      }
+      for (const pattern of rule.match.any ?? []) {
         try {
           const expanded = expandFragments(pattern, src.fragments);
           const compiled = new RegExp(expanded, rule.match.flags);

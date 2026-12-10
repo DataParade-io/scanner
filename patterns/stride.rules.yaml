@@ -17,98 +17,143 @@
 # Version 5: the sub type file_storage (a bucket or file share, from the Terraform topology
 # rules) is a data store, not a process. DFD3 draws it as a data store (rule 1.3, any place
 # data is kept), and the threat model now agrees.
+
+# Version 5 is also a rules/v1 pack (DATAP-1004): the component kinds are rules that read
+# "<type>/<subType>"; the taxonomy and the status rules are in settings. Rule ids start with
+# stride/v5/. The loader fails when they do not match the version.
+schema: rules/v1
+pack: stride
+kind: stride
 version: 5
-framework: stride
+description: >-
+  STRIDE per element. Which element kind (external entity, process, data store) a component is,
+  which threat categories apply to each kind, and which control evidence sets a status. It never says a
+  threat is present; with no evidence every status is unknown.
 
-categories:
-  - id: S
-    name: Spoofing
-  - id: T
-    name: Tampering
-  - id: R
-    name: Repudiation
-  - id: I
-    name: Information disclosure
-  - id: D
-    name: Denial of service
-  - id: E
-    name: Elevation of privilege
+settings:
+  framework: stride
 
-# Element kinds and the categories that apply to each.
-elements:
-  external_entity:
-    categories: [S, R]
-  process:
-    categories: [S, T, R, I, D, E]
-  data_store:
-    categories: [T, R, I, D]
-  data_flow:
-    categories: [T, I, D]
+  categories:
+    - id: S
+      name: Spoofing
+    - id: T
+      name: Tampering
+    - id: R
+      name: Repudiation
+    - id: I
+      name: Information disclosure
+    - id: D
+      name: Denial of service
+    - id: E
+      name: Elevation of privilege
 
-# Flow relationships that describe structure rather than data crossing between elements.
-# A flow with one of these relationships is not a data_flow element: it gets no threats,
-# and it is not read when deciding the status of the components at its ends.
-structural_flow_relationships: [uses_in_process, exposes, depends_on, provisions]
+  # Element kinds and the categories that apply to each.
+  elements:
+    external_entity:
+      categories: [S, R]
+    process:
+      categories: [S, T, R, I, D, E]
+    data_store:
+      categories: [T, R, I, D]
+    data_flow:
+      categories: [T, I, D]
 
-# How a component maps to an element kind. Data flows are always data_flow.
-# The first matching rule wins.
-component_kinds:
-  - when: { type: actor }
-    kind: external_entity
-  - when: { type: third_party }
-    kind: external_entity
-  - when: { type: asset, subType: [database, cache, storage, file_storage, config] }
-    kind: data_store
-  - when: { type: asset }
-    kind: process
+  # Flow relationships that describe structure rather than data crossing between elements.
+  # A flow with one of these relationships is not a data_flow element: it gets no threats,
+  # and it is not read when deciding the status of the components at its ends.
+  structural_flow_relationships: [uses_in_process, exposes, depends_on, provisions]
 
-# Status rules (DATAP-915). For each element kind and category:
-#   opened_by: a control with effect "weakens" (patterns/flow-controls.rules.yaml) sets "open".
-#   mitigated_by: a control with effect "mitigates", or an authentication kind written
-#     "auth:<kind>" (patterns/flow-authentication.rules.yaml), sets "mitigated".
-# "open" wins over "mitigated". With no matching evidence the status stays "unknown":
-# no evidence never sets "open".
-#
-# A data flow reads its own evidence. An external entity reads the flows to and from it:
-# "open" when one flow has a weakening control; "mitigated" only when every checked flow
-# has a mitigating control.
-#
-# A process or data store reads the code evidence on the component itself
-# (`controls`, from patterns/stride-code-controls.rules.yaml), not its flows.
-#
-# Not covered yet, so these stay "unknown": route authorization, audit logs, data-store
-# encryption, parameterized queries (one safe query does not make a process safe), and the
-# process and data-store categories not listed below.
-status_rules:
-  data_flow:
-    T:
-      mitigated_by: [tls, "auth:signed_request", "auth:webhook_signature"]
-      opened_by: [plaintext_http, tls_verify_disabled]
-    I:
-      mitigated_by: [tls]
-      opened_by: [plaintext_http, tls_verify_disabled]
-    D:
-      mitigated_by: [timeout]
-      opened_by: [timeout_disabled]
-  external_entity:
-    S:
-      mitigated_by: [tls, "auth:signed_request", "auth:webhook_signature"]
-      opened_by: [plaintext_http, tls_verify_disabled]
-  process:
-    S:
-      mitigated_by: [mfa_verification, login_throttle]
-      opened_by: [default_credentials]
-    T:
-      opened_by: [sql_string_built, nosql_where_injection, code_exec_injection]
-    I:
-      opened_by: [sql_string_built, nosql_where_injection, code_exec_injection]
-    D:
-      mitigated_by: [rate_limit]
-      opened_by: [nosql_where_injection]
-    E:
-      opened_by: [object_lookup_by_request_id, code_exec_injection]
-  data_store:
-    T:
-      opened_by: [sql_string_built, nosql_where_injection, nosql_operator_injection]
-    I:
-      opened_by: [sql_string_built, nosql_where_injection]
+
+  # Status rules (DATAP-915). For each element kind and category:
+  #   opened_by: a control with effect "weakens" (patterns/flow-controls.rules.yaml) sets "open".
+  #   mitigated_by: a control with effect "mitigates", or an authentication kind written
+  #     "auth:<kind>" (patterns/flow-authentication.rules.yaml), sets "mitigated".
+  # "open" wins over "mitigated". With no matching evidence the status stays "unknown":
+  # no evidence never sets "open".
+  #
+  # A data flow reads its own evidence. An external entity reads the flows to and from it:
+  # "open" when one flow has a weakening control; "mitigated" only when every checked flow
+  # has a mitigating control.
+  #
+  # A process or data store reads the code evidence on the component itself
+  # (`controls`, from patterns/stride-code-controls.rules.yaml), not its flows.
+  #
+  # Not covered yet, so these stay "unknown": route authorization, audit logs, data-store
+  # encryption, parameterized queries (one safe query does not make a process safe), and the
+  # process and data-store categories not listed below.
+  status_rules:
+    data_flow:
+      T:
+        mitigated_by: [tls, "auth:signed_request", "auth:webhook_signature"]
+        opened_by: [plaintext_http, tls_verify_disabled]
+      I:
+        mitigated_by: [tls]
+        opened_by: [plaintext_http, tls_verify_disabled]
+      D:
+        mitigated_by: [timeout]
+        opened_by: [timeout_disabled]
+    external_entity:
+      S:
+        mitigated_by: [tls, "auth:signed_request", "auth:webhook_signature"]
+        opened_by: [plaintext_http, tls_verify_disabled]
+    process:
+      S:
+        mitigated_by: [mfa_verification, login_throttle]
+        opened_by: [default_credentials]
+      T:
+        opened_by: [sql_string_built, nosql_where_injection, code_exec_injection]
+      I:
+        opened_by: [sql_string_built, nosql_where_injection, code_exec_injection]
+      D:
+        mitigated_by: [rate_limit]
+        opened_by: [nosql_where_injection]
+      E:
+        opened_by: [object_lookup_by_request_id, code_exec_injection]
+    data_store:
+      T:
+        opened_by: [sql_string_built, nosql_where_injection, nosql_operator_injection]
+      I:
+        opened_by: [sql_string_built, nosql_where_injection]
+
+rules:
+  # How a component maps to an element kind. Data flows are always data_flow. The input is
+  # "<type>/<subType>"; a component without a sub type reads "<type>/". The first matching rule wins.
+  - id: stride/v5/component/actor
+    languages: [any]
+    match: { any: ['^actor/'] }
+    outcome: { kind: external_entity, catch_all: true }
+    reason: A person or other actor outside the system is an external entity.
+    fixtures:
+      positive: [{ code: 'actor/customer', outcome: { kind: external_entity } }]
+      negative: [{ code: 'asset/database' }]
+  - id: stride/v5/component/third-party
+    languages: [any]
+    match: { any: ['^third_party/'] }
+    outcome: { kind: external_entity, catch_all: true }
+    reason: A vendor or other third party is outside the control of the system, so it is an external entity.
+    fixtures:
+      positive: [{ code: 'third_party/ai_provider', outcome: { kind: external_entity } }]
+      negative: [{ code: 'asset/service' }]
+  - id: stride/v5/component/data-store
+    languages: [any]
+    match: { any: ['^asset/(?:database|cache|storage|file_storage|config)$'] }
+    outcome: { kind: data_store }
+    reason: An asset of a sub type that keeps data (database, cache, storage, file_storage, config) is a data store.
+    fixtures:
+      positive:
+        - { code: 'asset/database', outcome: { kind: data_store } }
+        - { code: 'asset/file_storage', outcome: { kind: data_store } }
+      negative:
+        - { code: 'asset/api' }
+        - { code: 'asset/' }
+        - { code: 'asset/database_client' }
+  - id: stride/v5/component/process
+    languages: [any]
+    match: { any: ['^asset/'] }
+    outcome: { kind: process, catch_all: true }
+    reason: Any other asset is code that the team controls, so it is a process.
+    fixtures:
+      positive:
+        - { code: 'asset/api', outcome: { kind: process } }
+        - { code: 'asset/', outcome: { kind: process } }
+      negative: [{ code: 'actor/customer' }]

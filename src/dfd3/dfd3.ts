@@ -13,7 +13,7 @@
  *   `relationship` is not structural.
  * - boundary (rule 1.5, a closed shape): a boundary node (DATAP-913).
  *
- * The component mapping is the STRIDE element mapping (`component_kinds` in
+ * The component mapping is the STRIDE element mapping (the component rules of
  * patterns/stride.rules.yaml), so a component has the same kind in a diagram and in the threat
  * model. There is no second table here: the sub type `file_storage` (a bucket or file share) is a
  * data store in the STRIDE table since version 4, as it is in DFD3 (rule 1.3). Every element gets
@@ -22,7 +22,8 @@
  */
 import type { FlowProtocol, FlowRelationship, FlowTransport } from "../core/types/data-flow";
 import type { BoundaryKind } from "../boundaries/boundaries";
-import { isStructuralFlowForStride, loadStrideRules, strideComponentKind, type StrideRules } from "../threats/stride";
+import { getRuleEngine } from "../rules";
+import { componentKey, isStructuralFlowForStride, loadStrideRules, strideComponentKind, type StrideRules } from "../threats/stride";
 
 export type Dfd3ComponentKind = "process" | "data_store" | "external_entity";
 export type Dfd3Kind = Dfd3ComponentKind | "data_flow" | "boundary";
@@ -85,10 +86,16 @@ export interface Dfd3BoundaryFacts {
   box: boolean;
 }
 
-/** Relationships where the caller (the flow's source) starts the connection. */
-const ORIGIN_AT_SOURCE: ReadonlySet<FlowRelationship> = new Set(["invokes", "queries", "publishes", "interacts", "authenticates_via"]);
-/** Request and response relationships. */
-const TWO_WAY: ReadonlySet<FlowRelationship> = new Set(["invokes", "queries", "authenticates_via", "interacts"]);
+/**
+ * What DFD3 shows for a relationship or a boundary kind is in patterns/dfd3.rules.yaml: the
+ * relationships where the caller starts the connection (`origin_at_source`), the request and response
+ * ones (`two_way`), the one-way ones (`one_way`), and the boundary kinds with no box (`no_box`).
+ */
+function dfd3Signal(signal: string, text: string | undefined): boolean {
+  if (text === undefined) return false;
+  const pack = getRuleEngine().pack("dfd3", "span_signal");
+  return pack.firstStringIn(pack.byOutcome("signal").get(signal) ?? [], text) !== undefined;
+}
 
 /** The DFD3 kind of a component; undefined when no rule matches (the type is not actor, third_party or asset). */
 export function dfd3KindOfComponent(component: Pick<Dfd3Component, "type" | "subType">, rules: StrideRules = loadStrideRules()): Dfd3ComponentKind | undefined {
@@ -98,13 +105,11 @@ export function dfd3KindOfComponent(component: Pick<Dfd3Component, "type" | "sub
 
 /** The kinds of every STRIDE rule that matches a component, except the catch-all of its type. */
 export function dfd3KindCandidates(component: Pick<Dfd3Component, "type" | "subType">, rules: StrideRules = loadStrideRules()): Dfd3ComponentKind[] {
-  const wants = (expected: string | string[] | undefined, value: string | undefined) =>
-    expected === undefined || (value !== undefined && (Array.isArray(expected) ? expected.includes(value) : expected === value));
   const kinds = new Set<Dfd3ComponentKind>();
-  for (const rule of rules.component_kinds) {
-    // A rule without a sub type is the fallback for its type; a more specific rule before it wins.
-    if (rule.when.subType === undefined && kinds.size > 0) continue;
-    if (wants(rule.when.type, component.type) && wants(rule.when.subType, component.subType)) kinds.add(rule.kind);
+  for (const match of rules.pack.matchString(componentKey(component))) {
+    // A catch-all rule is the fallback for its type; a more specific rule before it wins.
+    if (match.outcome.catch_all && kinds.size > 0) continue;
+    kinds.add(match.outcome.kind);
   }
   return [...kinds];
 }
@@ -122,17 +127,15 @@ export function dfd3FlowFacts(flow: Dfd3Flow, rules: StrideRules = loadStrideRul
   return {
     kind: "data_flow",
     label,
-    ...(flow.relationship && ORIGIN_AT_SOURCE.has(flow.relationship) ? { origin: "source" as const } : {}),
-    ...(flow.relationship && (TWO_WAY.has(flow.relationship) || flow.relationship === "publishes")
-      ? { twoWay: TWO_WAY.has(flow.relationship) }
+    ...(dfd3Signal("origin_at_source", flow.relationship) ? { origin: "source" as const } : {}),
+    ...(dfd3Signal("two_way", flow.relationship) || dfd3Signal("one_way", flow.relationship)
+      ? { twoWay: dfd3Signal("two_way", flow.relationship) }
       : {}),
   };
 }
 
-const NO_BOX: ReadonlySet<BoundaryKind> = new Set(["third_party", "external_actor"]);
-
 export function dfd3BoundaryFacts(boundary: { name: string; kind: BoundaryKind }): Dfd3BoundaryFacts {
-  return { kind: "boundary", label: boundary.name, box: !NO_BOX.has(boundary.kind) };
+  return { kind: "boundary", label: boundary.name, box: !dfd3Signal("no_box", boundary.kind) };
 }
 
 /** A label for a flow: its protocol and transport, else its type. */

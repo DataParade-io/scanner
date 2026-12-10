@@ -11,7 +11,6 @@ import type { ComponentType } from "../core/types/component";
 
 export interface NameNormalizationConfig {
   removeSuffixes: string[];
-  removeSuffixPatterns: RegExp[];
   trimChars: string;
 }
 
@@ -61,12 +60,10 @@ const rawClassifierConfigSchema = z.object({
   name_normalization: z
     .object({
       remove_suffixes: z.array(z.string()).default([]),
-      remove_suffix_patterns: z.array(z.string()).default([]),
       trim_chars: z.string().default(" _-"),
     })
     .default({
       remove_suffixes: [],
-      remove_suffix_patterns: [],
       trim_chars: " _-",
     }),
   pattern_defaults: z.record(
@@ -126,16 +123,6 @@ function validatePatternId(rawValue: unknown, context: string): PatternId {
   return id as PatternId;
 }
 
-function compileRegex(pattern: string): RegExp {
-  try {
-    return new RegExp(pattern, "i");
-  } catch (err) {
-    const message =
-      err instanceof Error ? err.message : "Unknown regex compilation error";
-    throw new Error(`Invalid regex pattern '${pattern}': ${message}`);
-  }
-}
-
 function normalizeRawConfig(
   raw: RawClassifierConfig,
   actorPatterns?: RawActorPatternConfig,
@@ -144,7 +131,6 @@ function normalizeRawConfig(
 
   const nameNormalization: NameNormalizationConfig = {
     removeSuffixes: nn.remove_suffixes.map((s) => s.toLowerCase()),
-    removeSuffixPatterns: nn.remove_suffix_patterns.map((p) => compileRegex(p)),
     trimChars: nn.trim_chars,
   };
 

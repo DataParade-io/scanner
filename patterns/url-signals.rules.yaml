@@ -79,3 +79,35 @@ rules:
           outcome: { signal: strip_deploy_hash, value: 'web' }
       negative:
         - code: 'web-prod'
+
+  - id: url-signals/two-label-public-suffix
+    languages: [any]
+    match:
+      words: ["co.uk", "org.uk", "ac.uk", "gov.uk", "me.uk", "ltd.uk", "com.au", "net.au", "org.au", "edu.au", "gov.au", "co.nz", "org.nz", "co.jp", "ne.jp", "or.jp", "co.kr", "co.in", "co.za", "co.id", "co.il", "com.br", "com.mx", "com.ar", "com.sg", "com.hk", "com.tw", "com.cn", "com.tr", "com.my", "com.ph"]
+    outcome: { signal: two_label_public_suffix }
+    reason: "Public suffixes of two labels (co.uk), where the registrable domain has three labels."
+    fixtures:
+      positive:
+        - code: "co.uk"
+          outcome: { signal: two_label_public_suffix }
+        - code: "com.ph"
+          outcome: { signal: two_label_public_suffix }
+      negative:
+        - code: "co.ukx"
+        - code: "zzz-not-listed"
+
+  - id: url-signals/never-own-domain
+    languages: [any]
+    match:
+      words: ["github.com", "githubusercontent.com", "gitlab.com", "bitbucket.org", "npmjs.com", "npmjs.org", "pypi.org", "readthedocs.io", "google.com", "medium.com", "notion.site", "localhost"]
+    outcome: { signal: never_own_domain }
+    reason: "Hosting, registry and platform domains that a repository mentions but does not own."
+    fixtures:
+      positive:
+        - code: "github.com"
+          outcome: { signal: never_own_domain }
+        - code: "localhost"
+          outcome: { signal: never_own_domain }
+      negative:
+        - code: "github.comx"
+        - code: "zzz-not-listed"

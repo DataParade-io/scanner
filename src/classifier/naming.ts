@@ -1,4 +1,18 @@
 import type { NameNormalizationConfig } from "./config";
+import { getRuleEngine } from "../rules";
+
+/**
+ * Removes the suffix patterns of patterns/name-normalization.rules.yaml (`-service`, `_db`), one rule
+ * after the other, trimming after each, as the old `remove_suffix_patterns` list did.
+ */
+export function removeNameSuffixPatterns(name: string): string {
+  const pack = getRuleEngine().pack("name-normalization", "text_rewrite");
+  let result = name;
+  for (const rule of pack.rules) {
+    result = pack.replaceAll(result, () => "", { filter: (candidate) => candidate.id === rule.id }).trim();
+  }
+  return result;
+}
 
 function escapeForCharClass(input: string): string {
   return input.replace(/[-\\^$*+?.()|[\]{}]/g, "\\$&");
@@ -28,9 +42,7 @@ export function normalizeComponentName(
   }
 
   // Apply regex-based suffix removals.
-  for (const regex of rules.removeSuffixPatterns) {
-    lower = lower.replace(regex, "").trim();
-  }
+  lower = removeNameSuffixPatterns(lower);
 
   // Trim configured characters from start/end.
   if (rules.trimChars && rules.trimChars.length > 0) {

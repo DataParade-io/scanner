@@ -1,0 +1,80 @@
+# Suffix patterns that are removed from a component name (DATAP-1004 gap 2).
+#
+# These four regexes were `remove_suffix_patterns` in patterns/classifier/components.classifier.yaml.
+# src/classifier/naming.ts applies them one after the other to the lower-case name, trimming after
+# each, after the plain suffix tokens (`remove_suffixes`) have been removed.
+schema: rules/v1
+pack: name-normalization
+kind: text_rewrite
+version: 1
+description: >-
+  Removes a trailing -service, -client, -api or -db (also with _ or a space) from a component name.
+rules:
+  - id: name-normalization/suffix-service
+    languages: [any]
+    match:
+      any: ['[-_ ]service$']
+      scope: span
+      flags: i
+    outcome: { replacement: '' }
+    reason: A name that ends in -service, _service or a space and service names the same component without the suffix.
+    fixtures:
+      positive:
+        - code: 'payments-service'
+          outcome: { replacement: '' }
+        - code: 'user_SERVICE'
+          outcome: { replacement: '' }
+      negative:
+        - code: 'paymentsservice'
+        - code: 'service-payments'
+  - id: name-normalization/suffix-client
+    languages: [any]
+    match:
+      any: ['[-_ ]client$']
+      scope: span
+      flags: i
+    outcome: { replacement: '' }
+    reason: A name that ends in -client, _client or a space and client names the same component without the suffix.
+    fixtures:
+      positive:
+        - code: 'payments-client'
+          outcome: { replacement: '' }
+        - code: 'user_CLIENT'
+          outcome: { replacement: '' }
+      negative:
+        - code: 'paymentsclient'
+        - code: 'client-payments'
+  - id: name-normalization/suffix-api
+    languages: [any]
+    match:
+      any: ['[-_ ]api$']
+      scope: span
+      flags: i
+    outcome: { replacement: '' }
+    reason: A name that ends in -api, _api or a space and api names the same component without the suffix.
+    fixtures:
+      positive:
+        - code: 'payments-api'
+          outcome: { replacement: '' }
+        - code: 'user_API'
+          outcome: { replacement: '' }
+      negative:
+        - code: 'paymentsapi'
+        - code: 'api-payments'
+  - id: name-normalization/suffix-db
+    languages: [any]
+    match:
+      any: ['[-_ ]db$']
+      scope: span
+      flags: i
+    outcome: { replacement: '' }
+    reason: A name that ends in -db, _db or a space and db names the same component without the suffix.
+    fixtures:
+      positive:
+        - code: 'payments-db'
+          outcome: { replacement: '' }
+        - code: 'user_DB'
+          outcome: { replacement: '' }
+      negative:
+        - code: 'paymentsdb'
+        - code: 'db-payments'

@@ -34,7 +34,7 @@ import {
   mergePropertyEvidenceMaps,
 } from "./property-evidence";
 import { FRONTEND_FRAMEWORK_HINTS_SET } from "../patterns/frontend-frameworks";
-import { toDisplayName, isHttpRouteLabel } from "./naming";
+import { toDisplayName, isHttpRouteLabel, removeNameSuffixPatterns } from "./naming";
 
 interface FindingGroup {
   key: string;
@@ -69,9 +69,7 @@ function normalizeComponentName(
     }
   }
 
-  for (const regex of rules.removeSuffixPatterns) {
-    lower = lower.replace(regex, "").trim();
-  }
+  lower = removeNameSuffixPatterns(lower);
 
   if (rules.trimChars && rules.trimChars.length > 0) {
     const escaped = escapeForCharClass(rules.trimChars);

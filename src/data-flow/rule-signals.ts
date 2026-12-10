@@ -24,6 +24,8 @@ function signalPack(id: string): SignalPack {
 export interface SignalReader {
   /** True when the text carries at least one of the signals. */
   has(text: string, ...signals: string[]): boolean;
+  /** The `values` list of the best rule (by priority) of the signal that matches the text. */
+  list(text: string, signal: string): string[] | undefined;
   /** The `value` of the best rule (by priority) of the signal that matches the text. */
   value(text: string, signal: string): string | undefined;
   /** The signals that the text carries. */
@@ -53,6 +55,10 @@ export function signalsOf(packId: string): SignalReader {
     value(text, signal) {
       const rules = bySignal.get(signal);
       return rules ? pack.firstStringIn(rules, text)?.outcome.value : undefined;
+    },
+    list(text, signal) {
+      const rules = bySignal.get(signal);
+      return rules ? pack.firstStringIn(rules, text)?.outcome.values : undefined;
     },
     signals(text) {
       const found = new Set<string>();

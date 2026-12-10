@@ -6,26 +6,15 @@
  * calls {@link boundaryCrossings}.
  */
 import { createHash } from "crypto";
-import fs from "fs";
-import path from "path";
-import YAML from "yaml";
-import { z } from "zod";
-
 import { getSectionIdFromProperties, getSectionLabelFromProperties } from "../classifier/sectioning";
 import type { DetectedComponent } from "../core/types/component";
+import { getRuleEngine, type LoadedPack } from "../rules";
+import type { KindSettings } from "../rules/kinds";
+import { BOUNDARY_KINDS } from "../rules/kinds-threat-model";
 import { FRONTEND_FRAMEWORK_HINTS_SET, SERVER_FRAMEWORK_HINTS } from "../patterns/frontend-frameworks";
 import { strideComponentKind } from "../threats/stride";
 
-export const BOUNDARY_KINDS = [
-  "system",
-  "browser",
-  "service",
-  "worker",
-  "data_store",
-  "third_party",
-  "external_actor",
-  "other",
-] as const;
+export { BOUNDARY_KINDS };
 export type BoundaryKind = (typeof BOUNDARY_KINDS)[number];
 
 export const INSIDE_EVIDENCE_KINDS = ["file_path", "section", "package", "deployment", "component"] as const;
@@ -68,50 +57,19 @@ export interface BoundaryCrossing {
   crossed: string[];
 }
 
-const stringList = z.array(z.string());
-
-const rulesSchema = z.object({
-  version: z.number().int().positive(),
-  confidence: z.object({
-    third_party: z.number(),
-    actor: z.number(),
-    data_store: z.number(),
-    worker_handler: z.number(),
-    worker_deployment: z.number(),
-    worker_path: z.number(),
-    browser: z.number(),
-    frontend_server_route: z.number(),
-    server_language: z.number(),
-    section: z.number(),
-  }),
-  worker: z.object({
-    frameworks: stringList,
-    patterns: stringList,
-    sub_types: stringList,
-    terraform_address: z.string(),
-    section_path_segments: stringList,
-    file_path_segments: stringList,
-  }),
-  server_language_extensions: stringList,
-  client_file_extensions: stringList,
-  frontend_server_sub_types: stringList,
-  server_sub_types: stringList,
-});
-
-export type BoundaryRules = z.infer<typeof rulesSchema>;
+/** The boundary rules: the settings of the `boundaries` pack, and the pack, whose rules test strings. */
+export type BoundaryRules = KindSettings<"boundary"> & { version: number; pack: LoadedPack<"boundary"> };
 
 let cached: BoundaryRules | undefined;
 
-function rulesPath(): string {
-  const parts = __dirname.split(path.sep);
-  const distIndex = parts.lastIndexOf("dist");
-  const root = distIndex !== -1 ? parts.slice(0, distIndex).join(path.sep) : path.resolve(__dirname, "..", "..");
-  return path.join(root, "patterns", "boundaries.rules.yaml");
-}
-
 export function loadBoundaryRules(): BoundaryRules {
   if (cached) return cached;
-  cached = rulesSchema.parse(YAML.parse(fs.readFileSync(rulesPath(), "utf8")));
+  const pack = getRuleEngine().pack("boundaries", "boundary");
+  const kinds = pack.settings.boundary_kinds;
+  if (kinds.length !== BOUNDARY_KINDS.length || BOUNDARY_KINDS.some((k, i) => kinds[i] !== k)) {
+    throw new Error(`boundaries.rules.yaml: boundary_kinds must be ${BOUNDARY_KINDS.join(", ")}`);
+  }
+  cached = { ...pack.settings, version: pack.version, pack };
   return cached;
 }
 
@@ -143,6 +101,11 @@ function isManifestComponent(component: BoundaryComponent): boolean {
   return strings(component.properties?.sourceContext).includes("dependency_manifest");
 }
 
+/** A file path with `/` as the separator. */
+function slashPath(file: string): string {
+  return file.replace(/\\/g, "/");
+}
+
 function extensionOf(file: string): string {
   const base = file.split("/").pop() ?? "";
   const dot = base.lastIndexOf(".");
@@ -151,12 +114,12 @@ function extensionOf(file: string): string {
 
 /** Every source file of the component is in a language that only runs on a server (Ruby, Python, Java, Go, PHP). */
 function isServerLanguageOnly(component: BoundaryComponent, rules: BoundaryRules): boolean {
-  const files = (component.sourceLocations ?? []).map((l) => l.filePath.replace(/\\/g, "/"));
+  const files = (component.sourceLocations ?? []).map((l) => slashPath(l.filePath));
   return files.length > 0 && files.every((f) => rules.server_language_extensions.includes(extensionOf(f)));
 }
 
 function firstFilePath(component: BoundaryComponent): string | undefined {
-  const paths = (component.sourceLocations ?? []).map((l) => l.filePath.replace(/\\/g, "/")).sort();
+  const paths = (component.sourceLocations ?? []).map((l) => slashPath(l.filePath)).sort();
   return paths[0];
 }
 
@@ -170,13 +133,13 @@ function workerSignal(component: BoundaryComponent, sectionId: string, rules: Bo
   const framework = strings(component.properties?.framework).find((fw) => w.frameworks.includes(fw.toLowerCase()));
   if (framework) return { confidence: "worker_deployment", evidence: { kind: "deployment", ref: `framework:${framework}` } };
   const address = component.properties?.terraform_address;
-  if (typeof address === "string" && new RegExp(w.terraform_address).test(address)) {
+  if (typeof address === "string" && rules.pack.firstString(address)) {
     return { confidence: "worker_deployment", evidence: { kind: "deployment", ref: `terraform:${address}` } };
   }
   const handler = (component.detectedFrom ?? []).find((ref) => w.patterns.includes(ref.pattern));
   if (handler) {
     const file = handler.sourceLocation?.filePath ?? firstFilePath(component);
-    return { confidence: "worker_handler", evidence: { kind: "file_path", ref: (file ?? handler.pattern).replace(/\\/g, "/") } };
+    return { confidence: "worker_handler", evidence: { kind: "file_path", ref: slashPath(file ?? handler.pattern) } };
   }
   if (component.subType && w.sub_types.includes(component.subType)) {
     return { confidence: "worker_handler", evidence: { kind: "component", ref: `${component.type}/${component.subType}` } };

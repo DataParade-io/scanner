@@ -42,6 +42,17 @@ const negativeFixture = z.strictObject({
   frameworks: z.array(z.string().min(1)).optional(),
 });
 
+const nearSchema = z
+  .strictObject({
+    any: z.array(z.string().min(1)).min(1),
+    lines: z.number().int().positive().optional(),
+    lines_before: z.number().int().nonnegative().optional(),
+    lines_after: z.number().int().nonnegative().optional(),
+    /** Do not read the match line itself. */
+    exclude_self: z.boolean().default(false),
+  })
+  .refine((n) => n.lines !== undefined || n.lines_before !== undefined || n.lines_after !== undefined, "near needs lines, or lines_before or lines_after");
+
 /**
  * Context guards. A rule that matches is kept only when every guard holds. A guard reads the
  * file (or, for a string match, the lines of that string) around the match line.
@@ -51,16 +62,16 @@ const requiresSchema = z.strictObject({
   file_has: z.array(z.string().min(1)).min(1).optional(),
   /** The file must contain no match of any of these regexes. */
   file_lacks: z.array(z.string().min(1)).min(1).optional(),
-  /** A regex must match within `lines` lines before or after the match line (the line itself counts). */
-  near: z
-    .strictObject({
-      any: z.array(z.string().min(1)).min(1),
-      lines: z.number().int().positive().optional(),
-      lines_before: z.number().int().nonnegative().optional(),
-      lines_after: z.number().int().nonnegative().optional(),
-    })
-    .refine((n) => n.lines !== undefined || n.lines_before !== undefined || n.lines_after !== undefined, "near needs lines, or lines_before or lines_after")
-    .optional(),
+  /**
+   * A regex must match within `lines` lines before or after the match line (the line itself counts,
+   * unless `exclude_self` is true).
+   */
+  near: nearSchema.optional(),
+  /**
+   * No regex may match within the same window. The window is read like `near`; with `exclude_self`
+   * the match line is not read.
+   */
+  not_near: nearSchema.optional(),
   /**
    * The match line is inside a span. The span starts at the nearest line above (or at) the match
    * that matches `start`, within `max_lines`, and ends at the first later line that matches `end`.
@@ -79,13 +90,21 @@ export const ruleSchema = z.strictObject({
   id: z.string().min(1),
   languages: z.array(z.string().min(1)).min(1),
   frameworks: z.array(z.string().min(1)).default([]),
-  match: z.strictObject({
+  match: z
+    .strictObject({
     /** The rule matches when any of these regexes match. Fragments are written {name}. */
-    any: z.array(z.string().min(1)).min(1),
+    any: z.array(z.string().min(1)).min(1).optional(),
+    /**
+     * A word list: the rule matches when the whole text equals one of these words (case-sensitive;
+     * add flag i to ignore case). The engine escapes and anchors the words, so a list needs no
+     * regex. Write exactly one of `any` and `words`.
+     */
+    words: z.array(z.string().min(1)).min(1).optional(),
     /** `line` tests each line. `span` tests the joined lines of a span, so a regex can cross lines. */
     scope: z.enum(["line", "span"]).default("line"),
     flags: z.string().regex(/^[imsu]*$/, "flags may be i, m, s, u").default(""),
-  }),
+    })
+    .refine((m) => (m.any === undefined) !== (m.words === undefined), "match needs exactly one of any and words"),
   /**
    * Order of precedence. A rule with a higher number comes first in every result, so a caller
    * that keeps the first match gets the highest priority. Equal priorities keep YAML order.

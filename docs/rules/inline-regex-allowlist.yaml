@@ -6,7 +6,7 @@
 #   utility       text handling with no meaning about code (escaping, normalizing, splitting)
 #   rule-engine   the rule engine itself
 #   eval-tooling  benchmark and evaluation code that a scan does not run
-#   not-migrated  a heuristic that must still move to a pack (the goal is none)
+# The reason not-migrated is banned: the guard fails on it. A heuristic goes in a pack.
 # Give parser and utility entries a note that says what the regexes read.
 # tests/unit/rules/inline-regex-guard.spec.ts checks this file. Counts: pnpm run rules:regex-report
 
@@ -138,15 +138,15 @@ files:
   src/analyzers/terraform/terraform-detection-config.ts:
     count: 1
     reason: utility
-    note: 'Compiles the regex strings that patterns/terraform.patterns.yaml lists (block grammar, references, type hints). Those rows are data; this is only the compiler.'
+    note: 'Compiles the regex strings that patterns/terraform.patterns.yaml lists (block grammar, references, type hints). Those rows are data; this is only the compiler. Every regex string has a positive and a negative example in patterns/terraform.patterns.fixtures.yaml (tests/unit/rules/yaml-table-regex-fixtures.spec.ts).'
   src/analyzers/terraform/terraform-module-manifest.ts:
     count: 2
     reason: parser
     note: 'Reads the source = "..." line of a Terraform module block and normalizes backslashes.'
   src/boundaries/boundaries.ts:
-    count: 4
-    reason: not-migrated
-    note: 'Three path separator normalizations (utility). One compiles terraform_address from patterns/boundaries.rules.yaml, which is not a rules/v1 pack yet; it moves with the boundary table (DATAP-1004).'
+    count: 1
+    reason: utility
+    note: 'Turns backslashes in a source file path into slashes. The boundary decision is in patterns/boundaries.rules.yaml.'
   src/classifier/application-injection.ts:
     count: 2
     reason: parser
@@ -155,10 +155,6 @@ files:
     count: 9
     reason: utility
     note: Escapes characters, trims and splits names, converts path separators and strips an http(s) prefix. The route-label test is isHttpRouteLabel in naming.ts.
-  src/classifier/config.ts:
-    count: 1
-    reason: parser
-    note: Compiles the regex strings written in the classifier config YAML tables (data; the tables stay data, see docs/rules/README.md). No pattern is written here.
   src/classifier/enhance.ts:
     count: 1
     reason: utility
@@ -190,7 +186,7 @@ files:
   src/config/third-party-detection-config.ts:
     count: 6
     reason: parser
-    note: Compiles the regex strings in third-party.patterns.yaml (host and URL lookup tables; the tables stay data, see docs/rules/README.md). The hash-suffix rules are in patterns/url-signals.rules.yaml.
+    note: Compiles the regex strings in third-party.patterns.yaml (host and URL lookup tables; the tables stay data, see docs/rules/README.md). Every regex string has a positive and a negative example in patterns/third-party.patterns.fixtures.yaml (tests/unit/rules/yaml-table-regex-fixtures.spec.ts). The hash-suffix rules are in patterns/url-signals.rules.yaml.
   src/core/pipeline/build-scan-personal-data-layers.ts:
     count: 1
     reason: utility
@@ -515,7 +511,7 @@ files:
     count: 3
     reason: rule-engine
   src/rules/engine.ts:
-    count: 7
+    count: 9
     reason: rule-engine
   src/rules/kinds-signals.ts:
     count: 3
@@ -531,6 +527,193 @@ files:
     reason: parser
     note: Splits a command line on white space and reads the graphify version output.
   src/threats/component-controls.ts:
-    count: 20
-    reason: not-migrated
-    note: 'Compiles the patterns of patterns/stride-code-controls.rules.yaml, which is not a rules/v1 pack yet, plus the assignment, destructuring and taint-name parsing around them. It moves with the STRIDE tables (DATAP-1004).'
+    count: 11
+    reason: parser
+    note: 'Reads syntax around the rules of patterns/stride-code-controls.rules.yaml: assignment and destructuring lines, the names in a destructuring pattern, template and triple-quoted string delimiters that join a multi-line statement, line splitting, and the regexes built from the names of variables that hold request input and from the syntax of an interpolation (template literal, concatenation, f-string, format, %). The request-input regex inside those forms is the pack rule. What counts as a comment, a skipped path, request input, a safe value, an authorization word or a control is in the pack.'
+
+# Name lists allowed in src/ (gap 1 of DATAP-1004). A collection of 5 or more string literals
+# (a Set, an array, or a table of strings) is a vocabulary. A vocabulary that decides what a name
+# means is a `words:` rule in a pack, not an entry here. An entry needs the exact count, a reason
+# and a note. Reasons: type-enumeration, display-names, parser-keywords, config, plumbing, eval-tooling.
+# Counts: pnpm run rules:regex-report
+vocabularies:
+  src/boundaries/boundaries.ts:
+    count: 1
+    reason: type-enumeration
+    note: "The inside-evidence kinds (an enum). The boundary kinds are in src/rules/kinds-threat-model.ts."
+  src/analyze/column-catalog.ts:
+    count: 1
+    reason: plumbing
+    note: "The ColumnEvidence values that count as storage evidence (an internal enum, not a name list)."
+  src/analyze/engine/analyzed-file.ts:
+    count: 4
+    reason: parser-keywords
+    note: "Tree-sitter node kinds (transparent wrappers, operators), the priority of occurrence kinds and the output kind table. Syntax and internal enums; which names mean what is in patterns/column-catalog.rules.yaml."
+  src/analyze/languages/javascript/pack.ts:
+    count: 1
+    reason: parser-keywords
+    note: "Tree-sitter node types that bind no name in JavaScript and TypeScript."
+  src/analyze/languages/python/pack.ts:
+    count: 1
+    reason: parser-keywords
+    note: "Tree-sitter node types that bind no name in Python."
+  src/analyzers/cpp/parser.ts:
+    count: 1
+    reason: parser-keywords
+    note: "C and C++ keywords that look like a call but are not a function."
+  src/analyzers/jvm/parser.ts:
+    count: 1
+    reason: parser-keywords
+    note: "Java statement keywords that start a line that is not a declaration."
+  src/analyzers/php/parser.ts:
+    count: 1
+    reason: parser-keywords
+    note: "PHP reserved words that the parser skips."
+  src/analyzers/shared/c-family-calls.ts:
+    count: 1
+    reason: parser-keywords
+    note: "C-family control keywords that look like a call but are not."
+  src/analyzers/terraform/detector.ts:
+    count: 1
+    reason: parser-keywords
+    note: "Terraform reference roots (module, var, local, each ...) that are not a resource type."
+  src/classifier/enhance-defaults.ts:
+    count: 2
+    reason: plumbing
+    note: "Property keys of the enhance step: the keys that detection fills and the database columns of the asset context."
+  src/classifier/property-evidence.ts:
+    count: 1
+    reason: plumbing
+    note: "Internal property keys of a component that are not shown or compared."
+  src/classifier/section-application-properties.ts:
+    count: 2
+    reason: display-names
+    note: "Language ids that count as a programming language, and their display names."
+  src/config/property-detection-config.ts:
+    count: 1
+    reason: plumbing
+    note: "Names of the inputs that a property inference rule may read (a schema of the YAML format)."
+  src/core/pipeline/graph-mapping.ts:
+    count: 1
+    reason: config
+    note: "The protocol options that the graph editor offers."
+  src/core/schema/scan-result.schema.ts:
+    count: 3
+    reason: type-enumeration
+    note: "Zod enums of the scan result schema (file language, flow type, data category)."
+  src/core/sectioning/section-runtime.ts:
+    count: 1
+    reason: plumbing
+    note: "File names of package manifests, to tell a manifest-only section from a code section."
+  src/core/types/data-flow.ts:
+    count: 4
+    reason: type-enumeration
+    note: "The values of the flow relationship, protocol, transport and channel types."
+  src/core/types/detection.ts:
+    count: 1
+    reason: type-enumeration
+    note: "The pattern ids of the detection type."
+  src/data-actions/rule-pack.ts:
+    count: 1
+    reason: type-enumeration
+    note: "The languages that a data-action rule can name."
+  src/data-actions/taxonomy.ts:
+    count: 2
+    reason: type-enumeration
+    note: "The data action ids and the alias table of the public taxonomy (an alias is a spelling of an id, not a detection)."
+  src/data-flow/ensure-manifest-declared-flows.ts:
+    count: 1
+    reason: plumbing
+    note: "File names of package manifests."
+  src/data-flow/flow-interaction-description.ts:
+    count: 4
+    reason: display-names
+    note: "Labels for protocols, transports, relationships and channels in flow descriptions."
+  src/data-flow/framework-detection.ts:
+    count: 1
+    reason: plumbing
+    note: "The dependency sections of package.json and composer.json that are read."
+  src/data-flow/human-interaction-channels.ts:
+    count: 1
+    reason: config
+    note: "The order in which channels are preferred for a human actor edge."
+  src/data-flow/transformation-patterns.ts:
+    count: 1
+    reason: plumbing
+    note: "The ids of the span signals that mark a transformation. The rules are in patterns/flow-structure.rules.yaml."
+  src/eval-layers/layer-capability.ts:
+    count: 2
+    reason: eval-tooling
+    note: "Languages that the evaluation layers cover."
+  src/eval/canonical/dfd3-kind-metrics.ts:
+    count: 2
+    reason: eval-tooling
+    note: "The DFD3 element kinds and the kinds that each evaluation layer scores."
+  src/eval/canonical/graph/metrics.ts:
+    count: 1
+    reason: eval-tooling
+    note: "Stage names of the graph metrics."
+  src/eval/canonical/occurrence-attribute-metrics.ts:
+    count: 1
+    reason: eval-tooling
+    note: "Occurrence attributes that the evaluation scores."
+  src/graph/build-dataparade-graph.ts:
+    count: 1
+    reason: config
+    note: "The confidence label and score of each grouping basis."
+  src/patterns/detectors/python-outbound-http.ts:
+    count: 2
+    reason: plumbing
+    note: "HTTP method names and the request verbs of Python HTTP clients (the protocol vocabulary)."
+  src/patterns/detectors/python-source.ts:
+    count: 2
+    reason: parser-keywords
+    note: "Operators of the Python tokenizer and the comparison operators it reads."
+  src/patterns/detectors/source-module-index.ts:
+    count: 1
+    reason: plumbing
+    note: "File extensions that a TypeScript module index tries."
+  src/patterns/detectors/typescript-outbound-http.ts:
+    count: 1
+    reason: plumbing
+    note: "HTTP request verbs of TypeScript HTTP clients (the protocol vocabulary)."
+  src/patterns/frontend-frameworks.ts:
+    count: 2
+    reason: config
+    note: "Framework ids that mark a frontend, and their display names. The preferred-web-app set is iterated by application-injection.ts, so it is not a plain word test yet."
+  src/patterns/scan-exclusions.ts:
+    count: 3
+    reason: config
+    note: "Default excluded directories, translation directory names and file globs of a scan. The user can change them."
+  src/rules/catalog.ts:
+    count: 1
+    reason: plumbing
+    note: "Table headings of the generated rule catalog."
+  src/rules/inline-vocabulary.ts:
+    count: 1
+    reason: type-enumeration
+    note: "The allowed reasons of the vocabulary allowlist."
+  src/rules/kinds-dataflow-pii.ts:
+    count: 1
+    reason: type-enumeration
+    note: "Zod enums of rule outcomes."
+  src/rules/kinds-signals.ts:
+    count: 1
+    reason: type-enumeration
+    note: "Zod enums of rule outcomes."
+  src/rules/kinds-threat-model.ts:
+    count: 1
+    reason: type-enumeration
+    note: "BOUNDARY_KINDS, the boundary kind enum. The boundaries loader checks it against boundary_kinds in patterns/boundaries.rules.yaml."
+  src/rules/kinds.ts:
+    count: 6
+    reason: type-enumeration
+    note: "Zod enums of rule outcomes and settings."
+  src/rules/trace.ts:
+    count: 1
+    reason: plumbing
+    note: "The signals of packs that only filter lines (import, comment, test path ...). A provenance trace skips them because their match never produces a fact (DATAP-1009)."
+  src/types/ai-config.ts:
+    count: 1
+    reason: type-enumeration
+    note: "The ids of the AI providers."

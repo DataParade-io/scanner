@@ -14,6 +14,7 @@ import { loadClassifierConfig, type NameNormalizationConfig } from "./config";
 import { normalizeComponentName, toDisplayName } from "./naming";
 import { mergePropertyEvidenceMaps } from "./property-evidence";
 import { getSectionIdFromProperties } from "./sectioning";
+import { wordList } from "../rules/word-list";
 
 function aggregateComponentConfidence(
   components: DetectedComponent[],
@@ -449,16 +450,7 @@ export function mergeGlobalIdentityProviderThirdParties(
   return out;
 }
 
-const SPECIFIC_SQL_ENGINES = new Set([
-  "sqlite",
-  "postgres",
-  "mssql",
-  "mysql",
-  "mariadb",
-  "oracle",
-  "h2",
-  "cosmosdb",
-]);
+const SPECIFIC_SQL_ENGINES = wordList("classifier-names", "specific_sql_engine");
 
 function isGenericSqlDatabaseType(databaseType: unknown): boolean {
   return databaseType === "sql" || databaseType == null || databaseType === "";

@@ -10,6 +10,7 @@ import { dataflowPiiKinds } from "./kinds-dataflow-pii";
 import { analyzeKinds } from "./kinds-analyze";
 import { analyzerKinds } from "./kinds-analyzers";
 import { signalKinds } from "./kinds-signals";
+import { threatModelKinds } from "./kinds-threat-model";
 import { PATTERN_IDS, type PatternId } from "../core/types/detection";
 
 /** Flow control evidence (patterns/flow-controls.rules.yaml). */
@@ -69,6 +70,8 @@ const spanSignal = {
   outcome: z.strictObject({
     signal: z.string().regex(/^[a-z][a-z0-9_]*$/, "use lowercase letters, digits and _"),
     value: z.string().optional(),
+    /** A list that a rule gives (the component names an auth library maps to). Read with `list`. */
+    values: z.array(z.string().min(1)).optional(),
   }),
 };
 
@@ -340,6 +343,8 @@ export const ruleKinds = {
   ...dataflowPiiKinds,
   ...analyzeKinds,
   ...analyzerKinds,
+  // Step 5: threat model (kinds-threat-model.ts).
+  ...threatModelKinds,
 } as const;
 
 export type RuleKind = keyof typeof ruleKinds;

@@ -12,6 +12,7 @@ import { recordFacts, type RecordFacts } from "./json-record-keys";
 import { schemaFileKind, type SchemaFile } from "../ingest/schema-files";
 import { classEntity } from "../pii-signals/occurrence-group";
 import { contentHas, migrationLine, nameHas, nameValue } from "./column-rules";
+import { wordList } from "../rules/word-list";
 
 /**
  * Catalog of the stored columns a repository declares (KDATAP-33da4c): the closed set of
@@ -101,14 +102,10 @@ export interface ColumnEntry {
 export type ColumnCandidate = Omit<ColumnEntry, "locations">;
 
 /** Knex column builder methods; the first argument is the column name. */
-const KNEX_COLUMN_METHODS = new Set([
-  "string", "text", "integer", "bigInteger", "boolean", "date", "dateTime", "datetime", "timestamp",
-  "time", "json", "jsonb", "uuid", "binary", "float", "double", "decimal", "enu", "enum", "specificType",
-  "tinyint", "smallint", "mediumint", "bigint", "increments", "bigIncrements", "char", "varchar",
-]);
+const KNEX_COLUMN_METHODS = wordList("column-catalog", "knex_column_method");
 
 /** Knex calls that open a table; the first argument is the table name. */
-const KNEX_TABLE_CALLS = new Set(["createTable", "createTableIfNotExists", "table", "alterTable", "createTableLike"]);
+const KNEX_TABLE_CALLS = wordList("column-catalog", "knex_table_call");
 
 /** Helper calls taking a table and a column name as their first two string arguments. */
 const SQL_IDENTIFIER = /^[A-Za-z_][A-Za-z0-9_]*$/;
@@ -563,11 +560,7 @@ export function goStructCandidates(file: FileInfo): ColumnCandidate[] {
 // ---- copy columns (KDATAP-aef652) ------------------------------------------------------
 
 /** Model methods that write attributes given as keywords. */
-const MODEL_WRITE_METHODS = new Set([
-  "create", "create!", "new", "build", "update", "update!", "update_attributes", "update_attribute", "assign_attributes",
-  "find_or_create_by", "find_or_create_by!", "find_or_initialize_by", "create_or_find_by", "upsert", "insert",
-  "update_or_create", "get_or_create", "update_columns", "update_column",
-]);
+const MODEL_WRITE_METHODS = wordList("column-catalog", "model_write_method");
 
 /**
  * Keyword arguments anywhere (`ContactInbox.create(source_id: contact.phone_number)`,
@@ -612,10 +605,7 @@ function writesConceptValue(value: string, concept: string, _filePath: string): 
 }
 
 /** Methods that transform a value without changing what it is. */
-const VALUE_TRANSFORMS = new Set([
-  "to_s", "downcase", "upcase", "strip", "squish", "presence", "try", "delete", "delete_prefix", "delete_suffix", "gsub", "sub",
-  "lower", "upper", "trim", "toLowerCase", "toUpperCase", "toString", "normalize", "first", "last", "dup", "freeze",
-]);
+const VALUE_TRANSFORMS = wordList("column-catalog", "value_transform_method");
 
 /** A variable or member chain with optional calls and index reads. */
 const VALUE_CHAIN = /^[@$]{0,2}[A-Za-z_]\w*[?!]?(?:\[[^\]]*\]|\([^()]*\)|(?:\.|&\.|::|->)[A-Za-z_]\w*[?!]?)*$/;

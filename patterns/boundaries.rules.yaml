@@ -19,46 +19,71 @@
 #        server-side code, otherwise other).
 # A flow whose two ends are in different innermost boundaries crosses. Two components in
 # one section, with the same rules, are in one boundary, so a call inside one section does not cross.
+# The Terraform address test of the worker rule is a rule below (boundaries/worker-terraform-address).
+schema: rules/v1
+pack: boundaries
+kind: boundary
 version: 2
+description: >-
+  Where each component sits: the boundary kinds, the confidence of each inside edge, the lists of
+  frameworks, sub types and folders that mean a worker or a server, and the Terraform resource types
+  of functions and queue workers.
 
-# Confidence of the inside edge for each rule.
-confidence:
-  third_party: 0.95
-  actor: 0.9
-  data_store: 0.9
-  worker_handler: 0.9
-  worker_deployment: 0.9
-  worker_path: 0.7
-  browser: 0.8
-  frontend_server_route: 0.6
-  server_language: 0.85
-  section: 0.7
+settings:
+  # Every boundary kind. BOUNDARY_KINDS in src/boundaries/boundaries.ts is the same list; the loader checks it.
+  boundary_kinds: [system, browser, service, worker, data_store, third_party, external_actor, other]
 
-# A component is a worker when any of these hold.
-worker:
-  # Values of the `framework` property.
-  frameworks: [aws_lambda, serverless, azure_functions, google_cloud_functions]
-  # detectedFrom patterns.
-  patterns: [lambda_handler]
-  # subType of the component.
-  sub_types: [function]
+  # Confidence of the inside edge for each rule.
+  confidence:
+    third_party: 0.95
+    actor: 0.9
+    data_store: 0.9
+    worker_handler: 0.9
+    worker_deployment: 0.9
+    worker_path: 0.7
+    browser: 0.8
+    frontend_server_route: 0.6
+    server_language: 0.85
+    section: 0.7
+
+  # A component is a worker when any of these hold.
+  worker:
+    # Values of the `framework` property.
+    frameworks: [aws_lambda, serverless, azure_functions, google_cloud_functions]
+    # detectedFrom patterns.
+    patterns: [lambda_handler]
+    # subType of the component.
+    sub_types: [function]
+    # A path segment of the section id, such as backend/lambdas.
+    section_path_segments: [lambda, lambdas, workers]
+    # A directory next to the source file of the component, such as app/jobs or app/workers. Not
+    # used for client files (client_file_extensions) or for a client component in a frontend section.
+    file_path_segments: [workers, worker, jobs, sidekiq]
+
+  # Source files in these languages run on a server only. A component whose files are all of this
+  # kind is never in the browser boundary, also when a frontend app shares its section.
+  server_language_extensions: [.rb, .py, .java, .kt, .go, .php, .cs, .rs, .scala, .ex, .exs, .erb]
+
+  # Source files that run in a browser.
+  client_file_extensions: [.vue, .jsx, .tsx, .svelte, .html, .css, .scss]
+
+  # Component sub types that are server-side code in a section with a frontend framework.
+  frontend_server_sub_types: [api]
+
+  # Component sub types that show server-side code in a section (it is a service, not other).
+  server_sub_types: [api, service, function, auth_service]
+
+rules:
   # Terraform address of a function resource or a queue worker.
-  terraform_address: "(^|\\.)(aws_lambda_function|aws_serverlessapplicationrepository_cloudformation_stack|azurerm_function_app|azurerm_linux_function_app|google_cloudfunctions2?_function)\\."
-  # A path segment of the section id, such as backend/lambdas.
-  section_path_segments: [lambda, lambdas, workers]
-  # A directory next to the source file of the component, such as app/jobs or app/workers. Not
-  # used for client files (client_file_extensions) or for a client component in a frontend section.
-  file_path_segments: [workers, worker, jobs, sidekiq]
-
-# Source files in these languages run on a server only. A component whose files are all of this
-# kind is never in the browser boundary, also when a frontend app shares its section.
-server_language_extensions: [.rb, .py, .java, .kt, .go, .php, .cs, .rs, .scala, .ex, .exs, .erb]
-
-# Source files that run in a browser.
-client_file_extensions: [.vue, .jsx, .tsx, .svelte, .html, .css, .scss]
-
-# Component sub types that are server-side code in a section with a frontend framework.
-frontend_server_sub_types: [api]
-
-# Component sub types that show server-side code in a section (it is a service, not other).
-server_sub_types: [api, service, function, auth_service]
+  - id: boundaries/worker-terraform-address
+    languages: [any]
+    match: { any: ['(^|\.)(aws_lambda_function|aws_serverlessapplicationrepository_cloudformation_stack|azurerm_function_app|azurerm_linux_function_app|google_cloudfunctions2?_function)\.'] }
+    outcome: { signal: worker_terraform_address }
+    reason: A Terraform function resource, or a serverless application stack, runs on demand as a worker.
+    fixtures:
+      positive:
+        - { code: 'aws_lambda_function.handler', outcome: { signal: worker_terraform_address } }
+        - { code: 'module.api.google_cloudfunctions2_function.fn', outcome: { signal: worker_terraform_address } }
+      negative:
+        - { code: 'aws_s3_bucket.assets' }
+        - { code: 'aws_lambda_function_url.handler' }

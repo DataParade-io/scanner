@@ -39,6 +39,7 @@ rules:
       file_has: ['^import .*\bpg\b']      # the file has a line that matches (an import)
       file_lacks: ['dry_run']              # the file has no line that matches
       near: { any: ['\btls\b'], lines: 5 } # a line within 5 lines before or after (lines_before, lines_after)
+      not_near: { any: ['\bif\b'], lines_before: 3, lines_after: 0, exclude_self: true }  # no line in the window matches
       inside: { start: '^class\s', end: '^end\b', max_lines: 60 }  # in a span that opens at start and has not closed
     outcome: { control: tls, effect: mitigates }   # shape depends on the kind
     evidence: line               # line (default) or span: what a match records
@@ -47,6 +48,11 @@ rules:
       positive: [{ code: '...', outcome: { control: tls }, line: 1, end_line: 1 }]   # at least one
       negative: [{ code: '...' }]                                                    # at least one
 ```
+
+A rule that is a name list writes `match.words` in place of `match.any`: `words: [sqlite, postgres, ...]`.
+The engine escapes the words and anchors them (`^(?:w1|w2)$`), so the rule matches a text that equals
+one word (add flag `i` to ignore case). A rule has exactly one of `any` and `words`. Write the list in a
+pack, not in TypeScript: see "Name lists" below.
 
 Rules for fragments: `{name}` is replaced by the fragment text, verbatim, so wrap
 alternations in `(?:...)` when you need to. Fragments can use fragments. An unknown
@@ -65,7 +71,7 @@ A guard narrows a rule that is too broad on one line. The regex must match first
 must hold, or the match is dropped. Guards read lines: the lines of the file for `matchLines`,
 `matchSpan` and `matchContent`, and the lines of the string for `matchString`. A guard regex uses the
 rule's flags and fragments. `file_has` is the way to say "only when this library is imported". A
-guard regex does not cross lines. `near` counts the match line. `inside` finds the nearest line at or
+guard regex does not cross lines. `near` counts the match line, unless `exclude_self: true` leaves it out. `not_near` has the same window and drops the match when any line in it matches. `inside` finds the nearest line at or
 above the match that matches `start`, within `max_lines`, and fails when a line that matches `end`
 comes between that line and the match.
 
@@ -290,21 +296,84 @@ through `src/analyze/column-rules.ts`, which caches the answers.
 
 Still in TypeScript: SQL DDL, Prisma schema, Go struct tag and tree-sitter node type parsing.
 
+### Name lists (gap 1 of DATAP-1004)
+
+A word list that decides what a name means is a `span_signal` rule with `match.words` and a fixture, not
+a `Set` in TypeScript. Callers read it with `wordList(pack, signal).has(word)` from `src/rules/word-list.ts`,
+which gives the same `has` as the old Set and caches the answers. 32 collections moved into 49 word-list rules in 8 packs
+(`pii-name-heuristics`, `column-catalog`, `url-signals`, `terraform-signals`, `flow-structure`,
+`detector-signals`, `data-flow-lines`, and the new `classifier-names`).
+
+| Pack | Rules | What it decides |
+| --- | ---: | --- |
+| `classifier-names` | 3 | Database types that name one SQL engine, framework names that mark a backend, infra subtypes that never assert relay |
+
+A second guard, `src/rules/inline-vocabulary.ts`, counts string collections in `src/`: an array, a `Set`, a
+`Map` of arrays, or a table of strings with 5 or more string literals (property names do not count; types
+do not count). A file that keeps one lists it under `vocabularies:` in `docs/rules/inline-regex-allowlist.yaml`
+with the exact count, a reason and a note. The reasons are `type-enumeration`, `display-names`,
+`parser-keywords`, `config`, `plumbing` and `eval-tooling`; a detection vocabulary is none of them.
+`pnpm run rules:regex-report` prints the counts. `tests/unit/rules/inline-regex-guard.spec.ts` checks the section.
+
+The guard found 98 collections; after the move 66 are left, all with a reason. The STRIDE, boundary and DFD3
+tables moved to packs in step 5 (below).
+
+### name-normalization (gap 2)
+
+| Pack | Kind | Rules | What it decides |
+| --- | --- | ---: | --- |
+| `name-normalization` | `text_rewrite` | 4 | The suffixes `-service`, `-client`, `-api` and `-db` (also with `_` or a space) that `src/classifier/naming.ts` removes from a component name. They were `remove_suffix_patterns` in `patterns/classifier/components.classifier.yaml` |
+
+### threat model (step 5)
+
+The STRIDE table, the code controls and the boundary rules. The kinds are in `src/rules/kinds-threat-model.ts`.
+
+| Pack | Kind | What it decides |
+| --- | --- | --- |
+| `stride` (version 5) | `stride` | Rules: which element kind (external entity, process, data store) a component is. They read the string `<type>/<subType>`; a component without a sub type reads `<type>/`. Settings: the categories, which categories apply to each element kind, the structural flow relationships and the status rules. Rule ids are `stride/v5/...` and the loader fails when they do not match the version |
+| `stride-code-controls` | `stride_code_control` | Source lines that show a flaw or a control on a process or data store. A rule has a `role`: `control`, or a part the controls share (`comment_line`, `skip_path`, `request_input`, `sanitizer`, `authorization_word`, `pair_line`). A control has a `mode`: `line`, `line_pair`, `tainted_interpolation` or `lookup_by_request_id` |
+| `boundaries` (version 2) | `boundary` | Settings: the boundary kinds, the confidence of each inside edge, and the lists of frameworks, sub types and folders that mean a worker or a server. Rule: the Terraform address of a function or queue worker |
+| `dfd3` | `span_signal` | What DFD3 draws for a flow relationship (where the connection starts, one way or two ways) and for a boundary kind (box or no box) |
+
+The status rules of `stride` stay as typed settings, not as match rules. They are a join of closed
+vocabularies: element kind, STRIDE category, and the control ids that other packs report. No text is
+matched. The loader checks that every control id in them is one that `flow-controls`,
+`flow-authentication` or `stride-code-controls` reports, so a rename in a pack cannot silently stop
+setting a status. The same is true of the categories of each element kind, which are Shostack's
+STRIDE-per-element table. The component kinds, which look at a type and sub type, are rules, so they
+have fixtures. The DFD3 component kinds are the STRIDE component rules; `src/dfd3/dfd3.ts` has no table of its own.
+
+`src/threats/component-controls.ts` keeps the parsing that a rule cannot express: assignment and
+destructuring lines, the names of variables that hold request input, joining a multi-line statement,
+and the forms of interpolation. The regex that says what request input is, and every regex that decides, is in the pack.
+
+## Inline regex guard
+
+`tests/unit/rules/inline-regex-guard.spec.ts` checks `docs/rules/inline-regex-allowlist.yaml`. A file
+in `src/` may hold regexes only with a reason of `parser`, `utility`, `rule-engine` or `eval-tooling`.
+The reason `not-migrated` is banned: the guard reports it as an error. A heuristic goes in a pack.
+
 ## Stays as data (not match rules)
 
 | File | Why |
 | --- | --- |
-| `third-party.patterns.yaml` (services, `url_routes`, `url_path_routes`, `llm_model_prefixes`, `google_api_services`, `platform_hosts`) | Host, package and URL lookup tables. A route rule tests two inputs (URL path and the calling code's names), which a rule on one string cannot express. |
+| `third-party.patterns.yaml` (services, `url_routes`, `url_path_routes`, `llm_model_prefixes`, `google_api_services`, `platform_hosts`) | Host, package and URL lookup tables. A route rule tests two inputs (URL path and the calling code's names), which a rule on one string cannot express. Every regex has a positive and a negative example in `third-party.patterns.fixtures.yaml`. |
 | `property.patterns.yaml` (`cloud_provider_env`, `known_database_names`, `enhance`, lookup maps, `inference_rules`) | Mapping tables and a small condition language over finding properties. Its regexes moved to `property-signals`. |
 | `provider-topology.rules.yaml` | Provider policy: confidence floors, name lists and managed-resource tables. No regex. |
-| `terraform.patterns.yaml` | Block grammar and reference extraction (capture groups and templates), and the resource type to subtype lookup (about 100 prefix rows, merged with generated hints). A parser and a lookup table, not match rules. |
+| `terraform.patterns.yaml` | Block grammar and reference extraction (capture groups and templates), and the resource type to subtype lookup (about 100 prefix rows, merged with generated hints). A parser and a lookup table, not match rules. Every regex has a positive and a negative example in `terraform.patterns.fixtures.yaml`. |
 
-## Not migrated yet (files in `patterns/`)
+A regex in a data table is not untested. `patterns/third-party.patterns.fixtures.yaml` (30 distinct regexes) and
+`patterns/terraform.patterns.fixtures.yaml` (127 distinct regexes) list each regex string with at least one text
+that it matches and one that it does not (a catch-all `.*` has no negative). The generated
+`*-terraform-service-hints.generated.json` hint regexes are checked by shape. `tests/unit/rules/yaml-table-regex-fixtures.spec.ts`
+compiles every regex with the flags of the loader and fails on a regex without an example, an example
+without a regex, an invalid regex, or a wrong example.
 
-| Pack | Shape today | Fit |
-| --- | --- | --- |
-| `stride.rules.yaml`, `boundaries.rules.yaml`, DFD3 tables | Mapping tables and inference rules (on open PRs #151–#153) | Move after those PRs merge |
-| `component-taxonomy.yaml`, `personal-data-taxonomy.yaml`, `concept-profiles.yaml`, `classifier/*` | Vocabulary and mapping tables | Data, not rules; out of scope |
+## Not migrated yet
+
+Nothing. Every scanner heuristic is a rule in a `rules/v1` pack (DATAP-1004), and the guard bans the
+`not-migrated` reason. `component-taxonomy.yaml`, `personal-data-taxonomy.yaml`, `concept-profiles.yaml`
+and `classifier/*` are vocabulary and mapping tables: data, not rules.
 
 ## Provenance (DATAP-1009)
 
