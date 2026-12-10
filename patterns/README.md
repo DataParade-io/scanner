@@ -1,3 +1,6 @@
+> Packs in the `rules/v1` format (`schema: rules/v1`, for example `flow-controls.rules.yaml`) are
+> described in [docs/rules/README.md](../docs/rules/README.md). New rules go there.
+
 # TypeScript / JavaScript Patterns
 
 This document describes the TypeScript/JavaScript patterns implemented by the
@@ -7,12 +10,13 @@ classifier and data-flow detector.
 
 Patterns are configured in two layers:
 
-- A **YAML configuration file** at `cli/patterns/typescript.patterns.yaml`
-  which defines pattern IDs, known libraries/SDKs, regexes, and confidences.
+- **Rule packs** in `cli/patterns/` (`routes`, `db-clients`, `auth-libraries`,
+  `serverless-handlers`, `external-apis` and `env-config` `.rules.yaml`, shared by all
+  languages; see [docs/rules/README.md](../docs/rules/README.md)) which define pattern IDs,
+  known libraries/SDKs, regexes, confidences and fixtures. The TypeScript rules name `typescript`.
 - A **TypeScript execution engine** (`cli/src/analyzers/typescript/typescript-detection.ts`
-  and `cli/src/analyzers/typescript/typescript-detection-config.ts`) that loads the YAML,
-  validates it, compiles regexes, and applies them to `FileInfo` plus the TS/JS
-  code model.
+  and `cli/src/analyzers/typescript/typescript-rules.ts`) that reads the rules from the rule
+  engine and applies them to `FileInfo` plus the TS/JS code model.
 
 Each detected match produces a `RawFinding` object using the shared `PatternId`
 union from `cli/src/core/types/detection.ts`. The YAML file controls **what**
@@ -270,11 +274,11 @@ const redisConfig = config.redis;
 `DetectedComponent` entries with `type: "actor"` alongside assets and third
 parties.
 
-Actor detection is configured in a shared YAML file:
+Actor detection is configured in a rule pack:
 
--- `cli/patterns/actor.patterns.yaml` – defines regexes and rules for emitting
-  `web_actor` and `service_actor` findings, and attaches basic properties such
-  as `actorType`, `roleNames`, and `sourceContext`.
+- `patterns/actor-signals.rules.yaml` – rules for emitting `web_actor` and
+  `service_actor` findings, with basic properties such as `actorType`,
+  `roleNames`, and `sourceContext`. Each rule has fixtures.
 
 The classifier maps these pattern IDs to actors via `classifier/components.classifier.yaml`:
 
@@ -283,7 +287,7 @@ The classifier maps these pattern IDs to actors via `classifier/components.class
 
 ### Signals used by the TS/JS analyzer
 
-The TypeScript/JavaScript analyzer loads `actor.patterns.yaml` through
+The TypeScript/JavaScript analyzer reads the `actor-signals` pack through
 `cli/src/config/actor-detection-config.ts` and applies rules in
 `cli/src/analyzers/typescript/actor-detection.ts`. Current heuristics include:
 
@@ -307,7 +311,7 @@ The TypeScript/JavaScript analyzer loads `actor.patterns.yaml` through
     - `properties.sourceContext = "backend_role_check"`.
 
 Other language analyzers can reuse the same `web_actor` / `service_actor`
-pattern IDs by loading `actor.patterns.yaml` and emitting compatible
+pattern IDs by reading the `actor-signals` pack and emitting compatible
 `RawFinding`s; the classifier does not need to change for each language.
 
 ---

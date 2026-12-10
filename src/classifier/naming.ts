@@ -57,6 +57,11 @@ export function normalizeComponentName(
  * `google_identity`) and whitespace separate words, and each word is capitalized.
  * Dots and hyphens inside a word are preserved (`notion.so`, `next-auth`).
  */
+/** True for a route label that starts with an HTTP method (`get /users`). The text is lower case. */
+export function isHttpRouteLabel(lower: string): boolean {
+  return /^(get|post|put|delete|patch|options|head)\s+/.test(lower);
+}
+
 export function toDisplayName(normalized: string, fallback: string): string {
   const base = normalized || fallback.trim();
   if (!base) return "<unknown>";
@@ -79,7 +84,7 @@ export function normalizeApiDisplayName(
   const isGenericApiName =
     lower === "route handler" ||
     lower.startsWith("nest_controller") ||
-    /^(get|post|put|delete|patch|options|head)\s+/.test(lower);
+    isHttpRouteLabel(lower);
 
   if (!isGenericApiName) return name;
 

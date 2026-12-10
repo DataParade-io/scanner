@@ -1,0 +1,79 @@
+# Small tests on lines and names that the data-flow readers use (DATAP-1004 step 4).
+#
+# comment_line      a line that is a comment; the control-evidence reader does not read it
+# url_constant_name a top-level constant name that holds a URL (CRISP_API_BASE); the value is the
+#                   name. The reader looks up its definition. Read with matchAll.
+# go_main_package   the text of a Go file declares package main (a command-line entry point)
+# auth_noise_word   a word that only says "this is auth" in a name (guard, middleware); it does not
+#                   tell which provider
+schema: rules/v1
+pack: data-flow-lines
+kind: span_signal
+version: 1
+description: >-
+  Comment lines, URL constant names, Go entry points and the noise words in the names of
+  authentication middleware.
+rules:
+  - id: data-flow-lines/comment-line
+    languages: [any]
+    match:
+      any: ['^\s*(?:#|//|\*|/\*)']
+    outcome: { signal: comment_line }
+    reason: 'A line that starts with #, //, * or /* is a comment, not code that sends data.'
+    fixtures:
+      positive:
+        - code: '    # requests.get(URL, verify=False)'
+          outcome: { signal: comment_line }
+        - code: ' * @see https://example.org'
+          outcome: { signal: comment_line }
+      negative:
+        - code: 'resp = requests.get(URL)  # fetch the items'
+        - code: 'const a = b * c;'
+
+  - id: data-flow-lines/url-constant-name
+    languages: [any]
+    match:
+      any: ['\b([A-Z][A-Z0-9_]*(?:URL|URI|BASE|API|ENDPOINT|HOST)[A-Z0-9_]*)\b']
+      scope: span
+    outcome: { signal: url_constant_name, value: '$1' }
+    reason: An all-caps name that ends in URL, BASE, API, ENDPOINT or HOST is a constant that holds a URL.
+    fixtures:
+      positive:
+        - code: 'requests.post(CRISP_API_BASE + "/send")'
+          outcome: { signal: url_constant_name, value: CRISP_API_BASE }
+        - code: 'fetch(GITHUB_API_URL)'
+          outcome: { signal: url_constant_name, value: GITHUB_API_URL }
+      negative:
+        - code: 'requests.post(base_url)'
+        - code: 'MAX_RETRIES = 3'
+
+  - id: data-flow-lines/go-main-package
+    languages: [any]
+    match:
+      any: ['^\s*package\s+main\b']
+      flags: m
+    outcome: { signal: go_main_package }
+    reason: package main is a Go program that runs as a command.
+    fixtures:
+      positive:
+        - code: "package main\n\nimport \"fmt\""
+          outcome: { signal: go_main_package }
+      negative:
+        - code: "package mainframe\n"
+        - code: "package store\n"
+
+  - id: data-flow-lines/auth-noise-word
+    languages: [any]
+    match:
+      any: ['^(?:guard|middleware|strategy|auth|authentication)$']
+    outcome: { signal: auth_noise_word }
+    reason: Guard, middleware, strategy and auth in a name say that it is auth code, not which provider.
+    fixtures:
+      positive:
+        - code: 'guard'
+          outcome: { signal: auth_noise_word }
+        - code: 'authentication'
+          outcome: { signal: auth_noise_word }
+      negative:
+        - code: 'auth0'
+        - code: 'jwt'

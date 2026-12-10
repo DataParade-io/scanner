@@ -231,86 +231,6 @@ describe("scanner canonical adapters", () => {
     expect(parseTypedFlowKey(adapted.identity.identityKey).parsed).toBe(false);
   });
 
-  it("infers auth_service identity for Rails intra-lineage flows attached to database components", () => {
-    const database = component({
-      id: "db",
-      name: "UserSecondFactor",
-      type: "asset",
-      subType: "database",
-      sourceLocations: [
-        {
-          filePath: "app/models/user_second_factor.rb",
-          startLine: 1,
-          endLine: 20,
-        },
-      ],
-    });
-    const componentsById = new Map([[database.id, database]]);
-    const adapted = adaptDetectedDataFlow(
-      flow({
-        id: "f-totp",
-        sourceComponentId: "db",
-        targetComponentId: "db",
-        type: "data_transfer",
-        sourceLocation: {
-          filePath: "app/models/user_second_factor.rb",
-          startLine: 13,
-          endLine: 13,
-          code: "  scope :totps, -> { where(method: UserSecondFactor.methods[:totp], enabled: true) }",
-        },
-      }),
-      componentsById,
-    );
-
-    expect(adapted.identity.identityKey).toBe("flow:asset:auth_service->asset:auth_service");
-    expect(adapted.flowEndpoints?.source).toEqual({
-      componentType: "asset",
-      endpointKey: "auth_service",
-      componentSubtype: "auth_service",
-    });
-    expect(adapted.flowEndpoints?.target).toEqual({
-      componentType: "asset",
-      endpointKey: "auth_service",
-      componentSubtype: "auth_service",
-    });
-  });
-
-  it("infers auth_service flowEndpoints for password_validator on database-attached flows", () => {
-    const database = component({
-      id: "db",
-      name: "UserPassword",
-      type: "asset",
-      subType: "database",
-      sourceLocations: [
-        {
-          filePath: "app/models/user_password.rb",
-          startLine: 1,
-          endLine: 60,
-        },
-      ],
-    });
-    const componentsById = new Map([[database.id, database]]);
-    const adapted = adaptDetectedDataFlow(
-      flow({
-        id: "f-password-validator",
-        sourceComponentId: "db",
-        targetComponentId: "db",
-        type: "data_transfer",
-        dataCategories: ["pd:Password"],
-        sourceLocation: {
-          filePath: "app/models/user_password.rb",
-          startLine: 47,
-          endLine: 48,
-          code: "  def password_validator",
-        },
-      }),
-      componentsById,
-    );
-
-    expect(adapted.flowEndpoints?.source.endpointKey).toBe("auth_service");
-    expect(adapted.flowAssertion?.dataCategories).toEqual(["pd:Password"]);
-  });
-
   it("infers email_provider identity for SendGrid webhook routes", () => {
     const api = component({
       id: "api",
@@ -368,9 +288,6 @@ describe("scanner canonical adapters", () => {
       annotations: AnnotationRecord[];
     };
     const missIds = [
-      "discourse-totp-scope-flow",
-      "discourse-user-password-validator-flow",
-      "discourse-email-token-model-flow",
       "discourse-sendgrid-webhook-flow",
     ];
     const database = component({
@@ -389,43 +306,6 @@ describe("scanner canonical adapters", () => {
     });
     const componentsById = new Map([[database.id, database], [api.id, api]]);
     const detectedFlows: Record<string, DetectedDataFlow> = {
-      "discourse-totp-scope-flow": flow({
-        id: "f-totp",
-        sourceComponentId: "db",
-        targetComponentId: "db",
-        type: "data_transfer",
-        sourceLocation: {
-          filePath: "app/models/user_second_factor.rb",
-          startLine: 13,
-          endLine: 13,
-          code: "  scope :totps, -> { where(method: UserSecondFactor.methods[:totp], enabled: true) }",
-        },
-      }),
-      "discourse-user-password-validator-flow": flow({
-        id: "f-password-validator",
-        sourceComponentId: "db",
-        targetComponentId: "db",
-        type: "data_transfer",
-        dataCategories: ["pd:Password"],
-        sourceLocation: {
-          filePath: "app/models/user_password.rb",
-          startLine: 47,
-          endLine: 48,
-          code: "  def password_validator",
-        },
-      }),
-      "discourse-email-token-model-flow": flow({
-        id: "f-email-token",
-        sourceComponentId: "db",
-        targetComponentId: "db",
-        type: "data_transfer",
-        sourceLocation: {
-          filePath: "app/models/email_token.rb",
-          startLine: 3,
-          endLine: 3,
-          code: "class EmailToken < ActiveRecord::Base",
-        },
-      }),
       "discourse-sendgrid-webhook-flow": flow({
         id: "f-sendgrid",
         sourceComponentId: "api",

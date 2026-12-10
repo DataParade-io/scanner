@@ -26,11 +26,11 @@ describe("STRIDE per element", () => {
     expect(strideComponentKind({ type: "asset" })).toBe("process");
   });
 
-  it("is version 4: file_storage is a data store, so it gets T R I D and not S or E", () => {
-    expect(loadStrideRules().version).toBe(4);
+  it("is version 5: file_storage is a data store, so it gets T R I D and not S or E", () => {
+    expect(loadStrideRules().version).toBe(5);
     const threats = strideThreatsForComponent({ type: "asset", subType: "file_storage" });
     expect(categories(threats)).toEqual(["T", "R", "I", "D"]);
-    expect(threats.every((t) => t.ruleId === "stride/v4/data_store")).toBe(true);
+    expect(threats.every((t) => t.ruleId === "stride/v5/data_store")).toBe(true);
     expect(categories(strideThreatsForComponent({ type: "asset", subType: "queue" }))).toEqual(["S", "T", "R", "I", "D", "E"]);
   });
 
@@ -48,6 +48,6 @@ describe("STRIDE per element", () => {
     const flow = strideThreatsForFlow();
     expect(categories(flow)).toEqual(["T", "I", "D"]);
     expect(flow.every((t) => t.status === "unknown" && t.framework === "stride")).toBe(true);
-    expect(flow[0]!.ruleId).toBe("stride/v4/data_flow");
+    expect(flow[0]!.ruleId).toBe("stride/v5/data_flow");
   });
 });

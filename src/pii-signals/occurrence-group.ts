@@ -1,4 +1,5 @@
 import { appendFileSync } from "fs";
+import { signalsOf } from "../data-flow/rule-signals";
 import { ruleNameWords } from "./pii-signal-rules";
 /**
  * First-pass grouping of code occurrences into data items (KDATAP-c8a46a).
@@ -28,6 +29,10 @@ const GENERIC_WORDS = new Set([
 ]);
 
 const LOOKUP_WORDS = new Set(["by", "for", "from", "with", "to"]);
+
+/** Name and path tests (patterns/pii-name-heuristics.rules.yaml, patterns/source-paths.rules.yaml). */
+const isUserWord = (word: string): boolean => signalsOf("pii-name-heuristics").has(word, "user_word");
+const sourcePath = (filePath: string, signal: string): boolean => signalsOf("source-paths").has(filePath, signal);
 
 const IDENTIFIER = /[A-Za-z_][A-Za-z0-9_]*/g;
 
@@ -135,7 +140,7 @@ export function qualify(
       "i",
     ).exec(line);
     if (localCopy && conceptWords.every((word) => identifierWords(localCopy[1]).includes(word))) {
-      const source = /^users?$/i.test(localCopy[2])
+      const source = isUserWord(localCopy[2])
         ? "user"
         : identifierWords(localCopy[2]).filter((word) => !GENERIC_WORDS.has(word)).pop();
       if (source) return { qualifier: source, fromReceiver: true };
@@ -153,7 +158,7 @@ export function qualify(
     // named exactly `user` names the user entity, although `user` is generic elsewhere.
     const segments = receiver[1].split(/\s*\??\.\s*/).reverse();
     for (const segment of segments) {
-      if (/^users?$/i.test(segment)) return { qualifier: "user", fromReceiver: true, weak: true };
+      if (isUserWord(segment)) return { qualifier: "user", fromReceiver: true, weak: true };
       const words = identifierWords(segment).filter(
         (word) => !GENERIC_WORDS.has(word) && !INSTANCE_WORDS.has(word) && !STATE_WORDS.has(word),
       );
@@ -170,9 +175,8 @@ export function occurrenceGroup(signalId: string, line: string): string | undefi
 }
 
 // A file whose folder names its role (models/, services/, controllers/, ...) or whose name
-// ends in -repository is about one entity: models/member.js, services/users.ts.
-const MODEL_FILE =
-  /(^|\/)(models?|services|controllers|repositories|resolvers|routes)\/[^/]+$|[-_](?:repository|service)\.[A-Za-z]+$|(^|\/)models?\.py$/;
+// ends in -repository is about one entity: models/member.js, services/users.ts. The paths are
+// the source-paths rules entity_model_file and command_file.
 const FILE_ROLE_WORDS = new Set([
   "repository", "model", "models", "index", "service", "services", "controller", "controllers",
   "resolver", "resolvers", "route", "routes",
@@ -192,7 +196,7 @@ const COMMAND_ACTIONS = new Set([
 export function modelFileEntity(filePath: string): string | undefined {
   // A command file (cli/commands/admin/create-user.ts, management/commands/create_user.py)
   // is an action on one entity: the first word after a leading action word.
-  if (/(^|\/)commands\/(?:[^/]+\/)?[^/]+$/.test(filePath)) {
+  if (sourcePath(filePath, "command_file")) {
     const commandWords = identifierWords(filePath.split("/").pop()!.replace(/\.[A-Za-z]+$/, ""));
     if (commandWords.length >= 2 && COMMAND_ACTIONS.has(commandWords[0])) {
       const entity = commandWords[1];
@@ -200,7 +204,7 @@ export function modelFileEntity(filePath: string): string | undefined {
     }
     return undefined;
   }
-  if (!MODEL_FILE.test(filePath)) return undefined;
+  if (!sourcePath(filePath, "entity_model_file")) return undefined;
   const base = filePath.split("/").pop()!.replace(/\.[A-Za-z]+$/, "");
   // Generic words are allowed here: in a model file, `user` names the model.
   const words = identifierWords(base).filter((word) => !FILE_ROLE_WORDS.has(word));

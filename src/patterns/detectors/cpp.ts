@@ -1,4 +1,5 @@
 import type { PatternContext } from "../engine";
+import { CALL_SHAPES, callNamesRegex } from "../../rules/call-names";
 import type { UnifiedPatternConfig } from "../config";
 import { defaultServiceNameFromLiteralPublicUrl } from "../../classifier/external-url-third-party";
 import type { RawFinding } from "../../core/types/detection";
@@ -65,10 +66,7 @@ function hasAnyPackage(ctx: PatternContext, packageNames: string[]): boolean {
 }
 
 function callNameRegex(callNames: string[]): RegExp {
-  const escaped = callNames.map((name) =>
-    name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"),
-  );
-  return new RegExp(`(?:^|[^A-Za-z0-9_])(?:${escaped.join("|")})\\s*[({]`);
+  return callNamesRegex(callNames, CALL_SHAPES.cpp);
 }
 
 export function detectCppDatabaseConnectionsFromConfig(

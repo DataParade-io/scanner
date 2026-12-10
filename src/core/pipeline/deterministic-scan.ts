@@ -2,6 +2,7 @@ import path from "path";
 
 import { annotateFlowAuthentication } from "../../data-flow/flow-authentication";
 import { annotateFlowControls } from "../../data-flow/flow-controls";
+import { annotateComponentControls } from "../../threats/component-controls";
 import {
   annotateFlowDataCategories,
   propagateFlowDataCategoriesToReceivingThirdParties,
@@ -186,6 +187,13 @@ export async function runDeterministicScanPhases(
   } catch (err) {
     const message = err instanceof Error ? err.message : "Unknown error during flow controls.";
     errors.push(`flow-controls: ${message}`);
+  }
+
+  try {
+    annotateComponentControls(components, files);
+  } catch (err) {
+    const message = err instanceof Error ? err.message : "Unknown error during component controls.";
+    errors.push(`component-controls: ${message}`);
   }
 
   try {

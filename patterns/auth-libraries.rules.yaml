@@ -1,0 +1,607 @@
+
+schema: rules/v1
+pack: auth-libraries
+kind: auth_library
+version: 1
+description: >
+  Authentication evidence by library or technique, for every language. An entry names the library or
+  strategy. A rule is a regex that finds its use in code.
+
+settings:
+  entries:
+    # typescript
+    - { id: passport, language: typescript, pattern_id: auth_middleware, confidence: 0.9, imports: [passport] }
+    - { id: jsonwebtoken, language: typescript, pattern_id: auth_middleware, confidence: 0.8, imports: [jsonwebtoken, jose], strategy: jwt }
+    - { id: nest_auth, language: typescript, pattern_id: auth_middleware, confidence: 0.85, imports: ['@nestjs/passport'] }
+    - { id: bearer_token_header, language: typescript, pattern_id: auth_middleware, confidence: 0.7, imports: [], strategy: bearer_token }
+    - { id: oauth2, language: typescript, pattern_id: auth_middleware, confidence: 0.85, imports: [oauth2, google-auth-library, openid-client, google-auth-oauth], strategy: oauth2 }
+    - { id: auth_driver, language: typescript, pattern_id: auth_middleware, confidence: 0.85, imports: [], strategy: local }
+    - { id: token_middleware, language: typescript, pattern_id: auth_middleware, confidence: 0.85, imports: [], strategy: bearer_token }
+    - { id: service_class, language: typescript, pattern_id: auth_middleware, confidence: 0.85, imports: [], component_sub_type: service }
+    # python
+    - { id: jwt, language: python, pattern_id: auth_middleware, confidence: 0.85, group: jwt, imports: [jwt], strategy: jwt }
+    - { id: login_required, language: python, pattern_id: auth_middleware, confidence: 0.8, group: decorator }
+    - { id: is_authenticated, language: python, pattern_id: auth_middleware, confidence: 0.8, group: decorator }
+    - { id: bearer_token_header, language: python, pattern_id: auth_middleware, confidence: 0.7, group: library, imports: [], strategy: bearer_token, outgoing_header: true }
+    - { id: oauth2, language: python, pattern_id: auth_middleware, confidence: 0.85, group: library, imports: [oauthlib, authlib], strategy: oauth2 }
+    # ruby
+    - { id: rails_session_store, language: ruby, pattern_id: auth_middleware, confidence: 0.9, strategy: session_cookie }
+    - { id: has_secure_password, language: ruby, pattern_id: auth_middleware, confidence: 0.85, strategy: bcrypt }
+    - { id: bcrypt, language: ruby, pattern_id: auth_middleware, confidence: 0.85, strategy: bcrypt }
+    - { id: devise, language: ruby, pattern_id: auth_middleware, confidence: 0.9, strategy: devise }
+    - { id: warden, language: ruby, pattern_id: auth_middleware, confidence: 0.9, strategy: warden }
+    - { id: omniauth, language: ruby, pattern_id: auth_middleware, confidence: 0.9, strategy: oauth }
+    - { id: jwt, language: ruby, pattern_id: auth_middleware, confidence: 0.9, strategy: jwt }
+    - { id: rails_session, language: ruby, pattern_id: auth_middleware, confidence: 0.85, strategy: session }
+    - { id: api_key, language: ruby, pattern_id: auth_middleware, confidence: 0.9, strategy: api_key }
+    # jvm
+    - { id: spring_security, language: jvm, pattern_id: auth_middleware, confidence: 0.9, group: library, strategy: spring_security, imports: [org.springframework.security], packages: ['org.springframework.boot:spring-boot-starter-security', org.springframework.security], call_names: [SecurityFilterChain, HttpSecurity, AuthenticationManager] }
+    - { id: jjwt, language: jvm, pattern_id: auth_middleware, confidence: 0.9, group: library, strategy: jwt, imports: [io.jsonwebtoken], packages: [io.jsonwebtoken], call_names: [Jwts.builder, Jwts.parser, Jwts.parserBuilder] }
+    - { id: java_jwt, language: jvm, pattern_id: auth_middleware, confidence: 0.9, group: library, strategy: jwt, imports: [com.auth0.jwt], packages: ['com.auth0:java-jwt'], call_names: [JWT.create, JWT.require, JWT.decode] }
+    - { id: nimbus_jose_jwt, language: jvm, pattern_id: auth_middleware, confidence: 0.85, group: library, strategy: jwt, imports: [com.nimbusds.jwt, com.nimbusds.jose], packages: ['com.nimbusds:nimbus-jose-jwt'] }
+    - { id: spring_oauth2, language: jvm, pattern_id: auth_middleware, confidence: 0.9, group: library, strategy: oauth2, imports: [org.springframework.security.oauth2], packages: ['org.springframework.boot:spring-boot-starter-oauth2-client', 'org.springframework.boot:spring-boot-starter-oauth2-resource-server'] }
+    - { id: keycloak, language: jvm, pattern_id: auth_middleware, confidence: 0.85, group: library, strategy: keycloak, imports: [org.keycloak], packages: [org.keycloak] }
+    - { id: apache_shiro, language: jvm, pattern_id: auth_middleware, confidence: 0.85, group: library, strategy: shiro, imports: [org.apache.shiro], packages: [org.apache.shiro] }
+    - { id: pac4j, language: jvm, pattern_id: auth_middleware, confidence: 0.85, group: library, strategy: pac4j, imports: [org.pac4j], packages: [org.pac4j] }
+    - { id: ktor_auth, language: jvm, pattern_id: auth_middleware, confidence: 0.9, group: library, strategy: ktor_auth, imports: [io.ktor.server.auth], packages: ['io.ktor:ktor-server-auth'] }
+    - { id: bearer_token_header, language: jvm, pattern_id: auth_middleware, confidence: 0.7, group: library, strategy: bearer_token }
+    - { id: spring_method_security, language: jvm, pattern_id: auth_middleware, confidence: 0.9, group: annotation, strategy: spring_security, annotation_names: [PreAuthorize, PostAuthorize, Secured, EnableWebSecurity, EnableMethodSecurity, EnableGlobalMethodSecurity] }
+    - { id: jakarta_role_security, language: jvm, pattern_id: auth_middleware, confidence: 0.85, group: annotation, strategy: jakarta_security, annotation_names: [RolesAllowed, PermitAll, DenyAll] }
+    - { id: micronaut_security, language: jvm, pattern_id: auth_middleware, confidence: 0.85, group: annotation, strategy: micronaut_security, annotation_names: [Secured, Authenticated] }
+    # go
+    - { id: golang_jwt, language: go, pattern_id: auth_middleware, confidence: 0.9, group: library, strategy: jwt, imports: [github.com/golang-jwt/jwt, github.com/dgrijalva/jwt-go, github.com/lestrrat-go/jwx], call_names: [jwt.Parse, jwt.ParseWithClaims, jwt.NewWithClaims, jwt.New] }
+    - { id: oauth2, language: go, pattern_id: auth_middleware, confidence: 0.85, group: library, strategy: oauth2, imports: [golang.org/x/oauth2], call_names: [oauth2.Config] }
+    - { id: casbin, language: go, pattern_id: auth_middleware, confidence: 0.85, group: library, strategy: casbin, imports: [github.com/casbin/casbin] }
+    - { id: bearer_token_header, language: go, pattern_id: auth_middleware, confidence: 0.7, group: library, strategy: bearer_token }
+    - { id: golang_bcrypt, language: go, pattern_id: auth_middleware, confidence: 0.85, group: library, strategy: bcrypt, imports: [golang.org/x/crypto/bcrypt], call_names: [bcrypt.GenerateFromPassword, bcrypt.CompareHashAndPassword] }
+    # php
+    - { id: laravel_sanctum, language: php, pattern_id: auth_middleware, confidence: 0.9, group: library, strategy: sanctum, imports: ['Laravel\Sanctum'], packages: [laravel/sanctum] }
+    - { id: laravel_passport, language: php, pattern_id: auth_middleware, confidence: 0.9, group: library, strategy: oauth2, imports: ['Laravel\Passport'], packages: [laravel/passport] }
+    - { id: laravel_socialite, language: php, pattern_id: auth_middleware, confidence: 0.9, group: library, strategy: oauth2, imports: ['Laravel\Socialite', SocialiteProviders], packages: [laravel/socialite], call_names: ['Socialite::driver'] }
+    - { id: league_oauth2_client, language: php, pattern_id: auth_middleware, confidence: 0.9, group: library, strategy: oauth2, imports: ['League\OAuth2\Client'], packages: [league/oauth2-client], call_names: ['new AbstractProvider', '->getAccessToken', '->getAuthorizationUrl'] }
+    - { id: firebase_jwt, language: php, pattern_id: auth_middleware, confidence: 0.9, group: library, strategy: jwt, imports: ['Firebase\JWT'], packages: [firebase/php-jwt], call_names: ['JWT::encode', 'JWT::decode'] }
+    - { id: symfony_security, language: php, pattern_id: auth_middleware, confidence: 0.85, group: library, strategy: session, imports: ['Symfony\Component\Security'], packages: [symfony/security-bundle, symfony/security-http] }
+    - { id: bearer_token_header, language: php, pattern_id: auth_middleware, confidence: 0.7, group: library, strategy: bearer_token }
+    - { id: magento_customer_auth, language: php, pattern_id: auth_middleware, confidence: 0.85, group: library, strategy: session, imports: ['Magento\Customer\Api\AccountManagementInterface', 'Magento\Customer\Model\AccountManagement', 'Magento\Customer\Model\Authentication'] }
+    # csharp
+    - { id: aspnet_core_authentication, language: csharp, pattern_id: auth_middleware, confidence: 0.85, group: library, strategy: aspnet_core, imports: [Microsoft.AspNetCore.Authentication, Microsoft.AspNetCore.Authorization], call_names: [AddAuthentication, AddAuthorization, UseAuthentication, UseAuthorization] }
+    - { id: jwt_bearer, language: csharp, pattern_id: auth_middleware, confidence: 0.9, group: library, strategy: jwt, imports: [Microsoft.AspNetCore.Authentication.JwtBearer, System.IdentityModel.Tokens.Jwt, Microsoft.IdentityModel.Tokens], call_names: [AddJwtBearer, JwtSecurityTokenHandler, TokenValidationParameters] }
+    - { id: aspnet_core_identity, language: csharp, pattern_id: auth_middleware, confidence: 0.85, group: library, strategy: aspnet_identity, imports: [Microsoft.AspNetCore.Identity], call_names: [AddIdentity, AddIdentityCore, AddDefaultIdentity] }
+    - { id: microsoft_identity_web, language: csharp, pattern_id: auth_middleware, confidence: 0.9, group: library, strategy: oauth2, imports: [Microsoft.Identity.Web, Microsoft.AspNetCore.Authentication.OpenIdConnect, Microsoft.AspNetCore.Authentication.OAuth], call_names: [AddMicrosoftIdentityWebApp, AddMicrosoftIdentityWebApi, AddOpenIdConnect, AddOAuth] }
+    - { id: authorize_attribute, language: csharp, pattern_id: auth_middleware, confidence: 0.85, group: annotation, strategy: authorize_attribute, annotation_names: [Authorize] }
+    # cpp
+    - { id: jwt_cpp, language: cpp, pattern_id: auth_middleware, confidence: 0.85, group: library, strategy: jwt, imports: [jwt-cpp/jwt.h, jwt-cpp/traits/kazuho-picojson/defaults.h], packages: [jwt-cpp], call_names: ['jwt::decode', 'jwt::verify', 'jwt::create'] }
+    - { id: bearer_token_header, language: cpp, pattern_id: auth_middleware, confidence: 0.7, group: library, strategy: bearer_token }
+
+fragments:
+  bearer_header_pair: 'Authorization["'']?\s*,?\s*["'']?\s*Bearer'
+  authorization_literal: '"Authorization"'
+  bearer_header_colon: 'Authorization\s*:\s*[''"]Bearer'
+
+rules:
+  - id: auth-libraries/typescript-passport-call
+    languages: [typescript]
+    match:
+      any:
+        - 'passport\.authenticate\(\s*["''`]([^"''`]+)["''`]'
+    outcome: { entry: passport, role: call }
+    reason: 'passport.authenticate with a strategy name applies Passport authentication.'
+    fixtures:
+      positive:
+        - code: |
+            router.post("/login", passport.authenticate("local", { session: false }), login);
+          outcome: { entry: passport, role: call }
+      negative:
+        - code: |
+            passport.use(new LocalStrategy(verify));
+
+  - id: auth-libraries/typescript-bearer-token-header-content
+    languages: [typescript]
+    match:
+      any:
+        - '{bearer_header_pair}'
+        - '{authorization_literal}'
+        - '{bearer_header_colon}'
+    outcome: { entry: bearer_token_header, role: content }
+    reason: 'An Authorization header that carries a Bearer token means bearer-token authentication.'
+    fixtures:
+      positive:
+        - code: |
+            headers: { Authorization: "Bearer " + token },
+          outcome: { entry: bearer_token_header, role: content }
+        - code: |
+            res.setHeader("Authorization", "Bearer " + token);
+          outcome: { entry: bearer_token_header, role: content }
+        - code: |
+            const header = req.headers["Authorization"];
+          outcome: { entry: bearer_token_header, role: content }
+      negative:
+        - code: |
+            const isAuthorized = checkAuthorization(user);
+        - code: |
+            const bearerOnly = true;
+
+  - id: auth-libraries/typescript-auth-driver-content
+    languages: [typescript]
+    match:
+      any:
+        - 'class\s+\w+AuthDriver\s+extends\s+AuthDriver'
+        - 'extends\s+AuthDriver\b'
+    outcome: { entry: auth_driver, role: content }
+    reason: 'A class that extends AuthDriver is a custom authentication driver.'
+    fixtures:
+      positive:
+        - code: |
+            export class SessionAuthDriver extends AuthDriver {
+          outcome: { entry: auth_driver, role: content }
+        - code: |
+            class LdapAuthDriver extends AuthDriver { }
+          outcome: { entry: auth_driver, role: content }
+      negative:
+        - code: |
+            export class SessionStore extends BaseStore {
+
+  - id: auth-libraries/typescript-token-middleware-content
+    languages: [typescript]
+    match:
+      any:
+        - 'req\.token\s*='
+        - ':\s*RequestHandler\s*=\s*\(req'
+    outcome: { entry: token_middleware, role: content }
+    reason: 'Setting req.token, or typing a handler as RequestHandler on req, is token middleware.'
+    fixtures:
+      positive:
+        - code: |
+            req.token = header.slice(7);
+          outcome: { entry: token_middleware, role: content }
+        - code: |
+            export const verify: RequestHandler = (req, res, next) => {
+          outcome: { entry: token_middleware, role: content }
+      negative:
+        - code: |
+            const token = req.token;
+
+  - id: auth-libraries/typescript-service-class-file-path
+    languages: [typescript]
+    match:
+      any:
+        - '(?:^|/)services/.+\.(?:ts|tsx)$'
+    outcome: { entry: service_class, role: file_path }
+    reason: 'A TypeScript file under services/ holds service classes.'
+    fixtures:
+      positive:
+        - code: |
+            src/services/billing.ts
+          outcome: { entry: service_class, role: file_path }
+        - code: |
+            apps/api/src/services/user/profile.tsx
+          outcome: { entry: service_class, role: file_path }
+      negative:
+        - code: |
+            src/controllers/billing.ts
+        - code: |
+            src/services/billing.js
+
+  - id: auth-libraries/typescript-service-class-content
+    languages: [typescript]
+    match:
+      any:
+        - 'export\s+class\s+(\w+Service)\b'
+    outcome: { entry: service_class, role: content }
+    reason: 'An exported class whose name ends in Service is a service class.'
+    fixtures:
+      positive:
+        - code: |
+            export class BillingService {
+          outcome: { entry: service_class, role: content }
+      negative:
+        - code: |
+            export class BillingController {
+
+  - id: auth-libraries/python-jwt-content
+    languages: [python]
+    match:
+      any:
+        - 'jwt\.encode\('
+        - 'jwt\.decode\('
+    outcome: { entry: jwt, role: content }
+    reason: 'jwt.encode or jwt.decode signs or verifies a JSON Web Token.'
+    fixtures:
+      positive:
+        - code: |
+            token = jwt.encode(claims, SECRET, algorithm="HS256")
+          outcome: { entry: jwt, role: content }
+        - code: |
+            claims = jwt.decode(token, SECRET, algorithms=["HS256"])
+          outcome: { entry: jwt, role: content }
+      negative:
+        - code: |
+            import jwt
+        - code: |
+            claims = parse_claims(token)
+
+  - id: auth-libraries/python-login-required-call
+    languages: [python]
+    match:
+      any:
+        - '\b(login_required)\b'
+    outcome: { entry: login_required, role: call }
+    reason: 'The login_required decorator restricts a view to signed-in users.'
+    fixtures:
+      positive:
+        - code: |
+            @login_required
+            def profile(request):
+          outcome: { entry: login_required, role: call }
+      negative:
+        - code: |
+            @permission_required('billing.view')
+            def invoices(request):
+        - code: |
+            def logged_in(request):
+
+  - id: auth-libraries/python-is-authenticated-call
+    languages: [python]
+    match:
+      any:
+        - '\b(IsAuthenticated)\b'
+    outcome: { entry: is_authenticated, role: call }
+    reason: 'The IsAuthenticated permission class restricts a view to signed-in users.'
+    fixtures:
+      positive:
+        - code: |
+            permission_classes = [IsAuthenticated]
+          outcome: { entry: is_authenticated, role: call }
+      negative:
+        - code: |
+            permission_classes = [AllowAny]
+
+  - id: auth-libraries/python-bearer-token-header-content
+    languages: [python]
+    match:
+      any:
+        - '{bearer_header_pair}'
+        - '{authorization_literal}'
+        - '{bearer_header_colon}'
+    outcome: { entry: bearer_token_header, role: content }
+    reason: 'An Authorization header that carries a Bearer token means bearer-token authentication.'
+    fixtures:
+      positive:
+        - code: |
+            headers = {"Authorization": "Bearer " + token}
+          outcome: { entry: bearer_token_header, role: content }
+        - code: |
+            request.add_header("Authorization", "Bearer " + token)
+          outcome: { entry: bearer_token_header, role: content }
+        - code: |
+            raw = request.headers.get("Authorization")
+          outcome: { entry: bearer_token_header, role: content }
+      negative:
+        - code: |
+            if user.is_authenticated:
+        - code: |
+            bearer_only = True
+
+  - id: auth-libraries/ruby-rails-session-store-file-path
+    languages: [ruby]
+    match:
+      any:
+        - '(?:^|/)config/initializers/.*session'
+    outcome: { entry: rails_session_store, role: file_path }
+    reason: 'A Rails initializer with session in its name configures the session.'
+    fixtures:
+      positive:
+        - code: |
+            config/initializers/session_store.rb
+          outcome: { entry: rails_session_store, role: file_path }
+      negative:
+        - code: |
+            config/initializers/cors.rb
+
+  - id: auth-libraries/ruby-rails-session-store-content
+    languages: [ruby]
+    match:
+      any:
+        - '\bsession_store\b'
+    outcome: { entry: rails_session_store, role: content }
+    reason: 'The session_store setting configures where Rails keeps the session.'
+    fixtures:
+      positive:
+        - code: |
+            Rails.application.config.session_store :cookie_store, key: "_app_session"
+          outcome: { entry: rails_session_store, role: content }
+      negative:
+        - code: |
+            Rails.logger.info("stored session")
+
+  - id: auth-libraries/ruby-has-secure-password-content
+    languages: [ruby]
+    match:
+      any:
+        - '\bhas_secure_password\b'
+    outcome: { entry: has_secure_password, role: content }
+    reason: 'has_secure_password gives a model bcrypt password authentication.'
+    fixtures:
+      positive:
+        - code: |
+            class User < ApplicationRecord
+              has_secure_password
+            end
+          outcome: { entry: has_secure_password, role: content }
+      negative:
+        - code: |
+            validates :password, presence: true
+
+  - id: auth-libraries/ruby-bcrypt-content
+    languages: [ruby]
+    match:
+      any:
+        - '\bBCrypt::'
+        - '\bpassword_digest\b'
+    outcome: { entry: bcrypt, role: content }
+    reason: 'BCrypt or a password_digest column means passwords are hashed with bcrypt.'
+    fixtures:
+      positive:
+        - code: |
+            digest = BCrypt::Password.create(secret)
+          outcome: { entry: bcrypt, role: content }
+        - code: |
+            t.string :password_digest
+          outcome: { entry: bcrypt, role: content }
+      negative:
+        - code: |
+            digest = Digest::SHA256.hexdigest(value)
+
+  - id: auth-libraries/ruby-devise-content
+    languages: [ruby]
+    match:
+      any:
+        - '\bdevise\s+:[A-Za-z_]'
+        - '\bauthenticate_[A-Za-z_]\w*!?\b'
+        - '\bDevise\.'
+    outcome: { entry: devise, role: content }
+    reason: 'devise, authenticate_<scope> helpers and Devise.* calls mean Devise authentication.'
+    fixtures:
+      positive:
+        - code: |
+            devise :database_authenticatable, :registerable
+          outcome: { entry: devise, role: content }
+        - code: |
+            before_action :authenticate_user!
+          outcome: { entry: devise, role: content }
+        - code: |
+            Devise.setup do |config|
+          outcome: { entry: devise, role: content }
+      negative:
+        - code: |
+            def authenticated?(token)
+
+  - id: auth-libraries/ruby-warden-content
+    languages: [ruby]
+    match:
+      any:
+        - '\bWarden::'
+        - '\b(?:request\.)?env\[["'']warden["'']\]'
+    outcome: { entry: warden, role: content }
+    reason: 'Warden strategies or env["warden"] mean Warden authentication.'
+    fixtures:
+      positive:
+        - code: |
+            Warden::Strategies.add(:password) do
+          outcome: { entry: warden, role: content }
+        - code: |
+            env["warden"].authenticate!
+          outcome: { entry: warden, role: content }
+      negative:
+        - code: |
+            env["rack.session"]
+
+  - id: auth-libraries/ruby-omniauth-content
+    languages: [ruby]
+    match:
+      any:
+        - '\bOmniAuth(?:\.|::)'
+        - '\bomniauth\b'
+    outcome: { entry: omniauth, role: content }
+    reason: 'OmniAuth calls and omniauth.auth mean OAuth sign-in through OmniAuth.'
+    fixtures:
+      positive:
+        - code: |
+            OmniAuth.config.logger = Rails.logger
+          outcome: { entry: omniauth, role: content }
+        - code: |
+            auth = request.env["omniauth.auth"]
+          outcome: { entry: omniauth, role: content }
+      negative:
+        - code: |
+            auth_hash = params[:auth]
+
+  - id: auth-libraries/ruby-jwt-content
+    languages: [ruby]
+    match:
+      any:
+        - '\bJWT\.(?:encode|decode)\b'
+        - '\brequire\s+["'']jwt["'']'
+    outcome: { entry: jwt, role: content }
+    reason: 'JWT.encode, JWT.decode or require "jwt" means JSON Web Token authentication.'
+    fixtures:
+      positive:
+        - code: |
+            token = JWT.encode(payload, secret, "HS256")
+          outcome: { entry: jwt, role: content }
+        - code: |
+            require "jwt"
+          outcome: { entry: jwt, role: content }
+      negative:
+        - code: |
+            require "json"
+
+  - id: auth-libraries/ruby-rails-session-content
+    languages: [ruby]
+    match:
+      any:
+        - '\bsession\s*\[[^\]]+\]'
+        - '\breset_session\b'
+    outcome: { entry: rails_session, role: content }
+    reason: 'session[...] or reset_session means session-based authentication.'
+    fixtures:
+      positive:
+        - code: |
+            session[:user_id] = user.id
+          outcome: { entry: rails_session, role: content }
+        - code: |
+            reset_session
+          outcome: { entry: rails_session, role: content }
+      negative:
+        - code: |
+            redirect_to sessions_path
+
+  - id: auth-libraries/ruby-api-key-content
+    languages: [ruby]
+    match:
+      any:
+        - '["''](?:X-API-Key|HTTP_X_API_KEY)["'']'
+        - '\bheaders\[["'']Authorization["'']\].*\bApi-Key\b'
+    outcome: { entry: api_key, role: content }
+    reason: 'An X-API-Key header or an Api-Key authorization means API key authentication.'
+    fixtures:
+      positive:
+        - code: |
+            key = request.headers["X-API-Key"]
+          outcome: { entry: api_key, role: content }
+        - code: |
+            headers["Authorization"] = "Api-Key #{token}"
+          outcome: { entry: api_key, role: content }
+      negative:
+        - code: |
+            headers["Content-Type"] = "application/json"
+
+  - id: auth-libraries/jvm-bearer-token-header-content
+    languages: [jvm]
+    match:
+      any:
+        - '{authorization_literal}'
+        - 'HttpHeaders\.AUTHORIZATION'
+    outcome: { entry: bearer_token_header, role: content }
+    reason: 'An Authorization header in code means bearer-token authentication.'
+    fixtures:
+      positive:
+        - code: |
+            conn.setRequestProperty("Authorization", "Bearer " + token);
+          outcome: { entry: bearer_token_header, role: content }
+        - code: |
+            headers.set(HttpHeaders.AUTHORIZATION, "Bearer " + token);
+          outcome: { entry: bearer_token_header, role: content }
+      negative:
+        - code: |
+            log.info("Authorization failed");
+        - code: |
+            String agent = request.getHeader("User-Agent");
+
+  - id: auth-libraries/go-bearer-token-header-content
+    languages: [go]
+    match:
+      any:
+        - '{authorization_literal}'
+        - 'Header\.Get\(\s*{authorization_literal}'
+    outcome: { entry: bearer_token_header, role: content }
+    reason: 'An Authorization header in code means bearer-token authentication.'
+    fixtures:
+      positive:
+        - code: |
+            req.Header.Set("Authorization", "Bearer "+token)
+          outcome: { entry: bearer_token_header, role: content }
+        - code: |
+            token := r.Header.Get("Authorization")
+          outcome: { entry: bearer_token_header, role: content }
+      negative:
+        - code: |
+            id := r.Header.Get("X-Request-Id")
+        - code: |
+            log.Println("authorization failed")
+
+  - id: auth-libraries/php-bearer-token-header-content
+    languages: [php]
+    match:
+      any:
+        - '["'']Authorization["'']'
+        - '\$\_SERVER\[["'']HTTP_AUTHORIZATION["'']\]'
+    outcome: { entry: bearer_token_header, role: content }
+    reason: 'An Authorization header in code means bearer-token authentication.'
+    fixtures:
+      positive:
+        - code: |
+            $header = $request->headers->get('Authorization');
+          outcome: { entry: bearer_token_header, role: content }
+        - code: |
+            $auth = $_SERVER['HTTP_AUTHORIZATION'];
+          outcome: { entry: bearer_token_header, role: content }
+      negative:
+        - code: |
+            $agent = $_SERVER['HTTP_USER_AGENT'];
+        - code: |
+            $message = 'Authorization failed';
+
+  - id: auth-libraries/php-magento-customer-auth-content
+    languages: [php]
+    match:
+      any:
+        - 'class\s+AccountManagement\b'
+        - 'class\s+Authentication\b'
+        - 'function\s+\w*ValidatePassword\s*\('
+        - 'function\s+\w*Authenticate\s*\('
+    outcome: { entry: magento_customer_auth, role: content }
+    reason: 'A class named AccountManagement or Authentication, or a ...ValidatePassword or ...Authenticate function, is Magento customer authentication.'
+    fixtures:
+      positive:
+        - code: |
+            class AccountManagement implements AccountManagementInterface
+            {
+            }
+          outcome: { entry: magento_customer_auth, role: content }
+        - code: |
+            class Authentication
+            {
+            }
+          outcome: { entry: magento_customer_auth, role: content }
+        - code: |
+            protected function doValidatePassword($hash)
+            {
+            }
+          outcome: { entry: magento_customer_auth, role: content }
+        - code: |
+            public function customerAuthenticate($user)
+            {
+            }
+          outcome: { entry: magento_customer_auth, role: content }
+      negative:
+        - code: |
+            class Authenticator
+            {
+            }
+        - code: |
+            public function checkPassword($hash)
+            {
+            }
+
+  - id: auth-libraries/cpp-bearer-token-header-content
+    languages: [cpp]
+    match:
+      any:
+        - '{bearer_header_pair}'
+        - '{authorization_literal}'
+    outcome: { entry: bearer_token_header, role: content }
+    reason: 'An Authorization header in code means bearer-token authentication.'
+    fixtures:
+      positive:
+        - code: |
+            req.headers.emplace("Authorization", "Bearer " + token);
+          outcome: { entry: bearer_token_header, role: content }
+        - code: |
+            auto header = req.get_header_value("Authorization");
+          outcome: { entry: bearer_token_header, role: content }
+      negative:
+        - code: |
+            std::string agent = req.get_header_value("User-Agent");
+        - code: |
+            log << "authorization failed";

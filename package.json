@@ -41,6 +41,8 @@
   },
   "scripts": {
     "build": "tsc -p tsconfig.json",
+    "rules:catalog": "pnpm run build && node dist/src/rules/catalog-cli.js",
+    "rules:regex-report": "pnpm run build && node dist/src/rules/inline-regex.js",
     "scan": "node dist/src/bin/scan.js",
     "prepare": "npm run build",
     "prepublishOnly": "pnpm run build && pnpm run test",
@@ -65,6 +67,8 @@
     "benchmark:freeze": "pnpm run build && node dist/tests/benchmark/scripts/freeze-baseline.js",
     "benchmark:scorecard": "pnpm run build && node dist/tests/benchmark/run-four-layer-scorecard.js",
     "benchmark:third-parties": "pnpm run build && node dist/tests/benchmark/scripts/run-third-party-report.js",
+    "benchmark:boundaries": "pnpm run build && node dist/tests/benchmark/scripts/run-boundary-report.js",
+    "benchmark:stride": "pnpm run build && node dist/tests/benchmark/scripts/run-stride-report.js",
     "benchmark:census": "pnpm run build && node dist/tests/benchmark/scripts/run-detection-census.js",
     "benchmark:eligibility-census": "pnpm run build && node dist/tests/benchmark/scripts/run-eligibility-census.js",
     "benchmark:validate-packet": "pnpm run build && node dist/tests/benchmark/scripts/validate-packet.js",

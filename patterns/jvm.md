@@ -35,11 +35,9 @@ package like any other framework.
 
 ## Structure
 
-- **YAML configuration** at `cli/patterns/jvm.patterns.yaml` defines pattern
-  IDs, import packages, Maven coordinates, annotations, call names, route
-  regexes, and confidences.
-- **Config loader** (`cli/src/analyzers/jvm/jvm-detection-config.ts`) validates
-  the YAML and compiles its regexes.
+- **Rule packs** are the section rule packs in `cli/patterns/` (`routes`, `db-clients`, `auth-libraries`, `serverless-handlers`, `external-apis`, `env-config` `.rules.yaml`; see [docs/rules/README.md](../docs/rules/README.md)). The rules for this language name it in `languages`.
+  Entries hold pattern IDs, import packages, Maven coordinates, annotations, call names, route regexes, and confidences.
+- **Config view** (`cli/src/analyzers/jvm/jvm-rules.ts`) joins entries with their rules into the typed config the detectors read.
 - **Parser** (`cli/src/analyzers/jvm/parser.ts`) produces a source-file model:
   package name, imports (with static/wildcard/alias flags), annotated types
   (with supertypes), methods, and call sites.

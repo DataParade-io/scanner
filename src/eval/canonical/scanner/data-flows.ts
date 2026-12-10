@@ -64,10 +64,6 @@ function toEvidenceLocation(location: SourceLocation): EvidenceLocation {
   };
 }
 
-function normalizeEvidencePath(filePath: string): string {
-  return filePath.replace(/\\/g, "/").replace(/^\.\/+/, "").trim();
-}
-
 function flowEvidenceCode(flow: DetectedDataFlow): string {
   if (flow.sourceLocation?.code?.trim()) {
     return flow.sourceLocation.code;
@@ -81,38 +77,15 @@ function flowEvidenceCode(flow: DetectedDataFlow): string {
   return "";
 }
 
-function flowEvidencePath(flow: DetectedDataFlow): string {
-  const location = flow.sourceLocation ?? flow.sourceLocations?.[0];
-  return location ? normalizeEvidencePath(location.filePath) : "";
-}
-
 /**
  * Full-repo scans often attach intra-component flows to coarse database or API
  * components while gold expects auth_service or email_provider identity keys.
  */
 function inferIntraLineageEndpointKey(flow: DetectedDataFlow): string | undefined {
   const code = flowEvidenceCode(flow);
-  const path = flowEvidencePath(flow);
 
   if (/webhooks\/sendgrid/i.test(code)) {
     return "third_party:email_provider";
-  }
-
-  if (!/(?:^|\/)app\/models\/.*\.rb$/i.test(path)) {
-    return undefined;
-  }
-
-  if (/user_second_factor\.rb$/i.test(path) && /\bscope\s+:\w*totp/i.test(code)) {
-    return "asset:auth_service";
-  }
-  if (/user_password\.rb$/i.test(path) && /password_validator|UserPasswordValidator/i.test(code)) {
-    return "asset:auth_service";
-  }
-  if (/email_token\.rb$/i.test(path) && /^\s*class\s+EmailToken\b/m.test(code)) {
-    return "asset:auth_service";
-  }
-  if (/api_key\.rb$/i.test(path) && /(?:hash_key|key_hash)/i.test(code)) {
-    return "asset:auth_service";
   }
 
   return undefined;

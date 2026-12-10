@@ -1,0 +1,116 @@
+import { parseStrideLabels, type PredictedStrideElement, scoreStrideLabels } from "./stride-labels";
+import { predictedStrideElements } from "./stride-report";
+
+function label(overrides: Record<string, unknown>) {
+  return {
+    id: "x",
+    subject_key: "flow:asset:api->third_party:stripe",
+    element_kind: "data_flow",
+    element: "API to Stripe",
+    category: "T",
+    expected_status: "mitigated",
+    control: "TLS (https endpoint)",
+    evidence: [{ file_path: "src/pay.ts", line: 3 }],
+    rationale: "Literal https base URL used by the call.",
+    review_state: "proposed",
+    proposed_by: "test",
+    proposed_at: "2026-12-07",
+    ...overrides,
+  };
+}
+
+function file(labels: unknown[], extra: Record<string, unknown> = {}) {
+  return parseStrideLabels({ version: "stride-labels/1", scope_note: "test", labels, ...extra }, "stride.yaml");
+}
+
+const flowKey = "flow:asset:api->third_party:stripe";
+
+function element(key: string, kind: PredictedStrideElement["kind"], statuses: Record<string, "unknown" | "open" | "mitigated">) {
+  return {
+    key,
+    kind,
+    threats: Object.entries(statuses).map(([category, status]) => ({
+      category,
+      status,
+      evidence: status === "unknown" ? [] : [{ file_path: "src/pay.ts", line: 3 }],
+    })),
+  };
+}
+
+describe("parseStrideLabels", () => {
+  it("rejects unknown fields, duplicate pairs and kind/key mismatches", () => {
+    expect(() => file([label({ extra: 1 })])).toThrow(/unknown field 'extra'/);
+    expect(() => file([label({ id: "a" }), label({ id: "b" })])).toThrow(/a second label/);
+    expect(() => file([label({ element_kind: "process" })])).toThrow(/data_flow label needs a flow: key/);
+  });
+
+  it("requires a public source on every label of an example app", () => {
+    expect(() => file([label({})], { example_app: true })).toThrow(/public source/);
+    const ok = file([label({ public_source: { title: "SQL injection", url: "https://example.org" } })], { example_app: true });
+    expect(ok.labels[0]!.public_source?.title).toBe("SQL injection");
+  });
+});
+
+describe("scoreStrideLabels", () => {
+  it("separates hits from each miss cause", () => {
+    const labels = file([
+      label({ id: "hit", category: "T" }),
+      label({ id: "unknown", category: "D" }),
+      label({ id: "wrong", category: "I", expected_status: "open" }),
+      label({ id: "missing", subject_key: "flow:asset:api->third_party:paypal" }),
+      label({ id: "no-category", subject_key: "third_party:stripe", element_kind: "external_entity", category: "E", expected_status: "open" }),
+    ]);
+    const predicted = [
+      element(flowKey, "data_flow", { T: "mitigated", I: "mitigated", D: "unknown" }),
+      element("third_party:stripe", "external_entity", { S: "mitigated", R: "unknown" }),
+    ];
+    const score = scoreStrideLabels(labels, predicted);
+    const cause = Object.fromEntries(score.outcomes.map((o) => [o.id, o.hit ? "hit" : o.cause]));
+    expect(cause).toEqual({
+      hit: "hit",
+      unknown: "left_unknown",
+      wrong: "wrong_status",
+      missing: "element_missing",
+      "no-category": "category_not_applied",
+    });
+    expect(score.recall).toBeCloseTo(1 / 5);
+    expect(score.precision).toBeCloseTo(1 / 2);
+    expect(score.outcomes.find((o) => o.id === "hit")!.evidence_file_match).toBe(true);
+    expect(score.unlabeledDecisions).toEqual([{ key: "third_party:stripe", category: "S", status: "mitigated" }]);
+  });
+
+  it("combines elements that share a key: open wins over mitigated", () => {
+    const labels = file([label({ category: "T", expected_status: "open" })]);
+    const predicted = [element(flowKey, "data_flow", { T: "mitigated" }), element(flowKey, "data_flow", { T: "open" })];
+    expect(scoreStrideLabels(labels, predicted).hits).toBe(1);
+  });
+
+  it("counts only the requested review states", () => {
+    const labels = file([label({ review_state: "proposed" })]);
+    expect(scoreStrideLabels(labels, [], { reviewStates: ["accepted"] }).labels).toBe(0);
+  });
+});
+
+describe("predictedStrideElements", () => {
+  it("computes flow and component threats from flow controls, skipping structural flows", () => {
+    const components = [
+      { id: "a", type: "asset", subType: "api", name: "API", confidence: 1, sourceLocations: [] },
+      { id: "s", type: "third_party", name: "Stripe", confidence: 1, sourceLocations: [] },
+    ];
+    const flows = [
+      {
+        id: "f1",
+        sourceComponentId: "a",
+        targetComponentId: "s",
+        controls: [{ control: "tls", effect: "mitigates", filePath: "src/pay.ts", line: 3 }],
+      },
+      { id: "f2", sourceComponentId: "a", targetComponentId: "a", relationship: "uses_in_process" },
+    ];
+    const elements = predictedStrideElements(components as never, flows as never);
+    const flow = elements.find((e) => e.kind === "data_flow")!;
+    expect(elements.filter((e) => e.kind === "data_flow")).toHaveLength(1);
+    expect(flow.threats.find((t) => t.category === "T")!.status).toBe("mitigated");
+    const stripe = elements.find((e) => e.key === "third_party:stripe")!;
+    expect(stripe.threats.find((t) => t.category === "S")!.status).toBe("mitigated");
+  });
+});

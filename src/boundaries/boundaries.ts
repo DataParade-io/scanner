@@ -81,6 +81,7 @@ const rulesSchema = z.object({
     worker_path: z.number(),
     browser: z.number(),
     frontend_server_route: z.number(),
+    server_language: z.number(),
     section: z.number(),
   }),
   worker: z.object({
@@ -89,7 +90,10 @@ const rulesSchema = z.object({
     sub_types: stringList,
     terraform_address: z.string(),
     section_path_segments: stringList,
+    file_path_segments: stringList,
   }),
+  server_language_extensions: stringList,
+  client_file_extensions: stringList,
   frontend_server_sub_types: stringList,
   server_sub_types: stringList,
 });
@@ -139,6 +143,18 @@ function isManifestComponent(component: BoundaryComponent): boolean {
   return strings(component.properties?.sourceContext).includes("dependency_manifest");
 }
 
+function extensionOf(file: string): string {
+  const base = file.split("/").pop() ?? "";
+  const dot = base.lastIndexOf(".");
+  return dot === -1 ? "" : base.slice(dot).toLowerCase();
+}
+
+/** Every source file of the component is in a language that only runs on a server (Ruby, Python, Java, Go, PHP). */
+function isServerLanguageOnly(component: BoundaryComponent, rules: BoundaryRules): boolean {
+  const files = (component.sourceLocations ?? []).map((l) => l.filePath.replace(/\\/g, "/"));
+  return files.length > 0 && files.every((f) => rules.server_language_extensions.includes(extensionOf(f)));
+}
+
 function firstFilePath(component: BoundaryComponent): string | undefined {
   const paths = (component.sourceLocations ?? []).map((l) => l.filePath.replace(/\\/g, "/")).sort();
   return paths[0];
@@ -149,7 +165,7 @@ interface WorkerSignal {
   evidence: InsideEvidence;
 }
 
-function workerSignal(component: BoundaryComponent, sectionId: string, rules: BoundaryRules): WorkerSignal | undefined {
+function workerSignal(component: BoundaryComponent, sectionId: string, rules: BoundaryRules, allowFilePath: boolean): WorkerSignal | undefined {
   const w = rules.worker;
   const framework = strings(component.properties?.framework).find((fw) => w.frameworks.includes(fw.toLowerCase()));
   if (framework) return { confidence: "worker_deployment", evidence: { kind: "deployment", ref: `framework:${framework}` } };
@@ -167,6 +183,12 @@ function workerSignal(component: BoundaryComponent, sectionId: string, rules: Bo
   }
   const segment = sectionId.split("/").find((s) => w.section_path_segments.includes(s.toLowerCase()));
   if (segment) return { confidence: "worker_path", evidence: { kind: "section", ref: sectionId } };
+  // A directory of background jobs next to the file (app/jobs, app/workers), not a client file.
+  const file = firstFilePath(component);
+  if (allowFilePath && file && !rules.client_file_extensions.includes(extensionOf(file))) {
+    const dirs = file.split("/").slice(0, -1).map((d) => d.toLowerCase());
+    if (dirs.some((d) => w.file_path_segments.includes(d))) return { confidence: "worker_path", evidence: { kind: "file_path", ref: file } };
+  }
   return undefined;
 }
 
@@ -242,11 +264,17 @@ export function inferBoundaries(
       confidence = rules.confidence.data_store;
       evidence = [{ kind: "component", ref: `${c.type}/${c.subType ?? "unknown"}` }, ...sectionEvidence, ...fileEvidence];
     } else {
-      const worker = workerSignal(c, sectionId, rules);
+      const serverOnly = isServerLanguageOnly(c, rules);
+      const worker = workerSignal(c, sectionId, rules, !frontendSections.has(sectionId) || serverOnly);
       if (worker) {
         target = addBoundary(`worker:${sectionId}`, `${labelOf(sectionId)} (workers)`, "worker", systemId, rules.confidence[worker.confidence], [worker.evidence, ...sectionEvidence]);
         confidence = rules.confidence[worker.confidence];
         evidence = [worker.evidence, ...sectionEvidence];
+      } else if (frontendSections.has(sectionId) && serverOnly) {
+        // Ruby, Python, Java or Go code cannot run in a browser, even when a Vue app shares the section.
+        target = addBoundary(`service:${sectionId}`, `${labelOf(sectionId)} (server)`, "service", systemId, rules.confidence.server_language, sectionEvidence);
+        confidence = rules.confidence.server_language;
+        evidence = [{ kind: "file_path", ref: file ?? sectionId }, ...sectionEvidence];
       } else if (frontendSections.has(sectionId) && !(c.subType && rules.frontend_server_sub_types.includes(c.subType) && !isManifestComponent(c))) {
         target = addBoundary(`browser:${sectionId}`, `${labelOf(sectionId)} (browser)`, "browser", systemId, rules.confidence.browser, [
           { kind: "package", ref: `framework:${strings(c.properties?.framework).join(",") || "frontend"}` },

@@ -1,11 +1,12 @@
+import { signalsOf } from "../../data-flow/rule-signals";
 import type { DetectedDataFlow } from "../types/data-flow";
 
 export type InferredDataFlowProtocol = "rest" | "graphql";
 
-const GRAPHQL_SIGNAL = /\bgraphql\b|\/graphql\b/i;
+const flowProtocols = () => signalsOf("flow-protocol");
 
 function textSuggestsGraphql(text: string): boolean {
-  return GRAPHQL_SIGNAL.test(text);
+  return flowProtocols().has(text, "graphql_url");
 }
 
 function flowCodeSuggestsGraphql(flow: DetectedDataFlow): boolean {

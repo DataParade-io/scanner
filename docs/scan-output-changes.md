@@ -4,11 +4,11 @@ This page lists changes to the scan result that consumers can see. The newest ch
 first. Read it before you upgrade the scanner in a tool that stores or compares scan
 results.
 
-## STRIDE table version 4: file stores are data stores
+## STRIDE table version 5: file stores are data stores
 
-DATAP-1001. The STRIDE table (`patterns/stride.rules.yaml`) is now version 4. `ruleId` and
-`statusRuleId` read `stride/v4/...` instead of `stride/v3/...`. Statuses keyed on a v3 rule
-id do not carry over.
+DATAP-1001. The STRIDE table (`patterns/stride.rules.yaml`) is now version 5. `ruleId` and
+`statusRuleId` read `stride/v5/...`. Statuses keyed on a v3 or v4 rule id do not carry over.
+Version 5 holds the version 4 status rules below and this change.
 
 A component with sub type `file_storage` (an S3 bucket, a Google Cloud Storage bucket,
 Supabase Storage) is a data store, not a process. Its threats are T, R, I and D. It no
@@ -18,6 +18,27 @@ The sub types `file_storage`, `compute_service`, `queue` and `message_queue`, wh
 Terraform and provider topology rules emit, are now declared in
 `patterns/component-taxonomy.yaml`. The classifier phase removes a sub type that the taxonomy
 does not declare, so a component with one of these sub types now keeps it.
+
+## STRIDE statuses for processes and data stores
+
+DATAP-977. The STRIDE table is version 4: `ruleId` and `statusRuleId` read `stride/v4/...`.
+Statuses keyed on a v3 rule id do not carry over.
+
+- A component has a new optional field, `controls`: lines of code evidence (`control`, `effect`,
+  `filePath`, `line`) found by `patterns/stride-code-controls.rules.yaml`. It is set only on
+  processes and data stores that have evidence. `strideThreatsForComponent` reads it for those
+  two kinds, so process and data-store threats can now be `open` or `mitigated`.
+- Open from code: SQL or `$where` text built from request input (process T, I, D; data store T, I),
+  a raw request value as a document filter (data store T), request input run as code (process T,
+  I, E), an object looked up by a request id with no owner key (process E), an administrator
+  account with a literal password in seed data (process S).
+- Mitigated from code: app-wide rate-limit middleware (process D), sign-in throttles and
+  one-time-password checks (authentication process S).
+- A data store takes a code match only when the scan has exactly one database.
+- A timeout set where a shared client is built (`self.client = ...` in `__init__`,
+  `this.client = axios.create({ timeout })` in a constructor) now counts for calls through
+  that client in the same class. More data flows have `timeout` evidence, so more flows are
+  `mitigated` for D.
 
 ## BREAKING: personal-data types are W3C DPV concepts
 

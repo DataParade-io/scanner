@@ -1,0 +1,536 @@
+# Inline regexes allowed in src/ (DATAP-1004).
+#
+# Scanner heuristics go in rule packs (patterns/*.rules.yaml) with fixtures. A file may keep
+# regexes in TypeScript only when it is listed here with the exact count and a reason:
+#   parser        reads syntax (tokens, declarations, blocks); it extracts, it does not decide
+#   utility       text handling with no meaning about code (escaping, normalizing, splitting)
+#   rule-engine   the rule engine itself
+#   eval-tooling  benchmark and evaluation code that a scan does not run
+#   not-migrated  a heuristic that must still move to a pack (the goal is none)
+# Give parser and utility entries a note that says what the regexes read.
+# tests/unit/rules/inline-regex-guard.spec.ts checks this file. Counts: pnpm run rules:regex-report
+
+files:
+  src/analyze/code-navigator.ts:
+    count: 4
+    reason: parser
+    note: 'A class or interface keyword scan that lists declared class names, line splitting, and path separator normalization.'
+  src/analyze/column-catalog.ts:
+    count: 45
+    reason: parser
+    note: 'Reads syntax: Prisma model and field lines, SQL CREATE TABLE and ALTER TABLE definitions with their parentheses and SQL constraint keywords, Go struct tag pairs and tag options, string-literal arguments, Python Mapped[...] and Optional[...] annotations, identifier validation, and case, quote, comment and line splitting. Which types, names, calls and paths mean what is in patterns/column-catalog.rules.yaml and patterns/migration-calls.rules.yaml.'
+  src/analyze/concept-profile.ts:
+    count: 1
+    reason: utility
+    note: 'Drops punctuation from a type name before it is compared.'
+  src/analyze/engine/analyzed-file.ts:
+    count: 22
+    reason: parser
+    note: 'Tree-sitter node type names, string and Ruby symbol literal unquoting, quote, colon and scope-operator stripping, and Optional[...], Promise<...> and union-with-null type syntax. Naming conventions (class suffixes, ActiveRecord bases, class name shape) are in patterns/column-catalog.rules.yaml.'
+  src/analyze/json-record-keys.ts:
+    count: 1
+    reason: utility
+    note: 'Drops the module prefix of a type name (models.JSONField) before the rule pack is asked.'
+  src/analyze/occurrence-declaration.ts:
+    count: 1
+    reason: parser
+    note: 'Tests that a site name is identifier-like, not string text.'
+  src/analyze/occurrence-fields.ts:
+    count: 3
+    reason: parser
+    note: 'Regex escaping, and two patterns built from a name that read the syntax of a getter definition and of a member read (obj.field, obj.get(field), obj[field]).'
+  src/analyze/occurrence-receiver.ts:
+    count: 1
+    reason: parser
+    note: 'Finds quoted string literals in a source line.'
+  src/analyzers/cpp/manifest-parsers.ts:
+    count: 10
+    reason: parser
+    note: 'Reads Conan, vcpkg and CMake dependency declarations (section headers, quoted names, find_package-style calls) and checks a token is a package name.'
+  src/analyzers/cpp/parser.ts:
+    count: 9
+    reason: parser
+    note: 'Reads C and C++ syntax: include, namespace, using, class and struct heads, function signatures, base-class access words, plus path normalization.'
+  src/analyzers/csharp/global-usings.ts:
+    count: 1
+    reason: utility
+    note: 'Turns backslashes in a path into slashes.'
+  src/analyzers/csharp/manifest-parsers.ts:
+    count: 5
+    reason: parser
+    note: 'Reads PackageReference, packages.config and Paket lines and checks a token is a package name. The connection-string engine rules moved to connection-strings.'
+  src/analyzers/csharp/parser.ts:
+    count: 12
+    reason: parser
+    note: 'Reads C# syntax: using, namespace, type and member declarations, attribute lists and arrow bodies, plus path normalization and whitespace splitting.'
+  src/analyzers/go/manifest-parsers.ts:
+    count: 12
+    reason: parser
+    note: 'Reads go.mod and go.work lines (module, require and use directives and blocks) and checks a token is a module path.'
+  src/analyzers/go/parser.ts:
+    count: 9
+    reason: parser
+    note: 'Reads Go syntax: package, import, func and type declarations, plus path normalization.'
+  src/analyzers/jvm/manifest-parsers.ts:
+    count: 18
+    reason: parser
+    note: 'Reads pom.xml tags, Gradle catalog entries and Spring property lines, and takes the JDBC or URI scheme out of a datasource value. The Gradle configuration list and the datasource key rule moved to manifest-patterns and connection-strings.'
+  src/analyzers/jvm/parser.ts:
+    count: 20
+    reason: parser
+    note: 'Reads Java and Kotlin syntax: package, import, type, function and method declarations, annotations, extends and implements lists, plus path normalization. The modifier lists are language keywords.'
+  src/analyzers/php/manifest-parsers.ts:
+    count: 1
+    reason: parser
+    note: 'Checks that a composer.json key has the vendor/package shape.'
+  src/analyzers/php/parser.ts:
+    count: 14
+    reason: parser
+    note: 'Reads PHP syntax: namespace, use, require, class and function declarations and call forms, plus path normalization.'
+  src/analyzers/php/patterns.ts:
+    count: 1
+    reason: utility
+    note: 'Splits an import path at slashes.'
+  src/analyzers/python/manifest-parsers.ts:
+    count: 14
+    reason: parser
+    note: 'Reads requirements, pyproject and Pipfile lines: section headers, quoted names, key = value pairs and package names.'
+  src/analyzers/python/parser.ts:
+    count: 11
+    reason: parser
+    note: 'Reads Python syntax: import, def, async def, decorator and call forms, indentation, plus path normalization.'
+  src/analyzers/ruby/manifest-parsers.ts:
+    count: 12
+    reason: parser
+    note: 'Reads Gemfile and Gemfile.lock lines: gem, group, do and end blocks, and lock spec lines.'
+  src/analyzers/ruby/parser.ts:
+    count: 8
+    reason: parser
+    note: 'Reads Ruby syntax: require, class, module, def, and new calls, end lines, plus path normalization. The skipped-path rule, the Redis.new call and the database.yml path now come from rule packs.'
+  src/analyzers/ruby/patterns.ts:
+    count: 2
+    reason: utility
+    note: 'Splits an import path at slashes.'
+  src/analyzers/shared/c-family-calls.ts:
+    count: 2
+    reason: parser
+    note: 'Reads call expressions (qualified name followed by an open parenthesis) in C-family code.'
+  src/analyzers/shared/manifest-fs.ts:
+    count: 7
+    reason: utility
+    note: 'Turns a glob into a regex (escaping and wildcard translation) and trims path separators.'
+  src/analyzers/shared/manifest-span.ts:
+    count: 2
+    reason: parser
+    note: 'Reads JSON key tokens and the next opening brace to find the line span of a key.'
+  src/analyzers/shared/strip-comments-for-language.ts:
+    count: 1
+    reason: parser
+    note: 'Finds the line that opens a Python docstring so the comment stripper can skip it.'
+  src/analyzers/terraform/detector.ts:
+    count: 1
+    reason: utility
+    note: 'Splits a block body into lines.'
+  src/analyzers/terraform/parser.ts:
+    count: 5
+    reason: parser
+    note: 'Reads Terraform syntax: line splits, $N templates in reference rules, backslash normalization, and the .tf or .tfvars suffix used for a section label.'
+  src/analyzers/terraform/terraform-detection-config.ts:
+    count: 1
+    reason: utility
+    note: 'Compiles the regex strings that patterns/terraform.patterns.yaml lists (block grammar, references, type hints). Those rows are data; this is only the compiler.'
+  src/analyzers/terraform/terraform-module-manifest.ts:
+    count: 2
+    reason: parser
+    note: 'Reads the source = "..." line of a Terraform module block and normalizes backslashes.'
+  src/boundaries/boundaries.ts:
+    count: 4
+    reason: not-migrated
+    note: 'Three path separator normalizations (utility). One compiles terraform_address from patterns/boundaries.rules.yaml, which is not a rules/v1 pack yet; it moves with the boundary table (DATAP-1004).'
+  src/classifier/application-injection.ts:
+    count: 2
+    reason: parser
+    note: Reads the "cmp_<n>" id format that the scanner itself writes, and converts path separators.
+  src/classifier/component-factory.ts:
+    count: 9
+    reason: utility
+    note: Escapes characters, trims and splits names, converts path separators and strips an http(s) prefix. The route-label test is isHttpRouteLabel in naming.ts.
+  src/classifier/config.ts:
+    count: 1
+    reason: parser
+    note: Compiles the regex strings written in the classifier config YAML tables (data; the tables stay data, see docs/rules/README.md). No pattern is written here.
+  src/classifier/enhance.ts:
+    count: 1
+    reason: utility
+    note: Splits a name on white space.
+  src/classifier/external-url-third-party.ts:
+    count: 13
+    reason: parser
+    note: 'Reads URL and host syntax: http(s) and www prefixes, a trailing dot, a dotted-quad address, the shape of a host name. What a URL means (dynamic, placeholder) is in patterns/url-signals.rules.yaml.'
+  src/classifier/main-application-selection.ts:
+    count: 1
+    reason: utility
+    note: Strips an http(s) prefix from a string.
+  src/classifier/merge-shared-vendors-across-sections.ts:
+    count: 2
+    reason: utility
+    note: Collapses white space and converts path separators in a key.
+  src/classifier/naming.ts:
+    count: 5
+    reason: utility
+    note: Escapes characters, trims and splits names; isHttpRouteLabel reads the "METHOD /path" label format that the scanner writes for route components.
+  src/classifier/postprocessing.ts:
+    count: 3
+    reason: utility
+    note: Converts path separators and normalizes separators in a name. The backend path test is in patterns/path-conventions.rules.yaml.
+  src/classifier/terraform-provider-hub.ts:
+    count: 1
+    reason: parser
+    note: Strips the "provider." prefix of a Terraform address.
+  src/config/third-party-detection-config.ts:
+    count: 6
+    reason: parser
+    note: Compiles the regex strings in third-party.patterns.yaml (host and URL lookup tables; the tables stay data, see docs/rules/README.md). The hash-suffix rules are in patterns/url-signals.rules.yaml.
+  src/core/pipeline/build-scan-personal-data-layers.ts:
+    count: 1
+    reason: utility
+    note: Splits text into lines.
+  src/core/pipeline/stable-component-ids.ts:
+    count: 2
+    reason: utility
+    note: Collapses white space and converts path separators in id input.
+  src/core/pipeline/stable-entity-ids.ts:
+    count: 5
+    reason: parser
+    note: Reads the "cmp_<hex>" and "flow_<hex>" id formats that the scanner writes; converts separators and white space.
+  src/core/pipeline/structural-scan.ts:
+    count: 1
+    reason: utility
+    note: Splits text into lines. The glob translation is gitignorePatternToRegex.
+  src/core/pipeline/terraform-flow-utils.ts:
+    count: 2
+    reason: parser
+    note: Reads the "flow_<n>" and "flow_minimal_<n>" id formats that the scanner writes.
+  src/core/pipeline/terraform-minimal-services.ts:
+    count: 2
+    reason: utility
+    note: Splits a name into words and replaces underscores. The ECS module address rules are in patterns/terraform-signals.rules.yaml.
+  src/core/sectioning/discover-service-sections.ts:
+    count: 10
+    reason: parser
+    note: Reads the repository field of package.json (host shorthand, git+ and .git forms), the line of a top-level JSON key, and path prefixes and suffixes. The glob translation is gitignorePatternToRegex.
+  src/core/sectioning/section-runtime.ts:
+    count: 4
+    reason: utility
+    note: Converts path separators. The placeholder package name test is in patterns/code-names.rules.yaml.
+  src/core/terraform/component-predicates.ts:
+    count: 1
+    reason: utility
+    note: Converts path separators.
+  src/data-actions/derive-from-patterns.ts:
+    count: 2
+    reason: utility
+    note: Converts path separators and splits text into lines.
+  src/data-actions/taxonomy.ts:
+    count: 2
+    reason: utility
+    note: Normalizes a data action token to snake_case.
+  src/data-flow/auth-middleware-target.ts:
+    count: 3
+    reason: utility
+    note: Splits a name into word runs, turns non-alphanumerics into spaces and
+      splits on whitespace. The noise words (guard, middleware, ...) are rules
+      in data-flow-lines.
+  src/data-flow/cross-section-route-calls.ts:
+    count: 5
+    reason: parser
+    note: Reads a template literal that starts with an expression, file-level string
+      constants, ${name} substitutions, and splits lines and statements. The
+      route declarations are rules in http-path-literals.
+  src/data-flow/detect.ts:
+    count: 2
+    reason: utility
+    note: Turns backslashes in a path into slashes.
+  src/data-flow/ensure-actor-flow.ts:
+    count: 2
+    reason: parser
+    note: Reads the number in a generated flow id (flow_12).
+  src/data-flow/ensure-manifest-declared-flows.ts:
+    count: 2
+    reason: parser
+    note: Turns backslashes in a path into slashes; reads the number in a generated
+      flow id (flow_12).
+  src/data-flow/flow-authentication.ts:
+    count: 12
+    reason: parser
+    note: "Reads syntax: where a function starts and ends (def, function, braces,
+      decorators), an import line, strings and comments in a line, the argument
+      that passes a credential (names come from the pack settings), and a
+      definition by name. Plus regex escaping and a line split. What counts as
+      authentication is the flow-authentication pack."
+  src/data-flow/flow-controls.ts:
+    count: 19
+    reason: parser
+    note: Reads Python triple-quoted strings (docstrings), the names that an import
+      line binds, the origin of an endpoint URL, and word-boundary matches of
+      those names. Plus a line split. Comment lines and URL constant names are
+      rules in data-flow-lines; what counts as a control is the flow-controls
+      pack. Also the shared-client lines (member calls on self or this, the assignment to that member, and string literals dropped before brackets are counted).
+  src/data-flow/flow-data-categories.ts:
+    count: 3
+    reason: parser
+    note: Word-boundary match of the names that an import line binds, and a line
+      split.
+  src/data-flow/flow-interaction-description.ts:
+    count: 1
+    reason: utility
+    note: Turns underscores in a flow type into spaces.
+  src/data-flow/hub-link-policy.ts:
+    count: 1
+    reason: parser
+    note: Reads the number in a generated flow id (flow_12).
+  src/data-flow/human-interaction-channels.ts:
+    count: 10
+    reason: parser
+    note: Reads pyproject.toml, setup.cfg and setup.py console script entries, TOML
+      section headers, Python module paths and a JSON key by name. What a path
+      or a Go file says (example or test path, Rails view, cmd/, package main,
+      packaging file) is rules in source-paths and data-flow-lines; the channels
+      are the interaction-channel pack.
+  src/data-flow/import-graph.ts:
+    count: 10
+    reason: parser
+    note: Reads import statements (default, namespace, named, side-effect, require)
+      and relative module specifiers, and normalizes path separators.
+  src/data-flow/internal-fetch.ts:
+    count: 4
+    reason: utility
+    note: Collapses whitespace in a name and splits lines. The fetch( shapes are
+      rules in http-path-literals.
+  src/data-flow/intra-component-lineage.ts:
+    count: 28
+    reason: parser
+    note: "Reads where a scope opens: function, method, constructor, arrow function
+      and class headers of each language, the indentation of a line, Ruby
+      def/class/module and end, and a line split. They find the extent of a
+      function or type. What a line means is the flow-structure pack."
+  src/data-flow/removed-field-lists.ts:
+    count: 6
+    reason: parser
+    note: "Reads syntax: a Python def, strings and comments in a line, and brackets.
+      Which names are removed-field lists is the flow-protocol pack."
+  src/data-flow/source-attribution.ts:
+    count: 3
+    reason: parser
+    note: Escapes an imported name and checks that it is called, and splits lines.
+  src/data-flow/target-matching.ts:
+    count: 2
+    reason: utility
+    note: Collapses whitespace in a key and tests for an http(s):// URL scheme.
+  src/dfd3/dfd3.ts:
+    count: 2
+    reason: utility
+    note: 'Turns underscores into spaces in a flow label shown to people.'
+  src/eval-layers/build-layer-ledger.ts:
+    count: 1
+    reason: eval-tooling
+    note: Reads the parser warning text for the evaluation ledger. Only the evaluation commands import this file; a scan does not.
+  src/eval-layers/personal-data-inventory.ts:
+    count: 4
+    reason: parser
+    note: Splits text into lines, splits a table name on "::" and ".", and finds class and interface declarations. The query table, model and Prisma rules are in patterns/orm-queries.rules.yaml, the data owner class rule in patterns/code-names.rules.yaml.
+  src/eval/canonical/assignment.ts:
+    count: 2
+    reason: eval-tooling
+    note: Normalizes an evidence path for the evaluator. Not used by a scan.
+  src/eval/canonical/graph/precision.ts:
+    count: 2
+    reason: eval-tooling
+    note: Normalizes an evidence path for the evaluator. Not used by a scan.
+  src/eval/canonical/identity.ts:
+    count: 2
+    reason: eval-tooling
+    note: Normalizes an evidence path for the evaluator. Not used by a scan.
+  src/eval/canonical/match.ts:
+    count: 4
+    reason: eval-tooling
+    note: Normalizes names and evidence paths for the evaluator. Not used by a scan.
+  src/eval/canonical/scanner/components.ts:
+    count: 1
+    reason: eval-tooling
+    note: Normalizes a vendor name for the evaluator. Not used by a scan.
+  src/eval/canonical/scanner/data-flows.ts:
+    count: 2
+    reason: eval-tooling
+    note: 'Evaluator identity keys: the e-mail vendor webhook paths in flow code. Not used by a scan.'
+  src/eval/canonical/scanner/personal-data.ts:
+    count: 1
+    reason: eval-tooling
+    note: Splits an identity key for the evaluator. Not used by a scan.
+  src/eval/path.ts:
+    count: 5
+    reason: eval-tooling
+    note: Checks and normalizes the repo-relative path contract of the evaluator. Not used by a scan.
+  src/graph/build-dataparade-graph.ts:
+    count: 3
+    reason: parser
+    note: Splits text into lines and strips the "data_item:" id prefix.
+  src/graph/structure-index.ts:
+    count: 1
+    reason: parser
+    note: Reads the "L<n>" source location format of graphify nodes.
+  src/ingest/eligibility.ts:
+    count: 2
+    reason: utility
+    note: Converts path separators and strips "./".
+  src/ingest/file-system.ts:
+    count: 2
+    reason: utility
+    note: Strips "./" and a trailing slash from paths.
+  src/ingest/gitignore.ts:
+    count: 9
+    reason: parser
+    note: Translates .gitignore and exclude glob syntax (*, **, ?, anchors) to a regex and reads .gitignore lines.
+  src/ingest/sensitive-paths.ts:
+    count: 1
+    reason: utility
+    note: Splits a path into its base name.
+  src/patterns/detectors/cpp.ts:
+    count: 2
+    reason: utility
+    note: Splits file content into lines.
+  src/patterns/detectors/csharp.ts:
+    count: 14
+    reason: parser
+    note: Reads attribute text, ASP.NET route templates (Controller suffix,
+      [controller], [action], slashes), the verb token of a ServiceStack
+      attribute and line breaks.
+  src/patterns/detectors/git-remote-owner.ts:
+    count: 6
+    reason: parser
+    note: "Reads .git files and git config: gitdir pointer, [remote origin] section,
+      url lines, scp-style remote URLs; strips a name to letters and digits."
+  src/patterns/detectors/go.ts:
+    count: 3
+    reason: utility
+    note: Splits file content into lines.
+  src/patterns/detectors/helpers.ts:
+    count: 2
+    reason: utility
+    note: Splits file content into lines.
+  src/patterns/detectors/jvm.ts:
+    count: 9
+    reason: parser
+    note: Reads annotation arguments (value, path, method), annotation text, route
+      slashes and line breaks.
+  src/patterns/detectors/php.ts:
+    count: 4
+    reason: utility
+    note: Splits file content into lines.
+  src/patterns/detectors/python-outbound-http.ts:
+    count: 14
+    reason: parser
+    note: Reads URL text (scheme, host, port, path, {placeholders}), type annotation
+      names, an import line and line breaks; trims slashes.
+  src/patterns/detectors/python-source.ts:
+    count: 27
+    reason: parser
+    note: "Python tokenizer and statement reader: string prefixes, identifiers,
+      numbers, def, class, with, return, from/import statements, keywords."
+  src/patterns/detectors/python.ts:
+    count: 7
+    reason: parser
+    note: Reads the quoted key of a line, the method list of an @api_view decorator,
+      quote characters and line breaks.
+  src/patterns/detectors/ruby.ts:
+    count: 7
+    reason: utility
+    note: Normalizes backslashes in paths and splits file content into lines.
+  src/patterns/detectors/source-module-index.ts:
+    count: 4
+    reason: utility
+    note: Normalizes path separators, strips a .js specifier extension and counts
+      the leading dots of a relative module.
+  src/patterns/detectors/typescript-outbound-http.ts:
+    count: 7
+    reason: parser
+    note: Reads URL text (scheme check, trailing and leading slashes), the
+      {env:NAME} placeholder, a relative import statement and line breaks.
+  src/patterns/detectors/typescript.ts:
+    count: 2
+    reason: utility
+    note: Splits file content into lines and normalizes backslashes in paths.
+  src/patterns/engine.ts:
+    count: 2
+    reason: utility
+    note: Splits file content into lines.
+  src/patterns/frontend-frameworks.ts:
+    count: 1
+    reason: utility
+    note: Splits a framework name into words.
+  src/pii-signals/comment-context.ts:
+    count: 4
+    reason: parser
+    note: Reads a decorator or annotation line, splits lines and collapses
+      whitespace in comment text.
+  src/pii-signals/match-pii-signals.ts:
+    count: 4
+    reason: parser
+    note: "Reads syntax: a Java field declaration, an annotation line, an import
+      statement, and a line split. The text that is blanked before matching
+      (translation keys, paths, prose, Email class names) is the
+      pii-text-blanking pack."
+  src/pii-signals/occurrence-group.ts:
+    count: 12
+    reason: parser
+    note: Reads identifiers and splits them into words, escapes names, reads an
+      assignment, a function defined by assignment, a copy of a concept read, a
+      property-read receiver chain, and a file extension. The entity paths and
+      the word user are rules in source-paths and pii-name-heuristics.
+  src/pii-signals/personal-data-taxonomy.ts:
+    count: 1
+    reason: parser
+    note: Reads the shape of a concept CURIE (pd:EmailAddress).
+  src/pii-signals/pii-signal-aliases.ts:
+    count: 6
+    reason: utility
+    note: Reads identifier tokens in a line and splits identifiers into words
+      (camelCase, snake_case, hyphens). The context tests (address field, Plain,
+      mail object, PascalCase type, email and phone words) are rules in
+      pii-name-heuristics and source-paths.
+  src/pii-signals/python-pass-statement.ts:
+    count: 1
+    reason: parser
+    note: Reads a Python pass statement.
+  src/pii-signals/signal-token.ts:
+    count: 2
+    reason: utility
+    note: Splits an identifier into words.
+  src/rules/call-names.ts:
+    count: 9
+    reason: rule-engine
+    note: Turns the call_names lists of the section packs into matchers (escaping,
+      alternation, PHP call-name syntax). The lists stay in the packs.
+  src/rules/catalog.ts:
+    count: 3
+    reason: rule-engine
+  src/rules/engine.ts:
+    count: 7
+    reason: rule-engine
+  src/rules/kinds-signals.ts:
+    count: 3
+    reason: rule-engine
+  src/rules/kinds.ts:
+    count: 3
+    reason: rule-engine
+  src/rules/schema.ts:
+    count: 3
+    reason: rule-engine
+  src/structure/graphify.ts:
+    count: 2
+    reason: parser
+    note: Splits a command line on white space and reads the graphify version output.
+  src/threats/component-controls.ts:
+    count: 20
+    reason: not-migrated
+    note: 'Compiles the patterns of patterns/stride-code-controls.rules.yaml, which is not a rules/v1 pack yet, plus the assignment, destructuring and taint-name parsing around them. It moves with the STRIDE tables (DATAP-1004).'
