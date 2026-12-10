@@ -138,7 +138,7 @@ files:
   src/analyzers/terraform/terraform-detection-config.ts:
     count: 1
     reason: utility
-    note: 'Compiles the regex strings that patterns/terraform.patterns.yaml lists (block grammar, references, type hints). Those rows are data; this is only the compiler.'
+    note: 'Compiles the regex strings that patterns/terraform.patterns.yaml lists (block grammar, references, type hints). Those rows are data; this is only the compiler. Every regex string has a positive and a negative example in patterns/terraform.patterns.fixtures.yaml (tests/unit/rules/yaml-table-regex-fixtures.spec.ts).'
   src/analyzers/terraform/terraform-module-manifest.ts:
     count: 2
     reason: parser
@@ -159,10 +159,6 @@ files:
     count: 1
     reason: utility
     note: Splits a name on white space.
-  src/classifier/config.ts:
-    count: 1
-    reason: parser
-    note: Compiles the regex strings written in the classifier config YAML tables (data; the tables stay data, see docs/rules/README.md). No pattern is written here.
   src/classifier/external-url-third-party.ts:
     count: 13
     reason: parser
@@ -190,7 +186,7 @@ files:
   src/config/third-party-detection-config.ts:
     count: 6
     reason: parser
-    note: Compiles the regex strings in third-party.patterns.yaml (host and URL lookup tables; the tables stay data, see docs/rules/README.md). The hash-suffix rules are in patterns/url-signals.rules.yaml.
+    note: Compiles the regex strings in third-party.patterns.yaml (host and URL lookup tables; the tables stay data, see docs/rules/README.md). Every regex string has a positive and a negative example in patterns/third-party.patterns.fixtures.yaml (tests/unit/rules/yaml-table-regex-fixtures.spec.ts). The hash-suffix rules are in patterns/url-signals.rules.yaml.
   src/core/pipeline/build-scan-personal-data-layers.ts:
     count: 1
     reason: utility
