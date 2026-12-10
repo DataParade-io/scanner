@@ -318,6 +318,8 @@ sort or deduplicate rule ids; it uses `src/rules/provenance.ts`:
 - `traceRules(fn)` (`src/rules/trace.ts`) returns the rules that matched while `fn` ran. Use it around
   the code that fills one fact, when passing ids through the helpers would touch many functions. Rules
   of the packs that only filter lines are not recorded.
-- `src/patterns/rule-attribution.ts` names the rules behind detector findings once per file, because the
-  language detectors keep only the compiled regex of a rule.
+- `ruleIdOfRegex(regex)` (engine) and `regexRuleField(...regexes)` (provenance): every compiled regex of
+  a rule remembers its rule id. A detector that creates a finding from a regex match spreads
+  `...regexRuleField(regex)` into it; `contentRegexHits` and `ruleFieldAtLocation` (detector helpers) do
+  the same for findings built from locations. Nothing infers a rule from the evidence afterwards.
 - `buildRuleCatalog(ids)` builds the `rules` list; `attachRuleCatalog` (pipeline) sets it on the result.

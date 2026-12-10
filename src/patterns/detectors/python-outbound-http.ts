@@ -9,6 +9,8 @@
  */
 
 import { detectorSignals } from "./detector-signals";
+import { ruleIdField } from "../../rules/provenance";
+import { traceRules } from "../../rules/trace";
 import type { RawFinding } from "../../core/types/detection";
 import type { SourceLocation } from "../../core/types/file";
 import type { UnifiedPatternConfig } from "../config";
@@ -1218,6 +1220,18 @@ function detectUncached(input: PythonOutboundHttpInput): PythonOutboundHttpResul
     return false;
   };
 
+  /**
+   * Runs `handle` and credits the detector-signals rules that matched while it worked (a call
+   * name, an env read, a URL join) to the findings it emitted (DATAP-1009). The call shape is
+   * parsed, and the destination routes come from the third-party catalog, so neither is a rule.
+   */
+  const handleTraced = (call: PyCall, info: ModuleInfo, ctx: EvalCtx, site: PyCall, viaWrapper: boolean): boolean => {
+    const first = findings.length;
+    const { value, ruleIds } = traceRules(() => handle(call, info, ctx, site, viaWrapper));
+    for (let i = first; i < findings.length; i += 1) Object.assign(findings[i], ruleIdField(findings[i], ruleIds));
+    return value;
+  };
+
   const outgoingLines = new Set<number>();
   const recordOutgoing = (call: PyCall): void => {
     for (let l = call.startLine; l <= call.endLine; l += 1) outgoingLines.add(l);
@@ -1236,7 +1250,7 @@ function detectUncached(input: PythonOutboundHttpInput): PythonOutboundHttpResul
     const ctx = ctxFor(call, 0);
     const callee = call.callee ?? "";
     if (mainInfo.constructorLibrary(callee)) recordOutgoing(call);
-    if (handle(call, mainInfo, ctx, call, false)) {
+    if (handleTraced(call, mainInfo, ctx, call, false)) {
       recordOutgoing(call);
       continue;
     }
@@ -1265,7 +1279,7 @@ function detectUncached(input: PythonOutboundHttpInput): PythonOutboundHttpResul
     const innerInfo = owner === model ? mainInfo : moduleInfoFor(owner, libraries);
     for (const inner of owner.calls) {
       if (!isWithin(inner.scope, fn)) continue;
-      handle(inner, innerInfo, { scope: inner.scope, line: inner.startLine, hops: 0, depth: 0, bindings }, call, true);
+      handleTraced(inner, innerInfo, { scope: inner.scope, line: inner.startLine, hops: 0, depth: 0, bindings }, call, true);
     }
   }
 

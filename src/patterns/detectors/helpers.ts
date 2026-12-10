@@ -1,5 +1,7 @@
 import type { FileInfo, SourceLocation } from "../../core/types/file";
 import { literalsRegex } from "../../rules/call-names";
+import { regexRuleField, ruleIdField } from "../../rules/provenance";
+import type { RuleProvenance } from "../../core/types/provenance";
 import type { ImportLike, PatternContext } from "../engine";
 import type { UnifiedPatternConfig } from "../config";
 
@@ -61,13 +63,35 @@ export function locationsForContentRegexes(
   content: string,
   regexes: readonly RegExp[],
 ): SourceLocation[] {
-  const locations: SourceLocation[] = [];
+  return dedupeLocations(contentRegexHits(file, content, regexes).map((hit) => hit.location));
+}
+
+/** A line that a regex matched, with the rules that own the regexes that matched it (DATAP-1009). */
+export interface ContentRegexHit extends RuleProvenance {
+  location: SourceLocation;
+}
+
+export function contentRegexHits(
+  file: FileInfo,
+  content: string,
+  regexes: readonly RegExp[],
+): ContentRegexHit[] {
+  const hits: ContentRegexHit[] = [];
   for (const regex of regexes) {
     for (const { line, match } of findLineMatches(content, regex)) {
-      locations.push(createLocationFromLine(file, line, match[0]));
+      hits.push({ location: createLocationFromLine(file, line, match[0]), ...regexRuleField(regex) });
     }
   }
-  return dedupeLocations(locations);
+  return hits;
+}
+
+/** The rules of the hits on the same lines as `location`, or `{}` when no regex hit it. */
+export function ruleFieldAtLocation(hits: readonly ContentRegexHit[], location: SourceLocation): RuleProvenance {
+  return ruleIdField(
+    ...hits
+      .filter((hit) => hit.location.startLine === location.startLine && hit.location.endLine === location.endLine)
+      .map((hit) => hit.producedByRules),
+  );
 }
 
 export function locationsForSubstrings(

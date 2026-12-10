@@ -28,6 +28,17 @@ import {
   type RuleRequires,
 } from "./schema";
 
+/**
+ * The rule that compiled each regex of a rule's `match.any` (DATAP-1009). A caller that holds a
+ * compiled regex from a rule can name the rule behind a match without keeping a rule object.
+ */
+const regexRuleIds = new WeakMap<RegExp, string>();
+
+/** The id of the rule whose pattern compiled to this regex, or undefined for a regex no rule owns. */
+export function ruleIdOfRegex(regex: RegExp | undefined): string | undefined {
+  return regex ? regexRuleIds.get(regex) : undefined;
+}
+
 export interface RuleProblem {
   file: string;
   ruleId?: string;
@@ -709,7 +720,9 @@ export function loadRuleEngine(dir: string = patternsDir()): RuleEngine {
       for (const pattern of rule.match.any) {
         try {
           const expanded = expandFragments(pattern, src.fragments);
-          regexes.push(new RegExp(expanded, rule.match.flags));
+          const compiled = new RegExp(expanded, rule.match.flags);
+          regexRuleIds.set(compiled, rule.id);
+          regexes.push(compiled);
           sources.push(expanded);
         } catch (e) {
           fail(`match "${pattern}": ${(e as Error).message}`);

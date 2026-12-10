@@ -4,7 +4,7 @@
  * not sort or deduplicate themselves.
  */
 import type { RuleProvenance, ScanRuleRef } from "../core/types/provenance";
-import { getRuleEngine } from "./engine";
+import { getRuleEngine, ruleIdOfRegex } from "./engine";
 
 type IdSource = string | readonly string[] | RuleProvenance | { ruleId?: string } | { rule: { id: string } } | undefined | null;
 
@@ -42,6 +42,15 @@ export function addRuleIds<T extends RuleProvenance>(target: T, ...sources: IdSo
 export function ruleIdField(...sources: IdSource[]): RuleProvenance {
   const merged = mergeRuleIds(...sources);
   return merged ? { producedByRules: merged } : {};
+}
+
+/**
+ * `{ producedByRules }` for the rules that own these compiled regexes, or `{}` when none does.
+ * A detector spreads it into the finding it creates from a match of the regex:
+ * `{ pattern, name, ...regexRuleField(regex) }`. Pass every regex that took part in the match.
+ */
+export function regexRuleField(...regexes: Array<RegExp | undefined>): RuleProvenance {
+  return ruleIdField(regexes.map((regex) => ruleIdOfRegex(regex)).filter((id): id is string => id !== undefined));
 }
 
 /** The rule as `ScanResult.rules` lists it, or undefined for an id that is not an engine rule. */

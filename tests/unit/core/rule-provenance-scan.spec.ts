@@ -22,16 +22,15 @@ describe("rule provenance in a scan (DATAP-1009)", () => {
   it("names the rule behind a database, a route and a third party", () => {
     expect(component("database")?.producedByRules).toContain("db-clients/typescript-pg-creation");
     expect(component("api")?.producedByRules).toContain("routes/typescript-express-call");
-    expect(component("payment_processor")?.producedByRules).toEqual(
-      expect.arrayContaining(["external-apis/typescript-node-fetch-call"]),
-    );
+    // The Stripe call is read from the syntax tree, so no rule produced that component.
+    expect(component("payment_processor")?.producedByRules).toBeUndefined();
   });
 
   it("names the rules behind flow fields", () => {
     const flows = result.scanResult.dataFlows;
     const external = flows.find((f) => f.targetScope === "external")!;
     expect(external.producedByRules).toEqual(
-      expect.arrayContaining(["external-apis/typescript-node-fetch-call", "flow-authentication/bearer", "flow-controls/tls"]),
+      expect.arrayContaining(["flow-authentication/bearer", "flow-controls/tls"]),
     );
     expect(flows.find((f) => f.type === "database_query")?.producedByRules).toContain("flow-protocol/sql-engine");
   });

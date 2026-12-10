@@ -1,4 +1,5 @@
 import type { PatternContext } from "../engine";
+import { regexRuleField } from "../../rules/provenance";
 import { normalizePhpCallee, phpCallNamesRegex } from "../../rules/call-names";
 import type { UnifiedPatternConfig } from "../config";
 import { defaultServiceNameFromLiteralPublicUrl } from "../../classifier/external-url-third-party";
@@ -6,6 +7,8 @@ import type { RawFinding } from "../../core/types/detection";
 import type { SourceLocation } from "../../core/types/file";
 import {
   buildThirdPartyUrlHostPatterns,
+  contentRegexHits,
+  ruleFieldAtLocation,
   createLocationFromLine,
   dedupeLocations,
   findLineMatches,
@@ -136,6 +139,7 @@ export function detectPhpDatabaseConnectionsFromConfig(
           name: db.id,
           confidence: db.confidence,
           location: createLocationFromLine(ctx.file, line, match[0]),
+          ...regexRuleField(regex),
           properties: {
             client: db.id,
             databaseType: db.databaseType,
@@ -203,6 +207,7 @@ export function detectPhpDatabaseConnectionsFromConfig(
         pattern: pdoDsn.patternId,
         name: `${pdoDsn.name}:${driver}`,
         confidence: pdoDsn.confidence,
+        ...regexRuleField(pdoDsn.regex),
         location: {
           filePath: ctx.file.path,
           startLine: i + 1,
@@ -256,6 +261,7 @@ export function detectPhpAuthFromConfig(
           name: lib.id,
           confidence: lib.confidence,
           location: createLocationFromLine(ctx.file, line, match[0]),
+          ...regexRuleField(regex),
           properties: {
             ...(lib.strategy ? { strategy: lib.strategy } : {}),
           },
@@ -324,6 +330,7 @@ export function detectPhpEnvAndConfigFromConfig(
         pattern: envCfg.envVariable.patternId,
         name: key ? `env(${key})` : "env_variable",
         confidence: envCfg.envVariable.confidence,
+        ...regexRuleField(envCfg.envVariable.regex),
         location: {
           filePath: ctx.file.path,
           startLine: i + 1,
@@ -377,6 +384,7 @@ export function detectPhpEnvAndConfigFromConfig(
         pattern: envCfg.configFile.patternId,
         name: envCfg.configFile.name,
         confidence: envCfg.configFile.confidence,
+        ...regexRuleField(envCfg.configFile.fileNameRegex),
         location: {
           filePath: ctx.file.path,
           startLine: 1,
@@ -437,6 +445,7 @@ export function detectPhpRoutesFromConfig(
           pattern: fw.patternId,
           name,
           confidence: fw.confidence,
+          ...regexRuleField(routeRegex.regex),
           location: {
             filePath: ctx.file.path,
             startLine: i + 1,
@@ -588,9 +597,8 @@ export function detectPhpExternalApisFromConfig(
           inferServiceNameFromUrl(url, urlHostPatterns) ??
           defaultServiceNameFromLiteralPublicUrl(url) ??
           client.clientName;
-        const urlLocations = locationsForContentRegexes(ctx.file, content, [
-          client.urlRegex,
-        ]);
+        const urlHits = contentRegexHits(ctx.file, content, [client.urlRegex]);
+        const urlLocations = dedupeLocations(urlHits.map((hit) => hit.location));
 
         for (const location of spansOrFileStart(
           ctx.file,
@@ -601,6 +609,7 @@ export function detectPhpExternalApisFromConfig(
             name: `${client.clientName}_call`,
             confidence: client.confidence,
             location,
+            ...ruleFieldAtLocation(urlHits, location),
             properties: {
               ...(url ? { url } : {}),
               ...(serviceName ? { serviceName } : {}),

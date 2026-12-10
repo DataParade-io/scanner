@@ -21,11 +21,14 @@ produced now names the rule, and the scan lists each rule once.
 - `ruleId` on data actions and `ruleId` and `statusRuleId` on STRIDE threats stay as they are.
   Threats and boundaries are built by the CLI from exported functions, not by the scan, so they have
   no `producedByRules` yet.
-- A component takes the rules whose regex matched the lines it cites (routes, db-clients,
-  auth-libraries, serverless-handlers, external-apis, env-config, third-party-http-clients and
-  actor-signals). A flow takes the rules of the finding it came from, plus the rules that matched while
-  its authentication, controls, data categories, interaction channel and description were read. Rules
-  that only filter lines (comment lines, test paths, import lines) are never named.
+- A detector finding takes the id of the rule whose regex matched it. Every compiled regex of a rule
+  remembers its rule id, and the detectors of the language packs (routes, db-clients, auth-libraries,
+  serverless-handlers, external-apis, env-config, third-party-http-clients, actor-signals and
+  detector-signals) copy it onto the finding. A finding built from an import, a call-name list, the
+  syntax tree or a manifest names no rule. A flow takes the rules of the finding it came from, plus the
+  rules that matched while its authentication, controls, data categories, interaction channel and
+  description were read. Rules that only filter lines (comment lines, test paths, import lines) are
+  never named.
 - The field names match the ontology (`ScanFact.produced_by_rules`, `Rule`). The CLI copies the fields
   into `facts.json` and the knowledge base.
 

@@ -3,13 +3,16 @@ import { CALL_SHAPES, callNamesRegex } from "../../rules/call-names";
 import type { UnifiedPatternConfig } from "../config";
 import { defaultServiceNameFromLiteralPublicUrl } from "../../classifier/external-url-third-party";
 import type { RawFinding } from "../../core/types/detection";
+import { regexRuleField } from "../../rules/provenance";
 import type { SourceLocation } from "../../core/types/file";
 import {
   buildThirdPartyUrlHostPatterns,
+  contentRegexHits,
   dedupeLocations,
   inferServiceNameFromUrl,
   locationsForContentRegexes,
   locationsForMatchingImports,
+  ruleFieldAtLocation,
   sourceOf,
   spansOrFileStart,
 } from "./helpers";
@@ -268,6 +271,7 @@ export function detectJdbcUrls(
         startLine: i + 1,
         endLine: i + 1,
       },
+      ...regexRuleField(jdbcUrl.regex),
       properties: {
         client: jdbcUrl.name,
         databaseType,
@@ -305,10 +309,9 @@ export function detectJvmAuthFromConfig(
             callNameRegex(lib.callNames),
           ])
         : [];
-    const contentLocations = locationsForContentRegexes(
-      ctx.file,
-      content,
-      lib.contentRegexes,
+    const contentHits = contentRegexHits(ctx.file, content, lib.contentRegexes);
+    const contentLocations = dedupeLocations(
+      contentHits.map((hit) => hit.location),
     );
 
     for (const location of spansOrFileStart(
@@ -325,6 +328,7 @@ export function detectJvmAuthFromConfig(
         name: lib.id,
         confidence: lib.confidence,
         location,
+        ...ruleFieldAtLocation(contentHits, location),
         properties: {
           ...(lib.strategy ? { strategy: lib.strategy } : {}),
         },
@@ -398,6 +402,7 @@ export function detectJvmEnvAndConfigFromConfig(
           endLine: i + 1,
           code: line.trim(),
         },
+        ...regexRuleField(envCfg.envVariable.regex),
         properties: key ? { key } : {},
       });
     }
@@ -425,6 +430,7 @@ export function detectJvmEnvAndConfigFromConfig(
             endLine: i + 1,
             code: line.trim(),
           },
+          ...regexRuleField(regex),
           properties: { key },
         });
       }
@@ -479,6 +485,7 @@ export function detectJvmEnvAndConfigFromConfig(
           startLine: 1,
           endLine: 1,
         },
+        ...regexRuleField(envCfg.configFile.fileNameRegex),
         properties: {},
       });
     }
@@ -610,6 +617,7 @@ export function detectJvmRoutesFromConfig(
             endLine: i + 1,
             code: text,
           },
+          ...regexRuleField(routeRegex.regex),
           properties: {
             framework: fw.id,
             httpMethods: method ? [method] : [],
