@@ -209,3 +209,10 @@ export {
   ruleIdField,
 } from "./rules/provenance";
 export { traceRules } from "./rules/trace";
+// Rule-pack readers for consumers such as the CLI, so they never parse pack YAML themselves (DATAP-1009).
+export { getRuleEngine } from "./rules";
+export type { RuleEngine } from "./rules";
+export { loadPiiSignalRules } from "./pii-signals/pii-signal-rules";
+export type { PiiSignalRule } from "./pii-signals/pii-signal-rules";
+export { loadNonPiiSignalRules } from "./pii-signals/non-pii-signal-rules";
+export type { NonPiiSignalRule } from "./pii-signals/non-pii-signal-rules";
