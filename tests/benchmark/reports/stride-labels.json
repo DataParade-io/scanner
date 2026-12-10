@@ -10,24 +10,24 @@
       "commit": "80086e5afabc15c9b3803ffbc5e2f25f9469af11",
       "score": {
         "labels": 2,
-        "hits": 0,
-        "decided": 0,
-        "recall": 0,
-        "precision": null,
+        "hits": 2,
+        "decided": 2,
+        "recall": 1,
+        "precision": 1,
         "missesByCause": {
           "element_missing": 0,
           "category_not_applied": 0,
-          "left_unknown": 2,
+          "left_unknown": 0,
           "wrong_status": 0
         },
         "byCategory": {
           "D": {
             "labels": 1,
-            "hits": 0
+            "hits": 1
           },
           "S": {
             "labels": 1,
-            "hits": 0
+            "hits": 1
           }
         },
         "outcomes": [
@@ -36,21 +36,26 @@
             "subject_key": "asset:api",
             "category": "D",
             "expected_status": "mitigated",
-            "predicted_status": "unknown",
-            "hit": false,
-            "cause": "left_unknown"
+            "predicted_status": "mitigated",
+            "hit": true,
+            "evidence_file_match": true
           },
           {
             "id": "chatwoot-rack-attack-login-throttle-S",
             "subject_key": "asset:auth_service",
             "category": "S",
             "expected_status": "mitigated",
-            "predicted_status": "unknown",
-            "hit": false,
-            "cause": "left_unknown"
+            "predicted_status": "mitigated",
+            "hit": true,
+            "evidence_file_match": true
           }
         ],
         "unlabeledDecisions": [
+          {
+            "key": "asset:application",
+            "category": "D",
+            "status": "mitigated"
+          },
           {
             "key": "third_party:chatwoot",
             "category": "S",
@@ -159,20 +164,20 @@
       "commit": "a6c460a765c590c15b2e4d71e820247cbc25179e",
       "score": {
         "labels": 1,
-        "hits": 0,
-        "decided": 0,
-        "recall": 0,
-        "precision": null,
+        "hits": 1,
+        "decided": 1,
+        "recall": 1,
+        "precision": 1,
         "missesByCause": {
           "element_missing": 0,
           "category_not_applied": 0,
-          "left_unknown": 1,
+          "left_unknown": 0,
           "wrong_status": 0
         },
         "byCategory": {
           "S": {
             "labels": 1,
-            "hits": 0
+            "hits": 1
           }
         },
         "outcomes": [
@@ -181,9 +186,9 @@
             "subject_key": "asset:auth_service",
             "category": "S",
             "expected_status": "mitigated",
-            "predicted_status": "unknown",
-            "hit": false,
-            "cause": "left_unknown"
+            "predicted_status": "mitigated",
+            "hit": true,
+            "evidence_file_match": true
           }
         ],
         "unlabeledDecisions": [
@@ -210,36 +215,36 @@
       "commit": "ab1f9935be5aaaaab0e9f9cfe5daf6f237764f23",
       "score": {
         "labels": 9,
-        "hits": 0,
-        "decided": 0,
-        "recall": 0,
-        "precision": null,
+        "hits": 7,
+        "decided": 7,
+        "recall": 0.7777777777777778,
+        "precision": 1,
         "missesByCause": {
           "element_missing": 0,
           "category_not_applied": 0,
-          "left_unknown": 9,
+          "left_unknown": 2,
           "wrong_status": 0
         },
         "byCategory": {
           "T": {
             "labels": 2,
-            "hits": 0
+            "hits": 2
           },
           "E": {
             "labels": 1,
-            "hits": 0
+            "hits": 1
           },
           "I": {
             "labels": 3,
-            "hits": 0
+            "hits": 2
           },
           "D": {
             "labels": 1,
-            "hits": 0
+            "hits": 1
           },
           "S": {
             "labels": 2,
-            "hits": 0
+            "hits": 1
           }
         },
         "outcomes": [
@@ -248,63 +253,63 @@
             "subject_key": "asset:api",
             "category": "T",
             "expected_status": "open",
-            "predicted_status": "unknown",
-            "hit": false,
-            "cause": "left_unknown"
+            "predicted_status": "open",
+            "hit": true,
+            "evidence_file_match": true
           },
           {
             "id": "juice-shop-basket-idor-E",
             "subject_key": "asset:api",
             "category": "E",
             "expected_status": "open",
-            "predicted_status": "unknown",
-            "hit": false,
-            "cause": "left_unknown"
+            "predicted_status": "open",
+            "hit": true,
+            "evidence_file_match": true
           },
           {
             "id": "juice-shop-search-union-sqli-I",
             "subject_key": "asset:api",
             "category": "I",
             "expected_status": "open",
-            "predicted_status": "unknown",
-            "hit": false,
-            "cause": "left_unknown"
+            "predicted_status": "open",
+            "hit": true,
+            "evidence_file_match": false
           },
           {
             "id": "juice-shop-reviews-nosql-dos-D",
             "subject_key": "asset:api",
             "category": "D",
             "expected_status": "open",
-            "predicted_status": "unknown",
-            "hit": false,
-            "cause": "left_unknown"
+            "predicted_status": "open",
+            "hit": true,
+            "evidence_file_match": false
           },
           {
             "id": "juice-shop-default-admin-password-S",
             "subject_key": "asset:api",
             "category": "S",
             "expected_status": "open",
-            "predicted_status": "unknown",
-            "hit": false,
-            "cause": "left_unknown"
+            "predicted_status": "open",
+            "hit": true,
+            "evidence_file_match": true
           },
           {
             "id": "juice-shop-reviews-nosql-update-T",
             "subject_key": "asset:database",
             "category": "T",
             "expected_status": "open",
-            "predicted_status": "unknown",
-            "hit": false,
-            "cause": "left_unknown"
+            "predicted_status": "open",
+            "hit": true,
+            "evidence_file_match": true
           },
           {
             "id": "juice-shop-orders-nosql-exfil-I",
             "subject_key": "asset:database",
             "category": "I",
             "expected_status": "open",
-            "predicted_status": "unknown",
-            "hit": false,
-            "cause": "left_unknown"
+            "predicted_status": "open",
+            "hit": true,
+            "evidence_file_match": true
           },
           {
             "id": "juice-shop-change-password-no-current-S",
@@ -339,14 +344,14 @@
       "commit": "538bdd047ac648e2869450dc3e7766318288ef68",
       "score": {
         "labels": 6,
-        "hits": 4,
-        "decided": 4,
-        "recall": 0.6666666666666666,
+        "hits": 6,
+        "decided": 6,
+        "recall": 1,
         "precision": 1,
         "missesByCause": {
           "element_missing": 0,
           "category_not_applied": 0,
-          "left_unknown": 2,
+          "left_unknown": 0,
           "wrong_status": 0
         },
         "byCategory": {
@@ -360,7 +365,7 @@
           },
           "D": {
             "labels": 2,
-            "hits": 0
+            "hits": 2
           }
         },
         "outcomes": [
@@ -405,18 +410,18 @@
             "subject_key": "flow:asset:application->third_party:linkedin",
             "category": "D",
             "expected_status": "mitigated",
-            "predicted_status": "unknown",
-            "hit": false,
-            "cause": "left_unknown"
+            "predicted_status": "mitigated",
+            "hit": true,
+            "evidence_file_match": true
           },
           {
             "id": "marketmenow-reddit-D",
             "subject_key": "flow:asset:application->third_party:reddit",
             "category": "D",
             "expected_status": "mitigated",
-            "predicted_status": "unknown",
-            "hit": false,
-            "cause": "left_unknown"
+            "predicted_status": "mitigated",
+            "hit": true,
+            "evidence_file_match": true
           }
         ],
         "unlabeledDecisions": [
@@ -461,6 +466,11 @@
             "status": "mitigated"
           },
           {
+            "key": "flow:asset:application->third_party:facebook_graph",
+            "category": "D",
+            "status": "mitigated"
+          },
+          {
             "key": "flow:asset:application->third_party:figma",
             "category": "T",
             "status": "mitigated"
@@ -483,6 +493,11 @@
           {
             "key": "flow:asset:application->third_party:instagram",
             "category": "I",
+            "status": "mitigated"
+          },
+          {
+            "key": "flow:asset:application->third_party:instagram",
+            "category": "D",
             "status": "mitigated"
           }
         ]
@@ -798,38 +813,38 @@
   ],
   "totals": {
     "labels": 36,
-    "hits": 22,
-    "decided": 22,
-    "recall": 0.6111111111111112,
+    "hits": 34,
+    "decided": 34,
+    "recall": 0.9444444444444444,
     "precision": 1,
     "missesByCause": {
       "element_missing": 0,
       "category_not_applied": 0,
-      "left_unknown": 14,
+      "left_unknown": 2,
       "wrong_status": 0
     },
     "byCategory": {
       "S": {
         "labels": 4,
-        "hits": 0
+        "hits": 3
       },
       "T": {
         "labels": 11,
-        "hits": 9
+        "hits": 11
       },
       "I": {
         "labels": 12,
-        "hits": 9
+        "hits": 11
       },
       "D": {
         "labels": 8,
-        "hits": 4
+        "hits": 8
       },
       "E": {
         "labels": 1,
-        "hits": 0
+        "hits": 1
       }
     },
-    "unlabeledDecisions": 59
+    "unlabeledDecisions": 62
   }
 }

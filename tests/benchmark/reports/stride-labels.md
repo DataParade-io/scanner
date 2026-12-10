@@ -4,29 +4,30 @@ Version `stride-report/1`. Review states counted: proposed, accepted. A label is
 
 | Packet | Labels | Hits | Recall | Decided | Precision | Element missing | Category not applied | Left unknown | Wrong status | Unlabeled decisions |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| chatwoot | 2 | 0 | 0.0% | 0 | n/a | 0 | 0 | 2 | 0 | 20 |
-| directus | 1 | 0 | 0.0% | 0 | n/a | 0 | 0 | 1 | 0 | 3 |
-| juice-shop | 9 | 0 | 0.0% | 0 | n/a | 0 | 0 | 9 | 0 | 1 |
-| marketmenow | 6 | 4 | 66.7% | 4 | 100.0% | 0 | 0 | 2 | 0 | 13 |
+| chatwoot | 2 | 2 | 100.0% | 2 | 100.0% | 0 | 0 | 0 | 0 | 21 |
+| directus | 1 | 1 | 100.0% | 1 | 100.0% | 0 | 0 | 0 | 0 | 3 |
+| juice-shop | 9 | 7 | 77.8% | 7 | 100.0% | 0 | 0 | 2 | 0 | 1 |
+| marketmenow | 6 | 6 | 100.0% | 6 | 100.0% | 0 | 0 | 0 | 0 | 15 |
 | scanner-fixtures | 18 | 18 | 100.0% | 18 | 100.0% | 0 | 0 | 0 | 0 | 22 |
-| **All** | 36 | 22 | 61.1% | 22 | 100.0% | 0 | 0 | 14 | 0 | 59 |
+| **All** | 36 | 34 | 94.4% | 34 | 100.0% | 0 | 0 | 2 | 0 | 62 |
 
 ## By category
 
 | Category | Labels | Hits | Recall |
 | --- | ---: | ---: | ---: |
-| S | 4 | 0 | 0.0% |
-| T | 11 | 9 | 81.8% |
-| I | 12 | 9 | 75.0% |
-| D | 8 | 4 | 50.0% |
-| E | 1 | 0 | 0.0% |
+| S | 4 | 3 | 75.0% |
+| T | 11 | 11 | 100.0% |
+| I | 12 | 11 | 91.7% |
+| D | 8 | 8 | 100.0% |
+| E | 1 | 1 | 100.0% |
 
 ## Labels per packet
 
 ### chatwoot
 
-- miss `chatwoot-rack-attack-ip-throttle-D` D expected mitigated, scanner unknown (left_unknown)
-- miss `chatwoot-rack-attack-login-throttle-S` S expected mitigated, scanner unknown (left_unknown)
+- hit `chatwoot-rack-attack-ip-throttle-D` D expected mitigated, scanner mitigated
+- hit `chatwoot-rack-attack-login-throttle-S` S expected mitigated, scanner mitigated
+- unlabeled: scanner says `asset:application` D mitigated
 - unlabeled: scanner says `third_party:chatwoot` S mitigated
 - unlabeled: scanner says `third_party:github` S mitigated
 - unlabeled: scanner says `third_party:goo` S mitigated
@@ -50,20 +51,20 @@ Version `stride-report/1`. Review states counted: proposed, accepted. A label is
 
 ### directus
 
-- miss `directus-login-otp-S` S expected mitigated, scanner unknown (left_unknown)
+- hit `directus-login-otp-S` S expected mitigated, scanner mitigated
 - unlabeled: scanner says `third_party:google_ai` S mitigated
 - unlabeled: scanner says `flow:asset:api->third_party:google_ai` T mitigated
 - unlabeled: scanner says `flow:asset:api->third_party:google_ai` I mitigated
 
 ### juice-shop
 
-- miss `juice-shop-login-sqli-T` T expected open, scanner unknown (left_unknown)
-- miss `juice-shop-basket-idor-E` E expected open, scanner unknown (left_unknown)
-- miss `juice-shop-search-union-sqli-I` I expected open, scanner unknown (left_unknown)
-- miss `juice-shop-reviews-nosql-dos-D` D expected open, scanner unknown (left_unknown)
-- miss `juice-shop-default-admin-password-S` S expected open, scanner unknown (left_unknown)
-- miss `juice-shop-reviews-nosql-update-T` T expected open, scanner unknown (left_unknown)
-- miss `juice-shop-orders-nosql-exfil-I` I expected open, scanner unknown (left_unknown)
+- hit `juice-shop-login-sqli-T` T expected open, scanner open
+- hit `juice-shop-basket-idor-E` E expected open, scanner open
+- hit `juice-shop-search-union-sqli-I` I expected open, scanner open (scanner evidence in another file)
+- hit `juice-shop-reviews-nosql-dos-D` D expected open, scanner open (scanner evidence in another file)
+- hit `juice-shop-default-admin-password-S` S expected open, scanner open
+- hit `juice-shop-reviews-nosql-update-T` T expected open, scanner open
+- hit `juice-shop-orders-nosql-exfil-I` I expected open, scanner open
 - miss `juice-shop-change-password-no-current-S` S expected open, scanner unknown (left_unknown)
 - miss `juice-shop-current-user-hash-leak-I` I expected open, scanner unknown (left_unknown)
 - unlabeled: scanner says `flow:asset:api->asset:api` D mitigated
@@ -74,8 +75,8 @@ Version `stride-report/1`. Review states counted: proposed, accepted. A label is
 - hit `marketmenow-reddit-T` T expected mitigated, scanner mitigated
 - hit `marketmenow-linkedin-I` I expected mitigated, scanner mitigated
 - hit `marketmenow-reddit-I` I expected mitigated, scanner mitigated
-- miss `marketmenow-linkedin-D` D expected mitigated, scanner unknown (left_unknown)
-- miss `marketmenow-reddit-D` D expected mitigated, scanner unknown (left_unknown)
+- hit `marketmenow-linkedin-D` D expected mitigated, scanner mitigated
+- hit `marketmenow-reddit-D` D expected mitigated, scanner mitigated
 - unlabeled: scanner says `third_party:facebook_graph` S mitigated
 - unlabeled: scanner says `third_party:figma` S mitigated
 - unlabeled: scanner says `third_party:instagram` S mitigated
@@ -84,11 +85,13 @@ Version `stride-report/1`. Review states counted: proposed, accepted. A label is
 - unlabeled: scanner says `flow:asset:application->third_party:openai` D mitigated
 - unlabeled: scanner says `flow:asset:application->third_party:facebook_graph` T mitigated
 - unlabeled: scanner says `flow:asset:application->third_party:facebook_graph` I mitigated
+- unlabeled: scanner says `flow:asset:application->third_party:facebook_graph` D mitigated
 - unlabeled: scanner says `flow:asset:application->third_party:figma` T mitigated
 - unlabeled: scanner says `flow:asset:application->third_party:figma` I mitigated
 - unlabeled: scanner says `flow:asset:application->third_party:figma` D mitigated
 - unlabeled: scanner says `flow:asset:application->third_party:instagram` T mitigated
 - unlabeled: scanner says `flow:asset:application->third_party:instagram` I mitigated
+- unlabeled: scanner says `flow:asset:application->third_party:instagram` D mitigated
 
 ### scanner-fixtures
 

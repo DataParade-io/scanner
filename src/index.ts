@@ -153,6 +153,7 @@ export {
   loadFlowAuthenticationRules,
 } from "./data-flow/flow-authentication";
 export type { FlowAuthenticationRules } from "./data-flow/flow-authentication";
+export { annotateComponentControls, loadCodeControlRules } from "./threats/component-controls";
 export { annotateFlowControls, flowControls, loadFlowControlRules } from "./data-flow/flow-controls";
 export type { FlowControlRules } from "./data-flow/flow-controls";
 export {
