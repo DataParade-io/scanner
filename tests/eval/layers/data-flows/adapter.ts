@@ -8,6 +8,7 @@ import { buildOrchestratorEvalLedgers } from "../../../../src/eval-layers/fixtur
 import type { DetectedComponent } from "../../../../src/core/types/component";
 import type { DetectedDataFlow } from "../../../../src/core/types/data-flow";
 import type { SourceLocation } from "../../../../src/core/types/file";
+import { dfd3FlowFacts } from "../../../../src/dfd3/dfd3";
 import { adaptDetectedDataFlow, dataFlowScannerIdentityKey } from "../../../../src/eval/canonical/scanner/data-flows";
 import {
   fixtureScanResultWithLedger,
@@ -56,6 +57,7 @@ export function toDataFlowLayerFinding(
     })),
     flowEndpoints: adapted.flowEndpoints,
     flowAssertion: adapted.flowAssertion,
+    dfd3Kind: dfd3FlowFacts(flow).kind,
   };
 }
 

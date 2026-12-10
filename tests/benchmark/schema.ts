@@ -205,6 +205,11 @@ export interface OccurrenceAttributes {
   group?: string;
 }
 
+/** Asserted DFD3 kind of a component (components layer) or a data flow (data_flows layer), DATAP-1001. */
+export interface Dfd3KindAttributes {
+  dfd3_kind?: "process" | "data_store" | "external_entity" | "data_flow";
+}
+
 export interface AnnotationRecord {
   id: string;
   layer: BenchmarkLayer;
@@ -217,6 +222,8 @@ export interface AnnotationRecord {
   flow_canonical?: FlowAnnotationCanonical;
   candidate?: AnnotationCandidate;
   occurrence_attributes?: OccurrenceAttributes;
+  /** Components and data_flows layers: the DFD3 kind the gold asserts. Definite labels only. */
+  dfd3_attributes?: Dfd3KindAttributes;
 }
 
 export interface AnnotationFile {
