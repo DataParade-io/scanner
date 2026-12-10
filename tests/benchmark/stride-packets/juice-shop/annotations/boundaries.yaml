@@ -1,17 +1,35 @@
 version: boundary-labels/1
-scope_note: Only the Express route handlers of Juice Shop. Vendors, the database and the frontend are left out because the packet scope or the
-  scanner key does not show them clearly.
+scope_note: Backend only (the Angular front end is out of scope). One Express process in one container, with an in-process SQLite database through Sequelize and in-memory MarsDB collections.
 labels:
-- id: juice-shop-express-api-service
-  type: element_boundary
-  subject_key: asset:api
-  element: Express route handler (routes/dataErasure.ts)
-  expected_boundary_kind: service
-  evidence:
-  - file_path: routes/dataErasure.ts
-    line: 24
-    note: Express router handler
-  rationale: 'Route handlers run in the backend server process that the team runs: the service boundary.'
-  review_state: proposed
-  proposed_by: claude-sonnet-5.5
-  proposed_at: '2026-12-07'
+  - id: juice-shop-express-api-service
+    type: element_boundary
+    subject_key: asset:api
+    element: Express API server
+    expected_boundary_kind: service
+    evidence:
+      - file_path: server.ts
+        line: 131
+        note: const app = express()
+      - file_path: Dockerfile
+        line: 42
+        note: CMD build/app.js, port 3000
+    rationale: The Express server is the one deployable of the packet, built into its own container image.
+    review_state: proposed
+    proposed_by: claude-sonnet-5.5-blind-relabel
+    proposed_at: 2026-12-07
+  - id: juice-shop-sqlite-data-store
+    type: element_boundary
+    subject_key: asset:database
+    element: SQLite database and MarsDB collections
+    expected_boundary_kind: data_store
+    evidence:
+      - file_path: models/index.ts
+        line: 35
+        note: dialect sqlite, storage data/juiceshop.sqlite
+      - file_path: data/mongodb.ts
+        line: 9
+        note: MarsDB reviews collection
+    rationale: Both are data stores that hold the shop records.
+    review_state: proposed
+    proposed_by: claude-sonnet-5.5-blind-relabel
+    proposed_at: 2026-12-07

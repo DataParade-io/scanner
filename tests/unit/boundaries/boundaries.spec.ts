@@ -92,6 +92,77 @@ describe("inferBoundaries", () => {
   });
 });
 
+describe("server-only language files and job folders (rules v2)", () => {
+  const at = (id: string, filePath: string, over: Partial<BoundaryComponent> = {}): BoundaryComponent => ({
+    id,
+    name: id,
+    type: "asset",
+    subType: "auth_service",
+    detectedFrom: [],
+    sourceLocations: [{ filePath, startLine: 1, endLine: 1 }],
+    properties: { section_id: "root" },
+    ...over,
+  });
+  const vue = at("dashboard", "app/javascript/dashboard/App.vue", { subType: "application", properties: { section_id: "root", framework: ["vue"] } });
+  const kindIn = (list: BoundaryComponent[], id: string) => {
+    const g = inferBoundaries(list);
+    const edge = g.inside.find((e) => e.source === id)!;
+    return g.boundaries.find((b) => b.id === edge.target)!.kind;
+  };
+
+  it("keeps a Ruby component out of the browser boundary when a Vue app shares its section", () => {
+    const warden = at("warden", "config/initializers/warden_hooks.rb");
+    expect(kindIn([vue, warden], "dashboard")).toBe("browser");
+    expect(kindIn([vue, warden], "warden")).toBe("service");
+  });
+
+  it("puts server-only code and route handlers of a frontend section in the same service boundary", () => {
+    const warden = at("warden", "config/initializers/warden_hooks.rb");
+    const route = at("route", "app/pages/api/x.ts", { subType: "api" });
+    const g = inferBoundaries([vue, warden, route]);
+    const target = (id: string) => g.inside.find((e) => e.source === id)!.target;
+    expect(target("warden")).toBe(target("route"));
+  });
+
+  it("does not move a component with a client file or a mix of files to the service", () => {
+    const mixed = at("mixed", "app/models/user.rb", {
+      sourceLocations: [
+        { filePath: "app/models/user.rb", startLine: 1, endLine: 1 },
+        { filePath: "app/javascript/user.js", startLine: 1, endLine: 1 },
+      ],
+    });
+    const js = at("clientjs", "app/javascript/store.js", { subType: "service" });
+    expect(kindIn([vue, mixed, js], "mixed")).toBe("browser");
+    expect(kindIn([vue, mixed, js], "clientjs")).toBe("browser");
+  });
+
+  it("puts a component in a jobs or workers folder into the worker boundary of its section", () => {
+    const api = at("api", "app/controllers/orders_controller.rb", { subType: "api", properties: { section_id: "root" } });
+    const job = at("mailer_job", "app/jobs/mailer_job.rb", { subType: "service" });
+    const sidekiq = at("sync_worker", "app/workers/sync_worker.rb", { subType: "service" });
+    expect(kindIn([api, job, sidekiq], "api")).toBe("service");
+    expect(kindIn([api, job, sidekiq], "mailer_job")).toBe("worker");
+    expect(kindIn([api, job, sidekiq], "sync_worker")).toBe("worker");
+  });
+
+  it("does not make a client file in a jobs folder, or a folder that only looks similar, a worker", () => {
+    const board = at("board", "app/javascript/jobs/JobBoard.vue", { subType: "service" });
+    const similar = at("lister", "app/jobsearch/lister.rb", { subType: "service" });
+    const api = at("api", "app/controllers/x.rb", { subType: "api" });
+    expect(kindIn([vue, board], "board")).toBe("browser");
+    expect(kindIn([api, similar], "lister")).toBe("service");
+  });
+
+  it("crosses between the Rails web and job boundaries, and not inside the web boundary", () => {
+    const api = at("api", "app/controllers/x.rb", { subType: "api" });
+    const model = at("model", "app/models/y.rb", { subType: "service" });
+    const job = at("job", "app/jobs/z.rb", { subType: "service" });
+    const g = inferBoundaries([api, model, job]);
+    const crossed = boundaryCrossings([flow("a", "api", "model"), flow("b", "api", "job")], g).map((c) => c.flowId);
+    expect(crossed).toEqual(["b"]);
+  });
+});
+
 describe("boundaryCrossings", () => {
   const flows = [
     flow("f_in_section", "svc_a", "svc_b"),

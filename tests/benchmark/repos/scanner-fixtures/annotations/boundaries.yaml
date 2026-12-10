@@ -1,55 +1,211 @@
 version: boundary-labels/1
-scope_note: Vendor APIs that fixture code calls with a literal URL. The fixture application is left out.
+scope_note: "Vendors that the fixtures call with a literal vendor host (or a vendor default host). Libraries (httpx, requests, aiohttp), the Phoenix tracing endpoint (the endpoint is overridable and can be self-hosted) and the URL known only from configuration are left out, as is the boundary of the calling application: it is a set of helper modules, not a deployable."
 labels:
-- id: scanner-fixtures-crisp-third-party
-  type: element_boundary
-  subject_key: third_party:crisp
-  element: Crisp API
-  expected_boundary_kind: third_party
-  evidence:
-  - file_path: raw-http-integrations/python/support_desk.py
-    line: 12
-    note: api_root = https://api.crisp.chat/v1
-  rationale: Crisp is a vendor outside the system.
-  review_state: proposed
-  proposed_by: claude-sonnet-5.5
-  proposed_at: '2026-12-07'
-- id: scanner-fixtures-telegram-third-party
-  type: element_boundary
-  subject_key: third_party:telegram
-  element: Telegram Bot API
-  expected_boundary_kind: third_party
-  evidence:
-  - file_path: raw-http-integrations/python/notify_with_retries.py
-    line: 16
-    note: https://api.telegram.org/bot.../sendMessage
-  rationale: Telegram is a vendor outside the system.
-  review_state: proposed
-  proposed_by: claude-sonnet-5.5
-  proposed_at: '2026-12-07'
-- id: scanner-fixtures-crisp-flow-crosses
-  type: flow_crossing
-  subject_key: flow:asset:application->third_party:crisp
-  element: Application to Crisp
-  expected_crossing: true
-  evidence:
-  - file_path: raw-http-integrations/python/support_desk.py
-    line: 23
-    note: session.post to the Crisp API
-  rationale: The code posts to a vendor API.
-  review_state: proposed
-  proposed_by: claude-sonnet-5.5
-  proposed_at: '2026-12-07'
-- id: scanner-fixtures-telegram-flow-crosses
-  type: flow_crossing
-  subject_key: flow:asset:application->third_party:telegram
-  element: Application to Telegram
-  expected_crossing: true
-  evidence:
-  - file_path: raw-http-integrations/python/notify_with_retries.py
-    line: 16
-    note: client.post to api.telegram.org
-  rationale: The code posts to a vendor API.
-  review_state: proposed
-  proposed_by: claude-sonnet-5.5
-  proposed_at: '2026-12-07'
+  - id: scanner-fixtures-meta-conversions-api-third-party
+    type: element_boundary
+    subject_key: third_party:meta_conversions_api
+    element: Meta Conversions API
+    expected_boundary_kind: third_party
+    evidence:
+      - file_path: raw-http-integrations/python/ad_conversions.py
+        line: 13
+        note: graph.facebook.com
+    rationale: The code sends requests to graph.facebook.com, a vendor service outside the code base.
+    review_state: proposed
+    proposed_by: claude-sonnet-5.5-blind-relabel
+    proposed_at: 2026-12-07
+  - id: scanner-fixtures-google-analytics-third-party
+    type: element_boundary
+    subject_key: third_party:google_analytics
+    element: Google Analytics Measurement Protocol
+    expected_boundary_kind: third_party
+    evidence:
+      - file_path: raw-http-integrations/python/measurement.py
+        line: 10
+        note: www.google-analytics.com
+    rationale: The code sends requests to www.google-analytics.com, a vendor service outside the code base.
+    review_state: proposed
+    proposed_by: claude-sonnet-5.5-blind-relabel
+    proposed_at: 2026-12-07
+  - id: scanner-fixtures-make-third-party
+    type: element_boundary
+    subject_key: third_party:make
+    element: Make webhook
+    expected_boundary_kind: third_party
+    evidence:
+      - file_path: raw-http-integrations/python/lead_webhook.py
+        line: 8
+        note: hook.eu1.make.com
+    rationale: The code sends requests to hook.eu1.make.com, a vendor service outside the code base.
+    review_state: proposed
+    proposed_by: claude-sonnet-5.5-blind-relabel
+    proposed_at: 2026-12-07
+  - id: scanner-fixtures-shopify-third-party
+    type: element_boundary
+    subject_key: third_party:shopify
+    element: Shopify storefront MCP
+    expected_boundary_kind: third_party
+    evidence:
+      - file_path: raw-http-integrations/python/storefront_mcp.py
+        line: 12
+        note: the merchant's myshopify.com storefront MCP endpoint
+    rationale: The code sends requests to the merchant's myshopify.com storefront MCP endpoint, a vendor service outside the code base.
+    review_state: proposed
+    proposed_by: claude-sonnet-5.5-blind-relabel
+    proposed_at: 2026-12-07
+  - id: scanner-fixtures-telegram-third-party
+    type: element_boundary
+    subject_key: third_party:telegram
+    element: Telegram Bot API
+    expected_boundary_kind: third_party
+    evidence:
+      - file_path: raw-http-integrations/python/notify_with_retries.py
+        line: 16
+        note: api.telegram.org
+    rationale: The code sends requests to api.telegram.org, a vendor service outside the code base.
+    review_state: proposed
+    proposed_by: claude-sonnet-5.5-blind-relabel
+    proposed_at: 2026-12-07
+  - id: scanner-fixtures-cerebras-third-party
+    type: element_boundary
+    subject_key: third_party:cerebras
+    element: Cerebras inference API
+    expected_boundary_kind: third_party
+    evidence:
+      - file_path: raw-http-integrations/python/llm_router.py
+        line: 8
+        note: api.cerebras.ai
+    rationale: The code sends requests to api.cerebras.ai, a vendor service outside the code base.
+    review_state: proposed
+    proposed_by: claude-sonnet-5.5-blind-relabel
+    proposed_at: 2026-12-07
+  - id: scanner-fixtures-openrouter-third-party
+    type: element_boundary
+    subject_key: third_party:openrouter
+    element: OpenRouter API
+    expected_boundary_kind: third_party
+    evidence:
+      - file_path: raw-http-integrations/python/llm_router.py
+        line: 13
+        note: openrouter.ai
+    rationale: The code sends requests to openrouter.ai, a vendor service outside the code base.
+    review_state: proposed
+    proposed_by: claude-sonnet-5.5-blind-relabel
+    proposed_at: 2026-12-07
+  - id: scanner-fixtures-crisp-third-party
+    type: element_boundary
+    subject_key: third_party:crisp
+    element: Crisp support desk API
+    expected_boundary_kind: third_party
+    evidence:
+      - file_path: raw-http-integrations/python/support_desk.py
+        line: 12
+        note: api.crisp.chat
+    rationale: The code sends requests to api.crisp.chat, a vendor service outside the code base.
+    review_state: proposed
+    proposed_by: claude-sonnet-5.5-blind-relabel
+    proposed_at: 2026-12-07
+  - id: scanner-fixtures-meta-conversions-api-flow-crosses
+    type: flow_crossing
+    subject_key: flow:asset:application->third_party:meta_conversions_api
+    element: outbound call from the app to Meta Conversions API
+    expected_crossing: true
+    evidence:
+      - file_path: raw-http-integrations/python/ad_conversions.py
+        line: 13
+        note: graph.facebook.com
+    rationale: The call leaves the application over the network to graph.facebook.com, run by the vendor.
+    review_state: proposed
+    proposed_by: claude-sonnet-5.5-blind-relabel
+    proposed_at: 2026-12-07
+  - id: scanner-fixtures-google-analytics-flow-crosses
+    type: flow_crossing
+    subject_key: flow:asset:application->third_party:google_analytics
+    element: outbound call from the app to Google Analytics Measurement Protocol
+    expected_crossing: true
+    evidence:
+      - file_path: raw-http-integrations/python/measurement.py
+        line: 10
+        note: www.google-analytics.com
+    rationale: The call leaves the application over the network to www.google-analytics.com, run by the vendor.
+    review_state: proposed
+    proposed_by: claude-sonnet-5.5-blind-relabel
+    proposed_at: 2026-12-07
+  - id: scanner-fixtures-make-flow-crosses
+    type: flow_crossing
+    subject_key: flow:asset:application->third_party:make
+    element: outbound call from the app to Make webhook
+    expected_crossing: true
+    evidence:
+      - file_path: raw-http-integrations/python/lead_webhook.py
+        line: 8
+        note: hook.eu1.make.com
+    rationale: The call leaves the application over the network to hook.eu1.make.com, run by the vendor.
+    review_state: proposed
+    proposed_by: claude-sonnet-5.5-blind-relabel
+    proposed_at: 2026-12-07
+  - id: scanner-fixtures-shopify-flow-crosses
+    type: flow_crossing
+    subject_key: flow:asset:application->third_party:shopify
+    element: outbound call from the app to Shopify storefront MCP
+    expected_crossing: true
+    evidence:
+      - file_path: raw-http-integrations/python/storefront_mcp.py
+        line: 12
+        note: the merchant's myshopify.com storefront MCP endpoint
+    rationale: The call leaves the application over the network to the merchant's myshopify.com storefront MCP endpoint, run by the vendor.
+    review_state: proposed
+    proposed_by: claude-sonnet-5.5-blind-relabel
+    proposed_at: 2026-12-07
+  - id: scanner-fixtures-telegram-flow-crosses
+    type: flow_crossing
+    subject_key: flow:asset:application->third_party:telegram
+    element: outbound call from the app to Telegram Bot API
+    expected_crossing: true
+    evidence:
+      - file_path: raw-http-integrations/python/notify_with_retries.py
+        line: 16
+        note: api.telegram.org
+    rationale: The call leaves the application over the network to api.telegram.org, run by the vendor.
+    review_state: proposed
+    proposed_by: claude-sonnet-5.5-blind-relabel
+    proposed_at: 2026-12-07
+  - id: scanner-fixtures-cerebras-flow-crosses
+    type: flow_crossing
+    subject_key: flow:asset:application->third_party:cerebras
+    element: outbound call from the app to Cerebras inference API
+    expected_crossing: true
+    evidence:
+      - file_path: raw-http-integrations/python/llm_router.py
+        line: 8
+        note: api.cerebras.ai
+    rationale: The call leaves the application over the network to api.cerebras.ai, run by the vendor.
+    review_state: proposed
+    proposed_by: claude-sonnet-5.5-blind-relabel
+    proposed_at: 2026-12-07
+  - id: scanner-fixtures-openrouter-flow-crosses
+    type: flow_crossing
+    subject_key: flow:asset:application->third_party:openrouter
+    element: outbound call from the app to OpenRouter API
+    expected_crossing: true
+    evidence:
+      - file_path: raw-http-integrations/python/llm_router.py
+        line: 13
+        note: openrouter.ai
+    rationale: The call leaves the application over the network to openrouter.ai, run by the vendor.
+    review_state: proposed
+    proposed_by: claude-sonnet-5.5-blind-relabel
+    proposed_at: 2026-12-07
+  - id: scanner-fixtures-crisp-flow-crosses
+    type: flow_crossing
+    subject_key: flow:asset:application->third_party:crisp
+    element: outbound call from the app to Crisp support desk API
+    expected_crossing: true
+    evidence:
+      - file_path: raw-http-integrations/python/support_desk.py
+        line: 12
+        note: api.crisp.chat
+    rationale: The call leaves the application over the network to api.crisp.chat, run by the vendor.
+    review_state: proposed
+    proposed_by: claude-sonnet-5.5-blind-relabel
+    proposed_at: 2026-12-07
