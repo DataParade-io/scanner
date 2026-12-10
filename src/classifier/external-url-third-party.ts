@@ -3,6 +3,7 @@ import { loadClassifierConfig } from "./config";
 import { getActiveOrganizationDomains } from "./organization-domains-scan-scope";
 import { platformOfHost } from "../config/third-party-detection-config";
 import { signalsOf } from "../data-flow/rule-signals";
+import { wordList } from "../rules/word-list";
 
 /**
  * Structural heuristics (not a vendor list): URLs that are obviously templated or
@@ -201,12 +202,7 @@ export function deriveServiceKeyFromHostname(host: string): string {
  * Second-level public suffixes (`co.uk`): the registrable domain then has three labels.
  * A short list of the common ones; anything else is treated as a one-label suffix.
  */
-const TWO_LABEL_PUBLIC_SUFFIXES = new Set([
-  "co.uk", "org.uk", "ac.uk", "gov.uk", "me.uk", "ltd.uk",
-  "com.au", "net.au", "org.au", "edu.au", "gov.au",
-  "co.nz", "org.nz", "co.jp", "ne.jp", "or.jp", "co.kr", "co.in", "co.za", "co.id", "co.il",
-  "com.br", "com.mx", "com.ar", "com.sg", "com.hk", "com.tw", "com.cn", "com.tr", "com.my", "com.ph",
-]);
+const TWO_LABEL_PUBLIC_SUFFIXES = wordList("url-signals", "two_label_public_suffix");
 
 /** Registrable domain of a host (`www.shop.example.co.uk` -> `example.co.uk`). */
 export function registrableDomainOf(host: string): string {

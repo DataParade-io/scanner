@@ -6,6 +6,7 @@ import {
   registrableDomainOf,
 } from "../../classifier/external-url-third-party";
 import { loadThirdPartyDetectionConfig, platformOfHost } from "../../config/third-party-detection-config";
+import { wordList } from "../../rules/word-list";
 
 /**
  * Domains a repository declares as its own (DATAP-818), used as organization domains when
@@ -21,10 +22,7 @@ import { loadThirdPartyDetectionConfig, platformOfHost } from "../../config/thir
  * placeholder and local hosts, and hosts of catalog vendors. `BASE_URL`/`API_URL` are not
  * read: they usually hold a vendor's API. README links and CNAME files are not ingested.
  */
-const NEVER_OWN = new Set([
-  "github.com", "githubusercontent.com", "gitlab.com", "bitbucket.org", "npmjs.com", "npmjs.org",
-  "pypi.org", "readthedocs.io", "google.com", "medium.com", "notion.site", "localhost",
-]);
+const NEVER_OWN = wordList("url-signals", "never_own_domain");
 
 function hostOf(url: string): string | undefined {
   try {

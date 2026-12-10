@@ -469,3 +469,99 @@ rules:
         - { code: 'src/generated/types.ts', outcome: { signal: generated_file } }
         - { code: 'api/client.gen.ts', outcome: { signal: generated_file } }
       negative: [{ code: 'src/regenerated.ts' }]
+
+  - id: column-catalog/knex-column-method
+    languages: [any]
+    match:
+      words: ["string", "text", "integer", "bigInteger", "boolean", "date", "dateTime", "datetime", "timestamp", "time", "json", "jsonb", "uuid", "binary", "float", "double", "decimal", "enu", "enum", "specificType", "tinyint", "smallint", "mediumint", "bigint", "increments", "bigIncrements", "char", "varchar"]
+    outcome: { signal: knex_column_method }
+    reason: "Knex column builder methods; the first argument is the column name."
+    fixtures:
+      positive:
+        - code: "string"
+          outcome: { signal: knex_column_method }
+        - code: "varchar"
+          outcome: { signal: knex_column_method }
+      negative:
+        - code: "stringx"
+        - code: "zzz-not-listed"
+
+  - id: column-catalog/knex-table-call
+    languages: [any]
+    match:
+      words: ["createTable", "createTableIfNotExists", "table", "alterTable", "createTableLike"]
+    outcome: { signal: knex_table_call }
+    reason: "Knex calls that open a table; the first argument is the table name."
+    fixtures:
+      positive:
+        - code: "createTable"
+          outcome: { signal: knex_table_call }
+        - code: "createTableLike"
+          outcome: { signal: knex_table_call }
+      negative:
+        - code: "createTablex"
+        - code: "zzz-not-listed"
+
+  - id: column-catalog/model-write-method
+    languages: [any]
+    match:
+      words: ["create", "create!", "new", "build", "update", "update!", "update_attributes", "update_attribute", "assign_attributes", "find_or_create_by", "find_or_create_by!", "find_or_initialize_by", "create_or_find_by", "upsert", "insert", "update_or_create", "get_or_create", "update_columns", "update_column"]
+    outcome: { signal: model_write_method }
+    reason: "Model methods that write attributes given as keywords."
+    fixtures:
+      positive:
+        - code: "create"
+          outcome: { signal: model_write_method }
+        - code: "update_column"
+          outcome: { signal: model_write_method }
+      negative:
+        - code: "createx"
+        - code: "zzz-not-listed"
+
+  - id: column-catalog/value-transform-method
+    languages: [any]
+    match:
+      words: ["to_s", "downcase", "upcase", "strip", "squish", "presence", "try", "delete", "delete_prefix", "delete_suffix", "gsub", "sub", "lower", "upper", "trim", "toLowerCase", "toUpperCase", "toString", "normalize", "first", "last", "dup", "freeze"]
+    outcome: { signal: value_transform_method }
+    reason: "Methods that transform a value without changing what it is."
+    fixtures:
+      positive:
+        - code: "to_s"
+          outcome: { signal: value_transform_method }
+        - code: "freeze"
+          outcome: { signal: value_transform_method }
+      negative:
+        - code: "to_sx"
+        - code: "zzz-not-listed"
+
+  - id: column-catalog/active-record-class-method
+    languages: [any]
+    match:
+      words: ["new", "create", "create!", "find", "find_by", "find_by!", "where", "find_or_create_by", "find_or_create_by!", "find_or_initialize_by", "find_each", "all", "first", "last", "exists?", "select", "pluck", "order", "joins", "includes", "update_all", "insert_all", "upsert_all", "unscoped", "build"]
+    outcome: { signal: active_record_class_method }
+    reason: "ActiveRecord class methods that query or build a model's rows."
+    fixtures:
+      positive:
+        - code: "new"
+          outcome: { signal: active_record_class_method }
+        - code: "build"
+          outcome: { signal: active_record_class_method }
+      negative:
+        - code: "newx"
+        - code: "zzz-not-listed"
+
+  - id: column-catalog/builtin-class-name
+    languages: [any]
+    match:
+      words: ["Object", "Array", "JSON", "Math", "Promise", "String", "Number", "Date", "Buffer", "Error", "Set", "Map", "Symbol", "Reflect", "Boolean", "Response", "Request", "URL", "None", "True", "False"]
+    outcome: { signal: builtin_class_name }
+    reason: "Names of built-in classes and globals that are not application model classes."
+    fixtures:
+      positive:
+        - code: "Object"
+          outcome: { signal: builtin_class_name }
+        - code: "False"
+          outcome: { signal: builtin_class_name }
+      negative:
+        - code: "Objectx"
+        - code: "zzz-not-listed"
