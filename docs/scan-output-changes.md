@@ -4,6 +4,21 @@ This page lists changes to the scan result that consumers can see. The newest ch
 first. Read it before you upgrade the scanner in a tool that stores or compares scan
 results.
 
+## STRIDE table version 5: file stores are data stores
+
+DATAP-1001. The STRIDE table (`patterns/stride.rules.yaml`) is now version 5. `ruleId` and
+`statusRuleId` read `stride/v5/...`. Statuses keyed on a v3 or v4 rule id do not carry over.
+Version 5 holds the version 4 status rules below and this change.
+
+A component with sub type `file_storage` (an S3 bucket, a Google Cloud Storage bucket,
+Supabase Storage) is a data store, not a process. Its threats are T, R, I and D. It no
+longer gets S and E. This matches the DFD3 shape the component is drawn with.
+
+The sub types `file_storage`, `compute_service`, `queue` and `message_queue`, which the
+Terraform and provider topology rules emit, are now declared in
+`patterns/component-taxonomy.yaml`. The classifier phase removes a sub type that the taxonomy
+does not declare, so a component with one of these sub types now keeps it.
+
 ## STRIDE statuses for processes and data stores
 
 DATAP-977. The STRIDE table is version 4: `ruleId` and `statusRuleId` read `stride/v4/...`.

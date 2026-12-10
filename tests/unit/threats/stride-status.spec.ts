@@ -26,7 +26,7 @@ describe("STRIDE statuses", () => {
     const t = byCategory(strideThreatsForFlow({ controls: [control("tls", "mitigates", 4), control("timeout", "mitigates", 9)] }));
     expect(t.T!.status).toBe("mitigated");
     expect(t.I!.status).toBe("mitigated");
-    expect(t.I!.statusRuleId).toBe("stride/v4/data_flow/I");
+    expect(t.I!.statusRuleId).toBe("stride/v5/data_flow/I");
     expect(t.I!.evidence).toEqual([{ control: "tls", filePath: "app.py", line: 4 }]);
     expect(t.D!.status).toBe("mitigated");
     expect(t.D!.evidence).toEqual([{ control: "timeout", filePath: "app.py", line: 9 }]);
@@ -68,7 +68,7 @@ describe("STRIDE statuses", () => {
     expect(byCategory(strideThreatsForComponent(vendor, [])).S!.status).toBe("unknown");
     const open = byCategory(strideThreatsForComponent(vendor, [tls, { controls: [control("tls_verify_disabled", "weakens", 5)] }]));
     expect(open.S!.status).toBe("open");
-    expect(open.S!.statusRuleId).toBe("stride/v4/external_entity/S");
+    expect(open.S!.statusRuleId).toBe("stride/v5/external_entity/S");
     expect(open.R!.status).toBe("unknown");
   });
 
@@ -121,7 +121,7 @@ describe("STRIDE statuses from code evidence on processes and data stores (DATAP
     expect(t.T!.status).toBe("open");
     expect(t.I!.status).toBe("open");
     expect(t.D!.status).toBe("open");
-    expect(t.D!.statusRuleId).toBe("stride/v4/process/D");
+    expect(t.D!.statusRuleId).toBe("stride/v5/process/D");
     expect(t.D!.evidence).toEqual([{ control: "nosql_where_injection", filePath: "app.py", line: 12 }]);
     expect(t.S!.status).toBe("unknown");
     const sql = status(strideThreatsForComponent(api([control("sql_string_built", "weakens")])));
