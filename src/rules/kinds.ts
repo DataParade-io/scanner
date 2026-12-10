@@ -10,6 +10,7 @@ import { dataflowPiiKinds } from "./kinds-dataflow-pii";
 import { analyzeKinds } from "./kinds-analyze";
 import { analyzerKinds } from "./kinds-analyzers";
 import { signalKinds } from "./kinds-signals";
+import { threatModelKinds } from "./kinds-threat-model";
 import { PATTERN_IDS, type PatternId } from "../core/types/detection";
 
 /** Flow control evidence (patterns/flow-controls.rules.yaml). */
@@ -342,6 +343,8 @@ export const ruleKinds = {
   ...dataflowPiiKinds,
   ...analyzeKinds,
   ...analyzerKinds,
+  // Step 5: threat model (kinds-threat-model.ts).
+  ...threatModelKinds,
 } as const;
 
 export type RuleKind = keyof typeof ruleKinds;

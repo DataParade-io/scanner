@@ -39,6 +39,7 @@ rules:
       file_has: ['^import .*\bpg\b']      # the file has a line that matches (an import)
       file_lacks: ['dry_run']              # the file has no line that matches
       near: { any: ['\btls\b'], lines: 5 } # a line within 5 lines before or after (lines_before, lines_after)
+      not_near: { any: ['\bif\b'], lines_before: 3, lines_after: 0, exclude_self: true }  # no line in the window matches
       inside: { start: '^class\s', end: '^end\b', max_lines: 60 }  # in a span that opens at start and has not closed
     outcome: { control: tls, effect: mitigates }   # shape depends on the kind
     evidence: line               # line (default) or span: what a match records
@@ -70,7 +71,7 @@ A guard narrows a rule that is too broad on one line. The regex must match first
 must hold, or the match is dropped. Guards read lines: the lines of the file for `matchLines`,
 `matchSpan` and `matchContent`, and the lines of the string for `matchString`. A guard regex uses the
 rule's flags and fragments. `file_has` is the way to say "only when this library is imported". A
-guard regex does not cross lines. `near` counts the match line. `inside` finds the nearest line at or
+guard regex does not cross lines. `near` counts the match line, unless `exclude_self: true` leaves it out. `not_near` has the same window and drops the match when any line in it matches. `inside` finds the nearest line at or
 above the match that matches `start`, within `max_lines`, and fails when a line that matches `end`
 comes between that line and the match.
 
@@ -315,13 +316,42 @@ with the exact count, a reason and a note. The reasons are `type-enumeration`, `
 `pnpm run rules:regex-report` prints the counts. `tests/unit/rules/inline-regex-guard.spec.ts` checks the section.
 
 The guard found 98 collections; after the move 66 are left, all with a reason. The STRIDE, boundary and DFD3
-tables are allowlisted and move with those tables.
+tables moved to packs in step 5 (below).
 
 ### name-normalization (gap 2)
 
 | Pack | Kind | Rules | What it decides |
 | --- | --- | ---: | --- |
 | `name-normalization` | `text_rewrite` | 4 | The suffixes `-service`, `-client`, `-api` and `-db` (also with `_` or a space) that `src/classifier/naming.ts` removes from a component name. They were `remove_suffix_patterns` in `patterns/classifier/components.classifier.yaml` |
+
+### threat model (step 5)
+
+The STRIDE table, the code controls and the boundary rules. The kinds are in `src/rules/kinds-threat-model.ts`.
+
+| Pack | Kind | What it decides |
+| --- | --- | --- |
+| `stride` (version 5) | `stride` | Rules: which element kind (external entity, process, data store) a component is. They read the string `<type>/<subType>`; a component without a sub type reads `<type>/`. Settings: the categories, which categories apply to each element kind, the structural flow relationships and the status rules. Rule ids are `stride/v5/...` and the loader fails when they do not match the version |
+| `stride-code-controls` | `stride_code_control` | Source lines that show a flaw or a control on a process or data store. A rule has a `role`: `control`, or a part the controls share (`comment_line`, `skip_path`, `request_input`, `sanitizer`, `authorization_word`, `pair_line`). A control has a `mode`: `line`, `line_pair`, `tainted_interpolation` or `lookup_by_request_id` |
+| `boundaries` (version 2) | `boundary` | Settings: the boundary kinds, the confidence of each inside edge, and the lists of frameworks, sub types and folders that mean a worker or a server. Rule: the Terraform address of a function or queue worker |
+| `dfd3` | `span_signal` | What DFD3 draws for a flow relationship (where the connection starts, one way or two ways) and for a boundary kind (box or no box) |
+
+The status rules of `stride` stay as typed settings, not as match rules. They are a join of closed
+vocabularies: element kind, STRIDE category, and the control ids that other packs report. No text is
+matched. The loader checks that every control id in them is one that `flow-controls`,
+`flow-authentication` or `stride-code-controls` reports, so a rename in a pack cannot silently stop
+setting a status. The same is true of the categories of each element kind, which are Shostack's
+STRIDE-per-element table. The component kinds, which look at a type and sub type, are rules, so they
+have fixtures. The DFD3 component kinds are the STRIDE component rules; `src/dfd3/dfd3.ts` has no table of its own.
+
+`src/threats/component-controls.ts` keeps the parsing that a rule cannot express: assignment and
+destructuring lines, the names of variables that hold request input, joining a multi-line statement,
+and the forms of interpolation. The regex that says what request input is, and every regex that decides, is in the pack.
+
+## Inline regex guard
+
+`tests/unit/rules/inline-regex-guard.spec.ts` checks `docs/rules/inline-regex-allowlist.yaml`. A file
+in `src/` may hold regexes only with a reason of `parser`, `utility`, `rule-engine` or `eval-tooling`.
+The reason `not-migrated` is banned: the guard reports it as an error. A heuristic goes in a pack.
 
 ## Stays as data (not match rules)
 
@@ -345,3 +375,6 @@ without a regex, an invalid regex, or a wrong example.
 | --- | --- | --- |
 | `stride.rules.yaml`, `boundaries.rules.yaml`, DFD3 tables | Mapping tables and inference rules (on open PRs #151–#153) | Move after those PRs merge |
 | `component-taxonomy.yaml`, `personal-data-taxonomy.yaml`, `concept-profiles.yaml`, `classifier/*` | Vocabulary and mapping tables | Data, not rules; out of scope |
+
+| `terraform.patterns.yaml` | Block grammar and reference extraction (capture groups and templates), and the resource type to subtype lookup (about 100 prefix rows, merged with generated hints). A parser and a lookup table, not match rules. |
+| `component-taxonomy.yaml`, `personal-data-taxonomy.yaml`, `concept-profiles.yaml`, `classifier/*` | Vocabulary and mapping tables. Data, not rules; out of scope. |

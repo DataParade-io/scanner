@@ -5,13 +5,9 @@
  * authentication evidence, and, for processes and data stores (DATAP-977), from code evidence
  * on the component (patterns/stride-code-controls.rules.yaml). No evidence never sets "open".
  */
-import fs from "fs";
-import path from "path";
-import YAML from "yaml";
-import { z } from "zod";
-
+import { getRuleEngine, type LoadedPack } from "../rules";
+import type { KindSettings } from "../rules/kinds";
 import type { FlowAuthentication, FlowControlEvidence, FlowRelationship } from "../core/types/data-flow";
-import { FLOW_RELATIONSHIPS } from "../core/types/data-flow";
 
 export type StrideElementKind = "external_entity" | "process" | "data_store" | "data_flow";
 export type ThreatStatus = "unknown" | "mitigated" | "open";
@@ -46,51 +42,48 @@ export interface ThreatFlowInput {
 
 const MAX_THREAT_EVIDENCE = 6;
 
-const stringOrList = z.union([z.string(), z.array(z.string())]);
+type StrideSettings = KindSettings<"stride">;
 
-const rulesSchema = z.object({
-  version: z.number().int().positive(),
-  framework: z.string().min(1),
-  categories: z.array(z.object({ id: z.string().min(1), name: z.string().min(1) })).min(1),
-  elements: z.record(
-    z.enum(["external_entity", "process", "data_store", "data_flow"]),
-    z.object({ categories: z.array(z.string().min(1)) }),
-  ),
-  status_rules: z
-    .partialRecord(
-      z.enum(["external_entity", "process", "data_store", "data_flow"]),
-      z.record(
-        z.string(),
-        z.object({
-          mitigated_by: z.array(z.string().min(1)).default([]),
-          opened_by: z.array(z.string().min(1)).default([]),
-        }),
-      ),
-    )
-    .default({}),
-  structural_flow_relationships: z.array(z.enum(FLOW_RELATIONSHIPS)).default([]),
-  component_kinds: z.array(
-    z.object({
-      when: z.object({ type: stringOrList.optional(), subType: stringOrList.optional() }),
-      kind: z.enum(["external_entity", "process", "data_store"]),
-    }),
-  ),
-});
-
-export type StrideRules = z.infer<typeof rulesSchema>;
+/**
+ * The STRIDE table: the settings of the `stride` pack, and the pack itself, whose rules say which
+ * element kind a component has.
+ */
+export interface StrideRules {
+  version: number;
+  framework: string;
+  categories: StrideSettings["categories"];
+  elements: StrideSettings["elements"];
+  status_rules: StrideSettings["status_rules"];
+  structural_flow_relationships: StrideSettings["structural_flow_relationships"];
+  pack: LoadedPack<"stride">;
+}
 
 let cached: StrideRules | undefined;
 
-function rulesPath(): string {
-  const parts = __dirname.split(path.sep);
-  const distIndex = parts.lastIndexOf("dist");
-  const root = distIndex !== -1 ? parts.slice(0, distIndex).join(path.sep) : path.resolve(__dirname, "..", "..");
-  return path.join(root, "patterns", "stride.rules.yaml");
+/** The ids of the controls that the packs can report, to check the status rules against. */
+function knownControlIds(): Set<string> {
+  const engine = getRuleEngine();
+  const ids = new Set<string>();
+  for (const rule of engine.pack("flow-controls", "flow_control").rules) ids.add(rule.outcome.control);
+  for (const rule of engine.pack("flow-authentication", "flow_authentication").rules) ids.add(`auth:${rule.outcome.kind}`);
+  for (const rule of engine.pack("stride-code-controls", "stride_code_control").rules) {
+    if (rule.outcome.role === "control") ids.add(rule.outcome.control);
+  }
+  return ids;
 }
 
 export function loadStrideRules(): StrideRules {
   if (cached) return cached;
-  const rules = rulesSchema.parse(YAML.parse(fs.readFileSync(rulesPath(), "utf8")));
+  const pack = getRuleEngine().pack("stride", "stride");
+  const rules: StrideRules = {
+    version: pack.version,
+    framework: pack.settings.framework,
+    categories: pack.settings.categories,
+    elements: pack.settings.elements,
+    status_rules: pack.settings.status_rules,
+    structural_flow_relationships: pack.settings.structural_flow_relationships,
+    pack,
+  };
   const known = new Set(rules.categories.map((c) => c.id));
   for (const [kind, row] of Object.entries(rules.elements)) {
     for (const c of row.categories) {
@@ -103,14 +96,28 @@ export function loadStrideRules(): StrideRules {
       if (!applies.has(c)) throw new Error(`stride.rules.yaml: status rule ${kind}/${c} is for a category that does not apply`);
     }
   }
+  // A control id that no pack reports would never set a status.
+  const controls = knownControlIds();
+  for (const [kind, byCategory] of Object.entries(rules.status_rules)) {
+    for (const [category, rule] of Object.entries(byCategory ?? {})) {
+      for (const id of [...rule.mitigated_by, ...rule.opened_by]) {
+        if (!controls.has(id)) throw new Error(`stride.rules.yaml: status rule ${kind}/${category} names control ${id}, which no pack reports`);
+      }
+    }
+  }
+  // Rule ids carry the table version, so results from different tables are never compared as the same.
+  for (const rule of pack.rules) {
+    if (!rule.id.startsWith(`${rules.framework}/v${rules.version}/`)) {
+      throw new Error(`stride.rules.yaml: rule id ${rule.id} must start with ${rules.framework}/v${rules.version}/`);
+    }
+  }
   cached = rules;
   return cached;
 }
 
-function matches(value: string | undefined, expected: string | string[] | undefined): boolean {
-  if (expected === undefined) return true;
-  if (value === undefined) return false;
-  return Array.isArray(expected) ? expected.includes(value) : expected === value;
+/** The text that the component rules read: `<type>/<subType>`, with an empty sub type when there is none. */
+export function componentKey(component: { type: string; subType?: string }): string {
+  return `${component.type}/${component.subType ?? ""}`;
 }
 
 /** The element kind of a component; undefined when no rule matches. */
@@ -118,10 +125,7 @@ export function strideComponentKind(
   component: { type: string; subType?: string },
   rules: StrideRules = loadStrideRules(),
 ): StrideElementKind | undefined {
-  for (const rule of rules.component_kinds) {
-    if (matches(component.type, rule.when.type) && matches(component.subType, rule.when.subType)) return rule.kind;
-  }
-  return undefined;
+  return rules.pack.firstString(componentKey(component))?.outcome.kind;
 }
 
 export function strideThreatsForKind(kind: StrideElementKind, rules: StrideRules = loadStrideRules()): ElementThreat[] {
