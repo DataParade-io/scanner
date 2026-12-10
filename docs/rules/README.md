@@ -305,3 +305,19 @@ Still in TypeScript: SQL DDL, Prisma schema, Go struct tag and tree-sitter node 
 | --- | --- | --- |
 | `stride.rules.yaml`, `boundaries.rules.yaml`, DFD3 tables | Mapping tables and inference rules (on open PRs #151–#153) | Move after those PRs merge |
 | `component-taxonomy.yaml`, `personal-data-taxonomy.yaml`, `concept-profiles.yaml`, `classifier/*` | Vocabulary and mapping tables | Data, not rules; out of scope |
+
+## Provenance (DATAP-1009)
+
+Facts name the rules that produced them in `producedByRules`, and `ScanResult.rules` lists those
+rules once (see [scan-output-changes.md](../scan-output-changes.md)). Code that builds a fact does not
+sort or deduplicate rule ids; it uses `src/rules/provenance.ts`:
+
+- `mergeRuleIds(...sources)`, `ruleIdField(...sources)` and `addRuleIds(fact, ...sources)` take ids,
+  facts with `producedByRules`, or engine matches, and give the sorted union. Every step that merges
+  facts (classifier merges, flow dedupe, data-action merge) calls one of them.
+- `traceRules(fn)` (`src/rules/trace.ts`) returns the rules that matched while `fn` ran. Use it around
+  the code that fills one fact, when passing ids through the helpers would touch many functions. Rules
+  of the packs that only filter lines are not recorded.
+- `src/patterns/rule-attribution.ts` names the rules behind detector findings once per file, because the
+  language detectors keep only the compiled regex of a rule.
+- `buildRuleCatalog(ids)` builds the `rules` list; `attachRuleCatalog` (pipeline) sets it on the result.
