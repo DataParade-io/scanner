@@ -11,6 +11,8 @@
  *
  * An empty list means no category was seen. It does not mean the flow carries no data.
  */
+import { addRuleIds } from "../rules/provenance";
+import { traceRules } from "../rules/trace";
 import type { DetectedComponent } from "../core/types/component";
 import type { DetectedDataFlow } from "../core/types/data-flow";
 import { appendPropertyEvidence, type PropertyEvidenceRef } from "../classifier/property-evidence";
@@ -92,8 +94,11 @@ export function annotateFlowDataCategories(flows: DetectedDataFlow[], files: Fil
     if (typeof file.content === "string") linesByPath.set(file.path, file.content.split(/\r?\n/));
   }
   for (const flow of flows) {
-    const categories = flowDataCategories(flow, linesByPath, windowRules);
-    if (categories) flow.dataCategories = categories;
+    const { value: categories, ruleIds } = traceRules(() => flowDataCategories(flow, linesByPath, windowRules));
+    if (categories) {
+      flow.dataCategories = categories;
+      addRuleIds(flow, ruleIds);
+    }
   }
 }
 

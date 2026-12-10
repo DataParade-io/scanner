@@ -8,6 +8,8 @@
  *
  * "none_seen" means no evidence was found. It does not mean the flow is unauthenticated.
  */
+import { addRuleIds } from "../rules/provenance";
+import { traceRules } from "../rules/trace";
 import type { DetectedDataFlow, FlowAuthentication, FlowAuthenticationEvidence } from "../core/types/data-flow";
 import type { FileInfo, SourceLocation } from "../core/types/file";
 import { getRuleEngine, type LoadedPack } from "../rules";
@@ -257,8 +259,11 @@ export function annotateFlowAuthentication(flows: DetectedDataFlow[], files: Fil
     if (typeof file.content === "string") linesByPath.set(file.path, file.content.split(/\r?\n/));
   }
   for (const flow of flows) {
-    const auth = flowAuthentication(flow, linesByPath, rules);
-    if (auth) flow.authentication = auth;
-    else delete flow.authentication;
+    const { value: auth, ruleIds } = traceRules(() => flowAuthentication(flow, linesByPath, rules));
+    if (auth) {
+      flow.authentication = auth;
+      // Rules that matched while the evidence was read name this flow's authentication (DATAP-1009).
+      addRuleIds(flow, ruleIds);
+    } else delete flow.authentication;
   }
 }
