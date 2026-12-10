@@ -171,3 +171,21 @@ export type {
   ThreatFlowInput,
   ThreatStatus,
 } from "./threats/stride";
+export {
+  INSIDE_EVIDENCE_KINDS,
+  BOUNDARY_KINDS,
+  inferBoundaries,
+  loadBoundaryRules,
+  boundaryCrossings,
+} from "./boundaries/boundaries";
+export type {
+  BoundaryComponent,
+  InsideEdge,
+  InsideEvidence,
+  InsideEvidenceKind,
+  Boundary,
+  BoundaryCrossing,
+  BoundaryGraph,
+  BoundaryKind,
+  BoundaryRules,
+} from "./boundaries/boundaries";
