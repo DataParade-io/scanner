@@ -21,6 +21,7 @@ import type {
   SameFileDeclaration,
 } from "./types";
 import { nameHas } from "../column-rules";
+import { wordList } from "../../rules/word-list";
 
 type ScopeKind = "module" | "function" | "class" | "block";
 type DefinitionKind = "function" | "class" | "parameter" | "local" | "field" | "key" | "import";
@@ -100,11 +101,7 @@ export interface CompiledPack {
 }
 
 /** ActiveRecord class methods that query or build a model's rows. */
-const ACTIVE_RECORD_METHODS = new Set([
-  "new", "create", "create!", "find", "find_by", "find_by!", "where", "find_or_create_by", "find_or_create_by!",
-  "find_or_initialize_by", "find_each", "all", "first", "last", "exists?", "select", "pluck", "order", "joins",
-  "includes", "update_all", "insert_all", "upsert_all", "unscoped", "build",
-]);
+const ACTIVE_RECORD_METHODS = wordList("column-catalog", "active_record_class_method");
 
 
 function unquote(text: string): string {
@@ -1670,10 +1667,7 @@ function toDeclaration(def: SiteDefinition): SameFileDeclaration {
   return { line: def.line, kind: OUTPUT_KIND[def.kind] };
 }
 
-const NOT_CLASSES = new Set([
-  "Object", "Array", "JSON", "Math", "Promise", "String", "Number", "Date", "Buffer", "Error",
-  "Set", "Map", "Symbol", "Reflect", "Boolean", "Response", "Request", "URL", "None", "True", "False",
-]);
+const NOT_CLASSES = wordList("column-catalog", "builtin_class_name");
 
 /** `UsersService`, `User`: starts uppercase and is not all capitals or a builtin. */
 function isClassName(name: string): boolean {

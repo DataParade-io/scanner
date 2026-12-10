@@ -70,6 +70,8 @@ const spanSignal = {
   outcome: z.strictObject({
     signal: z.string().regex(/^[a-z][a-z0-9_]*$/, "use lowercase letters, digits and _"),
     value: z.string().optional(),
+    /** A list that a rule gives (the component names an auth library maps to). Read with `list`. */
+    values: z.array(z.string().min(1)).optional(),
   }),
 };
 

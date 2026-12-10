@@ -841,3 +841,19 @@ rules:
           outcome: { signal: webhook_vendor, value: sendgrid }
       negative:
         - code: "  post 'webhooks/internal', to: 'internal_webhooks#create'"
+
+  - id: flow-structure/http-client-library-name
+    languages: [any]
+    match:
+      words: ["fetch", "axios", "got", "superagent", "node-fetch", "undici", "ky", "requests", "httpx", "aiohttp", "urllib", "urllib3", "net/http", "resty", "httpclient", "okhttp", "resttemplate", "webclient", "guzzle", "faraday", "httparty", "curl"]
+    outcome: { signal: http_client_library_name }
+    reason: "Names of HTTP client libraries, which are not the service the request goes to."
+    fixtures:
+      positive:
+        - code: "fetch"
+          outcome: { signal: http_client_library_name }
+        - code: "curl"
+          outcome: { signal: http_client_library_name }
+      negative:
+        - code: "fetchx"
+        - code: "zzz-not-listed"

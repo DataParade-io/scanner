@@ -7,23 +7,6 @@ import {
 } from "./source-resolution";
 import { signalsOf } from "./rule-signals";
 
-/**
- * Map auth_middleware finding tokens (name / strategy) to normalized component
- * name/vendor tokens used when matching auth_service assets.
- */
-export const AUTH_FINDING_TO_COMPONENT_ALIASES: Record<string, string[]> = {
-  jwt: ["jwt", "jsonwebtoken", "jose"],
-  devise: ["devise"],
-  warden: ["devise", "warden"],
-  passport: ["passport"],
-  bcrypt: ["bcrypt", "bcryptjs"],
-  omniauth: ["omniauth", "omniauth-oauth2"],
-  session_cookie: ["session", "rails_session", "cookie_store"],
-  rails_session: ["session", "rails_session", "cookie_store"],
-  api_key: ["api_key", "apikey"],
-  auth0: ["auth0"],
-};
-
 export function normalizeAuthFindingToken(
   name: string | undefined,
   strategy?: string | undefined,
@@ -125,7 +108,7 @@ export function resolveAuthMiddlewareTarget(
       : undefined;
   const findingToken = normalizeAuthFindingToken(finding.name, strategy);
   const aliases = findingToken
-    ? (AUTH_FINDING_TO_COMPONENT_ALIASES[findingToken] ?? [findingToken])
+    ? (signalsOf("data-flow-lines").list(findingToken, "auth_component_alias") ?? [findingToken])
     : [];
 
   const authServicesInSection = components.filter(

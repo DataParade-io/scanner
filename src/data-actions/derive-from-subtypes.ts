@@ -5,6 +5,7 @@ import type {
 } from "../core/types/data-action";
 import { componentMayCarryDataActions } from "../core/types/data-action";
 import { signalsOf } from "../data-flow/rule-signals";
+import { wordList, type WordList } from "../rules/word-list";
 
 const terraformSignals = () => signalsOf("terraform-signals");
 
@@ -24,13 +25,7 @@ export const SUBTYPE_STORE_SUBTYPES: ReadonlySet<string> = new Set([
  * subtype defaults (DA-4: API-gateway → relay corroboration is out of v1).
  * Relay may still arrive via pattern corroboration elsewhere.
  */
-export const TERRAFORM_GATEWAY_SUBTYPES: ReadonlySet<string> = new Set([
-  "api",
-  "application",
-  "service",
-  "function",
-  "container",
-]);
+export const TERRAFORM_GATEWAY_SUBTYPES: WordList = wordList("classifier-names", "terraform_gateway_subtype");
 
 const CONFIDENCE = 1;
 

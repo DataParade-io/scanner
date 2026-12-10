@@ -8,6 +8,7 @@ import type {
 } from "../core/types/data-flow";
 import type { RawFinding } from "../core/types/detection";
 import { signalsOf } from "./rule-signals";
+import { wordList } from "../rules/word-list";
 
 export interface FlowInteractionDescription {
   relationship?: FlowRelationship;
@@ -16,30 +17,7 @@ export interface FlowInteractionDescription {
   client?: string;
 }
 
-const HTTP_CLIENT_LIBRARY_NAMES = new Set([
-  "fetch",
-  "axios",
-  "got",
-  "superagent",
-  "node-fetch",
-  "undici",
-  "ky",
-  "requests",
-  "httpx",
-  "aiohttp",
-  "urllib",
-  "urllib3",
-  "net/http",
-  "resty",
-  "httpclient",
-  "okhttp",
-  "resttemplate",
-  "webclient",
-  "guzzle",
-  "faraday",
-  "httparty",
-  "curl",
-]);
+const HTTP_CLIENT_LIBRARY_NAMES = wordList("flow-structure", "http_client_library_name");
 
 const flowProtocols = () => signalsOf("flow-protocol");
 

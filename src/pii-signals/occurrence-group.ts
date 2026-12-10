@@ -1,6 +1,7 @@
 import { appendFileSync } from "fs";
 import { signalsOf } from "../data-flow/rule-signals";
 import { ruleNameWords } from "./pii-signal-rules";
+import { wordList } from "../rules/word-list";
 /**
  * First-pass grouping of code occurrences into data items (KDATAP-c8a46a).
  *
@@ -17,18 +18,9 @@ import { ruleNameWords } from "./pii-signal-rules";
  * passes resolve declarations and value flow (KDATAP-a565be).
  */
 
-const GENERIC_WORDS = new Set([
-  "a", "addr", "address", "addresses", "args", "attributes", "attrs", "body", "check", "clean", "cleaned",
-  "ctx", "current", "data", "default", "e", "existing", "field", "format", "from", "get",
-  "has", "id", "ids", "info", "input", "instance", "is", "it", "item", "list", "lower", "m",
-  "main", "model", "models", "new", "normalized", "obj", "object", "of", "old", "options", "opts",
-  "params", "parse", "parts", "parser", "payload", "props", "raw", "record", "recipient", "recipients",
-  "remove", "req", "result", "row", "self", "send", "service", "set", "str", "target", "task",
-  "key", "the", "this", "to", "trimmed", "u", "update", "user", "valid", "validate", "validated",
-  "validation", "validations", "value", "verify", "with", "x",
-]);
+const GENERIC_WORDS = wordList("pii-name-heuristics", "generic_identifier_word");
 
-const LOOKUP_WORDS = new Set(["by", "for", "from", "with", "to"]);
+const LOOKUP_WORDS = wordList("pii-name-heuristics", "lookup_word");
 
 /** Name and path tests (patterns/pii-name-heuristics.rules.yaml, patterns/source-paths.rules.yaml). */
 const isUserWord = (word: string): boolean => signalsOf("pii-name-heuristics").has(word, "user_word");
@@ -177,10 +169,7 @@ export function occurrenceGroup(signalId: string, line: string): string | undefi
 // A file whose folder names its role (models/, services/, controllers/, ...) or whose name
 // ends in -repository is about one entity: models/member.js, services/users.ts. The paths are
 // the source-paths rules entity_model_file and command_file.
-const FILE_ROLE_WORDS = new Set([
-  "repository", "model", "models", "index", "service", "services", "controller", "controllers",
-  "resolver", "resolvers", "route", "routes",
-]);
+const FILE_ROLE_WORDS = wordList("pii-name-heuristics", "file_role_word");
 
 /**
  * The entity a model or repository file is about: `models/member.js` -> `member`,
@@ -188,10 +177,7 @@ const FILE_ROLE_WORDS = new Set([
  * name is only generic words (`models.py`, `user.js` since `user` is generic).
  */
 /** Leading action words of command file names: create-user, block-user, reset-user-password. */
-const COMMAND_ACTIONS = new Set([
-  "create", "delete", "remove", "add", "update", "set", "reset", "block", "unblock", "active",
-  "activate", "deactivate", "list", "get", "show", "import", "export", "sync", "send", "change",
-]);
+const COMMAND_ACTIONS = wordList("pii-name-heuristics", "command_action_word");
 
 export function modelFileEntity(filePath: string): string | undefined {
   // A command file (cli/commands/admin/create-user.ts, management/commands/create_user.py)
@@ -236,10 +222,10 @@ function effectiveName(hit: GroupableHit): string | undefined {
 }
 
 /** Words that describe the state of an object in a receiver chain (`member._changed.email`). */
-const STATE_WORDS = new Set(["changed", "prev", "previous", "dirty", "pending", "cached"]);
+const STATE_WORDS = wordList("pii-name-heuristics", "state_word");
 
 /** Words that describe which copy of an object, not what the object is. */
-const INSTANCE_WORDS = new Set(["original", "replace", "locked", "initial", "previous", "updated", "saved"]);
+const INSTANCE_WORDS = wordList("pii-name-heuristics", "instance_word");
 
 function singular(word: string): string {
   return word.length > 3 && word.endsWith("s") && !word.endsWith("ss") ? word.slice(0, -1) : word;
@@ -257,7 +243,7 @@ export function entityName(name: string): string | undefined {
   return words.length > 0 ? words.join("_") : undefined;
 }
 
-const CLASS_ROLE_WORDS = new Set(["service", "services", "repository", "model", "controller", "manager", "provider"]);
+const CLASS_ROLE_WORDS = wordList("pii-name-heuristics", "class_role_word");
 
 /**
  * The entity a class stands for: role words dropped and singularized, so `UsersService`
@@ -265,10 +251,7 @@ const CLASS_ROLE_WORDS = new Set(["service", "services", "repository", "model", 
  * generic word such as `user` is kept: a class named `User` is that entity.
  */
 /** Trailing words that name a wrapper around an entity rather than the entity. */
-const CONTAINER_WORDS = new Set([
-  "info", "data", "input", "payload", "dto", "record", "result", "details", "params",
-  "options", "args", "attributes", "props", "text",
-]);
+const CONTAINER_WORDS = wordList("pii-name-heuristics", "container_word");
 
 export function classEntity(className: string): string | undefined {
   const words = identifierWords(className)

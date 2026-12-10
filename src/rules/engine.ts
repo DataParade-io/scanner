@@ -571,6 +571,10 @@ function issues(error: z.ZodError): string[] {
 
 const FRAGMENT_REF = /(?<!\\)\{([a-z_][a-z0-9_]*)\}/g;
 
+function escapeWord(word: string): string {
+  return word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
 /** Replaces {name} with the fragment's source, fragments in fragments included. */
 export function expandFragments(source: string, fragments: Readonly<Record<string, string>>, stack: string[] = []): string {
   return source.replace(FRAGMENT_REF, (_, name: string) => {
@@ -693,7 +697,13 @@ export function loadRuleEngine(dir: string = patternsDir()): RuleEngine {
 
       const sources: string[] = [];
       const regexes: RegExp[] = [];
-      for (const pattern of rule.match.any) {
+      if (rule.match.words) {
+        // A word list is an exact match of the whole text.
+        const expanded = `^(?:${rule.match.words.map(escapeWord).join("|")})$`;
+        regexes.push(new RegExp(expanded, rule.match.flags));
+        sources.push(expanded);
+      }
+      for (const pattern of rule.match.any ?? []) {
         try {
           const expanded = expandFragments(pattern, src.fragments);
           regexes.push(new RegExp(expanded, rule.match.flags));

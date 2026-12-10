@@ -43,6 +43,7 @@ import {
   type PyScope,
   type PySourceModel,
 } from "./python-source";
+import { wordList } from "../../rules/word-list";
 
 /** Finding name for an outbound HTTP call whose destination host is not known. */
 export const OUTBOUND_HTTP_UNKNOWN_FINDING_NAME = "outbound_http_call";
@@ -53,10 +54,10 @@ const MAX_CALLER_HOPS = 3;
 const HTTP_METHODS = new Set(["GET", "POST", "PUT", "PATCH", "DELETE", "HEAD", "OPTIONS"]);
 const REQUEST_VERBS = new Set(["get", "post", "put", "patch", "delete", "head", "options", "request", "stream"]);
 const METHOD_FIRST_VERBS = new Set(["request", "stream"]);
-const STRING_METHODS = new Set(["rstrip", "strip", "lstrip", "lower", "format", "removesuffix", "removeprefix", "encode"]);
+const STRING_METHODS = wordList("detector-signals", "python_string_method");
 const OPENAI_CLIENTS = new Set(["OpenAI", "AsyncOpenAI"]);
 const VALIDATOR_METHODS = new Set(["validate_python", "validate_strings", "validate_json", "parse_obj_as"]);
-const LITELLM_CALLS = new Set(["completion", "acompletion", "text_completion", "atext_completion", "embedding", "aembedding", "responses", "aresponses"]);
+const LITELLM_CALLS = wordList("detector-signals", "litellm_call");
 const MCP_URL_CALLS = new Set(["streamablehttp_client", "streamable_http_client", "sse_client"]);
 const MCP_URL_PARAMS = new Set(["StreamableHTTPServerParams", "SseServerParams", "StreamableHTTPConnectionParams", "SseConnectionParams"]);
 /** Packages that are plumbing, never destinations, besides the configured HTTP clients. */

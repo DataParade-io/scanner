@@ -90,13 +90,21 @@ export const ruleSchema = z.strictObject({
   id: z.string().min(1),
   languages: z.array(z.string().min(1)).min(1),
   frameworks: z.array(z.string().min(1)).default([]),
-  match: z.strictObject({
+  match: z
+    .strictObject({
     /** The rule matches when any of these regexes match. Fragments are written {name}. */
-    any: z.array(z.string().min(1)).min(1),
+    any: z.array(z.string().min(1)).min(1).optional(),
+    /**
+     * A word list: the rule matches when the whole text equals one of these words (case-sensitive;
+     * add flag i to ignore case). The engine escapes and anchors the words, so a list needs no
+     * regex. Write exactly one of `any` and `words`.
+     */
+    words: z.array(z.string().min(1)).min(1).optional(),
     /** `line` tests each line. `span` tests the joined lines of a span, so a regex can cross lines. */
     scope: z.enum(["line", "span"]).default("line"),
     flags: z.string().regex(/^[imsu]*$/, "flags may be i, m, s, u").default(""),
-  }),
+    })
+    .refine((m) => (m.any === undefined) !== (m.words === undefined), "match needs exactly one of any and words"),
   /**
    * Order of precedence. A rule with a higher number comes first in every result, so a caller
    * that keeps the first match gets the highest priority. Equal priorities keep YAML order.
