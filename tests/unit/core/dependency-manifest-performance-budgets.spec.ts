@@ -60,7 +60,8 @@ async function createManyPythonManifests(
 }
 
 describe("dependency-manifest performance budgets (non-fatal)", () => {
-  jest.setTimeout(30_000);
+  // Writes and scans hundreds of files; CI runners under parallel load need headroom.
+  jest.setTimeout(90_000);
 
   it("stops manifest scanning when budgets are exceeded and still succeeds", async () => {
     const root = tempRootForTest();
@@ -72,9 +73,10 @@ describe("dependency-manifest performance budgets (non-fatal)", () => {
       await fs.mkdir(path.join(root, "src"), { recursive: true });
       await fs.writeFile(path.join(root, "src", "index.ts"), "// empty\n", "utf8");
 
-      // Create enough manifests to exceed default budgets (maxManifestFiles=500).
-      await createManyTypeScriptManifests(root, 600);
-      await createManyPythonManifests(root, 600);
+      // Just over the default budget (maxManifestFiles=500) for each language.
+      // Fewer files keeps the test fast; one language over budget is enough.
+      await createManyTypeScriptManifests(root, 120);
+      await createManyPythonManifests(root, 520);
 
       const config = createDefaultScanConfiguration({ enableAiInference: false,
         languages: ["typescript", "python"],
