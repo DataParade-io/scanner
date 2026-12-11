@@ -26,7 +26,7 @@ describe("STRIDE statuses", () => {
     const t = byCategory(strideThreatsForFlow({ controls: [control("tls", "mitigates", 4), control("timeout", "mitigates", 9)] }));
     expect(t.T!.status).toBe("mitigated");
     expect(t.I!.status).toBe("mitigated");
-    expect(t.I!.statusRuleId).toBe("stride/v3/data_flow/I");
+    expect(t.I!.statusRuleId).toBe("stride/v5/data_flow/I");
     expect(t.I!.evidence).toEqual([{ control: "tls", filePath: "app.py", line: 4 }]);
     expect(t.D!.status).toBe("mitigated");
     expect(t.D!.evidence).toEqual([{ control: "timeout", filePath: "app.py", line: 9 }]);
@@ -68,11 +68,11 @@ describe("STRIDE statuses", () => {
     expect(byCategory(strideThreatsForComponent(vendor, [])).S!.status).toBe("unknown");
     const open = byCategory(strideThreatsForComponent(vendor, [tls, { controls: [control("tls_verify_disabled", "weakens", 5)] }]));
     expect(open.S!.status).toBe("open");
-    expect(open.S!.statusRuleId).toBe("stride/v3/external_entity/S");
+    expect(open.S!.statusRuleId).toBe("stride/v5/external_entity/S");
     expect(open.R!.status).toBe("unknown");
   });
 
-  it("has no status rules for processes and data stores yet", () => {
+  it("ignores flow controls on processes and data stores (they read code evidence)", () => {
     const flows = [{ controls: [control("tls", "mitigates")] }];
     const threats = [
       ...strideThreatsForComponent({ type: "asset", subType: "service" }, flows),
@@ -109,5 +109,54 @@ describe("structural flows", () => {
       (threat) => threat.category === "S",
     );
     expect(spoofing?.status).toBe("mitigated");
+  });
+});
+
+describe("STRIDE statuses from code evidence on processes and data stores (DATAP-977)", () => {
+  const api = (controls: FlowControlEvidence[]) => ({ type: "asset", subType: "api", controls });
+  const status = (threats: ElementThreat[]) => Object.fromEntries(threats.map((t) => [t.category, t.status]));
+
+  it("opens T, I and D from SQL or $where injection, with the rule id and evidence", () => {
+    const t = byCategory(strideThreatsForComponent(api([control("nosql_where_injection", "weakens", 12)])));
+    expect(t.T!.status).toBe("open");
+    expect(t.I!.status).toBe("open");
+    expect(t.D!.status).toBe("open");
+    expect(t.D!.statusRuleId).toBe("stride/v5/process/D");
+    expect(t.D!.evidence).toEqual([{ control: "nosql_where_injection", filePath: "app.py", line: 12 }]);
+    expect(t.S!.status).toBe("unknown");
+    const sql = status(strideThreatsForComponent(api([control("sql_string_built", "weakens")])));
+    expect(sql).toMatchObject({ T: "open", I: "open", D: "unknown", E: "unknown" });
+  });
+
+  it("opens E from an object lookup by request id and S from default credentials", () => {
+    expect(status(strideThreatsForComponent(api([control("object_lookup_by_request_id", "weakens")]))).E).toBe("open");
+    expect(status(strideThreatsForComponent(api([control("default_credentials", "weakens")]))).S).toBe("open");
+  });
+
+  it("mitigates D from a rate limit and S from a sign-in throttle or a one-time-password check", () => {
+    expect(status(strideThreatsForComponent(api([control("rate_limit", "mitigates")]))).D).toBe("mitigated");
+    const auth = { type: "asset", subType: "auth_service", controls: [control("mfa_verification", "mitigates", 3)] };
+    expect(status(strideThreatsForComponent(auth)).S).toBe("mitigated");
+    expect(status(strideThreatsForComponent({ ...auth, controls: [control("login_throttle", "mitigates")] })).S).toBe("mitigated");
+  });
+
+  it("lets open win over mitigated in the same category", () => {
+    const both = api([control("rate_limit", "mitigates"), control("nosql_where_injection", "weakens")]);
+    expect(status(strideThreatsForComponent(both)).D).toBe("open");
+    const s = { type: "asset", subType: "api", controls: [control("login_throttle", "mitigates"), control("default_credentials", "weakens")] };
+    expect(status(strideThreatsForComponent(s)).S).toBe("open");
+  });
+
+  it("opens data store T and I from query injection, and mitigates nothing there", () => {
+    const store = { type: "asset", subType: "database", controls: [control("nosql_operator_injection", "weakens", 7)] };
+    expect(status(strideThreatsForComponent(store))).toMatchObject({ T: "open", I: "unknown", R: "unknown", D: "unknown" });
+    const where = { ...store, controls: [control("nosql_where_injection", "weakens")] };
+    expect(status(strideThreatsForComponent(where))).toMatchObject({ T: "open", I: "open" });
+    expect(status(strideThreatsForComponent({ ...store, controls: [control("rate_limit", "mitigates")] })).D).toBe("unknown");
+  });
+
+  it("leaves a process unknown without code evidence, and ignores an evidence id a category does not list", () => {
+    expect(Object.values(status(strideThreatsForComponent(api([])))).every((s) => s === "unknown")).toBe(true);
+    expect(status(strideThreatsForComponent(api([control("rate_limit", "mitigates")]))).T).toBe("unknown");
   });
 });

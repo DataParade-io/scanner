@@ -1,6 +1,6 @@
 import type { FileInfo } from "../../../../src/core/types/file";
 import { detectPatterns } from "../../../../src/analyzers/typescript/detector";
-import * as patternConfig from "../../../../src/analyzers/typescript/typescript-detection-config";
+import * as patternConfig from "../../../../src/analyzers/typescript/typescript-rules";
 
 describe("analyzers/typescript/detector - DP-P0-CLI-104", () => {
   function makeFile(content: string, overrides: Partial<FileInfo> = {}): FileInfo {

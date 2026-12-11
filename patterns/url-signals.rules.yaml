@@ -1,0 +1,113 @@
+schema: rules/v1
+pack: url-signals
+kind: span_signal
+version: 1
+description: >-
+  What the text of a URL or a host name says: a URL that code builds at run time, a placeholder
+  URL, and the parts of a shared-hosting host label (region hash, project number, deploy hash)
+  that are not part of the service name.
+rules:
+  - id: url-signals/dynamic-url
+    languages: [any]
+    match:
+      any: ['\$\{|process\.env|import\.meta\.env|\bgetenv\s*\(']
+      flags: i
+    outcome: { signal: dynamic_url }
+    reason: A URL with a template placeholder or an environment read is built at run time, so it is not a fixed third-party endpoint.
+    fixtures:
+      positive:
+        - code: 'https://${HOST}/v1/users'
+          outcome: { signal: dynamic_url }
+        - code: 'https://api.acme.io/${process.env.TENANT}'
+          outcome: { signal: dynamic_url }
+        - code: 'https://x.io/?k=getenv ("KEY")'
+          outcome: { signal: dynamic_url }
+      negative:
+        - code: 'https://api.stripe.com/v1/charges'
+
+  - id: url-signals/placeholder-url
+    languages: [any]
+    match:
+      any: ['^https?:\/\/\.\.\.(\/|$)']
+      flags: i
+    outcome: { signal: placeholder_url }
+    reason: A URL whose host is an ellipsis is a documentation placeholder, not an endpoint.
+    fixtures:
+      positive:
+        - code: 'https://.../v1/users'
+          outcome: { signal: placeholder_url }
+        - code: 'http://...'
+          outcome: { signal: placeholder_url }
+      negative:
+        - code: 'https://api.stripe.com/...'
+
+  - id: url-signals/regional-hash-suffix
+    languages: [any]
+    match:
+      any: ['^(.*)-[a-z0-9]{8,12}-[a-z]{2}$']
+    outcome: { signal: strip_regional_hash, value: '$1' }
+    reason: A Cloud Run host label ends in a deploy hash and a region code that are not part of the service name.
+    fixtures:
+      positive:
+        - code: 'mom-skipify-ab12cd34ef-uc'
+          outcome: { signal: strip_regional_hash, value: 'mom-skipify' }
+      negative:
+        - code: 'mom-skipify'
+
+  - id: url-signals/project-number-suffix
+    languages: [any]
+    match:
+      any: ['^(.*)-\d{6,}$']
+    outcome: { signal: strip_project_number, value: '$1' }
+    reason: A shared-hosting host label can end in a numeric project number that is not part of the service name.
+    fixtures:
+      positive:
+        - code: 'mom-skipify-328574824807'
+          outcome: { signal: strip_project_number, value: 'mom-skipify' }
+      negative:
+        - code: 'service-v2'
+
+  - id: url-signals/deploy-hash-suffix
+    languages: [any]
+    match:
+      any: ['^(.*)-[a-f0-9]{8,}$']
+    outcome: { signal: strip_deploy_hash, value: '$1' }
+    reason: A shared-hosting host label can end in a hexadecimal deploy hash that is not part of the service name.
+    fixtures:
+      positive:
+        - code: 'web-3fa9c2d1b7'
+          outcome: { signal: strip_deploy_hash, value: 'web' }
+      negative:
+        - code: 'web-prod'
+
+  - id: url-signals/two-label-public-suffix
+    languages: [any]
+    match:
+      words: ["co.uk", "org.uk", "ac.uk", "gov.uk", "me.uk", "ltd.uk", "com.au", "net.au", "org.au", "edu.au", "gov.au", "co.nz", "org.nz", "co.jp", "ne.jp", "or.jp", "co.kr", "co.in", "co.za", "co.id", "co.il", "com.br", "com.mx", "com.ar", "com.sg", "com.hk", "com.tw", "com.cn", "com.tr", "com.my", "com.ph"]
+    outcome: { signal: two_label_public_suffix }
+    reason: "Public suffixes of two labels (co.uk), where the registrable domain has three labels."
+    fixtures:
+      positive:
+        - code: "co.uk"
+          outcome: { signal: two_label_public_suffix }
+        - code: "com.ph"
+          outcome: { signal: two_label_public_suffix }
+      negative:
+        - code: "co.ukx"
+        - code: "zzz-not-listed"
+
+  - id: url-signals/never-own-domain
+    languages: [any]
+    match:
+      words: ["github.com", "githubusercontent.com", "gitlab.com", "bitbucket.org", "npmjs.com", "npmjs.org", "pypi.org", "readthedocs.io", "google.com", "medium.com", "notion.site", "localhost"]
+    outcome: { signal: never_own_domain }
+    reason: "Hosting, registry and platform domains that a repository mentions but does not own."
+    fixtures:
+      positive:
+        - code: "github.com"
+          outcome: { signal: never_own_domain }
+        - code: "localhost"
+          outcome: { signal: never_own_domain }
+      negative:
+        - code: "github.comx"
+        - code: "zzz-not-listed"

@@ -5,7 +5,7 @@ import path from "path";
 import { createDefaultScanConfiguration } from "../../../src/core/pipeline/orchestrator";
 import { runDeterministicScan } from "../../../src/core/pipeline/deterministic-scan";
 
-async function thirdPartyNamesInScanOf(filesByRelativePath: Record<string, string>): Promise<string[]> {
+async function thirdPartyComponentsInScanOf(filesByRelativePath: Record<string, string>) {
   const temporaryRepositoryRoot = fs.mkdtempSync(path.join(os.tmpdir(), "dp-provider-table-"));
   try {
     for (const [relativePath, content] of Object.entries(filesByRelativePath)) {
@@ -15,10 +15,14 @@ async function thirdPartyNamesInScanOf(filesByRelativePath: Record<string, strin
     }
     const configuration = { ...createDefaultScanConfiguration(), enableAiInference: false };
     const { scanResult } = await runDeterministicScan(temporaryRepositoryRoot, configuration);
-    return scanResult.components.filter((component) => component.type === "third_party").map((component) => component.name).sort();
+    return scanResult.components.filter((component) => component.type === "third_party");
   } finally {
     fs.rmSync(temporaryRepositoryRoot, { recursive: true, force: true });
   }
+}
+
+async function thirdPartyNamesInScanOf(filesByRelativePath: Record<string, string>): Promise<string[]> {
+  return (await thirdPartyComponentsInScanOf(filesByRelativePath)).map((component) => component.name).sort();
 }
 
 describe("AI providers named by endpoint keys in a provider table (DATAP-967)", () => {
@@ -43,5 +47,15 @@ describe("AI providers named by endpoint keys in a provider table (DATAP-967)", 
 `,
     });
     expect(thirdPartyNames).toEqual([]);
+  });
+
+  it("names the rule that read the endpoint in producedByRules", async () => {
+    const components = await thirdPartyComponentsInScanOf({
+      "package.json": JSON.stringify({ name: "cli" }),
+      "src/presets.ts": `export const PRESET = { anthropic: { defaultEndpoint: "https://api.anthropic.com/v1/messages" } };
+`,
+    });
+    const anthropic = components.find((component) => component.name === "Anthropic");
+    expect(anthropic?.producedByRules).toContain("third-party-http-clients/object-url-literal-https");
   });
 });

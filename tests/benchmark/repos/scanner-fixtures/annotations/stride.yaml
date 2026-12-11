@@ -1,0 +1,342 @@
+version: stride-labels/1
+scope_note: Top-level raw-http-integrations/python files (the excluded sub-folders are scored separately). Labeled only flows whose URL scheme
+  is a literal https and flows with an explicit timeout; left out flows whose URL comes from an env var or a helper without a destination.
+labels:
+- id: scanner-fixtures-meta_conversions_api-T
+  subject_key: flow:asset:application->third_party:meta_conversions_api
+  element_kind: data_flow
+  element: outbound call from the app to Meta Conversions API
+  category: T
+  expected_status: mitigated
+  control: TLS (https endpoint)
+  evidence:
+  - file_path: raw-http-integrations/python/ad_conversions.py
+    line: 13
+    note: https URL literal
+  - file_path: raw-http-integrations/python/ad_conversions.py
+    line: 34
+    note: httpx post to CONVERSIONS_URL
+  rationale: The URL the call uses has a literal https scheme in code (graph.facebook.com), so the traffic is encrypted and integrity protected
+    in transit.
+  review_state: proposed
+  proposed_by: claude-sonnet-5.5
+  proposed_at: '2026-12-07'
+- id: scanner-fixtures-meta_conversions_api-I
+  subject_key: flow:asset:application->third_party:meta_conversions_api
+  element_kind: data_flow
+  element: outbound call from the app to Meta Conversions API
+  category: I
+  expected_status: mitigated
+  control: TLS (https endpoint)
+  evidence:
+  - file_path: raw-http-integrations/python/ad_conversions.py
+    line: 13
+    note: https URL literal
+  - file_path: raw-http-integrations/python/ad_conversions.py
+    line: 34
+    note: httpx post to CONVERSIONS_URL
+  rationale: The URL the call uses has a literal https scheme in code (graph.facebook.com), so the traffic is encrypted and integrity protected
+    in transit.
+  review_state: proposed
+  proposed_by: claude-sonnet-5.5
+  proposed_at: '2026-12-07'
+- id: scanner-fixtures-meta_conversions_api-D
+  subject_key: flow:asset:application->third_party:meta_conversions_api
+  element_kind: data_flow
+  element: outbound call from the app to Meta Conversions API
+  category: D
+  expected_status: mitigated
+  control: explicit request timeout
+  evidence:
+  - file_path: raw-http-integrations/python/ad_conversions.py
+    line: 33
+    note: httpx.AsyncClient(timeout=10)
+  - file_path: raw-http-integrations/python/ad_conversions.py
+    line: 34
+    note: httpx post to CONVERSIONS_URL
+  rationale: The client for this call sets an explicit timeout, so a hung vendor cannot block the caller indefinitely.
+  review_state: proposed
+  proposed_by: claude-sonnet-5.5
+  proposed_at: '2026-12-07'
+- id: scanner-fixtures-google_analytics-T
+  subject_key: flow:asset:application->third_party:google_analytics
+  element_kind: data_flow
+  element: outbound call from the app to Google Analytics
+  category: T
+  expected_status: mitigated
+  control: TLS (https endpoint)
+  evidence:
+  - file_path: raw-http-integrations/python/measurement.py
+    line: 10
+    note: https URL literal
+  - file_path: raw-http-integrations/python/measurement.py
+    line: 26
+    note: requests.post to COLLECT_ENDPOINT with timeout=5
+  rationale: The URL the call uses has a literal https scheme in code (www.google-analytics.com), so the traffic is encrypted and integrity protected
+    in transit.
+  review_state: proposed
+  proposed_by: claude-sonnet-5.5
+  proposed_at: '2026-12-07'
+- id: scanner-fixtures-google_analytics-I
+  subject_key: flow:asset:application->third_party:google_analytics
+  element_kind: data_flow
+  element: outbound call from the app to Google Analytics
+  category: I
+  expected_status: mitigated
+  control: TLS (https endpoint)
+  evidence:
+  - file_path: raw-http-integrations/python/measurement.py
+    line: 10
+    note: https URL literal
+  - file_path: raw-http-integrations/python/measurement.py
+    line: 26
+    note: requests.post to COLLECT_ENDPOINT with timeout=5
+  rationale: The URL the call uses has a literal https scheme in code (www.google-analytics.com), so the traffic is encrypted and integrity protected
+    in transit.
+  review_state: proposed
+  proposed_by: claude-sonnet-5.5
+  proposed_at: '2026-12-07'
+- id: scanner-fixtures-google_analytics-D
+  subject_key: flow:asset:application->third_party:google_analytics
+  element_kind: data_flow
+  element: outbound call from the app to Google Analytics
+  category: D
+  expected_status: mitigated
+  control: explicit request timeout
+  evidence:
+  - file_path: raw-http-integrations/python/measurement.py
+    line: 26
+    note: timeout=5
+  - file_path: raw-http-integrations/python/measurement.py
+    line: 26
+    note: requests.post to COLLECT_ENDPOINT with timeout=5
+  rationale: The client for this call sets an explicit timeout, so a hung vendor cannot block the caller indefinitely.
+  review_state: proposed
+  proposed_by: claude-sonnet-5.5
+  proposed_at: '2026-12-07'
+- id: scanner-fixtures-telegram-T
+  subject_key: flow:asset:application->third_party:telegram
+  element_kind: data_flow
+  element: outbound call from the app to Telegram Bot API
+  category: T
+  expected_status: mitigated
+  control: TLS (https endpoint)
+  evidence:
+  - file_path: raw-http-integrations/python/notify_with_retries.py
+    line: 16
+    note: https URL literal
+  - file_path: raw-http-integrations/python/notify_with_retries.py
+    line: 15
+    note: client.post to the https URL
+  rationale: The URL the call uses has a literal https scheme in code (api.telegram.org), so the traffic is encrypted and integrity protected
+    in transit.
+  review_state: proposed
+  proposed_by: claude-sonnet-5.5
+  proposed_at: '2026-12-07'
+- id: scanner-fixtures-telegram-I
+  subject_key: flow:asset:application->third_party:telegram
+  element_kind: data_flow
+  element: outbound call from the app to Telegram Bot API
+  category: I
+  expected_status: mitigated
+  control: TLS (https endpoint)
+  evidence:
+  - file_path: raw-http-integrations/python/notify_with_retries.py
+    line: 16
+    note: https URL literal
+  - file_path: raw-http-integrations/python/notify_with_retries.py
+    line: 15
+    note: client.post to the https URL
+  rationale: The URL the call uses has a literal https scheme in code (api.telegram.org), so the traffic is encrypted and integrity protected
+    in transit.
+  review_state: proposed
+  proposed_by: claude-sonnet-5.5
+  proposed_at: '2026-12-07'
+- id: scanner-fixtures-telegram-D
+  subject_key: flow:asset:application->third_party:telegram
+  element_kind: data_flow
+  element: outbound call from the app to Telegram Bot API
+  category: D
+  expected_status: mitigated
+  control: explicit request timeout
+  evidence:
+  - file_path: raw-http-integrations/python/notify_with_retries.py
+    line: 14
+    note: httpx.AsyncClient(..., timeout=10)
+  - file_path: raw-http-integrations/python/notify_with_retries.py
+    line: 15
+    note: client.post to the https URL
+  rationale: The client for this call sets an explicit timeout, so a hung vendor cannot block the caller indefinitely.
+  review_state: proposed
+  proposed_by: claude-sonnet-5.5
+  proposed_at: '2026-12-07'
+- id: scanner-fixtures-crisp-T
+  subject_key: flow:asset:application->third_party:crisp
+  element_kind: data_flow
+  element: outbound call from the app to Crisp
+  category: T
+  expected_status: mitigated
+  control: TLS (https endpoint)
+  evidence:
+  - file_path: raw-http-integrations/python/support_desk.py
+    line: 12
+    note: https URL literal
+  - file_path: raw-http-integrations/python/support_desk.py
+    line: 23
+    note: aiohttp post to self._url(...) built from the https api_root
+  rationale: The URL the call uses has a literal https scheme in code (api.crisp.chat), so the traffic is encrypted and integrity protected in
+    transit.
+  review_state: proposed
+  proposed_by: claude-sonnet-5.5
+  proposed_at: '2026-12-07'
+- id: scanner-fixtures-crisp-I
+  subject_key: flow:asset:application->third_party:crisp
+  element_kind: data_flow
+  element: outbound call from the app to Crisp
+  category: I
+  expected_status: mitigated
+  control: TLS (https endpoint)
+  evidence:
+  - file_path: raw-http-integrations/python/support_desk.py
+    line: 12
+    note: https URL literal
+  - file_path: raw-http-integrations/python/support_desk.py
+    line: 23
+    note: aiohttp post to self._url(...) built from the https api_root
+  rationale: The URL the call uses has a literal https scheme in code (api.crisp.chat), so the traffic is encrypted and integrity protected in
+    transit.
+  review_state: proposed
+  proposed_by: claude-sonnet-5.5
+  proposed_at: '2026-12-07'
+- id: scanner-fixtures-cerebras-T
+  subject_key: flow:asset:application->third_party:cerebras
+  element_kind: data_flow
+  element: outbound call from the app to Cerebras
+  category: T
+  expected_status: mitigated
+  control: TLS (https endpoint)
+  evidence:
+  - file_path: raw-http-integrations/python/llm_router.py
+    line: 8
+    note: https URL literal
+  - file_path: raw-http-integrations/python/llm_router.py
+    line: 21
+    note: chat.completions.create on the selected client
+  rationale: The URL the call uses has a literal https scheme in code (api.cerebras.ai), so the traffic is encrypted and integrity protected in
+    transit.
+  review_state: proposed
+  proposed_by: claude-sonnet-5.5
+  proposed_at: '2026-12-07'
+- id: scanner-fixtures-cerebras-I
+  subject_key: flow:asset:application->third_party:cerebras
+  element_kind: data_flow
+  element: outbound call from the app to Cerebras
+  category: I
+  expected_status: mitigated
+  control: TLS (https endpoint)
+  evidence:
+  - file_path: raw-http-integrations/python/llm_router.py
+    line: 8
+    note: https URL literal
+  - file_path: raw-http-integrations/python/llm_router.py
+    line: 21
+    note: chat.completions.create on the selected client
+  rationale: The URL the call uses has a literal https scheme in code (api.cerebras.ai), so the traffic is encrypted and integrity protected in
+    transit.
+  review_state: proposed
+  proposed_by: claude-sonnet-5.5
+  proposed_at: '2026-12-07'
+- id: scanner-fixtures-openrouter-T
+  subject_key: flow:asset:application->third_party:openrouter
+  element_kind: data_flow
+  element: outbound call from the app to OpenRouter
+  category: T
+  expected_status: mitigated
+  control: TLS (https endpoint)
+  evidence:
+  - file_path: raw-http-integrations/python/llm_router.py
+    line: 13
+    note: https URL literal
+  - file_path: raw-http-integrations/python/llm_router.py
+    line: 21
+    note: chat.completions.create on the selected client
+  rationale: The URL the call uses has a literal https scheme in code (openrouter.ai), so the traffic is encrypted and integrity protected in
+    transit.
+  review_state: proposed
+  proposed_by: claude-sonnet-5.5
+  proposed_at: '2026-12-07'
+- id: scanner-fixtures-openrouter-I
+  subject_key: flow:asset:application->third_party:openrouter
+  element_kind: data_flow
+  element: outbound call from the app to OpenRouter
+  category: I
+  expected_status: mitigated
+  control: TLS (https endpoint)
+  evidence:
+  - file_path: raw-http-integrations/python/llm_router.py
+    line: 13
+    note: https URL literal
+  - file_path: raw-http-integrations/python/llm_router.py
+    line: 21
+    note: chat.completions.create on the selected client
+  rationale: The URL the call uses has a literal https scheme in code (openrouter.ai), so the traffic is encrypted and integrity protected in
+    transit.
+  review_state: proposed
+  proposed_by: claude-sonnet-5.5
+  proposed_at: '2026-12-07'
+- id: scanner-fixtures-shopify-T
+  subject_key: flow:asset:application->third_party:shopify
+  element_kind: data_flow
+  element: outbound call from the app to Shopify Storefront MCP
+  category: T
+  expected_status: mitigated
+  control: TLS (https endpoint)
+  evidence:
+  - file_path: raw-http-integrations/python/storefront_mcp.py
+    line: 12
+    note: https URL literal
+  - file_path: raw-http-integrations/python/storefront_mcp.py
+    line: 16
+    note: streamablehttp_client(storefront_mcp_url(...))
+  rationale: The URL the call uses has a literal https scheme in code (https://{shop}/api/mcp, shop is only the host), so the traffic is encrypted
+    and integrity protected in transit.
+  review_state: proposed
+  proposed_by: claude-sonnet-5.5
+  proposed_at: '2026-12-07'
+- id: scanner-fixtures-shopify-I
+  subject_key: flow:asset:application->third_party:shopify
+  element_kind: data_flow
+  element: outbound call from the app to Shopify Storefront MCP
+  category: I
+  expected_status: mitigated
+  control: TLS (https endpoint)
+  evidence:
+  - file_path: raw-http-integrations/python/storefront_mcp.py
+    line: 12
+    note: https URL literal
+  - file_path: raw-http-integrations/python/storefront_mcp.py
+    line: 16
+    note: streamablehttp_client(storefront_mcp_url(...))
+  rationale: The URL the call uses has a literal https scheme in code (https://{shop}/api/mcp, shop is only the host), so the traffic is encrypted
+    and integrity protected in transit.
+  review_state: proposed
+  proposed_by: claude-sonnet-5.5
+  proposed_at: '2026-12-07'
+- id: scanner-fixtures-make-D
+  subject_key: flow:asset:application->third_party:make
+  element_kind: data_flow
+  element: outbound webhook call from the app to Make
+  category: D
+  expected_status: mitigated
+  control: explicit request timeout
+  evidence:
+  - file_path: raw-http-integrations/python/lead_webhook.py
+    line: 26
+    note: timeout=10
+  - file_path: raw-http-integrations/python/lead_webhook.py
+    line: 22
+    note: requests.post to LEAD_HOOK_URL
+  rationale: requests.post to the lead webhook sets timeout=10. The URL can come from an env var, so no TLS label is given.
+  review_state: proposed
+  proposed_by: claude-sonnet-5.5
+  proposed_at: '2026-12-07'

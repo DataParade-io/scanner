@@ -5,6 +5,7 @@ import {
   scan,
 } from "../../../../src/core/pipeline/orchestrator";
 import { buildOrchestratorEvalLedgers } from "../../../../src/eval-layers/fixture-scan-ledger";
+import { dfd3KindOfComponent } from "../../../../src/dfd3/dfd3";
 import type { DetectedComponent } from "../../../../src/core/types/component";
 import {
   adaptDetectedComponent,
@@ -24,6 +25,12 @@ export function componentIdentity(component: DetectedComponent): string {
   return componentScannerIdentityKey(component);
 }
 
+/** The DFD3 kind of a component finding, when the component has one (DATAP-1001). */
+export function dfd3KindOfComponentFinding(component: DetectedComponent): Pick<LayerFinding, "dfd3Kind"> {
+  const kind = dfd3KindOfComponent(component);
+  return kind === undefined ? {} : { dfd3Kind: kind };
+}
+
 function toLayerFinding(component: DetectedComponent): LayerFinding {
   const labels: string[] = [component.type];
   if (component.subType) {
@@ -33,6 +40,7 @@ function toLayerFinding(component: DetectedComponent): LayerFinding {
   return {
     key: componentIdentity(component),
     labels,
+    ...dfd3KindOfComponentFinding(component),
     sourceFilePaths: component.sourceLocations.map((location) => location.filePath),
     sourceLines: component.sourceLocations.map((location) => ({
       file_path: location.filePath,

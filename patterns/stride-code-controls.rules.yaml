@@ -1,0 +1,319 @@
+# Code controls on processes and data stores (DATAP-977).
+#
+# Signals in source code that set a STRIDE status on a process (an API, an application,
+# an authentication service) or a data store. patterns/stride.rules.yaml maps each control
+# id to a threat status. "weakens" means the line is a flaw (SQL built from request input).
+# "mitigates" means the line is a control (rate-limit middleware, a one-time-password check).
+#
+# These are line patterns, not data-flow analysis. A rule is listed here only when the
+# line is clear on its own. No match gives no evidence. It never means the code is safe.
+#
+# Each match is attached to the components named in `attach`, by component subType. Code is
+# not tied to a single component, so a match counts for every component of those subTypes.
+# A data store takes a match only when the scan has exactly one database data store
+# ("single_database"), because a match cannot name the store it reaches.
+#
+# Every rule has a `role`. A `control` rule is a control. The other roles are parts that the controls
+# share (comment lines, paths that are not running code, request input, safe values, authorization
+# words). src/threats/component-controls.ts reads the roles; it holds the parsing that rules cannot
+# express: assignments, destructuring, variable names and statements that span lines.
+schema: rules/v1
+pack: stride-code-controls
+kind: stride_code_control
+version: 1
+description: >-
+  Source code lines that show a flaw (SQL built from request input, code execution) or a control
+  (rate limit, one-time-password check) on a process or data store, and the shared parts those
+  controls read: comments, skipped paths, request input, safe values and authorization words.
+
+settings:
+  # Files by extension. A control lists the languages it reads.
+  languages:
+    js: [.js, .jsx, .ts, .tsx, .mjs, .cjs]
+    py: [.py]
+    rb: [.rb]
+    config: [.yml, .yaml, .json]
+  # A variable that holds request input counts for this many lines after it is set.
+  taint_window_lines: 40
+
+fragments:
+  # Request input, by language.
+  request_js: 'req(?:uest)?\.(?:body|query|params|headers|cookies)\b|ctx\.(?:request\.body|query|params)\b'
+  request_py: 'request\.(?:args|form|json|values|GET|POST|data|query_params|cookies|files)\b'
+
+rules:
+  # ---- Shared parts ----
+
+  # Lines that are comments are not read.
+  - id: stride-code-controls/comment-line
+    languages: [any]
+    match: { any: ['^\s*(?:#|//|\*|/\*)'] }
+    outcome: { role: comment_line }
+    reason: A line that starts with a comment marker is not running code.
+    fixtures:
+      positive:
+        - { code: '  // db.query(`select * from t where a = ${req.body.a}`)', outcome: { role: comment_line } }
+        - { code: '# rate_limit', outcome: { role: comment_line } }
+      negative: [{ code: 'const a = 1 // not a comment line' }]
+
+  # Paths that hold tests, examples and documentation, not running code.
+  - id: stride-code-controls/skip-path
+    languages: [any]
+    match: { any: ['(?:^|/)(?:tests?|specs?|__tests__|e2e|cypress|docs?|examples?|samples?|codefixes|node_modules|vendor)/|\.(?:test|spec)\.'] }
+    outcome: { role: skip_path }
+    reason: Tests, examples, documentation and vendored code do not show how the running system is built.
+    fixtures:
+      positive:
+        - { code: 'src/tests/a.ts', outcome: { role: skip_path } }
+        - { code: 'api/users.spec.ts', outcome: { role: skip_path } }
+      negative: [{ code: 'src/routes/users.ts' }, { code: 'src/contest/a.ts' }]
+
+  # Request input. A rule per language; the controls with `{request_js}` or `{request_py}` and the
+  # taint tracking in component-controls.ts read these.
+  - id: stride-code-controls/request-input-js
+    languages: [js]
+    match: { any: ['{request_js}'] }
+    outcome: { role: request_input }
+    reason: In Express, Koa and similar frameworks the request body, query, parameters, headers and cookies are input that the caller controls.
+    fixtures:
+      positive:
+        - { code: 'const id = req.params.id', outcome: { role: request_input } }
+        - { code: 'const q = ctx.request.body.q', outcome: { role: request_input } }
+      negative: [{ code: 'const id = requestId' }]
+  - id: stride-code-controls/request-input-py
+    languages: [py]
+    match: { any: ['{request_py}'] }
+    outcome: { role: request_input }
+    reason: In Flask, Django and similar frameworks the request arguments, form, JSON, values and cookies are input that the caller controls.
+    fixtures:
+      positive:
+        - { code: "name = request.form['n']", outcome: { role: request_input } }
+        - { code: 'q = request.GET.get("q")', outcome: { role: request_input } }
+      negative: [{ code: 'request_count = 1' }]
+
+  # A value passed through one of these is no longer taken as raw request input.
+  - id: stride-code-controls/sanitizer
+    languages: [any]
+    match:
+      any: ['\b(?:parseInt|parseFloat|Number|Boolean|int|float|uuid|escape|sanitize\w*|quote|parameterize)\s*\(']
+      scope: span
+    outcome: { role: sanitizer }
+    reason: A cast to a number, boolean or uuid, or an escape or quote call, turns request input into a value that cannot carry code.
+    fixtures:
+      positive:
+        - { code: 'const id = parseInt(req.params.id)', outcome: { role: sanitizer } }
+        - { code: 'cur.execute(sanitize_sql(request.args["q"]))', outcome: { role: sanitizer } }
+      negative: [{ code: 'const id = req.params.id' }]
+
+  # Words that show an authorization check in the same handler.
+  - id: stride-code-controls/authorization-word
+    languages: [any]
+    match: { any: ['\b(?:authorize|authorise|authorization|can\?|ability|isAdmin|is_admin|requireRole|hasRole|hasPermission|permission|policy|ownerId|owner_id|isOwner|checkOwner|belongsTo)\b'] }
+    outcome: { role: authorization_word }
+    reason: A handler that names an authorization or ownership check probably limits who reaches an object.
+    fixtures:
+      positive:
+        - { code: 'if (!user.hasPermission("read")) return', outcome: { role: authorization_word } }
+        - { code: 'authorize! :read, @post', outcome: { role: authorization_word } }
+      negative: [{ code: 'const post = await Post.findOne({ id })' }]
+
+  # ---- Controls ----
+
+  # SQL text with request input placed inside it by interpolation or concatenation.
+  # A query with placeholders and a parameter list does not match.
+  - id: stride-code-controls/sql-string-built
+    languages: [js, py]
+    match:
+      any: ['\b(?:select\s+[\w*,\s.`"]+\s+from\s+\S|insert\s+into\s+\S|update\s+[\w."`]+\s+set\s+\S|delete\s+from\s+\S)']
+      flags: i
+    outcome:
+      role: control
+      control: sql_string_built
+      effect: weakens
+      mode: tainted_interpolation
+      attach: { process: [api, application], data_store: single_database }
+    reason: SQL text that carries request input by interpolation or concatenation lets the caller change the query.
+    fixtures:
+      positive:
+        - { code: 'db.query(`SELECT * FROM users WHERE email = ''${req.body.email}''`)', outcome: { control: sql_string_built } }
+        - { code: 'cur.execute("delete from t where n = " + n)', language: py, outcome: { control: sql_string_built } }
+      negative: [{ code: 'const select = document.getElementById("x")' }]
+
+  # A NoSQL $where expression is JavaScript run by the database. Request input inside it
+  # is code injection: it reads other records, rewrites them, or blocks the database.
+  - id: stride-code-controls/nosql-where-injection
+    languages: [js, py]
+    match: { any: ['\$where\b'] }
+    outcome:
+      role: control
+      control: nosql_where_injection
+      effect: weakens
+      mode: tainted_interpolation
+      attach: { process: [api, application], data_store: single_database }
+    reason: A $where expression is JavaScript that the database runs, so request input inside it is code injection.
+    fixtures:
+      positive: [{ code: 'db.find({ $where: `this.a == ${req.query.a}` })', outcome: { control: nosql_where_injection } }]
+      negative: [{ code: 'db.find({ name: "x" })' }]
+
+  # A document query whose whole filter is one raw request value ({ _id: req.body.id }).
+  # An object in that value is read as a query operator ({ "$ne": null }).
+  - id: stride-code-controls/nosql-operator-injection
+    languages: [js]
+    match: { any: ['\{\s*[\w$]+\s*:\s*(?:{request_js})(?:\.[\w$]+)+\s*\}'] }
+    requires:
+      near:
+        any: ['[Cc]ollection\s*\.\s*(?:find|findOne|update|updateOne|updateMany|deleteOne|deleteMany|remove|findOneAndUpdate)\w*\(']
+        lines_before: 2
+        lines_after: 0
+    outcome:
+      role: control
+      control: nosql_operator_injection
+      effect: weakens
+      mode: line
+      attach: { data_store: single_database }
+    reason: A filter that is one raw request value lets the caller send a query operator such as $ne instead of a value.
+    fixtures:
+      positive: [{ code: 'User.collection.findOne({ _id: req.body.id })', outcome: { control: nosql_operator_injection } }]
+      negative:
+        - { code: 'const filter = { _id: req.body.id }' }
+        - { code: 'User.collection.findOne({ _id: req.body })' }
+
+  # Request input run as code or as a shell command.
+  - id: stride-code-controls/code-exec-injection
+    languages: [js, py]
+    match: { any: ['(?<![.\w])eval\(|\bnew\s+Function\(|\bvm\.run\w+\(|\b(?:child_process|cp|childProcess)\.exec(?:Sync)?\(|(?<![.\w])exec(?:Sync)?\(\s*[`''"]|\bos\.(?:system|popen)\(|\bsubprocess\.\w+\([^)]*shell\s*=\s*True'] }
+    outcome:
+      role: control
+      control: code_exec_injection
+      effect: weakens
+      mode: tainted_interpolation
+      direct: true
+      attach: { process: [api, application] }
+    reason: A call that runs code or a shell command, with request input as its argument, lets the caller run commands.
+    fixtures:
+      positive:
+        - { code: 'eval(req.body.code)', outcome: { control: code_exec_injection } }
+        - { code: 'os.system("ls " + name)', language: py, outcome: { control: code_exec_injection } }
+      negative: [{ code: 'cache.eval_count = 1' }, { code: 'regex.exec(text)' }]
+
+  # An object looked up by an id that comes from the request, with the id as the only key of
+  # the filter: no user, tenant or owner key. Not matched when the handler shows an
+  # authorization check (see the authorization-word rule).
+  - id: stride-code-controls/object-lookup-by-request-id
+    languages: [js]
+    match: { any: ['\.(?:findOne|findUnique|findFirst|findOneBy|find|update|updateOne|delete|deleteOne|destroy)\(\s*\{\s*(?:where\s*:\s*\{\s*)?(?:[\w$]+\s*:\s*)?([\w$]+(?:\.[\w$]+)*)\s*\}|\.(?:findByPk|findById|findByIdAndUpdate|findByIdAndDelete)\(\s*([\w$]+(?:\.[\w$]+)*)\s*[,)]'] }
+    outcome:
+      role: control
+      control: object_lookup_by_request_id
+      effect: weakens
+      mode: lookup_by_request_id
+      value: '$1$2'
+      attach: { process: [api, application] }
+    reason: An object fetched by an id from the request, with no owner key, lets any caller read or change any object.
+    fixtures:
+      positive:
+        - { code: 'const order = await Order.findOne({ where: { id: req.params.id } })', outcome: { control: object_lookup_by_request_id, value: req.params.id } }
+        - { code: 'const post = await Post.findByPk(postId)', outcome: { control: object_lookup_by_request_id, value: postId } }
+      negative: [{ code: 'const order = await Order.findOne({ where: { id: id, userId: user.id } })' }]
+
+  # Rate-limit middleware that covers every request, not one path.
+  - id: stride-code-controls/rate-limit
+    languages: [js, py, rb]
+    match: { any: ['\buse\(\s*(?:new\s+)?(?:rateLimit|RateLimit|rateLimiter|limiter|slowDown)\b|ThrottlerModule\.forRoot|\bLimiter\(|\bdefault_limits\b|DEFAULT_THROTTLE_CLASSES|\bthrottle\(\s*[''"](?![^''"]*(?:login|sign_?in|signin|password|auth|otp))'] }
+    # Not counted when an `if` on an environment or config value sits just above: the
+    # middleware is then off by default or in some deployments.
+    requires:
+      not_near:
+        any: ['\bif\b.*\b(?:env|process\.env|config|settings|ENV|os\.environ)\b']
+        lines_before: 3
+        lines_after: 0
+        exclude_self: true
+    outcome:
+      role: control
+      control: rate_limit
+      effect: mitigates
+      mode: line
+      attach: { process: [api, application] }
+    reason: Rate-limit middleware that covers every request slows a caller who sends many requests.
+    fixtures:
+      positive:
+        - { code: 'app.use(rateLimit({ max: 100 }))', outcome: { control: rate_limit } }
+        - { code: "Rack::Attack.throttle('req/ip', limit: 300)", language: rb, outcome: { control: rate_limit } }
+      negative:
+        - { code: "if (process.env.RATE_LIMIT) {\n  app.use(rateLimit())\n}" }
+        - { code: "throttle('logins/ip', limit: 5)", language: rb }
+
+  # A throttle on sign-in, which limits password guessing. Throttles on other auth paths
+  # (confirmation mail, password reset) are not counted.
+  - id: stride-code-controls/login-throttle
+    languages: [js, py, rb]
+    match: { any: ['\bthrottle\(\s*[''"][^''"]*(?:login|sign_?in|signin)[^''"]*[''"]|\buse\(\s*[''"][^''"]*(?:login|signin|sign-in|authenticate)[^''"]*[''"]\s*,\s*(?:new\s+)?(?:rateLimit|RateLimit|\w*[Ll]imiter)\b|\bAXES_FAILURE_LIMIT\b'] }
+    outcome:
+      role: control
+      control: login_throttle
+      effect: mitigates
+      mode: line
+      attach: { process: [auth_service] }
+    reason: A throttle on the sign-in route limits how fast a caller can guess passwords.
+    fixtures:
+      positive:
+        - { code: "throttle('logins/email', limit: 5, period: 20)", language: rb, outcome: { control: login_throttle } }
+        - { code: "app.use('/login', rateLimit({ max: 5 }))", outcome: { control: login_throttle } }
+      negative: [{ code: "throttle('password_resets/ip', limit: 5)", language: rb }]
+
+  # A one-time-password check: the second factor is verified in code.
+  - id: stride-code-controls/mfa-verification
+    languages: [js, py, rb]
+    match:
+      any: ['\bverify_?(?:otp|totp)\b|\bvalidate_?(?:otp|totp)\b|\bcheck_?(?:otp|totp)\b|\b(?:totp|hotp|authenticator)\.(?:verify|check|validate)\w*\(|\bpyotp\.[HT]OTP\(|\bROTP::[HT]OTP\b|\botp_required_for_login\b|\bverify_with_drift\b']
+      flags: i
+    outcome:
+      role: control
+      control: mfa_verification
+      effect: mitigates
+      mode: line
+      attach: { process: [auth_service] }
+    reason: A one-time-password check in code means the sign-in needs a second factor.
+    fixtures:
+      positive:
+        - { code: 'if (!totp.verify({ token })) return res.sendStatus(401)', outcome: { control: mfa_verification } }
+        - { code: 'totp = pyotp.TOTP(secret)', language: py, outcome: { control: mfa_verification } }
+      negative: [{ code: 'const token = req.body.token' }]
+
+  # An account with an administrator name and a literal password in seed data or code.
+  # Passwords read from the environment, placeholders and templates do not match.
+  # The rule finds the account line; the evidence is the password line within 3 lines of it
+  # (stride-code-controls/default-credentials-password).
+  - id: stride-code-controls/default-credentials
+    languages: [config, js, py, rb]
+    match:
+      any: ['\b(?:e-?mail|user_?name|login|user)\s*[:=]\s*[''"]?(?:admin|administrator|root|superuser|superadmin)(?:@[\w.-]+)?[''"]?\s*[,}]?\s*$']
+      flags: i
+    outcome:
+      role: control
+      control: default_credentials
+      effect: weakens
+      mode: line_pair
+      pair_rule: stride-code-controls/default-credentials-password
+      within_lines: 3
+      attach: { process: [api, application] }
+    reason: An administrator account name in seed data or code, next to a literal password, is a default credential.
+    fixtures:
+      positive:
+        - { code: "email: admin@example.org", language: config, outcome: { control: default_credentials } }
+        - { code: "username = 'root'", language: py, outcome: { control: default_credentials } }
+      negative: [{ code: 'email: person@example.org', language: config }]
+  - id: stride-code-controls/default-credentials-password
+    languages: [config, js, py, rb]
+    match:
+      any: ['\bpassword\s*[:=]\s*(?:[''"][^''"\s$#{<*]{3,}[''"]|[^\s''"$#{<*]{3,}\s*$)']
+      flags: i
+    outcome: { role: pair_line, control: default_credentials }
+    reason: A literal password, not an environment read, a placeholder or a template, is the second half of a default credential.
+    fixtures:
+      positive:
+        - { code: 'password: hunter22', language: config, outcome: { control: default_credentials } }
+        - { code: "password = 'changeme'", language: py, outcome: { control: default_credentials } }
+      negative:
+        - { code: 'password: ${ADMIN_PASSWORD}', language: config }
+        - { code: "password = ENV['ADMIN_PASSWORD']", language: rb }

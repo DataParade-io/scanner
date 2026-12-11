@@ -1,599 +1,1258 @@
-# Data-action pattern rules (PRD §4.3.2).
-# Consumed by src/data-actions/rule-loader.ts + derive-from-patterns.ts.
-#
-# Schema:
-# - enabled: kill-switch for the whole catalog (default true)
-# - data_action_rules[]:
-#   - id: unique rule id
-#   - action: canonical DataAction verb
-#   - patterns: regex strings (compiled case-insensitive, per line)
-#   - languages: optional FileLanguage list; omit = all languages
-#   - require_pii_cooccurrence: when true, line must also match a PII signal
-#   - qualifier: optional transform qualifier
-#   - assert_relay_with_corroboration: when true and action=relay, emit asserted
-#     relay with TopologyEvidence.corroboration = rule id (never topology-only)
-#
-# Coverage posture: fixture idioms (TS/Python/PHP/Java/.NET) + language-family
-# minimums for Go, Terraform, C++, Rust. Prefer high-signal idioms; topology
-# still owns subtype store / outbound disclose.
-
-enabled: true
-
-data_action_rules:
+schema: rules/v1
+pack: data-action
+kind: data_action
+version: 1
+description: >-
+  Source patterns that show a privacy data action (collect, store, transform, log, delete,
+  relay and so on) in a line of code, per language. A match gives the component the verb.
+  A rule with require_pii_cooccurrence counts only when the same line also holds a PII
+  signal. A relay rule with assert_relay_with_corroboration is asserted, not only proposed.
+settings:
+  # Kill-switch for the whole pack: false means no data action is derived from patterns.
+  enabled: true
+rules:
   # =========================================================================
   # collect
   # =========================================================================
-  - id: da-collect-geolocation-js
-    action: collect
+  - id: data-action/collect-geolocation-js
     languages: [typescript, javascript]
-    patterns:
-      - "navigator\\.geolocation"
-      - "getCurrentPosition\\s*\\("
+    match:
+      any:
+        - 'navigator\.geolocation'
+        - 'getCurrentPosition\s*\('
+      flags: i
+    outcome: {action: collect}
+    reason: Reading the browser geolocation API collects the user's location.
+    fixtures:
+      positive:
+        - code: 'navigator.geolocation.getCurrentPosition((pos) => setCoords(pos.coords));'
+          outcome: {action: collect}
+      negative:
+        - code: 'const position = await fetchStoredLocation(userId);'
 
-  - id: da-collect-form-express
-    action: collect
+  - id: data-action/collect-form-express
     languages: [typescript, javascript]
-    patterns:
-      - "app\\.post\\s*\\(\\s*[\"'][^\"']*(signup|register|subscribe)"
-      - "req\\.body\\.(email|name|phone|ssn)"
+    match:
+      any:
+        - 'app\.post\s*\(\s*["''][^"'']*(signup|register|subscribe)'
+        - 'req\.body\.(email|name|phone|ssn)'
+      flags: i
+    outcome: {action: collect}
+    reason: An Express signup route or a read of req.body personal fields collects data from the request.
+    fixtures:
+      positive:
+        - code: 'app.post("/signup", async (req, res) => {'
+          outcome: {action: collect}
+        - code: 'const email = req.body.email;'
+          outcome: {action: collect}
+      negative:
+        - code: 'app.get("/health", (req, res) => res.sendStatus(200));'
 
-  - id: da-collect-analytics-js
-    action: collect
+  - id: data-action/collect-analytics-js
     languages: [typescript, javascript]
-    patterns:
-      - "analytics\\.(load|track|identify)\\s*\\("
-      - "\\b(segment|mixpanel|posthog)\\.(init|load|track|identify)\\s*\\("
+    match:
+      any:
+        - 'analytics\.(load|track|identify)\s*\('
+        - '\b(segment|mixpanel|posthog)\.(init|load|track|identify)\s*\('
+      flags: i
+    outcome: {action: collect}
+    reason: Loading or calling a product analytics client collects usage events from the user.
+    fixtures:
+      positive:
+        - code: 'analytics.track("Signed Up", { plan });'
+          outcome: {action: collect}
+      negative:
+        - code: 'const analyticsEnabled = config.analytics;'
 
-  - id: da-collect-python-web
-    action: collect
+  - id: data-action/collect-python-web
     languages: [python]
-    patterns:
-      - "@app\\.(post|put)\\s*\\(\\s*[\"'][^\"']*(signup|register|users)"
-      - "@router\\.(post|put)\\s*\\("
-      - "request\\.(json|form|args|GET|POST)\\b"
-      - "payload\\.get\\(\\s*[\"'](email|name|phone)"
+    match:
+      any:
+        - '@app\.(post|put)\s*\(\s*["''][^"'']*(signup|register|users)'
+        - '@router\.(post|put)\s*\('
+        - 'request\.(json|form|args|GET|POST)\b'
+        - 'payload\.get\(\s*["''](email|name|phone)'
+      flags: i
+    outcome: {action: collect}
+    reason: A Python web handler that accepts a POST or reads the request payload collects request data.
+    fixtures:
+      positive:
+        - code: |-
+            @app.post("/users")
+            def create_user(payload: UserIn):
+                return save(payload)
+          outcome: {action: collect}
+        - code: 'name = payload.get(''name'')'
+          outcome: {action: collect}
+      negative:
+        - code: |-
+            @app.get("/users")
+            def list_users():
+                return load_all()
 
-  - id: da-collect-php-request
-    action: collect
+  - id: data-action/collect-php-request
     languages: [php]
-    patterns:
-      - "\\$_(POST|REQUEST|GET)\\s*\\["
-      - "\\$payload\\s*\\[\\s*['\"](email|name|phone)"
-      - "\\$request->(input|get|post)\\s*\\("
-      - "->validated\\s*\\("
+    match:
+      any:
+        - '\$_(POST|REQUEST|GET)\s*\['
+        - '\$payload\s*\[\s*[''"](email|name|phone)'
+        - '\$request->(input|get|post)\s*\('
+        - '->validated\s*\('
+      flags: i
+    outcome: {action: collect}
+    reason: Reading PHP request superglobals or the request object collects submitted input.
+    fixtures:
+      positive:
+        - code: '$email = $_POST[''email''];'
+          outcome: {action: collect}
+        - code: '$data = $request->input(''profile'');'
+          outcome: {action: collect}
+      negative:
+        - code: '$email = $user->email;'
 
-  - id: da-collect-jvm-web
-    action: collect
+  - id: data-action/collect-jvm-web
     languages: [java, kotlin]
-    patterns:
-      - "@(Post|Put|Request)Mapping\\s*\\([^)]*(signup|register|/users)"
-      - "@RequestBody"
-      - "@RequestParam\\s*\\([^)]*email"
-      - "request\\.getParameter\\s*\\(\\s*[\"'](email|name|phone)"
+    match:
+      any:
+        - '@(Post|Put|Request)Mapping\s*\([^)]*(signup|register|/users)'
+        - '@RequestBody'
+        - '@RequestParam\s*\([^)]*email'
+        - 'request\.getParameter\s*\(\s*["''](email|name|phone)'
+      flags: i
+    outcome: {action: collect}
+    reason: A Spring request body or request parameter binding collects data sent by the client.
+    fixtures:
+      positive:
+        - code: 'public User register(@RequestBody SignupForm form) {'
+          outcome: {action: collect}
+      negative:
+        - code: 'public List<User> list() { return users.findAll(); }'
 
-  - id: da-collect-csharp-web
-    action: collect
+  - id: data-action/collect-csharp-web
     languages: [csharp]
-    patterns:
-      - "\\[Http(Post|Put)\\]"
-      - "FromBody|FromForm|FromQuery"
-      - "Request\\.(Form|Query)\\["
-      - "dto\\.(Email|Name|Phone)"
+    match:
+      any:
+        - '\[Http(Post|Put)\]'
+        - 'FromBody|FromForm|FromQuery'
+        - 'Request\.(Form|Query)\['
+        - 'dto\.(Email|Name|Phone)'
+      flags: i
+    outcome: {action: collect}
+    reason: An ASP.NET POST or PUT action, or a bound request body, collects submitted data.
+    fixtures:
+      positive:
+        - code: '[HttpPost]'
+          outcome: {action: collect}
+        - code: 'public IActionResult Create([FromBody] SignupDto dto)'
+          outcome: {action: collect}
+      negative:
+        - code: '[HttpGet]'
 
-  - id: da-collect-go-web
-    action: collect
+  - id: data-action/collect-go-web
     languages: [go]
-    patterns:
-      - "r\\.(ParseForm|FormValue|PostFormValue)\\s*\\("
-      - "c\\.(Bind|ShouldBind|Query|PostForm)\\s*\\("
-      - "json\\.NewDecoder\\([^)]*\\)\\.Decode"
+    match:
+      any:
+        - 'r\.(ParseForm|FormValue|PostFormValue)\s*\('
+        - 'c\.(Bind|ShouldBind|Query|PostForm)\s*\('
+        - 'json\.NewDecoder\([^)]*\)\.Decode'
+      flags: i
+    outcome: {action: collect}
+    reason: Parsing a form or binding a request body in a Go handler collects submitted data.
+    fixtures:
+      positive:
+        - code: 'name := r.FormValue("name")'
+          outcome: {action: collect}
+      negative:
+        - code: 'id := mux.Vars(r)["id"]'
 
-  - id: da-collect-rust-web
-    action: collect
+  - id: data-action/collect-rust-web
     languages: [rust]
-    patterns:
-      - "extract::(Json|Form|Query)\\s*<"
-      - "#\\[post\\(|#\\[put\\("
+    match:
+      any:
+        - 'extract::(Json|Form|Query)\s*<'
+        - '#\[post\(|#\[put\('
+      flags: i
+    outcome: {action: collect}
+    reason: A Rust web handler that extracts a JSON, form or query body collects request data.
+    fixtures:
+      positive:
+        - code: 'async fn create(Json(body): extract::Json<NewUser>) -> StatusCode {'
+          outcome: {action: collect}
+      negative:
+        - code: 'async fn health() -> &''static str { "ok" }'
 
-  - id: da-collect-cpp-cgi
-    action: collect
+  - id: data-action/collect-cpp-cgi
     languages: [cpp]
-    patterns:
-      - "cgi\\.get\\s*\\(|getenv\\s*\\(\\s*\"QUERY_STRING\""
+    match:
+      any:
+        - 'cgi\.get\s*\(|getenv\s*\(\s*"QUERY_STRING"'
+      flags: i
+    outcome: {action: collect}
+    reason: Reading the CGI query string in C++ collects request input.
+    fixtures:
+      positive:
+        - code: 'const char* query = getenv("QUERY_STRING");'
+          outcome: {action: collect}
+      negative:
+        - code: 'const char* home = getenv("HOME");'
 
-  - id: da-collect-ruby-rails-strong-params
-    action: collect
+  - id: data-action/collect-ruby-rails-strong-params
     languages: [ruby]
-    patterns:
-      - "params\\.require\\s*\\([^)]*\\)\\.permit\\s*\\("
-      - "params\\.expect\\s*\\("
+    match:
+      any:
+        - 'params\.require\s*\([^)]*\)\.permit\s*\('
+        - 'params\.expect\s*\('
+      flags: i
+    outcome: {action: collect}
+    reason: Rails strong parameters permit and read submitted attributes, so the action collects request data.
+    fixtures:
+      positive:
+        - code: 'user_params = params.require(:user).permit(:email, :name)'
+          outcome: {action: collect}
+      negative:
+        - code: 'user = User.find(params[:id])'
+
 
   # =========================================================================
-  # store (pattern-backed; complements subtype topology)
+  # store
   # =========================================================================
-  - id: da-store-sql-dml
-    action: store
-    patterns:
-      - "\\bINSERT\\s+INTO\\b"
-      - "\\bUPSERT\\b"
-      - "\\bMERGE\\s+INTO\\b"
-      - "\\bREPLACE\\s+INTO\\b"
+  - id: data-action/store-sql-dml
+    languages: [any]
+    match:
+      any:
+        - '\bINSERT\s+INTO\b'
+        - '\bUPSERT\b'
+        - '\bMERGE\s+INTO\b'
+        - '\bREPLACE\s+INTO\b'
+      flags: i
+    outcome: {action: store}
+    reason: A SQL INSERT, UPSERT, MERGE or REPLACE statement writes rows, so the code stores data.
+    fixtures:
+      positive:
+        - code: 'INSERT INTO users (email, name) VALUES ($1, $2)'
+          outcome: {action: store}
+      negative:
+        - code: 'SELECT email FROM users WHERE id = $1'
 
-  - id: da-store-orm-js
-    action: store
+  - id: data-action/store-orm-js
     languages: [typescript, javascript]
-    patterns:
-      - "\\.save\\s*\\("
-      - "\\.insert\\s*\\("
-      - "\\.create\\s*\\(\\s*\\{"
-      - "putObject\\s*\\("
-      - "\\.put\\s*\\(\\s*\\{"
+    match:
+      any:
+        - '\.save\s*\('
+        - '\.insert\s*\('
+        - '\.create\s*\(\s*\{'
+        - 'putObject\s*\('
+        - '\.put\s*\(\s*\{'
+      flags: i
+    outcome: {action: store}
+    reason: An ORM save, insert or create call, or an object store put, persists data in JavaScript code.
+    fixtures:
+      positive:
+        - code: 'await user.save();'
+          outcome: {action: store}
+        - code: 'await s3.putObject({ Bucket: bucket, Key: key, Body: body });'
+          outcome: {action: store}
+      negative:
+        - code: 'const user = await User.findById(id);'
 
-  - id: da-store-python-persist
-    action: store
+  - id: data-action/store-python-persist
     languages: [python]
-    patterns:
-      - "\\.execute\\s*\\(\\s*[f\"'].*INSERT"
-      - "session\\.add\\s*\\(|\\.commit\\s*\\("
-      - "Model\\.objects\\.(create|update_or_create|bulk_create)\\s*\\("
-      - "collection\\.(insert_one|insert_many|update_one)\\s*\\("
+    match:
+      any:
+        - '\.execute\s*\(\s*[f"''].*INSERT'
+        - 'session\.add\s*\(|\.commit\s*\('
+        - 'Model\.objects\.(create|update_or_create|bulk_create)\s*\('
+        - 'collection\.(insert_one|insert_many|update_one)\s*\('
+      flags: i
+    outcome: {action: store}
+    reason: A Python session add or commit, ORM create or Mongo insert persists data.
+    fixtures:
+      positive:
+        - code: 'session.add(user)'
+          outcome: {action: store}
+        - code: 'collection.insert_one(document)'
+          outcome: {action: store}
+      negative:
+        - code: 'user = session.get(User, user_id)'
 
-  - id: da-store-php-persist
-    action: store
+  - id: data-action/store-php-persist
     languages: [php]
-    patterns:
-      - "->(execute|exec)\\s*\\("
-      - "->save\\s*\\(|->create\\s*\\("
-      - "DB::(insert|table)\\s*\\("
+    match:
+      any:
+        - '->(execute|exec)\s*\('
+        - '->save\s*\(|->create\s*\('
+        - 'DB::(insert|table)\s*\('
+      flags: i
+    outcome: {action: store}
+    reason: A PHP statement execute, model save or DB insert persists data.
+    fixtures:
+      positive:
+        - code: '$stmt->execute([$email]);'
+          outcome: {action: store}
+        - code: 'DB::table(''users'')->insert($row);'
+          outcome: {action: store}
+      negative:
+        - code: '$name = trim($input);'
 
-  - id: da-store-jvm-persist
-    action: store
+  - id: data-action/store-jvm-persist
     languages: [java, kotlin]
-    patterns:
-      - "\\.persist\\s*\\(|\\.merge\\s*\\("
-      - "repository\\.save\\s*\\("
-      - "jdbcTemplate\\.(update|batchUpdate)\\s*\\("
-      - "PreparedStatement"
+    match:
+      any:
+        - '\.persist\s*\(|\.merge\s*\('
+        - 'repository\.save\s*\('
+        - 'jdbcTemplate\.(update|batchUpdate)\s*\('
+        - 'PreparedStatement'
+      flags: i
+    outcome: {action: store}
+    reason: A JPA persist or merge, repository save or JDBC update persists data on the JVM.
+    fixtures:
+      positive:
+        - code: 'entityManager.persist(user);'
+          outcome: {action: store}
+        - code: 'repository.save(user);'
+          outcome: {action: store}
+      negative:
+        - code: 'User user = repository.findById(id).orElseThrow();'
 
-  - id: da-store-csharp-persist
-    action: store
+  - id: data-action/store-csharp-persist
     languages: [csharp]
-    patterns:
-      - "\\.AddAsync\\s*\\(|\\.SaveChanges(Async)?\\s*\\("
-      - "ExecuteNonQuery(Async)?\\s*\\("
-      - "SqlCommand|NpgsqlCommand"
+    match:
+      any:
+        - '\.AddAsync\s*\(|\.SaveChanges(Async)?\s*\('
+        - 'ExecuteNonQuery(Async)?\s*\('
+        - 'SqlCommand|NpgsqlCommand'
+      flags: i
+    outcome: {action: store}
+    reason: Entity Framework SaveChanges or an ADO.NET command persists data in C#.
+    fixtures:
+      positive:
+        - code: 'await _db.SaveChangesAsync();'
+          outcome: {action: store}
+        - code: 'using var cmd = new SqlCommand(sql, connection);'
+          outcome: {action: store}
+      negative:
+        - code: 'var user = await _db.Users.FindAsync(id);'
 
-  - id: da-store-go-persist
-    action: store
+  - id: data-action/store-go-persist
     languages: [go]
-    patterns:
-      - "db\\.(Exec|NamedExec)\\s*\\("
-      - "\\.Create\\s*\\(|gorm\\.|ent\\."
-      - "bucket\\.Put|s3\\.(PutObject|Upload)"
+    match:
+      any:
+        - 'db\.(Exec|NamedExec)\s*\('
+        - '\.Create\s*\(|gorm\.|ent\.'
+        - 'bucket\.Put|s3\.(PutObject|Upload)'
+      flags: i
+    outcome: {action: store}
+    reason: A database Exec, ORM Create or bucket Put persists data in Go.
+    fixtures:
+      positive:
+        - code: '_, err := db.Exec(query, email)'
+          outcome: {action: store}
+      negative:
+        - code: 'row := db.QueryRow(query, id)'
 
-  - id: da-store-rust-persist
-    action: store
+  - id: data-action/store-rust-persist
     languages: [rust]
-    patterns:
-      - "sqlx::query!|diesel::insert_into|\\.execute\\s*\\("
+    match:
+      any:
+        - 'sqlx::query!|diesel::insert_into|\.execute\s*\('
+      flags: i
+    outcome: {action: store}
+    reason: An sqlx, diesel or execute call writes to a database in Rust.
+    fixtures:
+      positive:
+        - code: 'sqlx::query!("INSERT INTO users (email) VALUES ($1)", email)'
+          outcome: {action: store}
+      negative:
+        - code: 'let total: u32 = items.iter().sum();'
 
-  - id: da-store-ruby-active-record
-    action: store
+  - id: data-action/store-ruby-active-record
     languages: [ruby]
-    patterns:
-      - "\\b[A-Z][A-Za-z0-9_:]*\\.(create|create!|update|update!|upsert|upsert_all)\\s*\\("
-      - "\\b[a-z_][A-Za-z0-9_]*\\.(save|save!|update|update!)\\s*(\\(|$)"
+    match:
+      any:
+        - '\b[A-Z][A-Za-z0-9_:]*\.(create|create!|update|update!|upsert|upsert_all)\s*\('
+        - '\b[a-z_][A-Za-z0-9_]*\.(save|save!|update|update!)\s*(\(|$)'
+      flags: i
+    outcome: {action: store}
+    reason: An Active Record create, update, upsert or save call persists a record.
+    fixtures:
+      positive:
+        - code: 'User.create(email: params[:email])'
+          outcome: {action: store}
+        - code: 'order.save!'
+          outcome: {action: store}
+      negative:
+        - code: 'user = User.find(params[:id])'
 
-  - id: da-store-terraform-storage
-    action: store
+  - id: data-action/store-terraform-storage
     languages: [terraform]
-    patterns:
-      - "resource\\s+\"(aws_db_instance|aws_rds_cluster|aws_s3_bucket|aws_dynamodb_table|google_sql_database_instance|google_storage_bucket|azurerm_storage_account|azurerm_postgresql)"
-      - "resource\\s+\"(aws_elasticache|aws_efs_file_system|aws_fsx)"
+    match:
+      any:
+        - 'resource\s+"(aws_db_instance|aws_rds_cluster|aws_s3_bucket|aws_dynamodb_table|google_sql_database_instance|google_storage_bucket|azurerm_storage_account|azurerm_postgresql)'
+        - 'resource\s+"(aws_elasticache|aws_efs_file_system|aws_fsx)'
+      flags: i
+    outcome: {action: store}
+    reason: A Terraform resource for a database, bucket, file system or storage account provisions storage for data.
+    fixtures:
+      positive:
+        - code: 'resource "aws_s3_bucket" "uploads" {'
+          outcome: {action: store}
+        - code: 'resource "aws_efs_file_system" "shared" {'
+          outcome: {action: store}
+      negative:
+        - code: 'resource "aws_iam_role" "lambda" {'
+
 
   # =========================================================================
   # transform
   # =========================================================================
-  - id: da-transform-hash-js
-    action: transform
-    qualifier: pseudonymized
+  - id: data-action/transform-hash-js
     languages: [typescript, javascript]
-    patterns:
-      - "createHash\\s*\\("
-      - "crypto\\.createHash"
-      - "\\.update\\([^)]*\\)\\.digest\\s*\\("
+    match:
+      any:
+        - 'createHash\s*\('
+        - 'crypto\.createHash'
+        - '\.update\([^)]*\)\.digest\s*\('
+      flags: i
+    outcome: {action: transform, qualifier: pseudonymized}
+    reason: Hashing a value with the Node crypto module turns it into a pseudonymous digest.
+    fixtures:
+      positive:
+        - code: 'const digest = crypto.createHash("sha256").update(email).digest("hex");'
+          outcome: {action: transform}
+      negative:
+        - code: 'const id = crypto.randomUUID();'
 
-  - id: da-transform-hash-python
-    action: transform
-    qualifier: pseudonymized
+  - id: data-action/transform-hash-python
     languages: [python]
-    patterns:
-      - "hashlib\\.(sha256|sha512|md5|blake2)"
-      - "\\.hexdigest\\s*\\("
+    match:
+      any:
+        - 'hashlib\.(sha256|sha512|md5|blake2)'
+        - '\.hexdigest\s*\('
+      flags: i
+    outcome: {action: transform, qualifier: pseudonymized}
+    reason: Hashing a value with hashlib turns it into a pseudonymous digest.
+    fixtures:
+      positive:
+        - code: 'digest = hashlib.sha256(email.encode()).hexdigest()'
+          outcome: {action: transform}
+      negative:
+        - code: 'token = secrets.token_hex(16)'
 
-  - id: da-transform-hash-php
-    action: transform
-    qualifier: pseudonymized
+  - id: data-action/transform-hash-php
     languages: [php]
-    patterns:
-      - "\\bhash\\s*\\(\\s*['\"]sha"
-      - "password_hash\\s*\\(|hash_hmac\\s*\\("
+    match:
+      any:
+        - '\bhash\s*\(\s*[''"]sha'
+        - 'password_hash\s*\(|hash_hmac\s*\('
+      flags: i
+    outcome: {action: transform, qualifier: pseudonymized}
+    reason: Hashing a value with a PHP hash function turns it into a pseudonymous digest.
+    fixtures:
+      positive:
+        - code: '$hash = password_hash($password, PASSWORD_BCRYPT);'
+          outcome: {action: transform}
+      negative:
+        - code: '$name = trim($input);'
 
-  - id: da-transform-hash-jvm
-    action: transform
-    qualifier: pseudonymized
+  - id: data-action/transform-hash-jvm
     languages: [java, kotlin]
-    patterns:
-      - "MessageDigest\\.getInstance"
-      - "DigestUtils\\.(sha|md5)"
+    match:
+      any:
+        - 'MessageDigest\.getInstance'
+        - 'DigestUtils\.(sha|md5)'
+      flags: i
+    outcome: {action: transform, qualifier: pseudonymized}
+    reason: Hashing a value with a JVM message digest turns it into a pseudonymous digest.
+    fixtures:
+      positive:
+        - code: 'MessageDigest md = MessageDigest.getInstance("SHA-256");'
+          outcome: {action: transform}
+      negative:
+        - code: 'String id = UUID.randomUUID().toString();'
 
-  - id: da-transform-hash-csharp
-    action: transform
-    qualifier: pseudonymized
+  - id: data-action/transform-hash-csharp
     languages: [csharp]
-    patterns:
-      - "SHA256\\.(Create|HashData)|MD5\\.Create"
-      - "IncrementalHash\\.CreateHash"
+    match:
+      any:
+        - 'SHA256\.(Create|HashData)|MD5\.Create'
+        - 'IncrementalHash\.CreateHash'
+      flags: i
+    outcome: {action: transform, qualifier: pseudonymized}
+    reason: Hashing a value with a .NET hash algorithm turns it into a pseudonymous digest.
+    fixtures:
+      positive:
+        - code: 'var bytes = SHA256.HashData(Encoding.UTF8.GetBytes(email));'
+          outcome: {action: transform}
+      negative:
+        - code: 'var id = Guid.NewGuid();'
 
-  - id: da-transform-hash-go
-    action: transform
-    qualifier: pseudonymized
+  - id: data-action/transform-hash-go
     languages: [go]
-    patterns:
-      - "sha256\\.(Sum256|New)|md5\\.Sum|hmac\\.New"
+    match:
+      any:
+        - 'sha256\.(Sum256|New)|md5\.Sum|hmac\.New'
+      flags: i
+    outcome: {action: transform, qualifier: pseudonymized}
+    reason: Hashing a value with a Go hash package turns it into a pseudonymous digest.
+    fixtures:
+      positive:
+        - code: 'sum := sha256.Sum256([]byte(email))'
+          outcome: {action: transform}
+      negative:
+        - code: 'id := uuid.NewString()'
 
-  - id: da-transform-hash-rust
-    action: transform
-    qualifier: pseudonymized
+  - id: data-action/transform-hash-rust
     languages: [rust]
-    patterns:
-      - "Sha256::|sha2::|blake3::"
+    match:
+      any:
+        - 'Sha256::|sha2::|blake3::'
+      flags: i
+    outcome: {action: transform, qualifier: pseudonymized}
+    reason: Hashing a value with a Rust digest crate turns it into a pseudonymous digest.
+    fixtures:
+      positive:
+        - code: 'let mut hasher = Sha256::new();'
+          outcome: {action: transform}
+      negative:
+        - code: 'let id = Uuid::new_v4();'
 
-  - id: da-transform-hash-cpp
-    action: transform
-    qualifier: pseudonymized
+  - id: data-action/transform-hash-cpp
     languages: [cpp]
-    patterns:
-      - "EVP_sha256|SHA256\\s*\\(|openssl/sha"
+    match:
+      any:
+        - 'EVP_sha256|SHA256\s*\(|openssl/sha'
+      flags: i
+    outcome: {action: transform, qualifier: pseudonymized}
+    reason: Using OpenSSL SHA-256 in C++ hashes a value into a pseudonymous digest.
+    fixtures:
+      positive:
+        - code: '#include <openssl/sha.h>'
+          outcome: {action: transform}
+      negative:
+        - code: '#include <vector>'
 
-  - id: da-transform-anonymize
-    action: transform
-    qualifier: anonymized
-    patterns:
-      - "\\banonymize[A-Za-z_]*\\s*\\("
-      - "\\bpseudonymize[A-Za-z_]*\\s*\\("
-      - "\\bmask[A-Za-z_]*(Email|Pii|PII|Phone)\\s*\\("
+  - id: data-action/transform-anonymize
+    languages: [any]
+    match:
+      any:
+        - '\banonymize[A-Za-z_]*\s*\('
+        - '\bpseudonymize[A-Za-z_]*\s*\('
+        - '\bmask[A-Za-z_]*(Email|Pii|PII|Phone)\s*\('
+      flags: i
+    outcome: {action: transform, qualifier: anonymized}
+    reason: A call to an anonymize, pseudonymize or mask function transforms data so it no longer identifies a person.
+    fixtures:
+      positive:
+        - code: 'const safe = anonymizeUser(record);'
+          outcome: {action: transform}
+      negative:
+        - code: 'const user = loadUser(record.id);'
 
-  - id: da-transform-aggregate
-    action: transform
-    patterns:
-      - "\\baggregate[A-Za-z_]*\\s*\\("
-      - "\\.reduce\\s*\\("
-      - "GROUP\\s+BY"
+  - id: data-action/transform-aggregate
+    languages: [any]
+    match:
+      any:
+        - '\baggregate[A-Za-z_]*\s*\('
+        - '\.reduce\s*\('
+        - 'GROUP\s+BY'
+      flags: i
+    outcome: {action: transform}
+    reason: An aggregate call, a reduce or a SQL GROUP BY combines records into totals.
+    fixtures:
+      positive:
+        - code: 'SELECT region, COUNT(*) FROM orders GROUP BY region'
+          outcome: {action: transform}
+      negative:
+        - code: 'SELECT id FROM orders WHERE id = 7'
+
 
   # =========================================================================
   # generate
   # =========================================================================
-  - id: da-generate-score-infer
-    action: generate
-    patterns:
-      - "\\bscore[A-Za-z_]*\\s*\\("
-      - "\\binfer[A-Za-z_]*\\s*\\("
-      - "\\bderive[A-Za-z_]*\\s*\\("
-      - "\\bpredict[A-Za-z_]*\\s*\\("
+  - id: data-action/generate-score-infer
+    languages: [any]
+    match:
+      any:
+        - '\bscore[A-Za-z_]*\s*\('
+        - '\binfer[A-Za-z_]*\s*\('
+        - '\bderive[A-Za-z_]*\s*\('
+        - '\bpredict[A-Za-z_]*\s*\('
+      flags: i
+    outcome: {action: generate}
+    reason: A call to a score, infer, derive or predict function generates new data about a person.
+    fixtures:
+      positive:
+        - code: 'const risk = scoreApplicant(profile);'
+          outcome: {action: generate}
+      negative:
+        - code: 'const profile = loadProfile(id);'
 
-  - id: da-generate-ml-python
-    action: generate
+  - id: data-action/generate-ml-python
     languages: [python]
-    patterns:
-      - "\\.predict\\s*\\(|model\\.fit\\s*\\("
-      - "openai\\.(ChatCompletion|completions)|anthropic\\."
+    match:
+      any:
+        - '\.predict\s*\(|model\.fit\s*\('
+        - 'openai\.(ChatCompletion|completions)|anthropic\.'
+      flags: i
+    outcome: {action: generate}
+    reason: Calling a model's predict or fit, or an LLM client, generates new data in Python.
+    fixtures:
+      positive:
+        - code: 'prediction = model.predict(features)'
+          outcome: {action: generate}
+      negative:
+        - code: 'features = load_features(user_id)'
+
 
   # =========================================================================
   # use
   # =========================================================================
-  - id: da-use-decision
-    action: use
-    patterns:
-      - "\\bapprove[A-Za-z_]*\\s*\\("
-      - "\\bselectPlan\\s*\\("
-      - "\\bisAdult\\s*\\("
-      - "\\bauthorize[A-Za-z_]*\\s*\\("
-      - "\\bcanAccess[A-Za-z_]*\\s*\\("
+  - id: data-action/use-decision
+    languages: [any]
+    match:
+      any:
+        - '\bapprove[A-Za-z_]*\s*\('
+        - '\bselectPlan\s*\('
+        - '\bisAdult\s*\('
+        - '\bauthorize[A-Za-z_]*\s*\('
+        - '\bcanAccess[A-Za-z_]*\s*\('
+      flags: i
+    outcome: {action: use}
+    reason: A call to an approve, authorize or access-check function uses data to decide an outcome.
+    fixtures:
+      positive:
+        - code: 'if (!canAccessRecord(user, record)) return deny();'
+          outcome: {action: use}
+      negative:
+        - code: 'const record = await loadRecord(id);'
+
 
   # =========================================================================
   # combine
   # =========================================================================
-  - id: da-combine-merge-join
-    action: combine
-    patterns:
-      - "\\bmerge[A-Za-z_]*\\s*\\("
-      - "\\bjoin[A-Za-z_]*\\s*\\("
-      - "\\benrich[A-Za-z_]*\\s*\\("
-      - "\\bLEFT\\s+JOIN\\b|\\bINNER\\s+JOIN\\b"
+  - id: data-action/combine-merge-join
+    languages: [any]
+    match:
+      any:
+        - '\bmerge[A-Za-z_]*\s*\('
+        - '\bjoin[A-Za-z_]*\s*\('
+        - '\benrich[A-Za-z_]*\s*\('
+        - '\bLEFT\s+JOIN\b|\bINNER\s+JOIN\b'
+      flags: i
+    outcome: {action: combine}
+    reason: A merge, join or enrich call, or a SQL JOIN, combines data from several sources.
+    fixtures:
+      positive:
+        - code: 'const profile = mergeProfiles(crm, billing);'
+          outcome: {action: combine}
+        - code: 'SELECT * FROM users u LEFT JOIN orders o ON o.user_id = u.id'
+          outcome: {action: combine}
+      negative:
+        - code: 'const profile = loadProfile(id);'
+
 
   # =========================================================================
   # display
   # =========================================================================
-  - id: da-display-js
-    action: display
+  - id: data-action/display-js
     languages: [typescript, javascript]
-    patterns:
-      - "res\\.(send|json|render)\\s*\\("
-      - "render[A-Za-z_]*\\s*\\([^)]*email"
-      - "showSsn"
+    match:
+      any:
+        - 'res\.(send|json|render)\s*\('
+        - 'render[A-Za-z_]*\s*\([^)]*email'
+        - 'showSsn'
+      flags: i
+    outcome: {action: display}
+    reason: Sending a value in an Express response shows data to the user.
+    fixtures:
+      positive:
+        - code: 'res.json({ name: user.name });'
+          outcome: {action: display}
+      negative:
+        - code: 'const name = user.name.trim();'
 
-  - id: da-display-python
-    action: display
+  - id: data-action/display-python
     languages: [python]
-    patterns:
-      - "return\\s+(JSONResponse|HTMLResponse|PlainTextResponse)\\s*\\("
-      - "templates\\.TemplateResponse\\s*\\("
-      - "render_template\\s*\\("
+    match:
+      any:
+        - 'return\s+(JSONResponse|HTMLResponse|PlainTextResponse)\s*\('
+        - 'templates\.TemplateResponse\s*\('
+        - 'render_template\s*\('
+      flags: i
+    outcome: {action: display}
+    reason: Returning a rendered template or a response object shows data to the user in Python.
+    fixtures:
+      positive:
+        - code: 'return render_template("profile.html", user=user)'
+          outcome: {action: display}
+      negative:
+        - code: 'user = repository.get(user_id)'
 
-  - id: da-display-php
-    action: display
+  - id: data-action/display-php
     languages: [php]
-    patterns:
-      - "echo\\s+.*\\$(email|name|ssn|user)"
-      - "->(json|view)\\s*\\("
-      - "response\\(\\)->json\\s*\\("
+    match:
+      any:
+        - 'echo\s+.*\$(email|name|ssn|user)'
+        - '->(json|view)\s*\('
+        - 'response\(\)->json\s*\('
+      flags: i
+    outcome: {action: display}
+    reason: Echoing user fields or returning a view or JSON response shows data to the user in PHP.
+    fixtures:
+      positive:
+        - code: 'return response()->json($user);'
+          outcome: {action: display}
+      negative:
+        - code: '$user = User::find($id);'
 
-  - id: da-display-jvm
-    action: display
+  - id: data-action/display-jvm
     languages: [java, kotlin]
-    patterns:
-      - "ResponseEntity\\.(ok|status)"
-      - "model\\.addAttribute\\s*\\("
-      - "@ResponseBody"
+    match:
+      any:
+        - 'ResponseEntity\.(ok|status)'
+        - 'model\.addAttribute\s*\('
+        - '@ResponseBody'
+      flags: i
+    outcome: {action: display}
+    reason: Returning a response entity or adding a model attribute shows data to the user on the JVM.
+    fixtures:
+      positive:
+        - code: 'return ResponseEntity.ok(profile);'
+          outcome: {action: display}
+      negative:
+        - code: 'Profile profile = service.load(id);'
 
-  - id: da-display-csharp
-    action: display
+  - id: data-action/display-csharp
     languages: [csharp]
-    patterns:
-      - "return\\s+(Ok|View|Json)\\s*\\("
-      - "ContentResult|JsonResult"
+    match:
+      any:
+        - 'return\s+(Ok|View|Json)\s*\('
+        - 'ContentResult|JsonResult'
+      flags: i
+    outcome: {action: display}
+    reason: Returning Ok, View or Json from an action shows data to the user in C#.
+    fixtures:
+      positive:
+        - code: 'return Ok(profile);'
+          outcome: {action: display}
+      negative:
+        - code: 'var profile = await _service.LoadAsync(id);'
 
-  - id: da-display-go
-    action: display
+  - id: data-action/display-go
     languages: [go]
-    patterns:
-      - "json\\.NewEncoder\\([^)]*\\)\\.Encode"
-      - "c\\.(JSON|HTML|String)\\s*\\("
-      - "template\\.Execute\\s*\\("
+    match:
+      any:
+        - 'json\.NewEncoder\([^)]*\)\.Encode'
+        - 'c\.(JSON|HTML|String)\s*\('
+        - 'template\.Execute\s*\('
+      flags: i
+    outcome: {action: display}
+    reason: Encoding JSON to the response or executing a template shows data to the user in Go.
+    fixtures:
+      positive:
+        - code: 'c.JSON(http.StatusOK, profile)'
+          outcome: {action: display}
+      negative:
+        - code: 'profile, err := store.Load(id)'
 
-  - id: da-display-ruby-rails-json
-    action: display
+  - id: data-action/display-ruby-rails-json
     languages: [ruby]
-    patterns:
-      - "\\brender\\s+(status:\\s*[^,]+,\\s*)?json:\\s*"
-      - "\\brender\\s*\\(\\s*json:\\s*"
+    match:
+      any:
+        - '\brender\s+(status:\s*[^,]+,\s*)?json:\s*'
+        - '\brender\s*\(\s*json:\s*'
+      flags: i
+    outcome: {action: display}
+    reason: 'A Rails render with json: sends a record to the client, so the action displays data.'
+    fixtures:
+      positive:
+        - code: 'render json: @user'
+          outcome: {action: display}
+      negative:
+        - code: 'redirect_to root_path'
+
 
   # =========================================================================
-  # log (gated on PII co-occurrence on the same line)
+  # log
   # =========================================================================
-  - id: da-log-js
-    action: log
-    require_pii_cooccurrence: true
+  - id: data-action/log-js
     languages: [typescript, javascript]
-    patterns:
-      - "\\blogger\\.(info|error|debug|warn|log)\\s*\\("
-      - "\\bconsole\\.(log|info|error|warn|debug)\\s*\\("
-      - "\\bpino\\.(info|error|debug|warn)\\s*\\("
-      - "\\bwinston\\.(info|error|debug|warn|log)\\s*\\("
+    match:
+      any:
+        - '\blogger\.(info|error|debug|warn|log)\s*\('
+        - '\bconsole\.(log|info|error|warn|debug)\s*\('
+        - '\bpino\.(info|error|debug|warn)\s*\('
+        - '\bwinston\.(info|error|debug|warn|log)\s*\('
+      flags: i
+    outcome: {action: log, require_pii_cooccurrence: true}
+    reason: A logger or console call writes to a log; it counts as a log action when personal data is on the same line.
+    fixtures:
+      positive:
+        - code: 'logger.info({ event: "signup", email });'
+          outcome: {action: log}
+        - code: 'console.log("created", user.email);'
+          outcome: {action: log}
+      negative:
+        - code: 'const level = config.logLevel;'
 
-  - id: da-log-python
-    action: log
-    require_pii_cooccurrence: true
+  - id: data-action/log-python
     languages: [python]
-    patterns:
-      - "\\blogger\\.(info|error|debug|warning|exception)\\s*\\("
-      - "\\blogging\\.(info|error|debug|warning|exception)\\s*\\("
-      - "\\blog\\.(info|error|debug|warning|exception)\\s*\\("
+    match:
+      any:
+        - '\blogger\.(info|error|debug|warning|exception)\s*\('
+        - '\blogging\.(info|error|debug|warning|exception)\s*\('
+        - '\blog\.(info|error|debug|warning|exception)\s*\('
+      flags: i
+    outcome: {action: log, require_pii_cooccurrence: true}
+    reason: A logging call writes to a log; it counts as a log action when personal data is on the same line.
+    fixtures:
+      positive:
+        - code: 'logger.info("created user %s", email)'
+          outcome: {action: log}
+      negative:
+        - code: 'level = settings.LOG_LEVEL'
 
-  - id: da-log-php
-    action: log
-    require_pii_cooccurrence: true
+  - id: data-action/log-php
     languages: [php]
-    patterns:
-      - "\\berror_log\\s*\\("
-      - "\\blogger->(info|error|debug|warning|notice)\\s*\\("
-      - "Log::(info|error|debug|warning|notice)\\s*\\("
-      - "->(info|error|debug|warning)\\s*\\([^)]*\\$"
+    match:
+      any:
+        - '\berror_log\s*\('
+        - '\blogger->(info|error|debug|warning|notice)\s*\('
+        - 'Log::(info|error|debug|warning|notice)\s*\('
+        - '->(info|error|debug|warning)\s*\([^)]*\$'
+      flags: i
+    outcome: {action: log, require_pii_cooccurrence: true}
+    reason: A PHP log call writes to a log; it counts as a log action when personal data is on the same line.
+    fixtures:
+      positive:
+        - code: 'error_log("login failed for " . $email);'
+          outcome: {action: log}
+      negative:
+        - code: '$level = config(''app.log_level'');'
 
-  - id: da-log-jvm
-    action: log
-    require_pii_cooccurrence: true
+  - id: data-action/log-jvm
     languages: [java, kotlin]
-    patterns:
-      - "\\blog\\.(info|error|debug|warn|trace)\\s*\\("
-      - "LoggerFactory\\.getLogger|slf4j"
-      - "log\\.(info|error|debug|warn)f?\\s*\\("
+    match:
+      any:
+        - '\blog\.(info|error|debug|warn|trace)\s*\('
+        - 'LoggerFactory\.getLogger|slf4j'
+        - 'log\.(info|error|debug|warn)f?\s*\('
+      flags: i
+    outcome: {action: log, require_pii_cooccurrence: true}
+    reason: A JVM logger call writes to a log; it counts as a log action when personal data is on the same line.
+    fixtures:
+      positive:
+        - code: 'log.info("created user {}", email);'
+          outcome: {action: log}
+      negative:
+        - code: 'String level = config.getLevel();'
 
-  - id: da-log-csharp
-    action: log
-    require_pii_cooccurrence: true
+  - id: data-action/log-csharp
     languages: [csharp]
-    patterns:
-      - "_?logger\\.(LogInformation|LogError|LogWarning|LogDebug|LogTrace)\\s*\\("
-      - "Log\\.(Information|Error|Warning|Debug)\\s*\\("
-      - "ILogger<|Serilog"
+    match:
+      any:
+        - '_?logger\.(LogInformation|LogError|LogWarning|LogDebug|LogTrace)\s*\('
+        - 'Log\.(Information|Error|Warning|Debug)\s*\('
+        - 'ILogger<|Serilog'
+      flags: i
+    outcome: {action: log, require_pii_cooccurrence: true}
+    reason: An ILogger or Serilog call writes to a log; it counts as a log action when personal data is on the same line.
+    fixtures:
+      positive:
+        - code: '_logger.LogInformation("Created user {Email}", email);'
+          outcome: {action: log}
+      negative:
+        - code: 'var level = _config.LogLevel;'
 
-  - id: da-log-go
-    action: log
-    require_pii_cooccurrence: true
+  - id: data-action/log-go
     languages: [go]
-    patterns:
-      - "log\\.(Printf|Println|Fatalf|Print)\\s*\\("
-      - "logrus\\.(Info|Error|Debug|Warn|WithFields)"
-      - "zap\\.(L|S)\\(\\)\\.(Info|Error|Debug|Warn)"
-      - "slog\\.(Info|Error|Debug|Warn)\\s*\\("
+    match:
+      any:
+        - 'log\.(Printf|Println|Fatalf|Print)\s*\('
+        - 'logrus\.(Info|Error|Debug|Warn|WithFields)'
+        - 'zap\.(L|S)\(\)\.(Info|Error|Debug|Warn)'
+        - 'slog\.(Info|Error|Debug|Warn)\s*\('
+      flags: i
+    outcome: {action: log, require_pii_cooccurrence: true}
+    reason: A Go logging call writes to a log; it counts as a log action when personal data is on the same line.
+    fixtures:
+      positive:
+        - code: 'log.Printf("created user %s", email)'
+          outcome: {action: log}
+      negative:
+        - code: 'level := cfg.LogLevel'
 
-  - id: da-log-rust
-    action: log
-    require_pii_cooccurrence: true
+  - id: data-action/log-rust
     languages: [rust]
-    patterns:
-      - "\\b(info|error|debug|warn|trace)!\\s*\\("
-      - "tracing::(info|error|debug|warn)"
+    match:
+      any:
+        - '\b(info|error|debug|warn|trace)!\s*\('
+        - 'tracing::(info|error|debug|warn)'
+      flags: i
+    outcome: {action: log, require_pii_cooccurrence: true}
+    reason: A tracing or log macro writes to a log; it counts as a log action when personal data is on the same line.
+    fixtures:
+      positive:
+        - code: 'info!("created user {}", email);'
+          outcome: {action: log}
+      negative:
+        - code: 'let level = cfg.log_level;'
 
-  - id: da-log-cpp
-    action: log
-    require_pii_cooccurrence: true
+  - id: data-action/log-cpp
     languages: [cpp]
-    patterns:
-      - "SPDLOG_(INFO|ERROR|DEBUG|WARN)|spdlog::"
-      - "std::(cout|cerr)\\s*<<"
-      - "syslog\\s*\\("
+    match:
+      any:
+        - 'SPDLOG_(INFO|ERROR|DEBUG|WARN)|spdlog::'
+        - 'std::(cout|cerr)\s*<<'
+        - 'syslog\s*\('
+      flags: i
+    outcome: {action: log, require_pii_cooccurrence: true}
+    reason: A C++ log or stream output writes to a log; it counts as a log action when personal data is on the same line.
+    fixtures:
+      positive:
+        - code: 'std::cout << "created " << email << std::endl;'
+          outcome: {action: log}
+      negative:
+        - code: 'int level = cfg.level;'
 
-  - id: da-log-terraform
-    action: log
-    require_pii_cooccurrence: true
+  - id: data-action/log-terraform
     languages: [terraform]
-    patterns:
-      - "resource\\s+\"(aws_cloudwatch_log_group|aws_cloudwatch_log_stream|google_logging)"
+    match:
+      any:
+        - 'resource\s+"(aws_cloudwatch_log_group|aws_cloudwatch_log_stream|google_logging)'
+      flags: i
+    outcome: {action: log, require_pii_cooccurrence: true}
+    reason: A Terraform log group or log sink provisions a place where logs are kept.
+    fixtures:
+      positive:
+        - code: 'resource "aws_cloudwatch_log_group" "app" {'
+          outcome: {action: log}
+      negative:
+        - code: 'resource "aws_s3_bucket" "assets" {'
 
-  - id: da-log-ruby-rails
-    action: log
-    require_pii_cooccurrence: true
+  - id: data-action/log-ruby-rails
     languages: [ruby]
-    patterns:
-      - "\\b(Rails\\.)?logger\\.(debug|info|warn|error|fatal)\\s*\\("
+    match:
+      any:
+        - '\b(Rails\.)?logger\.(debug|info|warn|error|fatal)\s*\('
+      flags: i
+    outcome: {action: log, require_pii_cooccurrence: true}
+    reason: A Rails logger call writes to a log; it counts as a log action when personal data is on the same line.
+    fixtures:
+      positive:
+        - code: 'Rails.logger.info("signup #{user.email}")'
+          outcome: {action: log}
+      negative:
+        - code: 'level = Rails.configuration.log_level'
+
 
   # =========================================================================
   # delete
   # =========================================================================
-  - id: da-delete-sql
-    action: delete
-    patterns:
-      - "\\bDELETE\\s+FROM\\b"
-      - "\\bTRUNCATE\\s+TABLE\\b"
+  - id: data-action/delete-sql
+    languages: [any]
+    match:
+      any:
+        - '\bDELETE\s+FROM\b'
+        - '\bTRUNCATE\s+TABLE\b'
+      flags: i
+    outcome: {action: delete}
+    reason: A SQL DELETE or TRUNCATE statement removes rows, so the code deletes data.
+    fixtures:
+      positive:
+        - code: 'DELETE FROM sessions WHERE user_id = $1'
+          outcome: {action: delete}
+      negative:
+        - code: 'SELECT * FROM sessions WHERE user_id = $1'
 
-  - id: da-delete-js
-    action: delete
+  - id: data-action/delete-js
     languages: [typescript, javascript]
-    patterns:
-      - "app\\.delete\\s*\\("
-      - "method:\\s*[\"']DELETE[\"']"
-      - "\\.(erase|purge|destroy|deleteOne|findByIdAndDelete)\\s*\\("
-      - "RETENTION_TTL|ttl[_-]?days|expires[_-]?after"
+    match:
+      any:
+        - 'app\.delete\s*\('
+        - 'method:\s*["'']DELETE["'']'
+        - '\.(erase|purge|destroy|deleteOne|findByIdAndDelete)\s*\('
+        - 'RETENTION_TTL|ttl[_-]?days|expires[_-]?after'
+      flags: i
+    outcome: {action: delete}
+    reason: A delete route, a DELETE request, a destroy or purge call, or a retention setting deletes data in JavaScript code.
+    fixtures:
+      positive:
+        - code: 'app.delete("/users/:id", removeUser);'
+          outcome: {action: delete}
+        - code: 'await Session.deleteOne({ userId });'
+          outcome: {action: delete}
+      negative:
+        - code: 'app.get("/users/:id", getUser);'
 
-  - id: da-delete-python
-    action: delete
+  - id: data-action/delete-python
     languages: [python]
-    patterns:
-      - "@app\\.delete\\s*\\(|@router\\.delete\\s*\\("
-      - "\\.delete\\s*\\(|\\.unlink\\s*\\("
-      - "Query\\(.*\\.delete\\(\\)|objects\\.filter.*\\.delete\\s*\\("
+    match:
+      any:
+        - '@app\.delete\s*\(|@router\.delete\s*\('
+        - '\.delete\s*\(|\.unlink\s*\('
+        - 'Query\(.*\.delete\(\)|objects\.filter.*\.delete\s*\('
+      flags: i
+    outcome: {action: delete}
+    reason: A delete route or a delete call on a model or file removes data in Python.
+    fixtures:
+      positive:
+        - code: |-
+            @router.delete("/users/{user_id}")
+            def remove_user(user_id: int):
+                return gone()
+          outcome: {action: delete}
+        - code: 'Session.objects.filter(user=user).delete()'
+          outcome: {action: delete}
+      negative:
+        - code: |-
+            @router.get("/users/{user_id}")
+            def show_user(user_id: int):
+                return load(user_id)
 
-  - id: da-delete-php
-    action: delete
+  - id: data-action/delete-php
     languages: [php]
-    patterns:
-      - "->(delete|destroy|forceDelete)\\s*\\("
-      - "Route::delete\\s*\\("
+    match:
+      any:
+        - '->(delete|destroy|forceDelete)\s*\('
+        - 'Route::delete\s*\('
+      flags: i
+    outcome: {action: delete}
+    reason: A delete, destroy or forceDelete call, or a DELETE route, removes data in PHP.
+    fixtures:
+      positive:
+        - code: '$user->delete();'
+          outcome: {action: delete}
+        - code: 'Route::delete(''/users/{id}'', [UserController::class, ''destroy'']);'
+          outcome: {action: delete}
+      negative:
+        - code: '$user->save();'
 
-  - id: da-delete-jvm
-    action: delete
+  - id: data-action/delete-jvm
     languages: [java, kotlin]
-    patterns:
-      - "@DeleteMapping|@Delete\\b"
-      - "repository\\.delete(ById|All)?\\s*\\("
-      - "HttpDelete|RequestMethod\\.DELETE"
+    match:
+      any:
+        - '@DeleteMapping|@Delete\b'
+        - 'repository\.delete(ById|All)?\s*\('
+        - 'HttpDelete|RequestMethod\.DELETE'
+      flags: i
+    outcome: {action: delete}
+    reason: A DELETE mapping or a repository delete call removes data on the JVM.
+    fixtures:
+      positive:
+        - code: '@DeleteMapping("/users/{id}")'
+          outcome: {action: delete}
+        - code: 'repository.deleteById(id);'
+          outcome: {action: delete}
+      negative:
+        - code: '@GetMapping("/users/{id}")'
 
-  - id: da-delete-csharp
-    action: delete
+  - id: data-action/delete-csharp
     languages: [csharp]
-    patterns:
-      - "\\[HttpDelete\\]"
-      - "\\.Remove\\s*\\(|\\.ExecuteDelete(Async)?\\s*\\("
+    match:
+      any:
+        - '\[HttpDelete\]'
+        - '\.Remove\s*\(|\.ExecuteDelete(Async)?\s*\('
+      flags: i
+    outcome: {action: delete}
+    reason: An HTTP DELETE action or an entity Remove or ExecuteDelete call removes data in C#.
+    fixtures:
+      positive:
+        - code: '[HttpDelete]'
+          outcome: {action: delete}
+        - code: '_db.Users.Remove(user);'
+          outcome: {action: delete}
+      negative:
+        - code: '[HttpGet]'
 
-  - id: da-delete-go
-    action: delete
+  - id: data-action/delete-go
     languages: [go]
-    patterns:
-      - "http\\.MethodDelete|DELETE\\s+\""
-      - "\\.Delete\\s*\\(|db\\.Exec\\([^)]*DELETE"
+    match:
+      any:
+        - 'http\.MethodDelete|DELETE\s+"'
+        - '\.Delete\s*\(|db\.Exec\([^)]*DELETE'
+      flags: i
+    outcome: {action: delete}
+    reason: An HTTP DELETE method or a Delete call on a store removes data in Go.
+    fixtures:
+      positive:
+        - code: 'err := store.Delete(ctx, id)'
+          outcome: {action: delete}
+      negative:
+        - code: 'user, err := store.Get(ctx, id)'
 
-  - id: da-delete-rust
-    action: delete
+  - id: data-action/delete-rust
     languages: [rust]
-    patterns:
-      - "#\\[delete\\(|Method::DELETE|diesel::delete"
+    match:
+      any:
+        - '#\[delete\(|Method::DELETE|diesel::delete'
+      flags: i
+    outcome: {action: delete}
+    reason: A DELETE route attribute or a diesel delete removes data in Rust.
+    fixtures:
+      positive:
+        - code: 'diesel::delete(users.find(id)).execute(conn)?;'
+          outcome: {action: delete}
+      negative:
+        - code: 'users.find(id).first(conn)?;'
 
-  - id: da-delete-ruby-active-record
-    action: delete
+  - id: data-action/delete-ruby-active-record
     languages: [ruby]
-    patterns:
-      - "\\b[A-Z][A-Za-z0-9_:]*\\.(destroy|destroy_by|delete|delete_by|delete_all)\\s*\\("
-      - "\\b[a-z_][A-Za-z0-9_]*\\.(destroy|destroy!|delete)\\s*(\\(|$)"
+    match:
+      any:
+        - '\b[A-Z][A-Za-z0-9_:]*\.(destroy|destroy_by|delete|delete_by|delete_all)\s*\('
+        - '\b[a-z_][A-Za-z0-9_]*\.(destroy|destroy!|delete)\s*(\(|$)'
+      flags: i
+    outcome: {action: delete}
+    reason: An Active Record destroy or delete call removes a record.
+    fixtures:
+      positive:
+        - code: 'User.destroy_by(email: email)'
+          outcome: {action: delete}
+        - code: 'user.destroy'
+          outcome: {action: delete}
+      negative:
+        - code: 'user.reload'
 
-  - id: da-delete-terraform-lifecycle
-    action: delete
+  - id: data-action/delete-terraform-lifecycle
     languages: [terraform]
-    patterns:
-      - "lifecycle\\s*\\{[^}]*prevent_destroy\\s*=\\s*false"
-      - "expiration\\s*\\{|noncurrent_version_expiration"
+    match:
+      any:
+        - 'lifecycle\s*\{[^}]*prevent_destroy\s*=\s*false'
+        - 'expiration\s*\{|noncurrent_version_expiration'
+      flags: i
+    outcome: {action: delete}
+    reason: A bucket expiration rule or a lifecycle block that allows destroy deletes stored data on a schedule.
+    fixtures:
+      positive:
+        - code: 'expiration {'
+          outcome: {action: delete}
+        - code: 'noncurrent_version_expiration {'
+          outcome: {action: delete}
+      negative:
+        - code: |-
+            lifecycle {
+              prevent_destroy = true
+            }
+
 
   # =========================================================================
-  # relay corroboration (asserted only with rule id as corroboration)
+  # relay
   # =========================================================================
-  - id: da-relay-js-proxy
-    action: relay
-    assert_relay_with_corroboration: true
+  - id: data-action/relay-js-proxy
     languages: [typescript, javascript]
-    patterns:
-      - "createProxyMiddleware\\s*\\("
-      - "http-proxy|httpProxy|http-proxy-middleware"
-      - "passthroughGateway\\s*\\("
-      - "\\bforwardWebhook\\s*\\("
+    match:
+      any:
+        - 'createProxyMiddleware\s*\('
+        - 'http-proxy|httpProxy|http-proxy-middleware'
+        - 'passthroughGateway\s*\('
+        - '\bforwardWebhook\s*\('
+      flags: i
+    outcome: {action: relay, assert_relay_with_corroboration: true}
+    reason: A proxy middleware or passthrough gateway forwards requests without using their data, so the code relays data.
+    fixtures:
+      positive:
+        - code: 'app.use("/api", createProxyMiddleware({ target: upstream }));'
+          outcome: {action: relay}
+      negative:
+        - code: 'app.use(express.json());'
 
-  - id: da-relay-python-proxy
-    action: relay
-    assert_relay_with_corroboration: true
+  - id: data-action/relay-python-proxy
     languages: [python]
-    patterns:
-      - "\\bProxyMiddleware\\b|StreamingHttpResponse"
-      - "httpx\\.(stream|AsyncClient).*proxy|aiohttp\\.ClientSession"
+    match:
+      any:
+        - '\bProxyMiddleware\b|StreamingHttpResponse'
+        - 'httpx\.(stream|AsyncClient).*proxy|aiohttp\.ClientSession'
+      flags: i
+    outcome: {action: relay, assert_relay_with_corroboration: true}
+    reason: A proxy middleware or streaming proxy forwards requests without using their data in Python.
+    fixtures:
+      positive:
+        - code: 'app.add_middleware(ProxyMiddleware, upstream=UPSTREAM)'
+          outcome: {action: relay}
+      negative:
+        - code: 'app.add_middleware(CORSMiddleware, allow_origins=["*"])'
 
-  - id: da-relay-jvm-gateway
-    action: relay
-    assert_relay_with_corroboration: true
+  - id: data-action/relay-jvm-gateway
     languages: [java, kotlin]
-    patterns:
-      - "Zuul|SpringCloudGateway|GatewayFilter|RouteLocator"
-      - "HttpProxy|ProxyServlet"
+    match:
+      any:
+        - 'Zuul|SpringCloudGateway|GatewayFilter|RouteLocator'
+        - 'HttpProxy|ProxyServlet'
+      flags: i
+    outcome: {action: relay, assert_relay_with_corroboration: true}
+    reason: A Zuul or Spring Cloud Gateway route forwards requests without using their data.
+    fixtures:
+      positive:
+        - code: 'public RouteLocator routes(RouteLocatorBuilder builder) {'
+          outcome: {action: relay}
+      negative:
+        - code: 'public List<Route> routes() {'
 
-  - id: da-relay-csharp-proxy
-    action: relay
-    assert_relay_with_corroboration: true
+  - id: data-action/relay-csharp-proxy
     languages: [csharp]
-    patterns:
-      - "Yarp|ReverseProxy|MapReverseProxy|HttpForwarder"
+    match:
+      any:
+        - 'Yarp|ReverseProxy|MapReverseProxy|HttpForwarder'
+      flags: i
+    outcome: {action: relay, assert_relay_with_corroboration: true}
+    reason: A YARP reverse proxy forwards requests without using their data in C#.
+    fixtures:
+      positive:
+        - code: 'app.MapReverseProxy();'
+          outcome: {action: relay}
+      negative:
+        - code: 'app.MapControllers();'
 
-  - id: da-relay-go-proxy
-    action: relay
-    assert_relay_with_corroboration: true
+  - id: data-action/relay-go-proxy
     languages: [go]
-    patterns:
-      - "httputil\\.NewSingleHostReverseProxy|ReverseProxy\\s*\\{"
-      - "proxy\\.Director|oxy/forward"
+    match:
+      any:
+        - 'httputil\.NewSingleHostReverseProxy|ReverseProxy\s*\{'
+        - 'proxy\.Director|oxy/forward'
+      flags: i
+    outcome: {action: relay, assert_relay_with_corroboration: true}
+    reason: A Go reverse proxy forwards requests without using their data.
+    fixtures:
+      positive:
+        - code: 'proxy := httputil.NewSingleHostReverseProxy(target)'
+          outcome: {action: relay}
+      negative:
+        - code: 'client := &http.Client{Timeout: 5 * time.Second}'
 
-  - id: da-relay-terraform-gateway
-    action: relay
-    assert_relay_with_corroboration: true
+  - id: data-action/relay-terraform-gateway
     languages: [terraform]
-    patterns:
-      - "resource\\s+\"(aws_api_gateway_rest_api|aws_api_gatewayv2_api|aws_lb|aws_alb|google_compute_url_map|azurerm_application_gateway)"
-      - "resource\\s+\"(aws_cloudfront_distribution|cloudflare_)"
+    match:
+      any:
+        - 'resource\s+"(aws_api_gateway_rest_api|aws_api_gatewayv2_api|aws_lb|aws_alb|google_compute_url_map|azurerm_application_gateway)'
+        - 'resource\s+"(aws_cloudfront_distribution|cloudflare_)'
+      flags: i
+    outcome: {action: relay, assert_relay_with_corroboration: true}
+    reason: A Terraform API gateway, load balancer or CDN resource provisions a path that forwards traffic without using it.
+    fixtures:
+      positive:
+        - code: 'resource "aws_api_gateway_rest_api" "main" {'
+          outcome: {action: relay}
+      negative:
+        - code: 'resource "aws_s3_bucket" "assets" {'
+
 
   # =========================================================================
-  # disclose (outbound Ruby clients, gated on same-line PII)
+  # disclose
   # =========================================================================
-  - id: da-disclose-ruby-http-client
-    action: disclose
-    require_pii_cooccurrence: true
+  - id: data-action/disclose-ruby-http-client
     languages: [ruby]
-    patterns:
-      - "\\b(Faraday|HTTParty|RestClient)\\.(post|put|patch)\\s*\\("
-      - "\\bNet::HTTP\\.(post|post_form|put)\\s*\\("
+    match:
+      any:
+        - '\b(Faraday|HTTParty|RestClient)\.(post|put|patch)\s*\('
+        - '\bNet::HTTP\.(post|post_form|put)\s*\('
+      flags: i
+    outcome: {action: disclose, require_pii_cooccurrence: true}
+    reason: A Ruby HTTP client that posts, puts or patches a body sends data to another party; it counts as disclose when personal data is on the same line.
+    fixtures:
+      positive:
+        - code: 'Faraday.post(url, payload.to_json)'
+          outcome: {action: disclose}
+      negative:
+        - code: 'Faraday.get(url)'
+

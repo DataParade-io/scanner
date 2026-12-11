@@ -3,73 +3,244 @@
 # For each evidence location of a flow, the scanner reads the code around the request:
 # the enclosing function up to a few lines after the call, plus any helper function or
 # constant that the call passes as `headers=`, `auth=` or similar. It then applies these
-# patterns. A match records the kind and the line. No match gives "none_seen", which
+# rules. A match records the kind and the line. No match gives "none_seen", which
 # means no evidence was found, not that the flow has no authentication.
 #
 # Flows of the types in `skip_flow_types` are not checked (database credentials are in
 # connection settings, which this rule set does not read yet).
 #
-# The scan stamps hash this file (catalogHash).
+# A rule whose outcome has sdk: true also applies when the flow cites an SDK import:
+# the credentials go to the client built in the same file.
+schema: rules/v1
+pack: flow-authentication
+kind: flow_authentication
 version: 1
+description: >
+  Authentication evidence on data flows: bearer tokens, basic auth, API keys, OAuth, request
+  signing and webhook signature checks. A match is evidence of authentication. No match never
+  means the flow is unauthenticated.
 
-window:
-  # Lines before the evidence line to search for the start of the enclosing function.
-  max_lines_before: 40
-  # Lines after the evidence line that still belong to the request call. The window
-  # never runs past the end of the enclosing function.
-  lines_after: 8
-  # Lines to read from a referenced helper function or constant.
-  helper_lines: 25
+settings:
+  window:
+    # Lines before the evidence line to search for the start of the enclosing function.
+    max_lines_before: 40
+    # Lines after the evidence line that still belong to the request call. The window
+    # never runs past the end of the enclosing function.
+    lines_after: 8
+    # Lines to read from a referenced helper function or constant.
+    helper_lines: 25
+  skip_flow_types: [database_query]
+  # Arguments that pass credentials or headers to a request. The value, when it is a name
+  # or a call of a name defined in the same file, is followed to its definition.
+  credential_arguments: [headers, auth, credentials, session, client_kwargs]
 
-skip_flow_types: [database_query]
+fragments:
+  # `Authorization: "` or `"Authorization": f'` up to the opening quote of the value.
+  auth_header: "Authorization[\"']?\\s*[:=,]\\s*f?[\"'`]"
 
-# Arguments that pass credentials or headers to a request. The value, when it is a name
-# or a call of a name defined in the same file, is followed to its definition.
-credential_arguments: [headers, auth, credentials, session, client_kwargs]
+rules:
+  - id: flow-authentication/bearer
+    languages: [any]
+    match:
+      any:
+        - "{auth_header}Bearer\\b"
+        - "[\"'`]Bearer [\"'`$\\{]"
+        - "\\bBearer \\{"
+        - "\\bBearer \\$\\{"
+    outcome: { kind: bearer }
+    reason: A Bearer authorization header means the request carries a bearer token.
+    fixtures:
+      positive:
+        - code: |
+            headers = {"Authorization": "Bearer " + token}
+          line: 1
+          outcome: { kind: bearer }
+        - code: |
+            const headers = { Authorization: `Bearer ${token}` };
+          outcome: { kind: bearer }
+        - code: |
+            headers = {"Authorization": f"Bearer {token}"}
+          outcome: { kind: bearer }
+      negative:
+        - code: |
+            headers = {"Content-Type": "application/json"}
+        - code: |
+            headers = {"Authorization": "Digest abc"}
 
-kinds:
-  - id: bearer
-    patterns:
-      - "Authorization[\"']?\\s*[:=,]\\s*f?[\"'`]Bearer\\b"
-      - "[\"'`]Bearer [\"'`$\\{]"
-      - "\\bBearer \\{"
-      - "\\bBearer \\$\\{"
-  - id: basic
-    patterns:
-      - "Authorization[\"']?\\s*[:=,]\\s*f?[\"'`]Basic\\b"
-      - "\\b(HTTPBasicAuth|BasicAuth)\\s*\\("
-      - "\\bauth\\s*=\\s*\\("
-  - id: api_key
-    patterns:
-      - "Authorization[\"']?\\s*[:=,]\\s*f?[\"'`](Bot|Token|token|Key|ApiKey)\\b"
-      - "[\"'`][Xx]-[A-Za-z0-9-]*(Api-Key|API-Key|api-key|Access-Token|Auth-Token|Token|Key)[\"'`]"
-      - "[\"'`](api[-_]?key|apikey|x-api-key)[\"'`]\\s*:"
-      - "\\bapi_?[Kk]ey\\s*[=:]"
-      - "[?&](api_key|apikey|key|access_token|token)="
-      # Token in the URL path (Telegram Bot API).
-      - "/bot\\{|/bot\\$\\{"
-      # SDK client or helper given a token from configuration or a constant.
-      - "\\b(token|bot_token|app_token|access_token|auth_token)\\s*=\\s*(config|settings|os\\.environ|os\\.getenv|process\\.env|self\\.|[A-Z][A-Z0-9_]{2,}\\b)"
-      - "\\b\\w+_api_key\\b"
-      # Error-tracking DSNs carry the project key (Sentry).
-      - "\\bdsn\\s*[:=]"
-  - id: oauth
-    patterns:
-      - "\\bgoogle\\.oauth2\\b"
-      - "\\bservice_account\\.Credentials\\b"
-      - "\\bgoogle_auth_oauthlib\\b"
-      - "\\bOAuth2Session\\b"
-      - "/oauth2?/(access_)?token"
-      - "[\"']grant_type[\"']"
-      - "\\bclient_credentials\\b"
-  - id: signed_request
-    patterns:
-      - "\\b(SigV4Auth|AWS4Auth|aws4)\\b"
-      - "\\bsignRequest\\s*\\("
-  - id: webhook_signature
-    patterns:
-      - "\\bhmac\\.compare_digest\\s*\\("
-      - "\\btimingSafeEqual\\s*\\("
-      - "[\"'`][Xx]-(Hub-Signature(-256)?|Shopify-Hmac-Sha256|Slack-Signature|Signature|Twilio-Signature)[\"'`]"
-      - "\\bWebhook\\.construct_event\\s*\\("
-      - "\\bverify_?[Ss]ignature\\s*\\("
+  - id: flow-authentication/basic
+    languages: [any]
+    match:
+      any:
+        - "{auth_header}Basic\\b"
+        - "\\b(HTTPBasicAuth|BasicAuth)\\s*\\("
+        - "\\bauth\\s*=\\s*\\("
+    outcome: { kind: basic }
+    reason: A Basic authorization header or a basic-auth helper means the request carries a username and password.
+    fixtures:
+      positive:
+        - code: |
+            headers = {"Authorization": "Basic " + encoded}
+          line: 1
+          outcome: { kind: basic }
+        - code: |
+            resp = requests.get(url, auth=HTTPBasicAuth(user, secret))
+          outcome: { kind: basic }
+        - code: |
+            resp = requests.get(url, auth=(user, secret))
+          outcome: { kind: basic }
+      negative:
+        - code: |
+            headers = {"Authorization": "Bearer " + token}
+        - code: |
+            resp = requests.get(url, auth=None)
+
+  - id: flow-authentication/api-key
+    languages: [any]
+    match:
+      any:
+        - "{auth_header}(Bot|Token|token|Key|ApiKey)\\b"
+        - "[\"'`][Xx]-[A-Za-z0-9-]*(Api-Key|API-Key|api-key|Access-Token|Auth-Token|Token|Key)[\"'`]"
+        - "[\"'`](api[-_]?key|apikey|x-api-key)[\"'`]\\s*:"
+        - "\\bapi_?[Kk]ey\\s*[=:]"
+        - "[?&](api_key|apikey|key|access_token|token)="
+        # Token in the URL path (Telegram Bot API).
+        - "/bot\\{|/bot\\$\\{"
+        # SDK client or helper given a token from configuration or a constant.
+        - "\\b(token|bot_token|app_token|access_token|auth_token)\\s*=\\s*(config|settings|os\\.environ|os\\.getenv|process\\.env|self\\.|[A-Z][A-Z0-9_]{2,}\\b)"
+        - "\\b\\w+_api_key\\b"
+        # Error-tracking DSNs carry the project key (Sentry).
+        - "\\bdsn\\s*[:=]"
+    outcome: { kind: api_key, sdk: true }
+    reason: The request or client carries an API key, token or key-bearing DSN.
+    fixtures:
+      positive:
+        - code: |
+            headers = {"Authorization": "Token " + token}
+          line: 1
+          outcome: { kind: api_key }
+        - code: |
+            headers = {"X-Api-Key": key}
+          outcome: { kind: api_key }
+        - code: |
+            const body = { "api_key": process.env.KEY };
+          outcome: { kind: api_key }
+        - code: |
+            client = Client(api_key=settings.VENDOR_KEY)
+          outcome: { kind: api_key }
+        - code: |
+            url = base + "?api_key=" + key
+          outcome: { kind: api_key }
+        - code: |
+            const url = `https://api.telegram.org/bot${token}/sendMessage`;
+          outcome: { kind: api_key }
+        - code: |
+            bot = Bot(token=os.environ["BOT_TOKEN"])
+          outcome: { kind: api_key }
+        - code: |
+            stripe_api_key = load()
+          outcome: { kind: api_key }
+        - code: |
+            sentry_sdk.init(dsn=SENTRY_DSN)
+          outcome: { kind: api_key }
+      negative:
+        - code: |
+            headers = {"Content-Type": "application/json"}
+        - code: |
+            resp = requests.get(url, params={"page": 2})
+        - code: |
+            const keyboard = "qwerty";
+
+  - id: flow-authentication/oauth
+    languages: [any]
+    match:
+      any:
+        - "\\bgoogle\\.oauth2\\b"
+        - "\\bservice_account\\.Credentials\\b"
+        - "\\bgoogle_auth_oauthlib\\b"
+        - "\\bOAuth2Session\\b"
+        - "/oauth2?/(access_)?token"
+        - "[\"']grant_type[\"']"
+        - "\\bclient_credentials\\b"
+    outcome: { kind: oauth, sdk: true }
+    reason: The code uses an OAuth library, token endpoint or grant type to obtain credentials.
+    fixtures:
+      positive:
+        - code: |
+            from google.oauth2 import service_account
+          line: 1
+          outcome: { kind: oauth }
+        - code: |
+            creds = service_account.Credentials.from_service_account_file(path)
+          outcome: { kind: oauth }
+        - code: |
+            session = OAuth2Session(client_id)
+          outcome: { kind: oauth }
+        - code: |
+            const res = await post(`${base}/oauth2/token`, body);
+          outcome: { kind: oauth }
+        - code: |
+            data = {"grant_type": "client_credentials"}
+          outcome: { kind: oauth }
+      negative:
+        - code: |
+            from google.cloud import storage
+        - code: |
+            resp = requests.get(url)
+
+  - id: flow-authentication/signed-request
+    languages: [any]
+    match:
+      any:
+        - "\\b(SigV4Auth|AWS4Auth|aws4)\\b"
+        - "\\bsignRequest\\s*\\("
+    outcome: { kind: signed_request }
+    reason: The code signs the request, for example with AWS Signature Version 4.
+    fixtures:
+      positive:
+        - code: |
+            auth = AWS4Auth(key, secret, region, "es")
+          line: 1
+          outcome: { kind: signed_request }
+        - code: |
+            const signed = signRequest(request, credentials);
+          outcome: { kind: signed_request }
+      negative:
+        - code: |
+            const designed = designRequest(request);
+        - code: |
+            resp = requests.get(url)
+
+  - id: flow-authentication/webhook-signature
+    languages: [any]
+    match:
+      any:
+        - "\\bhmac\\.compare_digest\\s*\\("
+        - "\\btimingSafeEqual\\s*\\("
+        - "[\"'`][Xx]-(Hub-Signature(-256)?|Shopify-Hmac-Sha256|Slack-Signature|Signature|Twilio-Signature)[\"'`]"
+        - "\\bWebhook\\.construct_event\\s*\\("
+        - "\\bverify_?[Ss]ignature\\s*\\("
+    outcome: { kind: webhook_signature }
+    reason: The code checks a webhook signature, so the sender of the request is verified.
+    fixtures:
+      positive:
+        - code: |
+            if not hmac.compare_digest(expected, received):
+          line: 1
+          outcome: { kind: webhook_signature }
+        - code: |
+            crypto.timingSafeEqual(a, b);
+          outcome: { kind: webhook_signature }
+        - code: |
+            const sig = req.headers["X-Hub-Signature-256"];
+          outcome: { kind: webhook_signature }
+        - code: |
+            event = stripe.Webhook.construct_event(payload, header, secret)
+          outcome: { kind: webhook_signature }
+        - code: |
+            verifySignature(body, header);
+          outcome: { kind: webhook_signature }
+      negative:
+        - code: |
+            if expected == received:
+        - code: |
+            const sig = req.headers["content-type"];

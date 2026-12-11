@@ -1,0 +1,115 @@
+# Examples for every regex string in third-party.patterns.yaml (DATAP-1004 gap 2).
+#
+# The YAML tables stay data (host, package and URL lookups; see docs/rules/README.md). A regex
+# written in one of them has no fixture of its own, so this file gives each regex string at least
+# one text that it must match (positive) and one that it must not (negative).
+# tests/unit/rules/yaml-table-regex-fixtures.spec.ts compiles every regex of the tables with the
+# flags the loader uses (src/config/third-party-detection-config.ts), checks the examples, and
+# fails when a table has a regex that is not listed here or this file lists one that is gone.
+# A table is `<section>.<field>`. `flags` is what the loader passes to RegExp.
+tables:
+  url_routes.path:
+      - regex: "/events/?$"
+        flags: "i"
+        positive: ["/v19.0/12345/events", "/events/"]
+        negative: ["/v19.0/events/x"]
+      - regex: "/media(_publish)?/?$"
+        flags: "i"
+        positive: ["/12345/media", "/12345/media_publish/"]
+        negative: ["/12345/media_x"]
+      - regex: "/messages/?$"
+        flags: "i"
+        positive: ["/me/messages", "/12345/messages/"]
+        negative: ["/me/messages/1"]
+  url_routes.hint:
+      - regex: "whatsapp|phone_number_id|(^|[^a-z])wa_"
+        flags: "i"
+        positive: ["src/whatsapp/send.ts", "phone_number_id", "send_wa_message"]
+        negative: ["src/mail/send.ts", "sendwa_message"]
+      - regex: "instagram|(^|[^a-z])ig_"
+        flags: "i"
+        positive: ["instagram_client", "ig_publish"]
+        negative: ["bigger_things", "facebook_client"]
+  url_path_routes.path:
+      - regex: "^/api/mcp/?$"
+        flags: "i"
+        positive: ["/api/mcp", "/api/mcp/"]
+        negative: ["/api/mcp/tools", "/v1/api/mcp"]
+      - regex: "^/api/[^/]+/graphql\\.json$"
+        flags: "i"
+        positive: ["/api/2024-01/graphql.json"]
+        negative: ["/api/graphql.json", "/api/2024-01/graphql.jsonx"]
+      - regex: "^/admin/(api|oauth)/"
+        flags: "i"
+        positive: ["/admin/api/2024-01/orders.json", "/admin/oauth/authorize"]
+        negative: ["/admin/users/", "/shop/admin/api/"]
+      - regex: "^/(products|collections/[^/]+/products)(\\.json|/[^/]+\\.json)$"
+        flags: "i"
+        positive: ["/products.json", "/products/shirt.json", "/collections/new/products.json"]
+        negative: ["/products", "/collections/products.json"]
+  url_path_routes.hint:
+      - regex: "shopify"
+        flags: "i"
+        positive: ["shopify_client", "src/shopify/api.ts"]
+        negative: ["stripe_client"]
+  platform_hosts.pattern:
+      - regex: "\\.run\\.app$"
+        positive: ["svc-abc123-uc.a.run.app"]
+        negative: ["svc.run.app.example.com"]
+      - regex: "\\.cloudfunctions\\.net$"
+        positive: ["us-central1-proj.cloudfunctions.net"]
+        negative: ["cloudfunctions.net.example.com"]
+      - regex: "\\.appspot\\.com$"
+        positive: ["proj.appspot.com"]
+        negative: ["appspot.com.example.com"]
+      - regex: "\\.web\\.app$|\\.firebaseapp\\.com$"
+        positive: ["proj.web.app"]
+        negative: ["proj.firebaseapp.com.example.com"]
+      - regex: "\\.azurewebsites\\.net$"
+        positive: ["site.azurewebsites.net"]
+        negative: ["azurewebsites.net.example.com"]
+      - regex: "\\.azurecontainerapps\\.io$"
+        positive: ["app.region.azurecontainerapps.io"]
+        negative: ["azurecontainerapps.io.example.com"]
+      - regex: "\\.azure-api\\.net$"
+        positive: ["gw.azure-api.net"]
+        negative: ["azure-api.net.example.com"]
+      - regex: "\\.herokuapp\\.com$"
+        positive: ["app.herokuapp.com"]
+        negative: ["herokuapp.com.example.com"]
+      - regex: "\\.vercel\\.app$"
+        positive: ["app.vercel.app"]
+        negative: ["vercel.app.example.com"]
+      - regex: "\\.netlify\\.app$"
+        positive: ["site.netlify.app"]
+        negative: ["netlify.app.example.com"]
+      - regex: "\\.fly\\.dev$"
+        positive: ["app.fly.dev"]
+        negative: ["fly.dev.example.com"]
+      - regex: "\\.onrender\\.com$"
+        positive: ["app.onrender.com"]
+        negative: ["onrender.com.example.com"]
+      - regex: "\\.workers\\.dev$|\\.pages\\.dev$"
+        positive: ["app.pages.dev"]
+        negative: ["workers.dev.example.com"]
+      - regex: "\\.up\\.railway\\.app$"
+        positive: ["app.up.railway.app"]
+        negative: ["up.railway.app.example.com"]
+      - regex: "\\.execute-api\\.[a-z0-9-]+\\.amazonaws\\.com$"
+        positive: ["id.execute-api.us-east-1.amazonaws.com"]
+        negative: ["id.execute-api.amazonaws.com"]
+      - regex: "\\.lambda-url\\.[a-z0-9-]+\\.on\\.aws$"
+        positive: ["id.lambda-url.us-east-1.on.aws"]
+        negative: ["id.lambda-url.on.aws"]
+      - regex: "\\.elasticbeanstalk\\.com$"
+        positive: ["env.elasticbeanstalk.com"]
+        negative: ["elasticbeanstalk.com.example.com"]
+      - regex: "\\.awsapprunner\\.com$"
+        positive: ["id.us-east-1.awsapprunner.com"]
+        negative: ["awsapprunner.com.example.com"]
+      - regex: "\\.ngrok(-free)?\\.(app|io|dev)$"
+        positive: ["abc.ngrok-free.app"]
+        negative: ["abc.ngrok.com"]
+      - regex: "\\.github\\.io$"
+        positive: ["user.github.io"]
+        negative: ["github.io.example.com"]

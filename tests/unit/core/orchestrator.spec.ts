@@ -470,6 +470,7 @@ describe("core/pipeline/orchestrator - DP-P0-CLI-401", () => {
       id: "data_item:pd:EmailAddress",
       occurrenceIds: emailOccurrences.map((row) => row.id).sort((a, b) => a.localeCompare(b)),
       labels: ["pd:EmailAddress"],
+      producedByRules: ["pii-signals/email-address"],
     });
   });
 

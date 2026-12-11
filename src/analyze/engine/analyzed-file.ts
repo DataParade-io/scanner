@@ -20,6 +20,8 @@ import type {
   RecordType,
   SameFileDeclaration,
 } from "./types";
+import { nameHas } from "../column-rules";
+import { wordList } from "../../rules/word-list";
 
 type ScopeKind = "module" | "function" | "class" | "block";
 type DefinitionKind = "function" | "class" | "parameter" | "local" | "field" | "key" | "import";
@@ -99,14 +101,8 @@ export interface CompiledPack {
 }
 
 /** ActiveRecord class methods that query or build a model's rows. */
-const ACTIVE_RECORD_METHODS = new Set([
-  "new", "create", "create!", "find", "find_by", "find_by!", "where", "find_or_create_by", "find_or_create_by!",
-  "find_or_initialize_by", "find_each", "all", "first", "last", "exists?", "select", "pluck", "order", "joins",
-  "includes", "update_all", "insert_all", "upsert_all", "unscoped", "build",
-]);
+const ACTIVE_RECORD_METHODS = wordList("column-catalog", "active_record_class_method");
 
-/** Ruby classes that act on data rather than store it. */
-const RUBY_SERVICE_CLASS = /(?:Service|Job|Builder|Worker|Helper|Controller|Mailer|Listener|Finder|Presenter|Policy|Action|Handler|Client|Api|Rails)$/;
 
 function unquote(text: string): string {
   const m = /^[A-Za-z]{0,2}("""|'''|"|'|`)([\s\S]*)\1$/.exec(text);
@@ -566,7 +562,7 @@ export class AnalyzedFile {
             : undefined;
       // An association the call is made on (`inbox.contact_inboxes.where(...)` -> contact_inboxes).
       const receiverMember = member ? (this.memberByNode.get(member.object.id) ?? this.memberByProperty.get(member.object.id)) : undefined;
-      const association = receiverMember && /^[a-z][a-z0-9_]*s$/.test(unquote(receiverMember.property.text)) ? unquote(receiverMember.property.text) : undefined;
+      const association = receiverMember && nameHas(unquote(receiverMember.property.text), "plural_association") ? unquote(receiverMember.property.text) : undefined;
       out.push({
         callee: unquote(nameNode.text),
         line: call.startPosition.row + 1,
@@ -908,7 +904,7 @@ export class AnalyzedFile {
     for (let current: Node | null = node.parent; current; current = current.parent) {
       if (this.scopes.get(current.id)?.kind !== "class") continue;
       const superclass = current.childForFieldName("superclass")?.text ?? "";
-      if (!/(?:ApplicationRecord|ActiveRecord::Base|Record)\s*$/.test(superclass)) return undefined;
+      if (!nameHas(superclass, "active_record_base")) return undefined;
       return this.enclosingClassOf(node);
     }
     return undefined;
@@ -984,7 +980,7 @@ export class AnalyzedFile {
       // `Rails.logger`, `IdentifierSyncService.new(...).perform` are not data owners.
       if (this.config.implicitSelf && (member.object.type === "constant" || member.object.type === "scope_resolution")) {
         const model = this.staticClass(member.object);
-        return model && ACTIVE_RECORD_METHODS.has(property) && !RUBY_SERVICE_CLASS.test(model) ? model : undefined;
+        return model && ACTIVE_RECORD_METHODS.has(property) && !nameHas(model, "ruby_service_class") ? model : undefined;
       }
       return this.staticClass(member.object);
     }
@@ -1058,7 +1054,7 @@ export class AnalyzedFile {
         if (target === "self") return this.enclosing(first.startPosition.row + 1, first.startPosition.column, "class")?.name;
         return isClassName(target) ? target : undefined;
       }
-      if (name && /Field$/.test(name) && this.config.referenceFieldClasses) return undefined;
+      if (name && nameHas(name, "orm_field_class") && this.config.referenceFieldClasses) return undefined;
       if (name && isClassName(name)) return name;
     }
     if (value.type === "identifier" || this.memberByNode.has(value.id)) {
@@ -1106,7 +1102,7 @@ export class AnalyzedFile {
       const property = unquote(inner.property.text);
       if (!isClassName(property)) return undefined;
       name = property;
-      viaModels = /(^|\.)models$/.test(inner.object.text.trim());
+      viaModels = nameHas(inner.object.text.trim(), "models_module");
     }
     return viaModels || this.knownClass?.(name) ? name : undefined;
   }
@@ -1671,14 +1667,11 @@ function toDeclaration(def: SiteDefinition): SameFileDeclaration {
   return { line: def.line, kind: OUTPUT_KIND[def.kind] };
 }
 
-const NOT_CLASSES = new Set([
-  "Object", "Array", "JSON", "Math", "Promise", "String", "Number", "Date", "Buffer", "Error",
-  "Set", "Map", "Symbol", "Reflect", "Boolean", "Response", "Request", "URL", "None", "True", "False",
-]);
+const NOT_CLASSES = wordList("column-catalog", "builtin_class_name");
 
 /** `UsersService`, `User`: starts uppercase and is not all capitals or a builtin. */
 function isClassName(name: string): boolean {
-  return /^[A-Z][A-Za-z0-9_]*[a-z][A-Za-z0-9_]*$/.test(name) && !NOT_CLASSES.has(name);
+  return nameHas(name, "class_name_shape") && !NOT_CLASSES.has(name);
 }
 
 function lastSegment(text: string): string | undefined {
@@ -1695,5 +1688,5 @@ function classFromType(text: string): string | undefined {
   const promised = /^Promise<(.+)>$/.exec(type);
   if (promised) type = promised[1].trim();
   type = unquote(type);
-  return /^(?:[A-Za-z_]\w*\.)*[A-Z]\w*$/.test(type) ? lastSegment(type) : undefined;
+  return nameHas(type, "class_reference_shape") ? lastSegment(type) : undefined;
 }

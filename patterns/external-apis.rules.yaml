@@ -1,0 +1,799 @@
+
+schema: rules/v1
+pack: external-apis
+kind: external_api
+version: 1
+description: >
+  HTTP and RPC client libraries that call external services, for every language. An entry names the
+  client library. A rule is a regex that finds a call, or the URL a call uses.
+
+settings:
+  entries:
+    # typescript
+    - { id: grpc_client, language: typescript, pattern_id: external_api_call, confidence: 0.8, client_name: grpc, imports: ['@grpc/grpc-js', grpc] }
+    - { id: axios, language: typescript, pattern_id: external_api_call, confidence: 0.85, client_name: axios, imports: [axios], raw_http: { modules: [axios], callable: true, named_functions: [], instance_factories: [create], base_url_keys: [baseURL] } }
+    - { id: node_fetch, language: typescript, pattern_id: external_api_call, confidence: 0.8, client_name: fetch, imports: [node-fetch, cross-fetch, undici], raw_http: { modules: [node-fetch, cross-fetch, undici], callable: true, named_functions: [fetch, request], instance_factories: [], base_url_keys: [] } }
+    - { id: got, language: typescript, pattern_id: external_api_call, confidence: 0.85, client_name: got, imports: [got], raw_http: { modules: [got], callable: true, named_functions: [], instance_factories: [extend], base_url_keys: [prefixUrl] } }
+    - { id: ky, language: typescript, pattern_id: external_api_call, confidence: 0.8, client_name: ky, imports: [ky], raw_http: { modules: [ky], callable: true, named_functions: [], instance_factories: [create, extend], base_url_keys: [prefixUrl] } }
+    # python
+    - { id: requests, language: python, pattern_id: external_api_call, confidence: 0.85, client_name: requests, imports: [requests], client_constructors: [Session, session] }
+    - { id: httpx, language: python, pattern_id: external_api_call, confidence: 0.85, client_name: httpx, imports: [httpx], client_constructors: [Client, AsyncClient] }
+    - { id: aiohttp, language: python, pattern_id: external_api_call, confidence: 0.85, client_name: aiohttp, imports: [aiohttp], client_constructors: [ClientSession] }
+    - { id: supabase_python, language: python, pattern_id: external_api_call, confidence: 0.85, client_name: supabase, imports: [supabase], call_names: [create_client] }
+    - { id: grpc_dial, language: python, pattern_id: external_api_call, confidence: 0.8, client_name: grpc, imports: [grpc], call_names: [grpc.insecure_channel, grpc.secure_channel, insecure_channel, secure_channel] }
+    # ruby
+    - { id: net_http, language: ruby, pattern_id: external_api_call, confidence: 0.9, client_name: net_http }
+    - { id: httparty, language: ruby, pattern_id: external_api_call, confidence: 0.9, client_name: httparty }
+    - { id: faraday, language: ruby, pattern_id: external_api_call, confidence: 0.9, client_name: faraday }
+    - { id: rest_client, language: ruby, pattern_id: external_api_call, confidence: 0.9, client_name: rest_client }
+    # jvm
+    - { id: java_net_http, language: jvm, pattern_id: external_api_call, confidence: 0.85, client_name: java_net_http, imports: [java.net.http], call_names: [HttpRequest.newBuilder], call_name_suffixes: ['.uri'], require_url_match: true }
+    - { id: okhttp, language: jvm, pattern_id: external_api_call, confidence: 0.85, client_name: okhttp, imports: [okhttp3], call_names: [Request.Builder, OkHttpClient.Builder], call_name_suffixes: ['.url'], require_url_match: true }
+    - { id: retrofit, language: jvm, pattern_id: external_api_call, confidence: 0.9, client_name: retrofit, imports: [retrofit2], call_names: [Retrofit.Builder], call_name_suffixes: ['.baseUrl'], require_url_match: true }
+    - { id: apache_httpclient, language: jvm, pattern_id: external_api_call, confidence: 0.85, client_name: apache_httpclient, imports: [org.apache.http, org.apache.hc], call_names: [HttpGet, HttpPost, HttpPut, HttpDelete, HttpPatch], require_url_match: true }
+    - { id: spring_rest_template, language: jvm, pattern_id: external_api_call, confidence: 0.85, client_name: spring_rest_template, imports: [org.springframework.web.client], call_names: [RestTemplate], call_name_suffixes: ['.getForObject', '.getForEntity', '.postForObject', '.postForEntity', '.exchange'] }
+    - { id: spring_webclient, language: jvm, pattern_id: external_api_call, confidence: 0.85, client_name: spring_webclient, imports: [org.springframework.web.reactive.function.client], call_names: [WebClient.create], call_name_suffixes: ['.baseUrl'] }
+    - { id: feign, language: jvm, pattern_id: external_api_call, confidence: 0.8, client_name: feign, imports: [feign, org.springframework.cloud.openfeign], call_names: [Feign.builder], call_name_suffixes: ['.target'] }
+    - { id: ktor_client, language: jvm, pattern_id: external_api_call, confidence: 0.85, client_name: ktor_client, imports: [io.ktor.client], call_names: [HttpClient], call_name_suffixes: ['.get', '.post', '.put', '.delete', '.patch'], require_url_match: true }
+    - { id: grpc_jvm_client, language: jvm, pattern_id: external_api_call, confidence: 0.8, client_name: grpc, imports: [io.grpc], call_names: [ManagedChannelBuilder.forAddress, ManagedChannelBuilder.forTarget, Grpc.newChannelBuilder] }
+    # go
+    - { id: net_http_client, language: go, pattern_id: external_api_call, confidence: 0.85, client_name: net_http, imports: [net/http], call_names: [http.Get, http.Post, http.PostForm, http.Head, http.NewRequest, http.NewRequestWithContext], call_name_suffixes: ['.Do'] }
+    - { id: resty, language: go, pattern_id: external_api_call, confidence: 0.85, client_name: resty, imports: [github.com/go-resty/resty], call_names: [resty.New], call_name_suffixes: ['.SetBaseURL', '.SetHostURL'] }
+    - { id: grpc_dial, language: go, pattern_id: external_api_call, confidence: 0.8, client_name: grpc, imports: [google.golang.org/grpc], call_names: [grpc.Dial, grpc.NewClient, grpc.DialContext] }
+    # php
+    - { id: guzzle, language: php, pattern_id: external_api_call, confidence: 0.9, client_name: guzzle, imports: [GuzzleHttp], packages: [guzzlehttp/guzzle], call_names: ['->request', '->get', '->post', '->put', '->patch', '->delete', '->head'] }
+    - { id: curl, language: php, pattern_id: external_api_call, confidence: 0.85, client_name: curl, call_names: [curl_setopt, curl_exec, curl_init] }
+    - { id: symfony_http_client, language: php, pattern_id: external_api_call, confidence: 0.85, client_name: symfony_http_client, imports: ['Symfony\Component\HttpClient', 'Symfony\Contracts\HttpClient'], packages: [symfony/http-client], call_names: ['->request', 'HttpClient::create'] }
+    - { id: aws_s3, language: php, pattern_id: external_api_call, confidence: 0.85, client_name: aws, imports: ['Aws\S3', 'League\Flysystem\AwsS3V3'], packages: [aws/aws-sdk-php, league/flysystem-aws-s3-v3], call_names: ['new S3Client', 'new AwsS3V3Adapter', putObject, getObject, createMultipartUpload], emit_on_presence: true }
+    # csharp
+    - { id: httpclient, language: csharp, pattern_id: external_api_call, confidence: 0.85, client_name: HttpClient, imports: [System.Net.Http], call_names: [HttpClient, GetAsync, PostAsync, PutAsync, DeleteAsync, PatchAsync, SendAsync, GetStringAsync, GetFromJsonAsync, PostAsJsonAsync, PutAsJsonAsync], call_name_suffixes: ['.GetAsync', '.PostAsync', '.PutAsync', '.DeleteAsync', '.PatchAsync', '.SendAsync', '.GetStringAsync', '.GetFromJsonAsync', '.PostAsJsonAsync'] }
+    - { id: httpclientfactory, language: csharp, pattern_id: external_api_call, confidence: 0.8, client_name: HttpClientFactory, imports: [Microsoft.Extensions.DependencyInjection], call_names: [AddHttpClient] }
+    - { id: restsharp, language: csharp, pattern_id: external_api_call, confidence: 0.85, client_name: RestSharp, imports: [RestSharp], call_names: [RestClient, RestRequest] }
+    - { id: flurl, language: csharp, pattern_id: external_api_call, confidence: 0.85, client_name: Flurl, imports: [Flurl.Http, Flurl], call_names: [FlurlClient], call_name_suffixes: ['.GetJsonAsync', '.PostJsonAsync'] }
+    - { id: refit, language: csharp, pattern_id: external_api_call, confidence: 0.85, client_name: Refit, imports: [Refit], call_names: [RestService.For] }
+    # cpp
+    - { id: libcurl, language: cpp, pattern_id: external_api_call, confidence: 0.85, client_name: libcurl, imports: [curl/curl.h, curl/easy.h], call_names: [curl_easy_setopt] }
+    - { id: cpr, language: cpp, pattern_id: external_api_call, confidence: 0.85, client_name: cpr, imports: [cpr/cpr.h], call_name_prefixes: ['cpr::'] }
+    - { id: cpp_httplib_client, language: cpp, pattern_id: external_api_call, confidence: 0.85, client_name: httplib, imports: [httplib.h], call_names: ['httplib::Client', 'httplib::SSLClient'] }
+    - { id: poco_http, language: cpp, pattern_id: external_api_call, confidence: 0.85, client_name: poco, imports: [Poco/Net/HTTPSClientSession.h, Poco/Net/HTTPClientSession.h], call_names: ['Poco::Net::HTTPSClientSession', 'Poco::Net::HTTPClientSession', 'Poco::URI'] }
+    - { id: boost_beast, language: cpp, pattern_id: external_api_call, confidence: 0.75, client_name: boost_beast, imports: [boost/beast/http.hpp, boost/beast/core.hpp], call_names: [resolver.resolve] }
+
+fragments:
+  quoted_http_url: '[''\"](https?:\/\/[^\s''\"]+)[''\"]'
+  double_quoted_http_url: '"(https?:\/\/[^\s"]+)"'
+  php_quoted_http_url: '["''](https?:\/\/[^"'']+)["'']'
+
+rules:
+  - id: external-apis/typescript-grpc-client-call
+    languages: [typescript]
+    match:
+      any:
+        - '\bcredentials\.createInsecure\b'
+        - '\bmakeGenericClientConstructor\b'
+        - '\bnew\s+[A-Za-z_][\w.]*Client\s*\('
+    outcome: { entry: grpc_client, role: call }
+    reason: 'A generated gRPC client constructor or an insecure channel credential means a gRPC call to another service.'
+    fixtures:
+      positive:
+        - code: |
+            const client = new orders.OrderServiceClient(addr, grpc.credentials.createInsecure());
+          outcome: { entry: grpc_client, role: call }
+        - code: |
+            const creds = grpc.credentials.createInsecure();
+          outcome: { entry: grpc_client, role: call }
+      negative:
+        - code: |
+            const creds = grpc.credentials.createSsl();
+        - code: |
+            const channel = new Channel(options);
+
+  - id: external-apis/typescript-axios-call
+    languages: [typescript]
+    match:
+      any:
+        - '\baxios\.(get|post|put|delete|patch|request)\s*\('
+        - '\baxios\.create\s*\('
+    outcome: { entry: axios, role: call }
+    reason: 'axios.get, axios.post or axios.create sends an HTTP request.'
+    fixtures:
+      positive:
+        - code: |
+            const res = await axios.get("https://api.vendor.io/items");
+          outcome: { entry: axios, role: call }
+        - code: |
+            const api = axios.create({ baseURL });
+          outcome: { entry: axios, role: call }
+      negative:
+        - code: |
+            import axios from "axios";
+
+  - id: external-apis/typescript-node-fetch-call
+    languages: [typescript]
+    match:
+      any:
+        - '\bfetch\s*\('
+    outcome: { entry: node_fetch, role: call }
+    reason: 'A call to fetch sends an HTTP request.'
+    fixtures:
+      positive:
+        - code: |
+            const res = await fetch(url, { method: 'POST' });
+          outcome: { entry: node_fetch, role: call }
+      negative:
+        - code: |
+            const prefetched = prefetchData(url);
+
+  - id: external-apis/typescript-got-call
+    languages: [typescript]
+    match:
+      any:
+        - '\bgot\.(get|post|put|delete|patch)\s*\('
+        - '\bgot\.extend\s*\('
+    outcome: { entry: got, role: call }
+    reason: 'got.get, got.post or got.extend sends an HTTP request.'
+    fixtures:
+      positive:
+        - code: |
+            const body = await got.post(url, { json: payload }).json();
+          outcome: { entry: got, role: call }
+        - code: |
+            const client = got.extend({ prefixUrl });
+          outcome: { entry: got, role: call }
+      negative:
+        - code: |
+            const reset = forgot.post(email);
+
+  - id: external-apis/typescript-ky-call
+    languages: [typescript]
+    match:
+      any:
+        - '\bky\.(get|post|put|delete|patch)\s*\('
+        - '\bky\.create\s*\('
+    outcome: { entry: ky, role: call }
+    reason: 'ky.get, ky.post or ky.create sends an HTTP request.'
+    fixtures:
+      positive:
+        - code: |
+            const data = await ky.get("https://api.vendor.io/data").json();
+          outcome: { entry: ky, role: call }
+        - code: |
+            const api = ky.create({ prefixUrl });
+          outcome: { entry: ky, role: call }
+      negative:
+        - code: |
+            const score = lucky.get(1);
+
+  - id: external-apis/python-requests-url
+    languages: [python]
+    match:
+      any:
+        - '{quoted_http_url}'
+    outcome: { entry: requests, role: url }
+    reason: 'A quoted http(s) URL in code that uses requests is the destination of a request.'
+    fixtures:
+      positive:
+        - code: |
+            resp = requests.get("https://api.vendor.io/v1/items")
+          outcome: { entry: requests, role: url }
+      negative:
+        - code: |
+            resp = requests.get(url)
+        - code: |
+            BASE = "ftp://files.vendor.io/export"
+
+  - id: external-apis/python-httpx-url
+    languages: [python]
+    match:
+      any:
+        - '{quoted_http_url}'
+    outcome: { entry: httpx, role: url }
+    reason: 'A quoted http(s) URL in code that uses httpx is the destination of a request.'
+    fixtures:
+      positive:
+        - code: |
+            resp = httpx.post("https://api.vendor.io/v1/orders", json=body)
+          outcome: { entry: httpx, role: url }
+      negative:
+        - code: |
+            resp = httpx.post(endpoint, json=body)
+
+  - id: external-apis/python-aiohttp-url
+    languages: [python]
+    match:
+      any:
+        - '{quoted_http_url}'
+    outcome: { entry: aiohttp, role: url }
+    reason: 'A quoted http(s) URL in code that uses aiohttp is the destination of a request.'
+    fixtures:
+      positive:
+        - code: |
+            async with session.get("https://api.vendor.io/v1/ping") as resp:
+          outcome: { entry: aiohttp, role: url }
+      negative:
+        - code: |
+            async with session.get(url) as resp:
+
+  - id: external-apis/python-supabase-python-url
+    languages: [python]
+    match:
+      any:
+        - '{quoted_http_url}'
+    outcome: { entry: supabase_python, role: url }
+    reason: 'A quoted http(s) URL in code that uses supabase names the project it connects to.'
+    fixtures:
+      positive:
+        - code: |
+            client = create_client("https://abcdefgh.supabase.co", key)
+          outcome: { entry: supabase_python, role: url }
+      negative:
+        - code: |
+            client = create_client(url, key)
+
+  - id: external-apis/python-grpc-dial-url
+    languages: [python]
+    match:
+      any:
+        - '[''\"]([^''\"]+)[''\"]'
+    outcome: { entry: grpc_dial, role: url }
+    reason: 'A quoted address passed to a gRPC channel is the service it dials.'
+    fixtures:
+      positive:
+        - code: |
+            channel = grpc.insecure_channel("orders:50051")
+          outcome: { entry: grpc_dial, role: url }
+        - code: |
+            channel = grpc.secure_channel('payments.internal:443', creds)
+          outcome: { entry: grpc_dial, role: url }
+      negative:
+        - code: |
+            channel = grpc.insecure_channel(target)
+
+  - id: external-apis/ruby-net-http-call
+    languages: [ruby]
+    match:
+      any:
+        - '\bNet::HTTP(?:\.(?:get|post|put|patch|delete|request|start)|::(?:Get|Post|Put|Patch|Delete)\b)'
+    outcome: { entry: net_http, role: call }
+    reason: 'Net::HTTP.get, .post and the like, or Net::HTTP::Get and its siblings, send an HTTP request.'
+    fixtures:
+      positive:
+        - code: |
+            res = Net::HTTP.get(URI("https://api.vendor.io/x"))
+          outcome: { entry: net_http, role: call }
+        - code: |
+            req = Net::HTTP::Post.new(uri)
+          outcome: { entry: net_http, role: call }
+      negative:
+        - code: |
+            require "net/http"
+
+  - id: external-apis/ruby-net-http-url
+    languages: [ruby]
+    match:
+      any:
+        - '{quoted_http_url}'
+    outcome: { entry: net_http, role: url }
+    reason: 'A quoted http(s) URL in code that uses net_http is the destination of a request.'
+    fixtures:
+      positive:
+        - code: |
+            res = Net::HTTP.get(URI("https://api.vendor.io/x"))
+          outcome: { entry: net_http, role: url }
+      negative:
+        - code: |
+            res = Net::HTTP.get(URI(url))
+
+  - id: external-apis/ruby-httparty-call
+    languages: [ruby]
+    match:
+      any:
+        - '\bHTTParty\.(?:get|post|put|patch|delete|head|options)\b'
+    outcome: { entry: httparty, role: call }
+    reason: 'HTTParty.get, .post and the like send an HTTP request.'
+    fixtures:
+      positive:
+        - code: |
+            HTTParty.get("https://api.vendor.io/v1/items")
+          outcome: { entry: httparty, role: call }
+      negative:
+        - code: |
+            include HTTParty
+
+  - id: external-apis/ruby-httparty-url
+    languages: [ruby]
+    match:
+      any:
+        - '{quoted_http_url}'
+    outcome: { entry: httparty, role: url }
+    reason: 'A quoted http(s) URL in code that uses httparty is the destination of a request.'
+    fixtures:
+      positive:
+        - code: |
+            HTTParty.post("https://api.vendor.io/v1/orders", body: body)
+          outcome: { entry: httparty, role: url }
+      negative:
+        - code: |
+            HTTParty.post(endpoint, body: body)
+
+  - id: external-apis/ruby-faraday-call
+    languages: [ruby]
+    match:
+      any:
+        - '\bFaraday(?:\.(?:get|post|put|patch|delete|head|new)|::Connection\.new)\b'
+    outcome: { entry: faraday, role: call }
+    reason: 'Faraday.new or Faraday.get and the like open an HTTP connection.'
+    fixtures:
+      positive:
+        - code: |
+            conn = Faraday.new(url: "https://api.vendor.io")
+          outcome: { entry: faraday, role: call }
+        - code: |
+            conn = Faraday::Connection.new(url)
+          outcome: { entry: faraday, role: call }
+      negative:
+        - code: |
+            require "faraday"
+
+  - id: external-apis/ruby-faraday-url
+    languages: [ruby]
+    match:
+      any:
+        - '{quoted_http_url}'
+    outcome: { entry: faraday, role: url }
+    reason: 'A quoted http(s) URL in code that uses faraday is the destination of a request.'
+    fixtures:
+      positive:
+        - code: |
+            conn = Faraday.new(url: "https://api.vendor.io")
+          outcome: { entry: faraday, role: url }
+      negative:
+        - code: |
+            conn = Faraday.new(url: base_url)
+
+  - id: external-apis/ruby-rest-client-call
+    languages: [ruby]
+    match:
+      any:
+        - '\bRestClient\.(?:get|post|put|patch|delete|head|options|execute)\b'
+    outcome: { entry: rest_client, role: call }
+    reason: 'RestClient.get, .post and the like send an HTTP request.'
+    fixtures:
+      positive:
+        - code: |
+            RestClient.get("https://api.vendor.io/items")
+          outcome: { entry: rest_client, role: call }
+      negative:
+        - code: |
+            rescue RestClient::Exception => e
+
+  - id: external-apis/ruby-rest-client-url
+    languages: [ruby]
+    match:
+      any:
+        - '{quoted_http_url}'
+    outcome: { entry: rest_client, role: url }
+    reason: 'A quoted http(s) URL in code that uses rest_client is the destination of a request.'
+    fixtures:
+      positive:
+        - code: |
+            RestClient.get("https://api.vendor.io/items")
+          outcome: { entry: rest_client, role: url }
+      negative:
+        - code: |
+            RestClient.get(items_url)
+
+  - id: external-apis/jvm-java-net-http-url
+    languages: [jvm]
+    match:
+      any:
+        - '{double_quoted_http_url}'
+    outcome: { entry: java_net_http, role: url }
+    reason: 'A quoted address in code that uses java_net_http is the destination of a request.'
+    fixtures:
+      positive:
+        - code: |
+            HttpRequest request = HttpRequest.newBuilder().uri(URI.create("https://api.vendor.io/v1/items")).build();
+          outcome: { entry: java_net_http, role: url }
+      negative:
+        - code: |
+            HttpRequest request = HttpRequest.newBuilder().uri(uri).build();
+
+  - id: external-apis/jvm-okhttp-url
+    languages: [jvm]
+    match:
+      any:
+        - '{double_quoted_http_url}'
+    outcome: { entry: okhttp, role: url }
+    reason: 'A quoted address in code that uses okhttp is the destination of a request.'
+    fixtures:
+      positive:
+        - code: |
+            Request request = new Request.Builder().url("https://api.vendor.io/v1/items").build();
+          outcome: { entry: okhttp, role: url }
+      negative:
+        - code: |
+            Request request = new Request.Builder().url(endpoint).build();
+
+  - id: external-apis/jvm-retrofit-url
+    languages: [jvm]
+    match:
+      any:
+        - '{double_quoted_http_url}'
+    outcome: { entry: retrofit, role: url }
+    reason: 'A quoted address in code that uses retrofit is the destination of a request.'
+    fixtures:
+      positive:
+        - code: |
+            Retrofit retrofit = new Retrofit.Builder().baseUrl("https://api.vendor.io/").build();
+          outcome: { entry: retrofit, role: url }
+      negative:
+        - code: |
+            Retrofit retrofit = new Retrofit.Builder().baseUrl(baseUrl).build();
+
+  - id: external-apis/jvm-apache-httpclient-url
+    languages: [jvm]
+    match:
+      any:
+        - '{double_quoted_http_url}'
+    outcome: { entry: apache_httpclient, role: url }
+    reason: 'A quoted address in code that uses apache_httpclient is the destination of a request.'
+    fixtures:
+      positive:
+        - code: |
+            HttpGet get = new HttpGet("https://api.vendor.io/v1/items");
+          outcome: { entry: apache_httpclient, role: url }
+      negative:
+        - code: |
+            HttpGet get = new HttpGet(url);
+
+  - id: external-apis/jvm-spring-rest-template-url
+    languages: [jvm]
+    match:
+      any:
+        - '{double_quoted_http_url}'
+    outcome: { entry: spring_rest_template, role: url }
+    reason: 'A quoted address in code that uses spring_rest_template is the destination of a request.'
+    fixtures:
+      positive:
+        - code: |
+            Item[] items = restTemplate.getForObject("https://api.vendor.io/v1/items", Item[].class);
+          outcome: { entry: spring_rest_template, role: url }
+      negative:
+        - code: |
+            Item[] items = restTemplate.getForObject(url, Item[].class);
+
+  - id: external-apis/jvm-spring-webclient-url
+    languages: [jvm]
+    match:
+      any:
+        - '{double_quoted_http_url}'
+    outcome: { entry: spring_webclient, role: url }
+    reason: 'A quoted address in code that uses spring_webclient is the destination of a request.'
+    fixtures:
+      positive:
+        - code: |
+            WebClient client = WebClient.create("https://api.vendor.io");
+          outcome: { entry: spring_webclient, role: url }
+      negative:
+        - code: |
+            WebClient client = WebClient.create(baseUrl);
+
+  - id: external-apis/jvm-feign-url
+    languages: [jvm]
+    match:
+      any:
+        - '{double_quoted_http_url}'
+    outcome: { entry: feign, role: url }
+    reason: 'A quoted address in code that uses feign is the destination of a request.'
+    fixtures:
+      positive:
+        - code: |
+            Api api = Feign.builder().target(Api.class, "https://api.vendor.io");
+          outcome: { entry: feign, role: url }
+      negative:
+        - code: |
+            Api api = Feign.builder().target(Api.class, apiUrl);
+
+  - id: external-apis/jvm-ktor-client-url
+    languages: [jvm]
+    match:
+      any:
+        - '{double_quoted_http_url}'
+    outcome: { entry: ktor_client, role: url }
+    reason: 'A quoted address in code that uses ktor_client is the destination of a request.'
+    fixtures:
+      positive:
+        - code: |
+            val body = client.get("https://api.vendor.io/v1/items").body<String>()
+          outcome: { entry: ktor_client, role: url }
+      negative:
+        - code: |
+            val body = client.get(url).body<String>()
+
+  - id: external-apis/jvm-grpc-jvm-client-url
+    languages: [jvm]
+    match:
+      any:
+        - '"([^"\s]+)"'
+    outcome: { entry: grpc_jvm_client, role: url }
+    reason: 'A quoted address in code that uses grpc is the address of the service it dials.'
+    fixtures:
+      positive:
+        - code: |
+            ManagedChannel channel = ManagedChannelBuilder.forTarget("orders.internal:50051").usePlaintext().build();
+          outcome: { entry: grpc_jvm_client, role: url }
+      negative:
+        - code: |
+            ManagedChannel channel = ManagedChannelBuilder.forTarget(target).usePlaintext().build();
+
+  - id: external-apis/go-net-http-client-url
+    languages: [go]
+    match:
+      any:
+        - '{double_quoted_http_url}'
+    outcome: { entry: net_http_client, role: url }
+    reason: 'A quoted address in code that uses net_http is the destination of a request.'
+    fixtures:
+      positive:
+        - code: |
+            resp, err := http.Get("https://api.vendor.io/v1/items")
+          outcome: { entry: net_http_client, role: url }
+      negative:
+        - code: |
+            resp, err := http.Get(url)
+
+  - id: external-apis/go-resty-url
+    languages: [go]
+    match:
+      any:
+        - '{double_quoted_http_url}'
+    outcome: { entry: resty, role: url }
+    reason: 'A quoted address in code that uses resty is the destination of a request.'
+    fixtures:
+      positive:
+        - code: |
+            client := resty.New().SetBaseURL("https://api.vendor.io")
+          outcome: { entry: resty, role: url }
+      negative:
+        - code: |
+            client := resty.New().SetBaseURL(baseURL)
+
+  - id: external-apis/go-grpc-dial-url
+    languages: [go]
+    match:
+      any:
+        - '"([^"\s]+)"'
+    outcome: { entry: grpc_dial, role: url }
+    reason: 'A quoted address in code that uses grpc is the address of the service it dials.'
+    fixtures:
+      positive:
+        - code: |
+            conn, err := grpc.Dial("orders.internal:50051", grpc.WithInsecure())
+          outcome: { entry: grpc_dial, role: url }
+      negative:
+        - code: |
+            conn, err := grpc.Dial(target, opts...)
+
+  - id: external-apis/php-guzzle-url
+    languages: [php]
+    match:
+      any:
+        - '{php_quoted_http_url}'
+    outcome: { entry: guzzle, role: url }
+    reason: 'A quoted http(s) URL in code that uses guzzle is the destination of a request.'
+    fixtures:
+      positive:
+        - code: |
+            $response = $client->get("https://api.vendor.io/v1/items");
+          outcome: { entry: guzzle, role: url }
+      negative:
+        - code: |
+            $response = $client->get($url);
+
+  - id: external-apis/php-curl-url
+    languages: [php]
+    match:
+      any:
+        - '{php_quoted_http_url}'
+    outcome: { entry: curl, role: url }
+    reason: 'A quoted http(s) URL in code that uses curl is the destination of a request.'
+    fixtures:
+      positive:
+        - code: |
+            curl_setopt($ch, CURLOPT_URL, "https://api.vendor.io/v1/items");
+          outcome: { entry: curl, role: url }
+      negative:
+        - code: |
+            curl_setopt($ch, CURLOPT_URL, $url);
+
+  - id: external-apis/php-symfony-http-client-url
+    languages: [php]
+    match:
+      any:
+        - '{php_quoted_http_url}'
+    outcome: { entry: symfony_http_client, role: url }
+    reason: 'A quoted http(s) URL in code that uses symfony_http_client is the destination of a request.'
+    fixtures:
+      positive:
+        - code: |
+            $response = $client->request('GET', 'https://api.vendor.io/v1/items');
+          outcome: { entry: symfony_http_client, role: url }
+      negative:
+        - code: |
+            $response = $client->request('GET', $url);
+
+  - id: external-apis/php-aws-s3-url
+    languages: [php]
+    match:
+      any:
+        - '{php_quoted_http_url}'
+    outcome: { entry: aws_s3, role: url }
+    reason: 'A quoted http(s) URL in code that uses aws is the destination of a request.'
+    fixtures:
+      positive:
+        - code: |
+            $s3 = new S3Client(['endpoint' => 'https://s3.vendor.io', 'region' => 'eu-west-1']);
+          outcome: { entry: aws_s3, role: url }
+      negative:
+        - code: |
+            $s3 = new S3Client($config);
+
+  - id: external-apis/csharp-httpclient-url
+    languages: [csharp]
+    match:
+      any:
+        - '@?{double_quoted_http_url}'
+    outcome: { entry: httpclient, role: url }
+    reason: 'A quoted http(s) URL in code that uses HttpClient is the destination of a request.'
+    fixtures:
+      positive:
+        - code: |
+            var response = await client.GetAsync("https://api.vendor.io/v1/items");
+          outcome: { entry: httpclient, role: url }
+      negative:
+        - code: |
+            var response = await client.GetAsync(url);
+
+  - id: external-apis/csharp-httpclientfactory-url
+    languages: [csharp]
+    match:
+      any:
+        - '@?{double_quoted_http_url}'
+    outcome: { entry: httpclientfactory, role: url }
+    reason: 'A quoted http(s) URL in code that uses HttpClientFactory is the destination of a request.'
+    fixtures:
+      positive:
+        - code: |
+            client.BaseAddress = new Uri("https://api.vendor.io");
+          outcome: { entry: httpclientfactory, role: url }
+      negative:
+        - code: |
+            client.BaseAddress = new Uri(baseUrl);
+
+  - id: external-apis/csharp-restsharp-url
+    languages: [csharp]
+    match:
+      any:
+        - '@?{double_quoted_http_url}'
+    outcome: { entry: restsharp, role: url }
+    reason: 'A quoted http(s) URL in code that uses RestSharp is the destination of a request.'
+    fixtures:
+      positive:
+        - code: |
+            var client = new RestClient("https://api.vendor.io");
+          outcome: { entry: restsharp, role: url }
+      negative:
+        - code: |
+            var client = new RestClient(options);
+
+  - id: external-apis/csharp-flurl-url
+    languages: [csharp]
+    match:
+      any:
+        - '@?{double_quoted_http_url}'
+    outcome: { entry: flurl, role: url }
+    reason: 'A quoted http(s) URL in code that uses Flurl is the destination of a request.'
+    fixtures:
+      positive:
+        - code: |
+            var items = await "https://api.vendor.io/v1/items".GetJsonAsync<Item[]>();
+          outcome: { entry: flurl, role: url }
+      negative:
+        - code: |
+            var items = await url.GetJsonAsync<Item[]>();
+
+  - id: external-apis/csharp-refit-url
+    languages: [csharp]
+    match:
+      any:
+        - '@?{double_quoted_http_url}'
+    outcome: { entry: refit, role: url }
+    reason: 'A quoted http(s) URL in code that uses Refit is the destination of a request.'
+    fixtures:
+      positive:
+        - code: |
+            var api = RestService.For<IVendorApi>("https://api.vendor.io");
+          outcome: { entry: refit, role: url }
+      negative:
+        - code: |
+            var api = RestService.For<IVendorApi>(baseUrl);
+
+  - id: external-apis/cpp-libcurl-url
+    languages: [cpp]
+    match:
+      any:
+        - '{double_quoted_http_url}'
+    outcome: { entry: libcurl, role: url }
+    reason: 'A quoted http(s) URL in code that uses libcurl is the destination of a request.'
+    fixtures:
+      positive:
+        - code: |
+            curl_easy_setopt(curl, CURLOPT_URL, "https://api.vendor.io/v1/items");
+          outcome: { entry: libcurl, role: url }
+      negative:
+        - code: |
+            curl_easy_setopt(curl, CURLOPT_URL, url.c_str());
+
+  - id: external-apis/cpp-cpr-url
+    languages: [cpp]
+    match:
+      any:
+        - '{double_quoted_http_url}'
+    outcome: { entry: cpr, role: url }
+    reason: 'A quoted http(s) URL in code that uses cpr is the destination of a request.'
+    fixtures:
+      positive:
+        - code: |
+            auto r = cpr::Get(cpr::Url{"https://api.vendor.io/v1/items"});
+          outcome: { entry: cpr, role: url }
+      negative:
+        - code: |
+            auto r = cpr::Get(cpr::Url{url});
+
+  - id: external-apis/cpp-cpp-httplib-client-url
+    languages: [cpp]
+    match:
+      any:
+        - '{double_quoted_http_url}'
+    outcome: { entry: cpp_httplib_client, role: url }
+    reason: 'A quoted http(s) URL in code that uses httplib is the destination of a request.'
+    fixtures:
+      positive:
+        - code: |
+            httplib::Client cli("https://api.vendor.io");
+          outcome: { entry: cpp_httplib_client, role: url }
+      negative:
+        - code: |
+            httplib::Client cli(base_url);
+
+  - id: external-apis/cpp-poco-http-url
+    languages: [cpp]
+    match:
+      any:
+        - '{double_quoted_http_url}'
+    outcome: { entry: poco_http, role: url }
+    reason: 'A quoted http(s) URL in code that uses poco is the destination of a request.'
+    fixtures:
+      positive:
+        - code: |
+            Poco::URI uri("https://api.vendor.io/v1/items");
+          outcome: { entry: poco_http, role: url }
+      negative:
+        - code: |
+            Poco::URI uri(url);
+
+  - id: external-apis/cpp-boost-beast-url
+    languages: [cpp]
+    match:
+      any:
+        - '{double_quoted_http_url}'
+    outcome: { entry: boost_beast, role: url }
+    reason: 'A quoted http(s) URL in code that uses boost_beast is the destination of a request.'
+    fixtures:
+      positive:
+        - code: |
+            auto const target = "https://api.vendor.io/v1/items";
+          outcome: { entry: boost_beast, role: url }
+      negative:
+        - code: |
+            auto const target = config.target();

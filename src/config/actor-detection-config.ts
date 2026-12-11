@@ -1,14 +1,11 @@
 /**
- * Shared actor-detection config loader.
- * Reads patterns/actor.patterns.yaml (language-agnostic regexes and rules).
+ * Shared actor-detection config. The regexes and the actor each one stands for live in the
+ * actor-signals rule pack (patterns/actor-signals.rules.yaml). This module reads the pack
+ * into the rules the pattern engine runs: one per actor, with the file path filters resolved.
  * Used by analyzers to emit actor-related RawFindings (web_actor, service_actor).
  */
-
-import fs from "fs";
-import path from "path";
-import YAML from "yaml";
-
-import { type PatternId, PATTERN_IDS } from "../core/types/detection";
+import type { PatternId } from "../core/types/detection";
+import { getRuleEngine, type LoadedPack, type Rule } from "../rules";
 
 export interface ActorRule {
   id: string;
@@ -22,78 +19,13 @@ export interface ActorRule {
 }
 
 export interface ActorDetectionConfig {
-  regexes: Record<string, RegExp>;
   rules: ActorRule[];
 }
 
-interface RawRule {
-  id: string;
-  patternId: string;
-  name?: string;
-  file_path_regex?: string;
-  exclude_file_path_regex?: string;
-  content_regex?: string;
-  confidence?: number;
-  properties?: Record<string, unknown>;
-}
+type ActorPackRule = Rule<ReturnType<typeof actorPack>["rules"][number]["outcome"]>;
 
-interface RawConfig {
-  regexes?: Record<string, string>;
-  rules?: RawRule[];
-}
-
-function getConfigPath(): string {
-  const parts = __dirname.split(path.sep);
-  const distIndex = parts.lastIndexOf("dist");
-  const cliRoot =
-    distIndex !== -1
-      ? parts.slice(0, distIndex).join(path.sep)
-      : path.resolve(__dirname, "..", "..");
-  return path.join(cliRoot, "patterns", "actor.patterns.yaml");
-}
-
-function compileRegexes(
-  raw: Record<string, string> | undefined,
-): Record<string, RegExp> {
-  const regexes: Record<string, RegExp> = {};
-  if (!raw || typeof raw !== "object") return regexes;
-  for (const [name, pattern] of Object.entries(raw)) {
-    if (typeof pattern === "string") {
-      try {
-        regexes[name] = new RegExp(pattern, "i");
-      } catch (err) {
-        const msg = err instanceof Error ? err.message : String(err);
-        throw new Error(
-          `actor-detection.regexes['${name}'] invalid regex: ${msg}`,
-        );
-      }
-    }
-  }
-  return regexes;
-}
-
-function resolveRegex(
-  value: string | undefined,
-  regexes: Record<string, RegExp>,
-  context: string,
-): RegExp | undefined {
-  if (value == null) return undefined;
-  const configured = regexes[value];
-  if (configured) return configured;
-  try {
-    return new RegExp(value, "i");
-  } catch (err) {
-    const msg = err instanceof Error ? err.message : String(err);
-    throw new Error(`${context} invalid regex: ${msg}`);
-  }
-}
-
-function validatePatternId(rawValue: unknown, context: string): PatternId {
-  const id = String(rawValue);
-  if (!PATTERN_IDS.includes(id as PatternId)) {
-    throw new Error(`Invalid patternId '${rawValue}' in ${context}`);
-  }
-  return id as PatternId;
+function actorPack(): LoadedPack<"actor_signal"> {
+  return getRuleEngine().pack("actor-signals", "actor_signal");
 }
 
 let cached: ActorDetectionConfig | undefined;
@@ -102,71 +34,42 @@ export function clearActorDetectionConfigCache(): void {
   cached = undefined;
 }
 
+function regexOf(rule: ActorPackRule): RegExp {
+  if (rule.regexes.length !== 1) {
+    throw new Error(`actor-signals rule ${rule.id} needs exactly one regex (it has ${rule.regexes.length})`);
+  }
+  return rule.regexes[0]!;
+}
+
 export function loadActorDetectionConfig(): ActorDetectionConfig {
   if (cached) return cached;
+  const pack = actorPack();
 
-  const configPath = getConfigPath();
-  let raw: string;
-  try {
-    raw = fs.readFileSync(configPath, "utf8");
-  } catch (err) {
-    const message = err instanceof Error ? err.message : String(err);
-    throw new Error(
-      `Actor detection config is required but could not be read from '${configPath}': ${message}`,
-    );
-  }
-
-  const parsed = YAML.parse(raw) as RawConfig | undefined;
-  if (!parsed || typeof parsed !== "object") {
-    throw new Error(
-      `Actor detection config at '${configPath}' did not parse to an object.`,
-    );
-  }
-
-  const regexes = compileRegexes(parsed.regexes);
+  const fileFilter = (rule: ActorPackRule, name: string): RegExp => {
+    const filter = pack.rule(`${pack.id}/${name}`);
+    if (!filter || filter.outcome.input !== "file_path") {
+      throw new Error(`actor-signals rule ${rule.id} names ${name}, which is not a file_path rule of the pack`);
+    }
+    return regexOf(filter);
+  };
 
   const rules: ActorRule[] = [];
-  if (Array.isArray(parsed.rules)) {
-    for (const rawRule of parsed.rules) {
-      const patternId = validatePatternId(
-        rawRule.patternId,
-        `actor-detection.rules['${rawRule.id}']`,
-      );
-
-      const filePathRegex = resolveRegex(
-        rawRule.file_path_regex,
-        regexes,
-        `actor-detection.rules['${rawRule.id}'].file_path_regex`,
-      );
-      const excludeFilePathRegex = resolveRegex(
-        rawRule.exclude_file_path_regex,
-        regexes,
-        `actor-detection.rules['${rawRule.id}'].exclude_file_path_regex`,
-      );
-      const contentRegex = resolveRegex(
-        rawRule.content_regex,
-        regexes,
-        `actor-detection.rules['${rawRule.id}'].content_regex`,
-      );
-
-      if (!filePathRegex && !contentRegex) {
-        // Skip rules that have neither file path nor content regex.
-        continue;
-      }
-
-      rules.push({
-        id: rawRule.id,
-        patternId,
-        name: rawRule.name ?? rawRule.id,
-        filePathRegex,
-        excludeFilePathRegex,
-        contentRegex,
-        confidence: rawRule.confidence ?? 0.8,
-        properties: rawRule.properties ?? {},
-      });
-    }
+  for (const rule of pack.rules) {
+    const { actor, input } = rule.outcome;
+    if (!actor) continue;
+    const own = regexOf(rule);
+    rules.push({
+      id: rule.id,
+      patternId: actor.pattern_id,
+      name: actor.name,
+      filePathRegex:
+        input === "file_path" ? own : rule.outcome.in_files ? fileFilter(rule, rule.outcome.in_files) : undefined,
+      excludeFilePathRegex: rule.outcome.not_in_files ? fileFilter(rule, rule.outcome.not_in_files) : undefined,
+      contentRegex: input === "content" ? own : undefined,
+      confidence: actor.confidence,
+      properties: actor.properties,
+    });
   }
-
-  cached = { regexes, rules };
+  cached = { rules };
   return cached;
 }

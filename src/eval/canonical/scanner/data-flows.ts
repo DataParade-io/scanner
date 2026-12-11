@@ -8,10 +8,28 @@ import type { CanonicalScannerFinding, EvidenceLocation } from "../types";
 import { componentScannerIdentityKey, thirdPartyVendorKey } from "./components";
 import { resolveScannerAdapterMapVersion } from "./manifest";
 
+/**
+ * The taxonomy has an `application` subtype for the main application or top-level deployable
+ * unit, which is the hub the scanner attaches outbound calls to when no route or worker owns the
+ * call site. A data flow leaves from code that runs: the flow-level taxonomy has no application
+ * endpoint, and the module that makes the call is a `service` (an internal module that is not an
+ * HTTP entry point; patterns/component-taxonomy.yaml). So a flow endpoint reads `application` as
+ * `service`.
+ */
+function flowAssetSubType(subType: string): string {
+  const lower = subType.toLowerCase();
+  return lower === "application" ? "service" : lower;
+}
+
+/**
+ * A flow identity names the kind of endpoint on each side, not the vendor: a third party is
+ * identified by its subtype (`third_party:analytics`, `third_party:ai_provider`). The vendor stays
+ * on the endpoint (`endpointKey`, `optionalAssertion.vendor`), where a gold flow asserts it.
+ */
 function flowComponentIdentityKey(component: DetectedComponent): string {
   if (component.type === "third_party") {
     const subType = component.subType?.trim().toLowerCase();
-    if (subType === "email_provider" || subType === "auth_provider") {
+    if (subType) {
       return `${component.type}:${subType}`;
     }
     const vendor = component.properties?.vendor;
@@ -23,7 +41,7 @@ function flowComponentIdentityKey(component: DetectedComponent): string {
 
   const subType = component.subType?.trim();
   if (subType) {
-    return `${component.type}:${subType.toLowerCase()}`;
+    return `${component.type}:${flowAssetSubType(subType)}`;
   }
   return componentScannerIdentityKey(component);
 }
@@ -46,10 +64,6 @@ function toEvidenceLocation(location: SourceLocation): EvidenceLocation {
   };
 }
 
-function normalizeEvidencePath(filePath: string): string {
-  return filePath.replace(/\\/g, "/").replace(/^\.\/+/, "").trim();
-}
-
 function flowEvidenceCode(flow: DetectedDataFlow): string {
   if (flow.sourceLocation?.code?.trim()) {
     return flow.sourceLocation.code;
@@ -63,38 +77,15 @@ function flowEvidenceCode(flow: DetectedDataFlow): string {
   return "";
 }
 
-function flowEvidencePath(flow: DetectedDataFlow): string {
-  const location = flow.sourceLocation ?? flow.sourceLocations?.[0];
-  return location ? normalizeEvidencePath(location.filePath) : "";
-}
-
 /**
  * Full-repo scans often attach intra-component flows to coarse database or API
  * components while gold expects auth_service or email_provider identity keys.
  */
 function inferIntraLineageEndpointKey(flow: DetectedDataFlow): string | undefined {
   const code = flowEvidenceCode(flow);
-  const path = flowEvidencePath(flow);
 
   if (/webhooks\/sendgrid/i.test(code)) {
     return "third_party:email_provider";
-  }
-
-  if (!/(?:^|\/)app\/models\/.*\.rb$/i.test(path)) {
-    return undefined;
-  }
-
-  if (/user_second_factor\.rb$/i.test(path) && /\bscope\s+:\w*totp/i.test(code)) {
-    return "asset:auth_service";
-  }
-  if (/user_password\.rb$/i.test(path) && /password_validator|UserPasswordValidator/i.test(code)) {
-    return "asset:auth_service";
-  }
-  if (/email_token\.rb$/i.test(path) && /^\s*class\s+EmailToken\b/m.test(code)) {
-    return "asset:auth_service";
-  }
-  if (/api_key\.rb$/i.test(path) && /(?:hash_key|key_hash)/i.test(code)) {
-    return "asset:auth_service";
   }
 
   return undefined;
@@ -173,8 +164,8 @@ function enrichFlowEndpointsWithSubtypes(
 
   const sourceEndpointKey = endpointKeyForFlowComponent(source, endpoints.source.endpointKey);
   const targetEndpointKey = endpointKeyForFlowComponent(target, endpoints.target.endpointKey);
-  const sourceSubtype = source?.subType?.trim();
-  const targetSubtype = target?.subType?.trim();
+  const sourceSubtype = flowEndpointSubType(source);
+  const targetSubtype = flowEndpointSubType(target);
   const sourceVendor = resolveFlowEndpointVendor(flow, source);
   const targetVendor = resolveFlowEndpointVendor(flow, target);
 
@@ -198,6 +189,14 @@ function enrichFlowEndpointsWithSubtypes(
   };
 }
 
+function flowEndpointSubType(component: DetectedComponent | undefined): string | undefined {
+  const subType = component?.subType?.trim();
+  if (!subType) {
+    return undefined;
+  }
+  return component?.type === "asset" ? flowAssetSubType(subType) : subType;
+}
+
 function endpointKeyForFlowComponent(
   component: DetectedComponent | undefined,
   fallback: string,
@@ -216,7 +215,7 @@ function endpointKeyForFlowComponent(
     }
     return thirdPartyVendorKey(component.name) || fallback;
   }
-  const subType = component.subType?.trim();
+  const subType = flowEndpointSubType(component);
   if (subType) {
     return subType.toLowerCase();
   }

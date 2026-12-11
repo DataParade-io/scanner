@@ -1,10 +1,14 @@
 import type { PatternContext } from "../engine";
+import { CALL_SHAPES, callNamesRegex } from "../../rules/call-names";
 import type { UnifiedPatternConfig } from "../config";
 import { defaultServiceNameFromLiteralPublicUrl } from "../../classifier/external-url-third-party";
 import type { RawFinding } from "../../core/types/detection";
 import type { SourceLocation } from "../../core/types/file";
+import { regexRuleField } from "../../rules/provenance";
 import {
   buildThirdPartyUrlHostPatterns,
+  contentRegexHits,
+  ruleFieldAtLocation,
   dedupeLocations,
   inferServiceNameFromUrl,
   locationsForContentRegexes,
@@ -65,10 +69,7 @@ function hasAnyPackage(ctx: PatternContext, packageNames: string[]): boolean {
 }
 
 function callNameRegex(callNames: string[]): RegExp {
-  const escaped = callNames.map((name) =>
-    name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"),
-  );
-  return new RegExp(`(?:^|[^A-Za-z0-9_])(?:${escaped.join("|")})\\s*[({]`);
+  return callNamesRegex(callNames, CALL_SHAPES.cpp);
 }
 
 export function detectCppDatabaseConnectionsFromConfig(
@@ -109,10 +110,9 @@ export function detectCppDatabaseConnectionsFromConfig(
       content,
       db.callNamePrefixes,
     );
-    const contentLocations = locationsForContentRegexes(
-      ctx.file,
-      content,
-      db.contentRegexes,
+    const contentHits = contentRegexHits(ctx.file, content, db.contentRegexes);
+    const contentLocations = dedupeLocations(
+      contentHits.map((hit) => hit.location),
     );
 
     for (const location of spansOrFileStart(
@@ -130,6 +130,7 @@ export function detectCppDatabaseConnectionsFromConfig(
         name: db.id,
         confidence: db.confidence,
         location,
+        ...ruleFieldAtLocation(contentHits, location),
         properties: {
           client: db.id,
           databaseType: db.databaseType,
@@ -167,10 +168,9 @@ export function detectCppAuthFromConfig(
             callNameRegex(lib.callNames),
           ])
         : [];
-    const contentLocations = locationsForContentRegexes(
-      ctx.file,
-      content,
-      lib.contentRegexes,
+    const contentHits = contentRegexHits(ctx.file, content, lib.contentRegexes);
+    const contentLocations = dedupeLocations(
+      contentHits.map((hit) => hit.location),
     );
 
     for (const location of spansOrFileStart(
@@ -187,6 +187,7 @@ export function detectCppAuthFromConfig(
         name: lib.id,
         confidence: lib.confidence,
         location,
+        ...ruleFieldAtLocation(contentHits, location),
         properties: {
           ...(lib.strategy ? { strategy: lib.strategy } : {}),
         },
@@ -225,6 +226,7 @@ export function detectCppEnvAndConfigFromConfig(
           endLine: i + 1,
           code: line.trim(),
         },
+        ...regexRuleField(envCfg.envVariable.regex),
         properties: key ? { key } : {},
       });
     }
@@ -242,6 +244,7 @@ export function detectCppEnvAndConfigFromConfig(
           startLine: 1,
           endLine: 1,
         },
+        ...regexRuleField(envCfg.configFile.fileNameRegex),
         properties: {},
       });
     }
@@ -294,6 +297,7 @@ export function detectCppRoutesFromConfig(
             endLine: i + 1,
             code: text,
           },
+          ...regexRuleField(routeRegex.regex),
           properties: {
             framework: fw.id,
             httpMethods: method ? [method] : [],

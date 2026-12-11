@@ -1,0 +1,132 @@
+schema: rules/v1
+pack: flow-type
+kind: flow_type
+version: 1
+description: >-
+  The flow type that a span of code implies. The first rule that matches by priority wins; a span
+  that no rule matches is a data_transfer. The rules run on the span and the code around it.
+rules:
+  - id: flow-type/api-call
+    languages: [any]
+    priority: 60
+    match:
+      any:
+        - '\bfetch\b'
+        - '\bhttp'
+        - 'axios'
+        - 'requests\.'
+        - '\.get\s*\('
+        - '\.post\s*\('
+        - 'wp_remote_'
+        - '^\s*(?:get|post|put|delete|patch)\s+[\x22\x27][^\x22\x27]+[\x22\x27]\s*=>'
+      flags: i
+    outcome: { flow_type: api_call }
+    reason: An HTTP client call, or a Rails route that maps a path to a controller, is a request over HTTP.
+    fixtures:
+      positive:
+        - code: '    const res = await fetch(url, { method: "POST" });'
+          outcome: { flow_type: api_call }
+        - code: '    resp = requests.post(endpoint, json=payload)'
+          outcome: { flow_type: api_call }
+        - code: "  get '/account' => 'accounts#show'"
+          outcome: { flow_type: api_call }
+      negative:
+        - code: '    return a + b'
+
+  - id: flow-type/database-query
+    languages: [any]
+    priority: 50
+    match:
+      any:
+        - '\bsql\b'
+        - 'CharField'
+        - 'Column\s*\('
+        - 'INSERT'
+        - 'UPDATE'
+        - '\.save\s*\('
+        - 'wpdb'
+        - 'models\.'
+        - '\bvalidates\s+:'
+        - '\bnormalizes\s+:'
+        - '\bafter_create\s+:'
+        - '\bafter_save\s+:'
+        - '<\s*ApplicationRecord'
+        - '<\s*ActiveRecord::Base'
+        - '\bfind_by_\w+'
+        - '\.whereRaw\s*\('
+        - 'SELECT\s+\*'
+      flags: i
+    outcome: { flow_type: database_query }
+    reason: A SQL statement, a model field, a record save or an ActiveRecord declaration reads or writes the database.
+    fixtures:
+      positive:
+        - code: '    rows = cursor.execute("SELECT * FROM users")'
+          outcome: { flow_type: database_query }
+        - code: '    email = models.CharField(max_length=254)'
+          outcome: { flow_type: database_query }
+        - code: '    $wpdb->insert($table, $row);'
+          outcome: { flow_type: database_query }
+      negative:
+        - code: '    render json: { ok: true }'
+
+  - id: flow-type/message-queue
+    languages: [any]
+    priority: 40
+    match:
+      any: ['\bqueue\b', '\btopic\b', 'kafka', 'rabbitmq', 'sqs']
+      flags: i
+    outcome: { flow_type: message_queue }
+    reason: A queue, a topic, Kafka, RabbitMQ or SQS carries a message.
+    fixtures:
+      positive:
+        - code: '    producer.send(topic, message)'
+          outcome: { flow_type: message_queue }
+        - code: '    sqs.send_message(QueueUrl=url, MessageBody=body)'
+          outcome: { flow_type: message_queue }
+      negative:
+        - code: '    producer.flush()'
+
+  - id: flow-type/file-transfer
+    languages: [any]
+    priority: 30
+    match:
+      any: ['\bupload\b', '\bdownload\b', '\bstorage\b']
+      flags: i
+    outcome: { flow_type: file_transfer }
+    reason: An upload, a download or a storage call moves a file.
+    fixtures:
+      positive:
+        - code: '    await storage.upload(path, file)'
+          outcome: { flow_type: file_transfer }
+      negative:
+        - code: '    await cache.set(path, file)'
+
+  - id: flow-type/webhook
+    languages: [any]
+    priority: 20
+    match:
+      any: ['\bwebhook\b']
+      flags: i
+    outcome: { flow_type: webhook }
+    reason: A webhook is a callback that another service sends over HTTP.
+    fixtures:
+      positive:
+        - code: '    deliver(webhook, event)'
+          outcome: { flow_type: webhook }
+      negative:
+        - code: '    deliver(subscriber, event)'
+
+  - id: flow-type/rpc
+    languages: [any]
+    priority: 10
+    match:
+      any: ['\bgrpc\b', '\brpc\b']
+      flags: i
+    outcome: { flow_type: rpc }
+    reason: A gRPC or RPC call runs a procedure in another process.
+    fixtures:
+      positive:
+        - code: '    stub = billing_pb2_grpc.BillingStub(channel)  # grpc'
+          outcome: { flow_type: rpc }
+      negative:
+        - code: '    stub = billing.Client(channel)'

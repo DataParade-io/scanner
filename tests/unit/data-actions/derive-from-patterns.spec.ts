@@ -2,7 +2,7 @@ import type { DetectedComponent } from "../../../src/core/types/component";
 import type { FileInfo } from "../../../src/core/types/file";
 import {
   deriveFromPatterns,
-  loadDataActionRuleCatalog,
+  dataActionPack,
   mergeAssignmentsOntoComponents,
   readDataActions,
   runDataActionPhase,
@@ -57,7 +57,7 @@ function hasAsserted(
 }
 
 describe("deriveFromPatterns", () => {
-  const catalog = loadDataActionRuleCatalog();
+  const pack = dataActionPack();
 
   describe("kill-switch", () => {
     it("emits nothing when enabled=false", () => {
@@ -332,16 +332,16 @@ describe("deriveFromPatterns", () => {
 
   describe("catalog rules smoke", () => {
     it("every loaded rule has at least one pattern", () => {
-      expect(catalog.rules.every((r) => r.patterns.length > 0)).toBe(true);
+      expect(pack.rules.every((r) => r.regexes.length > 0)).toBe(true);
     });
 
-    it("can apply a single rule in isolation via options.rules", () => {
-      const rule = catalog.rules.find((r) => r.id === "da-transform-hash-js");
+    it("can apply a single rule in isolation via options.filter", () => {
+      const rule = pack.rule("data-action/transform-hash-js");
       expect(rule).toBeDefined();
       const asset = makeAsset("h", "t.ts");
       const file = makeFile("t.ts", 'createHash("sha256");\n');
       const proposed = deriveFromPatterns([asset], [file], {
-        rules: [rule!],
+        filter: (r) => r.id === rule!.id,
         enabled: true,
       });
       mergeAssignmentsOntoComponents([asset], proposed);

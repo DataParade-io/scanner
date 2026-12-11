@@ -8,18 +8,13 @@ import {
   matchPiiSignalsInFile,
   type PiiSignalHit,
 } from "../pii-signals/match-pii-signals";
-import {
-  loadDataActionRuleCatalog,
-  ruleAppliesToLanguage,
-  type DataActionPatternRule,
-  type DataActionRuleCatalog,
-} from "./rule-loader";
+import { dataActionPack, type DataActionRule } from "./rule-pack";
 
 export interface DeriveFromPatternsOptions {
-  /** Kill-switch override; when false, emit nothing regardless of YAML `enabled`. */
+  /** Kill-switch override; when false, emit nothing regardless of the pack's `enabled` setting. */
   enabled?: boolean;
-  catalog?: DataActionRuleCatalog;
-  rules?: DataActionPatternRule[];
+  /** Only rules for which this returns true (default: every rule of the pack). */
+  filter?: (rule: DataActionRule) => boolean;
 }
 
 function normalizePath(filePath: string): string {
@@ -88,14 +83,9 @@ export function deriveFromPatterns(
   files: FileInfo[],
   options: DeriveFromPatternsOptions = {},
 ): Map<string, DataActionAssignment[]> {
-  const catalog = options.catalog ?? loadDataActionRuleCatalog();
-  const enabled = options.enabled ?? catalog.enabled;
+  const pack = dataActionPack();
+  const enabled = options.enabled ?? pack.settings.enabled;
   if (!enabled) {
-    return new Map();
-  }
-
-  const rules = options.rules ?? (catalog.enabled ? catalog.rules : []);
-  if (rules.length === 0) {
     return new Map();
   }
 
@@ -103,78 +93,78 @@ export function deriveFromPatterns(
 
   for (const file of files) {
     const lines = file.content.split(/\r?\n/);
-    const piiLines = rules.some((r) => r.requirePiiCooccurrence)
+    const matches = pack.matchLines(
+      { path: file.path, lines },
+      { language: file.language, filter: options.filter },
+    );
+    if (matches.length === 0) continue;
+    const piiLines = matches.some((m) => m.outcome.require_pii_cooccurrence)
       ? piiLinesForFile(file.path, file.content)
       : null;
 
-    for (let lineIndex = 0; lineIndex < lines.length; lineIndex += 1) {
-      const line = lines[lineIndex] ?? "";
-      const lineNumber = lineIndex + 1;
-
-      for (const rule of rules) {
-        if (!ruleAppliesToLanguage(rule, file.language)) {
+    for (const match of matches) {
+      const { outcome } = match;
+      const lineNumber = match.evidence.startLine;
+      const line = lines[lineNumber - 1] ?? "";
+      if (outcome.require_pii_cooccurrence) {
+        if (!piiLines || !piiLines.has(lineNumber)) {
           continue;
         }
-        if (!rule.patterns.some((pattern) => pattern.test(line))) {
-          continue;
-        }
-        if (rule.requirePiiCooccurrence) {
-          if (!piiLines || !piiLines.has(lineNumber)) {
-            continue;
-          }
-        }
+      }
 
-        const targets = componentsForHit(components, file.path, lineNumber);
-        if (targets.length === 0) continue;
+      const targets = componentsForHit(components, file.path, lineNumber);
+      if (targets.length === 0) continue;
 
-        for (const target of targets) {
-          if (rule.action === "relay") {
-            if (!rule.assertRelayWithCorroboration) {
-              // Topology-only style: never assert absence without corroboration flag.
-              pushAssignment(proposed, target.id, {
-                action: "relay",
-                source: "deterministic",
-                confidence: 1,
-                status: "candidate",
-                evidence: {
-                  kind: "pattern_rule",
-                  description: `matched ${rule.id} without assert flag`,
-                  ruleId: rule.id,
-                },
-              });
-              continue;
-            }
+      for (const target of targets) {
+        if (outcome.action === "relay") {
+          if (!outcome.assert_relay_with_corroboration) {
+            // Topology-only style: never assert absence without corroboration flag.
             pushAssignment(proposed, target.id, {
               action: "relay",
               source: "deterministic",
               confidence: 1,
-              status: "asserted",
+              status: "candidate",
+              producedByRules: [match.ruleId],
               evidence: {
                 kind: "pattern_rule",
-                description: `proxy/passthrough pattern ${rule.id}`,
-                ruleId: rule.id,
-                corroboration: rule.id,
+                description: `matched ${match.ruleId} without assert flag`,
+                ruleId: match.ruleId,
               },
             });
             continue;
           }
-
           pushAssignment(proposed, target.id, {
-            action: rule.action,
-            qualifier: rule.qualifier,
+            action: "relay",
             source: "deterministic",
             confidence: 1,
             status: "asserted",
-            evidence: [
-              {
-                filePath: file.path,
-                startLine: lineNumber,
-                endLine: lineNumber,
-                code: line.trim().slice(0, 200),
-              },
-            ],
+            producedByRules: [match.ruleId],
+            evidence: {
+              kind: "pattern_rule",
+              description: `proxy/passthrough pattern ${match.ruleId}`,
+              ruleId: match.ruleId,
+              corroboration: match.ruleId,
+            },
           });
+          continue;
         }
+
+        pushAssignment(proposed, target.id, {
+          action: outcome.action,
+          qualifier: outcome.qualifier,
+          source: "deterministic",
+          confidence: 1,
+          status: "asserted",
+          producedByRules: [match.ruleId],
+          evidence: [
+            {
+              filePath: file.path,
+              startLine: lineNumber,
+              endLine: lineNumber,
+              code: line.trim().slice(0, 200),
+            },
+          ],
+        });
       }
     }
   }
