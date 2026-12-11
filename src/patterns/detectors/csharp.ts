@@ -1,4 +1,7 @@
 import type { PatternContext } from "../engine";
+import { regexRuleField, ruleIdField } from "../../rules/provenance";
+import { detectorSignals } from "./detector-signals";
+import { CALL_SHAPES, callNamesRegex } from "../../rules/call-names";
 import type { UnifiedPatternConfig } from "../config";
 import { defaultServiceNameFromLiteralPublicUrl } from "../../classifier/external-url-third-party";
 import type { RawFinding } from "../../core/types/detection";
@@ -6,7 +9,7 @@ import type { SourceLocation } from "../../core/types/file";
 import {
   buildThirdPartyUrlHostPatterns,
   dedupeLocations,
-  inferServiceNameFromUrl,
+  inferServiceFromUrl,
   locationsForContentRegexes,
   locationsForMatchingImports,
   sourceOf,
@@ -24,25 +27,6 @@ const GENERIC_DATABASE_CALLS = new Set([
   "QueryAsync",
   "QueryFirstOrDefaultAsync",
 ]);
-
-const EF_PROVIDER_BY_CALL: Record<string, string> = {
-  UseSqlite: "sqlite",
-  UseNpgsql: "postgres",
-  UseSqlServer: "mssql",
-  UseMySql: "mysql",
-  UseMySQL: "mysql",
-  UseCosmos: "cosmosdb",
-};
-
-const SERVICESTACK_VERB_BY_INTERFACE: Record<string, string> = {
-  IGet: "GET",
-  IPost: "POST",
-  IPut: "PUT",
-  IDelete: "DELETE",
-  IPatch: "PATCH",
-  IHead: "HEAD",
-  IOptions: "OPTIONS",
-};
 
 /**
  * Parse an attribute as carried on `decorators`: `HttpGet("users/{id}")`
@@ -82,10 +66,7 @@ function hasUsingNamespace(ctx: PatternContext, namespaces: string[]): boolean {
 }
 
 function callNameRegex(callNames: string[]): RegExp {
-  const escaped = callNames.map((name) =>
-    name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"),
-  );
-  return new RegExp(`(?:^|[^A-Za-z0-9_])(?:${escaped.join("|")})\\s*[<({]`);
+  return callNamesRegex(callNames, CALL_SHAPES.csharp);
 }
 
 function lastSegment(callee: string): string {
@@ -270,6 +251,7 @@ export function detectCSharpEnvAndConfigFromConfig(
         pattern: envCfg.envVariable.patternId,
         name: key ? `Environment[${key}]` : "env_variable",
         confidence: envCfg.envVariable.confidence,
+        ...regexRuleField(envCfg.envVariable.regex),
         location: {
           filePath: ctx.file.path,
           startLine: i + 1,
@@ -297,6 +279,7 @@ export function detectCSharpEnvAndConfigFromConfig(
           pattern: envCfg.configurationKeys.patternId,
           name: `Configuration[${key}]`,
           confidence: envCfg.configurationKeys.confidence,
+          ...regexRuleField(regex),
           location: {
             filePath: ctx.file.path,
             startLine: i + 1,
@@ -316,6 +299,7 @@ export function detectCSharpEnvAndConfigFromConfig(
         pattern: envCfg.configFile.patternId,
         name: envCfg.configFile.name,
         confidence: envCfg.configFile.confidence,
+        ...regexRuleField(envCfg.configFile.fileNameRegex),
         location: {
           filePath: ctx.file.path,
           startLine: 1,
@@ -465,6 +449,7 @@ export function detectCSharpRoutesFromConfig(
             ? `${method} ${routePath ?? ""}`.trim()
             : `ROUTE ${routePath ?? ""}`.trim(),
           confidence: fw.confidence,
+          ...regexRuleField(routeRegex.regex),
           location: {
             filePath: ctx.file.path,
             startLine: i + 1,
@@ -504,7 +489,7 @@ function matchedEntityFrameworkProvider(
   callNames: string[],
 ): string | undefined {
   for (const name of callNames) {
-    const provider = EF_PROVIDER_BY_CALL[name];
+    const provider = detectorSignals().value(name, "ef_provider_call");
     if (!provider) continue;
     if (callNameRegex([name]).test(content)) return provider;
   }
@@ -537,9 +522,8 @@ function serviceStackVerb(
   if (fromAttribute && /^[A-Z]+$/.test(fromAttribute)) return fromAttribute;
   for (const base of baseTypes ?? []) {
     const name = base.split("<")[0]?.trim();
-    if (name && SERVICESTACK_VERB_BY_INTERFACE[name]) {
-      return SERVICESTACK_VERB_BY_INTERFACE[name];
-    }
+    const verb = name ? detectorSignals().value(name, "servicestack_verb_interface") : undefined;
+    if (verb) return verb;
   }
   return "GET";
 }
@@ -660,8 +644,9 @@ export function detectCSharpExternalApisFromConfig(
       const match = client.urlRegex.exec(snippet);
       const url = match?.[1];
 
+      const hostService = inferServiceFromUrl(url, urlHostPatterns);
       const serviceName =
-        inferServiceNameFromUrl(url, urlHostPatterns) ??
+        hostService?.serviceName ??
         defaultServiceNameFromLiteralPublicUrl(url) ??
         client.clientName;
 
@@ -670,6 +655,7 @@ export function detectCSharpExternalApisFromConfig(
         name: `${client.clientName}_call`,
         confidence: client.confidence,
         location: call.location,
+        ...ruleIdField(hostService?.ruleId),
         properties: {
           ...(url ? { url } : {}),
           ...(serviceName ? { serviceName } : {}),

@@ -1,4 +1,5 @@
 import type { SourceLocation } from "./file";
+import type { RuleProvenance } from "./provenance";
 
 export type DataFlowType =
   | "api_call"
@@ -109,7 +110,7 @@ export interface FlowControlEvidence {
   line: number;
 }
 
-export interface DetectedDataFlow {
+export interface DetectedDataFlow extends RuleProvenance {
   id: string;
   sourceComponentId: string;
   targetComponentId: string;

@@ -42,7 +42,14 @@ export function sparseConeDirectories(includePaths: string[]): string[] {
     directories.add(classified.normalized.slice(0, slash));
   }
 
-  return [...directories].sort();
+  // Git cone mode stores only the outermost directories: a directory under another one in
+  // the set is already included, so git drops its pattern. Keeping it here would make
+  // isSparseCheckoutSatisfied expect a pattern that is never written, and materialization of
+  // a manifest that lists both a parent and a child (medusa, yjdh-employee) would fail.
+  const sorted = [...directories].sort();
+  return sorted.filter(
+    (dir) => !sorted.some((other) => other !== dir && dir.startsWith(`${other}/`)),
+  );
 }
 
 export function requiredScopePaths(

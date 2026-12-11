@@ -4,26 +4,26 @@ import type { PropertyDetectionConfig } from "../config/property-detection-confi
 import { loadPropertyDetectionConfig } from "../config/property-detection-config";
 import type { ThirdPartyDetectionConfig } from "../config/third-party-detection-config";
 import { loadThirdPartyDetectionConfig } from "../config/third-party-detection-config";
-import type { TypeScriptPatternConfig } from "../analyzers/typescript/typescript-detection-config";
-import { loadTypeScriptPatternConfig } from "../analyzers/typescript/typescript-detection-config";
+import type { TypeScriptPatternConfig } from "../analyzers/typescript/typescript-rules";
+import { loadTypeScriptPatternConfig } from "../analyzers/typescript/typescript-rules";
 import type { ClassifierConfig } from "../classifier/config";
 import { loadClassifierConfig } from "../classifier/config";
-import type { PythonPatternConfig } from "../analyzers/python/python-detection-config";
-import { loadPythonPatternConfig } from "../analyzers/python/python-detection-config";
-import type { GoPatternConfig } from "../analyzers/go/go-detection-config";
-import { loadGoPatternConfig } from "../analyzers/go/go-detection-config";
-import type { PhpPatternConfig } from "../analyzers/php/php-detection-config";
-import { loadPhpPatternConfig } from "../analyzers/php/php-detection-config";
-import type { JvmPatternConfig } from "../analyzers/jvm/jvm-detection-config";
-import { loadJvmPatternConfig } from "../analyzers/jvm/jvm-detection-config";
-import type { CppPatternConfig } from "../analyzers/cpp/cpp-detection-config";
-import { loadCppPatternConfig } from "../analyzers/cpp/cpp-detection-config";
-import type { CSharpPatternConfig } from "../analyzers/csharp/csharp-detection-config";
-import { loadCSharpPatternConfig } from "../analyzers/csharp/csharp-detection-config";
+import type { PythonPatternConfig } from "../analyzers/python/python-rules";
+import { loadPythonPatternConfig } from "../analyzers/python/python-rules";
+import type { GoPatternConfig } from "../analyzers/go/go-rules";
+import { loadGoPatternConfig } from "../analyzers/go/go-rules";
+import type { PhpPatternConfig } from "../analyzers/php/php-rules";
+import { loadPhpPatternConfig } from "../analyzers/php/php-rules";
+import type { JvmPatternConfig } from "../analyzers/jvm/jvm-rules";
+import { loadJvmPatternConfig } from "../analyzers/jvm/jvm-rules";
+import type { CppPatternConfig } from "../analyzers/cpp/cpp-rules";
+import { loadCppPatternConfig } from "../analyzers/cpp/cpp-rules";
+import type { CSharpPatternConfig } from "../analyzers/csharp/csharp-rules";
+import { loadCSharpPatternConfig } from "../analyzers/csharp/csharp-rules";
 import type { TerraformPatternConfig } from "../analyzers/terraform/terraform-detection-config";
 import { loadTerraformPatternConfig } from "../analyzers/terraform/terraform-detection-config";
-import type { RubyPatternConfig } from "../analyzers/ruby/ruby-detection-config";
-import { loadRubyPatternConfig } from "../analyzers/ruby/ruby-detection-config";
+import type { RubyPatternConfig } from "../analyzers/ruby/ruby-rules";
+import { loadRubyPatternConfig } from "../analyzers/ruby/ruby-rules";
 
 export interface UnifiedPatternConfig {
   actors: ActorDetectionConfig;
@@ -316,12 +316,7 @@ function validateUnifiedPatternConfig(unified: UnifiedPatternConfig): void {
   // Ensure third-party service catalog alignment (serviceName label).
   const patternServiceNames = [
     ...unified.thirdParty.services.map((s) => s.serviceName),
-    ...unified.thirdParty.urlRoutes.flatMap((route) =>
-      route.rules.map((rule) => rule.serviceName),
-    ),
-    ...unified.thirdParty.urlPathRoutes.map((rule) => rule.serviceName),
-    ...unified.thirdParty.llmModelPrefixes.map((entry) => entry.serviceName),
-    ...unified.thirdParty.googleApiServices.values(),
+    ...unified.thirdParty.routeServiceNames,
   ].map((name) => name.toLowerCase());
   const classifierServiceNames = unified.classifier.thirdParties.map((s) =>
     s.serviceName.toLowerCase(),
@@ -333,7 +328,7 @@ function validateUnifiedPatternConfig(unified: UnifiedPatternConfig): void {
 
   if (missingThirdPartyServices.length > 0) {
     throw new Error(
-      `Unified pattern config validation failed: third-party classifier is missing serviceName(s) referenced in third-party.patterns.yaml: ${Array.from(
+      `Unified pattern config validation failed: third-party classifier is missing serviceName(s) referenced in the third-party rule packs: ${Array.from(
         new Set(missingThirdPartyServices),
       ).join(", ")}.`,
     );

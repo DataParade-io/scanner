@@ -14,6 +14,8 @@ export interface ParsedTerraformBlock {
   startLine: number;
   endLine: number;
   bodyText: string;
+  /** The terraform-syntax rule that recognised the line that opens the block. */
+  ruleId: string;
 }
 
 export interface ParseTerraformFileResult {
@@ -63,6 +65,7 @@ function matchBlockLine(
       kind: TerraformBlockKind;
       resourceType?: string;
       blockName: string;
+      ruleId: string;
     }
   | undefined {
   for (const bp of config.syntax.blockPatterns) {
@@ -75,7 +78,7 @@ function matchBlockLine(
       resourceType = m[bp.resourceTypeGroup]?.trim();
       if (!resourceType) continue;
     }
-    return { kind: bp.kind, resourceType, blockName };
+    return { kind: bp.kind, resourceType, blockName, ruleId: bp.ruleId };
   }
   return undefined;
 }
@@ -126,7 +129,7 @@ export function parseTerraformFile(
     const matched = matchBlockLine(trimmed, config);
     if (!matched) continue;
 
-    const { kind, resourceType, blockName } = matched;
+    const { kind, resourceType, blockName, ruleId } = matched;
 
     let depth = lineBraceDelta(lines[i]);
     if (depth <= 0) {
@@ -163,6 +166,7 @@ export function parseTerraformFile(
       startLine,
       endLine,
       bodyText,
+      ruleId,
     });
 
     i = j - 1;
@@ -171,24 +175,36 @@ export function parseTerraformFile(
   return { blocks, warnings };
 }
 
-export function extractTerraformReferences(
+/** The addresses a block body refers to, and the reference rules that found them. */
+export function extractTerraformReferenceHits(
   bodyText: string,
   config: TerraformPatternConfig,
-): string[] {
+): { references: string[]; ruleIds: string[] } {
   const refs = new Set<string>();
+  const ruleIds = new Set<string>();
 
   for (const rp of config.referencePatterns) {
     for (const m of bodyText.matchAll(rp.regex)) {
       if (rp.skipWhenFirstTokenReserved) {
-        const first = m[1]?.toLowerCase();
-        if (first && config.reservedReferencePrefixes.has(first)) continue;
+        const first = m[1];
+        if (first && config.reservedReferenceFirstToken.test(first)) continue;
       }
       const addr = applyTemplate(rp.template, m).trim();
-      if (addr) refs.add(addr);
+      if (addr) {
+        refs.add(addr);
+        ruleIds.add(rp.ruleId);
+      }
     }
   }
 
-  return Array.from(refs).sort((a, b) => a.localeCompare(b));
+  return { references: Array.from(refs).sort((a, b) => a.localeCompare(b)), ruleIds: [...ruleIds].sort() };
+}
+
+export function extractTerraformReferences(
+  bodyText: string,
+  config: TerraformPatternConfig,
+): string[] {
+  return extractTerraformReferenceHits(bodyText, config).references;
 }
 
 export function sectionIdFromFilePath(filePath: string): string {

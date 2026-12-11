@@ -141,4 +141,13 @@ describe("cross-file call links in the inventory", () => {
     ];
     expect(groupOf(files, "lib/a.js", 1)).not.toBe(groupOf(files, "app/a.js", 1));
   });
+
+  it("handles a minified line with thousands of calls and names in linear time", () => {
+    const body = Array.from({ length: 4000 }, (_, n) => `f${n}(a${n},b${n}.email${n});`).join("");
+    const analyzed = parse("javascript", "bundle.min.js", [`(function(){${body}})();`]);
+    const start = performance.now();
+    const found = conceptCallArguments(analyzed, 1, concept);
+    expect(found.length).toBeGreaterThan(3000);
+    expect(performance.now() - start).toBeLessThan(5000);
+  });
 });

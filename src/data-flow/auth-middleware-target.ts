@@ -5,23 +5,7 @@ import {
   getSectionIdFromFinding,
   isConcreteServiceSectionId,
 } from "./source-resolution";
-
-/**
- * Map auth_middleware finding tokens (name / strategy) to normalized component
- * name/vendor tokens used when matching auth_service assets.
- */
-export const AUTH_FINDING_TO_COMPONENT_ALIASES: Record<string, string[]> = {
-  jwt: ["jwt", "jsonwebtoken", "jose"],
-  devise: ["devise"],
-  warden: ["devise", "warden"],
-  passport: ["passport"],
-  bcrypt: ["bcrypt", "bcryptjs"],
-  omniauth: ["omniauth", "omniauth-oauth2"],
-  session_cookie: ["session", "rails_session", "cookie_store"],
-  rails_session: ["session", "rails_session", "cookie_store"],
-  api_key: ["api_key", "apikey"],
-  auth0: ["auth0"],
-};
+import { signalsOf } from "./rule-signals";
 
 export function normalizeAuthFindingToken(
   name: string | undefined,
@@ -29,10 +13,14 @@ export function normalizeAuthFindingToken(
 ): string {
   const raw = (name || strategy || "").trim().toLowerCase();
   if (!raw) return "";
-  // Strip common suffixes/noise: "auth0 guard", "jwt middleware"
+  // Strip the noise words that only say "auth" ("auth0 guard", "jwt middleware"). The words are
+  // rules in patterns/data-flow-lines.rules.yaml. A word is a run of word characters, as in \b.
+  const noise = signalsOf("data-flow-lines");
   return (
     raw
-      .replace(/\b(guard|middleware|strategy|auth|authentication)\b/g, " ")
+      .split(/\W+/)
+      .filter((word) => !noise.has(word, "auth_noise_word"))
+      .join(" ")
       .replace(/[^a-z0-9]+/g, " ")
       .trim()
       .split(/\s+/)
@@ -120,7 +108,7 @@ export function resolveAuthMiddlewareTarget(
       : undefined;
   const findingToken = normalizeAuthFindingToken(finding.name, strategy);
   const aliases = findingToken
-    ? (AUTH_FINDING_TO_COMPONENT_ALIASES[findingToken] ?? [findingToken])
+    ? (signalsOf("data-flow-lines").list(findingToken, "auth_component_alias") ?? [findingToken])
     : [];
 
   const authServicesInSection = components.filter(

@@ -1,4 +1,7 @@
 import type { ImportLike, PatternContext } from "../engine";
+import { detectorSignals } from "./detector-signals";
+import { regexRuleField, ruleIdField } from "../../rules/provenance";
+import { traceRules } from "../../rules/trace";
 import type { UnifiedPatternConfig } from "../config";
 import {
   defaultServiceNameFromLiteralPublicUrl,
@@ -10,8 +13,9 @@ import type { SourceLocation } from "../../core/types/file";
 import {
   buildThirdPartyUrlHostPatterns,
   dedupeLocations,
-  inferServiceNameFromUrl,
-  locationsForContentRegexes,
+  inferServiceFromUrl,
+  contentRegexHits,
+  ruleFieldAtLocation,
   locationsForMatchingImports,
   locationsForSubstrings,
   sourceOf,
@@ -40,13 +44,9 @@ export function detectPythonDatabaseConnectionsFromImportsAndContent(
 
   for (const db of config.python.dbClients) {
     const importLocations = pythonImportLocations(ctx, db.importModules);
-    const callRegex =
-      db.callNames.length > 0
-        ? new RegExp(`\\b(${db.callNames.join("|")})\\s*\\(`)
-        : undefined;
-    const callLocations = callRegex
-      ? locationsForContentRegexes(ctx.file, content, [callRegex])
-      : [];
+    const callRegex = db.callRegex;
+    const callHits = callRegex ? contentRegexHits(ctx.file, content, [callRegex]) : [];
+    const callLocations = dedupeLocations(callHits.map((hit) => hit.location));
     const hasImport = importLocations.length > 0;
     const hasCall = callRegex ? callRegex.test(content) : false;
 
@@ -82,6 +82,7 @@ export function detectPythonDatabaseConnectionsFromImportsAndContent(
         name: db.id,
         confidence: db.confidence,
         location,
+        ...ruleFieldAtLocation(callHits, location),
         properties: {
           client: db.id,
           databaseType: db.databaseType,
@@ -109,11 +110,8 @@ export function detectPythonAuthFromConfig(
       ctx,
       authConfig.jwt.importModules,
     );
-    const contentLocations = locationsForContentRegexes(
-      ctx.file,
-      content,
-      authConfig.jwt.contentRegexes,
-    );
+    const jwtHits = contentRegexHits(ctx.file, content, authConfig.jwt.contentRegexes);
+    const contentLocations = dedupeLocations(jwtHits.map((hit) => hit.location));
     const matchesContent = authConfig.jwt.contentRegexes.some((re) =>
       re.test(content),
     );
@@ -128,6 +126,7 @@ export function detectPythonAuthFromConfig(
           name: "jwt_auth",
           confidence: authConfig.jwt.confidence,
           location,
+          ...ruleFieldAtLocation(jwtHits, location),
           properties: {
             strategy: authConfig.jwt.strategy ?? "jwt",
           },
@@ -137,19 +136,19 @@ export function detectPythonAuthFromConfig(
   }
 
   for (const dec of authConfig.decorators) {
-    if (dec.callNames.length === 0) continue;
-    const re = new RegExp(`\\b(${dec.callNames.join("|")})\\b`);
+    const re = dec.callRegex;
     if (!re.test(content)) continue;
 
     for (const location of spansOrFileStart(
       ctx.file,
-      locationsForContentRegexes(ctx.file, content, [re]),
+      dedupeLocations(contentRegexHits(ctx.file, content, [re]).map((hit) => hit.location)),
     )) {
       findings.push({
         pattern: dec.patternId,
         name: "auth_decorator",
         confidence: dec.confidence,
         location,
+        ...regexRuleField(re),
         properties: {},
       });
     }
@@ -161,11 +160,8 @@ export function detectPythonAuthFromConfig(
     : new Set<number>();
   for (const lib of authConfig.libraries) {
     const importLocations = pythonImportLocations(ctx, lib.importModules);
-    let contentLocations = locationsForContentRegexes(
-      ctx.file,
-      content,
-      lib.contentRegexes,
-    );
+    const libHits = contentRegexHits(ctx.file, content, lib.contentRegexes);
+    let contentLocations = dedupeLocations(libHits.map((hit) => hit.location));
     if (lib.outgoingHeader) {
       const before = contentLocations.length;
       contentLocations = contentLocations.filter(
@@ -187,6 +183,7 @@ export function detectPythonAuthFromConfig(
         name: lib.id,
         confidence: lib.confidence,
         location,
+        ...ruleFieldAtLocation(libHits, location),
         properties: {
           ...(lib.strategy ? { strategy: lib.strategy } : {}),
         },
@@ -228,6 +225,7 @@ export function detectPythonEnvAndConfigFromConfig(
           endLine: i + 1,
           code: line.trim(),
         },
+        ...regexRuleField(envCfg.envVariable.regex),
         properties: key ? { key } : {},
       });
     }
@@ -333,8 +331,13 @@ export function detectPythonRoutesFromConfig(
         if (!match) continue;
 
         const routePath = match[2] ?? match[1];
-        const isClassBasedView = /\.as_view\s*\(/.test(text);
-        const isDrfRouterPath = /router\./.test(text);
+        const {
+          value: { isClassBasedView, isDrfRouterPath },
+          ruleIds: signalRuleIds,
+        } = traceRules(() => ({
+          isClassBasedView: detectorSignals().has(text, "py_django_as_view"),
+          isDrfRouterPath: detectorSignals().has(text, "py_drf_router_call"),
+        }));
 
         findings.push({
           pattern: fw.patternId,
@@ -346,6 +349,7 @@ export function detectPythonRoutesFromConfig(
             endLine: i + 1,
             code: text,
           },
+          ...ruleIdField(regexRuleField(fw.pathRegex), signalRuleIds),
           properties: {
             framework: isDrfRouterPath ? "drf" : "django",
             httpMethods: [],
@@ -362,15 +366,16 @@ export function detectPythonRoutesFromConfig(
         normalizedLowerPath.endsWith("urls.py") &&
         (hasDrfImport || content.includes("router.register("))
       ) {
-        const routerRegisterRegex =
-          /router\.register\(\s*["'`]([^"'`]+)["'`]\s*,\s*([A-Za-z_][A-Za-z0-9_]*)/;
         for (let i = 0; i < lines.length; i += 1) {
           const text = lines[i].trim();
-          const registerMatch = text.match(routerRegisterRegex);
-          if (!registerMatch) continue;
-
-          const routePath = registerMatch[1];
-          const viewsetName = registerMatch[2];
+          const {
+            value: { routePath, viewsetName },
+            ruleIds: registerRuleIds,
+          } = traceRules(() => ({
+            routePath: detectorSignals().value(text, "py_drf_router_register_path"),
+            viewsetName: detectorSignals().value(text, "py_drf_router_register_viewset"),
+          }));
+          if (routePath === undefined || viewsetName === undefined) continue;
 
           findings.push({
             pattern: fw.patternId,
@@ -382,6 +387,7 @@ export function detectPythonRoutesFromConfig(
               endLine: i + 1,
               code: text,
             },
+            ...ruleIdField(registerRuleIds),
             properties: {
               framework: "drf",
               httpMethods: [],
@@ -413,6 +419,7 @@ export function detectPythonRoutesFromConfig(
             endLine: i + 1,
             code: text,
           },
+          ...regexRuleField(fw.pathRegex),
           properties: {
             framework: fw.id,
             httpMethods: ["RPC"],
@@ -433,20 +440,25 @@ export function detectPythonRoutesFromConfig(
         if (!hasDecorator) continue;
 
         const decorator = fn.decorators.find((d: string) => d.startsWith("app."));
-        const methodMatch = decorator?.match(/^app\.([a-zA-Z_]+)/);
-        const method = methodMatch?.[1]?.toUpperCase() ?? "GET";
-
-        let path: string | undefined;
         const startLine = fn.location.startLine;
-        if (startLine > 1) {
-          const decoratorLine = lines[startLine - 2]?.trim();
-          const decoratorPathMatch = decoratorLine?.match(
-            /@app\.[a-zA-Z_]+\(\s*["'`]([^"'`]+)["'`]/,
-          );
-          if (decoratorPathMatch) {
-            path = decoratorPathMatch[1];
+        const {
+          value: { decoratorMethod, path },
+          ruleIds: fastapiRuleIds,
+        } = traceRules(() => {
+          const decoratorMethod = decorator ? detectorSignals().value(decorator, "py_fastapi_decorator_method") : undefined;
+          let path: string | undefined;
+          if (startLine > 1) {
+            const decoratorLine = lines[startLine - 2]?.trim();
+            const decoratorPath = decoratorLine
+              ? detectorSignals().value(decoratorLine, "py_fastapi_decorator_path")
+              : undefined;
+            if (decoratorPath !== undefined) {
+              path = decoratorPath;
+            }
           }
-        }
+          return { decoratorMethod, path };
+        });
+        const method = decoratorMethod?.toUpperCase() ?? "GET";
 
         const displayPath = path ?? fn.name;
 
@@ -455,6 +467,7 @@ export function detectPythonRoutesFromConfig(
           name: `${method} ${displayPath}`,
           confidence: fw.confidence,
           location: fn.location,
+          ...ruleIdField(fastapiRuleIds),
           properties: {
             framework: fw.id,
             httpMethods: [method],
@@ -467,17 +480,20 @@ export function detectPythonRoutesFromConfig(
         );
         if (!hasDecorator) continue;
 
-        let path: string | undefined;
         const startLine = fn.location.startLine;
-        if (startLine > 1) {
-          const decoratorLine = lines[startLine - 2]?.trim();
-          const flaskPathMatch = decoratorLine?.match(
-            /@(app|bp|blueprint)\.route\(\s*["'`]([^"'`]+)["'`]/,
-          );
-          if (flaskPathMatch) {
-            path = flaskPathMatch[2];
+        const { value: path, ruleIds: flaskRuleIds } = traceRules(() => {
+          let found: string | undefined;
+          if (startLine > 1) {
+            const decoratorLine = lines[startLine - 2]?.trim();
+            const flaskPath = decoratorLine
+              ? detectorSignals().value(decoratorLine, "py_flask_route_path")
+              : undefined;
+            if (flaskPath !== undefined) {
+              found = flaskPath;
+            }
           }
-        }
+          return found;
+        });
 
         const name =
           path != null && path.length > 0
@@ -489,6 +505,7 @@ export function detectPythonRoutesFromConfig(
           name,
           confidence: fw.confidence,
           location: fn.location,
+          ...ruleIdField(flaskRuleIds),
           properties: {
             framework: fw.id,
             httpMethods: path ? ["GET"] : [],
@@ -660,8 +677,9 @@ export function detectPythonExternalApisFromConfig(
         continue;
       }
 
+      const hostService = inferServiceFromUrl(url, urlHostPatterns);
       const serviceName =
-        inferServiceNameFromUrl(url, urlHostPatterns) ??
+        hostService?.serviceName ??
         defaultServiceNameFromLiteralPublicUrl(url) ??
         client.clientName;
 
@@ -670,6 +688,7 @@ export function detectPythonExternalApisFromConfig(
         name: `${client.clientName}_call`,
         confidence: client.confidence,
         location: call.location,
+        ...ruleIdField(hostService?.ruleId),
         properties: {
           url,
           ...(serviceName ? { serviceName } : {}),
@@ -705,9 +724,10 @@ export function detectPythonServerlessHandlersFromConfig(
 
     for (const fn of functions) {
       const lineText = lines[fn.location.startLine - 1] ?? "";
-      const matchesFunctionName = handler.functionNameRegexes.some((re) =>
+      const nameRegexesMatched = handler.functionNameRegexes.filter((re) =>
         re.test(lineText),
       );
+      const matchesFunctionName = nameRegexesMatched.length > 0;
       const decoratorMatch = fn.decorators.find((decorator) =>
         handler.decoratorNames.some(
           (name) => decorator === name || decorator.startsWith(`${name}(`),
@@ -724,6 +744,7 @@ export function detectPythonServerlessHandlersFromConfig(
           : `${handler.id} ${fn.name}`,
         confidence: handler.confidence,
         location: fn.location,
+        ...regexRuleField(...nameRegexesMatched),
         properties: {
           framework: handler.id,
           handler: fn.name,
@@ -744,5 +765,5 @@ export function detectPythonServerlessHandlersFromConfig(
  * does not show it is outbound.
  */
 function isOutgoingHeaderDictLine(line: string | undefined): boolean {
-  return line !== undefined && /["']Authorization["']\s*:/.test(line);
+  return line !== undefined && detectorSignals().has(line, "py_outgoing_authorization_header");
 }

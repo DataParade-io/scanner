@@ -8,11 +8,13 @@
  * outbound-HTTP finding with no vendor. The HTTP library is never the destination.
  */
 
+import { detectorSignals } from "./detector-signals";
+import { ruleIdField } from "../../rules/provenance";
+import { traceRules } from "../../rules/trace";
 import type { RawFinding } from "../../core/types/detection";
 import type { SourceLocation } from "../../core/types/file";
 import type { UnifiedPatternConfig } from "../config";
 import type {
-  LlmModelPrefix,
   ThirdPartyUrlRoute,
   ThirdPartyUrlRouteRule,
 } from "../../config/third-party-detection-config";
@@ -23,7 +25,7 @@ import {
   vendorNameFromHostname,
 } from "../../classifier/external-url-third-party";
 import { getActiveOrganizationDomains } from "../../classifier/organization-domains-scan-scope";
-import { platformOfHost, platformServiceDisplayName } from "../../config/third-party-detection-config";
+import { lookupGoogleApiService, lookupLlmModelPrefix, platformOfHost, platformRuleIds, platformServiceDisplayName } from "../../config/third-party-detection-config";
 import { normalizeOrganizationName } from "./git-remote-owner";
 import {
   pythonModuleIndexSize,
@@ -42,6 +44,7 @@ import {
   type PyScope,
   type PySourceModel,
 } from "./python-source";
+import { wordList } from "../../rules/word-list";
 
 /** Finding name for an outbound HTTP call whose destination host is not known. */
 export const OUTBOUND_HTTP_UNKNOWN_FINDING_NAME = "outbound_http_call";
@@ -52,10 +55,10 @@ const MAX_CALLER_HOPS = 3;
 const HTTP_METHODS = new Set(["GET", "POST", "PUT", "PATCH", "DELETE", "HEAD", "OPTIONS"]);
 const REQUEST_VERBS = new Set(["get", "post", "put", "patch", "delete", "head", "options", "request", "stream"]);
 const METHOD_FIRST_VERBS = new Set(["request", "stream"]);
-const STRING_METHODS = new Set(["rstrip", "strip", "lstrip", "lower", "format", "removesuffix", "removeprefix", "encode"]);
+const STRING_METHODS = wordList("detector-signals", "python_string_method");
 const OPENAI_CLIENTS = new Set(["OpenAI", "AsyncOpenAI"]);
 const VALIDATOR_METHODS = new Set(["validate_python", "validate_strings", "validate_json", "parse_obj_as"]);
-const LITELLM_CALLS = new Set(["completion", "acompletion", "text_completion", "atext_completion", "embedding", "aembedding", "responses", "aresponses"]);
+const LITELLM_CALLS = wordList("detector-signals", "litellm_call");
 const MCP_URL_CALLS = new Set(["streamablehttp_client", "streamable_http_client", "sse_client"]);
 const MCP_URL_PARAMS = new Set(["StreamableHTTPServerParams", "SseServerParams", "StreamableHTTPConnectionParams", "SseConnectionParams"]);
 /** Packages that are plumbing, never destinations, besides the configured HTTP clients. */
@@ -100,6 +103,8 @@ export interface Destination {
   subType?: string;
   url: string;
   sites: Site[];
+  /** The rules of the third-party pack packs that named the service (DATAP-1007). */
+  ruleIds?: string[];
   /**
    * Set when the host is a service of its own rather than a vendor: one of the
    * organization's hosts (`firstParty`) or a host on a shared hosting platform
@@ -236,18 +241,18 @@ class Resolver {
   private evalCall(expr: Extract<PyExpr, { kind: "call" }>, ctx: EvalCtx): Val[] {
     const callee = dottedName(expr.func);
     // os.environ.get("X", default), os.getenv("X", default)
-    if (callee && /(^|\.)(environ\.get|getenv)$/.test(callee)) {
+    if (callee && detectorSignals().has(callee, "py_env_read_call")) {
       const fallback = expr.args[1] ?? expr.kwargs.find((k) => k.name === "default")?.value;
       // An empty default says nothing about the value: keep it as a placeholder.
       return fallback ? this.eval(fallback, ctx).filter((v) => v.text.length > 0) : [];
     }
     if (callee === "str" && expr.args[0]) return this.eval(expr.args[0], ctx);
     // Validator wrappers keep the value: cast(str, x), TypeAdapter(str).validate_python(x).
-    if (callee && /(^|\.)cast$/.test(callee) && expr.args.length === 2) return this.eval(expr.args[1], ctx);
+    if (callee && detectorSignals().has(callee, "py_cast_call") && expr.args.length === 2) return this.eval(expr.args[1], ctx);
     if (expr.func.kind === "attr" && VALIDATOR_METHODS.has(expr.func.attr) && expr.args.length === 1) {
       return this.eval(expr.args[0], ctx);
     }
-    if (callee && /(^|\.)urljoin$/.test(callee) && expr.args.length >= 2) {
+    if (callee && detectorSignals().has(callee, "py_urljoin_call") && expr.args.length >= 2) {
       const base = this.eval(expr.args[0], ctx);
       const rel = this.eval(expr.args[1], ctx);
       return product(base, rel.length > 0 ? rel : [placeholder("…", "/")]);
@@ -532,7 +537,7 @@ class Resolver {
     const out: Val[] = [];
     for (const member of cls.children) {
       if (member.kind !== "function") continue;
-      if (member.name === attr && member.decorators.some((d) => /(^|\.)(property|cached_property)$/.test(d))) {
+      if (member.name === attr && member.decorators.some((d) => detectorSignals().has(d, "py_property_decorator"))) {
         for (const ret of member.returns) {
           out.push(...this.eval(ret, { scope: member, line: lineOf(ret.start), hops: 0, depth: ctx.depth }));
         }
@@ -657,20 +662,18 @@ function hostMatches(host: string, pattern: string): boolean {
 }
 
 export class DestinationRouter {
-  private readonly hostPatterns: Array<{ pattern: string; serviceName: string }>;
+  private readonly hostPatterns: Array<{ pattern: string; serviceName: string; ruleId?: string }>;
   private readonly routes: ThirdPartyUrlRoute[];
   private readonly pathRoutes: ThirdPartyUrlRouteRule[];
-  private readonly modelPrefixes: LlmModelPrefix[];
   private readonly catalogSubTypes = new Map<string, string>();
   private readonly libraryNames: Set<string>;
 
   constructor(config: UnifiedPatternConfig, libraryNames: string[]) {
     this.hostPatterns = config.thirdParty.services.flatMap((svc) =>
-      svc.urlHostPatterns.map((pattern) => ({ pattern, serviceName: svc.serviceName })),
+      svc.urlHostPatterns.map((pattern) => ({ pattern, serviceName: svc.serviceName, ruleId: svc.urlHostRuleId })),
     );
     this.routes = config.thirdParty.urlRoutes;
     this.pathRoutes = config.thirdParty.urlPathRoutes;
-    this.modelPrefixes = config.thirdParty.llmModelPrefixes;
     for (const tp of config.classifier.thirdParties) {
       if (!this.catalogSubTypes.has(tp.serviceName.toLowerCase())) {
         this.catalogSubTypes.set(tp.serviceName.toLowerCase(), tp.subType);
@@ -689,7 +692,7 @@ export class DestinationRouter {
     url: string,
     hint: string,
     fallback: boolean,
-  ): { serviceName: string; subType?: string } | "unknown" | { remote: RemoteService } {
+  ): { serviceName: string; subType?: string; ruleIds?: string[] } | "unknown" | { remote: RemoteService; ruleIds?: string[] } {
     const parsed = parseUrl(url);
     if (!parsed) {
       // Host known only at runtime: a path route needs both its path and its hint.
@@ -697,7 +700,7 @@ export class DestinationRouter {
       if (!runtimeHost) return "unknown";
       const path = runtimeHost[1] || "/";
       const rule = this.pathRoutes.find((r) => r.path?.test(path) && r.hint?.test(hint));
-      return rule ? this.named(rule.serviceName, rule.subType) : "unknown";
+      return rule ? this.named(rule.serviceName, rule.subType, rule.ruleIds) : "unknown";
     }
     // Configured organization domains win; without them, the domains the repository
     // declares as its own (package.json homepage, site URL settings) stand in.
@@ -716,7 +719,7 @@ export class DestinationRouter {
       return { remote: { host: parsed.host, firstParty: true } };
     }
     const platform = platformOfHost(parsed.host);
-    if (platform) return { remote: { host: parsed.host, platform } };
+    if (platform) return { remote: { host: parsed.host, platform }, ruleIds: platformRuleIds(parsed.host) };
     const concrete = `https://${parsed.host}${parsed.path.replace(/\{[^}]*\}/g, "x")}`;
     if (shouldIgnoreExternalHttpUrl(concrete)) return "unknown";
 
@@ -725,16 +728,16 @@ export class DestinationRouter {
       for (const rule of route.rules) {
         if (rule.path && !rule.path.test(parsed.path)) continue;
         if (rule.hint && !rule.hint.test(hint)) continue;
-        return this.named(rule.serviceName, rule.subType);
+        return this.named(rule.serviceName, rule.subType, rule.ruleIds);
       }
     }
 
-    let best: { pattern: string; serviceName: string } | undefined;
+    let best: { pattern: string; serviceName: string; ruleId?: string } | undefined;
     for (const candidate of this.hostPatterns) {
       if (!hostMatches(parsed.host, candidate.pattern)) continue;
       if (!best || candidate.pattern.length > best.pattern.length) best = candidate;
     }
-    if (best) return this.named(best.serviceName);
+    if (best) return this.named(best.serviceName, undefined, best.ruleId ? [best.ruleId] : undefined);
 
     if (!fallback) return "unknown";
     const derived = defaultServiceNameFromLiteralPublicUrl(concrete);
@@ -742,21 +745,25 @@ export class DestinationRouter {
   }
 
   /** Provider of an LLM gateway model id (`groq/llama-3.1-8b-instant` -> groq). */
-  routeModel(model: string): { serviceName: string; subType?: string } | "unknown" {
+  routeModel(model: string): { serviceName: string; subType?: string; ruleIds?: string[] } | "unknown" {
     const prefix = model.trim().toLowerCase().split("/")[0];
     if (!prefix || prefix === model.trim().toLowerCase()) return "unknown";
-    const entry = this.modelPrefixes.find((p) => p.prefix === prefix);
-    return entry ? this.named(entry.serviceName) : "unknown";
+    const entry = lookupLlmModelPrefix(prefix);
+    return entry ? this.named(entry.serviceName, undefined, [entry.ruleId]) : "unknown";
   }
 
   isLibrary(name: string): boolean {
     return this.libraryNames.has(name.toLowerCase());
   }
 
-  private named(serviceName: string, subType?: string): { serviceName: string; subType?: string } | "unknown" {
+  private named(serviceName: string, subType?: string, ruleIds?: string[]): { serviceName: string; subType?: string; ruleIds?: string[] } | "unknown" {
     if (this.isLibrary(serviceName)) return "unknown";
     const catalog = this.catalogSubTypes.get(serviceName.toLowerCase());
-    return subType && subType !== catalog ? { serviceName, subType } : { serviceName };
+    return {
+      serviceName,
+      ...(subType && subType !== catalog ? { subType } : {}),
+      ...(ruleIds && ruleIds.length > 0 ? { ruleIds } : {}),
+    };
   }
 }
 
@@ -905,7 +912,7 @@ function moduleInfoFor(model: PySourceModel, libraries: RawHttpLibrary[]): Modul
       const dot = callee.lastIndexOf(".");
       return dot > 0 && litellmAliases.has(callee.slice(0, dot)) && LITELLM_CALLS.has(callee.slice(dot + 1));
     },
-    isAdkLiteLlm: (callee) => adkLiteLlmNames.has(callee) || /(^|\.)lite_llm\.LiteLlm$/.test(callee),
+    isAdkLiteLlm: (callee) => adkLiteLlmNames.has(callee) || detectorSignals().has(callee, "py_adk_litellm_class"),
     isGoogleBuild: (callee) => {
       if (googleBuildNames.has(callee)) return true;
       const dot = callee.lastIndexOf(".");
@@ -926,7 +933,7 @@ function detectUncached(input: PythonOutboundHttpInput): PythonOutboundHttpResul
   const empty = { findings: [], outgoingRequestLines: [], openAiClientsRedirected: false };
   // Files that import nothing outbound can still call a same-repo wrapper (call_model(**kw)),
   // so with the module index active any file with a same-repo-looking import is analyzed.
-  const mentionsOutbound = /\b(httpx|requests|aiohttp|openai|mcp|phoenix|google\.adk|litellm|googleapiclient)\b|['"](GET|POST|PUT|PATCH|DELETE)['"]/.test(content);
+  const mentionsOutbound = detectorSignals().has(content, "py_outbound_mention");
   const mayCallWrapper = pythonModuleIndexSize() > 1 && /^\s*(from\s+[\w.]+\s+import|import\s+\w)/m.test(content);
   if (!mentionsOutbound && !mayCallWrapper) {
     return empty;
@@ -979,6 +986,7 @@ function detectUncached(input: PythonOutboundHttpInput): PythonOutboundHttpResul
           name,
           confidence,
           location: location(site),
+          ...ruleIdField(d.ruleIds),
           properties: {
             serviceName: d.serviceName,
             ...(d.url ? { url: d.url } : {}),
@@ -1009,6 +1017,7 @@ function detectUncached(input: PythonOutboundHttpInput): PythonOutboundHttpResul
         name: remoteServiceName(remote),
         confidence,
         location: location(site),
+        ...ruleIdField(d.ruleIds),
         properties: remoteServiceProperties(remote, d.url, extra),
       });
     }
@@ -1025,7 +1034,7 @@ function detectUncached(input: PythonOutboundHttpInput): PythonOutboundHttpResul
       if ("remote" in routed) {
         if (routed.remote.firstParty) organization = true;
         const host = routed.remote.host;
-        if (!known.some((d) => d.remote?.host === host)) known.push({ serviceName: "", url: v.text, sites: v.sites, remote: routed.remote });
+        if (!known.some((d) => d.remote?.host === host)) known.push({ serviceName: "", url: v.text, sites: v.sites, remote: routed.remote, ...(routed.ruleIds ? { ruleIds: routed.ruleIds } : {}) });
         continue;
       }
       const key = `${routed.serviceName}|${routed.subType ?? ""}|${v.sites.map((s) => s.startLine).join(",")}`;
@@ -1198,8 +1207,8 @@ function detectUncached(input: PythonOutboundHttpInput): PythonOutboundHttpResul
       const apiExpr = node.args[0] ?? node.kwargs.find((k) => k.name === "serviceName")?.value;
       const services: Destination[] = [];
       for (const v of apiExpr ? resolver.eval(apiExpr, ctx) : []) {
-        const serviceName = input.config.thirdParty.googleApiServices.get(v.text.toLowerCase());
-        if (serviceName && !services.some((s) => s.serviceName === serviceName)) services.push({ serviceName, url: "", sites: [] });
+        const named = lookupGoogleApiService(v.text.toLowerCase());
+        if (named && !services.some((s) => s.serviceName === named.serviceName)) services.push({ serviceName: named.serviceName, url: "", sites: [], ruleIds: [named.ruleId] });
       }
       emit(site, services, { client: "googleapiclient" }, "external_api_call", 0.85);
       return true;
@@ -1215,6 +1224,18 @@ function detectUncached(input: PythonOutboundHttpInput): PythonOutboundHttpResul
       return known.length > 0;
     }
     return false;
+  };
+
+  /**
+   * Runs `handle` and credits the detector-signals rules that matched while it worked (a call
+   * name, an env read, a URL join) to the findings it emitted (DATAP-1009). The call shape is
+   * parsed, and the destination routes come from the third-party catalog, so neither is a rule.
+   */
+  const handleTraced = (call: PyCall, info: ModuleInfo, ctx: EvalCtx, site: PyCall, viaWrapper: boolean): boolean => {
+    const first = findings.length;
+    const { value, ruleIds } = traceRules(() => handle(call, info, ctx, site, viaWrapper));
+    for (let i = first; i < findings.length; i += 1) Object.assign(findings[i], ruleIdField(findings[i], ruleIds));
+    return value;
   };
 
   const outgoingLines = new Set<number>();
@@ -1235,7 +1256,7 @@ function detectUncached(input: PythonOutboundHttpInput): PythonOutboundHttpResul
     const ctx = ctxFor(call, 0);
     const callee = call.callee ?? "";
     if (mainInfo.constructorLibrary(callee)) recordOutgoing(call);
-    if (handle(call, mainInfo, ctx, call, false)) {
+    if (handleTraced(call, mainInfo, ctx, call, false)) {
       recordOutgoing(call);
       continue;
     }
@@ -1264,7 +1285,7 @@ function detectUncached(input: PythonOutboundHttpInput): PythonOutboundHttpResul
     const innerInfo = owner === model ? mainInfo : moduleInfoFor(owner, libraries);
     for (const inner of owner.calls) {
       if (!isWithin(inner.scope, fn)) continue;
-      handle(inner, innerInfo, { scope: inner.scope, line: inner.startLine, hops: 0, depth: 0, bindings }, call, true);
+      handleTraced(inner, innerInfo, { scope: inner.scope, line: inner.startLine, hops: 0, depth: 0, bindings }, call, true);
     }
   }
 

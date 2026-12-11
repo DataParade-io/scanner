@@ -1,4 +1,6 @@
 import fs from "fs";
+import { signalHit } from "./detector-signals";
+import { regexRuleField, ruleIdField } from "../../rules/provenance";
 import path from "path";
 
 import { detectTsOutboundHttp } from "./typescript-outbound-http";
@@ -15,7 +17,10 @@ import {
   createLocationFromLine,
   dedupeLocations,
   findLineMatches,
-  inferServiceNameFromUrl,
+  contentRegexHits,
+  ruleFieldAtLocation,
+  findLinesWhere,
+  inferServiceFromUrl,
   locationsForContentRegexes,
   locationsForMatchingImports,
   locationsForSubstrings,
@@ -77,8 +82,9 @@ export function detectTypeScriptJavaScriptExternalApisFromHttpClients(
             ? methodMaybe.toUpperCase()
             : undefined;
 
+        const hostService = inferServiceFromUrl(url, urlHostPatterns);
         const serviceName =
-          inferServiceNameFromUrl(url, urlHostPatterns) ??
+          hostService?.serviceName ??
           defaultServiceNameFromLiteralPublicUrl(url);
 
         findingsFromThisClient.push({
@@ -86,6 +92,7 @@ export function detectTypeScriptJavaScriptExternalApisFromHttpClients(
           name: url,
           confidence: client.confidence,
           location: createLocationFromLine(ctx.file, line, match[0]),
+          ...ruleIdField(regexRuleField(regex), hostService?.ruleId),
           properties: {
             client: clientName,
             url,
@@ -114,7 +121,8 @@ function isListOfLinksRatherThanIntegrations(
     const url = finding.properties?.url;
     if (typeof url !== "string") continue;
     try {
-      distinctHosts.add(new URL(url).hostname.toLowerCase().replace(/^www\./, ""));
+      const host = new URL(url).hostname.toLowerCase();
+      distinctHosts.add(host.startsWith("www.") ? host.slice(4) : host);
     } catch {
       continue;
     }
@@ -168,6 +176,7 @@ export function detectTypeScriptRoutesFromConfig(
             name: `${upperMethod} ${path}`,
             confidence: fw.confidence,
             location: createLocationFromLine(ctx.file, line, match[0]),
+            ...regexRuleField(regex),
             properties: {
               framework: "express",
               httpMethods: [upperMethod],
@@ -187,6 +196,7 @@ export function detectTypeScriptRoutesFromConfig(
             name: `NEST_CONTROLLER ${basePath || "/"}`,
             confidence: fw.confidence,
             location: createLocationFromLine(ctx.file, line, match[0]),
+            ...regexRuleField(regex),
             properties: {
               framework: "nest",
               httpMethods: [],
@@ -210,6 +220,7 @@ export function detectTypeScriptRoutesFromConfig(
             name: `${upperMethod} ${routePath || "/"}`,
             confidence: fw.confidence,
             location: createLocationFromLine(ctx.file, line, match[0]),
+            ...regexRuleField(regex),
             properties: {
               framework: "nest",
               httpMethods: [upperMethod],
@@ -247,6 +258,7 @@ export function detectTypeScriptRoutesFromConfig(
               : `${fw.id.toUpperCase()} ${routePath ?? "service"}`.trim(),
             confidence: fw.confidence,
             location: createLocationFromLine(ctx.file, i + 1, text),
+            ...regexRuleField(routeRegex.regex),
             properties: {
               framework: fw.id,
               httpMethods: method ? [method] : [],
@@ -274,6 +286,7 @@ export function detectTypeScriptRoutesFromConfig(
         name: "Route handler",
         confidence,
         location: createLocationFromLine(ctx.file, line, match[0]),
+        ...regexRuleField(regex),
         properties: {
           framework: "next_or_react_route",
           httpMethods: [],
@@ -287,8 +300,6 @@ export function detectTypeScriptRoutesFromConfig(
 
   return findings;
 }
-
-const SERVICE_STACK_CLIENT_CALL = /client\.api\(\s*new\s+([A-Za-z_][\w]*)\s*\(/;
 
 let angularUiScanRoot: string | undefined;
 const angularPackageCache = new Map<string, boolean>();
@@ -356,17 +367,17 @@ function detectServiceStackClientCalls(
 ): RawFinding[] {
   if (!importsServiceStackClient(ctx)) return [];
   const findings: RawFinding[] = [];
-  for (const { line, match } of findLineMatches(
-    content,
-    SERVICE_STACK_CLIENT_CALL,
+  for (const { line, value: hit } of findLinesWhere(content, (text) =>
+    signalHit(text, "ts_servicestack_client_call"),
   )) {
-    const requestType = match[1];
+    const requestType = hit.value;
     if (!requestType) continue;
     findings.push({
       pattern: "external_api_call",
       name: requestType,
       confidence: 0.85,
-      location: createLocationFromLine(ctx.file, line, match[0]),
+      location: createLocationFromLine(ctx.file, line, hit.matched),
+      ...ruleIdField(hit.ruleId),
       properties: {
         link: "servicestack_request",
         requestType,
@@ -416,6 +427,7 @@ export function detectTypeScriptDatabaseFromConfig(
           name: client.id,
           confidence: client.confidence,
           location,
+          ...regexRuleField(regex),
           properties: {
             client: client.id,
             databaseType: client.databaseType,
@@ -454,6 +466,7 @@ export function detectTypeScriptDatabaseFromConfig(
         name: "sql_query_detected",
         confidence: tsCfg.heuristics.sqlKeyword.confidence,
         location,
+        ...regexRuleField(tsCfg.heuristics.sqlKeyword.regex),
         properties: { hint: "raw_sql_keyword" },
       });
     }
@@ -495,6 +508,7 @@ export function detectTypeScriptAuthFromConfig(
             name: match[1] ?? lib.id,
             confidence: lib.confidence,
             location: createLocationFromLine(ctx.file, line, match[0]),
+            ...regexRuleField(regex),
             properties: {
               ...(lib.strategy ? { strategy: lib.strategy } : {}),
               ...(lib.componentSubType
@@ -530,6 +544,7 @@ export function detectTypeScriptAuthFromConfig(
             name: `passport:${strategy}`,
             confidence: lib.confidence,
             location: createLocationFromLine(ctx.file, line, match[0]),
+            ...regexRuleField(regex),
             properties: {
               library: "passport",
               strategy,
@@ -636,6 +651,7 @@ export function detectTypeScriptEnvAndConfigFromConfig(
       name: `process.env.${key}`,
       confidence: envConfidence,
       location: createLocationFromLine(ctx.file, line, match[0]),
+      ...regexRuleField(envRegex),
       properties: {
         key,
       },
@@ -658,6 +674,7 @@ export function detectTypeScriptEnvAndConfigFromConfig(
         name: `config.${key}`,
         confidence,
         location: createLocationFromLine(ctx.file, line, match[0]),
+        ...regexRuleField(configRegex),
         properties: {
           key,
         },
@@ -672,11 +689,8 @@ export function detectTypeScriptEnvAndConfigFromConfig(
     );
     if (importLocations.length === 0) continue;
 
-    const callLocations = locationsForContentRegexes(
-      ctx.file,
-      content,
-      loader.callRegexes,
-    );
+    const callHits = contentRegexHits(ctx.file, content, loader.callRegexes);
+    const callLocations = dedupeLocations(callHits.map((hit) => hit.location));
     if (loader.callRegexes.length > 0 && callLocations.length === 0) continue;
 
     for (const location of dedupeLocations([
@@ -688,6 +702,7 @@ export function detectTypeScriptEnvAndConfigFromConfig(
         name: loader.name,
         confidence: loader.confidence,
         location,
+        ...ruleFieldAtLocation(callHits, location),
         properties: {
           loader: loader.id,
         },
@@ -735,6 +750,7 @@ export function detectTypeScriptServerlessHandlersFromConfig(
           name: `${handler.id} handler`,
           confidence: handler.confidence,
           location: createLocationFromLine(ctx.file, line, match[0]),
+          ...regexRuleField(regex),
           properties: {
             framework: handler.id,
             handler: "handler",
@@ -783,6 +799,7 @@ export function detectTypeScriptExternalApisFromConfig(
           name: `${client.clientName}_call`,
           confidence: client.confidence,
           location: createLocationFromLine(ctx.file, line, match[0]),
+          ...regexRuleField(regex),
           properties: {
             client: client.clientName,
           },

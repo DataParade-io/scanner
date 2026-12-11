@@ -1,6 +1,8 @@
 import fs from "fs";
 import path from "path";
 
+import { detectorSignals } from "./detector-signals";
+
 /**
  * The owner (user or organization) of the scanned repository's `origin` remote, read from
  * the git config (DATAP-818). It is one more conservative first-party signal: a host whose
@@ -74,8 +76,6 @@ export function ownerFromRemoteUrl(url: string): string | undefined {
   }
 }
 
-const ORG_SUFFIXES = ["labs", "inc", "app", "ai", "hq", "io"];
-
 /**
  * Comparable organization name: lowercase, alphanumerics only, common suffixes removed
  * (`Acme-Widgets-AI` -> `acmewidgets`). A suffix is removed only when at least three
@@ -85,10 +85,14 @@ export function normalizeOrganizationName(name: string): string {
   let key = name.toLowerCase().replace(/[^a-z0-9]/g, "");
   for (let changed = true; changed; ) {
     changed = false;
-    for (const suffix of ORG_SUFFIXES) {
-      if (key.endsWith(suffix) && key.length - suffix.length >= 3) {
-        key = key.slice(0, -suffix.length);
+    // The suffixes (patterns/detector-signals.rules.yaml, org_name_suffix) are 2 to 4 letters long,
+    // and none ends another, so at most one of them ends the key.
+    for (let length = 2; length <= 4; length += 1) {
+      if (key.length - length < 3) break;
+      if (detectorSignals().has(key.slice(-length), "org_name_suffix")) {
+        key = key.slice(0, -length);
         changed = true;
+        break;
       }
     }
   }

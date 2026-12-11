@@ -7,6 +7,8 @@ import type {
   FlowTransport,
 } from "../core/types/data-flow";
 import type { RawFinding } from "../core/types/detection";
+import { signalsOf } from "./rule-signals";
+import { wordList } from "../rules/word-list";
 
 export interface FlowInteractionDescription {
   relationship?: FlowRelationship;
@@ -15,32 +17,9 @@ export interface FlowInteractionDescription {
   client?: string;
 }
 
-const HTTP_CLIENT_LIBRARY_NAMES = new Set([
-  "fetch",
-  "axios",
-  "got",
-  "superagent",
-  "node-fetch",
-  "undici",
-  "ky",
-  "requests",
-  "httpx",
-  "aiohttp",
-  "urllib",
-  "urllib3",
-  "net/http",
-  "resty",
-  "httpclient",
-  "okhttp",
-  "resttemplate",
-  "webclient",
-  "guzzle",
-  "faraday",
-  "httparty",
-  "curl",
-]);
+const HTTP_CLIENT_LIBRARY_NAMES = wordList("flow-structure", "http_client_library_name");
 
-const GRAPHQL_URL_PATTERN = /\bgraphql\b|\/graphql\b/i;
+const flowProtocols = () => signalsOf("flow-protocol");
 
 const PROTOCOL_BY_FINDING_TRANSPORT_PROPERTY: Record<string, FlowProtocol> = {
   mcp_http: "mcp",
@@ -52,15 +31,6 @@ const PROTOCOL_BY_FINDING_TRANSPORT_PROPERTY: Record<string, FlowProtocol> = {
 const TRANSPORT_BY_FINDING_TRANSPORT_PROPERTY: Record<string, FlowTransport> = {
   mcp_stdio: "stdio",
 };
-
-const PROTOCOL_BY_DATABASE_ENGINE_NAME: Array<[RegExp, FlowProtocol]> = [
-  [/postgres|pg\b|mysql|mariadb|sqlite|mssql|sql ?server|oracle|cockroach|aurora|^sql$|jdbc|sequelize|typeorm|prisma|knex|activerecord|django/i, "sql"],
-  [/mongo/i, "mongodb_wire"],
-  [/redis|valkey|elasticache/i, "redis"],
-  [/kafka|msk/i, "kafka"],
-  [/rabbit|amqp/i, "amqp"],
-  [/mqtt/i, "mqtt"],
-];
 
 function readStringProperty(
   properties: Record<string, unknown> | undefined,
@@ -85,10 +55,7 @@ export function protocolForDatabaseEngineName(
   databaseEngineName: string | undefined,
 ): FlowProtocol | undefined {
   if (!databaseEngineName) return undefined;
-  for (const [engineNamePattern, protocol] of PROTOCOL_BY_DATABASE_ENGINE_NAME) {
-    if (engineNamePattern.test(databaseEngineName)) return protocol;
-  }
-  return undefined;
+  return flowProtocols().value(databaseEngineName, "database_engine_protocol") as FlowProtocol | undefined;
 }
 
 function isHttpClientLibraryName(clientName: string | undefined): boolean {
@@ -116,7 +83,7 @@ function describeOutboundCallFinding(finding: RawFinding): FlowInteractionDescri
 
   if (protocolFromTransportProperty) {
     description.protocol = protocolFromTransportProperty;
-  } else if (url && GRAPHQL_URL_PATTERN.test(url)) {
+  } else if (url && flowProtocols().has(url, "graphql_url")) {
     description.protocol = "graphql";
   } else if (!callsThroughHttpClientLibrary && serviceName) {
     description.protocol = "vendor_sdk";
@@ -170,7 +137,7 @@ export function describeFlowFromFinding(
     // A path alone does not say REST, so only GraphQL is named (DATAP-937).
     return {
       relationship: "invokes",
-      protocol: url && GRAPHQL_URL_PATTERN.test(url) ? "graphql" : "unknown",
+      protocol: url && flowProtocols().has(url, "graphql_url") ? "graphql" : "unknown",
       transport: transportFromUrlScheme(url),
       client: "fetch",
     };

@@ -1,0 +1,392 @@
+
+schema: rules/v1
+pack: env-config
+kind: env_config
+version: 1
+description: >
+  Environment variable reads, config files, config loaders and config keys, for every language.
+  A rule is a regex that finds the read or the load in code.
+
+settings:
+  important_env_keys:
+    typescript: [DATABASE_URL, DB_URL, API_KEY, SECRET_KEY, JWT_SECRET, JWT_SECRET_KEY, REDIS_URL, MONGO_URI, MONGODB_URI, ELASTICSEARCH_URL, STRIPE_SECRET_KEY, SENDGRID_API_KEY, TWILIO_AUTH_TOKEN, OPENAI_API_KEY, ANTHROPIC_API_KEY, AWS_SECRET_ACCESS_KEY, AWS_ACCESS_KEY_ID, GITHUB_TOKEN, GOOGLE_CLIENT_SECRET, AUTH0_CLIENT_SECRET]
+  config_keys:
+    - { language: typescript, name: database, pattern_id: config_file, confidence: 0.8 }
+    - { language: typescript, name: db, pattern_id: config_file, confidence: 0.8 }
+    - { language: typescript, name: apiKey, pattern_id: config_file, confidence: 0.8 }
+    - { language: typescript, name: api_key, pattern_id: config_file, confidence: 0.8 }
+    - { language: typescript, name: auth, pattern_id: config_file, confidence: 0.8 }
+    - { language: typescript, name: redis, pattern_id: config_file, confidence: 0.8 }
+  entries:
+    # typescript
+    - { id: process_env, language: typescript, pattern_id: env_variable, confidence: 0.95, group: env_variable }
+    - { id: dotenv, language: typescript, pattern_id: config_file, confidence: 0.85, group: config_loader, imports: [dotenv], name: dotenv_config }
+    - { id: config_key_access, language: typescript, pattern_id: config_file, confidence: 0.8, group: config_key_access }
+    # python
+    - { id: env_variable, language: python, pattern_id: env_variable, confidence: 0.85, group: env_variable }
+    - { id: django_settings, language: python, pattern_id: config_file, confidence: 0.9, group: config_file, file_suffix: settings.py, name: django_settings }
+    - { id: dotenv_config, language: python, pattern_id: config_file, confidence: 0.85, group: config_loader, requires_os_import: true, content_substring: 'load_dotenv(', name: dotenv_config }
+    # jvm
+    - { id: env_variable, language: jvm, pattern_id: env_variable, confidence: 0.85, group: env_variable }
+    - { id: property_keys, language: jvm, pattern_id: config_file, confidence: 0.85, group: property_key }
+    - { id: dotenv_java, language: jvm, pattern_id: config_file, confidence: 0.85, group: config_loader, imports: [io.github.cdimascio.dotenv], packages: ['io.github.cdimascio:dotenv-java', 'io.github.cdimascio:dotenv-kotlin'], call_names: [Dotenv.load, Dotenv.configure] }
+    - { id: typesafe_config, language: jvm, pattern_id: config_file, confidence: 0.85, group: config_loader, imports: [com.typesafe.config], packages: ['com.typesafe:config'], call_names: [ConfigFactory.load, ConfigFactory.parseFile] }
+    - { id: micronaut_context, language: jvm, pattern_id: config_file, confidence: 0.85, group: config_loader, imports: [io.micronaut.context.annotation], packages: ['io.micronaut:micronaut-context'] }
+    - { id: config_file, language: jvm, pattern_id: config_file, confidence: 0.75, group: config_file, name: jvm_config }
+    # go
+    - { id: env_variable, language: go, pattern_id: env_variable, confidence: 0.85, group: env_variable }
+    - { id: godotenv, language: go, pattern_id: config_file, confidence: 0.85, group: config_loader, imports: [github.com/joho/godotenv], call_names: [godotenv.Load, godotenv.Overload] }
+    - { id: viper, language: go, pattern_id: config_file, confidence: 0.85, group: config_loader, imports: [github.com/spf13/viper], call_names: [viper.ReadInConfig, viper.SetConfigName, viper.AutomaticEnv] }
+    - { id: envconfig, language: go, pattern_id: config_file, confidence: 0.85, group: config_loader, imports: [github.com/kelseyhightower/envconfig, github.com/caarlos0/env] }
+    - { id: config_file, language: go, pattern_id: config_file, confidence: 0.75, group: config_file, name: go_config }
+    # php
+    - { id: env_variable, language: php, pattern_id: env_variable, confidence: 0.85, group: env_variable }
+    - { id: vlucas_phpdotenv, language: php, pattern_id: config_file, confidence: 0.85, group: config_loader, imports: [Dotenv], packages: [vlucas/phpdotenv], call_names: ['Dotenv::createImmutable', 'Dotenv::createMutable', '->load'] }
+    - { id: laravel_config, language: php, pattern_id: config_file, confidence: 0.85, group: config_loader, imports: ['Illuminate\Support\Facades\Config'], call_names: [config, 'Config::get'] }
+    - { id: config_file, language: php, pattern_id: config_file, confidence: 0.75, group: config_file, name: php_config }
+    # csharp
+    - { id: env_variable, language: csharp, pattern_id: env_variable, confidence: 0.85, group: env_variable }
+    - { id: configuration_keys, language: csharp, pattern_id: env_variable, confidence: 0.8, group: property_key }
+    - { id: config_file, language: csharp, pattern_id: config_file, confidence: 0.7, group: config_file, name: dotnet_config }
+    # cpp
+    - { id: env_variable, language: cpp, pattern_id: env_variable, confidence: 0.85, group: env_variable }
+    - { id: config_file, language: cpp, pattern_id: config_file, confidence: 0.75, group: config_file, name: cpp_config }
+
+rules:
+  - id: env-config/typescript-process-env-env-variable
+    languages: [typescript]
+    match:
+      any:
+        - 'process\.env\.([A-Z0-9_]+)'
+    outcome: { entry: process_env, role: env_variable }
+    reason: 'process.env.NAME reads an environment variable.'
+    fixtures:
+      positive:
+        - code: |
+            const url = process.env.DATABASE_URL;
+          outcome: { entry: process_env, role: env_variable }
+      negative:
+        - code: |
+            const mode = process.argv[2];
+
+  - id: env-config/typescript-dotenv-call
+    languages: [typescript]
+    match:
+      any:
+        - '\b(?:dotenv\.)?config\s*\('
+    outcome: { entry: dotenv, role: call }
+    reason: 'dotenv.config() or config() loads a .env file.'
+    fixtures:
+      positive:
+        - code: |
+            dotenv.config();
+          outcome: { entry: dotenv, role: call }
+        - code: |
+            config({ path: '.env.local' });
+          outcome: { entry: dotenv, role: call }
+      negative:
+        - code: |
+            const cfg = loadConfig();
+
+  - id: env-config/typescript-config-key-access
+    languages: [typescript]
+    match:
+      any:
+        - '\bconfig\.([a-zA-Z0-9_]+)\b'
+    outcome: { entry: config_key_access, role: config_key_access }
+    reason: 'config.<name> reads a configuration key.'
+    fixtures:
+      positive:
+        - code: |
+            const host = config.database;
+          outcome: { entry: config_key_access, role: config_key_access }
+      negative:
+        - code: |
+            const url = appConfig.url;
+
+  - id: env-config/python-env-variable
+    languages: [python]
+    match:
+      any:
+        - 'os\.(environ\[[''\"][^''\"]+[''\"]\]|getenv\(\s*[''\"][^''\"]+[''\"])'
+    outcome: { entry: env_variable, role: env_variable }
+    reason: 'os.environ[...] or os.getenv(...) with a literal name reads an environment variable.'
+    fixtures:
+      positive:
+        - code: |
+            url = os.environ["DATABASE_URL"]
+          outcome: { entry: env_variable, role: env_variable }
+        - code: |
+            port = os.getenv('PORT')
+          outcome: { entry: env_variable, role: env_variable }
+      negative:
+        - code: |
+            home = os.path.expanduser("~")
+        - code: |
+            value = os.getenv(name)
+
+  - id: env-config/jvm-env-variable
+    languages: [jvm]
+    match:
+      any:
+        - '\bSystem\.getenv\s*\(\s*"([^"]+)"'
+    outcome: { entry: env_variable, role: env_variable }
+    reason: 'System.getenv("NAME") reads an environment variable.'
+    fixtures:
+      positive:
+        - code: |
+            String url = System.getenv("DATABASE_URL");
+          outcome: { entry: env_variable, role: env_variable }
+      negative:
+        - code: |
+            Map<String, String> all = System.getenv();
+
+  - id: env-config/jvm-property-keys-property-key
+    languages: [jvm]
+    match:
+      any:
+        - '@Value\s*\(\s*"\$\{([^:}"]+)'
+        - '\bgetProperty\s*\(\s*"([^"]+)"'
+        - '@ConfigurationProperties\s*\((?:\s*prefix\s*=\s*)?"([^"]+)"'
+        - '@ConfigProperty\s*\(\s*name\s*=\s*"([^"]+)"'
+    outcome: { entry: property_keys, role: property_key }
+    reason: '@Value, getProperty, @ConfigurationProperties and @ConfigProperty read a configuration property by name.'
+    fixtures:
+      positive:
+        - code: |
+            @Value("${server.port}")
+            private int port;
+          outcome: { entry: property_keys, role: property_key }
+        - code: |
+            String name = env.getProperty("app.name");
+          outcome: { entry: property_keys, role: property_key }
+        - code: |
+            @ConfigurationProperties(prefix = "app.mail")
+          outcome: { entry: property_keys, role: property_key }
+        - code: |
+            @ConfigProperty(name = "quarkus.http.port")
+          outcome: { entry: property_keys, role: property_key }
+      negative:
+        - code: |
+            @Value("literal")
+            private String label;
+        - code: |
+            String name = env.getName();
+
+  - id: env-config/jvm-config-file-file-name
+    languages: [jvm]
+    match:
+      any:
+        - '(^|/)[a-z0-9_]*config(uration)?\.(java|kt)$'
+    outcome: { entry: config_file, role: file_name }
+    reason: 'A Java or Kotlin file named config or ...config(uration) holds application configuration.'
+    fixtures:
+      positive:
+        - code: |
+            src/main/java/com/acme/appconfig.java
+          outcome: { entry: config_file, role: file_name }
+        - code: |
+            config.kt
+          outcome: { entry: config_file, role: file_name }
+      negative:
+        - code: |
+            src/main/java/com/acme/ordercontroller.java
+        - code: |
+            src/main/resources/application.properties
+
+  - id: env-config/go-env-variable
+    languages: [go]
+    match:
+      any:
+        - '\bos\.(?:Getenv|LookupEnv)\s*\(\s*"([^"]+)"'
+    outcome: { entry: env_variable, role: env_variable }
+    reason: 'os.Getenv or os.LookupEnv with a literal name reads an environment variable.'
+    fixtures:
+      positive:
+        - code: |
+            dsn := os.Getenv("DATABASE_URL")
+          outcome: { entry: env_variable, role: env_variable }
+        - code: |
+            port, ok := os.LookupEnv("PORT")
+          outcome: { entry: env_variable, role: env_variable }
+      negative:
+        - code: |
+            dsn := os.Getenv(key)
+
+  - id: env-config/go-config-file-file-name
+    languages: [go]
+    match:
+      any:
+        - '(^|/)(config|configuration|settings)\.go$'
+    outcome: { entry: config_file, role: file_name }
+    reason: 'A Go file named config, configuration or settings holds application configuration.'
+    fixtures:
+      positive:
+        - code: |
+            internal/config/config.go
+          outcome: { entry: config_file, role: file_name }
+        - code: |
+            settings.go
+          outcome: { entry: config_file, role: file_name }
+      negative:
+        - code: |
+            internal/config/loader.go
+        - code: |
+            cmd/server/main.go
+
+  - id: env-config/php-env-variable
+    languages: [php]
+    match:
+      any:
+        - '(?:getenv|env)\s*\(\s*["'']([^"'']+)["'']|\$\_(?:ENV|SERVER)\s*\[\s*["'']([^"'']+)["'']\s*\]'
+    outcome: { entry: env_variable, role: env_variable }
+    reason: 'getenv(), env() or $_ENV[...] / $_SERVER[...] with a literal name reads an environment variable.'
+    fixtures:
+      positive:
+        - code: |
+            $url = getenv('DATABASE_URL');
+          outcome: { entry: env_variable, role: env_variable }
+        - code: |
+            'key' => env('APP_KEY'),
+          outcome: { entry: env_variable, role: env_variable }
+        - code: |
+            $mode = $_ENV['APP_ENV'];
+          outcome: { entry: env_variable, role: env_variable }
+      negative:
+        - code: |
+            $value = getenv($name);
+        - code: |
+            $host = $_SERVER[$key];
+
+  - id: env-config/php-config-file-file-name
+    languages: [php]
+    match:
+      any:
+        - '(^|/)(config|configuration|settings)\.php$'
+    outcome: { entry: config_file, role: file_name }
+    reason: 'A PHP file named config, configuration or settings holds application configuration.'
+    fixtures:
+      positive:
+        - code: |
+            app/etc/config.php
+          outcome: { entry: config_file, role: file_name }
+        - code: |
+            settings.php
+          outcome: { entry: config_file, role: file_name }
+      negative:
+        - code: |
+            config/app.php
+        - code: |
+            public/index.php
+
+  - id: env-config/csharp-env-variable
+    languages: [csharp]
+    match:
+      any:
+        - 'Environment\.GetEnvironmentVariable\s*\(\s*@?"([^"]+)"'
+    outcome: { entry: env_variable, role: env_variable }
+    reason: 'Environment.GetEnvironmentVariable with a literal name reads an environment variable.'
+    fixtures:
+      positive:
+        - code: |
+            var url = Environment.GetEnvironmentVariable("DATABASE_URL");
+          outcome: { entry: env_variable, role: env_variable }
+      negative:
+        - code: |
+            var url = Environment.GetEnvironmentVariable(name);
+        - code: |
+            var all = Environment.GetEnvironmentVariables();
+
+  - id: env-config/csharp-configuration-keys-property-key
+    languages: [csharp]
+    match:
+      any:
+        - '(?:_?[Cc]onfiguration|Configuration|builder\.Configuration)\s*\[\s*@?"([^"]+)"\s*\]'
+        - 'GetConnectionString\s*\(\s*@?"([^"]+)"\s*\)'
+        - 'GetValue<[^>]+>\s*\(\s*@?"([^"]+)"\s*\)'
+        - 'GetSection\s*\(\s*@?"([^"]+)"\s*\)'
+    outcome: { entry: configuration_keys, role: property_key }
+    reason: 'Indexing IConfiguration, or calling GetConnectionString, GetValue or GetSection with a literal key, reads a configuration value.'
+    fixtures:
+      positive:
+        - code: |
+            var key = _configuration["Jwt:Key"];
+          outcome: { entry: configuration_keys, role: property_key }
+        - code: |
+            var cs = Configuration.GetConnectionString("Default");
+          outcome: { entry: configuration_keys, role: property_key }
+        - code: |
+            var retries = config.GetValue<int>("Retries");
+          outcome: { entry: configuration_keys, role: property_key }
+        - code: |
+            var logging = Configuration.GetSection("Logging");
+          outcome: { entry: configuration_keys, role: property_key }
+      negative:
+        - code: |
+            var value = options["x"];
+        - code: |
+            var cs = Configuration.GetConnectionString(name);
+
+  - id: env-config/csharp-config-file-file-name
+    languages: [csharp]
+    match:
+      any:
+        - '(^|/)(startup|program|appsettings.*|.*settings|.*options)\.cs$'
+    outcome: { entry: config_file, role: file_name }
+    reason: 'Startup.cs, Program.cs and settings or options classes hold .NET application configuration.'
+    fixtures:
+      positive:
+        - code: |
+            src/api/startup.cs
+          outcome: { entry: config_file, role: file_name }
+        - code: |
+            program.cs
+          outcome: { entry: config_file, role: file_name }
+        - code: |
+            src/api/jwtoptions.cs
+          outcome: { entry: config_file, role: file_name }
+      negative:
+        - code: |
+            src/api/orderscontroller.cs
+        - code: |
+            src/api/appsettings.json
+
+  - id: env-config/cpp-env-variable
+    languages: [cpp]
+    match:
+      any:
+        - '\b(?:std::)?getenv\s*\(\s*"([^"]+)"'
+    outcome: { entry: env_variable, role: env_variable }
+    reason: 'getenv with a literal name reads an environment variable.'
+    fixtures:
+      positive:
+        - code: |
+            const char *url = std::getenv("DATABASE_URL");
+          outcome: { entry: env_variable, role: env_variable }
+        - code: |
+            const char *home = getenv("HOME");
+          outcome: { entry: env_variable, role: env_variable }
+      negative:
+        - code: |
+            const char *value = getenv(name);
+
+  - id: env-config/cpp-config-file-file-name
+    languages: [cpp]
+    match:
+      any:
+        - '(^|/)(config|configuration|settings)\.(h|hpp|hxx|cpp|cc|cxx)$'
+    outcome: { entry: config_file, role: file_name }
+    reason: 'A C or C++ file named config, configuration or settings holds application configuration.'
+    fixtures:
+      positive:
+        - code: |
+            src/config.hpp
+          outcome: { entry: config_file, role: file_name }
+        - code: |
+            settings.cpp
+          outcome: { entry: config_file, role: file_name }
+      negative:
+        - code: |
+            src/server.cpp
+        - code: |
+            include/net/socket.h

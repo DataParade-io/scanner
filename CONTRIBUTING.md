@@ -49,6 +49,12 @@ pnpm run eval:components # Jest fixture eval layers
 
 Node.js 20+ is required.
 
+### Rules, not code
+
+Detection heuristics (regexes, name lists, vocabularies) go in `patterns/*.rules.yaml` packs with
+fixtures, never inline in `src/`. See the "Rules, not code" section in `AGENTS.md` and
+[docs/rules/README.md](docs/rules/README.md).
+
 ## Behavior specs and evaluation
 
 Gherkin feature specs live under `features/` and are the source of truth for Primus-backed evaluation scenarios. Jest fixture eval layers live under `tests/eval/`.

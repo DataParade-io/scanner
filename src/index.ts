@@ -124,10 +124,7 @@ export {
   deriveFromSubtypes,
   SUBTYPE_STORE_SUBTYPES,
   TERRAFORM_GATEWAY_SUBTYPES,
-  loadDataActionRuleCatalog,
-  loadDataActionRules,
-  clearDataActionRulesCacheForTest,
-  ruleAppliesToLanguage,
+  dataActionPack,
   DATA_ACTION_RULE_LANGUAGES,
   mergeAssignmentsOntoComponents,
   mergeOneAssignment,
@@ -138,8 +135,8 @@ export {
 export type {
   DataAction,
   DataActionFrameworkAnchor,
-  DataActionPatternRule,
-  DataActionRuleCatalog,
+  DataActionOutcome,
+  DataActionRule,
   DataActionRuleLanguage,
   DeriveFromPatternsOptions,
   RunDataActionPhaseOptions,
@@ -150,10 +147,11 @@ export type {
 export {
   annotateFlowAuthentication,
   flowAuthentication,
-  loadFlowAuthenticationRules,
+  flowAuthenticationRules,
 } from "./data-flow/flow-authentication";
 export type { FlowAuthenticationRules } from "./data-flow/flow-authentication";
-export { annotateFlowControls, flowControls, loadFlowControlRules } from "./data-flow/flow-controls";
+export { annotateComponentControls, loadCodeControlRules } from "./threats/component-controls";
+export { annotateFlowControls, flowControls, flowControlRules } from "./data-flow/flow-controls";
 export type { FlowControlRules } from "./data-flow/flow-controls";
 export {
   loadStrideRules,
@@ -171,3 +169,50 @@ export type {
   ThreatFlowInput,
   ThreatStatus,
 } from "./threats/stride";
+export {
+  INSIDE_EVIDENCE_KINDS,
+  BOUNDARY_KINDS,
+  inferBoundaries,
+  loadBoundaryRules,
+  boundaryCrossings,
+} from "./boundaries/boundaries";
+export type {
+  BoundaryComponent,
+  InsideEdge,
+  InsideEvidence,
+  InsideEvidenceKind,
+  Boundary,
+  BoundaryCrossing,
+  BoundaryGraph,
+  BoundaryKind,
+  BoundaryRules,
+} from "./boundaries/boundaries";
+export { auditDfd3Kinds, dfd3BoundaryFacts, dfd3ComponentFacts, dfd3FlowFacts, dfd3KindCandidates, dfd3KindOfComponent } from "./dfd3/dfd3";
+export type {
+  Dfd3Audit,
+  Dfd3BoundaryFacts,
+  Dfd3Component,
+  Dfd3ComponentFacts,
+  Dfd3ComponentKind,
+  Dfd3Flow,
+  Dfd3FlowFacts,
+  Dfd3Kind,
+} from "./dfd3/dfd3";
+
+export { attachRuleCatalog } from "./core/pipeline/rule-catalog";
+export {
+  addRuleIds,
+  buildRuleCatalog,
+  collectRuleIds,
+  describeRule,
+  mergeRuleIds,
+  ruleIdField,
+} from "./rules/provenance";
+export { traceRules } from "./rules/trace";
+// Rule-pack readers for consumers such as the CLI, so they never parse pack YAML themselves (DATAP-1009).
+export { getRuleEngine } from "./rules";
+export type { RuleEngine } from "./rules";
+export { loadPiiSignalRules } from "./pii-signals/pii-signal-rules";
+export type { PiiSignalRule } from "./pii-signals/pii-signal-rules";
+export { loadNonPiiSignalRules } from "./pii-signals/non-pii-signal-rules";
+export type { NonPiiSignalRule } from "./pii-signals/non-pii-signal-rules";

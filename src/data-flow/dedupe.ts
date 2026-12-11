@@ -1,4 +1,5 @@
 import type { DetectedDataFlow } from "../core/types/data-flow";
+import { ruleIdField } from "../rules/provenance";
 import type { SourceLocation } from "../core/types/file";
 
 function makeKey(flow: DetectedDataFlow): string {
@@ -112,6 +113,7 @@ export function dedupeDataFlows(flows: DetectedDataFlow[]): DetectedDataFlow[] {
       sourceLocation: primary ?? base.sourceLocation,
       sourceLocations:
         allLocations.length > 0 ? allLocations : base.sourceLocations,
+      ...ruleIdField(...group),
     });
   }
 

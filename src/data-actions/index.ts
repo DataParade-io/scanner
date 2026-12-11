@@ -32,18 +32,8 @@ export {
   SUBTYPE_STORE_SUBTYPES,
   TERRAFORM_GATEWAY_SUBTYPES,
 } from "./derive-from-subtypes";
-export {
-  loadDataActionRuleCatalog,
-  loadDataActionRules,
-  clearDataActionRulesCacheForTest,
-  ruleAppliesToLanguage,
-  DATA_ACTION_RULE_LANGUAGES,
-} from "./rule-loader";
-export type {
-  DataActionPatternRule,
-  DataActionRuleCatalog,
-  DataActionRuleLanguage,
-} from "./rule-loader";
+export { dataActionPack, DATA_ACTION_RULE_LANGUAGES } from "./rule-pack";
+export type { DataActionOutcome, DataActionRule, DataActionRuleLanguage } from "./rule-pack";
 export {
   mergeAssignmentsOntoComponents,
   mergeOneAssignment,

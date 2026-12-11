@@ -4,6 +4,10 @@ import type {
   TopologyEvidence,
 } from "../core/types/data-action";
 import { componentMayCarryDataActions } from "../core/types/data-action";
+import { signalsOf } from "../data-flow/rule-signals";
+import { wordList, type WordList } from "../rules/word-list";
+
+const terraformSignals = () => signalsOf("terraform-signals");
 
 /**
  * Asset subtypes that imply persistence (PRD §4.3 / DA-4).
@@ -21,13 +25,7 @@ export const SUBTYPE_STORE_SUBTYPES: ReadonlySet<string> = new Set([
  * subtype defaults (DA-4: API-gateway → relay corroboration is out of v1).
  * Relay may still arrive via pattern corroboration elsewhere.
  */
-export const TERRAFORM_GATEWAY_SUBTYPES: ReadonlySet<string> = new Set([
-  "api",
-  "application",
-  "service",
-  "function",
-  "container",
-]);
+export const TERRAFORM_GATEWAY_SUBTYPES: WordList = wordList("classifier-names", "terraform_gateway_subtype");
 
 const CONFIDENCE = 1;
 
@@ -38,11 +36,11 @@ function isTerraformComponent(component: DetectedComponent): boolean {
   if (typeof provider === "string" && provider.trim() !== "" && provider !== "unknown") {
     // Heuristic: terraform-detected assets often carry cloud_provider.
     return component.detectedFrom.some((ref) =>
-      /terraform|aws_|google_|azurerm_/i.test(ref.pattern),
+      terraformSignals().has(ref.pattern, "terraform_pattern_id"),
     );
   }
   return component.detectedFrom.some((ref) =>
-    /terraform/i.test(ref.pattern),
+    terraformSignals().has(ref.pattern, "terraform_named_pattern"),
   );
 }
 

@@ -6,6 +6,7 @@
  * `packages.config`, and Paket dependency files.
  */
 
+import { getRuleEngine } from "../../rules";
 import {
   jsonObjectKeySpans,
   lineNumberAt,
@@ -95,40 +96,11 @@ export interface AppSettingsConnectionString {
  * credentials, so the raw value never leaves this function.
  */
 export function inferDatabaseTypeFromConnectionString(value: string): string {
-  const lower = value.toLowerCase();
-
-  if (lower.includes("mongodb://") || lower.includes("mongodb+srv://")) {
-    return "mongodb";
-  }
-  if (lower.includes("accountendpoint=") && lower.includes("documents.azure.com")) {
-    return "cosmosdb";
-  }
-  if (lower.includes("abortconnect=") || /(^|[,;])\s*[^,;]*:6379\b/.test(lower)) {
-    return "redis";
-  }
-  if (
-    lower.includes("host=") ||
-    lower.includes("postgres") ||
-    lower.includes("port=5432")
-  ) {
-    return "postgres";
-  }
-  if (lower.includes("uid=") || lower.includes("mysql") || lower.includes("port=3306")) {
-    return "mysql";
-  }
-  if (lower.includes(".db") || lower.includes("sqlite")) {
-    return "sqlite";
-  }
-  if (
-    lower.includes("initial catalog=") ||
-    lower.includes("integrated security=") ||
-    lower.includes("trustservercertificate=") ||
-    lower.includes("server=")
-  ) {
-    return "mssql";
-  }
-
-  return "sql";
+  // The connection-string options and ports that name each engine are rules in
+  // patterns/connection-strings.rules.yaml, tried in order; the first match wins.
+  const pack = getRuleEngine().pack("connection-strings", "connection_hint");
+  const hit = pack.firstStringIn(pack.byOutcome("role").get("database_type") ?? [], value, { language: "csharp" });
+  return hit?.outcome.database_type ?? pack.settings.fallback_database_type;
 }
 
 /**

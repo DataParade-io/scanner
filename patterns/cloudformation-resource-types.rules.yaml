@@ -1,0 +1,329 @@
+schema: rules/v1
+pack: cloudformation-resource-types
+kind: cloudformation_resource_type
+version: 1
+description: >-
+  Each listed CloudFormation or SAM resource type is read as its Terraform equivalent, so a template's resources go through the same classification, service hints and flows as Terraform. Types that are not listed (IAM roles, security group rules, permissions, route tables) are plumbing and are not drawn.
+settings: {}
+rules:
+  - id: cloudformation-resource-types/aws-lambda-function
+    languages: [any]
+    match: {words: ['AWS::Serverless::Function', 'AWS::Lambda::Function']}
+    outcome: {terraform_type: 'aws_lambda_function'}
+    reason: 'AWS::Serverless::Function and AWS::Lambda::Function are read as aws_lambda_function, so the template resource is classified like the Terraform one.'
+    fixtures:
+      positive:
+        - code: 'AWS::Serverless::Function'
+          outcome: {terraform_type: 'aws_lambda_function'}
+        - code: 'AWS::Lambda::Function'
+          outcome: {terraform_type: 'aws_lambda_function'}
+      negative:
+        - code: 'AWS::IAM::Role'
+        - code: 'AWS::Lambda::Permission'
+
+  - id: cloudformation-resource-types/aws-api-gateway-rest-api
+    languages: [any]
+    match: {words: ['AWS::Serverless::Api', 'AWS::ApiGateway::RestApi']}
+    outcome: {terraform_type: 'aws_api_gateway_rest_api'}
+    reason: 'AWS::Serverless::Api and AWS::ApiGateway::RestApi are read as aws_api_gateway_rest_api, so the template resource is classified like the Terraform one.'
+    fixtures:
+      positive:
+        - code: 'AWS::Serverless::Api'
+          outcome: {terraform_type: 'aws_api_gateway_rest_api'}
+        - code: 'AWS::ApiGateway::RestApi'
+          outcome: {terraform_type: 'aws_api_gateway_rest_api'}
+      negative:
+        - code: 'AWS::IAM::Role'
+        - code: 'AWS::Lambda::Permission'
+
+  - id: cloudformation-resource-types/aws-apigatewayv2-api
+    languages: [any]
+    match: {words: ['AWS::Serverless::HttpApi', 'AWS::ApiGatewayV2::Api']}
+    outcome: {terraform_type: 'aws_apigatewayv2_api'}
+    reason: 'AWS::Serverless::HttpApi and AWS::ApiGatewayV2::Api are read as aws_apigatewayv2_api, so the template resource is classified like the Terraform one.'
+    fixtures:
+      positive:
+        - code: 'AWS::Serverless::HttpApi'
+          outcome: {terraform_type: 'aws_apigatewayv2_api'}
+        - code: 'AWS::ApiGatewayV2::Api'
+          outcome: {terraform_type: 'aws_apigatewayv2_api'}
+      negative:
+        - code: 'AWS::IAM::Role'
+        - code: 'AWS::Lambda::Permission'
+
+  - id: cloudformation-resource-types/aws-dynamodb-table
+    languages: [any]
+    match: {words: ['AWS::Serverless::SimpleTable', 'AWS::DynamoDB::Table']}
+    outcome: {terraform_type: 'aws_dynamodb_table'}
+    reason: 'AWS::Serverless::SimpleTable and AWS::DynamoDB::Table are read as aws_dynamodb_table, so the template resource is classified like the Terraform one.'
+    fixtures:
+      positive:
+        - code: 'AWS::Serverless::SimpleTable'
+          outcome: {terraform_type: 'aws_dynamodb_table'}
+        - code: 'AWS::DynamoDB::Table'
+          outcome: {terraform_type: 'aws_dynamodb_table'}
+      negative:
+        - code: 'AWS::IAM::Role'
+        - code: 'AWS::Lambda::Permission'
+
+  - id: cloudformation-resource-types/aws-s3-bucket
+    languages: [any]
+    match: {words: ['AWS::S3::Bucket']}
+    outcome: {terraform_type: 'aws_s3_bucket'}
+    reason: 'AWS::S3::Bucket is read as aws_s3_bucket, so the template resource is classified like the Terraform one.'
+    fixtures:
+      positive:
+        - code: 'AWS::S3::Bucket'
+          outcome: {terraform_type: 'aws_s3_bucket'}
+      negative:
+        - code: 'AWS::IAM::Role'
+        - code: 'AWS::Lambda::Permission'
+
+  - id: cloudformation-resource-types/aws-db-instance
+    languages: [any]
+    match: {words: ['AWS::RDS::DBInstance']}
+    outcome: {terraform_type: 'aws_db_instance'}
+    reason: 'AWS::RDS::DBInstance is read as aws_db_instance, so the template resource is classified like the Terraform one.'
+    fixtures:
+      positive:
+        - code: 'AWS::RDS::DBInstance'
+          outcome: {terraform_type: 'aws_db_instance'}
+      negative:
+        - code: 'AWS::IAM::Role'
+        - code: 'AWS::Lambda::Permission'
+
+  - id: cloudformation-resource-types/aws-rds-cluster
+    languages: [any]
+    match: {words: ['AWS::RDS::DBCluster']}
+    outcome: {terraform_type: 'aws_rds_cluster'}
+    reason: 'AWS::RDS::DBCluster is read as aws_rds_cluster, so the template resource is classified like the Terraform one.'
+    fixtures:
+      positive:
+        - code: 'AWS::RDS::DBCluster'
+          outcome: {terraform_type: 'aws_rds_cluster'}
+      negative:
+        - code: 'AWS::IAM::Role'
+        - code: 'AWS::Lambda::Permission'
+
+  - id: cloudformation-resource-types/aws-cognito-user-pool
+    languages: [any]
+    match: {words: ['AWS::Cognito::UserPool']}
+    outcome: {terraform_type: 'aws_cognito_user_pool'}
+    reason: 'AWS::Cognito::UserPool is read as aws_cognito_user_pool, so the template resource is classified like the Terraform one.'
+    fixtures:
+      positive:
+        - code: 'AWS::Cognito::UserPool'
+          outcome: {terraform_type: 'aws_cognito_user_pool'}
+      negative:
+        - code: 'AWS::IAM::Role'
+        - code: 'AWS::Lambda::Permission'
+
+  - id: cloudformation-resource-types/aws-sns-topic
+    languages: [any]
+    match: {words: ['AWS::SNS::Topic']}
+    outcome: {terraform_type: 'aws_sns_topic'}
+    reason: 'AWS::SNS::Topic is read as aws_sns_topic, so the template resource is classified like the Terraform one.'
+    fixtures:
+      positive:
+        - code: 'AWS::SNS::Topic'
+          outcome: {terraform_type: 'aws_sns_topic'}
+      negative:
+        - code: 'AWS::IAM::Role'
+        - code: 'AWS::Lambda::Permission'
+
+  - id: cloudformation-resource-types/aws-sqs-queue
+    languages: [any]
+    match: {words: ['AWS::SQS::Queue']}
+    outcome: {terraform_type: 'aws_sqs_queue'}
+    reason: 'AWS::SQS::Queue is read as aws_sqs_queue, so the template resource is classified like the Terraform one.'
+    fixtures:
+      positive:
+        - code: 'AWS::SQS::Queue'
+          outcome: {terraform_type: 'aws_sqs_queue'}
+      negative:
+        - code: 'AWS::IAM::Role'
+        - code: 'AWS::Lambda::Permission'
+
+  - id: cloudformation-resource-types/aws-sesv2-email-identity
+    languages: [any]
+    match: {words: ['AWS::SES::EmailIdentity']}
+    outcome: {terraform_type: 'aws_sesv2_email_identity'}
+    reason: 'AWS::SES::EmailIdentity is read as aws_sesv2_email_identity, so the template resource is classified like the Terraform one.'
+    fixtures:
+      positive:
+        - code: 'AWS::SES::EmailIdentity'
+          outcome: {terraform_type: 'aws_sesv2_email_identity'}
+      negative:
+        - code: 'AWS::IAM::Role'
+        - code: 'AWS::Lambda::Permission'
+
+  - id: cloudformation-resource-types/aws-secretsmanager-secret
+    languages: [any]
+    match: {words: ['AWS::SecretsManager::Secret']}
+    outcome: {terraform_type: 'aws_secretsmanager_secret'}
+    reason: 'AWS::SecretsManager::Secret is read as aws_secretsmanager_secret, so the template resource is classified like the Terraform one.'
+    fixtures:
+      positive:
+        - code: 'AWS::SecretsManager::Secret'
+          outcome: {terraform_type: 'aws_secretsmanager_secret'}
+      negative:
+        - code: 'AWS::IAM::Role'
+        - code: 'AWS::Lambda::Permission'
+
+  - id: cloudformation-resource-types/aws-instance
+    languages: [any]
+    match: {words: ['AWS::EC2::Instance']}
+    outcome: {terraform_type: 'aws_instance'}
+    reason: 'AWS::EC2::Instance is read as aws_instance, so the template resource is classified like the Terraform one.'
+    fixtures:
+      positive:
+        - code: 'AWS::EC2::Instance'
+          outcome: {terraform_type: 'aws_instance'}
+      negative:
+        - code: 'AWS::IAM::Role'
+        - code: 'AWS::Lambda::Permission'
+
+  - id: cloudformation-resource-types/aws-ecr-repository
+    languages: [any]
+    match: {words: ['AWS::ECR::Repository']}
+    outcome: {terraform_type: 'aws_ecr_repository'}
+    reason: 'AWS::ECR::Repository is read as aws_ecr_repository, so the template resource is classified like the Terraform one.'
+    fixtures:
+      positive:
+        - code: 'AWS::ECR::Repository'
+          outcome: {terraform_type: 'aws_ecr_repository'}
+      negative:
+        - code: 'AWS::IAM::Role'
+        - code: 'AWS::Lambda::Permission'
+
+  - id: cloudformation-resource-types/aws-cloudfront-distribution
+    languages: [any]
+    match: {words: ['AWS::CloudFront::Distribution']}
+    outcome: {terraform_type: 'aws_cloudfront_distribution'}
+    reason: 'AWS::CloudFront::Distribution is read as aws_cloudfront_distribution, so the template resource is classified like the Terraform one.'
+    fixtures:
+      positive:
+        - code: 'AWS::CloudFront::Distribution'
+          outcome: {terraform_type: 'aws_cloudfront_distribution'}
+      negative:
+        - code: 'AWS::IAM::Role'
+        - code: 'AWS::Lambda::Permission'
+
+  - id: cloudformation-resource-types/aws-cloudwatch-event-rule
+    languages: [any]
+    match: {words: ['AWS::Events::Rule']}
+    outcome: {terraform_type: 'aws_cloudwatch_event_rule'}
+    reason: 'AWS::Events::Rule is read as aws_cloudwatch_event_rule, so the template resource is classified like the Terraform one.'
+    fixtures:
+      positive:
+        - code: 'AWS::Events::Rule'
+          outcome: {terraform_type: 'aws_cloudwatch_event_rule'}
+      negative:
+        - code: 'AWS::IAM::Role'
+        - code: 'AWS::Lambda::Permission'
+
+  - id: cloudformation-resource-types/aws-scheduler-schedule
+    languages: [any]
+    match: {words: ['AWS::Scheduler::Schedule']}
+    outcome: {terraform_type: 'aws_scheduler_schedule'}
+    reason: 'AWS::Scheduler::Schedule is read as aws_scheduler_schedule, so the template resource is classified like the Terraform one.'
+    fixtures:
+      positive:
+        - code: 'AWS::Scheduler::Schedule'
+          outcome: {terraform_type: 'aws_scheduler_schedule'}
+      negative:
+        - code: 'AWS::IAM::Role'
+        - code: 'AWS::Lambda::Permission'
+
+  - id: cloudformation-resource-types/aws-sfn-state-machine
+    languages: [any]
+    match: {words: ['AWS::StepFunctions::StateMachine', 'AWS::Serverless::StateMachine']}
+    outcome: {terraform_type: 'aws_sfn_state_machine'}
+    reason: 'AWS::StepFunctions::StateMachine and AWS::Serverless::StateMachine are read as aws_sfn_state_machine, so the template resource is classified like the Terraform one.'
+    fixtures:
+      positive:
+        - code: 'AWS::StepFunctions::StateMachine'
+          outcome: {terraform_type: 'aws_sfn_state_machine'}
+        - code: 'AWS::Serverless::StateMachine'
+          outcome: {terraform_type: 'aws_sfn_state_machine'}
+      negative:
+        - code: 'AWS::IAM::Role'
+        - code: 'AWS::Lambda::Permission'
+
+  - id: cloudformation-resource-types/aws-kinesis-stream
+    languages: [any]
+    match: {words: ['AWS::Kinesis::Stream']}
+    outcome: {terraform_type: 'aws_kinesis_stream'}
+    reason: 'AWS::Kinesis::Stream is read as aws_kinesis_stream, so the template resource is classified like the Terraform one.'
+    fixtures:
+      positive:
+        - code: 'AWS::Kinesis::Stream'
+          outcome: {terraform_type: 'aws_kinesis_stream'}
+      negative:
+        - code: 'AWS::IAM::Role'
+        - code: 'AWS::Lambda::Permission'
+
+  - id: cloudformation-resource-types/aws-elasticache-cluster
+    languages: [any]
+    match: {words: ['AWS::ElastiCache::CacheCluster']}
+    outcome: {terraform_type: 'aws_elasticache_cluster'}
+    reason: 'AWS::ElastiCache::CacheCluster is read as aws_elasticache_cluster, so the template resource is classified like the Terraform one.'
+    fixtures:
+      positive:
+        - code: 'AWS::ElastiCache::CacheCluster'
+          outcome: {terraform_type: 'aws_elasticache_cluster'}
+      negative:
+        - code: 'AWS::IAM::Role'
+        - code: 'AWS::Lambda::Permission'
+
+  - id: cloudformation-resource-types/aws-elasticache-replication-group
+    languages: [any]
+    match: {words: ['AWS::ElastiCache::ReplicationGroup']}
+    outcome: {terraform_type: 'aws_elasticache_replication_group'}
+    reason: 'AWS::ElastiCache::ReplicationGroup is read as aws_elasticache_replication_group, so the template resource is classified like the Terraform one.'
+    fixtures:
+      positive:
+        - code: 'AWS::ElastiCache::ReplicationGroup'
+          outcome: {terraform_type: 'aws_elasticache_replication_group'}
+      negative:
+        - code: 'AWS::IAM::Role'
+        - code: 'AWS::Lambda::Permission'
+
+  - id: cloudformation-resource-types/aws-ecs-service
+    languages: [any]
+    match: {words: ['AWS::ECS::Service']}
+    outcome: {terraform_type: 'aws_ecs_service'}
+    reason: 'AWS::ECS::Service is read as aws_ecs_service, so the template resource is classified like the Terraform one.'
+    fixtures:
+      positive:
+        - code: 'AWS::ECS::Service'
+          outcome: {terraform_type: 'aws_ecs_service'}
+      negative:
+        - code: 'AWS::IAM::Role'
+        - code: 'AWS::Lambda::Permission'
+
+  - id: cloudformation-resource-types/aws-ecs-cluster
+    languages: [any]
+    match: {words: ['AWS::ECS::Cluster']}
+    outcome: {terraform_type: 'aws_ecs_cluster'}
+    reason: 'AWS::ECS::Cluster is read as aws_ecs_cluster, so the template resource is classified like the Terraform one.'
+    fixtures:
+      positive:
+        - code: 'AWS::ECS::Cluster'
+          outcome: {terraform_type: 'aws_ecs_cluster'}
+      negative:
+        - code: 'AWS::IAM::Role'
+        - code: 'AWS::Lambda::Permission'
+
+  - id: cloudformation-resource-types/aws-kms-key
+    languages: [any]
+    match: {words: ['AWS::KMS::Key']}
+    outcome: {terraform_type: 'aws_kms_key'}
+    reason: 'AWS::KMS::Key is read as aws_kms_key, so the template resource is classified like the Terraform one.'
+    fixtures:
+      positive:
+        - code: 'AWS::KMS::Key'
+          outcome: {terraform_type: 'aws_kms_key'}
+      negative:
+        - code: 'AWS::IAM::Role'
+        - code: 'AWS::Lambda::Permission'

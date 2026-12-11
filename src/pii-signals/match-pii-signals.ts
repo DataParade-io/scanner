@@ -2,6 +2,7 @@ import type { PiiSignalRule } from "./pii-signal-rules";
 import type { CommentContext } from "./comment-context";
 import { loadPiiSignalRules } from "./pii-signal-rules";
 import { blankPythonPassStatements } from "./python-pass-statement";
+import { blankNonValueText } from "./text-blanking";
 import type { OccurrenceDeclaration } from "../analyze/occurrence-declaration";
 import {
   extractLineIdentifierTokens,
@@ -132,7 +133,8 @@ function expandJavaAnnotatedFieldEvidence(
   lines: readonly string[],
   hit: PiiSignalHit,
 ): PiiSignalHit {
-  if (!/\.(?:java|kt)$/i.test(hit.evidence.filePath)) {
+  const hitPath = hit.evidence.filePath.toLowerCase();
+  if (!hitPath.endsWith(".java") && !hitPath.endsWith(".kt")) {
     return hit;
   }
   const fieldLineIndex = hit.evidence.startLine - 1;
@@ -198,36 +200,6 @@ function matchAliasHitsOnLine(
 }
 
 /**
- * A dotted key passed to a translation call (`I18n.t('conversations.reply.email.header')`,
- * `t("errors.contacts.phone_number.invalid")`): a message, not a value. Other dotted keys
- * (`config('mail.from.address')`) can name a configured address and are kept.
- */
-const TRANSLATION_KEY = /(\b(?:I18n\.t|i18n\.t|translate|t|__|\$t)\(\s*)(['"`])[a-z][a-z0-9_]*(?:\.[a-z0-9_]+){2,}\2/g;
-
-/**
- * A module path or URL path (`'../../services/email-service'`) or a prose message
- * (`'Email not found.'`): it names a file or tells a person something, not a value.
- * SQL, other strings and messages that interpolate a value (`"Logout failed for
- * #{channel.email}."`) keep matching.
- *
- * A prose message starts with a capital, holds at least two whitespace characters and
- * ends in `.`, `!` or `?`. The first two runs exclude whitespace, so the two `\s` are
- * always the first two whitespace characters and each run has one way to match. Runs
- * that also matched whitespace backtracked O(n^3) on a long capitalised string that is
- * not prose (an inline SVG path `d="M1.5 2.5 ..."`). Matches on a single line are the
- * same as before.
- */
-export const PATH_OR_PROSE_STRING =
-  /(['"`])(?:[\w.@-]*\/[\w./@-]*|[A-Z](?:(?![$#]\{)[^'"`\s])*\s(?:(?![$#]\{)[^'"`\s])*\s(?:(?![$#]\{)[^'"`\n])*[.!?])\1/g;
-
-/**
- * A capitalized Email or Mail class reference (`Channel::Email`, `models.Email.findOne`,
- * `Email::Cleaner`): a model or module, not an address. Lowercase members (`user.email`)
- * are untouched.
- */
-const EMAIL_CLASS_REFERENCE = /(::|\.)(?:Email|Mail)\b/g;
-const EMAIL_NAMESPACE = /\b(?:Email|Mail)(?=::)/g;
-/**
  * A whole import statement (`const mail = require('../mail');`, `import { isEmail } from
  * 'validator';`, `from email.mime.text import MIMEText`, `require 'mail'`): its names are
  * modules and bindings, not values.
@@ -238,9 +210,6 @@ const EMAIL_NAMESPACE = /\b(?:Email|Mail)(?=::)/g;
  */
 export const IMPORT_LINE =
   /^\s*(?:(?:const|let|var)\s[^=]+=\s*require\(\s*(['"`])[^'"`]*\1\s*\)(?:\(\s*(['"`])[^'"`]*\2\s*\))?(?:\.\w+)*(?:\s*;)?|import\b[^'"`]*\bfrom\s*(['"`])[^'"`]*\3(?:\s*;)?|import\s*(['"`])[^'"`]*\4(?:\s*;)?|from\s+[\w.]+\s+import\s(?:[\w\s,()*]*[\w,()*]|\s)|import\s+[\w.]+(?:\s+as\s+\w+)?|require(?:_relative)?\s+(['"])[^'"]*\5)\s*$/;
-const NEVER = /(?!)/g;
-/** A Ruby predicate (`inbox.email?`, `mail?`) asks a yes/no question; it is not an address. */
-const EMAIL_PREDICATE = /(\.|\b)e?mails?\?(?!\?)/g;
 
 export function matchPiiSignalsInFile(
   input: MatchPiiSignalsFileInput,
@@ -251,16 +220,12 @@ export function matchPiiSignalsInFile(
   const rulesById = ruleById(rules);
 
   // `email?` is a predicate only in Ruby; in TypeScript it is an optional field (`email?: string`).
-  const rubyFile = /\.rb$/.test(input.filePath);
+  const language = input.filePath.endsWith(".rb") ? "ruby" : undefined;
   for (let lineIndex = 0; lineIndex < lines.length; lineIndex += 1) {
     // A translation key names a message, not a value: it is blanked before matching.
     const raw = lines[lineIndex] ?? "";
-    const line = blankPythonPassStatements(IMPORT_LINE.test(raw) ? "" : raw)
-      .replace(TRANSLATION_KEY, '$1""')
-      .replace(PATH_OR_PROSE_STRING, '""')
-      .replace(EMAIL_CLASS_REFERENCE, "$1Klass")
-      .replace(EMAIL_NAMESPACE, "Klass")
-      .replace(rubyFile ? EMAIL_PREDICATE : NEVER, "$1kind?");
+    // The blanked text is in patterns/pii-text-blanking.rules.yaml.
+    const line = blankNonValueText(blankPythonPassStatements(IMPORT_LINE.test(raw) ? "" : raw), language);
     const regexMatchedRuleIds = new Set<string>();
 
     for (const rule of rules) {

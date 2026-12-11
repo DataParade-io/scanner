@@ -1,0 +1,160 @@
+schema: rules/v1
+pack: property-signals
+kind: property_signal
+version: 1
+description: >-
+  Named tests on the facts a finding carries (a strategy name, an environment variable name,
+  a URL, a path, file content). The inference rules in property.patterns.yaml name these
+  signals in their conditions and decide which component property a true signal sets.
+settings: {}
+rules:
+  - id: property-signals/mfa-strategy
+    languages: [any]
+    match:
+      any:
+        - 'mfa|totp|webauthn|2fa|two[-_]?factor|authenticator|duo|okta'
+      flags: i
+    outcome: {signal: mfa_strategy}
+    reason: The name of an authentication strategy or library that is multi-factor (MFA, TOTP, WebAuthn, an authenticator or a provider such as Duo or Okta).
+    fixtures:
+      positive:
+        - code: 'passport.use(new TotpStrategy(options, verify));'
+          outcome: {signal: mfa_strategy}
+      negative:
+        - code: 'passport.use(new LocalStrategy(verify));'
+
+  - id: property-signals/sso-strategy
+    languages: [any]
+    match:
+      any:
+        - 'saml|oidc|openid|sso|oauth'
+      flags: i
+    outcome: {signal: sso_strategy}
+    reason: The name of an authentication strategy that is single sign-on (SAML, OIDC, OpenID or OAuth).
+    fixtures:
+      positive:
+        - code: 'passport.use(new OpenIDConnectStrategy(options, verify));'
+          outcome: {signal: sso_strategy}
+      negative:
+        - code: 'passport.use(new LocalStrategy(verify));'
+
+  - id: property-signals/env-cloud-aws
+    languages: [any]
+    match:
+      any:
+        - '^AWS_|AWS_REGION|AWS_ACCESS_KEY|AWS_SECRET'
+      flags: i
+    outcome: {signal: env_cloud_aws}
+    reason: An environment variable that begins with AWS_ or names an AWS region or key belongs to AWS.
+    fixtures:
+      positive:
+        - code: 'AWS_REGION=eu-west-1'
+          outcome: {signal: env_cloud_aws}
+      negative:
+        - code: 'DATABASE_URL=postgres://localhost/app'
+
+  - id: property-signals/env-cloud-gcp
+    languages: [any]
+    match:
+      any:
+        - '^GCP_|GOOGLE_CLOUD|GCLOUD'
+      flags: i
+    outcome: {signal: env_cloud_gcp}
+    reason: An environment variable that begins with GCP_ or names Google Cloud belongs to Google Cloud.
+    fixtures:
+      positive:
+        - code: 'GOOGLE_CLOUD_PROJECT=my-project'
+          outcome: {signal: env_cloud_gcp}
+      negative:
+        - code: 'DATABASE_URL=postgres://localhost/app'
+
+  - id: property-signals/env-cloud-azure
+    languages: [any]
+    match:
+      any:
+        - '^AZURE_|ARM_'
+      flags: i
+    outcome: {signal: env_cloud_azure}
+    reason: An environment variable that begins with AZURE_ or ARM_ belongs to Azure.
+    fixtures:
+      positive:
+        - code: 'AZURE_TENANT_ID=contoso-tenant'
+          outcome: {signal: env_cloud_azure}
+      negative:
+        - code: 'PORT=3000'
+
+  - id: property-signals/env-ip-allowlist
+    languages: [any]
+    match:
+      any:
+        - '^(ALLOWED_IPS|IP_WHITELIST|IP_ALLOWLIST)'
+      flags: i
+    outcome: {signal: env_ip_allowlist}
+    reason: An environment variable named ALLOWED_IPS or IP_ALLOWLIST holds an IP allowlist.
+    fixtures:
+      positive:
+        - code: 'ALLOWED_IPS=10.0.0.0/8'
+          outcome: {signal: env_ip_allowlist}
+      negative:
+        - code: 'ALLOWED_ORIGINS=https://app.example.com'
+
+  - id: property-signals/config-audit-logging
+    languages: [any]
+    match:
+      any:
+        - '^audit'
+      flags: i
+    outcome: {signal: config_audit_logging}
+    reason: A configuration key that begins with audit turns audit logging on.
+    fixtures:
+      positive:
+        - code: 'audit_log_enabled: true'
+          outcome: {signal: config_audit_logging}
+      negative:
+        - code: 'logging_level: info'
+
+  - id: property-signals/database-ssl-content
+    languages: [any]
+    match:
+      any:
+        - '\bssl\s*:\s*true|rejectUnauthorized|\.ssl\s*\(|tls\s*:|encrypt\s*:\s*true'
+      flags: i
+    outcome: {signal: database_ssl_content}
+    reason: A database client option that turns on SSL or TLS, or checks the server certificate, encrypts the connection.
+    fixtures:
+      positive:
+        - code: 'const pool = new Pool({ connectionString, ssl: true });'
+          outcome: {signal: database_ssl_content}
+      negative:
+        - code: 'const pool = new Pool({ connectionString, max: 10 });'
+
+  - id: property-signals/graphql-endpoint
+    languages: [any]
+    match:
+      any:
+        - '/graphql|\bgraphql\b'
+      flags: i
+    outcome: {signal: graphql_endpoint}
+    reason: A URL or path with /graphql, or the word graphql, is a GraphQL endpoint.
+    fixtures:
+      positive:
+        - code: 'const url = "https://api.example.com/graphql";'
+          outcome: {signal: graphql_endpoint}
+      negative:
+        - code: 'const url = "https://api.example.com/v1/users";'
+
+  - id: property-signals/https-url
+    languages: [any]
+    match:
+      any:
+        - '^https://'
+      flags: i
+    outcome: {signal: https_url}
+    reason: A URL that begins with https:// is served over TLS.
+    fixtures:
+      positive:
+        - code: 'https://api.example.com/v1/users'
+          outcome: {signal: https_url}
+      negative:
+        - code: 'http://localhost:3000/health'
+

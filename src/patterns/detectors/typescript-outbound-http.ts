@@ -4,7 +4,7 @@
  *
  * It parses the file with the TypeScript compiler API (the TS analyzer's parser already
  * depends on it) and finds request calls: the global `fetch`, and the raw HTTP libraries
- * marked `rawHttp` in `typescript.patterns.yaml` (axios, got, ky, node-fetch ...), including
+ * marked `rawHttp` in `external-apis.rules.yaml` (axios, got, ky, node-fetch ...), including
  * instances made with `axios.create({ baseURL })` / `got.extend({ prefixUrl })`. The URL is
  * resolved from literals and template literals, `const` bindings, parameter defaults,
  * `??` / `||` defaults on `process.env`, object-literal constants, and `const` exports of
@@ -14,11 +14,12 @@
  * with no base are same-origin calls and are not reported.
  */
 
+import { detectorSignals } from "./detector-signals";
 import * as ts from "typescript";
 
 import type { RawFinding } from "../../core/types/detection";
 import type { UnifiedPatternConfig } from "../config";
-import type { RawHttpClientConfig } from "../../analyzers/typescript/typescript-detection-config";
+import type { RawHttpClientConfig } from "../../analyzers/typescript/typescript-rules";
 import {
   DestinationRouter,
   OUTBOUND_HTTP_UNKNOWN_FINDING_NAME,
@@ -53,9 +54,9 @@ export interface TsOutboundHttpResult {
 }
 
 function scriptKind(path: string): ts.ScriptKind {
-  if (/\.tsx$/.test(path)) return ts.ScriptKind.TSX;
-  if (/\.jsx$/.test(path)) return ts.ScriptKind.JSX;
-  if (/\.[cm]?js$/.test(path)) return ts.ScriptKind.JS;
+  if (path.endsWith(".tsx")) return ts.ScriptKind.TSX;
+  if (path.endsWith(".jsx")) return ts.ScriptKind.JSX;
+  if ([".js", ".cjs", ".mjs"].some((ext) => path.endsWith(ext))) return ts.ScriptKind.JS;
   return ts.ScriptKind.TS;
 }
 
@@ -383,7 +384,7 @@ export function detectTsOutboundHttp(input: {
     .filter((c) => c.rawHttp)
     .map((c) => ({ name: c.clientName, config: c.rawHttp! }));
   // A file may also call an instance created in another module (`import { backend } from "../lib/http"`).
-  const mentionsHttp = /\bfetch\s*\(/.test(content) || libs.some((l) => l.config.modules.some((m) => content.includes(m)));
+  const mentionsHttp = detectorSignals().has(content, "ts_fetch_call") || libs.some((l) => l.config.modules.some((m) => content.includes(m)));
   const relativeImport = /\bfrom\s+["']\.{1,2}\//.test(content);
   if (!mentionsHttp && !relativeImport) return empty;
 

@@ -66,4 +66,19 @@ describe("pii-signal-aliases", () => {
   ])("matches names ending in the email concept: %s", (token, expected) => {
     expect(resolveAliasRuleIdsForToken(token, token, 0, "a.py")).toEqual(expected);
   });
+
+  it.each([
+    ["user_email", ["pd:EmailAddress"]],
+    ["x_y_z_email", ["pd:EmailAddress"]],
+    ["unrelated_thing", []],
+    ["emailish", []],
+  ])("finds an alias a name ends in through its `_` suffixes: %s", (token, expected) => {
+    expect(resolveAliasRuleIdsForToken(token, token, 0, "a.py")).toEqual(expected);
+  });
+
+  it("resolves tens of thousands of tokens without scanning the alias table per token", () => {
+    const start = performance.now();
+    for (let i = 0; i < 50_000; i += 1) resolveAliasRuleIdsForToken(`field_${i}_value`, "x", 0, "a.cs");
+    expect(performance.now() - start).toBeLessThan(3000);
+  });
 });

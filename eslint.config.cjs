@@ -4,7 +4,7 @@ const tseslint = require("typescript-eslint");
 
 module.exports = tseslint.config(
   {
-    ignores: ["dist/**", "node_modules/**", "coverage/**", "tests/fixtures/**"],
+    ignores: ["dist/**", "node_modules/**", "coverage/**", "tests/fixtures/**", "tests/benchmark/.cache/**", "tests/.tmp/**"],
   },
   eslint.configs.recommended,
   ...tseslint.configs.recommended,
