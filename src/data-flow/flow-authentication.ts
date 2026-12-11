@@ -8,29 +8,16 @@
  *
  * "none_seen" means no evidence was found. It does not mean the flow is unauthenticated.
  */
-import fs from "fs";
-import path from "path";
-import YAML from "yaml";
-import { z } from "zod";
-
+import { addRuleIds } from "../rules/provenance";
+import { traceRules } from "../rules/trace";
 import type { DetectedDataFlow, FlowAuthentication, FlowAuthenticationEvidence } from "../core/types/data-flow";
 import type { FileInfo, SourceLocation } from "../core/types/file";
+import { getRuleEngine, type LoadedPack } from "../rules";
 
 const MAX_LOCATIONS_PER_FLOW = 12;
 const MAX_EVIDENCE_PER_FLOW = 6;
 
-const rulesSchema = z.object({
-  version: z.number(),
-  window: z.object({
-    max_lines_before: z.number().int().positive(),
-    lines_after: z.number().int().nonnegative(),
-    helper_lines: z.number().int().positive(),
-  }),
-  skip_flow_types: z.array(z.string()).default([]),
-  credential_arguments: z.array(z.string().min(1)),
-  kinds: z.array(z.object({ id: z.string().min(1), patterns: z.array(z.string().min(1)).min(1) })),
-});
-
+/** The flow-authentication rule pack, with its settings in the form the scan uses. */
 export interface FlowAuthenticationRules {
   version: number;
   maxLinesBefore: number;
@@ -38,31 +25,26 @@ export interface FlowAuthenticationRules {
   helperLines: number;
   skipFlowTypes: Set<string>;
   credentialArgument: RegExp;
-  kinds: Array<{ id: string; patterns: RegExp[] }>;
+  pack: LoadedPack<"flow_authentication">;
 }
 
 let cached: FlowAuthenticationRules | undefined;
 
-function rulesPath(): string {
-  const parts = __dirname.split(path.sep);
-  const distIndex = parts.lastIndexOf("dist");
-  const root = distIndex !== -1 ? parts.slice(0, distIndex).join(path.sep) : path.resolve(__dirname, "..", "..");
-  return path.join(root, "patterns", "flow-authentication.rules.yaml");
-}
-
-export function loadFlowAuthenticationRules(): FlowAuthenticationRules {
+/** The window and credential-argument settings of patterns/flow-authentication.rules.yaml. */
+export function flowAuthenticationRules(): FlowAuthenticationRules {
   if (cached) return cached;
-  const raw = rulesSchema.parse(YAML.parse(fs.readFileSync(rulesPath(), "utf8")));
-  const args = raw.credential_arguments.map((a) => a.replace(/[^A-Za-z0-9_]/g, "")).join("|");
+  const pack = getRuleEngine().pack("flow-authentication", "flow_authentication");
+  const s = pack.settings;
+  const args = s.credential_arguments.map((a) => a.replace(/[^A-Za-z0-9_]/g, "")).join("|");
   cached = {
-    version: raw.version,
-    maxLinesBefore: raw.window.max_lines_before,
-    linesAfter: raw.window.lines_after,
-    helperLines: raw.window.helper_lines,
-    skipFlowTypes: new Set(raw.skip_flow_types),
+    version: pack.version,
+    maxLinesBefore: s.window.max_lines_before,
+    linesAfter: s.window.lines_after,
+    helperLines: s.window.helper_lines,
+    skipFlowTypes: new Set(s.skip_flow_types),
     // `headers=_auth_headers()`, `auth=creds`, `headers: buildHeaders(token)`, `headers=self._headers`.
     credentialArgument: new RegExp(`\\b(?:${args})\\s*[=:]\\s*(?:self\\.|this\\.)?([A-Za-z_][A-Za-z0-9_]*)\\s*(\\()?`, "g"),
-    kinds: raw.kinds.map((k) => ({ id: k.id, patterns: k.patterns.map((p) => new RegExp(p)) })),
+    pack,
   };
   return cached;
 }
@@ -71,9 +53,6 @@ export const FUNCTION_START =
   /^\s*(?:@\w+.*)?(?:async\s+)?def\s+\w+\s*\(|^\s*(?:export\s+)?(?:default\s+)?(?:async\s+)?function\b|^\s*(?:public|private|protected|static|async|\s)*[A-Za-z_$][\w$]*\s*\([^)]*\)\s*(?::\s*[^{=]+)?\{\s*$|=>\s*\{\s*$|^\s*func\b.*\{\s*$|^\s*(?:(?:public|private|protected|internal|static|final|abstract|override|virtual|async|synchronized)\s+)+[\w<>\[\],.?\s]+?\s+\w+\s*\([^)]*\)\s*(?:throws\s+[\w.,\s]+)?\{\s*$/;
 
 export const IMPORT_LINE = /^\s*(?:from\s+[\w.]+\s+import\b|import\s+[\w.]+|import\b.*\bfrom\s+["']|const\s+\w+\s*=\s*require\()/;
-
-/** Kinds that an SDK client takes as a constructor argument. */
-const SDK_CLIENT_KINDS = new Set(["api_key", "oauth"]);
 
 export function escapeRegExp(value: string): string {
   return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -224,17 +203,13 @@ function evidenceForLocation(
   const sdkImport = IMPORT_LINE.test(lines[index]!);
   if (sdkImport) for (let i = 0; i < lines.length; i += 1) read.add(i);
 
-  const evidence: FlowAuthenticationEvidence[] = [];
-  for (const i of [...read].sort((a, b) => a - b)) {
-    const line = lines[i]!;
-    for (const kind of rules.kinds) {
-      if (sdkImport && !SDK_CLIENT_KINDS.has(kind.id)) continue;
-      if (kind.patterns.some((p) => p.test(line))) {
-        evidence.push({ kind: kind.id, filePath: location.filePath, line: i + 1 });
-      }
-    }
-  }
-  return evidence;
+  // An SDK flow keeps only the rules whose outcome has sdk: true.
+  return rules.pack
+    .matchLines(
+      { path: location.filePath, lines },
+      { indexes: [...read].sort((a, b) => a - b), filter: sdkImport ? (r) => r.outcome.sdk : undefined },
+    )
+    .map((m) => ({ kind: m.outcome.kind, filePath: location.filePath, line: m.evidence.startLine }));
 }
 
 export function locationsOf(flow: DetectedDataFlow): SourceLocation[] {
@@ -246,7 +221,7 @@ export function locationsOf(flow: DetectedDataFlow): SourceLocation[] {
 export function flowAuthentication(
   flow: DetectedDataFlow,
   linesByPath: ReadonlyMap<string, string[]>,
-  rules: FlowAuthenticationRules = loadFlowAuthenticationRules(),
+  rules: FlowAuthenticationRules = flowAuthenticationRules(),
 ): FlowAuthentication | undefined {
   if (rules.skipFlowTypes.has(flow.type)) return undefined;
   const locations = locationsOf(flow).slice(0, MAX_LOCATIONS_PER_FLOW);
@@ -278,14 +253,17 @@ export function flowAuthentication(
 /** Sets `authentication` on each checked flow. Mutates the flows. */
 export function annotateFlowAuthentication(flows: DetectedDataFlow[], files: FileInfo[]): void {
   if (flows.length === 0) return;
-  const rules = loadFlowAuthenticationRules();
+  const rules = flowAuthenticationRules();
   const linesByPath = new Map<string, string[]>();
   for (const file of files) {
     if (typeof file.content === "string") linesByPath.set(file.path, file.content.split(/\r?\n/));
   }
   for (const flow of flows) {
-    const auth = flowAuthentication(flow, linesByPath, rules);
-    if (auth) flow.authentication = auth;
-    else delete flow.authentication;
+    const { value: auth, ruleIds } = traceRules(() => flowAuthentication(flow, linesByPath, rules));
+    if (auth) {
+      flow.authentication = auth;
+      // Rules that matched while the evidence was read name this flow's authentication (DATAP-1009).
+      addRuleIds(flow, ruleIds);
+    } else delete flow.authentication;
   }
 }

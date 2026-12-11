@@ -8,6 +8,9 @@
  * outbound-HTTP finding with no vendor. The HTTP library is never the destination.
  */
 
+import { detectorSignals } from "./detector-signals";
+import { ruleIdField } from "../../rules/provenance";
+import { traceRules } from "../../rules/trace";
 import type { RawFinding } from "../../core/types/detection";
 import type { SourceLocation } from "../../core/types/file";
 import type { UnifiedPatternConfig } from "../config";
@@ -42,6 +45,7 @@ import {
   type PyScope,
   type PySourceModel,
 } from "./python-source";
+import { wordList } from "../../rules/word-list";
 
 /** Finding name for an outbound HTTP call whose destination host is not known. */
 export const OUTBOUND_HTTP_UNKNOWN_FINDING_NAME = "outbound_http_call";
@@ -52,10 +56,10 @@ const MAX_CALLER_HOPS = 3;
 const HTTP_METHODS = new Set(["GET", "POST", "PUT", "PATCH", "DELETE", "HEAD", "OPTIONS"]);
 const REQUEST_VERBS = new Set(["get", "post", "put", "patch", "delete", "head", "options", "request", "stream"]);
 const METHOD_FIRST_VERBS = new Set(["request", "stream"]);
-const STRING_METHODS = new Set(["rstrip", "strip", "lstrip", "lower", "format", "removesuffix", "removeprefix", "encode"]);
+const STRING_METHODS = wordList("detector-signals", "python_string_method");
 const OPENAI_CLIENTS = new Set(["OpenAI", "AsyncOpenAI"]);
 const VALIDATOR_METHODS = new Set(["validate_python", "validate_strings", "validate_json", "parse_obj_as"]);
-const LITELLM_CALLS = new Set(["completion", "acompletion", "text_completion", "atext_completion", "embedding", "aembedding", "responses", "aresponses"]);
+const LITELLM_CALLS = wordList("detector-signals", "litellm_call");
 const MCP_URL_CALLS = new Set(["streamablehttp_client", "streamable_http_client", "sse_client"]);
 const MCP_URL_PARAMS = new Set(["StreamableHTTPServerParams", "SseServerParams", "StreamableHTTPConnectionParams", "SseConnectionParams"]);
 /** Packages that are plumbing, never destinations, besides the configured HTTP clients. */
@@ -236,18 +240,18 @@ class Resolver {
   private evalCall(expr: Extract<PyExpr, { kind: "call" }>, ctx: EvalCtx): Val[] {
     const callee = dottedName(expr.func);
     // os.environ.get("X", default), os.getenv("X", default)
-    if (callee && /(^|\.)(environ\.get|getenv)$/.test(callee)) {
+    if (callee && detectorSignals().has(callee, "py_env_read_call")) {
       const fallback = expr.args[1] ?? expr.kwargs.find((k) => k.name === "default")?.value;
       // An empty default says nothing about the value: keep it as a placeholder.
       return fallback ? this.eval(fallback, ctx).filter((v) => v.text.length > 0) : [];
     }
     if (callee === "str" && expr.args[0]) return this.eval(expr.args[0], ctx);
     // Validator wrappers keep the value: cast(str, x), TypeAdapter(str).validate_python(x).
-    if (callee && /(^|\.)cast$/.test(callee) && expr.args.length === 2) return this.eval(expr.args[1], ctx);
+    if (callee && detectorSignals().has(callee, "py_cast_call") && expr.args.length === 2) return this.eval(expr.args[1], ctx);
     if (expr.func.kind === "attr" && VALIDATOR_METHODS.has(expr.func.attr) && expr.args.length === 1) {
       return this.eval(expr.args[0], ctx);
     }
-    if (callee && /(^|\.)urljoin$/.test(callee) && expr.args.length >= 2) {
+    if (callee && detectorSignals().has(callee, "py_urljoin_call") && expr.args.length >= 2) {
       const base = this.eval(expr.args[0], ctx);
       const rel = this.eval(expr.args[1], ctx);
       return product(base, rel.length > 0 ? rel : [placeholder("…", "/")]);
@@ -532,7 +536,7 @@ class Resolver {
     const out: Val[] = [];
     for (const member of cls.children) {
       if (member.kind !== "function") continue;
-      if (member.name === attr && member.decorators.some((d) => /(^|\.)(property|cached_property)$/.test(d))) {
+      if (member.name === attr && member.decorators.some((d) => detectorSignals().has(d, "py_property_decorator"))) {
         for (const ret of member.returns) {
           out.push(...this.eval(ret, { scope: member, line: lineOf(ret.start), hops: 0, depth: ctx.depth }));
         }
@@ -905,7 +909,7 @@ function moduleInfoFor(model: PySourceModel, libraries: RawHttpLibrary[]): Modul
       const dot = callee.lastIndexOf(".");
       return dot > 0 && litellmAliases.has(callee.slice(0, dot)) && LITELLM_CALLS.has(callee.slice(dot + 1));
     },
-    isAdkLiteLlm: (callee) => adkLiteLlmNames.has(callee) || /(^|\.)lite_llm\.LiteLlm$/.test(callee),
+    isAdkLiteLlm: (callee) => adkLiteLlmNames.has(callee) || detectorSignals().has(callee, "py_adk_litellm_class"),
     isGoogleBuild: (callee) => {
       if (googleBuildNames.has(callee)) return true;
       const dot = callee.lastIndexOf(".");
@@ -926,7 +930,7 @@ function detectUncached(input: PythonOutboundHttpInput): PythonOutboundHttpResul
   const empty = { findings: [], outgoingRequestLines: [], openAiClientsRedirected: false };
   // Files that import nothing outbound can still call a same-repo wrapper (call_model(**kw)),
   // so with the module index active any file with a same-repo-looking import is analyzed.
-  const mentionsOutbound = /\b(httpx|requests|aiohttp|openai|mcp|phoenix|google\.adk|litellm|googleapiclient)\b|['"](GET|POST|PUT|PATCH|DELETE)['"]/.test(content);
+  const mentionsOutbound = detectorSignals().has(content, "py_outbound_mention");
   const mayCallWrapper = pythonModuleIndexSize() > 1 && /^\s*(from\s+[\w.]+\s+import|import\s+\w)/m.test(content);
   if (!mentionsOutbound && !mayCallWrapper) {
     return empty;
@@ -1217,6 +1221,18 @@ function detectUncached(input: PythonOutboundHttpInput): PythonOutboundHttpResul
     return false;
   };
 
+  /**
+   * Runs `handle` and credits the detector-signals rules that matched while it worked (a call
+   * name, an env read, a URL join) to the findings it emitted (DATAP-1009). The call shape is
+   * parsed, and the destination routes come from the third-party catalog, so neither is a rule.
+   */
+  const handleTraced = (call: PyCall, info: ModuleInfo, ctx: EvalCtx, site: PyCall, viaWrapper: boolean): boolean => {
+    const first = findings.length;
+    const { value, ruleIds } = traceRules(() => handle(call, info, ctx, site, viaWrapper));
+    for (let i = first; i < findings.length; i += 1) Object.assign(findings[i], ruleIdField(findings[i], ruleIds));
+    return value;
+  };
+
   const outgoingLines = new Set<number>();
   const recordOutgoing = (call: PyCall): void => {
     for (let l = call.startLine; l <= call.endLine; l += 1) outgoingLines.add(l);
@@ -1235,7 +1251,7 @@ function detectUncached(input: PythonOutboundHttpInput): PythonOutboundHttpResul
     const ctx = ctxFor(call, 0);
     const callee = call.callee ?? "";
     if (mainInfo.constructorLibrary(callee)) recordOutgoing(call);
-    if (handle(call, mainInfo, ctx, call, false)) {
+    if (handleTraced(call, mainInfo, ctx, call, false)) {
       recordOutgoing(call);
       continue;
     }
@@ -1264,7 +1280,7 @@ function detectUncached(input: PythonOutboundHttpInput): PythonOutboundHttpResul
     const innerInfo = owner === model ? mainInfo : moduleInfoFor(owner, libraries);
     for (const inner of owner.calls) {
       if (!isWithin(inner.scope, fn)) continue;
-      handle(inner, innerInfo, { scope: inner.scope, line: inner.startLine, hops: 0, depth: 0, bindings }, call, true);
+      handleTraced(inner, innerInfo, { scope: inner.scope, line: inner.startLine, hops: 0, depth: 0, bindings }, call, true);
     }
   }
 

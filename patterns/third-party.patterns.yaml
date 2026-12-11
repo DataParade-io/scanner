@@ -2,25 +2,12 @@
 # Shared third-party detection config for external API calls / SDKs.
 # Language-agnostic structure; TS/JS analyzer is the first consumer.
 #
-# This file defines *how* to recognize external API calls and known services
-# (Stripe, SendGrid, Twilio, etc.). The classifier then uses
-# classifier/third-party.classifier.yaml to map serviceName → third_party components.
+# This file lists the known services (Stripe, SendGrid, Twilio, etc.) and the host and URL
+# tables that name them. The classifier then uses classifier/third-party.classifier.yaml
+# to map serviceName → third_party components.
 
-http_clients:
-  - clientId: fetch_axios_got
-    patternId: external_api_call
-    regexes:
-      - "\\b(fetch|axios\\.(get|post|put|delete|patch)|got)\\s*\\(\\s*[\"'`](https?:\\/\\/[^\"'`]+)[\"'`]"
-    confidence: 0.9
-  # Literal https URL in object config (e.g. axios({ url: "https://api.vendor/..." })).
-  # A file whose url: literals name more hosts than max_distinct_hosts_per_file is a list
-  # of links (partners, survey respondents, footer links), not integrations (DATAP-782).
-  - clientId: object_url_literal_https
-    patternId: external_api_call
-    regexes:
-      - "\\b(url)()\\s*:\\s*[\"'`](https?:\\/\\/[^\"'`]+)[\"'`]"
-    confidence: 0.8
-    max_distinct_hosts_per_file: 4
+# The HTTP client call patterns (fetch/axios/got, url literals) are rules of the
+# third-party-http-clients pack (patterns/third-party-http-clients.rules.yaml).
 
 # url_host_patterns: optional overrides when the auto-derived registrable host
 # (last two DNS labels) is not the canonical catalog key — e.g. api.stripe.com → stripe.

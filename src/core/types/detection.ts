@@ -1,4 +1,5 @@
 import type { SourceLocation } from "./file";
+import type { RuleProvenance } from "./provenance";
 
 export type PatternId =
   | "express_route"
@@ -32,7 +33,7 @@ export const PATTERN_IDS: readonly PatternId[] = [
   "terraform_provider",
 ];
 
-export interface RawFinding {
+export interface RawFinding extends RuleProvenance {
   pattern: PatternId;
   name: string;
   description?: string;

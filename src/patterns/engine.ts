@@ -1,4 +1,5 @@
 import type { FileInfo, SourceLocation } from "../core/types/file";
+import { detectorSignals } from "./detectors/detector-signals";
 import type { RawFinding } from "../core/types/detection";
 import { loadUnifiedPatternConfig, type UnifiedPatternConfig } from "./config";
 import {
@@ -82,7 +83,7 @@ export interface PatternContext {
   file: FileInfo;
   /**
    * When true for TypeScript/JavaScript, scan file lines using
-   * `third-party.patterns.yaml` `http_clients` regexes (fetch/axios/got, etc.).
+   * the `third-party-http-clients` rule pack (fetch/axios/got, etc.).
    * Kept opt-in so other `matchPatterns` callers (routes/DB/auth/env) that pass
    * `normalizedPath` do not duplicate the same external-API line findings.
    */
@@ -134,8 +135,6 @@ function findFirstLineMatch(
   return undefined;
 }
 
-const INSTRUMENTATION_PACKAGE = /(^|[./@-])instrumentation([./-]|$)/i;
-
 function importMatchesFragment(imp: ImportLike, fragment: string): boolean {
   return (
     imp.module.includes(fragment) ||
@@ -173,7 +172,7 @@ function detectThirdPartyServicesFromImportsWithConfig(
     for (const imp of imports) {
       // Instrumentation packages for a vendor SDK (`openinference.instrumentation.openai`,
       // `@opentelemetry/instrumentation-aws-sdk`) trace calls; they do not call the vendor.
-      if (INSTRUMENTATION_PACKAGE.test(imp.module)) continue;
+      if (detectorSignals().has(imp.module, "instrumentation_package")) continue;
       // A product SDK (`@aws-sdk/client-cognito-identity-provider`) names that product, so the
       // vendor-family fragment it also contains (`@aws-sdk/`, `aws-sdk`) does not add a second vendor.
       const matches = svc.importFragments.some(
@@ -268,6 +267,7 @@ function detectActorsFromConfig(
         endLine: lineMatch.line,
         code: lineMatch.code,
       },
+      producedByRules: [rule.id],
       properties: {
         ...rule.properties,
       },

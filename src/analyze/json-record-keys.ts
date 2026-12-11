@@ -1,6 +1,7 @@
 import type { AnalyzedFile } from "./engine/analyzed-file";
 import type { ColumnCandidate } from "./column-catalog";
 import type { KeyFlow, ParameterSink } from "./engine/types";
+import { nameHas } from "./column-rules";
 
 /**
  * Keys written into JSON record columns (KDATAP-fb8019). A dict or object literal that
@@ -35,13 +36,11 @@ export function recordFacts(analyzed: AnalyzedFile, filePath: string): RecordFac
   return { keyFlows, sinks };
 }
 
-const JSON_TYPE = /^(?:json|jsonb|jsonfield|jsonbfield)$/i;
-
 /** Model name to its JSON fields, from the column catalog's candidates. */
 export function jsonFieldIndex(candidates: readonly ColumnCandidate[]): Map<string, Set<string>> {
   const index = new Map<string, Set<string>>();
   for (const candidate of candidates) {
-    if (!candidate.type || !JSON_TYPE.test(candidate.type.replace(/^.*\./, ""))) continue;
+    if (!candidate.type || !nameHas(candidate.type.replace(/^.*\./, ""), "json_column_type")) continue;
     for (const owner of new Set([candidate.model, candidate.table])) {
       if (!owner) continue;
       const fields = index.get(owner) ?? new Set<string>();

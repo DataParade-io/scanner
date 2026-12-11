@@ -1,4 +1,5 @@
 import type { RawFinding, PatternId } from "../core/types/detection";
+import { ruleIdField } from "../rules/provenance";
 import type {
   ComponentType,
   DetectedComponent,
@@ -33,7 +34,7 @@ import {
   mergePropertyEvidenceMaps,
 } from "./property-evidence";
 import { FRONTEND_FRAMEWORK_HINTS_SET } from "../patterns/frontend-frameworks";
-import { toDisplayName } from "./naming";
+import { toDisplayName, isHttpRouteLabel, removeNameSuffixPatterns } from "./naming";
 
 interface FindingGroup {
   key: string;
@@ -68,9 +69,7 @@ function normalizeComponentName(
     }
   }
 
-  for (const regex of rules.removeSuffixPatterns) {
-    lower = lower.replace(regex, "").trim();
-  }
+  lower = removeNameSuffixPatterns(lower);
 
   if (rules.trimChars && rules.trimChars.length > 0) {
     const escaped = escapeForCharClass(rules.trimChars);
@@ -102,7 +101,7 @@ function normalizeApiDisplayName(
   const isGenericApiName =
     lower === "route handler" ||
     lower.startsWith("nest_controller") ||
-    /^(get|post|put|delete|patch|options|head)\s+/.test(lower);
+    isHttpRouteLabel(lower);
   if (!isGenericApiName) return name;
 
   const sectionLabel = properties?.section_label;
@@ -215,7 +214,7 @@ function groupFindings(
           rawLower === "api" ||
           rawLower === "http api" ||
           rawLower === "route handler" ||
-          /^(get|post|put|delete|patch|options|head)\s+/.test(rawLower);
+          isHttpRouteLabel(rawLower);
         const routeLabel = normalizeApiDisplayName(
           finding.name,
           finding.properties,
@@ -744,6 +743,7 @@ export function classifyRawFindings(
       detectedFrom,
       sourceLocations,
       properties: mergedProperties,
+      ...ruleIdField(...group.findings),
     };
 
     if (component.type === "third_party") {

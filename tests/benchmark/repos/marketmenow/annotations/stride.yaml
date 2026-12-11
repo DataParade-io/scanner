@@ -1,0 +1,124 @@
+version: stride-labels/1
+scope_note: Only the LinkedIn and Reddit clients, each with one literal https base URL and an explicit timeout. Instagram and Facebook Graph flows
+  are left out because the base URL is chosen at runtime from the token between two https hosts that map to different vendors.
+labels:
+- id: marketmenow-linkedin-T
+  subject_key: flow:asset:application->third_party:linkedin
+  element_kind: data_flow
+  element: app to LinkedIn REST API
+  category: T
+  expected_status: mitigated
+  control: TLS (https endpoint)
+  evidence:
+  - file_path: src/adapters/linkedin/api_client.py
+    line: 12
+    note: _BASE_URL literal https
+  - file_path: src/adapters/linkedin/api_client.py
+    line: 26
+    note: httpx client base_url=_BASE_URL
+  - file_path: src/adapters/linkedin/api_client.py
+    line: 158
+    note: client.post
+  rationale: The LinkedIn client is built on a literal https base URL, and all calls go through that client.
+  review_state: proposed
+  proposed_by: claude-sonnet-5.5
+  proposed_at: '2026-12-07'
+- id: marketmenow-reddit-T
+  subject_key: flow:asset:application->third_party:reddit
+  element_kind: data_flow
+  element: app to Reddit
+  category: T
+  expected_status: mitigated
+  control: TLS (https endpoint)
+  evidence:
+  - file_path: src/adapters/reddit/client.py
+    line: 10
+    note: _BASE literal https
+  - file_path: src/adapters/reddit/client.py
+    line: 47
+    note: request URL built from _BASE
+  - file_path: src/adapters/reddit/client.py
+    line: 170
+    note: httpx post
+  rationale: Every Reddit request URL is built from the literal https _BASE constant.
+  review_state: proposed
+  proposed_by: claude-sonnet-5.5
+  proposed_at: '2026-12-07'
+- id: marketmenow-linkedin-I
+  subject_key: flow:asset:application->third_party:linkedin
+  element_kind: data_flow
+  element: app to LinkedIn REST API
+  category: I
+  expected_status: mitigated
+  control: TLS (https endpoint)
+  evidence:
+  - file_path: src/adapters/linkedin/api_client.py
+    line: 12
+    note: _BASE_URL literal https
+  - file_path: src/adapters/linkedin/api_client.py
+    line: 26
+    note: httpx client base_url=_BASE_URL
+  - file_path: src/adapters/linkedin/api_client.py
+    line: 158
+    note: client.post
+  rationale: The LinkedIn client is built on a literal https base URL, and all calls go through that client.
+  review_state: proposed
+  proposed_by: claude-sonnet-5.5
+  proposed_at: '2026-12-07'
+- id: marketmenow-reddit-I
+  subject_key: flow:asset:application->third_party:reddit
+  element_kind: data_flow
+  element: app to Reddit
+  category: I
+  expected_status: mitigated
+  control: TLS (https endpoint)
+  evidence:
+  - file_path: src/adapters/reddit/client.py
+    line: 10
+    note: _BASE literal https
+  - file_path: src/adapters/reddit/client.py
+    line: 47
+    note: request URL built from _BASE
+  - file_path: src/adapters/reddit/client.py
+    line: 170
+    note: httpx post
+  rationale: Every Reddit request URL is built from the literal https _BASE constant.
+  review_state: proposed
+  proposed_by: claude-sonnet-5.5
+  proposed_at: '2026-12-07'
+- id: marketmenow-linkedin-D
+  subject_key: flow:asset:application->third_party:linkedin
+  element_kind: data_flow
+  element: app to LinkedIn REST API
+  category: D
+  expected_status: mitigated
+  control: explicit request timeout
+  evidence:
+  - file_path: src/adapters/linkedin/api_client.py
+    line: 32
+    note: timeout=60.0
+  - file_path: src/adapters/linkedin/api_client.py
+    line: 25
+    note: httpx.AsyncClient
+  rationale: The LinkedIn client sets timeout=60.0, so requests cannot hang indefinitely.
+  review_state: proposed
+  proposed_by: claude-sonnet-5.5
+  proposed_at: '2026-12-07'
+- id: marketmenow-reddit-D
+  subject_key: flow:asset:application->third_party:reddit
+  element_kind: data_flow
+  element: app to Reddit
+  category: D
+  expected_status: mitigated
+  control: explicit request timeout
+  evidence:
+  - file_path: src/adapters/reddit/client.py
+    line: 29
+    note: timeout=30.0
+  - file_path: src/adapters/reddit/client.py
+    line: 25
+    note: httpx.AsyncClient
+  rationale: The Reddit client sets timeout=30.0.
+  review_state: proposed
+  proposed_by: claude-sonnet-5.5
+  proposed_at: '2026-12-07'

@@ -1,84 +1,131 @@
-# Non-PII signal rules consumed by `src/ai-enrichment/non-pii-signal-rules.ts`.
-# Rule schema:
-# - id: unique rule identifier
-# - category: one of [auth_artifacts, usage_metadata, telemetry, content_files, identifiers]
-# - labels: canonical output labels emitted in thirdPartyDataFlow.dataShared
-# - patterns: regex strings (compiled case-insensitive)
-# - capabilities: optional capability tags added to thirdPartyDataFlow.capabilities
-# - directionHint: optional one of [outbound_to_third_party, inbound_from_third_party]
-# Matching notes:
-# - Rules are evaluated per source line with operation-context gating.
-# - content_files signals also require vendor-aware checks in the data-flow pass.
-# - Prefer snake_case labels and lowercase capability names.
-non_pii_signal_rules:
-  - id: auth_token_artifacts
-    category: auth_artifacts
-    labels:
-      - auth_token
-    capabilities:
-      - auth
-    patterns:
-      - "\\b(jwt|oauth2?|access[_-]?token|refresh[_-]?token|id[_-]?token|session|bearer|api[_-]?key|authorization)\\b"
+schema: rules/v1
+pack: non-pii-signals
+kind: non_pii_signal
+version: 1
+description: >-
+  Words in source code that show data which is not personal data by itself (tokens, device ids,
+  telemetry, usage metadata, content and files sent to a vendor). A match gives the labels,
+  capabilities and direction a third-party data flow may carry. The CLI reads it through
+  loadNonPiiSignalRules().
+settings: {}
+rules:
+  - id: non-pii-signals/auth-token-artifacts
+    languages: [any]
+    match:
+      any:
+        - '\b(jwt|oauth2?|access[_-]?token|refresh[_-]?token|id[_-]?token|session|bearer|api[_-]?key|authorization)\b'
+      flags: i
+    outcome: {category: auth_artifacts, labels: [auth_token], capabilities: [auth]}
+    reason: A token, session, bearer or API key identifier names an authentication artifact.
+    fixtures:
+      positive:
+        - code: 'headers = {"Authorization": f"Bearer {token}"}'
+          outcome: {category: auth_artifacts}
+      negative:
+        - code: 'headers = {"Accept": "application/json"}'
 
-  - id: technical_identifier
-    category: identifiers
-    labels:
-      - technical_identifier
-    patterns:
-      - "\\b(device[_-]?id|installation[_-]?id|cookie[_-]?id|anonymous[_-]?id|ad(vertising)?[_-]?id|ga[_-]?client[_-]?id)\\b"
+  - id: non-pii-signals/technical-identifier
+    languages: [any]
+    match:
+      any:
+        - '\b(device[_-]?id|installation[_-]?id|cookie[_-]?id|anonymous[_-]?id|ad(vertising)?[_-]?id|ga[_-]?client[_-]?id)\b'
+      flags: i
+    outcome: {category: identifiers, labels: [technical_identifier]}
+    reason: A device, installation, cookie or advertising id identifier names a technical identifier.
+    fixtures:
+      positive:
+        - code: 'const deviceId = await store.get(''device_id'');'
+          outcome: {category: identifiers}
+      negative:
+        - code: 'const deviceName = os.hostname();'
 
-  - id: telemetry_events
-    category: telemetry
-    labels:
-      - telemetry_event
-    capabilities:
-      - analytics
-    patterns:
-      - "\\b(event[_-]?name|event[_-]?properties|tracking[_-]?payload|analytics[_-]?event|clickstream|screen[_-]?view|funnel[_-]?step)\\b"
+  - id: non-pii-signals/telemetry-events
+    languages: [any]
+    match:
+      any:
+        - '\b(event[_-]?name|event[_-]?properties|tracking[_-]?payload|analytics[_-]?event|clickstream|screen[_-]?view|funnel[_-]?step)\b'
+      flags: i
+    outcome: {category: telemetry, labels: [telemetry_event], capabilities: [analytics]}
+    reason: An event name, tracking payload or clickstream identifier names a telemetry event.
+    fixtures:
+      positive:
+        - code: 'analytics.track({ event_name: ''checkout_started'' });'
+          outcome: {category: telemetry}
+      negative:
+        - code: 'const total = items.length;'
 
-  - id: usage_metadata
-    category: usage_metadata
-    labels:
-      - usage_metadata
-    patterns:
-      - "\\b(timestamp|timezone|locale|user[_-]?agent|referrer|request[_-]?id|trace[_-]?id|session[_-]?duration)\\b"
+  - id: non-pii-signals/usage-metadata
+    languages: [any]
+    match:
+      any:
+        - '\b(timestamp|timezone|locale|user[_-]?agent|referrer|request[_-]?id|trace[_-]?id|session[_-]?duration)\b'
+      flags: i
+    outcome: {category: usage_metadata, labels: [usage_metadata]}
+    reason: A timestamp, locale, user agent or trace id identifier names usage metadata.
+    fixtures:
+      positive:
+        - code: 'locale = request.headers.get(''Accept-Language'')'
+          outcome: {category: usage_metadata}
+      negative:
+        - code: 'amount = order.total'
 
-  - id: prompt_content_input
-    category: content_files
-    labels:
-      - prompt_input
-    capabilities:
-      - ai_inference
-    directionHint: outbound_to_third_party
-    patterns:
-      - "\\b(prompt|completion|embedding|chat\\.completions|generateContent|input_text|GoogleGenAI|@google/genai|@google/generative-ai|generativelanguage\\.googleapis\\.com)\\b"
+  - id: non-pii-signals/prompt-content-input
+    languages: [any]
+    match:
+      any:
+        - '\b(prompt|completion|embedding|chat\.completions|generateContent|input_text|GoogleGenAI|@google/genai|@google/generative-ai|generativelanguage\.googleapis\.com)\b'
+      flags: i
+    outcome: {category: content_files, labels: [prompt_input], capabilities: [ai_inference], direction_hint: outbound_to_third_party}
+    reason: A prompt, completion, embedding or generative AI client name shows content sent to an AI model.
+    fixtures:
+      positive:
+        - code: 'const reply = await client.chat.completions.create({ model, messages: [{ role: ''user'', content: prompt }] });'
+          outcome: {category: content_files}
+      negative:
+        - code: 'const total = prices.reduce((a, b) => a + b, 0);'
 
-  - id: document_content_input
-    category: content_files
-    labels:
-      - content_input
-    capabilities:
-      - ai_inference
-    directionHint: outbound_to_third_party
-    patterns:
-      - "\\b(attachment|document|file_input|content_block|mime_type|file_name|file_size)\\b"
+  - id: non-pii-signals/document-content-input
+    languages: [any]
+    match:
+      any:
+        - '\b(attachment|document|file_input|content_block|mime_type|file_name|file_size)\b'
+      flags: i
+    outcome: {category: content_files, labels: [content_input], capabilities: [ai_inference], direction_hint: outbound_to_third_party}
+    reason: An attachment, document or MIME type identifier shows file content passed to a service.
+    fixtures:
+      positive:
+        - code: 'attachment = message.attachments[0]'
+          outcome: {category: content_files}
+      negative:
+        - code: 'subject = message.subject'
 
-  - id: storage_metadata
-    category: content_files
-    labels:
-      - file_content
-    capabilities:
-      - storage
-    directionHint: outbound_to_third_party
-    patterns:
-      - "\\b(storage\\.from|bucket|blob|putObject|getObject|uploadBytes|multipart|s3|gcs|object[_-]?key|storage[_-]?path|checksum)\\b"
+  - id: non-pii-signals/storage-metadata
+    languages: [any]
+    match:
+      any:
+        - '\b(storage\.from|bucket|blob|putObject|getObject|uploadBytes|multipart|s3|gcs|object[_-]?key|storage[_-]?path|checksum)\b'
+      flags: i
+    outcome: {category: content_files, labels: [file_content], capabilities: [storage], direction_hint: outbound_to_third_party}
+    reason: A storage client call, bucket or object key identifier shows data written to or read from object storage.
+    fixtures:
+      positive:
+        - code: 'await s3.putObject({ Bucket: bucket, Key: objectKey, Body: body });'
+          outcome: {category: content_files}
+      negative:
+        - code: 'const total = prices.length;'
 
-  - id: webhook_payload
-    category: usage_metadata
-    labels:
-      - webhook_payload
-    capabilities:
-      - webhook
-    directionHint: inbound_from_third_party
-    patterns:
-      - "\\b(webhook|callback|event[_-]?payload)\\b"
+  - id: non-pii-signals/webhook-payload
+    languages: [any]
+    match:
+      any:
+        - '\b(webhook|callback|event[_-]?payload)\b'
+      flags: i
+    outcome: {category: usage_metadata, labels: [webhook_payload], capabilities: [webhook], direction_hint: inbound_from_third_party}
+    reason: A webhook, callback or event payload identifier shows data received from a third party.
+    fixtures:
+      positive:
+        - code: 'app.post(''/stripe/webhook'', handleWebhook);'
+          outcome: {category: usage_metadata}
+      negative:
+        - code: 'app.get(''/health'', ping);'
+

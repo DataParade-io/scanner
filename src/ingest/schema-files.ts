@@ -4,6 +4,7 @@ import {
   DEFAULT_EXCLUDED_FILE_GLOBS,
   shouldSkipDirectoryName,
 } from "../patterns/scan-exclusions";
+import { signalsOf } from "../data-flow/rule-signals";
 import { isExcludedByUserPatterns } from "./file-system";
 import {
   gitignoreRulesForDir,
@@ -34,7 +35,7 @@ const MAX_SCHEMA_FILES = 5_000;
  * schemas (supabase-js `infra/db/00-schema.sql` is the auth server's test database), not
  * the storage the application declares.
  */
-const NON_APP_DIR = /^(?:tests?|__tests__|spec|fixtures?|e2e|seeds?|examples?|docs?|infra)$/i;
+const isNonAppDirectory = (name: string): boolean => signalsOf("path-conventions").has(name, "non_app_directory");
 
 export function schemaFileKind(filePath: string): SchemaFile["kind"] | undefined {
   const posix = toPosixPath(filePath);
@@ -42,8 +43,9 @@ export function schemaFileKind(filePath: string): SchemaFile["kind"] | undefined
   if (ext === ".prisma") return "prisma";
   if (ext === ".sql") return "sql";
   // Rails: db/schema.rb and db/migrate/*.rb; Laravel: database/migrations/*.php.
-  if (/(?:^|\/)db\/(?:schema\.rb|migrate\/[^/]+\.rb)$/.test(posix)) return "rails";
-  if (/(?:^|\/)database\/migrations\/[^/]+\.php$/.test(posix)) return "laravel";
+  const paths = signalsOf("path-conventions");
+  if (paths.has(posix, "rails_schema_file")) return "rails";
+  if (paths.has(posix, "laravel_migration_file")) return "laravel";
   return undefined;
 }
 
@@ -79,7 +81,7 @@ export async function readSchemaFiles(
       const full = path.join(dir, entry.name);
       const rel = toPosixPath(path.relative(root, full));
       if (entry.isDirectory()) {
-        if (shouldSkipDirectoryName(entry.name) || NON_APP_DIR.test(entry.name)) continue;
+        if (shouldSkipDirectoryName(entry.name) || isNonAppDirectory(entry.name)) continue;
         if (isExcludedByUserPatterns(rel, true, excludePaths)) continue;
         if (isPathIgnored(full, true, rules)) continue;
         await walk(full, rules);

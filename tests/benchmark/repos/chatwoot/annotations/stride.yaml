@@ -1,0 +1,37 @@
+version: stride-labels/1
+scope_note: 'Only the Rack::Attack throttling in config/initializers/rack_attack.rb, which applies to every request and to the sign-in routes.
+  Outbound vendor flows are left out: their URLs and TLS settings come from env vars, per-channel settings or SDKs.'
+labels:
+- id: chatwoot-rack-attack-ip-throttle-D
+  subject_key: asset:api
+  element_kind: process
+  element: Rails app request pipeline (Rack::Attack middleware; closest scanner key for the app is asset:api)
+  category: D
+  expected_status: mitigated
+  control: Rack::Attack per-IP request throttle
+  evidence:
+  - file_path: config/initializers/rack_attack.rb
+    line: 128
+    note: throttle('req/ip', limit 3000 per minute)
+  rationale: The initializer throttles every request by IP with no environment condition around the call, so floods from one client are rejected.
+  review_state: proposed
+  proposed_by: claude-sonnet-5.5
+  proposed_at: '2026-12-07'
+- id: chatwoot-rack-attack-login-throttle-S
+  subject_key: asset:auth_service
+  element_kind: process
+  element: Sign-in endpoint /auth/sign_in (closest scanner key for authentication is asset:auth_service)
+  category: S
+  expected_status: mitigated
+  control: Rack::Attack login throttles per IP and per email
+  evidence:
+  - file_path: config/initializers/rack_attack.rb
+    line: 151
+    note: login/ip, 5 per 5 minutes
+  - file_path: config/initializers/rack_attack.rb
+    line: 158
+    note: login/email, 10 per 15 minutes
+  rationale: Password guessing against /auth/sign_in is rate limited by IP and by email, which limits credential brute force.
+  review_state: proposed
+  proposed_by: claude-sonnet-5.5
+  proposed_at: '2026-12-07'

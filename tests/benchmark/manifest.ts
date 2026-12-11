@@ -2,6 +2,8 @@ import fs from "fs";
 import path from "path";
 import YAML from "yaml";
 
+import { DFD3_KINDS_BY_LAYER } from "../../src/eval/canonical/dfd3-kind-metrics";
+
 import {
   ANNOTATION_STATUSES,
   type AnnotationProvenance,
@@ -13,6 +15,7 @@ import {
   type ConceptScopeRecord,
   BENCHMARK_LAYERS,
   type DataItemAnnotationCandidate,
+  type Dfd3KindAttributes,
   type DataItemEvidenceValidation,
   type FlowAnnotationCandidate,
   type FlowAnnotationCanonical,
@@ -303,7 +306,31 @@ export function validateAnnotation(
     record.occurrence_attributes = validateOccurrenceAttributes(raw.occurrence_attributes, prefix);
   }
 
+  if (raw.dfd3_attributes !== undefined) {
+    record.dfd3_attributes = validateDfd3Attributes(raw.dfd3_attributes, normalizedLayer, prefix);
+  }
+
   return record;
+}
+
+function validateDfd3Attributes(raw: unknown, layer: string, prefix: string): Dfd3KindAttributes {
+  const field = `${prefix}:dfd3_attributes`;
+  const allowed =
+    layer === "components"
+      ? DFD3_KINDS_BY_LAYER.components
+      : layer === "data_flows"
+        ? DFD3_KINDS_BY_LAYER["data-flows"]
+        : undefined;
+  if (!allowed) throw new Error(`${field} is only supported on the components and data_flows layers`);
+  const block = isRecord(raw, field);
+  for (const key of Object.keys(block)) {
+    if (key !== "dfd3_kind") throw new Error(`Unknown field '${key}' in ${field}`);
+  }
+  const kind = isNonEmptyString(block.dfd3_kind, `${field}.dfd3_kind`);
+  if (!(allowed as readonly string[]).includes(kind)) {
+    throw new Error(`${field}.dfd3_kind '${kind}' is not a ${layer} kind (${allowed.join(", ")})`);
+  }
+  return { dfd3_kind: kind as NonNullable<Dfd3KindAttributes["dfd3_kind"]> };
 }
 
 const OCCURRENCE_ATTRIBUTE_KEYS = [

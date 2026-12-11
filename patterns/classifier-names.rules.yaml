@@ -1,0 +1,58 @@
+# Name lists of the classifier (DATAP-1004 gap 1).
+#
+# Each rule is a word list: `match.words` holds the names and the rule matches a text that equals
+# one of them. src/classifier and src/data-actions read a list by its signal through wordList (src/rules/word-list.ts).
+schema: rules/v1
+pack: classifier-names
+kind: span_signal
+version: 1
+description: >-
+  Names that the classifier and the data-action defaults test: database types that name one SQL engine, framework names that mark a backend, infra subtypes that never assert relay.
+rules:
+  - id: classifier-names/specific-sql-engine
+    languages: [any]
+    match:
+      words: ["sqlite", "postgres", "mssql", "mysql", "mariadb", "oracle", "h2", "cosmosdb"]
+    outcome: { signal: specific_sql_engine }
+    reason: "Database types that name one SQL engine, so a generic sql type is replaced by them."
+    fixtures:
+      positive:
+        - code: "sqlite"
+          outcome: { signal: specific_sql_engine }
+        - code: "cosmosdb"
+          outcome: { signal: specific_sql_engine }
+      negative:
+        - code: "sqlitex"
+        - code: "zzz-not-listed"
+
+  - id: classifier-names/backend-framework-hint
+    languages: [any]
+    match:
+      words: ["express", "nest", "fastapi", "flask", "django", "drf", "starlette", "bottle", "serverless"]
+    outcome: { signal: backend_framework_hint }
+    reason: "Framework names that show a section is a backend service."
+    fixtures:
+      positive:
+        - code: "express"
+          outcome: { signal: backend_framework_hint }
+        - code: "serverless"
+          outcome: { signal: backend_framework_hint }
+      negative:
+        - code: "expressx"
+        - code: "zzz-not-listed"
+
+  - id: classifier-names/terraform-gateway-subtype
+    languages: [any]
+    match:
+      words: ["api", "application", "service", "function", "container"]
+    outcome: { signal: terraform_gateway_subtype }
+    reason: "Terraform and infra component subtypes that must not get an asserted relay from subtype defaults (API gateway relay needs corroboration)."
+    fixtures:
+      positive:
+        - code: "api"
+          outcome: { signal: terraform_gateway_subtype }
+        - code: "container"
+          outcome: { signal: terraform_gateway_subtype }
+      negative:
+        - code: "apix"
+        - code: "zzz-not-listed"

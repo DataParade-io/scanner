@@ -2,16 +2,19 @@ import type {
   DetectedComponent,
   DetectedFromRef,
 } from "../core/types/component";
+import { ruleIdField } from "../rules/provenance";
 import type { SourceLocation } from "../core/types/file";
 import {
   isConcreteServiceSectionId,
   sectionHasHttpRouteOrHandler,
 } from "../core/sectioning/section-runtime";
+import { signalsOf } from "../data-flow/rule-signals";
 import { hasTerraformAddress } from "../core/terraform/component-predicates";
 import { loadClassifierConfig, type NameNormalizationConfig } from "./config";
 import { normalizeComponentName, toDisplayName } from "./naming";
 import { mergePropertyEvidenceMaps } from "./property-evidence";
 import { getSectionIdFromProperties } from "./sectioning";
+import { wordList } from "../rules/word-list";
 
 function aggregateComponentConfidence(
   components: DetectedComponent[],
@@ -280,6 +283,7 @@ export function dedupeComponents(
       detectedFrom,
       sourceLocations,
       properties: mergedProperties,
+      ...ruleIdField(...groupSorted),
     });
   }
 
@@ -323,7 +327,7 @@ function getGlobalIdentityProviderMergeKey(
 /** Prefer merge base with repo paths under `backend/` so one IdP node stays section-scoped to API/auth code, not only the SPA. */
 function backendEvidencePathScore(component: DetectedComponent): number {
   const pathMatchesBackend = (filePath: string): boolean =>
-    /(^|[\\/])backend([\\/]|$)/.test(filePath);
+    signalsOf("path-conventions").has(filePath, "backend_directory");
 
   let n = 0;
   for (const loc of component.sourceLocations) {
@@ -422,6 +426,7 @@ export function mergeGlobalIdentityProviderThirdParties(
       detectedFrom,
       sourceLocations,
       properties: mergedProperties,
+      ...ruleIdField(...groupSorted),
     };
 
     mergedByCanonicalId.set(base.id, merged);
@@ -445,16 +450,7 @@ export function mergeGlobalIdentityProviderThirdParties(
   return out;
 }
 
-const SPECIFIC_SQL_ENGINES = new Set([
-  "sqlite",
-  "postgres",
-  "mssql",
-  "mysql",
-  "mariadb",
-  "oracle",
-  "h2",
-  "cosmosdb",
-]);
+const SPECIFIC_SQL_ENGINES = wordList("classifier-names", "specific_sql_engine");
 
 function isGenericSqlDatabaseType(databaseType: unknown): boolean {
   return databaseType === "sql" || databaseType == null || databaseType === "";
@@ -601,6 +597,7 @@ export function mergeDatabaseAssetsByType(
       detectedFrom,
       sourceLocations,
       properties: mergedProperties,
+      ...ruleIdField(...groupSorted),
     });
   }
 

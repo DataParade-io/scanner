@@ -2,6 +2,8 @@ import {
   dataItemIdentity,
   occurrenceIdentity,
 } from "../../eval-layers/identities";
+import { piiRuleIdForConcept } from "../../pii-signals/pii-signal-rules";
+import { ruleIdField } from "../../rules/provenance";
 import type { PersonalDataInventory } from "../../eval-layers/personal-data-inventory";
 import type { ScanDataItem, ScanOccurrence } from "./orchestrator-result";
 
@@ -45,6 +47,7 @@ export function buildScanPersonalDataLayers(
       startLine: hit.evidence.startLine,
       endLine: hit.evidence.endLine,
       labels: [...hit.labels],
+      ...ruleIdField(piiRuleIdForConcept(hit.id)),
       ...(code !== undefined ? { code } : {}),
       ...(hit.location ? { location: hit.location } : {}),
       ...(hit.commentContext ? { commentContext: hit.commentContext } : {}),
@@ -101,6 +104,7 @@ export function buildScanPersonalDataLayers(
       id,
       occurrenceIds: [...entry.occurrenceIds],
       labels: [...entry.labels].sort((left, right) => left.localeCompare(right)),
+      ...ruleIdField(piiRuleIdForConcept(id.slice("data_item:".length))),
       ...(entry.groups.size > 0
         ? {
             groups: [...entry.groups.entries()]

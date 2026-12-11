@@ -45,6 +45,13 @@ export interface TerraformProviderServiceNameCompiled {
   serviceName: string;
 }
 
+export interface TerraformOmittedResourceTypes {
+  /** Helper providers such as random_ and time_. Compared as written. */
+  utilityPrefixes: string[];
+  /** IAM and identity resources, which are properties of a workload. Compared in lower case. */
+  identityPrefixes: string[];
+}
+
 export interface TerraformPatternConfig {
   syntax: TerraformSyntaxCompiled;
   reservedReferencePrefixes: Set<string>;
@@ -52,6 +59,7 @@ export interface TerraformPatternConfig {
   satelliteRules: TerraformSatelliteRuleCompiled[];
   resourceTypeHints: TerraformResourceTypeHintCompiled[];
   providerServiceNames: TerraformProviderServiceNameCompiled[];
+  omittedResourceTypes: TerraformOmittedResourceTypes;
 }
 
 function compileRegex(pattern: string, flags?: string): RegExp {
@@ -173,6 +181,7 @@ interface RawTerraformPatterns {
   satellite_resource_rules?: RawSatelliteRule[];
   resource_type_hints?: RawResourceHint[];
   provider_service_names?: RawProviderSvc[];
+  omitted_resource_types?: { utility_prefixes?: string[]; identity_prefixes?: string[] };
 }
 
 let cachedConfig: TerraformPatternConfig | undefined;
@@ -303,6 +312,10 @@ function normalizeConfig(raw: RawTerraformPatterns): TerraformPatternConfig {
     satelliteRules,
     resourceTypeHints,
     providerServiceNames,
+    omittedResourceTypes: {
+      utilityPrefixes: (raw.omitted_resource_types?.utility_prefixes ?? []).map(String),
+      identityPrefixes: (raw.omitted_resource_types?.identity_prefixes ?? []).map((p) => String(p).toLowerCase()),
+    },
   };
 }
 
