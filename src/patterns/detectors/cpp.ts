@@ -4,13 +4,13 @@ import type { UnifiedPatternConfig } from "../config";
 import { defaultServiceNameFromLiteralPublicUrl } from "../../classifier/external-url-third-party";
 import type { RawFinding } from "../../core/types/detection";
 import type { SourceLocation } from "../../core/types/file";
-import { regexRuleField } from "../../rules/provenance";
+import { regexRuleField, ruleIdField } from "../../rules/provenance";
 import {
   buildThirdPartyUrlHostPatterns,
   contentRegexHits,
   ruleFieldAtLocation,
   dedupeLocations,
-  inferServiceNameFromUrl,
+  inferServiceFromUrl,
   locationsForContentRegexes,
   locationsForMatchingImports,
   locationsForSubstrings,
@@ -341,8 +341,9 @@ export function detectCppExternalApisFromConfig(
       const match = client.urlRegex.exec(snippet);
       const url = match?.[1];
 
+      const hostService = inferServiceFromUrl(url, urlHostPatterns);
       const serviceName =
-        inferServiceNameFromUrl(url, urlHostPatterns) ??
+        hostService?.serviceName ??
         defaultServiceNameFromLiteralPublicUrl(url) ??
         client.clientName;
 
@@ -351,6 +352,7 @@ export function detectCppExternalApisFromConfig(
         name: `${client.clientName}_call`,
         confidence: client.confidence,
         location: call.location,
+        ...ruleIdField(hostService?.ruleId),
         properties: {
           ...(url ? { url } : {}),
           ...(serviceName ? { serviceName } : {}),

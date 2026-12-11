@@ -1,0 +1,432 @@
+schema: rules/v1
+pack: third-party-routes
+kind: third_party_route
+version: 1
+description: >-
+  Which service a URL, a model id or a Google API name means, when the host alone does not say. A host that serves several products (graph.facebook.com) has a route_host rule and route_path and route_hint rules; every rule of one route must match, in file order, and the host rule names the product when no route matches. A URL whose host is only known at run time needs both a path_route_path and a path_route_hint rule. LiteLLM model prefixes and Google API names are word lists.
+settings: {}
+rules:
+  - id: third-party-routes/graph-facebook-com-host
+    languages: [any]
+    match: {any: ['(?:^|\.)graph\.facebook\.com$'], flags: 'i'}
+    outcome: {role: 'route_host', host: 'graph.facebook.com', fallback_service: 'facebook_graph'}
+    reason: 'The host graph.facebook.com serves several products, so the path and the calling code decide which service a URL on it means; facebook_graph when nothing narrower matches.'
+    fixtures:
+      positive:
+        - code: 'graph.facebook.com'
+          outcome: {role: 'route_host'}
+        - code: 'api.graph.facebook.com'
+          outcome: {role: 'route_host'}
+      negative:
+        - code: 'notgraph.facebook.com'
+        - code: 'graph.facebook.com.example.test'
+
+  - id: third-party-routes/facebook-conversions-events-path
+    languages: [any]
+    match: {any: ['/events/?$'], flags: 'i'}
+    outcome: {role: 'route_path', host: 'graph.facebook.com', route: 'facebook-conversions-events', service_name: 'meta_conversions_api'}
+    reason: 'On graph.facebook.com, a URL path of this shape is a call to meta_conversions_api.'
+    fixtures:
+      positive:
+        - code: '/v19.0/12345/events'
+          outcome: {role: 'route_path', route: 'facebook-conversions-events'}
+        - code: '/events/'
+          outcome: {role: 'route_path', route: 'facebook-conversions-events'}
+      negative:
+        - code: '/v19.0/events/x'
+
+  - id: third-party-routes/instagram-media-publish-path
+    languages: [any]
+    match: {any: ['/media(_publish)?/?$'], flags: 'i'}
+    outcome: {role: 'route_path', host: 'graph.facebook.com', route: 'instagram-media-publish', service_name: 'instagram', sub_type: 'saas_service'}
+    reason: 'On graph.facebook.com, a URL path of this shape is a call to instagram.'
+    fixtures:
+      positive:
+        - code: '/12345/media'
+          outcome: {role: 'route_path', route: 'instagram-media-publish'}
+        - code: '/12345/media_publish/'
+          outcome: {role: 'route_path', route: 'instagram-media-publish'}
+      negative:
+        - code: '/12345/media_x'
+
+  - id: third-party-routes/whatsapp-code-names-hint
+    languages: [any]
+    match: {any: ['whatsapp|phone_number_id|(^|[^a-z])wa_'], flags: 'i'}
+    outcome: {role: 'route_hint', host: 'graph.facebook.com', route: 'whatsapp-code-names', service_name: 'whatsapp'}
+    reason: 'On graph.facebook.com, calling code whose file, class, function or URL expression carries these names is whatsapp.'
+    fixtures:
+      positive:
+        - code: 'src/whatsapp/send.ts'
+          outcome: {role: 'route_hint', route: 'whatsapp-code-names'}
+        - code: 'phone_number_id'
+          outcome: {role: 'route_hint', route: 'whatsapp-code-names'}
+        - code: 'send_wa_message'
+          outcome: {role: 'route_hint', route: 'whatsapp-code-names'}
+      negative:
+        - code: 'src/mail/send.ts'
+        - code: 'sendwa_message'
+
+  - id: third-party-routes/instagram-messages-path
+    languages: [any]
+    match: {any: ['/messages/?$'], flags: 'i'}
+    outcome: {role: 'route_path', host: 'graph.facebook.com', route: 'instagram-messages', service_name: 'instagram', sub_type: 'messaging'}
+    reason: 'On graph.facebook.com, a URL path of this shape is a call to instagram.'
+    fixtures:
+      positive:
+        - code: '/me/messages'
+          outcome: {role: 'route_path', route: 'instagram-messages'}
+        - code: '/12345/messages/'
+          outcome: {role: 'route_path', route: 'instagram-messages'}
+      negative:
+        - code: '/me/messages/1'
+
+  - id: third-party-routes/instagram-messages-hint
+    languages: [any]
+    match: {any: ['instagram|(^|[^a-z])ig_'], flags: 'i'}
+    outcome: {role: 'route_hint', host: 'graph.facebook.com', route: 'instagram-messages', service_name: 'instagram', sub_type: 'messaging'}
+    reason: 'On graph.facebook.com, calling code whose file, class, function or URL expression carries these names is instagram.'
+    fixtures:
+      positive:
+        - code: 'instagram_client'
+          outcome: {role: 'route_hint', route: 'instagram-messages'}
+        - code: 'ig_publish'
+          outcome: {role: 'route_hint', route: 'instagram-messages'}
+      negative:
+        - code: 'bigger_things'
+        - code: 'facebook_client'
+
+  - id: third-party-routes/facebook-messenger-messages-path
+    languages: [any]
+    match: {any: ['/messages/?$'], flags: 'i'}
+    outcome: {role: 'route_path', host: 'graph.facebook.com', route: 'facebook-messenger-messages', service_name: 'facebook_messenger'}
+    reason: 'On graph.facebook.com, a URL path of this shape is a call to facebook_messenger.'
+    fixtures:
+      positive:
+        - code: '/me/messages'
+          outcome: {role: 'route_path', route: 'facebook-messenger-messages'}
+        - code: '/12345/messages/'
+          outcome: {role: 'route_path', route: 'facebook-messenger-messages'}
+      negative:
+        - code: '/me/messages/1'
+
+  - id: third-party-routes/shopify-storefront-mcp-path
+    languages: [any]
+    match: {any: ['^/api/mcp/?$'], flags: 'i'}
+    outcome: {role: 'path_route_path', route: 'shopify-storefront-mcp', service_name: 'shopify'}
+    reason: 'On the merchant''s own domain, a URL path of this shape is the shopify API.'
+    fixtures:
+      positive:
+        - code: '/api/mcp'
+          outcome: {role: 'path_route_path', route: 'shopify-storefront-mcp'}
+        - code: '/api/mcp/'
+          outcome: {role: 'path_route_path', route: 'shopify-storefront-mcp'}
+      negative:
+        - code: '/api/mcp/tools'
+        - code: '/v1/api/mcp'
+
+  - id: third-party-routes/shopify-storefront-mcp-hint
+    languages: [any]
+    match: {any: ['shopify'], flags: 'i'}
+    outcome: {role: 'path_route_hint', route: 'shopify-storefront-mcp', service_name: 'shopify'}
+    reason: 'A URL whose host is only known at run time is shopify only when the calling code is named after it.'
+    fixtures:
+      positive:
+        - code: 'shopify_client'
+          outcome: {role: 'path_route_hint', route: 'shopify-storefront-mcp'}
+        - code: 'src/shopify/api.ts'
+          outcome: {role: 'path_route_hint', route: 'shopify-storefront-mcp'}
+      negative:
+        - code: 'stripe_client'
+
+  - id: third-party-routes/shopify-graphql-path
+    languages: [any]
+    match: {any: ['^/api/[^/]+/graphql\.json$'], flags: 'i'}
+    outcome: {role: 'path_route_path', route: 'shopify-graphql', service_name: 'shopify'}
+    reason: 'On the merchant''s own domain, a URL path of this shape is the shopify API.'
+    fixtures:
+      positive:
+        - code: '/api/2024-01/graphql.json'
+          outcome: {role: 'path_route_path', route: 'shopify-graphql'}
+      negative:
+        - code: '/api/graphql.json'
+        - code: '/api/2024-01/graphql.jsonx'
+
+  - id: third-party-routes/shopify-graphql-hint
+    languages: [any]
+    match: {any: ['shopify'], flags: 'i'}
+    outcome: {role: 'path_route_hint', route: 'shopify-graphql', service_name: 'shopify'}
+    reason: 'A URL whose host is only known at run time is shopify only when the calling code is named after it.'
+    fixtures:
+      positive:
+        - code: 'shopify_client'
+          outcome: {role: 'path_route_hint', route: 'shopify-graphql'}
+        - code: 'src/shopify/api.ts'
+          outcome: {role: 'path_route_hint', route: 'shopify-graphql'}
+      negative:
+        - code: 'stripe_client'
+
+  - id: third-party-routes/shopify-admin-api-path
+    languages: [any]
+    match: {any: ['^/admin/(api|oauth)/'], flags: 'i'}
+    outcome: {role: 'path_route_path', route: 'shopify-admin-api', service_name: 'shopify'}
+    reason: 'On the merchant''s own domain, a URL path of this shape is the shopify API.'
+    fixtures:
+      positive:
+        - code: '/admin/api/2024-01/orders.json'
+          outcome: {role: 'path_route_path', route: 'shopify-admin-api'}
+        - code: '/admin/oauth/authorize'
+          outcome: {role: 'path_route_path', route: 'shopify-admin-api'}
+      negative:
+        - code: '/admin/users/'
+        - code: '/shop/admin/api/'
+
+  - id: third-party-routes/shopify-admin-api-hint
+    languages: [any]
+    match: {any: ['shopify'], flags: 'i'}
+    outcome: {role: 'path_route_hint', route: 'shopify-admin-api', service_name: 'shopify'}
+    reason: 'A URL whose host is only known at run time is shopify only when the calling code is named after it.'
+    fixtures:
+      positive:
+        - code: 'shopify_client'
+          outcome: {role: 'path_route_hint', route: 'shopify-admin-api'}
+        - code: 'src/shopify/api.ts'
+          outcome: {role: 'path_route_hint', route: 'shopify-admin-api'}
+      negative:
+        - code: 'stripe_client'
+
+  - id: third-party-routes/shopify-products-json-path
+    languages: [any]
+    match: {any: ['^/(products|collections/[^/]+/products)(\.json|/[^/]+\.json)$'], flags: 'i'}
+    outcome: {role: 'path_route_path', route: 'shopify-products-json', service_name: 'shopify'}
+    reason: 'On the merchant''s own domain, a URL path of this shape is the shopify API.'
+    fixtures:
+      positive:
+        - code: '/products.json'
+          outcome: {role: 'path_route_path', route: 'shopify-products-json'}
+        - code: '/products/shirt.json'
+          outcome: {role: 'path_route_path', route: 'shopify-products-json'}
+      negative:
+        - code: '/products'
+        - code: '/collections/products.json'
+
+  - id: third-party-routes/shopify-products-json-hint
+    languages: [any]
+    match: {any: ['shopify'], flags: 'i'}
+    outcome: {role: 'path_route_hint', route: 'shopify-products-json', service_name: 'shopify'}
+    reason: 'A URL whose host is only known at run time is shopify only when the calling code is named after it.'
+    fixtures:
+      positive:
+        - code: 'shopify_client'
+          outcome: {role: 'path_route_hint', route: 'shopify-products-json'}
+        - code: 'src/shopify/api.ts'
+          outcome: {role: 'path_route_hint', route: 'shopify-products-json'}
+      negative:
+        - code: 'stripe_client'
+
+  - id: third-party-routes/llm-model-prefix-groq
+    languages: [any]
+    match: {words: ['groq']}
+    outcome: {role: 'llm_model_prefix', service_name: 'groq'}
+    reason: 'A gateway model id that starts with groq/ is served by groq.'
+    fixtures:
+      positive:
+        - code: 'groq'
+          outcome: {role: 'llm_model_prefix', service_name: 'groq'}
+      negative:
+        - code: 'groqx'
+        - code: 'unknown-provider'
+
+  - id: third-party-routes/llm-model-prefix-together-ai
+    languages: [any]
+    match: {words: ['together_ai']}
+    outcome: {role: 'llm_model_prefix', service_name: 'together_ai'}
+    reason: 'A gateway model id that starts with together_ai/ is served by together_ai.'
+    fixtures:
+      positive:
+        - code: 'together_ai'
+          outcome: {role: 'llm_model_prefix', service_name: 'together_ai'}
+      negative:
+        - code: 'together_aix'
+        - code: 'unknown-provider'
+
+  - id: third-party-routes/llm-model-prefix-openrouter
+    languages: [any]
+    match: {words: ['openrouter']}
+    outcome: {role: 'llm_model_prefix', service_name: 'openrouter'}
+    reason: 'A gateway model id that starts with openrouter/ is served by openrouter.'
+    fixtures:
+      positive:
+        - code: 'openrouter'
+          outcome: {role: 'llm_model_prefix', service_name: 'openrouter'}
+      negative:
+        - code: 'openrouterx'
+        - code: 'unknown-provider'
+
+  - id: third-party-routes/llm-model-prefix-cerebras
+    languages: [any]
+    match: {words: ['cerebras']}
+    outcome: {role: 'llm_model_prefix', service_name: 'cerebras'}
+    reason: 'A gateway model id that starts with cerebras/ is served by cerebras.'
+    fixtures:
+      positive:
+        - code: 'cerebras'
+          outcome: {role: 'llm_model_prefix', service_name: 'cerebras'}
+      negative:
+        - code: 'cerebrasx'
+        - code: 'unknown-provider'
+
+  - id: third-party-routes/llm-model-prefix-anthropic
+    languages: [any]
+    match: {words: ['anthropic']}
+    outcome: {role: 'llm_model_prefix', service_name: 'anthropic'}
+    reason: 'A gateway model id that starts with anthropic/ is served by anthropic.'
+    fixtures:
+      positive:
+        - code: 'anthropic'
+          outcome: {role: 'llm_model_prefix', service_name: 'anthropic'}
+      negative:
+        - code: 'anthropicx'
+        - code: 'unknown-provider'
+
+  - id: third-party-routes/llm-model-prefix-openai
+    languages: [any]
+    match: {words: ['openai']}
+    outcome: {role: 'llm_model_prefix', service_name: 'openai'}
+    reason: 'A gateway model id that starts with openai/ is served by openai.'
+    fixtures:
+      positive:
+        - code: 'openai'
+          outcome: {role: 'llm_model_prefix', service_name: 'openai'}
+      negative:
+        - code: 'openaix'
+        - code: 'unknown-provider'
+
+  - id: third-party-routes/llm-model-prefix-gemini
+    languages: [any]
+    match: {words: ['gemini']}
+    outcome: {role: 'llm_model_prefix', service_name: 'google_ai'}
+    reason: 'A gateway model id that starts with gemini/ is served by google_ai.'
+    fixtures:
+      positive:
+        - code: 'gemini'
+          outcome: {role: 'llm_model_prefix', service_name: 'google_ai'}
+      negative:
+        - code: 'geminix'
+        - code: 'unknown-provider'
+
+  - id: third-party-routes/llm-model-prefix-vertex-ai
+    languages: [any]
+    match: {words: ['vertex_ai']}
+    outcome: {role: 'llm_model_prefix', service_name: 'google_ai'}
+    reason: 'A gateway model id that starts with vertex_ai/ is served by google_ai.'
+    fixtures:
+      positive:
+        - code: 'vertex_ai'
+          outcome: {role: 'llm_model_prefix', service_name: 'google_ai'}
+      negative:
+        - code: 'vertex_aix'
+        - code: 'unknown-provider'
+
+  - id: third-party-routes/llm-model-prefix-bedrock
+    languages: [any]
+    match: {words: ['bedrock']}
+    outcome: {role: 'llm_model_prefix', service_name: 'aws'}
+    reason: 'A gateway model id that starts with bedrock/ is served by aws.'
+    fixtures:
+      positive:
+        - code: 'bedrock'
+          outcome: {role: 'llm_model_prefix', service_name: 'aws'}
+      negative:
+        - code: 'bedrockx'
+        - code: 'unknown-provider'
+
+  - id: third-party-routes/llm-model-prefix-sagemaker
+    languages: [any]
+    match: {words: ['sagemaker']}
+    outcome: {role: 'llm_model_prefix', service_name: 'aws'}
+    reason: 'A gateway model id that starts with sagemaker/ is served by aws.'
+    fixtures:
+      positive:
+        - code: 'sagemaker'
+          outcome: {role: 'llm_model_prefix', service_name: 'aws'}
+      negative:
+        - code: 'sagemakerx'
+        - code: 'unknown-provider'
+
+  - id: third-party-routes/llm-model-prefix-azure
+    languages: [any]
+    match: {words: ['azure']}
+    outcome: {role: 'llm_model_prefix', service_name: 'azure'}
+    reason: 'A gateway model id that starts with azure/ is served by azure.'
+    fixtures:
+      positive:
+        - code: 'azure'
+          outcome: {role: 'llm_model_prefix', service_name: 'azure'}
+      negative:
+        - code: 'azurex'
+        - code: 'unknown-provider'
+
+  - id: third-party-routes/google-api-gmail
+    languages: [any]
+    match: {words: ['gmail']}
+    outcome: {role: 'google_api', service_name: 'gmail'}
+    reason: 'googleapiclient.discovery.build("gmail", ...) calls the Google product gmail.'
+    fixtures:
+      positive:
+        - code: 'gmail'
+          outcome: {role: 'google_api', service_name: 'gmail'}
+      negative:
+        - code: 'gmailx'
+        - code: 'unknown-api'
+
+  - id: third-party-routes/google-api-drive
+    languages: [any]
+    match: {words: ['drive']}
+    outcome: {role: 'google_api', service_name: 'google_drive'}
+    reason: 'googleapiclient.discovery.build("drive", ...) calls the Google product google_drive.'
+    fixtures:
+      positive:
+        - code: 'drive'
+          outcome: {role: 'google_api', service_name: 'google_drive'}
+      negative:
+        - code: 'drivex'
+        - code: 'unknown-api'
+
+  - id: third-party-routes/google-api-sheets
+    languages: [any]
+    match: {words: ['sheets']}
+    outcome: {role: 'google_api', service_name: 'google_sheets'}
+    reason: 'googleapiclient.discovery.build("sheets", ...) calls the Google product google_sheets.'
+    fixtures:
+      positive:
+        - code: 'sheets'
+          outcome: {role: 'google_api', service_name: 'google_sheets'}
+      negative:
+        - code: 'sheetsx'
+        - code: 'unknown-api'
+
+  - id: third-party-routes/google-api-calendar
+    languages: [any]
+    match: {words: ['calendar']}
+    outcome: {role: 'google_api', service_name: 'google_calendar'}
+    reason: 'googleapiclient.discovery.build("calendar", ...) calls the Google product google_calendar.'
+    fixtures:
+      positive:
+        - code: 'calendar'
+          outcome: {role: 'google_api', service_name: 'google_calendar'}
+      negative:
+        - code: 'calendarx'
+        - code: 'unknown-api'
+
+  - id: third-party-routes/google-api-docs
+    languages: [any]
+    match: {words: ['docs']}
+    outcome: {role: 'google_api', service_name: 'google_docs'}
+    reason: 'googleapiclient.discovery.build("docs", ...) calls the Google product google_docs.'
+    fixtures:
+      positive:
+        - code: 'docs'
+          outcome: {role: 'google_api', service_name: 'google_docs'}
+      negative:
+        - code: 'docsx'
+        - code: 'unknown-api'

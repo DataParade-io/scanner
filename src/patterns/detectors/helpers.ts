@@ -190,33 +190,31 @@ export function findFirstLineMatch(
   return undefined;
 }
 
-export function buildThirdPartyUrlHostPatterns(
-  config: UnifiedPatternConfig,
-): {
-  pattern: string;
+/** The host rule of one third-party service: a URL that matches any of its regexes names the service. */
+export interface ThirdPartyUrlHostRule {
   serviceName: string;
-}[] {
-  const urlHostPatterns: { pattern: string; serviceName: string }[] = [];
-  for (const svc of config.thirdParty.services) {
-    for (const pattern of svc.urlHostPatterns) {
-      urlHostPatterns.push({ pattern, serviceName: svc.serviceName });
-    }
-  }
-  return urlHostPatterns;
+  regexes: readonly RegExp[];
+  ruleId?: string;
 }
 
-export function inferServiceNameFromUrl(
-  url: string | undefined,
-  urlHostPatterns: { pattern: string; serviceName: string }[],
-): string | undefined {
-  if (!url || urlHostPatterns.length === 0) return undefined;
-  const lower = url.toLowerCase();
+export function buildThirdPartyUrlHostPatterns(
+  config: UnifiedPatternConfig,
+): ThirdPartyUrlHostRule[] {
+  return config.thirdParty.services
+    .filter((svc) => svc.urlHostRegexes.length > 0)
+    .map((svc) => ({ serviceName: svc.serviceName, regexes: svc.urlHostRegexes, ruleId: svc.urlHostRuleId }));
+}
 
-  for (const { pattern, serviceName } of urlHostPatterns) {
-    if (lower.includes(pattern.toLowerCase())) {
-      return serviceName;
+/** The first service, in catalog order, whose host rule matches the URL, with the rule. */
+export function inferServiceFromUrl(
+  url: string | undefined,
+  urlHostPatterns: readonly ThirdPartyUrlHostRule[],
+): { serviceName: string; ruleId?: string } | undefined {
+  if (!url || urlHostPatterns.length === 0) return undefined;
+  for (const { regexes, serviceName, ruleId } of urlHostPatterns) {
+    if (regexes.some((regex) => regex.test(url))) {
+      return { serviceName, ruleId };
     }
   }
   return undefined;
 }
-

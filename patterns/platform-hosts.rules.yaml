@@ -1,0 +1,247 @@
+schema: rules/v1
+pack: platform-hosts
+kind: platform_host
+version: 1
+description: >-
+  Shared hosting suffixes. A host on one of these is someone's own service, never a vendor named after the platform label (run, web). Calls to them become outbound API assets with the platform recorded as metadata, named "<service> (<name>)": the first host label without project numbers or deploy hashes.
+settings: {}
+rules:
+  - id: platform-hosts/gcp-cloud-run
+    languages: [any]
+    match: {any: ['\.run\.app$']}
+    outcome: {platform: 'gcp/cloud_run', name: 'Cloud Run'}
+    reason: 'A host on this suffix is a service on Cloud Run, usually the scanned team''s own, and never a vendor named after the platform label.'
+    fixtures:
+      positive:
+        - code: 'svc-abc123-uc.a.run.app'
+          outcome: {platform: 'gcp/cloud_run'}
+      negative:
+        - code: 'svc.run.app.example.com'
+
+  - id: platform-hosts/gcp-cloud-functions
+    languages: [any]
+    match: {any: ['\.cloudfunctions\.net$']}
+    outcome: {platform: 'gcp/cloud_functions', name: 'Cloud Functions'}
+    reason: 'A host on this suffix is a service on Cloud Functions, usually the scanned team''s own, and never a vendor named after the platform label.'
+    fixtures:
+      positive:
+        - code: 'us-central1-proj.cloudfunctions.net'
+          outcome: {platform: 'gcp/cloud_functions'}
+      negative:
+        - code: 'cloudfunctions.net.example.com'
+
+  - id: platform-hosts/gcp-app-engine
+    languages: [any]
+    match: {any: ['\.appspot\.com$']}
+    outcome: {platform: 'gcp/app_engine', name: 'App Engine'}
+    reason: 'A host on this suffix is a service on App Engine, usually the scanned team''s own, and never a vendor named after the platform label.'
+    fixtures:
+      positive:
+        - code: 'proj.appspot.com'
+          outcome: {platform: 'gcp/app_engine'}
+      negative:
+        - code: 'appspot.com.example.com'
+
+  - id: platform-hosts/gcp-firebase-hosting
+    languages: [any]
+    match: {any: ['\.web\.app$|\.firebaseapp\.com$']}
+    outcome: {platform: 'gcp/firebase_hosting', name: 'Firebase Hosting'}
+    reason: 'A host on this suffix is a service on Firebase Hosting, usually the scanned team''s own, and never a vendor named after the platform label.'
+    fixtures:
+      positive:
+        - code: 'proj.web.app'
+          outcome: {platform: 'gcp/firebase_hosting'}
+      negative:
+        - code: 'proj.firebaseapp.com.example.com'
+
+  - id: platform-hosts/azure-app-service
+    languages: [any]
+    match: {any: ['\.azurewebsites\.net$']}
+    outcome: {platform: 'azure/app_service', name: 'Azure App Service'}
+    reason: 'A host on this suffix is a service on Azure App Service, usually the scanned team''s own, and never a vendor named after the platform label.'
+    fixtures:
+      positive:
+        - code: 'site.azurewebsites.net'
+          outcome: {platform: 'azure/app_service'}
+      negative:
+        - code: 'azurewebsites.net.example.com'
+
+  - id: platform-hosts/azure-container-apps
+    languages: [any]
+    match: {any: ['\.azurecontainerapps\.io$']}
+    outcome: {platform: 'azure/container_apps', name: 'Azure Container Apps'}
+    reason: 'A host on this suffix is a service on Azure Container Apps, usually the scanned team''s own, and never a vendor named after the platform label.'
+    fixtures:
+      positive:
+        - code: 'app.region.azurecontainerapps.io'
+          outcome: {platform: 'azure/container_apps'}
+      negative:
+        - code: 'azurecontainerapps.io.example.com'
+
+  - id: platform-hosts/azure-api-management
+    languages: [any]
+    match: {any: ['\.azure-api\.net$']}
+    outcome: {platform: 'azure/api_management', name: 'Azure API Management'}
+    reason: 'A host on this suffix is a service on Azure API Management, usually the scanned team''s own, and never a vendor named after the platform label.'
+    fixtures:
+      positive:
+        - code: 'gw.azure-api.net'
+          outcome: {platform: 'azure/api_management'}
+      negative:
+        - code: 'azure-api.net.example.com'
+
+  - id: platform-hosts/heroku
+    languages: [any]
+    match: {any: ['\.herokuapp\.com$']}
+    outcome: {platform: 'heroku', name: 'Heroku'}
+    reason: 'A host on this suffix is a service on Heroku, usually the scanned team''s own, and never a vendor named after the platform label.'
+    fixtures:
+      positive:
+        - code: 'app.herokuapp.com'
+          outcome: {platform: 'heroku'}
+      negative:
+        - code: 'herokuapp.com.example.com'
+
+  - id: platform-hosts/vercel
+    languages: [any]
+    match: {any: ['\.vercel\.app$']}
+    outcome: {platform: 'vercel', name: 'Vercel'}
+    reason: 'A host on this suffix is a service on Vercel, usually the scanned team''s own, and never a vendor named after the platform label.'
+    fixtures:
+      positive:
+        - code: 'app.vercel.app'
+          outcome: {platform: 'vercel'}
+      negative:
+        - code: 'vercel.app.example.com'
+
+  - id: platform-hosts/netlify
+    languages: [any]
+    match: {any: ['\.netlify\.app$']}
+    outcome: {platform: 'netlify', name: 'Netlify'}
+    reason: 'A host on this suffix is a service on Netlify, usually the scanned team''s own, and never a vendor named after the platform label.'
+    fixtures:
+      positive:
+        - code: 'site.netlify.app'
+          outcome: {platform: 'netlify'}
+      negative:
+        - code: 'netlify.app.example.com'
+
+  - id: platform-hosts/fly
+    languages: [any]
+    match: {any: ['\.fly\.dev$']}
+    outcome: {platform: 'fly', name: 'Fly.io'}
+    reason: 'A host on this suffix is a service on Fly.io, usually the scanned team''s own, and never a vendor named after the platform label.'
+    fixtures:
+      positive:
+        - code: 'app.fly.dev'
+          outcome: {platform: 'fly'}
+      negative:
+        - code: 'fly.dev.example.com'
+
+  - id: platform-hosts/render
+    languages: [any]
+    match: {any: ['\.onrender\.com$']}
+    outcome: {platform: 'render', name: 'Render'}
+    reason: 'A host on this suffix is a service on Render, usually the scanned team''s own, and never a vendor named after the platform label.'
+    fixtures:
+      positive:
+        - code: 'app.onrender.com'
+          outcome: {platform: 'render'}
+      negative:
+        - code: 'onrender.com.example.com'
+
+  - id: platform-hosts/cloudflare-workers
+    languages: [any]
+    match: {any: ['\.workers\.dev$|\.pages\.dev$']}
+    outcome: {platform: 'cloudflare/workers', name: 'Cloudflare Workers'}
+    reason: 'A host on this suffix is a service on Cloudflare Workers, usually the scanned team''s own, and never a vendor named after the platform label.'
+    fixtures:
+      positive:
+        - code: 'app.pages.dev'
+          outcome: {platform: 'cloudflare/workers'}
+      negative:
+        - code: 'workers.dev.example.com'
+
+  - id: platform-hosts/railway
+    languages: [any]
+    match: {any: ['\.up\.railway\.app$']}
+    outcome: {platform: 'railway', name: 'Railway'}
+    reason: 'A host on this suffix is a service on Railway, usually the scanned team''s own, and never a vendor named after the platform label.'
+    fixtures:
+      positive:
+        - code: 'app.up.railway.app'
+          outcome: {platform: 'railway'}
+      negative:
+        - code: 'up.railway.app.example.com'
+
+  - id: platform-hosts/aws-api-gateway
+    languages: [any]
+    match: {any: ['\.execute-api\.[a-z0-9-]+\.amazonaws\.com$']}
+    outcome: {platform: 'aws/api_gateway', name: 'API Gateway'}
+    reason: 'A host on this suffix is a service on API Gateway, usually the scanned team''s own, and never a vendor named after the platform label.'
+    fixtures:
+      positive:
+        - code: 'id.execute-api.us-east-1.amazonaws.com'
+          outcome: {platform: 'aws/api_gateway'}
+      negative:
+        - code: 'id.execute-api.amazonaws.com'
+
+  - id: platform-hosts/aws-lambda-url
+    languages: [any]
+    match: {any: ['\.lambda-url\.[a-z0-9-]+\.on\.aws$']}
+    outcome: {platform: 'aws/lambda_url', name: 'Lambda URL'}
+    reason: 'A host on this suffix is a service on Lambda URL, usually the scanned team''s own, and never a vendor named after the platform label.'
+    fixtures:
+      positive:
+        - code: 'id.lambda-url.us-east-1.on.aws'
+          outcome: {platform: 'aws/lambda_url'}
+      negative:
+        - code: 'id.lambda-url.on.aws'
+
+  - id: platform-hosts/aws-elastic-beanstalk
+    languages: [any]
+    match: {any: ['\.elasticbeanstalk\.com$']}
+    outcome: {platform: 'aws/elastic_beanstalk', name: 'Elastic Beanstalk'}
+    reason: 'A host on this suffix is a service on Elastic Beanstalk, usually the scanned team''s own, and never a vendor named after the platform label.'
+    fixtures:
+      positive:
+        - code: 'env.elasticbeanstalk.com'
+          outcome: {platform: 'aws/elastic_beanstalk'}
+      negative:
+        - code: 'elasticbeanstalk.com.example.com'
+
+  - id: platform-hosts/aws-app-runner
+    languages: [any]
+    match: {any: ['\.awsapprunner\.com$']}
+    outcome: {platform: 'aws/app_runner', name: 'App Runner'}
+    reason: 'A host on this suffix is a service on App Runner, usually the scanned team''s own, and never a vendor named after the platform label.'
+    fixtures:
+      positive:
+        - code: 'id.us-east-1.awsapprunner.com'
+          outcome: {platform: 'aws/app_runner'}
+      negative:
+        - code: 'awsapprunner.com.example.com'
+
+  - id: platform-hosts/ngrok
+    languages: [any]
+    match: {any: ['\.ngrok(-free)?\.(app|io|dev)$']}
+    outcome: {platform: 'ngrok', name: 'ngrok'}
+    reason: 'A host on this suffix is a service on ngrok, usually the scanned team''s own, and never a vendor named after the platform label.'
+    fixtures:
+      positive:
+        - code: 'abc.ngrok-free.app'
+          outcome: {platform: 'ngrok'}
+      negative:
+        - code: 'abc.ngrok.com'
+
+  - id: platform-hosts/github-pages
+    languages: [any]
+    match: {any: ['\.github\.io$']}
+    outcome: {platform: 'github_pages', name: 'GitHub Pages'}
+    reason: 'A host on this suffix is a service on GitHub Pages, usually the scanned team''s own, and never a vendor named after the platform label.'
+    fixtures:
+      positive:
+        - code: 'user.github.io'
+          outcome: {platform: 'github_pages'}
+      negative:
+        - code: 'github.io.example.com'

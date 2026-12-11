@@ -1,0 +1,954 @@
+schema: rules/v1
+pack: third-party-services
+kind: third_party_service
+version: 1
+description: >-
+  Known third-party services (Stripe, SendGrid, Twilio ...). An import rule names a service by the package fragments of its imports; a url_host rule names it by the hosts of its API. A rule matches the way the old table did: an import module or imported name that contains a fragment, a URL that contains a host fragment. The first service whose host rule matches names the URL, so the order of the file decides. The classifier maps a service name to a third_party component with patterns/classifier/third-party.classifier.yaml.
+settings: {}
+rules:
+  - id: third-party-services/stripe-import
+    languages: [any]
+    match: {any: ['stripe', 'stripe/stripe-php']}
+    outcome: {role: 'import', service: 'stripe', pattern_id: 'external_api_call', confidence: 0.85}
+    reason: 'An import whose module or imported name contains stripe or stripe/stripe-php uses stripe.'
+    fixtures:
+      positive:
+        - code: 'stripe'
+          outcome: {role: 'import', service: 'stripe'}
+        - code: 'stripe/stripe-php'
+          outcome: {role: 'import', service: 'stripe'}
+      negative:
+        - code: 'left-pad'
+        - code: 'lodash'
+
+  - id: third-party-services/stripe-url-host
+    languages: [any]
+    match: {any: ['stripe\.com', 'api\.stripe\.com'], flags: 'i'}
+    outcome: {role: 'url_host', service: 'stripe', pattern_id: 'external_api_call', confidence: 0.85, domains: ['stripe.com', 'api.stripe.com']}
+    reason: 'A URL that contains stripe.com or api.stripe.com calls stripe.'
+    fixtures:
+      positive:
+        - code: 'https://stripe.com/v1/items'
+          outcome: {role: 'url_host', service: 'stripe'}
+        - code: 'https://api.stripe.com/v1/items'
+          outcome: {role: 'url_host', service: 'stripe'}
+      negative:
+        - code: 'https://example.org/v1'
+        - code: 'https://localhost/api'
+
+  - id: third-party-services/sendgrid-import
+    languages: [any]
+    match: {any: ['sendgrid']}
+    outcome: {role: 'import', service: 'sendgrid', pattern_id: 'external_api_call', confidence: 0.85}
+    reason: 'An import whose module or imported name contains sendgrid uses sendgrid.'
+    fixtures:
+      positive:
+        - code: 'sendgrid'
+          outcome: {role: 'import', service: 'sendgrid'}
+      negative:
+        - code: 'left-pad'
+        - code: 'lodash'
+
+  - id: third-party-services/sendgrid-url-host
+    languages: [any]
+    match: {any: ['sendgrid\.com'], flags: 'i'}
+    outcome: {role: 'url_host', service: 'sendgrid', pattern_id: 'external_api_call', confidence: 0.85, domains: ['sendgrid.com']}
+    reason: 'A URL that contains sendgrid.com calls sendgrid.'
+    fixtures:
+      positive:
+        - code: 'https://sendgrid.com/v1/items'
+          outcome: {role: 'url_host', service: 'sendgrid'}
+      negative:
+        - code: 'https://example.org/v1'
+        - code: 'https://localhost/api'
+
+  - id: third-party-services/twilio-import
+    languages: [any]
+    match: {any: ['twilio']}
+    outcome: {role: 'import', service: 'twilio', pattern_id: 'external_api_call', confidence: 0.85}
+    reason: 'An import whose module or imported name contains twilio uses twilio.'
+    fixtures:
+      positive:
+        - code: 'twilio'
+          outcome: {role: 'import', service: 'twilio'}
+      negative:
+        - code: 'left-pad'
+        - code: 'lodash'
+
+  - id: third-party-services/twilio-url-host
+    languages: [any]
+    match: {any: ['twilio\.com', 'api\.twilio\.com'], flags: 'i'}
+    outcome: {role: 'url_host', service: 'twilio', pattern_id: 'external_api_call', confidence: 0.85, domains: ['twilio.com', 'api.twilio.com']}
+    reason: 'A URL that contains twilio.com or api.twilio.com calls twilio.'
+    fixtures:
+      positive:
+        - code: 'https://twilio.com/v1/items'
+          outcome: {role: 'url_host', service: 'twilio'}
+        - code: 'https://api.twilio.com/v1/items'
+          outcome: {role: 'url_host', service: 'twilio'}
+      negative:
+        - code: 'https://example.org/v1'
+        - code: 'https://localhost/api'
+
+  - id: third-party-services/x-url-host
+    languages: [any]
+    match: {any: ['api\.x\.com'], flags: 'i'}
+    outcome: {role: 'url_host', service: 'x', pattern_id: 'external_api_call', confidence: 0.85, domains: ['api.x.com']}
+    reason: 'A URL that contains api.x.com calls x.'
+    fixtures:
+      positive:
+        - code: 'https://api.x.com/v1/items'
+          outcome: {role: 'url_host', service: 'x'}
+      negative:
+        - code: 'https://example.org/v1'
+        - code: 'https://localhost/api'
+
+  - id: third-party-services/twitter-import
+    languages: [any]
+    match: {any: ['twitter']}
+    outcome: {role: 'import', service: 'twitter', pattern_id: 'external_api_call', confidence: 0.85}
+    reason: 'An import whose module or imported name contains twitter uses twitter.'
+    fixtures:
+      positive:
+        - code: 'twitter'
+          outcome: {role: 'import', service: 'twitter'}
+      negative:
+        - code: 'left-pad'
+        - code: 'lodash'
+
+  - id: third-party-services/twitter-url-host
+    languages: [any]
+    match: {any: ['twitter\.com', 'api\.twitter\.com', 'x\.com', 'api\.x\.com'], flags: 'i'}
+    outcome: {role: 'url_host', service: 'twitter', pattern_id: 'external_api_call', confidence: 0.85, domains: ['twitter.com', 'api.twitter.com', 'x.com', 'api.x.com']}
+    reason: 'A URL that contains twitter.com or api.twitter.com or x.com or another host of the service calls twitter.'
+    fixtures:
+      positive:
+        - code: 'https://twitter.com/v1/items'
+          outcome: {role: 'url_host', service: 'twitter'}
+        - code: 'https://api.twitter.com/v1/items'
+          outcome: {role: 'url_host', service: 'twitter'}
+      negative:
+        - code: 'https://example.org/v1'
+        - code: 'https://localhost/api'
+
+  - id: third-party-services/notion-import
+    languages: [any]
+    match: {any: ['@notionhq/client']}
+    outcome: {role: 'import', service: 'notion', pattern_id: 'external_api_call', confidence: 0.85}
+    reason: 'An import whose module or imported name contains @notionhq/client uses notion.'
+    fixtures:
+      positive:
+        - code: '@notionhq/client'
+          outcome: {role: 'import', service: 'notion'}
+      negative:
+        - code: 'left-pad'
+        - code: 'lodash'
+
+  - id: third-party-services/notion-url-host
+    languages: [any]
+    match: {any: ['notion\.so', 'notion\.com', 'api\.notion\.com'], flags: 'i'}
+    outcome: {role: 'url_host', service: 'notion', pattern_id: 'external_api_call', confidence: 0.85, domains: ['notion.so', 'notion.com', 'api.notion.com']}
+    reason: 'A URL that contains notion.so or notion.com or api.notion.com calls notion.'
+    fixtures:
+      positive:
+        - code: 'https://notion.so/v1/items'
+          outcome: {role: 'url_host', service: 'notion'}
+        - code: 'https://notion.com/v1/items'
+          outcome: {role: 'url_host', service: 'notion'}
+      negative:
+        - code: 'https://example.org/v1'
+        - code: 'https://localhost/api'
+
+  - id: third-party-services/google-identity-import
+    languages: [any]
+    match: {any: ['googleauth', 'google-api-client']}
+    outcome: {role: 'import', service: 'google_identity', pattern_id: 'external_api_call', confidence: 0.85}
+    reason: 'An import whose module or imported name contains googleauth or google-api-client uses google_identity.'
+    fixtures:
+      positive:
+        - code: 'googleauth'
+          outcome: {role: 'import', service: 'google_identity'}
+        - code: 'google-api-client'
+          outcome: {role: 'import', service: 'google_identity'}
+      negative:
+        - code: 'left-pad'
+        - code: 'lodash'
+
+  - id: third-party-services/google-identity-url-host
+    languages: [any]
+    match: {any: ['accounts\.google\.com', 'oauth2\.googleapis\.com'], flags: 'i'}
+    outcome: {role: 'url_host', service: 'google_identity', pattern_id: 'external_api_call', confidence: 0.85, domains: ['accounts.google.com', 'oauth2.googleapis.com']}
+    reason: 'A URL that contains accounts.google.com or oauth2.googleapis.com calls google_identity.'
+    fixtures:
+      positive:
+        - code: 'https://accounts.google.com/v1/items'
+          outcome: {role: 'url_host', service: 'google_identity'}
+        - code: 'https://oauth2.googleapis.com/v1/items'
+          outcome: {role: 'url_host', service: 'google_identity'}
+      negative:
+        - code: 'https://example.org/v1'
+        - code: 'https://localhost/api'
+
+  - id: third-party-services/openai-import
+    languages: [any]
+    match: {any: ['openai']}
+    outcome: {role: 'import', service: 'openai', pattern_id: 'external_api_call', confidence: 0.85}
+    reason: 'An import whose module or imported name contains openai uses openai.'
+    fixtures:
+      positive:
+        - code: 'openai'
+          outcome: {role: 'import', service: 'openai'}
+      negative:
+        - code: 'left-pad'
+        - code: 'lodash'
+
+  - id: third-party-services/openai-url-host
+    languages: [any]
+    match: {any: ['openai\.com', 'api\.openai\.com'], flags: 'i'}
+    outcome: {role: 'url_host', service: 'openai', pattern_id: 'external_api_call', confidence: 0.85, domains: ['openai.com', 'api.openai.com']}
+    reason: 'A URL that contains openai.com or api.openai.com calls openai.'
+    fixtures:
+      positive:
+        - code: 'https://openai.com/v1/items'
+          outcome: {role: 'url_host', service: 'openai'}
+        - code: 'https://api.openai.com/v1/items'
+          outcome: {role: 'url_host', service: 'openai'}
+      negative:
+        - code: 'https://example.org/v1'
+        - code: 'https://localhost/api'
+
+  - id: third-party-services/anthropic-import
+    languages: [any]
+    match: {any: ['@anthropic-ai/', 'anthropic']}
+    outcome: {role: 'import', service: 'anthropic', pattern_id: 'external_api_call', confidence: 0.85}
+    reason: 'An import whose module or imported name contains @anthropic-ai/ or anthropic uses anthropic.'
+    fixtures:
+      positive:
+        - code: '@anthropic-ai/'
+          outcome: {role: 'import', service: 'anthropic'}
+        - code: 'anthropic'
+          outcome: {role: 'import', service: 'anthropic'}
+      negative:
+        - code: 'left-pad'
+        - code: 'lodash'
+
+  - id: third-party-services/anthropic-url-host
+    languages: [any]
+    match: {any: ['anthropic\.com', 'api\.anthropic\.com'], flags: 'i'}
+    outcome: {role: 'url_host', service: 'anthropic', pattern_id: 'external_api_call', confidence: 0.85, domains: ['anthropic.com', 'api.anthropic.com']}
+    reason: 'A URL that contains anthropic.com or api.anthropic.com calls anthropic.'
+    fixtures:
+      positive:
+        - code: 'https://anthropic.com/v1/items'
+          outcome: {role: 'url_host', service: 'anthropic'}
+        - code: 'https://api.anthropic.com/v1/items'
+          outcome: {role: 'url_host', service: 'anthropic'}
+      negative:
+        - code: 'https://example.org/v1'
+        - code: 'https://localhost/api'
+
+  - id: third-party-services/openrouter-import
+    languages: [any]
+    match: {any: ['openrouter', '@openrouter/']}
+    outcome: {role: 'import', service: 'openrouter', pattern_id: 'external_api_call', confidence: 0.85}
+    reason: 'An import whose module or imported name contains openrouter or @openrouter/ uses openrouter.'
+    fixtures:
+      positive:
+        - code: 'openrouter'
+          outcome: {role: 'import', service: 'openrouter'}
+        - code: '@openrouter/'
+          outcome: {role: 'import', service: 'openrouter'}
+      negative:
+        - code: 'left-pad'
+        - code: 'lodash'
+
+  - id: third-party-services/openrouter-url-host
+    languages: [any]
+    match: {any: ['openrouter\.ai', 'openrouter\.com'], flags: 'i'}
+    outcome: {role: 'url_host', service: 'openrouter', pattern_id: 'external_api_call', confidence: 0.85, domains: ['openrouter.ai', 'openrouter.com']}
+    reason: 'A URL that contains openrouter.ai or openrouter.com calls openrouter.'
+    fixtures:
+      positive:
+        - code: 'https://openrouter.ai/v1/items'
+          outcome: {role: 'url_host', service: 'openrouter'}
+        - code: 'https://openrouter.com/v1/items'
+          outcome: {role: 'url_host', service: 'openrouter'}
+      negative:
+        - code: 'https://example.org/v1'
+        - code: 'https://localhost/api'
+
+  - id: third-party-services/google-ai-import
+    languages: [any]
+    match: {any: ['@google/genai', '@google-ai/', '@google-cloud/vertexai', 'vertexai']}
+    outcome: {role: 'import', service: 'google_ai', pattern_id: 'external_api_call', confidence: 0.85}
+    reason: 'An import whose module or imported name contains @google/genai or @google-ai/ or @google-cloud/vertexai or one of its other package names uses google_ai.'
+    fixtures:
+      positive:
+        - code: '@google/genai'
+          outcome: {role: 'import', service: 'google_ai'}
+        - code: '@google-ai/'
+          outcome: {role: 'import', service: 'google_ai'}
+      negative:
+        - code: 'left-pad'
+        - code: 'lodash'
+
+  - id: third-party-services/google-ai-url-host
+    languages: [any]
+    match: {any: ['generativelanguage\.googleapis\.com', 'aiplatform\.googleapis\.com', 'vertexai\.googleapis\.com'], flags: 'i'}
+    outcome: {role: 'url_host', service: 'google_ai', pattern_id: 'external_api_call', confidence: 0.85, domains: ['generativelanguage.googleapis.com', 'aiplatform.googleapis.com', 'vertexai.googleapis.com']}
+    reason: 'A URL that contains generativelanguage.googleapis.com or aiplatform.googleapis.com or vertexai.googleapis.com calls google_ai.'
+    fixtures:
+      positive:
+        - code: 'https://generativelanguage.googleapis.com/v1/items'
+          outcome: {role: 'url_host', service: 'google_ai'}
+        - code: 'https://aiplatform.googleapis.com/v1/items'
+          outcome: {role: 'url_host', service: 'google_ai'}
+      negative:
+        - code: 'https://example.org/v1'
+        - code: 'https://localhost/api'
+
+  - id: third-party-services/amazon-cognito-import
+    languages: [any]
+    match: {any: ['@aws-sdk/client-cognito-identity-provider', '@aws-sdk/client-cognito-identity', 'amazon-cognito-identity-js', '@aws-amplify/auth']}
+    outcome: {role: 'import', service: 'amazon_cognito', pattern_id: 'external_api_call', confidence: 0.85}
+    reason: 'An import whose module or imported name contains @aws-sdk/client-cognito-identity-provider or @aws-sdk/client-cognito-identity or amazon-cognito-identity-js or one of its other package names uses amazon_cognito.'
+    fixtures:
+      positive:
+        - code: '@aws-sdk/client-cognito-identity-provider'
+          outcome: {role: 'import', service: 'amazon_cognito'}
+        - code: '@aws-sdk/client-cognito-identity'
+          outcome: {role: 'import', service: 'amazon_cognito'}
+      negative:
+        - code: 'left-pad'
+        - code: 'lodash'
+
+  - id: third-party-services/amazon-cognito-url-host
+    languages: [any]
+    match: {any: ['amazoncognito\.com'], flags: 'i'}
+    outcome: {role: 'url_host', service: 'amazon_cognito', pattern_id: 'external_api_call', confidence: 0.85, domains: ['amazoncognito.com']}
+    reason: 'A URL that contains amazoncognito.com calls amazon_cognito.'
+    fixtures:
+      positive:
+        - code: 'https://amazoncognito.com/v1/items'
+          outcome: {role: 'url_host', service: 'amazon_cognito'}
+      negative:
+        - code: 'https://example.org/v1'
+        - code: 'https://localhost/api'
+
+  - id: third-party-services/posthog-import
+    languages: [any]
+    match: {any: ['posthog-js', 'posthog-node', 'posthog-react-native', 'posthog']}
+    outcome: {role: 'import', service: 'posthog', pattern_id: 'external_api_call', confidence: 0.85}
+    reason: 'An import whose module or imported name contains posthog-js or posthog-node or posthog-react-native or one of its other package names uses posthog.'
+    fixtures:
+      positive:
+        - code: 'posthog-js'
+          outcome: {role: 'import', service: 'posthog'}
+        - code: 'posthog-node'
+          outcome: {role: 'import', service: 'posthog'}
+      negative:
+        - code: 'left-pad'
+        - code: 'lodash'
+
+  - id: third-party-services/posthog-url-host
+    languages: [any]
+    match: {any: ['posthog\.com', 'i\.posthog\.com', 'us\.i\.posthog\.com', 'eu\.i\.posthog\.com'], flags: 'i'}
+    outcome: {role: 'url_host', service: 'posthog', pattern_id: 'external_api_call', confidence: 0.85, domains: ['posthog.com', 'i.posthog.com', 'us.i.posthog.com', 'eu.i.posthog.com']}
+    reason: 'A URL that contains posthog.com or i.posthog.com or us.i.posthog.com or another host of the service calls posthog.'
+    fixtures:
+      positive:
+        - code: 'https://posthog.com/v1/items'
+          outcome: {role: 'url_host', service: 'posthog'}
+        - code: 'https://i.posthog.com/v1/items'
+          outcome: {role: 'url_host', service: 'posthog'}
+      negative:
+        - code: 'https://example.org/v1'
+        - code: 'https://localhost/api'
+
+  - id: third-party-services/gitlab-import
+    languages: [any]
+    match: {any: ['@gitbeaker/', 'python-gitlab']}
+    outcome: {role: 'import', service: 'gitlab', pattern_id: 'external_api_call', confidence: 0.85}
+    reason: 'An import whose module or imported name contains @gitbeaker/ or python-gitlab uses gitlab.'
+    fixtures:
+      positive:
+        - code: '@gitbeaker/'
+          outcome: {role: 'import', service: 'gitlab'}
+        - code: 'python-gitlab'
+          outcome: {role: 'import', service: 'gitlab'}
+      negative:
+        - code: 'left-pad'
+        - code: 'lodash'
+
+  - id: third-party-services/gitlab-url-host
+    languages: [any]
+    match: {any: ['gitlab\.com'], flags: 'i'}
+    outcome: {role: 'url_host', service: 'gitlab', pattern_id: 'external_api_call', confidence: 0.85, domains: ['gitlab.com']}
+    reason: 'A URL that contains gitlab.com calls gitlab.'
+    fixtures:
+      positive:
+        - code: 'https://gitlab.com/v1/items'
+          outcome: {role: 'url_host', service: 'gitlab'}
+      negative:
+        - code: 'https://example.org/v1'
+        - code: 'https://localhost/api'
+
+  - id: third-party-services/aws-import
+    languages: [any]
+    match: {any: ['@aws-sdk/', 'boto3', 'aws-sdk', 'awssdk', 'amazon\.', 'aws/', 'aws/aws-sdk-php', 'league/flysystem-aws-s3-v3', 'flysystem-aws-s3']}
+    outcome: {role: 'import', service: 'aws', pattern_id: 'external_api_call', confidence: 0.85}
+    reason: 'An import whose module or imported name contains @aws-sdk/ or boto3 or aws-sdk or one of its other package names uses aws.'
+    fixtures:
+      positive:
+        - code: '@aws-sdk/'
+          outcome: {role: 'import', service: 'aws'}
+        - code: 'boto3'
+          outcome: {role: 'import', service: 'aws'}
+      negative:
+        - code: 'left-pad'
+        - code: 'lodash'
+
+  - id: third-party-services/aws-url-host
+    languages: [any]
+    match: {any: ['amazonaws\.com', 'aws\.amazon\.com'], flags: 'i'}
+    outcome: {role: 'url_host', service: 'aws', pattern_id: 'external_api_call', confidence: 0.85, domains: ['amazonaws.com', 'aws.amazon.com']}
+    reason: 'A URL that contains amazonaws.com or aws.amazon.com calls aws.'
+    fixtures:
+      positive:
+        - code: 'https://amazonaws.com/v1/items'
+          outcome: {role: 'url_host', service: 'aws'}
+        - code: 'https://aws.amazon.com/v1/items'
+          outcome: {role: 'url_host', service: 'aws'}
+      negative:
+        - code: 'https://example.org/v1'
+        - code: 'https://localhost/api'
+
+  - id: third-party-services/auth0-import
+    languages: [any]
+    match: {any: ['@auth0/', 'auth0', 'auth0/auth0-php']}
+    outcome: {role: 'import', service: 'auth0', pattern_id: 'external_api_call', confidence: 0.85}
+    reason: 'An import whose module or imported name contains @auth0/ or auth0 or auth0/auth0-php uses auth0.'
+    fixtures:
+      positive:
+        - code: '@auth0/'
+          outcome: {role: 'import', service: 'auth0'}
+        - code: 'auth0'
+          outcome: {role: 'import', service: 'auth0'}
+      negative:
+        - code: 'left-pad'
+        - code: 'lodash'
+
+  - id: third-party-services/auth0-url-host
+    languages: [any]
+    match: {any: ['auth0\.com', 'auth0'], flags: 'i'}
+    outcome: {role: 'url_host', service: 'auth0', pattern_id: 'external_api_call', confidence: 0.85, domains: ['auth0.com', 'auth0']}
+    reason: 'A URL that contains auth0.com or auth0 calls auth0.'
+    fixtures:
+      positive:
+        - code: 'https://auth0.com/v1/items'
+          outcome: {role: 'url_host', service: 'auth0'}
+        - code: 'https://auth0/v1/items'
+          outcome: {role: 'url_host', service: 'auth0'}
+      negative:
+        - code: 'https://example.org/v1'
+        - code: 'https://localhost/api'
+
+  - id: third-party-services/firebase-import
+    languages: [any]
+    match: {any: ['firebase', 'kreait/firebase-php']}
+    outcome: {role: 'import', service: 'firebase', pattern_id: 'external_api_call', confidence: 0.85}
+    reason: 'An import whose module or imported name contains firebase or kreait/firebase-php uses firebase.'
+    fixtures:
+      positive:
+        - code: 'firebase'
+          outcome: {role: 'import', service: 'firebase'}
+        - code: 'kreait/firebase-php'
+          outcome: {role: 'import', service: 'firebase'}
+      negative:
+        - code: 'left-pad'
+        - code: 'lodash'
+
+  - id: third-party-services/firebase-url-host
+    languages: [any]
+    match: {any: ['firebase\.com', 'firebase\.google', 'firebasestorage\.googleapis\.com'], flags: 'i'}
+    outcome: {role: 'url_host', service: 'firebase', pattern_id: 'external_api_call', confidence: 0.85, domains: ['firebase.com', 'firebase.google', 'firebasestorage.googleapis.com']}
+    reason: 'A URL that contains firebase.com or firebase.google or firebasestorage.googleapis.com calls firebase.'
+    fixtures:
+      positive:
+        - code: 'https://firebase.com/v1/items'
+          outcome: {role: 'url_host', service: 'firebase'}
+        - code: 'https://firebase.google/v1/items'
+          outcome: {role: 'url_host', service: 'firebase'}
+      negative:
+        - code: 'https://example.org/v1'
+        - code: 'https://localhost/api'
+
+  - id: third-party-services/supabase-import
+    languages: [any]
+    match: {any: ['@supabase/supabase-js', 'supabase', 'supabase-py', 'supabase_py']}
+    outcome: {role: 'import', service: 'supabase', pattern_id: 'external_api_call', confidence: 0.85}
+    reason: 'An import whose module or imported name contains @supabase/supabase-js or supabase or supabase-py or one of its other package names uses supabase.'
+    fixtures:
+      positive:
+        - code: '@supabase/supabase-js'
+          outcome: {role: 'import', service: 'supabase'}
+        - code: 'supabase'
+          outcome: {role: 'import', service: 'supabase'}
+      negative:
+        - code: 'left-pad'
+        - code: 'lodash'
+
+  - id: third-party-services/supabase-url-host
+    languages: [any]
+    match: {any: ['supabase\.co', 'supabase\.com'], flags: 'i'}
+    outcome: {role: 'url_host', service: 'supabase', pattern_id: 'external_api_call', confidence: 0.85, domains: ['supabase.co', 'supabase.com']}
+    reason: 'A URL that contains supabase.co or supabase.com calls supabase.'
+    fixtures:
+      positive:
+        - code: 'https://supabase.co/v1/items'
+          outcome: {role: 'url_host', service: 'supabase'}
+        - code: 'https://supabase.com/v1/items'
+          outcome: {role: 'url_host', service: 'supabase'}
+      negative:
+        - code: 'https://example.org/v1'
+        - code: 'https://localhost/api'
+
+  - id: third-party-services/braintree-import
+    languages: [any]
+    match: {any: ['braintree']}
+    outcome: {role: 'import', service: 'braintree', pattern_id: 'external_api_call', confidence: 0.85}
+    reason: 'An import whose module or imported name contains braintree uses braintree.'
+    fixtures:
+      positive:
+        - code: 'braintree'
+          outcome: {role: 'import', service: 'braintree'}
+      negative:
+        - code: 'left-pad'
+        - code: 'lodash'
+
+  - id: third-party-services/braintree-url-host
+    languages: [any]
+    match: {any: ['braintreepayments\.com', 'api\.braintreepayments\.com'], flags: 'i'}
+    outcome: {role: 'url_host', service: 'braintree', pattern_id: 'external_api_call', confidence: 0.85, domains: ['braintreepayments.com', 'api.braintreepayments.com']}
+    reason: 'A URL that contains braintreepayments.com or api.braintreepayments.com calls braintree.'
+    fixtures:
+      positive:
+        - code: 'https://braintreepayments.com/v1/items'
+          outcome: {role: 'url_host', service: 'braintree'}
+        - code: 'https://api.braintreepayments.com/v1/items'
+          outcome: {role: 'url_host', service: 'braintree'}
+      negative:
+        - code: 'https://example.org/v1'
+        - code: 'https://localhost/api'
+
+  - id: third-party-services/adyen-import
+    languages: [any]
+    match: {any: ['adyen']}
+    outcome: {role: 'import', service: 'adyen', pattern_id: 'external_api_call', confidence: 0.85}
+    reason: 'An import whose module or imported name contains adyen uses adyen.'
+    fixtures:
+      positive:
+        - code: 'adyen'
+          outcome: {role: 'import', service: 'adyen'}
+      negative:
+        - code: 'left-pad'
+        - code: 'lodash'
+
+  - id: third-party-services/adyen-url-host
+    languages: [any]
+    match: {any: ['adyen\.com', 'checkout\.adyen\.com'], flags: 'i'}
+    outcome: {role: 'url_host', service: 'adyen', pattern_id: 'external_api_call', confidence: 0.85, domains: ['adyen.com', 'checkout.adyen.com']}
+    reason: 'A URL that contains adyen.com or checkout.adyen.com calls adyen.'
+    fixtures:
+      positive:
+        - code: 'https://adyen.com/v1/items'
+          outcome: {role: 'url_host', service: 'adyen'}
+        - code: 'https://checkout.adyen.com/v1/items'
+          outcome: {role: 'url_host', service: 'adyen'}
+      negative:
+        - code: 'https://example.org/v1'
+        - code: 'https://localhost/api'
+
+  - id: third-party-services/paypal-import
+    languages: [any]
+    match: {any: ['paypal']}
+    outcome: {role: 'import', service: 'paypal', pattern_id: 'external_api_call', confidence: 0.85}
+    reason: 'An import whose module or imported name contains paypal uses paypal.'
+    fixtures:
+      positive:
+        - code: 'paypal'
+          outcome: {role: 'import', service: 'paypal'}
+      negative:
+        - code: 'left-pad'
+        - code: 'lodash'
+
+  - id: third-party-services/paypal-url-host
+    languages: [any]
+    match: {any: ['paypal\.com', 'api\.paypal\.com', 'paypalobjects\.com'], flags: 'i'}
+    outcome: {role: 'url_host', service: 'paypal', pattern_id: 'external_api_call', confidence: 0.85, domains: ['paypal.com', 'api.paypal.com', 'paypalobjects.com']}
+    reason: 'A URL that contains paypal.com or api.paypal.com or paypalobjects.com calls paypal.'
+    fixtures:
+      positive:
+        - code: 'https://paypal.com/v1/items'
+          outcome: {role: 'url_host', service: 'paypal'}
+        - code: 'https://api.paypal.com/v1/items'
+          outcome: {role: 'url_host', service: 'paypal'}
+      negative:
+        - code: 'https://example.org/v1'
+        - code: 'https://localhost/api'
+
+  - id: third-party-services/sentry-import
+    languages: [any]
+    match: {any: ['@sentry/', 'sentry']}
+    outcome: {role: 'import', service: 'sentry', pattern_id: 'external_api_call', confidence: 0.85}
+    reason: 'An import whose module or imported name contains @sentry/ or sentry uses sentry.'
+    fixtures:
+      positive:
+        - code: '@sentry/'
+          outcome: {role: 'import', service: 'sentry'}
+        - code: 'sentry'
+          outcome: {role: 'import', service: 'sentry'}
+      negative:
+        - code: 'left-pad'
+        - code: 'lodash'
+
+  - id: third-party-services/sentry-url-host
+    languages: [any]
+    match: {any: ['sentry\.io', 'ingest\.sentry\.io'], flags: 'i'}
+    outcome: {role: 'url_host', service: 'sentry', pattern_id: 'external_api_call', confidence: 0.85, domains: ['sentry.io', 'ingest.sentry.io']}
+    reason: 'A URL that contains sentry.io or ingest.sentry.io calls sentry.'
+    fixtures:
+      positive:
+        - code: 'https://sentry.io/v1/items'
+          outcome: {role: 'url_host', service: 'sentry'}
+        - code: 'https://ingest.sentry.io/v1/items'
+          outcome: {role: 'url_host', service: 'sentry'}
+      negative:
+        - code: 'https://example.org/v1'
+        - code: 'https://localhost/api'
+
+  - id: third-party-services/instagram-url-host
+    languages: [any]
+    match: {any: ['graph\.instagram\.com', 'api\.instagram\.com', 'instagram\.com'], flags: 'i'}
+    outcome: {role: 'url_host', service: 'instagram', pattern_id: 'external_api_call', confidence: 0.85, domains: ['graph.instagram.com', 'api.instagram.com', 'instagram.com']}
+    reason: 'A URL that contains graph.instagram.com or api.instagram.com or instagram.com calls instagram.'
+    fixtures:
+      positive:
+        - code: 'https://graph.instagram.com/v1/items'
+          outcome: {role: 'url_host', service: 'instagram'}
+        - code: 'https://api.instagram.com/v1/items'
+          outcome: {role: 'url_host', service: 'instagram'}
+      negative:
+        - code: 'https://example.org/v1'
+        - code: 'https://localhost/api'
+
+  - id: third-party-services/linkedin-url-host
+    languages: [any]
+    match: {any: ['api\.linkedin\.com', 'www\.linkedin\.com'], flags: 'i'}
+    outcome: {role: 'url_host', service: 'linkedin', pattern_id: 'external_api_call', confidence: 0.85, domains: ['api.linkedin.com', 'www.linkedin.com']}
+    reason: 'A URL that contains api.linkedin.com or www.linkedin.com calls linkedin.'
+    fixtures:
+      positive:
+        - code: 'https://api.linkedin.com/v1/items'
+          outcome: {role: 'url_host', service: 'linkedin'}
+        - code: 'https://www.linkedin.com/v1/items'
+          outcome: {role: 'url_host', service: 'linkedin'}
+      negative:
+        - code: 'https://example.org/v1'
+        - code: 'https://localhost/api'
+
+  - id: third-party-services/reddit-url-host
+    languages: [any]
+    match: {any: ['reddit\.com'], flags: 'i'}
+    outcome: {role: 'url_host', service: 'reddit', pattern_id: 'external_api_call', confidence: 0.85, domains: ['reddit.com']}
+    reason: 'A URL that contains reddit.com calls reddit.'
+    fixtures:
+      positive:
+        - code: 'https://reddit.com/v1/items'
+          outcome: {role: 'url_host', service: 'reddit'}
+      negative:
+        - code: 'https://example.org/v1'
+        - code: 'https://localhost/api'
+
+  - id: third-party-services/crisp-url-host
+    languages: [any]
+    match: {any: ['api\.crisp\.chat'], flags: 'i'}
+    outcome: {role: 'url_host', service: 'crisp', pattern_id: 'external_api_call', confidence: 0.85, domains: ['api.crisp.chat']}
+    reason: 'A URL that contains api.crisp.chat calls crisp.'
+    fixtures:
+      positive:
+        - code: 'https://api.crisp.chat/v1/items'
+          outcome: {role: 'url_host', service: 'crisp'}
+      negative:
+        - code: 'https://example.org/v1'
+        - code: 'https://localhost/api'
+
+  - id: third-party-services/telegram-url-host
+    languages: [any]
+    match: {any: ['api\.telegram\.org'], flags: 'i'}
+    outcome: {role: 'url_host', service: 'telegram', pattern_id: 'external_api_call', confidence: 0.85, domains: ['api.telegram.org']}
+    reason: 'A URL that contains api.telegram.org calls telegram.'
+    fixtures:
+      positive:
+        - code: 'https://api.telegram.org/v1/items'
+          outcome: {role: 'url_host', service: 'telegram'}
+      negative:
+        - code: 'https://example.org/v1'
+        - code: 'https://localhost/api'
+
+  - id: third-party-services/google-analytics-url-host
+    languages: [any]
+    match: {any: ['google-analytics\.com'], flags: 'i'}
+    outcome: {role: 'url_host', service: 'google_analytics', pattern_id: 'external_api_call', confidence: 0.85, domains: ['google-analytics.com']}
+    reason: 'A URL that contains google-analytics.com calls google_analytics.'
+    fixtures:
+      positive:
+        - code: 'https://google-analytics.com/v1/items'
+          outcome: {role: 'url_host', service: 'google_analytics'}
+      negative:
+        - code: 'https://example.org/v1'
+        - code: 'https://localhost/api'
+
+  - id: third-party-services/make-url-host
+    languages: [any]
+    match: {any: ['hook\.eu1\.make\.com', 'hook\.eu2\.make\.com', 'hook\.us1\.make\.com', 'hook\.us2\.make\.com'], flags: 'i'}
+    outcome: {role: 'url_host', service: 'make', pattern_id: 'external_api_call', confidence: 0.85, domains: ['hook.eu1.make.com', 'hook.eu2.make.com', 'hook.us1.make.com', 'hook.us2.make.com']}
+    reason: 'A URL that contains hook.eu1.make.com or hook.eu2.make.com or hook.us1.make.com or another host of the service calls make.'
+    fixtures:
+      positive:
+        - code: 'https://hook.eu1.make.com/v1/items'
+          outcome: {role: 'url_host', service: 'make'}
+        - code: 'https://hook.eu2.make.com/v1/items'
+          outcome: {role: 'url_host', service: 'make'}
+      negative:
+        - code: 'https://example.org/v1'
+        - code: 'https://localhost/api'
+
+  - id: third-party-services/shopify-url-host
+    languages: [any]
+    match: {any: ['myshopify\.com'], flags: 'i'}
+    outcome: {role: 'url_host', service: 'shopify', pattern_id: 'external_api_call', confidence: 0.85, domains: ['myshopify.com']}
+    reason: 'A URL that contains myshopify.com calls shopify.'
+    fixtures:
+      positive:
+        - code: 'https://myshopify.com/v1/items'
+          outcome: {role: 'url_host', service: 'shopify'}
+      negative:
+        - code: 'https://example.org/v1'
+        - code: 'https://localhost/api'
+
+  - id: third-party-services/cerebras-url-host
+    languages: [any]
+    match: {any: ['api\.cerebras\.ai'], flags: 'i'}
+    outcome: {role: 'url_host', service: 'cerebras', pattern_id: 'external_api_call', confidence: 0.85, domains: ['api.cerebras.ai']}
+    reason: 'A URL that contains api.cerebras.ai calls cerebras.'
+    fixtures:
+      positive:
+        - code: 'https://api.cerebras.ai/v1/items'
+          outcome: {role: 'url_host', service: 'cerebras'}
+      negative:
+        - code: 'https://example.org/v1'
+        - code: 'https://localhost/api'
+
+  - id: third-party-services/arize-phoenix-import
+    languages: [any]
+    match: {any: ['phoenix\.otel']}
+    outcome: {role: 'import', service: 'arize_phoenix', pattern_id: 'external_api_call', confidence: 0.85}
+    reason: 'An import whose module or imported name contains phoenix.otel uses arize_phoenix.'
+    fixtures:
+      positive:
+        - code: 'phoenix.otel'
+          outcome: {role: 'import', service: 'arize_phoenix'}
+      negative:
+        - code: 'left-pad'
+        - code: 'lodash'
+
+  - id: third-party-services/arize-phoenix-url-host
+    languages: [any]
+    match: {any: ['phoenix\.arize\.com'], flags: 'i'}
+    outcome: {role: 'url_host', service: 'arize_phoenix', pattern_id: 'external_api_call', confidence: 0.85, domains: ['phoenix.arize.com']}
+    reason: 'A URL that contains phoenix.arize.com calls arize_phoenix.'
+    fixtures:
+      positive:
+        - code: 'https://phoenix.arize.com/v1/items'
+          outcome: {role: 'url_host', service: 'arize_phoenix'}
+      negative:
+        - code: 'https://example.org/v1'
+        - code: 'https://localhost/api'
+
+  - id: third-party-services/groq-url-host
+    languages: [any]
+    match: {any: ['api\.groq\.com'], flags: 'i'}
+    outcome: {role: 'url_host', service: 'groq', pattern_id: 'external_api_call', confidence: 0.85, domains: ['api.groq.com']}
+    reason: 'A URL that contains api.groq.com calls groq.'
+    fixtures:
+      positive:
+        - code: 'https://api.groq.com/v1/items'
+          outcome: {role: 'url_host', service: 'groq'}
+      negative:
+        - code: 'https://example.org/v1'
+        - code: 'https://localhost/api'
+
+  - id: third-party-services/together-ai-url-host
+    languages: [any]
+    match: {any: ['api\.together\.xyz', 'api\.together\.ai'], flags: 'i'}
+    outcome: {role: 'url_host', service: 'together_ai', pattern_id: 'external_api_call', confidence: 0.85, domains: ['api.together.xyz', 'api.together.ai']}
+    reason: 'A URL that contains api.together.xyz or api.together.ai calls together_ai.'
+    fixtures:
+      positive:
+        - code: 'https://api.together.xyz/v1/items'
+          outcome: {role: 'url_host', service: 'together_ai'}
+        - code: 'https://api.together.ai/v1/items'
+          outcome: {role: 'url_host', service: 'together_ai'}
+      negative:
+        - code: 'https://example.org/v1'
+        - code: 'https://localhost/api'
+
+  - id: third-party-services/perplexity-url-host
+    languages: [any]
+    match: {any: ['api\.perplexity\.ai'], flags: 'i'}
+    outcome: {role: 'url_host', service: 'perplexity', pattern_id: 'external_api_call', confidence: 0.85, domains: ['api.perplexity.ai']}
+    reason: 'A URL that contains api.perplexity.ai calls perplexity.'
+    fixtures:
+      positive:
+        - code: 'https://api.perplexity.ai/v1/items'
+          outcome: {role: 'url_host', service: 'perplexity'}
+      negative:
+        - code: 'https://example.org/v1'
+        - code: 'https://localhost/api'
+
+  - id: third-party-services/firecrawl-url-host
+    languages: [any]
+    match: {any: ['api\.firecrawl\.dev'], flags: 'i'}
+    outcome: {role: 'url_host', service: 'firecrawl', pattern_id: 'external_api_call', confidence: 0.85, domains: ['api.firecrawl.dev']}
+    reason: 'A URL that contains api.firecrawl.dev calls firecrawl.'
+    fixtures:
+      positive:
+        - code: 'https://api.firecrawl.dev/v1/items'
+          outcome: {role: 'url_host', service: 'firecrawl'}
+      negative:
+        - code: 'https://example.org/v1'
+        - code: 'https://localhost/api'
+
+  - id: third-party-services/tavus-url-host
+    languages: [any]
+    match: {any: ['tavusapi\.com'], flags: 'i'}
+    outcome: {role: 'url_host', service: 'tavus', pattern_id: 'external_api_call', confidence: 0.85, domains: ['tavusapi.com']}
+    reason: 'A URL that contains tavusapi.com calls tavus.'
+    fixtures:
+      positive:
+        - code: 'https://tavusapi.com/v1/items'
+          outcome: {role: 'url_host', service: 'tavus'}
+      negative:
+        - code: 'https://example.org/v1'
+        - code: 'https://localhost/api'
+
+  - id: third-party-services/discord-url-host
+    languages: [any]
+    match: {any: ['discord\.com', 'discordapp\.com'], flags: 'i'}
+    outcome: {role: 'url_host', service: 'discord', pattern_id: 'external_api_call', confidence: 0.85, domains: ['discord.com', 'discordapp.com']}
+    reason: 'A URL that contains discord.com or discordapp.com calls discord.'
+    fixtures:
+      positive:
+        - code: 'https://discord.com/v1/items'
+          outcome: {role: 'url_host', service: 'discord'}
+        - code: 'https://discordapp.com/v1/items'
+          outcome: {role: 'url_host', service: 'discord'}
+      negative:
+        - code: 'https://example.org/v1'
+        - code: 'https://localhost/api'
+
+  - id: third-party-services/mistral-url-host
+    languages: [any]
+    match: {any: ['api\.mistral\.ai'], flags: 'i'}
+    outcome: {role: 'url_host', service: 'mistral', pattern_id: 'external_api_call', confidence: 0.85, domains: ['api.mistral.ai']}
+    reason: 'A URL that contains api.mistral.ai calls mistral.'
+    fixtures:
+      positive:
+        - code: 'https://api.mistral.ai/v1/items'
+          outcome: {role: 'url_host', service: 'mistral'}
+      negative:
+        - code: 'https://example.org/v1'
+        - code: 'https://localhost/api'
+
+  - id: third-party-services/airtable-url-host
+    languages: [any]
+    match: {any: ['api\.airtable\.com'], flags: 'i'}
+    outcome: {role: 'url_host', service: 'airtable', pattern_id: 'external_api_call', confidence: 0.85, domains: ['api.airtable.com']}
+    reason: 'A URL that contains api.airtable.com calls airtable.'
+    fixtures:
+      positive:
+        - code: 'https://api.airtable.com/v1/items'
+          outcome: {role: 'url_host', service: 'airtable'}
+      negative:
+        - code: 'https://example.org/v1'
+        - code: 'https://localhost/api'
+
+  - id: third-party-services/hubspot-url-host
+    languages: [any]
+    match: {any: ['api\.hubapi\.com'], flags: 'i'}
+    outcome: {role: 'url_host', service: 'hubspot', pattern_id: 'external_api_call', confidence: 0.85, domains: ['api.hubapi.com']}
+    reason: 'A URL that contains api.hubapi.com calls hubspot.'
+    fixtures:
+      positive:
+        - code: 'https://api.hubapi.com/v1/items'
+          outcome: {role: 'url_host', service: 'hubspot'}
+      negative:
+        - code: 'https://example.org/v1'
+        - code: 'https://localhost/api'
+
+  - id: third-party-services/slack-import
+    languages: [any]
+    match: {any: ['slack_sdk', 'slack_bolt', '@slack/web-api', '@slack/bolt', '@slack/webhook']}
+    outcome: {role: 'import', service: 'slack', pattern_id: 'external_api_call', confidence: 0.85}
+    reason: 'An import whose module or imported name contains slack_sdk or slack_bolt or @slack/web-api or one of its other package names uses slack.'
+    fixtures:
+      positive:
+        - code: 'slack_sdk'
+          outcome: {role: 'import', service: 'slack'}
+        - code: 'slack_bolt'
+          outcome: {role: 'import', service: 'slack'}
+      negative:
+        - code: 'left-pad'
+        - code: 'lodash'
+
+  - id: third-party-services/slack-url-host
+    languages: [any]
+    match: {any: ['hooks\.slack\.com', 'slack\.com'], flags: 'i'}
+    outcome: {role: 'url_host', service: 'slack', pattern_id: 'external_api_call', confidence: 0.85, domains: ['hooks.slack.com', 'slack.com']}
+    reason: 'A URL that contains hooks.slack.com or slack.com calls slack.'
+    fixtures:
+      positive:
+        - code: 'https://hooks.slack.com/v1/items'
+          outcome: {role: 'url_host', service: 'slack'}
+        - code: 'https://slack.com/v1/items'
+          outcome: {role: 'url_host', service: 'slack'}
+      negative:
+        - code: 'https://example.org/v1'
+        - code: 'https://localhost/api'
+
+  - id: third-party-services/voyage-ai-import
+    languages: [any]
+    match: {any: ['voyageai']}
+    outcome: {role: 'import', service: 'voyage_ai', pattern_id: 'external_api_call', confidence: 0.85}
+    reason: 'An import whose module or imported name contains voyageai uses voyage_ai.'
+    fixtures:
+      positive:
+        - code: 'voyageai'
+          outcome: {role: 'import', service: 'voyage_ai'}
+      negative:
+        - code: 'left-pad'
+        - code: 'lodash'
+
+  - id: third-party-services/voyage-ai-url-host
+    languages: [any]
+    match: {any: ['api\.voyageai\.com'], flags: 'i'}
+    outcome: {role: 'url_host', service: 'voyage_ai', pattern_id: 'external_api_call', confidence: 0.85, domains: ['api.voyageai.com']}
+    reason: 'A URL that contains api.voyageai.com calls voyage_ai.'
+    fixtures:
+      positive:
+        - code: 'https://api.voyageai.com/v1/items'
+          outcome: {role: 'url_host', service: 'voyage_ai'}
+      negative:
+        - code: 'https://example.org/v1'
+        - code: 'https://localhost/api'

@@ -1,6 +1,6 @@
 import { loadTerraformPatternConfig, type TerraformOmittedResourceTypes } from "./terraform-detection-config";
 
-/** The prefix lists live in patterns/terraform.patterns.yaml (omitted_resource_types). They do not change in a run. */
+/** The rules `omitted_utility` and `omitted_identity` of patterns/terraform-resource-types.rules.yaml. They do not change in a run. */
 let omitted: TerraformOmittedResourceTypes | undefined;
 
 function omittedTypes(): TerraformOmittedResourceTypes {
@@ -15,19 +15,19 @@ function omittedTypes(): TerraformOmittedResourceTypes {
 export function isTerraformUtilityResourceType(resourceType: string): boolean {
   const rt = resourceType.trim();
   if (!rt) return false;
-  return omittedTypes().utilityPrefixes.some((prefix) => rt.startsWith(prefix));
+  return omittedTypes().utility.test(rt);
 }
 
 /**
  * IAM / identity resources are properties of workloads (Lambda, ECS, etc.), not
- * separate services in the dataflow diagram.
+ * separate services in the dataflow diagram. The rule has flag i, so the type is compared in lower case.
  */
 export function isTerraformIdentityInfrastructureResourceType(
   resourceType: string,
 ): boolean {
-  const rt = resourceType.trim().toLowerCase();
+  const rt = resourceType.trim();
   if (!rt) return false;
-  return omittedTypes().identityPrefixes.some((prefix) => rt.startsWith(prefix));
+  return omittedTypes().identity.test(rt);
 }
 
 /** Omit from graph: utilities plus non-service identity resources. */
