@@ -121,19 +121,40 @@ export function isPlainPasswordFieldDeclaration(line: string, filePath: string):
   return nameSignals().has(line, "plain_declaration");
 }
 
-function suffixAliasRuleId(normalizedToken: string): string | undefined {
-  for (const [aliasKey, ruleId] of Object.entries(piiSignalAliases())) {
-    if (
-      CONTEXT_GATED_ADDRESS_TOKENS.has(aliasKey) ||
-      CONTEXT_GATED_PASSWORD_TOKENS.has(aliasKey)
-    ) {
-      continue;
+let cachedSuffixAliases: ReadonlyMap<string, { ruleId: string; order: number }> | undefined;
+
+/** Aliases a name may end in (`_<alias>`), in table order; context-gated tokens are left out. */
+function suffixAliases(): ReadonlyMap<string, { ruleId: string; order: number }> {
+  if (!cachedSuffixAliases) {
+    const table = new Map<string, { ruleId: string; order: number }>();
+    let order = 0;
+    for (const [aliasKey, ruleId] of Object.entries(piiSignalAliases())) {
+      order += 1;
+      if (CONTEXT_GATED_ADDRESS_TOKENS.has(aliasKey) || CONTEXT_GATED_PASSWORD_TOKENS.has(aliasKey)) continue;
+      table.set(aliasKey, { ruleId, order });
     }
-    if (normalizedToken === aliasKey || normalizedToken.endsWith(`_${aliasKey}`)) {
-      return ruleId;
-    }
+    cachedSuffixAliases = table;
   }
-  return undefined;
+  return cachedSuffixAliases;
+}
+
+/**
+ * The first alias (in table order) that equals the token or that the token ends in as
+ * `_<alias>`. Looks up the token and each of its `_` suffixes instead of scanning the
+ * whole alias table per token, which cost O(aliases) per identifier on every long line.
+ */
+function suffixAliasRuleId(normalizedToken: string): string | undefined {
+  const aliases = suffixAliases();
+  let best: { ruleId: string; order: number } | undefined;
+  let from = 0;
+  while (from <= normalizedToken.length) {
+    const found = aliases.get(normalizedToken.slice(from));
+    if (found && (!best || found.order < best.order)) best = found;
+    const next = normalizedToken.indexOf("_", from);
+    if (next === -1) break;
+    from = next + 1;
+  }
+  return best?.ruleId;
 }
 
 /**
