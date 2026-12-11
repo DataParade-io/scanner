@@ -402,3 +402,26 @@ sort or deduplicate rule ids; it uses `src/rules/provenance.ts`:
   `...regexRuleField(regex)` into it; `contentRegexHits` and `ruleFieldAtLocation` (detector helpers) do
   the same for findings built from locations. Nothing infers a rule from the evidence afterwards.
 - `buildRuleCatalog(ids)` builds the `rules` list; `attachRuleCatalog` (pipeline) sets it on the result.
+
+## Comparing scan outputs (`rules:compare`)
+
+When you change a pack or the engine, `pnpm run rules:compare` shows which scan outputs changed:
+
+```text
+pnpm run rules:compare [--base <git-ref>] [--targets <glob>] [--exclude <glob>] [--target-timeout <seconds>] [--shards N] [--fail-on-diff]
+```
+
+It builds the working tree and `--base` (default `origin/develop`, in a temporary git worktree that is
+removed afterwards), scans the same targets with both builds, and prints the number of identical
+targets, the changed targets, and for each changed target one line per changed section of the output:
+counts before and after, added, removed and changed ids, and changed fields. Targets are the repos in
+`tests/benchmark/.cache/repos` (create them with `pnpm run benchmark:materialize -- --all`) and every
+directory in `tests/fixtures`. `--targets` filters by target name (`*` and `?`; for example
+`'fixture:*'` or `'calcom*'`); `--exclude` leaves matching targets out (`nopcommerce*` scans for
+more than half an hour, so skip it unless you need it). Every target is scanned in its own process; one that runs longer than `--target-timeout` (default 600
+seconds) is killed and listed as `TIMEOUT <target>` for that side. `--shards N` scans with N parallel processes per side.
+
+The command exits 0 whatever it finds; `--fail-on-diff` exits 1 when a target changed. Full normalized
+outputs (gzipped JSON per target, `base/` and `head/`) go to `tests/.tmp/rules-compare/`, which git
+ignores; the path is printed at the end. Compared sections are `scanResult`, `findings`, `occurrences`
+and `dataItems`, with timing keys removed and ids sorted. Scans run with AI inference off.
