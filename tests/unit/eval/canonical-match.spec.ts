@@ -181,3 +181,65 @@ describe("canonical concept correctness", () => {
     expect(strictCorrectness(expectation, finding)).toBe(false);
   });
 });
+
+describe("flow concept subtype matching (DATAP-819)", () => {
+  const flowEvidence = [sampleEvidence("src/db.ts", 10, 12)];
+  const flowGold = (conceptLeaf: string) =>
+    withId(
+      buildAcceptedGoldExpectation({
+        layer: "data-flows",
+        identityKey: "flow:asset:api->asset:database",
+        conceptLeaf,
+        evidenceLocations: flowEvidence,
+      }),
+    );
+  const flowFinding = (conceptLeaf: string) =>
+    withId(
+      buildScannerFinding({
+        layer: "data-flows",
+        identityKey: "flow:asset:api->asset:database",
+        conceptLeaf,
+        evidenceLocations: flowEvidence,
+      }),
+    );
+
+  it("matches a predicted database_query to a gold data_transfer", () => {
+    expect(conceptCorrectness(flowGold("data_transfer"), flowFinding("database_query")).exactLeaf).toBe(
+      true,
+    );
+  });
+
+  it("does not match a predicted data_transfer to a gold database_query", () => {
+    expect(conceptCorrectness(flowGold("database_query"), flowFinding("data_transfer")).exactLeaf).toBe(
+      false,
+    );
+  });
+
+  it("keeps same-type matches and unrelated flow types as before", () => {
+    expect(conceptCorrectness(flowGold("database_query"), flowFinding("database_query")).exactLeaf).toBe(
+      true,
+    );
+    expect(conceptCorrectness(flowGold("data_transfer"), flowFinding("api_call")).exactLeaf).toBe(false);
+  });
+
+  it("does not apply the flow hierarchy to other layers", () => {
+    const gold = withId(
+      buildAcceptedGoldExpectation({
+        layer: "components",
+        identityKey: "repo::x",
+        conceptLeaf: "data_transfer",
+        evidenceLocations: flowEvidence,
+      }),
+    );
+    const finding = withId(
+      buildScannerFinding({
+        layer: "components",
+        identityKey: "repo::x",
+        conceptLeaf: "database_query",
+        evidenceLocations: flowEvidence,
+      }),
+    );
+    expect(conceptCorrectness(gold, finding).exactLeaf).toBe(false);
+  });
+});
+
