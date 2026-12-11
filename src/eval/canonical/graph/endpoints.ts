@@ -118,14 +118,22 @@ export function flowEndpointsMatch(
   );
 }
 
+/**
+ * Data-category policy for flow matching (superset semantics).
+ *
+ * A predicted flow matches a gold flow when every gold category is present in
+ * the predicted categories. Extra predicted categories are allowed: the gold
+ * label names the data the reviewer cared about, and a scanner that also finds
+ * more data on the same flow (for example Password next to EmailAddress) has
+ * not got the flow wrong.
+ *
+ * Gold with no categories asserts nothing, so any predicted set matches,
+ * including an empty one.
+ */
 export function flowDataCategoriesMatch(
   expected: readonly string[],
   actual: readonly string[],
 ): boolean {
-  const normalizedExpected = expected.map(normalizeToken).sort();
-  const normalizedActual = actual.map(normalizeToken).sort();
-  if (normalizedExpected.length !== normalizedActual.length) {
-    return false;
-  }
-  return normalizedExpected.every((category, index) => category === normalizedActual[index]);
+  const predicted = new Set(actual.map(normalizeToken));
+  return expected.every((category) => predicted.has(normalizeToken(category)));
 }
