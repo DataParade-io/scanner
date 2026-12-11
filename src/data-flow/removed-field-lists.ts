@@ -6,8 +6,8 @@
  * opposite of what the code does. These are the lines of such statements: the line that names
  * the scrubber, the bracketed list it opens, and the body of a filter function.
  */
-const REMOVED_FIELD_LIST_NAME =
-  /deny_?list|block_?list|black_?list|scrub|redact|before_?send|before_?breadcrumb|sensitive_?(?:fields|keys)|sanitiz\w*?_?(?:fields|keys)/i;
+import { signalsOf } from "./rule-signals";
+
 const PYTHON_FUNCTION_DEFINITION = /^(\s*)(?:async\s+)?def\s/;
 const LONGEST_REMOVED_FIELD_STATEMENT_IN_LINES = 200;
 
@@ -58,7 +58,7 @@ export function linesListingRemovedFields(lines: string[]): Set<number> {
   for (let index = 0; index < lines.length; index += 1) {
     if (removedFieldLines.has(index)) continue;
     const line = lines[index]!;
-    if (!REMOVED_FIELD_LIST_NAME.test(codeWithoutStringsAndComments(line))) continue;
+    if (!signalsOf("flow-protocol").has(codeWithoutStringsAndComments(line), "removed_field_list_name")) continue;
     const lastLine = PYTHON_FUNCTION_DEFINITION.test(line)
       ? lastLineOfPythonFunctionBody(lines, index)
       : lastLineOfBracketedStatement(lines, index);

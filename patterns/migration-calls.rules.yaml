@@ -1,0 +1,63 @@
+schema: rules/v1
+pack: migration-calls
+kind: migration_call
+version: 1
+description: >-
+  The lines of a Rails or Laravel migration that open a table or declare a column: Rails create_table,
+  t.string :email and add_column; Laravel Schema::create and $table->string('email'). The column catalog
+  reads the table, column and type from the captures.
+fragments:
+  name: '["'':]?([A-Za-z_][A-Za-z0-9_]*)["'']?'
+rules:
+  - id: migration-calls/rails-create-table
+    languages: [any]
+    match: { any: ['^\s*create_table\s*\(?\s*{name}'] }
+    outcome: { source: rails, role: open_table, table: '$1' }
+    reason: A Rails migration opens a table with create_table.
+    fixtures:
+      positive:
+        - { code: 'create_table :users do |t|', outcome: { source: rails, role: open_table, table: users } }
+        - { code: '  create_table("accounts", force: true) do |t|', outcome: { table: accounts } }
+      negative: [{ code: 'drop_table :users' }, { code: 'x = create_table_of(1)' }]
+
+  - id: migration-calls/rails-column
+    languages: [any]
+    match: { any: ['^\s*t\.([a-z_]+)\s*\(?\s*{name}'] }
+    outcome: { source: rails, role: column, type: '$1', column: '$2' }
+    reason: Inside create_table, t.string :email declares a column of that type.
+    fixtures:
+      positive:
+        - { code: '  t.string :email, null: false', outcome: { source: rails, role: column, type: string, column: email } }
+        - { code: 't.text("bio")', outcome: { type: text, column: bio } }
+      negative: [{ code: '  x.string :email' }, { code: 'add_index :users, :email' }]
+
+  - id: migration-calls/rails-add-column
+    languages: [any]
+    match: { any: ['^\s*add_column\s*\(?\s*{name}\s*,\s*{name}\s*,\s*{name}'] }
+    outcome: { source: rails, role: add_column, table: '$1', column: '$2', type: '$3' }
+    reason: add_column names the table, the column and its type.
+    fixtures:
+      positive:
+        - { code: 'add_column :users, :email, :string', outcome: { source: rails, role: add_column, table: users, column: email, type: string } }
+      negative: [{ code: 'remove_column :users, :email' }, { code: 'add_column :users' }]
+
+  - id: migration-calls/laravel-create-table
+    languages: [any]
+    match: { any: ['Schema::(?:create|table)\s*\(\s*{name}'] }
+    outcome: { source: laravel, role: open_table, table: '$1' }
+    reason: A Laravel migration opens a table with Schema::create or Schema::table.
+    fixtures:
+      positive:
+        - { code: "Schema::create('users', function (Blueprint $table) {", outcome: { source: laravel, role: open_table, table: users } }
+        - { code: "Schema::table('orders', function ($table) {", outcome: { table: orders } }
+      negative: [{ code: "Schema::drop('users');" }, { code: "Schema::hasTable('users')" }]
+
+  - id: migration-calls/laravel-column
+    languages: [any]
+    match: { any: ['\$table->([A-Za-z_]+)\s*\(\s*{name}'] }
+    outcome: { source: laravel, role: column, type: '$1', column: '$2' }
+    reason: Inside Schema::create, $table->string('email') declares a column of that type.
+    fixtures:
+      positive:
+        - { code: "    $table->string('email')->unique();", outcome: { source: laravel, role: column, type: string, column: email } }
+      negative: [{ code: '$table->timestamps();' }, { code: "$this->string('email')" }]

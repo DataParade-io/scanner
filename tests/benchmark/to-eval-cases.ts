@@ -129,6 +129,7 @@ export function annotationToEvalCase(
     ...(annotation.occurrence_attributes !== undefined
       ? { occurrenceAttributes: annotation.occurrence_attributes }
       : {}),
+    ...(annotation.dfd3_attributes?.dfd3_kind !== undefined ? { dfd3Kind: annotation.dfd3_attributes.dfd3_kind } : {}),
   };
 }
 

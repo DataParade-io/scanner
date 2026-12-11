@@ -1,4 +1,5 @@
 import type { FileInfo, SourceLocation } from "../core/types/file";
+import { detectorSignals } from "./detectors/detector-signals";
 import type { RawFinding } from "../core/types/detection";
 import { loadUnifiedPatternConfig, type UnifiedPatternConfig } from "./config";
 import {
@@ -58,6 +59,7 @@ import {
   detectJvmServerlessHandlersFromConfig as detectJvmServerlessHandlersFromConfigAdapter,
 } from "./detectors/jvm";
 import { evidenceLineRange } from "./detectors/helpers";
+import { ruleIdField } from "../rules/provenance";
 import {
   detectTypeScriptJavaScriptExternalApisFromHttpClients as detectTypeScriptJavaScriptExternalApisFromHttpClientsAdapter,
   detectTypeScriptRoutesFromConfig as detectTypeScriptRoutesFromConfigAdapter,
@@ -82,7 +84,7 @@ export interface PatternContext {
   file: FileInfo;
   /**
    * When true for TypeScript/JavaScript, scan file lines using
-   * `third-party.patterns.yaml` `http_clients` regexes (fetch/axios/got, etc.).
+   * the `third-party-http-clients` rule pack (fetch/axios/got, etc.).
    * Kept opt-in so other `matchPatterns` callers (routes/DB/auth/env) that pass
    * `normalizedPath` do not duplicate the same external-API line findings.
    */
@@ -134,13 +136,13 @@ function findFirstLineMatch(
   return undefined;
 }
 
-const INSTRUMENTATION_PACKAGE = /(^|[./@-])instrumentation([./-]|$)/i;
-
-function importMatchesFragment(imp: ImportLike, fragment: string): boolean {
-  return (
-    imp.module.includes(fragment) ||
-    imp.names.some((name) => name.includes(fragment))
-  );
+/** The text of the first package fragment of the service that the import contains (its module or an imported name), if any. */
+function fragmentOfImport(imp: ImportLike, pattern: RegExp): string | undefined {
+  for (const text of [imp.module, ...imp.names]) {
+    const hit = pattern.exec(text);
+    if (hit) return hit[0];
+  }
+  return undefined;
 }
 
 function detectThirdPartyServicesFromImportsWithConfig(
@@ -154,8 +156,9 @@ function detectThirdPartyServicesFromImportsWithConfig(
   const productSpecificFragmentsMatchedByImport = new Map<ImportLike, string[]>();
   for (const svc of config.thirdParty.services) {
     for (const imp of imports) {
-      for (const fragment of svc.importFragments) {
-        if (!importMatchesFragment(imp, fragment)) continue;
+      for (const pattern of svc.importPatterns) {
+        const fragment = fragmentOfImport(imp, pattern);
+        if (fragment === undefined) continue;
         const fragmentsForImport = productSpecificFragmentsMatchedByImport.get(imp) ?? [];
         fragmentsForImport.push(fragment);
         productSpecificFragmentsMatchedByImport.set(imp, fragmentsForImport);
@@ -173,12 +176,13 @@ function detectThirdPartyServicesFromImportsWithConfig(
     for (const imp of imports) {
       // Instrumentation packages for a vendor SDK (`openinference.instrumentation.openai`,
       // `@opentelemetry/instrumentation-aws-sdk`) trace calls; they do not call the vendor.
-      if (INSTRUMENTATION_PACKAGE.test(imp.module)) continue;
+      if (detectorSignals().has(imp.module, "instrumentation_package")) continue;
       // A product SDK (`@aws-sdk/client-cognito-identity-provider`) names that product, so the
       // vendor-family fragment it also contains (`@aws-sdk/`, `aws-sdk`) does not add a second vendor.
-      const matches = svc.importFragments.some(
-        (frag) => importMatchesFragment(imp, frag) && !isFamilyFragmentOutrankedByProductFragment(imp, frag),
-      );
+      const matches = svc.importPatterns.some((pattern) => {
+        const fragment = fragmentOfImport(imp, pattern);
+        return fragment !== undefined && !isFamilyFragmentOutrankedByProductFragment(imp, fragment);
+      });
       if (!matches) continue;
 
       const { startLine, endLine } = evidenceLineRange(imp);
@@ -195,6 +199,7 @@ function detectThirdPartyServicesFromImportsWithConfig(
           startLine,
           endLine,
         },
+        ...ruleIdField(svc.importRuleId),
         properties: {
           client: svc.serviceName,
           serviceName: svc.serviceName,
@@ -268,6 +273,7 @@ function detectActorsFromConfig(
         endLine: lineMatch.line,
         code: lineMatch.code,
       },
+      producedByRules: [rule.id],
       properties: {
         ...rule.properties,
       },

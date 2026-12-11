@@ -2,6 +2,8 @@ import type {
   DetectedComponent,
   DetectedFromRef,
 } from "../core/types/component";
+import { ruleIdField } from "../rules/provenance";
+import { isHttpRouteLabel } from "./naming";
 import type { SourceLocation } from "../core/types/file";
 import type { ServiceSection } from "../core/sectioning/discover-service-sections";
 import { loadPropertyDetectionConfig } from "../config/property-detection-config";
@@ -30,6 +32,7 @@ import {
   compareDetectedFromRefs,
 } from "./postprocessing";
 import { NAME_FROM_PROJECT_PROPERTY } from "../core/pipeline/stable-component-ids";
+import { wordList } from "../rules/word-list";
 
 /** Synthetic main app created when no code hub exists (e.g. IaC-only scan). */
 export const INJECTED_PROJECT_PLACEHOLDER_SOURCE_CONTEXT =
@@ -66,17 +69,7 @@ function isLikelyBackendEntrypoint(mainApp: DetectedComponent): boolean {
     }
   }
 
-  const backendHints = new Set([
-    "express",
-    "nest",
-    "fastapi",
-    "flask",
-    "django",
-    "drf",
-    "starlette",
-    "bottle",
-    "serverless",
-  ]);
+  const backendHints = wordList("classifier-names", "backend_framework_hint");
 
   if (
     frameworks.some((f) => {
@@ -136,7 +129,7 @@ function isSingleRouteApiAsset(component: DetectedComponent): boolean {
     return true;
   }
 
-  if (/^(get|post|put|delete|patch|options|head)\s+/.test(lower)) {
+  if (isHttpRouteLabel(lower)) {
     return true;
   }
 
@@ -536,6 +529,8 @@ export function synthesizeSectionApiNodes(
         section_role: pickSectionRoleForSectionId(components, sectionId),
         isSectionApiNode: true,
       },
+      // The node stands on the route evidence of these components.
+      ...ruleIdField(...sectionComponents.filter((c) => c.detectedFrom.some((ref) => ref.pattern === "express_route"))),
     });
   }
 

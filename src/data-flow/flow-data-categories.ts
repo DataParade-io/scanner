@@ -11,13 +11,15 @@
  *
  * An empty list means no category was seen. It does not mean the flow carries no data.
  */
+import { addRuleIds } from "../rules/provenance";
+import { traceRules } from "../rules/trace";
 import type { DetectedComponent } from "../core/types/component";
 import type { DetectedDataFlow } from "../core/types/data-flow";
 import { appendPropertyEvidence, type PropertyEvidenceRef } from "../classifier/property-evidence";
 import type { FileInfo, SourceLocation } from "../core/types/file";
 import {
   IMPORT_LINE,
-  loadFlowAuthenticationRules,
+  flowAuthenticationRules,
   locationsOf,
   requestWindow,
   type FlowAuthenticationRules,
@@ -59,7 +61,7 @@ function sendingLines(lines: string[], location: SourceLocation, windowRules: Fl
 export function flowDataCategories(
   flow: DetectedDataFlow,
   linesByPath: ReadonlyMap<string, string[]>,
-  windowRules: FlowAuthenticationRules = loadFlowAuthenticationRules(),
+  windowRules: FlowAuthenticationRules = flowAuthenticationRules(),
 ): string[] | undefined {
   if (flow.sourceComponentId === flow.targetComponentId) return undefined;
   const locations = locationsOf(flow);
@@ -86,14 +88,17 @@ export function flowDataCategories(
  */
 export function annotateFlowDataCategories(flows: DetectedDataFlow[], files: FileInfo[]): void {
   if (flows.length === 0) return;
-  const windowRules = loadFlowAuthenticationRules();
+  const windowRules = flowAuthenticationRules();
   const linesByPath = new Map<string, string[]>();
   for (const file of files) {
     if (typeof file.content === "string") linesByPath.set(file.path, file.content.split(/\r?\n/));
   }
   for (const flow of flows) {
-    const categories = flowDataCategories(flow, linesByPath, windowRules);
-    if (categories) flow.dataCategories = categories;
+    const { value: categories, ruleIds } = traceRules(() => flowDataCategories(flow, linesByPath, windowRules));
+    if (categories) {
+      flow.dataCategories = categories;
+      addRuleIds(flow, ruleIds);
+    }
   }
 }
 

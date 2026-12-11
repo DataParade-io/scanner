@@ -1,0 +1,567 @@
+schema: rules/v1
+pack: column-catalog
+kind: span_signal
+version: 1
+description: >-
+  What names say to the column catalog (src/analyze/column-catalog.ts) and the analysis engine: which
+  column types cannot hold text, which ORM field classes and bases make a class a model, which calls read
+  a setting, which suffixes mark a timestamp or a service class, and what a file path says about a
+  settings module, a tool config or a generated file. Each rule is tested on one name or one path.
+rules:
+  # ---- column types ----------------------------------------------------------------------
+  - id: column-catalog/non-text-type
+    languages: [any]
+    match:
+      any: ['^(?:int|integer|bigint|biginteger|smallint|tinyint|mediumint|serial|float|double|real|decimal|numeric|number|boolean|bool|bit|date|datetime|datetime2|timestamp|timestamptz|time|increments|bigincrements|uuid|binary|blob|enum|bignumber|hasone|hasmany|belongsto|manytomany|id|boolean(?:field)?|(?:positive|small|big)?(?:integer|auto)field|decimalfield|floatfield|datefield|datetimefield|timefield|durationfield|uuidfield|foreignkey|onetoonefield|manytomanyfield|relation|media|component|dynamiczone|password|uid)$']
+      flags: i
+    outcome: { signal: non_text_type }
+    reason: A column of this type (number, date, id, relation, binary) cannot hold an address, so the catalog skips it.
+    fixtures:
+      positive:
+        - { code: 'integer', outcome: { signal: non_text_type } }
+        - { code: 'DateTimeField', outcome: { signal: non_text_type } }
+        - { code: 'PositiveIntegerField', outcome: { signal: non_text_type } }
+      negative:
+        - { code: 'varchar' }
+        - { code: 'EmailField' }
+        - { code: 'integer_value' }
+
+  - id: column-catalog/drizzle-text-type
+    languages: [any]
+    match: { any: ['^(?:text|varchar|char|citext)$'] }
+    outcome: { signal: drizzle_text_type }
+    reason: A Drizzle column builder that holds text.
+    fixtures:
+      positive: [{ code: 'varchar', outcome: { signal: drizzle_text_type } }]
+      negative: [{ code: 'integer' }, { code: 'varchar2' }]
+
+  - id: column-catalog/migration-text-type
+    languages: [any]
+    match: { any: ['^(?:string|text|citext|char|varchar|mediumtext|longtext|tinytext)$'], flags: i }
+    outcome: { signal: migration_text_type }
+    reason: A Rails or Laravel migration column type that holds text.
+    fixtures:
+      positive: [{ code: 'mediumText', outcome: { signal: migration_text_type } }]
+      negative: [{ code: 'integer' }, { code: 'stringify' }]
+
+  - id: column-catalog/prisma-string-type
+    languages: [any]
+    match: { any: ['^String\??$'] }
+    outcome: { signal: prisma_string_type }
+    reason: A Prisma scalar type that holds text; the other scalar types cannot hold an address.
+    fixtures:
+      positive:
+        - { code: 'String', outcome: { signal: prisma_string_type } }
+        - { code: 'String?', outcome: { signal: prisma_string_type } }
+      negative: [{ code: 'Int' }, { code: 'String[]' }]
+
+  - id: column-catalog/go-string-type
+    languages: [any]
+    match: { any: ['^(?:string|sql\.NullString|null\.String)$'] }
+    outcome: { signal: go_string_type }
+    reason: A Go field type that holds text.
+    fixtures:
+      positive:
+        - { code: 'string', outcome: { signal: go_string_type } }
+        - { code: 'sql.NullString', outcome: { signal: go_string_type } }
+      negative: [{ code: 'int64' }, { code: '[]string' }]
+
+  - id: column-catalog/python-str-type
+    languages: [any]
+    match: { any: ['\bstr\b'] }
+    outcome: { signal: python_str_type }
+    reason: A Python annotation that names str.
+    fixtures:
+      positive: [{ code: 'Optional[str]', outcome: { signal: python_str_type } }]
+      negative: [{ code: 'int' }, { code: 'string' }]
+
+  - id: column-catalog/json-column-type
+    languages: [any]
+    match: { any: ['^(?:json|jsonb|jsonfield|jsonbfield)$'], flags: i }
+    outcome: { signal: json_column_type }
+    reason: A column type that stores a JSON document, whose keys can hold values of their own.
+    fixtures:
+      positive:
+        - { code: 'JSONField', outcome: { signal: json_column_type } }
+        - { code: 'jsonb', outcome: { signal: json_column_type } }
+      negative: [{ code: 'text' }]
+
+  # ---- ORM classes and calls -------------------------------------------------------------
+  - id: column-catalog/relation-field-class
+    languages: [any]
+    match: { any: ['^(?:ForeignKey|OneToOneField|ManyToManyField|GenericForeignKey)$'] }
+    outcome: { signal: relation_field_class }
+    reason: A Django field class that points at another model and stores no value of its own.
+    fixtures:
+      positive: [{ code: 'ForeignKey', outcome: { signal: relation_field_class } }]
+      negative: [{ code: 'EmailField' }]
+
+  - id: column-catalog/orm-field-class
+    languages: [any]
+    match: { any: ['Field$'] }
+    outcome: { signal: orm_field_class }
+    reason: A class whose name ends in Field is an ORM field type (Django models.EmailField).
+    fixtures:
+      positive: [{ code: 'EmailField', outcome: { signal: orm_field_class } }]
+      negative: [{ code: 'Fieldset' }]
+
+  - id: column-catalog/pydantic-base
+    languages: [any]
+    match: { any: ['(?:^|\.)BaseModel$'] }
+    outcome: { signal: pydantic_base }
+    reason: A Pydantic BaseModel is a message schema, not storage.
+    fixtures:
+      positive:
+        - { code: 'BaseModel', outcome: { signal: pydantic_base } }
+        - { code: 'pydantic.BaseModel', outcome: { signal: pydantic_base } }
+      negative: [{ code: 'models.Model' }, { code: 'MyBaseModel' }]
+
+  - id: column-catalog/sqlalchemy-column-call
+    languages: [any]
+    match: { any: ['^(?:mapped_column|Column)$'] }
+    outcome: { signal: sqlalchemy_column_call }
+    reason: SQLAlchemy declares a column with mapped_column or Column.
+    fixtures:
+      positive:
+        - { code: 'mapped_column', outcome: { signal: sqlalchemy_column_call } }
+        - { code: 'Column', outcome: { signal: sqlalchemy_column_call } }
+      negative: [{ code: 'relationship' }]
+
+  - id: column-catalog/django-model-base
+    languages: [any]
+    match: { any: ['Model$'] }
+    outcome: { signal: model_base }
+    reason: A base class whose name ends in Model is an ORM model (Django models.Model).
+    fixtures:
+      positive: [{ code: 'TimeStampedModel', outcome: { signal: model_base } }]
+      negative: [{ code: 'Serializer' }]
+
+  - id: column-catalog/non-model-base
+    languages: [any]
+    match: { any: ['(?:Form|Serializer|Filter|Schema|Input|ObjectType|Mutation)$'] }
+    outcome: { signal: non_model_base }
+    reason: A form, serializer, filter, schema or GraphQL type declares fields that are not columns.
+    fixtures:
+      positive:
+        - { code: 'ModelSerializer', outcome: { signal: non_model_base } }
+        - { code: 'forms.Form', outcome: { signal: non_model_base } }
+      negative: [{ code: 'models.Model' }]
+
+  - id: column-catalog/typeorm-column-decorator
+    languages: [any]
+    match: { any: ['^(?:Column|PrimaryColumn)$'] }
+    outcome: { signal: typeorm_column_decorator }
+    reason: TypeORM stores a property as a column when it carries @Column or @PrimaryColumn.
+    fixtures:
+      positive: [{ code: 'PrimaryColumn', outcome: { signal: typeorm_column_decorator } }]
+      negative: [{ code: 'PrimaryGeneratedColumn' }, { code: 'Entity' }]
+
+  - id: column-catalog/drizzle-table-call
+    languages: [any]
+    match: { any: ['^(?:pg|sqlite|mysql)Table$'] }
+    outcome: { signal: drizzle_table_call }
+    reason: Drizzle declares a table with pgTable, sqliteTable or mysqlTable.
+    fixtures:
+      positive: [{ code: 'sqliteTable', outcome: { signal: drizzle_table_call } }]
+      negative: [{ code: 'createTable' }]
+
+  - id: column-catalog/migration-column-helper
+    languages: [any]
+    match: { any: ['(?:column|totype)'], flags: i }
+    outcome: { signal: migration_column_helper }
+    reason: A migration helper that takes a table and a column name (addColumn, changeToType).
+    fixtures:
+      positive:
+        - { code: 'addColumn', outcome: { signal: migration_column_helper } }
+        - { code: 'helper.changeToType', outcome: { signal: migration_column_helper } }
+      negative: [{ code: 'createTable' }]
+
+  - id: column-catalog/destructive-migration-helper
+    languages: [any]
+    match: { any: ['^(?:drop|remove|delete|rename)'], flags: i }
+    outcome: { signal: destructive_migration_helper }
+    reason: A helper that drops, removes or renames a column declares no column.
+    fixtures:
+      positive: [{ code: 'dropColumn', outcome: { signal: destructive_migration_helper } }]
+      negative: [{ code: 'addColumn' }]
+
+  - id: column-catalog/model-writer-suffix
+    languages: [any]
+    match: { any: ['^(.*?)(?:Builder|Creator|Factory|Form)$'] }
+    outcome: { signal: model_writer_suffix, value: '$1' }
+    reason: A builder, creator, factory or form named after a model writes that model; the value is the name without the suffix.
+    fixtures:
+      positive:
+        - { code: 'ContactInboxWithContactBuilder', outcome: { signal: model_writer_suffix, value: ContactInboxWithContact } }
+        - { code: 'FormBuilder', outcome: { signal: model_writer_suffix, value: Form } }
+      negative: [{ code: 'ContactInbox' }, { code: 'Formatter' }]
+
+  - id: column-catalog/migration-scratch-table
+    languages: [any]
+    match: { any: ['^_'] }
+    outcome: { signal: migration_scratch_table }
+    reason: A table with a leading underscore is a scratch table (a Drizzle sqlite rebuild, _prisma_migrations).
+    fixtures:
+      positive: [{ code: '_prisma_migrations', outcome: { signal: migration_scratch_table } }]
+      negative: [{ code: 'users' }]
+
+  # ---- settings and configuration ---------------------------------------------------------
+  - id: column-catalog/env-word
+    languages: [any]
+    match: { any: ['^(?:env|environ|environment|getenv)$'] }
+    outcome: { signal: env_word }
+    reason: A word of a receiver or callee name that stands for the process environment.
+    fixtures:
+      positive: [{ code: 'environ', outcome: { signal: env_word } }]
+      negative: [{ code: 'envelope' }]
+
+  - id: column-catalog/settings-word
+    languages: [any]
+    match: { any: ['^settings?$'] }
+    outcome: { signal: settings_word }
+    reason: A word of a receiver or callee name that stands for a settings store.
+    fixtures:
+      positive: [{ code: 'settings', outcome: { signal: settings_word } }]
+      negative: [{ code: 'setting_up' }]
+
+  - id: column-catalog/config-word
+    languages: [any]
+    match: { any: ['^(?:config|conf|configuration)$'] }
+    outcome: { signal: config_word }
+    reason: A word of a receiver or callee name that stands for configuration.
+    fixtures:
+      positive: [{ code: 'conf', outcome: { signal: config_word } }]
+      negative: [{ code: 'confirm' }]
+
+  - id: column-catalog/setting-reader
+    languages: [any]
+    match: { any: ['^(?:get_?(?:setting|config|conf|env|environment)s?|getenv)$'], flags: i }
+    outcome: { signal: setting_reader }
+    reason: A function that reads a setting by a literal key (getSetting('k'), os.getenv('X')).
+    fixtures:
+      positive:
+        - { code: 'getSetting', outcome: { signal: setting_reader } }
+        - { code: 'get_config', outcome: { signal: setting_reader } }
+        - { code: 'getenv', outcome: { signal: setting_reader } }
+      negative: [{ code: 'getSettingsPage' }, { code: 'set_config' }]
+
+  # ---- names -------------------------------------------------------------------------------
+  - id: column-catalog/row-timestamp-member
+    languages: [any]
+    match: { any: ['^(?:created|updated|inserted)(?:_at|At)$'] }
+    outcome: { signal: row_timestamp_member }
+    reason: A record type with an id and a row timestamp (created_at, updatedAt) is a stored row.
+    fixtures:
+      positive:
+        - { code: 'created_at', outcome: { signal: row_timestamp_member } }
+        - { code: 'updatedAt', outcome: { signal: row_timestamp_member } }
+      negative: [{ code: 'deleted_at' }, { code: 'created' }]
+
+  - id: column-catalog/timestamp-suffix
+    languages: [any]
+    match: { any: ['(?:_at|At)$'] }
+    outcome: { signal: timestamp_suffix }
+    reason: A member named ..._at or ...At holds a time, even when typed as a string.
+    fixtures:
+      positive:
+        - { code: 'email_confirmed_at', outcome: { signal: timestamp_suffix } }
+        - { code: 'sentAt', outcome: { signal: timestamp_suffix } }
+      negative: [{ code: 'email' }, { code: 'format' }]
+
+  - id: column-catalog/generic-keyword
+    languages: [any]
+    match:
+      any: ['^(?:value|values|data|name|key|id|to|from|text|body|content|params|attributes|options|args|input|payload|message|target|recipient|recipients|address|identifier|uid|user|contact|query|search|term|filter|where|q)$']
+      flags: i
+    outcome: { signal: generic_keyword }
+    reason: A keyword argument too generic to name one column (value, to, data).
+    fixtures:
+      positive:
+        - { code: 'to', outcome: { signal: generic_keyword } }
+        - { code: 'Recipients', outcome: { signal: generic_keyword } }
+      negative: [{ code: 'source_id' }, { code: 'tomorrow' }]
+
+  - id: column-catalog/not-a-value-name
+    languages: [any]
+    match:
+      any: ['(?:^|_)(?:count|at|verified|confirmed|enabled|disabled|type|status|template|subject|body|domains?|token|hash)$']
+      flags: i
+    outcome: { signal: not_a_value_name }
+    reason: A name that describes a value (a count, a state, a time), not the value itself.
+    fixtures:
+      positive:
+        - { code: 'email_count', outcome: { signal: not_a_value_name } }
+        - { code: 'phone_verified', outcome: { signal: not_a_value_name } }
+        - { code: 'status', outcome: { signal: not_a_value_name } }
+      negative: [{ code: 'phone_number' }, { code: 'email' }]
+
+  - id: column-catalog/input-shape-owner
+    languages: [any]
+    match: { any: ['(Options|Answers?|Params|Parameters|Args|Arguments|Body|Input|Payload|Props|Config|Request|Response|Data|Dto|DTO)$'] }
+    outcome: { signal: input_shape_owner }
+    reason: A type named for options, params, a payload or a DTO describes an input shape, not an entity.
+    fixtures:
+      positive:
+        - { code: 'CmdOptions', outcome: { signal: input_shape_owner } }
+        - { code: 'CreateUserDto', outcome: { signal: input_shape_owner } }
+      negative: [{ code: 'Member' }, { code: 'OrderItem' }]
+
+  # ---- Ruby and TypeScript class names ------------------------------------------------------
+  - id: column-catalog/ruby-service-class
+    languages: [any]
+    match: { any: ['(?:Service|Job|Builder|Worker|Helper|Controller|Mailer|Listener|Finder|Presenter|Policy|Action|Handler|Client|Api|Rails)$'] }
+    outcome: { signal: ruby_service_class }
+    reason: A Ruby class named like a service, job or controller acts on data and is not a model.
+    fixtures:
+      positive:
+        - { code: 'ContactInboxBuilder', outcome: { signal: ruby_service_class } }
+        - { code: 'UserMailer', outcome: { signal: ruby_service_class } }
+      negative: [{ code: 'Contact' }, { code: 'ServiceAccount' }]
+
+  - id: column-catalog/active-record-base
+    languages: [any]
+    match: { any: ['(?:ApplicationRecord|ActiveRecord::Base|Record)\s*$'] }
+    outcome: { signal: active_record_base }
+    reason: A Ruby class whose superclass is ApplicationRecord or ActiveRecord::Base is an ActiveRecord model.
+    fixtures:
+      positive:
+        - { code: 'ApplicationRecord', outcome: { signal: active_record_base } }
+        - { code: 'ActiveRecord::Base', outcome: { signal: active_record_base } }
+      negative: [{ code: 'ApplicationController' }]
+
+  - id: column-catalog/models-module
+    languages: [any]
+    match: { any: ['(^|\.)models$'] }
+    outcome: { signal: models_module }
+    reason: A receiver named models (Django, Sequelize) holds the model classes.
+    fixtures:
+      positive:
+        - { code: 'models', outcome: { signal: models_module } }
+        - { code: 'db.models', outcome: { signal: models_module } }
+      negative: [{ code: 'viewmodels' }]
+
+  - id: column-catalog/plural-association
+    languages: [any]
+    match: { any: ['^[a-z][a-z0-9_]*s$'] }
+    outcome: { signal: plural_association }
+    reason: A lower-case plural name read off a record (inbox.contact_inboxes) is an association of that record.
+    fixtures:
+      positive: [{ code: 'contact_inboxes', outcome: { signal: plural_association } }]
+      negative: [{ code: 'contact_inbox' }, { code: 'Contacts' }]
+
+  - id: column-catalog/class-name-shape
+    languages: [any]
+    match: { any: ['^[A-Z][A-Za-z0-9_]*[a-z][A-Za-z0-9_]*$'] }
+    outcome: { signal: class_name_shape }
+    reason: A class name starts in upper case and has a lower-case letter, so UsersService and User are classes and URL is not.
+    fixtures:
+      positive:
+        - { code: 'UsersService', outcome: { signal: class_name_shape } }
+        - { code: 'User', outcome: { signal: class_name_shape } }
+      negative: [{ code: 'URL' }, { code: 'user' }]
+
+  - id: column-catalog/class-reference-shape
+    languages: [any]
+    match: { any: ['^(?:[A-Za-z_]\w*\.)*[A-Z]\w*$'] }
+    outcome: { signal: class_reference_shape }
+    reason: A type annotation that is a bare or dotted class reference (User, models.User), not a generic or a literal.
+    fixtures:
+      positive:
+        - { code: 'User', outcome: { signal: class_reference_shape } }
+        - { code: 'models.User', outcome: { signal: class_reference_shape } }
+      negative: [{ code: 'list[User]' }, { code: 'int' }]
+
+  # ---- Go ORM struct tags -----------------------------------------------------------------
+  - id: column-catalog/go-orm-tag
+    languages: [any]
+    match: { any: ['\b(?:gorm|xorm|db|bun|sql|pg)\s*:\s*"[^"]*"'] }
+    outcome: { signal: go_orm_tag }
+    reason: A Go struct tag read by an ORM or SQL mapper (gorm, xorm, bun, sqlx db, pg).
+    fixtures:
+      positive:
+        - { code: '`gorm:"column:email"`', outcome: { signal: go_orm_tag } }
+        - { code: '`json:"email" db:"email"`', outcome: { signal: go_orm_tag } }
+      negative: [{ code: '`json:"email"`' }, { code: '`mydb:"email"`' }]
+
+  - id: column-catalog/go-orm-struct-source
+    languages: [any]
+    match: { any: ['`[^`]*\b(?:gorm|xorm|db|bun|sql|pg)\s*:"'] }
+    outcome: { signal: go_orm_struct_source }
+    reason: A Go file with a struct tag that an ORM or SQL mapper reads declares stored columns.
+    fixtures:
+      positive:
+        - { code: 'Email string `gorm:"column:email"`', outcome: { signal: go_orm_struct_source } }
+      negative: [{ code: 'Email string `json:"email"`' }, { code: 'db:"email" without a backtick' }]
+
+  - id: column-catalog/go-orm-tag-key
+    languages: [any]
+    match: { any: ['^(?:gorm|xorm|db|bun|sql|pg)$'] }
+    outcome: { signal: go_orm_tag_key }
+    reason: The key of a Go struct tag that an ORM or SQL mapper reads.
+    fixtures:
+      positive: [{ code: 'bun', outcome: { signal: go_orm_tag_key } }]
+      negative: [{ code: 'json' }, { code: 'bundle' }]
+
+  - id: column-catalog/go-orm-tag-keyword
+    languages: [any]
+    match: { any: ['^(?:pk|notnull|not|null|unique|index|autoincr|default|type|size)$'] }
+    outcome: { signal: go_orm_tag_keyword }
+    reason: A bare keyword in a xorm or bun tag is a constraint, not the column name.
+    fixtures:
+      positive: [{ code: 'notnull', outcome: { signal: go_orm_tag_keyword } }]
+      negative: [{ code: 'email' }]
+
+  # ---- file paths (forward slashes) ---------------------------------------------------------
+  - id: column-catalog/python-settings-module
+    languages: [any]
+    match: { any: ['(?:^|\/)settings(?:\/[^/]+)?\.py$'] }
+    outcome: { signal: python_settings_module }
+    reason: A Python settings module (settings.py, settings/base.py) whose module variables are settings.
+    fixtures:
+      positive:
+        - { code: 'app/settings.py', outcome: { signal: python_settings_module } }
+        - { code: 'config/settings/base.py', outcome: { signal: python_settings_module } }
+      negative: [{ code: 'app/user_settings.py' }, { code: 'settings/a/b.py' }]
+
+  - id: column-catalog/tool-config-file
+    languages: [any]
+    match:
+      any: ['(?:^|\/)(?:jest|vitest|vite|webpack|rollup|babel|eslint|prettier|tailwind|postcss|tsup|karma|playwright|cypress|commitlint|lint-staged|stylelint)\.config\.']
+      flags: i
+    outcome: { signal: tool_config_file }
+    reason: A build, test or lint tool config (jest.config.js) configures tooling, not the application.
+    fixtures:
+      positive: [{ code: 'jest.config.js', outcome: { signal: tool_config_file } }, { code: 'web/vite.config.ts', outcome: { signal: tool_config_file } }]
+      negative: [{ code: 'src/config.js' }, { code: 'app.config.js' }]
+
+  - id: column-catalog/app-config-file
+    languages: [any]
+    match:
+      any:
+        - '(?:^|\/)(?:config|settings|default[-_.]?settings|defaults?)(?:\.[\w-]+)*\.(?:js|ts|mjs|cjs)$'
+        - '\.config\.(?:js|ts|mjs|cjs)$'
+      flags: i
+    outcome: { signal: app_config_file }
+    reason: A config or default-settings source file, whose object keys are configured values.
+    fixtures:
+      positive:
+        - { code: 'server/config.ts', outcome: { signal: app_config_file } }
+        - { code: 'core/default-settings.js', outcome: { signal: app_config_file } }
+        - { code: 'app.config.js', outcome: { signal: app_config_file } }
+      negative: [{ code: 'src/service.ts' }, { code: 'config/app.yaml' }]
+
+  - id: column-catalog/default-settings-json
+    languages: [any]
+    match: { any: ['default[-_.]?settings[^/]*\.json$'], flags: i }
+    outcome: { signal: default_settings_json }
+    reason: A default-settings JSON file lists settings groups, each a key with a default value or a type.
+    fixtures:
+      positive: [{ code: 'core/default-settings/default-settings.json', outcome: { signal: default_settings_json } }]
+      negative: [{ code: 'package.json' }]
+
+  - id: column-catalog/generated-file
+    languages: [any]
+    match: { any: ['(?:^|\/)(?:__generated__|generated)\/|\.(?:generated|gen)\.[cm]?[jt]sx?$'] }
+    outcome: { signal: generated_file }
+    reason: A generated API client type file describes a server's API, not storage.
+    fixtures:
+      positive:
+        - { code: 'src/generated/types.ts', outcome: { signal: generated_file } }
+        - { code: 'api/client.gen.ts', outcome: { signal: generated_file } }
+      negative: [{ code: 'src/regenerated.ts' }]
+
+  - id: column-catalog/knex-column-method
+    languages: [any]
+    match:
+      words: ["string", "text", "integer", "bigInteger", "boolean", "date", "dateTime", "datetime", "timestamp", "time", "json", "jsonb", "uuid", "binary", "float", "double", "decimal", "enu", "enum", "specificType", "tinyint", "smallint", "mediumint", "bigint", "increments", "bigIncrements", "char", "varchar"]
+    outcome: { signal: knex_column_method }
+    reason: "Knex column builder methods; the first argument is the column name."
+    fixtures:
+      positive:
+        - code: "string"
+          outcome: { signal: knex_column_method }
+        - code: "varchar"
+          outcome: { signal: knex_column_method }
+      negative:
+        - code: "stringx"
+        - code: "zzz-not-listed"
+
+  - id: column-catalog/knex-table-call
+    languages: [any]
+    match:
+      words: ["createTable", "createTableIfNotExists", "table", "alterTable", "createTableLike"]
+    outcome: { signal: knex_table_call }
+    reason: "Knex calls that open a table; the first argument is the table name."
+    fixtures:
+      positive:
+        - code: "createTable"
+          outcome: { signal: knex_table_call }
+        - code: "createTableLike"
+          outcome: { signal: knex_table_call }
+      negative:
+        - code: "createTablex"
+        - code: "zzz-not-listed"
+
+  - id: column-catalog/model-write-method
+    languages: [any]
+    match:
+      words: ["create", "create!", "new", "build", "update", "update!", "update_attributes", "update_attribute", "assign_attributes", "find_or_create_by", "find_or_create_by!", "find_or_initialize_by", "create_or_find_by", "upsert", "insert", "update_or_create", "get_or_create", "update_columns", "update_column"]
+    outcome: { signal: model_write_method }
+    reason: "Model methods that write attributes given as keywords."
+    fixtures:
+      positive:
+        - code: "create"
+          outcome: { signal: model_write_method }
+        - code: "update_column"
+          outcome: { signal: model_write_method }
+      negative:
+        - code: "createx"
+        - code: "zzz-not-listed"
+
+  - id: column-catalog/value-transform-method
+    languages: [any]
+    match:
+      words: ["to_s", "downcase", "upcase", "strip", "squish", "presence", "try", "delete", "delete_prefix", "delete_suffix", "gsub", "sub", "lower", "upper", "trim", "toLowerCase", "toUpperCase", "toString", "normalize", "first", "last", "dup", "freeze"]
+    outcome: { signal: value_transform_method }
+    reason: "Methods that transform a value without changing what it is."
+    fixtures:
+      positive:
+        - code: "to_s"
+          outcome: { signal: value_transform_method }
+        - code: "freeze"
+          outcome: { signal: value_transform_method }
+      negative:
+        - code: "to_sx"
+        - code: "zzz-not-listed"
+
+  - id: column-catalog/active-record-class-method
+    languages: [any]
+    match:
+      words: ["new", "create", "create!", "find", "find_by", "find_by!", "where", "find_or_create_by", "find_or_create_by!", "find_or_initialize_by", "find_each", "all", "first", "last", "exists?", "select", "pluck", "order", "joins", "includes", "update_all", "insert_all", "upsert_all", "unscoped", "build"]
+    outcome: { signal: active_record_class_method }
+    reason: "ActiveRecord class methods that query or build a model's rows."
+    fixtures:
+      positive:
+        - code: "new"
+          outcome: { signal: active_record_class_method }
+        - code: "build"
+          outcome: { signal: active_record_class_method }
+      negative:
+        - code: "newx"
+        - code: "zzz-not-listed"
+
+  - id: column-catalog/builtin-class-name
+    languages: [any]
+    match:
+      words: ["Object", "Array", "JSON", "Math", "Promise", "String", "Number", "Date", "Buffer", "Error", "Set", "Map", "Symbol", "Reflect", "Boolean", "Response", "Request", "URL", "None", "True", "False"]
+    outcome: { signal: builtin_class_name }
+    reason: "Names of built-in classes and globals that are not application model classes."
+    fixtures:
+      positive:
+        - code: "Object"
+          outcome: { signal: builtin_class_name }
+        - code: "False"
+          outcome: { signal: builtin_class_name }
+      negative:
+        - code: "Objectx"
+        - code: "zzz-not-listed"

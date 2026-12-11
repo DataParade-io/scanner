@@ -1,4 +1,7 @@
 import type { FileInfo, SourceLocation } from "../../core/types/file";
+import { literalsRegex } from "../../rules/call-names";
+import { regexRuleField, ruleIdField } from "../../rules/provenance";
+import type { RuleProvenance } from "../../core/types/provenance";
 import type { ImportLike, PatternContext } from "../engine";
 import type { UnifiedPatternConfig } from "../config";
 
@@ -60,13 +63,35 @@ export function locationsForContentRegexes(
   content: string,
   regexes: readonly RegExp[],
 ): SourceLocation[] {
-  const locations: SourceLocation[] = [];
+  return dedupeLocations(contentRegexHits(file, content, regexes).map((hit) => hit.location));
+}
+
+/** A line that a regex matched, with the rules that own the regexes that matched it (DATAP-1009). */
+export interface ContentRegexHit extends RuleProvenance {
+  location: SourceLocation;
+}
+
+export function contentRegexHits(
+  file: FileInfo,
+  content: string,
+  regexes: readonly RegExp[],
+): ContentRegexHit[] {
+  const hits: ContentRegexHit[] = [];
   for (const regex of regexes) {
     for (const { line, match } of findLineMatches(content, regex)) {
-      locations.push(createLocationFromLine(file, line, match[0]));
+      hits.push({ location: createLocationFromLine(file, line, match[0]), ...regexRuleField(regex) });
     }
   }
-  return dedupeLocations(locations);
+  return hits;
+}
+
+/** The rules of the hits on the same lines as `location`, or `{}` when no regex hit it. */
+export function ruleFieldAtLocation(hits: readonly ContentRegexHit[], location: SourceLocation): RuleProvenance {
+  return ruleIdField(
+    ...hits
+      .filter((hit) => hit.location.startLine === location.startLine && hit.location.endLine === location.endLine)
+      .map((hit) => hit.producedByRules),
+  );
 }
 
 export function locationsForSubstrings(
@@ -76,10 +101,7 @@ export function locationsForSubstrings(
 ): SourceLocation[] {
   const usable = needles.filter((needle) => needle.length > 0);
   if (usable.length === 0) return [];
-  const pattern = usable
-    .map((needle) => needle.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"))
-    .join("|");
-  return locationsForContentRegexes(file, content, [new RegExp(pattern)]);
+  return locationsForContentRegexes(file, content, [literalsRegex(usable)]);
 }
 
 /**
@@ -117,7 +139,18 @@ export function findLineMatches(
   content: string,
   regex: RegExp,
 ): { line: number; match: RegExpMatchArray }[] {
-  const results: { line: number; match: RegExpMatchArray }[] = [];
+  return findLinesWhere(content, (lineText) => lineText.match(regex) ?? undefined).map(({ line, value }) => ({
+    line,
+    match: value,
+  }));
+}
+
+/** The first read of each line that is not a comment line; `read` returns undefined for no match. */
+export function findLinesWhere<T>(
+  content: string,
+  read: (lineText: string) => T | undefined,
+): { line: number; value: T }[] {
+  const results: { line: number; value: T }[] = [];
   const lines = content.split(/\r?\n/);
 
   for (let i = 0; i < lines.length; i += 1) {
@@ -130,11 +163,11 @@ export function findLineMatches(
     ) {
       continue;
     }
-    const match = lineText.match(regex);
-    if (match) {
+    const value = read(lineText);
+    if (value !== undefined) {
       results.push({
         line: i + 1,
-        match,
+        value,
       });
     }
   }
@@ -157,33 +190,31 @@ export function findFirstLineMatch(
   return undefined;
 }
 
-export function buildThirdPartyUrlHostPatterns(
-  config: UnifiedPatternConfig,
-): {
-  pattern: string;
+/** The host rule of one third-party service: a URL that matches any of its regexes names the service. */
+export interface ThirdPartyUrlHostRule {
   serviceName: string;
-}[] {
-  const urlHostPatterns: { pattern: string; serviceName: string }[] = [];
-  for (const svc of config.thirdParty.services) {
-    for (const pattern of svc.urlHostPatterns) {
-      urlHostPatterns.push({ pattern, serviceName: svc.serviceName });
-    }
-  }
-  return urlHostPatterns;
+  regexes: readonly RegExp[];
+  ruleId?: string;
 }
 
-export function inferServiceNameFromUrl(
-  url: string | undefined,
-  urlHostPatterns: { pattern: string; serviceName: string }[],
-): string | undefined {
-  if (!url || urlHostPatterns.length === 0) return undefined;
-  const lower = url.toLowerCase();
+export function buildThirdPartyUrlHostPatterns(
+  config: UnifiedPatternConfig,
+): ThirdPartyUrlHostRule[] {
+  return config.thirdParty.services
+    .filter((svc) => svc.urlHostRegexes.length > 0)
+    .map((svc) => ({ serviceName: svc.serviceName, regexes: svc.urlHostRegexes, ruleId: svc.urlHostRuleId }));
+}
 
-  for (const { pattern, serviceName } of urlHostPatterns) {
-    if (lower.includes(pattern.toLowerCase())) {
-      return serviceName;
+/** The first service, in catalog order, whose host rule matches the URL, with the rule. */
+export function inferServiceFromUrl(
+  url: string | undefined,
+  urlHostPatterns: readonly ThirdPartyUrlHostRule[],
+): { serviceName: string; ruleId?: string } | undefined {
+  if (!url || urlHostPatterns.length === 0) return undefined;
+  for (const { regexes, serviceName, ruleId } of urlHostPatterns) {
+    if (regexes.some((regex) => regex.test(url))) {
+      return { serviceName, ruleId };
     }
   }
   return undefined;
 }
-

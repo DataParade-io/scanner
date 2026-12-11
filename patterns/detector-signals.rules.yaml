@@ -1,0 +1,504 @@
+schema: rules/v1
+pack: detector-signals
+kind: span_signal
+version: 1
+description: >-
+  Small questions that the language detectors in src/patterns/ ask about a name, a line or a file:
+  is this package only instrumentation, which environment variable names a site URL, which Python
+  call reads the environment or joins a URL, which Django, DRF, FastAPI and Flask line declares a
+  route, which text shows a library that sends requests. A rule names a signal; the caller asks
+  whether a text carries it and reads the value of the capture group when the rule has one.
+rules:
+  - id: detector-signals/instrumentation-package
+    languages: [any]
+    match:
+      any: ['(^|[./@-])instrumentation([./-]|$)']
+      flags: i
+    outcome: { signal: instrumentation_package }
+    reason: A package whose name has an instrumentation segment traces calls of a vendor SDK. It does not call the vendor.
+    fixtures:
+      positive:
+        - { code: 'openinference.instrumentation.openai', outcome: { signal: instrumentation_package } }
+        - { code: "\x40opentelemetry/instrumentation-aws-sdk", outcome: { signal: instrumentation_package } }
+      negative:
+        - { code: 'openai' }
+        - { code: "\x40aws-sdk/client-cognito-identity-provider" }
+        - { code: 'opentelemetry.instrumentations' }
+
+  - id: detector-signals/site-url-setting
+    languages: [any]
+    match:
+      any: ['\b(?:NEXT_PUBLIC_|VITE_|REACT_APP_|PUBLIC_)?(?:SITE|APP|WEBSITE|PUBLIC|CANONICAL|FRONTEND)_URL\b["'']?\s*[:=]\s*["''`]?(https:\/\/[^"''`\s/]+)']
+    outcome: { signal: site_url_setting, value: '$1' }
+    reason: SITE_URL, APP_URL, WEBSITE_URL, PUBLIC_URL, CANONICAL_URL and FRONTEND_URL (with a framework prefix) set to an https URL name the site the repository serves. The value is the scheme and host.
+    fixtures:
+      positive:
+        - { code: 'NEXT_PUBLIC_SITE_URL=https://shop.example.com/path', outcome: { signal: site_url_setting, value: 'https://shop.example.com' } }
+        - { code: 'const config = { CANONICAL_URL: "https://www.example.org" }', outcome: { signal: site_url_setting, value: 'https://www.example.org' } }
+      negative:
+        - { code: 'API_URL=https://api.vendor.com' }
+        - { code: 'SITE_URL=http://example.com' }
+        - { code: 'BASE_URL = "https://example.com"' }
+
+  - id: detector-signals/py-env-read-call
+    languages: [python]
+    match:
+      any: ['(^|\.)(environ\.get|getenv)$']
+    outcome: { signal: py_env_read_call }
+    reason: os.environ.get and os.getenv read an environment variable; the second argument is the default.
+    fixtures:
+      positive:
+        - { code: 'os.environ.get', outcome: { signal: py_env_read_call } }
+        - { code: 'getenv', outcome: { signal: py_env_read_call } }
+      negative:
+        - { code: 'config.get' }
+        - { code: 'os.environ.getlist' }
+
+  - id: detector-signals/py-cast-call
+    languages: [python]
+    match:
+      any: ['(^|\.)cast$']
+    outcome: { signal: py_cast_call }
+    reason: typing.cast keeps the value of its second argument.
+    fixtures:
+      positive:
+        - { code: 'typing.cast', outcome: { signal: py_cast_call } }
+        - { code: 'cast', outcome: { signal: py_cast_call } }
+      negative:
+        - { code: 'broadcast' }
+
+  - id: detector-signals/py-urljoin-call
+    languages: [python]
+    match:
+      any: ['(^|\.)urljoin$']
+    outcome: { signal: py_urljoin_call }
+    reason: urllib.parse.urljoin joins a base URL and a relative part.
+    fixtures:
+      positive:
+        - { code: 'urllib.parse.urljoin', outcome: { signal: py_urljoin_call } }
+        - { code: 'urljoin', outcome: { signal: py_urljoin_call } }
+      negative:
+        - { code: 'joinurl' }
+
+  - id: detector-signals/py-property-decorator
+    languages: [python]
+    match:
+      any: ['(^|\.)(property|cached_property)$']
+    outcome: { signal: py_property_decorator }
+    reason: "@property and @functools.cached_property make a method read like an attribute."
+    fixtures:
+      positive:
+        - { code: 'property', outcome: { signal: py_property_decorator } }
+        - { code: 'functools.cached_property', outcome: { signal: py_property_decorator } }
+      negative:
+        - { code: 'name.setter' }
+
+  - id: detector-signals/py-adk-litellm-class
+    languages: [python]
+    match:
+      any: ['(^|\.)lite_llm\.LiteLlm$']
+    outcome: { signal: py_adk_litellm_class }
+    reason: Google ADK wraps LiteLLM in google.adk.models.lite_llm.LiteLlm, also when the module is imported by name.
+    fixtures:
+      positive:
+        - { code: 'lite_llm.LiteLlm', outcome: { signal: py_adk_litellm_class } }
+        - { code: 'google.adk.models.lite_llm.LiteLlm', outcome: { signal: py_adk_litellm_class } }
+      negative:
+        - { code: 'LiteLlm' }
+
+  - id: detector-signals/py-outbound-mention
+    languages: [python]
+    match:
+      any: ['\b(httpx|requests|aiohttp|openai|mcp|phoenix|google\.adk|litellm|googleapiclient)\b|[''"](GET|POST|PUT|PATCH|DELETE)[''"]']
+    outcome: { signal: py_outbound_mention }
+    reason: A file that names an HTTP client, an LLM SDK or a quoted HTTP method can send a request. A file without any of these is skipped.
+    fixtures:
+      positive:
+        - { code: 'import httpx', outcome: { signal: py_outbound_mention } }
+        - { code: 'method = "POST"', outcome: { signal: py_outbound_mention } }
+        - { code: 'from google.adk.agents import Agent', outcome: { signal: py_outbound_mention } }
+      negative:
+        - { code: 'import json' }
+        - { code: 'POSTS = []' }
+
+  - id: detector-signals/py-django-as-view
+    languages: [python]
+    match:
+      any: ['\.as_view\s*\(']
+    outcome: { signal: py_django_as_view }
+    reason: A Django route that calls as_view() serves a class based view.
+    fixtures:
+      positive:
+        - { code: 'path("users/", UserList.as_view())', outcome: { signal: py_django_as_view } }
+      negative:
+        - { code: 'view = UserList.as_view' }
+        - { code: 'path("users/", user_list)' }
+
+  - id: detector-signals/py-drf-router-call
+    languages: [python]
+    match:
+      any: ['router\.']
+    outcome: { signal: py_drf_router_call }
+    reason: A route line that uses a DRF router (router.urls) serves viewsets.
+    fixtures:
+      positive:
+        - { code: 'path("api/", include(router.urls))', outcome: { signal: py_drf_router_call } }
+      negative:
+        - { code: 'path("api/", include(urls))' }
+
+  - id: detector-signals/py-drf-router-register-path
+    languages: [python]
+    match:
+      any: ['router\.register\(\s*["''`]([^"''`]+)["''`]\s*,\s*[A-Za-z_][A-Za-z0-9_]*']
+    outcome: { signal: py_drf_router_register_path, value: '$1' }
+    reason: router.register("users", UserViewSet) registers a viewset under a URL prefix. The value is the prefix.
+    fixtures:
+      positive:
+        - { code: 'router.register("users", UserViewSet, basename="user")', outcome: { signal: py_drf_router_register_path, value: users } }
+      negative:
+        - { code: 'router.register(prefix, UserViewSet)' }
+
+  - id: detector-signals/py-drf-router-register-viewset
+    languages: [python]
+    match:
+      any: ['router\.register\(\s*["''`]([^"''`]+)["''`]\s*,\s*([A-Za-z_][A-Za-z0-9_]*)']
+    outcome: { signal: py_drf_router_register_viewset, value: '$2' }
+    reason: router.register("users", UserViewSet) registers a viewset under a URL prefix. The value is the viewset name.
+    fixtures:
+      positive:
+        - { code: 'router.register("users", UserViewSet, basename="user")', outcome: { signal: py_drf_router_register_viewset, value: UserViewSet } }
+      negative:
+        - { code: 'router.urls' }
+
+  - id: detector-signals/py-fastapi-decorator-method
+    languages: [python]
+    match:
+      any: ['^app\.([a-zA-Z_]+)']
+    outcome: { signal: py_fastapi_decorator_method, value: '$1' }
+    reason: A FastAPI decorator app.get, app.post and so on names the HTTP method. The value is the method name as written.
+    fixtures:
+      positive:
+        - { code: 'app.post', outcome: { signal: py_fastapi_decorator_method, value: post } }
+      negative:
+        - { code: 'router.post' }
+
+  - id: detector-signals/py-fastapi-decorator-path
+    languages: [python]
+    match:
+      any: ['@app\.[a-zA-Z_]+\(\s*["''`]([^"''`]+)["''`]']
+    outcome: { signal: py_fastapi_decorator_path, value: '$1' }
+    reason: "@app.get(\"/users\") declares a FastAPI route. The value is the path."
+    fixtures:
+      positive:
+        - { code: "\x40app.get(\"/users/{id}\")", outcome: { signal: py_fastapi_decorator_path, value: '/users/{id}' } }
+      negative:
+        - { code: "\x40router.get(\"/users\")" }
+        - { code: "\x40app.get(path)" }
+
+  - id: detector-signals/py-flask-route-path
+    languages: [python]
+    match:
+      any: ['@(?:app|bp|blueprint)\.route\(\s*["''`]([^"''`]+)["''`]']
+    outcome: { signal: py_flask_route_path, value: '$1' }
+    reason: "@app.route, @bp.route and @blueprint.route declare a Flask route. The value is the path."
+    fixtures:
+      positive:
+        - { code: "\x40bp.route(\"/health\", methods=[\"GET\"])", outcome: { signal: py_flask_route_path, value: /health } }
+      negative:
+        - { code: "\x40app.get(\"/health\")" }
+        - { code: "\x40app.route(path)" }
+
+  - id: detector-signals/py-outgoing-authorization-header
+    languages: [python]
+    match:
+      any: ['["'']Authorization["'']\s*:']
+    outcome: { signal: py_outgoing_authorization_header }
+    reason: A dict entry with the key Authorization builds a header to send. A request that reads the header uses a lookup, not a dict entry.
+    fixtures:
+      positive:
+        - { code: 'return {"Authorization": f"Bearer {token}"}', outcome: { signal: py_outgoing_authorization_header } }
+      negative:
+        - { code: 'token = request.headers["Authorization"]' }
+
+  - id: detector-signals/ts-fetch-call
+    languages: [typescript, javascript]
+    match:
+      any: ['\bfetch\s*\(']
+    outcome: { signal: ts_fetch_call }
+    reason: A call to the fetch API.
+    fixtures:
+      positive:
+        - { code: 'const res = await fetch(url)', outcome: { signal: ts_fetch_call } }
+      negative:
+        - { code: 'prefetch(url)' }
+        - { code: 'const fetcher = makeFetcher()' }
+
+  - id: detector-signals/ts-servicestack-client-call
+    languages: [typescript, javascript]
+    match:
+      any: ['client\.api\(\s*new\s+([A-Za-z_][\w]*)\s*\(']
+    outcome: { signal: ts_servicestack_client_call, value: '$1' }
+    reason: The ServiceStack JsonServiceClient sends a typed request with client.api(new Request()). The value is the request type.
+    fixtures:
+      positive:
+        - { code: 'const api = await client.api(new Hello({ name: "x" }))', outcome: { signal: ts_servicestack_client_call, value: Hello } }
+      negative:
+        - { code: 'const api = await client.api(request)' }
+
+  - id: detector-signals/module-index-source-path
+    languages: [any]
+    match:
+      any: ['\.(py|[cm]?[jt]sx?)$']
+    outcome: { signal: module_index_source_path }
+    reason: Python, TypeScript and JavaScript source files are the ones that a cross-file module index resolves imports into.
+    fixtures:
+      positive:
+        - { code: 'app/service.py', outcome: { signal: module_index_source_path } }
+        - { code: 'src/client.mts', outcome: { signal: module_index_source_path } }
+      negative:
+        - { code: 'README.md' }
+        - { code: 'src/client.json' }
+
+  - id: detector-signals/ef-provider-sqlite
+    languages: [any]
+    match:
+      words: ["UseSqlite"]
+    outcome: { signal: ef_provider_call, value: "sqlite" }
+    reason: "The Entity Framework Core provider call UseSqlite configures a sqlite database."
+    fixtures:
+      positive:
+        - code: "UseSqlite"
+          outcome: { signal: ef_provider_call, value: "sqlite" }
+      negative:
+        - code: "UseSqlitex"
+        - code: "zzz-not-listed"
+
+  - id: detector-signals/ef-provider-postgres
+    languages: [any]
+    match:
+      words: ["UseNpgsql"]
+    outcome: { signal: ef_provider_call, value: "postgres" }
+    reason: "The Entity Framework Core provider call UseNpgsql configures a postgres database."
+    fixtures:
+      positive:
+        - code: "UseNpgsql"
+          outcome: { signal: ef_provider_call, value: "postgres" }
+      negative:
+        - code: "UseNpgsqlx"
+        - code: "zzz-not-listed"
+
+  - id: detector-signals/ef-provider-mssql
+    languages: [any]
+    match:
+      words: ["UseSqlServer"]
+    outcome: { signal: ef_provider_call, value: "mssql" }
+    reason: "The Entity Framework Core provider call UseSqlServer configures a mssql database."
+    fixtures:
+      positive:
+        - code: "UseSqlServer"
+          outcome: { signal: ef_provider_call, value: "mssql" }
+      negative:
+        - code: "UseSqlServerx"
+        - code: "zzz-not-listed"
+
+  - id: detector-signals/ef-provider-mysql
+    languages: [any]
+    match:
+      words: ["UseMySql", "UseMySQL"]
+    outcome: { signal: ef_provider_call, value: "mysql" }
+    reason: "The Entity Framework Core provider call UseMySql configures a mysql database."
+    fixtures:
+      positive:
+        - code: "UseMySql"
+          outcome: { signal: ef_provider_call, value: "mysql" }
+      negative:
+        - code: "UseMySqlx"
+        - code: "zzz-not-listed"
+
+  - id: detector-signals/ef-provider-cosmosdb
+    languages: [any]
+    match:
+      words: ["UseCosmos"]
+    outcome: { signal: ef_provider_call, value: "cosmosdb" }
+    reason: "The Entity Framework Core provider call UseCosmos configures a cosmosdb database."
+    fixtures:
+      positive:
+        - code: "UseCosmos"
+          outcome: { signal: ef_provider_call, value: "cosmosdb" }
+      negative:
+        - code: "UseCosmosx"
+        - code: "zzz-not-listed"
+
+  - id: detector-signals/servicestack-get-interface
+    languages: [any]
+    match:
+      words: ["IGet"]
+    outcome: { signal: servicestack_verb_interface, value: "GET" }
+    reason: "A ServiceStack request DTO that implements IGet answers the GET verb."
+    fixtures:
+      positive:
+        - code: "IGet"
+          outcome: { signal: servicestack_verb_interface, value: "GET" }
+      negative:
+        - code: "IGetx"
+        - code: "zzz-not-listed"
+
+  - id: detector-signals/servicestack-post-interface
+    languages: [any]
+    match:
+      words: ["IPost"]
+    outcome: { signal: servicestack_verb_interface, value: "POST" }
+    reason: "A ServiceStack request DTO that implements IPost answers the POST verb."
+    fixtures:
+      positive:
+        - code: "IPost"
+          outcome: { signal: servicestack_verb_interface, value: "POST" }
+      negative:
+        - code: "IPostx"
+        - code: "zzz-not-listed"
+
+  - id: detector-signals/servicestack-put-interface
+    languages: [any]
+    match:
+      words: ["IPut"]
+    outcome: { signal: servicestack_verb_interface, value: "PUT" }
+    reason: "A ServiceStack request DTO that implements IPut answers the PUT verb."
+    fixtures:
+      positive:
+        - code: "IPut"
+          outcome: { signal: servicestack_verb_interface, value: "PUT" }
+      negative:
+        - code: "IPutx"
+        - code: "zzz-not-listed"
+
+  - id: detector-signals/servicestack-delete-interface
+    languages: [any]
+    match:
+      words: ["IDelete"]
+    outcome: { signal: servicestack_verb_interface, value: "DELETE" }
+    reason: "A ServiceStack request DTO that implements IDelete answers the DELETE verb."
+    fixtures:
+      positive:
+        - code: "IDelete"
+          outcome: { signal: servicestack_verb_interface, value: "DELETE" }
+      negative:
+        - code: "IDeletex"
+        - code: "zzz-not-listed"
+
+  - id: detector-signals/servicestack-patch-interface
+    languages: [any]
+    match:
+      words: ["IPatch"]
+    outcome: { signal: servicestack_verb_interface, value: "PATCH" }
+    reason: "A ServiceStack request DTO that implements IPatch answers the PATCH verb."
+    fixtures:
+      positive:
+        - code: "IPatch"
+          outcome: { signal: servicestack_verb_interface, value: "PATCH" }
+      negative:
+        - code: "IPatchx"
+        - code: "zzz-not-listed"
+
+  - id: detector-signals/servicestack-head-interface
+    languages: [any]
+    match:
+      words: ["IHead"]
+    outcome: { signal: servicestack_verb_interface, value: "HEAD" }
+    reason: "A ServiceStack request DTO that implements IHead answers the HEAD verb."
+    fixtures:
+      positive:
+        - code: "IHead"
+          outcome: { signal: servicestack_verb_interface, value: "HEAD" }
+      negative:
+        - code: "IHeadx"
+        - code: "zzz-not-listed"
+
+  - id: detector-signals/servicestack-options-interface
+    languages: [any]
+    match:
+      words: ["IOptions"]
+    outcome: { signal: servicestack_verb_interface, value: "OPTIONS" }
+    reason: "A ServiceStack request DTO that implements IOptions answers the OPTIONS verb."
+    fixtures:
+      positive:
+        - code: "IOptions"
+          outcome: { signal: servicestack_verb_interface, value: "OPTIONS" }
+      negative:
+        - code: "IOptionsx"
+        - code: "zzz-not-listed"
+
+  - id: detector-signals/org-name-suffix
+    languages: [any]
+    match:
+      words: ["labs", "inc", "app", "ai", "hq", "io"]
+    outcome: { signal: org_name_suffix }
+    reason: "A word that companies add to a name (Acme Labs, Acme AI); the name without it is the comparable organization name."
+    fixtures:
+      positive:
+        - code: "labs"
+          outcome: { signal: org_name_suffix }
+      negative:
+        - code: "labsx"
+        - code: "zzz-not-listed"
+
+  - id: detector-signals/python-string-method
+    languages: [any]
+    match:
+      words: ["rstrip", "strip", "lstrip", "lower", "format", "removesuffix", "removeprefix", "encode"]
+    outcome: { signal: python_string_method }
+    reason: "A string method that returns a string, so a call of it on a URL keeps the URL."
+    fixtures:
+      positive:
+        - code: "rstrip"
+          outcome: { signal: python_string_method }
+      negative:
+        - code: "rstripx"
+        - code: "zzz-not-listed"
+
+  - id: detector-signals/litellm-call
+    languages: [any]
+    match:
+      words: ["completion", "acompletion", "text_completion", "atext_completion", "embedding", "aembedding", "responses", "aresponses"]
+    outcome: { signal: litellm_call }
+    reason: "A LiteLLM function that sends a request to a model provider."
+    fixtures:
+      positive:
+        - code: "completion"
+          outcome: { signal: litellm_call }
+      negative:
+        - code: "completionx"
+        - code: "zzz-not-listed"
+
+  - id: detector-signals/route-handler-path-marker
+    languages: [any]
+    match:
+      any: ['/app/api/', '/routers/', '/routes/', '/controller', '/controllers/', '/views/', '/endpoints/']
+      scope: span
+    outcome: { signal: route_handler_path_marker }
+    reason: A directory that frameworks use for route handlers (Next.js app/api, routers, controllers, views) holds handler code.
+    fixtures:
+      positive:
+        - code: 'src/app/api/users/route.ts'
+          outcome: { signal: route_handler_path_marker }
+        - code: 'src/controllers/user.ts'
+          outcome: { signal: route_handler_path_marker }
+      negative:
+        - code: 'src/models/user.ts'
+        - code: 'src/app/pages/home.ts'
+
+  - id: detector-signals/route-handler-file-suffix
+    languages: [any]
+    match:
+      any: ['/route\.(?:ts|js|py)$', '/server\.(?:ts|js|py)$', '/(?:router|routes|views|main|app)\.py$']
+      scope: span
+    outcome: { signal: route_handler_file_suffix }
+    reason: A file that frameworks conventionally use for route handlers (route.ts, server.js, router.py, views.py, main.py).
+    fixtures:
+      positive:
+        - code: 'src/app/users/route.ts'
+          outcome: { signal: route_handler_file_suffix }
+        - code: 'api/views.py'
+          outcome: { signal: route_handler_file_suffix }
+      negative:
+        - code: 'src/app/users/route.tsx'
+        - code: 'api/models.py'

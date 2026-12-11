@@ -1,0 +1,186 @@
+version: stride-labels/1
+scope_note: Backend routes, lib and models of Juice Shop v20.5.0 inside the manifest scope, limited to flaws that Juice Shop documents as challenges
+  and that are visible in one handler. server.ts wiring (directory listings, route guards) and the Angular frontend are out of scope, so no label
+  rests on them. Flows and external entities are not labeled.
+example_app: true
+labels:
+- id: juice-shop-login-sqli-T
+  subject_key: asset:api
+  element_kind: process
+  element: Express API (login route handler routes/login.ts, not a separate scanner key)
+  category: T
+  expected_status: open
+  control: SQL built by string concatenation from req.body.email
+  evidence:
+  - file_path: routes/login.ts
+    line: 34
+    note: email is concatenated into the SELECT
+  public_source:
+    title: Login Admin (SQL Injection)
+    url: https://pwning.owasp-juice.shop/companion-guide/latest/appendix/solutions.html#_log_in_with_the_administrators_user_account
+  rationale: The login query concatenates the unvalidated email into SQL; the Login Admin, Login Bender and Login Jim challenges rely on exactly
+    this. The handler is part of the API process, so the label sits on asset:api.
+  review_state: proposed
+  proposed_by: claude-sonnet-5.5
+  proposed_at: '2026-12-07'
+- id: juice-shop-basket-idor-E
+  subject_key: asset:api
+  element_kind: process
+  element: Express API (basket route handler routes/basket.ts)
+  category: E
+  expected_status: open
+  control: Basket looked up by URL id with no ownership check
+  evidence:
+  - file_path: routes/basket.ts
+    line: 19
+    note: findOne by req.params.id only
+  public_source:
+    title: View Basket (Broken Access Control)
+    url: https://pwning.owasp-juice.shop/companion-guide/latest/appendix/solutions.html#_view_another_users_shopping_basket
+  rationale: The handler returns the basket whose id is in the URL and never compares it to the caller's basket; the authenticated user is only
+    read to mark the challenge solved. This is the documented View Basket flaw.
+  review_state: proposed
+  proposed_by: claude-sonnet-5.5
+  proposed_at: '2026-12-07'
+- id: juice-shop-search-union-sqli-I
+  subject_key: asset:api
+  element_kind: process
+  element: Express API (product search route handler routes/search.ts)
+  category: I
+  expected_status: open
+  control: SQL built by string concatenation from req.query.q, exposes the Users table
+  evidence:
+  - file_path: routes/search.ts
+    line: 23
+    note: criteria is concatenated into the SELECT
+  public_source:
+    title: User Credentials (UNION SQL Injection)
+    url: https://pwning.owasp-juice.shop/companion-guide/latest/appendix/solutions.html#_retrieve_a_list_of_all_user_credentials_via_sql_injection
+  rationale: The search term is placed in the SQL text, so a UNION SELECT returns user emails and password hashes. This is the documented User
+    Credentials challenge.
+  review_state: proposed
+  proposed_by: claude-sonnet-5.5
+  proposed_at: '2026-12-07'
+- id: juice-shop-reviews-nosql-dos-D
+  subject_key: asset:api
+  element_kind: process
+  element: Express API (product reviews route handler routes/showProductReviews.ts)
+  category: D
+  expected_status: open
+  control: Request id is placed in a NoSQL $where expression, so a sleep payload blocks the server
+  evidence:
+  - file_path: routes/showProductReviews.ts
+    line: 36
+    note: '''this.product == '' + id'
+  public_source:
+    title: NoSQL DoS
+    url: https://pwning.owasp-juice.shop/companion-guide/latest/appendix/solutions.html#_let_the_server_sleep_for_some_time
+  rationale: The id is concatenated into a $where JavaScript expression that the injection can use to block the server. This is the documented
+    NoSQL DoS challenge (its mitigation link points to the Denial of Service cheat sheet).
+  review_state: proposed
+  proposed_by: claude-sonnet-5.5
+  proposed_at: '2026-12-07'
+- id: juice-shop-default-admin-password-S
+  subject_key: asset:api
+  element_kind: process
+  element: Express API (login route and seeded users)
+  category: S
+  expected_status: open
+  control: Seeded admin account has the guessable password admin123
+  evidence:
+  - file_path: data/static/users.yml
+    line: 3
+    note: admin password
+  - file_path: routes/login.ts
+    line: 59
+    note: code itself tests the admin and admin123 pair
+  public_source:
+    title: Password Strength
+    url: https://pwning.owasp-juice.shop/companion-guide/latest/appendix/solutions.html#_log_in_with_the_administrators_user_credentials_without_previously_changing_them_or_applying_sql_injection
+  rationale: The administrator account is seeded with a trivial password, and routes/login.ts has no throttling or lock-out. This is the documented
+    Password Strength challenge.
+  review_state: proposed
+  proposed_by: claude-sonnet-5.5
+  proposed_at: '2026-12-07'
+- id: juice-shop-reviews-nosql-update-T
+  subject_key: asset:database
+  element_kind: data_store
+  element: Reviews collection (MarsDB), updated in routes/updateProductReviews.ts
+  category: T
+  expected_status: open
+  control: Update filter taken from req.body.id with multi true, so one request rewrites many reviews
+  evidence:
+  - file_path: routes/updateProductReviews.ts
+    line: 18
+    note: filter is req.body.id
+  - file_path: routes/updateProductReviews.ts
+    line: 20
+    note: '{ multi: true }'
+  public_source:
+    title: NoSQL Manipulation
+    url: https://pwning.owasp-juice.shop/companion-guide/latest/appendix/solutions.html#_update_multiple_product_reviews_at_the_same_time
+  rationale: An attacker-controlled filter plus multi true lets one call modify every review. The flaw is in the route handler, but the integrity
+    loss is on the data store, so the label is on asset:database.
+  review_state: proposed
+  proposed_by: claude-sonnet-5.5
+  proposed_at: '2026-12-07'
+- id: juice-shop-orders-nosql-exfil-I
+  subject_key: asset:database
+  element_kind: data_store
+  element: Orders collection (MarsDB), queried in routes/trackOrder.ts
+  category: I
+  expected_status: open
+  control: Order id placed in a NoSQL $where expression, returns other users' orders
+  evidence:
+  - file_path: routes/trackOrder.ts
+    line: 18
+    note: $where built from id
+  public_source:
+    title: NoSQL Exfiltration
+    url: https://pwning.owasp-juice.shop/companion-guide/latest/appendix/solutions.html#_all_your_orders_are_belong_to_us
+  rationale: The id is put into a $where string, so an injected condition returns all orders. This is the documented NoSQL Exfiltration challenge.
+    The disclosed data sits in the store, so the label is on asset:database.
+  review_state: proposed
+  proposed_by: claude-sonnet-5.5
+  proposed_at: '2026-12-07'
+- id: juice-shop-change-password-no-current-S
+  subject_key: asset:auth_service
+  element_kind: process
+  element: Password change handler routes/changePassword.ts (authentication logic, not a separate scanner key)
+  category: S
+  expected_status: open
+  control: Current password is checked only when the current parameter is present
+  evidence:
+  - file_path: routes/changePassword.ts
+    line: 39
+    note: if (currentPassword && ...) skips the check when absent
+  public_source:
+    title: Change Bender's Password
+    url: https://pwning.owasp-juice.shop/companion-guide/latest/appendix/solutions.html#_change_benders_password_into_slurmcl4ssic_without_using_sql_injection_or_forgot_password
+  rationale: Leaving out the current parameter skips the verification, so a stolen session token is enough to take over the account. This is the
+    documented Change Bender's Password challenge.
+  review_state: proposed
+  proposed_by: claude-sonnet-5.5
+  proposed_at: '2026-12-07'
+- id: juice-shop-current-user-hash-leak-I
+  subject_key: asset:auth_service
+  element_kind: process
+  element: Logged-in user endpoint routes/currentUser.ts (authentication logic, not a separate scanner key)
+  category: I
+  expected_status: open
+  control: fields query parameter returns any user attribute, including the password hash
+  evidence:
+  - file_path: routes/currentUser.ts
+    line: 29
+    note: loop over caller-chosen fields
+  - file_path: routes/currentUser.ts
+    line: 31
+    note: copies the field value into the response
+  public_source:
+    title: Password Hash Leak
+    url: https://pwning.owasp-juice.shop/companion-guide/latest/appendix/solutions.html#_obtain_the_password_hash_of_the_currently_logged_in_user_directly_from_a_rest_api_endpoint
+  rationale: With fields=password the endpoint returns the stored hash, because it copies any requested attribute. This is the documented Password
+    Hash Leak challenge.
+  review_state: proposed
+  proposed_by: claude-sonnet-5.5
+  proposed_at: '2026-12-07'

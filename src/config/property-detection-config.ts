@@ -11,6 +11,7 @@ import { z } from "zod";
 
 import { PATTERN_IDS, type PatternId } from "../core/types/detection";
 import { DETECTABLE_PROPERTY_KEYS } from "../classifier/enhance-defaults";
+import { getRuleEngine } from "../rules";
 
 export interface EnhanceConfig {
   mainAppSubtypes: Set<string>;
@@ -30,7 +31,6 @@ export interface PropertyDetectionConfig {
 }
 
 interface RawConfig {
-  regexes?: Record<string, string>;
   cloud_provider_env?: Array<{ regex: string; value: string }>;
   known_database_names?: string[];
   external_api_known_documentation_urls?: Record<string, string>;
@@ -53,18 +53,16 @@ function getConfigPath(): string {
   return path.join(cliRoot, "patterns", "property.patterns.yaml");
 }
 
-function compileRegexes(raw: Record<string, string> | undefined): Record<string, RegExp> {
+/** The named tests of the property-signals rule pack, by signal name. */
+function signalRegexes(): Record<string, RegExp> {
   const regexes: Record<string, RegExp> = {};
-  if (!raw || typeof raw !== "object") return regexes;
-  for (const [name, pattern] of Object.entries(raw)) {
-    if (typeof pattern === "string") {
-      try {
-        regexes[name] = new RegExp(pattern, "i");
-      } catch (err) {
-        const msg = err instanceof Error ? err.message : String(err);
-        throw new Error(`property-detection.regexes['${name}'] invalid regex: ${msg}`);
-      }
+  for (const rule of getRuleEngine().pack("property-signals", "property_signal").rules) {
+    const { signal } = rule.outcome;
+    if (rule.regexes.length !== 1) {
+      throw new Error(`property-signals rule ${rule.id} needs exactly one regex (it has ${rule.regexes.length})`);
     }
+    if (signal in regexes) throw new Error(`property-signals: two rules name the signal '${signal}'`);
+    regexes[signal] = rule.regexes[0]!;
   }
   return regexes;
 }
@@ -96,7 +94,7 @@ export function loadPropertyDetectionConfig(): PropertyDetectionConfig {
     );
   }
 
-  const regexes = compileRegexes(parsed.regexes);
+  const regexes = signalRegexes();
 
   const cloudProviderEnv: Array<{ regex: RegExp; value: string }> = [];
   if (Array.isArray(parsed.cloud_provider_env)) {
@@ -295,7 +293,7 @@ export function loadPropertyDetectionConfig(): PropertyDetectionConfig {
       }
       if (!(regexName in regexes)) {
         throw new Error(
-          `Invalid inference_rules['${ctx.patternId}'][${ctx.ruleIdx}].when.regex.regex '${regexName}' (missing from property.patterns.yaml.regexes).`,
+          `Invalid inference_rules['${ctx.patternId}'][${ctx.ruleIdx}].when.regex.regex '${regexName}' (no rule of the property-signals pack has that signal).`,
         );
       }
       return;

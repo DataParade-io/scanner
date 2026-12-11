@@ -30,6 +30,7 @@ import {
   type PacketCanonicalRecordWithDiagnostics,
 } from "./layer-report-accounting";
 import { isDataFlowsLayerScoreable } from "./baseline/evaluate-readiness";
+import type { Dfd3KindScore } from "../../src/eval/canonical/dfd3-kind-metrics";
 import {
   SCORED_OCCURRENCE_ATTRIBUTES,
   type AttributeMetricScore,
@@ -402,6 +403,7 @@ function aggregateLayerScores(
     denominators,
     metricComputability,
     ...aggregateOccurrenceExtras(reports),
+    ...aggregateDfd3Kind(reports),
   };
 }
 
@@ -419,6 +421,41 @@ export function mergeAttributeScores(scores: AttributeMetricScore[]): AttributeM
     ? "scanner_capability_not_declared"
     : "not_asserted_by_gold";
   return { state, value: null, numerator, denominator };
+}
+
+function aggregateDfd3Kind(reports: EvalScoreReport[]): Pick<EvalScores, "dfd3Kind"> {
+  const withKind = reports.filter((report) => report.scores.dfd3Kind !== undefined);
+  if (withKind.length === 0) return {};
+  const scores = withKind.map((report) => report.scores.dfd3Kind!);
+  const merged: Dfd3KindScore = mergeAttributeScores(scores);
+  const confusion: Record<string, Record<string, number>> = {};
+  for (const score of scores) {
+    for (const [gold, row] of Object.entries(score.confusion ?? {})) {
+      for (const [finding, count] of Object.entries(row)) {
+        const target = (confusion[gold] ??= {});
+        target[finding] = (target[finding] ?? 0) + count;
+      }
+    }
+  }
+  const unpaired = scores.reduce((sum, score) => sum + (score.unpaired ?? 0), 0);
+  return {
+    dfd3Kind: {
+      ...merged,
+      ...(Object.keys(confusion).length > 0 ? { confusion } : {}),
+      ...(unpaired > 0 ? { unpaired } : {}),
+    },
+  };
+}
+
+function formatDfd3Kind(score: Dfd3KindScore): string {
+  const confusion = Object.entries(score.confusion ?? {})
+    .map(([gold, row]) => `${gold} -> ${Object.entries(row).map(([finding, count]) => `${finding} ${count}`).join(", ")}`)
+    .join("; ");
+  return [
+    formatAttributeScore(score),
+    ...(confusion ? [`confusion (gold -> scanner): ${confusion}`] : []),
+    ...(score.unpaired ? [`unpaired gold: ${score.unpaired}`] : []),
+  ].join("; ");
 }
 
 function aggregateOccurrenceExtras(reports: EvalScoreReport[]): Pick<EvalScores, "occurrenceAttributes" | "grouping"> {
@@ -633,6 +670,9 @@ export function formatScorecardVectorMarkdown(vector: ScorecardVector): string {
       for (const attribute of SCORED_OCCURRENCE_ATTRIBUTES) {
         lines.push(`- Attribute ${attribute}: ${formatAttributeScore(entry.scores.occurrenceAttributes[attribute])}`);
       }
+    }
+    if (entry.scores.dfd3Kind) {
+      lines.push(`- Property dfd3_kind: ${formatDfd3Kind(entry.scores.dfd3Kind)}`);
     }
     if (entry.scores.grouping) {
       lines.push(`- Grouping pairwise precision: ${formatAttributeScore(entry.scores.grouping.precision)}`);

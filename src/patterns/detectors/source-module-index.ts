@@ -1,4 +1,5 @@
 import { normalizeOrganizationName } from "./git-remote-owner";
+import { detectorSignals } from "./detector-signals";
 import { collectRepoDeclaredDomains } from "./repo-declared-domains";
 import type { FileInfo } from "../../core/types/file";
 
@@ -26,7 +27,7 @@ export function runWithPythonModuleIndex<T>(files: readonly FileInfo[], fn: () =
   const prev = activeIndex;
   const index = new Map<string, string>();
   for (const file of files) {
-    if (file.language === "python" || file.language === "typescript" || file.language === "javascript" || /\.(py|[cm]?[jt]sx?)$/.test(file.path)) {
+    if (file.language === "python" || file.language === "typescript" || file.language === "javascript" || detectorSignals().has(file.path, "module_index_source_path")) {
       index.set(normalize(file.path), file.content);
     }
   }

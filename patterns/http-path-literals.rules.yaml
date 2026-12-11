@@ -1,0 +1,124 @@
+# HTTP paths that source code declares or calls (DATAP-1004 step 4).
+#
+# The data-flow pass joins a client call to a route that another service section declares. These
+# rules find the declarations (NestJS decorators, Express-style routes) and the calls (the Fetch
+# API with a literal path). The caller reads every match of a rule (pack.matchAll); `method` and
+# `path` are captures. Building the route from the pieces stays in TypeScript.
+schema: rules/v1
+pack: http-path-literals
+kind: http_path_literal
+version: 1
+description: >-
+  Route declarations (NestJS global prefix, @Controller and method decorators, Express-style
+  app.get calls) and Fetch API calls with a literal path or a template literal.
+rules:
+  - id: http-path-literals/nest-global-prefix
+    languages: [typescript, javascript]
+    match:
+      any: ['\bsetGlobalPrefix\(\s*[''"`]([^''"`]*)[''"`]']
+      scope: span
+    outcome: { role: nest_global_prefix, path: '$1' }
+    reason: app.setGlobalPrefix('api') puts a NestJS application's routes under that prefix.
+    fixtures:
+      positive:
+        - code: "app.setGlobalPrefix('api/v1');"
+          outcome: { role: nest_global_prefix, path: api/v1 }
+      negative:
+        - code: "app.setGlobalPrefixes(config);"
+        - code: "app.use(prefix('api'));"
+
+  - id: http-path-literals/nest-controller
+    languages: [typescript, javascript]
+    match:
+      any:
+        - '@Controller\(\s*(?:[''"`]([^''"`]*)[''"`]|\{[^}]*?\bpath\s*:\s*[''"`]([^''"`]*)[''"`][^}]*\}|\{[^}]*\})?\s*\)'
+      scope: span
+    outcome: { role: nest_controller, path: '$1$2' }
+    reason: A NestJS @Controller decorator names the path that its methods are routed under (a string, or the path option).
+    fixtures:
+      positive:
+        - code: "@Controller('users')\nexport class UsersController {}"
+          outcome: { role: nest_controller, path: users }
+        - code: "@Controller({ path: 'scans', version: '1' })"
+          outcome: { role: nest_controller, path: scans }
+        - code: "@Controller()\nexport class AppController {}"
+          outcome: { role: nest_controller, path: '' }
+      negative:
+        - code: "@Injectable()\nexport class UsersService {}"
+
+  - id: http-path-literals/nest-method
+    languages: [typescript, javascript]
+    match:
+      any: ['@(Get|Post|Put|Patch|Delete|All|Head|Options)\(\s*(?:[''"`]([^''"`]*)[''"`])?\s*\)']
+      scope: span
+    outcome: { role: nest_method, method: '$1', path: '$2' }
+    reason: A NestJS method decorator (@Get, @Post, ...) declares an HTTP route; its argument is the path under the controller.
+    fixtures:
+      positive:
+        - code: "@Post('upload')\nasync upload() {}"
+          outcome: { role: nest_method, method: Post, path: upload }
+        - code: "@Get()\nfindAll() {}"
+          outcome: { role: nest_method, method: Get, path: '' }
+      negative:
+        - code: "@Body() dto: UploadDto"
+        - code: "@Post(UPLOAD_PATH)"
+
+  - id: http-path-literals/express-style-route
+    languages: [typescript, javascript]
+    match:
+      any: ['\b(?:app|router|server|api)\.(get|post|put|patch|delete|all)\(\s*[''"`](\/[^''"`]*)[''"`]']
+      scope: span
+    outcome: { role: express_route, method: '$1', path: '$2' }
+    reason: app.get('/path', handler) and router.post('/path', handler) declare an Express-style route.
+    fixtures:
+      positive:
+        - code: "router.post('/api/scans/cli/upload', handler);"
+          outcome: { role: express_route, method: post, path: /api/scans/cli/upload }
+        - code: "app.get(`/health`, ping);"
+          outcome: { role: express_route, method: get, path: /health }
+      negative:
+        - code: "cache.get('/health')"
+        - code: "app.get('setting')"
+
+  - id: http-path-literals/fetch-string-path
+    languages: [any]
+    match:
+      any: ['fetch\(\s*([''"`])(\/[^''"`]+)\1']
+      scope: span
+    outcome: { role: fetch_string_path, path: '$2' }
+    reason: fetch('/path') calls a path on the host that served the page.
+    fixtures:
+      positive:
+        - code: "const res = await fetch('/api/items');"
+          outcome: { role: fetch_string_path, path: /api/items }
+      negative:
+        - code: "const res = await fetch('https://example.org/api/items');"
+        - code: "const res = await get('/api/items');"
+
+  - id: http-path-literals/fetch-template-path
+    languages: [any]
+    match:
+      any: ['fetch\(\s*`(\/[^`]+)`']
+      scope: span
+    outcome: { role: fetch_template_path, path: '$1' }
+    reason: fetch(`/path/${id}`) calls a path with a template literal on the host that served the page.
+    fixtures:
+      positive:
+        - code: "await fetch(`/api/items/${id}`);"
+          outcome: { role: fetch_template_path, path: '/api/items/${id}' }
+      negative:
+        - code: "await fetch(`${API_BASE}/items`);"
+
+  - id: http-path-literals/fetch-template-with-base
+    languages: [any]
+    match:
+      any: ['fetch\(\s*`([^`]+)`']
+      scope: span
+    outcome: { role: fetch_template_with_base, path: '$1' }
+    reason: fetch(`${API_BASE}/auth/login`) calls a path that follows a base URL expression in a template literal.
+    fixtures:
+      positive:
+        - code: "await fetch(`${API_BASE_URL}/auth/login`, { method: 'POST' });"
+          outcome: { role: fetch_template_with_base, path: '${API_BASE_URL}/auth/login' }
+      negative:
+        - code: "await fetch(url);"

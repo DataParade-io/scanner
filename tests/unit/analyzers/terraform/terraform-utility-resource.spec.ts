@@ -34,3 +34,19 @@ describe("terraform-utility-resource", () => {
     ).toBe(false);
   });
 });
+
+describe("terraform-utility-resource prefixes (patterns/terraform.patterns.yaml)", () => {
+  it("needs the underscore after the provider name", () => {
+    expect(isTerraformUtilityResourceType("randomized_thing")).toBe(false);
+    expect(isTerraformUtilityResourceType("timeout_policy")).toBe(false);
+    expect(isTerraformUtilityResourceType("tls_private_key")).toBe(true);
+    expect(isTerraformUtilityResourceType("null_resource")).toBe(true);
+    expect(isTerraformUtilityResourceType("terraform_data")).toBe(true);
+  });
+
+  it("compares utility prefixes as written and identity prefixes in lower case", () => {
+    expect(isTerraformUtilityResourceType("Random_id")).toBe(false);
+    expect(isTerraformIdentityInfrastructureResourceType("AWS_IAM_role")).toBe(true);
+    expect(isTerraformIdentityInfrastructureResourceType("aws_iam")).toBe(false);
+  });
+});

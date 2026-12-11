@@ -1,0 +1,128 @@
+schema: rules/v1
+pack: data-category
+kind: data_category
+version: 1
+description: >-
+  Personal-data types (taxonomy concept CURIEs) that a span of code names. The PII signal rules
+  in pii-signals.rules.yaml add to these. A match is a word or an API that names the type.
+rules:
+  - id: data-category/password
+    languages: [any]
+    match:
+      any: ['\bpassword\b', '\bpasswd\b', 'hash_password', 'hashPassword', 'GenerateFromPassword', '\bhas_secure_password\b']
+      flags: i
+    outcome: { category: 'pd:Password' }
+    reason: The code names a password, a password hash or a password hashing API.
+    fixtures:
+      positive:
+        - code: '    hash, err := bcrypt.GenerateFromPassword([]byte(raw), cost)'
+          outcome: { category: 'pd:Password' }
+        - code: '  has_secure_password'
+          outcome: { category: 'pd:Password' }
+        - code: '    password = request.form["password"]'
+          outcome: { category: 'pd:Password' }
+      negative:
+        - code: '    name = request.form["name"]'
+
+  - id: data-category/email-address
+    languages: [any]
+    match:
+      any: ['\bemail\b']
+      flags: i
+    outcome: { category: 'pd:EmailAddress' }
+    reason: The code names an email address.
+    fixtures:
+      positive:
+        - code: '    user = User.find_by(email: params[:email])'
+          outcome: { category: 'pd:EmailAddress' }
+      negative:
+        - code: '    user = User.find_by(id: params[:id])'
+        - code: '    mailer = MailerClient()'
+
+  - id: data-category/access-token
+    languages: [any]
+    match:
+      any: ['\baccess_token\b', '\bid_token\b']
+      flags: i
+    outcome: { category: 'dpx:AccessToken' }
+    reason: The code names an OAuth access token or an ID token.
+    fixtures:
+      positive:
+        - code: '    headers["Authorization"] = "Bearer " + access_token'
+          outcome: { category: 'dpx:AccessToken' }
+      negative:
+        - code: '    headers["Accept"] = "application/json"'
+
+  - id: data-category/session-token
+    languages: [any]
+    match:
+      any: ['\bsession\b', '\bcookie\b', '\bsession_store\b']
+      flags: i
+    outcome: { category: 'dpx:SessionToken' }
+    reason: The code names a session or a cookie.
+    fixtures:
+      positive:
+        - code: '    res.cookie("sid", sessionId)'
+          outcome: { category: 'dpx:SessionToken' }
+        - code: '    config.session_store :cookie_store'
+          outcome: { category: 'dpx:SessionToken' }
+      negative:
+        - code: '    res.json({ ok: true })'
+
+  - id: data-category/social-security-number
+    languages: [any]
+    match:
+      any: ['\bssn\b', 'social_security']
+      flags: i
+    outcome: { category: 'dpx:SocialSecurityNumber' }
+    reason: The code names a social security number.
+    fixtures:
+      positive:
+        - code: '    employee.ssn = form.ssn'
+          outcome: { category: 'dpx:SocialSecurityNumber' }
+      negative:
+        - code: '    employee.id = form.id'
+
+  - id: data-category/telephone-number
+    languages: [any]
+    match:
+      any: ['\bphone\b']
+      flags: i
+    outcome: { category: 'pd:TelephoneNumber' }
+    reason: The code names a phone number.
+    fixtures:
+      positive:
+        - code: '    contact.phone = form.phone'
+          outcome: { category: 'pd:TelephoneNumber' }
+      negative:
+        - code: '    contact.name = form.name'
+
+  - id: data-category/physical-address
+    languages: [any]
+    match:
+      any: ['\baddress\b']
+      flags: i
+    outcome: { category: 'pd:PhysicalAddress' }
+    reason: The code names a postal address.
+    fixtures:
+      positive:
+        - code: '    order.address = form.address'
+          outcome: { category: 'pd:PhysicalAddress' }
+      negative:
+        - code: '    order.total = form.total'
+
+  - id: data-category/payment-card
+    languages: [any]
+    match:
+      any: ['\bcard\b', '\bpayment\b']
+      flags: i
+    outcome: { category: 'pd:PaymentCard' }
+    reason: The code names a payment or a card.
+    fixtures:
+      positive:
+        - code: '    charge = stripe.Charge.create(card=card_token)'
+          outcome: { category: 'pd:PaymentCard' }
+        - code: '    payment = gateway.charge(order)'
+          outcome: { category: 'pd:PaymentCard' }
+      negative:
+        - code: '    process_order(order)'

@@ -1,5 +1,10 @@
 name: Release
 
+# Tags a scanner version (GitHub release, CHANGELOG.md, package.json version).
+# Nothing is published to npm: the scanner ships inside @dataparade/cli.
+# See "Shipping a scanner update" in AGENTS.md. Build and tests are not repeated
+# here because ci.yml already runs them on every push to main.
+
 on:
   push:
     branches:
@@ -31,16 +36,9 @@ jobs:
         with:
           node-version: 20
           cache: pnpm
-          registry-url: https://registry.npmjs.org
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
-
-      - name: Build
-        run: pnpm run build
-
-      - name: Test
-        run: pnpm run test
 
       - name: Baseline corpus validation (non-blocking)
         continue-on-error: true
@@ -57,5 +55,4 @@ jobs:
       - name: Semantic Release
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
         run: pnpm exec semantic-release

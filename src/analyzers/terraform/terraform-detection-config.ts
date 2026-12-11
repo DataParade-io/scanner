@@ -1,10 +1,10 @@
-import fs from "fs";
-import path from "path";
-import YAML from "yaml";
+import { getRuleEngine } from "../../rules";
 
 export interface TerraformResourceHints {
   componentSubType: string;
   cloud_provider: string;
+  /** The rule that gave the hints. Absent for the fallback, which no rule matched. */
+  ruleId?: string;
 }
 
 export interface TerraformBlockPatternCompiled {
@@ -12,6 +12,7 @@ export interface TerraformBlockPatternCompiled {
   regex: RegExp;
   resourceTypeGroup?: number;
   blockNameGroup: number;
+  ruleId: string;
 }
 
 export interface TerraformSyntaxCompiled {
@@ -21,6 +22,7 @@ export interface TerraformSyntaxCompiled {
 
 export interface TerraformReferencePatternCompiled {
   id: string;
+  ruleId: string;
   regex: RegExp;
   template: string;
   skipWhenFirstTokenReserved: boolean;
@@ -28,6 +30,8 @@ export interface TerraformReferencePatternCompiled {
 
 export interface TerraformSatelliteRuleCompiled {
   id: string;
+  childRuleId: string;
+  parentRuleId: string;
   childResourceTypeRegex: RegExp;
   parentLineRegex: RegExp;
   parentCaptureGroup: number;
@@ -35,144 +39,35 @@ export interface TerraformSatelliteRuleCompiled {
 
 export interface TerraformResourceTypeHintCompiled {
   id: string;
+  ruleId: string;
   regex: RegExp;
   componentSubType: string;
   cloud_provider: string;
 }
 
 export interface TerraformProviderServiceNameCompiled {
+  ruleId: string;
   regex: RegExp;
   serviceName: string;
 }
 
+export interface TerraformOmittedResourceTypes {
+  /** Helper providers such as random_ and time_. Compared as written. */
+  utility: RegExp;
+  /** IAM and identity resources, which are properties of a workload. Compared in lower case. */
+  identity: RegExp;
+}
+
 export interface TerraformPatternConfig {
   syntax: TerraformSyntaxCompiled;
-  reservedReferencePrefixes: Set<string>;
+  /** Matches the first token of a reference that names a Terraform scope (`var`, `each`), not a resource. */
+  reservedReferenceFirstToken: RegExp;
   referencePatterns: TerraformReferencePatternCompiled[];
   satelliteRules: TerraformSatelliteRuleCompiled[];
   resourceTypeHints: TerraformResourceTypeHintCompiled[];
   providerServiceNames: TerraformProviderServiceNameCompiled[];
-}
-
-function compileRegex(pattern: string, flags?: string): RegExp {
-  try {
-    return new RegExp(pattern, flags ?? "");
-  } catch (err) {
-    const msg = err instanceof Error ? err.message : String(err);
-    throw new Error(`Invalid regex '${pattern}': ${msg}`);
-  }
-}
-
-function getPatternsFilePath(): string {
-  const parts = __dirname.split(path.sep);
-  const distIndex = parts.lastIndexOf("dist");
-  const cliRoot =
-    distIndex !== -1
-      ? parts.slice(0, distIndex).join(path.sep)
-      : path.resolve(__dirname, "../../..");
-  return path.join(cliRoot, "patterns", "terraform.patterns.yaml");
-}
-
-function getPatternsDirForGeneratedHints(): string {
-  const parts = __dirname.split(path.sep);
-  const distIndex = parts.lastIndexOf("dist");
-  const cliRoot =
-    distIndex !== -1
-      ? parts.slice(0, distIndex).join(path.sep)
-      : path.resolve(__dirname, "../../..");
-  return path.join(cliRoot, "patterns");
-}
-
-interface GeneratedHintsFile {
-  hints?: RawResourceHint[];
-}
-
-function mergeGeneratedHintsAtYamlAnchor(
-  hints: RawResourceHint[],
-  anchorId: string,
-  fileName: string,
-): RawResourceHint[] {
-  const idx = hints.findIndex((h) => h.id === anchorId);
-  if (idx < 0) return hints;
-  const genPath = path.join(getPatternsDirForGeneratedHints(), fileName);
-  let gen: RawResourceHint[] = [];
-  try {
-    const text = fs.readFileSync(genPath, "utf8");
-    const parsed = JSON.parse(text) as GeneratedHintsFile;
-    gen = parsed.hints ?? [];
-  } catch {
-    return hints;
-  }
-  if (gen.length === 0) return hints;
-  return [...hints.slice(0, idx), ...gen, ...hints.slice(idx)];
-}
-
-/**
- * Inserts CDKTF-derived `aws_<service>_` / `azurerm_<service>_` hints immediately
- * before each provider's default `^aws_` / `^azurerm_` catch-all rules.
- */
-function mergeProviderGeneratedResourceHints(hints: RawResourceHint[]): RawResourceHint[] {
-  let merged = mergeGeneratedHintsAtYamlAnchor(hints, "aws_default_family", "aws-terraform-service-hints.generated.json");
-  merged = mergeGeneratedHintsAtYamlAnchor(
-    merged,
-    "azurerm_default_family",
-    "azure-terraform-service-hints.generated.json",
-  );
-  merged = mergeGeneratedHintsAtYamlAnchor(
-    merged,
-    "kubernetes_default_family",
-    "kubernetes-terraform-service-hints.generated.json",
-  );
-  return merged;
-}
-
-interface RawBlockPattern {
-  kind: string;
-  regex: string;
-  resource_type_group?: number;
-  block_name_group?: number;
-}
-
-interface RawReferencePattern {
-  id: string;
-  regex: string;
-  flags?: string;
-  template: string;
-  skip_when_first_token_reserved?: boolean;
-}
-
-interface RawSatelliteRule {
-  id: string;
-  child_resource_type_regex: string;
-  parent_address_from_body_line: {
-    regex: string;
-    capture_group: number;
-  };
-}
-
-interface RawResourceHint {
-  id: string;
-  resource_type_regex: string;
-  componentSubType: string;
-  cloud_provider: string;
-}
-
-interface RawProviderSvc {
-  provider_key_regex: string;
-  serviceName: string;
-}
-
-interface RawTerraformPatterns {
-  version?: number;
-  syntax?: {
-    block_line_probe_regex?: string;
-    block_patterns?: RawBlockPattern[];
-  };
-  reserved_reference_first_tokens?: string[];
-  reference_patterns?: RawReferencePattern[];
-  satellite_resource_rules?: RawSatelliteRule[];
-  resource_type_hints?: RawResourceHint[];
-  provider_service_names?: RawProviderSvc[];
+  omittedResourceTypes: TerraformOmittedResourceTypes;
+  fallbackHints: { componentSubType: string; cloud_provider: string };
 }
 
 let cachedConfig: TerraformPatternConfig | undefined;
@@ -181,128 +76,111 @@ export function clearTerraformPatternConfigCache(): void {
   cachedConfig = undefined;
 }
 
-function normalizeConfig(raw: RawTerraformPatterns): TerraformPatternConfig {
-  if (!raw.syntax?.block_line_probe_regex) {
-    throw new Error("terraform.patterns.yaml: missing syntax.block_line_probe_regex");
-  }
-  const blockLineProbe = compileRegex(raw.syntax.block_line_probe_regex);
-  const rawPatterns = raw.syntax.block_patterns;
-  if (!Array.isArray(rawPatterns) || rawPatterns.length === 0) {
-    throw new Error("terraform.patterns.yaml: syntax.block_patterns must be a non-empty array");
-  }
+/** The same regex with the global flag, for `matchAll`. */
+function globalCopy(regex: RegExp): RegExp {
+  return new RegExp(regex.source, regex.flags.includes("g") ? regex.flags : `${regex.flags}g`);
+}
 
+/**
+ * The Terraform patterns are three rule packs: `terraform-syntax` (blocks, references, satellites),
+ * `terraform-resource-types` (what a resource type or provider name means) and the helper-provider
+ * and IAM rules of the same pack. Rule order in a pack is the order that decides, as it was in the
+ * YAML table.
+ */
+function buildConfig(): TerraformPatternConfig {
+  const engine = getRuleEngine();
+  const syntax = engine.pack("terraform-syntax", "terraform_syntax");
+  const types = engine.pack("terraform-resource-types", "terraform_resource_type");
+
+  const probe = syntax.rules.find((rule) => rule.outcome.role === "block_probe");
+  if (!probe) throw new Error("terraform-syntax: the pack needs a block_probe rule");
   const blockPatterns: TerraformBlockPatternCompiled[] = [];
-  for (const bp of rawPatterns) {
-    if (!bp.kind || !bp.regex || typeof bp.block_name_group !== "number") {
-      throw new Error(
-        "terraform.patterns.yaml: each block_patterns entry needs kind, regex, block_name_group",
-      );
-    }
-    if (!["resource", "data", "module", "provider"].includes(bp.kind)) {
-      throw new Error(`terraform.patterns.yaml: invalid block kind '${bp.kind}'`);
-    }
-    const kind = bp.kind as TerraformBlockPatternCompiled["kind"];
-    if (
-      (kind === "resource" || kind === "data") &&
-      typeof bp.resource_type_group !== "number"
-    ) {
-      throw new Error(
-        `terraform.patterns.yaml: block pattern '${kind}' requires resource_type_group`,
-      );
+  for (const rule of syntax.rules) {
+    const outcome = rule.outcome;
+    if (outcome.role !== "block") continue;
+    if ((outcome.block_kind === "resource" || outcome.block_kind === "data") && outcome.resource_type_group === undefined) {
+      throw new Error(`terraform-syntax: rule ${rule.id} needs resource_type_group`);
     }
     blockPatterns.push({
-      kind,
-      regex: compileRegex(bp.regex),
-      resourceTypeGroup: bp.resource_type_group,
-      blockNameGroup: bp.block_name_group,
+      kind: outcome.block_kind,
+      regex: rule.regexes[0]!,
+      resourceTypeGroup: outcome.resource_type_group,
+      blockNameGroup: outcome.block_name_group,
+      ruleId: rule.id,
     });
   }
+  if (blockPatterns.length === 0) throw new Error("terraform-syntax: the pack needs block rules");
 
-  const reserved = new Set(
-    (raw.reserved_reference_first_tokens ?? []).map((s) => String(s).toLowerCase()),
-  );
-
-  const refPatternsRaw = raw.reference_patterns;
-  if (!Array.isArray(refPatternsRaw) || refPatternsRaw.length === 0) {
-    throw new Error("terraform.patterns.yaml: reference_patterns required");
-  }
   const referencePatterns: TerraformReferencePatternCompiled[] = [];
-  for (const rp of refPatternsRaw) {
-    if (!rp.id || !rp.regex || !rp.template) {
-      throw new Error(
-        "terraform.patterns.yaml: each reference_patterns entry needs id, regex, template",
-      );
-    }
+  for (const rule of syntax.rules) {
+    const outcome = rule.outcome;
+    if (outcome.role !== "reference") continue;
     referencePatterns.push({
-      id: rp.id,
-      regex: compileRegex(rp.regex, rp.flags ?? "gi"),
-      template: rp.template,
-      skipWhenFirstTokenReserved: Boolean(rp.skip_when_first_token_reserved),
+      id: rule.id,
+      ruleId: rule.id,
+      regex: globalCopy(rule.regexes[0]!),
+      template: outcome.template,
+      skipWhenFirstTokenReserved: outcome.skip_when_first_token_reserved,
     });
   }
+  if (referencePatterns.length === 0) throw new Error("terraform-syntax: the pack needs reference rules");
+
+  const reserved = syntax.rules.find((rule) => rule.outcome.role === "reserved_reference_first_token");
+  if (!reserved) throw new Error("terraform-syntax: the pack needs a reserved_reference_first_token rule");
 
   const satelliteRules: TerraformSatelliteRuleCompiled[] = [];
-  for (const sr of raw.satellite_resource_rules ?? []) {
-    if (
-      !sr.id ||
-      !sr.child_resource_type_regex ||
-      !sr.parent_address_from_body_line?.regex
-    ) {
-      throw new Error("terraform.patterns.yaml: invalid satellite_resource_rules entry");
-    }
-    const cg = sr.parent_address_from_body_line.capture_group;
-    if (typeof cg !== "number" || cg < 1) {
-      throw new Error(
-        `terraform.patterns.yaml: satellite '${sr.id}' needs parent_address_from_body_line.capture_group >= 1`,
-      );
+  for (const child of syntax.rules) {
+    if (child.outcome.role !== "satellite_child_type") continue;
+    const satellite = child.outcome.satellite;
+    const parent = syntax.rules.find((r) => r.outcome.role === "satellite_parent_line" && r.outcome.satellite === satellite);
+    if (!parent || parent.outcome.role !== "satellite_parent_line") {
+      throw new Error(`terraform-syntax: satellite "${satellite}" has no satellite_parent_line rule`);
     }
     satelliteRules.push({
-      id: sr.id,
-      childResourceTypeRegex: compileRegex(sr.child_resource_type_regex),
-      parentLineRegex: compileRegex(sr.parent_address_from_body_line.regex),
-      parentCaptureGroup: cg,
+      id: satellite,
+      childRuleId: child.id,
+      parentRuleId: parent.id,
+      childResourceTypeRegex: child.regexes[0]!,
+      parentLineRegex: parent.regexes[0]!,
+      parentCaptureGroup: parent.outcome.capture_group,
     });
   }
 
-  const hintsRaw = mergeProviderGeneratedResourceHints(raw.resource_type_hints ?? []);
-  if (!Array.isArray(hintsRaw) || hintsRaw.length === 0) {
-    throw new Error("terraform.patterns.yaml: resource_type_hints required");
-  }
   const resourceTypeHints: TerraformResourceTypeHintCompiled[] = [];
-  for (const h of hintsRaw) {
-    if (!h.id || !h.resource_type_regex || !h.componentSubType || !h.cloud_provider) {
-      throw new Error(
-        "terraform.patterns.yaml: each resource_type_hints entry needs id, resource_type_regex, componentSubType, cloud_provider",
-      );
-    }
-    resourceTypeHints.push({
-      id: h.id,
-      regex: compileRegex(h.resource_type_regex),
-      componentSubType: h.componentSubType,
-      cloud_provider: h.cloud_provider,
-    });
-  }
-
   const providerServiceNames: TerraformProviderServiceNameCompiled[] = [];
-  for (const p of raw.provider_service_names ?? []) {
-    if (!p.provider_key_regex || !p.serviceName) {
-      throw new Error(
-        "terraform.patterns.yaml: provider_service_names entries need provider_key_regex and serviceName",
-      );
+  let utility: RegExp | undefined;
+  let identity: RegExp | undefined;
+  for (const rule of types.rules) {
+    const outcome = rule.outcome;
+    if (outcome.role === "component_hint") {
+      resourceTypeHints.push({
+        id: rule.id,
+        ruleId: rule.id,
+        regex: rule.regexes[0]!,
+        componentSubType: outcome.component_subtype,
+        cloud_provider: outcome.cloud_provider,
+      });
+    } else if (outcome.role === "provider_service_name") {
+      providerServiceNames.push({ ruleId: rule.id, regex: rule.regexes[0]!, serviceName: outcome.service_name });
+    } else if (outcome.role === "omitted_utility") {
+      utility = rule.regexes[0];
+    } else if (outcome.role === "omitted_identity") {
+      identity = rule.regexes[0];
     }
-    providerServiceNames.push({
-      regex: compileRegex(p.provider_key_regex, "i"),
-      serviceName: p.serviceName,
-    });
   }
+  if (resourceTypeHints.length === 0) throw new Error("terraform-resource-types: the pack needs component_hint rules");
+  if (!utility || !identity) throw new Error("terraform-resource-types: the pack needs omitted_utility and omitted_identity rules");
 
+  const fallback = types.settings.fallback_hint;
   return {
-    syntax: { blockLineProbe, blockPatterns },
-    reservedReferencePrefixes: reserved,
+    syntax: { blockLineProbe: probe.regexes[0]!, blockPatterns },
+    reservedReferenceFirstToken: reserved.regexes[0]!,
     referencePatterns,
     satelliteRules,
     resourceTypeHints,
     providerServiceNames,
+    omittedResourceTypes: { utility, identity },
+    fallbackHints: { componentSubType: fallback.component_subtype, cloud_provider: fallback.cloud_provider },
   };
 }
 
@@ -310,35 +188,11 @@ export function loadTerraformPatternConfig(): TerraformPatternConfig {
   if (process.env.NODE_ENV !== "test" && cachedConfig) {
     return cachedConfig;
   }
-
-  const patternsPath = getPatternsFilePath();
-  let rawText: string;
-  try {
-    rawText = fs.readFileSync(patternsPath, "utf8");
-  } catch (err) {
-    const message = err instanceof Error ? err.message : String(err);
-    throw new Error(
-      `Terraform pattern config is required but could not be read from '${patternsPath}': ${message}`,
-    );
+  const built = buildConfig();
+  if (process.env.NODE_ENV !== "test") {
+    cachedConfig = built;
   }
-
-  const parsed = YAML.parse(rawText) as RawTerraformPatterns;
-  if (!parsed || typeof parsed !== "object") {
-    throw new Error(
-      `Terraform pattern config at '${patternsPath}' did not parse to an object.`,
-    );
-  }
-
-  try {
-    const normalized = normalizeConfig(parsed);
-    if (process.env.NODE_ENV !== "test") {
-      cachedConfig = normalized;
-    }
-    return normalized;
-  } catch (err) {
-    const message = err instanceof Error ? err.message : String(err);
-    throw new Error(`Invalid Terraform pattern config at '${patternsPath}': ${message}`);
-  }
+  return built;
 }
 
 export function lookupTerraformResourceHints(
@@ -351,21 +205,33 @@ export function lookupTerraformResourceHints(
       return {
         componentSubType: h.componentSubType,
         cloud_provider: h.cloud_provider,
+        ruleId: h.ruleId,
       };
     }
   }
-  return { componentSubType: "application", cloud_provider: "unknown" };
+  return {
+    componentSubType: config.fallbackHints.componentSubType,
+    cloud_provider: config.fallbackHints.cloud_provider,
+  };
+}
+
+/** The display name of a provider and the rule that named it. Without a rule the name is generic and no rule is credited. */
+export function lookupTerraformProviderService(
+  providerName: string,
+  config: TerraformPatternConfig,
+): { serviceName: string; ruleId?: string } {
+  const key = providerName.trim();
+  for (const row of config.providerServiceNames) {
+    if (row.regex.test(key)) {
+      return { serviceName: row.serviceName, ruleId: row.ruleId };
+    }
+  }
+  return { serviceName: `Terraform provider (${key})` };
 }
 
 export function lookupTerraformProviderServiceName(
   providerName: string,
   config: TerraformPatternConfig,
 ): string {
-  const key = providerName.trim();
-  for (const row of config.providerServiceNames) {
-    if (row.regex.test(key)) {
-      return row.serviceName;
-    }
-  }
-  return `Terraform provider (${key})`;
+  return lookupTerraformProviderService(providerName, config).serviceName;
 }

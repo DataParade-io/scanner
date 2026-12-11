@@ -46,6 +46,15 @@ export const fileInfoSchema = z.object({
   size: z.number().int().nonnegative(),
 });
 
+const producedByRulesSchema = z.array(z.string().min(1)).optional();
+
+export const scanRuleRefSchema = z.object({
+  id: z.string().min(1),
+  reason: z.string(),
+  pack: z.string().min(1),
+  packVersion: z.string().min(1),
+});
+
 export const detectedFromRefSchema = z.object({
   pattern: z.string().min(1),
   sourceLocation: sourceLocationSchema.optional(),
@@ -62,6 +71,7 @@ export const detectedComponentSchema = z.object({
   sourceLocations: z.array(sourceLocationSchema),
   properties: z.record(z.string(), z.unknown()),
   dataFlowIds: z.array(z.string().min(1)).optional(),
+  producedByRules: producedByRulesSchema,
 });
 
 export const detectedDataFlowSchema = z.object({
@@ -117,6 +127,7 @@ export const detectedDataFlowSchema = z.object({
   relationship: z.enum(FLOW_RELATIONSHIPS).optional(),
   protocol: z.enum(FLOW_PROTOCOLS).optional(),
   transport: z.enum(FLOW_TRANSPORTS).optional(),
+  producedByRules: producedByRulesSchema,
   client: z.string().min(1).optional(),
   channel: z.enum(HUMAN_INTERACTION_CHANNELS).optional(),
   channelEvidence: z
@@ -292,6 +303,7 @@ export const scanResultSchema = z.object({
   aiInferenceSummary: aiInferenceSummarySchema.optional(),
   aiInferenceProposalDetails: z.array(aiInferenceProposalDetailSchema).optional(),
   terraformScanSummary: terraformScanSummarySchema.optional(),
+  rules: z.array(scanRuleRefSchema).optional(),
 });
 
 export function parseScanResult(input: unknown): ScanResult {

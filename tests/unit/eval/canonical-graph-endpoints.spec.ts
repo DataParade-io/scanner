@@ -77,4 +77,37 @@ describe("flow endpoint matching", () => {
     expect(flowDataCategoriesMatch(["pd:EmailAddress"], ["email"])).toBe(false);
     expect(flowDataCategoriesMatch(["email_address"], ["pd:EmailAddress"])).toBe(false);
   });
+
+  describe("flowDataCategoriesMatch superset semantics (DATAP-819)", () => {
+    it("matches identical category sets", () => {
+      expect(
+        flowDataCategoriesMatch(["pd:EmailAddress", "pd:Password"], ["pd:Password", "pd:EmailAddress"]),
+      ).toBe(true);
+    });
+
+    it("matches when the predicted set is a superset of the gold set", () => {
+      expect(flowDataCategoriesMatch(["pd:EmailAddress"], ["pd:EmailAddress", "pd:Password"])).toBe(
+        true,
+      );
+    });
+
+    it("fails when the predicted set is a strict subset of the gold set", () => {
+      expect(flowDataCategoriesMatch(["pd:EmailAddress", "pd:Password"], ["pd:EmailAddress"])).toBe(
+        false,
+      );
+    });
+
+    it("fails when the sets are disjoint", () => {
+      expect(flowDataCategoriesMatch(["pd:EmailAddress"], ["pd:Password"])).toBe(false);
+    });
+
+    it("fails when gold has categories and nothing is predicted", () => {
+      expect(flowDataCategoriesMatch(["pd:EmailAddress"], [])).toBe(false);
+    });
+
+    it("requires nothing when gold has no categories", () => {
+      expect(flowDataCategoriesMatch([], [])).toBe(true);
+      expect(flowDataCategoriesMatch([], ["pd:Password"])).toBe(true);
+    });
+  });
 });

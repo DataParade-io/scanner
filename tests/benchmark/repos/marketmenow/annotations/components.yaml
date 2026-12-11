@@ -14,6 +14,8 @@ annotations:
     - saas_service
   rationale: InstagramAdapter posts media containers through an httpx.AsyncClient whose base_url comes from _base_url_for_token,
     which returns _IG_GRAPH_BASE (https://graph.instagram.com/v21.0, line 14) for IGAA tokens.
+  dfd3_attributes:
+    dfd3_kind: external_entity
   provenance:
     proposed_by: claude-opus-5.5
     proposed_at: 2026-10-29
@@ -43,6 +45,8 @@ annotations:
     line 13), so the same Instagram publishing requests go to the Facebook Graph API. The same vendor is also called
     at src/adapters/instagram/token_manager.py:30; one record per vendor because the scanner models one component
     per vendor.
+  dfd3_attributes:
+    dfd3_kind: external_entity
   provenance:
     proposed_by: claude-opus-5.5
     proposed_at: 2026-10-29
@@ -70,6 +74,8 @@ annotations:
     - saas_service
   rationale: LinkedInAPIClient posts to /rest/posts on an httpx client created with base_url=_BASE_URL, which is
     https://api.linkedin.com (line 12).
+  dfd3_attributes:
+    dfd3_kind: external_entity
   provenance:
     proposed_by: claude-opus-5.5
     proposed_at: 2026-10-29
@@ -97,6 +103,8 @@ annotations:
     - saas_service
   rationale: RedditClient._post sends submit and comment requests to URLs built from the module constant _BASE (https://www.reddit.com,
     line 10), such as f"{_BASE}/api/submit".
+  dfd3_attributes:
+    dfd3_kind: external_entity
   provenance:
     proposed_by: claude-opus-5.5
     proposed_at: 2026-10-29

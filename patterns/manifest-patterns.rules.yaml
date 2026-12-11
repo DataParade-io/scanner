@@ -1,0 +1,46 @@
+schema: rules/v1
+pack: manifest-patterns
+kind: manifest_pattern
+version: 1
+description: >-
+  Build-script shapes that name a dependency. Gradle configurations that put a library into the running
+  application are listed here; test configurations (testImplementation, androidTestImplementation) are
+  absent on purpose, so the test harness stays out of the service graph.
+fragments:
+  gradle_configurations: 'implementation|api|compileOnly|compileOnlyApi|runtimeOnly|developmentOnly|annotationProcessor|kapt|ksp|classpath|compile|providedRuntime'
+  gradle_coordinate_wrappers: 'platform|enforcedPlatform|testFixtures'
+rules:
+  - id: manifest-patterns/gradle-string-notation
+    languages: [jvm]
+    match:
+      any: ['\b(?:{gradle_configurations})\s*\(?\s*(?:(?:{gradle_coordinate_wrappers})\s*\(\s*)?["'']([^"'']+)["'']']
+    outcome: { role: gradle_string_notation }
+    reason: A runtime Gradle configuration followed by a quoted group:artifact:version string declares a dependency.
+    fixtures:
+      positive:
+        - code: "implementation 'org.postgresql:postgresql:42.7.1'"
+          outcome: { role: gradle_string_notation }
+        - code: 'runtimeOnly("com.h2database:h2")'
+          outcome: { role: gradle_string_notation }
+        - code: 'implementation(platform("org.springframework.boot:spring-boot-dependencies:3.2.0"))'
+          outcome: { role: gradle_string_notation }
+      negative:
+        - code: "testImplementation 'org.junit.jupiter:junit-jupiter:5.10.0'"
+        - code: 'androidTestImplementation("androidx.test:runner:1.5.2")'
+        - code: 'implementation(libs.spring.boot.web)'
+
+  - id: manifest-patterns/gradle-map-notation
+    languages: [jvm]
+    match:
+      any: ['\b(?:{gradle_configurations})\s*\(?\s*group\s*[:=]\s*["'']([^"'']+)["'']\s*,\s*name\s*[:=]\s*["'']([^"'']+)["'']']
+    outcome: { role: gradle_map_notation }
+    reason: A runtime Gradle configuration followed by group and name arguments declares a dependency.
+    fixtures:
+      positive:
+        - code: "implementation group: 'org.postgresql', name: 'postgresql'"
+          outcome: { role: gradle_map_notation }
+        - code: 'api(group = "redis.clients", name = "jedis")'
+          outcome: { role: gradle_map_notation }
+      negative:
+        - code: "testImplementation group: 'junit', name: 'junit'"
+        - code: "implementation 'org.postgresql:postgresql:42.7.1'"

@@ -1,0 +1,139 @@
+schema: rules/v1
+pack: terraform-syntax
+kind: terraform_syntax
+version: 1
+description: >-
+  How the Terraform parser reads a .tf file: the line that opens a block, the references between blocks, the first tokens that are not resources, and the configuration resources that fold into the resource they belong to. The parser (src/analyzers/terraform/parser.ts) keeps the brace counting.
+settings: {}
+rules:
+  - id: terraform-syntax/block-line-probe
+    languages: [any]
+    match: {any: ['^(?:resource|data|module|provider)\s+']}
+    outcome: {role: 'block_probe'}
+    reason: 'A line that starts with resource, data, module or provider may open a Terraform block, so the block regexes are tried on it.'
+    fixtures:
+      positive:
+        - code: 'resource "aws_s3_bucket" "x" {'
+          outcome: {role: 'block_probe'}
+        - code: 'provider "aws" {'
+          outcome: {role: 'block_probe'}
+      negative:
+        - code: 'variable "x" {'
+        - code: '# resource "a" "b" {'
+
+  - id: terraform-syntax/resource-block
+    languages: [any]
+    match: {any: ['^resource\s+"([^"]+)"\s+"([^"]+)"\s*\{\s*$']}
+    outcome: {role: 'block', block_kind: 'resource', resource_type_group: 1, block_name_group: 2}
+    reason: 'A line of the form resource followed by its quoted labels and an opening brace starts a resource block.'
+    fixtures:
+      positive:
+        - code: 'resource "aws_s3_bucket" "logs" {'
+          outcome: {role: 'block', block_kind: 'resource'}
+      negative:
+        - code: 'resource "aws_s3_bucket" "logs" { x'
+
+  - id: terraform-syntax/data-block
+    languages: [any]
+    match: {any: ['^data\s+"([^"]+)"\s+"([^"]+)"\s*\{\s*$']}
+    outcome: {role: 'block', block_kind: 'data', resource_type_group: 1, block_name_group: 2}
+    reason: 'A line of the form data followed by its quoted labels and an opening brace starts a data source block.'
+    fixtures:
+      positive:
+        - code: 'data "aws_ami" "base" {'
+          outcome: {role: 'block', block_kind: 'data'}
+      negative:
+        - code: 'data "aws_ami" {'
+
+  - id: terraform-syntax/module-block
+    languages: [any]
+    match: {any: ['^module\s+"([^"]+)"\s*\{\s*$']}
+    outcome: {role: 'block', block_kind: 'module', block_name_group: 1}
+    reason: 'A line of the form module followed by its quoted labels and an opening brace starts a module call.'
+    fixtures:
+      positive:
+        - code: 'module "ecs_api" {'
+          outcome: {role: 'block', block_kind: 'module'}
+      negative:
+        - code: 'module "ecs_api" "x" {'
+
+  - id: terraform-syntax/provider-block
+    languages: [any]
+    match: {any: ['^provider\s+"([^"]+)"\s*\{\s*$']}
+    outcome: {role: 'block', block_kind: 'provider', block_name_group: 1}
+    reason: 'A line of the form provider followed by its quoted labels and an opening brace starts a provider configuration.'
+    fixtures:
+      positive:
+        - code: 'provider "aws" {'
+          outcome: {role: 'block', block_kind: 'provider'}
+      negative:
+        - code: 'provider aws {'
+
+  - id: terraform-syntax/data-source-reference
+    languages: [any]
+    match: {any: ['\bdata\.([a-z0-9_]+)\.([a-z0-9_]+)\b'], flags: 'i'}
+    outcome: {role: 'reference', template: 'data.$1.$2'}
+    reason: 'A data.<type>.<name> expression refers to a data source block, and the reference is its address.'
+    fixtures:
+      positive:
+        - code: 'aws_db_instance.x = data.aws_ami.base.id'
+          outcome: {role: 'reference'}
+      negative:
+        - code: 'database.aws_ami'
+
+  - id: terraform-syntax/resource-attribute-reference
+    languages: [any]
+    match: {any: ['\b([a-z][a-z0-9_]*)\.([a-z0-9_]+)(?:\.[a-z0-9_]+)?\b'], flags: 'i'}
+    outcome: {role: 'reference', template: '$1.$2', skip_when_first_token_reserved: true}
+    reason: 'A <type>.<name> expression refers to another resource block, and the reference is its address.'
+    fixtures:
+      positive:
+        - code: 'aws_s3_bucket.logs.arn'
+          outcome: {role: 'reference'}
+      negative:
+        - code: '"12345.6"'
+
+  - id: terraform-syntax/reserved-reference-first-token
+    languages: [any]
+    match: {words: ['var', 'local', 'module', 'each', 'path', 'terraform', 'count'], flags: 'i'}
+    outcome: {role: 'reserved_reference_first_token'}
+    reason: 'A first token such as var, local or each names a Terraform scope, not a resource type, so an expression that starts with it is not a resource reference.'
+    fixtures:
+      positive:
+        - code: 'var'
+          outcome: {role: 'reserved_reference_first_token'}
+        - code: 'LOCAL'
+          outcome: {role: 'reserved_reference_first_token'}
+      negative:
+        - code: 'aws_s3_bucket'
+        - code: 'variable'
+
+  - id: terraform-syntax/s3-bucket-satellite-child
+    languages: [any]
+    match: {any: ['^aws_s3_bucket_(acl|ownership_controls|logging|versioning|public_access_block|server_side_encryption_configuration|lifecycle_configuration|replication_configuration|website|cors_configuration|policy|object_lock_configuration|notification)$']}
+    outcome: {role: 'satellite_child_type', satellite: 's3_bucket_scoped_attachments'}
+    reason: 'An aws_s3_bucket_* configuration resource (acl, policy, versioning ...) belongs to a bucket and is not a service of its own.'
+    fixtures:
+      positive:
+        - code: 'aws_s3_bucket_versioning'
+          outcome: {role: 'satellite_child_type', satellite: 's3_bucket_scoped_attachments'}
+        - code: 'aws_s3_bucket_policy'
+          outcome: {role: 'satellite_child_type', satellite: 's3_bucket_scoped_attachments'}
+      negative:
+        - code: 'aws_s3_bucket'
+        - code: 'aws_s3_bucket_policy_x'
+
+  - id: terraform-syntax/s3-bucket-satellite-parent-line
+    languages: [any]
+    match: {any: ['^\s*bucket\s*=\s*((?:[a-z][a-z0-9_]*)\.([a-z0-9_]+))(?:\.[a-z0-9_.]+)?\s*$']}
+    outcome: {role: 'satellite_parent_line', satellite: 's3_bucket_scoped_attachments', capture_group: 1}
+    reason: 'A bucket = <type>.<name> line in the body of a bucket configuration resource names the bucket it belongs to.'
+    fixtures:
+      positive:
+        - code: '  bucket = aws_s3_bucket.logs.id'
+          outcome: {role: 'satellite_parent_line', satellite: 's3_bucket_scoped_attachments'}
+        - code: 'bucket=aws_s3_bucket.logs'
+          outcome: {role: 'satellite_parent_line', satellite: 's3_bucket_scoped_attachments'}
+      negative:
+        - code: '  bucket = "my-bucket"'
+        - code: '  key = aws_s3_bucket.logs.id'

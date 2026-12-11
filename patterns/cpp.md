@@ -19,10 +19,9 @@ consistently.
 
 ## Structure
 
-- **YAML configuration** at `cli/patterns/cpp.patterns.yaml` defines pattern
-  IDs, headers, package names, call names, route regexes, and confidences.
-- **Config loader** (`cli/src/analyzers/cpp/cpp-detection-config.ts`) validates
-  the YAML and compiles its regexes.
+- **Rule packs** are the section rule packs in `cli/patterns/` (`routes`, `db-clients`, `auth-libraries`, `serverless-handlers`, `external-apis`, `env-config` `.rules.yaml`; see [docs/rules/README.md](../docs/rules/README.md)). The rules for this language name it in `languages`.
+  Entries hold pattern IDs, headers, package names, call names, route regexes, and confidences.
+- **Config view** (`cli/src/analyzers/cpp/cpp-rules.ts`) joins entries with their rules into the typed config the detectors read.
 - **Parser** (`cli/src/analyzers/cpp/parser.ts`) produces a lightweight
   translation-unit model: includes, functions, types, namespaces, and call
   sites.
@@ -108,7 +107,7 @@ Detected from a header include, a package-manifest entry, or a call site.
 Matched on call sites whose callee is a configured `callNames` entry or starts
 with a configured `callNamePrefixes` entry, gated on the client's headers. When
 the call arguments contain a literal URL, the service name is resolved from the
-third-party catalog (`third-party.patterns.yaml`).
+third-party catalog (`third-party-services.rules.yaml`).
 
 | Client | Signals |
 | --- | --- |
