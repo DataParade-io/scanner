@@ -16,6 +16,31 @@ function normalizeConcept(token: string): string {
   return token.trim().toLowerCase().replace(/-/g, "_").replace(/\s+/g, "_");
 }
 
+/**
+ * Flow concept hierarchy for the data-flows layer: flow type -> its parent flow concept.
+ *
+ * `data_transfer` is the generic flow type (gold flows with no `flow_type` load as `data_transfer`).
+ * A database query is a kind of data flow, so a predicted `database_query` flow satisfies a gold
+ * flow with the generic `data_transfer` concept. The relation is one-directional: a gold
+ * `database_query` asks for a specific flow type, so a predicted generic `data_transfer` does not
+ * satisfy it (the scanner has not shown the flow is a database query). Same-type matches and every
+ * other pair of different flow types stay misses. Applies to the data-flows layer only.
+ */
+const FLOW_CONCEPT_PARENT: Readonly<Record<string, string>> = {
+  database_query: "data_transfer",
+};
+
+function isFlowSubtype(actualLeaf: string, expectedLeaf: string): boolean {
+  let current = FLOW_CONCEPT_PARENT[actualLeaf];
+  while (current !== undefined) {
+    if (current === expectedLeaf) {
+      return true;
+    }
+    current = FLOW_CONCEPT_PARENT[current];
+  }
+  return false;
+}
+
 export function conceptCorrectness(
   expectation: CanonicalGoldExpectation,
   finding: CanonicalScannerFinding,
@@ -24,7 +49,9 @@ export function conceptCorrectness(
   const actualLeaf = normalizeConcept(finding.classification.conceptLeaf);
   const expectedAncestry = expectation.classification.conceptAncestry.map(normalizeConcept);
 
-  const exactLeaf = expectedLeaf === actualLeaf;
+  const exactLeaf =
+    expectedLeaf === actualLeaf ||
+    (expectation.identity.layer === "data-flows" && isFlowSubtype(actualLeaf, expectedLeaf));
   const ancestorCategory =
     !exactLeaf &&
     expectedAncestry.includes(actualLeaf) &&
