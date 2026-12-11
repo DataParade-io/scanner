@@ -52,7 +52,7 @@ const CHARACTERS_AFTER_CALL_SEARCHED_FOR_METHOD = 400;
 const MINIMUM_MATCHING_LITERAL_SEGMENTS = 2;
 const ROUTES_NAMED_IN_DESCRIPTION = 5;
 
-function sectionIdForFilePath(filePath: string, sections: readonly ServiceSection[]): string | undefined {
+export function sectionIdForFilePath(filePath: string, sections: readonly ServiceSection[]): string | undefined {
   let bestSection: ServiceSection | undefined;
   for (const section of sections) {
     if (!section.sectionDir) continue;

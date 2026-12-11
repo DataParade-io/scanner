@@ -10,6 +10,7 @@ import { isTerraformStackSection } from "../sectioning/section-runtime";
 import type { DetectedComponent } from "../types/component";
 import type { DetectedDataFlow } from "../types/data-flow";
 import type { ScanResult } from "../types/result";
+import { isCloudFormationResourceThatRunsRepositoryCode } from "../../analyzers/cloudformation/deployed-code-resources";
 import {
   findPrimaryTerraformProvider,
   hasDirectedFlow,
@@ -50,7 +51,7 @@ export function shouldKeepComponentInMixedAppTerraformScan(
   if (!hasTerraformAddress(component)) return true;
   if (isTerraformProviderComponent(component)) return true;
   if (isTerraformModuleCallShellAsset(component)) return true;
-  return false;
+  return isCloudFormationResourceThatRunsRepositoryCode(component);
 }
 
 function ensureMixedAppTerraformProviderToModuleShellFlows(
