@@ -81,6 +81,7 @@ describe("CloudFormation and SAM templates as a source (DATAP-967)", () => {
       code_folder: "backend/lambdas/mail-helper",
       invoked_by_name_from_environment: true,
     });
+    expect(mailHelper?.producedByRules).toEqual(["cloudformation-signals/resource-type", "cloudformation-signals/template-version-key"]);
   });
 
   it("turns Ref, GetAtt and Sub into references, leaving function-to-function references to the invoke edges", () => {

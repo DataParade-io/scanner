@@ -5,8 +5,12 @@ import type { DetectedDataFlow } from "../core/types/data-flow";
 import type { FileInfo, SourceLocation } from "../core/types/file";
 import type { ServiceSection } from "../core/sectioning/discover-service-sections";
 import { CLOUDFORMATION_INFRASTRUCTURE_AS_CODE, LAMBDA_FUNCTION_TERRAFORM_TYPE } from "../analyzers/cloudformation/detector";
+import { getRuleEngine } from "../rules";
+import { ruleIdField } from "../rules/provenance";
+import { traceRules } from "../rules/trace";
 import { findApplicationHubForFlows } from "./application-hub";
 import { sectionIdForFilePath } from "./cross-section-route-calls";
+import { signalsOf } from "./rule-signals";
 
 /**
  * Lambda invocations by function name (DATAP-967).
@@ -22,8 +26,9 @@ import { sectionIdForFilePath } from "./cross-section-route-calls";
 export const LAMBDA_INVOCATION_BY_FUNCTION_NAME_REASON = "lambda-invoke-by-function-name";
 
 const SOURCE_LANGUAGES_THAT_INVOKE_LAMBDA = new Set(["typescript", "javascript", "python"]);
-const TEST_OR_FIXTURE_PATH = /(?:^|\/)(?:__tests__|__mocks__|tests?|fixtures?|e2e)\/|\.(?:spec|test)\.[cm]?[jt]sx?$|(?:^|\/)test_[^/]*\.py$/i;
-const AWS_SDK_LAMBDA_INVOKE_CALL = /\bInvokeCommand\b|\binvoke\(\s*\{|\.invoke\(\s*(?:\{|FunctionName)|\bInvocationType\b/;
+// What counts as a test path, a Lambda invoke call and an environment read is in
+// patterns/cloudformation-signals.rules.yaml.
+const ENVIRONMENT_READ_SIGNAL = "environment_variable_read";
 
 interface FunctionNameVariable {
   variableName: string;
@@ -31,16 +36,19 @@ interface FunctionNameVariable {
   invokedFunction: DetectedComponent;
 }
 
-function escapeForRegularExpression(text: string): string {
-  return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+interface EnvironmentRead {
+  variableName: string;
+  index: number;
+  ruleId: string;
 }
 
-function environmentReadOfVariable(variableName: string): RegExp {
-  const name = escapeForRegularExpression(variableName);
-  return new RegExp(
-    `\\b(?:process\\.env|import\\.meta\\.env|env)(?:\\.${name}\\b|\\[\\s*['"\`]${name}['"\`]\\s*\\])|\\bos\\.(?:environ(?:\\.get)?|getenv)\\(?\\[?\\s*['"]${name}['"]`,
-    "g",
-  );
+/** Every environment variable that the text reads, in the order of the text. */
+function environmentReadsIn(content: string): EnvironmentRead[] {
+  const pack = getRuleEngine().pack("cloudformation-signals", "span_signal");
+  return pack
+    .matchAll(content, { filter: (rule) => rule.outcome.signal === ENVIRONMENT_READ_SIGNAL })
+    .flatMap((hit) => (hit.outcome.value === undefined ? [] : [{ variableName: hit.outcome.value, index: hit.index, ruleId: hit.rule.id }]))
+    .sort((a, b) => a.index - b.index);
 }
 
 function isCloudFormationLambdaFunction(component: DetectedComponent): boolean {
@@ -112,29 +120,38 @@ export function detectLambdaInvocationsByFunctionName(
   if (variables.length === 0) return [];
 
   const sourceFiles = files.filter(
-    (file) => file.content && SOURCE_LANGUAGES_THAT_INVOKE_LAMBDA.has(file.language) && !TEST_OR_FIXTURE_PATH.test(file.path),
+    (file) => file.content && SOURCE_LANGUAGES_THAT_INVOKE_LAMBDA.has(file.language) && !signalsOf("cloudformation-signals").has(file.path, "test_or_fixture_path"),
   );
-  const pathsOfFilesCallingLambdaInvoke = sourceFiles
-    .filter((file) => AWS_SDK_LAMBDA_INVOKE_CALL.test(file.content ?? ""))
-    .map((file) => file.path.replace(/\\/g, "/"));
+  const { value: pathsOfFilesCallingLambdaInvoke, ruleIds: lambdaInvokeRuleIds } = traceRules(() =>
+    sourceFiles
+      .filter((file) => signalsOf("cloudformation-signals").has(file.content ?? "", "lambda_invoke_call"))
+      .map((file) => file.path.replace(/\\/g, "/")),
+  );
   const lambdaInvokeIsCalledUnder = (directory: string) =>
     pathsOfFilesCallingLambdaInvoke.some((filePath) => isInsideDirectory(filePath, directory));
 
-  const callSitesByCallerAndFunction = new Map<string, { caller: DetectedComponent; invokedFunction: DetectedComponent; variableNames: Set<string>; locations: SourceLocation[] }>();
+  const callSitesByCallerAndFunction = new Map<string, { caller: DetectedComponent; invokedFunction: DetectedComponent; variableNames: Set<string>; locations: SourceLocation[]; ruleIds: Set<string> }>();
+  const environmentReadsByPath = new Map<string, EnvironmentRead[]>();
   for (const variable of variables) {
     if (!lambdaInvokeIsCalledUnder(variable.templateDirectory)) continue;
-    const readOfVariable = environmentReadOfVariable(variable.variableName);
     for (const file of sourceFiles) {
       const filePath = file.path.replace(/\\/g, "/");
       if (!isInsideDirectory(filePath, variable.templateDirectory)) continue;
       const content = file.content ?? "";
       const lines = content.split(/\r?\n/);
-      for (const read of content.matchAll(readOfVariable)) {
+      let reads = environmentReadsByPath.get(filePath);
+      if (!reads) {
+        reads = environmentReadsIn(content);
+        environmentReadsByPath.set(filePath, reads);
+      }
+      for (const read of reads) {
+        if (read.variableName !== variable.variableName) continue;
         const caller = componentRunningFile(filePath, components, sections);
         if (!caller || caller.id === variable.invokedFunction.id) continue;
         const key = `${caller.id}\u0000${variable.invokedFunction.id}`;
-        const callSites = callSitesByCallerAndFunction.get(key) ?? { caller, invokedFunction: variable.invokedFunction, variableNames: new Set<string>(), locations: [] };
-        const line = lineNumberAtOffset(content, read.index ?? 0);
+        const callSites = callSitesByCallerAndFunction.get(key) ?? { caller, invokedFunction: variable.invokedFunction, variableNames: new Set<string>(), locations: [], ruleIds: new Set<string>(lambdaInvokeRuleIds) };
+        const line = lineNumberAtOffset(content, read.index);
+        callSites.ruleIds.add(read.ruleId);
         callSites.variableNames.add(variable.variableName);
         callSites.locations.push({ filePath, startLine: line, endLine: line, code: lines[line - 1] });
         callSitesByCallerAndFunction.set(key, callSites);
@@ -160,6 +177,7 @@ export function detectLambdaInvocationsByFunctionName(
       targetScope: "cross_section_internal",
       targetScopeConfidence: "high",
       targetScopeReason: LAMBDA_INVOCATION_BY_FUNCTION_NAME_REASON,
+      ...ruleIdField([...callSites.ruleIds]),
     } satisfies DetectedDataFlow;
   });
 }

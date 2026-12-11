@@ -126,6 +126,7 @@ describe("Lambda functions invoked by the name a SAM template passes in (DATAP-9
     );
     expect(mailInvocation?.sourceLocation?.filePath).toBe("backend/src/mail.ts");
     expect(mailInvocation?.description).toContain("MAIL_HELPER_FUNCTION_NAME");
+    expect(mailInvocation?.producedByRules).toEqual(["cloudformation-signals/env-read-property", "cloudformation-signals/lambda-invoke-call"]);
   });
 
   it("keeps the functions that run repository code in a monorepo and puts each in the section of its code folder", async () => {

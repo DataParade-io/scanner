@@ -4,6 +4,9 @@ import YAML, { isMap, isScalar, LineCounter, parseDocument, type Pair, type Scal
 
 import type { RawFinding } from "../../core/types/detection";
 import type { FileInfo } from "../../core/types/file";
+import { signalsOf } from "../../data-flow/rule-signals";
+import { ruleIdField } from "../../rules/provenance";
+import { traceRules } from "../../rules/trace";
 import { loadTerraformPatternConfig, lookupTerraformResourceHints } from "../terraform/terraform-detection-config";
 import { isTerraformOmittedFromServiceGraphResourceType } from "../terraform/terraform-utility-resource";
 
@@ -42,8 +45,8 @@ const CLOUDFORMATION_INTRINSIC_FUNCTION_TAGS = [
   "Transform",
 ];
 
-const TEMPLATE_MARKER = /^\s*(?:AWSTemplateFormatVersion\s*:|Transform\s*:\s*['"]?AWS::Serverless)|"AWSTemplateFormatVersion"\s*:/m;
-const RESOURCE_TYPE_MARKER = /\bType\s*["']?\s*:\s*["']?AWS::/;
+// Which files are templates is decided by patterns/cloudformation-signals.rules.yaml.
+const cloudFormationSignals = () => signalsOf("cloudformation-signals");
 
 interface CloudFormationPatternConfig {
   terraformTypeByCloudFormationType: Map<string, string>;
@@ -70,7 +73,8 @@ export function loadCloudFormationPatternConfig(): CloudFormationPatternConfig {
 export function looksLikeCloudFormationTemplate(file: FileInfo): boolean {
   if (file.language !== "yaml" && file.language !== "json") return false;
   const content = file.content ?? "";
-  return TEMPLATE_MARKER.test(content) && RESOURCE_TYPE_MARKER.test(content);
+  const signals = cloudFormationSignals();
+  return signals.has(content, "template_marker") && signals.has(content, "resource_type_marker");
 }
 
 function intrinsicFunctionCustomTags() {
@@ -158,7 +162,8 @@ function isFunctionReferencingAnotherFunction(referrerTerraformType: string, ref
 }
 
 export function detectCloudFormationResources(file: FileInfo): RawFinding[] {
-  if (!looksLikeCloudFormationTemplate(file)) return [];
+  const { value: isTemplate, ruleIds: templateRuleIds } = traceRules(() => looksLikeCloudFormationTemplate(file));
+  if (!isTemplate) return [];
   const lineCounter = new LineCounter();
   const document = parseDocument(file.content ?? "", { customTags: intrinsicFunctionCustomTags(), lineCounter, prettyErrors: false });
   if (document.errors.length > 0) return [];
@@ -187,8 +192,8 @@ export function detectCloudFormationResources(file: FileInfo): RawFinding[] {
   };
 
   const logicalIdsOfFunctionsInvokedByNameFromEnvironment = new Set<string>();
-  for (const definition of Object.values(resourceDefinitions)) {
-    if (definition?.Type !== "AWS::Serverless::Function" && definition?.Type !== "AWS::Lambda::Function") continue;
+  for (const [logicalId, definition] of Object.entries(resourceDefinitions)) {
+    if (terraformTypeOfLogicalId(logicalId) !== LAMBDA_FUNCTION_TERRAFORM_TYPE) continue;
     const environmentVariables = (definition.Properties?.Environment as { Variables?: unknown } | undefined)?.Variables;
     for (const referencedLogicalId of logicalIdsReferencedBy(environmentVariables, knownLogicalIds)) {
       if (terraformTypeOfLogicalId(referencedLogicalId) === LAMBDA_FUNCTION_TERRAFORM_TYPE) logicalIdsOfFunctionsInvokedByNameFromEnvironment.add(referencedLogicalId);
@@ -224,6 +229,7 @@ export function detectCloudFormationResources(file: FileInfo): RawFinding[] {
     findings.push({
       pattern: "terraform_resource",
       name: terraformAddress,
+      ...ruleIdField(templateRuleIds),
       confidence: 0.9,
       location: { filePath: file.path, startLine, endLine, code: lines[startLine - 1] },
       properties: {
