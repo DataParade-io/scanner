@@ -1,17 +1,10 @@
 /**
  * Shared third-party detection config loader.
- * Reads patterns/third-party.patterns.yaml (known HTTP clients and services).
+ * Reads the third-party rule packs (known HTTP clients, services, routes and platform hosts).
  * Used by analyzers to detect external_api_call findings.
  */
 
-import fs from "fs";
-import path from "path";
-import YAML from "yaml";
-
-import {
-  type PatternId,
-  PATTERN_IDS,
-} from "../core/types/detection";
+import { type PatternId } from "../core/types/detection";
 import { signalsOf } from "../data-flow/rule-signals";
 import { getRuleEngine } from "../rules";
 
@@ -26,15 +19,22 @@ export interface ThirdPartyHttpClientConfig {
 export interface ThirdPartyServiceConfig {
   serviceName: string;
   patternId: PatternId;
-  importFragments: string[];
   confidence: number;
+  /** One regex per package fragment (a module or imported name that contains it uses the service). Empty when the service has no import rule. */
+  importPatterns: RegExp[];
+  importRuleId?: string;
+  /** The hosts of the service as whole domains (`api.stripe.com`). */
   urlHostPatterns: string[];
+  /** Regexes for a host fragment anywhere in a URL. Empty when the service has no host rule. */
+  urlHostRegexes: RegExp[];
+  urlHostRuleId?: string;
 }
 
 /**
  * One rule for a host shared by several products (DATAP-818). `path` is tested against the
  * URL path (no query); `hint` against the calling code's names (file path, class, function,
- * URL expression). The first rule whose tests all pass names the service.
+ * URL expression). The first rule whose tests all pass names the service. `ruleIds` are the
+ * rules of the pack that stand for these tests.
  */
 export interface ThirdPartyUrlRouteRule {
   path?: RegExp;
@@ -42,6 +42,7 @@ export interface ThirdPartyUrlRouteRule {
   serviceName: string;
   /** Overrides the catalog subtype for this route (e.g. Instagram messaging vs publishing). */
   subType?: string;
+  ruleIds: string[];
 }
 
 export interface ThirdPartyUrlRoute {
@@ -49,10 +50,10 @@ export interface ThirdPartyUrlRoute {
   rules: ThirdPartyUrlRouteRule[];
 }
 
-/** LLM gateway model prefix (`groq/llama-3.1-8b`) naming the provider (DATAP-818). */
-export interface LlmModelPrefix {
-  prefix: string;
+/** A service named by a lookup rule of the routes pack, and the rule. */
+export interface ThirdPartyNamedService {
   serviceName: string;
+  ruleId: string;
 }
 
 export interface ThirdPartyDetectionConfig {
@@ -61,62 +62,10 @@ export interface ThirdPartyDetectionConfig {
   urlRoutes: ThirdPartyUrlRoute[];
   /** Rules for URLs whose host is only known at runtime (`https://{shop}/api/mcp`): path and hint required. */
   urlPathRoutes: ThirdPartyUrlRouteRule[];
-  llmModelPrefixes: LlmModelPrefix[];
-  /** `googleapiclient.discovery.build("<api>", ...)` API name -> service (DATAP-818). */
-  googleApiServices: Map<string, string>;
+  /** Every service name that a route, model prefix or Google API rule gives (for the catalog check). */
+  routeServiceNames: string[];
   /** Shared hosting suffixes (`*.run.app`): own services, never vendors (DATAP-818). */
-  platformHosts: Array<{ pattern: RegExp; platform: string; name: string }>;
-}
-
-interface RawService {
-  serviceName: string;
-  patternId: string;
-  importFragments?: string[];
-  confidence?: number;
-  url_host_patterns?: string[];
-}
-
-interface RawUrlRoute {
-  host: string;
-  rules?: Array<{ path?: string; hint?: string; serviceName: string; subType?: string }>;
-}
-
-interface RawConfig {
-  services?: RawService[];
-  url_routes?: RawUrlRoute[];
-  url_path_routes?: Array<{ path?: string; hint?: string; serviceName: string; subType?: string }>;
-  llm_model_prefixes?: Record<string, string>;
-  google_api_services?: Record<string, string>;
-  platform_hosts?: Array<{ pattern: string; platform: string; name?: string }>;
-}
-
-const DEFAULT_CONFIDENCE = 0.8;
-
-function getConfigPath(): string {
-  const parts = __dirname.split(path.sep);
-  const distIndex = parts.lastIndexOf("dist");
-  const cliRoot =
-    distIndex !== -1
-      ? parts.slice(0, distIndex).join(path.sep)
-      : path.resolve(__dirname, "..", "..");
-  return path.join(cliRoot, "patterns", "third-party.patterns.yaml");
-}
-
-function compileRegex(pattern: string): RegExp {
-  try {
-    return new RegExp(pattern);
-  } catch (err) {
-    const msg = err instanceof Error ? err.message : String(err);
-    throw new Error(`third-party-detection regex '${pattern}' invalid: ${msg}`);
-  }
-}
-
-function validatePatternId(rawValue: unknown, context: string): PatternId {
-  const id = String(rawValue);
-  if (!PATTERN_IDS.includes(id as PatternId)) {
-    throw new Error(`Invalid patternId '${rawValue}' in ${context}`);
-  }
-  return id as PatternId;
+  platformHosts: Array<{ pattern: RegExp; platform: string; name: string; ruleId: string }>;
 }
 
 let cached: ThirdPartyDetectionConfig | undefined;
@@ -125,29 +74,17 @@ export function clearThirdPartyDetectionConfigCache(): void {
   cached = undefined;
 }
 
+/**
+ * The third-party tables are rule packs: `third-party-http-clients` (call patterns),
+ * `third-party-services` (imports and hosts), `third-party-routes` (hosts that serve several
+ * products, model prefixes, Google API names) and `platform-hosts`. The catalog that turns a
+ * service name into a component is patterns/classifier/third-party.classifier.yaml.
+ */
 export function loadThirdPartyDetectionConfig(): ThirdPartyDetectionConfig {
   if (cached) return cached;
 
-  const configPath = getConfigPath();
-  let raw: string;
-  try {
-    raw = fs.readFileSync(configPath, "utf8");
-  } catch (err) {
-    const message = err instanceof Error ? err.message : String(err);
-    throw new Error(
-      `Third-party detection config is required but could not be read from '${configPath}': ${message}`,
-    );
-  }
-
-  const parsed = YAML.parse(raw) as RawConfig | undefined;
-  if (!parsed || typeof parsed !== "object") {
-    throw new Error(
-      `Third-party detection config at '${configPath}' did not parse to an object.`,
-    );
-  }
-
-  // The HTTP client rules are the third-party-http-clients rule pack.
-  const httpClients: ThirdPartyHttpClientConfig[] = getRuleEngine()
+  const engine = getRuleEngine();
+  const httpClients: ThirdPartyHttpClientConfig[] = engine
     .pack("third-party-http-clients", "http_client_call")
     .rules.map((rule) => ({
       clientId: rule.outcome.client_id,
@@ -159,83 +96,131 @@ export function loadThirdPartyDetectionConfig(): ThirdPartyDetectionConfig {
         : {}),
     }));
 
-  const services: ThirdPartyServiceConfig[] = [];
-  if (Array.isArray(parsed.services)) {
-    for (const svc of parsed.services) {
-      const patternId = validatePatternId(
-        svc.patternId,
-        `third-party-detection.services['${svc.serviceName}']`,
-      );
-      const urlHostPatterns: string[] = Array.isArray(svc.url_host_patterns)
-        ? svc.url_host_patterns.filter((p): p is string => typeof p === "string")
-        : [];
-      services.push({
-        serviceName: svc.serviceName,
-        patternId,
-        importFragments: svc.importFragments ?? [],
-        confidence: svc.confidence ?? DEFAULT_CONFIDENCE,
-        urlHostPatterns,
-      });
+  // A service is its import rule and its url_host rule; services keep the order of their first rule.
+  const servicesByName = new Map<string, ThirdPartyServiceConfig>();
+  const serviceFor = (name: string, patternId: PatternId, confidence: number): ThirdPartyServiceConfig => {
+    let service = servicesByName.get(name);
+    if (!service) {
+      service = { serviceName: name, patternId, confidence, importPatterns: [], urlHostPatterns: [], urlHostRegexes: [] };
+      servicesByName.set(name, service);
+    }
+    return service;
+  };
+  for (const rule of engine.pack("third-party-services", "third_party_service").rules) {
+    const outcome = rule.outcome;
+    const service = serviceFor(outcome.service, outcome.pattern_id, outcome.confidence);
+    if (outcome.role === "import") {
+      service.importPatterns = [...rule.regexes];
+      service.importRuleId = rule.id;
+    } else {
+      service.urlHostPatterns = [...outcome.domains];
+      service.urlHostRegexes = [...rule.regexes];
+      service.urlHostRuleId = rule.id;
     }
   }
+  const services = [...servicesByName.values()];
 
+  const routePack = engine.pack("third-party-routes", "third_party_route");
   const urlRoutes: ThirdPartyUrlRoute[] = [];
-  if (Array.isArray(parsed.url_routes)) {
-    for (const route of parsed.url_routes) {
-      if (!route?.host || !Array.isArray(route.rules)) {
-        throw new Error(`third-party-detection.url_routes entries need host and rules (${configPath}).`);
+  const pathRoutes = new Map<string, ThirdPartyUrlRouteRule>();
+  const hostRoutes = new Map<string, { route: ThirdPartyUrlRoute; byRoute: Map<string, ThirdPartyUrlRouteRule>; fallback?: ThirdPartyUrlRouteRule }>();
+  const routeServiceNames: string[] = [];
+  for (const rule of routePack.rules) {
+    const outcome = rule.outcome;
+    switch (outcome.role) {
+      case "route_host": {
+        const route: ThirdPartyUrlRoute = { host: outcome.host, rules: [] };
+        hostRoutes.set(outcome.host, {
+          route,
+          byRoute: new Map(),
+          ...(outcome.fallback_service ? { fallback: { serviceName: outcome.fallback_service, ruleIds: [rule.id] } } : {}),
+        });
+        urlRoutes.push(route);
+        break;
       }
-      urlRoutes.push({
-        host: route.host.toLowerCase(),
-        rules: route.rules.map((rule) => {
-          if (!rule.serviceName) {
-            throw new Error(`third-party-detection.url_routes['${route.host}'] rule is missing serviceName.`);
-          }
-          return {
-            serviceName: rule.serviceName,
-            ...(rule.path ? { path: new RegExp(rule.path, "i") } : {}),
-            ...(rule.hint ? { hint: new RegExp(rule.hint, "i") } : {}),
-            ...(rule.subType ? { subType: rule.subType } : {}),
-          };
-        }),
-      });
+      case "route_path":
+      case "route_hint": {
+        const entry = hostRoutes.get(outcome.host);
+        if (!entry) throw new Error(`third-party-routes: rule ${rule.id} names host ${outcome.host}, which has no route_host rule before it`);
+        let routeRule = entry.byRoute.get(outcome.route);
+        if (!routeRule) {
+          routeRule = { serviceName: outcome.service_name, ...(outcome.sub_type ? { subType: outcome.sub_type } : {}), ruleIds: [] };
+          entry.byRoute.set(outcome.route, routeRule);
+          entry.route.rules.push(routeRule);
+        }
+        routeRule[outcome.role === "route_path" ? "path" : "hint"] = rule.regexes[0];
+        routeRule.ruleIds.push(rule.id);
+        break;
+      }
+      case "path_route_path":
+      case "path_route_hint": {
+        let routeRule = pathRoutes.get(outcome.route);
+        if (!routeRule) {
+          routeRule = { serviceName: outcome.service_name, ...(outcome.sub_type ? { subType: outcome.sub_type } : {}), ruleIds: [] };
+          pathRoutes.set(outcome.route, routeRule);
+        }
+        routeRule[outcome.role === "path_route_path" ? "path" : "hint"] = rule.regexes[0];
+        routeRule.ruleIds.push(rule.id);
+        break;
+      }
+      case "llm_model_prefix":
+      case "google_api":
+        routeServiceNames.push(outcome.service_name);
+        break;
     }
   }
+  // A host rule's fallback names the product when none of its path or hint rules match.
+  for (const entry of hostRoutes.values()) if (entry.fallback) entry.route.rules.push(entry.fallback);
+  for (const [route, rule] of pathRoutes) {
+    if (!rule.path || !rule.hint) throw new Error(`third-party-routes: path route "${route}" needs a path rule and a hint rule`);
+  }
+  const urlPathRoutes = [...pathRoutes.values()];
 
-  const urlPathRoutes: ThirdPartyUrlRouteRule[] = (parsed.url_path_routes ?? []).map((rule) => {
-    if (!rule.serviceName || !rule.path || !rule.hint) {
-      throw new Error("third-party-detection.url_path_routes rules need path, hint and serviceName.");
-    }
-    return {
-      serviceName: rule.serviceName,
-      path: new RegExp(rule.path, "i"),
-      hint: new RegExp(rule.hint, "i"),
-      ...(rule.subType ? { subType: rule.subType } : {}),
-    };
-  });
-
-  const llmModelPrefixes: LlmModelPrefix[] = Object.entries(parsed.llm_model_prefixes ?? {}).map(
-    ([prefix, serviceName]) => ({ prefix: prefix.toLowerCase().replace(/\/$/, ""), serviceName: String(serviceName) }),
-  );
-
-  const googleApiServices = new Map(
-    Object.entries(parsed.google_api_services ?? {}).map(([api, serviceName]) => [api.toLowerCase(), String(serviceName)]),
-  );
-
-  const platformHosts = (parsed.platform_hosts ?? []).map((entry) => ({
-    pattern: compileRegex(entry.pattern),
-    platform: String(entry.platform),
-    name: String(entry.name ?? entry.platform),
+  const platformHosts = engine.pack("platform-hosts", "platform_host").rules.map((rule) => ({
+    pattern: rule.regexes[0]!,
+    platform: rule.outcome.platform,
+    name: rule.outcome.name,
+    ruleId: rule.id,
   }));
 
-  cached = { httpClients, services, urlRoutes, urlPathRoutes, llmModelPrefixes, googleApiServices, platformHosts };
+  for (const route of urlRoutes) for (const rule of route.rules) routeServiceNames.push(rule.serviceName);
+  for (const rule of urlPathRoutes) routeServiceNames.push(rule.serviceName);
+
+  cached = { httpClients, services, urlRoutes, urlPathRoutes, routeServiceNames, platformHosts };
   return cached;
+}
+
+function namedService(text: string, role: "llm_model_prefix" | "google_api"): ThirdPartyNamedService | undefined {
+  const match = getRuleEngine()
+    .pack("third-party-routes", "third_party_route")
+    .firstString(text, { filter: (rule) => rule.outcome.role === role });
+  const outcome = match?.outcome;
+  return match && outcome && (outcome.role === "llm_model_prefix" || outcome.role === "google_api")
+    ? { serviceName: outcome.service_name, ruleId: match.rule.id }
+    : undefined;
+}
+
+/** The provider of an LLM gateway model prefix (`groq` in `groq/llama-3.1-8b`). The prefix is lower case (DATAP-818). */
+export function lookupLlmModelPrefix(prefix: string): ThirdPartyNamedService | undefined {
+  return namedService(prefix, "llm_model_prefix");
+}
+
+/** The Google product of a `googleapiclient.discovery.build("<api>", ...)` API name, in lower case (DATAP-818). */
+export function lookupGoogleApiService(api: string): ThirdPartyNamedService | undefined {
+  return namedService(api, "google_api");
 }
 
 /** Platform of a host on a shared hosting suffix (`gcp/cloud_run`), or undefined. */
 export function platformOfHost(host: string): string | undefined {
   const h = host.toLowerCase();
   return loadThirdPartyDetectionConfig().platformHosts.find((entry) => entry.pattern.test(h))?.platform;
+}
+
+/** The `platform-hosts` rule that names the platform of a host, as `producedByRules`. Undefined when the host is on none. */
+export function platformRuleIds(host: string): string[] | undefined {
+  const h = host.toLowerCase();
+  const entry = loadThirdPartyDetectionConfig().platformHosts.find((candidate) => candidate.pattern.test(h));
+  return entry ? [entry.ruleId] : undefined;
 }
 
 /**

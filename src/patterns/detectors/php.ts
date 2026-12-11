@@ -1,5 +1,5 @@
 import type { PatternContext } from "../engine";
-import { regexRuleField } from "../../rules/provenance";
+import { regexRuleField, ruleIdField } from "../../rules/provenance";
 import { normalizePhpCallee, phpCallNamesRegex } from "../../rules/call-names";
 import type { UnifiedPatternConfig } from "../config";
 import { defaultServiceNameFromLiteralPublicUrl } from "../../classifier/external-url-third-party";
@@ -12,7 +12,7 @@ import {
   createLocationFromLine,
   dedupeLocations,
   findLineMatches,
-  inferServiceNameFromUrl,
+  inferServiceFromUrl,
   locationsForContentRegexes,
   locationsForMatchingImports,
   sourceOf,
@@ -531,8 +531,9 @@ export function detectPhpExternalApisFromConfig(
       const match = client.urlRegex.exec(snippet);
       const url = match?.[1];
 
+      const hostService = inferServiceFromUrl(url, urlHostPatterns);
       const serviceName =
-        inferServiceNameFromUrl(url, urlHostPatterns) ??
+        hostService?.serviceName ??
         defaultServiceNameFromLiteralPublicUrl(url) ??
         client.clientName;
 
@@ -545,6 +546,7 @@ export function detectPhpExternalApisFromConfig(
         name: `${client.clientName}_call`,
         confidence: client.confidence,
         location: call.location,
+        ...ruleIdField(hostService?.ruleId),
         properties: {
           ...(url ? { url } : {}),
           ...(serviceName ? { serviceName } : {}),
@@ -565,13 +567,15 @@ export function detectPhpExternalApisFromConfig(
       const urlMatch = client.urlRegex.exec(content);
       const url = urlMatch?.[1];
       if (url) {
+        const hostService = inferServiceFromUrl(url, urlHostPatterns);
         const serviceName =
-          inferServiceNameFromUrl(url, urlHostPatterns) ??
+          hostService?.serviceName ??
           defaultServiceNameFromLiteralPublicUrl(url) ??
           client.clientName;
         kept = [
           {
             ...kept[0],
+            ...ruleIdField(kept[0], hostService?.ruleId),
             properties: {
               ...kept[0].properties,
               url,
@@ -593,8 +597,9 @@ export function detectPhpExternalApisFromConfig(
       if (callLocations.length > 0 || callNameRegex(client.callNames).test(content)) {
         const urlMatch = client.urlRegex.exec(content);
         const url = urlMatch?.[1];
+        const hostService = inferServiceFromUrl(url, urlHostPatterns);
         const serviceName =
-          inferServiceNameFromUrl(url, urlHostPatterns) ??
+          hostService?.serviceName ??
           defaultServiceNameFromLiteralPublicUrl(url) ??
           client.clientName;
         const urlHits = contentRegexHits(ctx.file, content, [client.urlRegex]);
@@ -609,7 +614,7 @@ export function detectPhpExternalApisFromConfig(
             name: `${client.clientName}_call`,
             confidence: client.confidence,
             location,
-            ...ruleFieldAtLocation(urlHits, location),
+            ...ruleIdField(ruleFieldAtLocation(urlHits, location), hostService?.ruleId),
             properties: {
               ...(url ? { url } : {}),
               ...(serviceName ? { serviceName } : {}),

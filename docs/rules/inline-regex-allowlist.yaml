@@ -46,7 +46,7 @@ files:
   src/analyzers/cloudformation/detector.ts:
     count: 5
     reason: parser
-    note: 'Reads CloudFormation syntax: the ${Name} and ${Name.Attribute} placeholders of Fn::Sub, an s3:// CodeUri, backslash normalization, a trailing slash and line splitting. Which files are templates is patterns/cloudformation-signals.rules.yaml; which resource types are read is patterns/cloudformation.patterns.yaml.'
+    note: 'Reads CloudFormation syntax: the ${Name} and ${Name.Attribute} placeholders of Fn::Sub, an s3:// CodeUri, backslash normalization, a trailing slash and line splitting. Which files are templates is patterns/cloudformation-signals.rules.yaml; which resource types are read is patterns/cloudformation-resource-types.rules.yaml.'
   src/analyzers/cpp/manifest-parsers.ts:
     count: 10
     reason: parser
@@ -142,7 +142,7 @@ files:
   src/analyzers/terraform/terraform-detection-config.ts:
     count: 1
     reason: utility
-    note: 'Compiles the regex strings that patterns/terraform.patterns.yaml lists (block grammar, references, type hints). Those rows are data; this is only the compiler. Every regex string has a positive and a negative example in patterns/terraform.patterns.fixtures.yaml (tests/unit/rules/yaml-table-regex-fixtures.spec.ts).'
+    note: 'Copies the regex of a reference rule of patterns/terraform-syntax.rules.yaml with the global flag, so that matchAll can read every reference. The rules and their fixtures are in the packs.'
   src/analyzers/terraform/terraform-module-manifest.ts:
     count: 2
     reason: parser
@@ -187,10 +187,6 @@ files:
     count: 1
     reason: parser
     note: Strips the "provider." prefix of a Terraform address.
-  src/config/third-party-detection-config.ts:
-    count: 6
-    reason: parser
-    note: Compiles the regex strings in third-party.patterns.yaml (host and URL lookup tables; the tables stay data, see docs/rules/README.md). Every regex string has a positive and a negative example in patterns/third-party.patterns.fixtures.yaml (tests/unit/rules/yaml-table-regex-fixtures.spec.ts). The hash-suffix rules are in patterns/url-signals.rules.yaml.
   src/core/pipeline/build-scan-personal-data-layers.ts:
     count: 1
     reason: utility

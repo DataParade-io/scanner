@@ -1,10 +1,10 @@
-import fs from "fs";
 import path from "path";
-import YAML, { isMap, isScalar, LineCounter, parseDocument, type Pair, type Scalar, type YAMLMap } from "yaml";
+import { isMap, isScalar, LineCounter, parseDocument, type Pair, type Scalar, type YAMLMap } from "yaml";
 
 import type { RawFinding } from "../../core/types/detection";
 import type { FileInfo } from "../../core/types/file";
 import { signalsOf } from "../../data-flow/rule-signals";
+import { getRuleEngine } from "../../rules";
 import { ruleIdField } from "../../rules/provenance";
 import { traceRules } from "../../rules/trace";
 import { loadTerraformPatternConfig, lookupTerraformResourceHints } from "../terraform/terraform-detection-config";
@@ -14,7 +14,7 @@ import { isTerraformOmittedFromServiceGraphResourceType } from "../terraform/ter
  * CloudFormation and SAM templates as a source (DATAP-967).
  *
  * A template names the real cloud resources: Lambda functions, buckets, databases, the
- * Cognito pool. Each resource whose type is listed in cloudformation.patterns.yaml becomes
+ * Cognito pool. Each resource whose type is listed in cloudformation-resource-types.rules.yaml becomes
  * a `terraform_resource` finding under its Terraform-equivalent type, so it is classified,
  * reduced and linked exactly like Terraform. `!Ref`, `!GetAtt` and `!Sub` references to
  * other resources in the same template become its references, and a SAM function records
@@ -48,26 +48,25 @@ const CLOUDFORMATION_INTRINSIC_FUNCTION_TAGS = [
 // Which files are templates is decided by patterns/cloudformation-signals.rules.yaml.
 const cloudFormationSignals = () => signalsOf("cloudformation-signals");
 
-interface CloudFormationPatternConfig {
-  terraformTypeByCloudFormationType: Map<string, string>;
+/** The Terraform type a CloudFormation or SAM type is read as, and the rule that says so. */
+export interface CloudFormationTypeReading {
+  terraformType: string;
+  ruleId: string;
 }
 
-let cachedCloudFormationPatternConfig: CloudFormationPatternConfig | undefined;
+let readingByCloudFormationType: Map<string, CloudFormationTypeReading | null> | undefined;
 
-function cloudFormationPatternsFilePath(): string {
-  const directoryParts = __dirname.split(path.sep);
-  const distIndex = directoryParts.lastIndexOf("dist");
-  const packageRoot = distIndex !== -1 ? directoryParts.slice(0, distIndex).join(path.sep) : path.resolve(__dirname, "../../..");
-  return path.join(packageRoot, "patterns", "cloudformation.patterns.yaml");
-}
-
-export function loadCloudFormationPatternConfig(): CloudFormationPatternConfig {
-  if (cachedCloudFormationPatternConfig) return cachedCloudFormationPatternConfig;
-  const raw = YAML.parse(fs.readFileSync(cloudFormationPatternsFilePath(), "utf8")) as { resource_types?: Record<string, string> };
-  cachedCloudFormationPatternConfig = {
-    terraformTypeByCloudFormationType: new Map(Object.entries(raw.resource_types ?? {})),
-  };
-  return cachedCloudFormationPatternConfig;
+/** Reads the rules of patterns/cloudformation-resource-types.rules.yaml; each rule is a word list of CloudFormation types. */
+export function readCloudFormationType(cloudFormationType: string): CloudFormationTypeReading | undefined {
+  readingByCloudFormationType ??= new Map();
+  const known = readingByCloudFormationType.get(cloudFormationType);
+  if (known !== undefined) return known ?? undefined;
+  const rule = getRuleEngine()
+    .pack("cloudformation-resource-types", "cloudformation_resource_type")
+    .rules.find((candidate) => candidate.regexes.some((regex) => regex.test(cloudFormationType)));
+  const reading = rule ? { terraformType: rule.outcome.terraform_type, ruleId: rule.id } : null;
+  readingByCloudFormationType.set(cloudFormationType, reading);
+  return reading ?? undefined;
 }
 
 export function looksLikeCloudFormationTemplate(file: FileInfo): boolean {
@@ -177,13 +176,12 @@ export function detectCloudFormationResources(file: FileInfo): RawFinding[] {
   const resourceDefinitions = template.Resources ?? {};
   const globalFunctionProperties = template.Globals?.Function ?? {};
   const knownLogicalIds = new Set(Object.keys(resourceDefinitions));
-  const { terraformTypeByCloudFormationType } = loadCloudFormationPatternConfig();
   const terraformConfig = loadTerraformPatternConfig();
 
   const terraformTypeOfLogicalId = (logicalId: string): string | undefined => {
     const cloudFormationType = resourceDefinitions[logicalId]?.Type;
     if (typeof cloudFormationType !== "string") return undefined;
-    const terraformType = terraformTypeByCloudFormationType.get(cloudFormationType);
+    const terraformType = readCloudFormationType(cloudFormationType)?.terraformType;
     return terraformType && !isTerraformOmittedFromServiceGraphResourceType(terraformType) ? terraformType : undefined;
   };
   const terraformAddressOfLogicalId = (logicalId: string): string | undefined => {
@@ -229,7 +227,7 @@ export function detectCloudFormationResources(file: FileInfo): RawFinding[] {
     findings.push({
       pattern: "terraform_resource",
       name: terraformAddress,
-      ...ruleIdField(templateRuleIds),
+      ...ruleIdField(templateRuleIds, readCloudFormationType(cloudFormationType)?.ruleId, hints.ruleId),
       confidence: 0.9,
       location: { filePath: file.path, startLine, endLine, code: lines[startLine - 1] },
       properties: {

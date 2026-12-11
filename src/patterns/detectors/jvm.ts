@@ -3,13 +3,13 @@ import { CALL_SHAPES, callNamesRegex } from "../../rules/call-names";
 import type { UnifiedPatternConfig } from "../config";
 import { defaultServiceNameFromLiteralPublicUrl } from "../../classifier/external-url-third-party";
 import type { RawFinding } from "../../core/types/detection";
-import { regexRuleField } from "../../rules/provenance";
+import { regexRuleField, ruleIdField } from "../../rules/provenance";
 import type { SourceLocation } from "../../core/types/file";
 import {
   buildThirdPartyUrlHostPatterns,
   contentRegexHits,
   dedupeLocations,
-  inferServiceNameFromUrl,
+  inferServiceFromUrl,
   locationsForContentRegexes,
   locationsForMatchingImports,
   ruleFieldAtLocation,
@@ -761,8 +761,9 @@ export function detectJvmExternalApisFromConfig(
       // count when the call actually carries a URL.
       if (client.requireUrlMatch && !url) continue;
 
+      const hostService = inferServiceFromUrl(url, urlHostPatterns);
       const serviceName =
-        inferServiceNameFromUrl(url, urlHostPatterns) ??
+        hostService?.serviceName ??
         defaultServiceNameFromLiteralPublicUrl(url) ??
         client.clientName;
 
@@ -771,6 +772,7 @@ export function detectJvmExternalApisFromConfig(
         name: `${client.clientName}_call`,
         confidence: client.confidence,
         location: call.location,
+        ...ruleIdField(hostService?.ruleId),
         properties: {
           ...(url ? { url } : {}),
           ...(serviceName ? { serviceName } : {}),

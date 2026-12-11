@@ -1,13 +1,14 @@
 import type { FileInfo } from "../../core/types/file";
 import type { RawFinding } from "../../core/types/detection";
+import { ruleIdField } from "../../rules/provenance";
 import type { TerraformPatternConfig } from "./terraform-detection-config";
 import {
-  lookupTerraformProviderServiceName,
+  lookupTerraformProviderService,
   lookupTerraformResourceHints,
 } from "./terraform-detection-config";
 import {
   blockSourceLocation,
-  extractTerraformReferences,
+  extractTerraformReferenceHits,
   lineBeforeHashComment,
   parseTerraformFile,
   sectionIdFromFilePath,
@@ -21,7 +22,7 @@ import { moduleInstancePrefixesForFile } from "./terraform-module-manifest";
 function findSatelliteParentAddress(
   block: ParsedTerraformBlock,
   config: TerraformPatternConfig,
-): string | undefined {
+): { address: string; ruleIds: string[] } | undefined {
   const rt = block.resourceType ?? "";
   if (!rt) return undefined;
 
@@ -33,7 +34,7 @@ function findSatelliteParentAddress(
       const m = rule.parentLineRegex.exec(trimmed);
       const g = m?.[rule.parentCaptureGroup];
       if (typeof g === "string" && g.trim()) {
-        return g.trim();
+        return { address: g.trim(), ruleIds: [rule.childRuleId, rule.parentRuleId] };
       }
     }
   }
@@ -118,13 +119,15 @@ export function detectTerraformPatterns(
 
     const satelliteChildAddresses = new Set<string>();
     const satelliteParentByChild = new Map<string, string>();
+    const satelliteRuleIdsByChild = new Map<string, string[]>();
 
     for (const block of blocks) {
       if (block.kind !== "resource" && block.kind !== "data") continue;
-      const parentAddr = findSatelliteParentAddress(block, config);
-      if (parentAddr && addressSet.has(q(parentAddr))) {
+      const parent = findSatelliteParentAddress(block, config);
+      if (parent && addressSet.has(q(parent.address))) {
         satelliteChildAddresses.add(q(block.address));
-        satelliteParentByChild.set(q(block.address), q(parentAddr));
+        satelliteParentByChild.set(q(block.address), q(parent.address));
+        satelliteRuleIdsByChild.set(q(block.address), parent.ruleIds);
       }
     }
 
@@ -157,9 +160,11 @@ export function detectTerraformPatterns(
           continue;
         }
         const hints = lookupTerraformResourceHints(rt, config);
-        const rawRefs = extractTerraformReferences(block.bodyText, config).filter(
+        const referenceHits = extractTerraformReferenceHits(block.bodyText, config);
+        const rawRefs = referenceHits.references.filter(
           (r) => r !== block.address && !omittedTerraformAddresses.has(q(r)),
         );
+        const referenceRuleIds = new Set<string>(rawRefs.length > 0 ? referenceHits.ruleIds : []);
         const refs = new Set(
           rawRefs.map((r) => qualifyTerraformReference(r, instancePrefix)),
         );
@@ -172,10 +177,14 @@ export function detectTerraformPatterns(
           end_line: s.endLine,
         }));
 
+        const satelliteRuleIds: string[] = [];
         for (const sat of mergedSats) {
-          for (const r of extractTerraformReferences(sat.bodyText, config)) {
+          satelliteRuleIds.push(...(satelliteRuleIdsByChild.get(q(sat.address)) ?? []));
+          const satelliteHits = extractTerraformReferenceHits(sat.bodyText, config);
+          for (const r of satelliteHits.references) {
             if (r !== block.address && !omittedTerraformAddresses.has(q(r))) {
               refs.add(qualifyTerraformReference(r, instancePrefix));
+              for (const id of satelliteHits.ruleIds) referenceRuleIds.add(id);
             }
           }
         }
@@ -185,6 +194,7 @@ export function detectTerraformPatterns(
           name: qa,
           confidence: 0.9,
           location,
+          ...ruleIdField(block.ruleId, hints.ruleId, [...referenceRuleIds], satelliteRuleIds),
           properties: {
             terraform_address: qa,
             terraform_block_kind: block.kind,
@@ -216,6 +226,7 @@ export function detectTerraformPatterns(
           name: `module:${block.blockName}`,
           confidence: 0.88,
           location,
+          ...ruleIdField(block.ruleId),
           properties: {
             terraform_address: block.address,
             module_name: block.blockName,
@@ -229,15 +240,17 @@ export function detectTerraformPatterns(
 
       if (block.kind === "provider") {
         const pn = block.blockName;
+        const providerService = lookupTerraformProviderService(pn, config);
         findings.push({
           pattern: "terraform_provider",
           name: `provider:${pn}`,
           confidence: 0.92,
           location,
+          ...ruleIdField(block.ruleId, providerService.ruleId),
           properties: {
             terraform_address: block.address,
             provider_name: pn,
-            serviceName: lookupTerraformProviderServiceName(pn, config),
+            serviceName: providerService.serviceName,
             section_id: sectionId,
             section_label: sectionLabel,
           },

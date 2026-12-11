@@ -107,7 +107,7 @@ Detected from a header include, a package-manifest entry, or a call site.
 Matched on call sites whose callee is a configured `callNames` entry or starts
 with a configured `callNamePrefixes` entry, gated on the client's headers. When
 the call arguments contain a literal URL, the service name is resolved from the
-third-party catalog (`third-party.patterns.yaml`).
+third-party catalog (`third-party-services.rules.yaml`).
 
 | Client | Signals |
 | --- | --- |

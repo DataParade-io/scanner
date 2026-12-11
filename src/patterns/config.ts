@@ -316,12 +316,7 @@ function validateUnifiedPatternConfig(unified: UnifiedPatternConfig): void {
   // Ensure third-party service catalog alignment (serviceName label).
   const patternServiceNames = [
     ...unified.thirdParty.services.map((s) => s.serviceName),
-    ...unified.thirdParty.urlRoutes.flatMap((route) =>
-      route.rules.map((rule) => rule.serviceName),
-    ),
-    ...unified.thirdParty.urlPathRoutes.map((rule) => rule.serviceName),
-    ...unified.thirdParty.llmModelPrefixes.map((entry) => entry.serviceName),
-    ...unified.thirdParty.googleApiServices.values(),
+    ...unified.thirdParty.routeServiceNames,
   ].map((name) => name.toLowerCase());
   const classifierServiceNames = unified.classifier.thirdParties.map((s) =>
     s.serviceName.toLowerCase(),
@@ -333,7 +328,7 @@ function validateUnifiedPatternConfig(unified: UnifiedPatternConfig): void {
 
   if (missingThirdPartyServices.length > 0) {
     throw new Error(
-      `Unified pattern config validation failed: third-party classifier is missing serviceName(s) referenced in third-party.patterns.yaml: ${Array.from(
+      `Unified pattern config validation failed: third-party classifier is missing serviceName(s) referenced in the third-party rule packs: ${Array.from(
         new Set(missingThirdPartyServices),
       ).join(", ")}.`,
     );
