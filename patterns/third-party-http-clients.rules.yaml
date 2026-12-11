@@ -3,10 +3,11 @@ pack: third-party-http-clients
 kind: http_client_call
 version: 1
 description: >-
-  Source patterns for a call to an external API through a known HTTP client, with the URL in
-  a capture group. A file whose url literals name more hosts than max_distinct_hosts_per_file
-  is a list of links (partners, footer links), not integrations (DATAP-782). The service and host
-  tables stay in third-party.patterns.yaml.
+  Source patterns for a call to an external API through a known HTTP client, or a provider table
+  that names an endpoint (defaultEndpoint, baseUrl, apiUrl), with the URL in a capture group. A file
+  whose url literals name more hosts than max_distinct_hosts_per_file is a list of links (partners,
+  footer links), not integrations (DATAP-782). The service and host tables stay in
+  third-party.patterns.yaml.
 settings: {}
 rules:
   - id: third-party-http-clients/fetch-axios-got
@@ -27,13 +28,21 @@ rules:
     languages: [typescript, javascript]
     match:
       any:
-        - '\b(url)()\s*:\s*["''`](https?:\/\/[^"''`]+)["''`]'
+        - '\b(url|endpoint|[A-Za-z]+Endpoint|baseUrl|baseURL|apiUrl|apiBaseUrl)()\s*:\s*["''`](https?:\/\/[^"''`]+)["''`]'
     outcome: {client_id: object_url_literal_https, pattern_id: external_api_call, confidence: 0.8, max_distinct_hosts_per_file: 4}
-    reason: A url property holding a literal https URL in a request config calls an external API.
+    reason: A url, endpoint, baseUrl or apiUrl property holding a literal https URL in a request config or a provider table calls an external API.
     fixtures:
       positive:
         - code: 'const config = { url: "https://api.example.com/v1/items", method: "GET" };'
           outcome: {client_id: object_url_literal_https}
+        - code: 'const provider = { defaultEndpoint: "https://api.anthropic.com/v1/messages" };'
+          outcome: {client_id: object_url_literal_https}
+        - code: 'const provider = { baseURL: "https://openrouter.ai/api/v1" };'
+          outcome: {client_id: object_url_literal_https}
+        - code: 'const provider = { apiBaseUrl: "https://generativelanguage.googleapis.com/v1beta" };'
+          outcome: {client_id: object_url_literal_https}
       negative:
         - code: 'const config = { url: "/v1/items", method: "GET" };'
+        - code: 'const page = { docsUrl: "https://docs.example.com/guide" };'
+        - code: 'const user = { avatarUrl: "https://cdn.example.com/a.png" };'
 

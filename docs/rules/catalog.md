@@ -994,14 +994,14 @@ File `patterns/terraform-signals.rules.yaml`, kind `span_signal`, version 1.
 
 ## third-party-http-clients
 
-Source patterns for a call to an external API through a known HTTP client, with the URL in a capture group. A file whose url literals name more hosts than max_distinct_hosts_per_file is a list of links (partners, footer links), not integrations (DATAP-782). The service and host tables stay in third-party.patterns.yaml.
+Source patterns for a call to an external API through a known HTTP client, or a provider table that names an endpoint (defaultEndpoint, baseUrl, apiUrl), with the URL in a capture group. A file whose url literals name more hosts than max_distinct_hosts_per_file is a list of links (partners, footer links), not integrations (DATAP-782). The service and host tables stay in third-party.patterns.yaml.
 
 File `patterns/third-party-http-clients.rules.yaml`, kind `http_client_call`, version 1.
 
 | Rule | Languages | Outcome | Reason | Fixtures (+/-) |
 | --- | --- | --- | --- | --- |
 | `third-party-http-clients/fetch-axios-got` | typescript, javascript | client_id=fetch_axios_got, pattern_id=external_api_call, confidence=0.9 | A fetch, axios or got call with a literal https URL calls an external API. | 1/1 |
-| `third-party-http-clients/object-url-literal-https` | typescript, javascript | client_id=object_url_literal_https, pattern_id=external_api_call, confidence=0.8, max_distinct_hosts_per_file=4 | A url property holding a literal https URL in a request config calls an external API. | 1/1 |
+| `third-party-http-clients/object-url-literal-https` | typescript, javascript | client_id=object_url_literal_https, pattern_id=external_api_call, confidence=0.8, max_distinct_hosts_per_file=4 | A url, endpoint, baseUrl or apiUrl property holding a literal https URL in a request config or a provider table calls an external API. | 4/3 |
 
 ## url-signals
 
