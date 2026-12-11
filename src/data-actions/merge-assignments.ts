@@ -5,6 +5,7 @@ import type {
   TopologyEvidence,
 } from "../core/types/data-action";
 import { componentMayCarryDataActions } from "../core/types/data-action";
+import { addRuleIds } from "../rules/provenance";
 import type { DataAction } from "./taxonomy";
 
 function assignmentStatus(
@@ -104,6 +105,9 @@ export function mergeOneAssignment(
         : currentStatus,
     evidence: mergeEvidence(winner.evidence, loser.evidence),
   };
+
+  // Both assignments name the rules that produced the verb (DATAP-1009).
+  addRuleIds(merged, winner, loser);
 
   // Conservative-absence: never promote relay to asserted without corroboration.
   if (merged.action === "relay" && assignmentStatus(merged) === "asserted") {

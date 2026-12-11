@@ -2,6 +2,7 @@ import path from "path";
 
 import { annotateFlowAuthentication } from "../../data-flow/flow-authentication";
 import { annotateFlowControls } from "../../data-flow/flow-controls";
+import { annotateComponentControls } from "../../threats/component-controls";
 import {
   annotateFlowDataCategories,
   propagateFlowDataCategoriesToReceivingThirdParties,
@@ -35,6 +36,7 @@ import {
   sortDataFlowsDeterministically,
 } from "./sorting";
 import type { OrchestratorScanResult } from "./orchestrator-result";
+import { attachRuleCatalog } from "./rule-catalog";
 import { enrichOrchestratorResultWithPersonalDataLayers } from "./enrich-personal-data-layers";
 import { assignStableEntityIds } from "./stable-entity-ids";
 import { applyTerraformMinimalServiceScanResult } from "./terraform-minimal-services";
@@ -189,6 +191,13 @@ export async function runDeterministicScanPhases(
   }
 
   try {
+    annotateComponentControls(components, files);
+  } catch (err) {
+    const message = err instanceof Error ? err.message : "Unknown error during component controls.";
+    errors.push(`component-controls: ${message}`);
+  }
+
+  try {
     annotateFlowDataCategories(dataFlows, files);
     propagateFlowDataCategoriesToReceivingThirdParties(components, dataFlows);
   } catch (err) {
@@ -297,7 +306,7 @@ export function finalizeDeterministicScanResult(
 
   emitScanProgress(onProgress, "output", 1, work.filesScanned, "Scan complete.");
 
-  return {
+  return attachRuleCatalog({
     scanResult,
     files: work.files,
     findings: work.findings,
@@ -310,7 +319,7 @@ export function finalizeDeterministicScanResult(
       languageStats: work.languageStats,
       config: work.config,
     },
-  };
+  });
 }
 
 /**

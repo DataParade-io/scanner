@@ -50,22 +50,8 @@ import {
   sortDataFlowsDeterministically,
 } from "./sorting";
 import { DEFAULT_EXCLUDED_FILE_GLOBS } from "../../patterns/scan-exclusions";
+import { gitignorePatternToRegex } from "../../ingest/gitignore";
 import { resolvePathUnderScanRoot } from "./resolve-path-under-scan-root";
-
-function patternToRegex(pattern: string): RegExp {
-  // Very small subset of .gitignore-style patterns:
-  // - * matches any chars except path separator
-  // - ** matches across directories
-  // - ? matches a single non-separator
-  let escaped = pattern.replace(/[-\\^$+?.()|[\]{}*?]/g, "\\$&");
-
-  // Restore globs
-  escaped = escaped.replace(/\\\*\\\*/g, ".*"); // **
-  escaped = escaped.replace(/\\\*/g, "[^/]*"); // *
-  escaped = escaped.replace(/\\\?/g, "[^/]"); // ?
-
-  return new RegExp(`^${escaped}$`);
-}
 
 interface ParsedFileCounts {
   functionsIndexed: number;
@@ -168,7 +154,7 @@ export async function runStructuralScanPhase(
 
   if (config.excludePaths && config.excludePaths.length > 0) {
     const regexes = config.excludePaths.map((pattern) =>
-      patternToRegex(pattern),
+      gitignorePatternToRegex(pattern, false),
     );
     files = files.filter(
       (file) => !regexes.some((regex) => regex.test(file.path)),

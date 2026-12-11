@@ -1,0 +1,859 @@
+schema: rules/v1
+pack: flow-structure
+kind: span_signal
+version: 1
+description: >-
+  Signals that a line of code (or the lines around it) is a transformation of personal data inside
+  one component: hashing, persistence, a lookup, a route declaration, a model declaration, a query
+  through an ORM or query builder. Intra-component lineage reads these signals. A rule here names
+  a framework or library API, never one project's own identifiers.
+# The caller reads a signal by name. Signals that make up transformation evidence:
+# orm_model, crypto_auth, persistence, route_declaration, model_association, lookup,
+# password_handling, orm_persistence, session_cookie, auth_function, orm_query_call.
+# Signals that exclude a line: schema_declaration (a model declaration is not a flow).
+# A signal with a `value` also asserts something: orm_query_call says the flow type
+# (database_query: a real database call, not an in-process link), route_url the URL,
+# evidence_score the rank of a line among the lines of one scope.
+rules:
+  # ---- Evidence that code transforms data -------------------------------------------------
+  - id: flow-structure/orm-model
+    languages: [any]
+    match:
+      any:
+        - 'models\.'
+        - 'CharField'
+        - 'TextField'
+        - 'IntegerField'
+        - 'Column\s*\('
+        - '@Column'
+        - 'ForeignKey'
+        - 'Model\s*\)'
+        - 'class\s+\w+\([^)]*Model'
+        - 'Schema::'
+        - 'protected\s+\$'
+      flags: i
+    outcome: { signal: orm_model }
+    reason: A model field or schema declaration in Django, SQLAlchemy, TypeORM, Laravel or similar names a stored field.
+    fixtures:
+      positive:
+        - code: '    email = models.EmailField(unique=True)'
+          outcome: { signal: orm_model }
+        - code: '  @Column({ type: ''varchar'' })'
+          outcome: { signal: orm_model }
+        - code: '    protected $fillable = [''email''];'
+          outcome: { signal: orm_model }
+      negative:
+        - code: 'const total = items.reduce((a, b) => a + b, 0);'
+
+  - id: flow-structure/persistence
+    languages: [any]
+    match:
+      any:
+        - '\.save\s*\('
+        - '\.create\s*\('
+        - '\.insert'
+        - '\.update\s*\('
+        - 'persist'
+        - 'INSERT INTO'
+        - 'UPDATE\s+'
+      flags: i
+    outcome: { signal: persistence }
+    reason: A save, create, insert or update call, or an INSERT or UPDATE statement, stores data.
+    fixtures:
+      positive:
+        - code: '    user.save()'
+          outcome: { signal: persistence }
+        - code: 'db.execute("INSERT INTO users (email) VALUES (?)", [email])'
+          outcome: { signal: persistence }
+      negative:
+        - code: 'return render(request, "index.html")'
+
+  - id: flow-structure/crypto-auth
+    languages: [any]
+    match:
+      any:
+        - 'bcrypt'
+        - 'GenerateFromPassword'
+        - '\bjwt\b'
+        - '\bsign\s*\('
+        - 'argon2'
+        - 'hash_password'
+        - 'hashPassword'
+        - '->authenticate\s*\('
+        - '\bauthenticate\s*\(\s*\$'
+      flags: i
+    outcome: { signal: crypto_auth }
+    reason: Password hashing, token signing and credential checks are transformations of credentials.
+    fixtures:
+      positive:
+        - code: 'hash, err := bcrypt.GenerateFromPassword([]byte(password), cost)'
+          outcome: { signal: crypto_auth }
+        - code: 'token = jwt.encode(claims, key)'
+          outcome: { signal: crypto_auth }
+        - code: '$result = $auth->authenticate($username, $password);'
+          outcome: { signal: crypto_auth }
+      negative:
+        - code: 'const label = formatLabel(user.name);'
+
+  - id: flow-structure/wordpress-auth-api
+    languages: [any]
+    match:
+      any:
+        - 'wp_signon'
+        - '\bwp_authenticate\s*\('
+        - 'wp_set_auth_cookie'
+        - 'set_auth_cookie'
+        - 'wp_check_password'
+        - 'wp_hash_password'
+        - 'wp_set_password'
+      flags: i
+    outcome: { signal: crypto_auth }
+    reason: The WordPress user API signs a user in, sets the auth cookie or hashes and checks passwords.
+    fixtures:
+      positive:
+        - code: '$user = wp_signon($credentials, is_ssl());'
+          outcome: { signal: crypto_auth }
+        - code: '	wp_set_auth_cookie($user_id, $remember);'
+          outcome: { signal: crypto_auth }
+      negative:
+        - code: '$title = get_the_title($post_id);'
+
+  - id: flow-structure/wordpress-user-write-api
+    languages: [any]
+    match:
+      any: ['wp_insert_user', 'wp_hash_password']
+      flags: i
+    outcome: { signal: persistence }
+    reason: wp_insert_user writes a user record, and wp_hash_password prepares the stored hash.
+    fixtures:
+      positive:
+        - code: '$id = wp_insert_user($userdata);'
+          outcome: { signal: persistence }
+      negative:
+        - code: '$user = get_userdata($id);'
+
+  - id: flow-structure/route-declaration
+    languages: [any]
+    match:
+      any:
+        - '^\s*(?:get|post|put|delete|patch)\s+[\x22\x27][^\x22\x27]+[\x22\x27]'
+        - '^\s*resources\s+:(?:users|user|customers|customer|accounts|account|members|member|sessions|session|profiles|profile)\b'
+      flags: i
+    outcome: { signal: route_declaration }
+    reason: A Rails routes.rb line declares an HTTP route, or a resource that holds personal data.
+    fixtures:
+      positive:
+        - code: "  post '/users/password' => 'passwords#create'"
+          outcome: { signal: route_declaration }
+        - code: '  resources :sessions, only: [:create]'
+          outcome: { signal: route_declaration }
+      negative:
+        - code: '  resources :articles'
+        - code: '  puts "get the data"'
+
+  - id: flow-structure/route-url-verb
+    languages: [any]
+    priority: 2
+    match:
+      any: ['^\s*(?:get|post|put|delete|patch)\s+[\x22\x27]([^\x22\x27]+)[\x22\x27]\s*=>']
+      flags: i
+    outcome: { signal: route_url, value: '$1' }
+    reason: The quoted path of a Rails verb route is the URL of the route.
+    fixtures:
+      positive:
+        - code: "  get '/account/email' => 'accounts#show'"
+          outcome: { signal: route_url, value: /account/email }
+      negative:
+        - code: '  resources :accounts'
+
+  - id: flow-structure/route-url-resources
+    languages: [any]
+    priority: 1
+    match:
+      any: ['^\s*resources\s+:(\w+)']
+      flags: i
+    outcome: { signal: route_url, value: '$1' }
+    reason: The symbol after resources is the resource name that the routes expose.
+    fixtures:
+      positive:
+        - code: '  resources :sessions'
+          outcome: { signal: route_url, value: sessions }
+      negative:
+        - code: '  namespace :admin do'
+
+  - id: flow-structure/personal-data-route-path
+    languages: [any]
+    match:
+      any:
+        - 'customer|user|password|account|session|email|profile|auth|login|register|member|billing|payment|address|token|credential|employee|patient|checkout|identity|webhook'
+      flags: i
+    outcome: { signal: personal_data_route_path }
+    reason: A route path with one of these words handles personal data.
+    fixtures:
+      positive:
+        - code: '/account/email'
+          outcome: { signal: personal_data_route_path }
+        - code: 'checkout#create'
+          outcome: { signal: personal_data_route_path }
+      negative:
+        - code: '/health'
+
+  - id: flow-structure/model-callback
+    languages: [any]
+    match:
+      any:
+        - '\bafter_create\s+:'
+        - '\bafter_save\s+:'
+        - '\bafter_update\s+:'
+        - '\bscope\s+:(?:\w*(?:user|customer|email|password|session|token|api_key)\w*)\b'
+        - '\bvalidates\s+:'
+        - '\bnormalizes\s+:'
+        - '<\s*ActiveRecord::Base'
+        - '\bhas_secure_password\b'
+      flags: i
+    outcome: { signal: model_association }
+    reason: An ActiveRecord callback, validation, normalizer or personal-data scope changes the stored record.
+    fixtures:
+      positive:
+        - code: '  after_create :send_welcome_email'
+          outcome: { signal: model_association }
+        - code: '  validates :email, presence: true'
+          outcome: { signal: model_association }
+        - code: '  has_secure_password'
+          outcome: { signal: model_association }
+      negative:
+        - code: '  before_action :require_login'
+        - code: '  def full_name'
+
+  - id: flow-structure/rails-persistence-callback
+    languages: [any]
+    match:
+      any: ['\bafter_(?:create|save|update)\s+:']
+      flags: i
+    outcome: { signal: rails_persistence_callback, value: database_query }
+    reason: An after_create, after_save or after_update callback runs when the record is written to the database.
+    fixtures:
+      positive:
+        - code: '  after_save :sync_profile'
+          outcome: { signal: rails_persistence_callback, value: database_query }
+      negative:
+        - code: '  before_validation :normalize_email'
+
+  - id: flow-structure/rails-initializer
+    languages: [any]
+    match:
+      any: ['\bsession_store\b', '\bhas_secure_password\b']
+      flags: i
+    outcome: { signal: rails_initializer }
+    reason: A Rails initializer that configures the session store sets up how sessions are stored.
+    fixtures:
+      positive:
+        - code: 'Rails.application.config.session_store :cookie_store, key: ''_app_session'''
+          outcome: { signal: rails_initializer }
+      negative:
+        - code: 'Rails.application.config.time_zone = "UTC"'
+
+  - id: flow-structure/personal-data-association
+    languages: [any]
+    match:
+      any:
+        - '\bvalidates\s+:(?:email|password|session)\b'
+        - '\bnormalizes\s+:(?:email|password)\b'
+        - '\bafter_(?:create|save|update)\s+:\w*(?:user|customer|email|password|session|token)\w*'
+        - '\bsession_store\b'
+        - '\bhas_secure_password\b'
+      flags: i
+    outcome: { signal: personal_data_association }
+    reason: A Rails declaration that validates, normalizes or reacts to a personal-data attribute.
+    fixtures:
+      positive:
+        - code: '  normalizes :email, with: ->(email) { email.strip.downcase }'
+          outcome: { signal: personal_data_association }
+        - code: '  after_save :sync_user_profile'
+          outcome: { signal: personal_data_association }
+      negative:
+        - code: '  validates :title, presence: true'
+
+  - id: flow-structure/lookup
+    languages: [any]
+    match:
+      any: ['\bfind_by_\w+', '->where\s*\(']
+      flags: i
+    outcome: { signal: lookup }
+    reason: A Rails dynamic finder or an Eloquent where clause looks a record up.
+    fixtures:
+      positive:
+        - code: '    user = User.find_by_email(params[:email])'
+          outcome: { signal: lookup }
+        - code: '    $row = $query->where(''email'', $email)->first();'
+          outcome: { signal: lookup }
+      negative:
+        - code: '    user = users.first'
+
+  - id: flow-structure/wordpress-lookup-api
+    languages: [any]
+    match:
+      any: ['\bget_user_by\s*\(', '\bwp_get_users\s*\(', '\bget_users\s*\(', '\bcheck_password_reset_key\s*\(']
+      flags: i
+    outcome: { signal: lookup }
+    reason: The WordPress user API looks users up.
+    fixtures:
+      positive:
+        - code: '$user = get_user_by(''email'', $email);'
+          outcome: { signal: lookup }
+      negative:
+        - code: '$title = get_the_title();'
+
+  - id: flow-structure/password-handling
+    languages: [any]
+    match:
+      any: ['setPassword', 'resetPassword', 'validatePassword', 'verifyPassword', 'wp_generate_password']
+      flags: i
+    outcome: { signal: password_handling }
+    reason: A method named for setting, resetting or checking a password handles a credential.
+    fixtures:
+      positive:
+        - code: '    await this.users.resetPassword(userId, next);'
+          outcome: { signal: password_handling }
+      negative:
+        - code: '    await this.users.rename(userId, name);'
+
+  - id: flow-structure/orm-persistence
+    languages: [any]
+    match:
+      any: ['->save\w*\s*\(', '->create\w*\s*\(', 'repository\.(?:insert|save)']
+      flags: i
+    outcome: { signal: orm_persistence }
+    reason: A PHP model save or create call, or a repository insert or save, stores a record.
+    fixtures:
+      positive:
+        - code: '    $customer->saveAddress($address);'
+          outcome: { signal: orm_persistence }
+        - code: '    await this.repository.save(user);'
+          outcome: { signal: orm_persistence }
+      negative:
+        - code: '    $customer->getName();'
+
+  - id: flow-structure/session-cookie
+    languages: [any]
+    match:
+      any: ['session_store', 'sessionStore', 'session_regenerate', '\.(?:SignInAsync|SignOutAsync)\s*\(']
+      flags: i
+    outcome: { signal: session_cookie }
+    reason: Configuring a session store, regenerating a session id or signing in with a cookie scheme handles a session.
+    fixtures:
+      positive:
+        - code: '        await HttpContext.SignInAsync(scheme, principal);'
+          outcome: { signal: session_cookie }
+        - code: '    session_regenerate_id(true);'
+          outcome: { signal: session_cookie }
+      negative:
+        - code: '        await _repository.SaveChangesAsync();'
+
+  - id: flow-structure/bearer-token
+    languages: [any]
+    match:
+      any: ['Bearer\s+']
+      flags: i
+    outcome: { signal: auth_function }
+    reason: A Bearer header carries an access token.
+    fixtures:
+      positive:
+        - code: '  headers: { Authorization: `Bearer ${token}` },'
+          outcome: { signal: auth_function }
+      negative:
+        - code: '  headers: { Accept: "application/json" },'
+
+  # ---- Query through an ORM or query builder: a real database call (DATAP-1004 step 3) ----
+  - id: flow-structure/orm-query-knex
+    languages: [javascript, typescript]
+    match:
+      any:
+        - '\bknex\s*\(\s*[\x22\x27\x60]\w+'
+        - '\.(?:where|whereRaw|whereIn|select|insert|update|del|first|pluck|returning)\s*\('
+    requires:
+      file_has: ['\bknex\b']
+    outcome: { signal: orm_query_call, value: database_query }
+    reason: A Knex query builder call reads or writes a table in the database.
+    fixtures:
+      positive:
+        - code: |-
+            const knex = require('knex')(config);
+            const user = await knex('users').where({ email }).first();
+          language: javascript
+          line: 2
+          outcome: { signal: orm_query_call, value: database_query }
+      negative:
+        - code: 'const user = items.where({ email }).first();'
+          language: javascript
+        - code: |-
+            import { Collection } from 'lodash';
+            const rows = list.select(x => x.id);
+          language: typescript
+
+  - id: flow-structure/orm-query-sequelize
+    languages: [javascript, typescript]
+    match:
+      any:
+        - '\b[A-Z]\w*\.(?:findAll|findOne|findByPk|findOrCreate|findAndCountAll|bulkCreate|upsert|destroy)\s*\('
+        - '\bsequelize\.query\s*\('
+    requires:
+      file_has: ['\bsequelize\b']
+    outcome: { signal: orm_query_call, value: database_query }
+    reason: A Sequelize model finder or raw query reads or writes the database.
+    fixtures:
+      positive:
+        - code: |-
+            const { Sequelize } = require('sequelize');
+            const users = await User.findAll({ where: { active: true } });
+          language: javascript
+          line: 2
+          outcome: { signal: orm_query_call, value: database_query }
+      negative:
+        - code: 'const users = await User.findAll({ where: { active: true } });'
+          language: javascript
+
+  - id: flow-structure/orm-query-prisma
+    languages: [javascript, typescript]
+    match:
+      any:
+        - '\b(?:prisma|db|client|tx)\.\w+\.(?:findMany|findUnique|findUniqueOrThrow|findFirst|create|createMany|update|updateMany|upsert|delete|deleteMany|count|aggregate)\s*\('
+    requires:
+      file_has: ['@prisma/client|\bPrismaClient\b']
+    outcome: { signal: orm_query_call, value: database_query }
+    reason: A Prisma client model call reads or writes the database.
+    fixtures:
+      positive:
+        - code: |-
+            import { PrismaClient } from '@prisma/client';
+            const account = await prisma.account.findUnique({ where: { id } });
+          language: typescript
+          line: 2
+          outcome: { signal: orm_query_call, value: database_query }
+      negative:
+        - code: 'const account = await cache.account.findUnique({ where: { id } });'
+          language: typescript
+
+  - id: flow-structure/orm-query-active-record
+    languages: [ruby]
+    match:
+      any:
+        - '\b[A-Z]\w*(?:::[A-Z]\w*)*\.(?:where|find_by|find_by!|find_or_create_by|find_or_initialize_by|pluck|update_all|delete_all|destroy_all|exists\?|joins|includes)\b'
+    outcome: { signal: orm_query_call, value: database_query }
+    reason: An ActiveRecord class-level query method reads or writes the database.
+    fixtures:
+      positive:
+        - code: '    user = User.find_by(email: params[:email])'
+          language: ruby
+          outcome: { signal: orm_query_call, value: database_query }
+        - code: '    Account::Session.where(user_id: id).destroy_all'
+          language: ruby
+          outcome: { signal: orm_query_call, value: database_query }
+      negative:
+        - code: '    names = users.map(&:name)'
+          language: ruby
+        - code: '    Rails.logger.info("done")'
+          language: ruby
+
+  - id: flow-structure/orm-query-sqlalchemy
+    languages: [python]
+    match:
+      any:
+        - '\b(?:db\.)?session\.(?:query|execute|add|add_all|merge|delete|commit|scalars|scalar)\s*\('
+        - '\.query\.(?:filter|filter_by|get|all|first|join)\b'
+    requires:
+      file_has: ['sqlalchemy']
+    outcome: { signal: orm_query_call, value: database_query }
+    reason: A SQLAlchemy session or model query reads or writes the database.
+    fixtures:
+      positive:
+        - code: |-
+            from sqlalchemy.orm import Session
+            def find(session, email):
+                return session.query(User).filter_by(email=email).first()
+          language: python
+          line: 3
+          outcome: { signal: orm_query_call, value: database_query }
+      negative:
+        - code: |-
+            def find(request):
+                return request.session.get("user")
+          language: python
+
+  - id: flow-structure/orm-query-django
+    languages: [python]
+    match:
+      any:
+        - '\.objects\.(?:filter|get|all|create|update|exclude|values|values_list|delete|get_or_create|update_or_create|bulk_create|annotate|aggregate|count)\b'
+    outcome: { signal: orm_query_call, value: database_query }
+    reason: A Django model manager call reads or writes the database.
+    fixtures:
+      positive:
+        - code: '    user = User.objects.get(email=email)'
+          language: python
+          outcome: { signal: orm_query_call, value: database_query }
+      negative:
+        - code: '    user = users_by_email.get(email)'
+          language: python
+
+  # ---- Framework APIs. They apply only under the framework (manifest named in framework-manifest) ----
+  - id: flow-structure/strapi-database-api
+    languages: [javascript, typescript]
+    frameworks: [strapi]
+    match:
+      any: ['\bstrapi\.db\.query\s*\(', '\bentityService\.(?:create|update|delete|findMany|findOne)\s*\(']
+    outcome: { signal: framework_evidence, value: database_query }
+    reason: The Strapi database layer and entity service read and write content records.
+    fixtures:
+      positive:
+        - code: "    const user = await strapi.db.query('plugin::users-permissions.user').findOne({ where: { email } });"
+          language: typescript
+          frameworks: [strapi]
+          outcome: { signal: framework_evidence, value: database_query }
+        - code: '    await strapi.entityService.create(uid, { data });'
+          language: typescript
+          frameworks: [strapi]
+          outcome: { signal: framework_evidence, value: database_query }
+      negative:
+        - code: "    const user = await strapi.db.query('plugin::users-permissions.user').findOne({ where: { email } });"
+          language: typescript
+          frameworks: []
+        - code: '    await entityService.create(uid, { data });'
+          language: typescript
+          frameworks: []
+
+  - id: flow-structure/medusa-data-model
+    languages: [javascript, typescript]
+    frameworks: [medusa]
+    match:
+      any: ['\bmodel\.define\s*\(', '\bmodel\.(?:text|id|number|boolean|json|bigNumber|enum)\s*\(']
+    outcome: { signal: framework_evidence }
+    reason: A Medusa data model declaration names the stored fields of a module.
+    fixtures:
+      positive:
+        - code: '  email: model.text(),'
+          language: typescript
+          frameworks: [medusa]
+          outcome: { signal: framework_evidence }
+      negative:
+        - code: '  email: model.text(),'
+          language: typescript
+          frameworks: []
+
+  - id: flow-structure/magento-customer-api
+    languages: [php]
+    frameworks: [magento]
+    match:
+      any:
+        - '->setCustomerDataAsLoggedIn\s*\('
+        - 'session->logout\s*\('
+        - '->createAccount\s*\('
+        - 'createValidator\s*\(\s*[\x22\x27]customer[\x22\x27]'
+    outcome: { signal: framework_evidence }
+    reason: The Magento customer session and account management contracts sign customers in and out and create accounts.
+    fixtures:
+      positive:
+        - code: '            $this->session->setCustomerDataAsLoggedIn($customer);'
+          language: php
+          frameworks: [magento]
+          outcome: { signal: framework_evidence }
+        - code: '        $customer = $this->accountManagement->createAccount($data, $password);'
+          language: php
+          frameworks: [magento]
+          outcome: { signal: framework_evidence }
+      negative:
+        - code: '            $this->session->setCustomerDataAsLoggedIn($customer);'
+          language: php
+          frameworks: []
+
+  # ---- A model declaration is not a flow (DATAP-1004 step 3) ------------------------------
+  - id: flow-structure/rails-association-declaration
+    languages: [ruby]
+    match:
+      any: ['^\s*(?:has_one|has_many|belongs_to|has_and_belongs_to_many)\b\s*[:(]']
+    outcome: { signal: schema_declaration }
+    reason: A Rails association declares how two tables relate. It describes the schema and moves no data.
+    fixtures:
+      positive:
+        - code: '  has_many :posts, dependent: :destroy'
+          language: ruby
+          outcome: { signal: schema_declaration }
+        - code: '  belongs_to :account'
+          language: ruby
+          outcome: { signal: schema_declaration }
+        - code: '  has_and_belongs_to_many :tags'
+          language: ruby
+          outcome: { signal: schema_declaration }
+        - code: '  has_one(:profile)'
+          language: ruby
+          outcome: { signal: schema_declaration }
+      negative:
+        - code: '  after_create :send_welcome_email'
+          language: ruby
+        - code: '    # belongs_to :account'
+          language: ruby
+        - code: '    owner.belongs_to?(account)'
+          language: ruby
+
+  # ---- Class and line shapes --------------------------------------------------------------
+  - id: flow-structure/ruby-class-header
+    languages: [any]
+    match:
+      any: ['^\s*(?:class|module)\s+\w+']
+      flags: i
+    outcome: { signal: ruby_class_header }
+    reason: A class or module line opens a type and is a header, not a statement.
+    fixtures:
+      positive:
+        - code: 'class Account < ApplicationRecord'
+          outcome: { signal: ruby_class_header }
+      negative:
+        - code: '  has_many :accounts'
+
+  - id: flow-structure/ruby-personal-data-model-class
+    languages: [any]
+    match:
+      any: ['^\s*class\s+\w*(?:Email|Password|Token|Auth|Session|ApiKey|User)\w*\s*<\s*(?:ActiveRecord::Base|ApplicationRecord)']
+      flags: i
+    outcome: { signal: ruby_personal_data_model_class }
+    reason: A model class named for credentials or users stores personal data.
+    fixtures:
+      positive:
+        - code: 'class SessionToken < ApplicationRecord'
+          outcome: { signal: ruby_personal_data_model_class }
+      negative:
+        - code: 'class ReportBuilder < ApplicationRecord'
+        - code: 'class UserMailer < ActionMailer::Base'
+
+  - id: flow-structure/active-record-class
+    languages: [any]
+    match:
+      any: ['<\s*(?:ActiveRecord::Base|ApplicationRecord)']
+      flags: i
+    outcome: { signal: active_record_class }
+    reason: A class that extends ApplicationRecord is an ActiveRecord model.
+    fixtures:
+      positive:
+        - code: 'class Post < ApplicationRecord'
+          outcome: { signal: active_record_class }
+      negative:
+        - code: 'class Post < Struct.new(:id)'
+
+  - id: flow-structure/import-line
+    languages: [any]
+    match:
+      any: ['^import\s']
+    outcome: { signal: import_line }
+    reason: An import line brings in a name and does not run data through code.
+    fixtures:
+      positive:
+        - code: 'import { hash } from "bcrypt";'
+          outcome: { signal: import_line }
+      negative:
+        - code: 'const hash = require("bcrypt");'
+
+  - id: flow-structure/barrel-export
+    languages: [any]
+    match:
+      any: ['^export\s+\*\s+from']
+      flags: i
+    outcome: { signal: barrel_export }
+    reason: A barrel export re-exports a module. It is not skipped like a plain import.
+    fixtures:
+      positive:
+        - code: "export * from './password';"
+          outcome: { signal: barrel_export }
+      negative:
+        - code: "export const password = 'x';"
+
+  - id: flow-structure/string-literal-line
+    languages: [any]
+    match:
+      any: ['^[\x22\x27][^\x22\x27]*[\x22\x27],?\s*$']
+    outcome: { signal: string_literal_line }
+    reason: A line that holds only a quoted string is data in a list, not a statement.
+    fixtures:
+      positive:
+        - code: '"password",'
+          outcome: { signal: string_literal_line }
+      negative:
+        - code: 'hash("password")'
+
+  - id: flow-structure/ruby-def-line
+    languages: [any]
+    match:
+      any: ['^\s*(?:async\s+)?def\s+']
+    outcome: { signal: def_line }
+    reason: A def line starts a Python or Ruby function.
+    fixtures:
+      positive:
+        - code: '    def check(self):'
+          outcome: { signal: def_line }
+      negative:
+        - code: '    default = 1'
+
+  - id: flow-structure/call-or-arrow
+    languages: [any]
+    match:
+      any: ['->|=>|=\s*(?:\$this->|\w+::)']
+    outcome: { signal: call_or_arrow }
+    reason: A method arrow, a hash rocket or an assignment from a call shows that the line does work.
+    fixtures:
+      positive:
+        - code: '    $this->service->send($mail);'
+          outcome: { signal: call_or_arrow }
+      negative:
+        - code: '    public function send($mail)'
+
+  - id: flow-structure/call-or-assignment
+    languages: [any]
+    match:
+      any: ['[\.(]|:=']
+    outcome: { signal: call_or_assignment }
+    reason: A dot, a parenthesis or := shows that the line calls or assigns, so it is a statement and not a name.
+    fixtures:
+      positive:
+        - code: 'hash := sha(password)'
+          outcome: { signal: call_or_assignment }
+      negative:
+        - code: 'func hashPassword'
+
+  # ---- Credential checks and evidence ranking --------------------------------------------
+  - id: flow-structure/credential-call
+    languages: [any]
+    match:
+      any: ['->authenticate\s*\(', '\bwp_signon\b', '\bwp_authenticate\b', 'argon2\.verify', 'bcrypt\.compare']
+      flags: i
+    outcome: { signal: auth_credential_call }
+    reason: These calls check a credential and return the result.
+    fixtures:
+      positive:
+        - code: '    ok = bcrypt.compare(input, stored)'
+          outcome: { signal: auth_credential_call }
+      negative:
+        - code: '    ok = compare(input, stored)'
+
+  - id: flow-structure/password-verification
+    languages: [any]
+    match:
+      any: ['argon2\.verify', 'bcrypt\.compare', 'wp_check_password']
+      flags: i
+    outcome: { signal: password_verification }
+    reason: These calls verify a password against its hash. The password and the hash are both on the line.
+    fixtures:
+      positive:
+        - code: '    if (!await argon2.verify(user.password, password)) throw new Error();'
+          outcome: { signal: password_verification }
+      negative:
+        - code: '    if (!await argon2.hash(password)) throw new Error();'
+
+  - id: flow-structure/wordpress-auth-call
+    languages: [any]
+    match:
+      any:
+        - '\b(?:wp_(?:authenticate|check_password|hash_password|set_password|signon|create_user|set_auth_cookie|generate_auth_cookie|get_users)|get_user_by|check_password_reset_key)\s*\('
+        - '::hash_password\s*\('
+      flags: i
+    outcome: { signal: wordpress_auth_call }
+    reason: A call into the WordPress user API signs in, creates or checks a user and always handles credentials or identity.
+    fixtures:
+      positive:
+        - code: '	$user = wp_authenticate($login, $pass);'
+          outcome: { signal: wordpress_auth_call }
+        - code: '	$hash = PasswordHash::hash_password($pass);'
+          outcome: { signal: wordpress_auth_call }
+      negative:
+        - code: '	$title = get_the_title($post_id);'
+
+  - id: flow-structure/score-authenticate
+    languages: [any]
+    priority: 300
+    match:
+      any: ['->authenticate\s*\(']
+      flags: i
+    outcome: { signal: evidence_score, value: '300' }
+    reason: Of the lines in one scope, an authenticate call is the best evidence line.
+    fixtures:
+      positive:
+        - code: '    $customer = $this->account->authenticate($email, $password);'
+          outcome: { signal: evidence_score, value: '300' }
+      negative:
+        - code: '    $customer = $this->account->load($email);'
+
+  - id: flow-structure/score-credential-write
+    languages: [any]
+    priority: 200
+    match:
+      any:
+        - 'GenerateFromPassword'
+        - '\b(?:wp_(?:authenticate|check_password|hash_password|set_password|signon|create_user|set_auth_cookie|generate_auth_cookie|get_users)|get_user_by|check_password_reset_key)\s*\('
+        - '::hash_password\s*\('
+      flags: i
+    outcome: { signal: evidence_score, value: '200' }
+    reason: A password hash or a WordPress user call is better evidence than a plain save.
+    fixtures:
+      positive:
+        - code: '    hash, err := bcrypt.GenerateFromPassword(raw, cost)'
+          outcome: { signal: evidence_score, value: '200' }
+      negative:
+        - code: '    hash, err := bcrypt.CompareHashAndPassword(h, raw)'
+
+  - id: flow-structure/score-save
+    languages: [any]
+    priority: 100
+    match:
+      any: ['bcrypt\.', '\.save\s*\(']
+      flags: i
+    outcome: { signal: evidence_score, value: '100' }
+    reason: A bcrypt call or a save is evidence, ranked below a credential check or a hash.
+    fixtures:
+      positive:
+        - code: '    user.save()'
+          outcome: { signal: evidence_score, value: '100' }
+      negative:
+        - code: '    user.load()'
+
+  # ---- Component resolution -------------------------------------------------------------
+  - id: flow-structure/rails-initializer-evidence
+    languages: [any]
+    match:
+      any: ['session_store|has_secure_password|authenticate']
+      flags: i
+    outcome: { signal: rails_initializer_evidence }
+    reason: Session setup and authentication code in an initializer show that the file configures auth.
+    fixtures:
+      positive:
+        - code: 'Rails.application.config.session_store :cookie_store'
+          outcome: { signal: rails_initializer_evidence }
+      negative:
+        - code: 'Rails.application.config.time_zone = "UTC"'
+
+  - id: flow-structure/webhook-vendor-route
+    languages: [any]
+    match:
+      any: ['webhooks\/(sendgrid|mailgun|postmark|mandrill|sparkpost)']
+      flags: i
+    outcome: { signal: webhook_vendor, value: '$1' }
+    reason: A route under webhooks/ named for an email vendor receives events from that vendor.
+    fixtures:
+      positive:
+        - code: "  post 'webhooks/sendgrid', to: 'sendgrid_webhooks#create'"
+          outcome: { signal: webhook_vendor, value: sendgrid }
+      negative:
+        - code: "  post 'webhooks/internal', to: 'internal_webhooks#create'"
+
+  - id: flow-structure/http-client-library-name
+    languages: [any]
+    match:
+      words: ["fetch", "axios", "got", "superagent", "node-fetch", "undici", "ky", "requests", "httpx", "aiohttp", "urllib", "urllib3", "net/http", "resty", "httpclient", "okhttp", "resttemplate", "webclient", "guzzle", "faraday", "httparty", "curl"]
+    outcome: { signal: http_client_library_name }
+    reason: "Names of HTTP client libraries, which are not the service the request goes to."
+    fixtures:
+      positive:
+        - code: "fetch"
+          outcome: { signal: http_client_library_name }
+        - code: "curl"
+          outcome: { signal: http_client_library_name }
+      negative:
+        - code: "fetchx"
+        - code: "zzz-not-listed"

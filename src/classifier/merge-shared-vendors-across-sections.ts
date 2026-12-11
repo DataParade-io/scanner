@@ -1,4 +1,5 @@
 import type { DetectedComponent } from "../core/types/component";
+import { ruleIdField } from "../rules/provenance";
 import type { DetectedDataFlow } from "../core/types/data-flow";
 import { getSectionIdFromProperties } from "./sectioning";
 
@@ -104,6 +105,7 @@ function mergeCopiesIntoOneVendor(copiesInSurvivorFirstOrder: DetectedComponent[
     detectedFrom: unionByJson(copiesInSurvivorFirstOrder.flatMap((copy) => copy.detectedFrom ?? [])),
     sourceLocations: unionByJson(copiesInSurvivorFirstOrder.flatMap((copy) => copy.sourceLocations ?? [])),
     properties: mergeVendorProperties(copiesInSurvivorFirstOrder, sectionIds),
+    ...ruleIdField(...copiesInSurvivorFirstOrder),
     ...(copiesInSurvivorFirstOrder.some((copy) => copy.dataFlowIds !== undefined)
       ? { dataFlowIds: [...new Set(copiesInSurvivorFirstOrder.flatMap((copy) => copy.dataFlowIds ?? []))] }
       : {}),

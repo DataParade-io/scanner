@@ -42,6 +42,24 @@ export function pushManifestSpan(
   spans.push({ name, startLine, endLine });
 }
 
+/**
+ * Every match of a regex in a text, with its offset. The regex does not need the `g` flag (rule
+ * regexes do not have it): the text after each match is searched again, so the regex never keeps
+ * state. A match is always followed by at least one character of progress.
+ */
+export function* allMatches(
+  regex: RegExp,
+  text: string,
+): Generator<{ match: RegExpExecArray; index: number }> {
+  let offset = 0;
+  while (offset <= text.length) {
+    const match = regex.exec(text.slice(offset));
+    if (!match) return;
+    yield { match, index: offset + match.index };
+    offset += match.index + Math.max(match[0].length, 1);
+  }
+}
+
 const JSON_KEY_REGEX = /"((?:[^"\\]|\\.)*)"\s*:/g;
 
 function braceDepthBefore(content: string, index: number): number {

@@ -1,0 +1,80 @@
+schema: rules/v1
+pack: terraform-signals
+kind: span_signal
+version: 1
+description: >-
+  Terraform facts that come from names: the address of an ECS module and the name of a
+  detection pattern that comes from Terraform.
+rules:
+  - id: terraform-signals/ecs-module-shell
+    languages: [any]
+    match:
+      any: ['^module\.ecs_[^.]+$']
+    outcome: { signal: ecs_module_shell }
+    reason: A Terraform module named ecs_<service> wraps one ECS service. Resources inside it have a longer address.
+    fixtures:
+      positive:
+        - code: 'module.ecs_frontend'
+          outcome: { signal: ecs_module_shell }
+      negative:
+        - code: 'module.ecs_frontend.aws_ecs_service.this'
+        - code: 'module.vpc'
+
+  - id: terraform-signals/ecs-module-name
+    languages: [any]
+    match:
+      any: ['^module\.ecs_(.+)$']
+    outcome: { signal: ecs_module_name, value: '$1' }
+    reason: The text after ecs_ in a module address is the name of the ECS service.
+    fixtures:
+      positive:
+        - code: 'module.ecs_user_api'
+          outcome: { signal: ecs_module_name, value: 'user_api' }
+      negative:
+        - code: 'module.rds_main'
+
+  - id: terraform-signals/terraform-pattern-id
+    languages: [any]
+    match:
+      any: ['terraform|aws_|google_|azurerm_']
+      flags: i
+    outcome: { signal: terraform_pattern_id }
+    reason: A detection pattern id with terraform or a cloud resource prefix comes from a Terraform file.
+    fixtures:
+      positive:
+        - code: 'terraform_resource'
+          outcome: { signal: terraform_pattern_id }
+        - code: 'aws_s3_bucket'
+          outcome: { signal: terraform_pattern_id }
+      negative:
+        - code: 'express_route'
+
+  - id: terraform-signals/terraform-named-pattern
+    languages: [any]
+    match:
+      any: ['terraform']
+      flags: i
+    outcome: { signal: terraform_named_pattern }
+    reason: A detection pattern id that names terraform comes from a Terraform file.
+    fixtures:
+      positive:
+        - code: 'terraform_module'
+          outcome: { signal: terraform_named_pattern }
+      negative:
+        - code: 'aws_s3_bucket'
+
+  - id: terraform-signals/structural-resource-type
+    languages: [any]
+    match:
+      words: ["aws_vpc", "aws_subnet", "aws_default_subnet", "aws_default_vpc", "aws_default_network_acl", "aws_default_route_table", "aws_default_security_group", "aws_internet_gateway", "aws_egress_only_internet_gateway", "aws_nat_gateway", "aws_route_table", "aws_route", "aws_network_acl", "aws_security_group", "aws_network_interface", "aws_vpc_endpoint", "aws_vpc_peering_connection", "aws_flow_log", "aws_db_subnet_group", "aws_elasticache_subnet_group", "aws_cloudwatch_log_group", "aws_cloudwatch_log_stream", "aws_ecs_cluster", "aws_ecs_task_definition", "aws_lb_target_group", "aws_alb_target_group", "aws_lb_listener", "aws_alb_listener", "aws_lb", "aws_alb", "aws_appautoscaling_target", "aws_appautoscaling_policy", "aws_db_instance", "aws_rds_cluster", "aws_rds_cluster_instance"]
+    outcome: { signal: structural_resource_type }
+    reason: "Terraform resource types that are network or account structure and never the main application."
+    fixtures:
+      positive:
+        - code: "aws_vpc"
+          outcome: { signal: structural_resource_type }
+        - code: "aws_rds_cluster_instance"
+          outcome: { signal: structural_resource_type }
+      negative:
+        - code: "aws_vpcx"
+        - code: "zzz-not-listed"

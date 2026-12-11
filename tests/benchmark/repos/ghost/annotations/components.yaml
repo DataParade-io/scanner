@@ -14,6 +14,8 @@ annotations:
         - database
     rationale: connection.js instantiates knex from configured database settings
       used to persist members and users.
+    dfd3_attributes:
+      dfd3_kind: data_store
     provenance:
       proposed_by: composer-2.5-swarm
       proposed_at: 2026-08-30
@@ -66,6 +68,8 @@ annotations:
         - api
     rationale: MembersAPI exposes HTTP routes such as sendMagicLink for member
       sign-in and signup flows.
+    dfd3_attributes:
+      dfd3_kind: process
     provenance:
       proposed_by: composer-2.5-swarm
       proposed_at: 2026-08-30
@@ -92,6 +96,8 @@ annotations:
         - payment_processor
     rationale: stripe-api.js requires the Stripe SDK to process member subscriptions
       and payments.
+    dfd3_attributes:
+      dfd3_kind: external_entity
     provenance:
       proposed_by: composer-2.5-swarm
       proposed_at: 2026-08-30
@@ -222,6 +228,8 @@ annotations:
         - api
     rationale: authentication.js exposes staff setup and login API endpoints for
       Ghost administrators.
+    dfd3_attributes:
+      dfd3_kind: process
     provenance:
       proposed_by: composer-2.5-swarm
       proposed_at: 2026-08-30
@@ -248,6 +256,8 @@ annotations:
         - service
     rationale: PaymentsService orchestrates member checkout sessions through the
       Stripe API.
+    dfd3_attributes:
+      dfd3_kind: process
     provenance:
       proposed_by: composer-2.5-swarm
       proposed_at: 2026-08-30
@@ -273,6 +283,8 @@ annotations:
       labels:
         - database
     rationale: schema.js defines the users table that stores staff account credentials.
+    dfd3_attributes:
+      dfd3_kind: data_store
     provenance:
       proposed_by: composer-2.5-swarm
       proposed_at: 2026-08-30
@@ -298,6 +310,8 @@ annotations:
       labels:
         - service
     rationale: MemberRepository loads and persists member records from the members table.
+    dfd3_attributes:
+      dfd3_kind: process
     provenance:
       proposed_by: composer-2.5-swarm
       proposed_at: 2026-08-30
@@ -324,6 +338,8 @@ annotations:
         - api
     rationale: RouterController handles member signup and signin HTTP routes
       including magic-link delivery.
+    dfd3_attributes:
+      dfd3_kind: process
     provenance:
       proposed_by: composer-2.5-swarm
       proposed_at: 2026-08-30
@@ -376,6 +392,8 @@ annotations:
         - api
     rationale: StripeAPI wraps Stripe SDK calls such as createCheckoutSession for
       member subscriptions.
+    dfd3_attributes:
+      dfd3_kind: process
     provenance:
       proposed_by: composer-2.5-swarm
       proposed_at: 2026-08-30
@@ -402,6 +420,8 @@ annotations:
         - api
     rationale: MemberController exposes authenticated member profile routes
       including email updates.
+    dfd3_attributes:
+      dfd3_kind: process
     provenance:
       proposed_by: composer-2.5-swarm
       proposed_at: 2026-08-30
@@ -428,6 +448,8 @@ annotations:
         - database
     rationale: schema.js defines the members table columns including email and
       transient_id used by member auth.
+    dfd3_attributes:
+      dfd3_kind: data_store
     provenance:
       proposed_by: composer-2.5-swarm
       proposed_at: 2026-08-30

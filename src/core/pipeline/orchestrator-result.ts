@@ -2,6 +2,7 @@ import type { CommentContext } from "../../pii-signals/comment-context";
 import type { FileInfo, LanguageParserStats, RawFinding, ScanResult } from "../types";
 import type { PathEligibilityOutcome } from "../../ingest/eligibility";
 import type { ScanConfiguration } from "../types/config";
+import type { RuleProvenance } from "../types/provenance";
 
 export interface OrchestratorLedgerContext {
   ingestOutcomes: PathEligibilityOutcome[];
@@ -11,7 +12,7 @@ export interface OrchestratorLedgerContext {
   config: ScanConfiguration;
 }
 
-export interface ScanOccurrence {
+export interface ScanOccurrence extends RuleProvenance {
   id: string;
   filePath: string;
   startLine: number;
@@ -38,7 +39,7 @@ export interface ScanDataItemGroup {
   occurrenceIds: string[];
 }
 
-export interface ScanDataItem {
+export interface ScanDataItem extends RuleProvenance {
   id: string;
   occurrenceIds: string[];
   labels: string[];

@@ -1,10 +1,12 @@
 import type { DetectedComponent } from "../core/types/component";
+import { isHttpRouteLabel } from "./naming";
 import { isTerraformUtilityResourceType } from "../analyzers/terraform/terraform-utility-resource";
 import { loadPropertyDetectionConfig } from "../config/property-detection-config";
 import {
   PREFERRED_WEB_APP_FRAMEWORKS,
   SERVER_FRAMEWORK_HINTS,
 } from "../patterns/frontend-frameworks";
+import { wordList } from "../rules/word-list";
 
 export { PREFERRED_WEB_APP_FRAMEWORKS };
 
@@ -30,7 +32,7 @@ export function isSingleRouteApiAsset(component: DetectedComponent): boolean {
     return true;
   }
 
-  if (/^(get|post|put|delete|patch|options|head)\s+/.test(lower)) {
+  if (isHttpRouteLabel(lower)) {
     return true;
   }
 
@@ -78,43 +80,7 @@ export function isTerraformUtilityInfrastructureAsset(
 }
 
 /** Exact Terraform resource types that must never win "main application" in IaC scans. */
-const TERRAFORM_STRUCTURAL_RESOURCE_TYPES = new Set<string>([
-  "aws_vpc",
-  "aws_subnet",
-  "aws_default_subnet",
-  "aws_default_vpc",
-  "aws_default_network_acl",
-  "aws_default_route_table",
-  "aws_default_security_group",
-  "aws_internet_gateway",
-  "aws_egress_only_internet_gateway",
-  "aws_nat_gateway",
-  "aws_route_table",
-  "aws_route",
-  "aws_network_acl",
-  "aws_security_group",
-  "aws_network_interface",
-  "aws_vpc_endpoint",
-  "aws_vpc_peering_connection",
-  "aws_flow_log",
-  "aws_db_subnet_group",
-  "aws_elasticache_subnet_group",
-  "aws_cloudwatch_log_group",
-  "aws_cloudwatch_log_stream",
-  "aws_ecs_cluster",
-  "aws_ecs_task_definition",
-  "aws_lb_target_group",
-  "aws_alb_target_group",
-  "aws_lb_listener",
-  "aws_alb_listener",
-  "aws_lb",
-  "aws_alb",
-  "aws_appautoscaling_target",
-  "aws_appautoscaling_policy",
-  "aws_db_instance",
-  "aws_rds_cluster",
-  "aws_rds_cluster_instance",
-]);
+const TERRAFORM_STRUCTURAL_RESOURCE_TYPES = wordList("terraform-signals", "structural_resource_type");
 
 const TERRAFORM_STRUCTURAL_RESOURCE_PREFIXES = [
   "aws_iam_",

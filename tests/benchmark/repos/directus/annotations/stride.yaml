@@ -1,0 +1,22 @@
+version: stride-labels/1
+scope_note: Only the login flow in api/src/services/authentication.ts. Rate limiting, lockout and HSTS are left out because each depends on an
+  env var or an admin setting.
+labels:
+- id: directus-login-otp-S
+  subject_key: asset:auth_service
+  element_kind: process
+  element: AuthenticationService.login (closest scanner key for authentication is asset:auth_service)
+  category: S
+  expected_status: mitigated
+  control: One-time password check for users with a TFA secret
+  evidence:
+  - file_path: api/src/services/authentication.ts
+    line: 204
+    note: login fails when a TFA user sends no OTP
+  - file_path: api/src/services/authentication.ts
+    line: 213
+    note: OTP verified through TFAService
+  rationale: When a user has a tfa_secret, login rejects a missing or wrong OTP with InvalidOtpError, a second factor in code.
+  review_state: proposed
+  proposed_by: claude-sonnet-5.5
+  proposed_at: '2026-12-07'

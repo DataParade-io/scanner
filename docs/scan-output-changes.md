@@ -4,6 +4,70 @@ This page lists changes to the scan result that consumers can see. The newest ch
 first. Read it before you upgrade the scanner in a tool that stores or compares scan
 results.
 
+## Rule provenance: `producedByRules` and `rules`
+
+DATAP-1009. Additive; nothing is removed or renamed. A fact that a rule of `patterns/*.rules.yaml`
+produced now names the rule, and the scan lists each rule once.
+
+- `producedByRules?: string[]` is a new optional field on components, data flows, data action
+  assignments (`properties.dataActions[]`), occurrences and data items. It holds rule ids, sorted and
+  without duplicates. It is a list because facts that several rules found are merged into one fact:
+  the field is the union of their rules. A fact that no rule produced (a parser, a manifest, a
+  topology edge) has no field.
+- `ScanResult.rules?: Array<{ id, reason, pack, packVersion }>` is new. It lists each rule that any
+  `producedByRules` names, once, sorted by id. `packVersion` reads `v1`. Every id in a
+  `producedByRules` resolves in `rules`. Occurrences and data items are not part of `ScanResult`, but
+  their ids resolve in the same list.
+- `ruleId` on data actions and `ruleId` and `statusRuleId` on STRIDE threats stay as they are.
+  Threats and boundaries are built by the CLI from exported functions, not by the scan, so they have
+  no `producedByRules` yet.
+- A detector finding takes the id of the rule whose regex matched it. Every compiled regex of a rule
+  remembers its rule id, and the detectors of the language packs (routes, db-clients, auth-libraries,
+  serverless-handlers, external-apis, env-config, third-party-http-clients, actor-signals and
+  detector-signals) copy it onto the finding. A finding built from an import, a call-name list, the
+  syntax tree or a manifest names no rule. A flow takes the rules of the finding it came from, plus the
+  rules that matched while its authentication, controls, data categories, interaction channel and
+  description were read. Rules that only filter lines (comment lines, test paths, import lines) are
+  never named.
+- The field names match the ontology (`ScanFact.produced_by_rules`, `Rule`). The CLI copies the fields
+  into `facts.json` and the knowledge base.
+
+## STRIDE table version 5: file stores are data stores
+
+DATAP-1001. The STRIDE table (`patterns/stride.rules.yaml`) is now version 5. `ruleId` and
+`statusRuleId` read `stride/v5/...`. Statuses keyed on a v3 or v4 rule id do not carry over.
+Version 5 holds the version 4 status rules below and this change.
+
+A component with sub type `file_storage` (an S3 bucket, a Google Cloud Storage bucket,
+Supabase Storage) is a data store, not a process. Its threats are T, R, I and D. It no
+longer gets S and E. This matches the DFD3 shape the component is drawn with.
+
+The sub types `file_storage`, `compute_service`, `queue` and `message_queue`, which the
+Terraform and provider topology rules emit, are now declared in
+`patterns/component-taxonomy.yaml`. The classifier phase removes a sub type that the taxonomy
+does not declare, so a component with one of these sub types now keeps it.
+
+## STRIDE statuses for processes and data stores
+
+DATAP-977. The STRIDE table is version 4: `ruleId` and `statusRuleId` read `stride/v4/...`.
+Statuses keyed on a v3 rule id do not carry over.
+
+- A component has a new optional field, `controls`: lines of code evidence (`control`, `effect`,
+  `filePath`, `line`) found by `patterns/stride-code-controls.rules.yaml`. It is set only on
+  processes and data stores that have evidence. `strideThreatsForComponent` reads it for those
+  two kinds, so process and data-store threats can now be `open` or `mitigated`.
+- Open from code: SQL or `$where` text built from request input (process T, I, D; data store T, I),
+  a raw request value as a document filter (data store T), request input run as code (process T,
+  I, E), an object looked up by a request id with no owner key (process E), an administrator
+  account with a literal password in seed data (process S).
+- Mitigated from code: app-wide rate-limit middleware (process D), sign-in throttles and
+  one-time-password checks (authentication process S).
+- A data store takes a code match only when the scan has exactly one database.
+- A timeout set where a shared client is built (`self.client = ...` in `__init__`,
+  `this.client = axios.create({ timeout })` in a constructor) now counts for calls through
+  that client in the same class. More data flows have `timeout` evidence, so more flows are
+  `mitigated` for D.
+
 ## BREAKING: personal-data types are W3C DPV concepts
 
 DATAP-947. Every personal-data type name changed. There is no migration path and no alias:

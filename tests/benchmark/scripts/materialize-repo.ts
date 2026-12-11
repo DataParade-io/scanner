@@ -5,8 +5,10 @@
  *   node dist/tests/benchmark/scripts/materialize-repo.js vgs-django
  *   node dist/tests/benchmark/scripts/materialize-repo.js easy-school
  *   node dist/tests/benchmark/scripts/materialize-repo.js --all
+ *   node dist/tests/benchmark/scripts/materialize-repo.js juice-shop
  *
- * Not invoked by CI or pnpm test.
+ * --all covers the four-layer corpus in repos/. A STRIDE-only packet in stride-packets/
+ * (DATAP-977) is materialized only when named. Not invoked by CI or pnpm test.
  */
 import fs from "fs";
 import path from "path";
@@ -22,6 +24,7 @@ import { resolveDefaultBenchmarkRoot } from "../paths";
 
 const benchmarkRoot = resolveDefaultBenchmarkRoot(__dirname);
 const reposRoot = path.join(benchmarkRoot, "repos");
+const stridePacketsRoot = path.join(benchmarkRoot, "stride-packets");
 const cacheRoot = path.join(benchmarkRoot, ".cache", "repos");
 
 function usage(): void {
@@ -39,8 +42,16 @@ function listRepoKeys(): string[] {
     .sort();
 }
 
+/** The packet folder: the four-layer corpus first, then STRIDE-only packets. */
+function packetDir(repoKey: string): string | null {
+  for (const root of [reposRoot, stridePacketsRoot]) {
+    if (fs.existsSync(path.join(root, repoKey))) return path.join(root, repoKey);
+  }
+  return null;
+}
+
 function loadManifest(repoKey: string): Record<string, unknown> {
-  const manifestPath = path.join(reposRoot, repoKey, "manifest.yaml");
+  const manifestPath = path.join(packetDir(repoKey) ?? path.join(reposRoot, repoKey), "manifest.yaml");
   if (!fs.existsSync(manifestPath)) {
     throw new Error(`Missing manifest for repo key '${repoKey}'`);
   }
@@ -64,11 +75,10 @@ function cloneAndConfigure(
   commit: string,
   include: string[],
 ): void {
-  execSync(`git clone --no-checkout ${cloneUrl} ${targetDir}`, {
-    stdio: "inherit",
-  });
-  execSync(`git checkout ${commit}`, { cwd: targetDir, stdio: "inherit" });
-
+  // Fetch only the pinned commit, without history or blobs outside the sparse scope
+  // (DATAP-977): the clone holds one tree, not the whole repository.
+  execSync(`git init --quiet ${targetDir}`, { stdio: "inherit" });
+  execSync(`git remote add origin ${cloneUrl}`, { cwd: targetDir, stdio: "inherit" });
   if (include.length > 0) {
     const sparsePaths = sparseConeDirectories(include);
     execSync("git sparse-checkout init --cone", { cwd: targetDir, stdio: "inherit" });
@@ -77,6 +87,11 @@ function cloneAndConfigure(
       stdio: "inherit",
     });
   }
+  execSync(`git fetch --quiet --depth 1 --filter=blob:none origin ${commit}`, {
+    cwd: targetDir,
+    stdio: "inherit",
+  });
+  execSync(`git checkout --quiet ${commit}`, { cwd: targetDir, stdio: "inherit" });
 }
 
 function materializeRepo(repoKey: string): void {
@@ -151,7 +166,7 @@ if (args[0] === "--all") {
   }
 } else {
   const repoKey = args[0];
-  if (!fs.existsSync(path.join(reposRoot, repoKey))) {
+  if (!packetDir(repoKey)) {
     throw new Error(`Unknown repo key '${repoKey}'. Known: ${listRepoKeys().join(", ")}`);
   }
   materializeRepo(repoKey);

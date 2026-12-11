@@ -10,8 +10,6 @@ import {
   FRONTEND_RUNTIME_PATH_MARKERS,
   NON_RUNTIME_METADATA_EXTENSIONS,
   NON_RUNTIME_METADATA_FILE_NAMES,
-  ROUTE_HANDLER_FILE_SUFFIXES,
-  ROUTE_HANDLER_PATH_MARKERS,
 } from "../patterns/flow-source-patterns";
 import { buildFlow, flowTypeForExternalApi } from "./flow-builder";
 import {
@@ -35,6 +33,7 @@ import {
 } from "./target-matching";
 import { detectInternalFetchCalls } from "./internal-fetch";
 import { detectIntraComponentLineage } from "./intra-component-lineage";
+import { signalsOf } from "./rule-signals";
 import { appendTerraformDataFlows } from "./terraform-flows";
 import { resolveAuthMiddlewareTarget } from "./auth-middleware-target";
 import { findApplicationHubForFlows } from "./application-hub";
@@ -130,9 +129,7 @@ function isClearlyFrontendRuntimeFile(normalizedPath: string): boolean {
 
 function isLikelyRouteHandlerFile(normalizedPath: string): boolean {
   const p = normalizedPath.toLowerCase();
-  if (ROUTE_HANDLER_PATH_MARKERS.some((marker) => p.includes(marker)))
-    return true;
-  return ROUTE_HANDLER_FILE_SUFFIXES.some((suffix) => p.endsWith(suffix));
+  return signalsOf("detector-signals").has(p, "route_handler_path_marker", "route_handler_file_suffix");
 }
 
 /**

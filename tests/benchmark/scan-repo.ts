@@ -16,7 +16,7 @@ import type { DetectedDataFlow } from "../../src/core/types/data-flow";
 import type { SourceLocation } from "../../src/core/types/file";
 import type { BenchmarkLayer } from "./schema";
 import type { EvalLayer, FixtureScanResult, LayerFinding } from "../eval/types";
-import { componentIdentity } from "../eval/layers/components/adapter";
+import { componentIdentity, dfd3KindOfComponentFinding } from "../eval/layers/components/adapter";
 import { componentDataActionFindings } from "../eval/layers/data-actions/adapter";
 import { toDataFlowLayerFinding } from "../eval/layers/data-flows/adapter";
 import { personalDataFindingToLayerFinding } from "../eval/layers/personal-data-adapter";
@@ -76,6 +76,7 @@ function toComponentFinding(component: DetectedComponent): LayerFinding {
     key: componentIdentity(component),
     labels,
     layer: "components",
+    ...dfd3KindOfComponentFinding(component),
     sourceFilePaths: [...new Set(sourceLines.map((line) => line.file_path))],
     sourceLines,
   };
