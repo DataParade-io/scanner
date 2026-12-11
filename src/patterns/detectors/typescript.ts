@@ -20,7 +20,7 @@ import {
   contentRegexHits,
   ruleFieldAtLocation,
   findLinesWhere,
-  inferServiceNameFromUrl,
+  inferServiceFromUrl,
   locationsForContentRegexes,
   locationsForMatchingImports,
   locationsForSubstrings,
@@ -82,8 +82,9 @@ export function detectTypeScriptJavaScriptExternalApisFromHttpClients(
             ? methodMaybe.toUpperCase()
             : undefined;
 
+        const hostService = inferServiceFromUrl(url, urlHostPatterns);
         const serviceName =
-          inferServiceNameFromUrl(url, urlHostPatterns) ??
+          hostService?.serviceName ??
           defaultServiceNameFromLiteralPublicUrl(url);
 
         findingsFromThisClient.push({
@@ -91,7 +92,7 @@ export function detectTypeScriptJavaScriptExternalApisFromHttpClients(
           name: url,
           confidence: client.confidence,
           location: createLocationFromLine(ctx.file, line, match[0]),
-          ...regexRuleField(regex),
+          ...ruleIdField(regexRuleField(regex), hostService?.ruleId),
           properties: {
             client: clientName,
             url,

@@ -1,6 +1,7 @@
 import fs from "fs";
 import * as path from "path";
 
+import { ruleIdField } from "../../rules/provenance";
 import type { RawFinding } from "../../core/types/detection";
 import type { TerraformPatternConfig } from "./terraform-detection-config";
 import {
@@ -101,6 +102,7 @@ function rawFindingFromJsonResource(
       startLine: 1,
       endLine: 1,
     },
+    ...ruleIdField(hints.ruleId),
     properties: {
       terraform_address: r.address,
       terraform_block_kind: "resource",
