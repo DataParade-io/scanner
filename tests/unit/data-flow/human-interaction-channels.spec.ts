@@ -245,15 +245,31 @@ describe("applyHumanInteractionChannels", () => {
     );
   });
 
-  it("models an MCP server as person, then AI agent, then server", () => {
+  it("models an MCP server as person, then AI agent, then an MCP server node inside the app (DATAP-967)", () => {
     const result = run();
     const agent = result.components.find(isAiAgentActor);
+    const mcpServer = result.components.find((component) => component.name === "MCP server");
     expect(agent).toMatchObject({ name: "AI agent", type: "actor", subType: "automated_service" });
+    expect(mcpServer).toMatchObject({
+      type: "asset",
+      subType: "api",
+      properties: expect.objectContaining({ section_id: "backend", exposed_protocol: "mcp" }),
+      sourceLocations: [{ filePath: "backend/src/mcp.ts", startLine: 1, endLine: 1 }],
+      producedByRules: ["interaction-channel/mcp-server-typescript-sdk"],
+    });
     expect(result.flows).toContainEqual(
       expect.objectContaining({ sourceComponentId: "customer", targetComponentId: agent?.id, relationship: "interacts" }),
     );
     expect(result.flows).toContainEqual(
-      expect.objectContaining({ sourceComponentId: agent?.id, targetComponentId: "backend_app", channel: "mcp", protocol: "mcp" }),
+      expect.objectContaining({ sourceComponentId: agent?.id, targetComponentId: mcpServer?.id, channel: "mcp", protocol: "mcp" }),
+    );
+    expect(result.flows).toContainEqual(
+      expect.objectContaining({
+        sourceComponentId: mcpServer?.id,
+        targetComponentId: "backend_app",
+        relationship: "uses_in_process",
+        producedByRules: ["interaction-channel/mcp-server-typescript-sdk"],
+      }),
     );
   });
 
