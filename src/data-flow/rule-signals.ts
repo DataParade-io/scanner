@@ -34,6 +34,8 @@ export interface SignalReader {
   values(text: string, signal: string): string[];
   /** Line numbers (0-based) in a file that carry the signal. Guards read the whole file. */
   linesWith(lines: readonly string[], signal: string, language?: string, frameworks?: readonly string[]): Map<number, string | undefined>;
+  /** Like `linesWith`, with the id of the rule that matched the line (DATAP-1009 provenance). */
+  ruleIdsWith(lines: readonly string[], signal: string, language?: string, frameworks?: readonly string[]): Map<number, string>;
 }
 
 const readers = new Map<string, SignalReader>();
@@ -76,6 +78,15 @@ export function signalsOf(packId: string): SignalReader {
       for (const match of pack.matchLines({ path: "", lines }, { language, frameworks, filter: (rule) => rule.outcome.signal === signal })) {
         const index = match.evidence.startLine - 1;
         if (!found.has(index)) found.set(index, match.outcome.value);
+      }
+      return found;
+    },
+    ruleIdsWith(lines, signal, language, frameworks) {
+      const found = new Map<number, string>();
+      if (!bySignal.has(signal)) return found;
+      for (const match of pack.matchLines({ path: "", lines }, { language, frameworks, filter: (rule) => rule.outcome.signal === signal })) {
+        const index = match.evidence.startLine - 1;
+        if (!found.has(index)) found.set(index, match.ruleId);
       }
       return found;
     },

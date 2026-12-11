@@ -14,6 +14,9 @@ description: >-
 # A signal with a `value` also asserts something: orm_query_call says the flow type
 # (database_query: a real database call, not an in-process link), route_url the URL,
 # evidence_score the rank of a line among the lines of one scope.
+fragments:
+  # Library calls that compare a submitted password with a stored hash (DATAP-1012).
+  password_compare: '(?<!\b(?:def|function|func|fn)\s)(?:\bpassword_verify\s*\(|\bcheck_password(?:_hash)?\s*\(|\bCompareHashAndPassword\s*\(|\bComparePasswordAndHash\s*\(|\bBCrypt::Password\.new\s*\(|\bvalid_password\?|\bHash::check\s*\(|\bcheckpw\s*\(|\.matches\s*\(\s*\w*password|\.authenticate\s*\(\s*(?:params\b|\w*password))'
 rules:
   # ---- Evidence that code transforms data -------------------------------------------------
   - id: flow-structure/orm-model
@@ -812,6 +815,305 @@ rules:
           outcome: { signal: evidence_score, value: '100' }
       negative:
         - code: '    user.load()'
+
+  # ---- In-process authentication flows (DATAP-1012) --------------------------------------------
+  # Generic idioms of web frameworks and password libraries: a bearer token read from a request
+  # header, a token or session stored on the request, a user looked up by email or username, and
+  # a password hash compare. Each rule names a framework or library API, never one project.
+  - id: flow-structure/authorization-header-read
+    languages: [any]
+    match:
+      any:
+        - '\.headers?\.authorization\b(?!\s*=[^=])'
+        - '\b(?:req|request|ctx|c|context)\.(?:get|header|getHeader|get_header)\s*\(\s*[\x22\x27]authorization[\x22\x27]'
+        - '\.headers\.get\s*\(\s*[\x22\x27]authorization[\x22\x27]'
+        - '\.Header\.Get\s*\(\s*[\x22]authorization[\x22]'
+        - '\.GetHeader\s*\(\s*[\x22]authorization[\x22]'
+        - '\bbearerToken\s*\(\s*\)'
+        - '\bauthenticate_(?:or_request_)?with_http_token\b'
+        - 'META\s*\[\s*[\x22\x27]HTTP_AUTHORIZATION[\x22\x27]'
+        - '\bget_authorization_header\s*\('
+        - '\bHeaders\s*\[\s*[\x22]authorization[\x22]\s*\]'
+        - '@(?:Headers|RequestHeader)\s*\(\s*(?:value\s*=\s*)?[\x22\x27]authorization[\x22\x27]'
+        - '\bExtractJwt\.fromAuthHeader\w*'
+        - '\b(?:HTTPBearer|OAuth2PasswordBearer|HttpBearer)\b'
+      flags: i
+    outcome: { signal: auth_function }
+    reason: Reading the Authorization header of the incoming request, or asking the framework for its bearer token, takes a credential from the request.
+    fixtures:
+      positive:
+        - code: |-
+            const header = req.headers.authorization;
+            const token = header && header.split(' ')[1];
+          line: 1
+          outcome: { signal: auth_function }
+        - code: '    token = request.headers.get("Authorization")'
+          outcome: { signal: auth_function }
+        - code: '	raw := r.Header.Get("Authorization")'
+          outcome: { signal: auth_function }
+        - code: '    $token = $request->bearerToken();'
+          outcome: { signal: auth_function }
+        - code: '    authenticate_or_request_with_http_token do |token, options|'
+          outcome: { signal: auth_function }
+        - code: '    header = request.META["HTTP_AUTHORIZATION"]'
+          outcome: { signal: auth_function }
+      negative:
+        - code: '    req.headers.authorization = `Bearer ${token}`;'
+        - code: '    const type = req.headers["content-type"];'
+        - code: '	r.Header.Set("Authorization", value)'
+
+  - id: flow-structure/token-verification
+    languages: [any]
+    match:
+      any:
+        - '\b(?:jwtVerify|jwt_decode|jwtDecode)\s*\('
+        - '\b(?:Jwts|JWT)\.(?:parser|parse|decode|verify)\w*\s*\('
+        - '\bJwtSecurityTokenHandler\b'
+        - '\bTokenValidationParameters\b'
+        - '\bpassport\.(?:authenticate|use)\s*\('
+        - '\b(?:verify|validate|decode|parse|extract)_?(?:access_?|auth_?|bearer_?|session_?|api_?)?token\s*\('
+        - '\bauthenticate\s*\([^)]*\b(?:username|email|password|credentials)\b'
+        - '\b(?:timingSafeEqual|compare_digest|ConstantTimeCompare)\s*\('
+      flags: i
+    outcome: { signal: crypto_auth }
+    reason: Verifying, decoding or comparing a token or a credential in constant time is a transformation of an access credential.
+    fixtures:
+      positive:
+        - code: '    const { payload } = await jwtVerify(token, secret);'
+          outcome: { signal: crypto_auth }
+        - code: '    claims = verify_token(raw_token)'
+          outcome: { signal: crypto_auth }
+        - code: '    user = authenticate(request, username=username, password=password)'
+          outcome: { signal: crypto_auth }
+        - code: '	if subtle.ConstantTimeCompare([]byte(a), []byte(b)) != 1 {'
+          outcome: { signal: crypto_auth }
+        - code: '    passport.authenticate("local", { session: false })(req, res, next);'
+          outcome: { signal: crypto_auth }
+      negative:
+        - code: '    const total = verifyTotals(items);'
+        - code: '    result = parse_response(body)'
+
+  - id: flow-structure/request-auth-state
+    languages: [any]
+    match:
+      any:
+        - '\b(?:req|request|ctx|context)\.(?:user|token|auth|account|principal|currentUser|authToken|identity)\s*=(?!=)'
+        - '\b(?:req|request|ctx|context)\.session\.\w+\s*=(?!=)'
+        - '\b(?:ctx|context|request)\.state\.\w*(?:user|token|auth|account)\w*\s*=(?!=)'
+        - '\bg\.(?:user|token|current_user)\s*=(?!=)'
+        - '\bsession\s*\[\s*[\x22\x27:]\w*(?:user|token|auth|account)\w*[\x22\x27]?\s*\]\s*=(?!=)'
+        - '\bc\.Set\s*\(\s*[\x22][^\x22]*(?:user|token|claims|auth)[^\x22]*[\x22]'
+        - '\bcontext\.WithValue\s*\([^)]*(?:user|token|claims|auth)'
+        - '\b(?:request|req|session)\.setAttribute\s*\(\s*[\x22][^\x22]*(?:user|principal|token|auth)'
+        - '\bSecurityContextHolder\.getContext\s*\(\s*\)\.setAuthentication\b'
+        - '\b(?:req|request)\.(?:logIn|login)\s*\('
+        - '\blogin\s*\(\s*request\s*,'
+        - '\bAuth::(?:login|attempt|loginUsingId)\s*\('
+        - '\bauth\s*\(\s*\)\s*->\s*(?:login|attempt)\s*\('
+        - '\bsign_in\s*\('
+      flags: i
+    outcome: { signal: session_cookie }
+    reason: Storing the user, the token or the session on the request, the context or the session store is how a framework carries an authenticated identity to later handlers.
+    fixtures:
+      positive:
+        - code: '    req.user = decoded;'
+          outcome: { signal: session_cookie }
+        - code: '    ctx.state.user = payload;'
+          outcome: { signal: session_cookie }
+        - code: '    session[:user_id] = user.id'
+          outcome: { signal: session_cookie }
+        - code: '    g.user = user'
+          outcome: { signal: session_cookie }
+        - code: '	c.Set("userID", claims.Subject)'
+          outcome: { signal: session_cookie }
+        - code: '    req.session.userId = user.id;'
+          outcome: { signal: session_cookie }
+        - code: '    login(request, user)'
+          outcome: { signal: session_cookie }
+      negative:
+        - code: '    if (req.user === undefined) return next();'
+        - code: '    const user = req.user;'
+        - code: '    session[:locale] = params[:locale]'
+        - code: '	c.Set("startedAt", time.Now())'
+
+  - id: flow-structure/session-token-issue
+    languages: [any]
+    match:
+      any:
+        - '\bsecrets\.token_(?:hex|urlsafe|bytes)\s*\('
+        - '\bSecureRandom\.(?:hex|urlsafe_base64|uuid)\b'
+        - '\bhas_secure_token\b'
+        - '\bbin2hex\s*\(\s*random_bytes\b'
+        - '\brandomBytes\s*\(\s*\d+\s*\)\.toString\s*\('
+        - '\b(?:generate|create|issue|mint)_?(?:access_?|refresh_?|auth_?|session_?|api_?)token\b'
+        - '\b(?:res|response|reply)\.(?:cookie|setCookie)\s*\('
+        - '\bset_cookie\s*\('
+        - '\bhttp\.SetCookie\s*\('
+        - '\bcookies\s*\[[^\]]+\]\s*=(?!=)'
+      flags: i
+    outcome: { signal: session_cookie }
+    reason: Issuing a random session or access token, or writing the session cookie to the response, creates the credential that a client presents later.
+    fixtures:
+      positive:
+        - code: '    token = secrets.token_urlsafe(32)'
+          outcome: { signal: session_cookie }
+        - code: '    res.cookie("sid", sessionId, { httpOnly: true });'
+          outcome: { signal: session_cookie }
+        - code: '  has_secure_token :api_token'
+          outcome: { signal: session_cookie }
+        - code: '	http.SetCookie(w, &http.Cookie{Name: "sid", Value: id})'
+          outcome: { signal: session_cookie }
+        - code: '    const accessToken = generateAccessToken(user);'
+          outcome: { signal: session_cookie }
+      negative:
+        - code: '    const id = randomBytes(8).length;'
+        - code: '    cookie_jar = parse(header)'
+
+  - id: flow-structure/credential-identifier-lookup
+    languages: [any]
+    match:
+      any:
+        - '\b(?:find|get|fetch|load|lookup|retrieve|search)\w*By(?:Email|UserName|Login|Token|ApiKey|SessionId|RefreshToken)\w*\s*\('
+        - '\b(?:get|find|fetch|load|lookup|retrieve)_\w*by_(?:email|username|login|token|api_key|session_id|refresh_token)\w*\s*\('
+      flags: i
+    outcome: { signal: lookup }
+    reason: A function named for finding a record by email, username, login or token looks up the account that owns the credential.
+    fixtures:
+      positive:
+        - code: '    const user = await this.users.findByEmail(email);'
+          outcome: { signal: lookup }
+        - code: '    Optional<User> user = userRepository.findByUsername(name);'
+          outcome: { signal: lookup }
+        - code: '    user = get_user_by_email(session, email)'
+          outcome: { signal: lookup }
+        - code: '    $account = $this->repo->getAccountByToken($token);'
+          outcome: { signal: lookup }
+      negative:
+        - code: '    const user = await this.users.findById(id);'
+        - code: '    user = get_user_by_id(session, id)'
+
+  - id: flow-structure/orm-query-credential-lookup
+    languages: [any]
+    match:
+      any:
+        - '\b[A-Z]\w*\.(?:findOne|findOneBy|findOneOrFail|findFirst|findUnique|find)\s*\(\s*\{\s*(?:where\s*:\s*\{\s*)?(?:email|username|userName|login)\b'
+        - '\.(?:Where|First|Take)\s*\(\s*[\x22\x60][^\x22\x60]*\b(?:email|username|login)\s*=\s*\?'
+        - '\b[A-Z]\w*::(?:where|firstWhere)\s*\(\s*[\x22\x27](?:email|username|login)[\x22\x27]'
+        - '\bfindOneBy\s*\(\s*\[\s*[\x22\x27](?:email|username|login)[\x22\x27]'
+        - '\bSELECT\b[^;]*\bFROM\s+\S*users?\b[^;]*\bWHERE\b[^;]*\b(?:email|username|login)\b'
+      flags: i
+    outcome: { signal: orm_query_call, value: database_query }
+    reason: Finding one user by the email, username or login that was submitted, through a model class, a query string or a raw SELECT, reads the user table.
+    fixtures:
+      positive:
+        - code: '    const user = await User.findOne({ email });'
+          outcome: { signal: orm_query_call, value: database_query }
+        - code: '	db.Where("email = ?", email).First(&user)'
+          outcome: { signal: orm_query_call, value: database_query }
+        - code: '    $user = User::where("email", $request->email)->first();'
+          outcome: { signal: orm_query_call, value: database_query }
+        - code: '    cur.execute("SELECT id, hash FROM users WHERE username = %s", (name,))'
+          outcome: { signal: orm_query_call, value: database_query }
+      negative:
+        - code: '    const user = await User.findOne({ id });'
+        - code: '    const item = await Item.findOne({ where: { sku } });'
+        - code: '    const user = users.find(u => u.email === email);'
+        - code: '    return strapi.db.query("api::user.user").findOne({ where: { email } });'
+
+  - id: flow-structure/orm-query-credential-lookup-repository
+    languages: [javascript, typescript]
+    match:
+      any:
+        - '\.(?:findOne|findOneBy|findOneOrFail|findFirst|findFirstOrThrow|findUnique|findUniqueOrThrow)\s*\(\s*\{\s*(?:where\s*:\s*\{\s*)?(?:email|username|userName|login)\b'
+    requires:
+      file_has: ['\b(?:typeorm|@nestjs/typeorm|mikro-orm|@mikro-orm|sequelize|mongoose|drizzle-orm|@prisma/client)\b']
+    outcome: { signal: orm_query_call, value: database_query }
+    reason: A repository or client call that finds one record by the email, username or login, in a file that imports an ORM, reads the user table.
+    fixtures:
+      positive:
+        - code: |-
+            import { Repository } from 'typeorm';
+            const user = await this.repo.findOne({ where: { email: dto.email } });
+          language: typescript
+          line: 2
+          outcome: { signal: orm_query_call, value: database_query }
+      negative:
+        - code: 'const user = await this.cache.findOne({ where: { email } });'
+          language: typescript
+
+  - id: flow-structure/password-hash-compare
+    languages: [any]
+    match:
+      any: ['{password_compare}']
+      flags: i
+    outcome: { signal: password_verification }
+    reason: These library calls compare a submitted password with the stored hash. The password and the hash are both on the line.
+    fixtures:
+      positive:
+        - code: '    if (!password_verify($password, $user->password_hash)) {'
+          outcome: { signal: password_verification }
+        - code: '    ok = check_password_hash(user.pw_hash, password)'
+          outcome: { signal: password_verification }
+        - code: '	err := bcrypt.CompareHashAndPassword(stored, []byte(password))'
+          outcome: { signal: password_verification }
+        - code: '    return BCrypt::Password.new(digest) == password'
+          outcome: { signal: password_verification }
+        - code: '    if (!Hash::check($request->password, $user->password)) {'
+          outcome: { signal: password_verification }
+        - code: '    boolean ok = passwordEncoder.matches(rawPassword, user.getPassword());'
+          outcome: { signal: password_verification }
+      negative:
+        - code: '    hashed = generate_password_hash(password)'
+        - code: '    if (a.matches(b)) return;'
+        - code: '    def check_password(self, password):'
+        - code: '  def valid_password?(password)'
+
+  - id: flow-structure/password-hash-compare-call
+    languages: [any]
+    match:
+      any: ['{password_compare}']
+      flags: i
+    outcome: { signal: auth_credential_call }
+    reason: A password hash compare checks a credential and returns the result.
+    fixtures:
+      positive:
+        - code: '    ok = check_password_hash(user.pw_hash, password)'
+          outcome: { signal: auth_credential_call }
+        - code: '    if user.check_password(raw):'
+          outcome: { signal: auth_credential_call }
+      negative:
+        - code: '    ok = hash_equal(a, b)'
+
+  - id: flow-structure/password-hash-compare-transform
+    languages: [any]
+    match:
+      any: ['{password_compare}']
+      flags: i
+    outcome: { signal: crypto_auth }
+    reason: A password hash compare is a transformation of a credential.
+    fixtures:
+      positive:
+        - code: '    if (!password_verify($password, $hash)) return false;'
+          outcome: { signal: crypto_auth }
+        - code: '    return user.valid_password?(params[:password])'
+          outcome: { signal: crypto_auth }
+      negative:
+        - code: '    return user.active?'
+
+  - id: flow-structure/score-password-compare
+    languages: [any]
+    priority: 300
+    match:
+      any: ['{password_compare}']
+      flags: i
+    outcome: { signal: evidence_score, value: '300' }
+    reason: Of the lines in one scope, a password hash compare is the best evidence line, as an authenticate call is.
+    fixtures:
+      positive:
+        - code: '    if (!password_verify($password, $hash)) return false;'
+          outcome: { signal: evidence_score, value: '300' }
+      negative:
+        - code: '    $row = $stmt->fetch();'
 
   # ---- Component resolution -------------------------------------------------------------
   - id: flow-structure/rails-initializer-evidence

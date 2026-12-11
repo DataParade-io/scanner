@@ -6,6 +6,8 @@ import { blankPythonPassStatements } from "../pii-signals/python-pass-statement"
 import { resolveComponentForEvidence } from "./component-evidence-resolution";
 import { normalizeProjectPath } from "./import-graph";
 import { frameworkLookup } from "./framework-detection";
+import { mergeRuleIds } from "../rules/provenance";
+import { traceRules } from "../rules/trace";
 import { signalsOf } from "./rule-signals";
 import {
   findEnclosingPersonalDataRouteLine,
@@ -469,6 +471,9 @@ export function detectIntraComponentLineage(
     // Calls into the APIs of the framework that the file runs under, such as Strapi or Medusa.
     const frameworkCalls = flowStructure().linesWith(lines, "framework_evidence", file.language, frameworks);
     for (const [index, flowType] of frameworkCalls) if (!queryCalls.has(index)) queryCalls.set(index, flowType);
+    // The rule that found each call, for provenance (DATAP-1009).
+    const callRuleIds = flowStructure().ruleIdsWith(lines, "framework_evidence", file.language, frameworks);
+    for (const [index, ruleId] of flowStructure().ruleIdsWith(lines, "orm_query_call", file.language, frameworks)) callRuleIds.set(index, ruleId);
 
     for (let lineIndex = 0; lineIndex < lines.length; lineIndex += 1) {
       const spanLine = lineIndex + 1;
@@ -571,8 +576,18 @@ export function detectIntraComponentLineage(
           ? spanLine
           : scope.startLine;
       const key = dedupeKey(component.id, flowType, file.path, dedupeAnchorLine);
-      const categories = collectDataCategories(flowSpan, flowContextSpan);
-      const score = transformationScore(flowSpan, flowContextSpan, !insidePersonalDataRouteBlock && frameworkCalls.has(lineIndex));
+      // The rules that matched while the categories and the score were read are the rules behind this flow.
+      const {
+        value: { categories, score },
+        ruleIds: signalRuleIds,
+      } = traceRules(() => {
+        hasStrongTransformationOnSpan(flowSpan);
+        return {
+          categories: collectDataCategories(flowSpan, flowContextSpan),
+          score: transformationScore(flowSpan, flowContextSpan, !insidePersonalDataRouteBlock && frameworkCalls.has(lineIndex)),
+        };
+      });
+      const producedByRules = mergeRuleIds(signalRuleIds, queryCall ? callRuleIds.get(lineIndex) : undefined);
       const candidate = {
         id: "",
         sourceComponentId: component.id,
@@ -589,6 +604,7 @@ export function detectIntraComponentLineage(
         targetScope: "local" as const,
         targetScopeConfidence: "high" as const,
         targetScopeReason: "intra-component-lineage",
+        ...(producedByRules ? { producedByRules } : {}),
       };
 
       const existing = bestByKey.get(key);

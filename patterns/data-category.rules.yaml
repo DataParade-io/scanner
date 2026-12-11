@@ -126,3 +126,64 @@ rules:
           outcome: { category: 'pd:PaymentCard' }
       negative:
         - code: '    process_order(order)'
+
+  - id: data-category/password-compare-api
+    languages: [any]
+    match:
+      any:
+        - '\bpassword_verify\b'
+        - '\bcheck_password(?:_hash)?\b'
+        - 'CompareHashAndPassword'
+        - 'ComparePasswordAndHash'
+        - '\bcheckpw\b'
+        - '\bvalid_password\?'
+        - '\bpassword_?hash\b'
+        - '\bpw_hash\b'
+      flags: i
+    outcome: { category: 'pd:Password' }
+    reason: A password hash compare or a password hash field names a password, although the word password is not a whole word on the line.
+    fixtures:
+      positive:
+        - code: '	err := bcrypt.CompareHashAndPassword(stored, supplied)'
+          outcome: { category: 'pd:Password' }
+        - code: '    ok = check_password_hash(user.pw_hash, supplied)'
+          outcome: { category: 'pd:Password' }
+        - code: '    if (!password_verify($supplied, $row["hash"])) {'
+          outcome: { category: 'pd:Password' }
+      negative:
+        - code: '    ok = hmac.compare_digest(a, b)'
+
+  - id: data-category/bearer-token
+    languages: [any]
+    match:
+      any:
+        - '\bbearer\b'
+        - '\bbearerToken\b'
+        - '\bjwt[_.]?(?:decode|encode|verify|sign|parse)\w*'
+        - '\bjwt(?:Verify|Decode)\b'
+        - '\brefresh_?token\b'
+        - '\baccessToken\b'
+        - '\bidToken\b'
+        - '\.headers?\.authorization\b'
+        - '[\x22\x27]authorization[\x22\x27]'
+        - '\bHTTP_AUTHORIZATION\b'
+      flags: i
+    outcome: { category: 'dpx:AccessToken' }
+    reason: The code names a bearer token or a refresh token, calls a JWT verify, decode or sign function, or reads the Authorization header.
+    fixtures:
+      positive:
+        - code: '    const token = req.headers.authorization?.replace("Bearer ", "");'
+          outcome: { category: 'dpx:AccessToken' }
+        - code: '    $token = $request->bearerToken();'
+          outcome: { category: 'dpx:AccessToken' }
+        - code: '    payload = jwt.decode(raw, key, algorithms=["HS256"])'
+          outcome: { category: 'dpx:AccessToken' }
+        - code: '    const accessToken = signAccessToken(user);'
+          outcome: { category: 'dpx:AccessToken' }
+        - code: '    raw := r.Header.Get("Authorization")'
+          outcome: { category: 'dpx:AccessToken' }
+      negative:
+        - code: '    const label = req.headers["x-request-id"];'
+        - code: '    token_count = len(words)'
+        - code: '  "name": "passport-jwt",'
+        - code: 'var jwt = require("jsonwebtoken");'

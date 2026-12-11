@@ -844,6 +844,223 @@ describe("data-flow/intra-component-lineage", () => {
       expect(atLine(flows, 5)).toBeDefined();
     });
   });
+  describe("in-process authentication flows (DATAP-1012)", () => {
+    function authFlows(path: string, language: FileInfo["language"], lines: string[]) {
+      const components = [
+        makeComponent({
+          id: "auth",
+          name: "Auth",
+          type: "asset",
+          subType: "auth_service",
+          sourceLocations: [{ filePath: path, startLine: 1, endLine: lines.length }],
+        }),
+      ];
+      return detectIntraComponentLineage([makeFile(path, lines.join("\n"), language)], components, 0).flows;
+    }
+    const covering = (flows: ReturnType<typeof authFlows>, line: number) =>
+      flows.find((flow) => flow.sourceLocation && flow.sourceLocation.startLine <= line && flow.sourceLocation.endLine >= line);
+
+    const positives: Array<{ name: string; path: string; language: FileInfo["language"]; line: number; category: string; lines: string[] }> = [
+      {
+        name: "Express middleware reads the bearer header, verifies it and stores the user on the request",
+        path: "src/middleware/authenticate.js",
+        language: "javascript",
+        line: 4,
+        category: "dpx:AccessToken",
+        lines: [
+          "function authenticate(req, res, next) {",
+          "  const header = req.headers.authorization || '';",
+          "  const token = header.split(' ')[1];",
+          "  req.user = jwt.verify(token, process.env.JWT_SECRET);",
+          "  next();",
+          "}",
+        ],
+      },
+      {
+        name: "Koa middleware stores the user on ctx.state",
+        path: "src/auth.ts",
+        language: "typescript",
+        line: 3,
+        category: "dpx:AccessToken",
+        lines: [
+          "export async function auth(ctx, next) {",
+          "  const raw = ctx.get('Authorization');",
+          "  ctx.state.user = await decodeToken(raw);",
+          "  await next();",
+          "}",
+        ],
+      },
+      {
+        name: "Laravel reads the bearer token from the request",
+        path: "app/Http/Middleware/Token.php",
+        language: "php",
+        line: 3,
+        category: "dpx:AccessToken",
+        lines: [
+          "class Token {",
+          "  public function handle($request, $next) {",
+          "    $token = $request->bearerToken();",
+          "    return $next($request);",
+          "  }",
+          "}",
+        ],
+      },
+      {
+        name: "Go net/http handler reads the Authorization header",
+        path: "internal/auth/middleware.go",
+        language: "go",
+        line: 3,
+        category: "dpx:AccessToken",
+        lines: [
+          "func Require(next http.Handler) http.Handler {",
+          "\traw := r.Header.Get(\"Authorization\")",
+          "\tclaims, err := jwt.Parse(raw, keyFunc)",
+          "\treturn next",
+          "}",
+        ],
+      },
+      {
+        name: "Django view compares the password hash",
+        path: "accounts/views.py",
+        language: "python",
+        line: 3,
+        category: "pd:Password",
+        lines: [
+          "def login_view(request):",
+          "    user = Account.objects.get(email=request.POST['email'])",
+          "    if not user.check_password(request.POST['password']):",
+          "        return deny()",
+        ],
+      },
+      {
+        name: "Flask view compares the password hash",
+        path: "app/auth.py",
+        language: "python",
+        line: 3,
+        category: "pd:Password",
+        lines: [
+          "def sign_in(email, password):",
+          "    user = lookup(email)",
+          "    ok = check_password_hash(user.pw_hash, password)",
+          "    return ok",
+        ],
+      },
+      {
+        name: "PHP compares with password_verify",
+        path: "src/Login.php",
+        language: "php",
+        line: 3,
+        category: "pd:Password",
+        lines: [
+          "function login($email, $password) {",
+          "  $row = fetch_user($email);",
+          "  return password_verify($password, $row['hash']);",
+          "}",
+        ],
+      },
+      {
+        name: "Go compares with bcrypt.CompareHashAndPassword",
+        path: "internal/users/login.go",
+        language: "go",
+        line: 3,
+        category: "pd:Password",
+        lines: [
+          "func Check(stored []byte, supplied string) error {",
+          "\t// compare",
+          "\treturn bcrypt.CompareHashAndPassword(stored, []byte(supplied))",
+          "}",
+        ],
+      },
+      {
+        name: "Rails sessions controller stores the user id in the session",
+        path: "app/controllers/sessions_controller.rb",
+        language: "ruby",
+        line: 4,
+        category: "dpx:SessionToken",
+        lines: [
+          "class SessionsController < ApplicationController",
+          "  def create",
+          "    user = User.find_by(email: params[:email])",
+          "    session[:user_id] = user.id",
+          "  end",
+          "end",
+        ],
+      },
+      {
+        name: "TypeORM service looks the user up by email",
+        path: "src/users/users.service.ts",
+        language: "typescript",
+        line: 4,
+        category: "pd:EmailAddress",
+        lines: [
+          "import { Repository } from 'typeorm';",
+          "export class UsersService {",
+          "  async validate(email: string) {",
+          "    return this.repo.findOne({ where: { email } });",
+          "  }",
+          "}",
+        ],
+      },
+    ];
+
+    it.each(positives)("$name", ({ path: filePath, language, lines, line, category }) => {
+      const hit = covering(authFlows(filePath, language, lines), line);
+      expect(hit).toBeDefined();
+      expect(hit?.dataCategories).toContain(category);
+    });
+
+    it("a flow from a credential rule names the rule in producedByRules", () => {
+      const flows = authFlows("src/auth.js", "javascript", [
+        "function authenticate(req, res, next) {",
+        "  req.user = jwt.verify(req.headers.authorization, secret);",
+        "}",
+      ]);
+      expect(covering(flows, 2)?.producedByRules?.length).toBeGreaterThan(0);
+    });
+
+    const negatives: Array<{ name: string; path: string; language: FileInfo["language"]; line: number; lines: string[] }> = [
+      {
+        name: "setting an outgoing Authorization header is not a credential read",
+        path: "src/client.js",
+        language: "javascript",
+        line: 2,
+        lines: ["function build(opts) {", "  opts.headers.authorization = 'x';", "  return opts;", "}"],
+      },
+      {
+        name: "a Content-Type header read carries no credential",
+        path: "src/body.js",
+        language: "javascript",
+        line: 2,
+        lines: ["function kind(req) {", "  return req.headers['content-type'];", "}"],
+      },
+      {
+        name: "a lookup by id is not a credential lookup",
+        path: "src/items.js",
+        language: "javascript",
+        line: 2,
+        lines: ["async function load(id) {", "  return Item.findOne({ id });", "}"],
+      },
+      {
+        name: "defining a password check method is not a password check",
+        path: "app/models/account.py",
+        language: "python",
+        line: 1,
+        lines: ["    def check_password(self, raw):", "        return self.verify(raw)"],
+      },
+      {
+        name: "storing a locale in the session is not an auth state",
+        path: "app/controllers/locale_controller.rb",
+        language: "ruby",
+        line: 3,
+        lines: ["class LocaleController < ApplicationController", "  def update", "    session[:locale] = params[:locale]", "  end", "end"],
+      },
+    ];
+
+    it.each(negatives)("$name", ({ path: filePath, language, lines, line }) => {
+      expect(covering(authFlows(filePath, language, lines), line)).toBeUndefined();
+    });
+  });
+
   describe("framework APIs run only under their framework (DATAP-1004 step 3)", () => {
     function run(language: FileInfo["language"], path: string, lines: string[], manifest?: { path: string; content: string }) {
       const content = lines.join("\n");

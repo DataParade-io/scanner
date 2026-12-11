@@ -127,3 +127,28 @@ rules:
           outcome: { prefer: api }
       negative:
         - code: '# app/models/session.rb'
+
+  - id: component-resolution/credential-check-code
+    languages: [any]
+    priority: 85
+    match:
+      any:
+        - '\bpassword_verify\b'
+        - '\bcheck_password(?:_hash)?\b'
+        - 'CompareHashAndPassword'
+        - '\bbearerToken\b'
+        - '\.headers?\.authorization\b'
+        - '\bpassport\b'
+        - '\bauthenticate_(?:or_request_)?with_http_token\b'
+        - '\bvalid_password\?'
+      flags: i
+    outcome: { prefer: auth_service }
+    reason: A password hash compare, a bearer token read from the request and a passport call belong to an auth service.
+    fixtures:
+      positive:
+        - code: '	err := bcrypt.CompareHashAndPassword(stored, supplied)'
+          outcome: { prefer: auth_service }
+        - code: '    const header = req.headers.authorization;'
+          outcome: { prefer: auth_service }
+      negative:
+        - code: '    total = sum(prices)'
