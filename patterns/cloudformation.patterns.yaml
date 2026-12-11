@@ -1,0 +1,36 @@
+# CloudFormation and SAM templates as a source (DATAP-967).
+#
+# Each listed CloudFormation type is read as its Terraform equivalent, so a template's
+# resources go through the same classification, service hints and flows as Terraform.
+# Types not listed here (IAM roles, security group rules, permissions, route tables...)
+# are plumbing and are not drawn.
+resource_types:
+  AWS::Serverless::Function: aws_lambda_function
+  AWS::Lambda::Function: aws_lambda_function
+  AWS::Serverless::Api: aws_api_gateway_rest_api
+  AWS::ApiGateway::RestApi: aws_api_gateway_rest_api
+  AWS::Serverless::HttpApi: aws_apigatewayv2_api
+  AWS::ApiGatewayV2::Api: aws_apigatewayv2_api
+  AWS::Serverless::SimpleTable: aws_dynamodb_table
+  AWS::DynamoDB::Table: aws_dynamodb_table
+  AWS::S3::Bucket: aws_s3_bucket
+  AWS::RDS::DBInstance: aws_db_instance
+  AWS::RDS::DBCluster: aws_rds_cluster
+  AWS::Cognito::UserPool: aws_cognito_user_pool
+  AWS::SNS::Topic: aws_sns_topic
+  AWS::SQS::Queue: aws_sqs_queue
+  AWS::SES::EmailIdentity: aws_sesv2_email_identity
+  AWS::SecretsManager::Secret: aws_secretsmanager_secret
+  AWS::EC2::Instance: aws_instance
+  AWS::ECR::Repository: aws_ecr_repository
+  AWS::CloudFront::Distribution: aws_cloudfront_distribution
+  AWS::Events::Rule: aws_cloudwatch_event_rule
+  AWS::Scheduler::Schedule: aws_scheduler_schedule
+  AWS::StepFunctions::StateMachine: aws_sfn_state_machine
+  AWS::Serverless::StateMachine: aws_sfn_state_machine
+  AWS::Kinesis::Stream: aws_kinesis_stream
+  AWS::ElastiCache::CacheCluster: aws_elasticache_cluster
+  AWS::ElastiCache::ReplicationGroup: aws_elasticache_replication_group
+  AWS::ECS::Service: aws_ecs_service
+  AWS::ECS::Cluster: aws_ecs_cluster
+  AWS::KMS::Key: aws_kms_key

@@ -214,6 +214,16 @@ The three copies of the glob translation now call `gitignorePatternToRegex`. The
 Removed: the evaluator rules that named four Discourse model files (`user_second_factor.rb`,
 `user_password.rb`, `email_token.rb`, `api_key.rb`) in `src/eval/canonical/scanner/data-flows.ts`.
 
+### cloudformation (DATAP-967)
+
+| Pack | Kind | What it decides |
+| --- | --- | --- |
+| `cloudformation-signals` | `span_signal` | Whether a YAML or JSON file is a CloudFormation or SAM template, whether code calls the AWS SDK Lambda invoke, which files are tests, and which environment variable a line reads (`environment_variable_read`, the name is the capture) |
+
+`src/analyzers/cloudformation/detector.ts` keeps the template parsing (YAML tags, `Ref`, `GetAtt` and `Sub`
+references, `CodeUri`). The findings and the invoke edges carry the ids of the rules that matched in
+`producedByRules`. The resource type table `patterns/cloudformation.patterns.yaml` stays data, like the Terraform one.
+
 ### Rules that do not belong in a pack
 
 A rule in a pack names a framework or a library API. A rule that names one project's own

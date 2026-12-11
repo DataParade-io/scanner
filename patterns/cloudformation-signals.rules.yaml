@@ -1,0 +1,143 @@
+schema: rules/v1
+pack: cloudformation-signals
+kind: span_signal
+version: 1
+description: >-
+  What the scanner reads out of CloudFormation and SAM templates and the code beside them
+  (DATAP-967): whether a YAML or JSON file is a template, whether code calls the AWS SDK Lambda
+  invoke, whether a file is a test or fixture, and which environment variable a line reads.
+  The type table is patterns/cloudformation.patterns.yaml (data).
+rules:
+  - id: cloudformation-signals/template-version-key
+    languages: [any]
+    match:
+      any: ['^\s*AWSTemplateFormatVersion\s*:|"AWSTemplateFormatVersion"\s*:']
+      flags: m
+    outcome: { signal: template_marker }
+    reason: The AWSTemplateFormatVersion key opens a CloudFormation template, in YAML or in JSON.
+    fixtures:
+      positive:
+        - code: "AWSTemplateFormatVersion: '2010-09-09'\nResources: {}"
+          outcome: { signal: template_marker }
+        - code: '{ "AWSTemplateFormatVersion": "2010-09-09" }'
+          outcome: { signal: template_marker }
+      negative:
+        - code: 'name: ci\non: push'
+
+  - id: cloudformation-signals/sam-transform
+    languages: [any]
+    match:
+      any: ['^\s*Transform\s*:\s*[''"]?AWS::Serverless']
+      flags: m
+    outcome: { signal: template_marker }
+    reason: The AWS::Serverless transform marks a SAM template, which is a CloudFormation template.
+    fixtures:
+      positive:
+        - code: "Transform: AWS::Serverless-2016-10-31\nResources: {}"
+          outcome: { signal: template_marker }
+        - code: "Transform: 'AWS::Serverless-2016-10-31'"
+          outcome: { signal: template_marker }
+      negative:
+        - code: 'Transform: Something::Else'
+
+  - id: cloudformation-signals/resource-type
+    languages: [any]
+    match:
+      any: ['\bType\s*["'']?\s*:\s*["'']?AWS::']
+    outcome: { signal: resource_type_marker }
+    reason: 'A Type key whose value starts with AWS:: declares a CloudFormation resource.'
+    fixtures:
+      positive:
+        - code: '  Type: AWS::Serverless::Function'
+          outcome: { signal: resource_type_marker }
+        - code: '"Type": "AWS::S3::Bucket"'
+          outcome: { signal: resource_type_marker }
+      negative:
+        - code: '  Type: object'
+
+  - id: cloudformation-signals/lambda-invoke-call
+    languages: [any]
+    match:
+      any: ['\bInvokeCommand\b|\binvoke\(\s*\{|\.invoke\(\s*(?:\{|FunctionName)|\bInvocationType\b']
+    outcome: { signal: lambda_invoke_call }
+    reason: An InvokeCommand, a Lambda client invoke( call with a parameter object, or an InvocationType means the code calls the AWS SDK Lambda invoke.
+    fixtures:
+      positive:
+        - code: 'await client.send(new InvokeCommand({ FunctionName: name }))'
+          outcome: { signal: lambda_invoke_call }
+        - code: 'lambda.invoke({ FunctionName: name }).promise()'
+          outcome: { signal: lambda_invoke_call }
+        - code: 'client.invoke(FunctionName=name, Payload=body)'
+          outcome: { signal: lambda_invoke_call }
+        - code: "InvocationType: 'Event'"
+          outcome: { signal: lambda_invoke_call }
+      negative:
+        - code: 'const result = await fetch(url)'
+        - code: 'registry.invoke(handler)'
+
+  - id: cloudformation-signals/test-or-fixture-path
+    languages: [any]
+    match:
+      any: ['(?:^|\/)(?:__tests__|__mocks__|tests?|fixtures?|e2e)\/|\.(?:spec|test)\.[cm]?[jt]sx?$|(?:^|\/)test_[^/]*\.py$']
+      flags: i
+    outcome: { signal: test_or_fixture_path }
+    reason: Tests, mocks, fixtures and end-to-end folders call functions to check them. They do not show how the service runs.
+    fixtures:
+      positive:
+        - code: 'src/__tests__/auth.ts'
+          outcome: { signal: test_or_fixture_path }
+        - code: 'src/auth.spec.ts'
+          outcome: { signal: test_or_fixture_path }
+        - code: 'worker/test_handler.py'
+          outcome: { signal: test_or_fixture_path }
+      negative:
+        - code: 'src/handler.ts'
+        - code: 'src/latest/handler.ts'
+
+  - id: cloudformation-signals/env-read-property
+    languages: [any]
+    match:
+      any: ['\b(?:process\.env|import\.meta\.env|env)\.([A-Za-z_][A-Za-z0-9_]*)\b']
+      scope: span
+    outcome: { signal: environment_variable_read, value: '$1' }
+    reason: process.env.NAME, import.meta.env.NAME and env.NAME read the environment variable NAME.
+    fixtures:
+      positive:
+        - code: 'const fn = process.env.AUTH_HELPER_FUNCTION_NAME;'
+          outcome: { signal: environment_variable_read, value: 'AUTH_HELPER_FUNCTION_NAME' }
+        - code: 'const fn = import.meta.env.MAIL_FUNCTION_NAME'
+          outcome: { signal: environment_variable_read, value: 'MAIL_FUNCTION_NAME' }
+      negative:
+        - code: 'const fn = config.AUTH_HELPER_FUNCTION_NAME;'
+
+  - id: cloudformation-signals/env-read-index
+    languages: [any]
+    match:
+      any: ['\b(?:process\.env|import\.meta\.env|env)\[\s*[''"`]([A-Za-z_][A-Za-z0-9_]*)[''"`]\s*\]']
+      scope: span
+    outcome: { signal: environment_variable_read, value: '$1' }
+    reason: process.env["NAME"] and the same form on import.meta.env or env read the environment variable NAME.
+    fixtures:
+      positive:
+        - code: "const fn = process.env['AUTH_HELPER_FUNCTION_NAME'];"
+          outcome: { signal: environment_variable_read, value: 'AUTH_HELPER_FUNCTION_NAME' }
+      negative:
+        - code: "const fn = settings['AUTH_HELPER_FUNCTION_NAME'];"
+
+  - id: cloudformation-signals/env-read-python
+    languages: [any]
+    match:
+      any: ['\bos\.(?:environ(?:\.get)?|getenv)\(?\[?\s*[''"]([A-Za-z_][A-Za-z0-9_]*)[''"]']
+      scope: span
+    outcome: { signal: environment_variable_read, value: '$1' }
+    reason: os.environ["NAME"], os.environ.get("NAME") and os.getenv("NAME") read the environment variable NAME.
+    fixtures:
+      positive:
+        - code: "fn = os.environ['AUTH_HELPER_FUNCTION_NAME']"
+          outcome: { signal: environment_variable_read, value: 'AUTH_HELPER_FUNCTION_NAME' }
+        - code: 'fn = os.getenv("AUTH_HELPER_FUNCTION_NAME")'
+          outcome: { signal: environment_variable_read, value: 'AUTH_HELPER_FUNCTION_NAME' }
+        - code: "fn = os.environ.get('AUTH_HELPER_FUNCTION_NAME')"
+          outcome: { signal: environment_variable_read, value: 'AUTH_HELPER_FUNCTION_NAME' }
+      negative:
+        - code: "fn = settings.get('AUTH_HELPER_FUNCTION_NAME')"
