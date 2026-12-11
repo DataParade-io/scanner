@@ -255,6 +255,7 @@ describe("applyHumanInteractionChannels", () => {
       subType: "api",
       properties: expect.objectContaining({ section_id: "backend", exposed_protocol: "mcp" }),
       sourceLocations: [{ filePath: "backend/src/mcp.ts", startLine: 1, endLine: 1 }],
+      producedByRules: ["interaction-channel/mcp-server-typescript-sdk"],
     });
     expect(result.flows).toContainEqual(
       expect.objectContaining({ sourceComponentId: "customer", targetComponentId: agent?.id, relationship: "interacts" }),
@@ -263,7 +264,12 @@ describe("applyHumanInteractionChannels", () => {
       expect.objectContaining({ sourceComponentId: agent?.id, targetComponentId: mcpServer?.id, channel: "mcp", protocol: "mcp" }),
     );
     expect(result.flows).toContainEqual(
-      expect.objectContaining({ sourceComponentId: mcpServer?.id, targetComponentId: "backend_app", relationship: "uses_in_process" }),
+      expect.objectContaining({
+        sourceComponentId: mcpServer?.id,
+        targetComponentId: "backend_app",
+        relationship: "uses_in_process",
+        producedByRules: ["interaction-channel/mcp-server-typescript-sdk"],
+      }),
     );
   });
 

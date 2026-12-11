@@ -561,6 +561,7 @@ export function applyHumanInteractionChannels(
         section_id: sectionIdOfComponent(hub),
         section_role: hub.properties?.section_role ?? "service",
       },
+      ...ruleIdField([...(surface.ruleIdsByChannel.get("mcp") ?? [])]),
     };
     additionalComponents.push(mcpServer);
     additionalFlows.push({
@@ -586,6 +587,7 @@ export function applyHumanInteractionChannels(
       sourceLocation: firstEvidenceAsSourceLocation(mcpEvidence),
       relationship: "uses_in_process",
       description: `MCP tool calls run inside ${hub.name}`,
+      ...ruleIdField([...(surface.ruleIdsByChannel.get("mcp") ?? [])]),
     });
   }
 
