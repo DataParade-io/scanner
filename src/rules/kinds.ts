@@ -8,6 +8,7 @@ import { z } from "zod";
 
 import { dataflowPiiKinds } from "./kinds-dataflow-pii";
 import { analyzeKinds } from "./kinds-analyze";
+import { infrastructureKinds } from "./kinds-infrastructure";
 import { analyzerKinds } from "./kinds-analyzers";
 import { signalKinds } from "./kinds-signals";
 import { threatModelKinds } from "./kinds-threat-model";
@@ -342,6 +343,8 @@ export const ruleKinds = {
   // Step 4: dataflow-pii slice (kinds-dataflow-pii.ts).
   ...dataflowPiiKinds,
   ...analyzeKinds,
+  // DATAP-1007: Terraform, CloudFormation and third-party tables (kinds-infrastructure.ts).
+  ...infrastructureKinds,
   ...analyzerKinds,
   // Step 5: threat model (kinds-threat-model.ts).
   ...threatModelKinds,

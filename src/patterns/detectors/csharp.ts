@@ -1,5 +1,5 @@
 import type { PatternContext } from "../engine";
-import { regexRuleField } from "../../rules/provenance";
+import { regexRuleField, ruleIdField } from "../../rules/provenance";
 import { detectorSignals } from "./detector-signals";
 import { CALL_SHAPES, callNamesRegex } from "../../rules/call-names";
 import type { UnifiedPatternConfig } from "../config";
@@ -9,7 +9,7 @@ import type { SourceLocation } from "../../core/types/file";
 import {
   buildThirdPartyUrlHostPatterns,
   dedupeLocations,
-  inferServiceNameFromUrl,
+  inferServiceFromUrl,
   locationsForContentRegexes,
   locationsForMatchingImports,
   sourceOf,
@@ -644,8 +644,9 @@ export function detectCSharpExternalApisFromConfig(
       const match = client.urlRegex.exec(snippet);
       const url = match?.[1];
 
+      const hostService = inferServiceFromUrl(url, urlHostPatterns);
       const serviceName =
-        inferServiceNameFromUrl(url, urlHostPatterns) ??
+        hostService?.serviceName ??
         defaultServiceNameFromLiteralPublicUrl(url) ??
         client.clientName;
 
@@ -654,6 +655,7 @@ export function detectCSharpExternalApisFromConfig(
         name: `${client.clientName}_call`,
         confidence: client.confidence,
         location: call.location,
+        ...ruleIdField(hostService?.ruleId),
         properties: {
           ...(url ? { url } : {}),
           ...(serviceName ? { serviceName } : {}),

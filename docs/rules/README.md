@@ -177,7 +177,7 @@ the heuristics in them decided is now in packs. The kinds are in `src/rules/kind
 | `connection-strings` | `connection_hint` | The engine behind an ADO.NET or URI connection string (`database_type` rules, first match wins, `settings.fallback_database_type` when none match) and which Spring property keys hold a datasource address (`datasource_key`) |
 | `manifest-patterns` | `manifest_pattern` | Which Gradle configurations put a dependency into the running application, and the two shapes that name it (string and map notation). Test configurations are left out on purpose |
 | `source-paths` (rule `ruby-skipped-path`) | `span_signal` | Ruby paths that are not service code: specs, vendor, tmp, log, coverage, migrations, schema dump |
-| `terraform.patterns.yaml` (`omitted_resource_types`) | data | Resource type prefixes that are not services in the graph: utility providers and IAM. Stays data, like the rest of that file |
+| `terraform-resource-types` (rules `omitted-utility-resource`, `omitted-identity-resource`) | `terraform_resource_type` | Resource types that are not services in the graph: utility providers and IAM (DATAP-1007) |
 
 The `database.yml` path test of the Ruby analyzer reads the `database_yml` file path rule of `db-clients`, and
 the Ruby parser records a `Redis.new` call from the `creation` rule of `redis_initializer`.
@@ -222,7 +222,7 @@ Removed: the evaluator rules that named four Discourse model files (`user_second
 
 `src/analyzers/cloudformation/detector.ts` keeps the template parsing (YAML tags, `Ref`, `GetAtt` and `Sub`
 references, `CodeUri`). The findings and the invoke edges carry the ids of the rules that matched in
-`producedByRules`. The resource type table `patterns/cloudformation.patterns.yaml` stays data, like the Terraform one.
+`producedByRules`, with the rules of `cloudformation-resource-types` and `terraform-resource-types` that read the template's resource types (see "Infrastructure and third-party tables").
 
 ### Rules that do not belong in a pack
 
@@ -247,7 +247,7 @@ Each pack's old loader is gone; call sites read the pack through
 | `non-pii-signals` | `non_pii_signal` | 8 | Nothing in the scanner reads this pack yet. |
 | `actor-signals` | `actor_signal` | 11 | Absorbs `actor.patterns.yaml`. File path rules are tested on paths. A rule with an `actor` emits a finding; the others are file filters. |
 | `property-signals` | `property_signal` | 10 | The named regexes of `property.patterns.yaml`. The inference rules there name them by `outcome.signal`. |
-| `third-party-http-clients` | `http_client_call` | 2 | The `http_clients` of `third-party.patterns.yaml`; read by the TypeScript detector. |
+| `third-party-http-clients` | `http_client_call` | 2 | The call patterns for known HTTP clients; read by the TypeScript detector. The service and host tables are in `third-party-services` (below). |
 
 ### dataflow-pii (step 4)
 
@@ -363,21 +363,45 @@ and the forms of interpolation. The regex that says what request input is, and e
 in `src/` may hold regexes only with a reason of `parser`, `utility`, `rule-engine` or `eval-tooling`.
 The reason `not-migrated` is banned: the guard reports it as an error. A heuristic goes in a pack.
 
-## Stays as data (not match rules)
+## Infrastructure and third-party tables (DATAP-1007)
+
+The last three pattern tables are rule packs. Each row is a rule with a `reason` and fixtures, and a fact built
+from a row names the rule in `producedByRules`. The kinds are in `src/rules/kinds-infrastructure.ts`. A pack
+that has several kinds of row gives each rule an outcome with a `role`.
+
+| Pack | Kind | Rules | What it decides |
+| --- | --- | ---: | --- |
+| `terraform-syntax` | `terraform_syntax` | 10 | The line that opens a block, the four block shapes (resource, data, module, provider), the two reference shapes (`$1.$2` templates in the outcome), the first tokens that are not resources (`var`, `each`), and the S3 configuration resources that fold into their bucket. `parser.ts` keeps the brace counting |
+| `terraform-resource-types` | `terraform_resource_type` | 537 | The component sub type and cloud provider of a resource type (531 rules, first match wins in file order, so hand-written rows come before the `gen-*` rows that were generated from the CDKTF packages and those come before the `*-default-family` rows), the display name of a provider, and the omitted types. `settings.fallback_hint` is what a type means when no rule matches: the old `.*` row, which a rule cannot be (it has no negative fixture). A resource built from that fallback has no rule for its type |
+| `cloudformation-resource-types` | `cloudformation_resource_type` | 24 | One word-list rule per Terraform type; its words are the CloudFormation and SAM types read as that type |
+| `third-party-services` | `third_party_service` | 67 | Per service, an `import` rule (package fragments; an import whose module or imported name contains one) and a `url_host` rule (host fragments in a URL). The `domains` field of a `url_host` rule lists the same hosts as whole domains, for the callers that compare a host (a host equals a domain or ends in `.domain`); `third-party-services.spec.ts` checks that the two agree. The file order is the order of precedence |
+| `third-party-routes` | `third_party_route` | 31 | Hosts that serve several products (graph.facebook.com): a `route_host` rule and the `route_path` and `route_hint` rules of each route, which must all match. URLs whose host is known only at run time: `path_route_path` and `path_route_hint`. LiteLLM model prefixes and Google API names: word lists |
+| `platform-hosts` | `platform_host` | 20 | Shared hosting suffixes (`*.run.app`). A host on one is someone's own service, never a vendor |
+
+The loaders (`terraform-detection-config.ts`, `third-party-detection-config.ts`, `cloudformation/detector.ts`)
+read the packs with `getRuleEngine().pack(name, kind)` and keep the compiled shape that their callers had. A row
+that could not be a rule stays out of the pack: a route without a path or a hint is the `fallback_service` of its
+host rule. The old files `terraform.patterns.yaml`, `third-party.patterns.yaml`, `cloudformation.patterns.yaml`,
+their fixture files and the three `*-terraform-service-hints.generated.json` files are deleted.
+
+Facts that carry the new rule ids: Terraform and CloudFormation resource, module and provider findings (and the
+components and flows built from them), third-party findings from imports, from URL hosts (all languages), from the
+Python request router (routes, model prefixes, Google API names, platform hosts).
+
+Still data, not match rules:
 
 | File | Why |
 | --- | --- |
-| `third-party.patterns.yaml` (services, `url_routes`, `url_path_routes`, `llm_model_prefixes`, `google_api_services`, `platform_hosts`) | Host, package and URL lookup tables. A route rule tests two inputs (URL path and the calling code's names), which a rule on one string cannot express. Every regex has a positive and a negative example in `third-party.patterns.fixtures.yaml`. |
 | `property.patterns.yaml` (`cloud_provider_env`, `known_database_names`, `enhance`, lookup maps, `inference_rules`) | Mapping tables and a small condition language over finding properties. Its regexes moved to `property-signals`. |
 | `provider-topology.rules.yaml` | Provider policy: confidence floors, name lists and managed-resource tables. No regex. |
-| `terraform.patterns.yaml` | Block grammar and reference extraction (capture groups and templates), and the resource type to subtype lookup (about 100 prefix rows, merged with generated hints). A parser and a lookup table, not match rules. Every regex has a positive and a negative example in `terraform.patterns.fixtures.yaml`. |
 
-A regex in a data table is not untested. `patterns/third-party.patterns.fixtures.yaml` (30 distinct regexes) and
-`patterns/terraform.patterns.fixtures.yaml` (127 distinct regexes) list each regex string with at least one text
-that it matches and one that it does not (a catch-all `.*` has no negative). The generated
-`*-terraform-service-hints.generated.json` hint regexes are checked by shape. `tests/unit/rules/yaml-table-regex-fixtures.spec.ts`
-compiles every regex with the flags of the loader and fails on a regex without an example, an example
-without a regex, an invalid regex, or a wrong example.
+## Rule coverage (`rules:coverage`)
+
+`pnpm run rules:coverage` (`tests/unit/rules/rule-coverage.spec.ts`) scans every directory in `tests/fixtures` and prints,
+for findings, components, data flows, occurrences and data items, how many facts have `producedByRules`, and the
+kinds of fact that have none. It never fails: it tracks how far the rule system reaches, so a pull request that adds
+rules shows the number going up. A fact without rules comes from TypeScript code (a parser, a manifest) or from a
+detector that does not credit its rules yet.
 
 ## Not migrated yet
 

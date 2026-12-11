@@ -26,14 +26,17 @@ export function conceptCallArguments(
   line: number,
   isConceptToken: (token: string) => boolean,
 ): ConceptCallArgument[] {
-  const sites = file.sitesOnLine(line);
+  const calls = file.callSitesOnLine(line);
+  if (calls.length === 0) return [];
+  // Test each site once per line, not once per call: a long (minified or generated) line
+  // has thousands of both, and the token test is the costly part.
+  const conceptSites = file
+    .sitesOnLine(line)
+    .filter((site) => site.role !== "definition" && isConceptToken(site.name));
   const out: ConceptCallArgument[] = [];
-  for (const call of file.callSitesOnLine(line)) {
+  for (const call of calls) {
     const keywordIsConcept = call.keyword !== undefined && isConceptToken(call.keyword);
-    const valueIsConcept = sites.some(
-      (site) =>
-        site.role !== "definition" && isConceptToken(site.name) && file.isPassedBy(site.node, call.argument),
-    );
+    const valueIsConcept = conceptSites.some((site) => file.isPassedBy(site.node, call.argument));
     if (!keywordIsConcept && !valueIsConcept) continue;
     out.push({ callee: call.callee, position: call.position, ...(call.keyword ? { keyword: call.keyword } : {}) });
   }

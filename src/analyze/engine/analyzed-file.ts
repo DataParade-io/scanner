@@ -122,6 +122,8 @@ export class AnalyzedFile {
   private readonly scopes = new Map<number, Scope>();
   private readonly rootScope: Scope;
   private readonly sitesByLine = new Map<number, Site[]>();
+  /** Reference sites by name, in source order; built on first use (see `referencesBetween`). */
+  private referencesByName: Map<string, Array<{ row: number; site: Site }>> | undefined;
   private readonly memberByNode = new Map<number, { object: Node; property: Node }>();
   /** The member access whose property is this node (a Ruby call's `method`). */
   private readonly memberByProperty = new Map<number, { object: Node; property: Node }>();
@@ -391,13 +393,11 @@ export class AnalyzedFile {
     if (!def) return undefined;
     const scope = this.scopeAround(def.node);
     const uses: BindingUse[] = [];
-    for (let row = def.node.startPosition.row; row <= scope.node.endPosition.row; row += 1) {
-      for (const site of this.sitesByLine.get(row) ?? []) {
-        if (site.role !== "reference" || site.name !== name || site.node.startIndex <= def.node.startIndex) continue;
-        if (site.node.type === "shorthand_property_identifier_pattern") continue;
-        if (this.definitionsOf(name, site.node)?.[0] !== def) continue;
-        uses.push(this.classifyUse(site.node));
-      }
+    for (const site of this.referencesBetween(name, def.node.startPosition.row, scope.node.endPosition.row)) {
+      if (site.node.startIndex <= def.node.startIndex) continue;
+      if (site.node.type === "shorthand_property_identifier_pattern") continue;
+      if (this.definitionsOf(name, site.node)?.[0] !== def) continue;
+      uses.push(this.classifyUse(site.node));
     }
     return { ...toDeclaration(def), uses };
   }
@@ -1215,12 +1215,10 @@ export class AnalyzedFile {
     let scope: Scope | undefined = this.scopeAround(declared);
     while (scope && scope.kind !== "function" && scope.kind !== "module") scope = scope.parent;
     const end = (scope ?? this.rootScope).node.endPosition.row;
-    for (let row = declared.endPosition.row; row <= end; row += 1) {
-      for (const site of this.sitesByLine.get(row) ?? []) {
-        if (site.role !== "reference" || site.name !== name || site.node.startIndex <= declared.endIndex) continue;
-        this.followUse(site.node, hops, out, seen);
-        if (out.className) return;
-      }
+    for (const site of this.referencesBetween(name, declared.endPosition.row, end)) {
+      if (site.node.startIndex <= declared.endIndex) continue;
+      this.followUse(site.node, hops, out, seen);
+      if (out.className) return;
     }
   }
 
@@ -1512,6 +1510,39 @@ export class AnalyzedFile {
     let scope: Scope | undefined = from ? this.scopeAround(from) : undefined;
     while (scope && !test(scope)) scope = scope.parent;
     return scope;
+  }
+
+  /**
+   * The reference sites named `name` on rows `fromRow` to `toRow`, in source order. Walking
+   * every site of every row in a scope for each binding was quadratic on a file that is one
+   * large function (a minified bundle).
+   */
+  private referencesBetween(name: string, fromRow: number, toRow: number): Site[] {
+    if (!this.referencesByName) {
+      const index = new Map<string, Array<{ row: number; site: Site }>>();
+      for (const row of [...this.sitesByLine.keys()].sort((a, b) => a - b)) {
+        for (const site of this.sitesByLine.get(row) ?? []) {
+          if (site.role !== "reference") continue;
+          const list = index.get(site.name) ?? [];
+          list.push({ row, site });
+          index.set(site.name, list);
+        }
+      }
+      this.referencesByName = index;
+    }
+    const list = this.referencesByName.get(name);
+    if (!list) return [];
+    // First entry on or after `fromRow` (the list is in ascending row order).
+    let low = 0;
+    let high = list.length;
+    while (low < high) {
+      const mid = (low + high) >> 1;
+      if (list[mid].row < fromRow) low = mid + 1;
+      else high = mid;
+    }
+    const out: Site[] = [];
+    for (let i = low; i < list.length && list[i].row <= toRow; i += 1) out.push(list[i].site);
+    return out;
   }
 
   private addSite(row: number, site: Site): void {

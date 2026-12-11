@@ -13,7 +13,7 @@ import type { SourceLocation } from "../../core/types/file";
 import {
   buildThirdPartyUrlHostPatterns,
   dedupeLocations,
-  inferServiceNameFromUrl,
+  inferServiceFromUrl,
   contentRegexHits,
   ruleFieldAtLocation,
   locationsForMatchingImports,
@@ -677,8 +677,9 @@ export function detectPythonExternalApisFromConfig(
         continue;
       }
 
+      const hostService = inferServiceFromUrl(url, urlHostPatterns);
       const serviceName =
-        inferServiceNameFromUrl(url, urlHostPatterns) ??
+        hostService?.serviceName ??
         defaultServiceNameFromLiteralPublicUrl(url) ??
         client.clientName;
 
@@ -687,6 +688,7 @@ export function detectPythonExternalApisFromConfig(
         name: `${client.clientName}_call`,
         confidence: client.confidence,
         location: call.location,
+        ...ruleIdField(hostService?.ruleId),
         properties: {
           url,
           ...(serviceName ? { serviceName } : {}),
