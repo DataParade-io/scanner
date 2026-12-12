@@ -20,6 +20,7 @@ function importsForEngine(model: PhpSourceFileModel): ImportLike[] {
     return {
       module: importPath,
       names,
+      moduleForms: segments,
       startLine: entry.location.startLine,
       endLine: entry.location.endLine,
     };

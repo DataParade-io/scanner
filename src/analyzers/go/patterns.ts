@@ -8,7 +8,8 @@ import type { GoSourceFileModel } from "./parser";
  * Go import paths are already lowercase URLs (`github.com/getsentry/sentry-go`),
  * which is exactly the shape the shared third-party catalog matches its
  * lowercase fragments against — no case juggling needed. The trailing path
- * segments are carried as names so `sentry-go` and `sentry` both resolve.
+ * segments are carried as module forms so `sentry-go` and `sentry` both resolve.
+ * The alias is a name the file chooses; it is not a module form.
  */
 function importsForEngine(model: GoSourceFileModel): ImportLike[] {
   return model.imports.map((entry) => {
@@ -21,6 +22,7 @@ function importsForEngine(model: GoSourceFileModel): ImportLike[] {
     return {
       module: importPath,
       names,
+      moduleForms: segments,
       startLine: entry.location.startLine,
       endLine: entry.location.endLine,
     };

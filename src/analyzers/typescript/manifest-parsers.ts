@@ -20,10 +20,11 @@ export function extractPackageSpansFromPackageJson(
     return [];
   }
 
-  return jsonObjectKeySpans(
-    content,
-    ["dependencies", "devDependencies", "optionalDependencies"],
-    normalizePackageName,
-  );
+  const runtimeSpans = jsonObjectKeySpans(content, ["dependencies", "optionalDependencies"], normalizePackageName);
+  const developmentSpans = jsonObjectKeySpans(content, ["devDependencies"], normalizePackageName).map((span) => ({
+    ...span,
+    devDependency: true,
+  }));
+  return [...runtimeSpans, ...developmentSpans].sort((a, b) => a.startLine - b.startLine);
 }
 

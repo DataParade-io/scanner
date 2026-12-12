@@ -28,6 +28,7 @@ export function usingEntryToImport(entry: {
   return {
     module: namespaceName,
     names,
+    moduleForms: names,
     startLine: entry.location.startLine,
     endLine: entry.location.endLine,
   };

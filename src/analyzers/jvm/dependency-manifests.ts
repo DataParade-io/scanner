@@ -143,6 +143,9 @@ export async function detectJvmPatternsFromDependencyManifests(
         names: Array.from(
           new Set([coordinate.name, groupId, artifactId, ...segments]),
         ).filter(Boolean),
+        moduleForms: Array.from(
+          new Set([coordinate.name, groupId, artifactId, ...segments]),
+        ).filter(Boolean),
         startLine: coordinate.startLine,
         endLine: coordinate.endLine,
       };

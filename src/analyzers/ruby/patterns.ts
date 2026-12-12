@@ -13,6 +13,7 @@ function importsForEngine(model: RubySourceFileModel): ImportLike[] {
     return {
       module: importPath,
       names,
+      moduleForms: [...segments, pathBasename(importPath)].filter(Boolean),
       startLine: entry.location.startLine,
       endLine: entry.location.endLine,
     };
