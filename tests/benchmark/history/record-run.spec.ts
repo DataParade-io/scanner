@@ -2,10 +2,11 @@ import fs from "fs";
 import os from "os";
 import path from "path";
 
-import { loadRunRecords, renderCsv } from "./print-history";
+import { chartableRecords, loadRunRecords, renderCsv } from "./print-history";
 import {
   boundaryMetrics,
   buildRunRecord,
+  hashFiles,
   historyRunsDir,
   runRecordFilename,
   scorecardMetrics,
@@ -82,6 +83,40 @@ describe("run record", () => {
     } finally {
       fs.rmSync(dir, { recursive: true, force: true });
     }
+  });
+
+  it("leaves the new fields null unless given, and checks them", () => {
+    const r = record();
+    expect(r).toMatchObject({ labels_hash: null, rules_hash: null, packets: null, duration_s: null, failed_packets: null });
+    const full = buildRunRecord({ eval: "stride", set: "benchmark", recordedAt: new Date(0), scannerCommit: SHA, dirty: false, source: "run", metrics: { a: 1 }, stats: { labels_hash: "a".repeat(64), rules_hash: "b".repeat(64), packets: 3, duration_s: 1.5, failed_packets: { count: 1, keys: ["x"] } } });
+    expect(validateRunRecord(full)).toEqual([]);
+    expect(validateRunRecord({ ...full, labels_hash: "abc" })).not.toEqual([]);
+    expect(validateRunRecord({ ...full, failed_packets: { count: -1 } })).not.toEqual([]);
+    const { packets: _omitted, ...withoutPackets } = full;
+    expect(validateRunRecord(withoutPackets)).not.toEqual([]);
+  });
+
+  it("hashes files by sorted relative path and content", () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "eval-hash-"));
+    try {
+      fs.writeFileSync(path.join(dir, "a.yaml"), "a");
+      fs.writeFileSync(path.join(dir, "b.yaml"), "b");
+      const one = hashFiles([path.join(dir, "b.yaml"), path.join(dir, "a.yaml")], dir);
+      expect(one).toMatch(/^[0-9a-f]{64}$/);
+      expect(hashFiles([path.join(dir, "a.yaml"), path.join(dir, "b.yaml"), path.join(dir, "missing.yaml")], dir)).toBe(one);
+      fs.writeFileSync(path.join(dir, "b.yaml"), "changed");
+      expect(hashFiles([path.join(dir, "a.yaml"), path.join(dir, "b.yaml")], dir)).not.toBe(one);
+      expect(hashFiles([path.join(dir, "missing.yaml")], dir)).toBeNull();
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("leaves dirty records out of charts unless asked", () => {
+    const clean = record();
+    const dirty = { ...record(), dirty: true };
+    expect(chartableRecords([clean, dirty], false)).toEqual([clean]);
+    expect(chartableRecords([clean, dirty], true)).toHaveLength(2);
   });
 
   it("extracts headline metrics for the other evals", () => {

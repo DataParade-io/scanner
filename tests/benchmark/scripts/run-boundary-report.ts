@@ -12,6 +12,8 @@
  * --check-only parses the labels and checks every cited file and line against the clone,
  * without scanning. Not invoked by CI or pnpm test.
  */
+import path from "path";
+
 import { checkBoundaryLabelsAgainstClone, buildBoundaryReport, listBoundaryPackets, renderBoundaryReportMarkdown, runBoundaryPacket, writeBoundaryReport } from "../boundary-report";
 import { boundaryMetrics, historyDisabled, recordEvalRun } from "../history/record-run";
 import { loadBoundaryLabels } from "../boundary-labels";
@@ -19,6 +21,7 @@ import type { ReviewState } from "../schema";
 import { strideCloneRoot, stridePacketDir } from "../stride-report";
 
 async function main(): Promise<void> {
+  const startedAtMs = Date.now();
   const args = process.argv.slice(2).filter((arg) => arg !== "--");
   const named = args.filter((arg) => !arg.startsWith("--"));
   const repoKeys = named.length > 0 ? named : listBoundaryPackets();
@@ -54,6 +57,9 @@ async function main(): Promise<void> {
       eval: "boundaries",
       set: "benchmark",
       metrics: boundaryMetrics(report),
+      labelFiles: repoKeys.map((key) => path.join(stridePacketDir(key), "annotations", "boundaries.yaml")),
+      packets: repoKeys.length,
+      startedAtMs,
       note: args.includes("--accepted-only") ? "accepted labels only" : undefined,
     });
   }

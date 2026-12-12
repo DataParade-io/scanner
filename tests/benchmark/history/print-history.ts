@@ -5,6 +5,7 @@
  *   pnpm run benchmark:history
  *   pnpm run benchmark:history third-party         (one eval)
  *   pnpm run benchmark:history third-party heldout (one eval and set)
+ *   pnpm run benchmark:history -- --include-dirty (also records written from a modified work tree)
  */
 import fs from "fs";
 import path from "path";
@@ -31,6 +32,11 @@ function csvCell(value: string | number | boolean): string {
   return /[",\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
 }
 
+/** Records a chart should use: clean ones, plus dirty ones when asked. */
+export function chartableRecords(records: RunRecord[], includeDirty: boolean): RunRecord[] {
+  return includeDirty ? records : records.filter((r) => !r.dirty);
+}
+
 /** One CSV table: recorded_at, commit, dirty, source, then every metric any record of the group has. */
 export function renderCsv(records: RunRecord[]): string {
   const metricKeys = [...new Set(records.flatMap((r) => Object.keys(r.metrics)))];
@@ -45,11 +51,12 @@ function main(): void {
   const args = process.argv.slice(2).filter((arg) => arg !== "--");
   const evalFilter = args.find((arg) => (EVAL_NAMES as readonly string[]).includes(arg));
   const setFilter = args.find((arg) => (EVAL_SETS as readonly string[]).includes(arg));
+  const includeDirty = args.includes("--include-dirty");
   const records = loadRunRecords(historyRunsDir(resolveDefaultBenchmarkRoot(__dirname)));
   for (const evalName of EVAL_NAMES) {
     for (const set of EVAL_SETS) {
       if ((evalFilter && evalFilter !== evalName) || (setFilter && setFilter !== set)) continue;
-      const group = records.filter((r) => r.eval === evalName && r.set === set);
+      const group = chartableRecords(records, includeDirty).filter((r) => r.eval === evalName && r.set === set);
       if (group.length === 0) continue;
       console.log(`# ${evalName} ${set}`);
       console.log(renderCsv(group));

@@ -2,6 +2,7 @@
  * Run log: one small JSON record per evaluation run (schema eval-run/1).
  * Format and metric meanings: tests/benchmark/history/README.md.
  */
+import { createHash } from "crypto";
 import { execFileSync } from "child_process";
 import fs from "fs";
 import path from "path";
@@ -26,7 +27,57 @@ export interface RunRecord {
   dirty: boolean;
   source: RecordSource;
   metrics: Record<string, number>;
+  /** sha256 over the sorted label files the run read. Null when not known (reconstructed records). */
+  labels_hash: string | null;
+  /** sha256 over patterns/**\/*.yaml. Null when not known. */
+  rules_hash: string | null;
+  /** Number of packets scored. Null when not known. */
+  packets: number | null;
+  /** Wall time of the run in seconds. Null when not known. */
+  duration_s: number | null;
+  /** Packets that failed. A packet failure aborts the run today, so a written record has count 0. Null when not known. */
+  failed_packets: { count: number; keys?: string[] } | null;
   note?: string;
+}
+
+export interface RunStats {
+  labels_hash: string | null;
+  rules_hash: string | null;
+  packets: number | null;
+  duration_s: number | null;
+  failed_packets: { count: number; keys?: string[] } | null;
+}
+
+const NULL_STATS: RunStats = { labels_hash: null, rules_hash: null, packets: null, duration_s: null, failed_packets: null };
+
+function packageRoot(): string {
+  return path.resolve(resolveDefaultBenchmarkRoot(__dirname), "..", "..");
+}
+
+/** sha256 over the sorted relative paths and contents of the files that exist. Null when none do. */
+export function hashFiles(files: string[], baseDir: string = packageRoot()): string | null {
+  const existing = [...new Set(files)].filter((f) => fs.existsSync(f)).map((f) => ({ rel: path.relative(baseDir, f).split(path.sep).join("/"), file: f }));
+  if (existing.length === 0) return null;
+  existing.sort((a, b) => (a.rel < b.rel ? -1 : a.rel > b.rel ? 1 : 0));
+  const hash = createHash("sha256");
+  for (const { rel, file } of existing) {
+    hash.update(rel).update("\0").update(fs.readFileSync(file)).update("\0");
+  }
+  return hash.digest("hex");
+}
+
+function listYaml(dir: string): string[] {
+  if (!fs.existsSync(dir)) return [];
+  return fs.readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) return listYaml(full);
+    return entry.name.endsWith(".yaml") ? [full] : [];
+  });
+}
+
+/** sha256 over every patterns/**\/*.yaml. */
+export function rulesHash(root: string = packageRoot()): string | null {
+  return hashFiles(listYaml(path.join(root, "patterns")), root);
 }
 
 export function historyRunsDir(benchmarkRoot: string = resolveDefaultBenchmarkRoot(__dirname)): string {
@@ -51,6 +102,7 @@ export function buildRunRecord(input: {
   source: RecordSource;
   metrics: Record<string, number | null | undefined>;
   note?: string;
+  stats?: Partial<RunStats>;
 }): RunRecord {
   const recordedAt = typeof input.recordedAt === "string" ? new Date(input.recordedAt) : input.recordedAt;
   const record: RunRecord = {
@@ -62,6 +114,8 @@ export function buildRunRecord(input: {
     dirty: input.dirty,
     source: input.source,
     metrics: flatMetrics(input.metrics),
+    ...NULL_STATS,
+    ...input.stats,
   };
   if (input.note) record.note = input.note;
   return record;
@@ -89,8 +143,20 @@ export function validateRunRecord(value: unknown): string[] {
     }
     if (Object.keys(r.metrics).length === 0) problems.push("metrics is empty");
   }
+  for (const key of ["labels_hash", "rules_hash"] as const) {
+    const v = r[key];
+    if (v === undefined || (v !== null && !(typeof v === "string" && /^[0-9a-f]{64}$/.test(v)))) problems.push(`${key} must be a sha256 hex string or null`);
+  }
+  for (const key of ["packets", "duration_s"] as const) {
+    const v = r[key];
+    if (v === undefined || (v !== null && !(typeof v === "number" && Number.isFinite(v) && v >= 0))) problems.push(`${key} must be a number or null`);
+  }
+  const fp = r.failed_packets;
+  if (fp === undefined || (fp !== null && !(typeof fp === "object" && Number.isInteger(fp.count) && fp.count >= 0 && (fp.keys === undefined || Array.isArray(fp.keys))))) {
+    problems.push("failed_packets must be {count, keys?} or null");
+  }
   if (r.note !== undefined && typeof r.note !== "string") problems.push("note must be a string");
-  const extra = Object.keys(r).filter((k) => !["schema", "eval", "set", "recorded_at", "scanner_commit", "dirty", "source", "metrics", "note"].includes(k));
+  const extra = Object.keys(r).filter((k) => !["schema", "eval", "set", "recorded_at", "scanner_commit", "dirty", "source", "metrics", "labels_hash", "rules_hash", "packets", "duration_s", "failed_packets", "note"].includes(k));
   if (extra.length > 0) problems.push(`unknown fields: ${extra.join(", ")}`);
   return problems;
 }
@@ -129,11 +195,28 @@ export function recordEvalRun(input: {
   set: EvalSet;
   metrics: Record<string, number | null | undefined>;
   note?: string;
+  /** Label files the run read. */
+  labelFiles: string[];
+  packets: number;
+  /** Date.now() at the start of the run. */
+  startedAtMs: number;
+  failedPackets?: string[];
 }): string | null {
   try {
     const git = readGitState();
+    const failed = input.failedPackets ?? [];
     const record = buildRunRecord({
-      ...input,
+      eval: input.eval,
+      set: input.set,
+      metrics: input.metrics,
+      note: input.note,
+      stats: {
+        labels_hash: hashFiles(input.labelFiles),
+        rules_hash: rulesHash(),
+        packets: input.packets,
+        duration_s: Math.round((Date.now() - input.startedAtMs) / 100) / 10,
+        failed_packets: failed.length > 0 ? { count: failed.length, keys: failed } : { count: 0 },
+      },
       recordedAt: new Date(),
       scannerCommit: git.commit,
       dirty: git.dirty,

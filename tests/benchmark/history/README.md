@@ -16,6 +16,11 @@ Path: `runs/<UTC yyyymmddThhmmssZ>-<eval>-<set>-<short sha>.json`, for example `
   "dirty": false,
   "source": "run",
   "metrics": { "gold": 234, "recall": 0.38 },
+  "labels_hash": "<sha256>",
+  "rules_hash": "<sha256>",
+  "packets": 37,
+  "duration_s": 812.4,
+  "failed_packets": { "count": 0 },
   "note": "optional short string"
 }
 ```
@@ -29,7 +34,14 @@ Path: `runs/<UTC yyyymmddThhmmssZ>-<eval>-<set>-<short sha>.json`, for example `
 | `dirty` | `run` records: the work tree differed from that commit, not counting `tests/benchmark/history/`. `reconstructed` records: always `false`, the numbers are tied to the named commit |
 | `source` | `run` (written by the eval script) or `reconstructed` (backfilled from a report or log that already existed) |
 | `metrics` | Flat numbers only. Recall, precision and accuracy are fractions from 0 to 1, the rest are counts. A metric that cannot be computed is left out |
+| `labels_hash` | sha256 over the sorted relative paths and contents of the label files the run read (third-party: `third_parties.yaml`; boundaries and stride: `boundaries.yaml` or `stride.yaml`; scorecard: the layer annotation files, `third_parties.yaml` and `layer-scopes.yaml` of each packet). Two records with the same hash scored the same labels |
+| `rules_hash` | sha256 over every `patterns/**/*.yaml`. The same hash means the same rule files |
+| `packets` | Number of packets scored |
+| `duration_s` | Wall time of the run in seconds |
+| `failed_packets` | `{ "count": n, "keys": [...] }`. A failing packet aborts the run today, so a written run record has `count: 0` |
 | `note` | Optional. Reconstructed records say where the numbers came from |
+
+The five fields `labels_hash`, `rules_hash`, `packets`, `duration_s` and `failed_packets` are always present. They are `null` in reconstructed records, because those values cannot be recovered and are not estimated.
 
 Reconstructed records that came from a printed table carry rates rounded to 0.1%. Records from a JSON report carry the exact fractions.
 
@@ -65,10 +77,11 @@ stride (labelled STRIDE statuses):
 
 ## Rebuild a series
 
-`pnpm run benchmark:history` prints one CSV table per eval and set, sorted by `recorded_at`, with the columns `recorded_at,commit,dirty,source,<metrics...>`. Add `third-party` or `heldout` to filter:
+`pnpm run benchmark:history` prints one CSV table per eval and set, sorted by `recorded_at`. Records with `dirty: true` are left out, because the work tree differed from the named commit; they are still written. Add `--include-dirty` to print them too. The columns are `recorded_at,commit,dirty,source,<metrics...>`. Add `third-party` or `heldout` to filter:
 
 ```bash
 pnpm run benchmark:history -- third-party heldout
+pnpm run benchmark:history -- --include-dirty
 ```
 
 To read the files yourself, `loadRunRecords()` in `print-history.ts` returns validated records. To record a past run, write a file with `source: "reconstructed"`, `buildRunRecord()` and `writeRunRecord()` from `record-run.ts`, and use only numbers that a committed report or log shows.
