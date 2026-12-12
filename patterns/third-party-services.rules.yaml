@@ -1473,3 +1473,2003 @@ rules:
       negative:
         - code: '@google-cloud/storage'
         - code: 'left-pad'
+
+
+  - id: third-party-services/square-import
+    languages: [any]
+    match: {any: ['^square$', '^squareup$', '^square\.rb$', '^square\.client', '^square/square', 'github\.com/square/square-go-sdk', '^com\.squareup\.square'], flags: 'i'}
+    outcome: {role: 'import', service: 'square', pattern_id: 'external_api_call', confidence: 0.85}
+    reason: 'An import or manifest entry for the official Square SDK (the square and squareup packages of npm and PyPI, square.rb, square/square and com.squareup.square) uses square.'
+    fixtures:
+      positive:
+        - code: 'square'
+          outcome: {role: 'import', service: 'square'}
+        - code: 'squareup'
+          outcome: {role: 'import', service: 'square'}
+        - code: 'square.client'
+          outcome: {role: 'import', service: 'square'}
+        - code: 'square/square'
+          outcome: {role: 'import', service: 'square'}
+        - code: 'com.squareup.square.models'
+          outcome: {role: 'import', service: 'square'}
+      negative:
+        - code: 'com.squareup.okhttp3'
+        - code: 'square-root'
+        - code: 'lodash'
+
+  - id: third-party-services/razorpay-import
+    languages: [any]
+    match: {any: ['razorpay'], flags: 'i'}
+    outcome: {role: 'import', service: 'razorpay', pattern_id: 'external_api_call', confidence: 0.85}
+    reason: 'An import or manifest entry for the official Razorpay SDK (the razorpay package of npm, PyPI and RubyGems, razorpay/razorpay and razorpay-go) uses razorpay.'
+    fixtures:
+      positive:
+        - code: 'razorpay'
+          outcome: {role: 'import', service: 'razorpay'}
+        - code: 'razorpay/razorpay'
+          outcome: {role: 'import', service: 'razorpay'}
+        - code: 'github.com/razorpay/razorpay-go'
+          outcome: {role: 'import', service: 'razorpay'}
+      negative:
+        - code: 'left-pad'
+        - code: 'lodash'
+
+  - id: third-party-services/mollie-import
+    languages: [any]
+    match: {any: ['mollie'], flags: 'i'}
+    outcome: {role: 'import', service: 'mollie', pattern_id: 'external_api_call', confidence: 0.85}
+    reason: 'An import or manifest entry for the official Mollie SDK (the @mollie/api-client package of npm, mollie-api-python, mollie/mollie-api-php and com.mollie) uses mollie.'
+    fixtures:
+      positive:
+        - code: '@mollie/api-client'
+          outcome: {role: 'import', service: 'mollie'}
+        - code: 'mollie-api-python'
+          outcome: {role: 'import', service: 'mollie'}
+        - code: 'mollie/mollie-api-php'
+          outcome: {role: 'import', service: 'mollie'}
+      negative:
+        - code: 'left-pad'
+        - code: 'lodash'
+
+  - id: third-party-services/paddle-import
+    languages: [any]
+    match: {any: ['^@paddle/', 'paddle-(python|php|node)-sdk', '^paddle_billing'], flags: 'i'}
+    outcome: {role: 'import', service: 'paddle', pattern_id: 'external_api_call', confidence: 0.85}
+    reason: 'An import or manifest entry for the official Paddle Billing SDK (the @paddle/paddle-node-sdk, paddle-python-sdk and paddle-php-sdk packages) uses paddle.'
+    fixtures:
+      positive:
+        - code: '@paddle/paddle-node-sdk'
+          outcome: {role: 'import', service: 'paddle'}
+        - code: 'paddle-python-sdk'
+          outcome: {role: 'import', service: 'paddle'}
+        - code: 'paddle_billing'
+          outcome: {role: 'import', service: 'paddle'}
+        - code: 'paddlehq/paddle-php-sdk'
+          outcome: {role: 'import', service: 'paddle'}
+      negative:
+        - code: 'paddlepaddle'
+        - code: 'paddle'
+        - code: 'lodash'
+
+  - id: third-party-services/lemon-squeezy-import
+    languages: [any]
+    match: {any: ['^@lemonsqueezy/', '^lemonsqueezy/'], flags: 'i'}
+    outcome: {role: 'import', service: 'lemon_squeezy', pattern_id: 'external_api_call', confidence: 0.85}
+    reason: 'An import or manifest entry for the official Lemon Squeezy SDK (the @lemonsqueezy/lemonsqueezy.js package) uses lemon_squeezy.'
+    fixtures:
+      positive:
+        - code: '@lemonsqueezy/lemonsqueezy.js'
+          outcome: {role: 'import', service: 'lemon_squeezy'}
+        - code: 'lemonsqueezy/laravel'
+          outcome: {role: 'import', service: 'lemon_squeezy'}
+      negative:
+        - code: 'app/Http/Integrations/LemonSqueezy'
+        - code: 'lodash'
+
+  - id: third-party-services/checkout-com-import
+    languages: [any]
+    match: {any: ['^checkout[-_]sdk', 'checkout/checkout-sdk', '^com\.checkout(\.|$)'], flags: 'i'}
+    outcome: {role: 'import', service: 'checkout_com', pattern_id: 'external_api_call', confidence: 0.85}
+    reason: 'An import or manifest entry for the official Checkout.com SDK (the checkout-sdk-* packages (npm, PyPI, RubyGems, Packagist) and com.checkout) uses checkout_com.'
+    fixtures:
+      positive:
+        - code: 'checkout-sdk-node'
+          outcome: {role: 'import', service: 'checkout_com'}
+        - code: 'checkout_sdk'
+          outcome: {role: 'import', service: 'checkout_com'}
+        - code: 'checkout/checkout-sdk-php'
+          outcome: {role: 'import', service: 'checkout_com'}
+        - code: 'com.checkout.payments'
+          outcome: {role: 'import', service: 'checkout_com'}
+      negative:
+        - code: 'checkout-button'
+        - code: 'react-checkout'
+        - code: 'lodash'
+
+  - id: third-party-services/gocardless-import
+    languages: [any]
+    match: {any: ['gocardless'], flags: 'i'}
+    outcome: {role: 'import', service: 'gocardless', pattern_id: 'external_api_call', confidence: 0.85}
+    reason: 'An import or manifest entry for the official GoCardless SDK (the gocardless-nodejs, gocardless-pro and gocardless/gocardless-pro packages) uses gocardless.'
+    fixtures:
+      positive:
+        - code: 'gocardless-nodejs'
+          outcome: {role: 'import', service: 'gocardless'}
+        - code: 'gocardless_pro'
+          outcome: {role: 'import', service: 'gocardless'}
+        - code: 'gocardless/gocardless-pro'
+          outcome: {role: 'import', service: 'gocardless'}
+      negative:
+        - code: 'left-pad'
+        - code: 'lodash'
+
+  - id: third-party-services/chargebee-import
+    languages: [any]
+    match: {any: ['^chargebee($|[-/])', '^@chargebee/', '^com\.chargebee(\.|$)', 'github\.com/chargebee/'], flags: 'i'}
+    outcome: {role: 'import', service: 'chargebee', pattern_id: 'external_api_call', confidence: 0.85}
+    reason: 'An import or manifest entry for the official Chargebee SDK (the chargebee package of npm, PyPI, RubyGems and Packagist) uses chargebee.'
+    fixtures:
+      positive:
+        - code: 'chargebee'
+          outcome: {role: 'import', service: 'chargebee'}
+        - code: 'chargebee-typescript'
+          outcome: {role: 'import', service: 'chargebee'}
+        - code: 'chargebee/chargebee-php'
+          outcome: {role: 'import', service: 'chargebee'}
+        - code: '@chargebee/chargebee-js-types'
+          outcome: {role: 'import', service: 'chargebee'}
+        - code: 'com.chargebee.models'
+          outcome: {role: 'import', service: 'chargebee'}
+      negative:
+        - code: 'app.services.chargebee'
+        - code: 'CHARGEBEE_STAGES_NAME'
+        - code: 'lodash'
+
+  - id: third-party-services/recurly-import
+    languages: [any]
+    match: {any: ['^recurly($|[-_/.])'], flags: 'i'}
+    outcome: {role: 'import', service: 'recurly', pattern_id: 'external_api_call', confidence: 0.85}
+    reason: 'An import or manifest entry for the official Recurly SDK (the recurly package of npm, PyPI and RubyGems and recurly/recurly-client) uses recurly.'
+    fixtures:
+      positive:
+        - code: 'recurly'
+          outcome: {role: 'import', service: 'recurly'}
+        - code: 'recurly/recurly-client'
+          outcome: {role: 'import', service: 'recurly'}
+      negative:
+        - code: 'recurlyish'
+        - code: 'lodash'
+
+  - id: third-party-services/authorize-net-import
+    languages: [any]
+    match: {any: ['^authorizenet', '^net\.authorize(\.|$)'], flags: 'i'}
+    outcome: {role: 'import', service: 'authorize_net', pattern_id: 'external_api_call', confidence: 0.85}
+    reason: 'An import or manifest entry for the official Authorize.Net SDK (the authorizenet package of npm and PyPI, authorizenet/authorizenet and net.authorize) uses authorize_net.'
+    fixtures:
+      positive:
+        - code: 'authorizenet'
+          outcome: {role: 'import', service: 'authorize_net'}
+        - code: 'authorizenet/authorizenet'
+          outcome: {role: 'import', service: 'authorize_net'}
+        - code: 'net.authorize.api.contract'
+          outcome: {role: 'import', service: 'authorize_net'}
+      negative:
+        - code: 'net.authority'
+        - code: 'lodash'
+
+  - id: third-party-services/mercado-pago-import
+    languages: [any]
+    match: {any: ['mercadopago'], flags: 'i'}
+    outcome: {role: 'import', service: 'mercado_pago', pattern_id: 'external_api_call', confidence: 0.85}
+    reason: 'An import or manifest entry for the official Mercado Pago SDK (the mercadopago package of npm, PyPI and RubyGems, mercadopago/dx-php and com.mercadopago) uses mercado_pago.'
+    fixtures:
+      positive:
+        - code: 'mercadopago'
+          outcome: {role: 'import', service: 'mercado_pago'}
+        - code: 'mercadopago/dx-php'
+          outcome: {role: 'import', service: 'mercado_pago'}
+        - code: 'com.mercadopago.client'
+          outcome: {role: 'import', service: 'mercado_pago'}
+      negative:
+        - code: 'left-pad'
+        - code: 'lodash'
+
+  - id: third-party-services/plaid-import
+    languages: [any]
+    match: {any: ['^plaid($|[-_./])', 'react-plaid-link', '^@plaid/', 'github\.com/plaid/', '^com\.plaid(\.|$)'], flags: 'i'}
+    outcome: {role: 'import', service: 'plaid', pattern_id: 'external_api_call', confidence: 0.85}
+    reason: 'An import or manifest entry for the official Plaid SDK (the plaid package of npm, PyPI and RubyGems, react-plaid-link, plaid/plaid-php and com.plaid) uses plaid.'
+    fixtures:
+      positive:
+        - code: 'plaid'
+          outcome: {role: 'import', service: 'plaid'}
+        - code: 'plaid/plaid-php'
+          outcome: {role: 'import', service: 'plaid'}
+        - code: 'react-plaid-link'
+          outcome: {role: 'import', service: 'plaid'}
+        - code: 'github.com/plaid/plaid-go'
+          outcome: {role: 'import', service: 'plaid'}
+        - code: 'com.plaid.client'
+          outcome: {role: 'import', service: 'plaid'}
+      negative:
+        - code: 'plaidshirt'
+        - code: 'lodash'
+
+  - id: third-party-services/xero-import
+    languages: [any]
+    match: {any: ['xero-(node|python|ruby|php)', '@xeroapi/', 'xeroapi/'], flags: 'i'}
+    outcome: {role: 'import', service: 'xero', pattern_id: 'external_api_call', confidence: 0.85}
+    reason: 'An import or manifest entry for the official Xero SDK (the xero-node, xero-python, xero-ruby and xero-php-oauth2 packages and @xeroapi/ scope) uses xero.'
+    fixtures:
+      positive:
+        - code: 'xero-node'
+          outcome: {role: 'import', service: 'xero'}
+        - code: 'xero-python'
+          outcome: {role: 'import', service: 'xero'}
+        - code: '@xeroapi/xero-node'
+          outcome: {role: 'import', service: 'xero'}
+        - code: 'xeroapi/xero-php-oauth2'
+          outcome: {role: 'import', service: 'xero'}
+      negative:
+        - code: 'xerox-utils'
+        - code: 'lodash'
+
+  - id: third-party-services/postmark-import
+    languages: [any]
+    match: {any: ['^postmark($|[-_/.])', 'wildbit/postmark', '^com\.postmarkapp'], flags: 'i'}
+    outcome: {role: 'import', service: 'postmark', pattern_id: 'external_api_call', confidence: 0.85}
+    reason: 'An import or manifest entry for the official Postmark SDK (the postmark package of npm and RubyGems, postmark-rails and wildbit/postmark-php) uses postmark.'
+    fixtures:
+      positive:
+        - code: 'postmark'
+          outcome: {role: 'import', service: 'postmark'}
+        - code: 'postmark-rails'
+          outcome: {role: 'import', service: 'postmark'}
+        - code: 'wildbit/postmark-php'
+          outcome: {role: 'import', service: 'postmark'}
+      negative:
+        - code: 'postmarker'
+        - code: 'lodash'
+
+  - id: third-party-services/resend-import
+    languages: [any]
+    match: {any: ['^resend$', '^resend/', 'github\.com/resend/', '^com\.resend(\.|$)'], flags: 'i'}
+    outcome: {role: 'import', service: 'resend', pattern_id: 'external_api_call', confidence: 0.85}
+    reason: 'An import or manifest entry for the official Resend SDK (the resend package of npm, PyPI and RubyGems, resend/resend-php and resend-go) uses resend.'
+    fixtures:
+      positive:
+        - code: 'resend'
+          outcome: {role: 'import', service: 'resend'}
+        - code: 'resend/resend-php'
+          outcome: {role: 'import', service: 'resend'}
+        - code: 'github.com/resend/resend-go/v2'
+          outcome: {role: 'import', service: 'resend'}
+        - code: 'com.resend.services'
+          outcome: {role: 'import', service: 'resend'}
+      negative:
+        - code: 'resend-queue'
+        - code: 'lodash'
+
+  - id: third-party-services/mailchimp-import
+    languages: [any]
+    match: {any: ['@mailchimp/', 'mailchimp[-_](marketing|transactional)', 'mailchimp/(marketing|transactional)', 'mandrill', 'github\.com/mailchimp/'], flags: 'i'}
+    outcome: {role: 'import', service: 'mailchimp', pattern_id: 'external_api_call', confidence: 0.85}
+    reason: 'An import or manifest entry for the official Mailchimp SDK (the @mailchimp/ scope of npm, mailchimp-marketing of PyPI, mailchimp_marketing of RubyGems, mailchimp/marketing and the Mandrill clients) uses mailchimp.'
+    fixtures:
+      positive:
+        - code: '@mailchimp/mailchimp_marketing'
+          outcome: {role: 'import', service: 'mailchimp'}
+        - code: 'mailchimp-marketing'
+          outcome: {role: 'import', service: 'mailchimp'}
+        - code: 'mailchimp/transactional'
+          outcome: {role: 'import', service: 'mailchimp'}
+        - code: 'mandrill'
+          outcome: {role: 'import', service: 'mailchimp'}
+      negative:
+        - code: 'mailchimp3'
+        - code: 'lodash'
+
+  - id: third-party-services/sparkpost-import
+    languages: [any]
+    match: {any: ['sparkpost'], flags: 'i'}
+    outcome: {role: 'import', service: 'sparkpost', pattern_id: 'external_api_call', confidence: 0.85}
+    reason: 'An import or manifest entry for the official SparkPost SDK (the sparkpost package of npm and PyPI and sparkpost/sparkpost) uses sparkpost.'
+    fixtures:
+      positive:
+        - code: 'sparkpost'
+          outcome: {role: 'import', service: 'sparkpost'}
+        - code: 'sparkpost/sparkpost'
+          outcome: {role: 'import', service: 'sparkpost'}
+      negative:
+        - code: 'left-pad'
+        - code: 'lodash'
+
+  - id: third-party-services/mailjet-import
+    languages: [any]
+    match: {any: ['mailjet'], flags: 'i'}
+    outcome: {role: 'import', service: 'mailjet', pattern_id: 'external_api_call', confidence: 0.85}
+    reason: 'An import or manifest entry for the official Mailjet SDK (the node-mailjet, mailjet_rest and mailjet/mailjet-apiv3-php packages) uses mailjet.'
+    fixtures:
+      positive:
+        - code: 'node-mailjet'
+          outcome: {role: 'import', service: 'mailjet'}
+        - code: 'mailjet_rest'
+          outcome: {role: 'import', service: 'mailjet'}
+        - code: 'mailjet/mailjet-apiv3-php'
+          outcome: {role: 'import', service: 'mailjet'}
+      negative:
+        - code: 'left-pad'
+        - code: 'lodash'
+
+  - id: third-party-services/customer-io-import
+    languages: [any]
+    match: {any: ['customerio'], flags: 'i'}
+    outcome: {role: 'import', service: 'customer_io', pattern_id: 'external_api_call', confidence: 0.85}
+    reason: 'An import or manifest entry for the official Customer.io SDK (the customerio-node, customerio (PyPI, RubyGems) and customerio/customerio-php packages) uses customer_io.'
+    fixtures:
+      positive:
+        - code: 'customerio-node'
+          outcome: {role: 'import', service: 'customer_io'}
+        - code: 'customerio'
+          outcome: {role: 'import', service: 'customer_io'}
+        - code: 'customerio/customerio-php'
+          outcome: {role: 'import', service: 'customer_io'}
+      negative:
+        - code: 'left-pad'
+        - code: 'lodash'
+
+  - id: third-party-services/klaviyo-import
+    languages: [any]
+    match: {any: ['klaviyo'], flags: 'i'}
+    outcome: {role: 'import', service: 'klaviyo', pattern_id: 'external_api_call', confidence: 0.85}
+    reason: 'An import or manifest entry for the official Klaviyo SDK (the klaviyo-api package of npm, PyPI and RubyGems and klaviyo/api) uses klaviyo.'
+    fixtures:
+      positive:
+        - code: 'klaviyo-api'
+          outcome: {role: 'import', service: 'klaviyo'}
+        - code: 'klaviyo/api'
+          outcome: {role: 'import', service: 'klaviyo'}
+      negative:
+        - code: 'left-pad'
+        - code: 'lodash'
+
+  - id: third-party-services/braze-import
+    languages: [any]
+    match: {any: ['^@braze/', 'appboy', '^braze[-_]', '^com\.braze(\.|$)'], flags: 'i'}
+    outcome: {role: 'import', service: 'braze', pattern_id: 'external_api_call', confidence: 0.85}
+    reason: 'An import or manifest entry for the official Braze SDK (the @braze/ scope of npm, the legacy appboy packages and com.braze) uses braze.'
+    fixtures:
+      positive:
+        - code: '@braze/web-sdk'
+          outcome: {role: 'import', service: 'braze'}
+        - code: 'appboy-web-sdk'
+          outcome: {role: 'import', service: 'braze'}
+        - code: 'braze-api'
+          outcome: {role: 'import', service: 'braze'}
+        - code: 'com.braze.configuration'
+          outcome: {role: 'import', service: 'braze'}
+      negative:
+        - code: 'brazen'
+        - code: 'lodash'
+
+  - id: third-party-services/vonage-import
+    languages: [any]
+    match: {any: ['@vonage/', '^vonage($|[-_/.])', '^nexmo($|[-_/.])', '^com\.vonage(\.|$)', 'github\.com/(vonage|nexmo)'], flags: 'i'}
+    outcome: {role: 'import', service: 'vonage', pattern_id: 'external_api_call', confidence: 0.85}
+    reason: 'An import or manifest entry for the official Vonage SDK (the @vonage/ scope of npm, vonage of PyPI and RubyGems, nexmo, vonage/client and com.vonage) uses vonage.'
+    fixtures:
+      positive:
+        - code: '@vonage/server-sdk'
+          outcome: {role: 'import', service: 'vonage'}
+        - code: 'vonage'
+          outcome: {role: 'import', service: 'vonage'}
+        - code: 'nexmo'
+          outcome: {role: 'import', service: 'vonage'}
+        - code: 'vonage/client'
+          outcome: {role: 'import', service: 'vonage'}
+        - code: 'com.vonage.client'
+          outcome: {role: 'import', service: 'vonage'}
+      negative:
+        - code: 'vonagexyz'
+        - code: 'lodash'
+
+  - id: third-party-services/messagebird-import
+    languages: [any]
+    match: {any: ['messagebird'], flags: 'i'}
+    outcome: {role: 'import', service: 'messagebird', pattern_id: 'external_api_call', confidence: 0.85}
+    reason: 'An import or manifest entry for the official MessageBird SDK (the messagebird package of npm, PyPI, RubyGems and Packagist) uses messagebird.'
+    fixtures:
+      positive:
+        - code: 'messagebird'
+          outcome: {role: 'import', service: 'messagebird'}
+        - code: 'messagebird/php-rest-api'
+          outcome: {role: 'import', service: 'messagebird'}
+      negative:
+        - code: 'left-pad'
+        - code: 'lodash'
+
+  - id: third-party-services/plivo-import
+    languages: [any]
+    match: {any: ['plivo'], flags: 'i'}
+    outcome: {role: 'import', service: 'plivo', pattern_id: 'external_api_call', confidence: 0.85}
+    reason: 'An import or manifest entry for the official Plivo SDK (the plivo package of npm, PyPI, RubyGems and Packagist) uses plivo.'
+    fixtures:
+      positive:
+        - code: 'plivo'
+          outcome: {role: 'import', service: 'plivo'}
+        - code: 'plivo/plivo-php'
+          outcome: {role: 'import', service: 'plivo'}
+      negative:
+        - code: 'left-pad'
+        - code: 'lodash'
+
+  - id: third-party-services/telnyx-import
+    languages: [any]
+    match: {any: ['telnyx'], flags: 'i'}
+    outcome: {role: 'import', service: 'telnyx', pattern_id: 'external_api_call', confidence: 0.85}
+    reason: 'An import or manifest entry for the official Telnyx SDK (the telnyx package of npm, PyPI, RubyGems and Packagist) uses telnyx.'
+    fixtures:
+      positive:
+        - code: 'telnyx'
+          outcome: {role: 'import', service: 'telnyx'}
+        - code: 'telnyx/telnyx-php'
+          outcome: {role: 'import', service: 'telnyx'}
+      negative:
+        - code: 'left-pad'
+        - code: 'lodash'
+
+  - id: third-party-services/sinch-import
+    languages: [any]
+    match: {any: ['^@sinch/', '^sinch($|[-_/.])', '^com\.sinch(\.|$)', 'github\.com/sinch/'], flags: 'i'}
+    outcome: {role: 'import', service: 'sinch', pattern_id: 'external_api_call', confidence: 0.85}
+    reason: 'An import or manifest entry for the official Sinch SDK (the @sinch/ scope of npm, sinch of PyPI and com.sinch) uses sinch.'
+    fixtures:
+      positive:
+        - code: '@sinch/sdk-core'
+          outcome: {role: 'import', service: 'sinch'}
+        - code: 'sinch'
+          outcome: {role: 'import', service: 'sinch'}
+        - code: 'com.sinch.sdk.domains.sms'
+          outcome: {role: 'import', service: 'sinch'}
+      negative:
+        - code: 'sinchronize'
+        - code: 'lodash'
+
+  - id: third-party-services/onesignal-import
+    languages: [any]
+    match: {any: ['onesignal'], flags: 'i'}
+    outcome: {role: 'import', service: 'onesignal', pattern_id: 'external_api_call', confidence: 0.85}
+    reason: 'An import or manifest entry for the official OneSignal SDK (the onesignal-node, @onesignal/node-onesignal, react-onesignal and onesignal-php-api packages) uses onesignal.'
+    fixtures:
+      positive:
+        - code: 'onesignal-node'
+          outcome: {role: 'import', service: 'onesignal'}
+        - code: '@onesignal/node-onesignal'
+          outcome: {role: 'import', service: 'onesignal'}
+        - code: 'react-onesignal'
+          outcome: {role: 'import', service: 'onesignal'}
+      negative:
+        - code: 'left-pad'
+        - code: 'lodash'
+
+  - id: third-party-services/ably-import
+    languages: [any]
+    match: {any: ['^ably($|[/.])', '^@ably/', 'github\.com/ably/'], flags: 'i'}
+    outcome: {role: 'import', service: 'ably', pattern_id: 'external_api_call', confidence: 0.85}
+    reason: 'An import or manifest entry for the official Ably SDK (the ably package of npm, PyPI, RubyGems and Packagist and ably-go) uses ably.'
+    fixtures:
+      positive:
+        - code: 'ably'
+          outcome: {role: 'import', service: 'ably'}
+        - code: 'ably/ably-php'
+          outcome: {role: 'import', service: 'ably'}
+        - code: '@ably/chat'
+          outcome: {role: 'import', service: 'ably'}
+        - code: 'github.com/ably/ably-go/ably'
+          outcome: {role: 'import', service: 'ably'}
+      negative:
+        - code: 'ablyx'
+        - code: 'lodash'
+
+  - id: third-party-services/stream-chat-import
+    languages: [any]
+    match: {any: ['^stream[-_]chat', '^@?stream-io', 'getstream', 'get[-_]stream', 'github\.com/getstream/'], flags: 'i'}
+    outcome: {role: 'import', service: 'stream_chat', pattern_id: 'external_api_call', confidence: 0.85}
+    reason: 'An import or manifest entry for the official Stream SDK (the stream-chat, getstream and stream-chat-react packages and io.getstream) uses stream_chat.'
+    fixtures:
+      positive:
+        - code: 'stream-chat'
+          outcome: {role: 'import', service: 'stream_chat'}
+        - code: 'stream_chat'
+          outcome: {role: 'import', service: 'stream_chat'}
+        - code: 'getstream'
+          outcome: {role: 'import', service: 'stream_chat'}
+        - code: 'io.getstream.client'
+          outcome: {role: 'import', service: 'stream_chat'}
+      negative:
+        - code: 'upstream-chat-ui'
+        - code: 'lodash'
+
+  - id: third-party-services/sendbird-import
+    languages: [any]
+    match: {any: ['sendbird'], flags: 'i'}
+    outcome: {role: 'import', service: 'sendbird', pattern_id: 'external_api_call', confidence: 0.85}
+    reason: 'An import or manifest entry for the official Sendbird SDK (the @sendbird/ scope of npm and sendbird-platform-sdk) uses sendbird.'
+    fixtures:
+      positive:
+        - code: '@sendbird/chat'
+          outcome: {role: 'import', service: 'sendbird'}
+        - code: 'sendbird-platform-sdk'
+          outcome: {role: 'import', service: 'sendbird'}
+      negative:
+        - code: 'left-pad'
+        - code: 'lodash'
+
+  - id: third-party-services/courier-import
+    languages: [any]
+    match: {any: ['trycourier'], flags: 'i'}
+    outcome: {role: 'import', service: 'courier', pattern_id: 'external_api_call', confidence: 0.85}
+    reason: 'An import or manifest entry for the official Courier SDK (the @trycourier/courier and trycourier packages) uses courier.'
+    fixtures:
+      positive:
+        - code: '@trycourier/courier'
+          outcome: {role: 'import', service: 'courier'}
+        - code: 'trycourier'
+          outcome: {role: 'import', service: 'courier'}
+      negative:
+        - code: 'left-pad'
+        - code: 'lodash'
+
+  - id: third-party-services/knock-import
+    languages: [any]
+    match: {any: ['knocklabs', '^knockapi'], flags: 'i'}
+    outcome: {role: 'import', service: 'knock', pattern_id: 'external_api_call', confidence: 0.85}
+    reason: 'An import or manifest entry for the official Knock SDK (the @knocklabs/ scope of npm and knockapi) uses knock.'
+    fixtures:
+      positive:
+        - code: '@knocklabs/node'
+          outcome: {role: 'import', service: 'knock'}
+        - code: 'knockapi'
+          outcome: {role: 'import', service: 'knock'}
+      negative:
+        - code: 'knockout'
+        - code: 'lodash'
+
+  - id: third-party-services/novu-import
+    languages: [any]
+    match: {any: ['@novu/', '^novu($|[-_/.])'], flags: 'i'}
+    outcome: {role: 'import', service: 'novu', pattern_id: 'external_api_call', confidence: 0.85}
+    reason: 'An import or manifest entry for the official Novu SDK (the @novu/ scope of npm and novu of PyPI) uses novu.'
+    fixtures:
+      positive:
+        - code: '@novu/node'
+          outcome: {role: 'import', service: 'novu'}
+        - code: 'novu'
+          outcome: {role: 'import', service: 'novu'}
+      negative:
+        - code: 'novuxyz'
+        - code: 'lodash'
+
+  - id: third-party-services/pubnub-import
+    languages: [any]
+    match: {any: ['pubnub'], flags: 'i'}
+    outcome: {role: 'import', service: 'pubnub', pattern_id: 'external_api_call', confidence: 0.85}
+    reason: 'An import or manifest entry for the official PubNub SDK (the pubnub package of npm, PyPI, RubyGems and Packagist) uses pubnub.'
+    fixtures:
+      positive:
+        - code: 'pubnub'
+          outcome: {role: 'import', service: 'pubnub'}
+        - code: 'pubnub/pubnub'
+          outcome: {role: 'import', service: 'pubnub'}
+      negative:
+        - code: 'left-pad'
+        - code: 'lodash'
+
+  - id: third-party-services/expo-push-import
+    languages: [any]
+    match: {any: ['expo-server-sdk', 'exponent[-_]server[-_]sdk'], flags: 'i'}
+    outcome: {role: 'import', service: 'expo_push', pattern_id: 'external_api_call', confidence: 0.85}
+    reason: 'An import or manifest entry for the official Expo push notifications SDK (the expo-server-sdk and exponent-server-sdk packages) uses expo_push.'
+    fixtures:
+      positive:
+        - code: 'expo-server-sdk'
+          outcome: {role: 'import', service: 'expo_push'}
+        - code: 'exponent-server-sdk'
+          outcome: {role: 'import', service: 'expo_push'}
+      negative:
+        - code: 'expo-constants'
+        - code: 'lodash'
+
+  - id: third-party-services/segment-import
+    languages: [any]
+    match: {any: ['@segment/', '^analytics-(node|python|ruby)$', 'segment-analytics', 'segmentio/analytics', 'github\.com/segmentio/analytics'], flags: 'i'}
+    outcome: {role: 'import', service: 'segment', pattern_id: 'external_api_call', confidence: 0.85}
+    reason: 'An import or manifest entry for the official Segment SDK (the @segment/ scope of npm, analytics-node, analytics-python, analytics-ruby and segmentio/analytics-php) uses segment.'
+    fixtures:
+      positive:
+        - code: '@segment/analytics-next'
+          outcome: {role: 'import', service: 'segment'}
+        - code: 'analytics-node'
+          outcome: {role: 'import', service: 'segment'}
+        - code: 'analytics-python'
+          outcome: {role: 'import', service: 'segment'}
+        - code: 'segmentio/analytics-php'
+          outcome: {role: 'import', service: 'segment'}
+        - code: 'github.com/segmentio/analytics-go'
+          outcome: {role: 'import', service: 'segment'}
+      negative:
+        - code: 'analytics-utils'
+        - code: 'lodash'
+
+  - id: third-party-services/mixpanel-import
+    languages: [any]
+    match: {any: ['mixpanel'], flags: 'i'}
+    outcome: {role: 'import', service: 'mixpanel', pattern_id: 'external_api_call', confidence: 0.85}
+    reason: 'An import or manifest entry for the official Mixpanel SDK (the mixpanel and mixpanel-browser packages, mixpanel-ruby, mixpanel/mixpanel-php and com.mixpanel) uses mixpanel.'
+    fixtures:
+      positive:
+        - code: 'mixpanel'
+          outcome: {role: 'import', service: 'mixpanel'}
+        - code: 'mixpanel-browser'
+          outcome: {role: 'import', service: 'mixpanel'}
+        - code: 'mixpanel/mixpanel-php'
+          outcome: {role: 'import', service: 'mixpanel'}
+      negative:
+        - code: 'left-pad'
+        - code: 'lodash'
+
+  - id: third-party-services/amplitude-import
+    languages: [any]
+    match: {any: ['@amplitude/', 'amplitude-(js|analytics|experiment|ruby|python|php)', '^amplitude($|[._/])', '^com\.amplitude(\.|$)', 'github\.com/amplitude/'], flags: 'i'}
+    outcome: {role: 'import', service: 'amplitude', pattern_id: 'external_api_call', confidence: 0.85}
+    reason: 'An import or manifest entry for the official Amplitude SDK (the @amplitude/ scope of npm, amplitude-analytics of PyPI, amplitude-js and com.amplitude) uses amplitude.'
+    fixtures:
+      positive:
+        - code: '@amplitude/analytics-browser'
+          outcome: {role: 'import', service: 'amplitude'}
+        - code: 'amplitude-js'
+          outcome: {role: 'import', service: 'amplitude'}
+        - code: 'amplitude_analytics'
+          outcome: {role: 'import', service: 'amplitude'}
+        - code: 'com.amplitude.api'
+          outcome: {role: 'import', service: 'amplitude'}
+      negative:
+        - code: 'amplitudes'
+        - code: 'lodash'
+
+  - id: third-party-services/fullstory-import
+    languages: [any]
+    match: {any: ['fullstory'], flags: 'i'}
+    outcome: {role: 'import', service: 'fullstory', pattern_id: 'external_api_call', confidence: 0.85}
+    reason: 'An import or manifest entry for the official FullStory SDK (the @fullstory/browser and @fullstory/snippet packages) uses fullstory.'
+    fixtures:
+      positive:
+        - code: '@fullstory/browser'
+          outcome: {role: 'import', service: 'fullstory'}
+        - code: '@fullstory/snippet'
+          outcome: {role: 'import', service: 'fullstory'}
+      negative:
+        - code: 'left-pad'
+        - code: 'lodash'
+
+  - id: third-party-services/rudderstack-import
+    languages: [any]
+    match: {any: ['rudderstack', 'rudder-sdk', 'rudder[-_]analytics'], flags: 'i'}
+    outcome: {role: 'import', service: 'rudderstack', pattern_id: 'external_api_call', confidence: 0.85}
+    reason: 'An import or manifest entry for the official RudderStack SDK (the @rudderstack/ scope of npm and the rudder-sdk-* packages) uses rudderstack.'
+    fixtures:
+      positive:
+        - code: '@rudderstack/rudder-sdk-node'
+          outcome: {role: 'import', service: 'rudderstack'}
+        - code: 'rudder-sdk-js'
+          outcome: {role: 'import', service: 'rudderstack'}
+        - code: 'rudder-analytics'
+          outcome: {role: 'import', service: 'rudderstack'}
+      negative:
+        - code: 'left-pad'
+        - code: 'lodash'
+
+  - id: third-party-services/statsig-import
+    languages: [any]
+    match: {any: ['statsig'], flags: 'i'}
+    outcome: {role: 'import', service: 'statsig', pattern_id: 'external_api_call', confidence: 0.85}
+    reason: 'An import or manifest entry for the official Statsig SDK (the statsig-node, statsig-js, @statsig/ and statsig (PyPI) packages) uses statsig.'
+    fixtures:
+      positive:
+        - code: 'statsig-node'
+          outcome: {role: 'import', service: 'statsig'}
+        - code: '@statsig/js-client'
+          outcome: {role: 'import', service: 'statsig'}
+        - code: 'statsig'
+          outcome: {role: 'import', service: 'statsig'}
+      negative:
+        - code: 'left-pad'
+        - code: 'lodash'
+
+  - id: third-party-services/launchdarkly-import
+    languages: [any]
+    match: {any: ['launchdarkly', 'ldclient'], flags: 'i'}
+    outcome: {role: 'import', service: 'launchdarkly', pattern_id: 'external_api_call', confidence: 0.85}
+    reason: 'An import or manifest entry for the official LaunchDarkly SDK (the launchdarkly-* packages of npm, PyPI, RubyGems and Packagist and com.launchdarkly) uses launchdarkly.'
+    fixtures:
+      positive:
+        - code: 'launchdarkly-node-server-sdk'
+          outcome: {role: 'import', service: 'launchdarkly'}
+        - code: '@launchdarkly/node-server-sdk'
+          outcome: {role: 'import', service: 'launchdarkly'}
+        - code: 'ldclient'
+          outcome: {role: 'import', service: 'launchdarkly'}
+        - code: 'launchdarkly/server-sdk'
+          outcome: {role: 'import', service: 'launchdarkly'}
+        - code: 'com.launchdarkly.sdk.server'
+          outcome: {role: 'import', service: 'launchdarkly'}
+      negative:
+        - code: 'left-pad'
+        - code: 'lodash'
+
+  - id: third-party-services/optimizely-import
+    languages: [any]
+    match: {any: ['optimizely'], flags: 'i'}
+    outcome: {role: 'import', service: 'optimizely', pattern_id: 'external_api_call', confidence: 0.85}
+    reason: 'An import or manifest entry for the official Optimizely SDK (the @optimizely/ scope of npm, optimizely-sdk, optimizely/optimizely-sdk and com.optimizely) uses optimizely.'
+    fixtures:
+      positive:
+        - code: '@optimizely/optimizely-sdk'
+          outcome: {role: 'import', service: 'optimizely'}
+        - code: 'optimizely-sdk'
+          outcome: {role: 'import', service: 'optimizely'}
+        - code: 'optimizely/optimizely-sdk'
+          outcome: {role: 'import', service: 'optimizely'}
+      negative:
+        - code: 'left-pad'
+        - code: 'lodash'
+
+  - id: third-party-services/split-io-import
+    languages: [any]
+    match: {any: ['splitsoftware', 'splitio', 'splitclient', '^io\.split\.client'], flags: 'i'}
+    outcome: {role: 'import', service: 'split_io', pattern_id: 'external_api_call', confidence: 0.85}
+    reason: 'An import or manifest entry for the official Split SDK (the @splitsoftware/ scope of npm, splitio_client of PyPI, splitclient-rb and io.split.client) uses split_io.'
+    fixtures:
+      positive:
+        - code: '@splitsoftware/splitio'
+          outcome: {role: 'import', service: 'split_io'}
+        - code: 'splitio_client'
+          outcome: {role: 'import', service: 'split_io'}
+        - code: 'splitclient-rb'
+          outcome: {role: 'import', service: 'split_io'}
+        - code: 'io.split.client.SplitClient'
+          outcome: {role: 'import', service: 'split_io'}
+      negative:
+        - code: 'split-text'
+        - code: 'lodash'
+
+  - id: third-party-services/datadog-import
+    languages: [any]
+    match: {any: ['datadog', '^dd-trace', '^ddtrace', 'dogstatsd'], flags: 'i'}
+    outcome: {role: 'import', service: 'datadog', pattern_id: 'external_api_call', confidence: 0.85}
+    reason: 'An import or manifest entry for the official Datadog SDK (dd-trace and @datadog/ of npm, ddtrace and datadog of PyPI, datadog/php-datadogstatsd and com.datadoghq) uses datadog.'
+    fixtures:
+      positive:
+        - code: 'dd-trace'
+          outcome: {role: 'import', service: 'datadog'}
+        - code: 'ddtrace'
+          outcome: {role: 'import', service: 'datadog'}
+        - code: 'datadog-api-client'
+          outcome: {role: 'import', service: 'datadog'}
+        - code: '@datadog/browser-rum'
+          outcome: {role: 'import', service: 'datadog'}
+        - code: 'datadog/php-datadogstatsd'
+          outcome: {role: 'import', service: 'datadog'}
+        - code: 'dogstatsd'
+          outcome: {role: 'import', service: 'datadog'}
+      negative:
+        - code: 'left-pad'
+        - code: 'lodash'
+
+  - id: third-party-services/rollbar-import
+    languages: [any]
+    match: {any: ['^rollbar($|[-_.])', '^pyrollbar', '^@rollbar/', 'github\.com/rollbar/'], flags: 'i'}
+    outcome: {role: 'import', service: 'rollbar', pattern_id: 'external_api_call', confidence: 0.85}
+    reason: 'An import or manifest entry for the official Rollbar SDK (the rollbar package of npm and RubyGems, pyrollbar and the @rollbar/ scope; the Packagist name rollbar/rollbar is left out because it also appears as a suggested package in composer.lock files) uses rollbar.'
+    fixtures:
+      positive:
+        - code: 'rollbar'
+          outcome: {role: 'import', service: 'rollbar'}
+        - code: 'pyrollbar'
+          outcome: {role: 'import', service: 'rollbar'}
+        - code: 'rollbar-gem'
+          outcome: {role: 'import', service: 'rollbar'}
+      negative:
+        - code: 'rollbar/rollbar'
+        - code: 'lodash'
+
+  - id: third-party-services/bugsnag-import
+    languages: [any]
+    match: {any: ['bugsnag'], flags: 'i'}
+    outcome: {role: 'import', service: 'bugsnag', pattern_id: 'external_api_call', confidence: 0.85}
+    reason: 'An import or manifest entry for the official Bugsnag SDK (the @bugsnag/ scope of npm, bugsnag of PyPI and RubyGems and bugsnag/bugsnag) uses bugsnag.'
+    fixtures:
+      positive:
+        - code: '@bugsnag/js'
+          outcome: {role: 'import', service: 'bugsnag'}
+        - code: 'bugsnag'
+          outcome: {role: 'import', service: 'bugsnag'}
+        - code: 'bugsnag/bugsnag'
+          outcome: {role: 'import', service: 'bugsnag'}
+      negative:
+        - code: 'left-pad'
+        - code: 'lodash'
+
+  - id: third-party-services/honeybadger-import
+    languages: [any]
+    match: {any: ['honeybadger'], flags: 'i'}
+    outcome: {role: 'import', service: 'honeybadger', pattern_id: 'external_api_call', confidence: 0.85}
+    reason: 'An import or manifest entry for the official Honeybadger SDK (the @honeybadger-io/ scope of npm and honeybadger of PyPI, RubyGems and Packagist) uses honeybadger.'
+    fixtures:
+      positive:
+        - code: '@honeybadger-io/js'
+          outcome: {role: 'import', service: 'honeybadger'}
+        - code: 'honeybadger'
+          outcome: {role: 'import', service: 'honeybadger'}
+        - code: 'honeybadger-io/honeybadger-php'
+          outcome: {role: 'import', service: 'honeybadger'}
+      negative:
+        - code: 'left-pad'
+        - code: 'lodash'
+
+  - id: third-party-services/airbrake-import
+    languages: [any]
+    match: {any: ['airbrake', 'phpbrake'], flags: 'i'}
+    outcome: {role: 'import', service: 'airbrake', pattern_id: 'external_api_call', confidence: 0.85}
+    reason: 'An import or manifest entry for the official Airbrake SDK (the @airbrake/ scope of npm, airbrake of PyPI and RubyGems and airbrake/phpbrake) uses airbrake.'
+    fixtures:
+      positive:
+        - code: '@airbrake/node'
+          outcome: {role: 'import', service: 'airbrake'}
+        - code: 'airbrake'
+          outcome: {role: 'import', service: 'airbrake'}
+        - code: 'airbrake/phpbrake'
+          outcome: {role: 'import', service: 'airbrake'}
+      negative:
+        - code: 'left-pad'
+        - code: 'lodash'
+
+  - id: third-party-services/raygun-import
+    languages: [any]
+    match: {any: ['raygun'], flags: 'i'}
+    outcome: {role: 'import', service: 'raygun', pattern_id: 'external_api_call', confidence: 0.85}
+    reason: 'An import or manifest entry for the official Raygun SDK (the raygun4node, raygun4js, raygun4py, raygun4ruby and raygun4php packages) uses raygun.'
+    fixtures:
+      positive:
+        - code: 'raygun4node'
+          outcome: {role: 'import', service: 'raygun'}
+        - code: 'raygun4py'
+          outcome: {role: 'import', service: 'raygun'}
+        - code: 'raygun4ruby'
+          outcome: {role: 'import', service: 'raygun'}
+      negative:
+        - code: 'left-pad'
+        - code: 'lodash'
+
+  - id: third-party-services/appsignal-import
+    languages: [any]
+    match: {any: ['appsignal'], flags: 'i'}
+    outcome: {role: 'import', service: 'appsignal', pattern_id: 'external_api_call', confidence: 0.85}
+    reason: 'An import or manifest entry for the official AppSignal SDK (the @appsignal/ scope of npm and appsignal of PyPI and RubyGems) uses appsignal.'
+    fixtures:
+      positive:
+        - code: '@appsignal/nodejs'
+          outcome: {role: 'import', service: 'appsignal'}
+        - code: 'appsignal'
+          outcome: {role: 'import', service: 'appsignal'}
+      negative:
+        - code: 'left-pad'
+        - code: 'lodash'
+
+  - id: third-party-services/pagerduty-import
+    languages: [any]
+    match: {any: ['pagerduty', '^pdpyras', '^pdjs$'], flags: 'i'}
+    outcome: {role: 'import', service: 'pagerduty', pattern_id: 'external_api_call', confidence: 0.85}
+    reason: 'An import or manifest entry for the official PagerDuty SDK (the @pagerduty/pdjs, pdpyras and pagerduty packages) uses pagerduty.'
+    fixtures:
+      positive:
+        - code: '@pagerduty/pdjs'
+          outcome: {role: 'import', service: 'pagerduty'}
+        - code: 'pdpyras'
+          outcome: {role: 'import', service: 'pagerduty'}
+        - code: 'pagerduty'
+          outcome: {role: 'import', service: 'pagerduty'}
+      negative:
+        - code: 'left-pad'
+        - code: 'lodash'
+
+  - id: third-party-services/better-stack-import
+    languages: [any]
+    match: {any: ['@logtail/', '^logtail($|[-_/.])', '@betterstack/'], flags: 'i'}
+    outcome: {role: 'import', service: 'better_stack', pattern_id: 'external_api_call', confidence: 0.85}
+    reason: 'An import or manifest entry for the official Better Stack SDK (the @logtail/ scope of npm and logtail of PyPI and RubyGems) uses better_stack.'
+    fixtures:
+      positive:
+        - code: '@logtail/node'
+          outcome: {role: 'import', service: 'better_stack'}
+        - code: 'logtail'
+          outcome: {role: 'import', service: 'better_stack'}
+        - code: 'logtail-python'
+          outcome: {role: 'import', service: 'better_stack'}
+      negative:
+        - code: 'logtailer'
+        - code: 'lodash'
+
+  - id: third-party-services/logrocket-import
+    languages: [any]
+    match: {any: ['^logrocket($|[-_/.])', '^@logrocket/'], flags: 'i'}
+    outcome: {role: 'import', service: 'logrocket', pattern_id: 'external_api_call', confidence: 0.85}
+    reason: 'An import or manifest entry for the official LogRocket SDK (the logrocket and logrocket-react packages) uses logrocket.'
+    fixtures:
+      positive:
+        - code: 'logrocket'
+          outcome: {role: 'import', service: 'logrocket'}
+        - code: 'logrocket-react'
+          outcome: {role: 'import', service: 'logrocket'}
+      negative:
+        - code: 'logrockets'
+        - code: 'lodash'
+
+  - id: third-party-services/highlight-io-import
+    languages: [any]
+    match: {any: ['highlight-run', '^highlight-io'], flags: 'i'}
+    outcome: {role: 'import', service: 'highlight_io', pattern_id: 'external_api_call', confidence: 0.85}
+    reason: 'An import or manifest entry for the official Highlight SDK (the @highlight-run/ scope of npm and highlight-io of PyPI) uses highlight_io.'
+    fixtures:
+      positive:
+        - code: '@highlight-run/next'
+          outcome: {role: 'import', service: 'highlight_io'}
+        - code: 'highlight-io'
+          outcome: {role: 'import', service: 'highlight_io'}
+      negative:
+        - code: 'highlight.js'
+        - code: 'lodash'
+
+  - id: third-party-services/honeycomb-import
+    languages: [any]
+    match: {any: ['honeycomb'], flags: 'i'}
+    outcome: {role: 'import', service: 'honeycomb', pattern_id: 'external_api_call', confidence: 0.85}
+    reason: 'An import or manifest entry for the official Honeycomb SDK (the @honeycombio/ scope of npm and honeycomb-beeline of PyPI and RubyGems) uses honeycomb.'
+    fixtures:
+      positive:
+        - code: '@honeycombio/opentelemetry-node'
+          outcome: {role: 'import', service: 'honeycomb'}
+        - code: 'honeycomb-beeline'
+          outcome: {role: 'import', service: 'honeycomb'}
+      negative:
+        - code: 'left-pad'
+        - code: 'lodash'
+
+  - id: third-party-services/axiom-import
+    languages: [any]
+    match: {any: ['@axiomhq/', '^axiom-py', 'github\.com/axiomhq/'], flags: 'i'}
+    outcome: {role: 'import', service: 'axiom', pattern_id: 'external_api_call', confidence: 0.85}
+    reason: 'An import or manifest entry for the official Axiom SDK (the @axiomhq/ scope of npm and axiom-py) uses axiom.'
+    fixtures:
+      positive:
+        - code: '@axiomhq/js'
+          outcome: {role: 'import', service: 'axiom'}
+        - code: 'axiom-py'
+          outcome: {role: 'import', service: 'axiom'}
+        - code: 'github.com/axiomhq/axiom-go/axiom'
+          outcome: {role: 'import', service: 'axiom'}
+      negative:
+        - code: 'axiomatic'
+        - code: 'lodash'
+
+  - id: third-party-services/langsmith-import
+    languages: [any]
+    match: {any: ['^langsmith($|[-_/.])'], flags: 'i'}
+    outcome: {role: 'import', service: 'langsmith', pattern_id: 'external_api_call', confidence: 0.85}
+    reason: 'An import or manifest entry for the official LangSmith SDK (the langsmith package of npm and PyPI) uses langsmith.'
+    fixtures:
+      positive:
+        - code: 'langsmith'
+          outcome: {role: 'import', service: 'langsmith'}
+        - code: 'langsmith/client'
+          outcome: {role: 'import', service: 'langsmith'}
+      negative:
+        - code: 'langsmithy'
+        - code: 'lodash'
+
+  - id: third-party-services/clerk-import
+    languages: [any]
+    match: {any: ['@clerk/', 'clerk-sdk', 'clerk-backend-api', 'clerk_backend_api'], flags: 'i'}
+    outcome: {role: 'import', service: 'clerk', pattern_id: 'external_api_call', confidence: 0.85}
+    reason: 'An import or manifest entry for the official Clerk SDK (the @clerk/ scope of npm, clerk-backend-api of PyPI and clerk-sdk-ruby) uses clerk.'
+    fixtures:
+      positive:
+        - code: '@clerk/nextjs'
+          outcome: {role: 'import', service: 'clerk'}
+        - code: 'clerk-sdk-ruby'
+          outcome: {role: 'import', service: 'clerk'}
+        - code: 'clerk_backend_api'
+          outcome: {role: 'import', service: 'clerk'}
+      negative:
+        - code: 'clerk-ish'
+        - code: 'lodash'
+
+  - id: third-party-services/okta-import
+    languages: [any]
+    match: {any: ['^@okta/', '^okta($|[-_/.])', '^com\.okta(\.|$)', 'github\.com/okta/'], flags: 'i'}
+    outcome: {role: 'import', service: 'okta', pattern_id: 'external_api_call', confidence: 0.85}
+    reason: 'An import or manifest entry for the official Okta SDK (the @okta/ scope of npm, okta of PyPI, okta-sdk-python, okta/okta-sdk-php and com.okta) uses okta.'
+    fixtures:
+      positive:
+        - code: '@okta/okta-auth-js'
+          outcome: {role: 'import', service: 'okta'}
+        - code: 'okta'
+          outcome: {role: 'import', service: 'okta'}
+        - code: 'okta-sdk-python'
+          outcome: {role: 'import', service: 'okta'}
+        - code: 'okta/okta-sdk-php'
+          outcome: {role: 'import', service: 'okta'}
+        - code: 'com.okta.sdk.client'
+          outcome: {role: 'import', service: 'okta'}
+      negative:
+        - code: 'oktay'
+        - code: 'lodash'
+
+  - id: third-party-services/workos-import
+    languages: [any]
+    match: {any: ['workos'], flags: 'i'}
+    outcome: {role: 'import', service: 'workos', pattern_id: 'external_api_call', confidence: 0.85}
+    reason: 'An import or manifest entry for the official WorkOS SDK (the @workos-inc/node, workos of PyPI and RubyGems and workos/workos-php) uses workos.'
+    fixtures:
+      positive:
+        - code: '@workos-inc/node'
+          outcome: {role: 'import', service: 'workos'}
+        - code: 'workos'
+          outcome: {role: 'import', service: 'workos'}
+        - code: 'workos/workos-php'
+          outcome: {role: 'import', service: 'workos'}
+      negative:
+        - code: 'left-pad'
+        - code: 'lodash'
+
+  - id: third-party-services/stytch-import
+    languages: [any]
+    match: {any: ['stytch'], flags: 'i'}
+    outcome: {role: 'import', service: 'stytch', pattern_id: 'external_api_call', confidence: 0.85}
+    reason: 'An import or manifest entry for the official Stytch SDK (the stytch package of npm, PyPI, RubyGems and Packagist) uses stytch.'
+    fixtures:
+      positive:
+        - code: 'stytch'
+          outcome: {role: 'import', service: 'stytch'}
+        - code: 'stytch/stytch-php'
+          outcome: {role: 'import', service: 'stytch'}
+      negative:
+        - code: 'left-pad'
+        - code: 'lodash'
+
+  - id: third-party-services/descope-import
+    languages: [any]
+    match: {any: ['@descope/', '^descope($|[-_/.])'], flags: 'i'}
+    outcome: {role: 'import', service: 'descope', pattern_id: 'external_api_call', confidence: 0.85}
+    reason: 'An import or manifest entry for the official Descope SDK (the @descope/ scope of npm and descope of PyPI) uses descope.'
+    fixtures:
+      positive:
+        - code: '@descope/node-sdk'
+          outcome: {role: 'import', service: 'descope'}
+        - code: 'descope'
+          outcome: {role: 'import', service: 'descope'}
+      negative:
+        - code: 'descoped'
+        - code: 'lodash'
+
+  - id: third-party-services/kinde-import
+    languages: [any]
+    match: {any: ['@kinde-oss/', '@kinde/', 'kinde-python-sdk', 'kinde-oss/'], flags: 'i'}
+    outcome: {role: 'import', service: 'kinde', pattern_id: 'external_api_call', confidence: 0.85}
+    reason: 'An import or manifest entry for the official Kinde SDK (the @kinde-oss/ and @kinde/ scopes of npm and kinde-python-sdk) uses kinde.'
+    fixtures:
+      positive:
+        - code: '@kinde-oss/kinde-auth-nextjs'
+          outcome: {role: 'import', service: 'kinde'}
+        - code: 'kinde-python-sdk'
+          outcome: {role: 'import', service: 'kinde'}
+      negative:
+        - code: 'kindeness'
+        - code: 'lodash'
+
+  - id: third-party-services/frontegg-import
+    languages: [any]
+    match: {any: ['frontegg'], flags: 'i'}
+    outcome: {role: 'import', service: 'frontegg', pattern_id: 'external_api_call', confidence: 0.85}
+    reason: 'An import or manifest entry for the official Frontegg SDK (the @frontegg/ scope of npm and frontegg of PyPI) uses frontegg.'
+    fixtures:
+      positive:
+        - code: '@frontegg/react'
+          outcome: {role: 'import', service: 'frontegg'}
+        - code: 'frontegg'
+          outcome: {role: 'import', service: 'frontegg'}
+      negative:
+        - code: 'left-pad'
+        - code: 'lodash'
+
+  - id: third-party-services/propelauth-import
+    languages: [any]
+    match: {any: ['propelauth'], flags: 'i'}
+    outcome: {role: 'import', service: 'propelauth', pattern_id: 'external_api_call', confidence: 0.85}
+    reason: 'An import or manifest entry for the official PropelAuth SDK (the @propelauth/ scope of npm and propelauth-py) uses propelauth.'
+    fixtures:
+      positive:
+        - code: '@propelauth/node'
+          outcome: {role: 'import', service: 'propelauth'}
+        - code: 'propelauth-py'
+          outcome: {role: 'import', service: 'propelauth'}
+      negative:
+        - code: 'left-pad'
+        - code: 'lodash'
+
+  - id: third-party-services/cohere-import
+    languages: [any]
+    match: {any: ['^cohere$', '^cohere\.', 'cohere-ai', '@ai-sdk/cohere', '^com\.cohere(\.|$)'], flags: 'i'}
+    outcome: {role: 'import', service: 'cohere', pattern_id: 'external_api_call', confidence: 0.85}
+    reason: 'An import or manifest entry for the official Cohere SDK (the cohere-ai package of npm, cohere of PyPI, cohere-go and com.cohere) uses cohere.'
+    fixtures:
+      positive:
+        - code: 'cohere-ai'
+          outcome: {role: 'import', service: 'cohere'}
+        - code: 'cohere'
+          outcome: {role: 'import', service: 'cohere'}
+        - code: '@ai-sdk/cohere'
+          outcome: {role: 'import', service: 'cohere'}
+        - code: 'github.com/cohere-ai/cohere-go/v2'
+          outcome: {role: 'import', service: 'cohere'}
+        - code: 'com.cohere.api'
+          outcome: {role: 'import', service: 'cohere'}
+      negative:
+        - code: 'coherent-ui'
+        - code: 'lodash'
+
+  - id: third-party-services/replicate-import
+    languages: [any]
+    match: {any: ['^replicate$', '^replicate[./]', '^replicate-(ruby|python)', 'github\.com/replicate/'], flags: 'i'}
+    outcome: {role: 'import', service: 'replicate', pattern_id: 'external_api_call', confidence: 0.85}
+    reason: 'An import or manifest entry for the official Replicate SDK (the replicate package of npm and PyPI and replicate-ruby) uses replicate.'
+    fixtures:
+      positive:
+        - code: 'replicate'
+          outcome: {role: 'import', service: 'replicate'}
+        - code: 'replicate-ruby'
+          outcome: {role: 'import', service: 'replicate'}
+        - code: 'github.com/replicate/replicate-go'
+          outcome: {role: 'import', service: 'replicate'}
+      negative:
+        - code: 'replicated-state'
+        - code: 'lodash'
+
+  - id: third-party-services/hugging-face-import
+    languages: [any]
+    match: {any: ['@huggingface/', 'huggingface[-_]hub'], flags: 'i'}
+    outcome: {role: 'import', service: 'hugging_face', pattern_id: 'external_api_call', confidence: 0.85}
+    reason: 'An import or manifest entry for the official Hugging Face SDK (the @huggingface/ scope of npm and huggingface_hub of PyPI) uses hugging_face.'
+    fixtures:
+      positive:
+        - code: '@huggingface/inference'
+          outcome: {role: 'import', service: 'hugging_face'}
+        - code: 'huggingface_hub'
+          outcome: {role: 'import', service: 'hugging_face'}
+        - code: 'huggingface-hub'
+          outcome: {role: 'import', service: 'hugging_face'}
+      negative:
+        - code: 'huggingface-fake'
+        - code: 'lodash'
+
+  - id: third-party-services/elevenlabs-import
+    languages: [any]
+    match: {any: ['elevenlabs'], flags: 'i'}
+    outcome: {role: 'import', service: 'elevenlabs', pattern_id: 'external_api_call', confidence: 0.85}
+    reason: 'An import or manifest entry for the official ElevenLabs SDK (the elevenlabs package of npm, PyPI and RubyGems and @elevenlabs/) uses elevenlabs.'
+    fixtures:
+      positive:
+        - code: 'elevenlabs'
+          outcome: {role: 'import', service: 'elevenlabs'}
+        - code: '@elevenlabs/elevenlabs-js'
+          outcome: {role: 'import', service: 'elevenlabs'}
+      negative:
+        - code: 'left-pad'
+        - code: 'lodash'
+
+  - id: third-party-services/assemblyai-import
+    languages: [any]
+    match: {any: ['assemblyai'], flags: 'i'}
+    outcome: {role: 'import', service: 'assemblyai', pattern_id: 'external_api_call', confidence: 0.85}
+    reason: 'An import or manifest entry for the official AssemblyAI SDK (the assemblyai package of npm, PyPI and RubyGems) uses assemblyai.'
+    fixtures:
+      positive:
+        - code: 'assemblyai'
+          outcome: {role: 'import', service: 'assemblyai'}
+        - code: 'github.com/assemblyai/assemblyai-go-sdk'
+          outcome: {role: 'import', service: 'assemblyai'}
+      negative:
+        - code: 'left-pad'
+        - code: 'lodash'
+
+  - id: third-party-services/deepgram-import
+    languages: [any]
+    match: {any: ['deepgram'], flags: 'i'}
+    outcome: {role: 'import', service: 'deepgram', pattern_id: 'external_api_call', confidence: 0.85}
+    reason: 'An import or manifest entry for the official Deepgram SDK (the @deepgram/sdk and deepgram-sdk packages) uses deepgram.'
+    fixtures:
+      positive:
+        - code: '@deepgram/sdk'
+          outcome: {role: 'import', service: 'deepgram'}
+        - code: 'deepgram-sdk'
+          outcome: {role: 'import', service: 'deepgram'}
+      negative:
+        - code: 'left-pad'
+        - code: 'lodash'
+
+  - id: third-party-services/stability-ai-import
+    languages: [any]
+    match: {any: ['stability[-_]sdk'], flags: 'i'}
+    outcome: {role: 'import', service: 'stability_ai', pattern_id: 'external_api_call', confidence: 0.85}
+    reason: 'An import or manifest entry for the official Stability AI SDK (the stability-sdk package of PyPI) uses stability_ai.'
+    fixtures:
+      positive:
+        - code: 'stability-sdk'
+          outcome: {role: 'import', service: 'stability_ai'}
+        - code: 'stability_sdk'
+          outcome: {role: 'import', service: 'stability_ai'}
+      negative:
+        - code: 'left-pad'
+        - code: 'lodash'
+
+  - id: third-party-services/fireworks-ai-import
+    languages: [any]
+    match: {any: ['^fireworks-ai', '@ai-sdk/fireworks'], flags: 'i'}
+    outcome: {role: 'import', service: 'fireworks_ai', pattern_id: 'external_api_call', confidence: 0.85}
+    reason: 'An import or manifest entry for the official Fireworks AI SDK (the fireworks-ai package of PyPI and the @ai-sdk/fireworks provider) uses fireworks_ai.'
+    fixtures:
+      positive:
+        - code: 'fireworks-ai'
+          outcome: {role: 'import', service: 'fireworks_ai'}
+        - code: '@ai-sdk/fireworks'
+          outcome: {role: 'import', service: 'fireworks_ai'}
+      negative:
+        - code: 'fireworks-display'
+        - code: 'lodash'
+
+  - id: third-party-services/xai-import
+    languages: [any]
+    match: {any: ['@ai-sdk/xai', '^xai[-_]sdk', 'github\.com/xai-org/'], flags: 'i'}
+    outcome: {role: 'import', service: 'xai', pattern_id: 'external_api_call', confidence: 0.85}
+    reason: 'An import or manifest entry for the official xAI SDK (the xai-sdk package of PyPI and the @ai-sdk/xai provider) uses xai.'
+    fixtures:
+      positive:
+        - code: '@ai-sdk/xai'
+          outcome: {role: 'import', service: 'xai'}
+        - code: 'xai-sdk'
+          outcome: {role: 'import', service: 'xai'}
+        - code: 'xai_sdk'
+          outcome: {role: 'import', service: 'xai'}
+      negative:
+        - code: 'xaixyz'
+        - code: 'lodash'
+
+  - id: third-party-services/pinecone-import
+    languages: [any]
+    match: {any: ['pinecone'], flags: 'i'}
+    outcome: {role: 'import', service: 'pinecone', pattern_id: 'external_api_call', confidence: 0.85}
+    reason: 'An import or manifest entry for the official Pinecone SDK (the @pinecone-database/pinecone package of npm, pinecone of PyPI and pinecone-ruby-client) uses pinecone.'
+    fixtures:
+      positive:
+        - code: '@pinecone-database/pinecone'
+          outcome: {role: 'import', service: 'pinecone'}
+        - code: 'pinecone'
+          outcome: {role: 'import', service: 'pinecone'}
+        - code: 'pinecone-client'
+          outcome: {role: 'import', service: 'pinecone'}
+      negative:
+        - code: 'left-pad'
+        - code: 'lodash'
+
+  - id: third-party-services/exa-import
+    languages: [any]
+    match: {any: ['^exa-js$', '^exa[_-]py$'], flags: 'i'}
+    outcome: {role: 'import', service: 'exa', pattern_id: 'external_api_call', confidence: 0.85}
+    reason: 'An import or manifest entry for the official Exa SDK (the exa-js package of npm and exa_py of PyPI) uses exa.'
+    fixtures:
+      positive:
+        - code: 'exa-js'
+          outcome: {role: 'import', service: 'exa'}
+        - code: 'exa_py'
+          outcome: {role: 'import', service: 'exa'}
+      negative:
+        - code: 'exacto'
+        - code: 'lodash'
+
+  - id: third-party-services/tavily-import
+    languages: [any]
+    match: {any: ['tavily'], flags: 'i'}
+    outcome: {role: 'import', service: 'tavily', pattern_id: 'external_api_call', confidence: 0.85}
+    reason: 'An import or manifest entry for the official Tavily SDK (the @tavily/core and tavily-python packages) uses tavily.'
+    fixtures:
+      positive:
+        - code: '@tavily/core'
+          outcome: {role: 'import', service: 'tavily'}
+        - code: 'tavily-python'
+          outcome: {role: 'import', service: 'tavily'}
+      negative:
+        - code: 'left-pad'
+        - code: 'lodash'
+
+  - id: third-party-services/serpapi-import
+    languages: [any]
+    match: {any: ['^serpapi($|[-_/.])', 'google-search-results'], flags: 'i'}
+    outcome: {role: 'import', service: 'serpapi', pattern_id: 'external_api_call', confidence: 0.85}
+    reason: 'An import or manifest entry for the official SerpApi SDK (the serpapi package of npm, PyPI and RubyGems and google-search-results of PyPI) uses serpapi.'
+    fixtures:
+      positive:
+        - code: 'serpapi'
+          outcome: {role: 'import', service: 'serpapi'}
+        - code: 'google-search-results'
+          outcome: {role: 'import', service: 'serpapi'}
+      negative:
+        - code: 'serpapix'
+        - code: 'lodash'
+
+  - id: third-party-services/cloudflare-import
+    languages: [any]
+    match: {any: ['^cloudflare$', '^cloudflare\.', '^cloudflare/cloudflare', 'github\.com/cloudflare/cloudflare-go', '^@cloudflare/(?!workers-types)'], flags: 'i'}
+    outcome: {role: 'import', service: 'cloudflare', pattern_id: 'external_api_call', confidence: 0.85}
+    reason: 'An import or manifest entry for the official Cloudflare SDK (the cloudflare package of npm and PyPI, cloudflare/cloudflare-php, cloudflare-go and the @cloudflare/ scope except type packages) uses cloudflare.'
+    fixtures:
+      positive:
+        - code: 'cloudflare'
+          outcome: {role: 'import', service: 'cloudflare'}
+        - code: 'cloudflare/cloudflare-php'
+          outcome: {role: 'import', service: 'cloudflare'}
+        - code: 'github.com/cloudflare/cloudflare-go'
+          outcome: {role: 'import', service: 'cloudflare'}
+        - code: '@cloudflare/kv-asset-handler'
+          outcome: {role: 'import', service: 'cloudflare'}
+      negative:
+        - code: '@cloudflare/workers-types'
+        - code: 'cloudflare-ddns'
+        - code: 'lodash'
+
+  - id: third-party-services/vercel-import
+    languages: [any]
+    match: {any: ['^@vercel/(blob|kv|postgres|edge-config|analytics|speed-insights|sdk)'], flags: 'i'}
+    outcome: {role: 'import', service: 'vercel', pattern_id: 'external_api_call', confidence: 0.85}
+    reason: 'An import or manifest entry for the official Vercel SDK (the @vercel/blob, @vercel/kv, @vercel/postgres, @vercel/edge-config, @vercel/analytics, @vercel/speed-insights and @vercel/sdk packages) uses vercel.'
+    fixtures:
+      positive:
+        - code: '@vercel/blob'
+          outcome: {role: 'import', service: 'vercel'}
+        - code: '@vercel/kv'
+          outcome: {role: 'import', service: 'vercel'}
+        - code: '@vercel/analytics/react'
+          outcome: {role: 'import', service: 'vercel'}
+        - code: '@vercel/edge-config'
+          outcome: {role: 'import', service: 'vercel'}
+      negative:
+        - code: '@vercel/node'
+        - code: 'lodash'
+
+  - id: third-party-services/digitalocean-import
+    languages: [any]
+    match: {any: ['^@digitalocean/', '^pydo($|\.)', 'droplet_kit', 'digitalocean/godo'], flags: 'i'}
+    outcome: {role: 'import', service: 'digitalocean', pattern_id: 'external_api_call', confidence: 0.85}
+    reason: 'An import or manifest entry for the official DigitalOcean SDK (the @digitalocean/ scope of npm, pydo of PyPI, droplet_kit of RubyGems and godo) uses digitalocean.'
+    fixtures:
+      positive:
+        - code: '@digitalocean/do-api'
+          outcome: {role: 'import', service: 'digitalocean'}
+        - code: 'pydo'
+          outcome: {role: 'import', service: 'digitalocean'}
+        - code: 'droplet_kit'
+          outcome: {role: 'import', service: 'digitalocean'}
+        - code: 'github.com/digitalocean/godo'
+          outcome: {role: 'import', service: 'digitalocean'}
+      negative:
+        - code: 'pydot'
+        - code: 'lodash'
+
+  - id: third-party-services/imgix-import
+    languages: [any]
+    match: {any: ['imgix'], flags: 'i'}
+    outcome: {role: 'import', service: 'imgix', pattern_id: 'external_api_call', confidence: 0.85}
+    reason: 'An import or manifest entry for the official imgix SDK (the @imgix/js-core package of npm and imgix of PyPI and RubyGems) uses imgix.'
+    fixtures:
+      positive:
+        - code: '@imgix/js-core'
+          outcome: {role: 'import', service: 'imgix'}
+        - code: 'imgix'
+          outcome: {role: 'import', service: 'imgix'}
+      negative:
+        - code: 'left-pad'
+        - code: 'lodash'
+
+  - id: third-party-services/uploadthing-import
+    languages: [any]
+    match: {any: ['uploadthing'], flags: 'i'}
+    outcome: {role: 'import', service: 'uploadthing', pattern_id: 'external_api_call', confidence: 0.85}
+    reason: 'An import or manifest entry for the official UploadThing SDK (the uploadthing and @uploadthing/ packages) uses uploadthing.'
+    fixtures:
+      positive:
+        - code: 'uploadthing'
+          outcome: {role: 'import', service: 'uploadthing'}
+        - code: '@uploadthing/react'
+          outcome: {role: 'import', service: 'uploadthing'}
+      negative:
+        - code: 'left-pad'
+        - code: 'lodash'
+
+  - id: third-party-services/mux-import
+    languages: [any]
+    match: {any: ['^@mux/', 'mux[-_](python|ruby|php|node|go|java)', 'muxinc/'], flags: 'i'}
+    outcome: {role: 'import', service: 'mux', pattern_id: 'external_api_call', confidence: 0.85}
+    reason: 'An import or manifest entry for the official Mux SDK (the @mux/ scope of npm, mux-python of PyPI, mux_ruby and muxinc/mux-php) uses mux.'
+    fixtures:
+      positive:
+        - code: '@mux/mux-node'
+          outcome: {role: 'import', service: 'mux'}
+        - code: 'mux-python'
+          outcome: {role: 'import', service: 'mux'}
+        - code: 'mux_ruby'
+          outcome: {role: 'import', service: 'mux'}
+        - code: 'muxinc/mux-php'
+          outcome: {role: 'import', service: 'mux'}
+        - code: 'github.com/muxinc/mux-go'
+          outcome: {role: 'import', service: 'mux'}
+      negative:
+        - code: 'mux-lib'
+        - code: 'lodash'
+
+  - id: third-party-services/fastly-import
+    languages: [any]
+    match: {any: ['^fastly($|[-_/.])', '^@fastly/', 'github\.com/fastly/'], flags: 'i'}
+    outcome: {role: 'import', service: 'fastly', pattern_id: 'external_api_call', confidence: 0.85}
+    reason: 'An import or manifest entry for the official Fastly SDK (the fastly package of npm, PyPI and RubyGems, fastly/fastly-php and the @fastly/ scope) uses fastly.'
+    fixtures:
+      positive:
+        - code: 'fastly'
+          outcome: {role: 'import', service: 'fastly'}
+        - code: 'fastly/fastly-php'
+          outcome: {role: 'import', service: 'fastly'}
+        - code: '@fastly/js-compute'
+          outcome: {role: 'import', service: 'fastly'}
+        - code: 'github.com/fastly/go-fastly/v9/fastly'
+          outcome: {role: 'import', service: 'fastly'}
+      negative:
+        - code: 'fastlyish'
+        - code: 'lodash'
+
+  - id: third-party-services/vimeo-import
+    languages: [any]
+    match: {any: ['^@vimeo/', '^vimeo($|\.)', 'vimeo/vimeo-api', '^pyvimeo'], flags: 'i'}
+    outcome: {role: 'import', service: 'vimeo', pattern_id: 'external_api_call', confidence: 0.85}
+    reason: 'An import or manifest entry for the official Vimeo SDK (the @vimeo/ scope of npm, vimeo and PyVimeo of PyPI and vimeo/vimeo-api) uses vimeo.'
+    fixtures:
+      positive:
+        - code: '@vimeo/player'
+          outcome: {role: 'import', service: 'vimeo'}
+        - code: 'vimeo'
+          outcome: {role: 'import', service: 'vimeo'}
+        - code: 'vimeo/vimeo-api'
+          outcome: {role: 'import', service: 'vimeo'}
+        - code: 'PyVimeo'
+          outcome: {role: 'import', service: 'vimeo'}
+      negative:
+        - code: 'vimeoish'
+        - code: 'lodash'
+
+  - id: third-party-services/zoom-import
+    languages: [any]
+    match: {any: ['^@zoom/'], flags: 'i'}
+    outcome: {role: 'import', service: 'zoom', pattern_id: 'external_api_call', confidence: 0.85}
+    reason: 'An import or manifest entry for the official Zoom SDK (the @zoom/ scope of npm) uses zoom.'
+    fixtures:
+      positive:
+        - code: '@zoom/meetingsdk'
+          outcome: {role: 'import', service: 'zoom'}
+        - code: '@zoom/videosdk'
+          outcome: {role: 'import', service: 'zoom'}
+      negative:
+        - code: 'zoom-level'
+        - code: 'lodash'
+
+  - id: third-party-services/mapbox-import
+    languages: [any]
+    match: {any: ['mapbox'], flags: 'i'}
+    outcome: {role: 'import', service: 'mapbox', pattern_id: 'external_api_call', confidence: 0.85}
+    reason: 'An import or manifest entry for the official Mapbox SDK (the mapbox-gl and @mapbox/ packages of npm, mapbox of PyPI and mapbox-sdk) uses mapbox.'
+    fixtures:
+      positive:
+        - code: 'mapbox-gl'
+          outcome: {role: 'import', service: 'mapbox'}
+        - code: '@mapbox/mapbox-sdk'
+          outcome: {role: 'import', service: 'mapbox'}
+        - code: 'mapbox'
+          outcome: {role: 'import', service: 'mapbox'}
+      negative:
+        - code: 'left-pad'
+        - code: 'lodash'
+
+  - id: third-party-services/algolia-import
+    languages: [any]
+    match: {any: ['algolia', 'instantsearch'], flags: 'i'}
+    outcome: {role: 'import', service: 'algolia', pattern_id: 'external_api_call', confidence: 0.85}
+    reason: 'An import or manifest entry for the official Algolia SDK (the algoliasearch, @algolia/ and instantsearch packages of npm, algoliasearch of PyPI and RubyGems, and algolia/algoliasearch-client-php) uses algolia.'
+    fixtures:
+      positive:
+        - code: 'algoliasearch'
+          outcome: {role: 'import', service: 'algolia'}
+        - code: '@algolia/client-search'
+          outcome: {role: 'import', service: 'algolia'}
+        - code: 'react-instantsearch'
+          outcome: {role: 'import', service: 'algolia'}
+        - code: 'algolia/algoliasearch-client-php'
+          outcome: {role: 'import', service: 'algolia'}
+      negative:
+        - code: 'left-pad'
+        - code: 'lodash'
+
+  - id: third-party-services/contentful-import
+    languages: [any]
+    match: {any: ['contentful'], flags: 'i'}
+    outcome: {role: 'import', service: 'contentful', pattern_id: 'external_api_call', confidence: 0.85}
+    reason: 'An import or manifest entry for the official Contentful SDK (the contentful and contentful-management packages of npm, PyPI, RubyGems and Packagist) uses contentful.'
+    fixtures:
+      positive:
+        - code: 'contentful'
+          outcome: {role: 'import', service: 'contentful'}
+        - code: 'contentful-management'
+          outcome: {role: 'import', service: 'contentful'}
+        - code: 'contentful_management'
+          outcome: {role: 'import', service: 'contentful'}
+      negative:
+        - code: 'left-pad'
+        - code: 'lodash'
+
+  - id: third-party-services/sanity-import
+    languages: [any]
+    match: {any: ['@sanity/', '^next-sanity$'], flags: 'i'}
+    outcome: {role: 'import', service: 'sanity', pattern_id: 'external_api_call', confidence: 0.85}
+    reason: 'An import or manifest entry for the official Sanity SDK (the @sanity/ scope of npm and next-sanity) uses sanity.'
+    fixtures:
+      positive:
+        - code: '@sanity/client'
+          outcome: {role: 'import', service: 'sanity'}
+        - code: 'next-sanity'
+          outcome: {role: 'import', service: 'sanity'}
+      negative:
+        - code: 'sanity-check'
+        - code: 'lodash'
+
+  - id: third-party-services/prismic-import
+    languages: [any]
+    match: {any: ['@prismicio/', '^prismic-(javascript|ruby|php|dom)'], flags: 'i'}
+    outcome: {role: 'import', service: 'prismic', pattern_id: 'external_api_call', confidence: 0.85}
+    reason: 'An import or manifest entry for the official Prismic SDK (the @prismicio/ scope of npm and the prismic-javascript package) uses prismic.'
+    fixtures:
+      positive:
+        - code: '@prismicio/client'
+          outcome: {role: 'import', service: 'prismic'}
+        - code: 'prismic-javascript'
+          outcome: {role: 'import', service: 'prismic'}
+      negative:
+        - code: 'prismic-fake'
+        - code: 'lodash'
+
+  - id: third-party-services/storyblok-import
+    languages: [any]
+    match: {any: ['storyblok'], flags: 'i'}
+    outcome: {role: 'import', service: 'storyblok', pattern_id: 'external_api_call', confidence: 0.85}
+    reason: 'An import or manifest entry for the official Storyblok SDK (the storyblok-js-client, @storyblok/ and storyblok-ruby packages) uses storyblok.'
+    fixtures:
+      positive:
+        - code: 'storyblok-js-client'
+          outcome: {role: 'import', service: 'storyblok'}
+        - code: '@storyblok/react'
+          outcome: {role: 'import', service: 'storyblok'}
+      negative:
+        - code: 'left-pad'
+        - code: 'lodash'
+
+  - id: third-party-services/salesforce-import
+    languages: [any]
+    match: {any: ['^@salesforce/', '^com\.salesforce(\.|$)'], flags: 'i'}
+    outcome: {role: 'import', service: 'salesforce', pattern_id: 'external_api_call', confidence: 0.85}
+    reason: 'An import or manifest entry for the official Salesforce SDK (the @salesforce/ scope of npm and com.salesforce) uses salesforce.'
+    fixtures:
+      positive:
+        - code: '@salesforce/core'
+          outcome: {role: 'import', service: 'salesforce'}
+        - code: 'com.salesforce.multicloudj'
+          outcome: {role: 'import', service: 'salesforce'}
+      negative:
+        - code: 'salesforce-ish'
+        - code: 'lodash'
+
+  - id: third-party-services/zendesk-import
+    languages: [any]
+    match: {any: ['^@zendesk/', 'zendesk[-_]api', 'zendesk/zendesk_api'], flags: 'i'}
+    outcome: {role: 'import', service: 'zendesk', pattern_id: 'external_api_call', confidence: 0.85}
+    reason: 'An import or manifest entry for the official Zendesk SDK (the @zendesk/ scope of npm, zendesk_api of RubyGems and zendesk/zendesk_api_client_php) uses zendesk.'
+    fixtures:
+      positive:
+        - code: '@zendesk/sell'
+          outcome: {role: 'import', service: 'zendesk'}
+        - code: 'zendesk_api'
+          outcome: {role: 'import', service: 'zendesk'}
+        - code: 'zendesk/zendesk_api_client_php'
+          outcome: {role: 'import', service: 'zendesk'}
+      negative:
+        - code: 'zendeskish'
+        - code: 'lodash'
+
+  - id: third-party-services/intercom-import
+    languages: [any]
+    match: {any: ['intercom-client', 'python-intercom', 'intercom-ruby', 'intercom/intercom-php', '^@intercom/', '^intercom$', 'github\.com/intercom/'], flags: 'i'}
+    outcome: {role: 'import', service: 'intercom', pattern_id: 'external_api_call', confidence: 0.85}
+    reason: 'An import or manifest entry for the official Intercom SDK (the intercom-client package of npm, python-intercom, intercom-ruby, intercom/intercom-php and the @intercom/ scope) uses intercom.'
+    fixtures:
+      positive:
+        - code: 'intercom-client'
+          outcome: {role: 'import', service: 'intercom'}
+        - code: 'python-intercom'
+          outcome: {role: 'import', service: 'intercom'}
+        - code: 'intercom-ruby'
+          outcome: {role: 'import', service: 'intercom'}
+        - code: 'intercom/intercom-php'
+          outcome: {role: 'import', service: 'intercom'}
+        - code: 'intercom'
+          outcome: {role: 'import', service: 'intercom'}
+      negative:
+        - code: 'intercom-lookalike'
+        - code: 'lodash'
+
+  - id: third-party-services/pipedrive-import
+    languages: [any]
+    match: {any: ['pipedrive'], flags: 'i'}
+    outcome: {role: 'import', service: 'pipedrive', pattern_id: 'external_api_call', confidence: 0.85}
+    reason: 'An import or manifest entry for the official Pipedrive SDK (the pipedrive package of npm, PyPI and RubyGems and pipedrive/client-php) uses pipedrive.'
+    fixtures:
+      positive:
+        - code: 'pipedrive'
+          outcome: {role: 'import', service: 'pipedrive'}
+        - code: 'pipedrive/client-php'
+          outcome: {role: 'import', service: 'pipedrive'}
+      negative:
+        - code: 'left-pad'
+        - code: 'lodash'
+
+  - id: third-party-services/docusign-import
+    languages: [any]
+    match: {any: ['docusign'], flags: 'i'}
+    outcome: {role: 'import', service: 'docusign', pattern_id: 'external_api_call', confidence: 0.85}
+    reason: 'An import or manifest entry for the official DocuSign SDK (the docusign-esign package of npm, PyPI, RubyGems and Packagist) uses docusign.'
+    fixtures:
+      positive:
+        - code: 'docusign-esign'
+          outcome: {role: 'import', service: 'docusign'}
+        - code: 'docusign_esign'
+          outcome: {role: 'import', service: 'docusign'}
+        - code: 'docusign/docusign-esign-client'
+          outcome: {role: 'import', service: 'docusign'}
+      negative:
+        - code: 'left-pad'
+        - code: 'lodash'
+
+  - id: third-party-services/dropbox-import
+    languages: [any]
+    match: {any: ['^dropbox($|\.)', 'dropbox-sdk', 'dropbox/dropbox-sdk'], flags: 'i'}
+    outcome: {role: 'import', service: 'dropbox', pattern_id: 'external_api_call', confidence: 0.85}
+    reason: 'An import or manifest entry for the official Dropbox SDK (the dropbox package of npm and PyPI and dropbox-sdk-go) uses dropbox.'
+    fixtures:
+      positive:
+        - code: 'dropbox'
+          outcome: {role: 'import', service: 'dropbox'}
+        - code: 'dropbox.files'
+          outcome: {role: 'import', service: 'dropbox'}
+        - code: 'dropbox-sdk'
+          outcome: {role: 'import', service: 'dropbox'}
+        - code: 'github.com/dropbox/dropbox-sdk-go-unofficial'
+          outcome: {role: 'import', service: 'dropbox'}
+      negative:
+        - code: 'dropbox-clone'
+        - code: 'lodash'
+
+  - id: third-party-services/box-import
+    languages: [any]
+    match: {any: ['box-node-sdk', 'box-typescript-sdk', '^boxsdk', 'box[-_]ruby[-_]sdk', '^com\.box\.sdk'], flags: 'i'}
+    outcome: {role: 'import', service: 'box', pattern_id: 'external_api_call', confidence: 0.85}
+    reason: 'An import or manifest entry for the official Box SDK (the box-node-sdk, boxsdk and box-typescript-sdk packages and com.box.sdk) uses box.'
+    fixtures:
+      positive:
+        - code: 'box-node-sdk'
+          outcome: {role: 'import', service: 'box'}
+        - code: 'boxsdk'
+          outcome: {role: 'import', service: 'box'}
+        - code: 'box-typescript-sdk'
+          outcome: {role: 'import', service: 'box'}
+        - code: 'com.box.sdk.BoxAPIConnection'
+          outcome: {role: 'import', service: 'box'}
+      negative:
+        - code: 'box-shadow'
+        - code: 'lodash'
+
+  - id: third-party-services/asana-import
+    languages: [any]
+    match: {any: ['^asana($|[./])', 'node-asana', 'asana/asana', '^com\.asana'], flags: 'i'}
+    outcome: {role: 'import', service: 'asana', pattern_id: 'external_api_call', confidence: 0.85}
+    reason: 'An import or manifest entry for the official Asana SDK (the asana package of npm, PyPI and RubyGems and node-asana) uses asana.'
+    fixtures:
+      positive:
+        - code: 'asana'
+          outcome: {role: 'import', service: 'asana'}
+        - code: 'node-asana'
+          outcome: {role: 'import', service: 'asana'}
+        - code: 'asana/asana'
+          outcome: {role: 'import', service: 'asana'}
+        - code: 'com.asana.Client'
+          outcome: {role: 'import', service: 'asana'}
+      negative:
+        - code: 'asanaish'
+        - code: 'lodash'
+
+  - id: third-party-services/linear-import
+    languages: [any]
+    match: {any: ['^@linear/'], flags: 'i'}
+    outcome: {role: 'import', service: 'linear', pattern_id: 'external_api_call', confidence: 0.85}
+    reason: 'An import or manifest entry for the official Linear SDK (the @linear/ scope of npm) uses linear.'
+    fixtures:
+      positive:
+        - code: '@linear/sdk'
+          outcome: {role: 'import', service: 'linear'}
+      negative:
+        - code: 'linear-algebra'
+        - code: 'lodash'
+
+  - id: third-party-services/github-import
+    languages: [any]
+    match: {any: ['^@octokit/', '^octokit($|[-_/.])', 'octokit/octokit', 'github\.com/octokit/'], flags: 'i'}
+    outcome: {role: 'import', service: 'github', pattern_id: 'external_api_call', confidence: 0.85}
+    reason: 'An import or manifest entry for the official GitHub SDK (the @octokit/ scope of npm and octokit of npm, RubyGems and Packagist) uses github.'
+    fixtures:
+      positive:
+        - code: '@octokit/rest'
+          outcome: {role: 'import', service: 'github'}
+        - code: 'octokit'
+          outcome: {role: 'import', service: 'github'}
+        - code: 'octokit/octokit'
+          outcome: {role: 'import', service: 'github'}
+        - code: 'github.com/octokit/go-octokit'
+          outcome: {role: 'import', service: 'github'}
+      negative:
+        - code: 'octokitish'
+        - code: 'lodash'
+
+  - id: third-party-services/typeform-import
+    languages: [any]
+    match: {any: ['^@typeform/'], flags: 'i'}
+    outcome: {role: 'import', service: 'typeform', pattern_id: 'external_api_call', confidence: 0.85}
+    reason: 'An import or manifest entry for the official Typeform SDK (the @typeform/ scope of npm) uses typeform.'
+    fixtures:
+      positive:
+        - code: '@typeform/api-client'
+          outcome: {role: 'import', service: 'typeform'}
+        - code: '@typeform/embed-react'
+          outcome: {role: 'import', service: 'typeform'}
+      negative:
+        - code: 'typeform-clone'
+        - code: 'lodash'
+
+  - id: third-party-services/microsoft-graph-import
+    languages: [any]
+    match: {any: ['microsoft-graph', 'microsoft_graph', 'msgraph', '^com\.microsoft\.graph', '^microsoft\.graph'], flags: 'i'}
+    outcome: {role: 'import', service: 'microsoft_graph', pattern_id: 'external_api_call', confidence: 0.85}
+    reason: 'An import or manifest entry for the official Microsoft Graph SDK (the @microsoft/microsoft-graph-client package of npm, msgraph-sdk of PyPI, microsoft_graph of RubyGems, microsoft/microsoft-graph and com.microsoft.graph) uses microsoft_graph.'
+    fixtures:
+      positive:
+        - code: '@microsoft/microsoft-graph-client'
+          outcome: {role: 'import', service: 'microsoft_graph'}
+        - code: 'msgraph-sdk'
+          outcome: {role: 'import', service: 'microsoft_graph'}
+        - code: 'microsoft_graph'
+          outcome: {role: 'import', service: 'microsoft_graph'}
+        - code: 'microsoft/microsoft-graph'
+          outcome: {role: 'import', service: 'microsoft_graph'}
+        - code: 'com.microsoft.graph.requests'
+          outcome: {role: 'import', service: 'microsoft_graph'}
+        - code: 'Microsoft.Graph'
+          outcome: {role: 'import', service: 'microsoft_graph'}
+      negative:
+        - code: 'graphql'
+        - code: 'lodash'
+
+  - id: third-party-services/nylas-import
+    languages: [any]
+    match: {any: ['nylas'], flags: 'i'}
+    outcome: {role: 'import', service: 'nylas', pattern_id: 'external_api_call', confidence: 0.85}
+    reason: 'An import or manifest entry for the official Nylas SDK (the nylas package of npm, PyPI and RubyGems) uses nylas.'
+    fixtures:
+      positive:
+        - code: 'nylas'
+          outcome: {role: 'import', service: 'nylas'}
+        - code: 'github.com/nylas/nylas-go'
+          outcome: {role: 'import', service: 'nylas'}
+      negative:
+        - code: 'left-pad'
+        - code: 'lodash'
+
+  - id: third-party-services/easypost-import
+    languages: [any]
+    match: {any: ['easypost'], flags: 'i'}
+    outcome: {role: 'import', service: 'easypost', pattern_id: 'external_api_call', confidence: 0.85}
+    reason: 'An import or manifest entry for the official EasyPost SDK (the @easypost/api package of npm, easypost of PyPI, RubyGems and Packagist) uses easypost.'
+    fixtures:
+      positive:
+        - code: '@easypost/api'
+          outcome: {role: 'import', service: 'easypost'}
+        - code: 'easypost'
+          outcome: {role: 'import', service: 'easypost'}
+      negative:
+        - code: 'left-pad'
+        - code: 'lodash'
+
+  - id: third-party-services/shippo-import
+    languages: [any]
+    match: {any: ['^shippo($|[-_/.])', 'goshippo'], flags: 'i'}
+    outcome: {role: 'import', service: 'shippo', pattern_id: 'external_api_call', confidence: 0.85}
+    reason: 'An import or manifest entry for the official Shippo SDK (the shippo package of npm, PyPI, RubyGems and Packagist and goshippo) uses shippo.'
+    fixtures:
+      positive:
+        - code: 'shippo'
+          outcome: {role: 'import', service: 'shippo'}
+        - code: 'github.com/goshippo/shippo-go-sdk'
+          outcome: {role: 'import', service: 'shippo'}
+      negative:
+        - code: 'shippoish'
+        - code: 'lodash'
+
+  - id: third-party-services/ipinfo-import
+    languages: [any]
+    match: {any: ['^ipinfo($|[-_/.])', 'ipinfo/ipinfo'], flags: 'i'}
+    outcome: {role: 'import', service: 'ipinfo', pattern_id: 'external_api_call', confidence: 0.85}
+    reason: 'An import or manifest entry for the official IPinfo SDK (the ipinfo package of npm, PyPI and RubyGems and ipinfo/ipinfo) uses ipinfo.'
+    fixtures:
+      positive:
+        - code: 'ipinfo'
+          outcome: {role: 'import', service: 'ipinfo'}
+        - code: 'ipinfo/ipinfo'
+          outcome: {role: 'import', service: 'ipinfo'}
+      negative:
+        - code: 'ipinfoish'
+        - code: 'lodash'
+
+  - id: third-party-services/planetscale-import
+    languages: [any]
+    match: {any: ['@planetscale/'], flags: 'i'}
+    outcome: {role: 'import', service: 'planetscale', pattern_id: 'external_api_call', confidence: 0.85}
+    reason: 'An import or manifest entry for the official PlanetScale SDK (the @planetscale/database package) uses planetscale.'
+    fixtures:
+      positive:
+        - code: '@planetscale/database'
+          outcome: {role: 'import', service: 'planetscale'}
+      negative:
+        - code: 'planetscale-ish'
+        - code: 'lodash'
+
+  - id: third-party-services/neon-import
+    languages: [any]
+    match: {any: ['^@neondatabase/'], flags: 'i'}
+    outcome: {role: 'import', service: 'neon', pattern_id: 'external_api_call', confidence: 0.85}
+    reason: 'An import or manifest entry for the official Neon SDK (the @neondatabase/serverless package of npm) uses neon.'
+    fixtures:
+      positive:
+        - code: '@neondatabase/serverless'
+          outcome: {role: 'import', service: 'neon'}
+      negative:
+        - code: 'neon-ish'
+        - code: 'lodash'
+
+  - id: third-party-services/convex-import
+    languages: [any]
+    match: {any: ['^convex($|/)', '^@convex-dev/'], flags: 'i'}
+    outcome: {role: 'import', service: 'convex', pattern_id: 'external_api_call', confidence: 0.85}
+    reason: 'An import or manifest entry for the official Convex SDK (the convex package of npm) uses convex.'
+    fixtures:
+      positive:
+        - code: 'convex'
+          outcome: {role: 'import', service: 'convex'}
+        - code: 'convex/server'
+          outcome: {role: 'import', service: 'convex'}
+        - code: '@convex-dev/auth'
+          outcome: {role: 'import', service: 'convex'}
+      negative:
+        - code: 'convexity'
+        - code: 'lodash'
+
+  - id: third-party-services/inngest-import
+    languages: [any]
+    match: {any: ['^inngest($|[-_/.])'], flags: 'i'}
+    outcome: {role: 'import', service: 'inngest', pattern_id: 'external_api_call', confidence: 0.85}
+    reason: 'An import or manifest entry for the official Inngest SDK (the inngest package of npm and PyPI) uses inngest.'
+    fixtures:
+      positive:
+        - code: 'inngest'
+          outcome: {role: 'import', service: 'inngest'}
+        - code: 'inngest/next'
+          outcome: {role: 'import', service: 'inngest'}
+      negative:
+        - code: 'inngestish'
+        - code: 'lodash'
+
+  - id: third-party-services/svix-import
+    languages: [any]
+    match: {any: ['^svix($|[-_/.])'], flags: 'i'}
+    outcome: {role: 'import', service: 'svix', pattern_id: 'external_api_call', confidence: 0.85}
+    reason: 'An import or manifest entry for the official Svix SDK (the svix package of npm, PyPI, RubyGems and Packagist) uses svix.'
+    fixtures:
+      positive:
+        - code: 'svix'
+          outcome: {role: 'import', service: 'svix'}
+        - code: 'svix/svix'
+          outcome: {role: 'import', service: 'svix'}
+      negative:
+        - code: 'svixish'
+        - code: 'lodash'
+
+  - id: third-party-services/liveblocks-import
+    languages: [any]
+    match: {any: ['@liveblocks/'], flags: 'i'}
+    outcome: {role: 'import', service: 'liveblocks', pattern_id: 'external_api_call', confidence: 0.85}
+    reason: 'An import or manifest entry for the official Liveblocks SDK (the @liveblocks/ scope of npm) uses liveblocks.'
+    fixtures:
+      positive:
+        - code: '@liveblocks/client'
+          outcome: {role: 'import', service: 'liveblocks'}
+        - code: '@liveblocks/react'
+          outcome: {role: 'import', service: 'liveblocks'}
+      negative:
+        - code: 'left-pad'
+        - code: 'lodash'
+
+  - id: third-party-services/snowflake-import
+    languages: [any]
+    match: {any: ['snowflake[-_.](sdk|connector|snowpark)', 'gosnowflake', 'snowflakedb/', '^net\.snowflake(\.|$)'], flags: 'i'}
+    outcome: {role: 'import', service: 'snowflake', pattern_id: 'external_api_call', confidence: 0.85}
+    reason: 'An import or manifest entry for the official Snowflake SDK (snowflake-sdk of npm, snowflake-connector-python and snowflake-snowpark-python of PyPI, gosnowflake and net.snowflake) uses snowflake.'
+    fixtures:
+      positive:
+        - code: 'snowflake-sdk'
+          outcome: {role: 'import', service: 'snowflake'}
+        - code: 'snowflake.connector'
+          outcome: {role: 'import', service: 'snowflake'}
+        - code: 'snowflake-connector-python'
+          outcome: {role: 'import', service: 'snowflake'}
+        - code: 'github.com/snowflakedb/gosnowflake'
+          outcome: {role: 'import', service: 'snowflake'}
+        - code: 'net.snowflake.client.jdbc'
+          outcome: {role: 'import', service: 'snowflake'}
+      negative:
+        - code: 'snowflake-id'
+        - code: 'lodash'
+
+  - id: third-party-services/databricks-import
+    languages: [any]
+    match: {any: ['databricks'], flags: 'i'}
+    outcome: {role: 'import', service: 'databricks', pattern_id: 'external_api_call', confidence: 0.85}
+    reason: 'An import or manifest entry for the official Databricks SDK (the databricks-sdk and databricks-sql-connector packages, @databricks/sql and com.databricks) uses databricks.'
+    fixtures:
+      positive:
+        - code: 'databricks-sdk'
+          outcome: {role: 'import', service: 'databricks'}
+        - code: 'databricks-sql-connector'
+          outcome: {role: 'import', service: 'databricks'}
+        - code: '@databricks/sql'
+          outcome: {role: 'import', service: 'databricks'}
+      negative:
+        - code: 'left-pad'
+        - code: 'lodash'

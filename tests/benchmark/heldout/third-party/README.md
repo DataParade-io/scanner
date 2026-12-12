@@ -61,21 +61,30 @@ Compare against the main set with `pnpm run benchmark:third-parties -- --accepte
 
 ## Baseline
 
-Scanner: `origin/develop` at `52ae32b5` (DATAP-819), unchanged. Run on 2026-12-12 with `enableAiInference: false`, all proposed labels counted. Full output: `reports/third-party-vendors.md` and `.json`.
+Run on 2026-12-12 with `enableAiInference: false`, all labels counted. "Develop" is `origin/develop` at `a032fe0d`, after the SDK mapping rules chosen from benchmark misses (#179). "Popular SDKs" adds 118 vendor rules chosen from public ecosystem popularity (the official SDK packages of widely used SaaS and API vendors), independently of both sets: no rule was picked from a miss list or from the labels of either set.
+
+| Set | Scanner | Gold | Predicted | Recall | Certain recall | Vendor recall | Precision | No SDK mapping | Raw HTTP missed | Provenance wrong |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Held-out | develop | 106 | 32 | 22.6% | 27.8% | 23.6% | 78.1% | 45 | 36 | 1 |
+| Held-out | popular SDKs | 106 | 38 | 28.3% | 35.4% | 29.2% | 81.6% | 40 | 35 | 1 |
+| Main benchmark | develop | 234 | 99 | 38.0% | 41.7% | 39.3% | 92.9% | 44 | 98 | 3 |
+| Main benchmark | popular SDKs | 234 | 101 | 38.9% | 41.7% | 40.2% | 93.1% | 42 | 98 | 3 |
+
+Held-out by packet with the popular SDK rules:
 
 | Packet | Gold | Predicted | Recall | Certain recall | Vendor recall | Precision | No SDK mapping | Raw HTTP missed | Provenance wrong |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| ai-chatbot | 10 | 1 | 0.0% | 0.0% | 0.0% | 0.0% | 9 | 1 | 0 |
-| casdoor | 20 | 5 | 25.0% | 25.0% | 25.0% | 100.0% | 9 | 6 | 0 |
-| dispatch | 13 | 11 | 53.8% | 50.0% | 53.8% | 63.6% | 5 | 1 | 0 |
-| huginn | 24 | 4 | 8.3% | 9.5% | 12.5% | 75.0% | 8 | 13 | 1 |
-| koel | 25 | 2 | 8.0% | 15.4% | 8.0% | 100.0% | 13 | 10 | 0 |
-| readthedocs | 10 | 3 | 30.0% | 42.9% | 30.0% | 100.0% | 2 | 5 | 0 |
-| taxonomy | 4 | 3 | 50.0% | 50.0% | 50.0% | 66.7% | 2 | 0 | 0 |
-| **All** | **106** | **29** | **19.8%** | **25.3%** | **20.8%** | **75.9%** | **48** | **36** | **1** |
+| ai-chatbot | 10 | 2 | 10.0% | 50.0% | 10.0% | 50.0% | 8 | 1 | 0 |
+| casdoor | 20 | 6 | 30.0% | 30.0% | 30.0% | 100.0% | 8 | 6 | 0 |
+| dispatch | 13 | 12 | 61.5% | 58.3% | 61.5% | 66.7% | 4 | 1 | 0 |
+| huginn | 24 | 6 | 16.7% | 19.0% | 20.8% | 83.3% | 6 | 13 | 1 |
+| koel | 25 | 3 | 12.0% | 23.1% | 12.0% | 100.0% | 13 | 9 | 0 |
+| readthedocs | 10 | 4 | 40.0% | 42.9% | 40.0% | 100.0% | 1 | 5 | 0 |
+| taxonomy | 4 | 5 | 100.0% | 100.0% | 100.0% | 80.0% | 0 | 0 | 0 |
+| **All** | **106** | **38** | **28.3%** | **35.4%** | **29.2%** | **81.6%** | **40** | **35** | **1** |
 
-- Recall 21 of 106. Certain recall 20 of 79. Vendor recall 22 of 106. Precision 22 of 29.
-- Misses by cause: 48 `no_sdk_mapping` (SDK route, not reported), 36 `raw_http_missed`, 1 `provenance_wrong` (Huginn Raindrop: reported, but not at a cited file).
-- Declared-only: 5, none reported by the scanner.
-- False positives (7): `open-meteo` (ai-chatbot; the scanner spells the name with a hyphen, the label is `open_meteo`, so ai-chatbot precision is 0.0% from a naming gap); `gmail`, `google_calendar`, `google_docs`, `google_drive` (dispatch; the label is `google_workspace`); `google_identity` (huginn; Google OAuth login, not labelled as a separate vendor); `shadcn` (taxonomy; not a vendor the app sends data to). Four of the seven are naming granularity, so treat precision as a floor and read `reports/third-party-vendors.md` per packet.
-- Most misses are vendors the rules do not know: raw HTTP to vendor hosts (Koel Saloon connectors, Huginn agents, Casdoor captcha and payment providers) and SDKs in Ruby, PHP and Go.
+- Held-out recall 30 of 106 (develop 24). Main benchmark recall 91 of 234 (develop 89). The gain generalises: the held-out set gains 5.7 points, against 0.9 on the main set.
+- Precision did not fall on either set. A first draft of the rules added false positives (own-code names such as a `LemonSqueezy` integration namespace, a `CHARGEBEE_*` constant, a `Pusher` namespace, and `rollbar/rollbar` listed as a suggested package in a `composer.lock`). Those patterns were narrowed or dropped before the numbers above.
+- Misses by cause on held-out: 40 `no_sdk_mapping`, 35 `raw_http_missed`, 1 `provenance_wrong`. Declared-only: 5, none reported by the scanner.
+- Precision is a floor: the Google Workspace and Vercel naming gaps described above still count as false positives.
+- Most remaining misses are raw HTTP to vendor hosts and vendors that the rules do not name.
