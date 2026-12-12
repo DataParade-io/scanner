@@ -14,6 +14,8 @@
  *
  * Every full run (all packets) also writes a record under tests/benchmark/history/runs. --no-history skips it.
  *
+ * For a root under tests/benchmark/heldout the report prints totals and per-repo counts only, no per-vendor lists.
+ *
  * --check-only parses the labels and checks every cited file and line against the clone,
  * without scanning. Not invoked by CI or pnpm test.
  */
@@ -73,7 +75,10 @@ async function main(): Promise<void> {
   for (const repoKey of repoKeys) {
     rows.push(await runThirdPartyPacket(repoKey, { reviewStates, benchmarkRoot }));
   }
-  const report = buildThirdPartyReport(rows, reviewStates);
+  // The held-out set must not leak per-vendor misses into logs or committed reports.
+  const heldoutRoot = path.join(findPackageRoot(__dirname), "tests", "benchmark", "heldout") + path.sep;
+  const omitVendorLists = benchmarkRoot !== undefined && (benchmarkRoot + path.sep).startsWith(heldoutRoot);
+  const report = buildThirdPartyReport(rows, reviewStates, { omitVendorLists });
   console.log(renderThirdPartyReportMarkdown(report));
   if (!historyDisabled(args) && named.length === 0) {
     const isHeldout = benchmarkRoot !== undefined && path.resolve(benchmarkRoot) !== path.resolve(resolveDefaultBenchmarkRoot(__dirname));

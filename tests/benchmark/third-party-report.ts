@@ -20,6 +20,7 @@ import {
   getReposMetadataRoot,
   listBenchmarkRepoKeys,
 } from "./run-benchmark";
+import { type Interval, macroAverage, wilsonInterval } from "./report-stats";
 import type { ReviewState } from "./schema";
 import {
   loadThirdPartyLabels,
@@ -32,20 +33,47 @@ import {
 
 export const THIRD_PARTY_REPORT_VERSION = "third-party-report/1";
 
+/** Packets whose key starts with this are scanner fixtures, not real repositories. */
+export const FIXTURE_PACKET_PREFIX = "scanner-fixtures";
+
+export function isFixturePacket(repoKey: string): boolean {
+  return repoKey.startsWith(FIXTURE_PACKET_PREFIX);
+}
+
 export interface ThirdPartyPacketRow {
   repoKey: string;
   commit: string;
   score: ThirdPartyScore;
+  /** Set by buildThirdPartyReport, so the counts survive when the vendor lists are left out. */
+  counts?: { falsePositives: number; declaredOnly: number; declaredOnlyReported: number };
 }
+
+export type ThirdPartyTotals = Omit<ThirdPartyScore, "misses" | "falsePositives" | "declaredOnly"> & {
+  declaredOnly: number;
+  declaredOnlyReported: number;
+  /** Predicted vendors that are gold, the numerator of precision. */
+  truePositives: number;
+  /** Wilson 95% intervals of the pooled rates. */
+  recallInterval: Interval | null;
+  certainRecallInterval: Interval | null;
+  precisionInterval: Interval | null;
+  /** Mean of the per-packet recalls, each packet with gold vendors counting once. */
+  macroRecall: number | null;
+  macroPackets: number;
+  packetCount: number;
+};
 
 export interface ThirdPartyReport {
   version: string;
   reviewStates: ReviewState[];
+  /** True when the per-vendor miss and false positive lists were left out of this report. */
+  vendorListsOmitted?: boolean;
+  /** Every packet, fixtures included. */
   packets: ThirdPartyPacketRow[];
-  totals: Omit<ThirdPartyScore, "misses" | "falsePositives" | "declaredOnly"> & {
-    declaredOnly: number;
-    declaredOnlyReported: number;
-  };
+  /** The "All" row: real repositories only. */
+  totals: ThirdPartyTotals;
+  /** The "All incl. fixtures" row. */
+  totalsInclFixtures: ThirdPartyTotals;
 }
 
 export function predictedVendorsFromComponents(components: DetectedComponent[]): PredictedVendor[] {
@@ -118,7 +146,7 @@ function rate(numerator: number, denominator: number): number | null {
   return denominator === 0 ? null : numerator / denominator;
 }
 
-export function buildThirdPartyReport(rows: ThirdPartyPacketRow[], reviewStates: ReviewState[]): ThirdPartyReport {
+function buildTotals(rows: ThirdPartyPacketRow[]): ThirdPartyTotals {
   const sum = (pick: (score: ThirdPartyScore) => number) => rows.reduce((total, row) => total + pick(row.score), 0);
   const goldVendors = sum((s) => s.goldVendors);
   const predictedVendors = sum((s) => s.predictedVendors);
@@ -131,25 +159,54 @@ export function buildThirdPartyReport(rows: ThirdPartyPacketRow[], reviewStates:
   const missesByCause = Object.fromEntries(
     causes.map((cause) => [cause, sum((s) => s.missesByCause[cause])]),
   ) as Record<VendorMissCause, number>;
+  const macroRows = rows.filter((row) => row.score.goldVendors > 0);
+  return {
+    goldVendors,
+    predictedVendors,
+    hits,
+    vendorHits,
+    recall: rate(hits, goldVendors),
+    certainGoldVendors,
+    certainHits,
+    certainRecall: rate(certainHits, certainGoldVendors),
+    vendorRecall: rate(vendorHits, goldVendors),
+    precision: rate(truePositives, predictedVendors),
+    missesByCause,
+    declaredOnly: sum((s) => s.declaredOnly.length),
+    declaredOnlyReported: sum((s) => s.declaredOnly.filter((d) => d.reported).length),
+    truePositives,
+    recallInterval: wilsonInterval(hits, goldVendors),
+    certainRecallInterval: wilsonInterval(certainHits, certainGoldVendors),
+    precisionInterval: wilsonInterval(truePositives, predictedVendors),
+    macroRecall: macroAverage(macroRows.map((row) => row.score.recall)),
+    macroPackets: macroRows.length,
+    packetCount: rows.length,
+  };
+}
+
+export function buildThirdPartyReport(
+  rows: ThirdPartyPacketRow[],
+  reviewStates: ReviewState[],
+  options: { omitVendorLists?: boolean } = {},
+): ThirdPartyReport {
+  const totals = buildTotals(rows.filter((row) => !isFixturePacket(row.repoKey)));
+  const totalsInclFixtures = buildTotals(rows);
+  const packets = rows.map((row) => {
+    const counts = {
+      falsePositives: row.score.falsePositives.length,
+      declaredOnly: row.score.declaredOnly.length,
+      declaredOnlyReported: row.score.declaredOnly.filter((d) => d.reported).length,
+    };
+    if (!options.omitVendorLists) return { ...row, counts };
+    return { ...row, counts, score: { ...row.score, misses: [], falsePositives: [], declaredOnly: [] } };
+  });
   return {
     version: THIRD_PARTY_REPORT_VERSION,
     reviewStates,
-    packets: rows,
-    totals: {
-      goldVendors,
-      predictedVendors,
-      hits,
-      vendorHits,
-      recall: rate(hits, goldVendors),
-      certainGoldVendors,
-      certainHits,
-      certainRecall: rate(certainHits, certainGoldVendors),
-      vendorRecall: rate(vendorHits, goldVendors),
-      precision: rate(truePositives, predictedVendors),
-      missesByCause,
-      declaredOnly: sum((s) => s.declaredOnly.length),
-      declaredOnlyReported: sum((s) => s.declaredOnly.filter((d) => d.reported).length),
-    },
+    ...(options.omitVendorLists ? { vendorListsOmitted: true } : {}),
+    packets,
+    totals,
+    totalsInclFixtures,
   };
 }
 
@@ -157,34 +214,83 @@ function pct(value: number | null): string {
   return value === null ? "n/a" : `${(value * 100).toFixed(1)}%`;
 }
 
+function pctInterval(interval: Interval | null): string {
+  return interval === null ? "" : ` [${(interval.lower * 100).toFixed(1)}-${(interval.upper * 100).toFixed(1)}]`;
+}
+
+/** A rate with its count, and the Wilson interval when asked: `38.0% (89/234) [32.0-44.4]`. */
+function rateCell(value: number | null, numerator: number, denominator: number, interval?: Interval | null): string {
+  return value === null ? "n/a" : `${pct(value)} (${numerator}/${denominator})${interval ? pctInterval(interval) : ""}`;
+}
+
+const TABLE_HEADER = [
+  "| Packet | Gold | Predicted | Recall | Certain recall | Vendor recall | Precision | No SDK mapping | Raw HTTP missed | Provenance wrong | Declared only (reported) |",
+  "| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
+];
+
+function packetRow(row: ThirdPartyPacketRow): string {
+  const s = row.score;
+  const declaredOnly = row.counts?.declaredOnly ?? s.declaredOnly.length;
+  const declaredOnlyReported = row.counts?.declaredOnlyReported ?? s.declaredOnly.filter((d) => d.reported).length;
+  return (
+    `| ${row.repoKey} | ${s.goldVendors} | ${s.predictedVendors} | ${rateCell(s.recall, s.hits, s.goldVendors)} | ` +
+    `${rateCell(s.certainRecall, s.certainHits, s.certainGoldVendors)} | ${rateCell(s.vendorRecall, s.vendorHits, s.goldVendors)} | ` +
+    `${rateCell(s.precision, s.predictedVendors - (row.counts?.falsePositives ?? s.falsePositives.length), s.predictedVendors)} | ` +
+    `${s.missesByCause.no_sdk_mapping} | ${s.missesByCause.raw_http_missed} | ${s.missesByCause.provenance_wrong} | ` +
+    `${declaredOnly} (${declaredOnlyReported}) |`
+  );
+}
+
+function totalsRow(label: string, t: ThirdPartyTotals): string {
+  return (
+    `| **${label}** | ${t.goldVendors} | ${t.predictedVendors} | ${rateCell(t.recall, t.hits, t.goldVendors, t.recallInterval)} | ` +
+    `${rateCell(t.certainRecall, t.certainHits, t.certainGoldVendors, t.certainRecallInterval)} | ${rateCell(t.vendorRecall, t.vendorHits, t.goldVendors)} | ` +
+    `${rateCell(t.precision, t.truePositives, t.predictedVendors, t.precisionInterval)} | ` +
+    `${t.missesByCause.no_sdk_mapping} | ${t.missesByCause.raw_http_missed} | ${t.missesByCause.provenance_wrong} | ` +
+    `${t.declaredOnly} (${t.declaredOnlyReported}) |`
+  );
+}
+
 export function renderThirdPartyReportMarkdown(report: ThirdPartyReport): string {
   const out: string[] = [];
+  const real = report.packets.filter((row) => !isFixturePacket(row.repoKey));
+  const fixtures = report.packets.filter((row) => isFixturePacket(row.repoKey));
   out.push("# Third-party vendor report");
   out.push("");
   out.push(
     `Version \`${report.version}\`. Review states counted: ${report.reviewStates.join(", ")}. ` +
       "Recall counts a vendor only when the scanner reports it at a labelled manifest entry, import or call site; " +
       "vendor recall counts it wherever it is reported; certain recall leaves out labels marked uncertain. Precision is vendor level, over in-scope predictions. " +
-      "Declared dependencies that send no data are listed apart and not scored.",
+      "Declared dependencies that send no data are listed apart and not scored. " +
+      "Rates show their counts. On the All rows, recall, certain recall and precision also show the Wilson 95% interval in square brackets, in percent. " +
+      `The All row counts real repositories only; packets whose key starts with \`${FIXTURE_PACKET_PREFIX}\` are scanner fixtures and are listed apart.`,
   );
   out.push("");
-  out.push("| Packet | Gold | Predicted | Recall | Certain recall | Vendor recall | Precision | No SDK mapping | Raw HTTP missed | Provenance wrong | Declared only (reported) |");
-  out.push("| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |");
-  for (const row of report.packets) {
-    const s = row.score;
-    out.push(
-      `| ${row.repoKey} | ${s.goldVendors} | ${s.predictedVendors} | ${pct(s.recall)} | ${pct(s.certainRecall)} | ${pct(s.vendorRecall)} | ${pct(s.precision)} | ` +
-        `${s.missesByCause.no_sdk_mapping} | ${s.missesByCause.raw_http_missed} | ${s.missesByCause.provenance_wrong} | ` +
-        `${s.declaredOnly.length} (${s.declaredOnly.filter((d) => d.reported).length}) |`,
-    );
-  }
+  out.push(...TABLE_HEADER);
+  for (const row of real) out.push(packetRow(row));
+  out.push(totalsRow("All", report.totals));
+  out.push("");
   const t = report.totals;
   out.push(
-    `| **All** | ${t.goldVendors} | ${t.predictedVendors} | ${pct(t.recall)} | ${pct(t.certainRecall)} | ${pct(t.vendorRecall)} | ${pct(t.precision)} | ` +
-      `${t.missesByCause.no_sdk_mapping} | ${t.missesByCause.raw_http_missed} | ${t.missesByCause.provenance_wrong} | ` +
-      `${t.declaredOnly} (${t.declaredOnlyReported}) |`,
+    `Macro recall (mean of the per-repo recalls, ${t.macroPackets} repos with gold vendors, each counted once): ${pct(t.macroRecall)}. ` +
+      `Pooled recall over the same repos: ${pct(t.recall)}.`,
   );
   out.push("");
+  if (fixtures.length > 0) {
+    out.push("## Scanner fixtures");
+    out.push("");
+    out.push(...TABLE_HEADER);
+    for (const row of fixtures) out.push(packetRow(row));
+    out.push(totalsRow("All incl. fixtures", report.totalsInclFixtures));
+    out.push("");
+    out.push(`Macro recall including fixtures (${report.totalsInclFixtures.macroPackets} packets): ${pct(report.totalsInclFixtures.macroRecall)}.`);
+    out.push("");
+  }
+  if (report.vendorListsOmitted) {
+    out.push("Per-vendor miss and false positive lists are left out of this report.");
+    out.push("");
+    return `${out.join("\n").trimEnd()}\n`;
+  }
   out.push("## Misses and false positives");
   out.push("");
   for (const row of report.packets) {

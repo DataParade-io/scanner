@@ -59,6 +59,8 @@ third-party (vendor level, from `third-party-report/1` totals):
 - `gold`: labelled vendors. `predicted`: vendors the scanner reports in scope.
 - `recall`: gold vendors reported at a labelled manifest, import or call site. `certain_recall`: the same without labels marked uncertain. `vendor_recall`: the vendor reported anywhere. `precision`: predicted vendors that are gold.
 - `no_sdk_mapping`, `raw_http_missed`, `provenance_wrong`: count of misses by cause.
+- The keys above cover every packet, scanner fixtures (packets whose key starts with `scanner-fixtures`) included, as the series always did.
+- `real_*` keys cover real repositories only, the report's "All" row: `real_gold`, `real_predicted`, `real_recall`, `real_certain_recall`, `real_precision`, each with `_lower` and `_upper` Wilson 95% bounds (except gold and predicted), and `real_macro_recall`, the mean of the per-repo recalls over repos that have gold vendors. Records from before this change have no `real_*` keys.
 
 scorecard (four layers, accepted labels; from the scorecard vector):
 
