@@ -38,9 +38,11 @@ vendors:
   uncertain: false
   rationale: The users/stripe route creates Stripe Checkout and billing portal sessions with the signed-in user email and user id metadata. The webhook route retrieves subscriptions from Stripe by id; the
     Stripe client is built in lib/stripe.ts.
-  review_state: proposed
+  review_state: accepted
   proposed_by: claude-sonnet-5.5
   proposed_at: '2026-12-12'
+  reviewed_by: ryan-porter
+  reviewed_at: '2026-12-12'
 - vendor: postmark
   subject_key: third_party:postmark
   component_subtype: email_provider
@@ -63,9 +65,11 @@ vendors:
       line: 48
   uncertain: false
   rationale: The next-auth email provider sends the sign-in and activation emails through postmarkClient.sendEmailWithTemplate in lib/auth.ts. The recipient address and the magic-link URL go to Postmark.
-  review_state: proposed
+  review_state: accepted
   proposed_by: claude-sonnet-5.5
   proposed_at: '2026-12-12'
+  reviewed_by: ryan-porter
+  reviewed_at: '2026-12-12'
 - vendor: github
   subject_key: third_party:github
   component_subtype: auth_provider
@@ -94,9 +98,11 @@ vendors:
   uncertain: false
   rationale: GitHub OAuth login runs through next-auth GitHubProvider (lib/auth.ts) and signIn("github") in user-auth-form.tsx. The marketing page also calls api.github.com with a bearer token to read the
     repository star count; no user data is sent there.
-  review_state: proposed
+  review_state: accepted
   proposed_by: claude-sonnet-5.5
   proposed_at: '2026-12-12'
+  reviewed_by: ryan-porter
+  reviewed_at: '2026-12-12'
 - vendor: vercel
   subject_key: third_party:vercel
   component_subtype: analytics
@@ -122,6 +128,8 @@ vendors:
       line: 6
   uncertain: false
   rationale: The Analytics component renders Vercel Web Analytics, which sends page views and device data from the browser to Vercel. It is mounted in app/layout.tsx.
-  review_state: proposed
+  review_state: accepted
   proposed_by: claude-sonnet-5.5
   proposed_at: '2026-12-12'
+  reviewed_by: ryan-porter
+  reviewed_at: '2026-12-12'
