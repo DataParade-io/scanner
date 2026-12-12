@@ -76,7 +76,16 @@ const serviceName = z.string().min(1);
  * or ends in `.domain`). A test keeps the two lists equal.
  */
 const thirdPartyService = {
-  settings: z.strictObject({}),
+  settings: z.strictObject({
+    /**
+     * The confidence of an import finding that is weaker evidence: the import is in a test file, or the
+     * package is a dev dependency in its manifest. The finding is kept, with this confidence.
+     */
+    lowered_confidence: z.strictObject({
+      test_file: z.number().gt(0).lte(1),
+      dev_dependency: z.number().gt(0).lte(1),
+    }),
+  }),
   outcome: z.discriminatedUnion("role", [
     z.strictObject({
       role: z.literal("import"),

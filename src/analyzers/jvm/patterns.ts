@@ -27,6 +27,11 @@ function importsForEngine(model: JvmSourceFileModel): ImportLike[] {
     return {
       module: qualifiedName,
       names,
+      moduleForms: [
+        qualifiedName.toLowerCase(),
+        ...segments,
+        ...segments.map((segment) => segment.toLowerCase()),
+      ],
       startLine: entry.location.startLine,
       endLine: entry.location.endLine,
     };

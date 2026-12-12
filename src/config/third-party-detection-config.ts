@@ -20,7 +20,7 @@ export interface ThirdPartyServiceConfig {
   serviceName: string;
   patternId: PatternId;
   confidence: number;
-  /** One regex per package fragment (a module or imported name that contains it uses the service). Empty when the service has no import rule. */
+  /** One regex per package fragment (a module specifier that contains it uses the service). Empty when the service has no import rule. */
   importPatterns: RegExp[];
   importRuleId?: string;
   /** The hosts of the service as whole domains (`api.stripe.com`). */
@@ -66,6 +66,8 @@ export interface ThirdPartyDetectionConfig {
   routeServiceNames: string[];
   /** Shared hosting suffixes (`*.run.app`): own services, never vendors (DATAP-818). */
   platformHosts: Array<{ pattern: RegExp; platform: string; name: string; ruleId: string }>;
+  /** The confidence of an import finding in a test file, or of a dev dependency (settings of the third-party-services pack). */
+  loweredConfidence: { testFile: number; devDependency: number };
 }
 
 let cached: ThirdPartyDetectionConfig | undefined;
@@ -106,7 +108,8 @@ export function loadThirdPartyDetectionConfig(): ThirdPartyDetectionConfig {
     }
     return service;
   };
-  for (const rule of engine.pack("third-party-services", "third_party_service").rules) {
+  const servicePack = engine.pack("third-party-services", "third_party_service");
+  for (const rule of servicePack.rules) {
     const outcome = rule.outcome;
     const service = serviceFor(outcome.service, outcome.pattern_id, outcome.confidence);
     if (outcome.role === "import") {
@@ -186,7 +189,16 @@ export function loadThirdPartyDetectionConfig(): ThirdPartyDetectionConfig {
   for (const route of urlRoutes) for (const rule of route.rules) routeServiceNames.push(rule.serviceName);
   for (const rule of urlPathRoutes) routeServiceNames.push(rule.serviceName);
 
-  cached = { httpClients, services, urlRoutes, urlPathRoutes, routeServiceNames, platformHosts };
+  const lowered = servicePack.settings.lowered_confidence;
+  cached = {
+    httpClients,
+    services,
+    urlRoutes,
+    urlPathRoutes,
+    routeServiceNames,
+    platformHosts,
+    loweredConfidence: { testFile: lowered.test_file, devDependency: lowered.dev_dependency },
+  };
   return cached;
 }
 

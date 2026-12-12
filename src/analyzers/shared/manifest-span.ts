@@ -6,6 +6,8 @@ export interface ManifestPackageSpan {
   name: string;
   startLine: number;
   endLine: number;
+  /** True for a package of a development-only section (`devDependencies` of package.json). */
+  devDependency?: boolean;
 }
 
 export function manifestSpanNames(

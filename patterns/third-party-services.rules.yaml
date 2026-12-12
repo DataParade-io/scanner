@@ -3,14 +3,17 @@ pack: third-party-services
 kind: third_party_service
 version: 1
 description: >-
-  Known third-party services (Stripe, SendGrid, Twilio ...). An import rule names a service by the package fragments of its imports; a url_host rule names it by the hosts of its API. A rule matches the way the old table did: an import module or imported name that contains a fragment, a URL that contains a host fragment. The first service whose host rule matches names the URL, so the order of the file decides. The classifier maps a service name to a third_party component with patterns/classifier/third-party.classifier.yaml.
-settings: {}
+  Known third-party services (Stripe, SendGrid, Twilio ...). An import rule names a service by the package fragments of its imports; a url_host rule names it by the hosts of its API. An import rule is tested against the module specifier only (not the names that the import binds), and not against relative, alias or type-only imports. A url_host rule is tested against a URL that contains a host fragment. An import in a test file, or of a dev dependency, keeps its service with the confidence of settings.lowered_confidence. The first service whose host rule matches names the URL, so the order of the file decides. The classifier maps a service name to a third_party component with patterns/classifier/third-party.classifier.yaml.
+settings:
+  lowered_confidence:
+    test_file: 0.55
+    dev_dependency: 0.55
 rules:
   - id: third-party-services/stripe-import
     languages: [any]
     match: {any: ['stripe', 'stripe/stripe-php']}
     outcome: {role: 'import', service: 'stripe', pattern_id: 'external_api_call', confidence: 0.85}
-    reason: 'An import whose module or imported name contains stripe or stripe/stripe-php uses stripe.'
+    reason: 'An import whose module specifier contains stripe or stripe/stripe-php uses stripe.'
     fixtures:
       positive:
         - code: 'stripe'
@@ -40,7 +43,7 @@ rules:
     languages: [any]
     match: {any: ['sendgrid']}
     outcome: {role: 'import', service: 'sendgrid', pattern_id: 'external_api_call', confidence: 0.85}
-    reason: 'An import whose module or imported name contains sendgrid uses sendgrid.'
+    reason: 'An import whose module specifier contains sendgrid uses sendgrid.'
     fixtures:
       positive:
         - code: 'sendgrid'
@@ -66,7 +69,7 @@ rules:
     languages: [any]
     match: {any: ['twilio']}
     outcome: {role: 'import', service: 'twilio', pattern_id: 'external_api_call', confidence: 0.85}
-    reason: 'An import whose module or imported name contains twilio uses twilio.'
+    reason: 'An import whose module specifier contains twilio uses twilio.'
     fixtures:
       positive:
         - code: 'twilio'
@@ -107,7 +110,7 @@ rules:
     languages: [any]
     match: {any: ['twitter']}
     outcome: {role: 'import', service: 'twitter', pattern_id: 'external_api_call', confidence: 0.85}
-    reason: 'An import whose module or imported name contains twitter uses twitter.'
+    reason: 'An import whose module specifier contains twitter uses twitter.'
     fixtures:
       positive:
         - code: 'twitter'
@@ -135,7 +138,7 @@ rules:
     languages: [any]
     match: {any: ['@notionhq/client']}
     outcome: {role: 'import', service: 'notion', pattern_id: 'external_api_call', confidence: 0.85}
-    reason: 'An import whose module or imported name contains @notionhq/client uses notion.'
+    reason: 'An import whose module specifier contains @notionhq/client uses notion.'
     fixtures:
       positive:
         - code: '@notionhq/client'
@@ -163,7 +166,7 @@ rules:
     languages: [any]
     match: {any: ['googleauth', 'google-api-client']}
     outcome: {role: 'import', service: 'google_identity', pattern_id: 'external_api_call', confidence: 0.85}
-    reason: 'An import whose module or imported name contains googleauth or google-api-client uses google_identity.'
+    reason: 'An import whose module specifier contains googleauth or google-api-client uses google_identity.'
     fixtures:
       positive:
         - code: 'googleauth'
@@ -193,7 +196,7 @@ rules:
     languages: [any]
     match: {any: ['openai']}
     outcome: {role: 'import', service: 'openai', pattern_id: 'external_api_call', confidence: 0.85}
-    reason: 'An import whose module or imported name contains openai uses openai.'
+    reason: 'An import whose module specifier contains openai uses openai.'
     fixtures:
       positive:
         - code: 'openai'
@@ -221,7 +224,7 @@ rules:
     languages: [any]
     match: {any: ['@anthropic-ai/', 'anthropic']}
     outcome: {role: 'import', service: 'anthropic', pattern_id: 'external_api_call', confidence: 0.85}
-    reason: 'An import whose module or imported name contains @anthropic-ai/ or anthropic uses anthropic.'
+    reason: 'An import whose module specifier contains @anthropic-ai/ or anthropic uses anthropic.'
     fixtures:
       positive:
         - code: '@anthropic-ai/'
@@ -251,7 +254,7 @@ rules:
     languages: [any]
     match: {any: ['openrouter', '@openrouter/']}
     outcome: {role: 'import', service: 'openrouter', pattern_id: 'external_api_call', confidence: 0.85}
-    reason: 'An import whose module or imported name contains openrouter or @openrouter/ uses openrouter.'
+    reason: 'An import whose module specifier contains openrouter or @openrouter/ uses openrouter.'
     fixtures:
       positive:
         - code: 'openrouter'
@@ -318,7 +321,7 @@ rules:
     languages: [any]
     match: {any: ['@aws-sdk/client-cognito-identity-provider', '@aws-sdk/client-cognito-identity', 'amazon-cognito-identity-js', '@aws-amplify/auth']}
     outcome: {role: 'import', service: 'amazon_cognito', pattern_id: 'external_api_call', confidence: 0.85}
-    reason: 'An import whose module or imported name contains @aws-sdk/client-cognito-identity-provider or @aws-sdk/client-cognito-identity or amazon-cognito-identity-js or one of its other package names uses amazon_cognito.'
+    reason: 'An import whose module specifier contains @aws-sdk/client-cognito-identity-provider or @aws-sdk/client-cognito-identity or amazon-cognito-identity-js or one of its other package names uses amazon_cognito.'
     fixtures:
       positive:
         - code: '@aws-sdk/client-cognito-identity-provider'
@@ -346,7 +349,7 @@ rules:
     languages: [any]
     match: {any: ['posthog-js', 'posthog-node', 'posthog-react-native', 'posthog']}
     outcome: {role: 'import', service: 'posthog', pattern_id: 'external_api_call', confidence: 0.85}
-    reason: 'An import whose module or imported name contains posthog-js or posthog-node or posthog-react-native or one of its other package names uses posthog.'
+    reason: 'An import whose module specifier contains posthog-js or posthog-node or posthog-react-native or one of its other package names uses posthog.'
     fixtures:
       positive:
         - code: 'posthog-js'
@@ -376,7 +379,7 @@ rules:
     languages: [any]
     match: {any: ['@gitbeaker/', 'python-gitlab']}
     outcome: {role: 'import', service: 'gitlab', pattern_id: 'external_api_call', confidence: 0.85}
-    reason: 'An import whose module or imported name contains @gitbeaker/ or python-gitlab uses gitlab.'
+    reason: 'An import whose module specifier contains @gitbeaker/ or python-gitlab uses gitlab.'
     fixtures:
       positive:
         - code: '@gitbeaker/'
@@ -404,7 +407,7 @@ rules:
     languages: [any]
     match: {any: ['@aws-sdk/', 'boto3', 'aws-sdk', 'awssdk', 'amazon\.', 'aws/', 'aws/aws-sdk-php', 'league/flysystem-aws-s3-v3', 'flysystem-aws-s3']}
     outcome: {role: 'import', service: 'aws', pattern_id: 'external_api_call', confidence: 0.85}
-    reason: 'An import whose module or imported name contains @aws-sdk/ or boto3 or aws-sdk or one of its other package names uses aws.'
+    reason: 'An import whose module specifier contains @aws-sdk/ or boto3 or aws-sdk or one of its other package names uses aws.'
     fixtures:
       positive:
         - code: '@aws-sdk/'
@@ -434,7 +437,7 @@ rules:
     languages: [any]
     match: {any: ['@auth0/', 'auth0', 'auth0/auth0-php']}
     outcome: {role: 'import', service: 'auth0', pattern_id: 'external_api_call', confidence: 0.85}
-    reason: 'An import whose module or imported name contains @auth0/ or auth0 or auth0/auth0-php uses auth0.'
+    reason: 'An import whose module specifier contains @auth0/ or auth0 or auth0/auth0-php uses auth0.'
     fixtures:
       positive:
         - code: '@auth0/'
@@ -464,7 +467,7 @@ rules:
     languages: [any]
     match: {any: ['firebase', 'kreait/firebase-php']}
     outcome: {role: 'import', service: 'firebase', pattern_id: 'external_api_call', confidence: 0.85}
-    reason: 'An import whose module or imported name contains firebase or kreait/firebase-php uses firebase.'
+    reason: 'An import whose module specifier contains firebase or kreait/firebase-php uses firebase.'
     fixtures:
       positive:
         - code: 'firebase'
@@ -494,7 +497,7 @@ rules:
     languages: [any]
     match: {any: ['@supabase/supabase-js', 'supabase', 'supabase-py', 'supabase_py']}
     outcome: {role: 'import', service: 'supabase', pattern_id: 'external_api_call', confidence: 0.85}
-    reason: 'An import whose module or imported name contains @supabase/supabase-js or supabase or supabase-py or one of its other package names uses supabase.'
+    reason: 'An import whose module specifier contains @supabase/supabase-js or supabase or supabase-py or one of its other package names uses supabase.'
     fixtures:
       positive:
         - code: '@supabase/supabase-js'
@@ -524,7 +527,7 @@ rules:
     languages: [any]
     match: {any: ['braintree']}
     outcome: {role: 'import', service: 'braintree', pattern_id: 'external_api_call', confidence: 0.85}
-    reason: 'An import whose module or imported name contains braintree uses braintree.'
+    reason: 'An import whose module specifier contains braintree uses braintree.'
     fixtures:
       positive:
         - code: 'braintree'
@@ -552,7 +555,7 @@ rules:
     languages: [any]
     match: {any: ['adyen']}
     outcome: {role: 'import', service: 'adyen', pattern_id: 'external_api_call', confidence: 0.85}
-    reason: 'An import whose module or imported name contains adyen uses adyen.'
+    reason: 'An import whose module specifier contains adyen uses adyen.'
     fixtures:
       positive:
         - code: 'adyen'
@@ -580,7 +583,7 @@ rules:
     languages: [any]
     match: {any: ['paypal']}
     outcome: {role: 'import', service: 'paypal', pattern_id: 'external_api_call', confidence: 0.85}
-    reason: 'An import whose module or imported name contains paypal uses paypal.'
+    reason: 'An import whose module specifier contains paypal uses paypal.'
     fixtures:
       positive:
         - code: 'paypal'
@@ -608,7 +611,7 @@ rules:
     languages: [any]
     match: {any: ['@sentry/', 'sentry']}
     outcome: {role: 'import', service: 'sentry', pattern_id: 'external_api_call', confidence: 0.85}
-    reason: 'An import whose module or imported name contains @sentry/ or sentry uses sentry.'
+    reason: 'An import whose module specifier contains @sentry/ or sentry uses sentry.'
     fixtures:
       positive:
         - code: '@sentry/'
@@ -761,7 +764,7 @@ rules:
     languages: [any]
     match: {any: ['phoenix\.otel']}
     outcome: {role: 'import', service: 'arize_phoenix', pattern_id: 'external_api_call', confidence: 0.85}
-    reason: 'An import whose module or imported name contains phoenix.otel uses arize_phoenix.'
+    reason: 'An import whose module specifier contains phoenix.otel uses arize_phoenix.'
     fixtures:
       positive:
         - code: 'phoenix.otel'
@@ -947,7 +950,7 @@ rules:
     languages: [any]
     match: {any: ['voyageai']}
     outcome: {role: 'import', service: 'voyage_ai', pattern_id: 'external_api_call', confidence: 0.85}
-    reason: 'An import whose module or imported name contains voyageai uses voyage_ai.'
+    reason: 'An import whose module specifier contains voyageai uses voyage_ai.'
     fixtures:
       positive:
         - code: 'voyageai'

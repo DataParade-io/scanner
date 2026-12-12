@@ -25,6 +25,27 @@ rules:
         - { code: "\x40aws-sdk/client-cognito-identity-provider" }
         - { code: 'opentelemetry.instrumentations' }
 
+  - id: detector-signals/local-module-specifier
+    languages: [any]
+    match:
+      any: ['^(?:\.|\/|[@~]\/|#)']
+    outcome: { signal: local_module_specifier }
+    reason: A module specifier that starts with a dot or a slash (a relative or absolute path, a Python relative import), with an at-slash or a tilde-slash (a project alias) or with a hash (a package subpath import) names a file of the project. It is not a package, so it is never a vendor SDK.
+    fixtures:
+      positive:
+        - { code: './stripe-wrapper', outcome: { signal: local_module_specifier } }
+        - { code: '../lib/stripe', outcome: { signal: local_module_specifier } }
+        - { code: '..billing', outcome: { signal: local_module_specifier } }
+        - { code: '/srv/app/stripe', outcome: { signal: local_module_specifier } }
+        - { code: "@/lib/stripe", outcome: { signal: local_module_specifier } }
+        - { code: '~/lib/stripe', outcome: { signal: local_module_specifier } }
+        - { code: '#services/stripe', outcome: { signal: local_module_specifier } }
+      negative:
+        - { code: 'stripe' }
+        - { code: "@stripe/stripe-js" }
+        - { code: 'stripe.billing' }
+        - { code: 'github.com/stripe/stripe-go' }
+
   - id: detector-signals/site-url-setting
     languages: [any]
     match:

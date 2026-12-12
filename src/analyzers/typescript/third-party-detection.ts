@@ -10,6 +10,7 @@ export function detectExternalApiCalls(
   const importsForEngine: ImportLike[] = model.imports.map((imp) => ({
     module: imp.moduleSpecifier,
     names: imp.importedNames,
+    typeOnly: imp.isTypeOnly,
     startLine: imp.location.startLine,
     endLine: imp.location.endLine,
   }));

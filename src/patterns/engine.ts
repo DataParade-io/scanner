@@ -1,4 +1,5 @@
 import type { FileInfo, SourceLocation } from "../core/types/file";
+import { signalsOf } from "../data-flow/rule-signals";
 import { detectorSignals } from "./detectors/detector-signals";
 import type { RawFinding } from "../core/types/detection";
 import { loadUnifiedPatternConfig, type UnifiedPatternConfig } from "./config";
@@ -71,8 +72,20 @@ import {
 } from "./detectors/typescript";
 
 export interface ImportLike {
+  /** The module specifier as written: `stripe`, `./billing`, `com.stripe.Charge`. */
   module: string;
+  /** What the import binds in the file (`Stripe` of `import { Stripe } from "./billing"`). Never tested by a third-party import rule. */
   names: string[];
+  /**
+   * Other spellings of the module specifier itself, for languages whose parser derives them from it:
+   * the lower-case form of a .NET namespace or a Java package, the segments of a path. An import
+   * alias is not one of them. A third-party import rule is tested against `module` and these only.
+   */
+  moduleForms?: string[];
+  /** True when the import brings in types only (`import type { Stripe } from "stripe"`). It calls nothing. */
+  typeOnly?: boolean;
+  /** True when the module is a dev dependency of its manifest (`devDependencies` of package.json). */
+  devDependency?: boolean;
   /** 1-based line of the import statement when known. */
   startLine?: number;
   /** 1-based inclusive end line; defaults to startLine when omitted. */
@@ -136,9 +149,17 @@ function findFirstLineMatch(
   return undefined;
 }
 
-/** The text of the first package fragment of the service that the import contains (its module or an imported name), if any. */
+/**
+ * Whether an import can name a vendor SDK: it is not a type-only import, and its module specifier
+ * is a package, not a file of the project (a relative path or a project alias).
+ */
+function canNameVendor(imp: ImportLike): boolean {
+  return !imp.typeOnly && !detectorSignals().has(imp.module, "local_module_specifier");
+}
+
+/** The text of the first package fragment of the service that the module specifier of the import contains, if any. */
 function fragmentOfImport(imp: ImportLike, pattern: RegExp): string | undefined {
-  for (const text of [imp.module, ...imp.names]) {
+  for (const text of [imp.module, ...(imp.moduleForms ?? [])]) {
     const hit = pattern.exec(text);
     if (hit) return hit[0];
   }
@@ -149,8 +170,11 @@ function detectThirdPartyServicesFromImportsWithConfig(
   ctx: PatternContext,
   config: UnifiedPatternConfig,
 ): RawFinding[] {
-  const imports = ctx.imports ?? [];
+  const imports = (ctx.imports ?? []).filter(canNameVendor);
   if (imports.length === 0) return [];
+
+  const lowered = config.thirdParty.loweredConfidence;
+  const isTestFile = signalsOf("source-paths").has(ctx.normalizedPath ?? ctx.file.path, "test_file");
 
   const findings: RawFinding[] = [];
   const productSpecificFragmentsMatchedByImport = new Map<ImportLike, string[]>();
@@ -193,7 +217,7 @@ function detectThirdPartyServicesFromImportsWithConfig(
       findings.push({
         pattern: svc.patternId,
         name: svc.serviceName,
-        confidence: svc.confidence,
+        confidence: Math.min(svc.confidence, isTestFile ? lowered.testFile : 1, imp.devDependency ? lowered.devDependency : 1),
         location: {
           filePath: ctx.file.path,
           startLine,

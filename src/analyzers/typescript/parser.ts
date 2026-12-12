@@ -140,7 +140,12 @@ export function buildCodeModel(file: FileInfo): ParserResult {
     const importedNames: string[] = [];
 
     const clause = node.importClause;
-    const isTypeOnly = !!clause?.isTypeOnly;
+    // `import type { A } from "x"` and `import { type A, type B } from "x"` bring in types only.
+    const namedImports =
+      clause?.namedBindings && ts.isNamedImports(clause.namedBindings) ? clause.namedBindings.elements : [];
+    const isTypeOnly =
+      !!clause?.isTypeOnly ||
+      (!!clause && !clause.name && namedImports.length > 0 && namedImports.every((spec) => spec.isTypeOnly));
 
     if (clause) {
       if (clause.name) {

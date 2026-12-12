@@ -98,6 +98,7 @@ export async function detectPhpPatternsFromDependencyManifests(
       return {
         module: pkg.name,
         names: Array.from(new Set([pkg.name, ...segments])),
+        moduleForms: segments,
         startLine: pkg.startLine,
         endLine: pkg.endLine,
       };

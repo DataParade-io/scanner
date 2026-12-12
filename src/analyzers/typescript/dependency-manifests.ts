@@ -134,6 +134,7 @@ export async function detectTypeScriptPatternsFromDependencyManifests(
     const imports = manifest.packages.map((pkg) => ({
       module: pkg.name,
       names: [pkg.name],
+      devDependency: pkg.devDependency,
       startLine: pkg.startLine,
       endLine: pkg.endLine,
     }));

@@ -135,6 +135,7 @@ export async function detectDotnetPatternsFromManifests(
     const imports = manifest.packages.map((pkg) => ({
       module: pkg.name,
       names: Array.from(new Set([pkg.name, pkg.name.toLowerCase()])),
+      moduleForms: [pkg.name.toLowerCase()],
       startLine: pkg.startLine,
       endLine: pkg.endLine,
     }));

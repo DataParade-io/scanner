@@ -19,6 +19,7 @@ function includesAsImports(model: CppTranslationUnitModel): ImportLike[] {
     return {
       module: header,
       names,
+      moduleForms: [lower, ...segments, segments[0] ?? ""].filter(Boolean),
       startLine: include.location.startLine,
       endLine: include.location.endLine,
     };

@@ -50,7 +50,7 @@ describe("third-party import evidence line", () => {
     expect(stripe?.location.endLine).toBe(12);
   });
 
-  it("keeps every matching import line and classifies them as one component", () => {
+  it("keeps every import line whose module names the service and classifies them as one component", () => {
     const file: FileInfo = {
       path: "src/payments.ts",
       name: "payments.ts",
@@ -72,6 +72,12 @@ describe("third-party import evidence line", () => {
         {
           module: "stripe",
           names: ["Stripe"],
+          startLine: 3,
+          endLine: 3,
+        },
+        {
+          module: "stripe",
+          names: ["Stripe"],
           startLine: 12,
           endLine: 14,
         },
@@ -87,8 +93,9 @@ describe("third-party import evidence line", () => {
     const stripeFindings = findings.filter(
       (f) => f.pattern === "external_api_call" && f.name === "stripe",
     );
+    // `./config` binds a name that contains stripe; its module is a file of the project, so it is not a hit.
     expect(stripeFindings.map((f) => [f.location.startLine, f.location.endLine])).toEqual([
-      [2, 2],
+      [3, 3],
       [12, 14],
     ]);
 
@@ -100,7 +107,7 @@ describe("third-party import evidence line", () => {
         loc.endLine,
       ]),
     ).toEqual([
-      [2, 2],
+      [3, 3],
       [12, 14],
     ]);
 
@@ -108,11 +115,11 @@ describe("third-party import evidence line", () => {
       | Record<string, Array<{ startLine: number; endLine: number }>>
       | undefined;
     expect(evidence?.serviceName.map((ref) => [ref.startLine, ref.endLine])).toEqual([
-      [2, 2],
+      [3, 3],
       [12, 14],
     ]);
     expect(evidence?.client.map((ref) => [ref.startLine, ref.endLine])).toEqual([
-      [2, 2],
+      [3, 3],
       [12, 14],
     ]);
   });
