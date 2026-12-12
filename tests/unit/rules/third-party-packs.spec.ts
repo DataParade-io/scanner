@@ -54,7 +54,12 @@ describe("third-party-routes pack", () => {
   const config = loadThirdPartyDetectionConfig();
 
   it("keeps the route of a shared host in file order, with the host's fallback service last", () => {
-    expect(config.urlRoutes.map((route) => route.host)).toEqual(["graph.facebook.com"]);
+    expect(config.urlRoutes.map((route) => route.host)).toEqual([
+      "graph.facebook.com",
+      "fonts.googleapis.com",
+      "fonts.gstatic.com",
+      "www.google.com",
+    ]);
     const rules = config.urlRoutes[0]!.rules;
     expect(rules.map((rule) => rule.serviceName)).toEqual([
       "meta_conversions_api",

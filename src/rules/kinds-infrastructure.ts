@@ -142,6 +142,35 @@ const platformHost = {
   outcome: z.strictObject({ platform: z.string().min(1), name: z.string().min(1) }),
 };
 
+/**
+ * What makes a host literal an outbound call to a vendor (patterns/external-hosts.rules.yaml).
+ * - `request_call`: a line where a request call takes a literal URL. `url` holds the scheme and host, `path`
+ *   the static start of the path (up to a placeholder).
+ * - `endpoint_binding`: a line that binds a literal URL to a name that says it is an endpoint (`BASE_URL`,
+ *   `base_uri`, `apiUrl`). It counts only in a file that also has a `request_shape` line.
+ * - `mail_host`: a literal mail server host (`smtp.resend.com`). `host` holds it.
+ * - `request_shape`: a line that makes a request. It says the file calls out; it names no host.
+ * - `comment_line`, `non_call_line`: lines whose URLs are comments, documentation, licences or namespaces.
+ * - `non_vendor_host`: a host (text) that names no vendor: schema, licence, documentation and code-hosting links.
+ * - `non_source_path`: a path (text) whose files are generated, vendored, documentation, examples or seed data.
+ */
+const externalHost = {
+  settings: z.strictObject({
+    /** A file whose bindings name more distinct hosts than this is a list of links, not integrations. */
+    max_binding_hosts_per_file: z.number().int().positive(),
+  }),
+  outcome: z.discriminatedUnion("role", [
+    z.strictObject({ role: z.literal("request_call"), url: z.string().min(1), path: z.string() }),
+    z.strictObject({ role: z.literal("endpoint_binding"), url: z.string().min(1), path: z.string() }),
+    z.strictObject({ role: z.literal("mail_host"), host: z.string().min(1) }),
+    z.strictObject({ role: z.literal("request_shape") }),
+    z.strictObject({ role: z.literal("comment_line") }),
+    z.strictObject({ role: z.literal("non_call_line") }),
+    z.strictObject({ role: z.literal("non_vendor_host") }),
+    z.strictObject({ role: z.literal("non_source_path") }),
+  ]),
+};
+
 export const infrastructureKinds = {
   terraform_syntax: terraformSyntax,
   terraform_resource_type: terraformResourceType,
@@ -149,4 +178,5 @@ export const infrastructureKinds = {
   third_party_service: thirdPartyService,
   third_party_route: thirdPartyRoute,
   platform_host: platformHost,
+  external_host: externalHost,
 } as const;
