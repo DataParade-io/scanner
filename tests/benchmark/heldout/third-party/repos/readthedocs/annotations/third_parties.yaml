@@ -91,11 +91,9 @@ vendors:
       line: 176
   uncertain: false
   rationale: Creates, updates and deletes Stripe customers (organization email and name, metadata), cancels subscriptions, and creates Checkout and billing portal sessions via stripe.StripeClient (payments/utils.py, subscriptions/, gold/views.py). dj-stripe syncs models and receives Stripe webhooks; the Stripe JS frontend is only allowed in the CSP.
-  review_state: accepted
+  review_state: proposed
   proposed_by: claude-sonnet-5.5
   proposed_at: '2026-12-12'
-  reviewed_by: ryan-porter
-  reviewed_at: '2026-12-12'
 - vendor: github
   subject_key: third_party:github
   component_subtype: saas_service
@@ -175,11 +173,9 @@ vendors:
       line: 77
   uncertain: false
   rationale: Talks to GitHub through PyGithub (GitHub App installation client in oauth/clients.py, githubapp.py) and raw requests-oauthlib sessions to api.github.com (oauth/services/github.py). Sends commit statuses, webhook create/update/delete, deploy keys and OAuth tokens; also GitHub login via allauth and a topics lookup in projects/tag_utils.py.
-  review_state: accepted
+  review_state: proposed
   proposed_by: claude-sonnet-5.5
   proposed_at: '2026-12-12'
-  reviewed_by: ryan-porter
-  reviewed_at: '2026-12-12'
 - vendor: gitlab
   subject_key: third_party:gitlab
   component_subtype: saas_service
@@ -222,11 +218,9 @@ vendors:
       line: 536
   uncertain: false
   rationale: 'oauth/services/gitlab.py calls the GitLab REST API on gitlab.com with an OAuth2 session: lists projects and members, creates and updates webhooks, and posts commit statuses. GitLab login uses allauth.'
-  review_state: accepted
+  review_state: proposed
   proposed_by: claude-sonnet-5.5
   proposed_at: '2026-12-12'
-  reviewed_by: ryan-porter
-  reviewed_at: '2026-12-12'
 - vendor: bitbucket
   subject_key: third_party:bitbucket
   component_subtype: saas_service
@@ -271,11 +265,9 @@ vendors:
       line: 430
   uncertain: false
   rationale: 'oauth/services/bitbucket.py calls api.bitbucket.org with an OAuth2 session: lists repositories and members and creates and updates webhooks. Bitbucket login uses allauth.'
-  review_state: accepted
+  review_state: proposed
   proposed_by: claude-sonnet-5.5
   proposed_at: '2026-12-12'
-  reviewed_by: ryan-porter
-  reviewed_at: '2026-12-12'
 - vendor: aws
   subject_key: third_party:aws
   component_subtype: cloud_provider
@@ -326,11 +318,9 @@ vendors:
       line: 439
   uncertain: false
   rationale: Build artifacts, build commands, tools and static files are stored in S3 through django-storages (storage/s3_storage.py), STS assume_role issues scoped credentials (aws/security_token_service.py), and boto3 controls EC2 auto scaling groups (builds/ec2.py, projects/tasks/utils.py). The S3 bucket holds user documentation builds.
-  review_state: accepted
+  review_state: proposed
   proposed_by: claude-sonnet-5.5
   proposed_at: '2026-12-12'
-  reviewed_by: ryan-porter
-  reviewed_at: '2026-12-12'
 - vendor: mailerlite
   subject_key: third_party:mailerlite
   component_subtype: email_provider
@@ -349,11 +339,9 @@ vendors:
       line: 65
   uncertain: false
   rationale: On email address confirmation, core/signals.py posts the email to the MailerLite subscribers API (URL from MAILERLITE_API_SUBSCRIBERS_URL in settings/base.py) when MAILERLITE_API_KEY is set.
-  review_state: accepted
+  review_state: proposed
   proposed_by: claude-sonnet-5.5
   proposed_at: '2026-12-12'
-  reviewed_by: ryan-porter
-  reviewed_at: '2026-12-12'
 - vendor: slack
   subject_key: third_party:slack
   component_subtype: messaging
@@ -372,11 +360,9 @@ vendors:
       line: 292
   uncertain: false
   rationale: subscriptions/event_handlers.py posts a Slack message about a new paid subscription (plan, amount, Stripe customer link) to the incoming webhook set in SLACK_WEBHOOK_RTD_NOTIFICATIONS_CHANNEL.
-  review_state: accepted
+  review_state: proposed
   proposed_by: claude-sonnet-5.5
   proposed_at: '2026-12-12'
-  reviewed_by: ryan-porter
-  reviewed_at: '2026-12-12'
 - vendor: sentry
   subject_key: third_party:sentry
   component_subtype: monitoring
@@ -396,11 +382,9 @@ vendors:
     call_sites: []
   uncertain: false
   rationale: structlog-sentry and sentry-sdk are production dependencies, and settings/base.py sets SENTRY_CELERY_IGNORE_EXPECTED and allows *.ingest.us.sentry.io in the CSP. No in-scope code imports or initialises the Sentry SDK (init lives outside this repo).
-  review_state: accepted
+  review_state: proposed
   proposed_by: claude-sonnet-5.5
   proposed_at: '2026-12-12'
-  reviewed_by: ryan-porter
-  reviewed_at: '2026-12-12'
 - vendor: newrelic
   subject_key: third_party:newrelic
   component_subtype: monitoring
@@ -427,11 +411,9 @@ vendors:
       line: 55
   uncertain: true
   rationale: NewRelicProcessor in core/logs.py adds New Relic linking metadata and formats log records and exceptions for New Relic log forwarding. The agent itself is configured outside the scope, so the actual transmission is indirect.
-  review_state: accepted
+  review_state: proposed
   proposed_by: claude-sonnet-5.5
   proposed_at: '2026-12-12'
-  reviewed_by: ryan-porter
-  reviewed_at: '2026-12-12'
 - vendor: gravatar
   subject_key: third_party:gravatar
   component_subtype: saas_service
@@ -454,11 +436,9 @@ vendors:
       line: 283
   uncertain: true
   rationale: organizations/models.py builds a Gravatar avatar URL from the organization email hash. The server only builds the URL; the browser fetches it from Gravatar.
-  review_state: accepted
+  review_state: proposed
   proposed_by: claude-sonnet-5.5
   proposed_at: '2026-12-12'
-  reviewed_by: ryan-porter
-  reviewed_at: '2026-12-12'
 - vendor: plausible
   subject_key: third_party:plausible
   component_subtype: analytics
@@ -476,8 +456,6 @@ vendors:
       line: 466
   uncertain: true
   rationale: 'Config-only evidence: settings/base.py allows https://plausible.io/api/event in the CSP connect-src list for the dashboard frontend. No in-scope code sends events itself.'
-  review_state: accepted
+  review_state: proposed
   proposed_by: claude-sonnet-5.5
   proposed_at: '2026-12-12'
-  reviewed_by: ryan-porter
-  reviewed_at: '2026-12-12'
