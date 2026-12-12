@@ -11,8 +11,8 @@
  * --root <dir> (relative to the package root) materializes the packets of a separate benchmark
  * root, for example the held-out third-party set, into <dir>/.cache/repos.
  *
- * --all covers the four-layer corpus in repos/. A STRIDE-only packet in stride-packets/
- * (DATAP-977) is materialized only when named. Not invoked by CI or pnpm test.
+ * --all covers the four-layer corpus in repos/ and the STRIDE-only packets in stride-packets/
+ * (DATAP-977). Not invoked by CI or pnpm test.
  */
 import fs from "fs";
 import path from "path";
@@ -47,11 +47,14 @@ function usage(): void {
 }
 
 function listRepoKeys(): string[] {
-  return fs
-    .readdirSync(reposRoot, { withFileTypes: true })
-    .filter((entry) => entry.isDirectory())
-    .map((entry) => entry.name)
-    .sort();
+  const keys = new Set<string>();
+  for (const root of [reposRoot, stridePacketsRoot]) {
+    if (!fs.existsSync(root)) continue;
+    for (const entry of fs.readdirSync(root, { withFileTypes: true })) {
+      if (entry.isDirectory()) keys.add(entry.name);
+    }
+  }
+  return [...keys].sort();
 }
 
 /** The packet folder: the four-layer corpus first, then STRIDE-only packets. */
