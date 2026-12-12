@@ -1,0 +1,127 @@
+version: third-party-labels/1
+scope_note: 'In scope: app/, components/, lib/, pages/, config/, prisma/, hooks/ of shadcn-ui/taxonomy. Root files (package.json, env.mjs, middleware.ts) used as evidence only. Left out: nodemailer (declared
+  in package.json, never imported; the next-auth email flow is sent through Postmark), @vercel/og (renders images locally in the edge function), Prisma/MySQL (self-managed database), contentlayer, plain
+  hyperlinks to twitter.com and popsy.co. No cap applied.'
+vendors:
+- vendor: stripe
+  subject_key: third_party:stripe
+  component_subtype: payment_processor
+  sends_data: true
+  route: sdk
+  subprocessor: 'yes'
+  data_categories:
+  - pd:EmailAddress
+  - pd:UID
+  - pd:Transaction
+  - pd:Purchase
+  provenance:
+    manifest:
+    - file_path: package.json
+      line: 85
+      package: stripe
+    imports:
+    - file_path: lib/stripe.ts
+      line: 1
+      module: stripe
+    - file_path: app/api/webhooks/stripe/route.ts
+      line: 2
+      module: stripe
+    call_sites:
+    - file_path: app/api/users/stripe/route.ts
+      line: 25
+    - file_path: app/api/users/stripe/route.ts
+      line: 35
+    - file_path: app/api/webhooks/stripe/route.ts
+      line: 28
+    - file_path: app/api/webhooks/stripe/route.ts
+      line: 52
+  uncertain: false
+  rationale: The users/stripe route creates Stripe Checkout and billing portal sessions with the signed-in user email and user id metadata. The webhook route retrieves subscriptions from Stripe by id; the
+    Stripe client is built in lib/stripe.ts.
+  review_state: proposed
+  proposed_by: claude-sonnet-5.5
+  proposed_at: '2026-12-12'
+- vendor: postmark
+  subject_key: third_party:postmark
+  component_subtype: email_provider
+  sends_data: true
+  route: sdk
+  subprocessor: 'yes'
+  data_categories:
+  - pd:EmailAddress
+  provenance:
+    manifest:
+    - file_path: package.json
+      line: 75
+      package: postmark
+    imports:
+    - file_path: lib/auth.ts
+      line: 5
+      module: postmark
+    call_sites:
+    - file_path: lib/auth.ts
+      line: 48
+  uncertain: false
+  rationale: The next-auth email provider sends the sign-in and activation emails through postmarkClient.sendEmailWithTemplate in lib/auth.ts. The recipient address and the magic-link URL go to Postmark.
+  review_state: proposed
+  proposed_by: claude-sonnet-5.5
+  proposed_at: '2026-12-12'
+- vendor: github
+  subject_key: third_party:github
+  component_subtype: auth_provider
+  sends_data: true
+  route: both
+  subprocessor: unknown
+  data_categories:
+  - dpx:AccessToken
+  - pd:Authenticating
+  provenance:
+    manifest:
+    - file_path: package.json
+      line: 71
+      package: next-auth
+    imports:
+    - file_path: lib/auth.ts
+      line: 4
+      module: next-auth/providers/github
+    call_sites:
+    - file_path: lib/auth.ts
+      line: 25
+    - file_path: components/user-auth-form.tsx
+      line: 106
+    - file_path: app/(marketing)/page.tsx
+      line: 10
+  uncertain: false
+  rationale: GitHub OAuth login runs through next-auth GitHubProvider (lib/auth.ts) and signIn("github") in user-auth-form.tsx. The marketing page also calls api.github.com with a bearer token to read the
+    repository star count; no user data is sent there.
+  review_state: proposed
+  proposed_by: claude-sonnet-5.5
+  proposed_at: '2026-12-12'
+- vendor: vercel
+  subject_key: third_party:vercel
+  component_subtype: analytics
+  sends_data: true
+  route: sdk
+  subprocessor: 'yes'
+  data_categories:
+  - usage_events
+  - telemetry
+  - pd:IPAddress
+  - pd:DeviceBased
+  provenance:
+    manifest:
+    - file_path: package.json
+      line: 61
+      package: '@vercel/analytics'
+    imports:
+    - file_path: components/analytics.tsx
+      line: 3
+      module: '@vercel/analytics/react'
+    call_sites:
+    - file_path: components/analytics.tsx
+      line: 6
+  uncertain: false
+  rationale: The Analytics component renders Vercel Web Analytics, which sends page views and device data from the browser to Vercel. It is mounted in app/layout.tsx.
+  review_state: proposed
+  proposed_by: claude-sonnet-5.5
+  proposed_at: '2026-12-12'

@@ -1,0 +1,461 @@
+version: third-party-labels/1
+scope_note: Scope is readthedocs/ and requirements/ minus rtd_tests, tests, migrations and locale. Self-hosted services (Elasticsearch, Docker, Redis, Postgres, rclone), the Cloudflare CDN purge signal and cache headers (no vendor API call in scope), user-supplied build webhooks and arbitrary URL fetches (embed), CSP-only entries for fontawesome kit, Google and Atlassian login, and inbound webhook receivers were left out. No cap was applied.
+vendors:
+- vendor: stripe
+  subject_key: third_party:stripe
+  component_subtype: payment_processor
+  sends_data: true
+  route: sdk
+  subprocessor: 'yes'
+  data_categories:
+  - pd:EmailAddress
+  - pd:Name
+  - pd:Transaction
+  - pd:UID
+  - pd:Purchase
+  provenance:
+    manifest:
+    - file_path: requirements/pip.in
+      line: 81
+      package: stripe
+    - file_path: requirements/pip.in
+      line: 83
+      package: dj-stripe
+    imports:
+    - file_path: readthedocs/payments/apps.py
+      line: 4
+      module: stripe
+    - file_path: readthedocs/payments/utils.py
+      line: 8
+      module: stripe
+    - file_path: readthedocs/subscriptions/signals.py
+      line: 3
+      module: stripe
+    - file_path: readthedocs/subscriptions/querysets.py
+      line: 12
+      module: djstripe
+    - file_path: readthedocs/subscriptions/tasks.py
+      line: 9
+      module: djstripe
+    - file_path: readthedocs/subscriptions/event_handlers.py
+      line: 14
+      module: djstripe
+    - file_path: readthedocs/subscriptions/forms.py
+      line: 5
+      module: djstripe
+    - file_path: readthedocs/subscriptions/utils.py
+      line: 5
+      module: djstripe
+    - file_path: readthedocs/subscriptions/notifications.py
+      line: 6
+      module: djstripe
+    - file_path: readthedocs/subscriptions/views.py
+      line: 10
+      module: djstripe
+    - file_path: readthedocs/gold/views.py
+      line: 13
+      module: djstripe
+    - file_path: readthedocs/organizations/signals.py
+      line: 8
+      module: djstripe
+    - file_path: readthedocs/organizations/querysets.py
+      line: 10
+      module: djstripe
+    - file_path: readthedocs/organizations/models.py
+      line: 19
+      module: djstripe
+    - file_path: readthedocs/payments/mixins.py
+      line: 3
+      module: djstripe
+    - file_path: readthedocs/payments/utils.py
+      line: 11
+      module: djstripe
+    call_sites:
+    - file_path: readthedocs/payments/utils.py
+      line: 25
+    - file_path: readthedocs/payments/utils.py
+      line: 36
+    - file_path: readthedocs/payments/utils.py
+      line: 53
+    - file_path: readthedocs/subscriptions/utils.py
+      line: 17
+    - file_path: readthedocs/subscriptions/signals.py
+      line: 52
+    - file_path: readthedocs/subscriptions/views.py
+      line: 79
+    - file_path: readthedocs/subscriptions/views.py
+      line: 195
+    - file_path: readthedocs/gold/views.py
+      line: 135
+    - file_path: readthedocs/gold/views.py
+      line: 176
+  uncertain: false
+  rationale: Creates, updates and deletes Stripe customers (organization email and name, metadata), cancels subscriptions, and creates Checkout and billing portal sessions via stripe.StripeClient (payments/utils.py, subscriptions/, gold/views.py). dj-stripe syncs models and receives Stripe webhooks; the Stripe JS frontend is only allowed in the CSP.
+  review_state: proposed
+  proposed_by: claude-sonnet-5.5
+  proposed_at: '2026-12-12'
+- vendor: github
+  subject_key: third_party:github
+  component_subtype: saas_service
+  sends_data: true
+  route: both
+  subprocessor: 'yes'
+  data_categories:
+  - pd:UID
+  - pd:Username
+  - pd:EmailAddress
+  - dpx:AccessToken
+  - configuration
+  - pd:Name
+  provenance:
+    manifest:
+    - file_path: requirements/pip.in
+      line: 47
+      package: PyGithub
+    - file_path: requirements/pip.in
+      line: 56
+      package: django-allauth
+    - file_path: requirements/pip.in
+      line: 58
+      package: requests-oauthlib
+    imports:
+    - file_path: readthedocs/oauth/clients.py
+      line: 6
+      module: github
+    - file_path: readthedocs/oauth/clients.py
+      line: 7
+      module: github
+    - file_path: readthedocs/oauth/clients.py
+      line: 9
+      module: requests_oauthlib
+    - file_path: readthedocs/oauth/services/githubapp.py
+      line: 7
+      module: github
+    - file_path: readthedocs/oauth/services/github.py
+      line: 7
+      module: allauth.socialaccount.providers.github.provider
+    - file_path: readthedocs/oauth/migrate.py
+      line: 9
+      module: allauth.socialaccount.providers.github.provider
+    - file_path: readthedocs/core/adapters.py
+      line: 10
+      module: allauth.socialaccount.providers.github.provider
+    - file_path: readthedocs/profiles/views.py
+      line: 10
+      module: allauth.socialaccount.providers.github.provider
+    - file_path: readthedocs/allauth/providers/githubapp/provider.py
+      line: 1
+      module: allauth.socialaccount.providers.github.provider
+    - file_path: readthedocs/allauth/providers/githubapp/views.py
+      line: 3
+      module: allauth.socialaccount.providers.github.views
+    - file_path: readthedocs/projects/tag_utils.py
+      line: 3
+      module: requests
+    call_sites:
+    - file_path: readthedocs/oauth/services/github.py
+      line: 64
+    - file_path: readthedocs/oauth/services/github.py
+      line: 313
+    - file_path: readthedocs/oauth/services/github.py
+      line: 373
+    - file_path: readthedocs/oauth/services/github.py
+      line: 514
+    - file_path: readthedocs/oauth/services/github.py
+      line: 451
+    - file_path: readthedocs/oauth/services/githubapp.py
+      line: 429
+    - file_path: readthedocs/oauth/services/githubapp.py
+      line: 111
+    - file_path: readthedocs/oauth/clients.py
+      line: 88
+    - file_path: readthedocs/projects/tag_utils.py
+      line: 77
+  uncertain: false
+  rationale: Talks to GitHub through PyGithub (GitHub App installation client in oauth/clients.py, githubapp.py) and raw requests-oauthlib sessions to api.github.com (oauth/services/github.py). Sends commit statuses, webhook create/update/delete, deploy keys and OAuth tokens; also GitHub login via allauth and a topics lookup in projects/tag_utils.py.
+  review_state: proposed
+  proposed_by: claude-sonnet-5.5
+  proposed_at: '2026-12-12'
+- vendor: gitlab
+  subject_key: third_party:gitlab
+  component_subtype: saas_service
+  sends_data: true
+  route: raw_http
+  subprocessor: 'yes'
+  data_categories:
+  - pd:UID
+  - pd:Username
+  - dpx:AccessToken
+  - configuration
+  - pd:EmailAddress
+  provenance:
+    manifest:
+    - file_path: requirements/pip.in
+      line: 56
+      package: django-allauth
+    - file_path: requirements/pip.in
+      line: 58
+      package: requests-oauthlib
+    imports:
+    - file_path: readthedocs/oauth/services/gitlab.py
+      line: 9
+      module: allauth.socialaccount.providers.gitlab.provider
+    - file_path: readthedocs/oauth/services/gitlab.py
+      line: 11
+      module: oauthlib
+    call_sites:
+    - file_path: readthedocs/oauth/services/gitlab.py
+      line: 40
+    - file_path: readthedocs/oauth/services/gitlab.py
+      line: 126
+    - file_path: readthedocs/oauth/services/gitlab.py
+      line: 335
+    - file_path: readthedocs/oauth/services/gitlab.py
+      line: 394
+    - file_path: readthedocs/oauth/services/gitlab.py
+      line: 451
+    - file_path: readthedocs/oauth/services/gitlab.py
+      line: 536
+  uncertain: false
+  rationale: 'oauth/services/gitlab.py calls the GitLab REST API on gitlab.com with an OAuth2 session: lists projects and members, creates and updates webhooks, and posts commit statuses. GitLab login uses allauth.'
+  review_state: proposed
+  proposed_by: claude-sonnet-5.5
+  proposed_at: '2026-12-12'
+- vendor: bitbucket
+  subject_key: third_party:bitbucket
+  component_subtype: saas_service
+  sends_data: true
+  route: raw_http
+  subprocessor: 'yes'
+  data_categories:
+  - pd:UID
+  - pd:Username
+  - dpx:AccessToken
+  - configuration
+  - pd:EmailAddress
+  provenance:
+    manifest:
+    - file_path: requirements/pip.in
+      line: 56
+      package: django-allauth
+    - file_path: requirements/pip.in
+      line: 58
+      package: requests-oauthlib
+    imports:
+    - file_path: readthedocs/oauth/services/bitbucket.py
+      line: 7
+      module: allauth.socialaccount.providers.bitbucket_oauth2.provider
+    - file_path: readthedocs/oauth/signals.py
+      line: 4
+      module: allauth.socialaccount.providers.bitbucket_oauth2.provider
+    - file_path: readthedocs/oauth/utils.py
+      line: 5
+      module: allauth.socialaccount.providers.bitbucket_oauth2.provider
+    - file_path: readthedocs/core/adapters.py
+      line: 9
+      module: allauth.socialaccount.providers.bitbucket_oauth2.provider
+    call_sites:
+    - file_path: readthedocs/oauth/services/bitbucket.py
+      line: 30
+    - file_path: readthedocs/oauth/services/bitbucket.py
+      line: 320
+    - file_path: readthedocs/oauth/services/bitbucket.py
+      line: 373
+    - file_path: readthedocs/oauth/services/bitbucket.py
+      line: 430
+  uncertain: false
+  rationale: 'oauth/services/bitbucket.py calls api.bitbucket.org with an OAuth2 session: lists repositories and members and creates and updates webhooks. Bitbucket login uses allauth.'
+  review_state: proposed
+  proposed_by: claude-sonnet-5.5
+  proposed_at: '2026-12-12'
+- vendor: aws
+  subject_key: third_party:aws
+  component_subtype: cloud_provider
+  sends_data: true
+  route: both
+  subprocessor: 'yes'
+  data_categories:
+  - file_content
+  - pd:UID
+  - configuration
+  - non_personal
+  provenance:
+    manifest:
+    - file_path: requirements/pip.in
+      line: 110
+      package: django-storages
+    - file_path: requirements/pip.txt
+      line: 21
+      package: boto3
+    imports:
+    - file_path: readthedocs/storage/s3_storage.py
+      line: 19
+      module: storages.backends.s3boto3
+    - file_path: readthedocs/storage/utils.py
+      line: 3
+      module: storages.utils
+    - file_path: readthedocs/aws/security_token_service.py
+      line: 27
+      module: boto3
+    - file_path: readthedocs/builds/ec2.py
+      line: 21
+      module: boto3
+    - file_path: readthedocs/projects/tasks/utils.py
+      line: 7
+      module: boto3
+    call_sites:
+    - file_path: readthedocs/storage/s3_storage.py
+      line: 34
+    - file_path: readthedocs/storage/s3_storage.py
+      line: 125
+    - file_path: readthedocs/aws/security_token_service.py
+      line: 107
+    - file_path: readthedocs/builds/ec2.py
+      line: 224
+    - file_path: readthedocs/builds/ec2.py
+      line: 144
+    - file_path: readthedocs/projects/tasks/utils.py
+      line: 439
+  uncertain: false
+  rationale: Build artifacts, build commands, tools and static files are stored in S3 through django-storages (storage/s3_storage.py), STS assume_role issues scoped credentials (aws/security_token_service.py), and boto3 controls EC2 auto scaling groups (builds/ec2.py, projects/tasks/utils.py). The S3 bucket holds user documentation builds.
+  review_state: proposed
+  proposed_by: claude-sonnet-5.5
+  proposed_at: '2026-12-12'
+- vendor: mailerlite
+  subject_key: third_party:mailerlite
+  component_subtype: email_provider
+  sends_data: true
+  route: raw_http
+  subprocessor: 'yes'
+  data_categories:
+  - pd:EmailAddress
+  provenance:
+    manifest: []
+    imports: []
+    call_sites:
+    - file_path: readthedocs/core/signals.py
+      line: 69
+    - file_path: readthedocs/core/signals.py
+      line: 65
+  uncertain: false
+  rationale: On email address confirmation, core/signals.py posts the email to the MailerLite subscribers API (URL from MAILERLITE_API_SUBSCRIBERS_URL in settings/base.py) when MAILERLITE_API_KEY is set.
+  review_state: proposed
+  proposed_by: claude-sonnet-5.5
+  proposed_at: '2026-12-12'
+- vendor: slack
+  subject_key: third_party:slack
+  component_subtype: messaging
+  sends_data: true
+  route: raw_http
+  subprocessor: 'yes'
+  data_categories:
+  - pd:Name
+  - pd:Transaction
+  - pd:Purchase
+  provenance:
+    manifest: []
+    imports: []
+    call_sites:
+    - file_path: readthedocs/subscriptions/event_handlers.py
+      line: 292
+  uncertain: false
+  rationale: subscriptions/event_handlers.py posts a Slack message about a new paid subscription (plan, amount, Stripe customer link) to the incoming webhook set in SLACK_WEBHOOK_RTD_NOTIFICATIONS_CHANNEL.
+  review_state: proposed
+  proposed_by: claude-sonnet-5.5
+  proposed_at: '2026-12-12'
+- vendor: sentry
+  subject_key: third_party:sentry
+  component_subtype: monitoring
+  sends_data: false
+  route: sdk
+  subprocessor: 'yes'
+  data_categories: []
+  provenance:
+    manifest:
+    - file_path: requirements/deploy.in
+      line: 5
+      package: structlog-sentry
+    - file_path: requirements/deploy.txt
+      line: 385
+      package: sentry-sdk
+    imports: []
+    call_sites: []
+  uncertain: false
+  rationale: structlog-sentry and sentry-sdk are production dependencies, and settings/base.py sets SENTRY_CELERY_IGNORE_EXPECTED and allows *.ingest.us.sentry.io in the CSP. No in-scope code imports or initialises the Sentry SDK (init lives outside this repo).
+  review_state: proposed
+  proposed_by: claude-sonnet-5.5
+  proposed_at: '2026-12-12'
+- vendor: newrelic
+  subject_key: third_party:newrelic
+  component_subtype: monitoring
+  sends_data: true
+  route: sdk
+  subprocessor: 'yes'
+  data_categories:
+  - error_report
+  - telemetry
+  provenance:
+    manifest:
+    - file_path: requirements/deploy.in
+      line: 7
+      package: newrelic
+    imports:
+    - file_path: readthedocs/core/logs.py
+      line: 45
+      module: newrelic.api.log
+    - file_path: readthedocs/core/logs.py
+      line: 46
+      module: newrelic.api.time_trace
+    call_sites:
+    - file_path: readthedocs/core/logs.py
+      line: 55
+  uncertain: true
+  rationale: NewRelicProcessor in core/logs.py adds New Relic linking metadata and formats log records and exceptions for New Relic log forwarding. The agent itself is configured outside the scope, so the actual transmission is indirect.
+  review_state: proposed
+  proposed_by: claude-sonnet-5.5
+  proposed_at: '2026-12-12'
+- vendor: gravatar
+  subject_key: third_party:gravatar
+  component_subtype: saas_service
+  sends_data: true
+  route: sdk
+  subprocessor: 'no'
+  data_categories:
+  - pd:EmailAddress
+  provenance:
+    manifest:
+    - file_path: requirements/pip.in
+      line: 73
+      package: django-gravatar2
+    imports:
+    - file_path: readthedocs/organizations/models.py
+      line: 18
+      module: django_gravatar.helpers
+    call_sites:
+    - file_path: readthedocs/organizations/models.py
+      line: 283
+  uncertain: true
+  rationale: organizations/models.py builds a Gravatar avatar URL from the organization email hash. The server only builds the URL; the browser fetches it from Gravatar.
+  review_state: proposed
+  proposed_by: claude-sonnet-5.5
+  proposed_at: '2026-12-12'
+- vendor: plausible
+  subject_key: third_party:plausible
+  component_subtype: analytics
+  sends_data: true
+  route: raw_http
+  subprocessor: unknown
+  data_categories:
+  - telemetry
+  - usage_events
+  provenance:
+    manifest: []
+    imports: []
+    call_sites:
+    - file_path: readthedocs/settings/base.py
+      line: 466
+  uncertain: true
+  rationale: 'Config-only evidence: settings/base.py allows https://plausible.io/api/event in the CSP connect-src list for the dashboard frontend. No in-scope code sends events itself.'
+  review_state: proposed
+  proposed_by: claude-sonnet-5.5
+  proposed_at: '2026-12-12'

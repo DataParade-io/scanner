@@ -6,6 +6,10 @@
  *   node dist/tests/benchmark/scripts/materialize-repo.js easy-school
  *   node dist/tests/benchmark/scripts/materialize-repo.js --all
  *   node dist/tests/benchmark/scripts/materialize-repo.js juice-shop
+ *   node dist/tests/benchmark/scripts/materialize-repo.js --root tests/benchmark/heldout/third-party --all
+ *
+ * --root <dir> (relative to the package root) materializes the packets of a separate benchmark
+ * root, for example the held-out third-party set, into <dir>/.cache/repos.
  *
  * --all covers the four-layer corpus in repos/. A STRIDE-only packet in stride-packets/
  * (DATAP-977) is materialized only when named. Not invoked by CI or pnpm test.
@@ -20,16 +24,24 @@ import {
   createNodeMaterializeDeps,
   runMaterializeOrchestration,
 } from "../materialize-orchestrator";
-import { resolveDefaultBenchmarkRoot } from "../paths";
+import { findPackageRoot, resolveDefaultBenchmarkRoot } from "../paths";
 
-const benchmarkRoot = resolveDefaultBenchmarkRoot(__dirname);
+const rawArgs = process.argv.slice(2).filter((arg) => arg !== "--");
+const rootFlag = rawArgs.indexOf("--root");
+const rootArg = rootFlag >= 0 ? rawArgs[rootFlag + 1] : undefined;
+if (rootFlag >= 0 && !rootArg) {
+  throw new Error("--root needs a directory");
+}
+const benchmarkRoot = rootArg
+  ? path.resolve(findPackageRoot(__dirname), rootArg)
+  : resolveDefaultBenchmarkRoot(__dirname);
 const reposRoot = path.join(benchmarkRoot, "repos");
 const stridePacketsRoot = path.join(benchmarkRoot, "stride-packets");
 const cacheRoot = path.join(benchmarkRoot, ".cache", "repos");
 
 function usage(): void {
   console.log(
-    "Usage: node dist/tests/benchmark/scripts/materialize-repo.js <repo-key> | --all",
+    "Usage: node dist/tests/benchmark/scripts/materialize-repo.js [--root <dir>] <repo-key> | --all",
   );
   console.log("Example: pnpm run benchmark:materialize vgs-django");
 }
@@ -150,11 +162,11 @@ function printInstructions(
   if (include.length > 0) {
     console.log(`  Sparse scope: ${include.join(", ")}`);
   }
-  console.log("  Review annotations in tests/benchmark/repos/" + repoKey + "/annotations/");
+  console.log("  Review annotations in " + path.relative(process.cwd(), path.join(reposRoot, repoKey, "annotations")) + "/");
   console.log("  Run unit tests: pnpm test tests/unit/benchmark/");
 }
 
-const args = process.argv.slice(2).filter((arg) => arg !== "--");
+const args = rawArgs.filter((_, index) => rootFlag < 0 || (index !== rootFlag && index !== rootFlag + 1));
 if (args.length === 0) {
   usage();
   process.exit(1);

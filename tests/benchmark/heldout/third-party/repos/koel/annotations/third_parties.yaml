@@ -1,0 +1,953 @@
+version: third-party-labels/1
+scope_note: 'In scope: app/, config/, routes/ and database/seeders/ of koel at the pinned commit; composer.json is manifest evidence only. Left out on purpose: self-hosted Redis, TNTSearch, Reverb, local/SFTP/WebDAV
+  storage, SMTP and the generic OIDC issuer, podcast and radio URLs (all user-configured), and laravel/ai providers not selectable in AiSettings (azure, cohere, eleven, jina, ollama, voyageai are config-only).
+  Laravel boilerplate in config/services.php (stripe, mandrill, mailgun, ses) and config/mail.php transports has no code path and was not labeled. Saloon connectors are recorded as raw_http because requests
+  are hand-built against vendor URLs; no vendor cap hit (imports under 40).'
+vendors:
+- vendor: lastfm
+  subject_key: third_party:lastfm
+  component_subtype: saas_service
+  sends_data: true
+  route: raw_http
+  subprocessor: 'no'
+  data_categories:
+  - usage_events
+  - dpx:SessionToken
+  provenance:
+    manifest: &id001
+    - file_path: composer.json
+      line: 34
+      package: saloonphp/saloon
+    imports:
+    - file_path: app/Http/Integrations/Lastfm/LastfmConnector.php
+      line: 6
+      module: saloonphp/saloon
+    - file_path: app/Http/Integrations/Lastfm/Requests/GetAlbumInfoRequest.php
+      line: 10
+      module: saloonphp/saloon
+    - file_path: app/Http/Integrations/Lastfm/Requests/GetArtistInfoRequest.php
+      line: 9
+      module: saloonphp/saloon
+    - file_path: app/Http/Integrations/Lastfm/Requests/GetSessionKeyRequest.php
+      line: 7
+      module: saloonphp/saloon
+    - file_path: app/Http/Integrations/Lastfm/Requests/ScrobbleRequest.php
+      line: 11
+      module: saloonphp/saloon
+    - file_path: app/Http/Integrations/Lastfm/Requests/ToggleLoveTrackRequest.php
+      line: 10
+      module: saloonphp/saloon
+    - file_path: app/Http/Integrations/Lastfm/Requests/UpdateNowPlayingRequest.php
+      line: 11
+      module: saloonphp/saloon
+    call_sites:
+    - file_path: app/Services/Integrations/LastfmService.php
+      line: 61
+    - file_path: app/Services/Integrations/LastfmService.php
+      line: 78
+    - file_path: app/Services/Integrations/LastfmService.php
+      line: 87
+    - file_path: app/Services/Integrations/LastfmService.php
+      line: 92
+    - file_path: app/Services/Integrations/LastfmService.php
+      line: 106
+    - file_path: app/Services/Integrations/LastfmService.php
+      line: 111
+    - file_path: app/Services/Integrations/LastfmService.php
+      line: 121
+  uncertain: false
+  rationale: LastfmService sends artist, album and track names, timestamps and the user Last.fm session key to ws.audioscrobbler.com through a Saloon connector (scrobble, now playing, love, session exchange,
+    artist and album lookups).
+  review_state: proposed
+  proposed_by: claude-sonnet-5.5
+  proposed_at: '2026-12-12'
+- vendor: listenbrainz
+  subject_key: third_party:listenbrainz
+  component_subtype: saas_service
+  sends_data: true
+  route: raw_http
+  subprocessor: 'no'
+  data_categories:
+  - usage_events
+  - dpx:AccessToken
+  provenance:
+    manifest: *id001
+    imports:
+    - file_path: app/Http/Integrations/ListenBrainz/ListenBrainzConnector.php
+      line: 5
+      module: saloonphp/saloon
+    - file_path: app/Http/Integrations/ListenBrainz/Requests/SubmitListensRequest.php
+      line: 11
+      module: saloonphp/saloon
+    - file_path: app/Http/Integrations/ListenBrainz/Requests/ValidateTokenRequest.php
+      line: 6
+      module: saloonphp/saloon
+    call_sites:
+    - file_path: app/Services/Integrations/ListenBrainzService.php
+      line: 27
+    - file_path: app/Services/Integrations/ListenBrainzService.php
+      line: 34
+    - file_path: app/Services/Integrations/ListenBrainzService.php
+      line: 48
+  uncertain: false
+  rationale: ListenBrainzService submits listens (track, artist, timestamp) and validates the user token against api.listenbrainz.org (endpoint configurable) via Saloon.
+  review_state: proposed
+  proposed_by: claude-sonnet-5.5
+  proposed_at: '2026-12-12'
+- vendor: musicbrainz
+  subject_key: third_party:musicbrainz
+  aliases:
+  - third_party:coverartarchive
+  - third_party:musicbrainz_cover_art_archive
+  component_subtype: saas_service
+  sends_data: true
+  route: raw_http
+  subprocessor: 'no'
+  data_categories:
+  - search_query
+  provenance:
+    manifest: *id001
+    imports:
+    - file_path: app/Http/Integrations/MusicBrainz/MusicBrainzConnector.php
+      line: 9
+      module: saloonphp/saloon
+    - file_path: app/Http/Integrations/MusicBrainz/Requests/GetArtistUrlRelationshipsRequest.php
+      line: 6
+      module: saloonphp/saloon
+    - file_path: app/Http/Integrations/MusicBrainz/Requests/GetRecordingsRequest.php
+      line: 6
+      module: saloonphp/saloon
+    - file_path: app/Http/Integrations/MusicBrainz/Requests/GetReleaseGroupForReleaseRequest.php
+      line: 6
+      module: saloonphp/saloon
+    - file_path: app/Http/Integrations/MusicBrainz/Requests/GetReleaseGroupUrlRelationshipsRequest.php
+      line: 6
+      module: saloonphp/saloon
+    - file_path: app/Http/Integrations/MusicBrainz/Requests/SearchForArtistRequest.php
+      line: 7
+      module: saloonphp/saloon
+    - file_path: app/Http/Integrations/MusicBrainz/Requests/SearchForReleaseRequest.php
+      line: 7
+      module: saloonphp/saloon
+    - file_path: app/Http/Integrations/CoverArtArchive/CoverArtArchiveConnector.php
+      line: 6
+      module: saloonphp/saloon
+    - file_path: app/Http/Integrations/CoverArtArchive/Requests/GetReleaseCoverRequest.php
+      line: 6
+      module: saloonphp/saloon
+    - file_path: app/Http/Integrations/CoverArtArchive/Requests/GetReleaseGroupCoverRequest.php
+      line: 6
+      module: saloonphp/saloon
+    call_sites:
+    - file_path: app/Pipelines/Encyclopedia/GetMbidForArtist.php
+      line: 26
+    - file_path: app/Pipelines/Encyclopedia/GetAlbumYearUsingReleaseMbid.php
+      line: 28
+    - file_path: app/Pipelines/Encyclopedia/GetAlbumTracksUsingMbid.php
+      line: 32
+    - file_path: app/Pipelines/Encyclopedia/GetAlbumWikidataIdUsingReleaseGroupMbid.php
+      line: 30
+    - file_path: app/Pipelines/Encyclopedia/GetReleaseAndReleaseGroupMbidsForAlbum.php
+      line: 29
+    - file_path: app/Pipelines/Encyclopedia/GetArtistWikidataIdUsingMbid.php
+      line: 30
+    - file_path: app/Pipelines/Encyclopedia/GetReleaseGroupMbidUsingReleaseMbid.php
+      line: 27
+    - file_path: app/Services/Integrations/CoverArtArchiveService.php
+      line: 47
+  uncertain: false
+  rationale: Artist, album and release names and MBIDs are sent to musicbrainz.org/ws/2 and coverartarchive.org via Saloon connectors (encyclopedia pipelines, CoverArtArchiveService). Cover Art Archive
+    is the same operator, recorded as an alias.
+  review_state: proposed
+  proposed_by: claude-sonnet-5.5
+  proposed_at: '2026-12-12'
+- vendor: wikimedia
+  subject_key: third_party:wikimedia
+  aliases:
+  - third_party:wikipedia
+  - third_party:wikidata
+  component_subtype: saas_service
+  sends_data: true
+  route: raw_http
+  subprocessor: 'no'
+  data_categories:
+  - search_query
+  provenance:
+    manifest: *id001
+    imports:
+    - file_path: app/Http/Integrations/Wikipedia/Requests/GetPageSummaryRequest.php
+      line: 6
+      module: saloonphp/saloon
+    - file_path: app/Http/Integrations/Wikipedia/WikipediaConnector.php
+      line: 6
+      module: saloonphp/saloon
+    - file_path: app/Http/Integrations/Wikidata/Requests/GetEntityDataRequest.php
+      line: 6
+      module: saloonphp/saloon
+    - file_path: app/Http/Integrations/Wikidata/WikidataConnector.php
+      line: 6
+      module: saloonphp/saloon
+    call_sites:
+    - file_path: app/Pipelines/Encyclopedia/GetArtistImageUsingWikidataId.php
+      line: 32
+    - file_path: app/Pipelines/Encyclopedia/GetWikipediaPageTitleUsingWikidataId.php
+      line: 27
+    - file_path: app/Pipelines/Encyclopedia/GetWikipediaPageSummaryUsingPageTitle.php
+      line: 29
+  uncertain: false
+  rationale: Wikidata entity IDs and Wikipedia page titles are requested from wikidata.org and en.wikipedia.org via Saloon; the Commons image URL is built in GetArtistImageUsingWikidataId.php. Only public
+    artist identifiers are sent.
+  review_state: proposed
+  proposed_by: claude-sonnet-5.5
+  proposed_at: '2026-12-12'
+- vendor: itunes
+  subject_key: third_party:itunes
+  aliases:
+  - third_party:apple
+  component_subtype: saas_service
+  sends_data: true
+  route: raw_http
+  subprocessor: 'no'
+  data_categories:
+  - search_query
+  provenance:
+    manifest: *id001
+    imports:
+    - file_path: app/Http/Integrations/iTunes/ITunesConnector.php
+      line: 5
+      module: saloonphp/saloon
+    - file_path: app/Http/Integrations/iTunes/Requests/GetTrackRequest.php
+      line: 8
+      module: saloonphp/saloon
+    - file_path: app/Http/Integrations/iTunes/Requests/LookupPodcastRequest.php
+      line: 6
+      module: saloonphp/saloon
+    call_sites:
+    - file_path: app/Services/Integrations/ITunesService.php
+      line: 32
+    - file_path: app/Services/Integrations/ITunesService.php
+      line: 51
+  uncertain: false
+  rationale: ITunesService searches itunes.apple.com for a track URL (song, album and artist names) and looks up podcasts by Apple Podcasts id via Saloon.
+  review_state: proposed
+  proposed_by: claude-sonnet-5.5
+  proposed_at: '2026-12-12'
+- vendor: ticketmaster
+  subject_key: third_party:ticketmaster
+  component_subtype: saas_service
+  sends_data: true
+  route: raw_http
+  subprocessor: 'no'
+  data_categories:
+  - search_query
+  - pd:Location
+  provenance:
+    manifest: *id001
+    imports:
+    - file_path: app/Http/Integrations/Ticketmaster/Requests/AttractionSearchRequest.php
+      line: 8
+      module: saloonphp/saloon
+    - file_path: app/Http/Integrations/Ticketmaster/Requests/EventSearchRequest.php
+      line: 8
+      module: saloonphp/saloon
+    - file_path: app/Http/Integrations/Ticketmaster/TicketmasterConnector.php
+      line: 6
+      module: saloonphp/saloon
+    call_sites:
+    - file_path: app/Services/Integrations/TicketmasterService.php
+      line: 65
+    - file_path: app/Services/Integrations/TicketmasterService.php
+      line: 80
+  uncertain: false
+  rationale: TicketmasterService sends the artist name and a country code to app.ticketmaster.com/discovery/v2 with the API key (config/koel.php services.ticketmaster) via Saloon to find live events.
+  review_state: proposed
+  proposed_by: claude-sonnet-5.5
+  proposed_at: '2026-12-12'
+- vendor: youtube
+  subject_key: third_party:youtube
+  component_subtype: saas_service
+  sends_data: true
+  route: raw_http
+  subprocessor: 'no'
+  data_categories:
+  - search_query
+  provenance:
+    manifest: *id001
+    imports:
+    - file_path: app/Http/Integrations/YouTube/Requests/SearchVideosRequest.php
+      line: 7
+      module: saloonphp/saloon
+    - file_path: app/Http/Integrations/YouTube/YouTubeConnector.php
+      line: 6
+      module: saloonphp/saloon
+    call_sites:
+    - file_path: app/Services/Integrations/YouTubeService.php
+      line: 82
+  uncertain: false
+  rationale: YouTubeService sends a song title and artist as a search query plus the API key to www.googleapis.com/youtube/v3/search via Saloon.
+  review_state: proposed
+  proposed_by: claude-sonnet-5.5
+  proposed_at: '2026-12-12'
+- vendor: ipinfo
+  subject_key: third_party:ipinfo
+  component_subtype: saas_service
+  sends_data: true
+  route: raw_http
+  subprocessor: 'yes'
+  data_categories:
+  - pd:IPAddress
+  provenance:
+    manifest: *id001
+    imports:
+    - file_path: app/Http/Integrations/IPinfo/IPinfoConnector.php
+      line: 6
+      module: saloonphp/saloon
+    - file_path: app/Http/Integrations/IPinfo/Requests/GetLiteDataRequest.php
+      line: 7
+      module: saloonphp/saloon
+    call_sites:
+    - file_path: app/Services/Geolocation/IPinfoService.php
+      line: 30
+  uncertain: false
+  rationale: IPinfoService sends a client IP address and the IPINFO_TOKEN to api.ipinfo.io/lite/{ip} via Saloon to resolve a country code. Only active when the token is set.
+  review_state: proposed
+  proposed_by: claude-sonnet-5.5
+  proposed_at: '2026-12-12'
+- vendor: spotify
+  subject_key: third_party:spotify
+  component_subtype: saas_service
+  sends_data: true
+  route: sdk
+  subprocessor: 'no'
+  data_categories:
+  - search_query
+  provenance:
+    manifest:
+    - file_path: composer.json
+      line: 29
+      package: jwilsson/spotify-web-api-php
+    imports:
+    - file_path: app/Http/Integrations/Spotify/SpotifyClient.php
+      line: 9
+      module: SpotifyWebAPI\SpotifyWebAPI
+    - file_path: app/Http/Integrations/Spotify/SpotifyClient.php
+      line: 8
+      module: SpotifyWebAPI\Session
+    - file_path: app/Providers/AppServiceProvider.php
+      line: 43
+      module: SpotifyWebAPI\Session
+    call_sites:
+    - file_path: app/Http/Integrations/Spotify/SpotifyClient.php
+      line: 34
+    - file_path: app/Services/Integrations/SpotifyService.php
+      line: 31
+    - file_path: app/Services/Integrations/SpotifyService.php
+      line: 46
+  uncertain: false
+  rationale: SpotifyService searches Spotify for artist images and album covers using artist and album names; SpotifyClient requests a client-credentials token with the Spotify client id and secret. Only
+    active when both are configured.
+  review_state: proposed
+  proposed_by: claude-sonnet-5.5
+  proposed_at: '2026-12-12'
+- vendor: lemonsqueezy
+  subject_key: third_party:lemonsqueezy
+  component_subtype: saas_service
+  sends_data: true
+  route: raw_http
+  subprocessor: unknown
+  data_categories:
+  - configuration
+  provenance:
+    manifest: *id001
+    imports:
+    - file_path: app/Http/Integrations/LemonSqueezy/LemonSqueezyConnector.php
+      line: 5
+      module: saloonphp/saloon
+    - file_path: app/Http/Integrations/LemonSqueezy/Requests/ActivateLicenseRequest.php
+      line: 7
+      module: saloonphp/saloon
+    - file_path: app/Http/Integrations/LemonSqueezy/Requests/DeactivateLicenseRequest.php
+      line: 8
+      module: saloonphp/saloon
+    - file_path: app/Http/Integrations/LemonSqueezy/Requests/ValidateLicenseRequest.php
+      line: 8
+      module: saloonphp/saloon
+    call_sites:
+    - file_path: app/Services/License/LicenseService.php
+      line: 40
+    - file_path: app/Services/License/LicenseService.php
+      line: 61
+    - file_path: app/Services/License/LicenseService.php
+      line: 104
+  uncertain: true
+  rationale: LicenseService posts the Koel Plus license key and instance id to https://licenses.koel.dev/v1/ (a license server fronting Lemon Squeezy, store id in config/lemonsqueezy.php). Uncertain whether
+    the vendor is Lemon Squeezy or the Koel project own service.
+  review_state: proposed
+  proposed_by: claude-sonnet-5.5
+  proposed_at: '2026-12-12'
+- vendor: github
+  subject_key: third_party:github
+  component_subtype: saas_service
+  sends_data: true
+  route: raw_http
+  subprocessor: 'no'
+  data_categories:
+  - non_personal
+  provenance:
+    manifest: []
+    imports: []
+    call_sites:
+    - file_path: app/Services/ApplicationInformationService.php
+      line: 22
+  uncertain: false
+  rationale: ApplicationInformationService GETs https://api.github.com/repos/koel/koel/tags with a Guzzle client to find the latest Koel version. No user data is sent, only the request itself.
+  review_state: proposed
+  proposed_by: claude-sonnet-5.5
+  proposed_at: '2026-12-12'
+- vendor: gravatar
+  subject_key: third_party:gravatar
+  component_subtype: saas_service
+  sends_data: true
+  route: raw_http
+  subprocessor: 'no'
+  data_categories:
+  - pd:EmailAddress
+  provenance:
+    manifest: []
+    imports: []
+    call_sites:
+    - file_path: app/Helpers.php
+      line: 108
+    - file_path: app/Helpers.php
+      line: 115
+  uncertain: true
+  rationale: gravatar() in Helpers.php builds a www.gravatar.com/avatar URL containing a SHA-256 hash of the user email, which the client browser then fetches. The server itself makes no request, so the
+    vendor receives the hash from the browser.
+  review_state: proposed
+  proposed_by: claude-sonnet-5.5
+  proposed_at: '2026-12-12'
+- vendor: aws
+  subject_key: third_party:aws
+  component_subtype: cloud_provider
+  sends_data: true
+  route: sdk
+  subprocessor: 'yes'
+  data_categories:
+  - media
+  - file_content
+  provenance:
+    manifest:
+    - file_path: composer.json
+      line: 32
+      package: league/flysystem-aws-s3-v3
+    imports:
+    - file_path: app/Services/SongStorages/S3UploadUrlSigner.php
+      line: 6
+      module: Aws\S3\S3Client
+    - file_path: app/Services/SongStorages/S3UploadUrlSigner.php
+      line: 7
+      module: Aws\Signature\S3SignatureV4
+    - file_path: app/Providers/ObjectStorageServiceProvider.php
+      line: 5
+      module: Aws\AwsClientInterface
+    - file_path: app/Providers/ObjectStorageServiceProvider.php
+      line: 6
+      module: Aws\S3\S3ClientInterface
+    call_sites:
+    - file_path: app/Providers/ObjectStorageServiceProvider.php
+      line: 20
+    - file_path: app/Services/SongStorages/S3CompatibleStorage.php
+      line: 57
+    - file_path: app/Services/SongStorages/S3CompatibleStorage.php
+      line: 64
+    - file_path: app/Services/SongStorages/S3CompatibleStorage.php
+      line: 74
+  uncertain: false
+  rationale: When storage_driver is s3, song files are uploaded via presigned URLs, moved, sized and streamed from an S3 bucket (S3CompatibleStorage, S3UploadUrlSigner). The endpoint may also be an S3-compatible
+    service; SQS appears in config/queue.php only as an option.
+  review_state: proposed
+  proposed_by: claude-sonnet-5.5
+  proposed_at: '2026-12-12'
+- vendor: dropbox
+  subject_key: third_party:dropbox
+  component_subtype: storage
+  sends_data: true
+  route: both
+  subprocessor: 'yes'
+  data_categories:
+  - media
+  - file_content
+  - dpx:AccessToken
+  provenance:
+    manifest:
+    - file_path: composer.json
+      line: 33
+      package: spatie/flysystem-dropbox
+    imports:
+    - file_path: app/Filesystems/DropboxFilesystem.php
+      line: 7
+      module: Spatie\FlysystemDropbox\DropboxAdapter
+    call_sites:
+    - file_path: app/Services/SongStorages/DropboxStorage.php
+      line: 36
+    - file_path: app/Services/SongStorages/DropboxStorage.php
+      line: 67
+    - file_path: app/Services/SongStorages/DropboxStorage.php
+      line: 78
+    - file_path: app/Console/Commands/Storage/SetupDropboxStorageCommand.php
+      line: 48
+  uncertain: false
+  rationale: When storage_driver is dropbox, songs are written to and streamed from Dropbox through the Flysystem adapter, and DropboxStorage refreshes the OAuth token by POSTing app key, secret and refresh
+    token to api.dropboxapi.com.
+  review_state: proposed
+  proposed_by: claude-sonnet-5.5
+  proposed_at: '2026-12-12'
+- vendor: openai
+  subject_key: third_party:openai
+  component_subtype: ai_provider
+  sends_data: true
+  route: sdk
+  subprocessor: 'yes'
+  data_categories:
+  - prompt_content
+  - usage_events
+  provenance:
+    manifest:
+    - file_path: composer.json
+      line: 53
+      package: laravel/ai
+    imports:
+    - file_path: app/Ai/Services/AiProviderRegistrar.php
+      line: 9
+      module: Laravel\Ai\AiManager
+    - file_path: app/Values/AiSettings.php
+      line: 5
+      module: Laravel\Ai\Enums\Lab
+    - file_path: app/Ai/Agents/KoelAssistant.php
+      line: 18
+      module: Laravel\Ai\Promptable
+    - file_path: app/Http/Controllers/API/AiController.php
+      line: 18
+      module: Laravel\Ai\Exceptions\AiException
+    call_sites:
+    - file_path: app/Http/Controllers/API/AiController.php
+      line: 62
+    - file_path: app/Ai/Services/AiProviderRegistrar.php
+      line: 35
+  uncertain: true
+  rationale: AiController sends the user prompt, assistant instructions and tool results (library and listening data) to the provider an admin selects via laravel/ai; OpenAI is one of eight providers in
+    AiSettings::PROVIDERS (Lab::OpenAI). Dynamic dispatch on the chosen Lab, so only the selected one receives data.
+  review_state: proposed
+  proposed_by: claude-sonnet-5.5
+  proposed_at: '2026-12-12'
+- vendor: anthropic
+  subject_key: third_party:anthropic
+  component_subtype: ai_provider
+  sends_data: true
+  route: sdk
+  subprocessor: 'yes'
+  data_categories:
+  - prompt_content
+  - usage_events
+  provenance:
+    manifest:
+    - file_path: composer.json
+      line: 53
+      package: laravel/ai
+    imports:
+    - file_path: app/Ai/Services/AiProviderRegistrar.php
+      line: 9
+      module: Laravel\Ai\AiManager
+    - file_path: app/Values/AiSettings.php
+      line: 5
+      module: Laravel\Ai\Enums\Lab
+    - file_path: app/Ai/Agents/KoelAssistant.php
+      line: 18
+      module: Laravel\Ai\Promptable
+    - file_path: app/Http/Controllers/API/AiController.php
+      line: 18
+      module: Laravel\Ai\Exceptions\AiException
+    call_sites:
+    - file_path: app/Http/Controllers/API/AiController.php
+      line: 62
+    - file_path: app/Ai/Services/AiProviderRegistrar.php
+      line: 35
+  uncertain: true
+  rationale: AiController sends the user prompt, assistant instructions and tool results (library and listening data) to the provider an admin selects via laravel/ai; Anthropic is one of eight providers
+    in AiSettings::PROVIDERS (Lab::Anthropic). Dynamic dispatch on the chosen Lab, so only the selected one receives data.
+  review_state: proposed
+  proposed_by: claude-sonnet-5.5
+  proposed_at: '2026-12-12'
+- vendor: google_gemini
+  subject_key: third_party:google_gemini
+  component_subtype: ai_provider
+  sends_data: true
+  route: sdk
+  subprocessor: 'yes'
+  data_categories:
+  - prompt_content
+  - usage_events
+  provenance:
+    manifest:
+    - file_path: composer.json
+      line: 53
+      package: laravel/ai
+    imports:
+    - file_path: app/Ai/Services/AiProviderRegistrar.php
+      line: 9
+      module: Laravel\Ai\AiManager
+    - file_path: app/Values/AiSettings.php
+      line: 5
+      module: Laravel\Ai\Enums\Lab
+    - file_path: app/Ai/Agents/KoelAssistant.php
+      line: 18
+      module: Laravel\Ai\Promptable
+    - file_path: app/Http/Controllers/API/AiController.php
+      line: 18
+      module: Laravel\Ai\Exceptions\AiException
+    call_sites:
+    - file_path: app/Http/Controllers/API/AiController.php
+      line: 62
+    - file_path: app/Ai/Services/AiProviderRegistrar.php
+      line: 35
+  uncertain: true
+  rationale: AiController sends the user prompt, assistant instructions and tool results (library and listening data) to the provider an admin selects via laravel/ai; Google Gemini is one of eight providers
+    in AiSettings::PROVIDERS (Lab::Gemini). Dynamic dispatch on the chosen Lab, so only the selected one receives data.
+  review_state: proposed
+  proposed_by: claude-sonnet-5.5
+  proposed_at: '2026-12-12'
+  aliases:
+  - third_party:gemini
+  - third_party:google
+- vendor: deepseek
+  subject_key: third_party:deepseek
+  component_subtype: ai_provider
+  sends_data: true
+  route: sdk
+  subprocessor: 'yes'
+  data_categories:
+  - prompt_content
+  - usage_events
+  provenance:
+    manifest:
+    - file_path: composer.json
+      line: 53
+      package: laravel/ai
+    imports:
+    - file_path: app/Ai/Services/AiProviderRegistrar.php
+      line: 9
+      module: Laravel\Ai\AiManager
+    - file_path: app/Values/AiSettings.php
+      line: 5
+      module: Laravel\Ai\Enums\Lab
+    - file_path: app/Ai/Agents/KoelAssistant.php
+      line: 18
+      module: Laravel\Ai\Promptable
+    - file_path: app/Http/Controllers/API/AiController.php
+      line: 18
+      module: Laravel\Ai\Exceptions\AiException
+    call_sites:
+    - file_path: app/Http/Controllers/API/AiController.php
+      line: 62
+    - file_path: app/Ai/Services/AiProviderRegistrar.php
+      line: 35
+  uncertain: true
+  rationale: AiController sends the user prompt, assistant instructions and tool results (library and listening data) to the provider an admin selects via laravel/ai; DeepSeek is one of eight providers
+    in AiSettings::PROVIDERS (Lab::DeepSeek). Dynamic dispatch on the chosen Lab, so only the selected one receives data.
+  review_state: proposed
+  proposed_by: claude-sonnet-5.5
+  proposed_at: '2026-12-12'
+- vendor: groq
+  subject_key: third_party:groq
+  component_subtype: ai_provider
+  sends_data: true
+  route: sdk
+  subprocessor: 'yes'
+  data_categories:
+  - prompt_content
+  - usage_events
+  provenance:
+    manifest:
+    - file_path: composer.json
+      line: 53
+      package: laravel/ai
+    imports:
+    - file_path: app/Ai/Services/AiProviderRegistrar.php
+      line: 9
+      module: Laravel\Ai\AiManager
+    - file_path: app/Values/AiSettings.php
+      line: 5
+      module: Laravel\Ai\Enums\Lab
+    - file_path: app/Ai/Agents/KoelAssistant.php
+      line: 18
+      module: Laravel\Ai\Promptable
+    - file_path: app/Http/Controllers/API/AiController.php
+      line: 18
+      module: Laravel\Ai\Exceptions\AiException
+    call_sites:
+    - file_path: app/Http/Controllers/API/AiController.php
+      line: 62
+    - file_path: app/Ai/Services/AiProviderRegistrar.php
+      line: 35
+  uncertain: true
+  rationale: AiController sends the user prompt, assistant instructions and tool results (library and listening data) to the provider an admin selects via laravel/ai; Groq is one of eight providers in AiSettings::PROVIDERS
+    (Lab::Groq). Dynamic dispatch on the chosen Lab, so only the selected one receives data.
+  review_state: proposed
+  proposed_by: claude-sonnet-5.5
+  proposed_at: '2026-12-12'
+- vendor: mistral
+  subject_key: third_party:mistral
+  component_subtype: ai_provider
+  sends_data: true
+  route: sdk
+  subprocessor: 'yes'
+  data_categories:
+  - prompt_content
+  - usage_events
+  provenance:
+    manifest:
+    - file_path: composer.json
+      line: 53
+      package: laravel/ai
+    imports:
+    - file_path: app/Ai/Services/AiProviderRegistrar.php
+      line: 9
+      module: Laravel\Ai\AiManager
+    - file_path: app/Values/AiSettings.php
+      line: 5
+      module: Laravel\Ai\Enums\Lab
+    - file_path: app/Ai/Agents/KoelAssistant.php
+      line: 18
+      module: Laravel\Ai\Promptable
+    - file_path: app/Http/Controllers/API/AiController.php
+      line: 18
+      module: Laravel\Ai\Exceptions\AiException
+    call_sites:
+    - file_path: app/Http/Controllers/API/AiController.php
+      line: 62
+    - file_path: app/Ai/Services/AiProviderRegistrar.php
+      line: 35
+  uncertain: true
+  rationale: AiController sends the user prompt, assistant instructions and tool results (library and listening data) to the provider an admin selects via laravel/ai; Mistral is one of eight providers in
+    AiSettings::PROVIDERS (Lab::Mistral). Dynamic dispatch on the chosen Lab, so only the selected one receives data.
+  review_state: proposed
+  proposed_by: claude-sonnet-5.5
+  proposed_at: '2026-12-12'
+- vendor: openrouter
+  subject_key: third_party:openrouter
+  component_subtype: ai_provider
+  sends_data: true
+  route: sdk
+  subprocessor: 'yes'
+  data_categories:
+  - prompt_content
+  - usage_events
+  provenance:
+    manifest:
+    - file_path: composer.json
+      line: 53
+      package: laravel/ai
+    imports:
+    - file_path: app/Ai/Services/AiProviderRegistrar.php
+      line: 9
+      module: Laravel\Ai\AiManager
+    - file_path: app/Values/AiSettings.php
+      line: 5
+      module: Laravel\Ai\Enums\Lab
+    - file_path: app/Ai/Agents/KoelAssistant.php
+      line: 18
+      module: Laravel\Ai\Promptable
+    - file_path: app/Http/Controllers/API/AiController.php
+      line: 18
+      module: Laravel\Ai\Exceptions\AiException
+    call_sites:
+    - file_path: app/Http/Controllers/API/AiController.php
+      line: 62
+    - file_path: app/Ai/Services/AiProviderRegistrar.php
+      line: 35
+  uncertain: true
+  rationale: AiController sends the user prompt, assistant instructions and tool results (library and listening data) to the provider an admin selects via laravel/ai; OpenRouter is one of eight providers
+    in AiSettings::PROVIDERS (Lab::OpenRouter). Dynamic dispatch on the chosen Lab, so only the selected one receives data.
+  review_state: proposed
+  proposed_by: claude-sonnet-5.5
+  proposed_at: '2026-12-12'
+- vendor: xai
+  subject_key: third_party:xai
+  component_subtype: ai_provider
+  sends_data: true
+  route: sdk
+  subprocessor: 'yes'
+  data_categories:
+  - prompt_content
+  - usage_events
+  provenance:
+    manifest:
+    - file_path: composer.json
+      line: 53
+      package: laravel/ai
+    imports:
+    - file_path: app/Ai/Services/AiProviderRegistrar.php
+      line: 9
+      module: Laravel\Ai\AiManager
+    - file_path: app/Values/AiSettings.php
+      line: 5
+      module: Laravel\Ai\Enums\Lab
+    - file_path: app/Ai/Agents/KoelAssistant.php
+      line: 18
+      module: Laravel\Ai\Promptable
+    - file_path: app/Http/Controllers/API/AiController.php
+      line: 18
+      module: Laravel\Ai\Exceptions\AiException
+    call_sites:
+    - file_path: app/Http/Controllers/API/AiController.php
+      line: 62
+    - file_path: app/Ai/Services/AiProviderRegistrar.php
+      line: 35
+  uncertain: true
+  rationale: AiController sends the user prompt, assistant instructions and tool results (library and listening data) to the provider an admin selects via laravel/ai; xAI is one of eight providers in AiSettings::PROVIDERS
+    (Lab::xAI). Dynamic dispatch on the chosen Lab, so only the selected one receives data.
+  review_state: proposed
+  proposed_by: claude-sonnet-5.5
+  proposed_at: '2026-12-12'
+- vendor: google_auth
+  subject_key: third_party:google_auth
+  aliases:
+  - third_party:google
+  component_subtype: auth_provider
+  sends_data: true
+  route: sdk
+  subprocessor: unknown
+  data_categories:
+  - dpx:AccessToken
+  - pd:Authenticating
+  provenance:
+    manifest:
+    - file_path: composer.json
+      line: 36
+      package: laravel/socialite
+    imports:
+    - file_path: app/Http/Controllers/SSO/GoogleCallbackController.php
+      line: 10
+      module: Laravel\Socialite\Facades\Socialite
+    call_sites:
+    - file_path: app/Http/Controllers/SSO/GoogleCallbackController.php
+      line: 17
+    - file_path: routes/web.base.php
+      line: 54
+  uncertain: false
+  rationale: 'Google SSO (Plus feature) uses Socialite: the callback exchanges the authorization code with the Google client id and secret and reads the profile (config/services.php google). The generic
+    OIDC provider goes to a user-configured issuer and is not labeled.'
+  review_state: proposed
+  proposed_by: claude-sonnet-5.5
+  proposed_at: '2026-12-12'
+- vendor: algolia
+  subject_key: third_party:algolia
+  component_subtype: search
+  sends_data: true
+  route: sdk
+  subprocessor: 'yes'
+  data_categories:
+  - search_query
+  - non_personal
+  provenance:
+    manifest:
+    - file_path: composer.json
+      line: 25
+      package: algolia/algoliasearch-client-php
+    imports: []
+    call_sites:
+    - file_path: app/Repositories/SongRepository.php
+      line: 892
+    - file_path: app/Console/Commands/DoctorCommand.php
+      line: 294
+  uncertain: true
+  rationale: 'Only when SCOUT_DRIVER=algolia (default is tntsearch, self-hosted): Laravel Scout indexes song, album and artist metadata and sends search keywords to Algolia (config/scout.php algolia block).
+    No direct import of the Algolia client in scope.'
+  review_state: proposed
+  proposed_by: claude-sonnet-5.5
+  proposed_at: '2026-12-12'
+- vendor: pusher
+  subject_key: third_party:pusher
+  component_subtype: messaging
+  sends_data: true
+  route: sdk
+  subprocessor: 'yes'
+  data_categories:
+  - usage_events
+  - non_personal
+  provenance:
+    manifest:
+    - file_path: composer.json
+      line: 16
+      package: pusher/pusher-php-server
+    imports: []
+    call_sites:
+    - file_path: config/broadcasting.php
+      line: 49
+    - file_path: app/Events/Event.php
+      line: 10
+    - file_path: app/Responses/BroadcastableResponse.php
+      line: 16
+  uncertain: true
+  rationale: 'Optional: when PUSHER_APP_KEY is set, broadcasting defaults to Pusher (config/broadcasting.php) and ShouldBroadcast events and responses are pushed to it. Default is null; Reverb is self-hosted
+    and not labeled.'
+  review_state: proposed
+  proposed_by: claude-sonnet-5.5
+  proposed_at: '2026-12-12'
+- vendor: sentry
+  subject_key: third_party:sentry
+  component_subtype: monitoring
+  sends_data: false
+  route: sdk
+  subprocessor: unknown
+  data_categories: []
+  provenance:
+    manifest:
+    - file_path: composer.json
+      line: 58
+      package: sentry/sentry-laravel
+    imports: []
+    call_sites: []
+  uncertain: false
+  rationale: sentry/sentry-laravel is in composer.json but no in-scope file or config references Sentry.
+  review_state: proposed
+  proposed_by: claude-sonnet-5.5
+  proposed_at: '2026-12-12'
+- vendor: laravel_nightwatch
+  subject_key: third_party:laravel_nightwatch
+  component_subtype: monitoring
+  sends_data: false
+  route: sdk
+  subprocessor: unknown
+  data_categories: []
+  provenance:
+    manifest:
+    - file_path: composer.json
+      line: 46
+      package: laravel/nightwatch
+    imports: []
+    call_sites: []
+  uncertain: false
+  rationale: laravel/nightwatch is in composer.json but no in-scope file or config references it.
+  review_state: proposed
+  proposed_by: claude-sonnet-5.5
+  proposed_at: '2026-12-12'
+- vendor: meilisearch
+  subject_key: third_party:meilisearch
+  component_subtype: search
+  sends_data: false
+  route: sdk
+  subprocessor: unknown
+  data_categories: []
+  provenance:
+    manifest:
+    - file_path: composer.json
+      line: 30
+      package: meilisearch/meilisearch-php
+    imports: []
+    call_sites: []
+  uncertain: false
+  rationale: meilisearch/meilisearch-php is in composer.json but config/scout.php only lists algolia and tntsearch; no in-scope code uses it.
+  review_state: proposed
+  proposed_by: claude-sonnet-5.5
+  proposed_at: '2026-12-12'

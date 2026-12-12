@@ -137,6 +137,10 @@ Scoring is per vendor:
 
 Each miss gets one cause: `no_sdk_mapping` (SDK route, not reported), `raw_http_missed` (raw HTTP route, not reported), or `provenance_wrong` (reported, but only at files the label does not cite).
 
+## Held-out third-party set
+
+`heldout/third-party/` is a separate benchmark root with seven repositories that no rule was written against, and proposed vendor labels for each. The normal benchmark commands do not read it. Run it with `pnpm run benchmark:materialize:heldout` and `pnpm run benchmark:third-parties:heldout`; both scripts take `--root <dir>`. Packets, clones and the baseline report stay under that folder. See `heldout/third-party/README.md`.
+
 ## Four-layer scorecard vector (opt-in)
 
 `benchmark:scorecard` emits the headline evaluation vector: `occurrences`, `data-items`, `components`, and `data-flows`. Raw hits are included only as a diagnostic sidecar and never participate in headline gates. Corpus and fixture `data-actions` remain diagnostic-only — scored by `benchmark:run` / `eval:data-actions`, excluded from `scorecard-vector/3` headlines, and not part of the `diagnostic.raw-hits` sidecar.

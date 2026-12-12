@@ -1,0 +1,25 @@
+repository: vercel/ai-chatbot
+commit: a8989b522fa3672a2ae52f053105e40993b36ca1
+license: Apache-2.0
+scope:
+  include:
+  - app/
+  - lib/
+  - components/
+  - hooks/
+  - artifacts/
+  exclude:
+  - path: tests/
+    reason: unit and integration tests, not labeled (held-out third-party set)
+coverage:
+  layers:
+  - components
+  languages:
+  - typescript
+  domains:
+  - ai
+  - storage
+  - auth
+selection_rationale: Held-out Next.js AI chat app that calls a model gateway, blob storage, Redis, analytics and database services. package.json
+  and instrumentation files at the repository root are evidence only.
+annotation_version: 1

@@ -1,0 +1,27 @@
+repository: readthedocs/readthedocs.org
+commit: ea5705ca4415134d16393a8e5f576937cddd2832
+license: MIT
+scope:
+  include:
+  - readthedocs/
+  - requirements/
+  exclude:
+  - path: readthedocs/rtd_tests/
+    reason: unit and integration tests, not labeled (held-out third-party set)
+  - path: '**/tests/'
+    reason: unit and integration tests, not labeled (held-out third-party set)
+  - path: readthedocs/locale/
+    reason: translation catalogs, not labeled
+  - path: readthedocs/**/migrations/
+    reason: generated schema migrations, not labeled
+coverage:
+  layers:
+  - components
+  languages:
+  - python
+  domains:
+  - documentation
+  - payments
+  - vcs
+selection_rationale: Held-out Django documentation host that calls Stripe, GitHub, GitLab, Bitbucket, Sentry, Slack and storage and search services.
+annotation_version: 1

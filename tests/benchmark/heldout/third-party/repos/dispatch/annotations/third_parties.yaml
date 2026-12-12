@@ -1,0 +1,640 @@
+version: third-party-labels/1
+scope_note: 'Scope is src/dispatch/ minus tests, static assets and migrations, plus pyproject.toml as manifest evidence. All vendors are reached through plugins under src/dispatch/plugins plus Sentry (extensions.py, main.py) and optional KMS (config.py). Left out: generic SMTP/webhook style libraries (emails, generic_workflow plugin which calls a user-configured URL), tiktoken (local tokenizer), spacy, slowapi, python-jose (local JWT), the pluggable metrics provider (no vendor in scope) and Netflix-internal plugins. Slack call_sites are capped at a representative 40.'
+vendors:
+- vendor: slack
+  subject_key: third_party:slack
+  component_subtype: messaging
+  sends_data: true
+  route: sdk
+  subprocessor: 'yes'
+  data_categories:
+  - pd:Communication
+  - pd:EmailAddress
+  - pd:Name
+  - pd:UID
+  - file_content
+  provenance:
+    manifest:
+    - file_path: pyproject.toml
+      line: 82
+      package: slack-bolt
+    - file_path: pyproject.toml
+      line: 83
+      package: slack_sdk
+    - file_path: pyproject.toml
+      line: 39
+      package: blockkit==1.9.2
+    imports:
+    - file_path: src/dispatch/plugins/dispatch_slack/service.py
+      line: 10
+      module: slack_sdk.errors
+    - file_path: src/dispatch/plugins/dispatch_slack/service.py
+      line: 11
+      module: slack_sdk.web.client
+    - file_path: src/dispatch/plugins/dispatch_slack/service.py
+      line: 12
+      module: slack_sdk.web.slack_response
+    - file_path: src/dispatch/plugins/dispatch_slack/handler.py
+      line: 13
+      module: slack_bolt
+    - file_path: src/dispatch/plugins/dispatch_slack/handler.py
+      line: 14
+      module: slack_bolt.oauth
+    - file_path: src/dispatch/plugins/dispatch_slack/events.py
+      line: 2
+      module: slack_sdk
+    - file_path: src/dispatch/plugins/dispatch_slack/bolt.py
+      line: 7
+      module: slack_bolt.app
+    - file_path: src/dispatch/plugins/dispatch_slack/bolt.py
+      line: 8
+      module: slack_bolt
+    - file_path: src/dispatch/plugins/dispatch_slack/bolt.py
+      line: 9
+      module: slack_bolt.response
+    - file_path: src/dispatch/plugins/dispatch_slack/bolt.py
+      line: 10
+      module: slack_sdk.web.client
+    - file_path: src/dispatch/plugins/dispatch_slack/bolt.py
+      line: 11
+      module: slack_sdk.errors
+    - file_path: src/dispatch/plugins/dispatch_slack/ack.py
+      line: 2
+      module: slack_bolt
+    - file_path: src/dispatch/plugins/dispatch_slack/modals/common.py
+      line: 4
+      module: slack_sdk.errors
+    - file_path: src/dispatch/plugins/dispatch_slack/modals/common.py
+      line: 5
+      module: slack_sdk.web.client
+    - file_path: src/dispatch/plugins/dispatch_slack/modals/common.py
+      line: 37
+      module: slack_sdk
+    - file_path: src/dispatch/plugins/dispatch_slack/feedback/interactive.py
+      line: 14
+      module: slack_bolt
+    - file_path: src/dispatch/plugins/dispatch_slack/feedback/interactive.py
+      line: 15
+      module: slack_sdk.web.client
+    - file_path: src/dispatch/plugins/dispatch_slack/plugin.py
+      line: 15
+      module: slack_sdk.errors
+    - file_path: src/dispatch/plugins/dispatch_slack/case/interactive.py
+      line: 21
+      module: slack_bolt
+    - file_path: src/dispatch/plugins/dispatch_slack/case/interactive.py
+      line: 22
+      module: slack_sdk.errors
+    - file_path: src/dispatch/plugins/dispatch_slack/case/interactive.py
+      line: 23
+      module: slack_sdk.web.client
+    - file_path: src/dispatch/plugins/dispatch_slack/incident/interactive.py
+      line: 27
+      module: slack_bolt
+    - file_path: src/dispatch/plugins/dispatch_slack/incident/interactive.py
+      line: 28
+      module: slack_sdk.errors
+    - file_path: src/dispatch/plugins/dispatch_slack/incident/interactive.py
+      line: 29
+      module: slack_sdk.web.client
+    - file_path: src/dispatch/plugins/dispatch_slack/workflow.py
+      line: 2
+      module: slack_bolt
+    - file_path: src/dispatch/plugins/dispatch_slack/workflow.py
+      line: 3
+      module: slack_sdk.web
+    - file_path: src/dispatch/plugins/dispatch_slack/endpoints.py
+      line: 7
+      module: slack_sdk.signature
+    - file_path: src/dispatch/plugins/dispatch_slack/middleware.py
+      line: 4
+      module: slack_bolt
+    - file_path: src/dispatch/plugins/dispatch_slack/middleware.py
+      line: 5
+      module: slack_sdk.web
+    - file_path: src/dispatch/plugins/dispatch_slack/messaging.py
+      line: 20
+      module: slack_sdk.web.client
+    - file_path: src/dispatch/plugins/dispatch_slack/messaging.py
+      line: 21
+      module: slack_sdk.errors
+    - file_path: src/dispatch/plugins/dispatch_test/conversation.py
+      line: 4
+      module: slack_sdk
+    - file_path: src/dispatch/cli.py
+      line: 1144
+      module: slack_bolt.adapter.socket_mode
+    - file_path: src/dispatch/incident/messaging.py
+      line: 10
+      module: slack_sdk.errors
+    call_sites:
+    - file_path: src/dispatch/plugins/dispatch_slack/service.py
+      line: 181
+    - file_path: src/dispatch/plugins/dispatch_slack/service.py
+      line: 183
+    - file_path: src/dispatch/plugins/dispatch_slack/plugin.py
+      line: 150
+    - file_path: src/dispatch/plugins/dispatch_slack/plugin.py
+      line: 537
+    - file_path: src/dispatch/plugins/dispatch_slack/plugin.py
+      line: 560
+    - file_path: src/dispatch/plugins/dispatch_slack/messaging.py
+      line: 165
+    - file_path: src/dispatch/plugins/dispatch_slack/middleware.py
+      line: 286
+    - file_path: src/dispatch/plugins/dispatch_slack/bolt.py
+      line: 60
+    - file_path: src/dispatch/plugins/dispatch_slack/bolt.py
+      line: 84
+    - file_path: src/dispatch/plugins/dispatch_slack/modals/common.py
+      line: 70
+    - file_path: src/dispatch/plugins/dispatch_slack/workflow.py
+      line: 164
+    - file_path: src/dispatch/plugins/dispatch_slack/feedback/interactive.py
+      line: 168
+    - file_path: src/dispatch/plugins/dispatch_slack/case/interactive.py
+      line: 190
+    - file_path: src/dispatch/plugins/dispatch_slack/case/interactive.py
+      line: 251
+    - file_path: src/dispatch/plugins/dispatch_slack/case/interactive.py
+      line: 447
+    - file_path: src/dispatch/plugins/dispatch_slack/case/interactive.py
+      line: 482
+    - file_path: src/dispatch/plugins/dispatch_slack/case/interactive.py
+      line: 491
+    - file_path: src/dispatch/plugins/dispatch_slack/case/interactive.py
+      line: 1375
+    - file_path: src/dispatch/plugins/dispatch_slack/case/interactive.py
+      line: 2016
+    - file_path: src/dispatch/plugins/dispatch_slack/case/interactive.py
+      line: 434
+    - file_path: src/dispatch/plugins/dispatch_slack/incident/interactive.py
+      line: 493
+    - file_path: src/dispatch/plugins/dispatch_slack/incident/interactive.py
+      line: 626
+    - file_path: src/dispatch/plugins/dispatch_slack/incident/interactive.py
+      line: 657
+    - file_path: src/dispatch/plugins/dispatch_slack/incident/interactive.py
+      line: 701
+    - file_path: src/dispatch/plugins/dispatch_slack/incident/interactive.py
+      line: 1055
+    - file_path: src/dispatch/plugins/dispatch_slack/incident/interactive.py
+      line: 2880
+  uncertain: false
+  rationale: The Slack conversation and contact plugins use slack_sdk WebClient to create channels, post and update messages, open modals, look up users by email and upload files, sending incident/case text, user emails and names (service.py, plugin.py, case/ and incident/ interactive.py). slack_bolt handles inbound events; cited call sites are a representative subset of 40.
+  review_state: proposed
+  proposed_by: claude-sonnet-5.5
+  proposed_at: '2026-12-12'
+- vendor: jira
+  subject_key: third_party:jira
+  component_subtype: saas_service
+  sends_data: true
+  route: both
+  subprocessor: 'yes'
+  data_categories:
+  - pd:EmailAddress
+  - pd:Name
+  - pd:Username
+  - pd:Password
+  - pd:Communication
+  provenance:
+    manifest:
+    - file_path: pyproject.toml
+      line: 54
+      package: jira
+    imports:
+    - file_path: src/dispatch/plugins/dispatch_jira/plugin.py
+      line: 18
+      module: jira
+    - file_path: src/dispatch/plugins/dispatch_jira/plugin.py
+      line: 12
+      module: requests
+    call_sites:
+    - file_path: src/dispatch/plugins/dispatch_jira/plugin.py
+      line: 88
+    - file_path: src/dispatch/plugins/dispatch_jira/plugin.py
+      line: 98
+    - file_path: src/dispatch/plugins/dispatch_jira/plugin.py
+      line: 249
+    - file_path: src/dispatch/plugins/dispatch_jira/plugin.py
+      line: 533
+    - file_path: src/dispatch/plugins/dispatch_jira/plugin.py
+      line: 260
+    - file_path: src/dispatch/plugins/dispatch_jira/plugin.py
+      line: 437
+    - file_path: src/dispatch/plugins/dispatch_jira/plugin.py
+      line: 550
+    - file_path: src/dispatch/plugins/dispatch_jira/plugin.py
+      line: 266
+    - file_path: src/dispatch/plugins/dispatch_jira/plugin.py
+      line: 107
+  uncertain: false
+  rationale: The Jira ticket plugin builds a JIRA client with basic auth and creates, updates and transitions issues carrying incident or case titles, descriptions, assignee and reporter. It also calls the Jira REST groupuserpicker endpoint with requests (plugin.py) using user emails.
+  review_state: proposed
+  proposed_by: claude-sonnet-5.5
+  proposed_at: '2026-12-12'
+- vendor: confluence
+  subject_key: third_party:confluence
+  component_subtype: saas_service
+  sends_data: true
+  route: both
+  subprocessor: 'yes'
+  data_categories:
+  - pd:Name
+  - document
+  - pd:Username
+  - pd:Password
+  - pd:Communication
+  provenance:
+    manifest:
+    - file_path: pyproject.toml
+      line: 36
+      package: atlassian-python-api
+    imports:
+    - file_path: src/dispatch/plugins/dispatch_atlassian_confluence/plugin.py
+      line: 7
+      module: atlassian
+    - file_path: src/dispatch/plugins/dispatch_atlassian_confluence/docs/plugin.py
+      line: 4
+      module: atlassian
+    - file_path: src/dispatch/plugins/dispatch_atlassian_confluence/plugin.py
+      line: 8
+      module: requests
+    call_sites:
+    - file_path: src/dispatch/plugins/dispatch_atlassian_confluence/plugin.py
+      line: 70
+    - file_path: src/dispatch/plugins/dispatch_atlassian_confluence/plugin.py
+      line: 102
+    - file_path: src/dispatch/plugins/dispatch_atlassian_confluence/plugin.py
+      line: 99
+    - file_path: src/dispatch/plugins/dispatch_atlassian_confluence/plugin.py
+      line: 135
+    - file_path: src/dispatch/plugins/dispatch_atlassian_confluence/docs/plugin.py
+      line: 9
+    - file_path: src/dispatch/plugins/dispatch_atlassian_confluence/docs/plugin.py
+      line: 17
+  uncertain: false
+  rationale: The Confluence plugins create pages from a template, move pages and update page content for incident documents via atlassian-python-api and a raw PUT to the wiki REST API (plugin.py, docs/plugin.py). Credentials are basic auth from plugin configuration.
+  review_state: proposed
+  proposed_by: claude-sonnet-5.5
+  proposed_at: '2026-12-12'
+- vendor: google_workspace
+  subject_key: third_party:google_workspace
+  aliases:
+  - third_party:google
+  component_subtype: saas_service
+  sends_data: true
+  route: sdk
+  subprocessor: 'yes'
+  data_categories:
+  - pd:EmailAddress
+  - pd:Name
+  - pd:Communication
+  - document
+  - file_content
+  - pd:UID
+  provenance:
+    manifest:
+    - file_path: pyproject.toml
+      line: 49
+      package: google-api-python-client
+    - file_path: pyproject.toml
+      line: 50
+      package: google-auth-oauthlib
+    - file_path: pyproject.toml
+      line: 61
+      package: oauth2client
+    imports:
+    - file_path: src/dispatch/plugins/dispatch_google/common.py
+      line: 5
+      module: google.oauth2
+    - file_path: src/dispatch/plugins/dispatch_google/common.py
+      line: 6
+      module: googleapiclient.discovery
+    - file_path: src/dispatch/plugins/dispatch_google/docs/plugin.py
+      line: 14
+      module: googleapiclient.discovery
+    - file_path: src/dispatch/plugins/dispatch_google/docs/plugin.py
+      line: 15
+      module: googleapiclient.errors
+    - file_path: src/dispatch/plugins/dispatch_google/calendar/plugin.py
+      line: 15
+      module: googleapiclient.errors
+    - file_path: src/dispatch/plugins/dispatch_google/groups/plugin.py
+      line: 12
+      module: googleapiclient.errors
+    - file_path: src/dispatch/plugins/dispatch_google/drive/drive.py
+      line: 16
+      module: googleapiclient.errors
+    - file_path: src/dispatch/plugins/dispatch_google/drive/drive.py
+      line: 17
+      module: googleapiclient.http
+    - file_path: src/dispatch/plugins/dispatch_test/document.py
+      line: 2
+      module: googleapiclient.discovery
+    call_sites:
+    - file_path: src/dispatch/plugins/dispatch_google/common.py
+      line: 39
+    - file_path: src/dispatch/plugins/dispatch_google/gmail/plugin.py
+      line: 35
+    - file_path: src/dispatch/plugins/dispatch_google/calendar/plugin.py
+      line: 37
+    - file_path: src/dispatch/plugins/dispatch_google/groups/plugin.py
+      line: 32
+    - file_path: src/dispatch/plugins/dispatch_google/drive/drive.py
+      line: 94
+    - file_path: src/dispatch/plugins/dispatch_google/docs/plugin.py
+      line: 101
+    - file_path: src/dispatch/plugins/dispatch_google/docs/plugin.py
+      line: 204
+    - file_path: src/dispatch/plugins/dispatch_google/docs/plugin.py
+      line: 130
+    - file_path: src/dispatch/plugins/dispatch_google/docs/plugin.py
+      line: 152
+    - file_path: src/dispatch/plugins/dispatch_google/docs/plugin.py
+      line: 187
+    - file_path: src/dispatch/plugins/dispatch_google/docs/plugin.py
+      line: 297
+  uncertain: false
+  rationale: The Google plugins build a service-account client (common.py) and call Drive, Docs, Calendar, Gmail and Admin Directory APIs through googleapiclient to create documents and folders, share files, create meetings, manage groups and send incident emails (gmail/plugin.py). oauth2client and google-auth-oauthlib are declared but no import of them was found in scope.
+  review_state: proposed
+  proposed_by: claude-sonnet-5.5
+  proposed_at: '2026-12-12'
+- vendor: pagerduty
+  subject_key: third_party:pagerduty
+  component_subtype: saas_service
+  sends_data: true
+  route: sdk
+  subprocessor: 'yes'
+  data_categories:
+  - pd:EmailAddress
+  - pd:Name
+  - pd:UID
+  - pd:Communication
+  provenance:
+    manifest:
+    - file_path: pyproject.toml
+      line: 64
+      package: pdpyras
+    imports:
+    - file_path: src/dispatch/plugins/dispatch_pagerduty/plugin.py
+      line: 8
+      module: pdpyras
+    - file_path: src/dispatch/plugins/dispatch_pagerduty/service.py
+      line: 5
+      module: pdpyras
+    call_sites:
+    - file_path: src/dispatch/plugins/dispatch_pagerduty/service.py
+      line: 18
+    - file_path: src/dispatch/plugins/dispatch_pagerduty/service.py
+      line: 36
+    - file_path: src/dispatch/plugins/dispatch_pagerduty/service.py
+      line: 54
+    - file_path: src/dispatch/plugins/dispatch_pagerduty/service.py
+      line: 72
+    - file_path: src/dispatch/plugins/dispatch_pagerduty/service.py
+      line: 96
+    - file_path: src/dispatch/plugins/dispatch_pagerduty/service.py
+      line: 145
+  uncertain: false
+  rationale: The PagerDuty on-call plugin uses pdpyras APISession to read users, services, escalation policies and schedules and to create incidents with title, description and requester email (service.py). The base URL defaults to api.pagerduty.com (plugin.py).
+  review_state: proposed
+  proposed_by: claude-sonnet-5.5
+  proposed_at: '2026-12-12'
+- vendor: opsgenie
+  subject_key: third_party:opsgenie
+  component_subtype: saas_service
+  sends_data: true
+  route: raw_http
+  subprocessor: 'yes'
+  data_categories:
+  - pd:Name
+  - pd:Communication
+  - pd:UID
+  provenance:
+    manifest: []
+    imports: []
+    call_sites:
+    - file_path: src/dispatch/plugins/dispatch_opsgenie/service.py
+      line: 13
+    - file_path: src/dispatch/plugins/dispatch_opsgenie/service.py
+      line: 43
+  uncertain: false
+  rationale: 'The Opsgenie plugin calls api.opsgenie.com with requests: GET on-call schedules and POST alerts carrying the incident name, title and description (service.py). No vendor SDK is used.'
+  review_state: proposed
+  proposed_by: claude-sonnet-5.5
+  proposed_at: '2026-12-12'
+- vendor: zoom
+  subject_key: third_party:zoom
+  component_subtype: saas_service
+  sends_data: true
+  route: raw_http
+  subprocessor: 'yes'
+  data_categories:
+  - pd:Communication
+  - pd:UID
+  - pd:Name
+  provenance:
+    manifest: []
+    imports: []
+    call_sites:
+    - file_path: src/dispatch/plugins/dispatch_zoom/client.py
+      line: 28
+    - file_path: src/dispatch/plugins/dispatch_zoom/client.py
+      line: 36
+    - file_path: src/dispatch/plugins/dispatch_zoom/client.py
+      line: 44
+    - file_path: src/dispatch/plugins/dispatch_zoom/plugin.py
+      line: 51
+    - file_path: src/dispatch/plugins/dispatch_zoom/plugin.py
+      line: 31
+  uncertain: false
+  rationale: The Zoom plugin uses a hand-built client with requests against https://api.zoom.us/v2 and a JWT signed with the configured key to create and delete meetings (client.py, plugin.py). Meeting topic and host user id are sent.
+  review_state: proposed
+  proposed_by: claude-sonnet-5.5
+  proposed_at: '2026-12-12'
+- vendor: microsoft_teams
+  subject_key: third_party:microsoft_teams
+  aliases:
+  - third_party:microsoft
+  component_subtype: saas_service
+  sends_data: true
+  route: both
+  subprocessor: 'yes'
+  data_categories:
+  - pd:Name
+  - pd:UID
+  - pd:Communication
+  provenance:
+    manifest:
+    - file_path: pyproject.toml
+      line: 59
+      package: msal
+    imports:
+    - file_path: src/dispatch/plugins/dispatch_microsoft_teams/conference/client.py
+      line: 1
+      module: msal
+    call_sites:
+    - file_path: src/dispatch/plugins/dispatch_microsoft_teams/conference/client.py
+      line: 54
+    - file_path: src/dispatch/plugins/dispatch_microsoft_teams/conference/client.py
+      line: 66
+  uncertain: false
+  rationale: The Teams conference plugin authenticates with msal against login.microsoftonline.com and POSTs to Microsoft Graph onlineMeetings with the incident name as the meeting subject (client.py).
+  review_state: proposed
+  proposed_by: claude-sonnet-5.5
+  proposed_at: '2026-12-12'
+- vendor: duo
+  subject_key: third_party:duo
+  component_subtype: auth_provider
+  sends_data: true
+  route: sdk
+  subprocessor: unknown
+  data_categories:
+  - pd:Username
+  - pd:Authenticating
+  provenance:
+    manifest:
+    - file_path: pyproject.toml
+      line: 45
+      package: duo-client
+    imports:
+    - file_path: src/dispatch/plugins/dispatch_duo/service.py
+      line: 1
+      module: duo_client
+    - file_path: src/dispatch/plugins/dispatch_duo/service.py
+      line: 2
+      module: duo_client.auth
+    call_sites:
+    - file_path: src/dispatch/plugins/dispatch_duo/plugin.py
+      line: 80
+    - file_path: src/dispatch/plugins/dispatch_duo/plugin.py
+      line: 85
+    - file_path: src/dispatch/plugins/dispatch_duo/plugin.py
+      line: 104
+  uncertain: false
+  rationale: The Duo MFA plugin creates a duo_client Auth client and calls preauth and auth with the username to push an MFA challenge (plugin.py, service.py).
+  review_state: proposed
+  proposed_by: claude-sonnet-5.5
+  proposed_at: '2026-12-12'
+- vendor: openai
+  subject_key: third_party:openai
+  component_subtype: ai_provider
+  sends_data: true
+  route: sdk
+  subprocessor: 'yes'
+  data_categories:
+  - prompt_content
+  - pd:Communication
+  provenance:
+    manifest:
+    - file_path: pyproject.toml
+      line: 62
+      package: openai==1.77.0
+    imports:
+    - file_path: src/dispatch/plugins/dispatch_openai/plugin.py
+      line: 11
+      module: openai
+    call_sites:
+    - file_path: src/dispatch/plugins/dispatch_openai/plugin.py
+      line: 43
+    - file_path: src/dispatch/plugins/dispatch_openai/plugin.py
+      line: 68
+  uncertain: false
+  rationale: The OpenAI plugin sends prompts built by dispatch/ai/service.py (incident, case, signal and conversation text) to chat.completions create and parse (dispatch_openai/plugin.py). tiktoken is only used locally for token counting and is not labeled.
+  review_state: proposed
+  proposed_by: claude-sonnet-5.5
+  proposed_at: '2026-12-12'
+- vendor: github
+  subject_key: third_party:github
+  component_subtype: saas_service
+  sends_data: true
+  route: raw_http
+  subprocessor: 'no'
+  data_categories:
+  - non_personal
+  provenance:
+    manifest: []
+    imports: []
+    call_sites:
+    - file_path: src/dispatch/plugins/dispatch_github/plugin.py
+      line: 94
+  uncertain: false
+  rationale: The GitHub monitor plugin GETs api.github.com/repos/<org>/<repo>/(pulls|issues)/<id> for links seen in chat to read title and state (plugin.py). Only the public link path and a user agent are sent, unauthenticated.
+  review_state: proposed
+  proposed_by: claude-sonnet-5.5
+  proposed_at: '2026-12-12'
+- vendor: aws
+  subject_key: third_party:aws
+  component_subtype: cloud_provider
+  sends_data: true
+  route: both
+  subprocessor: unknown
+  data_categories:
+  - configuration
+  - non_personal
+  provenance:
+    manifest:
+    - file_path: pyproject.toml
+      line: 40
+      package: boto3
+    imports:
+    - file_path: src/dispatch/plugins/dispatch_aws/plugin.py
+      line: 15
+      module: boto3
+    - file_path: src/dispatch/config.py
+      line: 59
+      module: boto3
+    call_sites:
+    - file_path: src/dispatch/plugins/dispatch_aws/plugin.py
+      line: 58
+    - file_path: src/dispatch/plugins/dispatch_aws/plugin.py
+      line: 59
+    - file_path: src/dispatch/plugins/dispatch_aws/plugin.py
+      line: 65
+    - file_path: src/dispatch/plugins/dispatch_aws/plugin.py
+      line: 155
+    - file_path: src/dispatch/config.py
+      line: 70
+    - file_path: src/dispatch/plugins/dispatch_core/plugin.py
+      line: 188
+  uncertain: true
+  rationale: The SQS signal consumer polls and deletes messages on a configured queue (dispatch_aws/plugin.py), the optional kms-secret provider sends ciphertext to KMS Decrypt (config.py), and the ALB auth plugin fetches public keys from public-keys.auth.elb.<region>.amazonaws.com by key id (dispatch_core/plugin.py). Outbound payloads are queue names, receipt handles, ciphertext and key ids, not user data.
+  review_state: proposed
+  proposed_by: claude-sonnet-5.5
+  proposed_at: '2026-12-12'
+- vendor: sentry
+  subject_key: third_party:sentry
+  component_subtype: monitoring
+  sends_data: true
+  route: sdk
+  subprocessor: 'yes'
+  data_categories:
+  - error_report
+  - telemetry
+  - pd:IPAddress
+  provenance:
+    manifest:
+    - file_path: pyproject.toml
+      line: 80
+      package: sentry-sdk
+    - file_path: pyproject.toml
+      line: 79
+      package: sentry-asgi
+    imports:
+    - file_path: src/dispatch/extensions.py
+      line: 3
+      module: sentry_sdk
+    - file_path: src/dispatch/main.py
+      line: 11
+      module: sentry_asgi
+    call_sites:
+    - file_path: src/dispatch/extensions.py
+      line: 27
+    - file_path: src/dispatch/main.py
+      line: 248
+  uncertain: false
+  rationale: When SENTRY_DSN is set, extensions.py initialises sentry_sdk (logging ERROR events, SQLAlchemy and aiohttp integrations) and main.py adds the sentry_asgi middleware, so unhandled exceptions and error logs go to Sentry.
+  review_state: proposed
+  proposed_by: claude-sonnet-5.5
+  proposed_at: '2026-12-12'

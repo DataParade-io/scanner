@@ -1,0 +1,26 @@
+repository: huginn/huginn
+commit: c769b539642887c6d7b4ac13e474a402d0a925f5
+license: MIT
+scope:
+  include:
+  - app/models/
+  - app/controllers/
+  - app/jobs/
+  - app/importers/
+  - lib/
+  - config/
+  exclude:
+  - path: spec/
+    reason: unit and integration tests, not labeled (held-out third-party set)
+coverage:
+  layers:
+  - components
+  languages:
+  - ruby
+  domains:
+  - automation
+  - messaging
+  - social
+selection_rationale: Held-out Rails automation app whose agents call many outside services (Twitter, Slack, Twilio, AWS S3, OpenAI, Dropbox, Pushover
+  and others). The Gemfile at the repository root is evidence only.
+annotation_version: 1

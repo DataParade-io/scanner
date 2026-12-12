@@ -8,6 +8,10 @@ describe("sparseConeDirectories", () => {
     expect(sparseConeDirectories(["a/b/file.py", "c/"])).toEqual(["a/b", "c"]);
   });
 
+  it("leaves out a root-level file, which every cone checkout already holds", () => {
+    expect(sparseConeDirectories(["go.mod", "pp/"])).toEqual(["pp"]);
+  });
+
   it("drops directories nested under another include (git cone mode keeps only the outermost)", () => {
     expect(
       sparseConeDirectories([

@@ -1,0 +1,805 @@
+version: third-party-labels/1
+scope_note: 'In scope: app/models, app/controllers, app/jobs, app/importers, lib and config; the root Gemfile is evidence only. Concern modules (TwitterConcern, DropboxConcern, OpenaiConcern and others)
+  live outside the checked-out scope, so call sites cite the agents and lib clients that use them. Left out on purpose: generic user-configured endpoints (WebsiteAgent, PostAgent, WebhookAgent, RssAgent,
+  HttpStatusAgent, PdfInfoAgent, DataOutputAgent push_hubs, FtpsiteAgent, MqttAgent, JabberAgent, EmailAgent SMTP, ImapFolderAgent non-Google hosts), inbound-only webhooks, the Google Maps key shown only
+  in views, public project download stats in lib/container_downloads.rb, and PhantomJsCloudAgent (only builds a phantomjscloud.com URL, never fetches it), and self-hosted databases. No cap was needed.'
+vendors:
+- vendor: twitter
+  subject_key: third_party:twitter
+  component_subtype: saas_service
+  sends_data: true
+  route: sdk
+  subprocessor: unknown
+  data_categories:
+  - profile
+  - pd:SocialMediaCommunication
+  - search_query
+  - pd:Username
+  - dpx:AccessToken
+  provenance:
+    manifest:
+    - file_path: Gemfile
+      line: 84
+      package: twitter
+    - file_path: Gemfile
+      line: 83
+      package: omniauth-twitter
+    imports:
+    - file_path: lib/agent_runner.rb
+      line: 5
+      module: twitter
+    - file_path: app/models/agents/twitter_action_agent.rb
+      line: 3
+      module: TwitterConcern
+    - file_path: app/models/agents/twitter_favorites.rb
+      line: 3
+      module: TwitterConcern
+    - file_path: app/models/agents/twitter_publish_agent.rb
+      line: 3
+      module: TwitterConcern
+    - file_path: app/models/agents/twitter_search_agent.rb
+      line: 3
+      module: TwitterConcern
+    - file_path: app/models/agents/twitter_user_agent.rb
+      line: 3
+      module: TwitterConcern
+    call_sites:
+    - file_path: app/models/agents/twitter_publish_agent.rb
+      line: 100
+    - file_path: app/models/agents/twitter_action_agent.rb
+      line: 63
+    - file_path: app/models/agents/twitter_action_agent.rb
+      line: 64
+    - file_path: app/models/agents/twitter_search_agent.rb
+      line: 87
+    - file_path: app/models/agents/twitter_user_agent.rb
+      line: 87
+    - file_path: app/models/agents/twitter_user_agent.rb
+      line: 85
+    - file_path: app/models/agents/twitter_favorites.rb
+      line: 72
+  uncertain: false
+  rationale: TwitterPublishAgent posts tweet text via the twitter gem; the action, search, user timeline and favorites agents call the API with the user OAuth token and search terms or usernames. Client
+    setup is in TwitterConcern, which is outside the checked-out scope; OAuth key and secret come from config/initializers/devise.rb. TwitterStreamAgent is disabled.
+  review_state: proposed
+  proposed_by: claude-sonnet-5.5
+  proposed_at: '2026-12-12'
+- vendor: slack
+  subject_key: third_party:slack
+  component_subtype: messaging
+  sends_data: true
+  route: sdk
+  subprocessor: 'yes'
+  data_categories:
+  - pd:Communication
+  provenance:
+    manifest:
+    - file_path: Gemfile
+      line: 73
+      package: slack-notifier
+    imports:
+    - file_path: app/models/agents/slack_agent.rb
+      line: 68
+      module: slack-notifier
+    call_sites:
+    - file_path: app/models/agents/slack_agent.rb
+      line: 90
+  uncertain: false
+  rationale: SlackAgent sends event message text, channel, username and icon to a Slack incoming webhook URL through Slack::Notifier (slack_agent.rb).
+  review_state: proposed
+  proposed_by: claude-sonnet-5.5
+  proposed_at: '2026-12-12'
+- vendor: twilio
+  subject_key: third_party:twilio
+  component_subtype: messaging
+  sends_data: true
+  route: sdk
+  subprocessor: 'yes'
+  data_categories:
+  - pd:TelephoneNumber
+  - pd:Communication
+  - dpx:AccessToken
+  provenance:
+    manifest:
+    - file_path: Gemfile
+      line: 80
+      package: twilio-ruby
+    imports:
+    - file_path: app/models/agents/twilio_agent.rb
+      line: 9
+      module: twilio-ruby
+    - file_path: app/models/agents/twilio_agent.rb
+      line: 104
+      module: twilio-ruby
+    - file_path: app/models/agents/twilio_receive_text_agent.rb
+      line: 6
+      module: twilio-ruby
+    call_sites:
+    - file_path: app/models/agents/twilio_agent.rb
+      line: 78
+    - file_path: app/models/agents/twilio_agent.rb
+      line: 84
+  uncertain: false
+  rationale: TwilioAgent sends SMS text and starts voice calls to the receiver number with account SID and auth token (twilio_agent.rb). TwilioReceiveTextAgent only receives inbound texts and validates
+    signatures, so it adds no outbound call.
+  review_state: proposed
+  proposed_by: claude-sonnet-5.5
+  proposed_at: '2026-12-12'
+- vendor: telegram
+  subject_key: third_party:telegram
+  component_subtype: messaging
+  sends_data: true
+  route: raw_http
+  subprocessor: 'yes'
+  data_categories:
+  - pd:Communication
+  - media
+  - file_content
+  - dpx:AccessToken
+  provenance:
+    manifest:
+    - file_path: Gemfile
+      line: 113
+      package: httmultiparty
+    imports:
+    - file_path: app/models/agents/telegram_agent.rb
+      line: 1
+      module: httmultiparty
+    call_sites:
+    - file_path: app/models/agents/telegram_agent.rb
+      line: 147
+    - file_path: app/models/agents/telegram_agent.rb
+      line: 64
+    - file_path: app/models/agents/telegram_agent.rb
+      line: 60
+  uncertain: false
+  rationale: TelegramAgent posts message text, photos, audio, documents and video to https://api.telegram.org/bot<token>/ using HTTMultiParty (telegram_agent.rb); it also calls getMe and getUpdates.
+  review_state: proposed
+  proposed_by: claude-sonnet-5.5
+  proposed_at: '2026-12-12'
+- vendor: pushover
+  subject_key: third_party:pushover
+  component_subtype: messaging
+  sends_data: true
+  route: raw_http
+  subprocessor: 'yes'
+  data_categories:
+  - pd:Communication
+  - pd:UID
+  - dpx:AccessToken
+  provenance:
+    manifest: []
+    imports: []
+    call_sites:
+    - file_path: app/models/agents/pushover_agent.rb
+      line: 132
+  uncertain: false
+  rationale: PushoverAgent posts message, title, user key and app token to https://api.pushover.net/1/messages.json with HTTParty (pushover_agent.rb).
+  review_state: proposed
+  proposed_by: claude-sonnet-5.5
+  proposed_at: '2026-12-12'
+- vendor: pushbullet
+  subject_key: third_party:pushbullet
+  component_subtype: messaging
+  sends_data: true
+  route: raw_http
+  subprocessor: 'yes'
+  data_categories:
+  - pd:Communication
+  - pd:UID
+  - dpx:AccessToken
+  provenance:
+    manifest:
+    - file_path: Gemfile
+      line: 114
+      package: httparty
+    imports: []
+    call_sites:
+    - file_path: app/models/agents/pushbullet_agent.rb
+      line: 105
+  uncertain: false
+  rationale: PushbulletAgent sends pushes (note, link, address) to https://api.pushbullet.com/v2/ with HTTParty using the API key (pushbullet_agent.rb).
+  review_state: proposed
+  proposed_by: claude-sonnet-5.5
+  proposed_at: '2026-12-12'
+- vendor: hipchat
+  subject_key: third_party:hipchat
+  component_subtype: messaging
+  sends_data: true
+  route: sdk
+  subprocessor: 'yes'
+  data_categories:
+  - pd:Communication
+  - pd:Username
+  - dpx:AccessToken
+  provenance:
+    manifest:
+    - file_path: Gemfile
+      line: 48
+      package: hipchat
+    imports:
+    - file_path: app/models/agents/hipchat_agent.rb
+      line: 9
+      module: hipchat
+    call_sites:
+    - file_path: app/models/agents/hipchat_agent.rb
+      line: 76
+    - file_path: app/models/agents/hipchat_agent.rb
+      line: 52
+  uncertain: false
+  rationale: HipchatAgent sends room messages with the hipchat gem client and auth token (hipchat_agent.rb) and lists rooms for completion.
+  review_state: proposed
+  proposed_by: claude-sonnet-5.5
+  proposed_at: '2026-12-12'
+- vendor: dropbox
+  subject_key: third_party:dropbox
+  component_subtype: storage
+  sends_data: true
+  route: raw_http
+  subprocessor: 'yes'
+  data_categories:
+  - file_content
+  - configuration
+  - dpx:AccessToken
+  provenance:
+    manifest:
+    - file_path: Gemfile
+      line: 33
+      package: omniauth-dropbox2
+    - file_path: Gemfile
+      line: 102
+      package: faraday
+    imports:
+    - file_path: lib/dropbox_api_client.rb
+      line: 1
+      module: faraday
+    - file_path: app/models/agents/dropbox_file_url_agent.rb
+      line: 3
+      module: DropboxConcern
+    - file_path: app/models/agents/dropbox_watch_agent.rb
+      line: 3
+      module: DropboxConcern
+    call_sites:
+    - file_path: lib/dropbox_api_client.rb
+      line: 11
+    - file_path: lib/dropbox_api_client.rb
+      line: 32
+    - file_path: lib/dropbox_api_client.rb
+      line: 48
+    - file_path: app/models/agents/dropbox_watch_agent.rb
+      line: 60
+    - file_path: app/models/agents/dropbox_file_url_agent.rb
+      line: 103
+  uncertain: false
+  rationale: DropboxApiClient (lib/dropbox_api_client.rb) posts folder paths with a bearer token to https://api.dropboxapi.com/2 to list folders and create temporary or shared links. Used by DropboxWatchAgent
+    and DropboxFileUrlAgent; OAuth key and secret are configured in config/initializers/devise.rb.
+  review_state: proposed
+  proposed_by: claude-sonnet-5.5
+  proposed_at: '2026-12-12'
+- vendor: aws
+  subject_key: third_party:aws
+  component_subtype: storage
+  sends_data: true
+  route: sdk
+  subprocessor: 'yes'
+  data_categories:
+  - file_content
+  - configuration
+  - dpx:AccessToken
+  provenance:
+    manifest:
+    - file_path: Gemfile
+      line: 70
+      package: aws-sdk-s3
+    imports:
+    - file_path: app/models/agents/s3_agent.rb
+      line: 11
+      module: aws-sdk-s3
+    - file_path: app/models/agents/s3_agent.rb
+      line: 200
+      module: aws-sdk-s3
+    call_sites:
+    - file_path: app/models/agents/s3_agent.rb
+      line: 142
+    - file_path: app/models/agents/s3_agent.rb
+      line: 205
+    - file_path: app/models/agents/s3_agent.rb
+      line: 151
+  uncertain: false
+  rationale: S3Agent reads, lists and writes objects in a user-configured S3 bucket with the access key id and secret through Aws::S3::Client (s3_agent.rb).
+  review_state: proposed
+  proposed_by: claude-sonnet-5.5
+  proposed_at: '2026-12-12'
+- vendor: openai
+  subject_key: third_party:openai
+  component_subtype: ai_provider
+  sends_data: true
+  route: raw_http
+  subprocessor: 'yes'
+  data_categories:
+  - prompt_content
+  - media
+  - file_content
+  - pd:Communication
+  - dpx:AccessToken
+  provenance:
+    manifest: []
+    imports:
+    - file_path: app/models/agents/openai_image_generation_agent.rb
+      line: 3
+      module: OpenaiConcern
+    - file_path: app/models/agents/openai_llm_agent.rb
+      line: 3
+      module: OpenaiConcern
+    - file_path: app/models/agents/openai_speech_agent.rb
+      line: 3
+      module: OpenaiConcern
+    - file_path: app/models/agents/openai_video_generation_agent.rb
+      line: 3
+      module: OpenaiConcern
+    call_sites:
+    - file_path: app/models/agents/openai_llm_agent.rb
+      line: 109
+    - file_path: app/models/agents/openai_image_generation_agent.rb
+      line: 122
+    - file_path: app/models/agents/openai_speech_agent.rb
+      line: 161
+    - file_path: app/models/agents/openai_speech_agent.rb
+      line: 190
+    - file_path: app/models/agents/openai_speech_agent.rb
+      line: 215
+    - file_path: app/models/agents/openai_video_generation_agent.rb
+      line: 166
+  uncertain: true
+  rationale: Four agents send prompts, audio and image or video requests to an OpenAI-compatible API through OpenaiConcern (not in the checked-out scope). Base URL defaults to https://api.openai.com/v1
+    but is user-configurable (Ollama and others), so the receiving vendor depends on configuration.
+  review_state: proposed
+  proposed_by: claude-sonnet-5.5
+  proposed_at: '2026-12-12'
+- vendor: wit_ai
+  subject_key: third_party:wit_ai
+  component_subtype: ai_provider
+  sends_data: true
+  route: raw_http
+  subprocessor: 'yes'
+  data_categories:
+  - search_query
+  - dpx:AccessToken
+  provenance:
+    manifest:
+    - file_path: Gemfile
+      line: 114
+      package: httparty
+    imports: []
+    call_sites:
+    - file_path: app/models/agents/witai_agent.rb
+      line: 58
+  uncertain: false
+  rationale: WitaiAgent sends event query text with a bearer token to https://api.wit.ai/message using HTTParty (witai_agent.rb).
+  review_state: proposed
+  proposed_by: claude-sonnet-5.5
+  proposed_at: '2026-12-12'
+- vendor: google_calendar
+  subject_key: third_party:google_calendar
+  component_subtype: saas_service
+  sends_data: true
+  route: sdk
+  subprocessor: 'yes'
+  data_categories:
+  - pd:Communication
+  - pd:EmailAddress
+  - dpx:AccessToken
+  - pd:Location
+  provenance:
+    manifest:
+    - file_path: Gemfile
+      line: 44
+      package: google-apis-calendar_v3
+    imports:
+    - file_path: app/models/agents/google_calendar_publish_agent.rb
+      line: 2
+      module: google/apis/calendar_v3
+    - file_path: lib/google_calendar.rb
+      line: 2
+      module: google/apis/calendar_v3
+    - file_path: lib/google_calendar.rb
+      line: 1
+      module: googleauth
+    call_sites:
+    - file_path: lib/google_calendar.rb
+      line: 27
+    - file_path: lib/google_calendar.rb
+      line: 45
+    - file_path: lib/google_calendar.rb
+      line: 14
+  uncertain: false
+  rationale: GoogleCalendarPublishAgent (via lib/google_calendar.rb) authenticates with a service account and inserts calendar events (summary, attendees, times) with send_notifications true. googleauth
+    is a transitive dependency of the Google API gem, not a Gemfile entry.
+  review_state: proposed
+  proposed_by: claude-sonnet-5.5
+  proposed_at: '2026-12-12'
+- vendor: google_translate
+  subject_key: third_party:google_translate
+  component_subtype: ai_provider
+  sends_data: true
+  route: sdk
+  subprocessor: 'yes'
+  data_categories:
+  - prompt_content
+  - document
+  provenance:
+    manifest:
+    - file_path: Gemfile
+      line: 45
+      package: google-cloud-translate-v2
+    imports:
+    - file_path: app/models/agents/google_translation_agent.rb
+      line: 7
+      module: google/cloud/translate/v2
+    call_sites:
+    - file_path: app/models/agents/google_translation_agent.rb
+      line: 90
+    - file_path: app/models/agents/google_translation_agent.rb
+      line: 113
+  uncertain: false
+  rationale: GoogleTranslationAgent collects string values from event content and sends them to Google Cloud Translate with an API key (google_translation_agent.rb).
+  review_state: proposed
+  proposed_by: claude-sonnet-5.5
+  proposed_at: '2026-12-12'
+- vendor: gmail
+  subject_key: third_party:gmail
+  component_subtype: email_provider
+  sends_data: true
+  route: raw_http
+  subprocessor: unknown
+  data_categories:
+  - pd:EmailAddress
+  - pd:Communication
+  - dpx:AccessToken
+  provenance:
+    manifest:
+    - file_path: Gemfile
+      line: 51
+      package: gmail_xoauth
+    - file_path: Gemfile
+      line: 52
+      package: omniauth-google-oauth2
+    imports:
+    - file_path: app/models/agents/imap_folder_agent.rb
+      line: 8
+      module: GoogleOauth2Concern
+    call_sites:
+    - file_path: app/models/agents/imap_folder_agent.rb
+      line: 360
+    - file_path: app/models/service.rb
+      line: 60
+  uncertain: true
+  rationale: ImapFolderAgent connects to imap.gmail.com and authenticates with an OAuth2 access token when a Google service is linked (imap_folder_agent.rb); Service#refresh_token! posts the refresh token
+    and client secret to Google. Otherwise the IMAP host is user-configured, so only the OAuth path is labeled; Google OAuth is configured in config/initializers/devise.rb.
+  review_state: proposed
+  proposed_by: claude-sonnet-5.5
+  proposed_at: '2026-12-12'
+- vendor: evernote
+  subject_key: third_party:evernote
+  component_subtype: saas_service
+  sends_data: true
+  route: sdk
+  subprocessor: 'yes'
+  data_categories:
+  - document
+  - search_query
+  - dpx:AccessToken
+  provenance:
+    manifest:
+    - file_path: Gemfile
+      line: 36
+      package: evernote_oauth
+    - file_path: Gemfile
+      line: 37
+      package: omniauth-evernote
+    imports:
+    - file_path: app/models/agents/evernote_agent.rb
+      line: 3
+      module: EvernoteConcern
+    - file_path: app/models/agents/evernote_agent.rb
+      line: 220
+      module: Evernote
+    call_sites:
+    - file_path: app/models/agents/evernote_agent.rb
+      line: 134
+    - file_path: app/models/agents/evernote_agent.rb
+      line: 337
+  uncertain: false
+  rationale: EvernoteAgent creates or updates notes and notebooks and searches notes through the Evernote EDAM note store (evernote_agent.rb); the client comes from EvernoteConcern outside the checked-out
+    scope.
+  review_state: proposed
+  proposed_by: claude-sonnet-5.5
+  proposed_at: '2026-12-12'
+- vendor: tumblr
+  subject_key: third_party:tumblr
+  component_subtype: saas_service
+  sends_data: true
+  route: raw_http
+  subprocessor: unknown
+  data_categories:
+  - pd:SocialMediaCommunication
+  - media
+  - pd:Username
+  - dpx:AccessToken
+  provenance:
+    manifest:
+    - file_path: Gemfile
+      line: 77
+      package: simple_oauth
+    - file_path: Gemfile
+      line: 76
+      package: omniauth-oauth
+    imports:
+    - file_path: lib/tumblr_api_client.rb
+      line: 3
+      module: faraday
+    - file_path: lib/tumblr_api_client.rb
+      line: 4
+      module: simple_oauth
+    - file_path: app/models/agents/tumblr_publish_agent.rb
+      line: 5
+      module: TumblrConcern
+    - file_path: app/models/agents/tumblr_likes_agent.rb
+      line: 5
+      module: TumblrConcern
+    call_sites:
+    - file_path: lib/tumblr_api_client.rb
+      line: 45
+    - file_path: lib/tumblr_api_client.rb
+      line: 41
+    - file_path: app/models/agents/tumblr_publish_agent.rb
+      line: 148
+    - file_path: app/models/agents/tumblr_publish_agent.rb
+      line: 179
+    - file_path: app/models/agents/tumblr_likes_agent.rb
+      line: 52
+  uncertain: false
+  rationale: TumblrApiClient (lib/tumblr_api_client.rb) sends OAuth1-signed post, photo and reblog requests and reads posts and likes at https://api.tumblr.com. Used by TumblrPublishAgent and TumblrLikesAgent.
+  review_state: proposed
+  proposed_by: claude-sonnet-5.5
+  proposed_at: '2026-12-12'
+- vendor: weibo
+  subject_key: third_party:weibo
+  component_subtype: saas_service
+  sends_data: true
+  route: raw_http
+  subprocessor: unknown
+  data_categories:
+  - pd:SocialMediaCommunication
+  - media
+  - dpx:AccessToken
+  provenance:
+    manifest:
+    - file_path: Gemfile
+      line: 102
+      package: faraday
+    imports:
+    - file_path: lib/weibo_api_client.rb
+      line: 1
+      module: faraday
+    - file_path: app/models/agents/weibo_publish_agent.rb
+      line: 5
+      module: WeiboConcern
+    - file_path: app/models/agents/weibo_user_agent.rb
+      line: 3
+      module: WeiboConcern
+    call_sites:
+    - file_path: lib/weibo_api_client.rb
+      line: 78
+    - file_path: lib/weibo_api_client.rb
+      line: 84
+    - file_path: lib/weibo_api_client.rb
+      line: 92
+    - file_path: app/models/agents/weibo_publish_agent.rb
+      line: 77
+    - file_path: app/models/agents/weibo_user_agent.rb
+      line: 92
+  uncertain: false
+  rationale: WeiboApiClient (lib/weibo_api_client.rb) posts status text and pictures to https://api.weibo.com/2 and reads user timelines; used by WeiboPublishAgent and WeiboUserAgent.
+  review_state: proposed
+  proposed_by: claude-sonnet-5.5
+  proposed_at: '2026-12-12'
+- vendor: threads
+  subject_key: third_party:threads
+  component_subtype: saas_service
+  sends_data: true
+  route: raw_http
+  subprocessor: unknown
+  data_categories:
+  - pd:SocialMediaCommunication
+  - pd:UID
+  - dpx:AccessToken
+  provenance:
+    manifest:
+    - file_path: Gemfile
+      line: 102
+      package: faraday
+    imports:
+    - file_path: lib/threads_api_client.rb
+      line: 1
+      module: faraday
+    - file_path: app/models/agents/threads_publish_agent.rb
+      line: 3
+      module: ThreadsConcern
+    - file_path: app/models/agents/threads_user_agent.rb
+      line: 3
+      module: ThreadsConcern
+    call_sites:
+    - file_path: lib/threads_api_client.rb
+      line: 39
+    - file_path: lib/threads_api_client.rb
+      line: 48
+    - file_path: lib/threads_api_client.rb
+      line: 24
+    - file_path: app/models/service.rb
+      line: 55
+  uncertain: false
+  rationale: ThreadsApiClient (lib/threads_api_client.rb) creates and publishes text posts and reads posts at https://graph.threads.net; Service#refresh_token! refreshes the access token there. Used by
+    ThreadsPublishAgent and ThreadsUserAgent.
+  review_state: proposed
+  proposed_by: claude-sonnet-5.5
+  proposed_at: '2026-12-12'
+- vendor: raindrop
+  subject_key: third_party:raindrop
+  component_subtype: saas_service
+  sends_data: true
+  route: raw_http
+  subprocessor: unknown
+  data_categories:
+  - configuration
+  - search_query
+  - dpx:AccessToken
+  provenance:
+    manifest:
+    - file_path: Gemfile
+      line: 102
+      package: faraday
+    imports:
+    - file_path: lib/raindrop_api_client.rb
+      line: 1
+      module: faraday
+    - file_path: app/models/agents/raindrop_publish_agent.rb
+      line: 3
+      module: RaindropConcern
+    - file_path: app/models/agents/raindrop_bookmarks_agent.rb
+      line: 3
+      module: RaindropConcern
+    call_sites:
+    - file_path: lib/raindrop_api_client.rb
+      line: 21
+    - file_path: lib/raindrop_api_client.rb
+      line: 11
+    - file_path: app/models/agents/raindrop_publish_agent.rb
+      line: 69
+    - file_path: app/models/service.rb
+      line: 51
+  uncertain: false
+  rationale: RaindropApiClient (lib/raindrop_api_client.rb) creates bookmarks and lists raindrops at https://api.raindrop.io/rest/v1/, used by RaindropPublishAgent and RaindropBookmarksAgent; token refresh
+    posts to the same host (service.rb).
+  review_state: proposed
+  proposed_by: claude-sonnet-5.5
+  proposed_at: '2026-12-12'
+- vendor: pirate_weather
+  subject_key: third_party:pirate_weather
+  component_subtype: saas_service
+  sends_data: true
+  route: sdk
+  subprocessor: unknown
+  data_categories:
+  - pd:Location
+  - dpx:AccessToken
+  provenance:
+    manifest:
+    - file_path: Gemfile
+      line: 90
+      package: pirate_weather_forecast_ruby
+    imports:
+    - file_path: app/models/agents/weather_agent.rb
+      line: 8
+      module: pirate_weather_forecast_ruby
+    call_sites:
+    - file_path: app/models/agents/weather_agent.rb
+      line: 136
+  uncertain: false
+  rationale: WeatherAgent sends latitude, longitude, language and API key to Pirate Weather through ForecastIO.forecast (weather_agent.rb).
+  review_state: proposed
+  proposed_by: claude-sonnet-5.5
+  proposed_at: '2026-12-12'
+- vendor: aftership
+  subject_key: third_party:aftership
+  component_subtype: saas_service
+  sends_data: true
+  route: raw_http
+  subprocessor: 'yes'
+  data_categories:
+  - dpx:AccessToken
+  - pd:Purchase
+  provenance:
+    manifest:
+    - file_path: Gemfile
+      line: 114
+      package: httparty
+    imports: []
+    call_sites:
+    - file_path: app/models/agents/aftership_agent.rb
+      line: 105
+  uncertain: false
+  rationale: AftershipAgent GETs https://api.aftership.com/v4/<path> with the API key header; the path can carry tracking numbers (aftership_agent.rb).
+  review_state: proposed
+  proposed_by: claude-sonnet-5.5
+  proposed_at: '2026-12-12'
+- vendor: nextbus
+  subject_key: third_party:nextbus
+  component_subtype: saas_service
+  sends_data: true
+  route: raw_http
+  subprocessor: 'no'
+  data_categories:
+  - non_personal
+  provenance:
+    manifest:
+    - file_path: Gemfile
+      line: 142
+      package: typhoeus
+    imports: []
+    call_sites:
+    - file_path: app/models/agents/public_transport_agent.rb
+      line: 77
+  uncertain: false
+  rationale: PublicTransportAgent requests agency and stop codes from the NextBus XML feed at webservices.nextbus.com with Typhoeus (public_transport_agent.rb); no personal data.
+  review_state: proposed
+  proposed_by: claude-sonnet-5.5
+  proposed_at: '2026-12-12'
+- vendor: stubhub
+  subject_key: third_party:stubhub
+  component_subtype: saas_service
+  sends_data: true
+  route: raw_http
+  subprocessor: 'no'
+  data_categories:
+  - non_personal
+  provenance:
+    manifest: []
+    imports: []
+    call_sites:
+    - file_path: app/models/agents/stubhub_agent.rb
+      line: 78
+  uncertain: false
+  rationale: StubhubAgent requests an event listing by event id from www.stubhub.com with Net::HTTP (stubhub_agent.rb); no personal data.
+  review_state: proposed
+  proposed_by: claude-sonnet-5.5
+  proposed_at: '2026-12-12'
+- vendor: jira
+  subject_key: third_party:jira
+  component_subtype: saas_service
+  sends_data: true
+  route: raw_http
+  subprocessor: unknown
+  data_categories:
+  - dpx:AccessToken
+  - search_query
+  - pd:Username
+  - pd:Communication
+  provenance:
+    manifest:
+    - file_path: Gemfile
+      line: 114
+      package: httparty
+    imports:
+    - file_path: app/models/agents/jira_agent.rb
+      line: 4
+      module: httparty
+    call_sites:
+    - file_path: app/models/agents/jira_agent.rb
+      line: 125
+  uncertain: true
+  rationale: JiraAgent GETs issues with JQL and basic auth from the configured jira_url using HTTParty (jira_agent.rb). The URL is user-supplied (the default is jira.atlassian.com, may be self-hosted),
+    so the receiver is only sometimes Atlassian.
+  review_state: proposed
+  proposed_by: claude-sonnet-5.5
+  proposed_at: '2026-12-12'

@@ -1,0 +1,324 @@
+version: third-party-labels/1
+scope_note: 'In scope: app/, lib/, components/, hooks/, artifacts/ (tests excluded). Left out: Postgres (postgres/drizzle) and Redis (REDIS_URL, rate limit and resumable streams), which are self-hosted data stores; pyodide script from cdn.jsdelivr.net and logos from models.dev, which are static asset fetches with no app data sent; NextAuth Credentials login, which has no outside provider; instrumentation files (@vercel/otel, @ai-sdk/otel), which are outside scope. Model vendors and gateway hosts come from lib/ai/models.ts and are marked uncertain because the Vercel AI Gateway picks the route at runtime. No caps applied.'
+vendors:
+- vendor: vercel
+  subject_key: third_party:vercel
+  component_subtype: saas_service
+  sends_data: true
+  route: both
+  subprocessor: 'yes'
+  data_categories:
+  - prompt_content
+  - document
+  - file_content
+  - media
+  - pd:IPAddress
+  - pd:Location
+  - pd:DeviceBased
+  - non_personal
+  provenance:
+    manifest:
+    - file_path: package.json
+      line: 40
+      package: ai
+    - file_path: package.json
+      line: 37
+      package: '@vercel/blob'
+    - file_path: package.json
+      line: 42
+      package: botid
+    - file_path: package.json
+      line: 36
+      package: '@vercel/analytics'
+    imports:
+    - file_path: lib/ai/providers.ts
+      line: 1
+      module: ai
+    - file_path: app/(chat)/api/chat/route.ts
+      line: 11
+      module: botid/server
+    - file_path: app/(chat)/api/files/upload/route.ts
+      line: 1
+      module: '@vercel/blob'
+    call_sites:
+    - file_path: lib/ai/generate-title.ts
+      line: 16
+    - file_path: app/(chat)/api/chat/route.ts
+      line: 269
+    - file_path: app/(chat)/api/chat/route.ts
+      line: 85
+    - file_path: app/(chat)/api/files/upload/route.ts
+      line: 52
+    - file_path: lib/ai/models.ts
+      line: 72
+    - file_path: lib/ai/models.ts
+      line: 126
+    - file_path: lib/ai/models.ts
+      line: 210
+  uncertain: false
+  rationale: Model calls go to Vercel AI Gateway through gateway.languageModel (lib/ai/providers.ts) and streamText/generateText; uploads are stored in Vercel Blob (upload/route.ts); BotID checks the chat request (route.ts). models.ts also fetches ai-gateway.vercel.sh metadata. @vercel/analytics is declared but never imported in scope.
+  review_state: proposed
+  proposed_by: claude-sonnet-5.5
+  proposed_at: '2026-12-12'
+- vendor: moonshotai
+  subject_key: third_party:moonshotai
+  component_subtype: ai_provider
+  sends_data: true
+  route: sdk
+  subprocessor: unknown
+  data_categories:
+  - prompt_content
+  - document
+  provenance:
+    manifest:
+    - file_path: package.json
+      line: 40
+      package: ai
+    imports:
+    - file_path: lib/ai/providers.ts
+      line: 1
+      module: ai
+    call_sites:
+    - file_path: app/(chat)/api/chat/route.ts
+      line: 269
+    - file_path: lib/ai/generate-title.ts
+      line: 16
+    - file_path: lib/ai/models.ts
+      line: 6
+  uncertain: true
+  rationale: Chat messages and document prompts go through the Vercel AI Gateway to Moonshot Kimi K2.5 (default chat and title model) models listed in lib/ai/models.ts. The model vendor is chosen at runtime by gateway model id, so it is indirect.
+  review_state: proposed
+  proposed_by: claude-sonnet-5.5
+  proposed_at: '2026-12-12'
+- vendor: deepseek
+  subject_key: third_party:deepseek
+  component_subtype: ai_provider
+  sends_data: true
+  route: sdk
+  subprocessor: unknown
+  data_categories:
+  - prompt_content
+  - document
+  provenance:
+    manifest:
+    - file_path: package.json
+      line: 40
+      package: ai
+    imports:
+    - file_path: lib/ai/providers.ts
+      line: 1
+      module: ai
+    call_sites:
+    - file_path: app/(chat)/api/chat/route.ts
+      line: 269
+    - file_path: lib/ai/generate-title.ts
+      line: 16
+    - file_path: lib/ai/models.ts
+      line: 30
+  uncertain: true
+  rationale: Chat messages and document prompts go through the Vercel AI Gateway to DeepSeek V3.2 models listed in lib/ai/models.ts. The model vendor is chosen at runtime by gateway model id, so it is indirect.
+  review_state: proposed
+  proposed_by: claude-sonnet-5.5
+  proposed_at: '2026-12-12'
+- vendor: openai
+  subject_key: third_party:openai
+  component_subtype: ai_provider
+  sends_data: true
+  route: sdk
+  subprocessor: unknown
+  data_categories:
+  - prompt_content
+  - document
+  provenance:
+    manifest:
+    - file_path: package.json
+      line: 40
+      package: ai
+    imports:
+    - file_path: lib/ai/providers.ts
+      line: 1
+      module: ai
+    call_sites:
+    - file_path: app/(chat)/api/chat/route.ts
+      line: 269
+    - file_path: lib/ai/generate-title.ts
+      line: 16
+    - file_path: lib/ai/models.ts
+      line: 44
+  uncertain: true
+  rationale: Chat messages and document prompts go through the Vercel AI Gateway to OpenAI gpt-oss models listed in lib/ai/models.ts. The model vendor is chosen at runtime by gateway model id, so it is indirect.
+  review_state: proposed
+  proposed_by: claude-sonnet-5.5
+  proposed_at: '2026-12-12'
+- vendor: xai
+  subject_key: third_party:xai
+  component_subtype: ai_provider
+  sends_data: true
+  route: sdk
+  subprocessor: unknown
+  data_categories:
+  - prompt_content
+  - document
+  provenance:
+    manifest:
+    - file_path: package.json
+      line: 40
+      package: ai
+    imports:
+    - file_path: lib/ai/providers.ts
+      line: 1
+      module: ai
+    call_sites:
+    - file_path: app/(chat)/api/chat/route.ts
+      line: 269
+    - file_path: lib/ai/generate-title.ts
+      line: 16
+    - file_path: lib/ai/models.ts
+      line: 60
+  uncertain: true
+  rationale: Chat messages and document prompts go through the Vercel AI Gateway to xAI Grok 4.1 models listed in lib/ai/models.ts. The model vendor is chosen at runtime by gateway model id, so it is indirect.
+  review_state: proposed
+  proposed_by: claude-sonnet-5.5
+  proposed_at: '2026-12-12'
+- vendor: aws
+  subject_key: third_party:aws
+  component_subtype: cloud_provider
+  sends_data: true
+  route: sdk
+  subprocessor: unknown
+  data_categories:
+  - prompt_content
+  - document
+  provenance:
+    manifest:
+    - file_path: package.json
+      line: 40
+      package: ai
+    imports:
+    - file_path: lib/ai/providers.ts
+      line: 1
+      module: ai
+    call_sites:
+    - file_path: app/(chat)/api/chat/route.ts
+      line: 269
+    - file_path: lib/ai/generate-title.ts
+      line: 16
+    - file_path: lib/ai/models.ts
+      line: 5
+  uncertain: true
+  rationale: lib/ai/models.ts lists bedrock in gatewayOrder as a preferred host; prompts reach it via the AI Gateway (route.ts line 299, generate-title.ts line 21). Gateway routing is dynamic, so it is indirect.
+  review_state: proposed
+  proposed_by: claude-sonnet-5.5
+  proposed_at: '2026-12-12'
+- vendor: fireworks
+  subject_key: third_party:fireworks
+  component_subtype: ai_provider
+  sends_data: true
+  route: sdk
+  subprocessor: unknown
+  data_categories:
+  - prompt_content
+  - document
+  provenance:
+    manifest:
+    - file_path: package.json
+      line: 40
+      package: ai
+    imports:
+    - file_path: lib/ai/providers.ts
+      line: 1
+      module: ai
+    call_sites:
+    - file_path: app/(chat)/api/chat/route.ts
+      line: 269
+    - file_path: lib/ai/generate-title.ts
+      line: 16
+    - file_path: lib/ai/models.ts
+      line: 5
+  uncertain: true
+  rationale: lib/ai/models.ts lists fireworks in gatewayOrder as a preferred host; prompts reach it via the AI Gateway (route.ts line 299, generate-title.ts line 21). Gateway routing is dynamic, so it is indirect.
+  review_state: proposed
+  proposed_by: claude-sonnet-5.5
+  proposed_at: '2026-12-12'
+- vendor: groq
+  subject_key: third_party:groq
+  component_subtype: ai_provider
+  sends_data: true
+  route: sdk
+  subprocessor: unknown
+  data_categories:
+  - prompt_content
+  - document
+  provenance:
+    manifest:
+    - file_path: package.json
+      line: 40
+      package: ai
+    imports:
+    - file_path: lib/ai/providers.ts
+      line: 1
+      module: ai
+    call_sites:
+    - file_path: app/(chat)/api/chat/route.ts
+      line: 269
+    - file_path: lib/ai/generate-title.ts
+      line: 16
+    - file_path: lib/ai/models.ts
+      line: 43
+  uncertain: true
+  rationale: lib/ai/models.ts lists groq in gatewayOrder as a preferred host; prompts reach it via the AI Gateway (route.ts line 299, generate-title.ts line 21). Gateway routing is dynamic, so it is indirect.
+  review_state: proposed
+  proposed_by: claude-sonnet-5.5
+  proposed_at: '2026-12-12'
+- vendor: deepinfra
+  subject_key: third_party:deepinfra
+  component_subtype: ai_provider
+  sends_data: true
+  route: sdk
+  subprocessor: unknown
+  data_categories:
+  - prompt_content
+  - document
+  provenance:
+    manifest:
+    - file_path: package.json
+      line: 40
+      package: ai
+    imports:
+    - file_path: lib/ai/providers.ts
+      line: 1
+      module: ai
+    call_sites:
+    - file_path: app/(chat)/api/chat/route.ts
+      line: 269
+    - file_path: lib/ai/generate-title.ts
+      line: 16
+    - file_path: lib/ai/models.ts
+      line: 29
+  uncertain: true
+  rationale: lib/ai/models.ts lists deepinfra in gatewayOrder as a preferred host; prompts reach it via the AI Gateway (route.ts line 299, generate-title.ts line 21). Gateway routing is dynamic, so it is indirect.
+  review_state: proposed
+  proposed_by: claude-sonnet-5.5
+  proposed_at: '2026-12-12'
+- vendor: open_meteo
+  subject_key: third_party:open_meteo
+  component_subtype: saas_service
+  sends_data: true
+  route: raw_http
+  subprocessor: 'no'
+  data_categories:
+  - pd:Location
+  - search_query
+  provenance:
+    manifest: []
+    imports: []
+    call_sites:
+    - file_path: lib/ai/tools/get-weather.ts
+      line: 8
+    - file_path: lib/ai/tools/get-weather.ts
+      line: 58
+  uncertain: false
+  rationale: The getWeather tool sends a city name to geocoding-api.open-meteo.com and coordinates to api.open-meteo.com in lib/ai/tools/get-weather.ts. Public API without an account.
+  review_state: proposed
+  proposed_by: claude-sonnet-5.5
+  proposed_at: '2026-12-12'

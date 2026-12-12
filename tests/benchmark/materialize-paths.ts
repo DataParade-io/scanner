@@ -35,9 +35,8 @@ export function sparseConeDirectories(includePaths: string[]): string[] {
 
     const slash = classified.normalized.lastIndexOf("/");
     if (slash < 0) {
-      throw new Error(
-        `File-only include path '${entry}' cannot be used with cone sparse checkout`,
-      );
+      // A root-level file (package.json, go.mod) is part of every cone checkout already.
+      continue;
     }
     directories.add(classified.normalized.slice(0, slash));
   }
