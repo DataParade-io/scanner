@@ -182,9 +182,11 @@ vendors:
       line: 2880
   uncertain: false
   rationale: The Slack conversation and contact plugins use slack_sdk WebClient to create channels, post and update messages, open modals, look up users by email and upload files, sending incident/case text, user emails and names (service.py, plugin.py, case/ and incident/ interactive.py). slack_bolt handles inbound events; cited call sites are a representative subset of 40.
-  review_state: proposed
+  review_state: accepted
   proposed_by: claude-sonnet-5.5
   proposed_at: '2026-12-12'
+  reviewed_by: ryan-porter
+  reviewed_at: '2026-12-12'
 - vendor: jira
   subject_key: third_party:jira
   component_subtype: saas_service
@@ -230,9 +232,11 @@ vendors:
       line: 107
   uncertain: false
   rationale: The Jira ticket plugin builds a JIRA client with basic auth and creates, updates and transitions issues carrying incident or case titles, descriptions, assignee and reporter. It also calls the Jira REST groupuserpicker endpoint with requests (plugin.py) using user emails.
-  review_state: proposed
+  review_state: accepted
   proposed_by: claude-sonnet-5.5
   proposed_at: '2026-12-12'
+  reviewed_by: ryan-porter
+  reviewed_at: '2026-12-12'
 - vendor: confluence
   subject_key: third_party:confluence
   component_subtype: saas_service
@@ -275,9 +279,11 @@ vendors:
       line: 17
   uncertain: false
   rationale: The Confluence plugins create pages from a template, move pages and update page content for incident documents via atlassian-python-api and a raw PUT to the wiki REST API (plugin.py, docs/plugin.py). Credentials are basic auth from plugin configuration.
-  review_state: proposed
+  review_state: accepted
   proposed_by: claude-sonnet-5.5
   proposed_at: '2026-12-12'
+  reviewed_by: ryan-porter
+  reviewed_at: '2026-12-12'
 - vendor: google_workspace
   subject_key: third_party:google_workspace
   aliases:
@@ -357,9 +363,11 @@ vendors:
       line: 297
   uncertain: false
   rationale: The Google plugins build a service-account client (common.py) and call Drive, Docs, Calendar, Gmail and Admin Directory APIs through googleapiclient to create documents and folders, share files, create meetings, manage groups and send incident emails (gmail/plugin.py). oauth2client and google-auth-oauthlib are declared but no import of them was found in scope.
-  review_state: proposed
+  review_state: accepted
   proposed_by: claude-sonnet-5.5
   proposed_at: '2026-12-12'
+  reviewed_by: ryan-porter
+  reviewed_at: '2026-12-12'
 - vendor: pagerduty
   subject_key: third_party:pagerduty
   component_subtype: saas_service
@@ -398,9 +406,11 @@ vendors:
       line: 145
   uncertain: false
   rationale: The PagerDuty on-call plugin uses pdpyras APISession to read users, services, escalation policies and schedules and to create incidents with title, description and requester email (service.py). The base URL defaults to api.pagerduty.com (plugin.py).
-  review_state: proposed
+  review_state: accepted
   proposed_by: claude-sonnet-5.5
   proposed_at: '2026-12-12'
+  reviewed_by: ryan-porter
+  reviewed_at: '2026-12-12'
 - vendor: opsgenie
   subject_key: third_party:opsgenie
   component_subtype: saas_service
@@ -421,9 +431,11 @@ vendors:
       line: 43
   uncertain: false
   rationale: 'The Opsgenie plugin calls api.opsgenie.com with requests: GET on-call schedules and POST alerts carrying the incident name, title and description (service.py). No vendor SDK is used.'
-  review_state: proposed
+  review_state: accepted
   proposed_by: claude-sonnet-5.5
   proposed_at: '2026-12-12'
+  reviewed_by: ryan-porter
+  reviewed_at: '2026-12-12'
 - vendor: zoom
   subject_key: third_party:zoom
   component_subtype: saas_service
@@ -450,9 +462,11 @@ vendors:
       line: 31
   uncertain: false
   rationale: The Zoom plugin uses a hand-built client with requests against https://api.zoom.us/v2 and a JWT signed with the configured key to create and delete meetings (client.py, plugin.py). Meeting topic and host user id are sent.
-  review_state: proposed
+  review_state: accepted
   proposed_by: claude-sonnet-5.5
   proposed_at: '2026-12-12'
+  reviewed_by: ryan-porter
+  reviewed_at: '2026-12-12'
 - vendor: microsoft_teams
   subject_key: third_party:microsoft_teams
   aliases:
@@ -481,9 +495,11 @@ vendors:
       line: 66
   uncertain: false
   rationale: The Teams conference plugin authenticates with msal against login.microsoftonline.com and POSTs to Microsoft Graph onlineMeetings with the incident name as the meeting subject (client.py).
-  review_state: proposed
+  review_state: accepted
   proposed_by: claude-sonnet-5.5
   proposed_at: '2026-12-12'
+  reviewed_by: ryan-porter
+  reviewed_at: '2026-12-12'
 - vendor: duo
   subject_key: third_party:duo
   component_subtype: auth_provider
@@ -514,9 +530,11 @@ vendors:
       line: 104
   uncertain: false
   rationale: The Duo MFA plugin creates a duo_client Auth client and calls preauth and auth with the username to push an MFA challenge (plugin.py, service.py).
-  review_state: proposed
+  review_state: accepted
   proposed_by: claude-sonnet-5.5
   proposed_at: '2026-12-12'
+  reviewed_by: ryan-porter
+  reviewed_at: '2026-12-12'
 - vendor: openai
   subject_key: third_party:openai
   component_subtype: ai_provider
@@ -542,9 +560,11 @@ vendors:
       line: 68
   uncertain: false
   rationale: The OpenAI plugin sends prompts built by dispatch/ai/service.py (incident, case, signal and conversation text) to chat.completions create and parse (dispatch_openai/plugin.py). tiktoken is only used locally for token counting and is not labeled.
-  review_state: proposed
+  review_state: accepted
   proposed_by: claude-sonnet-5.5
   proposed_at: '2026-12-12'
+  reviewed_by: ryan-porter
+  reviewed_at: '2026-12-12'
 - vendor: github
   subject_key: third_party:github
   component_subtype: saas_service
@@ -561,9 +581,11 @@ vendors:
       line: 94
   uncertain: false
   rationale: The GitHub monitor plugin GETs api.github.com/repos/<org>/<repo>/(pulls|issues)/<id> for links seen in chat to read title and state (plugin.py). Only the public link path and a user agent are sent, unauthenticated.
-  review_state: proposed
+  review_state: accepted
   proposed_by: claude-sonnet-5.5
   proposed_at: '2026-12-12'
+  reviewed_by: ryan-porter
+  reviewed_at: '2026-12-12'
 - vendor: aws
   subject_key: third_party:aws
   component_subtype: cloud_provider
@@ -600,9 +622,11 @@ vendors:
       line: 188
   uncertain: true
   rationale: The SQS signal consumer polls and deletes messages on a configured queue (dispatch_aws/plugin.py), the optional kms-secret provider sends ciphertext to KMS Decrypt (config.py), and the ALB auth plugin fetches public keys from public-keys.auth.elb.<region>.amazonaws.com by key id (dispatch_core/plugin.py). Outbound payloads are queue names, receipt handles, ciphertext and key ids, not user data.
-  review_state: proposed
+  review_state: accepted
   proposed_by: claude-sonnet-5.5
   proposed_at: '2026-12-12'
+  reviewed_by: ryan-porter
+  reviewed_at: '2026-12-12'
 - vendor: sentry
   subject_key: third_party:sentry
   component_subtype: monitoring
@@ -635,6 +659,8 @@ vendors:
       line: 248
   uncertain: false
   rationale: When SENTRY_DSN is set, extensions.py initialises sentry_sdk (logging ERROR events, SQLAlchemy and aiohttp integrations) and main.py adds the sentry_asgi middleware, so unhandled exceptions and error logs go to Sentry.
-  review_state: proposed
+  review_state: accepted
   proposed_by: claude-sonnet-5.5
   proposed_at: '2026-12-12'
+  reviewed_by: ryan-porter
+  reviewed_at: '2026-12-12'

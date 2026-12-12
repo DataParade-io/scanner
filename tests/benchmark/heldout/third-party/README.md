@@ -20,7 +20,7 @@ Every manifest pins a full commit. Tests, migrations, static assets and translat
 
 ## Labels
 
-`repos/<key>/annotations/third_parties.yaml` uses the normal `third-party-labels/1` format. All records are `review_state: proposed`, `proposed_by: claude-sonnet-5.5`, `proposed_at: 2026-12-12`. A person has to accept them before they count as headline gold.
+`repos/<key>/annotations/third_parties.yaml` uses the normal `third-party-labels/1` format. Records were proposed by `claude-sonnet-5.5` on 2026-12-12 and accepted by `ryan-porter` on 2026-12-12 (`review_state: accepted`).
 
 The labels come from reading the code, not from running the scanner. Each record cites the manifest entry, the imports and the call sites by file and line. A script checked that every cited manifest and import line names its package, and `--check-only` checks that every cited file and line exists in the clone. Ruby has no import statement, so Huginn "imports" cite the first line that uses the gem (`Aws::S3`, `Twilio::REST`).
 
@@ -49,7 +49,7 @@ Judgement calls a reviewer should look at:
 
 ```bash
 pnpm run benchmark:materialize:heldout        # clones the seven pinned commits into heldout/third-party/.cache/ (gitignored)
-pnpm run benchmark:third-parties:heldout      # all proposed labels, prints the report
+pnpm run benchmark:third-parties:heldout      # all labels, prints the report
 pnpm run benchmark:third-parties:heldout -- --write-report    # also writes reports/third-party-vendors.{json,md} here
 pnpm run benchmark:third-parties:heldout -- --check-only      # check cited files and lines against the clones, no scan
 pnpm run benchmark:third-parties:heldout -- huginn koel       # named packets only
