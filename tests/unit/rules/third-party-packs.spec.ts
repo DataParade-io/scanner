@@ -9,6 +9,7 @@ import {
   platformOfHost,
   platformRuleIds,
 } from "../../../src/config/third-party-detection-config";
+import { loadClassifierConfig } from "../../../src/classifier/config";
 import { getRuleEngine } from "../../../src/rules";
 
 describe("third-party-services pack", () => {
@@ -36,6 +37,16 @@ describe("third-party-services pack", () => {
     expect(stripe?.importRuleId).toBe("third-party-services/stripe-import");
     expect(stripe?.urlHostRuleId).toBe("third-party-services/stripe-url-host");
     expect(stripe?.urlHostPatterns).toEqual(["stripe.com", "api.stripe.com"]);
+  });
+});
+
+describe("third-party-services pack and the third-party catalog", () => {
+  it("has a catalog entry for every service that an import or host rule names", () => {
+    const catalogNames = new Set(loadClassifierConfig().thirdParties.map((entry) => entry.serviceName));
+    const missing = loadThirdPartyDetectionConfig()
+      .services.map((service) => service.serviceName)
+      .filter((name) => !catalogNames.has(name));
+    expect(missing).toEqual([]);
   });
 });
 
