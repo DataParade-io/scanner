@@ -1,0 +1,262 @@
+/**
+ * Run log: one small JSON record per evaluation run (schema eval-run/1).
+ * Format and metric meanings: tests/benchmark/history/README.md.
+ */
+import { execFileSync } from "child_process";
+import fs from "fs";
+import path from "path";
+
+import { resolveDefaultBenchmarkRoot } from "../paths";
+
+export const RUN_RECORD_SCHEMA = "eval-run/1";
+export const EVAL_NAMES = ["third-party", "scorecard", "boundaries", "stride"] as const;
+export const EVAL_SETS = ["benchmark", "heldout"] as const;
+export const RECORD_SOURCES = ["run", "reconstructed"] as const;
+
+export type EvalName = (typeof EVAL_NAMES)[number];
+export type EvalSet = (typeof EVAL_SETS)[number];
+export type RecordSource = (typeof RECORD_SOURCES)[number];
+
+export interface RunRecord {
+  schema: typeof RUN_RECORD_SCHEMA;
+  eval: EvalName;
+  set: EvalSet;
+  recorded_at: string;
+  scanner_commit: string;
+  dirty: boolean;
+  source: RecordSource;
+  metrics: Record<string, number>;
+  note?: string;
+}
+
+export function historyRunsDir(benchmarkRoot: string = resolveDefaultBenchmarkRoot(__dirname)): string {
+  return path.join(benchmarkRoot, "history", "runs");
+}
+
+/** Keeps finite numbers only, so the metrics object stays flat and numeric. */
+export function flatMetrics(raw: Record<string, number | null | undefined>): Record<string, number> {
+  const out: Record<string, number> = {};
+  for (const [key, value] of Object.entries(raw)) {
+    if (typeof value === "number" && Number.isFinite(value)) out[key] = value;
+  }
+  return out;
+}
+
+export function buildRunRecord(input: {
+  eval: EvalName;
+  set: EvalSet;
+  recordedAt: Date | string;
+  scannerCommit: string;
+  dirty: boolean;
+  source: RecordSource;
+  metrics: Record<string, number | null | undefined>;
+  note?: string;
+}): RunRecord {
+  const recordedAt = typeof input.recordedAt === "string" ? new Date(input.recordedAt) : input.recordedAt;
+  const record: RunRecord = {
+    schema: RUN_RECORD_SCHEMA,
+    eval: input.eval,
+    set: input.set,
+    recorded_at: recordedAt.toISOString(),
+    scanner_commit: input.scannerCommit,
+    dirty: input.dirty,
+    source: input.source,
+    metrics: flatMetrics(input.metrics),
+  };
+  if (input.note) record.note = input.note;
+  return record;
+}
+
+/** Problems with a record, empty when it is valid. */
+export function validateRunRecord(value: unknown): string[] {
+  const problems: string[] = [];
+  const r = value as Partial<RunRecord> | null;
+  if (!r || typeof r !== "object") return ["record is not an object"];
+  if (r.schema !== RUN_RECORD_SCHEMA) problems.push(`schema must be ${RUN_RECORD_SCHEMA}`);
+  if (!EVAL_NAMES.includes(r.eval as EvalName)) problems.push("eval is not a known eval");
+  if (!EVAL_SETS.includes(r.set as EvalSet)) problems.push("set is not a known set");
+  if (!RECORD_SOURCES.includes(r.source as RecordSource)) problems.push("source must be run or reconstructed");
+  if (typeof r.recorded_at !== "string" || Number.isNaN(Date.parse(r.recorded_at)) || new Date(r.recorded_at).toISOString() !== r.recorded_at) {
+    problems.push("recorded_at must be an ISO UTC timestamp");
+  }
+  if (typeof r.scanner_commit !== "string" || !/^[0-9a-f]{40}$/.test(r.scanner_commit)) problems.push("scanner_commit must be a full sha");
+  if (typeof r.dirty !== "boolean") problems.push("dirty must be a boolean");
+  if (!r.metrics || typeof r.metrics !== "object" || Array.isArray(r.metrics)) {
+    problems.push("metrics must be an object");
+  } else {
+    for (const [key, v] of Object.entries(r.metrics)) {
+      if (typeof v !== "number" || !Number.isFinite(v)) problems.push(`metric ${key} is not a finite number`);
+    }
+    if (Object.keys(r.metrics).length === 0) problems.push("metrics is empty");
+  }
+  if (r.note !== undefined && typeof r.note !== "string") problems.push("note must be a string");
+  const extra = Object.keys(r).filter((k) => !["schema", "eval", "set", "recorded_at", "scanner_commit", "dirty", "source", "metrics", "note"].includes(k));
+  if (extra.length > 0) problems.push(`unknown fields: ${extra.join(", ")}`);
+  return problems;
+}
+
+/** `<yyyymmddThhmmssZ>-<eval>-<set>-<short sha>.json` */
+export function runRecordFilename(record: Pick<RunRecord, "recorded_at" | "eval" | "set" | "scanner_commit">): string {
+  const stamp = new Date(record.recorded_at).toISOString().replace(/[-:]/g, "").replace(/\.\d{3}Z$/, "Z");
+  return `${stamp}-${record.eval}-${record.set}-${record.scanner_commit.slice(0, 8)}.json`;
+}
+
+export function writeRunRecord(record: RunRecord, runsDir: string = historyRunsDir()): string {
+  const problems = validateRunRecord(record);
+  if (problems.length > 0) throw new Error(`Invalid run record: ${problems.join("; ")}`);
+  fs.mkdirSync(runsDir, { recursive: true });
+  const filePath = path.join(runsDir, runRecordFilename(record));
+  fs.writeFileSync(filePath, `${JSON.stringify(record, null, 2)}\n`, "utf8");
+  return filePath;
+}
+
+/** HEAD sha, and whether the work tree differs from it, not counting the history folder. */
+export function readGitState(cwd: string = path.resolve(resolveDefaultBenchmarkRoot(__dirname), "..", "..")): { commit: string; dirty: boolean } {
+  const git = (args: string[]) => execFileSync("git", args, { cwd, encoding: "utf8" });
+  const commit = git(["rev-parse", "HEAD"]).trim();
+  const dirty = git(["status", "--porcelain", "--", ".", ":(exclude)tests/benchmark/history"]).trim().length > 0;
+  return { commit, dirty };
+}
+
+/** True when the command line asks for no record. */
+export function historyDisabled(args: string[]): boolean {
+  return args.includes("--no-history");
+}
+
+/** Writes one record for the current run and logs where. Never fails the run. */
+export function recordEvalRun(input: {
+  eval: EvalName;
+  set: EvalSet;
+  metrics: Record<string, number | null | undefined>;
+  note?: string;
+}): string | null {
+  try {
+    const git = readGitState();
+    const record = buildRunRecord({
+      ...input,
+      recordedAt: new Date(),
+      scannerCommit: git.commit,
+      dirty: git.dirty,
+      source: "run",
+    });
+    const filePath = writeRunRecord(record);
+    console.log(`Recorded run in ${path.relative(process.cwd(), filePath)} (use --no-history to skip)`);
+    return filePath;
+  } catch (error) {
+    console.warn(`History record not written: ${error instanceof Error ? error.message : String(error)}`);
+    return null;
+  }
+}
+
+// ---- headline metrics per eval ----
+
+type Rate = number | null;
+
+export function thirdPartyMetrics(report: {
+  totals: {
+    goldVendors: number;
+    predictedVendors: number;
+    recall: Rate;
+    certainRecall: Rate;
+    vendorRecall: Rate;
+    precision: Rate;
+    missesByCause: Record<string, number>;
+  };
+}): Record<string, number> {
+  const t = report.totals;
+  return flatMetrics({
+    gold: t.goldVendors,
+    predicted: t.predictedVendors,
+    recall: t.recall,
+    certain_recall: t.certainRecall,
+    vendor_recall: t.vendorRecall,
+    precision: t.precision,
+    no_sdk_mapping: t.missesByCause.no_sdk_mapping,
+    raw_http_missed: t.missesByCause.raw_http_missed,
+    provenance_wrong: t.missesByCause.provenance_wrong,
+  });
+}
+
+interface MetricLike {
+  state: string;
+  value: number | null;
+  denominator: number;
+}
+
+export const SCORECARD_LAYER_KEYS: Record<string, string> = {
+  occurrences: "occurrences",
+  "data-items": "data_items",
+  components: "components",
+  "data-flows": "data_flows",
+};
+
+/** Recall, precision and the two denominators for each headline layer. Layers that cannot be computed are left out. */
+export function scorecardMetrics(vector: {
+  layers: Record<string, { computability: { metrics: Record<string, MetricLike | undefined> } }>;
+}): Record<string, number> {
+  const out: Record<string, number | null> = {};
+  for (const [layer, prefix] of Object.entries(SCORECARD_LAYER_KEYS)) {
+    const metrics = vector.layers[layer]?.computability?.metrics;
+    const recall = metrics?.recall;
+    const precision = metrics?.precision;
+    if (recall?.state === "computable") {
+      out[`${prefix}_recall`] = recall.value;
+      out[`${prefix}_gold`] = recall.denominator;
+    }
+    if (precision?.state === "computable") {
+      out[`${prefix}_precision`] = precision.value;
+      out[`${prefix}_predicted`] = precision.denominator;
+    }
+  }
+  return flatMetrics(out);
+}
+
+export function boundaryMetrics(report: {
+  totals: {
+    elements: { labels: number; hits: number; accuracy: Rate };
+    flows: {
+      labels: number;
+      hits: number;
+      accuracy: Rate;
+      falsePositives: number;
+      falseNegatives: number;
+      recall: Rate;
+      precision: Rate;
+    };
+  };
+}): Record<string, number> {
+  const { elements, flows } = report.totals;
+  return flatMetrics({
+    element_labels: elements.labels,
+    element_hits: elements.hits,
+    element_accuracy: elements.accuracy,
+    flow_labels: flows.labels,
+    flow_hits: flows.hits,
+    flow_accuracy: flows.accuracy,
+    flow_recall: flows.recall,
+    flow_precision: flows.precision,
+    flow_false_positives: flows.falsePositives,
+    flow_false_negatives: flows.falseNegatives,
+  });
+}
+
+export function strideMetrics(report: {
+  totals: {
+    labels: number;
+    hits: number;
+    decided: number;
+    recall: Rate;
+    precision: Rate;
+    unlabeledDecisions: number;
+  };
+}): Record<string, number> {
+  const t = report.totals;
+  return flatMetrics({
+    labels: t.labels,
+    hits: t.hits,
+    decided: t.decided,
+    recall: t.recall,
+    precision: t.precision,
+    unlabeled_decisions: t.unlabeledDecisions,
+  });
+}

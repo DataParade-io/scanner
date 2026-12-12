@@ -7,10 +7,13 @@
  *   node dist/tests/benchmark/scripts/run-boundary-report.js --check-only
  *   node dist/tests/benchmark/scripts/run-boundary-report.js --accepted-only --write-report
  *
+ * Every full run (all packets) also writes a record under tests/benchmark/history/runs. --no-history skips it.
+ *
  * --check-only parses the labels and checks every cited file and line against the clone,
  * without scanning. Not invoked by CI or pnpm test.
  */
 import { checkBoundaryLabelsAgainstClone, buildBoundaryReport, listBoundaryPackets, renderBoundaryReportMarkdown, runBoundaryPacket, writeBoundaryReport } from "../boundary-report";
+import { boundaryMetrics, historyDisabled, recordEvalRun } from "../history/record-run";
 import { loadBoundaryLabels } from "../boundary-labels";
 import type { ReviewState } from "../schema";
 import { strideCloneRoot, stridePacketDir } from "../stride-report";
@@ -46,6 +49,14 @@ async function main(): Promise<void> {
     rows.push({ repoKey: row.repoKey, commit: row.commit, score: row.score });
   }
   const report = buildBoundaryReport(rows, reviewStates, rulesVersion);
+  if (!historyDisabled(args) && named.length === 0) {
+    recordEvalRun({
+      eval: "boundaries",
+      set: "benchmark",
+      metrics: boundaryMetrics(report),
+      note: args.includes("--accepted-only") ? "accepted labels only" : undefined,
+    });
+  }
   if (args.includes("--write-report")) {
     const { jsonPath, markdownPath } = writeBoundaryReport(report);
     console.log(`Wrote ${jsonPath} and ${markdownPath}`);

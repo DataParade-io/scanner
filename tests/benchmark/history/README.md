@@ -1,0 +1,74 @@
+# Evaluation run log
+
+Every scoring evaluation run writes one small JSON record of its headline metrics, so metrics can be charted over time. One file per run, so parallel branches never conflict.
+
+## Format
+
+Path: `runs/<UTC yyyymmddThhmmssZ>-<eval>-<set>-<short sha>.json`, for example `runs/20261212T123530Z-third-party-benchmark-a032fe0d.json`.
+
+```json
+{
+  "schema": "eval-run/1",
+  "eval": "third-party",
+  "set": "benchmark",
+  "recorded_at": "2026-12-12T12:35:30.000Z",
+  "scanner_commit": "<full sha>",
+  "dirty": false,
+  "source": "run",
+  "metrics": { "gold": 234, "recall": 0.38 },
+  "note": "optional short string"
+}
+```
+
+| Field | Meaning |
+| --- | --- |
+| `eval` | `third-party`, `scorecard`, `boundaries` or `stride` |
+| `set` | `benchmark` (the normal corpus) or `heldout` (`--root tests/benchmark/heldout/third-party`) |
+| `recorded_at` | When the run happened, ISO UTC |
+| `scanner_commit` | Full sha of the commit measured |
+| `dirty` | `run` records: the work tree differed from that commit, not counting `tests/benchmark/history/`. `reconstructed` records: always `false`, the numbers are tied to the named commit |
+| `source` | `run` (written by the eval script) or `reconstructed` (backfilled from a report or log that already existed) |
+| `metrics` | Flat numbers only. Recall, precision and accuracy are fractions from 0 to 1, the rest are counts. A metric that cannot be computed is left out |
+| `note` | Optional. Reconstructed records say where the numbers came from |
+
+Reconstructed records that came from a printed table carry rates rounded to 0.1%. Records from a JSON report carry the exact fractions.
+
+## When a record is written
+
+- `pnpm run benchmark:third-parties`, `benchmark:third-parties:heldout`, `benchmark:scorecard`, `benchmark:boundaries` and `benchmark:stride` write one at the end of a normal run, through `record-run.ts`.
+- `--no-history` skips it.
+- Nothing is written for `--check-only`, `--elements`, or a run limited to named packets (a subset is not comparable with a full run).
+- `--accepted-only` runs, and scorecard runs with other review states, are written with a `note` that says so. Filter them out before you chart.
+
+## Metrics per eval
+
+third-party (vendor level, from `third-party-report/1` totals):
+
+- `gold`: labelled vendors. `predicted`: vendors the scanner reports in scope.
+- `recall`: gold vendors reported at a labelled manifest, import or call site. `certain_recall`: the same without labels marked uncertain. `vendor_recall`: the vendor reported anywhere. `precision`: predicted vendors that are gold.
+- `no_sdk_mapping`, `raw_http_missed`, `provenance_wrong`: count of misses by cause.
+
+scorecard (four layers, accepted labels; from the scorecard vector):
+
+- Per layer `occurrences`, `data_items`, `components`, `data_flows`: `<layer>_recall` and `<layer>_precision`, with `<layer>_gold` (the recall denominator, gold cases) and `<layer>_predicted` (the precision denominator, scanner findings). Layers that are not computable in a run are left out.
+- Records before 2026-10-01 come from `scorecard-vector/2`, where the occurrences layer was named `mentions` (renamed in bd9f7ac3). It is stored as `occurrences_*`.
+- The packet set differs between runs (2 to 40 packets). The `note` of a reconstructed record gives the count; a run record does not. Compare series only for similar packet counts.
+
+boundaries (labelled trust-boundary cases):
+
+- `element_labels`, `element_hits`, `element_accuracy`: the innermost boundary kind of labelled elements.
+- `flow_labels`, `flow_hits`, `flow_accuracy`: the crossing decision of labelled flows. `flow_recall` and `flow_precision` treat crossing as the positive class. `flow_false_positives`, `flow_false_negatives`: counts.
+
+stride (labelled STRIDE statuses):
+
+- `labels`: labelled threats. `hits`: labels the scanner matched. `decided`: labels where the scanner chose a status. `recall`, `precision`: over those. `unlabeled_decisions`: scanner decisions with no label.
+
+## Rebuild a series
+
+`pnpm run benchmark:history` prints one CSV table per eval and set, sorted by `recorded_at`, with the columns `recorded_at,commit,dirty,source,<metrics...>`. Add `third-party` or `heldout` to filter:
+
+```bash
+pnpm run benchmark:history -- third-party heldout
+```
+
+To read the files yourself, `loadRunRecords()` in `print-history.ts` returns validated records. To record a past run, write a file with `source: "reconstructed"`, `buildRunRecord()` and `writeRunRecord()` from `record-run.ts`, and use only numbers that a committed report or log shows.

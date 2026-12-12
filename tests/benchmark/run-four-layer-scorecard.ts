@@ -15,6 +15,7 @@ import {
 } from "./run-benchmark";
 import { resolveDefaultBenchmarkRoot } from "./paths";
 import { collectGoldPopulation } from "./baseline";
+import { historyDisabled, recordEvalRun, scorecardMetrics } from "./history/record-run";
 
 export interface RunFourLayerScorecardOptions extends RunBenchmarkOptions {
   writeReportPath?: string;
@@ -159,6 +160,15 @@ async function main(): Promise<void> {
   const vector = await runFourLayerScorecard(options);
 
   console.log(formatScorecardVectorMarkdown(vector));
+
+  if (!historyDisabled(args) && repoKeys.length === 0) {
+    recordEvalRun({
+      eval: "scorecard",
+      set: "benchmark",
+      metrics: scorecardMetrics(vector),
+      note: isProvisionalRun(options) ? `review states: ${vector.reviewStates.join(", ")}` : undefined,
+    });
+  }
 
   if (writeReportPath) {
     const resolvedPath = path.resolve(writeReportPath);
