@@ -235,29 +235,59 @@ export function recordEvalRun(input: {
 
 type Rate = number | null;
 
-export function thirdPartyMetrics(report: {
-  totals: {
-    goldVendors: number;
-    predictedVendors: number;
-    recall: Rate;
-    certainRecall: Rate;
-    vendorRecall: Rate;
-    precision: Rate;
-    missesByCause: Record<string, number>;
+interface ThirdPartyTotalsLike {
+  goldVendors: number;
+  predictedVendors: number;
+  recall: Rate;
+  certainRecall: Rate;
+  vendorRecall: Rate;
+  precision: Rate;
+  missesByCause: Record<string, number>;
+}
+
+interface ThirdPartyStatsLike extends ThirdPartyTotalsLike {
+  recallInterval?: { lower: number; upper: number } | null;
+  certainRecallInterval?: { lower: number; upper: number } | null;
+  precisionInterval?: { lower: number; upper: number } | null;
+  macroRecall?: Rate;
+}
+
+/**
+ * Third-party metrics. The unprefixed keys cover every packet, fixtures included, as the series always did.
+ * The `real_` keys cover real repositories only (the report's "All" row), with Wilson 95% bounds and the macro recall.
+ * Reports from before the fixtures split have only `totals`; they give the unprefixed keys alone.
+ */
+export function thirdPartyMetrics(report: { totals: ThirdPartyStatsLike; totalsInclFixtures?: ThirdPartyStatsLike }): Record<string, number> {
+  const all = report.totalsInclFixtures ?? report.totals;
+  const out: Record<string, number | null | undefined> = {
+    gold: all.goldVendors,
+    predicted: all.predictedVendors,
+    recall: all.recall,
+    certain_recall: all.certainRecall,
+    vendor_recall: all.vendorRecall,
+    precision: all.precision,
+    no_sdk_mapping: all.missesByCause.no_sdk_mapping,
+    raw_http_missed: all.missesByCause.raw_http_missed,
+    provenance_wrong: all.missesByCause.provenance_wrong,
   };
-}): Record<string, number> {
-  const t = report.totals;
-  return flatMetrics({
-    gold: t.goldVendors,
-    predicted: t.predictedVendors,
-    recall: t.recall,
-    certain_recall: t.certainRecall,
-    vendor_recall: t.vendorRecall,
-    precision: t.precision,
-    no_sdk_mapping: t.missesByCause.no_sdk_mapping,
-    raw_http_missed: t.missesByCause.raw_http_missed,
-    provenance_wrong: t.missesByCause.provenance_wrong,
-  });
+  if (report.totalsInclFixtures) {
+    const r = report.totals;
+    Object.assign(out, {
+      real_gold: r.goldVendors,
+      real_predicted: r.predictedVendors,
+      real_recall: r.recall,
+      real_recall_lower: r.recallInterval?.lower,
+      real_recall_upper: r.recallInterval?.upper,
+      real_certain_recall: r.certainRecall,
+      real_certain_recall_lower: r.certainRecallInterval?.lower,
+      real_certain_recall_upper: r.certainRecallInterval?.upper,
+      real_precision: r.precision,
+      real_precision_lower: r.precisionInterval?.lower,
+      real_precision_upper: r.precisionInterval?.upper,
+      real_macro_recall: r.macroRecall,
+    });
+  }
+  return flatMetrics(out);
 }
 
 interface MetricLike {
