@@ -1,6 +1,10 @@
-# Held-out third-party vendor set
+# Third-party development set (formerly "held-out")
 
-Seven public repositories that no rule was written against. They measure third-party vendor detection on code the rules have not seen, so an improvement that only fits the main benchmark shows up as a gap between the two sets.
+> **Status, 2026-12-12: this is a development set, not a test set.** On 2026-12-12 we read its per-vendor misses, tuned four rules on its false positives, and rewrote its baseline twice. Numbers from it are no longer unbiased. Do not quote them as held-out results. A sealed test set is planned in [DATAP-1032](https://dataparade.atlassian.net/browse/DATAP-1032).
+>
+> Rules for this set: no rule work may read its per-vendor misses or false positives. Its report is not committed (`reports/` is gitignored). Use it only as a second check, at the end of a change.
+
+Seven public repositories that no rule was written against when the set was made. They measure third-party vendor detection on code the rules have not seen, so an improvement that only fits the main benchmark shows up as a gap between the two sets.
 
 This is a separate benchmark root. `benchmark:run`, `benchmark:scorecard`, `benchmark:third-parties`, the census and the corpus tests read `tests/benchmark/repos/` and never see these packets. Do not copy a packet from here into `repos/`, and do not write or tune a rule against these repositories. If a rule needs a new case, add it to a fixture or to a packet in `repos/`.
 
@@ -20,7 +24,7 @@ Every manifest pins a full commit. Tests, migrations, static assets and translat
 
 ## Labels
 
-`repos/<key>/annotations/third_parties.yaml` uses the normal `third-party-labels/1` format. Records were proposed by `claude-sonnet-5.5` on 2026-12-12 and accepted by `ryan-porter` on 2026-12-12 (`review_state: accepted`).
+`repos/<key>/annotations/third_parties.yaml` uses the normal `third-party-labels/1` format. All records are `review_state: proposed`, by `claude-sonnet-5.5` on 2026-12-12. They were bulk-accepted without a reading on 2026-12-12 and then set back to `proposed`, because nobody had reviewed them. A spot check of 11 records against the code found no hard errors. Human review is [DATAP-1033](https://dataparade.atlassian.net/browse/DATAP-1033).
 
 The labels come from reading the code, not from running the scanner. Each record cites the manifest entry, the imports and the call sites by file and line. A script checked that every cited manifest and import line names its package, and `--check-only` checks that every cited file and line exists in the clone. Ruby has no import statement, so Huginn "imports" cite the first line that uses the gem (`Aws::S3`, `Twilio::REST`).
 
@@ -50,7 +54,7 @@ Judgement calls a reviewer should look at:
 ```bash
 pnpm run benchmark:materialize:heldout        # clones the seven pinned commits into heldout/third-party/.cache/ (gitignored)
 pnpm run benchmark:third-parties:heldout      # all labels, prints the report
-pnpm run benchmark:third-parties:heldout -- --write-report    # also writes reports/third-party-vendors.{json,md} here
+pnpm run benchmark:third-parties:heldout -- --write-report    # also writes reports/ here (gitignored, do not commit)
 pnpm run benchmark:third-parties:heldout -- --check-only      # check cited files and lines against the clones, no scan
 pnpm run benchmark:third-parties:heldout -- huginn koel       # named packets only
 ```

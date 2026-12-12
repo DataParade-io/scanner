@@ -57,11 +57,9 @@ vendors:
       line: 210
   uncertain: false
   rationale: Model calls go to Vercel AI Gateway through gateway.languageModel (lib/ai/providers.ts) and streamText/generateText; uploads are stored in Vercel Blob (upload/route.ts); BotID checks the chat request (route.ts). models.ts also fetches ai-gateway.vercel.sh metadata. @vercel/analytics is declared but never imported in scope.
-  review_state: accepted
+  review_state: proposed
   proposed_by: claude-sonnet-5.5
   proposed_at: '2026-12-12'
-  reviewed_by: ryan-porter
-  reviewed_at: '2026-12-12'
 - vendor: moonshotai
   subject_key: third_party:moonshotai
   component_subtype: ai_provider
@@ -89,11 +87,9 @@ vendors:
       line: 6
   uncertain: true
   rationale: Chat messages and document prompts go through the Vercel AI Gateway to Moonshot Kimi K2.5 (default chat and title model) models listed in lib/ai/models.ts. The model vendor is chosen at runtime by gateway model id, so it is indirect.
-  review_state: accepted
+  review_state: proposed
   proposed_by: claude-sonnet-5.5
   proposed_at: '2026-12-12'
-  reviewed_by: ryan-porter
-  reviewed_at: '2026-12-12'
 - vendor: deepseek
   subject_key: third_party:deepseek
   component_subtype: ai_provider
@@ -121,11 +117,9 @@ vendors:
       line: 30
   uncertain: true
   rationale: Chat messages and document prompts go through the Vercel AI Gateway to DeepSeek V3.2 models listed in lib/ai/models.ts. The model vendor is chosen at runtime by gateway model id, so it is indirect.
-  review_state: accepted
+  review_state: proposed
   proposed_by: claude-sonnet-5.5
   proposed_at: '2026-12-12'
-  reviewed_by: ryan-porter
-  reviewed_at: '2026-12-12'
 - vendor: openai
   subject_key: third_party:openai
   component_subtype: ai_provider
@@ -153,11 +147,9 @@ vendors:
       line: 44
   uncertain: true
   rationale: Chat messages and document prompts go through the Vercel AI Gateway to OpenAI gpt-oss models listed in lib/ai/models.ts. The model vendor is chosen at runtime by gateway model id, so it is indirect.
-  review_state: accepted
+  review_state: proposed
   proposed_by: claude-sonnet-5.5
   proposed_at: '2026-12-12'
-  reviewed_by: ryan-porter
-  reviewed_at: '2026-12-12'
 - vendor: xai
   subject_key: third_party:xai
   component_subtype: ai_provider
@@ -185,11 +177,9 @@ vendors:
       line: 60
   uncertain: true
   rationale: Chat messages and document prompts go through the Vercel AI Gateway to xAI Grok 4.1 models listed in lib/ai/models.ts. The model vendor is chosen at runtime by gateway model id, so it is indirect.
-  review_state: accepted
+  review_state: proposed
   proposed_by: claude-sonnet-5.5
   proposed_at: '2026-12-12'
-  reviewed_by: ryan-porter
-  reviewed_at: '2026-12-12'
 - vendor: aws
   subject_key: third_party:aws
   component_subtype: cloud_provider
@@ -217,11 +207,9 @@ vendors:
       line: 5
   uncertain: true
   rationale: lib/ai/models.ts lists bedrock in gatewayOrder as a preferred host; prompts reach it via the AI Gateway (route.ts line 299, generate-title.ts line 21). Gateway routing is dynamic, so it is indirect.
-  review_state: accepted
+  review_state: proposed
   proposed_by: claude-sonnet-5.5
   proposed_at: '2026-12-12'
-  reviewed_by: ryan-porter
-  reviewed_at: '2026-12-12'
 - vendor: fireworks
   subject_key: third_party:fireworks
   component_subtype: ai_provider
@@ -249,11 +237,9 @@ vendors:
       line: 5
   uncertain: true
   rationale: lib/ai/models.ts lists fireworks in gatewayOrder as a preferred host; prompts reach it via the AI Gateway (route.ts line 299, generate-title.ts line 21). Gateway routing is dynamic, so it is indirect.
-  review_state: accepted
+  review_state: proposed
   proposed_by: claude-sonnet-5.5
   proposed_at: '2026-12-12'
-  reviewed_by: ryan-porter
-  reviewed_at: '2026-12-12'
 - vendor: groq
   subject_key: third_party:groq
   component_subtype: ai_provider
@@ -281,11 +267,9 @@ vendors:
       line: 43
   uncertain: true
   rationale: lib/ai/models.ts lists groq in gatewayOrder as a preferred host; prompts reach it via the AI Gateway (route.ts line 299, generate-title.ts line 21). Gateway routing is dynamic, so it is indirect.
-  review_state: accepted
+  review_state: proposed
   proposed_by: claude-sonnet-5.5
   proposed_at: '2026-12-12'
-  reviewed_by: ryan-porter
-  reviewed_at: '2026-12-12'
 - vendor: deepinfra
   subject_key: third_party:deepinfra
   component_subtype: ai_provider
@@ -313,11 +297,9 @@ vendors:
       line: 29
   uncertain: true
   rationale: lib/ai/models.ts lists deepinfra in gatewayOrder as a preferred host; prompts reach it via the AI Gateway (route.ts line 299, generate-title.ts line 21). Gateway routing is dynamic, so it is indirect.
-  review_state: accepted
+  review_state: proposed
   proposed_by: claude-sonnet-5.5
   proposed_at: '2026-12-12'
-  reviewed_by: ryan-porter
-  reviewed_at: '2026-12-12'
 - vendor: open_meteo
   subject_key: third_party:open_meteo
   component_subtype: saas_service
@@ -337,8 +319,6 @@ vendors:
       line: 58
   uncertain: false
   rationale: The getWeather tool sends a city name to geocoding-api.open-meteo.com and coordinates to api.open-meteo.com in lib/ai/tools/get-weather.ts. Public API without an account.
-  review_state: accepted
+  review_state: proposed
   proposed_by: claude-sonnet-5.5
   proposed_at: '2026-12-12'
-  reviewed_by: ryan-porter
-  reviewed_at: '2026-12-12'

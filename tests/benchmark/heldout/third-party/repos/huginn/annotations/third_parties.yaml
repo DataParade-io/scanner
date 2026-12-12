@@ -61,11 +61,9 @@ vendors:
   uncertain: false
   rationale: TwitterPublishAgent posts tweet text via the twitter gem; the action, search, user timeline and favorites agents call the API with the user OAuth token and search terms or usernames. Client
     setup is in TwitterConcern, which is outside the checked-out scope; OAuth key and secret come from config/initializers/devise.rb. TwitterStreamAgent is disabled.
-  review_state: accepted
+  review_state: proposed
   proposed_by: claude-sonnet-5.5
   proposed_at: '2026-12-12'
-  reviewed_by: ryan-porter
-  reviewed_at: '2026-12-12'
 - vendor: slack
   subject_key: third_party:slack
   component_subtype: messaging
@@ -88,11 +86,9 @@ vendors:
       line: 90
   uncertain: false
   rationale: SlackAgent sends event message text, channel, username and icon to a Slack incoming webhook URL through Slack::Notifier (slack_agent.rb).
-  review_state: accepted
+  review_state: proposed
   proposed_by: claude-sonnet-5.5
   proposed_at: '2026-12-12'
-  reviewed_by: ryan-porter
-  reviewed_at: '2026-12-12'
 - vendor: twilio
   subject_key: third_party:twilio
   component_subtype: messaging
@@ -126,11 +122,9 @@ vendors:
   uncertain: false
   rationale: TwilioAgent sends SMS text and starts voice calls to the receiver number with account SID and auth token (twilio_agent.rb). TwilioReceiveTextAgent only receives inbound texts and validates
     signatures, so it adds no outbound call.
-  review_state: accepted
+  review_state: proposed
   proposed_by: claude-sonnet-5.5
   proposed_at: '2026-12-12'
-  reviewed_by: ryan-porter
-  reviewed_at: '2026-12-12'
 - vendor: telegram
   subject_key: third_party:telegram
   component_subtype: messaging
@@ -160,11 +154,9 @@ vendors:
       line: 60
   uncertain: false
   rationale: TelegramAgent posts message text, photos, audio, documents and video to https://api.telegram.org/bot<token>/ using HTTMultiParty (telegram_agent.rb); it also calls getMe and getUpdates.
-  review_state: accepted
+  review_state: proposed
   proposed_by: claude-sonnet-5.5
   proposed_at: '2026-12-12'
-  reviewed_by: ryan-porter
-  reviewed_at: '2026-12-12'
 - vendor: pushover
   subject_key: third_party:pushover
   component_subtype: messaging
@@ -183,11 +175,9 @@ vendors:
       line: 132
   uncertain: false
   rationale: PushoverAgent posts message, title, user key and app token to https://api.pushover.net/1/messages.json with HTTParty (pushover_agent.rb).
-  review_state: accepted
+  review_state: proposed
   proposed_by: claude-sonnet-5.5
   proposed_at: '2026-12-12'
-  reviewed_by: ryan-porter
-  reviewed_at: '2026-12-12'
 - vendor: pushbullet
   subject_key: third_party:pushbullet
   component_subtype: messaging
@@ -209,11 +199,9 @@ vendors:
       line: 105
   uncertain: false
   rationale: PushbulletAgent sends pushes (note, link, address) to https://api.pushbullet.com/v2/ with HTTParty using the API key (pushbullet_agent.rb).
-  review_state: accepted
+  review_state: proposed
   proposed_by: claude-sonnet-5.5
   proposed_at: '2026-12-12'
-  reviewed_by: ryan-porter
-  reviewed_at: '2026-12-12'
 - vendor: hipchat
   subject_key: third_party:hipchat
   component_subtype: messaging
@@ -240,11 +228,9 @@ vendors:
       line: 52
   uncertain: false
   rationale: HipchatAgent sends room messages with the hipchat gem client and auth token (hipchat_agent.rb) and lists rooms for completion.
-  review_state: accepted
+  review_state: proposed
   proposed_by: claude-sonnet-5.5
   proposed_at: '2026-12-12'
-  reviewed_by: ryan-porter
-  reviewed_at: '2026-12-12'
 - vendor: dropbox
   subject_key: third_party:dropbox
   component_subtype: storage
@@ -287,11 +273,9 @@ vendors:
   uncertain: false
   rationale: DropboxApiClient (lib/dropbox_api_client.rb) posts folder paths with a bearer token to https://api.dropboxapi.com/2 to list folders and create temporary or shared links. Used by DropboxWatchAgent
     and DropboxFileUrlAgent; OAuth key and secret are configured in config/initializers/devise.rb.
-  review_state: accepted
+  review_state: proposed
   proposed_by: claude-sonnet-5.5
   proposed_at: '2026-12-12'
-  reviewed_by: ryan-porter
-  reviewed_at: '2026-12-12'
 - vendor: aws
   subject_key: third_party:aws
   component_subtype: storage
@@ -323,11 +307,9 @@ vendors:
       line: 151
   uncertain: false
   rationale: S3Agent reads, lists and writes objects in a user-configured S3 bucket with the access key id and secret through Aws::S3::Client (s3_agent.rb).
-  review_state: accepted
+  review_state: proposed
   proposed_by: claude-sonnet-5.5
   proposed_at: '2026-12-12'
-  reviewed_by: ryan-porter
-  reviewed_at: '2026-12-12'
 - vendor: openai
   subject_key: third_party:openai
   component_subtype: ai_provider
@@ -371,11 +353,9 @@ vendors:
   uncertain: true
   rationale: Four agents send prompts, audio and image or video requests to an OpenAI-compatible API through OpenaiConcern (not in the checked-out scope). Base URL defaults to https://api.openai.com/v1
     but is user-configurable (Ollama and others), so the receiving vendor depends on configuration.
-  review_state: accepted
+  review_state: proposed
   proposed_by: claude-sonnet-5.5
   proposed_at: '2026-12-12'
-  reviewed_by: ryan-porter
-  reviewed_at: '2026-12-12'
 - vendor: wit_ai
   subject_key: third_party:wit_ai
   component_subtype: ai_provider
@@ -396,11 +376,9 @@ vendors:
       line: 58
   uncertain: false
   rationale: WitaiAgent sends event query text with a bearer token to https://api.wit.ai/message using HTTParty (witai_agent.rb).
-  review_state: accepted
+  review_state: proposed
   proposed_by: claude-sonnet-5.5
   proposed_at: '2026-12-12'
-  reviewed_by: ryan-porter
-  reviewed_at: '2026-12-12'
 - vendor: google_calendar
   subject_key: third_party:google_calendar
   component_subtype: saas_service
@@ -437,11 +415,9 @@ vendors:
   uncertain: false
   rationale: GoogleCalendarPublishAgent (via lib/google_calendar.rb) authenticates with a service account and inserts calendar events (summary, attendees, times) with send_notifications true. googleauth
     is a transitive dependency of the Google API gem, not a Gemfile entry.
-  review_state: accepted
+  review_state: proposed
   proposed_by: claude-sonnet-5.5
   proposed_at: '2026-12-12'
-  reviewed_by: ryan-porter
-  reviewed_at: '2026-12-12'
 - vendor: google_translate
   subject_key: third_party:google_translate
   component_subtype: ai_provider
@@ -467,11 +443,9 @@ vendors:
       line: 113
   uncertain: false
   rationale: GoogleTranslationAgent collects string values from event content and sends them to Google Cloud Translate with an API key (google_translation_agent.rb).
-  review_state: accepted
+  review_state: proposed
   proposed_by: claude-sonnet-5.5
   proposed_at: '2026-12-12'
-  reviewed_by: ryan-porter
-  reviewed_at: '2026-12-12'
 - vendor: gmail
   subject_key: third_party:gmail
   component_subtype: email_provider
@@ -502,11 +476,9 @@ vendors:
   uncertain: true
   rationale: ImapFolderAgent connects to imap.gmail.com and authenticates with an OAuth2 access token when a Google service is linked (imap_folder_agent.rb); Service#refresh_token! posts the refresh token
     and client secret to Google. Otherwise the IMAP host is user-configured, so only the OAuth path is labeled; Google OAuth is configured in config/initializers/devise.rb.
-  review_state: accepted
+  review_state: proposed
   proposed_by: claude-sonnet-5.5
   proposed_at: '2026-12-12'
-  reviewed_by: ryan-porter
-  reviewed_at: '2026-12-12'
 - vendor: evernote
   subject_key: third_party:evernote
   component_subtype: saas_service
@@ -540,11 +512,9 @@ vendors:
   uncertain: false
   rationale: EvernoteAgent creates or updates notes and notebooks and searches notes through the Evernote EDAM note store (evernote_agent.rb); the client comes from EvernoteConcern outside the checked-out
     scope.
-  review_state: accepted
+  review_state: proposed
   proposed_by: claude-sonnet-5.5
   proposed_at: '2026-12-12'
-  reviewed_by: ryan-porter
-  reviewed_at: '2026-12-12'
 - vendor: tumblr
   subject_key: third_party:tumblr
   component_subtype: saas_service
@@ -590,11 +560,9 @@ vendors:
       line: 52
   uncertain: false
   rationale: TumblrApiClient (lib/tumblr_api_client.rb) sends OAuth1-signed post, photo and reblog requests and reads posts and likes at https://api.tumblr.com. Used by TumblrPublishAgent and TumblrLikesAgent.
-  review_state: accepted
+  review_state: proposed
   proposed_by: claude-sonnet-5.5
   proposed_at: '2026-12-12'
-  reviewed_by: ryan-porter
-  reviewed_at: '2026-12-12'
 - vendor: weibo
   subject_key: third_party:weibo
   component_subtype: saas_service
@@ -633,11 +601,9 @@ vendors:
       line: 92
   uncertain: false
   rationale: WeiboApiClient (lib/weibo_api_client.rb) posts status text and pictures to https://api.weibo.com/2 and reads user timelines; used by WeiboPublishAgent and WeiboUserAgent.
-  review_state: accepted
+  review_state: proposed
   proposed_by: claude-sonnet-5.5
   proposed_at: '2026-12-12'
-  reviewed_by: ryan-porter
-  reviewed_at: '2026-12-12'
 - vendor: threads
   subject_key: third_party:threads
   component_subtype: saas_service
@@ -675,11 +641,9 @@ vendors:
   uncertain: false
   rationale: ThreadsApiClient (lib/threads_api_client.rb) creates and publishes text posts and reads posts at https://graph.threads.net; Service#refresh_token! refreshes the access token there. Used by
     ThreadsPublishAgent and ThreadsUserAgent.
-  review_state: accepted
+  review_state: proposed
   proposed_by: claude-sonnet-5.5
   proposed_at: '2026-12-12'
-  reviewed_by: ryan-porter
-  reviewed_at: '2026-12-12'
 - vendor: raindrop
   subject_key: third_party:raindrop
   component_subtype: saas_service
@@ -717,11 +681,9 @@ vendors:
   uncertain: false
   rationale: RaindropApiClient (lib/raindrop_api_client.rb) creates bookmarks and lists raindrops at https://api.raindrop.io/rest/v1/, used by RaindropPublishAgent and RaindropBookmarksAgent; token refresh
     posts to the same host (service.rb).
-  review_state: accepted
+  review_state: proposed
   proposed_by: claude-sonnet-5.5
   proposed_at: '2026-12-12'
-  reviewed_by: ryan-porter
-  reviewed_at: '2026-12-12'
 - vendor: pirate_weather
   subject_key: third_party:pirate_weather
   component_subtype: saas_service
@@ -745,11 +707,9 @@ vendors:
       line: 136
   uncertain: false
   rationale: WeatherAgent sends latitude, longitude, language and API key to Pirate Weather through ForecastIO.forecast (weather_agent.rb).
-  review_state: accepted
+  review_state: proposed
   proposed_by: claude-sonnet-5.5
   proposed_at: '2026-12-12'
-  reviewed_by: ryan-porter
-  reviewed_at: '2026-12-12'
 - vendor: aftership
   subject_key: third_party:aftership
   component_subtype: saas_service
@@ -770,11 +730,9 @@ vendors:
       line: 105
   uncertain: false
   rationale: AftershipAgent GETs https://api.aftership.com/v4/<path> with the API key header; the path can carry tracking numbers (aftership_agent.rb).
-  review_state: accepted
+  review_state: proposed
   proposed_by: claude-sonnet-5.5
   proposed_at: '2026-12-12'
-  reviewed_by: ryan-porter
-  reviewed_at: '2026-12-12'
 - vendor: nextbus
   subject_key: third_party:nextbus
   component_subtype: saas_service
@@ -794,11 +752,9 @@ vendors:
       line: 77
   uncertain: false
   rationale: PublicTransportAgent requests agency and stop codes from the NextBus XML feed at webservices.nextbus.com with Typhoeus (public_transport_agent.rb); no personal data.
-  review_state: accepted
+  review_state: proposed
   proposed_by: claude-sonnet-5.5
   proposed_at: '2026-12-12'
-  reviewed_by: ryan-porter
-  reviewed_at: '2026-12-12'
 - vendor: stubhub
   subject_key: third_party:stubhub
   component_subtype: saas_service
@@ -815,11 +771,9 @@ vendors:
       line: 78
   uncertain: false
   rationale: StubhubAgent requests an event listing by event id from www.stubhub.com with Net::HTTP (stubhub_agent.rb); no personal data.
-  review_state: accepted
+  review_state: proposed
   proposed_by: claude-sonnet-5.5
   proposed_at: '2026-12-12'
-  reviewed_by: ryan-porter
-  reviewed_at: '2026-12-12'
 - vendor: jira
   subject_key: third_party:jira
   component_subtype: saas_service
@@ -846,8 +800,6 @@ vendors:
   uncertain: true
   rationale: JiraAgent GETs issues with JQL and basic auth from the configured jira_url using HTTParty (jira_agent.rb). The URL is user-supplied (the default is jira.atlassian.com, may be self-hosted),
     so the receiver is only sometimes Atlassian.
-  review_state: accepted
+  review_state: proposed
   proposed_by: claude-sonnet-5.5
   proposed_at: '2026-12-12'
-  reviewed_by: ryan-porter
-  reviewed_at: '2026-12-12'

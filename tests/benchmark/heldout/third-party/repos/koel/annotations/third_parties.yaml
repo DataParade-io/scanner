@@ -58,11 +58,9 @@ vendors:
   uncertain: false
   rationale: LastfmService sends artist, album and track names, timestamps and the user Last.fm session key to ws.audioscrobbler.com through a Saloon connector (scrobble, now playing, love, session exchange,
     artist and album lookups).
-  review_state: accepted
+  review_state: proposed
   proposed_by: claude-sonnet-5.5
   proposed_at: '2026-12-12'
-  reviewed_by: ryan-porter
-  reviewed_at: '2026-12-12'
 - vendor: listenbrainz
   subject_key: third_party:listenbrainz
   component_subtype: saas_service
@@ -93,11 +91,9 @@ vendors:
       line: 48
   uncertain: false
   rationale: ListenBrainzService submits listens (track, artist, timestamp) and validates the user token against api.listenbrainz.org (endpoint configurable) via Saloon.
-  review_state: accepted
+  review_state: proposed
   proposed_by: claude-sonnet-5.5
   proposed_at: '2026-12-12'
-  reviewed_by: ryan-porter
-  reviewed_at: '2026-12-12'
 - vendor: musicbrainz
   subject_key: third_party:musicbrainz
   aliases:
@@ -162,11 +158,9 @@ vendors:
   uncertain: false
   rationale: Artist, album and release names and MBIDs are sent to musicbrainz.org/ws/2 and coverartarchive.org via Saloon connectors (encyclopedia pipelines, CoverArtArchiveService). Cover Art Archive
     is the same operator, recorded as an alias.
-  review_state: accepted
+  review_state: proposed
   proposed_by: claude-sonnet-5.5
   proposed_at: '2026-12-12'
-  reviewed_by: ryan-porter
-  reviewed_at: '2026-12-12'
 - vendor: wikimedia
   subject_key: third_party:wikimedia
   aliases:
@@ -203,11 +197,9 @@ vendors:
   uncertain: false
   rationale: Wikidata entity IDs and Wikipedia page titles are requested from wikidata.org and en.wikipedia.org via Saloon; the Commons image URL is built in GetArtistImageUsingWikidataId.php. Only public
     artist identifiers are sent.
-  review_state: accepted
+  review_state: proposed
   proposed_by: claude-sonnet-5.5
   proposed_at: '2026-12-12'
-  reviewed_by: ryan-porter
-  reviewed_at: '2026-12-12'
 - vendor: itunes
   subject_key: third_party:itunes
   aliases:
@@ -237,11 +229,9 @@ vendors:
       line: 51
   uncertain: false
   rationale: ITunesService searches itunes.apple.com for a track URL (song, album and artist names) and looks up podcasts by Apple Podcasts id via Saloon.
-  review_state: accepted
+  review_state: proposed
   proposed_by: claude-sonnet-5.5
   proposed_at: '2026-12-12'
-  reviewed_by: ryan-porter
-  reviewed_at: '2026-12-12'
 - vendor: ticketmaster
   subject_key: third_party:ticketmaster
   component_subtype: saas_service
@@ -270,11 +260,9 @@ vendors:
       line: 80
   uncertain: false
   rationale: TicketmasterService sends the artist name and a country code to app.ticketmaster.com/discovery/v2 with the API key (config/koel.php services.ticketmaster) via Saloon to find live events.
-  review_state: accepted
+  review_state: proposed
   proposed_by: claude-sonnet-5.5
   proposed_at: '2026-12-12'
-  reviewed_by: ryan-porter
-  reviewed_at: '2026-12-12'
 - vendor: youtube
   subject_key: third_party:youtube
   component_subtype: saas_service
@@ -297,11 +285,9 @@ vendors:
       line: 82
   uncertain: false
   rationale: YouTubeService sends a song title and artist as a search query plus the API key to www.googleapis.com/youtube/v3/search via Saloon.
-  review_state: accepted
+  review_state: proposed
   proposed_by: claude-sonnet-5.5
   proposed_at: '2026-12-12'
-  reviewed_by: ryan-porter
-  reviewed_at: '2026-12-12'
 - vendor: ipinfo
   subject_key: third_party:ipinfo
   component_subtype: saas_service
@@ -324,11 +310,9 @@ vendors:
       line: 30
   uncertain: false
   rationale: IPinfoService sends a client IP address and the IPINFO_TOKEN to api.ipinfo.io/lite/{ip} via Saloon to resolve a country code. Only active when the token is set.
-  review_state: accepted
+  review_state: proposed
   proposed_by: claude-sonnet-5.5
   proposed_at: '2026-12-12'
-  reviewed_by: ryan-porter
-  reviewed_at: '2026-12-12'
 - vendor: spotify
   subject_key: third_party:spotify
   component_subtype: saas_service
@@ -362,11 +346,9 @@ vendors:
   uncertain: false
   rationale: SpotifyService searches Spotify for artist images and album covers using artist and album names; SpotifyClient requests a client-credentials token with the Spotify client id and secret. Only
     active when both are configured.
-  review_state: accepted
+  review_state: proposed
   proposed_by: claude-sonnet-5.5
   proposed_at: '2026-12-12'
-  reviewed_by: ryan-porter
-  reviewed_at: '2026-12-12'
 - vendor: lemonsqueezy
   subject_key: third_party:lemonsqueezy
   component_subtype: saas_service
@@ -400,11 +382,9 @@ vendors:
   uncertain: true
   rationale: LicenseService posts the Koel Plus license key and instance id to https://licenses.koel.dev/v1/ (a license server fronting Lemon Squeezy, store id in config/lemonsqueezy.php). Uncertain whether
     the vendor is Lemon Squeezy or the Koel project own service.
-  review_state: accepted
+  review_state: proposed
   proposed_by: claude-sonnet-5.5
   proposed_at: '2026-12-12'
-  reviewed_by: ryan-porter
-  reviewed_at: '2026-12-12'
 - vendor: github
   subject_key: third_party:github
   component_subtype: saas_service
@@ -421,11 +401,9 @@ vendors:
       line: 22
   uncertain: false
   rationale: ApplicationInformationService GETs https://api.github.com/repos/koel/koel/tags with a Guzzle client to find the latest Koel version. No user data is sent, only the request itself.
-  review_state: accepted
+  review_state: proposed
   proposed_by: claude-sonnet-5.5
   proposed_at: '2026-12-12'
-  reviewed_by: ryan-porter
-  reviewed_at: '2026-12-12'
 - vendor: gravatar
   subject_key: third_party:gravatar
   component_subtype: saas_service
@@ -445,11 +423,9 @@ vendors:
   uncertain: true
   rationale: gravatar() in Helpers.php builds a www.gravatar.com/avatar URL containing a SHA-256 hash of the user email, which the client browser then fetches. The server itself makes no request, so the
     vendor receives the hash from the browser.
-  review_state: accepted
+  review_state: proposed
   proposed_by: claude-sonnet-5.5
   proposed_at: '2026-12-12'
-  reviewed_by: ryan-porter
-  reviewed_at: '2026-12-12'
 - vendor: aws
   subject_key: third_party:aws
   component_subtype: cloud_provider
@@ -489,11 +465,9 @@ vendors:
   uncertain: false
   rationale: When storage_driver is s3, song files are uploaded via presigned URLs, moved, sized and streamed from an S3 bucket (S3CompatibleStorage, S3UploadUrlSigner). The endpoint may also be an S3-compatible
     service; SQS appears in config/queue.php only as an option.
-  review_state: accepted
+  review_state: proposed
   proposed_by: claude-sonnet-5.5
   proposed_at: '2026-12-12'
-  reviewed_by: ryan-porter
-  reviewed_at: '2026-12-12'
 - vendor: dropbox
   subject_key: third_party:dropbox
   component_subtype: storage
@@ -525,11 +499,9 @@ vendors:
   uncertain: false
   rationale: When storage_driver is dropbox, songs are written to and streamed from Dropbox through the Flysystem adapter, and DropboxStorage refreshes the OAuth token by POSTing app key, secret and refresh
     token to api.dropboxapi.com.
-  review_state: accepted
+  review_state: proposed
   proposed_by: claude-sonnet-5.5
   proposed_at: '2026-12-12'
-  reviewed_by: ryan-porter
-  reviewed_at: '2026-12-12'
 - vendor: openai
   subject_key: third_party:openai
   component_subtype: ai_provider
@@ -565,11 +537,9 @@ vendors:
   uncertain: true
   rationale: AiController sends the user prompt, assistant instructions and tool results (library and listening data) to the provider an admin selects via laravel/ai; OpenAI is one of eight providers in
     AiSettings::PROVIDERS (Lab::OpenAI). Dynamic dispatch on the chosen Lab, so only the selected one receives data.
-  review_state: accepted
+  review_state: proposed
   proposed_by: claude-sonnet-5.5
   proposed_at: '2026-12-12'
-  reviewed_by: ryan-porter
-  reviewed_at: '2026-12-12'
 - vendor: anthropic
   subject_key: third_party:anthropic
   component_subtype: ai_provider
@@ -605,11 +575,9 @@ vendors:
   uncertain: true
   rationale: AiController sends the user prompt, assistant instructions and tool results (library and listening data) to the provider an admin selects via laravel/ai; Anthropic is one of eight providers
     in AiSettings::PROVIDERS (Lab::Anthropic). Dynamic dispatch on the chosen Lab, so only the selected one receives data.
-  review_state: accepted
+  review_state: proposed
   proposed_by: claude-sonnet-5.5
   proposed_at: '2026-12-12'
-  reviewed_by: ryan-porter
-  reviewed_at: '2026-12-12'
 - vendor: google_gemini
   subject_key: third_party:google_gemini
   component_subtype: ai_provider
@@ -645,11 +613,9 @@ vendors:
   uncertain: true
   rationale: AiController sends the user prompt, assistant instructions and tool results (library and listening data) to the provider an admin selects via laravel/ai; Google Gemini is one of eight providers
     in AiSettings::PROVIDERS (Lab::Gemini). Dynamic dispatch on the chosen Lab, so only the selected one receives data.
-  review_state: accepted
+  review_state: proposed
   proposed_by: claude-sonnet-5.5
   proposed_at: '2026-12-12'
-  reviewed_by: ryan-porter
-  reviewed_at: '2026-12-12'
   aliases:
   - third_party:gemini
   - third_party:google
@@ -688,11 +654,9 @@ vendors:
   uncertain: true
   rationale: AiController sends the user prompt, assistant instructions and tool results (library and listening data) to the provider an admin selects via laravel/ai; DeepSeek is one of eight providers
     in AiSettings::PROVIDERS (Lab::DeepSeek). Dynamic dispatch on the chosen Lab, so only the selected one receives data.
-  review_state: accepted
+  review_state: proposed
   proposed_by: claude-sonnet-5.5
   proposed_at: '2026-12-12'
-  reviewed_by: ryan-porter
-  reviewed_at: '2026-12-12'
 - vendor: groq
   subject_key: third_party:groq
   component_subtype: ai_provider
@@ -728,11 +692,9 @@ vendors:
   uncertain: true
   rationale: AiController sends the user prompt, assistant instructions and tool results (library and listening data) to the provider an admin selects via laravel/ai; Groq is one of eight providers in AiSettings::PROVIDERS
     (Lab::Groq). Dynamic dispatch on the chosen Lab, so only the selected one receives data.
-  review_state: accepted
+  review_state: proposed
   proposed_by: claude-sonnet-5.5
   proposed_at: '2026-12-12'
-  reviewed_by: ryan-porter
-  reviewed_at: '2026-12-12'
 - vendor: mistral
   subject_key: third_party:mistral
   component_subtype: ai_provider
@@ -768,11 +730,9 @@ vendors:
   uncertain: true
   rationale: AiController sends the user prompt, assistant instructions and tool results (library and listening data) to the provider an admin selects via laravel/ai; Mistral is one of eight providers in
     AiSettings::PROVIDERS (Lab::Mistral). Dynamic dispatch on the chosen Lab, so only the selected one receives data.
-  review_state: accepted
+  review_state: proposed
   proposed_by: claude-sonnet-5.5
   proposed_at: '2026-12-12'
-  reviewed_by: ryan-porter
-  reviewed_at: '2026-12-12'
 - vendor: openrouter
   subject_key: third_party:openrouter
   component_subtype: ai_provider
@@ -808,11 +768,9 @@ vendors:
   uncertain: true
   rationale: AiController sends the user prompt, assistant instructions and tool results (library and listening data) to the provider an admin selects via laravel/ai; OpenRouter is one of eight providers
     in AiSettings::PROVIDERS (Lab::OpenRouter). Dynamic dispatch on the chosen Lab, so only the selected one receives data.
-  review_state: accepted
+  review_state: proposed
   proposed_by: claude-sonnet-5.5
   proposed_at: '2026-12-12'
-  reviewed_by: ryan-porter
-  reviewed_at: '2026-12-12'
 - vendor: xai
   subject_key: third_party:xai
   component_subtype: ai_provider
@@ -848,11 +806,9 @@ vendors:
   uncertain: true
   rationale: AiController sends the user prompt, assistant instructions and tool results (library and listening data) to the provider an admin selects via laravel/ai; xAI is one of eight providers in AiSettings::PROVIDERS
     (Lab::xAI). Dynamic dispatch on the chosen Lab, so only the selected one receives data.
-  review_state: accepted
+  review_state: proposed
   proposed_by: claude-sonnet-5.5
   proposed_at: '2026-12-12'
-  reviewed_by: ryan-porter
-  reviewed_at: '2026-12-12'
 - vendor: google_auth
   subject_key: third_party:google_auth
   aliases:
@@ -881,11 +837,9 @@ vendors:
   uncertain: false
   rationale: 'Google SSO (Plus feature) uses Socialite: the callback exchanges the authorization code with the Google client id and secret and reads the profile (config/services.php google). The generic
     OIDC provider goes to a user-configured issuer and is not labeled.'
-  review_state: accepted
+  review_state: proposed
   proposed_by: claude-sonnet-5.5
   proposed_at: '2026-12-12'
-  reviewed_by: ryan-porter
-  reviewed_at: '2026-12-12'
 - vendor: algolia
   subject_key: third_party:algolia
   component_subtype: search
@@ -909,11 +863,9 @@ vendors:
   uncertain: true
   rationale: 'Only when SCOUT_DRIVER=algolia (default is tntsearch, self-hosted): Laravel Scout indexes song, album and artist metadata and sends search keywords to Algolia (config/scout.php algolia block).
     No direct import of the Algolia client in scope.'
-  review_state: accepted
+  review_state: proposed
   proposed_by: claude-sonnet-5.5
   proposed_at: '2026-12-12'
-  reviewed_by: ryan-porter
-  reviewed_at: '2026-12-12'
 - vendor: pusher
   subject_key: third_party:pusher
   component_subtype: messaging
@@ -939,11 +891,9 @@ vendors:
   uncertain: true
   rationale: 'Optional: when PUSHER_APP_KEY is set, broadcasting defaults to Pusher (config/broadcasting.php) and ShouldBroadcast events and responses are pushed to it. Default is null; Reverb is self-hosted
     and not labeled.'
-  review_state: accepted
+  review_state: proposed
   proposed_by: claude-sonnet-5.5
   proposed_at: '2026-12-12'
-  reviewed_by: ryan-porter
-  reviewed_at: '2026-12-12'
 - vendor: sentry
   subject_key: third_party:sentry
   component_subtype: monitoring
@@ -960,11 +910,9 @@ vendors:
     call_sites: []
   uncertain: false
   rationale: sentry/sentry-laravel is in composer.json but no in-scope file or config references Sentry.
-  review_state: accepted
+  review_state: proposed
   proposed_by: claude-sonnet-5.5
   proposed_at: '2026-12-12'
-  reviewed_by: ryan-porter
-  reviewed_at: '2026-12-12'
 - vendor: laravel_nightwatch
   subject_key: third_party:laravel_nightwatch
   component_subtype: monitoring
@@ -981,11 +929,9 @@ vendors:
     call_sites: []
   uncertain: false
   rationale: laravel/nightwatch is in composer.json but no in-scope file or config references it.
-  review_state: accepted
+  review_state: proposed
   proposed_by: claude-sonnet-5.5
   proposed_at: '2026-12-12'
-  reviewed_by: ryan-porter
-  reviewed_at: '2026-12-12'
 - vendor: meilisearch
   subject_key: third_party:meilisearch
   component_subtype: search
@@ -1002,8 +948,6 @@ vendors:
     call_sites: []
   uncertain: false
   rationale: meilisearch/meilisearch-php is in composer.json but config/scout.php only lists algolia and tntsearch; no in-scope code uses it.
-  review_state: accepted
+  review_state: proposed
   proposed_by: claude-sonnet-5.5
   proposed_at: '2026-12-12'
-  reviewed_by: ryan-porter
-  reviewed_at: '2026-12-12'

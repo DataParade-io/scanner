@@ -36,11 +36,9 @@ vendors:
       line: 147
   uncertain: false
   rationale: pp/stripe.go creates a product, price and Checkout Session with product name, amount, currency and (for renewals) the payer email. Notify reads back the session and payment intent.
-  review_state: accepted
+  review_state: proposed
   proposed_by: claude-sonnet-5.5
   proposed_at: '2026-12-12'
-  reviewed_by: ryan-porter
-  reviewed_at: '2026-12-12'
 - vendor: adyen
   subject_key: third_party:adyen
   component_subtype: payment_processor
@@ -66,11 +64,9 @@ vendors:
       line: 106
   uncertain: false
   rationale: pp/adyen.go creates an Adyen checkout session with amount, currency, reference and product metadata, then reads the session result.
-  review_state: accepted
+  review_state: proposed
   proposed_by: claude-sonnet-5.5
   proposed_at: '2026-12-12'
-  reviewed_by: ryan-porter
-  reviewed_at: '2026-12-12'
 - vendor: airwallex
   subject_key: third_party:airwallex
   component_subtype: payment_processor
@@ -95,11 +91,9 @@ vendors:
       line: 218
   uncertain: false
   rationale: 'pp/airwallex.go calls api.airwallex.com with a hand-built http.Client: login with API key, then payment_intents/create with amount, product and customer email and name.'
-  review_state: accepted
+  review_state: proposed
   proposed_by: claude-sonnet-5.5
   proposed_at: '2026-12-12'
-  reviewed_by: ryan-porter
-  reviewed_at: '2026-12-12'
 - vendor: alipay
   subject_key: third_party:alipay
   component_subtype: payment_processor
@@ -123,11 +117,9 @@ vendors:
       line: 76
   uncertain: false
   rationale: pp/alipay.go uses the go-pay Alipay client to create a page payment (subject, order number, amount) and query the trade.
-  review_state: accepted
+  review_state: proposed
   proposed_by: claude-sonnet-5.5
   proposed_at: '2026-12-12'
-  reviewed_by: ryan-porter
-  reviewed_at: '2026-12-12'
 - vendor: wechat_pay
   subject_key: third_party:wechat_pay
   component_subtype: payment_processor
@@ -156,11 +148,9 @@ vendors:
       line: 169
   uncertain: false
   rationale: pp/wechatpay.go uses the go-pay WeChat Pay v3 client to create JSAPI or native transactions (description, amount, payer openid) and query the order.
-  review_state: accepted
+  review_state: proposed
   proposed_by: claude-sonnet-5.5
   proposed_at: '2026-12-12'
-  reviewed_by: ryan-porter
-  reviewed_at: '2026-12-12'
 - vendor: paypal
   subject_key: third_party:paypal
   component_subtype: payment_processor
@@ -186,11 +176,9 @@ vendors:
       line: 116
   uncertain: false
   rationale: pp/paypal.go uses the go-pay PayPal client to create an order with amount, currency, product description and custom id, then capture and read it.
-  review_state: accepted
+  review_state: proposed
   proposed_by: claude-sonnet-5.5
   proposed_at: '2026-12-12'
-  reviewed_by: ryan-porter
-  reviewed_at: '2026-12-12'
 - vendor: paddle
   subject_key: third_party:paddle
   component_subtype: payment_processor
@@ -214,11 +202,9 @@ vendors:
       line: 136
   uncertain: false
   rationale: pp/paddle.go creates a Paddle transaction with a non-catalog price and product plus custom data, then reads it back.
-  review_state: accepted
+  review_state: proposed
   proposed_by: claude-sonnet-5.5
   proposed_at: '2026-12-12'
-  reviewed_by: ryan-porter
-  reviewed_at: '2026-12-12'
 - vendor: lemonsqueezy
   subject_key: third_party:lemonsqueezy
   component_subtype: payment_processor
@@ -246,11 +232,9 @@ vendors:
       line: 105
   uncertain: false
   rationale: pp/lemonsqueezy.go creates a Lemon Squeezy checkout with payer email, name and custom order data, then reads it.
-  review_state: accepted
+  review_state: proposed
   proposed_by: claude-sonnet-5.5
   proposed_at: '2026-12-12'
-  reviewed_by: ryan-porter
-  reviewed_at: '2026-12-12'
 - vendor: polar
   subject_key: third_party:polar
   component_subtype: payment_processor
@@ -278,11 +262,9 @@ vendors:
       line: 88
   uncertain: false
   rationale: pp/polar.go creates a Polar checkout with customer name, email, amount and metadata, then reads it. The server URL can be set by the operator.
-  review_state: accepted
+  review_state: proposed
   proposed_by: claude-sonnet-5.5
   proposed_at: '2026-12-12'
-  reviewed_by: ryan-porter
-  reviewed_at: '2026-12-12'
 - vendor: fastspring
   subject_key: third_party:fastspring
   component_subtype: payment_processor
@@ -304,11 +286,9 @@ vendors:
       line: 186
   uncertain: false
   rationale: pp/fastspring.go posts a session to api.fastspring.com/sessions with product, price, payer email and name, and reads orders from api.fastspring.com/orders.
-  review_state: accepted
+  review_state: proposed
   proposed_by: claude-sonnet-5.5
   proposed_at: '2026-12-12'
-  reviewed_by: ryan-porter
-  reviewed_at: '2026-12-12'
 - vendor: sendgrid
   subject_key: third_party:sendgrid
   component_subtype: email_provider
@@ -336,11 +316,9 @@ vendors:
       line: 62
   uncertain: false
   rationale: email/sendgrid.go sends an email (recipients, subject, HTML body) through the SendGrid client; host and endpoint can be overridden.
-  review_state: accepted
+  review_state: proposed
   proposed_by: claude-sonnet-5.5
   proposed_at: '2026-12-12'
-  reviewed_by: ryan-porter
-  reviewed_at: '2026-12-12'
 - vendor: resend
   subject_key: third_party:resend
   component_subtype: email_provider
@@ -365,11 +343,9 @@ vendors:
       line: 44
   uncertain: false
   rationale: email/resend.go sends an email (from, recipients, subject, HTML body) through the Resend client.
-  review_state: accepted
+  review_state: proposed
   proposed_by: claude-sonnet-5.5
   proposed_at: '2026-12-12'
-  reviewed_by: ryan-porter
-  reviewed_at: '2026-12-12'
 - vendor: azure
   subject_key: third_party:azure
   component_subtype: email_provider
@@ -388,11 +364,9 @@ vendors:
       line: 148
   uncertain: false
   rationale: email/azure_acs.go posts a hand-signed (HMAC) request to the operator-set Azure Communication Services endpoint /emails:send with recipients, subject and HTML body.
-  review_state: accepted
+  review_state: proposed
   proposed_by: claude-sonnet-5.5
   proposed_at: '2026-12-12'
-  reviewed_by: ryan-porter
-  reviewed_at: '2026-12-12'
 - vendor: microsoft
   subject_key: third_party:microsoft
   component_subtype: email_provider
@@ -426,11 +400,9 @@ vendors:
       line: 106
   uncertain: false
   rationale: email/microsoft_graph.go posts a message to graph.microsoft.com sendMail (recipients, subject, HTML) with an app-only OAuth token. email/microsoft365.go fetches a token then sends over Exchange Online SMTP.
-  review_state: accepted
+  review_state: proposed
   proposed_by: claude-sonnet-5.5
   proposed_at: '2026-12-12'
-  reviewed_by: ryan-porter
-  reviewed_at: '2026-12-12'
 - vendor: gmail
   subject_key: third_party:gmail
   component_subtype: email_provider
@@ -457,11 +429,9 @@ vendors:
       line: 123
   uncertain: false
   rationale: email/gmail.go gets a Google OAuth token from a JSON key, then sends the email through smtp.gmail.com with XOAUTH2.
-  review_state: accepted
+  review_state: proposed
   proposed_by: claude-sonnet-5.5
   proposed_at: '2026-12-12'
-  reviewed_by: ryan-porter
-  reviewed_at: '2026-12-12'
 - vendor: hcaptcha
   subject_key: third_party:hcaptcha
   component_subtype: saas_service
@@ -478,11 +448,9 @@ vendors:
       line: 40
   uncertain: false
   rationale: captcha/hcaptcha.go posts the secret key and the user captcha response token to hcaptcha.com/siteverify.
-  review_state: accepted
+  review_state: proposed
   proposed_by: claude-sonnet-5.5
   proposed_at: '2026-12-12'
-  reviewed_by: ryan-porter
-  reviewed_at: '2026-12-12'
 - vendor: google_recaptcha
   subject_key: third_party:google_recaptcha
   component_subtype: saas_service
@@ -499,11 +467,9 @@ vendors:
       line: 49
   uncertain: false
   rationale: captcha/recaptcha.go posts the secret key and the user response token to recaptcha.net/recaptcha/api/siteverify.
-  review_state: accepted
+  review_state: proposed
   proposed_by: claude-sonnet-5.5
   proposed_at: '2026-12-12'
-  reviewed_by: ryan-porter
-  reviewed_at: '2026-12-12'
 - vendor: cloudflare
   subject_key: third_party:cloudflare
   component_subtype: saas_service
@@ -520,11 +486,9 @@ vendors:
       line: 40
   uncertain: false
   rationale: captcha/turnstile.go posts the secret key and the Turnstile response token to challenges.cloudflare.com siteverify.
-  review_state: accepted
+  review_state: proposed
   proposed_by: claude-sonnet-5.5
   proposed_at: '2026-12-12'
-  reviewed_by: ryan-porter
-  reviewed_at: '2026-12-12'
 - vendor: geetest
   subject_key: third_party:geetest
   component_subtype: saas_service
@@ -541,11 +505,9 @@ vendors:
       line: 55
   uncertain: false
   rationale: captcha/geetest.go posts lot number, captcha output, pass token and an HMAC sign token to gcaptcha4.geetest.com/validate.
-  review_state: accepted
+  review_state: proposed
   proposed_by: claude-sonnet-5.5
   proposed_at: '2026-12-12'
-  reviewed_by: ryan-porter
-  reviewed_at: '2026-12-12'
 - vendor: alibaba_cloud
   subject_key: third_party:alibaba_cloud
   component_subtype: cloud_provider
@@ -581,11 +543,9 @@ vendors:
       line: 82
   uncertain: false
   rationale: captcha/aliyun.go sends the captcha verify param and scene id to Alibaba Cloud captcha (VerifyIntelligentCaptcha). idv/aliyun.go sends the ID card number and real name to Alibaba Cloud cloudauth Id2MetaVerify.
-  review_state: accepted
+  review_state: proposed
   proposed_by: claude-sonnet-5.5
   proposed_at: '2026-12-12'
-  reviewed_by: ryan-porter
-  reviewed_at: '2026-12-12'
 - vendor: altcha
   subject_key: third_party:altcha
   component_subtype: saas_service
@@ -605,8 +565,6 @@ vendors:
     call_sites: []
   uncertain: false
   rationale: The altcha library only issues and verifies challenges locally. The optional remote verify in captcha/altcha.go goes to an operator-set GateCHA endpoint, so it is not labeled as a vendor.
-  review_state: accepted
+  review_state: proposed
   proposed_by: claude-sonnet-5.5
   proposed_at: '2026-12-12'
-  reviewed_by: ryan-porter
-  reviewed_at: '2026-12-12'
