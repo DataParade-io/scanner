@@ -10,11 +10,14 @@ import {
   type ScorecardVector,
 } from "./scorecard-vector";
 import {
+  getReposMetadataRoot,
   runBenchmark,
   type RunBenchmarkOptions,
 } from "./run-benchmark";
+import { loadBenchmarkManifest } from "./manifest";
 import { resolveDefaultBenchmarkRoot } from "./paths";
 import { collectGoldPopulation } from "./baseline";
+import { historyDisabled, recordEvalRun, scorecardMetrics } from "./history/record-run";
 
 export interface RunFourLayerScorecardOptions extends RunBenchmarkOptions {
   writeReportPath?: string;
@@ -26,6 +29,19 @@ function scannerGitSha(): string {
   } catch {
     return "unknown";
   }
+}
+
+/** The annotation files runBenchmarkRepo reads for each packet, plus its layer scopes. */
+function scorecardLabelFiles(repoKeys: string[]): string[] {
+  const files: string[] = [];
+  for (const repoKey of repoKeys) {
+    const repoDir = path.join(getReposMetadataRoot(), repoKey);
+    const layers = loadBenchmarkManifest(repoDir).coverage.layers;
+    const names = [...layers.flatMap((layer) => [layer, layer.replace(/-/g, "_")]), "mentions", "third_parties"];
+    files.push(path.join(repoDir, "layer-scopes.yaml"));
+    for (const name of new Set(names)) files.push(path.join(repoDir, "annotations", `${name}.yaml`));
+  }
+  return files;
 }
 
 function resolveReviewStates(options: RunBenchmarkOptions): ReviewState[] {
@@ -136,6 +152,7 @@ function isProvisionalRun(options: RunFourLayerScorecardOptions): boolean {
 }
 
 async function main(): Promise<void> {
+  const startedAtMs = Date.now();
   const args = process.argv.slice(2);
   const { repoKeys, includeProposed, reviewStates, writeReportPath, concurrency } =
     parseCliArgs(args);
@@ -159,6 +176,18 @@ async function main(): Promise<void> {
   const vector = await runFourLayerScorecard(options);
 
   console.log(formatScorecardVectorMarkdown(vector));
+
+  if (!historyDisabled(args) && repoKeys.length === 0) {
+    recordEvalRun({
+      eval: "scorecard",
+      set: "benchmark",
+      metrics: scorecardMetrics(vector),
+      labelFiles: scorecardLabelFiles(vector.packets.map((packet) => packet.repoKey)),
+      packets: vector.packets.length,
+      startedAtMs,
+      note: isProvisionalRun(options) ? `review states: ${vector.reviewStates.join(", ")}` : undefined,
+    });
+  }
 
   if (writeReportPath) {
     const resolvedPath = path.resolve(writeReportPath);

@@ -8,11 +8,16 @@
  *   node dist/tests/benchmark/scripts/run-stride-report.js --elements juice-shop
  *   node dist/tests/benchmark/scripts/run-stride-report.js --accepted-only --write-report
  *
+ * Every full run (all packets) also writes a record under tests/benchmark/history/runs. --no-history skips it.
+ *
  * --check-only parses the labels and checks every cited file and line against the clone,
  * without scanning. --elements prints the scanner's element keys and STRIDE kinds for a
  * packet, without statuses, so labelers use the scanner's keys without seeing its answers.
  * Not invoked by CI or pnpm test.
  */
+import { historyDisabled, recordEvalRun, strideMetrics } from "../history/record-run";
+import path from "path";
+
 import type { ReviewState } from "../schema";
 import { loadStrideLabels } from "../stride-labels";
 import {
@@ -28,6 +33,7 @@ import {
 } from "../stride-report";
 
 async function main(): Promise<void> {
+  const startedAtMs = Date.now();
   const args = process.argv.slice(2).filter((arg) => arg !== "--");
   const named = args.filter((arg) => !arg.startsWith("--"));
 
@@ -66,6 +72,17 @@ async function main(): Promise<void> {
     rows.push(await runStridePacket(repoKey, { reviewStates }));
   }
   const report = buildStrideReport(rows, reviewStates);
+  if (!historyDisabled(args) && named.length === 0) {
+    recordEvalRun({
+      eval: "stride",
+      set: "benchmark",
+      metrics: strideMetrics(report),
+      labelFiles: repoKeys.map((key) => path.join(stridePacketDir(key), "annotations", "stride.yaml")),
+      packets: repoKeys.length,
+      startedAtMs,
+      note: args.includes("--accepted-only") ? "accepted labels only" : undefined,
+    });
+  }
   if (args.includes("--write-report")) {
     const { jsonPath, markdownPath } = writeStrideReport(report);
     console.log(`Wrote ${jsonPath} and ${markdownPath}`);

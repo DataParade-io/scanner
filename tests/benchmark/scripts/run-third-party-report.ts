@@ -12,12 +12,15 @@
  * for example the held-out set. Packets, clones (<dir>/.cache/repos) and the report
  * (<dir>/reports) all live under that root, so the normal corpus never sees them.
  *
+ * Every full run (all packets) also writes a record under tests/benchmark/history/runs. --no-history skips it.
+ *
  * --check-only parses the labels and checks every cited file and line against the clone,
  * without scanning. Not invoked by CI or pnpm test.
  */
 import path from "path";
 
-import { findPackageRoot } from "../paths";
+import { historyDisabled, recordEvalRun, thirdPartyMetrics } from "../history/record-run";
+import { findPackageRoot, resolveDefaultBenchmarkRoot } from "../paths";
 
 import { assertMaterialized, getReposMetadataRoot } from "../run-benchmark";
 import type { ReviewState } from "../schema";
@@ -32,6 +35,7 @@ import {
 } from "../third-party-report";
 
 async function main(): Promise<void> {
+  const startedAtMs = Date.now();
   const rawArgs = process.argv.slice(2).filter((arg) => arg !== "--");
   const rootFlag = rawArgs.indexOf("--root");
   const rootArg = rootFlag >= 0 ? rawArgs[rootFlag + 1] : undefined;
@@ -71,6 +75,18 @@ async function main(): Promise<void> {
   }
   const report = buildThirdPartyReport(rows, reviewStates);
   console.log(renderThirdPartyReportMarkdown(report));
+  if (!historyDisabled(args) && named.length === 0) {
+    const isHeldout = benchmarkRoot !== undefined && path.resolve(benchmarkRoot) !== path.resolve(resolveDefaultBenchmarkRoot(__dirname));
+    recordEvalRun({
+      eval: "third-party",
+      set: isHeldout ? "heldout" : "benchmark",
+      metrics: thirdPartyMetrics(report),
+      labelFiles: repoKeys.map((key) => path.join(getReposMetadataRoot(benchmarkRoot), key, "annotations", "third_parties.yaml")),
+      packets: repoKeys.length,
+      startedAtMs,
+      note: args.includes("--accepted-only") ? "accepted labels only" : undefined,
+    });
+  }
   if (args.includes("--write-report")) {
     const { jsonPath, markdownPath } = writeThirdPartyReport(report, benchmarkRoot);
     console.log(`Wrote ${jsonPath}`);
