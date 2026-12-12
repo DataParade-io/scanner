@@ -279,16 +279,23 @@ rules:
 
   - id: third-party-services/google-ai-import
     languages: [any]
-    match: {any: ['@google/genai', '@google-ai/', '@google-cloud/vertexai', 'vertexai']}
+    match: {any: ['@google/genai', '@google/generative-ai', '@google-ai/', '@google-cloud/vertexai', 'vertexai', 'google-genai', 'google-generativeai', 'google\.generativeai', '@ai-sdk/google']}
     outcome: {role: 'import', service: 'google_ai', pattern_id: 'external_api_call', confidence: 0.85}
-    reason: 'An import whose module or imported name contains @google/genai or @google-ai/ or @google-cloud/vertexai or one of its other package names uses google_ai.'
+    reason: 'An import or manifest entry for a Gemini or Vertex AI SDK package (@google/genai and @google/generative-ai of npm, google-genai and google-generativeai of PyPI, the @ai-sdk/google provider) uses google_ai.'
     fixtures:
       positive:
         - code: '@google/genai'
           outcome: {role: 'import', service: 'google_ai'}
         - code: '@google-ai/'
           outcome: {role: 'import', service: 'google_ai'}
+        - code: '@google/generative-ai'
+          outcome: {role: 'import', service: 'google_ai'}
+        - code: 'google-generativeai'
+          outcome: {role: 'import', service: 'google_ai'}
+        - code: '@ai-sdk/google'
+          outcome: {role: 'import', service: 'google_ai'}
       negative:
+        - code: '@google-cloud/storage'
         - code: 'left-pad'
         - code: 'lodash'
 
@@ -899,18 +906,27 @@ rules:
 
   - id: third-party-services/slack-import
     languages: [any]
-    match: {any: ['slack_sdk', 'slack_bolt', '@slack/web-api', '@slack/bolt', '@slack/webhook']}
+    match: {any: ['slack_sdk', 'slack_bolt', 'slack-sdk', 'slack-bolt', '@slack/', 'slack-ruby-client', 'com\.slack\.api']}
     outcome: {role: 'import', service: 'slack', pattern_id: 'external_api_call', confidence: 0.85}
-    reason: 'An import whose module or imported name contains slack_sdk or slack_bolt or @slack/web-api or one of its other package names uses slack.'
+    reason: 'An import or manifest entry for a Slack SDK package (the @slack/ scope of npm, slack-sdk and slack-bolt of PyPI, slack-ruby-client of RubyGems, com.slack.api of Maven) uses slack.'
     fixtures:
       positive:
         - code: 'slack_sdk'
           outcome: {role: 'import', service: 'slack'}
         - code: 'slack_bolt'
           outcome: {role: 'import', service: 'slack'}
+        - code: 'slack-sdk'
+          outcome: {role: 'import', service: 'slack'}
+        - code: '@slack/socket-mode'
+          outcome: {role: 'import', service: 'slack'}
+        - code: 'slack-ruby-client'
+          outcome: {role: 'import', service: 'slack'}
+        - code: 'com.slack.api.methods'
+          outcome: {role: 'import', service: 'slack'}
       negative:
         - code: 'left-pad'
         - code: 'lodash'
+        - code: 'slacker-tools'
 
   - id: third-party-services/slack-url-host
     languages: [any]
@@ -952,3 +968,508 @@ rules:
       negative:
         - code: 'https://example.org/v1'
         - code: 'https://localhost/api'
+
+  - id: third-party-services/upstash-import
+    languages: [any]
+    match: {any: ['upstash', 'qstash']}
+    outcome: {role: 'import', service: 'upstash', pattern_id: 'external_api_call', confidence: 0.85}
+    reason: 'An import or manifest entry for Upstash (serverless Redis, Vector, QStash and Ratelimit) uses upstash.'
+    fixtures:
+      positive:
+        - code: '@upstash/redis'
+          outcome: {role: 'import', service: 'upstash'}
+        - code: 'upstash-ratelimit'
+          outcome: {role: 'import', service: 'upstash'}
+        - code: 'upstash_vector'
+          outcome: {role: 'import', service: 'upstash'}
+        - code: 'qstash'
+          outcome: {role: 'import', service: 'upstash'}
+      negative:
+        - code: 'left-pad'
+        - code: 'redis'
+
+  - id: third-party-services/dub-import
+    languages: [any]
+    match: {any: ['^dub$', '^dub/dub-php$', 'dubinc/dub-']}
+    outcome: {role: 'import', service: 'dub', pattern_id: 'external_api_call', confidence: 0.85}
+    reason: 'An import or manifest entry for Dub (link management and attribution): the dub package of npm, PyPI and RubyGems, dub/dub-php and dubinc/dub-go uses dub.'
+    fixtures:
+      positive:
+        - code: 'dub'
+          outcome: {role: 'import', service: 'dub'}
+        - code: 'dub/dub-php'
+          outcome: {role: 'import', service: 'dub'}
+        - code: 'github.com/dubinc/dub-go'
+          outcome: {role: 'import', service: 'dub'}
+      negative:
+        - code: 'dubbing'
+        - code: 'dub-utils'
+        - code: 'lodash'
+
+  - id: third-party-services/google-calendar-import
+    languages: [any]
+    match: {any: ['@googleapis/calendar', 'google-apis-calendar', 'google/apis/calendar', 'Google\.Apis\.Calendar', 'google-api-services-calendar', 'google\.golang\.org/api/calendar']}
+    outcome: {role: 'import', service: 'google_calendar', pattern_id: 'external_api_call', confidence: 0.85}
+    reason: 'An import or manifest entry for the Google Calendar API client of Google (the @googleapis/calendar and google-apis-calendar packages of npm and RubyGems, Google.Apis.Calendar of NuGet and google-api-services-calendar of Maven) uses google_calendar.'
+    fixtures:
+      positive:
+        - code: '@googleapis/calendar'
+          outcome: {role: 'import', service: 'google_calendar'}
+        - code: 'google/apis/calendar_v3'
+          outcome: {role: 'import', service: 'google_calendar'}
+        - code: 'Google.Apis.Calendar.v3'
+          outcome: {role: 'import', service: 'google_calendar'}
+      negative:
+        - code: '@googleapis/drive'
+        - code: 'left-pad'
+
+  - id: third-party-services/google-auth-import
+    languages: [any]
+    match: {any: ['omniauth-google-oauth2', 'passport-google-oauth', '^(next-auth|@auth/core)/providers/google$', 'microsoft\.aspnetcore\.authentication\.google'], flags: 'i'}
+    outcome: {role: 'import', service: 'google_auth', pattern_id: 'external_api_call', confidence: 0.85}
+    reason: 'An import or manifest entry for Sign in with Google (the public omniauth-google-oauth2 gem, passport-google-oauth of npm, the Google provider of Auth.js, and Microsoft.AspNetCore.Authentication.Google of NuGet) uses google_auth.'
+    fixtures:
+      positive:
+        - code: 'omniauth-google-oauth2'
+          outcome: {role: 'import', service: 'google_auth'}
+        - code: 'passport-google-oauth20'
+          outcome: {role: 'import', service: 'google_auth'}
+        - code: 'next-auth/providers/google'
+          outcome: {role: 'import', service: 'google_auth'}
+        - code: 'Microsoft.AspNetCore.Authentication.Google'
+          outcome: {role: 'import', service: 'google_auth'}
+      negative:
+        - code: 'next-auth/providers/github'
+        - code: 'google-cloud-storage'
+
+  - id: third-party-services/azure-import
+    languages: [any]
+    match: {any: ['^@azure/', '^azure[-_.]', '^microsoft\.azure\.', '^microsoft\.extensions\.azure', '^com\.(microsoft\.)?azure', '^microsoft/azure-', 'github\.com/azure/azure-sdk-for-go'], flags: 'i'}
+    outcome: {role: 'import', service: 'azure', pattern_id: 'external_api_call', confidence: 0.85}
+    reason: 'An import or manifest entry for a Microsoft Azure service SDK (the @azure/ scope of npm, azure-* packages of PyPI and RubyGems, Azure.* and Microsoft.Azure.* of NuGet, com.azure of Maven, microsoft/azure-* of Composer and azure-sdk-for-go) uses azure.'
+    fixtures:
+      positive:
+        - code: '@azure/storage-blob'
+          outcome: {role: 'import', service: 'azure'}
+        - code: 'azure-storage-blob'
+          outcome: {role: 'import', service: 'azure'}
+        - code: 'Azure.Identity'
+          outcome: {role: 'import', service: 'azure'}
+        - code: 'com.azure.storage.blob'
+          outcome: {role: 'import', service: 'azure'}
+        - code: 'microsoft/azure-storage-blob'
+          outcome: {role: 'import', service: 'azure'}
+      negative:
+        - code: 'left-pad'
+        - code: 'not-azure-related'
+
+  - id: third-party-services/azure-ad-import
+    languages: [any]
+    match: {any: ['passport-azure-ad', '^(next-auth|@auth/core)/providers/(azure-ad|azure-ad-b2c|microsoft-entra-id)$'], flags: 'i'}
+    outcome: {role: 'import', service: 'azure_ad', pattern_id: 'external_api_call', confidence: 0.85}
+    reason: 'An import or manifest entry for Sign in with Microsoft Entra ID, formerly Azure Active Directory (passport-azure-ad of npm and the Azure AD and Entra ID providers of Auth.js) uses azure_ad.'
+    fixtures:
+      positive:
+        - code: 'passport-azure-ad'
+          outcome: {role: 'import', service: 'azure_ad'}
+        - code: 'next-auth/providers/azure-ad'
+          outcome: {role: 'import', service: 'azure_ad'}
+        - code: '@auth/core/providers/microsoft-entra-id'
+          outcome: {role: 'import', service: 'azure_ad'}
+      negative:
+        - code: 'next-auth/providers/google'
+        - code: '@azure/storage-blob'
+
+  - id: third-party-services/unkey-import
+    languages: [any]
+    match: {any: ['unkey']}
+    outcome: {role: 'import', service: 'unkey', pattern_id: 'external_api_call', confidence: 0.85}
+    reason: 'An import or manifest entry for Unkey (API key management and rate limiting): @unkey/* of npm, unkey.py of PyPI and the unkeyed SDKs uses unkey.'
+    fixtures:
+      positive:
+        - code: '@unkey/api'
+          outcome: {role: 'import', service: 'unkey'}
+        - code: '@unkey/ratelimit'
+          outcome: {role: 'import', service: 'unkey'}
+        - code: 'unkey'
+          outcome: {role: 'import', service: 'unkey'}
+      negative:
+        - code: 'left-pad'
+        - code: 'monkey'
+
+  - id: third-party-services/lingo-dev-import
+    languages: [any]
+    match: {any: ['lingo\.dev', 'lingodotdev']}
+    outcome: {role: 'import', service: 'lingo_dev', pattern_id: 'external_api_call', confidence: 0.85}
+    reason: 'An import or manifest entry for Lingo.dev (AI localisation): the lingo.dev and @lingo.dev/* packages of npm and lingodotdev of PyPI uses lingo_dev.'
+    fixtures:
+      positive:
+        - code: 'lingo.dev'
+          outcome: {role: 'import', service: 'lingo_dev'}
+        - code: 'lingo.dev/sdk'
+          outcome: {role: 'import', service: 'lingo_dev'}
+        - code: 'lingodotdev'
+          outcome: {role: 'import', service: 'lingo_dev'}
+      negative:
+        - code: 'lingo'
+        - code: 'bilingo-tools'
+
+  - id: third-party-services/line-import
+    languages: [any]
+    match: {any: ['@line/bot-sdk', 'line-bot-api', 'line-bot-sdk', '^linebot(\.|$)', '^line/bot', 'linecorp/line-bot-sdk', 'com\.linecorp\.bot', 'github\.com/line/line-bot-sdk-go']}
+    outcome: {role: 'import', service: 'line', pattern_id: 'external_api_call', confidence: 0.85}
+    reason: 'An import or manifest entry for the LINE Messaging API SDK of LY Corporation (@line/bot-sdk of npm, line-bot-sdk of PyPI, line-bot-api of RubyGems, linecorp/line-bot-sdk of Composer, com.linecorp.bot of Maven, line-bot-sdk-go) uses line.'
+    fixtures:
+      positive:
+        - code: '@line/bot-sdk'
+          outcome: {role: 'import', service: 'line'}
+        - code: 'line-bot-api'
+          outcome: {role: 'import', service: 'line'}
+        - code: 'linebot.v3'
+          outcome: {role: 'import', service: 'line'}
+        - code: 'linecorp/line-bot-sdk'
+          outcome: {role: 'import', service: 'line'}
+      negative:
+        - code: 'baseline/bot-tools'
+        - code: 'left-pad'
+
+  - id: third-party-services/google-dialogflow-import
+    languages: [any]
+    match: {any: ['google[-_./]cloud[-_./]dialogflow', 'cloud\.google\.com/go/dialogflow', '^dialogflow$'], flags: 'i'}
+    outcome: {role: 'import', service: 'google_dialogflow', pattern_id: 'external_api_call', confidence: 0.85}
+    reason: 'An import or manifest entry for Google Dialogflow (@google-cloud/dialogflow of npm, google-cloud-dialogflow of PyPI and RubyGems, google/cloud-dialogflow of Composer, Google.Cloud.Dialogflow of NuGet, cloud.google.com/go/dialogflow) uses google_dialogflow.'
+    fixtures:
+      positive:
+        - code: '@google-cloud/dialogflow'
+          outcome: {role: 'import', service: 'google_dialogflow'}
+        - code: 'google-cloud-dialogflow-v2'
+          outcome: {role: 'import', service: 'google_dialogflow'}
+        - code: 'google/cloud/dialogflow/v2'
+          outcome: {role: 'import', service: 'google_dialogflow'}
+        - code: 'Google.Cloud.Dialogflow.V2'
+          outcome: {role: 'import', service: 'google_dialogflow'}
+      negative:
+        - code: '@google-cloud/storage'
+        - code: 'left-pad'
+
+  - id: third-party-services/google-translate-import
+    languages: [any]
+    match: {any: ['google[-_./]cloud[-_./]translat(e|ion)', 'cloud\.google\.com/go/translate'], flags: 'i'}
+    outcome: {role: 'import', service: 'google_translate', pattern_id: 'external_api_call', confidence: 0.85}
+    reason: 'An import or manifest entry for Google Cloud Translation (@google-cloud/translate of npm, google-cloud-translate of PyPI and RubyGems, google/cloud-translate of Composer, Google.Cloud.Translation of NuGet, cloud.google.com/go/translate) uses google_translate.'
+    fixtures:
+      positive:
+        - code: '@google-cloud/translate'
+          outcome: {role: 'import', service: 'google_translate'}
+        - code: 'google-cloud-translate-v3'
+          outcome: {role: 'import', service: 'google_translate'}
+        - code: 'google/cloud/translate/v3'
+          outcome: {role: 'import', service: 'google_translate'}
+        - code: 'Google.Cloud.Translation.V2'
+          outcome: {role: 'import', service: 'google_translate'}
+      negative:
+        - code: '@google-cloud/storage'
+        - code: 'left-pad'
+
+  - id: third-party-services/google-cloud-storage-import
+    languages: [any]
+    match: {any: ['google[-_./]cloud[-_./]storage', 'cloud\.google\.com/go/storage'], flags: 'i'}
+    outcome: {role: 'import', service: 'google_cloud_storage', pattern_id: 'external_api_call', confidence: 0.85}
+    reason: 'An import or manifest entry for Google Cloud Storage (@google-cloud/storage of npm, google-cloud-storage of PyPI and RubyGems, google/cloud-storage of Composer, Google.Cloud.Storage.V1 of NuGet, cloud.google.com/go/storage) uses google_cloud_storage.'
+    fixtures:
+      positive:
+        - code: '@google-cloud/storage'
+          outcome: {role: 'import', service: 'google_cloud_storage'}
+        - code: 'google-cloud-storage'
+          outcome: {role: 'import', service: 'google_cloud_storage'}
+        - code: 'google/cloud-storage'
+          outcome: {role: 'import', service: 'google_cloud_storage'}
+        - code: 'Google.Cloud.Storage.V1'
+          outcome: {role: 'import', service: 'google_cloud_storage'}
+      negative:
+        - code: '@google-cloud/translate'
+        - code: 'left-pad'
+
+  - id: third-party-services/langfuse-import
+    languages: [any]
+    match: {any: ['langfuse']}
+    outcome: {role: 'import', service: 'langfuse', pattern_id: 'external_api_call', confidence: 0.85}
+    reason: 'An import or manifest entry for Langfuse (LLM observability): langfuse and @langfuse/* of npm and langfuse of PyPI uses langfuse.'
+    fixtures:
+      positive:
+        - code: 'langfuse'
+          outcome: {role: 'import', service: 'langfuse'}
+        - code: '@langfuse/client'
+          outcome: {role: 'import', service: 'langfuse'}
+        - code: '@langfuse/otel'
+          outcome: {role: 'import', service: 'langfuse'}
+      negative:
+        - code: 'left-pad'
+        - code: 'opentelemetry-exporter-otlp'
+
+  - id: third-party-services/braintrust-import
+    languages: [any]
+    match: {any: ['braintrust']}
+    outcome: {role: 'import', service: 'braintrust', pattern_id: 'external_api_call', confidence: 0.85}
+    reason: 'An import or manifest entry for Braintrust (LLM evals and observability): braintrust and @braintrust/* of npm and braintrust of PyPI uses braintrust.'
+    fixtures:
+      positive:
+        - code: 'braintrust'
+          outcome: {role: 'import', service: 'braintrust'}
+        - code: '@braintrust/otel'
+          outcome: {role: 'import', service: 'braintrust'}
+      negative:
+        - code: 'left-pad'
+        - code: 'braintree-unrelated'
+
+  - id: third-party-services/mailgun-import
+    languages: [any]
+    match: {any: ['mailgun']}
+    outcome: {role: 'import', service: 'mailgun', pattern_id: 'external_api_call', confidence: 0.85}
+    reason: 'An import or manifest entry for Mailgun email: mailgun.js of npm, mailgun of PyPI, mailgun-ruby of RubyGems, mailgun/mailgun-php of Composer uses mailgun.'
+    fixtures:
+      positive:
+        - code: 'mailgun.js'
+          outcome: {role: 'import', service: 'mailgun'}
+        - code: 'mailgun-ruby'
+          outcome: {role: 'import', service: 'mailgun'}
+        - code: 'mailgun/mailgun-php'
+          outcome: {role: 'import', service: 'mailgun'}
+      negative:
+        - code: 'left-pad'
+        - code: 'nodemailer'
+
+  - id: third-party-services/mailtrap-import
+    languages: [any]
+    match: {any: ['mailtrap']}
+    outcome: {role: 'import', service: 'mailtrap', pattern_id: 'external_api_call', confidence: 0.85}
+    reason: 'An import or manifest entry for Mailtrap email: mailtrap of npm, PyPI and RubyGems, railsware/mailtrap-php of Composer uses mailtrap.'
+    fixtures:
+      positive:
+        - code: 'mailtrap'
+          outcome: {role: 'import', service: 'mailtrap'}
+        - code: 'railsware/mailtrap-php'
+          outcome: {role: 'import', service: 'mailtrap'}
+      negative:
+        - code: 'left-pad'
+        - code: 'nodemailer'
+
+  - id: third-party-services/cloudinary-import
+    languages: [any]
+    match: {any: ['cloudinary']}
+    outcome: {role: 'import', service: 'cloudinary', pattern_id: 'external_api_call', confidence: 0.85}
+    reason: 'An import or manifest entry for Cloudinary media storage: cloudinary and @cloudinary/* of npm, cloudinary of PyPI and RubyGems, cloudinary/cloudinary_php of Composer uses cloudinary.'
+    fixtures:
+      positive:
+        - code: 'cloudinary'
+          outcome: {role: 'import', service: 'cloudinary'}
+        - code: '@cloudinary/url-gen'
+          outcome: {role: 'import', service: 'cloudinary'}
+        - code: 'cloudinary/cloudinary_php'
+          outcome: {role: 'import', service: 'cloudinary'}
+      negative:
+        - code: 'left-pad'
+        - code: 'lodash'
+
+  - id: third-party-services/netlify-import
+    languages: [any]
+    match: {any: ['@netlify/api', '@netlify/blobs', '^netlify$', 'netlify/open-api']}
+    outcome: {role: 'import', service: 'netlify', pattern_id: 'external_api_call', confidence: 0.85}
+    reason: 'An import or manifest entry for the Netlify API (netlify and @netlify/api of npm, netlify of RubyGems, netlify/open-api of Go) uses netlify.'
+    fixtures:
+      positive:
+        - code: '@netlify/api'
+          outcome: {role: 'import', service: 'netlify'}
+        - code: 'netlify'
+          outcome: {role: 'import', service: 'netlify'}
+        - code: '@netlify/blobs'
+          outcome: {role: 'import', service: 'netlify'}
+      negative:
+        - code: '@netlify/plugin-unrelated-tools'
+        - code: 'left-pad'
+
+  - id: third-party-services/scout-apm-import
+    languages: [any]
+    match: {any: ['scout[-_]apm', '@scout_apm/', 'scoutapp/']}
+    outcome: {role: 'import', service: 'scout_apm', pattern_id: 'external_api_call', confidence: 0.85}
+    reason: 'An import or manifest entry for Scout APM: scout_apm of RubyGems, scout-apm of PyPI, @scout_apm/scout-apm of npm, scoutapp/scout-apm-php of Composer uses scout_apm.'
+    fixtures:
+      positive:
+        - code: 'scout_apm'
+          outcome: {role: 'import', service: 'scout_apm'}
+        - code: 'scout-apm'
+          outcome: {role: 'import', service: 'scout_apm'}
+        - code: '@scout_apm/scout-apm'
+          outcome: {role: 'import', service: 'scout_apm'}
+      negative:
+        - code: 'left-pad'
+        - code: 'scout-camp'
+
+  - id: third-party-services/newrelic-import
+    languages: [any]
+    match: {any: ['newrelic', 'new[-_]relic'], flags: 'i'}
+    outcome: {role: 'import', service: 'newrelic', pattern_id: 'external_api_call', confidence: 0.85}
+    reason: 'An import or manifest entry for New Relic monitoring: newrelic_rpm of RubyGems, newrelic and @newrelic/* of npm, newrelic of PyPI, NewRelic.Agent of NuGet uses newrelic.'
+    fixtures:
+      positive:
+        - code: 'newrelic_rpm'
+          outcome: {role: 'import', service: 'newrelic'}
+        - code: 'newrelic'
+          outcome: {role: 'import', service: 'newrelic'}
+        - code: '@newrelic/browser-agent'
+          outcome: {role: 'import', service: 'newrelic'}
+        - code: 'NewRelic.Agent.Api'
+          outcome: {role: 'import', service: 'newrelic'}
+      negative:
+        - code: 'left-pad'
+        - code: 'new-moon'
+
+  - id: third-party-services/judoscale-import
+    languages: [any]
+    match: {any: ['judoscale']}
+    outcome: {role: 'import', service: 'judoscale', pattern_id: 'external_api_call', confidence: 0.85}
+    reason: 'An import or manifest entry for Judoscale autoscaling: judoscale-rails and judoscale-sidekiq of RubyGems, judoscale of PyPI, judoscale-express of npm uses judoscale.'
+    fixtures:
+      positive:
+        - code: 'judoscale-rails'
+          outcome: {role: 'import', service: 'judoscale'}
+        - code: 'judoscale-sidekiq'
+          outcome: {role: 'import', service: 'judoscale'}
+        - code: 'judoscale-express'
+          outcome: {role: 'import', service: 'judoscale'}
+      negative:
+        - code: 'left-pad'
+        - code: 'lodash'
+
+  - id: third-party-services/facebook-graph-import
+    languages: [any]
+    match: {any: ['facebook-nodejs-business-sdk', 'facebook[-_]?business', 'facebookbusiness', 'facebook/php-business-sdk', '^koala$'], flags: 'i'}
+    outcome: {role: 'import', service: 'facebook_graph', pattern_id: 'external_api_call', confidence: 0.85}
+    reason: 'An import or manifest entry for the Facebook Graph API through Meta''s business SDKs (facebook-nodejs-business-sdk of npm, facebook_business of PyPI, facebookbusiness of RubyGems, facebook/php-business-sdk of Composer) or the koala gem uses facebook_graph.'
+    fixtures:
+      positive:
+        - code: 'facebook-nodejs-business-sdk'
+          outcome: {role: 'import', service: 'facebook_graph'}
+        - code: 'facebook_business'
+          outcome: {role: 'import', service: 'facebook_graph'}
+        - code: 'facebookbusiness'
+          outcome: {role: 'import', service: 'facebook_graph'}
+        - code: 'koala'
+          outcome: {role: 'import', service: 'facebook_graph'}
+      negative:
+        - code: 'koalas'
+        - code: 'left-pad'
+
+  - id: third-party-services/shopify-import
+    languages: [any]
+    match: {any: ['shopify[-_]api', 'shopifyapi', '@shopify/shopify-app-', '@shopify/(admin|storefront)-api-client', '@shopify/graphql-client', 'shopify_app', '^shopify$', 'shopifysharp'], flags: 'i'}
+    outcome: {role: 'import', service: 'shopify', pattern_id: 'external_api_call', confidence: 0.85}
+    reason: 'An import or manifest entry for the Shopify API (@shopify/shopify-api of npm, shopify_api and shopify_app of RubyGems, ShopifyAPI of PyPI, shopify/shopify-api of Composer, ShopifySharp of NuGet) uses shopify.'
+    fixtures:
+      positive:
+        - code: '@shopify/shopify-api'
+          outcome: {role: 'import', service: 'shopify'}
+        - code: 'shopify_api'
+          outcome: {role: 'import', service: 'shopify'}
+        - code: 'ShopifyAPI'
+          outcome: {role: 'import', service: 'shopify'}
+        - code: 'shopify/shopify-api'
+          outcome: {role: 'import', service: 'shopify'}
+      negative:
+        - code: '@shopify/polaris'
+        - code: 'left-pad'
+
+  - id: third-party-services/deepl-import
+    languages: [any]
+    match: {any: ['(^|[/@.])deepl([-_.]|/|$)'], flags: 'i'}
+    outcome: {role: 'import', service: 'deepl', pattern_id: 'external_api_call', confidence: 0.85}
+    reason: 'An import or manifest entry for DeepL translation (deepl-node of npm, deepl of PyPI, deepl-rb of RubyGems, deeplcom/deepl-php of Composer, DeepL.net of NuGet, com.deepl.api of Maven) uses deepl.'
+    fixtures:
+      positive:
+        - code: 'deepl-node'
+          outcome: {role: 'import', service: 'deepl'}
+        - code: 'deepl'
+          outcome: {role: 'import', service: 'deepl'}
+        - code: 'DeepL.net'
+          outcome: {role: 'import', service: 'deepl'}
+        - code: 'deeplcom/deepl-php'
+          outcome: {role: 'import', service: 'deepl'}
+        - code: 'com.deepl.api'
+          outcome: {role: 'import', service: 'deepl'}
+      negative:
+        - code: 'deeply-nested'
+        - code: 'left-pad'
+
+  - id: third-party-services/brevo-import
+    languages: [any]
+    match: {any: ['brevo', 'sendinblue'], flags: 'i'}
+    outcome: {role: 'import', service: 'brevo', pattern_id: 'external_api_call', confidence: 0.85}
+    reason: 'An import or manifest entry for Brevo, formerly Sendinblue (@getbrevo/brevo of npm, brevo-python of PyPI, getbrevo/brevo-php of Composer, brevo_csharp of NuGet) uses brevo.'
+    fixtures:
+      positive:
+        - code: '@getbrevo/brevo'
+          outcome: {role: 'import', service: 'brevo'}
+        - code: 'brevo-python'
+          outcome: {role: 'import', service: 'brevo'}
+        - code: 'getbrevo/brevo-php'
+          outcome: {role: 'import', service: 'brevo'}
+        - code: 'brevo_csharp'
+          outcome: {role: 'import', service: 'brevo'}
+        - code: 'sendinblue/api-v3-sdk'
+          outcome: {role: 'import', service: 'brevo'}
+      negative:
+        - code: 'left-pad'
+        - code: 'nodemailer'
+
+  - id: third-party-services/avalara-import
+    languages: [any]
+    match: {any: ['avalara', 'avatax'], flags: 'i'}
+    outcome: {role: 'import', service: 'avalara', pattern_id: 'external_api_call', confidence: 0.85}
+    reason: 'An import or manifest entry for Avalara AvaTax (avatax of npm and RubyGems, Avalara of PyPI, avalara/avataxclient of Composer, Avalara.AvaTax of NuGet) uses avalara.'
+    fixtures:
+      positive:
+        - code: 'avatax'
+          outcome: {role: 'import', service: 'avalara'}
+        - code: 'Avalara'
+          outcome: {role: 'import', service: 'avalara'}
+        - code: 'avalara/avataxclient'
+          outcome: {role: 'import', service: 'avalara'}
+        - code: 'Avalara.AvaTax'
+          outcome: {role: 'import', service: 'avalara'}
+      negative:
+        - code: 'left-pad'
+        - code: 'lodash'
+
+  - id: third-party-services/facebook-login-import
+    languages: [any]
+    match: {any: ['microsoft\.aspnetcore\.authentication\.facebook', 'passport-facebook', '^(next-auth|@auth/core)/providers/facebook$'], flags: 'i'}
+    outcome: {role: 'import', service: 'facebook_login', pattern_id: 'external_api_call', confidence: 0.85}
+    reason: 'An import or manifest entry for Sign in with Facebook (Microsoft.AspNetCore.Authentication.Facebook of NuGet, passport-facebook of npm and the Facebook provider of Auth.js) uses facebook_login.'
+    fixtures:
+      positive:
+        - code: 'Microsoft.AspNetCore.Authentication.Facebook'
+          outcome: {role: 'import', service: 'facebook_login'}
+        - code: 'passport-facebook'
+          outcome: {role: 'import', service: 'facebook_login'}
+        - code: 'next-auth/providers/facebook'
+          outcome: {role: 'import', service: 'facebook_login'}
+      negative:
+        - code: 'Microsoft.AspNetCore.Authentication.Google'
+        - code: 'next-auth/providers/github'
+
+  - id: third-party-services/google-maps-import
+    languages: [any]
+    match: {any: ['@googlemaps/', '^googlemaps$', 'google-maps-services']}
+    outcome: {role: 'import', service: 'google_maps', pattern_id: 'external_api_call', confidence: 0.85}
+    reason: 'An import or manifest entry for Google Maps Platform (the @googlemaps/ scope of npm, googlemaps and google-maps-services of PyPI and npm) uses google_maps.'
+    fixtures:
+      positive:
+        - code: '@googlemaps/js-api-loader'
+          outcome: {role: 'import', service: 'google_maps'}
+        - code: '@googlemaps/google-maps-services-js'
+          outcome: {role: 'import', service: 'google_maps'}
+        - code: 'googlemaps'
+          outcome: {role: 'import', service: 'google_maps'}
+      negative:
+        - code: '@google-cloud/storage'
+        - code: 'left-pad'
