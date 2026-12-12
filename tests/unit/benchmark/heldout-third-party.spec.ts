@@ -33,7 +33,7 @@ describe("held-out third-party set", () => {
     }
   });
 
-  it.each(keys)("%s has a valid manifest and proposed vendor labels with evidence", (key) => {
+  it.each(keys)("%s has a valid manifest and accepted vendor labels with evidence", (key) => {
     const repoDir = path.join(HELDOUT_REPOS, key);
     const manifest = loadBenchmarkManifest(repoDir);
     expect(manifest.license).not.toMatch(/GPL|AGPL|proprietary/i);
@@ -41,7 +41,8 @@ describe("held-out third-party set", () => {
     expect(labels).not.toBeNull();
     expect(labels!.vendors.length).toBeGreaterThan(0);
     for (const vendor of labels!.vendors) {
-      expect(vendor.review_state).toBe("proposed");
+      expect(vendor.review_state).toBe("accepted");
+      expect(vendor.reviewed_by).toBeTruthy();
       const { manifest: entries, imports, call_sites } = vendor.provenance;
       expect(entries.length + imports.length + call_sites.length).toBeGreaterThan(0);
     }
