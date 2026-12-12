@@ -1,0 +1,26 @@
+repository: Netflix/dispatch
+commit: dd2837e82a0bf5565b1b4b4b91ea30b7262d4061
+license: Apache-2.0
+scope:
+  include:
+  - src/dispatch/
+  - pyproject.toml
+  exclude:
+  - path: '**/tests/'
+    reason: unit and integration tests, not labeled (held-out third-party set)
+  - path: src/dispatch/static/
+    reason: frontend assets, not labeled
+  - path: src/dispatch/database/revisions/
+    reason: generated schema migrations, not labeled
+coverage:
+  layers:
+  - components
+  languages:
+  - python
+  domains:
+  - incident_management
+  - messaging
+  - identity
+selection_rationale: Held-out FastAPI incident management app whose plugins call Slack, Jira, Google Workspace, PagerDuty, Zoom, Sentry and other
+  services.
+annotation_version: 1

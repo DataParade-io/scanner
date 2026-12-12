@@ -6,11 +6,18 @@
  *   node dist/tests/benchmark/scripts/run-third-party-report.js marketmenow ghost
  *   node dist/tests/benchmark/scripts/run-third-party-report.js --check-only marketmenow
  *   node dist/tests/benchmark/scripts/run-third-party-report.js --accepted-only --write-report
+ *   node dist/tests/benchmark/scripts/run-third-party-report.js --root tests/benchmark/heldout/third-party --write-report
+ *
+ * --root <dir> (relative to the package root) scores the packets of a separate benchmark root,
+ * for example the held-out set. Packets, clones (<dir>/.cache/repos) and the report
+ * (<dir>/reports) all live under that root, so the normal corpus never sees them.
  *
  * --check-only parses the labels and checks every cited file and line against the clone,
  * without scanning. Not invoked by CI or pnpm test.
  */
 import path from "path";
+
+import { findPackageRoot } from "../paths";
 
 import { assertMaterialized, getReposMetadataRoot } from "../run-benchmark";
 import type { ReviewState } from "../schema";
@@ -25,20 +32,27 @@ import {
 } from "../third-party-report";
 
 async function main(): Promise<void> {
-  const args = process.argv.slice(2).filter((arg) => arg !== "--");
+  const rawArgs = process.argv.slice(2).filter((arg) => arg !== "--");
+  const rootFlag = rawArgs.indexOf("--root");
+  const rootArg = rootFlag >= 0 ? rawArgs[rootFlag + 1] : undefined;
+  if (rootFlag >= 0 && !rootArg) {
+    throw new Error("--root needs a directory");
+  }
+  const benchmarkRoot = rootArg ? path.resolve(findPackageRoot(__dirname), rootArg) : undefined;
+  const args = rawArgs.filter((_, index) => rootFlag < 0 || (index !== rootFlag && index !== rootFlag + 1));
   const named = args.filter((arg) => !arg.startsWith("--"));
-  const repoKeys = named.length > 0 ? named : listThirdPartyPackets();
+  const repoKeys = named.length > 0 ? named : listThirdPartyPackets(benchmarkRoot);
 
   if (args.includes("--check-only")) {
     let failed = false;
     for (const repoKey of repoKeys) {
-      const labels = loadThirdPartyLabels(path.join(getReposMetadataRoot(), repoKey));
+      const labels = loadThirdPartyLabels(path.join(getReposMetadataRoot(benchmarkRoot), repoKey));
       if (!labels) {
         console.log(`${repoKey}: no third_parties.yaml`);
         failed = true;
         continue;
       }
-      const problems = checkLabelsAgainstClone(labels, assertMaterialized(repoKey));
+      const problems = checkLabelsAgainstClone(labels, assertMaterialized(repoKey, benchmarkRoot));
       console.log(`${repoKey}: ${labels.vendors.length} vendors, ${problems.length} problems`);
       for (const problem of problems) {
         console.log(`  ${problem}`);
@@ -53,12 +67,12 @@ async function main(): Promise<void> {
     : ["accepted", "proposed", "needs_adjudication"];
   const rows = [];
   for (const repoKey of repoKeys) {
-    rows.push(await runThirdPartyPacket(repoKey, { reviewStates }));
+    rows.push(await runThirdPartyPacket(repoKey, { reviewStates, benchmarkRoot }));
   }
   const report = buildThirdPartyReport(rows, reviewStates);
   console.log(renderThirdPartyReportMarkdown(report));
   if (args.includes("--write-report")) {
-    const { jsonPath, markdownPath } = writeThirdPartyReport(report);
+    const { jsonPath, markdownPath } = writeThirdPartyReport(report, benchmarkRoot);
     console.log(`Wrote ${jsonPath}`);
     console.log(`Wrote ${markdownPath}`);
   }

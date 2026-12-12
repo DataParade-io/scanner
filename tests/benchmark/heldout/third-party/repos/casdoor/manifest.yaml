@@ -1,0 +1,25 @@
+repository: casdoor/casdoor
+commit: b347f1a838ca50175a5d95be362cd6a7797c2ae6
+license: Apache-2.0
+scope:
+  include:
+  - pp/
+  - email/
+  - captcha/
+  - idv/
+  exclude:
+  - path: '**/*_test.go'
+    reason: unit and integration tests, not labeled (held-out third-party set)
+coverage:
+  layers:
+  - components
+  languages:
+  - go
+  domains:
+  - identity
+  - payments
+  - email
+selection_rationale: Held-out Go identity platform. Scope is the payment, email, captcha and identity-verification provider packages, which wrap
+  outside vendors by SDK or raw HTTP. The idp, sms, storage and notification packages are out of scope. go.mod at the repository root is evidence
+  only.
+annotation_version: 1
