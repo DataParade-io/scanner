@@ -257,6 +257,12 @@ export function validateAnnotation(
         provenance.reviewed_at.trim().length > 0
           ? provenance.reviewed_at.trim()
           : undefined,
+      ...(typeof provenance.review_method === "string" && provenance.review_method.trim().length > 0
+        ? { review_method: provenance.review_method.trim() }
+        : {}),
+      ...(typeof provenance.prior_reviewed_by === "string" && provenance.prior_reviewed_by.trim().length > 0
+        ? { prior_reviewed_by: provenance.prior_reviewed_by.trim() }
+        : {}),
       review_state: reviewState as ReviewState,
     },
   };

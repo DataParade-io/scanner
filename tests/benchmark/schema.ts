@@ -85,6 +85,13 @@ export interface AnnotationProvenance {
   proposed_at: string;
   reviewed_by?: string;
   reviewed_at?: string;
+  /**
+   * How the review was done. `bulk_unread`: a person accepted the records as a
+   * batch without reading them (see tests/benchmark/README.md, "Review provenance").
+   */
+  review_method?: string;
+  /** The earlier reviewer, when a later review replaced it (e.g. a model reviewer). */
+  prior_reviewed_by?: string;
   review_state: ReviewState;
 }
 

@@ -42,6 +42,10 @@ Thirty-one pinned packets live under `repos/`: the original ten (gitea, saleor, 
 2. A reviewer inspects pinned source at the evidence location (Grok span-check for the 2026-08-30 expansion fill; Ryan accepted that gold without a second pass) and sets `review_state` to `accepted` or `rejected`.
 3. Only `accepted` annotations count toward headline evaluation denominators. Reviewed closed-world precision scope lives in `layer-scopes.yaml` per layer (`review_state: accepted` only).
 
+### Review provenance
+
+`provenance.review_method: bulk_unread` means a person accepted the records as a batch without reading them. On 2026-12-13 Ryan accepted the 387 component records that `grok-4.6-refine` had accepted on 2026-08-30 this way (`prior_reviewed_by` keeps the model reviewer). They count as accepted. A later record-by-record review replaces `review_method` and the date. The 173 component records the model rejected were not changed. Human review of a sample is [DATAP-1033](https://dataparade.atlassian.net/browse/DATAP-1033).
+
 Component subject keys use the evaluator identity convention: `type:name` with a lowercase name (for example `asset:database`, `third_party:checkr`).
 
 ## Serialization alignment
