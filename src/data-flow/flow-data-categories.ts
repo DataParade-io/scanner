@@ -11,6 +11,7 @@
  *
  * An empty list means no category was seen. It does not mean the flow carries no data.
  */
+import { getRuleEngine } from "../rules";
 import { addRuleIds } from "../rules/provenance";
 import { traceRules } from "../rules/trace";
 import type { DetectedComponent } from "../core/types/component";
@@ -99,6 +100,21 @@ export function annotateFlowDataCategories(flows: DetectedDataFlow[], files: Fil
       flow.dataCategories = categories;
       addRuleIds(flow, ruleIds);
     }
+  }
+}
+
+/**
+ * A public CDN (a script, a stylesheet or a font that the visitor's browser loads) receives the visitor's IP address and
+ * the page URL with every load, whatever the code at the call site shows. Which categories those are is a setting of the
+ * external-hosts pack. The flows into a component marked `cdn` get them. Mutates the flows.
+ */
+export function addPublicCdnDataCategories(components: readonly DetectedComponent[], flows: DetectedDataFlow[]): void {
+  const cdnIds = new Set(components.filter((component) => component.type === "third_party" && component.cdn === true).map((component) => component.id));
+  if (cdnIds.size === 0) return;
+  const categories = getRuleEngine().pack("external-hosts", "external_host").settings.public_cdn_data_categories;
+  for (const flow of flows) {
+    if (!cdnIds.has(flow.targetComponentId)) continue;
+    flow.dataCategories = [...new Set([...(flow.dataCategories ?? []), ...categories])].sort((a, b) => a.localeCompare(b));
   }
 }
 

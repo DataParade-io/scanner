@@ -541,6 +541,8 @@ export function detectExternalHostLiterals(
     const routed = router.route(`${hit.url}${hit.path}`, ctx.file.path.toLowerCase(), true);
     if (routed === "unknown") continue;
     const location = createLocationFromLine(ctx.file, hit.line, lines[hit.line - 1]?.trim());
+    // A public CDN (a script, a stylesheet or a font) is a vendor that the visitor's browser sends its address and page to.
+    const cdn = matchesRole(hostOf(hit.url), "public_cdn_host") ? { cdn: true } : {};
     if ("remote" in routed) {
       if (routed.remote.firstParty) continue;
       const key = `remote:${routed.remote.host}:${hit.line}`;
@@ -552,7 +554,7 @@ export function detectExternalHostLiterals(
         confidence: hit.confidence,
         location,
         ...ruleIdField(hit.ruleId, routed.ruleIds),
-        properties: remoteServiceProperties(routed.remote, hit.url, {}),
+        properties: { ...remoteServiceProperties(routed.remote, hit.url, {}), ...cdn },
       });
       continue;
     }
@@ -572,6 +574,7 @@ export function detectExternalHostLiterals(
         host,
         registeredDomain: registrableDomainOf(host),
         hostSource: hit.role,
+        ...cdn,
         ...(routed.subType ? { thirdPartySubType: routed.subType } : {}),
       },
     });

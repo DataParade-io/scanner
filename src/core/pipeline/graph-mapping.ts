@@ -187,6 +187,9 @@ function mapComponentToNode(
     (baseData as Record<string, unknown>).declaredOnly = true;
     baseData.description ??= DECLARED_ONLY_DESCRIPTION;
   }
+  if (component.cdn === true) {
+    (baseData as Record<string, unknown>).cdn = true;
+  }
   if (component.detectedFrom?.length) {
     (baseData as Record<string, unknown>).detectedFrom =
       component.detectedFrom.map((ref) => stripCodeFromDetectedFromRef(ref));

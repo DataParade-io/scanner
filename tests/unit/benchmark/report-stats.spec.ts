@@ -25,6 +25,7 @@ function score(gold: number, hits: number, predicted: number, falsePositives: st
     falsePositives,
     declaredOnly: [],
     declaredOnlyFindings: { matched: [], notInGold: [], sendsDataGold: [] },
+    cdn: { predicted: 0, falsePositives: [] },
   };
 }
 

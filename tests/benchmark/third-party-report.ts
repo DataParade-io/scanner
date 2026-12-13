@@ -61,7 +61,7 @@ export interface ThirdPartyPacketRow {
   /** Where the labels and the scanner point for each mismatch. Used by the mismatch file; left out of the report. */
   mismatchEvidence?: MismatchEvidence;
   /** Set by buildThirdPartyReport, so the counts survive when the vendor lists are left out. */
-  counts?: { falsePositives: number; declaredOnly: number; declaredOnlyReported: number };
+  counts?: { falsePositives: number; declaredOnly: number; declaredOnlyReported: number; cdnFalsePositives?: number };
 }
 
 export interface DeclaredOnlyMetric {
@@ -81,11 +81,13 @@ export interface DeclaredOnlyMetric {
   precisionInterval: Interval | null;
 }
 
-export type ThirdPartyTotals = Omit<ThirdPartyScore, "misses" | "falsePositives" | "declaredOnly" | "declaredOnlyFindings"> & {
+export type ThirdPartyTotals = Omit<ThirdPartyScore, "misses" | "falsePositives" | "declaredOnly" | "declaredOnlyFindings" | "cdn"> & {
   declaredOnly: number;
   declaredOnlyReported: number;
   /** Predicted vendors that are gold, the numerator of precision. */
   truePositives: number;
+  /** Public CDN predictions (`cdn: true`), counted in the rows above, and the ones that have no label. */
+  cdn: { predicted: number; falsePositives: number };
   /** Declared-only metric: labels of vendors that are declared only, and the scanner's declared-only findings. */
   declaredOnlyMetric: DeclaredOnlyMetric;
   /** The headline rates under the old definition (declared-only findings counted as calls). Null when the rows carry no such score. */
@@ -123,6 +125,7 @@ export function predictedVendorsFromComponents(components: DetectedComponent[]):
         line: location.startLine ?? 1,
       })),
       ...(component.declaredOnly === true ? { declaredOnly: true } : {}),
+      ...(component.cdn === true ? { cdn: true } : {}),
     }));
 }
 
@@ -276,6 +279,7 @@ function buildTotals(rows: ThirdPartyPacketRow[]): ThirdPartyTotals {
     declaredOnly: sum((s) => s.declaredOnly.length),
     declaredOnlyReported: sum((s) => s.declaredOnly.filter((d) => d.reported).length),
     truePositives,
+    cdn: { predicted: sum((s) => s.cdn.predicted), falsePositives: rows.reduce((total, row) => total + (row.counts?.cdnFalsePositives ?? row.score.cdn.falsePositives.length), 0) },
     declaredOnlyMetric,
     asCalled,
     recallInterval: wilsonInterval(hits, goldVendors),
@@ -299,6 +303,7 @@ export function buildThirdPartyReport(
       falsePositives: row.score.falsePositives.length,
       declaredOnly: row.score.declaredOnly.length,
       declaredOnlyReported: row.score.declaredOnly.filter((d) => d.reported).length,
+      cdnFalsePositives: row.score.cdn.falsePositives.length,
     };
     if (!options.omitVendorLists) return { ...row, counts };
     return {
@@ -310,6 +315,7 @@ export function buildThirdPartyReport(
         falsePositives: [],
         declaredOnly: [],
         declaredOnlyFindings: { matched: [], notInGold: [], sendsDataGold: [] },
+        cdn: { predicted: row.score.cdn.predicted, falsePositives: [] },
       },
     };
   });
@@ -367,6 +373,9 @@ function totalsRow(label: string, t: ThirdPartyTotals): string {
 function declaredOnlyLines(t: ThirdPartyTotals): string[] {
   const d = t.declaredOnlyMetric;
   const lines = [
+    `Public CDNs (\`cdn: true\`, counted in Predicted and Precision like any vendor): ${t.cdn.predicted} predicted, ${t.cdn.falsePositives} with no label. ` +
+      `Precision without the unlabelled CDN predictions: ${rateCell(rate(t.truePositives, t.predictedVendors - t.cdn.falsePositives), t.truePositives, t.predictedVendors - t.cdn.falsePositives)}.`,
+    "",
     `Declared-only metric: ${d.gold} labels say a vendor is declared only; the scanner reports ${rateCell(d.recall, d.matched, d.gold, d.recallInterval)} of them as declared only. ` +
       `${d.notInGold} declared-only findings have no label (precision ${rateCell(d.precision, d.matched, d.matched + d.notInGold, d.precisionInterval)}). ` +
       `${d.sendsDataGold} declared-only findings are vendors whose label says they send data: they stay misses above, and are not predictions.`,

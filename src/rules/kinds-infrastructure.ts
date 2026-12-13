@@ -175,7 +175,9 @@ const platformHost = {
  * - `mail_host`: a literal mail server host (`smtp.resend.com`). `host` holds it.
  * - `request_shape`: a line that makes a request. It says the file calls out; it names no host.
  * - `comment_line`, `non_call_line`: lines whose URLs are comments, documentation, licences or namespaces.
- * - `non_vendor_host`: a host (text) that names no vendor: schema, licence and documentation links.
+ * - `non_vendor_host`: a host (text) that names no vendor: schema, licence and documentation links, package registries.
+ * - `public_cdn_host`: a host (text) of a public CDN that serves scripts, stylesheets and fonts to the visitor's browser
+ *   (jsDelivr, cdnjs, unpkg, Google Hosted Libraries, Google Fonts). A finding on it is marked `cdn`.
  * - `code_host`: a code host or package registry (text). A literal on it is a link, unless `api_base_name` (the binding's name)
  *   or `api_path` (the path of the URL) says it addresses an API.
  * - `non_source_path`: a path (text) whose files are generated, vendored, documentation, examples or seed data.
@@ -190,6 +192,8 @@ const externalHost = {
     max_per_request_hosts: z.number().int().positive(),
     /** Languages whose request files use URL constants that another file of the repository binds. */
     url_constant_languages: z.array(z.string().min(1)),
+    /** The data categories (taxonomy ids) that the visitor's browser sends to a public CDN with every load: the IP address and the page URL. */
+    public_cdn_data_categories: z.array(z.string().min(1)),
   }),
   outcome: z.discriminatedUnion("role", [
     z.strictObject({ role: z.literal("request_call"), url: z.string().min(1), path: z.string() }),
@@ -216,6 +220,7 @@ const externalHost = {
     z.strictObject({ role: z.literal("comment_line") }),
     z.strictObject({ role: z.literal("non_call_line") }),
     z.strictObject({ role: z.literal("non_vendor_host") }),
+    z.strictObject({ role: z.literal("public_cdn_host") }),
     z.strictObject({ role: z.literal("code_host") }),
     z.strictObject({ role: z.literal("api_base_name") }),
     z.strictObject({ role: z.literal("api_path") }),

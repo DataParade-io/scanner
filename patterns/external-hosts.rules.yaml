@@ -24,6 +24,9 @@ settings:
   # Languages whose detectors do not follow a URL constant from one file into another. A constant that one of their files
   # binds is used by a request file of the same language elsewhere in the repository (a Defaults class, a constants module).
   url_constant_languages: [csharp, java, kotlin, php, ruby, go, python, typescript, javascript]
+  # The data categories (taxonomy ids) that the visitor's browser sends to a public CDN with every load. The page URL (Referer) goes
+  # too, but the taxonomy has no concept for it.
+  public_cdn_data_categories: [pd:IPAddress]
 
 fragments:
   # A URL literal in quotes: the scheme and host (capture 1) and the static start of the path
@@ -647,19 +650,18 @@ rules:
     match:
       any:
         - '^(?:registry\.npmjs\.org|registry\.yarnpkg\.com|repo1?\.maven\.org|repo\.maven\.apache\.org|plugins\.gradle\.org|files\.pythonhosted\.org|index\.crates\.io|proxy\.golang\.org|api\.nuget\.org|repo\.packagist\.org)$'
-        - '^(?:cdn\.jsdelivr\.net|unpkg\.com|cdnjs\.cloudflare\.com|esm\.sh|code\.jquery\.com|ajax\.googleapis\.com|stackpath\.bootstrapcdn\.com|maxcdn\.bootstrapcdn\.com)$'
       flags: i
     outcome: { role: non_vendor_host }
-    reason: Package registries and public script CDNs are shared infrastructure that a build or a page uses; the application sends them no data of its own.
+    reason: Package registries are shared infrastructure that a build uses; the application sends them no data of its own. (Public CDNs are not here since 2026-12-13, see public-cdn-host.)
     fixtures:
       positive:
         - code: 'registry.npmjs.org'
           outcome: { role: non_vendor_host }
-        - code: 'cdn.jsdelivr.net'
-          outcome: { role: non_vendor_host }
-        - code: 'ajax.googleapis.com'
+        - code: 'repo.maven.apache.org'
           outcome: { role: non_vendor_host }
       negative:
+        - code: 'cdn.jsdelivr.net'
+        - code: 'ajax.googleapis.com'
         - code: 'api.npmjs.org.example.net'
         - code: 'api.stripe.com'
 
@@ -782,3 +784,30 @@ rules:
           outcome: { role: non_source_path }
       negative:
         - code: 'src/api/client.ts'
+
+  - id: external-hosts/public-cdn-host
+    languages: [any]
+    match:
+      any:
+        - '^(?:(?:cdn|fastly|gcore|testingcf|quantil)\.jsdelivr\.net|unpkg\.com|cdnjs\.cloudflare\.com|esm\.sh|cdn\.skypack\.dev|code\.jquery\.com|ajax\.googleapis\.com|ajax\.aspnetcdn\.com|(?:stackpath|maxcdn|netdna|cdn)\.bootstrapcdn\.com|fonts\.googleapis\.com|fonts\.gstatic\.com|fonts\.bunny\.net)$'
+      flags: i
+    outcome: { role: public_cdn_host }
+    reason: A public CDN serves scripts, stylesheets and fonts to the visitor's browser, which sends its IP address and the page URL to the CDN operator. The operator is a third party that receives data, so the finding is marked as a CDN (decided 2026-12-13).
+    fixtures:
+      positive:
+        - code: 'cdn.jsdelivr.net'
+          outcome: { role: public_cdn_host }
+        - code: 'unpkg.com'
+          outcome: { role: public_cdn_host }
+        - code: 'cdnjs.cloudflare.com'
+          outcome: { role: public_cdn_host }
+        - code: 'ajax.googleapis.com'
+          outcome: { role: public_cdn_host }
+        - code: 'fonts.gstatic.com'
+          outcome: { role: public_cdn_host }
+      negative:
+        - code: 'data.jsdelivr.com'
+        - code: 'api.cloudflare.com'
+        - code: 'maps.googleapis.com'
+        - code: 'cdn.jsdelivr.net.example.test'
+        - code: 'registry.npmjs.org'

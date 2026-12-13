@@ -4,6 +4,7 @@ import { annotateFlowAuthentication } from "../../data-flow/flow-authentication"
 import { annotateFlowControls } from "../../data-flow/flow-controls";
 import { annotateComponentControls } from "../../threats/component-controls";
 import {
+  addPublicCdnDataCategories,
   annotateFlowDataCategories,
   propagateFlowDataCategoriesToReceivingThirdParties,
 } from "../../data-flow/flow-data-categories";
@@ -206,6 +207,7 @@ export async function runDeterministicScanPhases(
 
   try {
     annotateFlowDataCategories(dataFlows, files);
+    addPublicCdnDataCategories(components, dataFlows);
     propagateFlowDataCategoriesToReceivingThirdParties(components, dataFlows);
   } catch (err) {
     const message = err instanceof Error ? err.message : "Unknown error during flow data categories.";
