@@ -157,6 +157,7 @@ const platformHost = {
  * - `oembed_endpoint`: a literal URL whose path is an oEmbed endpoint (a provider table of an embed handler).
  *   It counts only in a file that also has a `request_shape` line, and is not limited to a few hosts per file.
  * - `template_path`: a path (text) of a markup template (HTML, ERB, Liquid, Handlebars, Blade, Razor ...).
+ * - `email_template_path`: a path (text) of an email template. A mail client loads its fonts and stylesheets, so it names no vendor.
  * - `template_resource`: a line of a template where a script or frame tag, a stylesheet or preconnect link, or a font-face
  *   rule loads a literal URL (`url` holds scheme and host, `path` the static path start).
  * - `inline_script_open`, `inline_script_close`: the lines that open and close an inline script block of a template.
@@ -198,6 +199,7 @@ const externalHost = {
     z.strictObject({ role: z.literal("method_definition") }),
     z.strictObject({ role: z.literal("oembed_endpoint"), url: z.string().min(1), path: z.string() }),
     z.strictObject({ role: z.literal("template_path") }),
+    z.strictObject({ role: z.literal("email_template_path") }),
     z.strictObject({ role: z.literal("template_resource"), url: z.string().min(1), path: z.string() }),
     z.strictObject({ role: z.literal("inline_script_open") }),
     z.strictObject({ role: z.literal("inline_script_close") }),

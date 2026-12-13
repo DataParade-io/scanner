@@ -83,6 +83,13 @@ describe("hosts that a markup template loads", () => {
     expect(hostFindings(layout)).toEqual([]);
   });
 
+  it("near miss: an email template (the mail client loads its fonts) and a library on the Google script CDN", () => {
+    const email = file("saleor/plugins/user_email/default_email_templates/account_delete.html", "template", ['<link href="https://fonts.googleapis.com/css?family=Ubuntu" rel="stylesheet" type="text/css">']);
+    const page = file("src/Views/Layout.html", "template", ['<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>']);
+    expect(hostFindings(email)).toEqual([]);
+    expect(hostFindings(page)).toEqual([]);
+  });
+
   it("near miss: an inline script that loads nothing, a data block, a file that is not a template", () => {
     const layout = file("app/views/layouts/_tags.html.erb", "template", [
       "<script>",
@@ -226,8 +233,11 @@ describe("an API base on a code host, and an OAuth site", () => {
       "  end",
     ]);
     const shop = file("app/controllers/shopify_controller.rb", "ruby", ["  OAuth2::Client.new(id, secret, site: \"https://#{shop_domain}\")"]);
+    const signIn = file("app/controllers/concerns/microsoft_concern.rb", "ruby", ["  ::OAuth2::Client.new(id, secret, { site: 'https://login.microsoftonline.com' })"]);
     expect(names(concern)).toEqual(["notion"]);
     expect(hostFindings(shop)).toEqual([]);
+    // a sign-in host is not an API that the application sends data to
+    expect(hostFindings(signIn)).toEqual([]);
   });
 
   it("counts a URL that is passed to a download job in the same file", () => {

@@ -86,8 +86,8 @@ rules:
     languages: [ruby]
     match:
       any:
-        - '\bsite:\s*{literal}'
-        - '[:"'']site["'']?\s*=>\s*{literal}'
+        - '\bsite:\s*(?!["''`]https?:\/\/(?:accounts\.google\.com|oauth2\.googleapis\.com|login\.(?:microsoftonline|live)\.com)){literal}'
+        - '[:"'']site["'']?\s*=>\s*(?!["''`]https?:\/\/(?:accounts\.google\.com|oauth2\.googleapis\.com|login\.(?:microsoftonline|live)\.com)){literal}'
       flags: i
     outcome: { role: request_call, url: '$1', path: '$2' }
     reason: The site of an OAuth2 client is the host that the client requests tokens and API resources from.
@@ -100,6 +100,9 @@ rules:
       negative:
         - code: '        site: "https://#{params[:shop]}",'
         - code: '  def site'
+        - code: "        site: 'https://login.microsoftonline.com',"
+        - code: "        site: 'https://accounts.google.com',"
+        - code: "        site: 'https://oauth2.googleapis.com',"
 
   - id: external-hosts/endpoint-binding
     languages: &source [typescript, javascript, python, ruby, php, csharp, go, java, kotlin, jvm, cpp]
@@ -245,6 +248,27 @@ rules:
       negative:
         - code: 'app/controllers/pages_controller.rb'
         - code: 'src/html-parser.ts'
+
+  - id: external-hosts/email-template-path
+    languages: [any]
+    match:
+      any:
+        - '(?:^|/)(?:[\w.-]*mailers?|emails?|mail|mjml|[\w-]*e?mail[_-]?templates?)/'
+        - '(?:^|/)_?[\w-]*mailer[\w-]*\.[\w.]+$'
+      flags: i
+    outcome: { role: email_template_path }
+    reason: A template of an email is rendered in the mail client of the recipient, which fetches its fonts and stylesheets. Scripts and frames never run there. The application itself sends nothing to the host of a font link, so a template of an email names no vendor.
+    fixtures:
+      positive:
+        - code: 'saleor/plugins/user_email/default_email_templates/account_delete.html'
+          outcome: { role: email_template_path }
+        - code: 'spree/core/app/views/spree/shared/_base_mailer_stylesheets.html.erb'
+          outcome: { role: email_template_path }
+        - code: 'app/views/order_mailer/confirm.html.erb'
+          outcome: { role: email_template_path }
+      negative:
+        - code: 'app/views/layouts/application.html.erb'
+        - code: 'app/views/mailings/index.html.erb'
 
   - id: external-hosts/template-tag-src
     languages: [template, php, csharp]
@@ -621,7 +645,7 @@ rules:
     match:
       any:
         - '^(?:registry\.npmjs\.org|registry\.yarnpkg\.com|repo1?\.maven\.org|repo\.maven\.apache\.org|plugins\.gradle\.org|files\.pythonhosted\.org|index\.crates\.io|proxy\.golang\.org|api\.nuget\.org|repo\.packagist\.org)$'
-        - '^(?:cdn\.jsdelivr\.net|unpkg\.com|cdnjs\.cloudflare\.com|esm\.sh|code\.jquery\.com|stackpath\.bootstrapcdn\.com|maxcdn\.bootstrapcdn\.com)$'
+        - '^(?:cdn\.jsdelivr\.net|unpkg\.com|cdnjs\.cloudflare\.com|esm\.sh|code\.jquery\.com|ajax\.googleapis\.com|stackpath\.bootstrapcdn\.com|maxcdn\.bootstrapcdn\.com)$'
       flags: i
     outcome: { role: non_vendor_host }
     reason: Package registries and public script CDNs are shared infrastructure that a build or a page uses; the application sends them no data of its own.
@@ -630,6 +654,8 @@ rules:
         - code: 'registry.npmjs.org'
           outcome: { role: non_vendor_host }
         - code: 'cdn.jsdelivr.net'
+          outcome: { role: non_vendor_host }
+        - code: 'ajax.googleapis.com'
           outcome: { role: non_vendor_host }
       negative:
         - code: 'api.npmjs.org.example.net'

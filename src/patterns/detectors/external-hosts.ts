@@ -231,7 +231,10 @@ function hostHitsOf(path: string, language: string, content: string): FileHits {
     lines.forEach((line, index) => {
       if (line.includes(URL_SEPARATOR)) urlLines.push(index);
     });
-    if (pack.matchString(path, { filter: (rule) => rule.outcome.role === "template_path" }).length > 0) {
+    if (
+      pack.matchString(path, { filter: (rule) => rule.outcome.role === "template_path" }).length > 0 &&
+      pack.matchString(path, { filter: (rule) => rule.outcome.role === "email_template_path" }).length === 0
+    ) {
       const commentLines = new Set(
         pack.matchLines({ path, lines }, { language: "template", indexes: urlLines, filter: (rule) => rule.outcome.role === "comment_line" }).map((m) => m.evidence.startLine),
       );
@@ -357,6 +360,21 @@ function urlConstants(): Map<string, UrlConstant[]> {
   return byName;
 }
 
+/** The leading directories that two paths share. */
+function sharedDirectories(a: string, b: string): number {
+  const left = a.split("/").slice(0, -1);
+  const right = b.split("/").slice(0, -1);
+  let shared = 0;
+  while (shared < left.length && shared < right.length && left[shared] === right[shared]) shared += 1;
+  return shared;
+}
+
+/** The definitions of a name in the files that share the most directories with the use file, when they share at least two. */
+function nearestDefinitions(usePath: string, definitions: readonly UrlConstant[]): UrlConstant[] {
+  const best = Math.max(...definitions.map((definition) => sharedDirectories(usePath, definition.file)));
+  return best < 2 ? [] : definitions.filter((definition) => sharedDirectories(usePath, definition.file) === best);
+}
+
 /**
  * Hits for the uses of repository URL constants in a file that makes requests. A name counts only when
  * every definition of it names one host, and the definition is in another file (a file reports its own).
@@ -377,15 +395,26 @@ function constantUseHits(path: string, language: string, content: string, own: F
     if (settingsReads.size === 0) return [];
   }
   const uses: HostHit[] = [];
-  for (const [key, definitions] of byName) {
+  for (const [key, allDefinitions] of byName) {
     if (!key.startsWith(`${language}\u0000`)) continue;
+    let definitions = allDefinitions;
     const name = key.slice(language.length + 1);
     if (!content.includes(name)) continue;
     if (definitions.some((definition) => definition.file === path)) continue;
-    const hosts = new Set(definitions.map((definition) => hostOf(definition.url)));
+    let hosts = new Set(definitions.map((definition) => hostOf(definition.url)));
     // A name that several files bind to different hosts is the base address of per-request classes (`BaseUrl` of each API
-    // request) when it is a base address name: the request file talks to every one of them.
-    const perRequest = hosts.size > 1 && hosts.size <= pack.settings.max_per_request_hosts && isClientConfigName(name, pack);
+    // request) when it is a base address name: the request file talks to every one of the classes of its own plugin or
+    // package, the definitions that share the longest directory prefix with it.
+    let perRequest = false;
+    if (hosts.size > 1 && isClientConfigName(name, pack)) {
+      const nearest = nearestDefinitions(path, definitions);
+      const nearHosts = new Set(nearest.map((definition) => hostOf(definition.url)));
+      if (nearest.length > 0 && nearHosts.size <= pack.settings.max_per_request_hosts) {
+        definitions = nearest;
+        hosts = nearHosts;
+        perRequest = true;
+      }
+    }
     if (hosts.size !== 1 && !perRequest) continue;
     const at = makesRequests ? lines.findIndex((line) => usesIdentifier(line, name)) + 1 : (settingsReads.get(name) ?? 0);
     if (at === 0) continue;

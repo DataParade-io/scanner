@@ -663,8 +663,9 @@ function hostMatches(host: string, pattern: string, path?: string): boolean {
   if (host !== p && !host.endsWith(`.${p}`)) return false;
   // A pattern with a path (`googleapis.com/youtube`) names one product of a shared host: the URL path must start with it.
   if (path === undefined) return true;
-  const pathPart = pattern.toLowerCase().replace(/^https?:\/\//, "").replace(/^[^/]*/, "");
-  return pathPart === "" || path.toLowerCase().startsWith(pathPart);
+  const afterScheme = pattern.includes("://") ? pattern.slice(pattern.indexOf("://") + 3) : pattern;
+  const slash = afterScheme.indexOf("/");
+  return slash < 0 || path.toLowerCase().startsWith(afterScheme.slice(slash).toLowerCase());
 }
 
 export class DestinationRouter {
