@@ -32,12 +32,12 @@ The labels come from reading the code, not from running the scanner. Each record
 | --- | ---: | ---: | ---: |
 | huginn | 24 | 3 | 0 |
 | koel | 25 | 12 | 3 |
-| casdoor | 20 | 0 | 1 |
+| casdoor | 20 | 0 | 0 |
 | readthedocs | 10 | 3 | 1 |
 | dispatch | 13 | 1 | 0 |
 | ai-chatbot | 10 | 8 | 0 |
 | taxonomy | 4 | 0 | 0 |
-| **All** | **106** | **27** | **5** |
+| **All** | **106** | **27** | **4** |
 
 Counts of "Uncertain" are among the vendors that send data. Koel and ai-chatbot are mostly uncertain because the vendor is chosen at run time (an admin picks the LLM provider in Koel, the AI Gateway routes the model in ai-chatbot). Use `Certain recall` when you want a number that leaves these out.
 
