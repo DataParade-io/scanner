@@ -3,6 +3,7 @@ scope_note: The packages are the Supabase client SDK itself, so the only vendor 
 vendors:
 - vendor: supabase
   subject_key: third_party:supabase
+  convention: own_service
   component_subtype: saas_service
   sends_data: true
   route: raw_http
@@ -25,7 +26,11 @@ vendors:
   uncertain: false
   rationale: SupabaseClient builds auth, rest, storage, functions and realtime URLs from the project URL and every sub-client
     sends to it with fetch or a WebSocket, carrying the API key, user JWTs, sign-in credentials, user metadata, table rows,
-    uploaded files and broadcast messages. Supabase hosts the operator's database and auth, so it acts as a subprocessor.
+    uploaded files and broadcast messages. Supabase hosts the operator's database and auth, so it acts as a subprocessor. Pass 3 convention, the project's maintainers run the Supabase project API the SDK is written for and every deployment sends data to it, so it is a service separate from the operator's own. The record stays, marked own_service; the scanner treats the project's own domains as first-party and does not report it.
   review_state: proposed
   proposed_by: claude-opus-5.5
   proposed_at: '2026-11-12'
+  review_method: mismatch_adjudication
+  adjudicated_in_run: 20261213T205557Z-third-party-benchmark-9d0aca69.json
+  reviewed_by: claude-sonnet-5.5
+  reviewed_at: '2026-12-13'

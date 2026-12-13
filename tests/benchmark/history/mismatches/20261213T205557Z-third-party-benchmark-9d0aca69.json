@@ -70,9 +70,10 @@
         ]
       },
       "scanner_evidence": [],
-      "root_cause": null,
-      "note": "",
-      "action": null
+      "root_cause": "scanner_miss",
+      "note": "lib/client.js:168 openid-client discovery against an operator-set issuer; the vendor is implied only by the auth0 naming in the code. Label stays uncertain.",
+      "action": "scanner_fix",
+      "fix": "oidc_issuer_discovery"
     },
     {
       "id": "calcom/third_party:dub/miss",
@@ -112,9 +113,10 @@
         ]
       },
       "scanner_evidence": [],
-      "root_cause": null,
-      "note": "",
-      "action": null
+      "root_cause": "scanner_miss",
+      "note": "dub.track.lead (next-auth-options.ts:1197) and dub.customers.list (dub.ts:12) call the Dub SDK; real data sent.",
+      "action": "scanner_fix",
+      "fix": "sdk_unmapped"
     },
     {
       "id": "calcom/third_party:ui_avatars/miss",
@@ -136,9 +138,10 @@
         ]
       },
       "scanner_evidence": [],
-      "root_cause": null,
-      "note": "",
-      "action": null
+      "root_cause": "scanner_miss",
+      "note": "defaultAvatarImage.ts:15 builds an https://eu.ui-avatars.com URL with the user name in a template string; the browser fetches it.",
+      "action": "scanner_fix",
+      "fix": "url_in_template_string"
     },
     {
       "id": "calcom/third_party:retell_ai/miss",
@@ -160,9 +163,10 @@
         ]
       },
       "scanner_evidence": [],
-      "root_cause": null,
-      "note": "",
-      "action": null
+      "root_cause": "scanner_miss",
+      "note": "retellAIFetcher.ts:4 fetch to a template string that starts with https://api.retellai.com.",
+      "action": "scanner_fix",
+      "fix": "url_in_template_string"
     },
     {
       "id": "calcom/third_party:stripe/false_positive",
@@ -192,9 +196,10 @@
           "line": 1
         }
       ],
-      "root_cause": null,
-      "note": "",
-      "action": null
+      "root_cause": "scope_mismatch",
+      "note": "deleteUser.ts:7 and sendAwaitingPaymentEmail.ts:1 call Stripe through @calcom/app-store wrappers, and features/package.json:38 declares stripe. The packet scope_note leaves Stripe out because the sending code is in app-store; the call is real but its code is out of scope. Label stays out.",
+      "action": "none",
+      "fix": "scope_not_label"
     },
     {
       "id": "chatwoot/third_party:gmail/miss",
@@ -237,9 +242,10 @@
         ]
       },
       "scanner_evidence": [],
-      "root_cause": null,
-      "note": "",
-      "action": null
+      "root_cause": "scanner_miss",
+      "note": "google_concern.rb:8 OAuth2::Client with site https://oauth2.googleapis.com; oauth_callback_controller.rb:3 exchanges the code there.",
+      "action": "scanner_fix",
+      "fix": "oauth_client_host"
     },
     {
       "id": "chatwoot/third_party:google_auth/miss",
@@ -266,9 +272,10 @@
         ]
       },
       "scanner_evidence": [],
-      "root_cause": null,
-      "note": "",
-      "action": null
+      "root_cause": "scanner_miss",
+      "note": "config/initializers/omniauth.rb:6 OmniAuth provider :google_oauth2 with client id and secret.",
+      "action": "scanner_fix",
+      "fix": "auth_provider_config"
     },
     {
       "id": "chatwoot/third_party:openai/miss",
@@ -328,9 +335,10 @@
         ]
       },
       "scanner_evidence": [],
-      "root_cause": null,
-      "note": "",
-      "action": null
+      "root_cause": "scanner_miss",
+      "note": "llm_base_service.rb:106 Llm::Config.with_api_key then chat.ask; the provider is set by configuration. Label uncertain, right.",
+      "action": "scanner_fix",
+      "fix": "llm_provider_by_config"
     },
     {
       "id": "chatwoot/third_party:langfuse/miss",
@@ -362,9 +370,10 @@
         ]
       },
       "scanner_evidence": [],
-      "root_cause": null,
-      "note": "",
-      "action": null
+      "root_cause": "scanner_miss",
+      "note": "opentelemetry_config.rb:88 OTLP exporter configured for Langfuse (log line at :90).",
+      "action": "scanner_fix",
+      "fix": "otel_exporter_vendor"
     },
     {
       "id": "chatwoot/third_party:notion/miss",
@@ -390,9 +399,10 @@
         ]
       },
       "scanner_evidence": [],
-      "root_cause": null,
-      "note": "",
-      "action": null
+      "root_cause": "scanner_miss",
+      "note": "notion_concern.rb:8 OAuth2::Client with site https://api.notion.com.",
+      "action": "scanner_fix",
+      "fix": "oauth_client_host"
     },
     {
       "id": "chatwoot/third_party:leadsquared/miss",
@@ -422,9 +432,10 @@
         ]
       },
       "scanner_evidence": [],
-      "root_cause": null,
-      "note": "",
-      "action": null
+      "root_cause": "scanner_miss",
+      "note": "base_client.rb:28 and :42 HTTParty class calls; the host comes from the client class set-up outside the call.",
+      "action": "scanner_fix",
+      "fix": "host_in_other_file"
     },
     {
       "id": "chatwoot/third_party:freshdesk/miss",
@@ -446,9 +457,10 @@
         ]
       },
       "scanner_evidence": [],
-      "root_cause": null,
-      "note": "",
-      "action": null
+      "root_cause": "scanner_miss",
+      "note": "client.rb:94 HTTParty.get on \"https://#{@domain}/api/v2...\"; Freshdesk sub-domain is user-set, vendor is named by the path and class.",
+      "action": "scanner_fix",
+      "fix": "url_in_template_string"
     },
     {
       "id": "chatwoot/third_party:chatwoot_hub/miss",
@@ -482,9 +494,11 @@
         ]
       },
       "scanner_evidence": [],
-      "root_cause": null,
-      "note": "",
-      "action": null
+      "root_cause": "scope_mismatch",
+      "note": "chatwoot_hub.rb:89 and :101 RestClient.post to Chatwoot's hub with instance data and owner email. The hub is the maintainers' service, separate from the operator.",
+      "action": "label_fix",
+      "fix": "own_service_host",
+      "label_change": "marked own_service"
     },
     {
       "id": "chatwoot/third_party:gravatar/miss",
@@ -506,9 +520,10 @@
         ]
       },
       "scanner_evidence": [],
-      "root_cause": null,
-      "note": "",
-      "action": null
+      "root_cause": "scanner_miss",
+      "note": "avatar_from_gravatar_job.rb:10 builds https://www.gravatar.com/avatar/<md5 of email> and enqueues a download.",
+      "action": "scanner_fix",
+      "fix": "url_in_template_string"
     },
     {
       "id": "chatwoot/third_party:google_favicon/miss",
@@ -530,9 +545,10 @@
         ]
       },
       "scanner_evidence": [],
-      "root_cause": null,
-      "note": "",
-      "action": null
+      "root_cause": "scanner_miss",
+      "note": "avatar_from_favicon_job.rb:8 builds https://www.google.com/s2/favicons?domain=... and downloads it.",
+      "action": "scanner_fix",
+      "fix": "url_in_template_string"
     },
     {
       "id": "chatwoot/third_party:google_cloud_storage/miss",
@@ -559,9 +575,10 @@
         ]
       },
       "scanner_evidence": [],
-      "root_cause": null,
-      "note": "",
-      "action": null
+      "root_cause": "scanner_miss",
+      "note": "config/storage.yml:19 and :26 Active Storage services GCS and AzureBlob with credentials from ENV; the sending code is the framework.",
+      "action": "scanner_fix",
+      "fix": "storage_driver_by_config"
     },
     {
       "id": "chatwoot/third_party:azure/miss",
@@ -588,9 +605,10 @@
         ]
       },
       "scanner_evidence": [],
-      "root_cause": null,
-      "note": "",
-      "action": null
+      "root_cause": "scanner_miss",
+      "note": "config/storage.yml:19 and :26 Active Storage services GCS and AzureBlob with credentials from ENV; the sending code is the framework.",
+      "action": "scanner_fix",
+      "fix": "storage_driver_by_config"
     },
     {
       "id": "chatwoot/third_party:google_analytics/miss",
@@ -616,9 +634,10 @@
         ]
       },
       "scanner_evidence": [],
-      "root_cause": null,
-      "note": "",
-      "action": null
+      "root_cause": "scanner_miss",
+      "note": "_portal_analytics.html.erb loads the vendor script from its host when the portal setting is present (GA :16, GTM :9, Hotjar :35, Plausible :41, Amplitude :46, Clarity :55).",
+      "action": "scanner_fix",
+      "fix": "script_tag_in_template"
     },
     {
       "id": "chatwoot/third_party:google_tag_manager/miss",
@@ -644,9 +663,10 @@
         ]
       },
       "scanner_evidence": [],
-      "root_cause": null,
-      "note": "",
-      "action": null
+      "root_cause": "scanner_miss",
+      "note": "_portal_analytics.html.erb loads the vendor script from its host when the portal setting is present (GA :16, GTM :9, Hotjar :35, Plausible :41, Amplitude :46, Clarity :55).",
+      "action": "scanner_fix",
+      "fix": "script_tag_in_template"
     },
     {
       "id": "chatwoot/third_party:hotjar/miss",
@@ -668,9 +688,10 @@
         ]
       },
       "scanner_evidence": [],
-      "root_cause": null,
-      "note": "",
-      "action": null
+      "root_cause": "scanner_miss",
+      "note": "_portal_analytics.html.erb loads the vendor script from its host when the portal setting is present (GA :16, GTM :9, Hotjar :35, Plausible :41, Amplitude :46, Clarity :55).",
+      "action": "scanner_fix",
+      "fix": "script_tag_in_template"
     },
     {
       "id": "chatwoot/third_party:plausible/miss",
@@ -692,9 +713,10 @@
         ]
       },
       "scanner_evidence": [],
-      "root_cause": null,
-      "note": "",
-      "action": null
+      "root_cause": "scanner_miss",
+      "note": "_portal_analytics.html.erb loads the vendor script from its host when the portal setting is present (GA :16, GTM :9, Hotjar :35, Plausible :41, Amplitude :46, Clarity :55).",
+      "action": "scanner_fix",
+      "fix": "script_tag_in_template"
     },
     {
       "id": "chatwoot/third_party:amplitude/miss",
@@ -725,9 +747,10 @@
         ]
       },
       "scanner_evidence": [],
-      "root_cause": null,
-      "note": "",
-      "action": null
+      "root_cause": "scanner_miss",
+      "note": "_portal_analytics.html.erb loads the vendor script from its host when the portal setting is present (GA :16, GTM :9, Hotjar :35, Plausible :41, Amplitude :46, Clarity :55).",
+      "action": "scanner_fix",
+      "fix": "script_tag_in_template"
     },
     {
       "id": "chatwoot/third_party:microsoft_clarity/miss",
@@ -749,9 +772,10 @@
         ]
       },
       "scanner_evidence": [],
-      "root_cause": null,
-      "note": "",
-      "action": null
+      "root_cause": "scanner_miss",
+      "note": "_portal_analytics.html.erb loads the vendor script from its host when the portal setting is present (GA :16, GTM :9, Hotjar :35, Plausible :41, Amplitude :46, Clarity :55).",
+      "action": "scanner_fix",
+      "fix": "script_tag_in_template"
     },
     {
       "id": "chatwoot/third_party:meta_pixel/miss",
@@ -785,9 +809,11 @@
         ]
       },
       "scanner_evidence": [],
-      "root_cause": null,
-      "note": "",
-      "action": null
+      "root_cause": "scanner_miss",
+      "note": "_portal_analytics.html.erb:71 loads connect.facebook.net/en_US/fbevents.js and fbq init at :72. Label renamed to the catalog key facebook_pixel.",
+      "action": "scanner_fix",
+      "fix": "script_tag_in_template",
+      "label_change": "renamed meta_pixel to facebook_pixel, alias third_party:meta_pixel"
     },
     {
       "id": "chatwoot/third_party:stripe/false_positive",
@@ -805,9 +831,10 @@
           "line": 1
         }
       ],
-      "root_cause": null,
-      "note": "",
-      "action": null
+      "root_cause": "scope_mismatch",
+      "note": "config/initializers/stripe.rb:3 sets Stripe.api_key; the Stripe calls are in enterprise/, which the packet scope_note leaves out. Label stays out.",
+      "action": "none",
+      "fix": "scope_not_label"
     },
     {
       "id": "directus/third_party:langfuse/miss",
@@ -839,9 +866,10 @@
         ]
       },
       "scanner_evidence": [],
-      "root_cause": null,
-      "note": "",
-      "action": null
+      "root_cause": "scanner_miss",
+      "note": "api/src/ai/telemetry/*.ts builds a NodeTracerProvider with the vendor span processor (langfuse.ts:93, braintrust.ts:31).",
+      "action": "scanner_fix",
+      "fix": "otel_exporter_vendor"
     },
     {
       "id": "directus/third_party:braintrust/miss",
@@ -877,9 +905,10 @@
         ]
       },
       "scanner_evidence": [],
-      "root_cause": null,
-      "note": "",
-      "action": null
+      "root_cause": "scanner_miss",
+      "note": "api/src/ai/telemetry/*.ts builds a NodeTracerProvider with the vendor span processor (langfuse.ts:93, braintrust.ts:31).",
+      "action": "scanner_fix",
+      "fix": "otel_exporter_vendor"
     },
     {
       "id": "directus/third_party:google_cloud_storage/miss",
@@ -919,9 +948,10 @@
         ]
       },
       "scanner_evidence": [],
-      "root_cause": null,
-      "note": "",
-      "action": null
+      "root_cause": "scanner_miss",
+      "note": "get-storage-driver.ts:19 loads the driver chosen by config and files.ts:151 writes through it. The driver packages are outside the clone, so the sending code is not in scope.",
+      "action": "scanner_fix",
+      "fix": "storage_driver_by_config"
     },
     {
       "id": "directus/third_party:azure/miss",
@@ -961,9 +991,10 @@
         ]
       },
       "scanner_evidence": [],
-      "root_cause": null,
-      "note": "",
-      "action": null
+      "root_cause": "scanner_miss",
+      "note": "get-storage-driver.ts:19 loads the driver chosen by config and files.ts:151 writes through it. The driver packages are outside the clone, so the sending code is not in scope.",
+      "action": "scanner_fix",
+      "fix": "storage_driver_by_config"
     },
     {
       "id": "directus/third_party:cloudinary/miss",
@@ -1003,9 +1034,10 @@
         ]
       },
       "scanner_evidence": [],
-      "root_cause": null,
-      "note": "",
-      "action": null
+      "root_cause": "scanner_miss",
+      "note": "get-storage-driver.ts:19 loads the driver chosen by config and files.ts:151 writes through it. The driver packages are outside the clone, so the sending code is not in scope.",
+      "action": "scanner_fix",
+      "fix": "storage_driver_by_config"
     },
     {
       "id": "directus/third_party:supabase/miss",
@@ -1045,9 +1077,10 @@
         ]
       },
       "scanner_evidence": [],
-      "root_cause": null,
-      "note": "",
-      "action": null
+      "root_cause": "scanner_miss",
+      "note": "get-storage-driver.ts:19 loads the driver chosen by config and files.ts:151 writes through it. The driver packages are outside the clone, so the sending code is not in scope.",
+      "action": "scanner_fix",
+      "fix": "storage_driver_by_config"
     },
     {
       "id": "directus/third_party:vercel/miss",
@@ -1081,9 +1114,10 @@
         ]
       },
       "scanner_evidence": [],
-      "root_cause": null,
-      "note": "",
-      "action": null
+      "root_cause": "scanner_miss",
+      "note": "vercel.ts:113 axiosRequest(VercelDriver.API_URL, ...) with the constant defined in the same class.",
+      "action": "scanner_fix",
+      "fix": "host_in_class_constant"
     },
     {
       "id": "directus/third_party:directus/miss",
@@ -1195,9 +1229,11 @@
         ]
       },
       "scanner_evidence": [],
-      "root_cause": null,
-      "note": "",
-      "action": null
+      "root_cause": "scope_mismatch",
+      "note": "send-report.ts:34 posts the telemetry report; license/manager.ts:282 previews a key. Directus's own services, separate from the operator.",
+      "action": "label_fix",
+      "fix": "own_service_host",
+      "label_change": "marked own_service"
     },
     {
       "id": "discourse/third_party:gravatar/miss",
@@ -1227,9 +1263,10 @@
         ]
       },
       "scanner_evidence": [],
-      "root_cause": null,
-      "note": "",
-      "action": null
+      "root_cause": "scanner_miss",
+      "note": "user_avatar.rb:48 downloads gravatar_url; user.rb:1215 builds it from SiteSetting.gravatar_base_url.",
+      "action": "scanner_fix",
+      "fix": "url_in_site_setting"
     },
     {
       "id": "discourse/third_party:aws/miss",
@@ -1288,9 +1325,10 @@
         ]
       },
       "scanner_evidence": [],
-      "root_cause": null,
-      "note": "",
-      "action": null
+      "root_cause": "scanner_miss",
+      "note": "upload.rb:596 Discourse.store.store_upload; S3 store is chosen by site settings and its code is not in scope. Label uncertain, right.",
+      "action": "scanner_fix",
+      "fix": "storage_driver_by_config"
     },
     {
       "id": "discourse/third_party:google_auth/miss",
@@ -1321,9 +1359,10 @@
         ]
       },
       "scanner_evidence": [],
-      "root_cause": null,
-      "note": "",
-      "action": null
+      "root_cause": "uncertain",
+      "note": "config/site_settings.yml shows only enable flags and client secrets for the OmniAuth provider; the sending code is out of scope. Owner direction: keep counted, uncertain flag checked (true).",
+      "action": "none",
+      "fix": "config_only_vendor"
     },
     {
       "id": "discourse/third_party:github_auth/miss",
@@ -1354,9 +1393,10 @@
         ]
       },
       "scanner_evidence": [],
-      "root_cause": null,
-      "note": "",
-      "action": null
+      "root_cause": "uncertain",
+      "note": "config/site_settings.yml shows only enable flags and client secrets for the OmniAuth provider; the sending code is out of scope. Owner direction: keep counted, uncertain flag checked (true).",
+      "action": "none",
+      "fix": "config_only_vendor"
     },
     {
       "id": "discourse/third_party:twitter_auth/miss",
@@ -1387,9 +1427,10 @@
         ]
       },
       "scanner_evidence": [],
-      "root_cause": null,
-      "note": "",
-      "action": null
+      "root_cause": "uncertain",
+      "note": "config/site_settings.yml shows only enable flags and client secrets for the OmniAuth provider; the sending code is out of scope. Owner direction: keep counted, uncertain flag checked (true).",
+      "action": "none",
+      "fix": "config_only_vendor"
     },
     {
       "id": "discourse/third_party:facebook_auth/miss",
@@ -1420,9 +1461,10 @@
         ]
       },
       "scanner_evidence": [],
-      "root_cause": null,
-      "note": "",
-      "action": null
+      "root_cause": "uncertain",
+      "note": "config/site_settings.yml shows only enable flags and client secrets for the OmniAuth provider; the sending code is out of scope. Owner direction: keep counted, uncertain flag checked (true).",
+      "action": "none",
+      "fix": "config_only_vendor"
     },
     {
       "id": "discourse/third_party:discord_auth/miss",
@@ -1453,9 +1495,10 @@
         ]
       },
       "scanner_evidence": [],
-      "root_cause": null,
-      "note": "",
-      "action": null
+      "root_cause": "uncertain",
+      "note": "config/site_settings.yml shows only enable flags and client secrets for the OmniAuth provider; the sending code is out of scope. Owner direction: keep counted, uncertain flag checked (true).",
+      "action": "none",
+      "fix": "config_only_vendor"
     },
     {
       "id": "discourse/third_party:linkedin_auth/miss",
@@ -1486,9 +1529,10 @@
         ]
       },
       "scanner_evidence": [],
-      "root_cause": null,
-      "note": "",
-      "action": null
+      "root_cause": "uncertain",
+      "note": "config/site_settings.yml shows only enable flags and client secrets for the OmniAuth provider; the sending code is out of scope. Owner direction: keep counted, uncertain flag checked (true).",
+      "action": "none",
+      "fix": "config_only_vendor"
     },
     {
       "id": "discourse/third_party:discourse_hub/miss",
@@ -1510,9 +1554,11 @@
         ]
       },
       "scanner_evidence": [],
-      "root_cause": null,
-      "note": "",
-      "action": null
+      "root_cause": "uncertain",
+      "note": "site_settings.yml:4522 names api.discourse.org as an auth redirect; no calling code is in scope. Owner direction: keep, uncertain flag checked (true). Also marked own_service (Discourse's hub).",
+      "action": "label_fix",
+      "fix": "own_service_host",
+      "label_change": "marked own_service"
     },
     {
       "id": "discourse/third_party:maxmind/miss",
@@ -1538,9 +1584,10 @@
         ]
       },
       "scanner_evidence": [],
-      "root_cause": null,
-      "note": "",
-      "action": null
+      "root_cause": "uncertain",
+      "note": "discourse_defaults.conf:313 account id and license key only; the download code is out of scope. Owner direction: keep, uncertain flag checked (true).",
+      "action": "none",
+      "fix": "config_only_vendor"
     },
     {
       "id": "ghost/third_party:slack/miss",
@@ -1571,9 +1618,10 @@
         ]
       },
       "scanner_evidence": [],
-      "root_cause": null,
-      "note": "",
-      "action": null
+      "root_cause": "scanner_miss",
+      "note": "slack-ping-service.ts:253 and slack-notifications.js:185 post to the webhook URL from settings (a Slack incoming webhook).",
+      "action": "scanner_fix",
+      "fix": "host_from_setting"
     },
     {
       "id": "ghost/third_party:tinybird/miss",
@@ -1599,9 +1647,10 @@
         ]
       },
       "scanner_evidence": [],
-      "root_cause": null,
-      "note": "",
-      "action": null
+      "root_cause": "scanner_miss",
+      "note": "ghost_head.js:320 script tag and tinybird.js:148 request.get use the host from config.",
+      "action": "scanner_fix",
+      "fix": "host_from_setting"
     },
     {
       "id": "ghost/third_party:gravatar/miss",
@@ -1631,9 +1680,10 @@
         ]
       },
       "scanner_evidence": [],
-      "root_cause": null,
-      "note": "",
-      "action": null
+      "root_cause": "scanner_miss",
+      "note": "gravatar.js:37 requests the Gravatar URL built from the email hash; user.js:252 calls lookup.",
+      "action": "scanner_fix",
+      "fix": "url_in_template_string"
     },
     {
       "id": "ghost/third_party:ghost/miss",
@@ -1659,9 +1709,11 @@
         ]
       },
       "scanner_evidence": [],
-      "root_cause": null,
-      "note": "",
-      "action": null
+      "root_cause": "scope_mismatch",
+      "note": "update-check-service.js:151 and explore-ping-service.ts:171 post site data to Ghost's own services. Separate from the operator.",
+      "action": "label_fix",
+      "fix": "own_service_host",
+      "label_change": "marked own_service"
     },
     {
       "id": "ghost/third_party:jsdelivr/miss",
@@ -1695,9 +1747,11 @@
         ]
       },
       "scanner_evidence": [],
-      "root_cause": null,
-      "note": "",
-      "action": null
+      "root_cause": "scope_mismatch",
+      "note": "ghost_head.js:162 and :189 add script tags whose default URLs are on cdn.jsdelivr.net. The old label said no personal payload; the visitor's IP and the page URL do reach the CDN.",
+      "action": "label_fix",
+      "fix": "public_cdn_excluded_on_purpose",
+      "label_change": "public_cdn convention: categories pd:IPAddress, subprocessor unknown, uncertain true"
     },
     {
       "id": "ghost/third_party:twitter/miss",
@@ -1729,9 +1783,10 @@
         ]
       },
       "scanner_evidence": [],
-      "root_cause": null,
-      "note": "",
-      "action": null
+      "root_cause": "scanner_miss",
+      "note": "twitter-oembed-provider.js:131 externalRequest to https://api.twitter.com/2/tweets and @extractus/oembed-extractor.",
+      "action": "scanner_fix",
+      "fix": "sdk_unmapped"
     },
     {
       "id": "ghost/third_party:opensea/miss",
@@ -1753,9 +1808,10 @@
         ]
       },
       "scanner_evidence": [],
-      "root_cause": null,
-      "note": "",
-      "action": null
+      "root_cause": "scanner_miss",
+      "note": "nft-oembed-provider.js:44 externalRequest to a template string on https://api.opensea.io.",
+      "action": "scanner_fix",
+      "fix": "url_in_template_string"
     },
     {
       "id": "ghost/third_party:indexnow/miss",
@@ -1777,9 +1833,10 @@
         ]
       },
       "scanner_evidence": [],
-      "root_cause": null,
-      "note": "",
-      "action": null
+      "root_cause": "scanner_miss",
+      "note": "indexnow-ping-service.ts:209-211 builds the request URL with a URL object and searchParams, then this.request.",
+      "action": "scanner_fix",
+      "fix": "url_built_by_url_object"
     },
     {
       "id": "ghost/third_party:github/miss",
@@ -1801,9 +1858,10 @@
         ]
       },
       "scanner_evidence": [],
-      "root_cause": null,
-      "note": "",
-      "action": null
+      "root_cause": "scanner_miss",
+      "note": "themes/installer.js:48 downloads zipUrl, a GitHub archive URL from the theme repo name.",
+      "action": "scanner_fix",
+      "fix": "host_from_variable"
     },
     {
       "id": "ghost/third_party:tempo/miss",
@@ -1839,9 +1897,10 @@
         ]
       },
       "scanner_evidence": [],
-      "root_cause": null,
-      "note": "",
-      "action": null
+      "root_cause": "uncertain",
+      "note": "mpp-adapter.ts:184 tempo.charge via the mppx library; the vendor is named by the library, no URL in scope. Owner direction: keep, uncertain flag checked (true).",
+      "action": "none",
+      "fix": "config_only_vendor"
     },
     {
       "id": "nopcommerce/third_party:nopcommerce/miss",
@@ -1903,9 +1962,11 @@
         ]
       },
       "scanner_evidence": [],
-      "root_cause": null,
-      "note": "",
-      "action": null
+      "root_cause": "scope_mismatch",
+      "note": "NopHttpClient.cs:62 BaseAddress https://www.nopcommerce.com/; :97 sends store URL, version and the admin email. The vendor's own service, separate from the store operator.",
+      "action": "label_fix",
+      "fix": "own_service_host",
+      "label_change": "marked own_service"
     },
     {
       "id": "nopcommerce/third_party:hmrc/miss",
@@ -1931,9 +1992,10 @@
         ]
       },
       "scanner_evidence": [],
-      "root_cause": null,
-      "note": "",
-      "action": null
+      "root_cause": "scanner_miss",
+      "note": "The URL is a named constant in a Defaults class (CheckVatService.cs:55 NopTaxDefaults.HmrcOauthTokenUrl; _Buttons.cshtml:25 and :29 PayPalCommerceDefaults script URLs) that the call file only names.",
+      "action": "scanner_fix",
+      "fix": "host_in_constant_other_file"
     },
     {
       "id": "nopcommerce/third_party:eu_vies/miss",
@@ -1955,9 +2017,10 @@
         ]
       },
       "scanner_evidence": [],
-      "root_cause": null,
-      "note": "",
-      "action": null
+      "root_cause": "scanner_miss",
+      "note": "CheckVatService.cs:121 generated WCF client EuropaCheckVatService.checkVatPortTypeClient and checkVatAsync.",
+      "action": "scanner_fix",
+      "fix": "wcf_service_reference"
     },
     {
       "id": "nopcommerce/third_party:google_translate/miss",
@@ -1992,9 +2055,10 @@
         ]
       },
       "scanner_evidence": [],
-      "root_cause": null,
-      "note": "",
-      "action": null
+      "root_cause": "scanner_miss",
+      "note": "Vendor .NET SDK with no mapping (TranslationModelFactory.cs:196 Google.Cloud.Translation.V2; SmtpBuilder.cs:74 Google.Apis auth; :103 MSAL AcquireTokenForClient).",
+      "action": "scanner_fix",
+      "fix": "sdk_unmapped"
     },
     {
       "id": "nopcommerce/third_party:google_recaptcha/miss",
@@ -2020,9 +2084,10 @@
         ]
       },
       "scanner_evidence": [],
-      "root_cause": null,
-      "note": "",
-      "action": null
+      "root_cause": "scanner_miss",
+      "note": "The host is a setting default (CaptchaHttpClient.cs:62 and HtmlExtensions.cs:63 ReCaptchaApiUrl; EcbExchangeRateProvider.cs:70 EcbLink).",
+      "action": "scanner_fix",
+      "fix": "host_from_setting"
     },
     {
       "id": "nopcommerce/third_party:gmail/miss",
@@ -2066,9 +2131,10 @@
         ]
       },
       "scanner_evidence": [],
-      "root_cause": null,
-      "note": "",
-      "action": null
+      "root_cause": "scanner_miss",
+      "note": "Vendor .NET SDK with no mapping (TranslationModelFactory.cs:196 Google.Cloud.Translation.V2; SmtpBuilder.cs:74 Google.Apis auth; :103 MSAL AcquireTokenForClient).",
+      "action": "scanner_fix",
+      "fix": "sdk_unmapped"
     },
     {
       "id": "nopcommerce/third_party:microsoft_365/miss",
@@ -2095,9 +2161,10 @@
         ]
       },
       "scanner_evidence": [],
-      "root_cause": null,
-      "note": "",
-      "action": null
+      "root_cause": "scanner_miss",
+      "note": "Vendor .NET SDK with no mapping (TranslationModelFactory.cs:196 Google.Cloud.Translation.V2; SmtpBuilder.cs:74 Google.Apis auth; :103 MSAL AcquireTokenForClient).",
+      "action": "scanner_fix",
+      "fix": "sdk_unmapped"
     },
     {
       "id": "nopcommerce/third_party:google_maps/miss",
@@ -2123,9 +2190,10 @@
         ]
       },
       "scanner_evidence": [],
-      "root_cause": null,
-      "note": "",
-      "action": null
+      "root_cause": "scanner_miss",
+      "note": "_PickupPoints.cshtml:109 script URL on maps.googleapis.com and geocoder calls at :158.",
+      "action": "scanner_fix",
+      "fix": "script_tag_in_template"
     },
     {
       "id": "nopcommerce/third_party:sharethis/miss",
@@ -2151,9 +2219,10 @@
         ]
       },
       "scanner_evidence": [],
-      "root_cause": null,
-      "note": "",
-      "action": null
+      "root_cause": "uncertain",
+      "note": "InstallRequiredData.cs:1475 default PageShareCode is a ShareThis script tag in an admin-editable setting. Label uncertain, right.",
+      "action": "none",
+      "fix": "script_tag_in_template"
     },
     {
       "id": "nopcommerce/third_party:apple_pay/miss",
@@ -2175,9 +2244,10 @@
         ]
       },
       "scanner_evidence": [],
-      "root_cause": null,
-      "note": "",
-      "action": null
+      "root_cause": "scanner_miss",
+      "note": "The URL is a named constant in a Defaults class (CheckVatService.cs:55 NopTaxDefaults.HmrcOauthTokenUrl; _Buttons.cshtml:25 and :29 PayPalCommerceDefaults script URLs) that the call file only names.",
+      "action": "scanner_fix",
+      "fix": "host_in_constant_other_file"
     },
     {
       "id": "nopcommerce/third_party:google_pay/miss",
@@ -2199,9 +2269,10 @@
         ]
       },
       "scanner_evidence": [],
-      "root_cause": null,
-      "note": "",
-      "action": null
+      "root_cause": "scanner_miss",
+      "note": "The URL is a named constant in a Defaults class (CheckVatService.cs:55 NopTaxDefaults.HmrcOauthTokenUrl; _Buttons.cshtml:25 and :29 PayPalCommerceDefaults script URLs) that the call file only names.",
+      "action": "scanner_fix",
+      "fix": "host_in_constant_other_file"
     },
     {
       "id": "nopcommerce/third_party:zettle/miss",
@@ -2223,9 +2294,10 @@
         ]
       },
       "scanner_evidence": [],
-      "root_cause": null,
-      "note": "",
-      "action": null
+      "root_cause": "scanner_miss",
+      "note": "ZettleHttpClient.cs:110 and CloudflareImagesHttpClient.cs:57 call _httpClient.SendAsync; the base address is set in the constructor.",
+      "action": "scanner_fix",
+      "fix": "host_in_other_file"
     },
     {
       "id": "nopcommerce/third_party:cloudflare/miss",
@@ -2247,9 +2319,10 @@
         ]
       },
       "scanner_evidence": [],
-      "root_cause": null,
-      "note": "",
-      "action": null
+      "root_cause": "scanner_miss",
+      "note": "ZettleHttpClient.cs:110 and CloudflareImagesHttpClient.cs:57 call _httpClient.SendAsync; the base address is set in the constructor.",
+      "action": "scanner_fix",
+      "fix": "host_in_other_file"
     },
     {
       "id": "nopcommerce/third_party:jotform/miss",
@@ -2271,9 +2344,10 @@
         ]
       },
       "scanner_evidence": [],
-      "root_cause": null,
-      "note": "",
-      "action": null
+      "root_cause": "uncertain",
+      "note": "WidgetJotformViewComponent.cs:41 outputs the admin-supplied embed code. Owner direction: keep, uncertain flag checked (true).",
+      "action": "none",
+      "fix": "config_only_vendor"
     },
     {
       "id": "nopcommerce/third_party:ecb/miss",
@@ -2295,9 +2369,10 @@
         ]
       },
       "scanner_evidence": [],
-      "root_cause": null,
-      "note": "",
-      "action": null
+      "root_cause": "scanner_miss",
+      "note": "The host is a setting default (CaptchaHttpClient.cs:62 and HtmlExtensions.cs:63 ReCaptchaApiUrl; EcbExchangeRateProvider.cs:70 EcbLink).",
+      "action": "scanner_fix",
+      "fix": "host_from_setting"
     },
     {
       "id": "spree/third_party:nominatim/miss",
@@ -2333,9 +2408,10 @@
         ]
       },
       "scanner_evidence": [],
-      "root_cause": null,
-      "note": "",
-      "action": null
+      "root_cause": "uncertain",
+      "note": "geocode_address_job.rb:11 Geocoder.coordinates; the lookup service is Geocoder configuration. Label uncertain, right.",
+      "action": "none",
+      "fix": "framework_driver_config"
     },
     {
       "id": "spree/third_party:google_fonts/miss",
@@ -2361,9 +2437,11 @@
         ]
       },
       "scanner_evidence": [],
-      "root_cause": null,
-      "note": "",
-      "action": null
+      "root_cause": "scope_mismatch",
+      "note": "_base_mailer_stylesheets.html.erb:9 and :30 font-face urls on fonts.gstatic.com; the recipient's mail client fetches them.",
+      "action": "label_fix",
+      "fix": "public_cdn_excluded_on_purpose",
+      "label_change": "marked public_cdn (categories and uncertain were already right)"
     },
     {
       "id": "strapi/third_party:strapi/miss",
@@ -2455,9 +2533,11 @@
         ]
       },
       "scanner_evidence": [],
-      "root_cause": null,
-      "note": "",
-      "action": null
+      "root_cause": "scope_mismatch",
+      "note": "sender.ts:109 posts to analytics.strapi.io; license.ts:122 posts to the licence registry. Strapi's own services, separate from the operator.",
+      "action": "label_fix",
+      "fix": "own_service_host",
+      "label_change": "marked own_service"
     },
     {
       "id": "strapi/third_party:npm/miss",
@@ -2493,9 +2573,10 @@
         ]
       },
       "scanner_evidence": [],
-      "root_cause": null,
-      "note": "",
-      "action": null
+      "root_cause": "scanner_miss",
+      "note": "update-notifier/index.ts:61 package-json library queries the npm registry.",
+      "action": "scanner_fix",
+      "fix": "sdk_unmapped"
     },
     {
       "id": "strapi/third_party:jsdelivr/miss",
@@ -2517,9 +2598,11 @@
         ]
       },
       "scanner_evidence": [],
-      "root_cause": null,
-      "note": "",
-      "action": null
+      "root_cause": "scope_mismatch",
+      "note": "previewScript.js:305 dynamic import of @vercel/stega from cdn.jsdelivr.net in the preview iframe. Old label said no personal data; the browser sends its IP and page URL.",
+      "action": "label_fix",
+      "fix": "public_cdn_excluded_on_purpose",
+      "label_change": "public_cdn convention: categories pd:IPAddress, subprocessor unknown, uncertain true"
     },
     {
       "id": "supabase-js/third_party:supabase/miss",
@@ -2623,9 +2706,11 @@
           "line": 116
         }
       ],
-      "root_cause": null,
-      "note": "",
-      "action": null
+      "root_cause": "scope_mismatch",
+      "note": "The repo is the Supabase SDK. fetch.ts:113 and auth-js fetch.ts:227 send to the project URL the caller passes; the scanner reports the vendor at the repo's own package.json files, not at those calls. The service is Supabase's own, separate from the SDK user.",
+      "action": "label_fix",
+      "fix": "own_sdk_service",
+      "label_change": "marked own_service"
     },
     {
       "id": "vgs-django/third_party:checkr/miss",
@@ -2663,9 +2748,10 @@
         ]
       },
       "scanner_evidence": [],
-      "root_cause": null,
-      "note": "",
-      "action": null
+      "root_cause": "scanner_miss",
+      "note": "checker_client.py:45 and :61 requests.post(self.host + ...), host set from config for Checkr.",
+      "action": "scanner_fix",
+      "fix": "host_from_setting"
     },
     {
       "id": "vgs-django/third_party:vgs/miss",
@@ -2691,9 +2777,10 @@
         ]
       },
       "scanner_evidence": [],
-      "root_cause": null,
-      "note": "",
-      "action": null
+      "root_cause": "scanner_miss",
+      "note": "views.py:17 sets HTTPS_PROXY to the VGS outbound route; requests in checker_client.py go through it.",
+      "action": "scanner_fix",
+      "fix": "host_from_setting"
     },
     {
       "id": "wordpress/third_party:wordpress_org/miss",
@@ -2759,9 +2846,11 @@
         ]
       },
       "scanner_evidence": [],
-      "root_cause": null,
-      "note": "",
-      "action": null
+      "root_cause": "scope_mismatch",
+      "note": "update.php:246 wp_remote_post to api.wordpress.org with site URL, versions and plugin list. A service run by the WordPress project, separate from the site operator.",
+      "action": "label_fix",
+      "fix": "own_service_host",
+      "label_change": "marked own_service"
     },
     {
       "id": "wordpress/third_party:gravatar/miss",
@@ -2783,9 +2872,10 @@
         ]
       },
       "scanner_evidence": [],
-      "root_cause": null,
-      "note": "",
-      "action": null
+      "root_cause": "scanner_miss",
+      "note": "link-template.php:4619 builds https://secure.gravatar.com/avatar/<hash> for the avatar URL.",
+      "action": "scanner_fix",
+      "fix": "url_in_template_string"
     },
     {
       "id": "wordpress/third_party:google_hosted_libraries/miss",
@@ -2811,9 +2901,11 @@
         ]
       },
       "scanner_evidence": [],
-      "root_cause": null,
-      "note": "",
-      "action": null
+      "root_cause": "scope_mismatch",
+      "note": "script-loader.php:890-893 registers prototype and scriptaculous on ajax.googleapis.com. Owner direction: keep, uncertain true checked. Marked public_cdn.",
+      "action": "label_fix",
+      "fix": "public_cdn_excluded_on_purpose",
+      "label_change": "marked public_cdn"
     },
     {
       "id": "wordpress/third_party:wordpress_tv/miss",
@@ -2839,9 +2931,11 @@
         ]
       },
       "scanner_evidence": [],
-      "root_cause": null,
-      "note": "",
-      "action": null
+      "root_cause": "scope_mismatch",
+      "note": "class-wp-oembed.php:69 (wordpress.tv) and :92 (public-api.wordpress.com for VideoPress) are oEmbed providers fetched at :634. Services of the WordPress project and Automattic, separate from the site operator.",
+      "action": "label_fix",
+      "fix": "own_service_host",
+      "label_change": "marked own_service"
     },
     {
       "id": "wordpress/third_party:videopress/miss",
@@ -2867,9 +2961,120 @@
         ]
       },
       "scanner_evidence": [],
-      "root_cause": null,
-      "note": "",
-      "action": null
+      "root_cause": "scope_mismatch",
+      "note": "class-wp-oembed.php:69 (wordpress.tv) and :92 (public-api.wordpress.com for VideoPress) are oEmbed providers fetched at :634. Services of the WordPress project and Automattic, separate from the site operator.",
+      "action": "label_fix",
+      "fix": "own_service_host",
+      "label_change": "marked own_service"
     }
-  ]
+  ],
+  "audit": {
+    "seed": 202612133,
+    "pool": 127,
+    "sampled": 25,
+    "wrong": 0,
+    "results": {
+      "chatwoot/third_party:firebase": {
+        "result": "ok",
+        "note": "fcm_service.rb:11 and push_notification_service.rb:98 send_v1 with device token and notification text."
+      },
+      "orchard-core/third_party:azure": {
+        "result": "ok",
+        "note": "BlobFileStore.cs:470,499 blob and directory operations on Azure Blob Storage."
+      },
+      "wordpress/third_party:youtube": {
+        "result": "ok",
+        "note": "class-wp-oembed.php:57 YouTube oEmbed provider fetched at :634 with the embedded URL."
+      },
+      "strapi/third_party:mux": {
+        "result": "ok",
+        "note": "AssetPreview.tsx:52 MuxPlayer on the asset URL; uncertain flag (may send nothing without a playback id) is right."
+      },
+      "calcom/third_party:cloudflare": {
+        "result": "ok",
+        "note": "checkCfTurnstileToken.ts:25 posts token and IP to challenges.cloudflare.com; domainManager/cloudflare.ts:186 calls api.cloudflare.com."
+      },
+      "jarviscore/third_party:whatsapp": {
+        "result": "ok",
+        "note": "whatsapp_business_create_message.py:26 POST to the Graph API root with recipient and message text."
+      },
+      "calcom/third_party:unkey": {
+        "result": "ok",
+        "note": "rateLimit.ts:127,130 limiter.limit(identifier) with user id or hashed IP."
+      },
+      "calcom/third_party:close": {
+        "result": "ok",
+        "note": "CloseCom.ts:252 token refresh and :474 requests to api.close.com with contact data."
+      },
+      "nopcommerce/third_party:azure": {
+        "result": "ok",
+        "note": "AzureThumbService.cs:78,133 container create and blob delete in Azure Blob Storage."
+      },
+      "chatwoot/third_party:360dialog": {
+        "result": "ok",
+        "note": "whatsapp_360_dialog_service.rb:14,30 HTTParty to the 360dialog base URL with the API key."
+      },
+      "wordpress/third_party:smugmug": {
+        "result": "ok",
+        "note": "class-wp-oembed.php:67 SmugMug provider, fetched at :634."
+      },
+      "strapi/third_party:github": {
+        "result": "ok",
+        "note": "AuthenticatedLayout.tsx:40 fetch of the strapi releases endpoint on api.github.com."
+      },
+      "marketmenow/third_party:instagram": {
+        "result": "ok",
+        "note": "adapter.py:166,176 requests to graph.instagram.com with the token."
+      },
+      "wordpress/third_party:speakerdeck": {
+        "result": "ok",
+        "note": "class-wp-oembed.php:94 Speaker Deck provider, fetched at :634."
+      },
+      "marketmenow/third_party:facebook_graph": {
+        "result": "ok",
+        "note": "adapter.py:284 and token_manager.py:30 requests to graph.facebook.com."
+      },
+      "wordpress/third_party:google_fonts": {
+        "result": "ok",
+        "note": "script-loader.php:1614,1693 fonts.googleapis.com URLs; uncertain true is right. Convention mark public_cdn added (not an error).",
+        "label_change": "marked convention public_cdn (provenance audit_matched_sample, audit_seed 202612133)"
+      },
+      "calcom/third_party:microsoft_graph": {
+        "result": "ok",
+        "note": "next-auth-options.ts:690 and Office365CalendarSubscription.adapter.ts:250 fetch to graph.microsoft.com with a bearer token."
+      },
+      "strapi/third_party:figma": {
+        "result": "ok",
+        "note": "useFigmaUpload.ts:118,187 fetch to api.figma.com with the admin token."
+      },
+      "nopcommerce/third_party:facebook_pixel": {
+        "result": "ok",
+        "note": "FacebookConversionsHttpClient.cs:51 posts events; FacebookPixelService.cs:294 fbq user properties."
+      },
+      "calcom/third_party:vercel": {
+        "result": "ok",
+        "note": "BotDetectionService.ts:66 checkBotId; domainManager/vercel.ts:24 fetch to api.vercel.com."
+      },
+      "nopcommerce/third_party:github": {
+        "result": "ok",
+        "note": "CommonModelFactory.cs:790 GET of the latest release on api.github.com."
+      },
+      "chatwoot/third_party:twilio": {
+        "result": "ok",
+        "note": "twilio_sms.rb:67,72 Twilio REST client sends messages."
+      },
+      "nopcommerce/third_party:twilio": {
+        "result": "ok",
+        "note": "TwilioService.cs:47 MessageResource.Create and TwilioHttpClient.cs:40."
+      },
+      "nopcommerce/third_party:google_analytics": {
+        "result": "ok",
+        "note": "GoogleAnalyticsPlugin.cs:91 gtag script and WidgetsGoogleAnalyticsViewComponent.cs:55 user_id."
+      },
+      "wordpress/third_party:tumblr": {
+        "result": "ok",
+        "note": "class-wp-oembed.php:87 Tumblr provider, fetched at :634."
+      }
+    }
+  }
 }

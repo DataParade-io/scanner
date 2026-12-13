@@ -999,6 +999,7 @@ vendors:
   proposed_at: '2026-11-12'
 - vendor: chatwoot_hub
   subject_key: third_party:chatwoot_hub
+  convention: own_service
   component_subtype: saas_service
   sends_data: true
   route: raw_http
@@ -1024,10 +1025,14 @@ vendors:
       line: 125
   uncertain: false
   rationale: 'RestClient posts to https://hub.2.chatwoot.com: instance pings with usage counts, registration with owner name
-    and email, telemetry events, and the push relay with FCM options carrying device tokens and notification text.'
+    and email, telemetry events, and the push relay with FCM options carrying device tokens and notification text. Pass 3 convention, the project''s maintainers run Chatwoot''s hub and every deployment sends data to it, so it is a service separate from the operator''s own. The record stays, marked own_service; the scanner treats the project''s own domains as first-party and does not report it.'
   review_state: proposed
   proposed_by: claude-opus-5.5
   proposed_at: '2026-11-12'
+  review_method: mismatch_adjudication
+  adjudicated_in_run: 20261213T205557Z-third-party-benchmark-9d0aca69.json
+  reviewed_by: claude-sonnet-5.5
+  reviewed_at: '2026-12-13'
 - vendor: hcaptcha
   subject_key: third_party:hcaptcha
   component_subtype: saas_service
@@ -1544,8 +1549,10 @@ vendors:
   review_state: proposed
   proposed_by: claude-opus-5.5
   proposed_at: '2026-11-12'
-- vendor: meta_pixel
-  subject_key: third_party:meta_pixel
+- vendor: facebook_pixel
+  subject_key: third_party:facebook_pixel
+  aliases:
+  - third_party:meta_pixel
   component_subtype: analytics
   sends_data: true
   route: raw_http
@@ -1573,3 +1580,7 @@ vendors:
   review_state: proposed
   proposed_by: claude-opus-5.5
   proposed_at: '2026-11-12'
+  review_method: mismatch_adjudication
+  adjudicated_in_run: 20261213T205557Z-third-party-benchmark-9d0aca69.json
+  reviewed_by: claude-sonnet-5.5
+  reviewed_at: '2026-12-13'
