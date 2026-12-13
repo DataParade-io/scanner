@@ -90,7 +90,7 @@ describe("a dev dependency of a manifest has a lower confidence", () => {
     }).find((f) => f.name === "stripe");
 
   it("keeps the finding with the lowered confidence", () => {
-    expect(run(true)?.confidence).toBe(0.55);
+    expect(run(true)?.confidence).toBe(0.45);
     expect(run(false)?.confidence).toBe(0.85);
     expect(run(undefined)?.confidence).toBe(0.85);
   });

@@ -3,11 +3,11 @@ pack: third-party-services
 kind: third_party_service
 version: 1
 description: >-
-  Known third-party services (Stripe, SendGrid, Twilio ...). An import rule names a service by the package fragments of its imports; a url_host rule names it by the hosts of its API. An import rule is tested against the module specifier only (not the names that the import binds), and not against relative, alias or type-only imports. A url_host rule is tested against a URL that contains a host fragment. An import in a test file, or of a dev dependency, keeps its service with the confidence of settings.lowered_confidence. The first service whose host rule matches names the URL, so the order of the file decides. The classifier maps a service name to a third_party component with patterns/classifier/third-party.classifier.yaml.
+  Known third-party services (Stripe, SendGrid, Twilio ...). An import rule names a service by the package fragments of its imports; a url_host rule names it by the hosts of its API. An import rule is tested against the module specifier only (not the names that the import binds), and not against relative, alias or type-only imports. A url_host rule is tested against a URL that contains a host fragment. An import in a test file keeps its service with the confidence of settings.lowered_confidence; a dev dependency of a manifest (build and test tooling that ships nothing, so it sends no data) has a confidence below the default minimum of a scan, so it is not reported. The first service whose host rule matches names the URL, so the order of the file decides. The classifier maps a service name to a third_party component with patterns/classifier/third-party.classifier.yaml.
 settings:
   lowered_confidence:
     test_file: 0.55
-    dev_dependency: 0.55
+    dev_dependency: 0.45
 rules:
   - id: third-party-services/stripe-import
     languages: [any]
@@ -67,16 +67,19 @@ rules:
 
   - id: third-party-services/twilio-import
     languages: [any]
-    match: {any: ['twilio']}
+    match: {any: ['twilio', '^ruby-const:Twilio(::|$)']}
     outcome: {role: 'import', service: 'twilio', pattern_id: 'external_api_call', confidence: 0.85}
-    reason: 'An import whose module specifier contains twilio uses twilio.'
+    reason: 'An import whose module specifier contains twilio, or a use of the Twilio constant of the twilio-ruby gem, uses twilio.'
     fixtures:
       positive:
         - code: 'twilio'
           outcome: {role: 'import', service: 'twilio'}
+        - code: 'ruby-const:Twilio::REST::Client'
+          outcome: {role: 'import', service: 'twilio'}
       negative:
         - code: 'left-pad'
         - code: 'lodash'
+        - code: 'ruby-const:Twiliox::Client'
 
   - id: third-party-services/twilio-url-host
     languages: [any]
@@ -164,18 +167,22 @@ rules:
 
   - id: third-party-services/google-identity-import
     languages: [any]
-    match: {any: ['googleauth', 'google-api-client']}
+    match: {any: ['^googleauth($|/)', 'google-api-client']}
     outcome: {role: 'import', service: 'google_identity', pattern_id: 'external_api_call', confidence: 0.85}
-    reason: 'An import whose module specifier contains googleauth or google-api-client uses google_identity.'
+    reason: 'An import of the googleauth gem (the module googleauth or a path under it) or a module specifier that contains google-api-client uses google_identity; a local authenticator library such as GoogleAuthenticator (one-time passwords) is not the Google API.'
     fixtures:
       positive:
         - code: 'googleauth'
           outcome: {role: 'import', service: 'google_identity'}
         - code: 'google-api-client'
           outcome: {role: 'import', service: 'google_identity'}
+        - code: 'googleauth/stores/file_token_store'
+          outcome: {role: 'import', service: 'google_identity'}
       negative:
         - code: 'left-pad'
         - code: 'lodash'
+        - code: 'googleauthenticator'
+        - code: 'nop.plugin.multifactorauth.googleauthenticator'
 
   - id: third-party-services/google-identity-url-host
     languages: [any]
@@ -405,18 +412,21 @@ rules:
 
   - id: third-party-services/aws-import
     languages: [any]
-    match: {any: ['@aws-sdk/', 'boto3', 'aws-sdk', 'awssdk', 'amazon\.', 'aws/', 'aws/aws-sdk-php', 'league/flysystem-aws-s3-v3', 'flysystem-aws-s3']}
+    match: {any: ['@aws-sdk/', 'boto3', 'aws-sdk', 'awssdk', 'amazon\.', 'aws/', 'aws/aws-sdk-php', 'league/flysystem-aws-s3-v3', 'flysystem-aws-s3', '^ruby-const:Aws::']}
     outcome: {role: 'import', service: 'aws', pattern_id: 'external_api_call', confidence: 0.85}
-    reason: 'An import whose module specifier contains @aws-sdk/ or boto3 or aws-sdk or one of its other package names uses aws.'
+    reason: 'An import whose module specifier contains @aws-sdk/ or boto3 or aws-sdk or one of its other package names, or a use of a constant of the Aws module of the aws-sdk gems, uses aws.'
     fixtures:
       positive:
         - code: '@aws-sdk/'
           outcome: {role: 'import', service: 'aws'}
         - code: 'boto3'
           outcome: {role: 'import', service: 'aws'}
+        - code: 'ruby-const:Aws::S3::Client'
+          outcome: {role: 'import', service: 'aws'}
       negative:
         - code: 'left-pad'
         - code: 'lodash'
+        - code: 'ruby-const:AwsHelper::Client'
 
   - id: third-party-services/aws-url-host
     languages: [any]
@@ -465,18 +475,30 @@ rules:
 
   - id: third-party-services/firebase-import
     languages: [any]
-    match: {any: ['firebase', 'kreait/firebase-php']}
+    match: {any: ['firebase', 'kreait/firebase-php', '^fcm$', 'fcm-node', 'fcm-push', '^pyfcm$', 'fcm-django', 'laravel-notification-channels/fcm', '^FirebaseAdmin', '^ruby-const:FCM(::|$)']}
     outcome: {role: 'import', service: 'firebase', pattern_id: 'external_api_call', confidence: 0.85}
-    reason: 'An import whose module specifier contains firebase or kreait/firebase-php uses firebase.'
+    reason: 'An import whose module specifier contains firebase or kreait/firebase-php, or a Firebase Cloud Messaging client (fcm gem and its FCM constant, fcm-node, pyfcm, fcm-django, FirebaseAdmin of NuGet), uses firebase.'
     fixtures:
       positive:
         - code: 'firebase'
           outcome: {role: 'import', service: 'firebase'}
         - code: 'kreait/firebase-php'
           outcome: {role: 'import', service: 'firebase'}
+        - code: 'fcm'
+          outcome: {role: 'import', service: 'firebase'}
+        - code: 'fcm-node'
+          outcome: {role: 'import', service: 'firebase'}
+        - code: 'pyfcm'
+          outcome: {role: 'import', service: 'firebase'}
+        - code: 'FirebaseAdmin'
+          outcome: {role: 'import', service: 'firebase'}
+        - code: 'ruby-const:FCM'
+          outcome: {role: 'import', service: 'firebase'}
       negative:
         - code: 'left-pad'
         - code: 'lodash'
+        - code: 'fcmx'
+        - code: 'ruby-const:FCMX::Thing'
 
   - id: third-party-services/firebase-url-host
     languages: [any]
@@ -909,9 +931,9 @@ rules:
 
   - id: third-party-services/slack-import
     languages: [any]
-    match: {any: ['slack_sdk', 'slack_bolt', 'slack-sdk', 'slack-bolt', '@slack/', 'slack-ruby-client', 'com\.slack\.api']}
+    match: {any: ['slack_sdk', 'slack_bolt', 'slack-sdk', 'slack-bolt', '@slack/', 'slack-ruby-client', 'com\.slack\.api', 'slack-notifier', '^slackclient$', '^slack-api$', 'github\.com/slack-go/slack', 'jolicode/slack-php-api', '^ruby-const:Slack::(Web|RealTime|Notifier|Messages)']}
     outcome: {role: 'import', service: 'slack', pattern_id: 'external_api_call', confidence: 0.85}
-    reason: 'An import or manifest entry for a Slack SDK package (the @slack/ scope of npm, slack-sdk and slack-bolt of PyPI, slack-ruby-client of RubyGems, com.slack.api of Maven) uses slack.'
+    reason: 'An import or manifest entry for a Slack SDK (@slack/ of npm, slack-sdk and slackclient of PyPI, slack-ruby-client and slack-notifier gems, slack-php-api, slack-go, com.slack.api), or a use of the Slack::Web, Slack::RealTime or Slack::Notifier constants, uses slack.'
     fixtures:
       positive:
         - code: 'slack_sdk'
@@ -926,10 +948,24 @@ rules:
           outcome: {role: 'import', service: 'slack'}
         - code: 'com.slack.api.methods'
           outcome: {role: 'import', service: 'slack'}
+        - code: 'slack-notifier'
+          outcome: {role: 'import', service: 'slack'}
+        - code: 'slackclient'
+          outcome: {role: 'import', service: 'slack'}
+        - code: 'github.com/slack-go/slack'
+          outcome: {role: 'import', service: 'slack'}
+        - code: 'jolicode/slack-php-api'
+          outcome: {role: 'import', service: 'slack'}
+        - code: 'ruby-const:Slack::Web::Client'
+          outcome: {role: 'import', service: 'slack'}
+        - code: 'ruby-const:Slack::Notifier'
+          outcome: {role: 'import', service: 'slack'}
       negative:
         - code: 'left-pad'
         - code: 'lodash'
         - code: 'slacker-tools'
+        - code: 'ruby-const:Slack::Mine::Thing'
+        - code: 'ruby-const:SlackBot::Runner'
 
   - id: third-party-services/slack-url-host
     languages: [any]
@@ -1047,9 +1083,9 @@ rules:
 
   - id: third-party-services/azure-import
     languages: [any]
-    match: {any: ['^@azure/', '^azure[-_.]', '^microsoft\.azure\.', '^microsoft\.extensions\.azure', '^com\.(microsoft\.)?azure', '^microsoft/azure-', 'github\.com/azure/azure-sdk-for-go'], flags: 'i'}
+    match: {any: ['^@azure/', '^azure[-_.]', '^microsoft\.azure\.', '^microsoft\.extensions\.azure', '^com\.(microsoft\.)?azure', '^microsoft/azure-', 'github\.com/azure/azure-sdk-for-go', '^@directus/storage-driver-azure$', '^league/flysystem-azure-blob-storage$', '^windowsazure\.'], flags: 'i'}
     outcome: {role: 'import', service: 'azure', pattern_id: 'external_api_call', confidence: 0.85}
-    reason: 'An import or manifest entry for a Microsoft Azure service SDK (the @azure/ scope of npm, azure-* packages of PyPI and RubyGems, Azure.* and Microsoft.Azure.* of NuGet, com.azure of Maven, microsoft/azure-* of Composer and azure-sdk-for-go) uses azure.'
+    reason: 'An import or manifest entry for a Microsoft Azure SDK (@azure/ of npm, azure-* of PyPI and RubyGems, Azure.*, Microsoft.Azure.* and WindowsAzure.* of NuGet, com.azure, microsoft/azure-*, azure-sdk-for-go) or the Directus Azure storage driver uses azure.'
     fixtures:
       positive:
         - code: '@azure/storage-blob'
@@ -1062,9 +1098,16 @@ rules:
           outcome: {role: 'import', service: 'azure'}
         - code: 'microsoft/azure-storage-blob'
           outcome: {role: 'import', service: 'azure'}
+        - code: '@directus/storage-driver-azure'
+          outcome: {role: 'import', service: 'azure'}
+        - code: 'league/flysystem-azure-blob-storage'
+          outcome: {role: 'import', service: 'azure'}
+        - code: 'WindowsAzure.Storage'
+          outcome: {role: 'import', service: 'azure'}
       negative:
         - code: 'left-pad'
         - code: 'not-azure-related'
+        - code: '@directus/storage-driver-s3'
 
   - id: third-party-services/azure-ad-import
     languages: [any]
@@ -1119,9 +1162,9 @@ rules:
 
   - id: third-party-services/line-import
     languages: [any]
-    match: {any: ['@line/bot-sdk', 'line-bot-api', 'line-bot-sdk', '^linebot(\.|$)', '^line/bot', 'linecorp/line-bot-sdk', 'com\.linecorp\.bot', 'github\.com/line/line-bot-sdk-go']}
+    match: {any: ['@line/bot-sdk', 'line-bot-api', 'line-bot-sdk', '^linebot(\.|$)', '^line/bot', 'linecorp/line-bot-sdk', 'com\.linecorp\.bot', 'github\.com/line/line-bot-sdk-go', '^ruby-const:Line::Bot(::|$)']}
     outcome: {role: 'import', service: 'line', pattern_id: 'external_api_call', confidence: 0.85}
-    reason: 'An import or manifest entry for the LINE Messaging API SDK of LY Corporation (@line/bot-sdk of npm, line-bot-sdk of PyPI, line-bot-api of RubyGems, linecorp/line-bot-sdk of Composer, com.linecorp.bot of Maven, line-bot-sdk-go) uses line.'
+    reason: 'An import or manifest entry for the LINE Messaging API SDK of LY Corporation (@line/bot-sdk of npm, line-bot-sdk of PyPI, line-bot-api of RubyGems, linecorp/line-bot-sdk of Composer, com.linecorp.bot of Maven, line-bot-sdk-go), or a use of the Line::Bot constant of the line-bot-api gem, uses line.'
     fixtures:
       positive:
         - code: '@line/bot-sdk'
@@ -1132,9 +1175,12 @@ rules:
           outcome: {role: 'import', service: 'line'}
         - code: 'linecorp/line-bot-sdk'
           outcome: {role: 'import', service: 'line'}
+        - code: 'ruby-const:Line::Bot::Client'
+          outcome: {role: 'import', service: 'line'}
       negative:
         - code: 'baseline/bot-tools'
         - code: 'left-pad'
+        - code: 'ruby-const:Line::Item'
 
   - id: third-party-services/google-dialogflow-import
     languages: [any]
@@ -1176,9 +1222,9 @@ rules:
 
   - id: third-party-services/google-cloud-storage-import
     languages: [any]
-    match: {any: ['google[-_./]cloud[-_./]storage', 'cloud\.google\.com/go/storage'], flags: 'i'}
+    match: {any: ['google[-_./]cloud[-_./]storage', 'cloud\.google\.com/go/storage', '^@directus/storage-driver-gcs$', 'league/flysystem-google-cloud-storage', 'superbalist/flysystem-google-storage', '^gcsfs$'], flags: 'i'}
     outcome: {role: 'import', service: 'google_cloud_storage', pattern_id: 'external_api_call', confidence: 0.85}
-    reason: 'An import or manifest entry for Google Cloud Storage (@google-cloud/storage of npm, google-cloud-storage of PyPI and RubyGems, google/cloud-storage of Composer, Google.Cloud.Storage.V1 of NuGet, cloud.google.com/go/storage) uses google_cloud_storage.'
+    reason: 'An import or manifest entry for Google Cloud Storage (@google-cloud/storage, google-cloud-storage, google/cloud-storage, flysystem-google-cloud-storage, Google.Cloud.Storage.V1, cloud.google.com/go/storage, gcsfs) or the Directus GCS storage driver uses google_cloud_storage.'
     fixtures:
       positive:
         - code: '@google-cloud/storage'
@@ -1189,9 +1235,17 @@ rules:
           outcome: {role: 'import', service: 'google_cloud_storage'}
         - code: 'Google.Cloud.Storage.V1'
           outcome: {role: 'import', service: 'google_cloud_storage'}
+        - code: '@directus/storage-driver-gcs'
+          outcome: {role: 'import', service: 'google_cloud_storage'}
+        - code: 'league/flysystem-google-cloud-storage'
+          outcome: {role: 'import', service: 'google_cloud_storage'}
+        - code: 'gcsfs'
+          outcome: {role: 'import', service: 'google_cloud_storage'}
       negative:
         - code: '@google-cloud/translate'
         - code: 'left-pad'
+        - code: '@directus/storage-driver-local'
+        - code: 'gcsfs-clone'
 
   - id: third-party-services/langfuse-import
     languages: [any]
@@ -1346,9 +1400,9 @@ rules:
 
   - id: third-party-services/facebook-graph-import
     languages: [any]
-    match: {any: ['facebook-nodejs-business-sdk', 'facebook[-_]?business', 'facebookbusiness', 'facebook/php-business-sdk', '^koala$'], flags: 'i'}
+    match: {any: ['facebook-nodejs-business-sdk', 'facebook[-_]?business', 'facebookbusiness', 'facebook/php-business-sdk', '^koala$', '^facebook-messenger$', '^facebook-sdk$', 'facebook/graph-sdk', '^ruby-const:(Koala|Facebook::Messenger)(::|$)'], flags: 'i'}
     outcome: {role: 'import', service: 'facebook_graph', pattern_id: 'external_api_call', confidence: 0.85}
-    reason: 'An import or manifest entry for the Facebook Graph API through Meta''s business SDKs (facebook-nodejs-business-sdk of npm, facebook_business of PyPI, facebookbusiness of RubyGems, facebook/php-business-sdk of Composer) or the koala gem uses facebook_graph.'
+    reason: 'An import or manifest entry for the Facebook Graph API (Meta business SDKs, the koala and facebook-messenger gems, facebook-sdk of PyPI, facebook/graph-sdk of Composer), or a use of the Koala or Facebook::Messenger constants, uses facebook_graph.'
     fixtures:
       positive:
         - code: 'facebook-nodejs-business-sdk'
@@ -1359,15 +1413,27 @@ rules:
           outcome: {role: 'import', service: 'facebook_graph'}
         - code: 'koala'
           outcome: {role: 'import', service: 'facebook_graph'}
+        - code: 'facebook-messenger'
+          outcome: {role: 'import', service: 'facebook_graph'}
+        - code: 'facebook-sdk'
+          outcome: {role: 'import', service: 'facebook_graph'}
+        - code: 'facebook/graph-sdk'
+          outcome: {role: 'import', service: 'facebook_graph'}
+        - code: 'ruby-const:Koala::Facebook::API'
+          outcome: {role: 'import', service: 'facebook_graph'}
+        - code: 'ruby-const:Facebook::Messenger::Bot'
+          outcome: {role: 'import', service: 'facebook_graph'}
       negative:
         - code: 'koalas'
         - code: 'left-pad'
+        - code: 'ruby-const:Facebook::Other'
+        - code: 'facebook-messenger-clone'
 
   - id: third-party-services/shopify-import
     languages: [any]
-    match: {any: ['shopify[-_]api', 'shopifyapi', '@shopify/shopify-app-', '@shopify/(admin|storefront)-api-client', '@shopify/graphql-client', 'shopify_app', '^shopify$', 'shopifysharp'], flags: 'i'}
+    match: {any: ['shopify[-_]api', 'shopifyapi', '@shopify/shopify-app-', '@shopify/(admin|storefront)-api-client', '@shopify/graphql-client', 'shopify_app', '^shopify$', 'shopifysharp', '^ruby-const:ShopifyAPI(::|$)'], flags: 'i'}
     outcome: {role: 'import', service: 'shopify', pattern_id: 'external_api_call', confidence: 0.85}
-    reason: 'An import or manifest entry for the Shopify API (@shopify/shopify-api of npm, shopify_api and shopify_app of RubyGems, ShopifyAPI of PyPI, shopify/shopify-api of Composer, ShopifySharp of NuGet) uses shopify.'
+    reason: 'An import or manifest entry for the Shopify API (@shopify/shopify-api of npm, shopify_api and shopify_app of RubyGems, ShopifyAPI of PyPI, shopify/shopify-api of Composer, ShopifySharp of NuGet), or a use of the ShopifyAPI constant of the shopify_api gem, uses shopify.'
     fixtures:
       positive:
         - code: '@shopify/shopify-api'
@@ -1378,9 +1444,12 @@ rules:
           outcome: {role: 'import', service: 'shopify'}
         - code: 'shopify/shopify-api'
           outcome: {role: 'import', service: 'shopify'}
+        - code: 'ruby-const:ShopifyAPI::Clients::Rest::Admin'
+          outcome: {role: 'import', service: 'shopify'}
       negative:
         - code: '@shopify/polaris'
         - code: 'left-pad'
+        - code: 'ruby-const:ShopifyAppHelper'
 
   - id: third-party-services/deepl-import
     languages: [any]
@@ -1536,9 +1605,9 @@ rules:
 
   - id: third-party-services/paddle-import
     languages: [any]
-    match: {any: ['^@paddle/', 'paddle-(python|php|node)-sdk', '^paddle_billing'], flags: 'i'}
+    match: {any: ['^@paddle/', 'paddle-(python|php|node)-sdk', '^paddle_billing', 'github\.com/PaddleHQ/paddle-go-sdk'], flags: 'i'}
     outcome: {role: 'import', service: 'paddle', pattern_id: 'external_api_call', confidence: 0.85}
-    reason: 'An import or manifest entry for the official Paddle Billing SDK (the @paddle/paddle-node-sdk, paddle-python-sdk and paddle-php-sdk packages) uses paddle.'
+    reason: 'An import or manifest entry for the official Paddle Billing SDK (the @paddle/paddle-node-sdk, paddle-python-sdk and paddle-php-sdk packages, paddle-go-sdk of Go) uses paddle.'
     fixtures:
       positive:
         - code: '@paddle/paddle-node-sdk'
@@ -1549,10 +1618,13 @@ rules:
           outcome: {role: 'import', service: 'paddle'}
         - code: 'paddlehq/paddle-php-sdk'
           outcome: {role: 'import', service: 'paddle'}
+        - code: 'github.com/PaddleHQ/paddle-go-sdk/v2'
+          outcome: {role: 'import', service: 'paddle'}
       negative:
         - code: 'paddlepaddle'
         - code: 'paddle'
         - code: 'lodash'
+        - code: 'github.com/example/paddle-go-sdk'
 
   - id: third-party-services/lemon-squeezy-import
     languages: [any]
@@ -3166,9 +3238,9 @@ rules:
 
   - id: third-party-services/dropbox-import
     languages: [any]
-    match: {any: ['^dropbox($|\.)', 'dropbox-sdk', 'dropbox/dropbox-sdk'], flags: 'i'}
+    match: {any: ['^dropbox($|\.)', 'dropbox-sdk', 'dropbox/dropbox-sdk', '^dropbox_api', '^dropbox-api', 'spatie/flysystem-dropbox', '^flysystemdropbox$', 'kunalvarma05/dropbox-php-sdk', 'github\.com/dropbox/dropbox-sdk-go'], flags: 'i'}
     outcome: {role: 'import', service: 'dropbox', pattern_id: 'external_api_call', confidence: 0.85}
-    reason: 'An import or manifest entry for the official Dropbox SDK (the dropbox package of npm and PyPI and dropbox-sdk-go) uses dropbox.'
+    reason: 'An import or manifest entry for the Dropbox API (the dropbox package of npm and PyPI, dropbox_api and dropbox-sdk of RubyGems, spatie/flysystem-dropbox and kunalvarma05/dropbox-php-sdk of Composer, Dropbox.Api of NuGet, dropbox-sdk-go) uses dropbox.'
     fixtures:
       positive:
         - code: 'dropbox'
@@ -3179,9 +3251,20 @@ rules:
           outcome: {role: 'import', service: 'dropbox'}
         - code: 'github.com/dropbox/dropbox-sdk-go-unofficial'
           outcome: {role: 'import', service: 'dropbox'}
+        - code: 'dropbox_api'
+          outcome: {role: 'import', service: 'dropbox'}
+        - code: 'spatie/flysystem-dropbox'
+          outcome: {role: 'import', service: 'dropbox'}
+        - code: 'FlysystemDropbox'
+          outcome: {role: 'import', service: 'dropbox'}
+        - code: 'kunalvarma05/dropbox-php-sdk'
+          outcome: {role: 'import', service: 'dropbox'}
+        - code: 'Dropbox.Api'
+          outcome: {role: 'import', service: 'dropbox'}
       negative:
         - code: 'dropbox-clone'
         - code: 'lodash'
+        - code: 'mydropbox_api'
 
   - id: third-party-services/box-import
     languages: [any]
@@ -3476,3 +3559,367 @@ rules:
       negative:
         - code: 'left-pad'
         - code: 'lodash'
+
+  # Vendor naming: one canonical key per vendor, whatever the host or package that shows it.
+  - id: third-party-services/dropbox-url-host
+    languages: [any]
+    match: {any: ['dropbox\.com', 'dropboxapi\.com', 'dropboxusercontent\.com'], flags: 'i'}
+    outcome: {role: 'url_host', service: 'dropbox', pattern_id: 'external_api_call', confidence: 0.85, domains: ['dropbox.com', 'dropboxapi.com', 'dropboxusercontent.com']}
+    reason: 'A URL on dropbox.com, dropboxapi.com or dropboxusercontent.com calls dropbox; the API host dropboxapi.com is the same vendor, not a vendor of its own.'
+    fixtures:
+      positive:
+        - code: 'https://api.dropboxapi.com/2/files/list_folder'
+          outcome: {role: 'url_host', service: 'dropbox'}
+        - code: 'https://content.dropboxapi.com/2/files/upload'
+          outcome: {role: 'url_host', service: 'dropbox'}
+        - code: 'https://www.dropbox.com/oauth2/authorize'
+          outcome: {role: 'url_host', service: 'dropbox'}
+      negative:
+        - code: 'https://example.org/dropbox'
+        - code: 'https://localhost/api'
+
+  - id: third-party-services/open-meteo-import
+    languages: [any]
+    match: {any: ['^openmeteo[-_.]', '^openmeteo$', '^open-meteo$', '^com\.open-meteo', '^open_meteo'], flags: 'i'}
+    outcome: {role: 'import', service: 'open_meteo', pattern_id: 'external_api_call', confidence: 0.85}
+    reason: 'An import or manifest entry for an Open-Meteo client (the openmeteo-requests and openmeteo-sdk packages of PyPI, the openmeteo package of npm and the open-meteo packages of Maven) uses open_meteo.'
+    fixtures:
+      positive:
+        - code: 'openmeteo-requests'
+          outcome: {role: 'import', service: 'open_meteo'}
+        - code: 'openmeteo_requests'
+          outcome: {role: 'import', service: 'open_meteo'}
+        - code: 'openmeteo'
+          outcome: {role: 'import', service: 'open_meteo'}
+      negative:
+        - code: 'openmeteor'
+        - code: 'lodash'
+
+  - id: third-party-services/open-meteo-url-host
+    languages: [any]
+    match: {any: ['open-meteo\.com'], flags: 'i'}
+    outcome: {role: 'url_host', service: 'open_meteo', pattern_id: 'external_api_call', confidence: 0.85, domains: ['open-meteo.com']}
+    reason: 'A URL on open-meteo.com (api, geocoding-api, archive-api and the other hosts of the service) calls open_meteo, written with an underscore like every other vendor key.'
+    fixtures:
+      positive:
+        - code: 'https://api.open-meteo.com/v1/forecast'
+          outcome: {role: 'url_host', service: 'open_meteo'}
+        - code: 'https://geocoding-api.open-meteo.com/v1/search'
+          outcome: {role: 'url_host', service: 'open_meteo'}
+      negative:
+        - code: 'https://example.org/open-meteo'
+        - code: 'https://localhost/api'
+
+  # SDK packages of vendors the benchmark found unmapped, with the packages of the same vendor in other ecosystems.
+  - id: third-party-services/trigger-dev-import
+    languages: [any]
+    match: {any: ['^@trigger\.dev/', '^trigger\.dev$'], flags: 'i'}
+    outcome: {role: 'import', service: 'trigger_dev', pattern_id: 'external_api_call', confidence: 0.85}
+    reason: 'An import or manifest entry for the Trigger.dev SDK (the @trigger.dev/ scope of npm) uses trigger_dev.'
+    fixtures:
+      positive:
+        - code: 'trigger.dev'
+          outcome: {role: 'import', service: 'trigger_dev'}
+      negative:
+        - code: '@triggerdev/tools'
+        - code: 'trigger-dev-clone'
+
+  - id: third-party-services/formbricks-import
+    languages: [any]
+    match: {any: ['^@formbricks/'], flags: 'i'}
+    outcome: {role: 'import', service: 'formbricks', pattern_id: 'external_api_call', confidence: 0.85}
+    reason: 'An import or manifest entry for a Formbricks client (the @formbricks/ scope of npm: api, js, react-native) uses formbricks.'
+    fixtures:
+      positive:
+        - code: '@formbricks/api'
+          outcome: {role: 'import', service: 'formbricks'}
+        - code: '@formbricks/js'
+          outcome: {role: 'import', service: 'formbricks'}
+      negative:
+        - code: '@formbricksx/api'
+        - code: 'formbricks-clone'
+
+  - id: third-party-services/alipay-import
+    languages: [any]
+    match: {any: ['^alipay(\.|$)', '^alipay-sdk', '^alipaysdk/', 'github\.com/smartwalle/alipay', 'github\.com/go-pay/gopay/alipay', '^com\.alipay\.sdk'], flags: 'i'}
+    outcome: {role: 'import', service: 'alipay', pattern_id: 'external_api_call', confidence: 0.85}
+    reason: 'An import or manifest entry for an Alipay SDK (alipay-sdk of npm, alipay-sdk-python and alipay of PyPI, the alipay gem, alipaysdk/easysdk of Composer, com.alipay.sdk of Maven, smartwalle/alipay and go-pay/gopay/alipay of Go) uses alipay.'
+    fixtures:
+      positive:
+        - code: 'alipay-sdk'
+          outcome: {role: 'import', service: 'alipay'}
+        - code: 'alipay.aop.api'
+          outcome: {role: 'import', service: 'alipay'}
+        - code: 'github.com/go-pay/gopay/alipay'
+          outcome: {role: 'import', service: 'alipay'}
+        - code: 'github.com/smartwalle/alipay/v3'
+          outcome: {role: 'import', service: 'alipay'}
+        - code: 'alipaysdk/easysdk'
+          outcome: {role: 'import', service: 'alipay'}
+      negative:
+        - code: 'alipayish'
+        - code: 'github.com/go-pay/gopay/wechat/v3'
+
+  - id: third-party-services/wechat-pay-import
+    languages: [any]
+    match: {any: ['github\.com/go-pay/gopay/wechat', 'github\.com/wechatpay-apiv3/', '^wechatpay-node-v3$', '^wechatpay-python$', '^wechatpayv3$', '^wechatpay/', '^com\.github\.wechatpay-apiv3'], flags: 'i'}
+    outcome: {role: 'import', service: 'wechat_pay', pattern_id: 'external_api_call', confidence: 0.85}
+    reason: 'An import or manifest entry for a WeChat Pay SDK (wechatpay-node-v3 of npm, wechatpay-python and wechatpayv3 of PyPI, wechatpay/wechatpay of Composer, wechatpay-go and go-pay/gopay/wechat of Go, com.github.wechatpay-apiv3 of Maven) uses wechat_pay.'
+    fixtures:
+      positive:
+        - code: 'github.com/go-pay/gopay/wechat/v3'
+          outcome: {role: 'import', service: 'wechat_pay'}
+        - code: 'github.com/wechatpay-apiv3/wechatpay-go'
+          outcome: {role: 'import', service: 'wechat_pay'}
+        - code: 'wechatpay-node-v3'
+          outcome: {role: 'import', service: 'wechat_pay'}
+        - code: 'wechatpay/wechatpay'
+          outcome: {role: 'import', service: 'wechat_pay'}
+        - code: 'wechatpayv3'
+          outcome: {role: 'import', service: 'wechat_pay'}
+      negative:
+        - code: 'github.com/go-pay/gopay/alipay'
+        - code: 'wechatpay-clone'
+
+  - id: third-party-services/polar-import
+    languages: [any]
+    match: {any: ['github\.com/polarsource/polar-go', '^@polar-sh/', '^polar[-_]sdk$'], flags: 'i'}
+    outcome: {role: 'import', service: 'polar', pattern_id: 'external_api_call', confidence: 0.85}
+    reason: 'An import or manifest entry for the Polar SDK (the @polar-sh/ scope of npm, polar-sdk of PyPI, polar-go of Go) uses polar.'
+    fixtures:
+      positive:
+        - code: 'github.com/polarsource/polar-go'
+          outcome: {role: 'import', service: 'polar'}
+        - code: '@polar-sh/sdk'
+          outcome: {role: 'import', service: 'polar'}
+        - code: 'polar-sdk'
+          outcome: {role: 'import', service: 'polar'}
+        - code: 'polar_sdk'
+          outcome: {role: 'import', service: 'polar'}
+      negative:
+        - code: 'polar-clone'
+        - code: '@polaris/ui'
+
+  - id: third-party-services/alibaba-cloud-import
+    languages: [any]
+    match: {any: ['^github\.com/alibabacloud-go/', '^github\.com/aliyun/', '^@alicloud/', '^alibabacloud[-_]', '^aliyun-python-sdk-', '^aliyunsdk', '^com\.aliyun', '^com\.alibabacloud', '^ali-oss$', '^alibabacloud/'], flags: 'i'}
+    outcome: {role: 'import', service: 'alibaba_cloud', pattern_id: 'external_api_call', confidence: 0.85}
+    reason: 'An import or manifest entry for an Alibaba Cloud SDK (the @alicloud/ scope and ali-oss of npm, alibabacloud-* and aliyun-python-sdk-* of PyPI, alibabacloud/* of Composer, com.aliyun of Maven, alibabacloud-go and aliyun of Go) uses alibaba_cloud.'
+    fixtures:
+      positive:
+        - code: 'github.com/alibabacloud-go/darabonba-openapi/v2'
+          outcome: {role: 'import', service: 'alibaba_cloud'}
+        - code: '@alicloud/openapi-client'
+          outcome: {role: 'import', service: 'alibaba_cloud'}
+        - code: 'alibabacloud_tea_openapi'
+          outcome: {role: 'import', service: 'alibaba_cloud'}
+        - code: 'aliyun-python-sdk-core'
+          outcome: {role: 'import', service: 'alibaba_cloud'}
+        - code: 'ali-oss'
+          outcome: {role: 'import', service: 'alibaba_cloud'}
+        - code: 'alibabacloud/client'
+          outcome: {role: 'import', service: 'alibaba_cloud'}
+      negative:
+        - code: 'github.com/example/alibabacloud-go'
+        - code: 'aliyun-clone'
+
+  - id: third-party-services/jira-import
+    languages: [any]
+    match: {any: ['^jira$', '^jira-ruby$', '^jira-client$', '^jira\.js$', '^lesstif/php-jira-rest-client$', 'github\.com/andygrunwald/go-jira', '^atlassian\.sdk$'], flags: 'i'}
+    outcome: {role: 'import', service: 'jira', pattern_id: 'external_api_call', confidence: 0.85}
+    reason: 'An import or manifest entry for a Jira client (jira of PyPI, jira-ruby, jira-client and jira.js of npm, php-jira-rest-client of Composer, Atlassian.SDK of NuGet, go-jira of Go) uses jira.'
+    fixtures:
+      positive:
+        - code: 'jira'
+          outcome: {role: 'import', service: 'jira'}
+        - code: 'jira-ruby'
+          outcome: {role: 'import', service: 'jira'}
+        - code: 'jira.js'
+          outcome: {role: 'import', service: 'jira'}
+        - code: 'lesstif/php-jira-rest-client'
+          outcome: {role: 'import', service: 'jira'}
+        - code: 'github.com/andygrunwald/go-jira'
+          outcome: {role: 'import', service: 'jira'}
+        - code: 'Atlassian.SDK'
+          outcome: {role: 'import', service: 'jira'}
+      negative:
+        - code: 'jira-clone'
+        - code: 'dispatch_jira'
+
+  - id: third-party-services/duo-import
+    languages: [any]
+    match: {any: ['^duo[-_]client', '^@duosecurity/', '^duo_api', '^duosecurity/', 'github\.com/duosecurity/', '^com\.duosecurity'], flags: 'i'}
+    outcome: {role: 'import', service: 'duo', pattern_id: 'external_api_call', confidence: 0.85}
+    reason: 'An import or manifest entry for a Duo Security SDK (duo-client of PyPI, @duosecurity/ of npm, duo_api of RubyGems, duosecurity/ of Composer, duosecurity of Go, com.duosecurity of Maven) uses duo.'
+    fixtures:
+      positive:
+        - code: 'duo_client'
+          outcome: {role: 'import', service: 'duo'}
+        - code: 'duo_client.auth'
+          outcome: {role: 'import', service: 'duo'}
+        - code: 'duo-client'
+          outcome: {role: 'import', service: 'duo'}
+        - code: '@duosecurity/duo_universal'
+          outcome: {role: 'import', service: 'duo'}
+        - code: 'github.com/duosecurity/duo_api_golang'
+          outcome: {role: 'import', service: 'duo'}
+      negative:
+        - code: 'duo-clone'
+        - code: 'duolingo'
+
+  - id: third-party-services/spotify-import
+    languages: [any]
+    match: {any: ['^jwilsson/spotify-web-api-php$', '^spotifywebapi\\', '^spotify-web-api-(node|js)$', '^@spotify/web-api-ts-sdk$', '^spotipy$', '^rspotify$', '^spotifyapi\.web', 'github\.com/zmb3/spotify'], flags: 'i'}
+    outcome: {role: 'import', service: 'spotify', pattern_id: 'external_api_call', confidence: 0.85}
+    reason: 'An import or manifest entry for a Spotify Web API client (spotify-web-api-node and @spotify/web-api-ts-sdk of npm, spotipy of PyPI, rspotify of RubyGems, jwilsson/spotify-web-api-php and its SpotifyWebAPI namespace of Composer, SpotifyAPI.Web of NuGet, zmb3/spotify of Go) uses spotify.'
+    fixtures:
+      positive:
+        - code: 'jwilsson/spotify-web-api-php'
+          outcome: {role: 'import', service: 'spotify'}
+        - code: 'SpotifyWebAPI\SpotifyWebAPI'
+          outcome: {role: 'import', service: 'spotify'}
+        - code: 'spotify-web-api-node'
+          outcome: {role: 'import', service: 'spotify'}
+        - code: 'spotipy'
+          outcome: {role: 'import', service: 'spotify'}
+        - code: 'rspotify'
+          outcome: {role: 'import', service: 'spotify'}
+        - code: 'SpotifyAPI.Web'
+          outcome: {role: 'import', service: 'spotify'}
+        - code: 'github.com/zmb3/spotify/v2'
+          outcome: {role: 'import', service: 'spotify'}
+      negative:
+        - code: 'spotify-clone'
+        - code: 'SpotifyWebAPIClone\Thing'
+
+  - id: third-party-services/gravatar-import
+    languages: [any]
+    match: {any: ['^django[-_]gravatar', '^gravatar$', '^gravatar[-_]image[-_]tag$', '^gravatar-ultimate$', '^libgravatar$', '^creativeorange/gravatar$', '^@gravatar-com/'], flags: 'i'}
+    outcome: {role: 'import', service: 'gravatar', pattern_id: 'external_api_call', confidence: 0.85}
+    reason: 'An import or manifest entry for a Gravatar client (django-gravatar2 and libgravatar of PyPI, gravatar of npm, gravatar_image_tag of RubyGems, creativeorange/gravatar of Composer) uses gravatar.'
+    fixtures:
+      positive:
+        - code: 'django-gravatar2'
+          outcome: {role: 'import', service: 'gravatar'}
+        - code: 'django_gravatar.helpers'
+          outcome: {role: 'import', service: 'gravatar'}
+        - code: 'gravatar'
+          outcome: {role: 'import', service: 'gravatar'}
+        - code: 'gravatar_image_tag'
+          outcome: {role: 'import', service: 'gravatar'}
+        - code: 'creativeorange/gravatar'
+          outcome: {role: 'import', service: 'gravatar'}
+      negative:
+        - code: 'gravatar-clone'
+        - code: 'my-gravatar'
+
+  - id: third-party-services/elasticsearch-import
+    languages: [any]
+    match: {any: ['^elasticsearch(\.|$)', '^@elastic/elasticsearch$', '^elasticsearch/elasticsearch$', '^elastic\.clients\.elasticsearch', '^elasticsearch\.net$', '^elasticsearch-(model|rails|persistence|transport)$', 'github\.com/elastic/go-elasticsearch', '^org\.elasticsearch\.client', '^co\.elastic\.clients'], flags: 'i'}
+    outcome: {role: 'import', service: 'elasticsearch', pattern_id: 'external_api_call', confidence: 0.85}
+    reason: 'An import or manifest entry for an Elasticsearch client (elasticsearch of PyPI and RubyGems, @elastic/elasticsearch of npm, elasticsearch/elasticsearch of Composer, Elastic.Clients.Elasticsearch and Elasticsearch.Net of NuGet, go-elasticsearch of Go, the Java clients of Maven) uses elasticsearch.'
+    fixtures:
+      positive:
+        - code: 'elasticsearch'
+          outcome: {role: 'import', service: 'elasticsearch'}
+        - code: 'elasticsearch.helpers'
+          outcome: {role: 'import', service: 'elasticsearch'}
+        - code: '@elastic/elasticsearch'
+          outcome: {role: 'import', service: 'elasticsearch'}
+        - code: 'elasticsearch/elasticsearch'
+          outcome: {role: 'import', service: 'elasticsearch'}
+        - code: 'Elastic.Clients.Elasticsearch'
+          outcome: {role: 'import', service: 'elasticsearch'}
+        - code: 'github.com/elastic/go-elasticsearch/v8'
+          outcome: {role: 'import', service: 'elasticsearch'}
+      negative:
+        - code: 'elasticsearch-clone'
+        - code: 'opensearch-py'
+
+  - id: third-party-services/elastic-apm-import
+    languages: [any]
+    match: {any: ['^elastic-apm$', '^elastic-apm-node$', '^elastic_apm', '^elastic\.apm', 'go\.elastic\.co/apm', '^co\.elastic\.apm', '^@elastic/apm-rum', '^ruby-const:ElasticAPM(::|$)'], flags: 'i'}
+    outcome: {role: 'import', service: 'elastic_apm', pattern_id: 'external_api_call', confidence: 0.85}
+    reason: 'An import or manifest entry for an Elastic APM agent (elastic-apm of PyPI and RubyGems, elastic-apm-node and @elastic/apm-rum of npm, Elastic.Apm of NuGet, go.elastic.co/apm of Go, co.elastic.apm of Maven), or a use of the ElasticAPM constant of the elastic-apm gem, uses elastic_apm.'
+    fixtures:
+      positive:
+        - code: 'elastic-apm'
+          outcome: {role: 'import', service: 'elastic_apm'}
+        - code: 'elastic-apm-node'
+          outcome: {role: 'import', service: 'elastic_apm'}
+        - code: 'Elastic.Apm.AspNetCore'
+          outcome: {role: 'import', service: 'elastic_apm'}
+        - code: 'go.elastic.co/apm/v2'
+          outcome: {role: 'import', service: 'elastic_apm'}
+        - code: 'ruby-const:ElasticAPM'
+          outcome: {role: 'import', service: 'elastic_apm'}
+      negative:
+        - code: 'elastic-apm-clone'
+        - code: 'elasticsearch'
+
+  - id: third-party-services/hipchat-import
+    languages: [any]
+    match: {any: ['^hipchat$', '^hipchat-api$', '^hipchatter$', '^ruby-const:HipChat(::|$)'], flags: 'i'}
+    outcome: {role: 'import', service: 'hipchat', pattern_id: 'external_api_call', confidence: 0.85}
+    reason: 'An import or manifest entry for a HipChat client (the hipchat and hipchat-api gems, hipchatter of npm), or a use of the HipChat constant of the hipchat gem, uses hipchat.'
+    fixtures:
+      positive:
+        - code: 'hipchat'
+          outcome: {role: 'import', service: 'hipchat'}
+        - code: 'hipchatter'
+          outcome: {role: 'import', service: 'hipchat'}
+        - code: 'ruby-const:HipChat::Client'
+          outcome: {role: 'import', service: 'hipchat'}
+      negative:
+        - code: 'hipchat-clone'
+        - code: 'ruby-const:HipChatter::Thing'
+
+  - id: third-party-services/evernote-import
+    languages: [any]
+    match: {any: ['^evernote($|[-_.])', '^com\.evernote', '^ruby-const:(Evernote|EvernoteOAuth)(::|$)'], flags: 'i'}
+    outcome: {role: 'import', service: 'evernote', pattern_id: 'external_api_call', confidence: 0.85}
+    reason: 'An import or manifest entry for an Evernote SDK (evernote of npm and PyPI, evernote_oauth and evernote-thrift of RubyGems, com.evernote of Maven), or a use of the Evernote or EvernoteOAuth constants of the evernote gems, uses evernote.'
+    fixtures:
+      positive:
+        - code: 'evernote'
+          outcome: {role: 'import', service: 'evernote'}
+        - code: 'evernote_oauth'
+          outcome: {role: 'import', service: 'evernote'}
+        - code: 'ruby-const:Evernote::EDAM::Type::Note'
+          outcome: {role: 'import', service: 'evernote'}
+        - code: 'ruby-const:EvernoteOAuth::Client'
+          outcome: {role: 'import', service: 'evernote'}
+      negative:
+        - code: 'evernotes'
+        - code: 'ruby-const:EvernoteClone::Thing'
+
+  - id: third-party-services/pirate-weather-import
+    languages: [any]
+    match: {any: ['^pirate[-_]weather'], flags: 'i'}
+    outcome: {role: 'import', service: 'pirate_weather', pattern_id: 'external_api_call', confidence: 0.85}
+    reason: 'An import or manifest entry for a Pirate Weather client (the pirate_weather_forecast_ruby gem, pirate-weather of PyPI) uses pirate_weather.'
+    fixtures:
+      positive:
+        - code: 'pirate_weather_forecast_ruby'
+          outcome: {role: 'import', service: 'pirate_weather'}
+        - code: 'pirate-weather'
+          outcome: {role: 'import', service: 'pirate_weather'}
+      negative:
+        - code: 'pirate-ship'
+
+  - id: third-party-services/npm-registry-import
+    languages: [any]
+    match: {any: ['^package-json$', '^latest-version$', '^get-latest-version$'], flags: 'i'}
+    outcome: {role: 'import', service: 'npm', pattern_id: 'external_api_call', confidence: 0.85}
+    reason: 'An import or manifest entry for a package that reads the metadata of a package from the npm registry (package-json, latest-version and get-latest-version of npm) uses npm.'
+    fixtures:
+      positive:
+        - code: 'package-json'
+          outcome: {role: 'import', service: 'npm'}
+        - code: 'latest-version'
+          outcome: {role: 'import', service: 'npm'}
+        - code: 'get-latest-version'
+          outcome: {role: 'import', service: 'npm'}
+      negative:
+        - code: 'package-json-clone'
+        - code: 'left-pad'

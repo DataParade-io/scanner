@@ -174,7 +174,7 @@ rules:
     match:
       any:
         - '\b(?:xmlns|schemaLocation|DOCTYPE|SPDX)\b|\$schema|@(?:see|link|license)\b|licen[sc]e'
-        - '(?:^|[^\w])[\w.@$]*(?:doc|homepage|website|repository|repo|bugs|issue|help|terms|privacy|policy|support|readme|changelog|sponsor|funding|spec|credential|signup|learn|about|poweredby|powered_by|schema|namespace|thumbnail|logo|favicon)\w*["'']?\s*(?:=>|[:=])\s*[@$]?["''`]https?:\/\/'
+        - '(?:^|[^\w])[\w.@$]*(?:doc|homepage|website|repository|repo|bugs|issue|help|terms|privacy|policy|support|readme|changelog|sponsor|funding|spec|credential|signup|learn|about|poweredby|powered_by|schema|namespace|thumbnail|logo|favicon|author|maintainer|creator)\w*["'']?\s*(?:=>|[:=])\s*[@$]?["''`]https?:\/\/'
         - '<a\s[^>]*\bhref\s*='
         - '(?:^|[^\w.])(?:(?:public|private|protected|static|readonly|const|final|var|let|val)\s+)*[$@]?(?:url|uri)["'']?\s*(?:=>|[:=])\s*[@$]?["''`]https?:\/\/'
         - '\.well-known|openid-configuration'
@@ -194,12 +194,17 @@ rules:
           outcome: { role: non_call_line }
         - code: 'public const URL = "http://simplepie.org";'
           outcome: { role: non_call_line }
+        - code: '    author_url = "https://example.org/"'
+          outcome: { role: non_call_line }
+        - code: '  authorUrl: "https://example.org",'
+          outcome: { role: non_call_line }
         - code: 'issuer = "https://login.example.org/.well-known/openid-configuration"'
           outcome: { role: non_call_line }
         - code: "'baseUrl' => apply_filters( 'emoji_url', 'https://s.w.org/images/core/emoji/17.0.2/72x72/' ),"
           outcome: { role: non_call_line }
       negative:
         - code: 'BASE_URL = "https://api.cloudflare.com/client/v4"'
+        - code: 'AUTH_BASE_URL = "https://api.cloudflare.com/client/v4"'
 
   - id: external-hosts/non-vendor-schema-hosts
     languages: [any]

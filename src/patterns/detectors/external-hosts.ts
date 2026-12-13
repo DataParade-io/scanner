@@ -91,6 +91,31 @@ function bindingIsUsed(
   });
 }
 
+const DOCSTRING_QUOTES: readonly string[] = ['"""', "'''"];
+
+/**
+ * The lines of a Python file inside a docstring: a triple-quoted string that starts a line, as a
+ * statement of its own. It documents the code, so a URL in an example in it is not a call.
+ */
+function pythonDocstringLines(lines: readonly string[]): Set<number> {
+  const inside = new Set<number>();
+  let open: string | undefined;
+  lines.forEach((line, index) => {
+    const text = line.trim();
+    let from = 0;
+    if (open === undefined) {
+      const bare = text.startsWith("r") || text.startsWith("R") ? text.slice(1) : text;
+      const quote = DOCSTRING_QUOTES.find((candidate) => bare.startsWith(candidate));
+      if (!quote) return;
+      open = quote;
+      from = text.length - bare.length + quote.length;
+    }
+    inside.add(index + 1);
+    if (text.indexOf(open, from) !== -1) open = undefined;
+  });
+  return inside;
+}
+
 /** The host literals of a file that reach an outbound call, by line. Cached: every analyzer pass asks again. */
 function hostHitsOf(ctx: PatternContext, content: string): HostHit[] {
   const key = `${ctx.language}\u0000${ctx.file.path}\u0000${content.length}`;
@@ -120,6 +145,7 @@ function hostHitsOf(ctx: PatternContext, content: string): HostHit[] {
         )
         .map((m) => m.evidence.startLine),
     );
+    if (language === "python") for (const line of pythonDocstringLines(lines)) notCalls.add(line);
     let fileCalls: boolean | undefined;
     const makesRequests = (): boolean => {
       fileCalls ??= pack.matchLines({ path, lines }, { language, filter: (rule) => rule.outcome.role === "request_shape" }).length > 0;

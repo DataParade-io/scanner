@@ -479,3 +479,62 @@ rules:
       negative:
         - code: 'docsx'
         - code: 'unknown-api'
+
+  # www.googleapis.com serves many Google products under one host; the first path segment names the product.
+  - id: third-party-routes/googleapis-www-host
+    languages: [any]
+    match: {any: ['^www\.googleapis\.com$'], flags: 'i'}
+    outcome: {role: 'route_host', host: 'www.googleapis.com'}
+    reason: 'The host www.googleapis.com serves several Google products, so the URL path decides which service a URL on it means; the generic host name is not a vendor.'
+    fixtures:
+      positive:
+        - code: 'www.googleapis.com'
+          outcome: {role: 'route_host'}
+      negative:
+        - code: 'www.googleapis.com.example.test'
+        - code: 'storage.googleapis.com'
+
+  - id: third-party-routes/googleapis-www-calendar-path
+    languages: [any]
+    match: {any: ['^/(?:upload/|batch/)?calendar/'], flags: 'i'}
+    outcome: {role: 'route_path', host: 'www.googleapis.com', route: 'googleapis-www-calendar', service_name: 'google_calendar'}
+    reason: 'On www.googleapis.com, a URL path that starts with /calendar/ is a call to google_calendar.'
+    fixtures:
+      positive:
+        - code: '/calendar/v3/calendars/primary/events'
+          outcome: {role: 'route_path', route: 'googleapis-www-calendar'}
+        - code: '/batch/calendar/v3'
+          outcome: {role: 'route_path', route: 'googleapis-www-calendar'}
+      negative:
+        - code: '/discovery/v1/apis'
+        - code: '/x/calendar/v3'
+
+  - id: third-party-routes/googleapis-www-drive-path
+    languages: [any]
+    match: {any: ['^/(?:upload/|batch/)?drive/'], flags: 'i'}
+    outcome: {role: 'route_path', host: 'www.googleapis.com', route: 'googleapis-www-drive', service_name: 'google_drive'}
+    reason: 'On www.googleapis.com, a URL path that starts with /drive/ is a call to google_drive.'
+    fixtures:
+      positive:
+        - code: '/drive/v3/files'
+          outcome: {role: 'route_path', route: 'googleapis-www-drive'}
+        - code: '/upload/drive/v3/files'
+          outcome: {role: 'route_path', route: 'googleapis-www-drive'}
+      negative:
+        - code: '/driven/v3'
+        - code: '/discovery/v1/apis'
+
+  - id: third-party-routes/googleapis-www-gmail-path
+    languages: [any]
+    match: {any: ['^/(?:upload/|batch/)?gmail/'], flags: 'i'}
+    outcome: {role: 'route_path', host: 'www.googleapis.com', route: 'googleapis-www-gmail', service_name: 'gmail', sub_type: 'email_provider'}
+    reason: 'On www.googleapis.com, a URL path that starts with /gmail/ is a call to gmail.'
+    fixtures:
+      positive:
+        - code: '/gmail/v1/users/me/messages'
+          outcome: {role: 'route_path', route: 'googleapis-www-gmail'}
+        - code: '/upload/gmail/v1/users/me/messages/send'
+          outcome: {role: 'route_path', route: 'googleapis-www-gmail'}
+      negative:
+        - code: '/gmailish/v1'
+        - code: '/discovery/v1/apis'

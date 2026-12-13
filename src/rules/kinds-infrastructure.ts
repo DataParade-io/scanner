@@ -79,7 +79,7 @@ const thirdPartyService = {
   settings: z.strictObject({
     /**
      * The confidence of an import finding that is weaker evidence: the import is in a test file, or the
-     * package is a dev dependency in its manifest. The finding is kept, with this confidence.
+     * package is a dev dependency in its manifest. The finding is kept, with this confidence; a value below the minimum confidence of a scan (0.5) keeps the finding out of the report.
      */
     lowered_confidence: z.strictObject({
       test_file: z.number().gt(0).lte(1),
