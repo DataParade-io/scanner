@@ -27,6 +27,7 @@ vendors:
   proposed_at: '2026-11-12'
 - vendor: google_fonts
   subject_key: third_party:google_fonts
+  convention: public_cdn
   component_subtype: saas_service
   sends_data: true
   route: raw_http
@@ -41,7 +42,11 @@ vendors:
   uncertain: true
   rationale: The base mailer layout embeds @font-face rules that load Geist and Inter from fonts.gstatic.com, so the
     recipient's mail client requests the fonts from Google and exposes its IP address. The request comes from the client,
-    not the server, and many clients strip the fonts.
+    not the server, and many clients strip the fonts. Pass 3 convention, a script or font loaded from a public CDN makes the visitor's browser send its IP address and the page URL (Referer) to the CDN operator. The record stays, marked public_cdn and uncertain, because the scanner leaves public CDNs out on purpose.
   review_state: proposed
   proposed_by: claude-opus-5.5
   proposed_at: '2026-11-12'
+  review_method: mismatch_adjudication
+  adjudicated_in_run: 20261213T205557Z-third-party-benchmark-9d0aca69.json
+  reviewed_by: claude-sonnet-5.5
+  reviewed_at: '2026-12-13'

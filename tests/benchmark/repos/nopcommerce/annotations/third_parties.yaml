@@ -3,6 +3,7 @@ scope_note: The scope is all of src/, so it covers the core libraries, Nop.Web a
 vendors:
 - vendor: nopcommerce
   subject_key: third_party:nopcommerce
+  convention: own_service
   component_subtype: saas_service
   sends_data: true
   route: raw_http
@@ -26,10 +27,14 @@ vendors:
   uncertain: false
   rationale: NopHttpClient calls https://www.nopcommerce.com/ for warnings, license checks, news, extensions, the installation
     callback and newsletter sign-up, sending the store URL, version and the admin email. The PayPal onboarding client also
-    asks nopcommerce.com for the merchant record.
+    asks nopcommerce.com for the merchant record. Pass 3 convention, the project's maintainers run www.nopcommerce.com and every deployment sends data to it, so it is a service separate from the operator's own. The record stays, marked own_service; the scanner treats the project's own domains as first-party and does not report it.
   review_state: proposed
   proposed_by: claude-opus-5.5
   proposed_at: '2026-11-12'
+  review_method: mismatch_adjudication
+  adjudicated_in_run: 20261213T205557Z-third-party-benchmark-9d0aca69.json
+  reviewed_by: claude-sonnet-5.5
+  reviewed_at: '2026-12-13'
 - vendor: github
   subject_key: third_party:github
   component_subtype: saas_service

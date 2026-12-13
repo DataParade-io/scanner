@@ -5,6 +5,7 @@ scope_note: packages/core reaches Strapi's own analytics, license, AI and Cloud 
 vendors:
 - vendor: strapi
   subject_key: third_party:strapi
+  convention: own_service
   component_subtype: saas_service
   sends_data: true
   route: both
@@ -36,10 +37,14 @@ vendors:
   rationale: Server and admin code post telemetry events with hashed admin ids and device ids to analytics.strapi.io, and
     the first-admin form sends email and first name; the license check posts the license key to license.strapi.io; the
     Strapi AI server at strapi-ai.apps.strapi.io receives schema chat prompts, attachments and media images for metadata;
-    the CLI registers Strapi Cloud commands. Strapi AI processes the operator's content, so it acts as a subprocessor.
+    the CLI registers Strapi Cloud commands. Strapi AI processes the operator's content, so it acts as a subprocessor. Pass 3 convention, the project's maintainers run analytics.strapi.io and the licence registry and every deployment sends data to it, so it is a service separate from the operator's own. The record stays, marked own_service; the scanner treats the project's own domains as first-party and does not report it.
   review_state: proposed
   proposed_by: claude-opus-5.5
   proposed_at: '2026-11-12'
+  review_method: mismatch_adjudication
+  adjudicated_in_run: 20261213T205557Z-third-party-benchmark-9d0aca69.json
+  reviewed_by: claude-sonnet-5.5
+  reviewed_at: '2026-12-13'
 - vendor: npm
   subject_key: third_party:npm
   component_subtype: saas_service
@@ -100,22 +105,26 @@ vendors:
   proposed_at: '2026-11-12'
 - vendor: jsdelivr
   subject_key: third_party:jsdelivr
+  convention: public_cdn
   component_subtype: saas_service
   sends_data: true
   route: raw_http
-  subprocessor: "no"
-  data_categories: [non_personal]
+  subprocessor: "unknown"
+  data_categories: [pd:IPAddress]
   provenance:
     manifest: []
     imports: []
     call_sites:
     - {file_path: packages/core/content-manager/server/src/preview/controllers/previewScript.js, line: 305}
-  uncertain: false
-  rationale: The preview script served into the preview iframe dynamically imports @vercel/stega from cdn.jsdelivr.net;
-    the request carries no personal data.
+  uncertain: true
+  rationale: The preview script served into the preview iframe dynamically imports @vercel/stega from cdn.jsdelivr.net. Pass 3 convention, a script or font loaded from a public CDN makes the visitor's browser send its IP address and the page URL (Referer) to the CDN operator. The record stays, marked public_cdn and uncertain, because the scanner leaves public CDNs out on purpose.
   review_state: proposed
   proposed_by: claude-opus-5.5
   proposed_at: '2026-11-12'
+  review_method: mismatch_adjudication
+  adjudicated_in_run: 20261213T205557Z-third-party-benchmark-9d0aca69.json
+  reviewed_by: claude-sonnet-5.5
+  reviewed_at: '2026-12-13'
 - vendor: mux
   subject_key: third_party:mux
   component_subtype: analytics

@@ -2,7 +2,7 @@ version: third-party-labels/1
 scope_note: 'In scope: app/, config/, routes/ and database/seeders/ of koel at the pinned commit; composer.json is manifest evidence only. Left out on purpose: self-hosted Redis, TNTSearch, Reverb, local/SFTP/WebDAV
   storage, SMTP and the generic OIDC issuer, podcast and radio URLs (all user-configured), and laravel/ai providers not selectable in AiSettings (azure, cohere, eleven, jina, ollama, voyageai are config-only).
   Laravel boilerplate in config/services.php (stripe, mandrill, mailgun, ses) and config/mail.php transports has no code path and was not labeled. Saloon connectors are recorded as raw_http because requests
-  are hand-built against vendor URLs; no vendor cap hit (imports under 40).'
+  are hand-built against vendor URLs; no vendor cap hit (imports under 40). Pass 3: the lemonsqueezy record was replaced by a koel record (own_service). The license call goes to licenses.koel.dev, the project''s own domain, and nothing in scope shows it reaching Lemon Squeezy.'
 vendors:
 - vendor: lastfm
   subject_key: third_party:lastfm
@@ -349,10 +349,9 @@ vendors:
   review_state: proposed
   proposed_by: claude-sonnet-5.5
   proposed_at: '2026-12-12'
-- vendor: lemonsqueezy
-  subject_key: third_party:lemonsqueezy
-  aliases:
-  - third_party:lemon_squeezy
+- vendor: koel
+  subject_key: third_party:koel
+  convention: own_service
   component_subtype: saas_service
   sends_data: true
   route: raw_http
@@ -381,14 +380,13 @@ vendors:
       line: 61
     - file_path: app/Services/License/LicenseService.php
       line: 104
-  uncertain: true
-  rationale: LicenseService posts the Koel Plus license key and instance id to https://licenses.koel.dev/v1/ (a license server fronting Lemon Squeezy, store id in config/lemonsqueezy.php). Uncertain whether
-    the vendor is Lemon Squeezy or the Koel project own service.
+  uncertain: false
+  rationale: LicenseService posts the Koel Plus license key and instance id to https://licenses.koel.dev/v1/ (LemonSqueezyConnector.php:16), a license service on Koel's own domain. The request shape follows the Lemon Squeezy license API and config/lemonsqueezy.php holds a store id, but nothing in scope shows the call reaching Lemon Squeezy, so the recipient the code shows is the Koel project's own service. Replaces the lemonsqueezy record; kept as a separate service marked own_service.
   review_state: proposed
   proposed_by: claude-sonnet-5.5
   proposed_at: '2026-12-12'
   review_method: mismatch_adjudication
-  adjudicated_in_run: 20261213T192726Z-third-party-heldout-0f7933b8.json
+  adjudicated_in_run: 20261213T205706Z-third-party-heldout-08d46ff8.json
   reviewed_by: claude-sonnet-5.5
   reviewed_at: '2026-12-13'
 - vendor: github

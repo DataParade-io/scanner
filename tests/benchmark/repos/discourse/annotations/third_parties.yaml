@@ -181,6 +181,7 @@ vendors:
   proposed_at: '2026-11-12'
 - vendor: discourse_hub
   subject_key: third_party:discourse_hub
+  convention: own_service
   component_subtype: saas_service
   sends_data: true
   route: raw_http
@@ -194,10 +195,14 @@ vendors:
   uncertain: true
   rationale: allowed_user_api_auth_redirects defaults to https://api.discourse.org/api/auth_redirect, so the user API key
     flow redirects the encrypted user API key payload to Discourse Hub for the mobile app. The redirect itself is issued by
-    a controller outside the scope.
+    a controller outside the scope. Pass 3 convention, the project's maintainers run Discourse's hub and every deployment sends data to it, so it is a service separate from the operator's own. The record stays, marked own_service; the scanner treats the project's own domains as first-party and does not report it.
   review_state: proposed
   proposed_by: claude-opus-5.5
   proposed_at: '2026-11-12'
+  review_method: mismatch_adjudication
+  adjudicated_in_run: 20261213T205557Z-third-party-benchmark-9d0aca69.json
+  reviewed_by: claude-sonnet-5.5
+  reviewed_at: '2026-12-13'
 - vendor: maxmind
   subject_key: third_party:maxmind
   component_subtype: saas_service
