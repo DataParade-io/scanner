@@ -21,13 +21,15 @@ import {
   listBenchmarkRepoKeys,
 } from "./run-benchmark";
 import { type Interval, macroAverage, wilsonInterval } from "./report-stats";
-import type { ReviewState } from "./schema";
+import type { BenchmarkManifest, ReviewState } from "./schema";
 import {
+  isInManifestScope,
   loadThirdPartyLabels,
   type PredictedVendor,
   scoreThirdPartyVendors,
   type ThirdPartyLabelsFile,
   type ThirdPartyScore,
+  type ThirdPartyVendorLabel,
   type VendorMissCause,
 } from "./third-party-labels";
 
@@ -40,10 +42,19 @@ export function isFixturePacket(repoKey: string): boolean {
   return repoKey.startsWith(FIXTURE_PACKET_PREFIX);
 }
 
+export interface MismatchEvidence {
+  /** Label records of the gold vendors that missed, by subject key. */
+  labels: Record<string, ThirdPartyVendorLabel>;
+  /** In-scope locations of the scanner's reports, by component key, for every key a mismatch involves. */
+  predicted: Record<string, { file_path: string; line: number }[]>;
+}
+
 export interface ThirdPartyPacketRow {
   repoKey: string;
   commit: string;
   score: ThirdPartyScore;
+  /** Where the labels and the scanner point for each mismatch. Used by the mismatch file; left out of the report. */
+  mismatchEvidence?: MismatchEvidence;
   /** Set by buildThirdPartyReport, so the counts survive when the vendor lists are left out. */
   counts?: { falsePositives: number; declaredOnly: number; declaredOnlyReported: number };
 }
@@ -120,6 +131,35 @@ export function checkLabelsAgainstClone(labels: ThirdPartyLabelsFile, cloneRoot:
   return problems;
 }
 
+function collectMismatchEvidence(
+  labels: ThirdPartyLabelsFile,
+  predictions: PredictedVendor[],
+  manifest: BenchmarkManifest,
+  score: ThirdPartyScore,
+): MismatchEvidence {
+  const byKey = new Map(labels.vendors.map((vendor) => [vendor.subject_key, vendor]));
+  const evidence: MismatchEvidence = { labels: {}, predicted: {} };
+  const wanted = new Set<string>(score.falsePositives);
+  for (const miss of score.misses) {
+    const label = byKey.get(miss.subject_key);
+    if (!label) continue;
+    evidence.labels[miss.subject_key] = label;
+    if (miss.cause === "provenance_wrong") {
+      for (const key of [label.subject_key, ...(label.aliases ?? [])]) wanted.add(key);
+    }
+  }
+  for (const prediction of predictions) {
+    if (!wanted.has(prediction.key)) continue;
+    const inScope = prediction.locations.filter((loc) => isInManifestScope(loc.file_path, manifest));
+    if (inScope.length === 0) continue;
+    const list = (evidence.predicted[prediction.key] ??= []);
+    for (const loc of inScope) {
+      if (!list.some((known) => known.file_path === loc.file_path && known.line === loc.line)) list.push(loc);
+    }
+  }
+  return evidence;
+}
+
 export async function runThirdPartyPacket(
   repoKey: string,
   options: { benchmarkRoot?: string; reviewStates?: ReviewState[] } = {},
@@ -136,10 +176,11 @@ export async function runThirdPartyPacket(
     throw new Error(`${repoKey} labels do not match the clone:\n  ${problems.join("\n  ")}`);
   }
   const { scanResult } = await scan(cloneRoot, createDefaultScanConfiguration({ enableAiInference: false }));
-  const score = scoreThirdPartyVendors(labels, predictedVendorsFromComponents(scanResult.components), manifest, {
+  const predictions = predictedVendorsFromComponents(scanResult.components);
+  const score = scoreThirdPartyVendors(labels, predictions, manifest, {
     reviewStates: options.reviewStates,
   });
-  return { repoKey, commit: manifest.commit, score };
+  return { repoKey, commit: manifest.commit, score, mismatchEvidence: collectMismatchEvidence(labels, predictions, manifest, score) };
 }
 
 function rate(numerator: number, denominator: number): number | null {
@@ -191,7 +232,7 @@ export function buildThirdPartyReport(
 ): ThirdPartyReport {
   const totals = buildTotals(rows.filter((row) => !isFixturePacket(row.repoKey)));
   const totalsInclFixtures = buildTotals(rows);
-  const packets = rows.map((row) => {
+  const packets = rows.map(({ mismatchEvidence: _evidence, ...row }) => {
     const counts = {
       falsePositives: row.score.falsePositives.length,
       declaredOnly: row.score.declaredOnly.length,

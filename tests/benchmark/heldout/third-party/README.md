@@ -1,12 +1,12 @@
 # Third-party development set (formerly "held-out")
 
-> **Status, 2026-12-12: this is a development set, not a test set.** On 2026-12-12 we read its per-vendor misses, tuned four rules on its false positives, and rewrote its baseline twice. Numbers from it are no longer unbiased. Do not quote them as held-out results. A sealed test set is planned in [DATAP-1032](https://dataparade.atlassian.net/browse/DATAP-1032).
+> **Status, 2026-12-13: development set.** It was a held-out set until 2026-12-12. On that day we read its per-vendor misses, tuned four rules on its false positives, and rewrote its baseline twice, so its numbers were no longer unbiased and must not be quoted as held-out results. On 2026-12-13 its restrictions were lifted, because a sealed test set now does the held-out job (it lives in a separate private repository). This set is used for root-cause work like the main benchmark: its report prints per-vendor misses and false positives, and its labels are curated through the root-cause loop (see "Root-cause loop" in [`../../README.md`](../../README.md)). Its numbers are development numbers, not test results.
 >
-> Rules for this set: no rule work may read its per-vendor misses or false positives. Its report is not committed (`reports/` is gitignored). Use it only as a second check, at the end of a change.
+> `reports/` is still gitignored. Mismatch files and run records go to `tests/benchmark/history/` like those of the main set. The directory name `heldout/` and the `:heldout` script names stay, to keep paths and history stable. Do not copy a packet from here into `repos/`.
 
-Seven public repositories that no rule was written against when the set was made. They measure third-party vendor detection on code the rules have not seen, so an improvement that only fits the main benchmark shows up as a gap between the two sets.
+Seven public repositories that no rule was written against when the set was made (before 2026-12-12). They measure third-party vendor detection on code outside the main benchmark, so an improvement that only fits the main benchmark shows up as a gap between the two sets.
 
-This is a separate benchmark root. `benchmark:run`, `benchmark:scorecard`, `benchmark:third-parties`, the census and the corpus tests read `tests/benchmark/repos/` and never see these packets. Do not copy a packet from here into `repos/`, and do not write or tune a rule against these repositories. If a rule needs a new case, add it to a fixture or to a packet in `repos/`.
+This is a separate benchmark root. `benchmark:run`, `benchmark:scorecard`, `benchmark:third-parties`, the census and the corpus tests read `tests/benchmark/repos/` and never see these packets. Do not copy a packet from here into `repos/`. Rules should still be general: do not write a rule for one repository here. If a rule needs a new case, add it to a fixture or to a packet in `repos/`.
 
 ## Packets
 
@@ -53,7 +53,8 @@ Judgement calls a reviewer should look at:
 
 ```bash
 pnpm run benchmark:materialize:heldout        # clones the seven pinned commits into heldout/third-party/.cache/ (gitignored)
-pnpm run benchmark:third-parties:heldout      # all labels, prints the report
+pnpm run benchmark:third-parties:heldout      # all labels, prints the report with per-vendor misses and false positives
+pnpm run benchmark:third-parties:heldout:mismatches   # also writes the mismatch file to tests/benchmark/history/mismatches/
 pnpm run benchmark:third-parties:heldout -- --write-report    # also writes reports/ here (gitignored, do not commit)
 pnpm run benchmark:third-parties:heldout -- --check-only      # check cited files and lines against the clones, no scan
 pnpm run benchmark:third-parties:heldout -- huginn koel       # named packets only

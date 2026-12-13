@@ -14,19 +14,31 @@
  *
  * Every full run (all packets) also writes a record under tests/benchmark/history/runs. --no-history skips it.
  *
- * For a root under tests/benchmark/heldout the report prints totals and per-repo counts only, no per-vendor lists.
+ * --mismatches writes one file listing every miss and false positive, with empty root-cause fields, to
+ * tests/benchmark/history/mismatches/ under the same name as the run record (see history/README.md).
+ *
+ * Both sets print per-vendor misses and false positives. (The development set under heldout/ used to print
+ * totals only; its restrictions were lifted on 2026-12-13.)
  *
  * --check-only parses the labels and checks every cited file and line against the clone,
  * without scanning. Not invoked by CI or pnpm test.
  */
 import path from "path";
 
-import { historyDisabled, recordEvalRun, thirdPartyMetrics } from "../history/record-run";
+import {
+  historyDisabled,
+  historyRunsDir,
+  readGitState,
+  recordEvalRun,
+  runRecordFilename,
+  thirdPartyMetrics,
+} from "../history/record-run";
 import { findPackageRoot, resolveDefaultBenchmarkRoot } from "../paths";
 
 import { assertMaterialized, getReposMetadataRoot } from "../run-benchmark";
 import type { ReviewState } from "../schema";
 import { loadThirdPartyLabels } from "../third-party-labels";
+import { buildMismatches, MISMATCH_FILE_SCHEMA, writeMismatchFile } from "../third-party-mismatches";
 import {
   buildThirdPartyReport,
   checkLabelsAgainstClone,
@@ -75,14 +87,12 @@ async function main(): Promise<void> {
   for (const repoKey of repoKeys) {
     rows.push(await runThirdPartyPacket(repoKey, { reviewStates, benchmarkRoot }));
   }
-  // The held-out set must not leak per-vendor misses into logs or committed reports.
-  const heldoutRoot = path.join(findPackageRoot(__dirname), "tests", "benchmark", "heldout") + path.sep;
-  const omitVendorLists = benchmarkRoot !== undefined && (benchmarkRoot + path.sep).startsWith(heldoutRoot);
-  const report = buildThirdPartyReport(rows, reviewStates, { omitVendorLists });
+  const report = buildThirdPartyReport(rows, reviewStates);
+  const isHeldout = benchmarkRoot !== undefined && path.resolve(benchmarkRoot) !== path.resolve(resolveDefaultBenchmarkRoot(__dirname));
   console.log(renderThirdPartyReportMarkdown(report));
+  let runRecordFile: string | null = null;
   if (!historyDisabled(args) && named.length === 0) {
-    const isHeldout = benchmarkRoot !== undefined && path.resolve(benchmarkRoot) !== path.resolve(resolveDefaultBenchmarkRoot(__dirname));
-    recordEvalRun({
+    runRecordFile = recordEvalRun({
       eval: "third-party",
       set: isHeldout ? "heldout" : "benchmark",
       metrics: thirdPartyMetrics(report),
@@ -91,6 +101,29 @@ async function main(): Promise<void> {
       startedAtMs,
       note: args.includes("--accepted-only") ? "accepted labels only" : undefined,
     });
+  }
+  if (args.includes("--mismatches")) {
+    const git = readGitState();
+    const now = new Date();
+    const set = isHeldout ? "heldout" : "benchmark";
+    const fallbackName = runRecordFilename({ recorded_at: now.toISOString(), eval: "third-party", set, scanner_commit: git.commit });
+    const target = writeMismatchFile(
+      {
+        schema: MISMATCH_FILE_SCHEMA,
+        run_record: runRecordFile ? path.basename(runRecordFile) : null,
+        eval: "third-party",
+        set,
+        generated_at: now.toISOString(),
+        scanner_commit: git.commit,
+        dirty: git.dirty,
+        review_states: reviewStates,
+        mismatches: buildMismatches(rows),
+      },
+      runRecordFile,
+      fallbackName,
+      path.join(path.dirname(historyRunsDir()), "mismatches"),
+    );
+    console.log(`Wrote ${target}`);
   }
   if (args.includes("--write-report")) {
     const { jsonPath, markdownPath } = writeThirdPartyReport(report, benchmarkRoot);
