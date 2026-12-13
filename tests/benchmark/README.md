@@ -141,9 +141,32 @@ Scoring is per vendor:
 
 Each miss gets one cause: `no_sdk_mapping` (SDK route, not reported), `raw_http_missed` (raw HTTP route, not reported), or `provenance_wrong` (reported, but only at files the label does not cite).
 
-## Held-out third-party set
+## Development third-party set
 
-`heldout/third-party/` is a separate benchmark root with seven repositories that no rule was written against, and proposed vendor labels for each. The normal benchmark commands do not read it. Run it with `pnpm run benchmark:materialize:heldout` and `pnpm run benchmark:third-parties:heldout`; both scripts take `--root <dir>`. Packets, clones and the baseline report stay under that folder. See `heldout/third-party/README.md`.
+`heldout/third-party/` is a separate benchmark root with seven repositories and proposed vendor labels. It was a held-out set until 2026-12-12; since 2026-12-13 it is a normal development set (a sealed test set in a private repository does the held-out job). The normal benchmark commands do not read it. Run it with `pnpm run benchmark:materialize:heldout` and `pnpm run benchmark:third-parties:heldout`; both scripts take `--root <dir>`. It prints per-vendor misses and false positives like the main set. See `heldout/third-party/README.md`.
+
+## Root-cause loop (third-party evaluation)
+
+Rule: after every third-party run on the main benchmark or the development set, root-cause each mismatch. Scores improve in two ways: the scanner finds valid labels it missed, or incorrect labels get fixed. Label curation is iterative.
+
+1. Run with history and the mismatch file, on a clean tree: `pnpm run benchmark:third-parties:mismatches` and `pnpm run benchmark:third-parties:heldout:mismatches`. Each writes a run record to `history/runs/` and a mismatch file with the same name to `history/mismatches/`. The file lists every miss (gold vendor not found: `no_sdk_mapping`, `raw_http_missed`, `provenance_wrong`) and every false positive, with label and scanner evidence (file and line), and empty `root_cause`, `note` and `action` fields.
+2. Open the cited code in the pinned clone for each entry, read it, and fill in:
+   - `root_cause`: `scanner_miss`, `scanner_false_positive`, `label_wrong`, `label_missing`, `naming_mismatch`, `scope_mismatch` or `uncertain`.
+   - `action`: `scanner_fix`, `label_fix` or `none`.
+   - `note`: what the code shows, with file and line. Optional `fix` (scanner side: one tag per kind of fix, so fixes can be counted) and `label_change` (the edit made).
+3. Where the label side is at fault, fix the label in `third_parties.yaml`. For a naming mismatch where both names are the same vendor, add the scanner's key to the label's `aliases`. Do not change scanner code or rules in the same change as label fixes; list the scanner-side fixes and rank them by count.
+4. Add `provenance` fields to every changed record: `review_method` (`mismatch_adjudication`, or `audit_matched_sample` for the audit), `adjudicated_in_run` (the run record file name), `reviewed_by`, `reviewed_at` (quoted date), and `audit_seed` for audit changes. The label parser reads known fields only and ignores these, so they are provenance for people. A record that is deleted is explained in the packet's `scope_note` and in the mismatch file.
+5. Audit a seeded random sample of 25 matched records (true positives, real repositories only) per set. Read the code for each; fix wrong ones the same way. The seed, pool size and per-record results are stored in the mismatch file's `audit` block.
+6. Re-run with `--no-history` (the tree is dirty) or commit and record. Report the metrics before, after label fixes, and after label fixes excluding the mismatch-driven ones (audit-driven only).
+
+Bias guards:
+
+- A label changes only after someone read the code, never because the scanner says so. A scanner report is a reason to look, not evidence.
+- Every mismatch-driven change records itself in the record's provenance and in the mismatch file.
+- Fixing labels only where the scanner disagrees inflates the metrics. The audit of matched records is the counterweight, and the with and without numbers show the size of the effect.
+- Aliases and renames change scoring only through naming; they never add or remove a vendor.
+
+Mismatch files are committed with the run record they belong to. `history/mismatches/` is described in `history/README.md`.
 
 ## Four-layer scorecard vector (opt-in)
 

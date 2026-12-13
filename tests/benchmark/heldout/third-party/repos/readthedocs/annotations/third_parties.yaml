@@ -1,5 +1,5 @@
 version: third-party-labels/1
-scope_note: Scope is readthedocs/ and requirements/ minus rtd_tests, tests, migrations and locale. Self-hosted services (Elasticsearch, Docker, Redis, Postgres, rclone), the Cloudflare CDN purge signal and cache headers (no vendor API call in scope), user-supplied build webhooks and arbitrary URL fetches (embed), CSP-only entries for fontawesome kit, Google and Atlassian login, and inbound webhook receivers were left out. No cap was applied.
+scope_note: Scope is readthedocs/ and requirements/ minus rtd_tests, tests, migrations and locale. Self-hosted services (Elasticsearch, Docker, Redis, Postgres, rclone), the Cloudflare CDN purge signal and cache headers (no vendor API call in scope), user-supplied build webhooks and arbitrary URL fetches (embed), CSP-only entries for fontawesome kit, Plausible, Google and Atlassian login, and inbound webhook receivers were left out. No cap was applied.
 vendors:
 - vendor: stripe
   subject_key: third_party:stripe
@@ -272,7 +272,7 @@ vendors:
   subject_key: third_party:aws
   component_subtype: cloud_provider
   sends_data: true
-  route: both
+  route: sdk
   subprocessor: 'yes'
   data_categories:
   - file_content
@@ -316,6 +316,11 @@ vendors:
       line: 144
     - file_path: readthedocs/projects/tasks/utils.py
       line: 439
+    review_method: audit_matched_sample
+    audit_seed: 20261213
+    adjudicated_in_run: 20261213T165641Z-third-party-heldout-f7d634f6.json
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-13'
   uncertain: false
   rationale: Build artifacts, build commands, tools and static files are stored in S3 through django-storages (storage/s3_storage.py), STS assume_role issues scoped credentials (aws/security_token_service.py), and boto3 controls EC2 auto scaling groups (builds/ec2.py, projects/tasks/utils.py). The S3 bucket holds user documentation builds.
   review_state: proposed
@@ -436,26 +441,6 @@ vendors:
       line: 283
   uncertain: true
   rationale: organizations/models.py builds a Gravatar avatar URL from the organization email hash. The server only builds the URL; the browser fetches it from Gravatar.
-  review_state: proposed
-  proposed_by: claude-sonnet-5.5
-  proposed_at: '2026-12-12'
-- vendor: plausible
-  subject_key: third_party:plausible
-  component_subtype: analytics
-  sends_data: true
-  route: raw_http
-  subprocessor: unknown
-  data_categories:
-  - telemetry
-  - usage_events
-  provenance:
-    manifest: []
-    imports: []
-    call_sites:
-    - file_path: readthedocs/settings/base.py
-      line: 466
-  uncertain: true
-  rationale: 'Config-only evidence: settings/base.py allows https://plausible.io/api/event in the CSP connect-src list for the dashboard frontend. No in-scope code sends events itself.'
   review_state: proposed
   proposed_by: claude-sonnet-5.5
   proposed_at: '2026-12-12'

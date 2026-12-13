@@ -48,6 +48,20 @@ export interface Mismatch {
   root_cause: RootCause | null;
   note: string;
   action: MismatchAction | null;
+  /** Optional, scanner-side only: the kind of scanner change that would fix it. The same text for the same fix, so fixes can be counted. */
+  fix?: string;
+  /** Optional: the label edit made for this mismatch, when the label side was at fault. */
+  label_change?: string;
+}
+
+/** Audit of a seeded random sample of matched records (true positives): the bias guard against fixing labels only where the scanner disagrees. */
+export interface MismatchAudit {
+  seed: number;
+  /** Matched gold records the sample was drawn from. */
+  pool: number;
+  sampled: number;
+  wrong: number;
+  results: Record<string, { result: "ok" | "wrong"; note: string; label_change?: string }>;
 }
 
 export interface MismatchFile {
@@ -61,6 +75,8 @@ export interface MismatchFile {
   dirty: boolean;
   review_states: string[];
   mismatches: Mismatch[];
+  /** Filled in by the root-cause pass. */
+  audit?: MismatchAudit;
 }
 
 export function buildMismatches(rows: ThirdPartyPacketRow[]): Mismatch[] {
