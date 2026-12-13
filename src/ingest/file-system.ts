@@ -73,6 +73,22 @@ export function isExcludedByUserPatterns(
   return false;
 }
 
+const TEMPLATE_EXTENSIONS: ReadonlySet<string> = new Set([
+  ".html",
+  ".htm",
+  ".erb",
+  ".liquid",
+  ".hbs",
+  ".handlebars",
+  ".ejs",
+  ".twig",
+  ".njk",
+  ".mustache",
+  ".jinja",
+  ".jinja2",
+  ".j2",
+]);
+
 export function getFileLanguage(filePath: string): FileLanguage | undefined {
   const ext = path.extname(filePath).toLowerCase();
   const base = path.basename(filePath).toLowerCase();
@@ -133,6 +149,11 @@ export function getFileLanguage(filePath: string): FileLanguage | undefined {
   // catalog do.
   if (ext === ".prisma") {
     return "prisma";
+  }
+
+  // Markup templates load scripts, styles and frames from vendor hosts. Only the host detector reads them.
+  if (TEMPLATE_EXTENSIONS.has(ext)) {
+    return "template";
   }
 
   if (ext === ".java") {

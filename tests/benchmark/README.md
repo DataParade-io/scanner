@@ -144,6 +144,8 @@ Declared-only findings (the scanner reports a vendor whose only evidence is a de
 - They are left out of the precision denominator and of the hits. A declared-only finding for a vendor whose label says it sends data stays a miss; the mismatch entry says `declared_only_found` (the scanner found the dependency but not the call).
 - They are scored against the labels' declared-only category (`sends_data: false`) as a small metric of their own: the share of declared-only labels the scanner reports as declared only (recall), and the declared-only findings that have no label (precision is matched over matched plus those). The report prints it under the table, with the old definition (declared-only findings counted as calls) beside it, so the effect of the definition can be told from the effect of scanner changes. The run log has `declared_only_*`, `recall_as_called` and `precision_as_called` metrics (`history/README.md`).
 
+A declared-only finding in a manifest that lies outside the packet's scope (a root `composer.json` of a packet scoped to `app/`; the manifest is evidence only) counts for this metric when a label cites that manifest. Without it a root manifest could never be matched.
+
 Each miss gets one cause: `no_sdk_mapping` (SDK route, not reported), `raw_http_missed` (raw HTTP route, not reported), or `provenance_wrong` (reported, but only at files the label does not cite).
 
 ## Development third-party set

@@ -24,9 +24,10 @@ import type { UnifiedPatternConfig } from "../config";
 import type { PatternContext } from "../engine";
 import { createLocationFromLine } from "./helpers";
 import { DestinationRouter, remoteServiceName, remoteServiceProperties } from "./python-outbound-http";
+import { configUrlValues, normalizeConfigKey } from "./config-url-values";
 import { pythonModuleIndexGeneration, repoUrlConstantFiles } from "./source-module-index";
 
-type HostRoles = "request_call" | "endpoint_binding" | "mail_host" | "oembed_endpoint";
+type HostRoles = "request_call" | "endpoint_binding" | "mail_host" | "oembed_endpoint" | "template_resource";
 
 interface HostHit {
   line: number;
@@ -40,8 +41,9 @@ interface HostHit {
   confidence: number;
 }
 
-const CONFIDENCE: Record<HostRoles, number> = { request_call: 0.8, endpoint_binding: 0.75, mail_host: 0.7, oembed_endpoint: 0.75 };
+const CONFIDENCE: Record<HostRoles, number> = { request_call: 0.8, endpoint_binding: 0.75, mail_host: 0.7, oembed_endpoint: 0.75, template_resource: 0.75 };
 const URL_SEPARATOR = "://";
+const MAIL_PROTOCOLS: readonly string[] = ["smtp", "imap", "pop3"];
 const URL_ROLES: ReadonlySet<string> = new Set(["request_call", "endpoint_binding", "bare_literal", "oembed_endpoint"]);
 /** How far above a bare URL literal the method that returns it can start. */
 const METHOD_LOOKBACK_LINES = 12;
@@ -160,6 +162,53 @@ function pythonDocstringLines(lines: readonly string[]): Set<number> {
   return inside;
 }
 
+function hostPack() {
+  return getRuleEngine().pack("external-hosts", "external_host");
+}
+type HostPack = ReturnType<typeof hostPack>;
+
+/**
+ * The hosts that a markup template loads: script and frame tags, stylesheet and preconnect links, font-face rules, and the
+ * URL strings inside an inline snippet loader (an analytics tag). Comment lines are left out; the other not-a-call lines
+ * (image and font files, link tags) are exactly what a template loads, so they are not.
+ */
+function templateHits(path: string, language: string, lines: readonly string[], pack: HostPack): HostHit[] {
+  const urlLines: number[] = [];
+  lines.forEach((line, index) => {
+    if (line.includes(URL_SEPARATOR)) urlLines.push(index);
+  });
+  if (urlLines.length === 0) return [];
+  const hit = (match: { evidence: { startLine: number }; ruleId: string; outcome: Record<string, unknown> }): HostHit => ({
+    line: match.evidence.startLine,
+    role: "template_resource",
+    ruleId: match.ruleId,
+    confidence: CONFIDENCE.template_resource,
+    url: String(match.outcome.url),
+    path: String(match.outcome.path ?? ""),
+  });
+  const tagged = pack.matchLines({ path, lines }, { language, indexes: urlLines, filter: (rule) => rule.outcome.role === "template_resource" });
+  const hits: HostHit[] = tagged.map((match) => hit(match as never));
+
+  // Inline script blocks that load another script: every URL string in them is a script that the page fetches.
+  const roleLines = (role: string): number[] =>
+    pack.matchLines({ path, lines }, { language, filter: (rule) => rule.outcome.role === role }).map((match) => match.evidence.startLine);
+  const opens = roleLines("inline_script_open");
+  if (opens.length > 0) {
+    const closes = roleLines("inline_script_close");
+    const markers = roleLines("snippet_loader_marker");
+    const urls = pack.matchLines({ path, lines }, { language, indexes: urlLines, filter: (rule) => rule.outcome.role === "snippet_loader_url" });
+    for (const open of opens) {
+      const close = closes.find((line) => line > open) ?? lines.length;
+      if (!markers.some((line) => line > open && line < close)) continue;
+      for (const match of urls) {
+        if (match.evidence.startLine <= open || match.evidence.startLine >= close) continue;
+        hits.push({ ...hit(match as never), role: "template_resource" });
+      }
+    }
+  }
+  return hits;
+}
+
 /** The host literals of a file that reach an outbound call, by line. Cached: every analyzer pass asks again. */
 function hostHitsOf(path: string, language: string, content: string): FileHits {
   const key = `${language}\u0000${path}\u0000${content.length}`;
@@ -182,9 +231,19 @@ function hostHitsOf(path: string, language: string, content: string): FileHits {
     lines.forEach((line, index) => {
       if (line.includes(URL_SEPARATOR)) urlLines.push(index);
     });
+    if (pack.matchString(path, { filter: (rule) => rule.outcome.role === "template_path" }).length > 0) {
+      const commentLines = new Set(
+        pack.matchLines({ path, lines }, { language: "template", indexes: urlLines, filter: (rule) => rule.outcome.role === "comment_line" }).map((m) => m.evidence.startLine),
+      );
+      const found = templateHits(path, language, lines, pack).filter((candidate) => !commentLines.has(candidate.line));
+      const distinct = new Set(found.map((candidate) => candidate.url.toLowerCase()));
+      if (distinct.size <= pack.settings.max_template_hosts_per_file) hits.push(...found);
+    }
     const candidates = [
       ...pack.matchLines({ path, lines }, { language, indexes: urlLines, filter: (rule) => URL_ROLES.has(rule.outcome.role) }),
-      ...pack.matchLines({ path, lines }, { language, filter: (rule) => rule.outcome.role === "mail_host" }),
+      ...(MAIL_PROTOCOLS.some((protocol) => content.includes(protocol))
+        ? pack.matchLines({ path, lines }, { language, filter: (rule) => rule.outcome.role === "mail_host" })
+        : []),
     ];
     // Comments, documentation links, licences and namespaces are read only where a candidate is.
     const notCalls = new Set(
@@ -303,11 +362,20 @@ function urlConstants(): Map<string, UrlConstant[]> {
  * every definition of it names one host, and the definition is in another file (a file reports its own).
  */
 function constantUseHits(path: string, language: string, content: string, own: FileHits): HostHit[] {
-  if (!own.makesRequests()) return [];
-  if (!getRuleEngine().pack("external-hosts", "external_host").settings.url_constant_languages.includes(language)) return [];
+  const pack = getRuleEngine().pack("external-hosts", "external_host");
+  if (!pack.settings.url_constant_languages.includes(language)) return [];
   const byName = urlConstants();
   if (byName.size === 0) return [];
   const lines = content.split("\n");
+  // A file without a request call still hands a settings constant to a client (`CheckerClient(host=settings.CHECKER_HOST)`).
+  const settingsReads = new Map<string, number>();
+  const makesRequests = own.makesRequests();
+  if (!makesRequests) {
+    for (const match of pack.matchLines({ path, lines }, { language, filter: (rule) => rule.outcome.role === "settings_read" })) {
+      if (match.outcome.role === "settings_read" && !settingsReads.has(match.outcome.name)) settingsReads.set(match.outcome.name, match.evidence.startLine);
+    }
+    if (settingsReads.size === 0) return [];
+  }
   const uses: HostHit[] = [];
   for (const [key, definitions] of byName) {
     if (!key.startsWith(`${language}\u0000`)) continue;
@@ -315,11 +383,47 @@ function constantUseHits(path: string, language: string, content: string, own: F
     if (!content.includes(name)) continue;
     if (definitions.some((definition) => definition.file === path)) continue;
     const hosts = new Set(definitions.map((definition) => hostOf(definition.url)));
-    if (hosts.size !== 1) continue;
-    const at = lines.findIndex((line) => usesIdentifier(line, name));
-    if (at === -1) continue;
+    // A name that several files bind to different hosts is the base address of per-request classes (`BaseUrl` of each API
+    // request) when it is a base address name: the request file talks to every one of them.
+    const perRequest = hosts.size > 1 && hosts.size <= pack.settings.max_per_request_hosts && isClientConfigName(name, pack);
+    if (hosts.size !== 1 && !perRequest) continue;
+    const at = makesRequests ? lines.findIndex((line) => usesIdentifier(line, name)) + 1 : (settingsReads.get(name) ?? 0);
+    if (at === 0) continue;
+    const reported = new Set<string>();
+    for (const definition of definitions) {
+      const host = hostOf(definition.url);
+      if (reported.has(host)) continue;
+      reported.add(host);
+      uses.push({ line: at, role: "endpoint_binding", url: definition.url, path: definition.path, name, ruleId: definition.ruleId, confidence: CONFIDENCE.endpoint_binding });
+    }
+  }
+  return uses;
+}
+
+/**
+ * Hits for the reads of configuration keys whose value is a URL (`config('koel.services.lastfm.endpoint')`). The configuration
+ * file itself reports nothing; the file that reads the key reports the host, at the line of the read. A key counts only when
+ * every definition of it names one host.
+ */
+function configReadHits(path: string, language: string, content: string): HostHit[] {
+  const pack = getRuleEngine().pack("external-hosts", "external_host");
+  if (pack.matchString(path, { filter: (rule) => rule.outcome.role === "config_value_file" }).length > 0) return [];
+  if (!content.includes("config")) return [];
+  const values = configUrlValues();
+  if (values.size === 0) return [];
+  const lines = content.split("\n");
+  const reads = pack.matchLines({ path, lines }, { language, filter: (rule) => rule.outcome.role === "config_read" });
+  const uses: HostHit[] = [];
+  const seen = new Set<string>();
+  for (const read of reads) {
+    if (read.outcome.role !== "config_read") continue;
+    const key = normalizeConfigKey(read.outcome.key);
+    const definitions = values.get(key);
+    if (!definitions || seen.has(key)) continue;
+    if (new Set(definitions.map((definition) => hostOf(definition.url))).size !== 1) continue;
+    seen.add(key);
     const [definition] = definitions;
-    uses.push({ line: at + 1, role: "endpoint_binding", url: definition.url, path: definition.path, name, ruleId: definition.ruleId, confidence: CONFIDENCE.endpoint_binding });
+    uses.push({ line: read.evidence.startLine, role: "endpoint_binding", url: definition.url, path: definition.path, name: read.outcome.key, ruleId: definition.ruleId, confidence: CONFIDENCE.endpoint_binding });
   }
   return uses;
 }
@@ -366,9 +470,19 @@ function hostOf(url: string): string {
   }
 }
 
-function isNonVendorHost(host: string): boolean {
-  const pack = getRuleEngine().pack("external-hosts", "external_host");
-  return pack.matchString(host, { filter: (rule) => rule.outcome.role === "non_vendor_host" }).length > 0;
+function matchesRole(text: string, role: string): boolean {
+  return getRuleEngine().pack("external-hosts", "external_host").matchString(text, { filter: (rule) => rule.outcome.role === role }).length > 0;
+}
+
+/**
+ * A host that names no vendor (schemas, licences, documentation), or a code host or registry reached by a link. A code host
+ * counts when the name that binds it says it is an API base (`base_api_url = "https://gitlab.com"`) or the path is an API path.
+ */
+function isNonVendorHost(hit: HostHit): boolean {
+  const host = hostOf(hit.url);
+  if (matchesRole(host, "non_vendor_host")) return true;
+  if (!matchesRole(host, "code_host")) return false;
+  return !(matchesRole(hit.name ?? "", "api_base_name") || matchesRole(hit.path, "api_path"));
 }
 
 export function detectExternalHostLiterals(
@@ -379,10 +493,12 @@ export function detectExternalHostLiterals(
   const isScript = ctx.language === "typescript" || ctx.language === "javascript";
   if (isScript && !ctx.includeThirdPartyHttpLinePatterns) return [];
   const content = ctx.strippedContent ?? ctx.file.content ?? "";
-  if (!content.includes("http") && !content.includes("smtp") && !content.includes("imap") && !content.includes("pop3")) return [];
+  // A file with no URL and no read of a setting or a constant has nothing to report.
+  const mentionsUrl = content.includes("http") || MAIL_PROTOCOLS.some((protocol) => content.includes(protocol));
+  if (!mentionsUrl && !content.includes("config") && !content.includes("settings") && urlConstants().size === 0) return [];
 
   const own = hostHitsOf(ctx.file.path, ctx.language, content);
-  const hits = [...own.hits, ...constantUseHits(ctx.file.path, ctx.language, content, own)];
+  const hits = [...own.hits, ...constantUseHits(ctx.file.path, ctx.language, content, own), ...configReadHits(ctx.file.path, ctx.language, content)];
   if (hits.length === 0) return [];
   const router = routerFor(config);
   const lines = content.split("\n");
@@ -392,7 +508,7 @@ export function detectExternalHostLiterals(
   for (const hit of hits) {
     if (coveredBy(existing, ctx.file.path, hit.line)) continue;
     if (alreadyReported.has(hostOf(hit.url))) continue;
-    if (isNonVendorHost(hostOf(hit.url))) continue;
+    if (isNonVendorHost(hit)) continue;
     const routed = router.route(`${hit.url}${hit.path}`, ctx.file.path.toLowerCase(), true);
     if (routed === "unknown") continue;
     const location = createLocationFromLine(ctx.file, hit.line, lines[hit.line - 1]?.trim());

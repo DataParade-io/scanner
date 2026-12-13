@@ -1628,7 +1628,7 @@ rules:
 
   - id: third-party-services/lemon-squeezy-import
     languages: [any]
-    match: {any: ['^@lemonsqueezy/', '^lemonsqueezy/'], flags: 'i'}
+    match: {any: ['^@lemonsqueezy/', '^lemonsqueezy/', 'lemonsqueezy-go$', 'lemonsqueezy\.php'], flags: 'i'}
     outcome: {role: 'import', service: 'lemon_squeezy', pattern_id: 'external_api_call', confidence: 0.85}
     reason: 'An import or manifest entry for the official Lemon Squeezy SDK (the @lemonsqueezy/lemonsqueezy.js package) uses lemon_squeezy.'
     fixtures:
@@ -1636,6 +1636,8 @@ rules:
         - code: '@lemonsqueezy/lemonsqueezy.js'
           outcome: {role: 'import', service: 'lemon_squeezy'}
         - code: 'lemonsqueezy/laravel'
+          outcome: {role: 'import', service: 'lemon_squeezy'}
+        - code: 'github.com/NdoleStudio/lemonsqueezy-go'
           outcome: {role: 'import', service: 'lemon_squeezy'}
       negative:
         - code: 'app/Http/Integrations/LemonSqueezy'
@@ -4361,3 +4363,129 @@ rules:
         - code: 'https://www.google.com/maps/dir'
         - code: 'https://example.org/google/recaptcha'
         - code: 'https://localhost/api'
+
+  - id: third-party-services/facebook-pixel-url-host
+    languages: [any]
+    match: {any: ['connect\.facebook\.net'], flags: 'i'}
+    outcome: {role: 'url_host', service: 'facebook_pixel', pattern_id: 'external_api_call', confidence: 0.85, domains: ['connect.facebook.net']}
+    reason: 'The pixel loader of Meta (connect.facebook.net, fbevents.js) sends the page events of the visitor: facebook_pixel.'
+    fixtures:
+      positive:
+        - code: 'https://connect.facebook.net/en_US/fbevents.js'
+          outcome: {role: 'url_host', service: 'facebook_pixel'}
+      negative:
+        - code: 'https://www.facebook.com/dialog/oauth'
+        - code: 'https://example.org/facebook'
+
+  - id: third-party-services/pusher-import
+    languages: [any]
+    match: {any: ['^pusher($|[-_/])', '^@pusher/', 'pusher-(?:js|http|php-server|channels)'], flags: 'i'}
+    outcome: {role: 'import', service: 'pusher', pattern_id: 'external_api_call', confidence: 0.85}
+    reason: 'An import or manifest entry for an official Pusher SDK (pusher and pusher-js of npm, pusher of PyPI and RubyGems, pusher/pusher-php-server of Packagist, @pusher/ packages) uses pusher.'
+    fixtures:
+      positive:
+        - code: 'pusher-js'
+          outcome: {role: 'import', service: 'pusher'}
+        - code: 'pusher/pusher-php-server'
+          outcome: {role: 'import', service: 'pusher'}
+        - code: '@pusher/push-notifications-web'
+          outcome: {role: 'import', service: 'pusher'}
+      negative:
+        - code: 'pushertools'
+        - code: 'left-pad'
+        - code: 'lodash'
+
+  - id: third-party-services/github-auth-import
+    languages: [any]
+    match: {any: ['omniauth-github', 'passport-github'], flags: 'i'}
+    outcome: {role: 'import', service: 'github_auth', pattern_id: 'external_api_call', confidence: 0.85}
+    reason: 'An import or manifest entry for the GitHub sign-in strategy of OmniAuth or Passport (omniauth-github, passport-github, passport-github2) uses github_auth.'
+    fixtures:
+      positive:
+        - code: 'omniauth-github'
+          outcome: {role: 'import', service: 'github_auth'}
+        - code: 'passport-github2'
+          outcome: {role: 'import', service: 'github_auth'}
+      negative:
+        - code: 'octokit'
+        - code: 'left-pad'
+        - code: 'lodash'
+
+  - id: third-party-services/twitter-auth-import
+    languages: [any]
+    match: {any: ['omniauth-twitter', 'passport-twitter'], flags: 'i'}
+    outcome: {role: 'import', service: 'twitter_auth', pattern_id: 'external_api_call', confidence: 0.85}
+    reason: 'An import or manifest entry for the Twitter sign-in strategy of OmniAuth or Passport (omniauth-twitter, passport-twitter) uses twitter_auth.'
+    fixtures:
+      positive:
+        - code: 'omniauth-twitter'
+          outcome: {role: 'import', service: 'twitter_auth'}
+        - code: 'passport-twitter'
+          outcome: {role: 'import', service: 'twitter_auth'}
+      negative:
+        - code: 'twitter-api-v2'
+        - code: 'left-pad'
+        - code: 'lodash'
+
+  - id: third-party-services/laravel-nightwatch-import
+    languages: [any]
+    match: {any: ['^laravel/nightwatch$'], flags: 'i'}
+    outcome: {role: 'import', service: 'laravel_nightwatch', pattern_id: 'external_api_call', confidence: 0.85}
+    reason: 'The manifest entry of the Laravel Nightwatch monitoring package (laravel/nightwatch) uses laravel_nightwatch.'
+    fixtures:
+      positive:
+        - code: 'laravel/nightwatch'
+          outcome: {role: 'import', service: 'laravel_nightwatch'}
+      negative:
+        - code: 'laravel/framework'
+        - code: 'left-pad'
+        - code: 'lodash'
+
+  - id: third-party-services/meilisearch-import
+    languages: [any]
+    match: {any: ['^meilisearch($|[-_/])', '^@meilisearch/', '^github\.com/meilisearch/'], flags: 'i'}
+    outcome: {role: 'import', service: 'meilisearch', pattern_id: 'external_api_call', confidence: 0.85}
+    reason: 'An import or manifest entry for an official Meilisearch client (meilisearch of npm, PyPI and RubyGems, meilisearch/meilisearch-php of Packagist, @meilisearch/ packages) uses meilisearch.'
+    fixtures:
+      positive:
+        - code: 'meilisearch'
+          outcome: {role: 'import', service: 'meilisearch'}
+        - code: 'meilisearch/meilisearch-php'
+          outcome: {role: 'import', service: 'meilisearch'}
+        - code: '@meilisearch/instant-meilisearch'
+          outcome: {role: 'import', service: 'meilisearch'}
+        - code: 'github.com/meilisearch/meilisearch-go'
+          outcome: {role: 'import', service: 'meilisearch'}
+      negative:
+        - code: 'meilisearchy'
+        - code: 'left-pad'
+        - code: 'lodash'
+
+  - id: third-party-services/altcha-import
+    languages: [any]
+    match: {any: ['altcha'], flags: 'i'}
+    outcome: {role: 'import', service: 'altcha', pattern_id: 'external_api_call', confidence: 0.85}
+    reason: 'An import or manifest entry for an Altcha package (the altcha widget and the altcha-lib libraries) uses altcha.'
+    fixtures:
+      positive:
+        - code: 'altcha'
+          outcome: {role: 'import', service: 'altcha'}
+        - code: 'github.com/altcha-org/altcha-lib-go/v2'
+          outcome: {role: 'import', service: 'altcha'}
+      negative:
+        - code: 'left-pad'
+        - code: 'lodash'
+
+  - id: third-party-services/prisma-accelerate-import
+    languages: [any]
+    match: {any: ['^@prisma/extension-accelerate'], flags: 'i'}
+    outcome: {role: 'import', service: 'prisma_accelerate', pattern_id: 'external_api_call', confidence: 0.85}
+    reason: 'An import or manifest entry for the Prisma Accelerate client extension (@prisma/extension-accelerate) uses prisma_accelerate.'
+    fixtures:
+      positive:
+        - code: '@prisma/extension-accelerate'
+          outcome: {role: 'import', service: 'prisma_accelerate'}
+      negative:
+        - code: '@prisma/client'
+        - code: 'left-pad'
+        - code: 'lodash'

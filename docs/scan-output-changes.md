@@ -4,6 +4,25 @@ This page lists changes to the scan result that consumers can see. The newest ch
 first. Read it before you upgrade the scanner in a tool that stores or compares scan
 results.
 
+## Round 3: PHP manifests, markup templates, configuration hosts
+
+No field is added or removed. Scans of some repositories report more third-party components.
+
+- `composer.json` is read. A Packagist package that the third-party rules know becomes a declared-only component
+  (`declaredOnly: true`, see below), or a normal component when code calls it too. Before, the PHP manifest
+  reader existed but the scan did not call it.
+- Markup templates (`.html`, `.erb`, `.liquid`, `.hbs`, `.ejs`, `.twig`, `.njk`, `.mustache`, `.jinja`, `.j2`) are
+  read, and `.blade.php` and `.cshtml` files are read for the same thing. A script or frame tag, a stylesheet or
+  preconnect link, a font-face rule and the URL strings of an inline snippet loader (an analytics tag) name the
+  vendor whose host the page loads. Public script CDNs and the project's own hosts stay out. The files get the new
+  `FileLanguage` value `template`.
+- A host in a configuration file is named at the line of the code that reads the key (`config('a.b.endpoint')`,
+  `config.get('a:b')`), and a URL constant of a Python or TypeScript file at the file that uses it
+  (`settings.NAME`, an imported constant). A code host (github.com, gitlab.com) counts when the name or the path
+  says it is an API base, not a link.
+- A URL pattern with a path (`googleapis.com/youtube`) now names a service only for URLs under that path. Before,
+  the path was dropped, so the longest such pattern named every URL on the host.
+
 ## Declared-only third parties: `declaredOnly`
 
 Additive; nothing is removed or renamed. One behaviour changes: a manifest-only dependency no longer gets a flow.

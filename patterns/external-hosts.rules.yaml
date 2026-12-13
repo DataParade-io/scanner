@@ -17,9 +17,13 @@ description: >-
   are not outbound calls.
 settings:
   max_binding_hosts_per_file: 8
+  # A template that loads more distinct hosts than this is a page of links, not an integration.
+  max_template_hosts_per_file: 12
+  # Hosts that a base address name may stand for when each request class of an API binds its own (`BaseUrl` of every request).
+  max_per_request_hosts: 6
   # Languages whose detectors do not follow a URL constant from one file into another. A constant that one of their files
   # binds is used by a request file of the same language elsewhere in the repository (a Defaults class, a constants module).
-  url_constant_languages: [csharp, java, kotlin, php, ruby, go]
+  url_constant_languages: [csharp, java, kotlin, php, ruby, go, python, typescript, javascript]
 
 fragments:
   # A URL literal in quotes: the scheme and host (capture 1) and the static start of the path
@@ -75,6 +79,27 @@ rules:
       negative:
         - code: 'uri = URI("/relative/path")'
         - code: 'u, err := url.Parse("http://localhost:8080")'
+
+  - id: external-hosts/oauth-client-site
+    # The OAuth2 client of Ruby (OAuth2::Client.new(id, secret, site: ...), OmniAuth client_options) takes the host that it
+    # requests tokens and API resources from as `site:`.
+    languages: [ruby]
+    match:
+      any:
+        - '\bsite:\s*{literal}'
+        - '[:"'']site["'']?\s*=>\s*{literal}'
+      flags: i
+    outcome: { role: request_call, url: '$1', path: '$2' }
+    reason: The site of an OAuth2 client is the host that the client requests tokens and API resources from.
+    fixtures:
+      positive:
+        - code: "        site: 'https://api.notion.com',"
+          outcome: { role: request_call, url: 'https://api.notion.com' }
+        - code: '    client_options: { site: "https://open.tiktokapis.com" }'
+          outcome: { role: request_call, url: 'https://open.tiktokapis.com' }
+      negative:
+        - code: '        site: "https://#{params[:shop]}",'
+        - code: '  def site'
 
   - id: external-hosts/endpoint-binding
     languages: &source [typescript, javascript, python, ruby, php, csharp, go, java, kotlin, jvm, cpp]
@@ -183,6 +208,239 @@ rules:
         - code: '$endpoint = "https://api.example.org/v1/embed"'
         - code: "'oembed' => array( 'https://${host}/oembed' )"
 
+  - id: external-hosts/settings-read
+    languages: [python]
+    match:
+      any:
+        - '\b(?:settings|app\.config|current_app\.config|Settings|config)(?:\.|\[\s*["''])([A-Z][A-Z0-9_]{5,})'
+    outcome: { role: settings_read, name: '$1' }
+    reason: A read of a settings constant (settings.CHECKER_HOST, app.config["API_URL"]) hands a configured address to a client. The client or the request is elsewhere, so the file needs no request call of its own.
+    fixtures:
+      positive:
+        - code: 'check_client = CheckerClient(host=settings.CHECKER_HOST, api_key=key)'
+          outcome: { role: settings_read, name: CHECKER_HOST }
+        - code: "url = app.config['PAYMENT_API_URL']"
+          outcome: { role: settings_read, name: PAYMENT_API_URL }
+      negative:
+        - code: 'settings.debug'
+        - code: 'value = other.CHECKER_HOST'
+
+  - id: external-hosts/template-path
+    languages: [any]
+    match:
+      any:
+        - '\.(?:html?|erb|liquid|hbs|handlebars|ejs|twig|njk|mustache|jinja2?|j2|cshtml|razor|phtml)$'
+        - '\.blade\.php$'
+      flags: i
+    outcome: { role: template_path }
+    reason: A markup template (HTML, ERB, Liquid, Handlebars, EJS, Twig, Blade, Razor) is rendered into pages that load scripts, styles and frames from vendor hosts.
+    fixtures:
+      positive:
+        - code: 'app/views/layouts/_portal_analytics.html.erb'
+          outcome: { role: template_path }
+        - code: 'resources/views/layout.blade.php'
+          outcome: { role: template_path }
+        - code: 'Views/Checkout/_PickupPoints.cshtml'
+          outcome: { role: template_path }
+      negative:
+        - code: 'app/controllers/pages_controller.rb'
+        - code: 'src/html-parser.ts'
+
+  - id: external-hosts/template-tag-src
+    languages: [template, php, csharp]
+    match:
+      any:
+        - '<(?:script|iframe)\b(?:[^>]|<%[^>]*%>|\{\{[^}]*\}\})*?\bsrc\s*={literal}'
+      flags: i
+    outcome: { role: template_resource, url: '$1', path: '$2' }
+    reason: A script or frame tag whose src is a literal URL makes every page that renders the template load that host, so the visitor's browser sends it requests (and the visitor's address and page).
+    fixtures:
+      positive:
+        - code: '<script defer data-domain="<%= @portal.plausible_domain %>" src="https://plausible.io/js/script.js"></script>'
+          outcome: { role: template_resource, url: 'https://plausible.io' }
+        - code: '  <script async src="https://www.googletagmanager.com/gtag/js?id=<%= @portal.ga4_measurement_id %>"></script>'
+          outcome: { role: template_resource, url: 'https://www.googletagmanager.com' }
+        - code: '<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-1" height="0"></iframe></noscript>'
+          outcome: { role: template_resource, url: 'https://www.googletagmanager.com' }
+      negative:
+        - code: '<script src="/assets/app.js"></script>'
+        - code: '<script src="https://{{ shop.domain }}/app.js"></script>'
+        - code: '<img src="https://example.org/logo.png">'
+
+  - id: external-hosts/template-link-rel-first
+    languages: [template, php, csharp]
+    match:
+      any:
+        - '<link\b[^>]*?\brel\s*=\s*["''](?:stylesheet|preload|preconnect|dns-prefetch|modulepreload|prefetch)["''][^>]*?\bhref\s*={literal}'
+      flags: i
+    outcome: { role: template_resource, url: '$1', path: '$2' }
+    reason: A link tag that loads a stylesheet or a resource, or warms a connection to a host (preconnect), makes every page that renders the template contact that host.
+    fixtures:
+      positive:
+        - code: '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter&display=swap">'
+          outcome: { role: template_resource, url: 'https://fonts.googleapis.com' }
+        - code: '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>'
+          outcome: { role: template_resource, url: 'https://fonts.gstatic.com' }
+      negative:
+        - code: '<link rel="canonical" href="https://example.org/page">'
+        - code: '<link rel="alternate" hreflang="de" href="https://example.org/de">'
+        - code: '<link rel="stylesheet" href="/assets/app.css">'
+
+  - id: external-hosts/template-link-href-first
+    languages: [template, php, csharp]
+    match:
+      any:
+        - '<link\b[^>]*?\bhref\s*={literal}[^>]*?\brel\s*=\s*["''](?:stylesheet|preload|preconnect|dns-prefetch|modulepreload|prefetch)["'']'
+      flags: i
+    outcome: { role: template_resource, url: '$1', path: '$2' }
+    reason: The same link tags, with the href written before the rel.
+    fixtures:
+      positive:
+        - code: '<link href="https://fonts.googleapis.com/css?family=Roboto" rel="stylesheet">'
+          outcome: { role: template_resource, url: 'https://fonts.googleapis.com' }
+      negative:
+        - code: '<link href="https://example.org/feed.xml" rel="alternate">'
+
+  - id: external-hosts/template-font-face
+    languages: [template, php, csharp]
+    match:
+      any:
+        - '\bsrc\s*:\s*url\(\s*{literal}'
+      flags: i
+    outcome: { role: template_resource, url: '$1', path: '$2' }
+    reason: A font-face rule in a template or an email layout loads the font file from the font host, so every page or email that renders it contacts that host.
+    fixtures:
+      positive:
+        - code: '    src: url("https://fonts.gstatic.com/s/geist/v4/gyByhwUxId8gMEwcGFU.woff2") format("woff2");'
+          outcome: { role: template_resource, url: 'https://fonts.gstatic.com' }
+      negative:
+        - code: '    src: url("/fonts/geist.woff2") format("woff2");'
+
+  - id: external-hosts/inline-script-open
+    languages: [template, php, csharp]
+    match:
+      any: ['<script\b(?![^>]*\bsrc\s*=)(?![^>]*\btype\s*=\s*["''](?:application/(?:ld\+)?json|text/template|text/x-))[^>]*>(?!.*<\/script>)']
+      flags: i
+    outcome: { role: inline_script_open }
+    reason: An inline script tag (no src, not a data block) opens a block of script code that a page runs.
+    fixtures:
+      positive:
+        - code: '  <script>'
+          outcome: { role: inline_script_open }
+        - code: '<script type="text/javascript" nonce="abc">'
+          outcome: { role: inline_script_open }
+      negative:
+        - code: '<script src="https://plausible.io/js/script.js"></script>'
+        - code: '<script type="application/ld+json">'
+
+  - id: external-hosts/inline-script-close
+    languages: [template, php, csharp]
+    match:
+      any: ['<\/script>']
+      flags: i
+    outcome: { role: inline_script_close }
+    reason: A closing script tag ends the block of script code.
+    fixtures:
+      positive:
+        - code: '  </script>'
+          outcome: { role: inline_script_close }
+      negative:
+        - code: '  </style>'
+
+  - id: external-hosts/snippet-loader-marker
+    languages: [template, php, csharp]
+    match:
+      any:
+        - 'createElement\(\s*["'']script["'']\s*\)|createElement\(\s*[a-z]\s*\)|\.src\s*=(?!=)|\binsertBefore\(|\bimportScripts\('
+    outcome: { role: snippet_loader_marker }
+    reason: An inline script that creates a script element, sets a src or inserts a node before the first script is a snippet loader (an analytics tag), and the string URLs inside it are scripts the page loads.
+    fixtures:
+      positive:
+        - code: "j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src="
+          outcome: { role: snippet_loader_marker }
+        - code: '    r.src=t+h._hjSettings.hjid+j+h._hjSettings.hjsv;'
+          outcome: { role: snippet_loader_marker }
+        - code: "    s.parentNode.insertBefore(t,s)}(window, document,'script',"
+          outcome: { role: snippet_loader_marker }
+      negative:
+        - code: "    gtag('config', 'G-1');"
+        - code: '    if (a.src == b) {}'
+
+  - id: external-hosts/snippet-loader-url
+    languages: [template, php, csharp]
+    match:
+      any:
+        - '{literal}'
+      flags: i
+    outcome: { role: snippet_loader_url, url: '$1', path: '$2' }
+    reason: A URL string inside a snippet loader is the script the loader fetches (static.hotjar.com for Hotjar, connect.facebook.net for the Meta pixel).
+    fixtures:
+      positive:
+        - code: "    'https://connect.facebook.net/en_US/fbevents.js');"
+          outcome: { role: snippet_loader_url, url: 'https://connect.facebook.net' }
+        - code: "    })(window,document,'https://static.hotjar.com/c/hotjar-','.js?sv=');"
+          outcome: { role: snippet_loader_url, url: 'https://static.hotjar.com' }
+      negative:
+        - code: "    gtag('config', 'G-1');"
+        - code: "    var a = '/relative/path.js';"
+
+  - id: external-hosts/config-value-file
+    languages: [any]
+    match:
+      any:
+        - '(?:^|/)config/(?:[\w.-]+/)*[\w.-]+\.(?:php|json|ya?ml)$'
+        - '(?:^|/)(?:defaults?|settings?|config)\.(?:json|ya?ml)$'
+        - '(?:^|/)defaults?\.[\w-]+\.json$'
+      flags: i
+    outcome: { role: config_value_file }
+    reason: A file of application configuration (Laravel config arrays, a defaults.json, a YAML settings file) holds values that code reads by key, so a URL it holds is an address that the code reads from configuration.
+    fixtures:
+      positive:
+        - code: 'config/koel.php'
+          outcome: { role: config_value_file }
+        - code: 'ghost/core/core/shared/config/defaults.json'
+          outcome: { role: config_value_file }
+        - code: 'config/services/payments.yml'
+          outcome: { role: config_value_file }
+      negative:
+        - code: 'src/config-loader.ts'
+        - code: 'app/Services/Config.php'
+
+  - id: external-hosts/config-read
+    languages: [php, typescript, javascript]
+    match:
+      any:
+        - '\bconfig\(\s*["'']([\w.-]+)["'']'
+        - '\b(?:config|nconf)\.get\(\s*["'']([\w.:-]+)["'']'
+    outcome: { role: config_read, key: '$1' }
+    reason: A read of a configuration key (Laravel config('services.lastfm.endpoint'), config.get('updateCheck:url')) gets the value that the configuration file holds under that key.
+    fixtures:
+      positive:
+        - code: "        return config('koel.services.lastfm.endpoint');"
+          outcome: { role: config_read, key: koel.services.lastfm.endpoint }
+        - code: "const url = this.config.get('explore:update_url');"
+          outcome: { role: config_read, key: 'explore:update_url' }
+      negative:
+        - code: "$value = $settings->get('koel.services.lastfm.endpoint');"
+        - code: 'return config($key);'
+
+  - id: external-hosts/config-url-value
+    languages: [any]
+    match:
+      any: ['{literal}']
+      flags: i
+    outcome: { role: config_url_value, url: '$1', path: '$2' }
+    reason: A string value of a configuration entry that is a literal URL (also as the default of an env() call) is an address that the entry configures.
+    fixtures:
+      positive:
+        - code: "'endpoint' => env('LISTENBRAINZ_API_ENDPOINT', 'https://api.listenbrainz.org'),"
+          outcome: { role: config_url_value, url: 'https://api.listenbrainz.org' }
+        - code: '"checkEndpoint": "https://updates.example.org/check"'
+          outcome: { role: config_url_value, url: 'https://updates.example.org' }
+      negative:
+        - code: "'endpoint' => env('API_ENDPOINT'),"
+        - code: "'endpoint' => 'https://${host}/api',"
+
   - id: external-hosts/client-config-name
     languages: [any]
     match:
@@ -245,6 +503,7 @@ rules:
         - '\b(?:HTTParty|Faraday|RestClient|Net::HTTP|Typhoeus|Excon|HTTPClient)\b'
         - '\b(?:HttpClient|HttpRequestMessage|RestSharp|SendAsync|GetAsync|PostAsync|GetStringAsync)\b'
         - '\b(?:curl_init|curl_exec|file_get_contents|GuzzleHttp|SoapClient|wp_(?:safe_)?remote_\w+)\b'
+        - '\bOAuth2::Client\b|\b[A-Z]\w*(?:FromUrl|Download|Fetch|Import)\w*(?:Job|Worker)\b|\.perform_(?:later|async|now)\b[^\n]*\burl\b'
         - '\bhttp\.(?:Get|Head|Post|PostForm|NewRequest|NewRequestWithContext|Client|DefaultClient)\b'
         - '\b(?:RestTemplate|WebClient|OkHttp|HttpURLConnection|Retrofit|openConnection)\b'
         - '\b(?:requests|httpx|aiohttp|urllib)\b|\b(?:axios|fetch|got|ky)\s*[.(]|\bXMLHttpRequest\b'
@@ -258,11 +517,15 @@ rules:
           outcome: { role: request_shape }
         - code: "return new \\SoapClient(self::VAT_VALIDATION_WSDL_URL, ['trace' => $trace]);"
           outcome: { role: request_shape }
+        - code: '    Avatar::AvatarFromUrlJob.perform_later(avatarable, gravatar_url)'
+          outcome: { role: request_shape }
+        - code: '    oauth = ::OAuth2::Client.new(app_id, app_secret, {'
+          outcome: { role: request_shape }
       negative:
         - code: 'class Mailer < ApplicationMailer'
 
   - id: external-hosts/comment-line
-    languages: *source
+    languages: [typescript, javascript, python, ruby, php, csharp, go, java, kotlin, jvm, cpp, template]
     match:
       any: ['^\s*(?:\/\/|\/\*|\*|#|<!--|--\s)']
     outcome: { role: comment_line }
@@ -372,20 +635,18 @@ rules:
         - code: 'api.npmjs.org.example.net'
         - code: 'api.stripe.com'
 
-  - id: external-hosts/non-vendor-code-hosts
+  - id: external-hosts/non-vendor-docs-hosts
     languages: [any]
     match:
       any:
-        - '^(?:www\.|gist\.)?(?:github\.com|gitlab\.com|bitbucket\.org|npmjs\.com|npmjs\.org|pypi\.org|rubygems\.org|packagist\.org|nuget\.org|stackoverflow\.com)$'
         - '(?:^|\.)(?:readthedocs\.io|archive\.org)$'
         - '^(?:docs|doc|developer|developers|help|support|learn|wiki|blog|status)\.'
+        - '^(?:www\.)?stackoverflow\.com$'
       flags: i
     outcome: { role: non_vendor_host }
-    reason: A link to a code host, a package registry, a documentation site or a help page names a page for people, not an API that the code calls. api.github.com stays a vendor host.
+    reason: A link to a documentation site, a help page or a question site names a page for people, not an API that the code calls. api.github.com stays a vendor host.
     fixtures:
       positive:
-        - code: 'github.com'
-          outcome: { role: non_vendor_host }
         - code: 'docs.stripe.com'
           outcome: { role: non_vendor_host }
         - code: 'myproject.readthedocs.io'
@@ -395,6 +656,61 @@ rules:
       negative:
         - code: 'api.github.com'
         - code: 'api.stripe.com'
+
+  - id: external-hosts/code-host
+    languages: [any]
+    match:
+      any:
+        - '^(?:www\.|gist\.)?(?:github\.com|gitlab\.com|bitbucket\.org|npmjs\.com|npmjs\.org|pypi\.org|rubygems\.org|packagist\.org|nuget\.org)$'
+      flags: i
+    outcome: { role: code_host }
+    reason: A code host or a package registry is named in links to repositories and packages. Such a literal is a link, unless the name or the path says it is an API address (see api-base-name and api-path).
+    fixtures:
+      positive:
+        - code: 'github.com'
+          outcome: { role: code_host }
+        - code: 'gitlab.com'
+          outcome: { role: code_host }
+        - code: 'pypi.org'
+          outcome: { role: code_host }
+      negative:
+        - code: 'api.github.com'
+        - code: 'gitlab.example.org'
+
+  - id: external-hosts/api-base-name
+    languages: [any]
+    match:
+      any: ['(?:^|[._@$])(?:base_?api_?(?:url|uri)|api_?base(?:_?(?:url|uri))?|api_?(?:url|uri|endpoint|host|root)|api_?server_?(?:url|uri))$']
+      flags: i
+    outcome: { role: api_base_name }
+    reason: A name that says it holds the base address of an API (base_api_url, apiBase, API_URL) binds an address that the code sends API requests to, also when the host is a code host.
+    fixtures:
+      positive:
+        - code: 'base_api_url'
+          outcome: { role: api_base_name }
+        - code: 'self.API_URL'
+          outcome: { role: api_base_name }
+        - code: 'apiBaseUrl'
+          outcome: { role: api_base_name }
+      negative:
+        - code: 'repo_url'
+        - code: 'homepage_url'
+        - code: 'BASE_URL'
+
+  - id: external-hosts/api-path
+    languages: [any]
+    match:
+      any: ['^/(?:api(?:/|$)|rest/|graphql\b)']
+      flags: i
+    outcome: { role: api_path }
+    reason: A literal URL whose path starts with /api/ addresses an API, also on a code host.
+    fixtures:
+      positive:
+        - code: '/api/v4/projects'
+          outcome: { role: api_path }
+      negative:
+        - code: '/docs/api'
+        - code: '/owner/repository'
 
   - id: external-hosts/non-source-directories
     languages: [any]

@@ -60,6 +60,7 @@ describe("third-party-routes pack", () => {
       "fonts.gstatic.com",
       "www.google.com",
       "www.googleapis.com",
+      "www.googletagmanager.com",
     ]);
     const rules = config.urlRoutes[0]!.rules;
     expect(rules.map((rule) => rule.serviceName)).toEqual([
