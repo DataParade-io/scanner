@@ -17,12 +17,17 @@ description: >-
   are not outbound calls.
 settings:
   max_binding_hosts_per_file: 8
+  # Languages whose detectors do not follow a URL constant from one file into another. A constant that one of their files
+  # binds is used by a request file of the same language elsewhere in the repository (a Defaults class, a constants module).
+  url_constant_languages: [csharp, java, kotlin, php, ruby, go]
 
 fragments:
   # A URL literal in quotes: the scheme and host (capture 1) and the static start of the path
   # (capture 2, up to a placeholder). The host has a dot, and nothing that is not part of the name
   # follows it (`${`, `#{`, `/`, a quote and a port are fine).
   literal: '[@$]?["''`](https?:\/\/(?=[A-Za-z0-9-]+\.)[A-Za-z0-9](?:[A-Za-z0-9.-]*[A-Za-z0-9])?)(?![A-Za-z0-9.-])((?:\/[^"''`\s$#{%]*)?)'
+  # The same, for a URL whose path names an oEmbed endpoint (`/oembed`, `/oembed.json`, `/_oembed`, `/oembeds/create`).
+  oembed_literal: '["''`](https?:\/\/(?=[A-Za-z0-9-]+\.)[A-Za-z0-9](?:[A-Za-z0-9.-]*[A-Za-z0-9])?)(?![A-Za-z0-9.-])((?:\/[^"''`\s$#{%]*)?\/_?oembed[^"''`\s$#{%]*)'
 
 rules:
   - id: external-hosts/request-call-url
@@ -93,6 +98,91 @@ rules:
         - code: 'BASE_URL = ENV.fetch("BASE_URL", nil)'
         - code: 'title = "https://example.org"'
 
+  - id: external-hosts/bare-url-literal
+    languages: *source
+    match:
+      any:
+        - '^\s*(?:return\s+|=>\s*)?{literal}'
+      flags: i
+    outcome: { role: bare_literal, url: '$1', path: '$2' }
+    reason: A line that holds only a URL literal (or returns one) is the value of the method above it. When that method is named like a URL, an endpoint or a base address, the literal is the address its callers send requests to.
+    fixtures:
+      positive:
+        - code: '    "https://api.telegram.org/bot#{bot_token}"'
+          outcome: { role: bare_literal, url: 'https://api.telegram.org' }
+        - code: "        return 'https://en.wikipedia.org/api/rest_v1/';"
+          outcome: { role: bare_literal, url: 'https://en.wikipedia.org' }
+        - code: "      'https://api.wit.ai/message?v=20141022'"
+          outcome: { role: bare_literal, url: 'https://api.wit.ai' }
+        - code: "      \"https://api.telegram.org/bot#{interpolated['auth_token']}/#{method}\""
+          outcome: { role: bare_literal, url: 'https://api.telegram.org' }
+      negative:
+        - code: 'BASE_URL = "https://api.linear.app"'
+        - code: '    "#{base_url}/users"'
+        - code: '    "https://#{tenant}.example.org/api"'
+
+  - id: external-hosts/endpoint-method
+    languages: *source
+    match:
+      any:
+        - '\b(?:def|function|fun|func)\s+(?:\([^)]*\)\s*)?(?:self\.)?(\w*(?:url|uri|endpoint|base|host|api)\w*)[?!]?\s*(?:[(:={]|$)'
+      flags: i
+    outcome: { role: endpoint_method, name: '$1' }
+    reason: A method named like a URL, an endpoint, a base address or an API (def base_url, function resolveBaseUrl) returns the address that its callers use.
+    fixtures:
+      positive:
+        - code: '  def telegram_api_url'
+          outcome: { role: endpoint_method, name: telegram_api_url }
+        - code: '    public function resolveBaseUrl(): string'
+          outcome: { role: endpoint_method, name: resolveBaseUrl }
+        - code: 'def api_endpoint'
+          outcome: { role: endpoint_method, name: api_endpoint }
+        - code: 'func (c *Client) baseURL() string {'
+          outcome: { role: endpoint_method, name: baseURL }
+      negative:
+        - code: '  def name'
+        - code: '  def perform(message)'
+        - code: 'function render() {'
+
+  - id: external-hosts/method-definition
+    languages: *source
+    match:
+      any:
+        - '^\s*(?:(?:public|private|protected|static|final|async|override|abstract)\s+)*(?:def|function|fun|func)\s'
+      flags: i
+    outcome: { role: method_definition }
+    reason: A line that defines a method ends the body of the method above it, so a URL literal below it does not belong to that method.
+    fixtures:
+      positive:
+        - code: '  def check'
+          outcome: { role: method_definition }
+        - code: '    public static function render(): string'
+          outcome: { role: method_definition }
+      negative:
+        - code: '    default_url = "https://x.example.org"'
+        - code: '  # def commented'
+
+  - id: external-hosts/oembed-endpoint
+    languages: *source
+    match:
+      any:
+        - '{oembed_literal}'
+      flags: i
+    outcome: { role: oembed_endpoint, url: '$1', path: '$2' }
+    reason: A literal URL whose path is an oEmbed endpoint (the provider table of an embed handler, a provider added to it) is a service that the code requests embed data from. The page URL goes to it.
+    fixtures:
+      positive:
+        - code: "'#https?://(www\\.)?reddit\\.com/r/.*#i' => array( 'https://www.reddit.com/oembed', true ),"
+          outcome: { role: oembed_endpoint, url: 'https://www.reddit.com' }
+        - code: "'#https?://(.+\\.)?vimeo\\.com/.*#i' => array( 'https://vimeo.com/api/oembed.{format}', true ),"
+          outcome: { role: oembed_endpoint, url: 'https://vimeo.com' }
+        - code: "      '#https?://(www\\.)?canva\\.com/design/.*/view.*#i' => array( 'https://canva.com/_oembed', true ),"
+          outcome: { role: oembed_endpoint, url: 'https://canva.com' }
+      negative:
+        - code: 'url = "https://example.org/docs/embedding"'
+        - code: '$endpoint = "https://api.example.org/v1/embed"'
+        - code: "'oembed' => array( 'https://${host}/oembed' )"
+
   - id: external-hosts/client-config-name
     languages: [any]
     match:
@@ -111,6 +201,23 @@ rules:
       negative:
         - code: 'TOKEN_URL'
         - code: 'DEFAULT_BASE_URL_X'
+
+  - id: external-hosts/client-base-method
+    languages: [any]
+    match:
+      any: ['^resolve_?base_?(?:url|uri)$']
+      flags: i
+    outcome: { role: client_base_method }
+    reason: A connector class of an HTTP client framework (a Saloon connector) returns the base address of its requests from resolveBaseUrl. The class makes no request call itself; the framework does.
+    fixtures:
+      positive:
+        - code: 'resolveBaseUrl'
+          outcome: { role: client_base_method }
+        - code: 'resolveBaseUri'
+          outcome: { role: client_base_method }
+      negative:
+        - code: 'getBaseUrl'
+        - code: 'BASE_URL'
 
   - id: external-hosts/mail-host
     languages: *source
@@ -137,8 +244,8 @@ rules:
       any:
         - '\b(?:HTTParty|Faraday|RestClient|Net::HTTP|Typhoeus|Excon|HTTPClient)\b'
         - '\b(?:HttpClient|HttpRequestMessage|RestSharp|SendAsync|GetAsync|PostAsync|GetStringAsync)\b'
-        - '\b(?:curl_init|curl_exec|file_get_contents|GuzzleHttp|wp_(?:safe_)?remote_\w+)\b'
-        - '\bhttp\.(?:Get|Post|NewRequest|NewRequestWithContext|Client)\b'
+        - '\b(?:curl_init|curl_exec|file_get_contents|GuzzleHttp|SoapClient|wp_(?:safe_)?remote_\w+)\b'
+        - '\bhttp\.(?:Get|Head|Post|PostForm|NewRequest|NewRequestWithContext|Client|DefaultClient)\b'
         - '\b(?:RestTemplate|WebClient|OkHttp|HttpURLConnection|Retrofit|openConnection)\b'
         - '\b(?:requests|httpx|aiohttp|urllib)\b|\b(?:axios|fetch|got|ky)\s*[.(]|\bXMLHttpRequest\b'
     outcome: { role: request_shape }
@@ -148,6 +255,8 @@ rules:
         - code: 'response = HTTParty.get(full_url, options)'
           outcome: { role: request_shape }
         - code: 'var response = await _httpClient.SendAsync(request);'
+          outcome: { role: request_shape }
+        - code: "return new \\SoapClient(self::VAT_VALIDATION_WSDL_URL, ['trace' => $trace]);"
           outcome: { role: request_shape }
       negative:
         - code: 'class Mailer < ApplicationMailer'
