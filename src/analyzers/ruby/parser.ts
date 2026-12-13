@@ -8,6 +8,12 @@ export interface RubyRequireEntry {
   location: SourceLocation;
 }
 
+/** A constant path the code refers to (`Twilio::REST::Client`), where it is not declared by the file itself. */
+export interface RubyConstantEntry {
+  path: string;
+  location: SourceLocation;
+}
+
 export interface RubyClassEntry {
   name: string;
   kind: "class" | "module";
@@ -32,6 +38,8 @@ export interface RubySourceFileModel {
   normalizedPath: string;
   strippedContent: string;
   requires: RubyRequireEntry[];
+  /** Constant paths the code uses. A gem is loaded by Bundler, so its constants are often the only sign of it in a source file. */
+  constants: RubyConstantEntry[];
   classes: RubyClassEntry[];
   methods: RubyMethodEntry[];
   calls: RubyCallEntry[];
@@ -42,6 +50,8 @@ const REQUIRE_REGEX = /^\s*(?:require|require_relative)\s+['"]([^'"]+)['"]/;
 const CLASS_REGEX =
   /^\s*class\s+([A-Za-z_]\w*(?:::[A-Za-z_]\w*)*)\s*(?:<\s*([A-Za-z_:][\w:]*))?/;
 const MODULE_REGEX = /^\s*module\s+([A-Za-z_]\w*(?:::[A-Za-z_]\w*)*)/;
+// A constant path: capitalised segments joined by `::`, not the part of a longer name or of a method call.
+const CONSTANT_PATH_REGEX = /(?<![\w:.@$'"])(?:::)?([A-Z][A-Za-z0-9]*(?:::[A-Z][A-Za-z0-9]*)*)/g;
 const METHOD_DEF_REGEX = /^\s*def\s+(?:self\.)?([A-Za-z_]\w*[?!]?)/;
 const NEW_CALL_REGEX = /\bnew\s+([A-Za-z_:][\w:]*)\s*(?:\(|$)/g;
 
@@ -61,6 +71,7 @@ function emptyModel(
     normalizedPath,
     strippedContent: "",
     requires: [],
+    constants: [],
     classes: [],
     methods: [],
     calls: [],
@@ -131,6 +142,7 @@ export function parseRubySourceFile(file: FileInfo): RubySourceFileModel {
   });
   const lines = strippedContent.split(/\r?\n/);
   const requires: RubyRequireEntry[] = [];
+  const constants: RubyConstantEntry[] = [];
   const classes: RubyClassEntry[] = [];
   const methods: RubyMethodEntry[] = [];
   const calls: RubyCallEntry[] = [];
@@ -184,14 +196,30 @@ export function parseRubySourceFile(file: FileInfo): RubySourceFileModel {
       });
     }
 
+    if (!requireMatch && !classMatch && !moduleMatch) {
+      for (const constant of trimmed.matchAll(CONSTANT_PATH_REGEX)) {
+        constants.push({ path: constant[1], location: loc });
+      }
+    }
+
     calls.push(...extractCallsFromLine(line, file.path, lineNumber));
   }
+
+  // A module or class that the file declares by one name is a namespace of its own: the constants under it are not a gem's.
+  const declared = new Set(classes.filter((entry) => !entry.name.includes("::")).map((entry) => entry.name));
+  const seenConstants = new Set<string>();
+  const usedConstants = constants.filter((entry) => {
+    if (declared.has(entry.path.split("::")[0] ?? "") || seenConstants.has(entry.path)) return false;
+    seenConstants.add(entry.path);
+    return true;
+  });
 
   return {
     file,
     normalizedPath,
     strippedContent,
     requires,
+    constants: usedConstants,
     classes,
     methods,
     calls,

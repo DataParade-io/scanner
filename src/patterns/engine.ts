@@ -61,6 +61,7 @@ import {
   detectJvmServerlessHandlersFromConfig as detectJvmServerlessHandlersFromConfigAdapter,
 } from "./detectors/jvm";
 import { evidenceLineRange } from "./detectors/helpers";
+import { isRepoOwnModule } from "./detectors/source-module-index";
 import { ruleIdField } from "../rules/provenance";
 import {
   detectTypeScriptJavaScriptExternalApisFromHttpClients as detectTypeScriptJavaScriptExternalApisFromHttpClientsAdapter,
@@ -152,10 +153,11 @@ function findFirstLineMatch(
 
 /**
  * Whether an import can name a vendor SDK: it is not a type-only import, and its module specifier
- * is a package, not a file of the project (a relative path or a project alias).
+ * is a package, not a file of the project (a relative path, a project alias, a package of the
+ * repository's own workspace or a namespace its own files declare).
  */
 function canNameVendor(imp: ImportLike): boolean {
-  return !imp.typeOnly && !detectorSignals().has(imp.module, "local_module_specifier");
+  return !imp.typeOnly && !detectorSignals().has(imp.module, "local_module_specifier") && !isRepoOwnModule(imp.module);
 }
 
 /** The text of the first package fragment of the service that the module specifier of the import contains, if any. */

@@ -1,6 +1,11 @@
 import { normalizeOrganizationName } from "./git-remote-owner";
 import { detectorSignals } from "./detector-signals";
-import { collectRepoDeclaredDomains, collectRepoOwnNames } from "./repo-declared-domains";
+import {
+  collectRepoDeclaredDomains,
+  collectRepoDeclaredNamespaces,
+  collectRepoOwnNames,
+  collectWorkspacePackageNames,
+} from "./repo-declared-domains";
 import type { FileInfo } from "../../core/types/file";
 
 /**
@@ -13,6 +18,8 @@ let activeIndex: ReadonlyMap<string, string> | undefined;
 let activeDeclaredDomains: readonly string[] = [];
 let activeOwnerKey: string | undefined;
 let activeOwnNames: { labels: readonly string[]; domains: readonly string[] } = { labels: [], domains: [] };
+let activeWorkspacePackages: readonly string[] = [];
+let activeNamespaces: readonly string[] = [];
 let generation = 0;
 
 function normalize(filePath: string): string {
@@ -37,10 +44,14 @@ export function runWithPythonModuleIndex<T>(files: readonly FileInfo[], fn: () =
   const prevDomains = activeDeclaredDomains;
   const prevOwner = activeOwnerKey;
   const prevNames = activeOwnNames;
+  const prevWorkspacePackages = activeWorkspacePackages;
+  const prevNamespaces = activeNamespaces;
   activeIndex = index;
   activeDeclaredDomains = collectRepoDeclaredDomains(files);
   activeOwnerKey = options.gitRemoteOwner ? normalizeOrganizationName(options.gitRemoteOwner) || undefined : undefined;
   activeOwnNames = collectRepoOwnNames(files, options.gitRemoteRepo);
+  activeWorkspacePackages = collectWorkspacePackageNames(files);
+  activeNamespaces = collectRepoDeclaredNamespaces(files);
   generation += 1;
   try {
     return fn();
@@ -49,6 +60,8 @@ export function runWithPythonModuleIndex<T>(files: readonly FileInfo[], fn: () =
     activeDeclaredDomains = prevDomains;
     activeOwnerKey = prevOwner;
     activeOwnNames = prevNames;
+    activeWorkspacePackages = prevWorkspacePackages;
+    activeNamespaces = prevNamespaces;
     generation += 1;
   }
 }
@@ -61,6 +74,24 @@ export function repoOwnerKey(): string | undefined {
 /** Labels and domains the repository's own names give (git remote repository, root package name). */
 export function repoOwnNames(): { labels: readonly string[]; domains: readonly string[] } {
   return activeOwnNames;
+}
+
+/**
+ * True when a module specifier names code of the scanned repository itself: a package of its
+ * workspace (`@calcom/app-store`, or a path under it), or a namespace that its C#, Java or Kotlin
+ * files declare (the module is that namespace, one under it, or the parent of one). Such an import
+ * is project code that is named like a vendor, not the vendor.
+ */
+export function isRepoOwnModule(module: string): boolean {
+  const lower = module.toLowerCase();
+  for (const name of activeWorkspacePackages) {
+    if (lower === name || lower.startsWith(`${name}/`)) return true;
+  }
+  if (!lower.includes(".")) return false;
+  for (const namespace of activeNamespaces) {
+    if (lower === namespace || lower.startsWith(`${namespace}.`) || namespace.startsWith(`${lower}.`)) return true;
+  }
+  return false;
 }
 
 /** Domains the scanned repository declares as its own (see repo-declared-domains.ts). */

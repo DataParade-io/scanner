@@ -2,7 +2,24 @@ import type { RawFinding } from "../../core/types/detection";
 import { matchPatterns, type ImportLike } from "../../patterns/engine";
 import type { RubySourceFileModel } from "./parser";
 
+/**
+ * The import list of the engine: the requires, then the constants the code uses. A constant reaches
+ * the import rules as `ruby-const:` and its path (`ruby-const:Twilio::REST::Client`), so a rule can
+ * name the gem that defines it.
+ */
 function importsForEngine(model: RubySourceFileModel): ImportLike[] {
+  const constants = model.constants.map((entry) => ({
+    module: `${RUBY_CONSTANT_PREFIX}${entry.path}`,
+    names: [entry.path],
+    startLine: entry.location.startLine,
+    endLine: entry.location.endLine,
+  }));
+  return [...requireImports(model), ...constants];
+}
+
+export const RUBY_CONSTANT_PREFIX = "ruby-const:";
+
+function requireImports(model: RubySourceFileModel): ImportLike[] {
   return model.requires.map((entry) => {
     const importPath = entry.path;
     const segments = importPath.split(/[/\\]/).filter(Boolean);

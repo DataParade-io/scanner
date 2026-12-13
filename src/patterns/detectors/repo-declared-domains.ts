@@ -114,3 +114,48 @@ export function organizationDomainsConfiguredOrDeclaredByRepository(
   const normalizedConfiguredDomains = normalizeOrganizationDomains(configuredOrganizationDomains);
   return normalizedConfiguredDomains.length > 0 ? normalizedConfiguredDomains : collectRepoDeclaredDomains(files);
 }
+
+/**
+ * The `name` of every package.json and composer.json of the scan: the packages the repository
+ * itself publishes or links as workspaces (`@calcom/app-store`). An import of one is the project's
+ * own code, whatever the name says (`@calcom/app-store/stripepayment` is not Stripe).
+ */
+export function collectWorkspacePackageNames(files: readonly FileInfo[]): string[] {
+  const names = new Set<string>();
+  for (const file of files) {
+    const base = file.path.split("/").pop() ?? "";
+    if (base !== "package.json" && base !== "composer.json") continue;
+    try {
+      const name = (JSON.parse(file.content ?? "") as { name?: unknown }).name;
+      if (typeof name === "string" && name.length > 0) names.add(name.toLowerCase());
+    } catch {
+      // Not JSON: ignore.
+    }
+  }
+  return [...names].sort();
+}
+
+const NAMESPACE_KEYWORDS: readonly string[] = ["namespace ", "package "];
+
+function isNamespaceNameCharacter(character: string): boolean {
+  const code = character.charCodeAt(0);
+  return (code >= 48 && code <= 57) || (code >= 65 && code <= 90) || (code >= 97 && code <= 122) || code === 95 || code === 46;
+}
+
+/** The namespaces and packages the C#, Java and Kotlin files of the scan declare, from their `namespace` and `package` lines. */
+export function collectRepoDeclaredNamespaces(files: readonly FileInfo[]): string[] {
+  const namespaces = new Set<string>();
+  for (const file of files) {
+    if (file.language !== "csharp" && file.language !== "java" && file.language !== "kotlin") continue;
+    for (const line of (file.content ?? "").split("\n")) {
+      const text = line.trimStart();
+      const keyword = NAMESPACE_KEYWORDS.find((candidate) => text.startsWith(candidate));
+      if (!keyword) continue;
+      let end = keyword.length;
+      while (end < text.length && isNamespaceNameCharacter(text[end]!)) end += 1;
+      const name = text.slice(keyword.length, end);
+      if (name.includes(".")) namespaces.add(name.toLowerCase());
+    }
+  }
+  return [...namespaces];
+}
