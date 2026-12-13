@@ -1,0 +1,2875 @@
+{
+  "schema": "third-party-mismatches/1",
+  "run_record": "20261213T205557Z-third-party-benchmark-9d0aca69.json",
+  "eval": "third-party",
+  "set": "benchmark",
+  "generated_at": "2026-12-13T20:55:57.531Z",
+  "scanner_commit": "9d0aca69636836b8fd83682ae64ac23ed01749f3",
+  "dirty": false,
+  "review_states": [
+    "accepted",
+    "proposed",
+    "needs_adjudication"
+  ],
+  "mismatches": [
+    {
+      "id": "auth0-express/third_party:auth0/miss",
+      "packet": "auth0-express",
+      "kind": "miss",
+      "vendor": "third_party:auth0",
+      "cause": "no_sdk_mapping",
+      "route": "sdk",
+      "uncertain": true,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [
+          {
+            "file_path": "package.json",
+            "line": 38
+          }
+        ],
+        "imports": [
+          {
+            "file_path": "lib/client.js",
+            "line": 2
+          }
+        ],
+        "call_sites": [
+          {
+            "file_path": "lib/client.js",
+            "line": 168
+          },
+          {
+            "file_path": "lib/context.js",
+            "line": 79
+          },
+          {
+            "file_path": "lib/context.js",
+            "line": 260
+          },
+          {
+            "file_path": "lib/context.js",
+            "line": 413
+          },
+          {
+            "file_path": "lib/context.js",
+            "line": 463
+          },
+          {
+            "file_path": "lib/context.js",
+            "line": 598
+          },
+          {
+            "file_path": "lib/context.js",
+            "line": 812
+          },
+          {
+            "file_path": "lib/context.js",
+            "line": 1055
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": null,
+      "note": "",
+      "action": null
+    },
+    {
+      "id": "calcom/third_party:dub/miss",
+      "packet": "calcom",
+      "kind": "miss",
+      "vendor": "third_party:dub",
+      "cause": "no_sdk_mapping",
+      "route": "sdk",
+      "uncertain": false,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [
+          {
+            "file_path": "packages/features/auth/package.json",
+            "line": 17
+          }
+        ],
+        "imports": [
+          {
+            "file_path": "packages/features/auth/lib/dub.ts",
+            "line": 1
+          }
+        ],
+        "call_sites": [
+          {
+            "file_path": "packages/features/auth/lib/next-auth-options.ts",
+            "line": 1197
+          },
+          {
+            "file_path": "packages/features/auth/lib/dub.ts",
+            "line": 12
+          },
+          {
+            "file_path": "packages/features/url-shortener/providers/DubShortener.ts",
+            "line": 15
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": null,
+      "note": "",
+      "action": null
+    },
+    {
+      "id": "calcom/third_party:ui_avatars/miss",
+      "packet": "calcom",
+      "kind": "miss",
+      "vendor": "third_party:ui_avatars",
+      "cause": "raw_http_missed",
+      "route": "raw_http",
+      "uncertain": false,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [],
+        "imports": [],
+        "call_sites": [
+          {
+            "file_path": "packages/lib/defaultAvatarImage.ts",
+            "line": 15
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": null,
+      "note": "",
+      "action": null
+    },
+    {
+      "id": "calcom/third_party:retell_ai/miss",
+      "packet": "calcom",
+      "kind": "miss",
+      "vendor": "third_party:retell_ai",
+      "cause": "raw_http_missed",
+      "route": "raw_http",
+      "uncertain": true,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [],
+        "imports": [],
+        "call_sites": [
+          {
+            "file_path": "packages/lib/retellAIFetcher.ts",
+            "line": 4
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": null,
+      "note": "",
+      "action": null
+    },
+    {
+      "id": "calcom/third_party:stripe/false_positive",
+      "packet": "calcom",
+      "kind": "false_positive",
+      "vendor": "third_party:stripe",
+      "cause": "false_positive",
+      "route": null,
+      "uncertain": null,
+      "label_review_state": null,
+      "label_evidence": null,
+      "scanner_evidence": [
+        {
+          "file_path": "packages/features/package.json",
+          "line": 38
+        },
+        {
+          "file_path": "packages/features/package.json",
+          "line": 39
+        },
+        {
+          "file_path": "packages/features/tasker/tasks/sendAwaitingPaymentEmail.ts",
+          "line": 1
+        },
+        {
+          "file_path": "packages/features/users/lib/deleteUser.ts",
+          "line": 1
+        }
+      ],
+      "root_cause": null,
+      "note": "",
+      "action": null
+    },
+    {
+      "id": "chatwoot/third_party:gmail/miss",
+      "packet": "chatwoot",
+      "kind": "miss",
+      "vendor": "third_party:gmail",
+      "cause": "raw_http_missed",
+      "route": "raw_http",
+      "uncertain": false,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [
+          {
+            "file_path": "Gemfile",
+            "line": 49
+          }
+        ],
+        "imports": [],
+        "call_sites": [
+          {
+            "file_path": "app/controllers/concerns/google_concern.rb",
+            "line": 8
+          },
+          {
+            "file_path": "app/controllers/oauth_callback_controller.rb",
+            "line": 3
+          },
+          {
+            "file_path": "app/services/base_refresh_oauth_token_service.rb",
+            "line": 31
+          },
+          {
+            "file_path": "app/controllers/google/callbacks_controller.rb",
+            "line": 20
+          },
+          {
+            "file_path": "app/mailers/conversation_reply_mailer_helper.rb",
+            "line": 43
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": null,
+      "note": "",
+      "action": null
+    },
+    {
+      "id": "chatwoot/third_party:google_auth/miss",
+      "packet": "chatwoot",
+      "kind": "miss",
+      "vendor": "third_party:google_auth",
+      "cause": "no_sdk_mapping",
+      "route": "sdk",
+      "uncertain": false,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [
+          {
+            "file_path": "Gemfile",
+            "line": 190
+          }
+        ],
+        "imports": [],
+        "call_sites": [
+          {
+            "file_path": "config/initializers/omniauth.rb",
+            "line": 6
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": null,
+      "note": "",
+      "action": null
+    },
+    {
+      "id": "chatwoot/third_party:openai/miss",
+      "packet": "chatwoot",
+      "kind": "miss",
+      "vendor": "third_party:openai",
+      "cause": "no_sdk_mapping",
+      "route": "sdk",
+      "uncertain": true,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [
+          {
+            "file_path": "Gemfile",
+            "line": 201
+          },
+          {
+            "file_path": "Gemfile",
+            "line": 202
+          },
+          {
+            "file_path": "Gemfile",
+            "line": 205
+          }
+        ],
+        "imports": [
+          {
+            "file_path": "lib/llm/config.rb",
+            "line": 1
+          },
+          {
+            "file_path": "config/initializers/ai_agents.rb",
+            "line": 3
+          }
+        ],
+        "call_sites": [
+          {
+            "file_path": "lib/integrations/llm_base_service.rb",
+            "line": 107
+          },
+          {
+            "file_path": "lib/integrations/llm_base_service.rb",
+            "line": 133
+          },
+          {
+            "file_path": "lib/integrations/llm_base_service.rb",
+            "line": 136
+          },
+          {
+            "file_path": "lib/captain/base_task_service.rb",
+            "line": 78
+          },
+          {
+            "file_path": "lib/integrations/openai/key_validator.rb",
+            "line": 12
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": null,
+      "note": "",
+      "action": null
+    },
+    {
+      "id": "chatwoot/third_party:langfuse/miss",
+      "packet": "chatwoot",
+      "kind": "miss",
+      "vendor": "third_party:langfuse",
+      "cause": "no_sdk_mapping",
+      "route": "sdk",
+      "uncertain": false,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [
+          {
+            "file_path": "Gemfile",
+            "line": 212
+          }
+        ],
+        "imports": [
+          {
+            "file_path": "lib/opentelemetry_config.rb",
+            "line": 2
+          }
+        ],
+        "call_sites": [
+          {
+            "file_path": "lib/opentelemetry_config.rb",
+            "line": 88
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": null,
+      "note": "",
+      "action": null
+    },
+    {
+      "id": "chatwoot/third_party:notion/miss",
+      "packet": "chatwoot",
+      "kind": "miss",
+      "vendor": "third_party:notion",
+      "cause": "raw_http_missed",
+      "route": "raw_http",
+      "uncertain": false,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [],
+        "imports": [],
+        "call_sites": [
+          {
+            "file_path": "app/controllers/concerns/notion_concern.rb",
+            "line": 8
+          },
+          {
+            "file_path": "app/controllers/oauth_callback_controller.rb",
+            "line": 3
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": null,
+      "note": "",
+      "action": null
+    },
+    {
+      "id": "chatwoot/third_party:leadsquared/miss",
+      "packet": "chatwoot",
+      "kind": "miss",
+      "vendor": "third_party:leadsquared",
+      "cause": "raw_http_missed",
+      "route": "raw_http",
+      "uncertain": false,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [],
+        "imports": [],
+        "call_sites": [
+          {
+            "file_path": "app/services/crm/leadsquared/api/base_client.rb",
+            "line": 28
+          },
+          {
+            "file_path": "app/services/crm/leadsquared/api/base_client.rb",
+            "line": 42
+          },
+          {
+            "file_path": "app/services/crm/leadsquared/setup_service.rb",
+            "line": 25
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": null,
+      "note": "",
+      "action": null
+    },
+    {
+      "id": "chatwoot/third_party:freshdesk/miss",
+      "packet": "chatwoot",
+      "kind": "miss",
+      "vendor": "third_party:freshdesk",
+      "cause": "raw_http_missed",
+      "route": "raw_http",
+      "uncertain": false,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [],
+        "imports": [],
+        "call_sites": [
+          {
+            "file_path": "app/services/data_imports/freshdesk/client.rb",
+            "line": 94
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": null,
+      "note": "",
+      "action": null
+    },
+    {
+      "id": "chatwoot/third_party:chatwoot_hub/miss",
+      "packet": "chatwoot",
+      "kind": "miss",
+      "vendor": "third_party:chatwoot_hub",
+      "cause": "raw_http_missed",
+      "route": "raw_http",
+      "uncertain": false,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [],
+        "imports": [],
+        "call_sites": [
+          {
+            "file_path": "lib/chatwoot_hub.rb",
+            "line": 89
+          },
+          {
+            "file_path": "lib/chatwoot_hub.rb",
+            "line": 101
+          },
+          {
+            "file_path": "lib/chatwoot_hub.rb",
+            "line": 118
+          },
+          {
+            "file_path": "lib/chatwoot_hub.rb",
+            "line": 125
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": null,
+      "note": "",
+      "action": null
+    },
+    {
+      "id": "chatwoot/third_party:gravatar/miss",
+      "packet": "chatwoot",
+      "kind": "miss",
+      "vendor": "third_party:gravatar",
+      "cause": "raw_http_missed",
+      "route": "raw_http",
+      "uncertain": false,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [],
+        "imports": [],
+        "call_sites": [
+          {
+            "file_path": "app/jobs/avatar/avatar_from_gravatar_job.rb",
+            "line": 11
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": null,
+      "note": "",
+      "action": null
+    },
+    {
+      "id": "chatwoot/third_party:google_favicon/miss",
+      "packet": "chatwoot",
+      "kind": "miss",
+      "vendor": "third_party:google_favicon",
+      "cause": "raw_http_missed",
+      "route": "raw_http",
+      "uncertain": false,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [],
+        "imports": [],
+        "call_sites": [
+          {
+            "file_path": "app/jobs/avatar/avatar_from_favicon_job.rb",
+            "line": 9
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": null,
+      "note": "",
+      "action": null
+    },
+    {
+      "id": "chatwoot/third_party:google_cloud_storage/miss",
+      "packet": "chatwoot",
+      "kind": "miss",
+      "vendor": "third_party:google_cloud_storage",
+      "cause": "no_sdk_mapping",
+      "route": "sdk",
+      "uncertain": false,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [
+          {
+            "file_path": "Gemfile",
+            "line": 59
+          }
+        ],
+        "imports": [],
+        "call_sites": [
+          {
+            "file_path": "config/storage.yml",
+            "line": 19
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": null,
+      "note": "",
+      "action": null
+    },
+    {
+      "id": "chatwoot/third_party:azure/miss",
+      "packet": "chatwoot",
+      "kind": "miss",
+      "vendor": "third_party:azure",
+      "cause": "no_sdk_mapping",
+      "route": "sdk",
+      "uncertain": false,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [
+          {
+            "file_path": "Gemfile",
+            "line": 58
+          }
+        ],
+        "imports": [],
+        "call_sites": [
+          {
+            "file_path": "config/storage.yml",
+            "line": 26
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": null,
+      "note": "",
+      "action": null
+    },
+    {
+      "id": "chatwoot/third_party:google_analytics/miss",
+      "packet": "chatwoot",
+      "kind": "miss",
+      "vendor": "third_party:google_analytics",
+      "cause": "raw_http_missed",
+      "route": "raw_http",
+      "uncertain": false,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [],
+        "imports": [],
+        "call_sites": [
+          {
+            "file_path": "app/views/layouts/_portal_analytics.html.erb",
+            "line": 16
+          },
+          {
+            "file_path": "app/views/layouts/_portal_analytics.html.erb",
+            "line": 21
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": null,
+      "note": "",
+      "action": null
+    },
+    {
+      "id": "chatwoot/third_party:google_tag_manager/miss",
+      "packet": "chatwoot",
+      "kind": "miss",
+      "vendor": "third_party:google_tag_manager",
+      "cause": "raw_http_missed",
+      "route": "raw_http",
+      "uncertain": false,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [],
+        "imports": [],
+        "call_sites": [
+          {
+            "file_path": "app/views/layouts/_portal_analytics.html.erb",
+            "line": 9
+          },
+          {
+            "file_path": "app/views/layouts/_portal_analytics_noscript.html.erb",
+            "line": 3
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": null,
+      "note": "",
+      "action": null
+    },
+    {
+      "id": "chatwoot/third_party:hotjar/miss",
+      "packet": "chatwoot",
+      "kind": "miss",
+      "vendor": "third_party:hotjar",
+      "cause": "raw_http_missed",
+      "route": "raw_http",
+      "uncertain": false,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [],
+        "imports": [],
+        "call_sites": [
+          {
+            "file_path": "app/views/layouts/_portal_analytics.html.erb",
+            "line": 35
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": null,
+      "note": "",
+      "action": null
+    },
+    {
+      "id": "chatwoot/third_party:plausible/miss",
+      "packet": "chatwoot",
+      "kind": "miss",
+      "vendor": "third_party:plausible",
+      "cause": "raw_http_missed",
+      "route": "raw_http",
+      "uncertain": false,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [],
+        "imports": [],
+        "call_sites": [
+          {
+            "file_path": "app/views/layouts/_portal_analytics.html.erb",
+            "line": 41
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": null,
+      "note": "",
+      "action": null
+    },
+    {
+      "id": "chatwoot/third_party:amplitude/miss",
+      "packet": "chatwoot",
+      "kind": "miss",
+      "vendor": "third_party:amplitude",
+      "cause": "raw_http_missed",
+      "route": "raw_http",
+      "uncertain": false,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [
+          {
+            "file_path": "package.json",
+            "line": 37
+          }
+        ],
+        "imports": [],
+        "call_sites": [
+          {
+            "file_path": "app/views/layouts/_portal_analytics.html.erb",
+            "line": 46
+          },
+          {
+            "file_path": "app/views/layouts/_portal_analytics.html.erb",
+            "line": 47
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": null,
+      "note": "",
+      "action": null
+    },
+    {
+      "id": "chatwoot/third_party:microsoft_clarity/miss",
+      "packet": "chatwoot",
+      "kind": "miss",
+      "vendor": "third_party:microsoft_clarity",
+      "cause": "raw_http_missed",
+      "route": "raw_http",
+      "uncertain": false,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [],
+        "imports": [],
+        "call_sites": [
+          {
+            "file_path": "app/views/layouts/_portal_analytics.html.erb",
+            "line": 55
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": null,
+      "note": "",
+      "action": null
+    },
+    {
+      "id": "chatwoot/third_party:meta_pixel/miss",
+      "packet": "chatwoot",
+      "kind": "miss",
+      "vendor": "third_party:meta_pixel",
+      "cause": "raw_http_missed",
+      "route": "raw_http",
+      "uncertain": false,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [],
+        "imports": [],
+        "call_sites": [
+          {
+            "file_path": "app/views/layouts/_portal_analytics.html.erb",
+            "line": 71
+          },
+          {
+            "file_path": "app/views/layouts/_portal_analytics.html.erb",
+            "line": 72
+          },
+          {
+            "file_path": "app/views/layouts/_portal_analytics.html.erb",
+            "line": 74
+          },
+          {
+            "file_path": "app/views/layouts/_portal_analytics_noscript.html.erb",
+            "line": 10
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": null,
+      "note": "",
+      "action": null
+    },
+    {
+      "id": "chatwoot/third_party:stripe/false_positive",
+      "packet": "chatwoot",
+      "kind": "false_positive",
+      "vendor": "third_party:stripe",
+      "cause": "false_positive",
+      "route": null,
+      "uncertain": null,
+      "label_review_state": null,
+      "label_evidence": null,
+      "scanner_evidence": [
+        {
+          "file_path": "config/initializers/stripe.rb",
+          "line": 1
+        }
+      ],
+      "root_cause": null,
+      "note": "",
+      "action": null
+    },
+    {
+      "id": "directus/third_party:langfuse/miss",
+      "packet": "directus",
+      "kind": "miss",
+      "vendor": "third_party:langfuse",
+      "cause": "no_sdk_mapping",
+      "route": "sdk",
+      "uncertain": false,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [
+          {
+            "file_path": "api/package.json",
+            "line": 101
+          }
+        ],
+        "imports": [
+          {
+            "file_path": "api/src/ai/telemetry/langfuse.ts",
+            "line": 88
+          }
+        ],
+        "call_sites": [
+          {
+            "file_path": "api/src/ai/telemetry/langfuse.ts",
+            "line": 93
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": null,
+      "note": "",
+      "action": null
+    },
+    {
+      "id": "directus/third_party:braintrust/miss",
+      "packet": "directus",
+      "kind": "miss",
+      "vendor": "third_party:braintrust",
+      "cause": "no_sdk_mapping",
+      "route": "sdk",
+      "uncertain": false,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [
+          {
+            "file_path": "api/package.json",
+            "line": 100
+          },
+          {
+            "file_path": "api/package.json",
+            "line": 245
+          }
+        ],
+        "imports": [
+          {
+            "file_path": "api/src/ai/telemetry/braintrust.ts",
+            "line": 26
+          }
+        ],
+        "call_sites": [
+          {
+            "file_path": "api/src/ai/telemetry/braintrust.ts",
+            "line": 31
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": null,
+      "note": "",
+      "action": null
+    },
+    {
+      "id": "directus/third_party:google_cloud_storage/miss",
+      "packet": "directus",
+      "kind": "miss",
+      "vendor": "third_party:google_cloud_storage",
+      "cause": "no_sdk_mapping",
+      "route": "sdk",
+      "uncertain": false,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [
+          {
+            "file_path": "api/package.json",
+            "line": 92
+          }
+        ],
+        "imports": [
+          {
+            "file_path": "api/src/storage/get-storage-driver.ts",
+            "line": 7
+          }
+        ],
+        "call_sites": [
+          {
+            "file_path": "api/src/storage/get-storage-driver.ts",
+            "line": 19
+          },
+          {
+            "file_path": "api/src/services/files.ts",
+            "line": 151
+          },
+          {
+            "file_path": "api/src/services/assets.ts",
+            "line": 450
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": null,
+      "note": "",
+      "action": null
+    },
+    {
+      "id": "directus/third_party:azure/miss",
+      "packet": "directus",
+      "kind": "miss",
+      "vendor": "third_party:azure",
+      "cause": "no_sdk_mapping",
+      "route": "sdk",
+      "uncertain": false,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [
+          {
+            "file_path": "api/package.json",
+            "line": 90
+          }
+        ],
+        "imports": [
+          {
+            "file_path": "api/src/storage/get-storage-driver.ts",
+            "line": 8
+          }
+        ],
+        "call_sites": [
+          {
+            "file_path": "api/src/storage/get-storage-driver.ts",
+            "line": 19
+          },
+          {
+            "file_path": "api/src/services/files.ts",
+            "line": 151
+          },
+          {
+            "file_path": "api/src/services/assets.ts",
+            "line": 450
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": null,
+      "note": "",
+      "action": null
+    },
+    {
+      "id": "directus/third_party:cloudinary/miss",
+      "packet": "directus",
+      "kind": "miss",
+      "vendor": "third_party:cloudinary",
+      "cause": "no_sdk_mapping",
+      "route": "sdk",
+      "uncertain": false,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [
+          {
+            "file_path": "api/package.json",
+            "line": 91
+          }
+        ],
+        "imports": [
+          {
+            "file_path": "api/src/storage/get-storage-driver.ts",
+            "line": 9
+          }
+        ],
+        "call_sites": [
+          {
+            "file_path": "api/src/storage/get-storage-driver.ts",
+            "line": 19
+          },
+          {
+            "file_path": "api/src/services/files.ts",
+            "line": 151
+          },
+          {
+            "file_path": "api/src/services/assets.ts",
+            "line": 450
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": null,
+      "note": "",
+      "action": null
+    },
+    {
+      "id": "directus/third_party:supabase/miss",
+      "packet": "directus",
+      "kind": "miss",
+      "vendor": "third_party:supabase",
+      "cause": "no_sdk_mapping",
+      "route": "sdk",
+      "uncertain": false,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [
+          {
+            "file_path": "api/package.json",
+            "line": 95
+          }
+        ],
+        "imports": [
+          {
+            "file_path": "api/src/storage/get-storage-driver.ts",
+            "line": 6
+          }
+        ],
+        "call_sites": [
+          {
+            "file_path": "api/src/storage/get-storage-driver.ts",
+            "line": 19
+          },
+          {
+            "file_path": "api/src/services/files.ts",
+            "line": 151
+          },
+          {
+            "file_path": "api/src/services/assets.ts",
+            "line": 450
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": null,
+      "note": "",
+      "action": null
+    },
+    {
+      "id": "directus/third_party:vercel/miss",
+      "packet": "directus",
+      "kind": "miss",
+      "vendor": "third_party:vercel",
+      "cause": "raw_http_missed",
+      "route": "raw_http",
+      "uncertain": false,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [],
+        "imports": [],
+        "call_sites": [
+          {
+            "file_path": "api/src/deployment/drivers/vercel.ts",
+            "line": 113
+          },
+          {
+            "file_path": "api/src/deployment/drivers/vercel.ts",
+            "line": 318
+          },
+          {
+            "file_path": "api/src/deployment/drivers/vercel.ts",
+            "line": 385
+          },
+          {
+            "file_path": "api/src/deployment/deployment.ts",
+            "line": 60
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": null,
+      "note": "",
+      "action": null
+    },
+    {
+      "id": "directus/third_party:directus/miss",
+      "packet": "directus",
+      "kind": "miss",
+      "vendor": "third_party:directus",
+      "cause": "no_sdk_mapping",
+      "route": "both",
+      "uncertain": false,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [
+          {
+            "file_path": "api/package.json",
+            "line": 84
+          },
+          {
+            "file_path": "api/package.json",
+            "line": 82
+          }
+        ],
+        "imports": [
+          {
+            "file_path": "api/src/license/manager.ts",
+            "line": 3
+          },
+          {
+            "file_path": "api/src/controllers/extensions.ts",
+            "line": 4
+          },
+          {
+            "file_path": "api/src/services/extensions.ts",
+            "line": 3
+          },
+          {
+            "file_path": "api/src/extensions/lib/get-extensions-settings.ts",
+            "line": 3
+          },
+          {
+            "file_path": "api/src/extensions/lib/installation/manager.ts",
+            "line": 8
+          }
+        ],
+        "call_sites": [
+          {
+            "file_path": "api/src/telemetry/lib/send-report.ts",
+            "line": 34
+          },
+          {
+            "file_path": "api/src/license/manager.ts",
+            "line": 282
+          },
+          {
+            "file_path": "api/src/license/manager.ts",
+            "line": 306
+          },
+          {
+            "file_path": "api/src/license/manager.ts",
+            "line": 347
+          },
+          {
+            "file_path": "api/src/license/manager.ts",
+            "line": 375
+          },
+          {
+            "file_path": "api/src/license/manager.ts",
+            "line": 445
+          },
+          {
+            "file_path": "api/src/license/manager.ts",
+            "line": 483
+          },
+          {
+            "file_path": "api/src/license/manager.ts",
+            "line": 503
+          },
+          {
+            "file_path": "api/src/license/manager.ts",
+            "line": 538
+          },
+          {
+            "file_path": "api/src/license/manager.ts",
+            "line": 582
+          },
+          {
+            "file_path": "api/src/controllers/extensions.ts",
+            "line": 111
+          },
+          {
+            "file_path": "api/src/controllers/extensions.ts",
+            "line": 142
+          },
+          {
+            "file_path": "api/src/controllers/extensions.ts",
+            "line": 173
+          },
+          {
+            "file_path": "api/src/services/extensions.ts",
+            "line": 50
+          },
+          {
+            "file_path": "api/src/extensions/lib/get-extensions-settings.ts",
+            "line": 86
+          },
+          {
+            "file_path": "api/src/extensions/lib/installation/manager.ts",
+            "line": 40
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": null,
+      "note": "",
+      "action": null
+    },
+    {
+      "id": "discourse/third_party:gravatar/miss",
+      "packet": "discourse",
+      "kind": "miss",
+      "vendor": "third_party:gravatar",
+      "cause": "raw_http_missed",
+      "route": "raw_http",
+      "uncertain": false,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [],
+        "imports": [],
+        "call_sites": [
+          {
+            "file_path": "app/models/user_avatar.rb",
+            "line": 47
+          },
+          {
+            "file_path": "app/models/user.rb",
+            "line": 1215
+          },
+          {
+            "file_path": "config/site_settings.yml",
+            "line": 1266
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": null,
+      "note": "",
+      "action": null
+    },
+    {
+      "id": "discourse/third_party:aws/miss",
+      "packet": "discourse",
+      "kind": "miss",
+      "vendor": "third_party:aws",
+      "cause": "no_sdk_mapping",
+      "route": "sdk",
+      "uncertain": true,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [
+          {
+            "file_path": "Gemfile",
+            "line": 64
+          },
+          {
+            "file_path": "Gemfile",
+            "line": 66
+          },
+          {
+            "file_path": "Gemfile",
+            "line": 67
+          }
+        ],
+        "imports": [],
+        "call_sites": [
+          {
+            "file_path": "app/models/upload.rb",
+            "line": 596
+          },
+          {
+            "file_path": "app/models/upload.rb",
+            "line": 214
+          },
+          {
+            "file_path": "app/models/upload.rb",
+            "line": 506
+          },
+          {
+            "file_path": "app/models/optimized_image.rb",
+            "line": 155
+          },
+          {
+            "file_path": "app/models/optimized_video.rb",
+            "line": 49
+          },
+          {
+            "file_path": "app/models/site_setting.rb",
+            "line": 346
+          },
+          {
+            "file_path": "config/site_settings.yml",
+            "line": 2622
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": null,
+      "note": "",
+      "action": null
+    },
+    {
+      "id": "discourse/third_party:google_auth/miss",
+      "packet": "discourse",
+      "kind": "miss",
+      "vendor": "third_party:google_auth",
+      "cause": "no_sdk_mapping",
+      "route": "sdk",
+      "uncertain": true,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [
+          {
+            "file_path": "Gemfile",
+            "line": 89
+          }
+        ],
+        "imports": [],
+        "call_sites": [
+          {
+            "file_path": "config/site_settings.yml",
+            "line": 758
+          },
+          {
+            "file_path": "config/site_settings.yml",
+            "line": 764
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": null,
+      "note": "",
+      "action": null
+    },
+    {
+      "id": "discourse/third_party:github_auth/miss",
+      "packet": "discourse",
+      "kind": "miss",
+      "vendor": "third_party:github_auth",
+      "cause": "no_sdk_mapping",
+      "route": "sdk",
+      "uncertain": true,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [
+          {
+            "file_path": "Gemfile",
+            "line": 85
+          }
+        ],
+        "imports": [],
+        "call_sites": [
+          {
+            "file_path": "config/site_settings.yml",
+            "line": 820
+          },
+          {
+            "file_path": "config/site_settings.yml",
+            "line": 827
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": null,
+      "note": "",
+      "action": null
+    },
+    {
+      "id": "discourse/third_party:twitter_auth/miss",
+      "packet": "discourse",
+      "kind": "miss",
+      "vendor": "third_party:twitter_auth",
+      "cause": "no_sdk_mapping",
+      "route": "sdk",
+      "uncertain": true,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [
+          {
+            "file_path": "Gemfile",
+            "line": 84
+          }
+        ],
+        "imports": [],
+        "call_sites": [
+          {
+            "file_path": "config/site_settings.yml",
+            "line": 795
+          },
+          {
+            "file_path": "config/site_settings.yml",
+            "line": 802
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": null,
+      "note": "",
+      "action": null
+    },
+    {
+      "id": "discourse/third_party:facebook_auth/miss",
+      "packet": "discourse",
+      "kind": "miss",
+      "vendor": "third_party:facebook_auth",
+      "cause": "no_sdk_mapping",
+      "route": "sdk",
+      "uncertain": true,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [
+          {
+            "file_path": "Gemfile",
+            "line": 83
+          }
+        ],
+        "imports": [],
+        "call_sites": [
+          {
+            "file_path": "config/site_settings.yml",
+            "line": 807
+          },
+          {
+            "file_path": "config/site_settings.yml",
+            "line": 815
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": null,
+      "note": "",
+      "action": null
+    },
+    {
+      "id": "discourse/third_party:discord_auth/miss",
+      "packet": "discourse",
+      "kind": "miss",
+      "vendor": "third_party:discord_auth",
+      "cause": "no_sdk_mapping",
+      "route": "sdk",
+      "uncertain": true,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [
+          {
+            "file_path": "Gemfile",
+            "line": 87
+          }
+        ],
+        "imports": [],
+        "call_sites": [
+          {
+            "file_path": "config/site_settings.yml",
+            "line": 832
+          },
+          {
+            "file_path": "config/site_settings.yml",
+            "line": 838
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": null,
+      "note": "",
+      "action": null
+    },
+    {
+      "id": "discourse/third_party:linkedin_auth/miss",
+      "packet": "discourse",
+      "kind": "miss",
+      "vendor": "third_party:linkedin_auth",
+      "cause": "no_sdk_mapping",
+      "route": "sdk",
+      "uncertain": true,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [
+          {
+            "file_path": "Gemfile",
+            "line": 87
+          }
+        ],
+        "imports": [],
+        "call_sites": [
+          {
+            "file_path": "config/site_settings.yml",
+            "line": 847
+          },
+          {
+            "file_path": "config/site_settings.yml",
+            "line": 855
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": null,
+      "note": "",
+      "action": null
+    },
+    {
+      "id": "discourse/third_party:discourse_hub/miss",
+      "packet": "discourse",
+      "kind": "miss",
+      "vendor": "third_party:discourse_hub",
+      "cause": "raw_http_missed",
+      "route": "raw_http",
+      "uncertain": true,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [],
+        "imports": [],
+        "call_sites": [
+          {
+            "file_path": "config/site_settings.yml",
+            "line": 4522
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": null,
+      "note": "",
+      "action": null
+    },
+    {
+      "id": "discourse/third_party:maxmind/miss",
+      "packet": "discourse",
+      "kind": "miss",
+      "vendor": "third_party:maxmind",
+      "cause": "raw_http_missed",
+      "route": "raw_http",
+      "uncertain": true,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [],
+        "imports": [],
+        "call_sites": [
+          {
+            "file_path": "config/discourse_defaults.conf",
+            "line": 313
+          },
+          {
+            "file_path": "config/discourse_defaults.conf",
+            "line": 314
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": null,
+      "note": "",
+      "action": null
+    },
+    {
+      "id": "ghost/third_party:slack/miss",
+      "packet": "ghost",
+      "kind": "miss",
+      "vendor": "third_party:slack",
+      "cause": "raw_http_missed",
+      "route": "raw_http",
+      "uncertain": false,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [
+          {
+            "file_path": "ghost/core/package.json",
+            "line": 86
+          }
+        ],
+        "imports": [],
+        "call_sites": [
+          {
+            "file_path": "ghost/core/core/server/services/slack-ping/slack-ping-service.ts",
+            "line": 253
+          },
+          {
+            "file_path": "ghost/core/core/server/services/slack-notifications/slack-notifications.js",
+            "line": 185
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": null,
+      "note": "",
+      "action": null
+    },
+    {
+      "id": "ghost/third_party:tinybird/miss",
+      "packet": "ghost",
+      "kind": "miss",
+      "vendor": "third_party:tinybird",
+      "cause": "raw_http_missed",
+      "route": "raw_http",
+      "uncertain": false,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [],
+        "imports": [],
+        "call_sites": [
+          {
+            "file_path": "ghost/core/core/frontend/helpers/ghost_head.js",
+            "line": 320
+          },
+          {
+            "file_path": "ghost/core/core/server/services/stats/utils/tinybird.js",
+            "line": 148
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": null,
+      "note": "",
+      "action": null
+    },
+    {
+      "id": "ghost/third_party:gravatar/miss",
+      "packet": "ghost",
+      "kind": "miss",
+      "vendor": "third_party:gravatar",
+      "cause": "raw_http_missed",
+      "route": "raw_http",
+      "uncertain": false,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [],
+        "imports": [],
+        "call_sites": [
+          {
+            "file_path": "ghost/core/core/server/lib/image/gravatar.js",
+            "line": 37
+          },
+          {
+            "file_path": "ghost/core/core/server/models/user.js",
+            "line": 252
+          },
+          {
+            "file_path": "ghost/core/core/server/models/member.js",
+            "line": 652
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": null,
+      "note": "",
+      "action": null
+    },
+    {
+      "id": "ghost/third_party:ghost/miss",
+      "packet": "ghost",
+      "kind": "miss",
+      "vendor": "third_party:ghost",
+      "cause": "raw_http_missed",
+      "route": "raw_http",
+      "uncertain": false,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [],
+        "imports": [],
+        "call_sites": [
+          {
+            "file_path": "ghost/core/core/server/services/update-check/update-check-service.js",
+            "line": 151
+          },
+          {
+            "file_path": "ghost/core/core/server/services/explore-ping/explore-ping-service.ts",
+            "line": 171
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": null,
+      "note": "",
+      "action": null
+    },
+    {
+      "id": "ghost/third_party:jsdelivr/miss",
+      "packet": "ghost",
+      "kind": "miss",
+      "vendor": "third_party:jsdelivr",
+      "cause": "raw_http_missed",
+      "route": "raw_http",
+      "uncertain": false,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [],
+        "imports": [],
+        "call_sites": [
+          {
+            "file_path": "ghost/core/core/frontend/helpers/ghost_head.js",
+            "line": 162
+          },
+          {
+            "file_path": "ghost/core/core/frontend/helpers/ghost_head.js",
+            "line": 189
+          },
+          {
+            "file_path": "ghost/core/core/frontend/helpers/ghost_head.js",
+            "line": 229
+          },
+          {
+            "file_path": "ghost/core/core/frontend/helpers/ghost_head.js",
+            "line": 272
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": null,
+      "note": "",
+      "action": null
+    },
+    {
+      "id": "ghost/third_party:twitter/miss",
+      "packet": "ghost",
+      "kind": "miss",
+      "vendor": "third_party:twitter",
+      "cause": "no_sdk_mapping",
+      "route": "both",
+      "uncertain": false,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [
+          {
+            "file_path": "ghost/core/package.json",
+            "line": 82
+          }
+        ],
+        "imports": [
+          {
+            "file_path": "ghost/core/core/server/services/oembed/twitter-oembed-provider.js",
+            "line": 48
+          }
+        ],
+        "call_sites": [
+          {
+            "file_path": "ghost/core/core/server/services/oembed/twitter-oembed-provider.js",
+            "line": 131
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": null,
+      "note": "",
+      "action": null
+    },
+    {
+      "id": "ghost/third_party:opensea/miss",
+      "packet": "ghost",
+      "kind": "miss",
+      "vendor": "third_party:opensea",
+      "cause": "raw_http_missed",
+      "route": "raw_http",
+      "uncertain": false,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [],
+        "imports": [],
+        "call_sites": [
+          {
+            "file_path": "ghost/core/core/server/services/oembed/nft-oembed-provider.js",
+            "line": 44
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": null,
+      "note": "",
+      "action": null
+    },
+    {
+      "id": "ghost/third_party:indexnow/miss",
+      "packet": "ghost",
+      "kind": "miss",
+      "vendor": "third_party:indexnow",
+      "cause": "raw_http_missed",
+      "route": "raw_http",
+      "uncertain": false,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [],
+        "imports": [],
+        "call_sites": [
+          {
+            "file_path": "ghost/core/core/server/services/indexnow-ping/indexnow-ping-service.ts",
+            "line": 211
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": null,
+      "note": "",
+      "action": null
+    },
+    {
+      "id": "ghost/third_party:github/miss",
+      "packet": "ghost",
+      "kind": "miss",
+      "vendor": "third_party:github",
+      "cause": "raw_http_missed",
+      "route": "raw_http",
+      "uncertain": false,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [],
+        "imports": [],
+        "call_sites": [
+          {
+            "file_path": "ghost/core/core/server/services/themes/installer.js",
+            "line": 48
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": null,
+      "note": "",
+      "action": null
+    },
+    {
+      "id": "ghost/third_party:tempo/miss",
+      "packet": "ghost",
+      "kind": "miss",
+      "vendor": "third_party:tempo",
+      "cause": "no_sdk_mapping",
+      "route": "sdk",
+      "uncertain": true,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [
+          {
+            "file_path": "ghost/core/package.json",
+            "line": 222
+          }
+        ],
+        "imports": [
+          {
+            "file_path": "ghost/core/core/server/services/machine-payments/adapters/mpp-adapter.ts",
+            "line": 147
+          }
+        ],
+        "call_sites": [
+          {
+            "file_path": "ghost/core/core/server/services/machine-payments/adapters/mpp-adapter.ts",
+            "line": 184
+          },
+          {
+            "file_path": "ghost/core/core/server/services/machine-payments/adapters/mpp-adapter.ts",
+            "line": 227
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": null,
+      "note": "",
+      "action": null
+    },
+    {
+      "id": "nopcommerce/third_party:nopcommerce/miss",
+      "packet": "nopcommerce",
+      "kind": "miss",
+      "vendor": "third_party:nopcommerce",
+      "cause": "raw_http_missed",
+      "route": "raw_http",
+      "uncertain": false,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [],
+        "imports": [],
+        "call_sites": [
+          {
+            "file_path": "src/Libraries/Nop.Services/Common/NopHttpClient.cs",
+            "line": 71
+          },
+          {
+            "file_path": "src/Libraries/Nop.Services/Common/NopHttpClient.cs",
+            "line": 97
+          },
+          {
+            "file_path": "src/Libraries/Nop.Services/Common/NopHttpClient.cs",
+            "line": 125
+          },
+          {
+            "file_path": "src/Libraries/Nop.Services/Common/NopHttpClient.cs",
+            "line": 151
+          },
+          {
+            "file_path": "src/Libraries/Nop.Services/Common/NopHttpClient.cs",
+            "line": 173
+          },
+          {
+            "file_path": "src/Libraries/Nop.Services/Common/NopHttpClient.cs",
+            "line": 206
+          },
+          {
+            "file_path": "src/Libraries/Nop.Services/Common/NopHttpClient.cs",
+            "line": 224
+          },
+          {
+            "file_path": "src/Libraries/Nop.Services/Common/NopHttpClient.cs",
+            "line": 241
+          },
+          {
+            "file_path": "src/Libraries/Nop.Services/Common/NopHttpClient.cs",
+            "line": 258
+          },
+          {
+            "file_path": "src/Libraries/Nop.Services/Common/NopHttpClient.cs",
+            "line": 284
+          },
+          {
+            "file_path": "src/Plugins/Nop.Plugin.Payments.PayPalCommerce/Services/OnboardingHttpClient.cs",
+            "line": 46
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": null,
+      "note": "",
+      "action": null
+    },
+    {
+      "id": "nopcommerce/third_party:hmrc/miss",
+      "packet": "nopcommerce",
+      "kind": "miss",
+      "vendor": "third_party:hmrc",
+      "cause": "raw_http_missed",
+      "route": "raw_http",
+      "uncertain": false,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [],
+        "imports": [],
+        "call_sites": [
+          {
+            "file_path": "src/Libraries/Nop.Services/Tax/CheckVatService.cs",
+            "line": 55
+          },
+          {
+            "file_path": "src/Libraries/Nop.Services/Tax/CheckVatService.cs",
+            "line": 102
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": null,
+      "note": "",
+      "action": null
+    },
+    {
+      "id": "nopcommerce/third_party:eu_vies/miss",
+      "packet": "nopcommerce",
+      "kind": "miss",
+      "vendor": "third_party:eu_vies",
+      "cause": "raw_http_missed",
+      "route": "raw_http",
+      "uncertain": false,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [],
+        "imports": [],
+        "call_sites": [
+          {
+            "file_path": "src/Libraries/Nop.Services/Tax/CheckVatService.cs",
+            "line": 122
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": null,
+      "note": "",
+      "action": null
+    },
+    {
+      "id": "nopcommerce/third_party:google_translate/miss",
+      "packet": "nopcommerce",
+      "kind": "miss",
+      "vendor": "third_party:google_translate",
+      "cause": "no_sdk_mapping",
+      "route": "sdk",
+      "uncertain": false,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [
+          {
+            "file_path": "src/Presentation/Nop.Web.Framework/Nop.Web.Framework.csproj",
+            "line": 18
+          }
+        ],
+        "imports": [],
+        "call_sites": [
+          {
+            "file_path": "src/Presentation/Nop.Web.Framework/Factories/TranslationModelFactory.cs",
+            "line": 196
+          },
+          {
+            "file_path": "src/Presentation/Nop.Web.Framework/Factories/TranslationModelFactory.cs",
+            "line": 231
+          },
+          {
+            "file_path": "src/Presentation/Nop.Web.Framework/Factories/TranslationModelFactory.cs",
+            "line": 232
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": null,
+      "note": "",
+      "action": null
+    },
+    {
+      "id": "nopcommerce/third_party:google_recaptcha/miss",
+      "packet": "nopcommerce",
+      "kind": "miss",
+      "vendor": "third_party:google_recaptcha",
+      "cause": "raw_http_missed",
+      "route": "raw_http",
+      "uncertain": false,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [],
+        "imports": [],
+        "call_sites": [
+          {
+            "file_path": "src/Presentation/Nop.Web.Framework/Security/Captcha/CaptchaHttpClient.cs",
+            "line": 62
+          },
+          {
+            "file_path": "src/Presentation/Nop.Web.Framework/Security/Captcha/HtmlExtensions.cs",
+            "line": 63
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": null,
+      "note": "",
+      "action": null
+    },
+    {
+      "id": "nopcommerce/third_party:gmail/miss",
+      "packet": "nopcommerce",
+      "kind": "miss",
+      "vendor": "third_party:gmail",
+      "cause": "no_sdk_mapping",
+      "route": "sdk",
+      "uncertain": false,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [
+          {
+            "file_path": "src/Libraries/Nop.Services/Nop.Services.csproj",
+            "line": 17
+          }
+        ],
+        "imports": [
+          {
+            "file_path": "src/Libraries/Nop.Services/Messages/SmtpBuilder.cs",
+            "line": 3
+          },
+          {
+            "file_path": "src/Libraries/Nop.Services/Messages/SmtpBuilder.cs",
+            "line": 4
+          },
+          {
+            "file_path": "src/Libraries/Nop.Services/Messages/SmtpBuilder.cs",
+            "line": 5
+          }
+        ],
+        "call_sites": [
+          {
+            "file_path": "src/Libraries/Nop.Services/Messages/SmtpBuilder.cs",
+            "line": 74
+          },
+          {
+            "file_path": "src/Libraries/Nop.Services/Messages/SmtpBuilder.cs",
+            "line": 80
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": null,
+      "note": "",
+      "action": null
+    },
+    {
+      "id": "nopcommerce/third_party:microsoft_365/miss",
+      "packet": "nopcommerce",
+      "kind": "miss",
+      "vendor": "third_party:microsoft_365",
+      "cause": "no_sdk_mapping",
+      "route": "sdk",
+      "uncertain": false,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [],
+        "imports": [
+          {
+            "file_path": "src/Libraries/Nop.Services/Messages/SmtpBuilder.cs",
+            "line": 9
+          }
+        ],
+        "call_sites": [
+          {
+            "file_path": "src/Libraries/Nop.Services/Messages/SmtpBuilder.cs",
+            "line": 103
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": null,
+      "note": "",
+      "action": null
+    },
+    {
+      "id": "nopcommerce/third_party:google_maps/miss",
+      "packet": "nopcommerce",
+      "kind": "miss",
+      "vendor": "third_party:google_maps",
+      "cause": "no_sdk_mapping",
+      "route": "sdk",
+      "uncertain": false,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [],
+        "imports": [],
+        "call_sites": [
+          {
+            "file_path": "src/Presentation/Nop.Web/Views/Checkout/_PickupPoints.cshtml",
+            "line": 109
+          },
+          {
+            "file_path": "src/Presentation/Nop.Web/Views/Checkout/_PickupPoints.cshtml",
+            "line": 158
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": null,
+      "note": "",
+      "action": null
+    },
+    {
+      "id": "nopcommerce/third_party:sharethis/miss",
+      "packet": "nopcommerce",
+      "kind": "miss",
+      "vendor": "third_party:sharethis",
+      "cause": "no_sdk_mapping",
+      "route": "sdk",
+      "uncertain": true,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [],
+        "imports": [],
+        "call_sites": [
+          {
+            "file_path": "src/Libraries/Nop.Services/Installation/InstallRequiredData.cs",
+            "line": 1475
+          },
+          {
+            "file_path": "src/Presentation/Nop.Web/Factories/ProductModelFactory.cs",
+            "line": 1592
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": null,
+      "note": "",
+      "action": null
+    },
+    {
+      "id": "nopcommerce/third_party:apple_pay/miss",
+      "packet": "nopcommerce",
+      "kind": "miss",
+      "vendor": "third_party:apple_pay",
+      "cause": "no_sdk_mapping",
+      "route": "sdk",
+      "uncertain": false,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [],
+        "imports": [],
+        "call_sites": [
+          {
+            "file_path": "src/Plugins/Nop.Plugin.Payments.PayPalCommerce/Views/Public/_Buttons.cshtml",
+            "line": 25
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": null,
+      "note": "",
+      "action": null
+    },
+    {
+      "id": "nopcommerce/third_party:google_pay/miss",
+      "packet": "nopcommerce",
+      "kind": "miss",
+      "vendor": "third_party:google_pay",
+      "cause": "no_sdk_mapping",
+      "route": "sdk",
+      "uncertain": false,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [],
+        "imports": [],
+        "call_sites": [
+          {
+            "file_path": "src/Plugins/Nop.Plugin.Payments.PayPalCommerce/Views/Public/_Buttons.cshtml",
+            "line": 29
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": null,
+      "note": "",
+      "action": null
+    },
+    {
+      "id": "nopcommerce/third_party:zettle/miss",
+      "packet": "nopcommerce",
+      "kind": "miss",
+      "vendor": "third_party:zettle",
+      "cause": "raw_http_missed",
+      "route": "raw_http",
+      "uncertain": false,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [],
+        "imports": [],
+        "call_sites": [
+          {
+            "file_path": "src/Plugins/Nop.Plugin.Misc.Zettle/Services/ZettleHttpClient.cs",
+            "line": 110
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": null,
+      "note": "",
+      "action": null
+    },
+    {
+      "id": "nopcommerce/third_party:cloudflare/miss",
+      "packet": "nopcommerce",
+      "kind": "miss",
+      "vendor": "third_party:cloudflare",
+      "cause": "raw_http_missed",
+      "route": "raw_http",
+      "uncertain": false,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [],
+        "imports": [],
+        "call_sites": [
+          {
+            "file_path": "src/Plugins/Nop.Plugin.Misc.CloudflareImages/Services/CloudflareImagesHttpClient.cs",
+            "line": 57
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": null,
+      "note": "",
+      "action": null
+    },
+    {
+      "id": "nopcommerce/third_party:jotform/miss",
+      "packet": "nopcommerce",
+      "kind": "miss",
+      "vendor": "third_party:jotform",
+      "cause": "no_sdk_mapping",
+      "route": "sdk",
+      "uncertain": true,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [],
+        "imports": [],
+        "call_sites": [
+          {
+            "file_path": "src/Plugins/Nop.Plugin.Widgets.Jotform/Components/WidgetJotformViewComponent.cs",
+            "line": 41
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": null,
+      "note": "",
+      "action": null
+    },
+    {
+      "id": "nopcommerce/third_party:ecb/miss",
+      "packet": "nopcommerce",
+      "kind": "miss",
+      "vendor": "third_party:ecb",
+      "cause": "raw_http_missed",
+      "route": "raw_http",
+      "uncertain": false,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [],
+        "imports": [],
+        "call_sites": [
+          {
+            "file_path": "src/Plugins/Nop.Plugin.ExchangeRate.EcbExchange/EcbExchangeRateProvider.cs",
+            "line": 70
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": null,
+      "note": "",
+      "action": null
+    },
+    {
+      "id": "spree/third_party:nominatim/miss",
+      "packet": "spree",
+      "kind": "miss",
+      "vendor": "third_party:nominatim",
+      "cause": "no_sdk_mapping",
+      "route": "sdk",
+      "uncertain": true,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [
+          {
+            "file_path": "spree/core/spree_core.gemspec",
+            "line": 43
+          }
+        ],
+        "imports": [
+          {
+            "file_path": "spree/core/lib/spree/core.rb",
+            "line": 31
+          }
+        ],
+        "call_sites": [
+          {
+            "file_path": "spree/core/app/jobs/spree/addresses/geocode_address_job.rb",
+            "line": 11
+          },
+          {
+            "file_path": "spree/core/app/models/spree/address.rb",
+            "line": 384
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": null,
+      "note": "",
+      "action": null
+    },
+    {
+      "id": "spree/third_party:google_fonts/miss",
+      "packet": "spree",
+      "kind": "miss",
+      "vendor": "third_party:google_fonts",
+      "cause": "raw_http_missed",
+      "route": "raw_http",
+      "uncertain": true,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [],
+        "imports": [],
+        "call_sites": [
+          {
+            "file_path": "spree/core/app/views/spree/shared/_base_mailer_stylesheets.html.erb",
+            "line": 9
+          },
+          {
+            "file_path": "spree/core/app/views/spree/shared/_base_mailer_stylesheets.html.erb",
+            "line": 30
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": null,
+      "note": "",
+      "action": null
+    },
+    {
+      "id": "strapi/third_party:strapi/miss",
+      "packet": "strapi",
+      "kind": "miss",
+      "vendor": "third_party:strapi",
+      "cause": "no_sdk_mapping",
+      "route": "both",
+      "uncertain": false,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [
+          {
+            "file_path": "packages/core/strapi/package.json",
+            "line": 114
+          },
+          {
+            "file_path": "packages/core/content-type-builder/package.json",
+            "line": 80
+          },
+          {
+            "file_path": "packages/core/content-type-builder/package.json",
+            "line": 69
+          }
+        ],
+        "imports": [
+          {
+            "file_path": "packages/core/strapi/src/cli/commands/index.ts",
+            "line": 1
+          },
+          {
+            "file_path": "packages/core/content-type-builder/admin/src/components/AIChat/hooks/useAIFetch.ts",
+            "line": 12
+          }
+        ],
+        "call_sites": [
+          {
+            "file_path": "packages/core/core/src/services/metrics/sender.ts",
+            "line": 109
+          },
+          {
+            "file_path": "packages/core/core/src/ee/license.ts",
+            "line": 122
+          },
+          {
+            "file_path": "packages/core/strapi/src/cli/utils/telemetry.ts",
+            "line": 6
+          },
+          {
+            "file_path": "packages/core/strapi/src/cli/commands/index.ts",
+            "line": 72
+          },
+          {
+            "file_path": "packages/core/admin/admin/src/features/Tracking.tsx",
+            "line": 56
+          },
+          {
+            "file_path": "packages/core/admin/admin/src/features/Tracking.tsx",
+            "line": 558
+          },
+          {
+            "file_path": "packages/core/admin/admin/src/components/NpsSurvey.tsx",
+            "line": 200
+          },
+          {
+            "file_path": "packages/core/admin/admin/src/pages/UseCasePage.tsx",
+            "line": 85
+          },
+          {
+            "file_path": "packages/core/admin/server/src/ai/services/ai.ts",
+            "line": 128
+          },
+          {
+            "file_path": "packages/core/admin/server/src/ai/services/ai.ts",
+            "line": 216
+          },
+          {
+            "file_path": "packages/core/upload/server/src/services/ai-metadata.ts",
+            "line": 315
+          },
+          {
+            "file_path": "packages/core/content-type-builder/admin/src/components/AIChat/lib/aiClient.ts",
+            "line": 204
+          },
+          {
+            "file_path": "packages/core/content-type-builder/admin/src/components/AIChat/hooks/useAIFetch.ts",
+            "line": 225
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": null,
+      "note": "",
+      "action": null
+    },
+    {
+      "id": "strapi/third_party:npm/miss",
+      "packet": "strapi",
+      "kind": "miss",
+      "vendor": "third_party:npm",
+      "cause": "no_sdk_mapping",
+      "route": "sdk",
+      "uncertain": false,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [
+          {
+            "file_path": "packages/core/core/package.json",
+            "line": 109
+          },
+          {
+            "file_path": "packages/core/strapi/package.json",
+            "line": 151
+          }
+        ],
+        "imports": [
+          {
+            "file_path": "packages/core/core/src/utils/update-notifier/index.ts",
+            "line": 60
+          }
+        ],
+        "call_sites": [
+          {
+            "file_path": "packages/core/core/src/utils/update-notifier/index.ts",
+            "line": 61
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": null,
+      "note": "",
+      "action": null
+    },
+    {
+      "id": "strapi/third_party:jsdelivr/miss",
+      "packet": "strapi",
+      "kind": "miss",
+      "vendor": "third_party:jsdelivr",
+      "cause": "raw_http_missed",
+      "route": "raw_http",
+      "uncertain": false,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [],
+        "imports": [],
+        "call_sites": [
+          {
+            "file_path": "packages/core/content-manager/server/src/preview/controllers/previewScript.js",
+            "line": 305
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": null,
+      "note": "",
+      "action": null
+    },
+    {
+      "id": "supabase-js/third_party:supabase/miss",
+      "packet": "supabase-js",
+      "kind": "miss",
+      "vendor": "third_party:supabase",
+      "cause": "provenance_wrong",
+      "route": "raw_http",
+      "uncertain": false,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [
+          {
+            "file_path": "package.json",
+            "line": 53
+          }
+        ],
+        "imports": [],
+        "call_sites": [
+          {
+            "file_path": "packages/core/supabase-js/src/lib/fetch.ts",
+            "line": 113
+          },
+          {
+            "file_path": "packages/core/auth-js/src/lib/fetch.ts",
+            "line": 227
+          },
+          {
+            "file_path": "packages/core/postgrest-js/src/PostgrestBuilder.ts",
+            "line": 336
+          },
+          {
+            "file_path": "packages/core/storage-js/src/lib/common/fetch.ts",
+            "line": 158
+          },
+          {
+            "file_path": "packages/core/storage-js/src/packages/StorageAnalyticsClient.ts",
+            "line": 385
+          },
+          {
+            "file_path": "packages/core/functions-js/src/FunctionsClient.ts",
+            "line": 284
+          },
+          {
+            "file_path": "packages/core/realtime-js/src/RealtimeClient.ts",
+            "line": 313
+          },
+          {
+            "file_path": "packages/core/realtime-js/src/RealtimeClient.ts",
+            "line": 485
+          },
+          {
+            "file_path": "packages/core/realtime-js/src/RealtimeChannel.ts",
+            "line": 1175
+          }
+        ]
+      },
+      "scanner_evidence": [
+        {
+          "file_path": "packages/core/auth-js/example/react/package.json",
+          "line": 15
+        },
+        {
+          "file_path": "packages/core/realtime-js/example/package.json",
+          "line": 16
+        },
+        {
+          "file_path": "packages/core/realtime-js/package.json",
+          "line": 45
+        },
+        {
+          "file_path": "packages/core/realtime-js/src/phoenix/channelAdapter.ts",
+          "line": 1
+        },
+        {
+          "file_path": "packages/core/realtime-js/src/phoenix/presenceAdapter.ts",
+          "line": 1
+        },
+        {
+          "file_path": "packages/core/realtime-js/src/phoenix/socketAdapter.ts",
+          "line": 1
+        },
+        {
+          "file_path": "packages/core/supabase-js/package.json",
+          "line": 112
+        },
+        {
+          "file_path": "packages/core/supabase-js/package.json",
+          "line": 113
+        },
+        {
+          "file_path": "packages/core/supabase-js/package.json",
+          "line": 114
+        },
+        {
+          "file_path": "packages/core/supabase-js/package.json",
+          "line": 115
+        },
+        {
+          "file_path": "packages/core/supabase-js/package.json",
+          "line": 116
+        }
+      ],
+      "root_cause": null,
+      "note": "",
+      "action": null
+    },
+    {
+      "id": "vgs-django/third_party:checkr/miss",
+      "packet": "vgs-django",
+      "kind": "miss",
+      "vendor": "third_party:checkr",
+      "cause": "raw_http_missed",
+      "route": "raw_http",
+      "uncertain": false,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [],
+        "imports": [],
+        "call_sites": [
+          {
+            "file_path": "app/checker_client.py",
+            "line": 44
+          },
+          {
+            "file_path": "app/checker_client.py",
+            "line": 61
+          },
+          {
+            "file_path": "app/checker_client.py",
+            "line": 73
+          },
+          {
+            "file_path": "app/checker_client.py",
+            "line": 90
+          },
+          {
+            "file_path": "app/checker_client.py",
+            "line": 109
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": null,
+      "note": "",
+      "action": null
+    },
+    {
+      "id": "vgs-django/third_party:vgs/miss",
+      "packet": "vgs-django",
+      "kind": "miss",
+      "vendor": "third_party:vgs",
+      "cause": "raw_http_missed",
+      "route": "raw_http",
+      "uncertain": false,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [],
+        "imports": [],
+        "call_sites": [
+          {
+            "file_path": "app/views.py",
+            "line": 17
+          },
+          {
+            "file_path": "app/checker_client.py",
+            "line": 44
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": null,
+      "note": "",
+      "action": null
+    },
+    {
+      "id": "wordpress/third_party:wordpress_org/miss",
+      "packet": "wordpress",
+      "kind": "miss",
+      "vendor": "third_party:wordpress_org",
+      "cause": "raw_http_missed",
+      "route": "raw_http",
+      "uncertain": false,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [],
+        "imports": [],
+        "call_sites": [
+          {
+            "file_path": "src/wp-includes/update.php",
+            "line": 246
+          },
+          {
+            "file_path": "src/wp-includes/update.php",
+            "line": 258
+          },
+          {
+            "file_path": "src/wp-includes/update.php",
+            "line": 472
+          },
+          {
+            "file_path": "src/wp-includes/update.php",
+            "line": 484
+          },
+          {
+            "file_path": "src/wp-includes/update.php",
+            "line": 758
+          },
+          {
+            "file_path": "src/wp-includes/update.php",
+            "line": 770
+          },
+          {
+            "file_path": "src/wp-includes/rest-api/endpoints/class-wp-rest-pattern-directory-controller.php",
+            "line": 130
+          },
+          {
+            "file_path": "src/wp-includes/fonts.php",
+            "line": 269
+          },
+          {
+            "file_path": "src/wp-includes/fonts/class-wp-font-collection.php",
+            "line": 182
+          },
+          {
+            "file_path": "src/wp-includes/formatting.php",
+            "line": 6042
+          },
+          {
+            "file_path": "src/wp-includes/formatting.php",
+            "line": 6060
+          },
+          {
+            "file_path": "src/wp-includes/formatting.php",
+            "line": 6167
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": null,
+      "note": "",
+      "action": null
+    },
+    {
+      "id": "wordpress/third_party:gravatar/miss",
+      "packet": "wordpress",
+      "kind": "miss",
+      "vendor": "third_party:gravatar",
+      "cause": "raw_http_missed",
+      "route": "raw_http",
+      "uncertain": false,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [],
+        "imports": [],
+        "call_sites": [
+          {
+            "file_path": "src/wp-includes/link-template.php",
+            "line": 4619
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": null,
+      "note": "",
+      "action": null
+    },
+    {
+      "id": "wordpress/third_party:google_hosted_libraries/miss",
+      "packet": "wordpress",
+      "kind": "miss",
+      "vendor": "third_party:google_hosted_libraries",
+      "cause": "raw_http_missed",
+      "route": "raw_http",
+      "uncertain": true,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [],
+        "imports": [],
+        "call_sites": [
+          {
+            "file_path": "src/wp-includes/script-loader.php",
+            "line": 890
+          },
+          {
+            "file_path": "src/wp-includes/script-loader.php",
+            "line": 891
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": null,
+      "note": "",
+      "action": null
+    },
+    {
+      "id": "wordpress/third_party:wordpress_tv/miss",
+      "packet": "wordpress",
+      "kind": "miss",
+      "vendor": "third_party:wordpress_tv",
+      "cause": "raw_http_missed",
+      "route": "raw_http",
+      "uncertain": false,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [],
+        "imports": [],
+        "call_sites": [
+          {
+            "file_path": "src/wp-includes/class-wp-oembed.php",
+            "line": 69
+          },
+          {
+            "file_path": "src/wp-includes/class-wp-oembed.php",
+            "line": 634
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": null,
+      "note": "",
+      "action": null
+    },
+    {
+      "id": "wordpress/third_party:videopress/miss",
+      "packet": "wordpress",
+      "kind": "miss",
+      "vendor": "third_party:videopress",
+      "cause": "raw_http_missed",
+      "route": "raw_http",
+      "uncertain": false,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [],
+        "imports": [],
+        "call_sites": [
+          {
+            "file_path": "src/wp-includes/class-wp-oembed.php",
+            "line": 92
+          },
+          {
+            "file_path": "src/wp-includes/class-wp-oembed.php",
+            "line": 634
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": null,
+      "note": "",
+      "action": null
+    }
+  ]
+}
