@@ -1,5 +1,6 @@
 import type { DetectedComponent } from "../core/types/component";
 import { ruleIdField } from "../rules/provenance";
+import { mergedDeclaredOnly, withoutDeclaredOnly } from "./declared-only";
 import type { DetectedDataFlow } from "../core/types/data-flow";
 import { getSectionIdFromProperties } from "./sectioning";
 
@@ -98,7 +99,7 @@ function mergeVendorProperties(copiesInSurvivorFirstOrder: DetectedComponent[], 
 }
 
 function mergeCopiesIntoOneVendor(copiesInSurvivorFirstOrder: DetectedComponent[], sectionIds: string[]): DetectedComponent {
-  const survivor = copiesInSurvivorFirstOrder[0];
+  const survivor = withoutDeclaredOnly(copiesInSurvivorFirstOrder[0]);
   return {
     ...survivor,
     confidence: Math.max(...copiesInSurvivorFirstOrder.map((copy) => copy.confidence)),
@@ -106,6 +107,8 @@ function mergeCopiesIntoOneVendor(copiesInSurvivorFirstOrder: DetectedComponent[
     sourceLocations: unionByJson(copiesInSurvivorFirstOrder.flatMap((copy) => copy.sourceLocations ?? [])),
     properties: mergeVendorProperties(copiesInSurvivorFirstOrder, sectionIds),
     ...ruleIdField(...copiesInSurvivorFirstOrder),
+    // Declared only stays true only while every copy is declared only: one called copy makes the vendor called.
+    ...mergedDeclaredOnly(copiesInSurvivorFirstOrder),
     ...(copiesInSurvivorFirstOrder.some((copy) => copy.dataFlowIds !== undefined)
       ? { dataFlowIds: [...new Set(copiesInSurvivorFirstOrder.flatMap((copy) => copy.dataFlowIds ?? []))] }
       : {}),

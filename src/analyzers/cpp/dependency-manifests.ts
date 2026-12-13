@@ -15,6 +15,7 @@ import {
   extractPackagesFromConanfile,
   extractPackagesFromVcpkgJson,
 } from "./manifest-parsers";
+import { markDeclaredDependencies } from "../shared/declared-dependency";
 
 function toPosixPath(p: string): string {
   return p.split(path.sep).join("/");
@@ -131,5 +132,5 @@ export async function detectCppPatternsFromDependencyManifests(
     );
   }
 
-  return findings;
+  return markDeclaredDependencies(findings);
 }

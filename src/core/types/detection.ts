@@ -40,5 +40,11 @@ export interface RawFinding extends RuleProvenance {
   confidence: number;
   location: SourceLocation;
   properties: Record<string, unknown>;
+  /**
+   * True when the finding comes from a dependency manifest (package.json, requirements.txt, go.mod,
+   * a Gemfile ...): the project declares the package, nothing here calls it. A third party whose
+   * findings all have this flag is reported as declared only.
+   */
+  declaredDependency?: boolean;
 }
 

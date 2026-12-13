@@ -3,42 +3,15 @@ import type { DetectedDataFlow } from "../core/types/data-flow";
 import { isConcreteServiceSectionId } from "../core/sectioning/section-runtime";
 import { findApplicationHubForFlows } from "./application-hub";
 
-const MANIFEST_FILE_NAMES = new Set([
-  "package.json",
-  "pyproject.toml",
-  "pipfile",
-  "requirements.txt",
-  "gemfile",
-  "gemfile.lock",
-]);
-
-function isManifestMetadataPath(filePath: string | undefined): boolean {
-  if (!filePath?.trim()) return false;
-  const base = filePath.replace(/\\/g, "/").split("/").pop()?.toLowerCase() ?? "";
-  return MANIFEST_FILE_NAMES.has(base);
-}
-
 /**
- * Third parties inferred only from dependency manifests (e.g. `package.json`
- * imports), not from runtime call sites.
+ * Third parties that only a dependency manifest names (`package.json`, `requirements.txt`, a
+ * Gemfile ...): the project declares the package and nothing calls it. The classifier sets
+ * `declaredOnly` on such a component. It gets no data flow, because no data is known to move.
  */
 export function isManifestOnlyThirdPartyComponent(
   component: DetectedComponent,
 ): boolean {
-  if (component.type !== "third_party") return false;
-
-  if (component.properties?.sourceContext === "dependency_manifest") {
-    return true;
-  }
-
-  const refs = component.detectedFrom ?? [];
-  if (refs.length === 0) return false;
-
-  return refs.every((ref) => {
-    if (ref.pattern !== "external_api_call") return false;
-    const fp = ref.sourceLocation?.filePath;
-    return isManifestMetadataPath(fp);
-  });
+  return component.type === "third_party" && component.declaredOnly === true;
 }
 
 function nextFlowId(flows: DetectedDataFlow[], offset: number): string {
@@ -93,27 +66,6 @@ function appendHubToThirdPartyFlows(
 }
 
 /**
- * Connects each workspace package hub to third parties declared in its manifest.
- * Runtime call sites still produce their own flows; this only fills gaps for
- * manifest-only vendors (e.g. Anthropic listed in `package.json` but called via
- * OpenRouter at runtime).
- */
-export function ensureManifestDeclaredThirdPartyFlows(
-  components: DetectedComponent[],
-  flows: DetectedDataFlow[],
-): DetectedDataFlow[] {
-  const manifestThirdParties = components.filter(isManifestOnlyThirdPartyComponent);
-  return appendHubToThirdPartyFlows(
-    components,
-    flows,
-    manifestThirdParties,
-    "declared_dependency",
-    "Declared dependency (manifest)",
-    0.65,
-  );
-}
-
-/**
  * Connects section hubs to third parties that have no in-section inbound edge.
  * Covers AI-enriched / non-manifest vendors so occupied sections are never
  * left with floating third parties.
@@ -137,6 +89,8 @@ export function ensureHubToOrphanThirdPartyFlows(
 
   const orphans = components.filter((c) => {
     if (c.type !== "third_party") return false;
+    // A declared dependency is drawn unconnected: no call was found, so no flow is made.
+    if (c.declaredOnly === true) return false;
     if (hasInSectionInbound.has(c.id)) return false;
     const sid = String(c.properties?.section_id ?? "").trim();
     return isConcreteServiceSectionId(sid);

@@ -8,7 +8,6 @@ import {
   ensureInjectedProjectMainToTerraformProviderHub,
 } from "./ensure-actor-flow";
 import {
-  ensureManifestDeclaredThirdPartyFlows,
   ensureHubToOrphanThirdPartyFlows,
 } from "./ensure-manifest-declared-flows";
 import { ensureHubToUnlinkedAssets } from "./ensure-hub-linked-assets";
@@ -82,13 +81,9 @@ export function postprocessDataFlows(
     components,
     withActor,
   );
-  const withManifest = ensureManifestDeclaredThirdPartyFlows(
-    components,
-    withTerraform,
-  );
   const withOrphanThirdParties = ensureHubToOrphanThirdPartyFlows(
     components,
-    withManifest,
+    withTerraform,
   );
   const withHubLinkedAssets = ensureHubToUnlinkedAssets(
     components,

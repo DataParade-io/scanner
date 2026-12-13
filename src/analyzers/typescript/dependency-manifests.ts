@@ -11,6 +11,7 @@ import {
 import { walkForManifests } from "../shared/manifest-fs";
 import type { ManifestPackageSpan } from "../shared/manifest-span";
 import { extractPackageSpansFromPackageJson } from "./manifest-parsers";
+import { markDeclaredDependencies } from "../shared/declared-dependency";
 
 function normalizePosix(p: string): string {
   return p.split(path.sep).join("/");
@@ -182,6 +183,6 @@ export async function detectTypeScriptPatternsFromDependencyManifests(
     }
   }
 
-  return findings;
+  return markDeclaredDependencies(findings);
 }
 

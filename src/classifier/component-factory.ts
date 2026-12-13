@@ -746,6 +746,15 @@ export function classifyRawFindings(
       ...ruleIdField(...group.findings),
     };
 
+    // A vendor that only a dependency manifest names is declared, not called (no data flows).
+    if (
+      component.type === "third_party" &&
+      group.findings.length > 0 &&
+      group.findings.every((f) => f.declaredDependency === true)
+    ) {
+      component.declaredOnly = true;
+    }
+
     if (component.type === "third_party") {
       const svc = mergedProperties.serviceName;
       if (typeof svc === "string" && svc.trim()) {

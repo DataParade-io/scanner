@@ -1,8 +1,7 @@
 import type { DetectedComponent } from "../../../src/core/types/component";
-import type { DetectedDataFlow } from "../../../src/core/types/data-flow";
 import { INJECTED_PROJECT_PLACEHOLDER_SOURCE_CONTEXT } from "../../../src/classifier/application-injection";
 import {
-  ensureManifestDeclaredThirdPartyFlows,
+  ensureHubToOrphanThirdPartyFlows,
   isManifestOnlyThirdPartyComponent,
 } from "../../../src/data-flow/ensure-manifest-declared-flows";
 
@@ -20,139 +19,70 @@ function makeComponent(
   };
 }
 
-describe("ensure-manifest-declared-flows", () => {
-  it("isManifestOnlyThirdPartyComponent matches dependency_manifest third parties", () => {
-    const tp = makeComponent({
+const hub = makeComponent({
+  id: "hub_1",
+  name: "twenty-companion",
+  type: "asset",
+  subType: "service",
+  properties: {
+    isMainApplication: true,
+    section_id: "packages/twenty-companion",
+    sourceContext: INJECTED_PROJECT_PLACEHOLDER_SOURCE_CONTEXT,
+  },
+});
+
+const manifestLocation = {
+  pattern: "external_api_call",
+  sourceLocation: { filePath: "packages/twenty-companion/package.json", startLine: 1, endLine: 1 },
+} as const;
+
+describe("declared-only third parties", () => {
+  it("are the third parties the classifier marked declaredOnly", () => {
+    const declared = makeComponent({
       id: "tp_1",
       name: "Anthropic",
       type: "third_party",
-      subType: "ai_provider",
-      properties: {
-        sourceContext: "dependency_manifest",
-        section_id: "packages/twenty-companion",
-      },
-      detectedFrom: [
-        {
-          pattern: "external_api_call",
-          sourceLocation: {
-            filePath: "packages/twenty-companion/package.json",
-            startLine: 1,
-            endLine: 1,
-          },
-        },
-      ],
+      declaredOnly: true,
+      properties: { section_id: "packages/twenty-companion" },
+      detectedFrom: [manifestLocation],
     });
-    expect(isManifestOnlyThirdPartyComponent(tp)).toBe(true);
+    expect(isManifestOnlyThirdPartyComponent(declared)).toBe(true);
   });
 
-  it("recognizes Gemfile evidence as manifest metadata", () => {
-    const tp = makeComponent({
-      id: "tp_ruby",
+  it("are not guessed from the evidence path or the source context", () => {
+    // A component with call evidence keeps sourceContext of its manifest finding; it is called, not declared only.
+    const called = makeComponent({
+      id: "tp_2",
+      name: "Openai",
+      type: "third_party",
+      properties: { sourceContext: "dependency_manifest" },
+      detectedFrom: [manifestLocation],
+    });
+    expect(isManifestOnlyThirdPartyComponent(called)).toBe(false);
+    expect(isManifestOnlyThirdPartyComponent(makeComponent({ id: "a_1", name: "Api", type: "asset", declaredOnly: true }))).toBe(false);
+  });
+
+  it("get no hub flow: a declared dependency is drawn unconnected", () => {
+    const declared = makeComponent({
+      id: "tp_1",
+      name: "Anthropic",
+      type: "third_party",
+      declaredOnly: true,
+      properties: { section_id: "packages/twenty-companion" },
+      detectedFrom: [manifestLocation],
+    });
+    expect(ensureHubToOrphanThirdPartyFlows([hub, declared], [])).toEqual([]);
+  });
+
+  it("do not stop a called vendor in the same section from getting its orphan flow", () => {
+    const called = makeComponent({
+      id: "tp_3",
       name: "Stripe",
       type: "third_party",
-      detectedFrom: [
-        {
-          pattern: "external_api_call",
-          sourceLocation: {
-            filePath: "services/billing/Gemfile",
-            startLine: 1,
-            endLine: 1,
-          },
-        },
-      ],
+      properties: { section_id: "packages/twenty-companion" },
     });
-
-    expect(isManifestOnlyThirdPartyComponent(tp)).toBe(true);
-  });
-
-  it("adds hub → manifest third_party when package section has a main app", () => {
-    const components: DetectedComponent[] = [
-      makeComponent({
-        id: "hub_1",
-        name: "twenty-companion",
-        type: "asset",
-        subType: "service",
-        properties: {
-          isMainApplication: true,
-          section_id: "packages/twenty-companion",
-          sourceContext: INJECTED_PROJECT_PLACEHOLDER_SOURCE_CONTEXT,
-        },
-      }),
-      makeComponent({
-        id: "tp_1",
-        name: "Anthropic",
-        type: "third_party",
-        subType: "ai_provider",
-        properties: {
-          sourceContext: "dependency_manifest",
-          section_id: "packages/twenty-companion",
-          serviceName: "anthropic",
-        },
-        detectedFrom: [
-          {
-            pattern: "external_api_call",
-            sourceLocation: {
-              filePath: "packages/twenty-companion/package.json",
-              startLine: 1,
-              endLine: 1,
-            },
-          },
-        ],
-      }),
-    ];
-
-    const result = ensureManifestDeclaredThirdPartyFlows(components, []);
-
-    expect(result).toHaveLength(1);
-    expect(result[0].sourceComponentId).toBe("hub_1");
-    expect(result[0].targetComponentId).toBe("tp_1");
-    expect(result[0].type).toBe("api_call");
-    expect(result[0].enrichmentNotes).toBe("declared_dependency");
-  });
-
-  it("does not duplicate an existing hub → third_party flow", () => {
-    const components: DetectedComponent[] = [
-      makeComponent({
-        id: "hub_1",
-        name: "twenty-companion",
-        type: "asset",
-        subType: "service",
-        properties: {
-          isMainApplication: true,
-          section_id: "packages/twenty-companion",
-        },
-      }),
-      makeComponent({
-        id: "tp_1",
-        name: "Anthropic",
-        type: "third_party",
-        properties: {
-          sourceContext: "dependency_manifest",
-          section_id: "packages/twenty-companion",
-        },
-        detectedFrom: [
-          {
-            pattern: "external_api_call",
-            sourceLocation: {
-              filePath: "packages/twenty-companion/package.json",
-              startLine: 1,
-              endLine: 1,
-            },
-          },
-        ],
-      }),
-    ];
-    const flows: DetectedDataFlow[] = [
-      {
-        id: "flow_1",
-        sourceComponentId: "hub_1",
-        targetComponentId: "tp_1",
-        type: "api_call",
-        confidence: 0.9,
-      },
-    ];
-
-    const result = ensureManifestDeclaredThirdPartyFlows(components, flows);
-    expect(result).toHaveLength(1);
+    const flows = ensureHubToOrphanThirdPartyFlows([hub, called], []);
+    expect(flows).toHaveLength(1);
+    expect(flows[0].targetComponentId).toBe("tp_3");
   });
 });

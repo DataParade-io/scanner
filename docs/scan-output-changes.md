@@ -4,6 +4,27 @@ This page lists changes to the scan result that consumers can see. The newest ch
 first. Read it before you upgrade the scanner in a tool that stores or compares scan
 results.
 
+## Declared-only third parties: `declaredOnly`
+
+Additive; nothing is removed or renamed. One behaviour changes: a manifest-only dependency no longer gets a flow.
+
+- `declaredOnly?: true` is a new optional field on components. It is set on a `third_party` component whose
+  only evidence is a dependency manifest (`package.json`, `requirements.txt`, `go.mod`, a Gemfile, a Maven or
+  Gradle build file, a `.csproj`, ...): the project declares the package, and the scan found no code that calls
+  it. The field is absent, never `false`, on every other component, so a consumer that does not know it sees
+  no change. The manifest file and line are in `sourceLocations` and `detectedFrom` as before.
+- A declared-only component has no data flow. Before, a flow `hub -> vendor` with `enrichmentNotes:
+  "declared_dependency"` and confidence 0.65 joined the application to every such vendor, as if data moved.
+  That flow is gone (the `declared_dependency` note no longer occurs), and the orphan-vendor hub flow skips these
+  components too. In the diagram graph (`buildDiagramGraphFromScanResult`) the node of such a component has
+  `data.declaredOnly: true` and the description "Declared, not called" (unless the component has a
+  description), and no edge: the diagram shows an unconnected component.
+- A vendor with both a manifest entry and a call site is a normal component without the field: the manifest
+  evidence stays in `sourceLocations`, and its flows are unchanged. When copies of one vendor from several
+  workspace sections merge, the merged node is declared only only if every copy was.
+- The third-party evaluation scores these findings apart from "sends data": see
+  `tests/benchmark/README.md`, "Third-party vendor labels".
+
 ## Rule provenance: `producedByRules` and `rules`
 
 DATAP-1009. Additive; nothing is removed or renamed. A fact that a rule of `patterns/*.rules.yaml`

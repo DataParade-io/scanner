@@ -3,6 +3,7 @@ import type {
   DetectedFromRef,
 } from "../core/types/component";
 import { ruleIdField } from "../rules/provenance";
+import { mergedDeclaredOnly, withoutDeclaredOnly } from "./declared-only";
 import type { SourceLocation } from "../core/types/file";
 import {
   isConcreteServiceSectionId,
@@ -277,13 +278,14 @@ export function dedupeComponents(
     }
 
     deduped.push({
-      ...base,
+      ...withoutDeclaredOnly(base),
       subType,
       confidence,
       detectedFrom,
       sourceLocations,
       properties: mergedProperties,
       ...ruleIdField(...groupSorted),
+      ...mergedDeclaredOnly(groupSorted),
     });
   }
 
@@ -420,13 +422,14 @@ export function mergeGlobalIdentityProviderThirdParties(
     mergedProperties.section_role = base.properties.section_role;
 
     const merged: DetectedComponent = {
-      ...base,
+      ...withoutDeclaredOnly(base),
       subType,
       confidence,
       detectedFrom,
       sourceLocations,
       properties: mergedProperties,
       ...ruleIdField(...groupSorted),
+      ...mergedDeclaredOnly(groupSorted),
     };
 
     mergedByCanonicalId.set(base.id, merged);
@@ -590,7 +593,7 @@ export function mergeDatabaseAssetsByType(
         : base.name;
 
     merged.push({
-      ...base,
+      ...withoutDeclaredOnly(base),
       name,
       subType,
       confidence,
@@ -598,6 +601,7 @@ export function mergeDatabaseAssetsByType(
       sourceLocations,
       properties: mergedProperties,
       ...ruleIdField(...groupSorted),
+      ...mergedDeclaredOnly(groupSorted),
     });
   }
 

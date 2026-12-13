@@ -53,17 +53,43 @@ export interface ThirdPartyPacketRow {
   repoKey: string;
   commit: string;
   score: ThirdPartyScore;
+  /**
+   * The same scan scored with the definition from before declared-only findings: every finding
+   * counts as a call. For the before and after comparison only; the report's headline is `score`.
+   */
+  scoreAsCalled?: ThirdPartyScore;
   /** Where the labels and the scanner point for each mismatch. Used by the mismatch file; left out of the report. */
   mismatchEvidence?: MismatchEvidence;
   /** Set by buildThirdPartyReport, so the counts survive when the vendor lists are left out. */
   counts?: { falsePositives: number; declaredOnly: number; declaredOnlyReported: number };
 }
 
-export type ThirdPartyTotals = Omit<ThirdPartyScore, "misses" | "falsePositives" | "declaredOnly"> & {
+export interface DeclaredOnlyMetric {
+  /** Labels of vendors that are declared only (`sends_data: false`). */
+  gold: number;
+  /** Of those, the vendors the scanner reports as declared only. */
+  matched: number;
+  /** Declared-only findings of vendors that have no label. */
+  notInGold: number;
+  /** Declared-only findings of vendors whose label says they send data: a miss of the sends-data recall, listed apart. */
+  sendsDataGold: number;
+  /** matched / gold. */
+  recall: number | null;
+  /** matched / (matched + notInGold). */
+  precision: number | null;
+  recallInterval: Interval | null;
+  precisionInterval: Interval | null;
+}
+
+export type ThirdPartyTotals = Omit<ThirdPartyScore, "misses" | "falsePositives" | "declaredOnly" | "declaredOnlyFindings"> & {
   declaredOnly: number;
   declaredOnlyReported: number;
   /** Predicted vendors that are gold, the numerator of precision. */
   truePositives: number;
+  /** Declared-only metric: labels of vendors that are declared only, and the scanner's declared-only findings. */
+  declaredOnlyMetric: DeclaredOnlyMetric;
+  /** The headline rates under the old definition (declared-only findings counted as calls). Null when the rows carry no such score. */
+  asCalled: { hits: number; recall: number | null; predictedVendors: number; truePositives: number; precision: number | null; precisionInterval: Interval | null; recallInterval: Interval | null } | null;
   /** Wilson 95% intervals of the pooled rates. */
   recallInterval: Interval | null;
   certainRecallInterval: Interval | null;
@@ -96,6 +122,7 @@ export function predictedVendorsFromComponents(components: DetectedComponent[]):
         file_path: normalizeEvalPath(location.filePath),
         line: location.startLine ?? 1,
       })),
+      ...(component.declaredOnly === true ? { declaredOnly: true } : {}),
     }));
 }
 
@@ -180,7 +207,11 @@ export async function runThirdPartyPacket(
   const score = scoreThirdPartyVendors(labels, predictions, manifest, {
     reviewStates: options.reviewStates,
   });
-  return { repoKey, commit: manifest.commit, score, mismatchEvidence: collectMismatchEvidence(labels, predictions, manifest, score) };
+  const scoreAsCalled = scoreThirdPartyVendors(labels, predictions, manifest, {
+    reviewStates: options.reviewStates,
+    declaredOnlyAsCalled: true,
+  });
+  return { repoKey, commit: manifest.commit, score, scoreAsCalled, mismatchEvidence: collectMismatchEvidence(labels, predictions, manifest, score) };
 }
 
 function rate(numerator: number, denominator: number): number | null {
@@ -201,6 +232,35 @@ function buildTotals(rows: ThirdPartyPacketRow[]): ThirdPartyTotals {
     causes.map((cause) => [cause, sum((s) => s.missesByCause[cause])]),
   ) as Record<VendorMissCause, number>;
   const macroRows = rows.filter((row) => row.score.goldVendors > 0);
+  const declaredGold = sum((s) => s.declaredOnly.length);
+  const declaredMatched = sum((s) => s.declaredOnlyFindings.matched.length);
+  const declaredNotInGold = sum((s) => s.declaredOnlyFindings.notInGold.length);
+  const declaredOnlyMetric: DeclaredOnlyMetric = {
+    gold: declaredGold,
+    matched: declaredMatched,
+    notInGold: declaredNotInGold,
+    sendsDataGold: sum((s) => s.declaredOnlyFindings.sendsDataGold.length),
+    recall: rate(declaredMatched, declaredGold),
+    precision: rate(declaredMatched, declaredMatched + declaredNotInGold),
+    recallInterval: wilsonInterval(declaredMatched, declaredGold),
+    precisionInterval: wilsonInterval(declaredMatched, declaredMatched + declaredNotInGold),
+  };
+  let asCalled: ThirdPartyTotals["asCalled"] = null;
+  if (rows.length > 0 && rows.every((row) => row.scoreAsCalled)) {
+    const sumOld = (pick: (score: ThirdPartyScore) => number) => rows.reduce((total, row) => total + pick(row.scoreAsCalled!), 0);
+    const oldHits = sumOld((s) => s.hits);
+    const oldPredicted = sumOld((s) => s.predictedVendors);
+    const oldTruePositives = sumOld((s) => s.predictedVendors - s.falsePositives.length);
+    asCalled = {
+      hits: oldHits,
+      recall: rate(oldHits, goldVendors),
+      recallInterval: wilsonInterval(oldHits, goldVendors),
+      predictedVendors: oldPredicted,
+      truePositives: oldTruePositives,
+      precision: rate(oldTruePositives, oldPredicted),
+      precisionInterval: wilsonInterval(oldTruePositives, oldPredicted),
+    };
+  }
   return {
     goldVendors,
     predictedVendors,
@@ -216,6 +276,8 @@ function buildTotals(rows: ThirdPartyPacketRow[]): ThirdPartyTotals {
     declaredOnly: sum((s) => s.declaredOnly.length),
     declaredOnlyReported: sum((s) => s.declaredOnly.filter((d) => d.reported).length),
     truePositives,
+    declaredOnlyMetric,
+    asCalled,
     recallInterval: wilsonInterval(hits, goldVendors),
     certainRecallInterval: wilsonInterval(certainHits, certainGoldVendors),
     precisionInterval: wilsonInterval(truePositives, predictedVendors),
@@ -232,14 +294,24 @@ export function buildThirdPartyReport(
 ): ThirdPartyReport {
   const totals = buildTotals(rows.filter((row) => !isFixturePacket(row.repoKey)));
   const totalsInclFixtures = buildTotals(rows);
-  const packets = rows.map(({ mismatchEvidence: _evidence, ...row }) => {
+  const packets = rows.map(({ mismatchEvidence: _evidence, scoreAsCalled: _asCalled, ...row }) => {
     const counts = {
       falsePositives: row.score.falsePositives.length,
       declaredOnly: row.score.declaredOnly.length,
       declaredOnlyReported: row.score.declaredOnly.filter((d) => d.reported).length,
     };
     if (!options.omitVendorLists) return { ...row, counts };
-    return { ...row, counts, score: { ...row.score, misses: [], falsePositives: [], declaredOnly: [] } };
+    return {
+      ...row,
+      counts,
+      score: {
+        ...row.score,
+        misses: [],
+        falsePositives: [],
+        declaredOnly: [],
+        declaredOnlyFindings: { matched: [], notInGold: [], sendsDataGold: [] },
+      },
+    };
   });
   return {
     version: THIRD_PARTY_REPORT_VERSION,
@@ -292,6 +364,23 @@ function totalsRow(label: string, t: ThirdPartyTotals): string {
   );
 }
 
+function declaredOnlyLines(t: ThirdPartyTotals): string[] {
+  const d = t.declaredOnlyMetric;
+  const lines = [
+    `Declared-only metric: ${d.gold} labels say a vendor is declared only; the scanner reports ${rateCell(d.recall, d.matched, d.gold, d.recallInterval)} of them as declared only. ` +
+      `${d.notInGold} declared-only findings have no label (precision ${rateCell(d.precision, d.matched, d.matched + d.notInGold, d.precisionInterval)}). ` +
+      `${d.sendsDataGold} declared-only findings are vendors whose label says they send data: they stay misses above, and are not predictions.`,
+  ];
+  if (t.asCalled) {
+    lines.push(
+      `Old definition (declared-only findings counted as calls): recall ${rateCell(t.asCalled.recall, t.asCalled.hits, t.goldVendors, t.asCalled.recallInterval)}, ` +
+        `precision ${rateCell(t.asCalled.precision, t.asCalled.truePositives, t.asCalled.predictedVendors, t.asCalled.precisionInterval)}.`,
+    );
+  }
+  lines.push("");
+  return lines;
+}
+
 export function renderThirdPartyReportMarkdown(report: ThirdPartyReport): string {
   const out: string[] = [];
   const real = report.packets.filter((row) => !isFixturePacket(row.repoKey));
@@ -302,7 +391,7 @@ export function renderThirdPartyReportMarkdown(report: ThirdPartyReport): string
     `Version \`${report.version}\`. Review states counted: ${report.reviewStates.join(", ")}. ` +
       "Recall counts a vendor only when the scanner reports it at a labelled manifest entry, import or call site; " +
       "vendor recall counts it wherever it is reported; certain recall leaves out labels marked uncertain. Precision is vendor level, over in-scope predictions. " +
-      "Declared dependencies that send no data are listed apart and not scored. " +
+      "Declared-only findings (a manifest names the vendor, no call was found) are not predictions: they are left out of precision and scored apart, in the declared-only metric below the table. A declared-only finding of a vendor whose label says it sends data stays a miss. " +
       "Rates show their counts. On the All rows, recall, certain recall and precision also show the Wilson 95% interval in square brackets, in percent. " +
       `The All row counts real repositories only; packets whose key starts with \`${FIXTURE_PACKET_PREFIX}\` are scanner fixtures and are listed apart.`,
   );
@@ -312,6 +401,7 @@ export function renderThirdPartyReportMarkdown(report: ThirdPartyReport): string
   out.push(totalsRow("All", report.totals));
   out.push("");
   const t = report.totals;
+  out.push(...declaredOnlyLines(t));
   out.push(
     `Macro recall (mean of the per-repo recalls, ${t.macroPackets} repos with gold vendors, each counted once): ${pct(t.macroRecall)}. ` +
       `Pooled recall over the same repos: ${pct(t.recall)}.`,
@@ -324,6 +414,7 @@ export function renderThirdPartyReportMarkdown(report: ThirdPartyReport): string
     for (const row of fixtures) out.push(packetRow(row));
     out.push(totalsRow("All incl. fixtures", report.totalsInclFixtures));
     out.push("");
+    out.push(...declaredOnlyLines(report.totalsInclFixtures));
     out.push(`Macro recall including fixtures (${report.totalsInclFixtures.macroPackets} packets): ${pct(report.totalsInclFixtures.macroRecall)}.`);
     out.push("");
   }

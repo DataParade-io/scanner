@@ -18,6 +18,7 @@ import {
   extractDatasourceRefsFromProperties,
   extractDatasourceRefsFromYaml,
 } from "./manifest-parsers";
+import { markDeclaredDependencies } from "../shared/declared-dependency";
 
 function toPosixPath(p: string): string {
   return p.split(path.sep).join("/");
@@ -163,7 +164,7 @@ export async function detectJvmPatternsFromDependencyManifests(
 
   findings.push(...(await detectSpringDatasourceConfig(rootPath, opts)));
 
-  return findings;
+  return markDeclaredDependencies(findings);
 }
 
 async function detectSpringDatasourceConfig(
