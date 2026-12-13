@@ -145,9 +145,10 @@ const platformHost = {
 /**
  * What makes a host literal an outbound call to a vendor (patterns/external-hosts.rules.yaml).
  * - `request_call`: a line where a request call takes a literal URL. `url` holds the scheme and host, `path`
- *   the static start of the path (up to a placeholder).
+ *   the static start of the path (up to a placeholder). An `endpoint_binding` also gives the `name` it binds.
  * - `endpoint_binding`: a line that binds a literal URL to a name that says it is an endpoint (`BASE_URL`,
  *   `base_uri`, `apiUrl`). It counts only in a file that also has a `request_shape` line.
+ * - `client_config_name`: a binding name (text) that configures the base address of a client library (`base_uri`).
  * - `mail_host`: a literal mail server host (`smtp.resend.com`). `host` holds it.
  * - `request_shape`: a line that makes a request. It says the file calls out; it names no host.
  * - `comment_line`, `non_call_line`: lines whose URLs are comments, documentation, licences or namespaces.
@@ -161,7 +162,8 @@ const externalHost = {
   }),
   outcome: z.discriminatedUnion("role", [
     z.strictObject({ role: z.literal("request_call"), url: z.string().min(1), path: z.string() }),
-    z.strictObject({ role: z.literal("endpoint_binding"), url: z.string().min(1), path: z.string() }),
+    z.strictObject({ role: z.literal("endpoint_binding"), url: z.string().min(1), path: z.string(), name: z.string().min(1) }),
+    z.strictObject({ role: z.literal("client_config_name") }),
     z.strictObject({ role: z.literal("mail_host"), host: z.string().min(1) }),
     z.strictObject({ role: z.literal("request_shape") }),
     z.strictObject({ role: z.literal("comment_line") }),

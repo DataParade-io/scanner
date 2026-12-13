@@ -33,6 +33,8 @@ interface HostHit {
   /** Scheme and host, then the static start of the path. */
   url: string;
   path: string;
+  /** The name an endpoint binding binds. */
+  name?: string;
   ruleId: string;
   confidence: number;
 }
@@ -59,6 +61,35 @@ interface FileHits {
 }
 
 const fileCache = new Map<string, FileHits>();
+
+function isIdentifierChar(code: number): boolean {
+  return (code >= 48 && code <= 57) || (code >= 65 && code <= 90) || (code >= 97 && code <= 122) || code === 95;
+}
+
+/**
+ * A URL bound to a name reaches a call when the name is used again in the file, or when the name
+ * configures the base address of a client library (a rule). A default that nothing reads does not.
+ */
+function bindingIsUsed(
+  lines: readonly string[],
+  hit: HostHit,
+  pack: { matchString(text: string, opts: { filter: (rule: { outcome: { role: string } }) => boolean }): unknown[] },
+): boolean {
+  const name = hit.name ?? "";
+  if (pack.matchString(name, { filter: (rule) => rule.outcome.role === "client_config_name" }).length > 0) return true;
+  let identifier = name.split(".").pop() ?? "";
+  while (identifier.startsWith("@") || identifier.startsWith("$")) identifier = identifier.slice(1);
+  if (identifier.length === 0) return true;
+  return lines.some((line, index) => {
+    if (index === hit.line - 1) return false;
+    for (let at = line.indexOf(identifier); at !== -1; at = line.indexOf(identifier, at + 1)) {
+      const before = at === 0 ? 0 : line.charCodeAt(at - 1);
+      const after = at + identifier.length >= line.length ? 0 : line.charCodeAt(at + identifier.length);
+      if (!isIdentifierChar(before) && !isIdentifierChar(after)) return true;
+    }
+    return false;
+  });
+}
 
 /** The host literals of a file that reach an outbound call, by line. Cached: every analyzer pass asks again. */
 function hostHitsOf(ctx: PatternContext, content: string): HostHit[] {
@@ -105,9 +136,9 @@ function hostHitsOf(ctx: PatternContext, content: string): HostHit[] {
         hits.push({ ...base, url: `https://${outcome.host}`, path: "" });
         continue;
       }
-      const hit: HostHit = { ...base, url: outcome.url, path: outcome.path };
+      const hit: HostHit = { ...base, url: outcome.url, path: outcome.path, ...(outcome.role === "endpoint_binding" ? { name: outcome.name } : {}) };
       if (outcome.role === "request_call") hits.push(hit);
-      else {
+      else if (bindingIsUsed(lines, hit, pack)) {
         bindingHosts.add(outcome.url.toLowerCase());
         bindings.push(hit);
       }

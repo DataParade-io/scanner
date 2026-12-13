@@ -59,6 +59,8 @@ export interface RunAnalyzersOptions {
   organizationDomains?: readonly string[];
   /** Owner of the scanned repository's git `origin` remote, a first-party signal. */
   gitRemoteOwner?: string;
+  /** Name of the scanned repository's git `origin` remote (`cal.com` of `calcom/cal.com`), a first-party signal. */
+  gitRemoteRepo?: string;
 }
 
 export function registerAnalyzer(
@@ -137,7 +139,7 @@ export function runAnalyzers(
     }
 
     return findings;
-  }, { gitRemoteOwner: opts?.gitRemoteOwner }));
+  }, { gitRemoteOwner: opts?.gitRemoteOwner, gitRemoteRepo: opts?.gitRemoteRepo }));
 }
 
 export async function runAnalyzersForRootPath(

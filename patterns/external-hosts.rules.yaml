@@ -75,9 +75,9 @@ rules:
     languages: &source [typescript, javascript, python, ruby, php, csharp, go, java, kotlin, jvm, cpp]
     match:
       any:
-        - '(?:^|[^\w])[\w.@$]*(?:url|uri|endpoint|base|api|server|host)\w*["'']?\s*(?:=>|[:=(,])?\s*{literal}'
+        - '(?:^|[^\w])([\w.@$]*(?:url|uri|endpoint|base|api|server|host)\w*)["'']?\s*(?:=>|[:=(,])?\s*{literal}'
       flags: i
-    outcome: { role: endpoint_binding, url: '$1', path: '$2' }
+    outcome: { role: endpoint_binding, url: '$2', path: '$3', name: '$1' }
     reason: A literal URL bound to a name that says it is a URL, an endpoint or a base address is the address a client of the file sends requests to.
     fixtures:
       positive:
@@ -92,6 +92,25 @@ rules:
       negative:
         - code: 'BASE_URL = ENV.fetch("BASE_URL", nil)'
         - code: 'title = "https://example.org"'
+
+  - id: external-hosts/client-config-name
+    languages: [any]
+    match:
+      any: ['(?:^|[._@$])(?:base_?uri|base_?url|base_?address|prefix_?url|set_?base_?url|host_?url)$']
+      flags: i
+    outcome: { role: client_config_name }
+    reason: A name that configures the base address of a client (base_uri, config.base_url) is used by the client library itself, so it needs no other use in the file.
+    fixtures:
+      positive:
+        - code: 'base_uri'
+          outcome: { role: client_config_name }
+        - code: 'config.base_url'
+          outcome: { role: client_config_name }
+        - code: '_baseUrl'
+          outcome: { role: client_config_name }
+      negative:
+        - code: 'TOKEN_URL'
+        - code: 'DEFAULT_BASE_URL_X'
 
   - id: external-hosts/mail-host
     languages: *source
@@ -157,10 +176,12 @@ rules:
         - '\b(?:xmlns|schemaLocation|DOCTYPE|SPDX)\b|\$schema|@(?:see|link|license)\b|licen[sc]e'
         - '(?:^|[^\w])[\w.@$]*(?:doc|homepage|website|repository|repo|bugs|issue|help|terms|privacy|policy|support|readme|changelog|sponsor|funding|spec|credential|signup|learn|about|poweredby|powered_by|schema|namespace|thumbnail|logo|favicon)\w*["'']?\s*(?:=>|[:=])\s*[@$]?["''`]https?:\/\/'
         - '<a\s[^>]*\bhref\s*='
+        - '(?:^|[^\w.])(?:(?:public|private|protected|static|readonly|const|final|var|let|val)\s+)*[$@]?(?:url|uri)["'']?\s*(?:=>|[:=])\s*[@$]?["''`]https?:\/\/'
+        - '\.well-known|openid-configuration'
         - '["''`]https?:\/\/[^"''`\s]*(?:\.(?:png|jpe?g|gif|svg|webp|ico|woff2?|ttf|eot)\b|\/(?:images?|img)\/)'
       flags: i
     outcome: { role: non_call_line }
-    reason: A namespace, a licence, a documentation link, a specification link, a project page, a link tag and the address of an image or a font name a URL that the code does not call as an API.
+    reason: A namespace, a licence, a documentation link, a specification link, a project page, a link tag, the address of an image or a font, a discovery document, and a bare `url` name (a link in a table or menu) name a URL that the code does not call as an API.
     fixtures:
       positive:
         - code: '<svg xmlns="http://www.w3.org/2000/svg">'
@@ -170,6 +191,10 @@ rules:
         - code: '<a href="https://example.org/about">About</a>'
           outcome: { role: non_call_line }
         - code: "'specUrl' => 'https://xmlrpc.com/spec.md',"
+          outcome: { role: non_call_line }
+        - code: 'public const URL = "http://simplepie.org";'
+          outcome: { role: non_call_line }
+        - code: 'issuer = "https://login.example.org/.well-known/openid-configuration"'
           outcome: { role: non_call_line }
         - code: "'baseUrl' => apply_filters( 'emoji_url', 'https://s.w.org/images/core/emoji/17.0.2/72x72/' ),"
           outcome: { role: non_call_line }
@@ -214,6 +239,25 @@ rules:
         - code: 'api.domainer.com'
         - code: 'api.stripe.com'
 
+  - id: external-hosts/non-vendor-infrastructure-hosts
+    languages: [any]
+    match:
+      any:
+        - '^(?:registry\.npmjs\.org|registry\.yarnpkg\.com|repo1?\.maven\.org|repo\.maven\.apache\.org|plugins\.gradle\.org|files\.pythonhosted\.org|index\.crates\.io|proxy\.golang\.org|api\.nuget\.org|repo\.packagist\.org)$'
+        - '^(?:cdn\.jsdelivr\.net|unpkg\.com|cdnjs\.cloudflare\.com|esm\.sh|code\.jquery\.com|stackpath\.bootstrapcdn\.com|maxcdn\.bootstrapcdn\.com)$'
+      flags: i
+    outcome: { role: non_vendor_host }
+    reason: Package registries and public script CDNs are shared infrastructure that a build or a page uses; the application sends them no data of its own.
+    fixtures:
+      positive:
+        - code: 'registry.npmjs.org'
+          outcome: { role: non_vendor_host }
+        - code: 'cdn.jsdelivr.net'
+          outcome: { role: non_vendor_host }
+      negative:
+        - code: 'api.npmjs.org.example.net'
+        - code: 'api.stripe.com'
+
   - id: external-hosts/non-vendor-code-hosts
     languages: [any]
     match:
@@ -242,7 +286,7 @@ rules:
     languages: [any]
     match:
       any:
-        - '(?:^|/)(?:node_modules|vendor|vendors|third[_-]?party|bower_components|dist|build|docs?|examples?|samples?|fixtures?|__mocks__|mocks?|testdata|e2e|cypress|playwright|stories|storybook|locales?|i18n|migrations?|spec|specs|test|tests|__tests__|install|installation|installer|seed|seeds|seeders?|setup)/'
+        - '(?:^|/)(?:node_modules|vendor|vendors|third[_-]?party|bower_components|dist|build|docs?|examples?|samples?|fixtures?|__mocks__|mocks?|testdata|e2e|cypress|playwright|stories|storybook|locales?|i18n|migrations?|spec|specs|test|tests|__tests__|install|installation|installer|seed|seeds|seeders?|setup|lib_npm|(?:wwwroot|public|static)/(?:lib|libs|plugins))/'
         - '(?:^|/)wp-(?:includes|admin)/(?:js|build|css)/'
       flags: i
     outcome: { role: non_source_path }
@@ -256,6 +300,8 @@ rules:
         - code: 'packages/app/test/helpers.ts'
           outcome: { role: non_source_path }
         - code: 'src/Libraries/Nop.Services/Installation/InstallRequiredData.cs'
+          outcome: { role: non_source_path }
+        - code: 'src/Presentation/Nop.Web/wwwroot/lib_npm/elfinder/js/elfinder.full.js'
           outcome: { role: non_source_path }
       negative:
         - code: 'src/wp-includes/update.php'

@@ -1,6 +1,6 @@
 import { normalizeOrganizationName } from "./git-remote-owner";
 import { detectorSignals } from "./detector-signals";
-import { collectRepoDeclaredDomains } from "./repo-declared-domains";
+import { collectRepoDeclaredDomains, collectRepoOwnNames } from "./repo-declared-domains";
 import type { FileInfo } from "../../core/types/file";
 
 /**
@@ -12,6 +12,7 @@ import type { FileInfo } from "../../core/types/file";
 let activeIndex: ReadonlyMap<string, string> | undefined;
 let activeDeclaredDomains: readonly string[] = [];
 let activeOwnerKey: string | undefined;
+let activeOwnNames: { labels: readonly string[]; domains: readonly string[] } = { labels: [], domains: [] };
 let generation = 0;
 
 function normalize(filePath: string): string {
@@ -21,6 +22,8 @@ function normalize(filePath: string): string {
 export interface SourceScopeOptions {
   /** Owner of the repository's git `origin` remote (see git-remote-owner.ts). */
   gitRemoteOwner?: string;
+  /** Repository name of the git `origin` remote. */
+  gitRemoteRepo?: string;
 }
 
 export function runWithPythonModuleIndex<T>(files: readonly FileInfo[], fn: () => T, options: SourceScopeOptions = {}): T {
@@ -33,9 +36,11 @@ export function runWithPythonModuleIndex<T>(files: readonly FileInfo[], fn: () =
   }
   const prevDomains = activeDeclaredDomains;
   const prevOwner = activeOwnerKey;
+  const prevNames = activeOwnNames;
   activeIndex = index;
   activeDeclaredDomains = collectRepoDeclaredDomains(files);
   activeOwnerKey = options.gitRemoteOwner ? normalizeOrganizationName(options.gitRemoteOwner) || undefined : undefined;
+  activeOwnNames = collectRepoOwnNames(files, options.gitRemoteRepo);
   generation += 1;
   try {
     return fn();
@@ -43,6 +48,7 @@ export function runWithPythonModuleIndex<T>(files: readonly FileInfo[], fn: () =
     activeIndex = prev;
     activeDeclaredDomains = prevDomains;
     activeOwnerKey = prevOwner;
+    activeOwnNames = prevNames;
     generation += 1;
   }
 }
@@ -50,6 +56,11 @@ export function runWithPythonModuleIndex<T>(files: readonly FileInfo[], fn: () =
 /** Normalized owner name of the repository's git remote, when known. */
 export function repoOwnerKey(): string | undefined {
   return activeOwnerKey;
+}
+
+/** Labels and domains the repository's own names give (git remote repository, root package name). */
+export function repoOwnNames(): { labels: readonly string[]; domains: readonly string[] } {
+  return activeOwnNames;
 }
 
 /** Domains the scanned repository declares as its own (see repo-declared-domains.ts). */

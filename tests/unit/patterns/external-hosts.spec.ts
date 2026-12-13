@@ -1,5 +1,6 @@
 import type { FileInfo } from "../../../src/core/types/file";
 import { matchPatterns } from "../../../src/patterns/engine";
+import { runWithPythonModuleIndex } from "../../../src/patterns/detectors/source-module-index";
 import { registrableDomainOf, vendorNameFromHostname } from "../../../src/classifier/external-url-third-party";
 
 /**
@@ -40,6 +41,37 @@ describe("external host detector", () => {
   it("reports a literal mail server host", () => {
     const config = file("packages/lib/serverConfig.ts", "typescript", ['export const server = { host: "smtp.resend.com", port: 465 };']);
     expect(hostFindings(config).map((f) => f.name)).toEqual(["resend"]);
+  });
+
+  it("leaves out the project's own domains: the repository name, a dotted name, the root package name", () => {
+    const own = file("app/lib/own.rb", "ruby", ['BOOKING_URL = "https://go.cal.com/booking"', "Net::HTTP.get(URI(BOOKING_URL))"]);
+    expect(hostFindings(own)).toHaveLength(1);
+    expect(runWithPythonModuleIndex([], () => hostFindings(own), { gitRemoteRepo: "cal.com" })).toEqual([]);
+    const hub = file("app/lib/hub.rb", "ruby", ['HUB_URL = "https://hub.2.chatwoot.com"', "Net::HTTP.get(URI(HUB_URL))"]);
+    expect(runWithPythonModuleIndex([], () => hostFindings(hub), { gitRemoteRepo: "chatwoot" })).toEqual([]);
+    const pkg = { path: "package.json", name: "package.json", language: "json" as const, size: 1, content: '{"name":"ghostly"}' };
+    const ghost = file("app/lib/ghost.rb", "ruby", ['PING_URL = "https://api.ghostly.org/ping"', "Net::HTTP.get(URI(PING_URL))"]);
+    expect(runWithPythonModuleIndex([pkg], () => hostFindings(ghost))).toEqual([]);
+  });
+
+  it("reports a binding only when the file uses the name again, or the name configures a client", () => {
+    const used = file("app/lib/a.rb", "ruby", ['TOKEN_URL = "https://api.linear.app/oauth/token"', "Net::HTTP.post(URI(TOKEN_URL), body)"]);
+    expect(hostFindings(used)).toHaveLength(1);
+    const unused = file("app/lib/b.rb", "ruby", ['TOKEN_URL = "https://api.linear.app/oauth/token"', "Net::HTTP.get(URI(other))"]);
+    expect(hostFindings(unused)).toEqual([]);
+    const client = file("app/lib/c.rb", "ruby", ['base_uri "https://api.linear.app"', "Net::HTTP.get(URI(other))"]);
+    expect(hostFindings(client)).toHaveLength(1);
+  });
+
+  it("leaves out registries, script CDNs, discovery documents and a bare url name", () => {
+    const quiet = file("app/lib/infra.rb", "ruby", [
+      "Net::HTTP.get(URI(NPM)); Net::HTTP.get(URI(CDN))",
+      'NPM_URL = "https://registry.npmjs.org"',
+      'CDN_URL = "https://cdn.jsdelivr.net/npm"',
+      'ISSUER_URL = "https://login.acme-sso.io/.well-known/openid-configuration"',
+      'URL = "https://acme-link.io"',
+    ]);
+    expect(hostFindings(quiet)).toEqual([]);
   });
 
   it("leaves out seed data and installers", () => {

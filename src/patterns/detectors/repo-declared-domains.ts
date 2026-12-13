@@ -6,6 +6,7 @@ import {
   registrableDomainOf,
 } from "../../classifier/external-url-third-party";
 import { loadThirdPartyDetectionConfig, platformOfHost } from "../../config/third-party-detection-config";
+import { normalizeOrganizationName } from "./git-remote-owner";
 import { wordList } from "../../rules/word-list";
 
 /**
@@ -76,6 +77,34 @@ export function collectRepoDeclaredDomains(files: readonly FileInfo[]): string[]
     domains.add(domain);
   }
   return [...domains].sort();
+}
+
+/**
+ * Names the repository goes by: the name of its git remote and the `name` of a root package.json or
+ * composer.json (`@calcom/web` -> `web` is not used; the unscoped root name is). A host whose
+ * domain label is one of them, or whose registered domain is a name that has a dot (`cal.com`),
+ * is the project's own service.
+ */
+export function collectRepoOwnNames(files: readonly FileInfo[], gitRemoteRepo?: string): { labels: string[]; domains: string[] } {
+  const names = new Set<string>();
+  if (gitRemoteRepo) names.add(gitRemoteRepo.toLowerCase());
+  for (const file of files) {
+    if (file.path !== "package.json" && file.path !== "composer.json") continue;
+    try {
+      const name = (JSON.parse(file.content ?? "") as { name?: unknown }).name;
+      if (typeof name === "string" && !name.startsWith("@")) names.add(name.split("/").pop()!.toLowerCase());
+    } catch {
+      // Not JSON: ignore.
+    }
+  }
+  const labels = new Set<string>();
+  const domains = new Set<string>();
+  for (const name of names) {
+    const label = normalizeOrganizationName(name);
+    if (label.length >= 4) labels.add(label);
+    if (name.includes(".") && !NEVER_OWN.has(name)) domains.add(name);
+  }
+  return { labels: [...labels].sort(), domains: [...domains].sort() };
 }
 
 export function organizationDomainsConfiguredOrDeclaredByRepository(

@@ -21,6 +21,26 @@ export function readGitRemoteOwner(startDir: string): string | undefined {
   return url ? ownerFromRemoteUrl(url) : undefined;
 }
 
+/** The repository name of the `origin` remote (`cal.com` of `https://github.com/calcom/cal.com.git`). */
+export function readGitRemoteRepo(startDir: string): string | undefined {
+  const config = findGitConfig(startDir);
+  if (!config) return undefined;
+  try {
+    const url = originUrl(fs.readFileSync(config, "utf8"));
+    return url ? repoFromRemoteUrl(url) : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+/** `git@github.com:Acme/repo.git`, `https://github.com/Acme/repo/` -> `repo`. */
+export function repoFromRemoteUrl(url: string): string | undefined {
+  const trimmed = url.trim().endsWith("/") ? url.trim().slice(0, -1) : url.trim();
+  const last = trimmed.split("/").pop()?.split(":").pop() ?? "";
+  const name = last.endsWith(".git") ? last.slice(0, -4) : last;
+  return name.length > 0 ? name : undefined;
+}
+
 /** Path of the git config for `startDir` or its nearest ancestor (worktrees included). */
 function findGitConfig(startDir: string): string | undefined {
   let dir = path.resolve(startDir);
