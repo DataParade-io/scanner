@@ -61,6 +61,7 @@ describe("third-party-routes pack", () => {
       "www.google.com",
       "www.googleapis.com",
       "www.googletagmanager.com",
+      "www.facebook.com",
     ]);
     const rules = config.urlRoutes[0]!.rules;
     expect(rules.map((rule) => rule.serviceName)).toEqual([

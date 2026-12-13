@@ -169,6 +169,17 @@ const platformHost = {
  * - `config_url_value`: a value (text) of a configuration entry that holds a literal URL. `url` and `path` as in `request_call`.
  * - `settings_read`: a line that reads a settings constant of a framework (`settings.CHECKER_HOST`). `name` holds the constant.
  *   A URL constant read this way reaches a client without a request call in the same file.
+ * - `settings_host_read`: a read of a setting in the host position of a URL (`"https://#{SiteSetting.gravatar_base_url}/avatar"`). `name`
+ *   holds the setting. A settings file whose default for that name is a bare host (`config_host_value`) gives the host.
+ * - `settings_default_path`: a path (text) of an installer or a seed whose bindings are default settings that other code reads by name.
+ * - `class_definition`, `constructor_params`, `attribute_assignment`, `attribute_url_use`, `construction`: the parts of a client class
+ *   whose constructor stores the host (`self.host = host`) that a request uses (`self.host + "/v1"`), and the code that constructs it
+ *   (`Client(host=settings.X)`). The request line reports the host the constructions hand in.
+ * - `soap_client_class`, `soap_endpoint`: a generated SOAP client class and the endpoint address it holds. A line that constructs
+ *   the class (`construction`) in another file sends its requests to that address.
+ * - `gateway_marker`, `gateway_model_word`: a file that uses an AI gateway (a `gateway` import, the gateway call, its host), and the words of
+ *   its model catalog that name a provider (`id: "xai/grok-4"`, `provider: "xai"`, `gatewayOrder: ["bedrock"]`). `words` holds the
+ *   provider word, or the items of a list. The `llm_model_prefix` rules of the routes pack say which words are providers.
  * - `client_config_name`: a binding name (text) that configures the base address of a client library (`base_uri`).
  * - `client_base_method`: a method name (text) that an HTTP client framework calls for the base address of a connector
  *   (`resolveBaseUrl`). A literal URL it returns counts without a request call in the same file.
@@ -213,6 +224,18 @@ const externalHost = {
     z.strictObject({ role: z.literal("config_read"), key: z.string().min(1) }),
     z.strictObject({ role: z.literal("config_url_value"), url: z.string().min(1), path: z.string() }),
     z.strictObject({ role: z.literal("settings_read"), name: z.string().min(1) }),
+    z.strictObject({ role: z.literal("settings_host_read"), name: z.string().min(1) }),
+    z.strictObject({ role: z.literal("config_host_value"), host: z.string().min(1) }),
+    z.strictObject({ role: z.literal("settings_default_path") }),
+    z.strictObject({ role: z.literal("class_definition"), name: z.string().min(1) }),
+    z.strictObject({ role: z.literal("constructor_params"), params: z.string() }),
+    z.strictObject({ role: z.literal("attribute_assignment"), attribute: z.string().min(1), param: z.string().min(1) }),
+    z.strictObject({ role: z.literal("attribute_url_use"), attribute: z.string().min(1), path: z.string() }),
+    z.strictObject({ role: z.literal("construction"), name: z.string().min(1), args: z.string() }),
+    z.strictObject({ role: z.literal("soap_client_class"), name: z.string().min(1) }),
+    z.strictObject({ role: z.literal("soap_endpoint"), url: z.string().min(1), path: z.string() }),
+    z.strictObject({ role: z.literal("gateway_marker") }),
+    z.strictObject({ role: z.literal("gateway_model_word"), words: z.string().min(1) }),
     z.strictObject({ role: z.literal("client_config_name") }),
     z.strictObject({ role: z.literal("client_base_method") }),
     z.strictObject({ role: z.literal("mail_host"), host: z.string().min(1) }),

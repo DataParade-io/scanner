@@ -580,3 +580,122 @@ rules:
       negative:
         - code: '/gtm.js'
         - code: '/ns.html'
+
+  - id: third-party-routes/facebook-com-host
+    languages: [any]
+    match: {any: ['^(?:www\.|m\.)?facebook\.com$'], flags: 'i'}
+    outcome: {role: 'route_host', host: 'www.facebook.com'}
+    reason: 'The host www.facebook.com serves the sign-in dialogs, the share dialogs and the pixel, so the path decides; /tr is the Meta pixel.'
+    fixtures:
+      positive:
+        - code: 'www.facebook.com'
+          outcome: {role: 'route_host'}
+      negative:
+        - code: 'facebook.com.example.test'
+        - code: 'graph.facebook.com'
+
+  - id: third-party-routes/facebook-pixel-tr-path
+    languages: [any]
+    match: {any: ['^/tr(?:/|\?|$)'], flags: 'i'}
+    outcome: {role: 'route_path', host: 'www.facebook.com', route: 'facebook-pixel-tr', service_name: 'facebook_pixel', sub_type: 'analytics'}
+    reason: 'On www.facebook.com, the path /tr is the image request of the Meta pixel (the noscript fallback of fbevents.js): facebook_pixel.'
+    fixtures:
+      positive:
+        - code: '/tr?id=1&ev=PageView&noscript=1'
+          outcome: {role: 'route_path', route: 'facebook-pixel-tr'}
+        - code: '/tr'
+          outcome: {role: 'route_path', route: 'facebook-pixel-tr'}
+      negative:
+        - code: '/trending'
+        - code: '/dialog/oauth'
+
+  - id: third-party-routes/llm-model-prefix-xai
+    languages: [any]
+    match: {words: ['xai']}
+    outcome: {role: 'llm_model_prefix', service_name: 'xai'}
+    reason: 'A gateway model id that starts with xai/ is served by xai.'
+    fixtures:
+      positive:
+        - code: 'xai'
+          outcome: {role: 'llm_model_prefix', service_name: 'xai'}
+      negative:
+        - code: 'xaix'
+        - code: 'unknown-provider'
+
+  - id: third-party-routes/llm-model-prefix-deepseek
+    languages: [any]
+    match: {words: ['deepseek']}
+    outcome: {role: 'llm_model_prefix', service_name: 'deepseek'}
+    reason: 'A gateway model id that starts with deepseek/ is served by deepseek.'
+    fixtures:
+      positive:
+        - code: 'deepseek'
+          outcome: {role: 'llm_model_prefix', service_name: 'deepseek'}
+      negative:
+        - code: 'deepseekx'
+        - code: 'unknown-provider'
+
+  - id: third-party-routes/llm-model-prefix-moonshotai
+    languages: [any]
+    match: {words: ['moonshotai']}
+    outcome: {role: 'llm_model_prefix', service_name: 'moonshotai'}
+    reason: 'A gateway model id that starts with moonshotai/ is served by moonshotai.'
+    fixtures:
+      positive:
+        - code: 'moonshotai'
+          outcome: {role: 'llm_model_prefix', service_name: 'moonshotai'}
+      negative:
+        - code: 'moonshotaix'
+        - code: 'unknown-provider'
+
+  - id: third-party-routes/llm-model-prefix-deepinfra
+    languages: [any]
+    match: {words: ['deepinfra']}
+    outcome: {role: 'llm_model_prefix', service_name: 'deepinfra'}
+    reason: 'A gateway model id that starts with deepinfra/ is served by deepinfra.'
+    fixtures:
+      positive:
+        - code: 'deepinfra'
+          outcome: {role: 'llm_model_prefix', service_name: 'deepinfra'}
+      negative:
+        - code: 'deepinfrax'
+        - code: 'unknown-provider'
+
+  - id: third-party-routes/llm-model-prefix-mistral
+    languages: [any]
+    match: {words: ['mistral']}
+    outcome: {role: 'llm_model_prefix', service_name: 'mistral'}
+    reason: 'A gateway model id that starts with mistral/ is served by mistral.'
+    fixtures:
+      positive:
+        - code: 'mistral'
+          outcome: {role: 'llm_model_prefix', service_name: 'mistral'}
+      negative:
+        - code: 'mistralx'
+        - code: 'unknown-provider'
+
+  - id: third-party-routes/llm-model-prefix-perplexity
+    languages: [any]
+    match: {words: ['perplexity']}
+    outcome: {role: 'llm_model_prefix', service_name: 'perplexity'}
+    reason: 'A gateway model id that starts with perplexity/ is served by perplexity.'
+    fixtures:
+      positive:
+        - code: 'perplexity'
+          outcome: {role: 'llm_model_prefix', service_name: 'perplexity'}
+      negative:
+        - code: 'perplexityx'
+        - code: 'unknown-provider'
+
+  - id: third-party-routes/llm-model-prefix-cohere
+    languages: [any]
+    match: {words: ['cohere']}
+    outcome: {role: 'llm_model_prefix', service_name: 'cohere'}
+    reason: 'A gateway model id that starts with cohere/ is served by cohere.'
+    fixtures:
+      positive:
+        - code: 'cohere'
+          outcome: {role: 'llm_model_prefix', service_name: 'cohere'}
+      negative:
+        - code: 'coherex'
+        - code: 'unknown-provider'
