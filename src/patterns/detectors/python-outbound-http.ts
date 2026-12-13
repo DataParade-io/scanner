@@ -22,6 +22,7 @@ import {
   defaultServiceNameFromLiteralPublicUrl,
   hostMatchesOrganizationDomains,
   shouldIgnoreExternalHttpUrl,
+  registrableDomainOf,
   vendorNameFromHostname,
 } from "../../classifier/external-url-third-party";
 import { getActiveOrganizationDomains } from "../../classifier/organization-domains-scan-scope";
@@ -31,6 +32,7 @@ import {
   pythonModuleIndexSize,
   repoDeclaredDomains,
   repoOwnerKey,
+  repoOwnNames,
   pythonModuleSource,
   pythonModuleIndexGeneration,
   resolvePythonModulePath,
@@ -714,6 +716,16 @@ export class DestinationRouter {
     if (
       owner &&
       normalizeOrganizationName(vendorNameFromHostname(parsed.host)) === owner &&
+      !this.hostPatterns.some((c) => hostMatches(parsed.host, c.pattern))
+    ) {
+      return { remote: { host: parsed.host, firstParty: true } };
+    }
+    // The repository's own name (`cal.com`, `ghost`, `nopCommerce`) names its own service the same way.
+    const own = configured.length > 0 ? undefined : repoOwnNames();
+    if (
+      own &&
+      (own.domains.includes(registrableDomainOf(parsed.host)) ||
+        own.labels.includes(normalizeOrganizationName(vendorNameFromHostname(parsed.host)))) &&
       !this.hostPatterns.some((c) => hostMatches(parsed.host, c.pattern))
     ) {
       return { remote: { host: parsed.host, firstParty: true } };

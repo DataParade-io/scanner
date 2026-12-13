@@ -109,6 +109,55 @@ rules:
       negative:
         - code: '/me/messages/1'
 
+  - id: third-party-routes/google-fonts-host
+    languages: [any]
+    match: {any: ['^fonts\.googleapis\.com$'], flags: 'i'}
+    outcome: {role: 'route_host', host: 'fonts.googleapis.com', fallback_service: 'google_fonts'}
+    reason: 'The registered domain googleapis.com serves many Google products; the fonts host on it is Google Fonts.'
+    fixtures:
+      positive:
+        - code: 'fonts.googleapis.com'
+          outcome: {role: 'route_host'}
+      negative:
+        - code: 'storage.googleapis.com'
+        - code: 'fonts.googleapis.com.example.test'
+
+  - id: third-party-routes/google-fonts-static-host
+    languages: [any]
+    match: {any: ['^fonts\.gstatic\.com$'], flags: 'i'}
+    outcome: {role: 'route_host', host: 'fonts.gstatic.com', fallback_service: 'google_fonts'}
+    reason: 'The registered domain gstatic.com serves static files of many Google products; the fonts host on it is Google Fonts.'
+    fixtures:
+      positive:
+        - code: 'fonts.gstatic.com'
+          outcome: {role: 'route_host'}
+      negative:
+        - code: 'www.gstatic.com'
+
+  - id: third-party-routes/google-recaptcha-host
+    languages: [any]
+    match: {any: ['^www\.google\.com$'], flags: 'i'}
+    outcome: {role: 'route_host', host: 'www.google.com'}
+    reason: 'The host www.google.com serves many products, so the path decides; /recaptcha/ is reCAPTCHA.'
+    fixtures:
+      positive:
+        - code: 'www.google.com'
+          outcome: {role: 'route_host'}
+      negative:
+        - code: 'maps.google.com'
+
+  - id: third-party-routes/google-recaptcha-path
+    languages: [any]
+    match: {any: ['^/recaptcha/'], flags: 'i'}
+    outcome: {role: 'route_path', host: 'www.google.com', route: 'google-recaptcha', service_name: 'google_recaptcha'}
+    reason: 'On www.google.com, a URL path under /recaptcha/ is a call to google_recaptcha.'
+    fixtures:
+      positive:
+        - code: '/recaptcha/api/siteverify'
+          outcome: {role: 'route_path', route: 'google-recaptcha'}
+      negative:
+        - code: '/maps/api/js'
+
   - id: third-party-routes/shopify-storefront-mcp-path
     languages: [any]
     match: {any: ['^/api/mcp/?$'], flags: 'i'}

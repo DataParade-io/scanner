@@ -1,0 +1,326 @@
+# Outbound calls to host literals (DATAP-1031).
+#
+# The known-client detectors name a vendor only when the call goes through a client library that a
+# pack lists. These rules find the rest: a request call that takes a literal URL, a literal URL that
+# a client is configured with (`BASE_URL`, `base_uri`, `apiUrl`), and a literal mail server host.
+# `src/patterns/detectors/external-hosts.ts` applies them. It reads the registered domain of the
+# host, asks the vendor catalog for the name only, and names a vendor the catalog does not know
+# after its domain. What does not reach a call is left out here: comments, documentation links,
+# licence and schema namespaces, code hosting links, and generated or vendored files.
+schema: rules/v1
+pack: external-hosts
+kind: external_host
+version: 1
+description: >-
+  Host literals that reach an outbound call: request calls with a literal URL, endpoint bindings in
+  a file that makes requests, and literal mail server hosts. Also the lines, hosts and paths that
+  are not outbound calls.
+settings:
+  max_binding_hosts_per_file: 8
+
+fragments:
+  # A URL literal in quotes: the scheme and host (capture 1) and the static start of the path
+  # (capture 2, up to a placeholder). The host has a dot, and nothing that is not part of the name
+  # follows it (`${`, `#{`, `/`, a quote and a port are fine).
+  literal: '[@$]?["''`](https?:\/\/(?=[A-Za-z0-9-]+\.)[A-Za-z0-9](?:[A-Za-z0-9.-]*[A-Za-z0-9])?)(?![A-Za-z0-9.-])((?:\/[^"''`\s$#{%]*)?)'
+
+rules:
+  - id: external-hosts/request-call-url
+    # Not for TypeScript, JavaScript and Python: their detectors read the receiver of the call (a
+    # known HTTP client, not `cfg.get(...)`) and follow the URL through the file.
+    languages: [ruby, php, csharp, go, java, kotlin, jvm, cpp]
+    match:
+      any:
+        - '(?:\.|::|->|\b)(?:get|post|put|patch|delete|head|options|request|fetch|download|urlopen|open_uri|getForObject|getForEntity|postForObject|postForEntity|exchange|execute|getAsync|postAsync|putAsync|patchAsync|deleteAsync|sendAsync|getStringAsync|getStreamAsync|getByteArrayAsync|getFromJsonAsync|postAsJsonAsync|postForm|newRequest|newRequestWithContext|file_get_contents|wp_(?:safe_)?remote_(?:get|post|request|head)|curl_init|SoapClient)\s*\(?\s*{literal}'
+      flags: i
+    outcome: { role: request_call, url: '$1', path: '$2' }
+    reason: A request call (get, post, fetch, GetAsync, wp_remote_get ...) whose argument is a literal URL sends a request to that host.
+    fixtures:
+      positive:
+        - code: 'response = HTTParty.post("https://hcaptcha.com/siteverify", body: params)'
+          outcome: { role: request_call, url: 'https://hcaptcha.com' }
+        - code: 'var response = await client.GetAsync("https://api.vatcheck.example.org/v1/check");'
+          outcome: { role: request_call, url: 'https://api.vatcheck.example.org' }
+        - code: '$response = wp_remote_get( "https://api.wordpress.org/core/version-check/1.7/" );'
+          outcome: { role: request_call, url: 'https://api.wordpress.org' }
+        - code: 'result = await got.get(`https://api.retellai.com${endpoint}`)'
+          outcome: { role: request_call, url: 'https://api.retellai.com' }
+      negative:
+        - code: 'response = HTTParty.post("#{base_url}/siteverify", body: params)'
+        - code: 'const value = config.get("timeout");'
+        - code: 'const res = await fetch("https://${tenant}.example.com/api");'
+        - code: 'const res = await fetch(`https://api.${domain}/v1`);'
+
+  - id: external-hosts/url-constructor
+    languages: [ruby, php, csharp, java, kotlin, jvm, go, cpp]
+    match:
+      any:
+        - '(?:\bnew\s+(?:Uri|URL|SoapClient|WebClient)|\bURI(?:\.(?:parse|join|open|create))?|\bUrl\.Parse|\burl\.Parse)\s*\(\s*{literal}'
+      flags: i
+    outcome: { role: request_call, url: '$1', path: '$2' }
+    reason: A URI or URL object built from a literal URL, in a language where that object is used to open a connection, names the host that the code connects to.
+    fixtures:
+      positive:
+        - code: 'return new SoapClient("https://ec.europa.eu/taxation_customs/vies/checkVatService.wsdl");'
+          outcome: { role: request_call, url: 'https://ec.europa.eu' }
+        - code: 'uri = URI("https://api.close.com/oauth2/token/")'
+          outcome: { role: request_call, url: 'https://api.close.com' }
+        - code: 'client.BaseAddress = new Uri("https://api.twilio.com/2010-04-01/Accounts/");'
+          outcome: { role: request_call, url: 'https://api.twilio.com' }
+      negative:
+        - code: 'uri = URI("/relative/path")'
+        - code: 'u, err := url.Parse("http://localhost:8080")'
+
+  - id: external-hosts/endpoint-binding
+    languages: &source [typescript, javascript, python, ruby, php, csharp, go, java, kotlin, jvm, cpp]
+    match:
+      any:
+        - '(?:^|[^\w])([\w.@$]*(?:url|uri|endpoint|base|api|server|host)\w*)["'']?\s*(?:=>|[:=(,])?\s*{literal}'
+      flags: i
+    outcome: { role: endpoint_binding, url: '$2', path: '$3', name: '$1' }
+    reason: A literal URL bound to a name that says it is a URL, an endpoint or a base address is the address a client of the file sends requests to.
+    fixtures:
+      positive:
+        - code: 'BASE_URL = "https://api.cloudflare.com/client/v4"'
+          outcome: { role: endpoint_binding, url: 'https://api.cloudflare.com' }
+        - code: '  base_uri "https://api.linear.app"'
+          outcome: { role: endpoint_binding, url: 'https://api.linear.app' }
+        - code: 'public const string HmrcOauthTokenUrl = "https://api.service.hmrc.gov.uk/oauth/token";'
+          outcome: { role: endpoint_binding, url: 'https://api.service.hmrc.gov.uk' }
+        - code: "define( 'ZETTLE_API_URL', 'https://oauth.zettle.com' );"
+          outcome: { role: endpoint_binding, url: 'https://oauth.zettle.com' }
+      negative:
+        - code: 'BASE_URL = ENV.fetch("BASE_URL", nil)'
+        - code: 'title = "https://example.org"'
+
+  - id: external-hosts/client-config-name
+    languages: [any]
+    match:
+      any: ['(?:^|[._@$])(?:base_?uri|base_?url|base_?address|prefix_?url|set_?base_?url|host_?url)$']
+      flags: i
+    outcome: { role: client_config_name }
+    reason: A name that configures the base address of a client (base_uri, config.base_url) is used by the client library itself, so it needs no other use in the file.
+    fixtures:
+      positive:
+        - code: 'base_uri'
+          outcome: { role: client_config_name }
+        - code: 'config.base_url'
+          outcome: { role: client_config_name }
+        - code: '_baseUrl'
+          outcome: { role: client_config_name }
+      negative:
+        - code: 'TOKEN_URL'
+        - code: 'DEFAULT_BASE_URL_X'
+
+  - id: external-hosts/mail-host
+    languages: *source
+    match:
+      any:
+        - '\b(?:host|hostname|server|address|smtp\w*|imap\w*|pop3?\w*|mail\w*)\s*(?:=>|[:=])\s*["''`]((?:smtp|imap|pop3?)[A-Za-z0-9-]*(?:\.[A-Za-z0-9-]+){2,})["''`]'
+      flags: i
+    outcome: { role: mail_host, host: '$1' }
+    reason: A literal mail server host (smtp.resend.com) bound to a host, server or address name is the server that the code sends mail to or reads mail from.
+    fixtures:
+      positive:
+        - code: 'host: "smtp.resend.com",'
+          outcome: { role: mail_host, host: smtp.resend.com }
+        - code: 'Host = "smtp.office365.com",'
+          outcome: { role: mail_host, host: smtp.office365.com }
+      negative:
+        - code: "return 'smtp.office365.com' if inbox.microsoft?"
+        - code: 'host: "smtp",'
+        - code: 'name = "smtp"'
+
+  - id: external-hosts/request-shape
+    languages: *source
+    match:
+      any:
+        - '\b(?:HTTParty|Faraday|RestClient|Net::HTTP|Typhoeus|Excon|HTTPClient)\b'
+        - '\b(?:HttpClient|HttpRequestMessage|RestSharp|SendAsync|GetAsync|PostAsync|GetStringAsync)\b'
+        - '\b(?:curl_init|curl_exec|file_get_contents|GuzzleHttp|wp_(?:safe_)?remote_\w+)\b'
+        - '\bhttp\.(?:Get|Post|NewRequest|NewRequestWithContext|Client)\b'
+        - '\b(?:RestTemplate|WebClient|OkHttp|HttpURLConnection|Retrofit|openConnection)\b'
+        - '\b(?:requests|httpx|aiohttp|urllib)\b|\b(?:axios|fetch|got|ky)\s*[.(]|\bXMLHttpRequest\b'
+    outcome: { role: request_shape }
+    reason: A file with an HTTP client call makes requests, so a URL that a name in it binds is an address that it calls.
+    fixtures:
+      positive:
+        - code: 'response = HTTParty.get(full_url, options)'
+          outcome: { role: request_shape }
+        - code: 'var response = await _httpClient.SendAsync(request);'
+          outcome: { role: request_shape }
+      negative:
+        - code: 'class Mailer < ApplicationMailer'
+
+  - id: external-hosts/comment-line
+    languages: *source
+    match:
+      any: ['^\s*(?:\/\/|\/\*|\*|#|<!--|--\s)']
+    outcome: { role: comment_line }
+    reason: A line that starts a comment holds documentation or disabled code, not a call.
+    fixtures:
+      positive:
+        - code: '// See https://stripe.com/docs/api for details'
+          outcome: { role: comment_line }
+        - code: ' * @see https://developers.google.com/maps'
+          outcome: { role: comment_line }
+        - code: '# https://api.example.org/v1'
+          outcome: { role: comment_line }
+      negative:
+        - code: 'const url = "https://api.stripe.com/v1"; // live'
+
+  - id: external-hosts/non-call-line
+    languages: *source
+    match:
+      any:
+        - '\b(?:xmlns|schemaLocation|DOCTYPE|SPDX)\b|\$schema|@(?:see|link|license)\b|licen[sc]e'
+        - '(?:^|[^\w])[\w.@$]*(?:doc|homepage|website|repository|repo|bugs|issue|help|terms|privacy|policy|support|readme|changelog|sponsor|funding|spec|credential|signup|learn|about|poweredby|powered_by|schema|namespace|thumbnail|logo|favicon)\w*["'']?\s*(?:=>|[:=])\s*[@$]?["''`]https?:\/\/'
+        - '<a\s[^>]*\bhref\s*='
+        - '(?:^|[^\w.])(?:(?:public|private|protected|static|readonly|const|final|var|let|val)\s+)*[$@]?(?:url|uri)["'']?\s*(?:=>|[:=])\s*[@$]?["''`]https?:\/\/'
+        - '\.well-known|openid-configuration'
+        - '["''`]https?:\/\/[^"''`\s]*(?:\.(?:png|jpe?g|gif|svg|webp|ico|woff2?|ttf|eot)\b|\/(?:images?|img)\/)'
+      flags: i
+    outcome: { role: non_call_line }
+    reason: A namespace, a licence, a documentation link, a specification link, a project page, a link tag, the address of an image or a font, a discovery document, and a bare `url` name (a link in a table or menu) name a URL that the code does not call as an API.
+    fixtures:
+      positive:
+        - code: '<svg xmlns="http://www.w3.org/2000/svg">'
+          outcome: { role: non_call_line }
+        - code: 'docsUrl: "https://stripe.com/docs"'
+          outcome: { role: non_call_line }
+        - code: '<a href="https://example.org/about">About</a>'
+          outcome: { role: non_call_line }
+        - code: "'specUrl' => 'https://xmlrpc.com/spec.md',"
+          outcome: { role: non_call_line }
+        - code: 'public const URL = "http://simplepie.org";'
+          outcome: { role: non_call_line }
+        - code: 'issuer = "https://login.example.org/.well-known/openid-configuration"'
+          outcome: { role: non_call_line }
+        - code: "'baseUrl' => apply_filters( 'emoji_url', 'https://s.w.org/images/core/emoji/17.0.2/72x72/' ),"
+          outcome: { role: non_call_line }
+      negative:
+        - code: 'BASE_URL = "https://api.cloudflare.com/client/v4"'
+
+  - id: external-hosts/non-vendor-schema-hosts
+    languages: [any]
+    match:
+      any:
+        - '(?:^|\.)(?:w3\.org|xmlsoap\.org|schemas\.microsoft\.com|schemas\.openxmlformats\.org|purl\.org|json-schema\.org|ogp\.me|xmlns\.com|sitemaps\.org|rdfs\.org|iptc\.org|spdx\.org|gnu\.org|opensource\.org|creativecommons\.org|apache\.org)$'
+      flags: i
+    outcome: { role: non_vendor_host }
+    reason: Namespace, schema and licence hosts identify a format or a licence; no request goes to them.
+    fixtures:
+      positive:
+        - code: 'www.w3.org'
+          outcome: { role: non_vendor_host }
+        - code: 'schemas.microsoft.com'
+          outcome: { role: non_vendor_host }
+        - code: 'www.apache.org'
+          outcome: { role: non_vendor_host }
+      negative:
+        - code: 'api.stripe.com'
+        - code: 'w3.org.example.net'
+
+  - id: external-hosts/non-vendor-placeholder-hosts
+    languages: [any]
+    match:
+      any:
+        - '(?:^|\.)(?:someurl|someurl2|yoursite|yourdomain|your-domain|your-site|yourcompany|mydomain|mysite|mycompany|domain|site|website|host|server|url|foo|bar|baz|test|sample|demo|acme|company|localdomain|invalid)\.(?:com|net|org|io|local)$'
+      flags: i
+    outcome: { role: non_vendor_host }
+    reason: A placeholder domain (someurl.com, yourdomain.com) stands for the address that a user fills in. It names no vendor.
+    fixtures:
+      positive:
+        - code: 'www.someurl.com'
+          outcome: { role: non_vendor_host }
+        - code: 'api.yourdomain.com'
+          outcome: { role: non_vendor_host }
+      negative:
+        - code: 'api.domainer.com'
+        - code: 'api.stripe.com'
+
+  - id: external-hosts/non-vendor-infrastructure-hosts
+    languages: [any]
+    match:
+      any:
+        - '^(?:registry\.npmjs\.org|registry\.yarnpkg\.com|repo1?\.maven\.org|repo\.maven\.apache\.org|plugins\.gradle\.org|files\.pythonhosted\.org|index\.crates\.io|proxy\.golang\.org|api\.nuget\.org|repo\.packagist\.org)$'
+        - '^(?:cdn\.jsdelivr\.net|unpkg\.com|cdnjs\.cloudflare\.com|esm\.sh|code\.jquery\.com|stackpath\.bootstrapcdn\.com|maxcdn\.bootstrapcdn\.com)$'
+      flags: i
+    outcome: { role: non_vendor_host }
+    reason: Package registries and public script CDNs are shared infrastructure that a build or a page uses; the application sends them no data of its own.
+    fixtures:
+      positive:
+        - code: 'registry.npmjs.org'
+          outcome: { role: non_vendor_host }
+        - code: 'cdn.jsdelivr.net'
+          outcome: { role: non_vendor_host }
+      negative:
+        - code: 'api.npmjs.org.example.net'
+        - code: 'api.stripe.com'
+
+  - id: external-hosts/non-vendor-code-hosts
+    languages: [any]
+    match:
+      any:
+        - '^(?:www\.|gist\.)?(?:github\.com|gitlab\.com|bitbucket\.org|npmjs\.com|npmjs\.org|pypi\.org|rubygems\.org|packagist\.org|nuget\.org|stackoverflow\.com)$'
+        - '(?:^|\.)(?:readthedocs\.io|archive\.org)$'
+        - '^(?:docs|doc|developer|developers|help|support|learn|wiki|blog|status)\.'
+      flags: i
+    outcome: { role: non_vendor_host }
+    reason: A link to a code host, a package registry, a documentation site or a help page names a page for people, not an API that the code calls. api.github.com stays a vendor host.
+    fixtures:
+      positive:
+        - code: 'github.com'
+          outcome: { role: non_vendor_host }
+        - code: 'docs.stripe.com'
+          outcome: { role: non_vendor_host }
+        - code: 'myproject.readthedocs.io'
+          outcome: { role: non_vendor_host }
+        - code: 'web.archive.org'
+          outcome: { role: non_vendor_host }
+      negative:
+        - code: 'api.github.com'
+        - code: 'api.stripe.com'
+
+  - id: external-hosts/non-source-directories
+    languages: [any]
+    match:
+      any:
+        - '(?:^|/)(?:node_modules|vendor|vendors|third[_-]?party|bower_components|dist|build|docs?|examples?|samples?|fixtures?|__mocks__|mocks?|testdata|e2e|cypress|playwright|stories|storybook|locales?|i18n|migrations?|spec|specs|test|tests|__tests__|install|installation|installer|seed|seeds|seeders?|setup|lib_npm|(?:wwwroot|public|static)/(?:lib|libs|plugins))/'
+        - '(?:^|/)wp-(?:includes|admin)/(?:js|build|css)/'
+      flags: i
+    outcome: { role: non_source_path }
+    reason: Vendored and generated code, documentation, examples, fixtures, tests, translations, migrations, installers and seed data do not call vendors for the application. Seed data and installers hold default settings.
+    fixtures:
+      positive:
+        - code: 'vendor/bundle/gems/foo.rb'
+          outcome: { role: non_source_path }
+        - code: 'src/wp-includes/build/routes/font-list/content.js'
+          outcome: { role: non_source_path }
+        - code: 'packages/app/test/helpers.ts'
+          outcome: { role: non_source_path }
+        - code: 'src/Libraries/Nop.Services/Installation/InstallRequiredData.cs'
+          outcome: { role: non_source_path }
+        - code: 'src/Presentation/Nop.Web/wwwroot/lib_npm/elfinder/js/elfinder.full.js'
+          outcome: { role: non_source_path }
+      negative:
+        - code: 'src/wp-includes/update.php'
+        - code: 'app/services/whatsapp/facebook_api_client.rb'
+
+  - id: external-hosts/non-source-files
+    languages: [any]
+    match:
+      any:
+        - '\.(?:min|bundle|chunk)\.(?:js|css)$|\.d\.ts$|\.map$'
+        - '\.(?:spec|test|stories|mock)\.[a-z]+$|_spec\.rb$|_test\.(?:go|py)$|Tests?\.(?:java|cs|kt)$'
+      flags: i
+    outcome: { role: non_source_path }
+    reason: Minified and bundled files, type declarations and test files do not call vendors for the application.
+    fixtures:
+      positive:
+        - code: 'assets/app.min.js'
+          outcome: { role: non_source_path }
+        - code: 'src/api/client.spec.ts'
+          outcome: { role: non_source_path }
+      negative:
+        - code: 'src/api/client.ts'

@@ -1,5 +1,5 @@
 import path from "path";
-import { readGitRemoteOwner } from "../../patterns/detectors/git-remote-owner";
+import { readGitRemoteOwner, readGitRemoteRepo } from "../../patterns/detectors/git-remote-owner";
 
 import type {
   DetectedDataFlow,
@@ -277,6 +277,7 @@ export async function runStructuralScanPhase(
       terraformScanRootPath: scanRootDir,
       organizationDomains: config.organizationDomains,
       gitRemoteOwner: readGitRemoteOwner(scanRootDir),
+      gitRemoteRepo: readGitRemoteRepo(scanRootDir),
     });
   } finally {
     setAngularUiScanRoot(undefined);
