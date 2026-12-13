@@ -714,7 +714,8 @@ export function classifyRawFindings(
 
     const mergedProperties: Record<string, unknown> = {};
     for (const finding of group.findings) {
-      const findingProperties = { ...finding.properties };
+      // The `cdn` mark of a finding becomes the field of the component (below), not a property.
+      const { cdn: _cdn, ...findingProperties } = { ...finding.properties };
       ensureLocationEvidenceForValuedKeys(
         findingProperties,
         finding.location,
@@ -753,6 +754,15 @@ export function classifyRawFindings(
       group.findings.every((f) => f.declaredDependency === true)
     ) {
       component.declaredOnly = true;
+    }
+
+    // A vendor that every call site reaches as a public CDN (a script, stylesheet or font load) is marked as one.
+    if (
+      component.type === "third_party" &&
+      group.findings.length > 0 &&
+      group.findings.every((f) => f.properties?.cdn === true)
+    ) {
+      component.cdn = true;
     }
 
     if (component.type === "third_party") {

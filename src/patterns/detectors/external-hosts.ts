@@ -24,7 +24,9 @@ import type { UnifiedPatternConfig } from "../config";
 import type { PatternContext } from "../engine";
 import { createLocationFromLine } from "./helpers";
 import { DestinationRouter, remoteServiceName, remoteServiceProperties } from "./python-outbound-http";
-import { configUrlValues, normalizeConfigKey } from "./config-url-values";
+import { configUrlValues, normalizeConfigKey, settingsHostDefaults } from "./config-url-values";
+import { detectGatewayModelProviders } from "./gateway-models";
+import { clientAttributeHits, soapClientUseHits, type HopHit } from "./host-hops";
 import { pythonModuleIndexGeneration, repoUrlConstantFiles } from "./source-module-index";
 
 type HostRoles = "request_call" | "endpoint_binding" | "mail_host" | "oembed_endpoint" | "template_resource";
@@ -224,7 +226,11 @@ function hostHitsOf(path: string, language: string, content: string): FileHits {
     fileCalls ??= pack.matchLines({ path, lines: linesOfFile }, { language, filter: (rule) => rule.outcome.role === "request_shape" }).length > 0;
     return fileCalls;
   };
-  if (pack.matchString(path, { filter: (rule) => rule.outcome.role === "non_source_path" }).length === 0) {
+  const nonSource = pack.matchString(path, { filter: (rule) => rule.outcome.role === "non_source_path" }).length > 0;
+  // An installer or a seed file holds the default settings of the application: its bindings are known to the code that reads
+  // the same name, but the file calls no one itself.
+  const defaultsOnly = nonSource && pack.matchString(path, { filter: (rule) => rule.outcome.role === "settings_default_path" }).length > 0;
+  if (!nonSource || defaultsOnly) {
     const lines = content.split("\n");
     linesOfFile = lines;
     const urlLines: number[] = [];
@@ -309,6 +315,7 @@ function hostHitsOf(path: string, language: string, content: string): FileHits {
     }
     // The provider table of an embed handler lists many hosts by design; the file must make requests to use it.
     if (providerEndpoints.length > 0 && makesRequests()) hits.push(...providerEndpoints);
+    if (defaultsOnly) hits.length = 0;
   }
   if (fileCache.size > 128) fileCache.clear();
   const result: FileHits = { content, hits, declared, makesRequests };
@@ -457,6 +464,47 @@ function configReadHits(path: string, language: string, content: string): HostHi
   return uses;
 }
 
+/**
+ * Hits for the reads of a setting whose default is a bare host, where the read puts the setting in the host position of a
+ * URL (`"https://#{SiteSetting.gravatar_base_url}/avatar"`). The settings file reports nothing; the reading file reports
+ * the host at the line of the read. A setting counts only when every default of the name is one host.
+ */
+function settingsHostReadHits(path: string, language: string, content: string): HostHit[] {
+  if (!content.includes("etting")) return [];
+  const defaults = settingsHostDefaults();
+  if (defaults.size === 0) return [];
+  const pack = getRuleEngine().pack("external-hosts", "external_host");
+  const lines = content.split("\n");
+  const uses: HostHit[] = [];
+  const seen = new Set<string>();
+  for (const read of pack.matchLines({ path, lines }, { language, filter: (rule) => rule.outcome.role === "settings_host_read" })) {
+    if (read.outcome.role !== "settings_host_read") continue;
+    const name = read.outcome.name.toLowerCase();
+    const definitions = defaults.get(name);
+    if (!definitions || seen.has(name)) continue;
+    if (new Set(definitions.map((definition) => hostOf(definition.url))).size !== 1) continue;
+    seen.add(name);
+    const [definition] = definitions;
+    uses.push({ line: read.evidence.startLine, role: "endpoint_binding", url: definition.url, path: "", name: read.outcome.name, ruleId: definition.ruleId, confidence: CONFIDENCE.endpoint_binding });
+  }
+  return uses;
+}
+
+/** The URL constant of the repository that a name stands for in a language, when every definition of it names one host. */
+function resolveUrlConstant(name: string, language: string): { url: string; path: string; ruleId: string } | undefined {
+  const definitions = urlConstants().get(`${language}\u0000${name}`);
+  if (!definitions || definitions.length === 0 || new Set(definitions.map((definition) => hostOf(definition.url))).size !== 1) return undefined;
+  const [definition] = definitions;
+  return { url: definition.url, path: definition.path, ruleId: definition.ruleId };
+}
+
+function hopHits(path: string, language: string, content: string, own: FileHits): HostHit[] {
+  const toHit = (hop: HopHit): HostHit => ({ line: hop.line, role: "endpoint_binding", url: hop.url, path: hop.path, name: hop.name, ruleId: hop.ruleId, confidence: CONFIDENCE.endpoint_binding });
+  const hops: HopHit[] = [...soapClientUseHits(path, language, content)];
+  if (own.makesRequests()) hops.push(...clientAttributeHits(path, language, content, resolveUrlConstant));
+  return hops.map(toHit);
+}
+
 function usesIdentifier(line: string, identifier: string): boolean {
   for (let at = line.indexOf(identifier); at !== -1; at = line.indexOf(identifier, at + 1)) {
     const before = at === 0 ? 0 : line.charCodeAt(at - 1);
@@ -522,16 +570,26 @@ export function detectExternalHostLiterals(
   const isScript = ctx.language === "typescript" || ctx.language === "javascript";
   if (isScript && !ctx.includeThirdPartyHttpLinePatterns) return [];
   const content = ctx.strippedContent ?? ctx.file.content ?? "";
+  // The model catalog of an AI gateway names the providers that receive the prompts.
+  const gateway = detectGatewayModelProviders(ctx);
   // A file with no URL and no read of a setting or a constant has nothing to report.
   const mentionsUrl = content.includes("http") || MAIL_PROTOCOLS.some((protocol) => content.includes(protocol));
-  if (!mentionsUrl && !content.includes("config") && !content.includes("settings") && urlConstants().size === 0) return [];
+  // A class that holds a host handed in by its constructor, and a line that constructs a client, need no URL of their own.
+  const mentionsClient = content.includes("class ") || content.includes("new ") || content.includes(".new(");
+  if (!mentionsUrl && !mentionsClient && !content.includes("config") && !content.includes("etting") && urlConstants().size === 0) return gateway;
 
   const own = hostHitsOf(ctx.file.path, ctx.language, content);
-  const hits = [...own.hits, ...constantUseHits(ctx.file.path, ctx.language, content, own), ...configReadHits(ctx.file.path, ctx.language, content)];
-  if (hits.length === 0) return [];
+  const hits = [
+    ...own.hits,
+    ...constantUseHits(ctx.file.path, ctx.language, content, own),
+    ...configReadHits(ctx.file.path, ctx.language, content),
+    ...settingsHostReadHits(ctx.file.path, ctx.language, content),
+    ...hopHits(ctx.file.path, ctx.language, content, own),
+  ];
+  if (hits.length === 0) return gateway;
   const router = routerFor(config);
   const lines = content.split("\n");
-  const findings: RawFinding[] = [];
+  const findings: RawFinding[] = [...gateway];
   const seen = new Set<string>();
   const alreadyReported = RESOLVING_LANGUAGES.has(ctx.language) ? reportedHosts(existing, ctx.file.path) : new Set<string>();
   for (const hit of hits) {
@@ -541,6 +599,8 @@ export function detectExternalHostLiterals(
     const routed = router.route(`${hit.url}${hit.path}`, ctx.file.path.toLowerCase(), true);
     if (routed === "unknown") continue;
     const location = createLocationFromLine(ctx.file, hit.line, lines[hit.line - 1]?.trim());
+    // A public CDN (a script, a stylesheet or a font) is a vendor that the visitor's browser sends its address and page to.
+    const cdn = matchesRole(hostOf(hit.url), "public_cdn_host") ? { cdn: true } : {};
     if ("remote" in routed) {
       if (routed.remote.firstParty) continue;
       const key = `remote:${routed.remote.host}:${hit.line}`;
@@ -552,7 +612,7 @@ export function detectExternalHostLiterals(
         confidence: hit.confidence,
         location,
         ...ruleIdField(hit.ruleId, routed.ruleIds),
-        properties: remoteServiceProperties(routed.remote, hit.url, {}),
+        properties: { ...remoteServiceProperties(routed.remote, hit.url, {}), ...cdn },
       });
       continue;
     }
@@ -572,6 +632,7 @@ export function detectExternalHostLiterals(
         host,
         registeredDomain: registrableDomainOf(host),
         hostSource: hit.role,
+        ...cdn,
         ...(routed.subType ? { thirdPartySubType: routed.subType } : {}),
       },
     });

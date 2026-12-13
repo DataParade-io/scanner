@@ -87,6 +87,8 @@ const TEMPLATE_EXTENSIONS: ReadonlySet<string> = new Set([
   ".jinja",
   ".jinja2",
   ".j2",
+  ".vue",
+  ".svelte",
 ]);
 
 export function getFileLanguage(filePath: string): FileLanguage | undefined {

@@ -4489,3 +4489,76 @@ rules:
         - code: '@prisma/client'
         - code: 'left-pad'
         - code: 'lodash'
+
+  - id: third-party-services/jsdelivr-url-host
+    languages: [any]
+    match: {any: ['cdn\.jsdelivr\.net', 'fastly\.jsdelivr\.net', 'gcore\.jsdelivr\.net', 'testingcf\.jsdelivr\.net', 'quantil\.jsdelivr\.net'], flags: 'i'}
+    outcome: {role: 'url_host', service: 'jsdelivr', pattern_id: 'external_api_call', confidence: 0.85, domains: ['cdn.jsdelivr.net', 'fastly.jsdelivr.net', 'gcore.jsdelivr.net', 'testingcf.jsdelivr.net', 'quantil.jsdelivr.net']}
+    reason: 'A URL on a host of the jsDelivr CDN (cdn.jsdelivr.net) loads a script or a stylesheet from jsdelivr, which receives the visitor''s IP address and the page URL.'
+    fixtures:
+      positive:
+        - code: 'https://cdn.jsdelivr.net/npm/vue@3/dist/vue.global.js'
+          outcome: {role: 'url_host', service: 'jsdelivr'}
+      negative:
+        - code: 'https://example.org/jsdelivr'
+        - code: 'https://data.jsdelivr.com/v1/package/npm/vue'
+
+  - id: third-party-services/unpkg-url-host
+    languages: [any]
+    match: {any: ['unpkg\.com'], flags: 'i'}
+    outcome: {role: 'url_host', service: 'unpkg', pattern_id: 'external_api_call', confidence: 0.85, domains: ['unpkg.com']}
+    reason: 'A URL on unpkg.com loads a package file from the unpkg CDN, which receives the visitor''s IP address and the page URL.'
+    fixtures:
+      positive:
+        - code: 'https://unpkg.com/react@18/umd/react.production.min.js'
+          outcome: {role: 'url_host', service: 'unpkg'}
+      negative:
+        - code: 'https://example.org/unpkg'
+
+  - id: third-party-services/cdnjs-url-host
+    languages: [any]
+    match: {any: ['cdnjs\.cloudflare\.com'], flags: 'i'}
+    outcome: {role: 'url_host', service: 'cloudflare', pattern_id: 'external_api_call', confidence: 0.85, domains: ['cdnjs.cloudflare.com']}
+    reason: 'A URL on cdnjs.cloudflare.com loads a library from cdnjs, the public CDN that Cloudflare operates, so cloudflare receives the visitor''s IP address and the page URL.'
+    fixtures:
+      positive:
+        - code: 'https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js'
+          outcome: {role: 'url_host', service: 'cloudflare'}
+      negative:
+        - code: 'https://example.org/cdnjs.cloudflare'
+
+  - id: third-party-services/esm-sh-url-host
+    languages: [any]
+    match: {any: ['esm\.sh'], flags: 'i'}
+    outcome: {role: 'url_host', service: 'esm_sh', pattern_id: 'external_api_call', confidence: 0.85, domains: ['esm.sh']}
+    reason: 'A URL on esm.sh imports a module from the esm.sh CDN, which receives the visitor''s IP address and the page URL.'
+    fixtures:
+      positive:
+        - code: 'https://esm.sh/react@18'
+          outcome: {role: 'url_host', service: 'esm_sh'}
+      negative:
+        - code: 'https://example.org/esm'
+
+  - id: third-party-services/jquery-cdn-url-host
+    languages: [any]
+    match: {any: ['code\.jquery\.com'], flags: 'i'}
+    outcome: {role: 'url_host', service: 'jquery_cdn', pattern_id: 'external_api_call', confidence: 0.85, domains: ['code.jquery.com']}
+    reason: 'A URL on code.jquery.com loads a jQuery file from the CDN of the jQuery project, which receives the visitor''s IP address and the page URL.'
+    fixtures:
+      positive:
+        - code: 'https://code.jquery.com/jquery-3.7.1.min.js'
+          outcome: {role: 'url_host', service: 'jquery_cdn'}
+      negative:
+        - code: 'https://example.org/jquery'
+
+  - id: third-party-services/bootstrapcdn-url-host
+    languages: [any]
+    match: {any: ['stackpath\.bootstrapcdn\.com', 'maxcdn\.bootstrapcdn\.com', 'netdna\.bootstrapcdn\.com', 'cdn\.bootstrapcdn\.com'], flags: 'i'}
+    outcome: {role: 'url_host', service: 'bootstrapcdn', pattern_id: 'external_api_call', confidence: 0.85, domains: ['stackpath.bootstrapcdn.com', 'maxcdn.bootstrapcdn.com', 'netdna.bootstrapcdn.com', 'cdn.bootstrapcdn.com']}
+    reason: 'A URL on a host of BootstrapCDN loads a Bootstrap file from that CDN, which receives the visitor''s IP address and the page URL.'
+    fixtures:
+      positive:
+        - code: 'https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css'
+          outcome: {role: 'url_host', service: 'bootstrapcdn'}
+      negative:
+        - code: 'https://example.org/bootstrapcdn'

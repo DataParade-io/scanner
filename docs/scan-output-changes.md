@@ -4,6 +4,49 @@ This page lists changes to the scan result that consumers can see. The newest ch
 first. Read it before you upgrade the scanner in a tool that stores or compares scan
 results.
 
+## Round 4: public CDNs are third parties (`cdn`)
+
+Additive; nothing is removed or renamed. Decided 2026-12-13: a script, stylesheet or font that a page loads from a public
+CDN makes the visitor's browser send its IP address and the page URL (Referer) to the CDN operator. Until now the scanner
+left these hosts out as shared infrastructure. Now it reports them. Package registries (`registry.npmjs.org`, Maven, PyPI)
+stay out, and so do links in comments and documentation.
+
+- `cdn?: true` is a new optional field on components, in the scan result schema (`detectedComponentSchema`) and as
+  `data.cdn` on the node of the diagram graph. It is set on a `third_party` component when every call site of the vendor
+  loads a script, a stylesheet or a font from a public CDN. It is absent, never `false`, on every other component, so a
+  consumer that does not know it sees no change. A vendor that is also called another way (an API call to the same
+  operator) is a normal component without the field.
+- The vendor is named by the CDN operator: `jsdelivr` (`cdn.jsdelivr.net`), `unpkg`, `cloudflare` (`cdnjs.cloudflare.com`,
+  which Cloudflare operates), `esm_sh`, `jquery_cdn` (`code.jquery.com`), `bootstrapcdn`, `google_hosted_libraries`
+  (`ajax.googleapis.com`) and `google_fonts` (`fonts.googleapis.com`, `fonts.gstatic.com`). The list of CDN hosts is the
+  rule `external-hosts/public-cdn-host`.
+- The data flow into such a component carries `dataCategories: ["pd:IPAddress"]`, and the component lists the same
+  in `properties.data_categories_received`. The page URL has no concept in the personal data taxonomy, so only the IP address is
+  listed. The categories are the setting `public_cdn_data_categories` of the `external-hosts` rule pack. They are added whatever
+  the code at the call site shows, because the browser sends them with every load.
+- A template of an email still names no vendor: the mail client of the recipient fetches the font, not the application.
+- Scans of repositories that load a script, a stylesheet or a font from one of these hosts report one more third party.
+
+## Round 4: more hosts reach a request
+
+No other field is added. Scans of some repositories report more third-party components, found by these mechanisms:
+
+- A host handed to a client class: `CheckerClient(host=settings.CHECKER_HOST)` in one file and `self.host + "/v1/reports"` in the
+  class file. The request line in the class reports the host that the constructions of the class hand in (Python, TypeScript,
+  JavaScript, Ruby, PHP).
+- A generated SOAP client (a WCF `ClientBase` with an `EndpointAddress`, a JAX-WS `Service` with a `wsdlLocation`): the code that
+  constructs it reports the endpoint host. A SOAP client built from a WSDL address (`SoapClient`, `zeep.Client`, `Savon.client`) counts as a request.
+- Default settings of an installer or a seed (`HmrcApiUrl = "https://api.service.hmrc.gov.uk"`) name the host for a relative path on a
+  configured base address in the file that sends the request.
+- A bare host that a settings file holds as the default of a setting (discourse `site_settings.yml`, `gravatar_base_url`) and that code
+  reads inside the host position of a URL (`"https://#{SiteSetting.gravatar_base_url}/avatar"`).
+- Markup templates inside `.vue` and `.svelte` files (the file language `template`), and the image in a `noscript` tag (the Meta pixel).
+  A URL on `www.facebook.com` with the path `/tr` is `facebook_pixel`.
+- The model catalog of an AI gateway (`id: "xai/grok-4"`, `provider: "xai"`, `gatewayOrder: ["bedrock"]` in a TypeScript or JavaScript
+  file that imports or calls the gateway) names the providers that receive the prompts. New provider prefixes for gateway and LiteLLM
+  model ids: `xai`, `deepseek`, `moonshotai`, `deepinfra`, `mistral`, `perplexity`, `cohere`.
+- A script or style registered with a URL (`wp_enqueue_script`, the script registry of WordPress) names the host of the URL.
+
 ## Round 3: PHP manifests, markup templates, configuration hosts
 
 No field is added or removed. Scans of some repositories report more third-party components.

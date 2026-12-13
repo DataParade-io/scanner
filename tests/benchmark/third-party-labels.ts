@@ -329,6 +329,8 @@ export interface PredictedVendor {
   locations: ThirdPartyLocation[];
   /** The scanner marks the component declared only: a manifest names it and no call was found. */
   declaredOnly?: boolean;
+  /** The scanner marks the component as a public CDN (`cdn: true`): every call site loads a script, a stylesheet or a font. */
+  cdn?: boolean;
 }
 
 /** Third-party predictions from benchmark layer findings (components layer, `third_party:` keys). */
@@ -389,6 +391,11 @@ export interface ThirdPartyScore {
   /** Labels of vendors that are declared only (`sends_data: false`). `reported`: the scanner reports the vendor in any way. `declaredOnlyFound`: as a declared-only finding. */
   declaredOnly: { subject_key: string; reported: boolean; declaredOnlyFound: boolean }[];
   declaredOnlyFindings: DeclaredOnlyFindings;
+  /**
+   * The scored predictions that the scanner marks as public CDNs. They count in `predictedVendors` and in precision like any
+   * other prediction; this lists them apart so the effect of the CDN decision can be told from other changes.
+   */
+  cdn: { predicted: number; falsePositives: string[] };
 }
 
 /** Sorts the declared-only findings against the labels. A vendor that is also called is not a declared-only finding. */
@@ -458,6 +465,7 @@ export function scoreThirdPartyVendors(
   // Findings that count as calls, and declared-only findings (a manifest names the vendor, no call found).
   const predictedByKey = new Map<string, ThirdPartyLocation[]>();
   const declaredFindingKeys = new Set<string>();
+  const cdnKeys = new Set<string>();
   // A manifest that is evidence only (composer.json at the root of a packet scoped to app/) is outside the scope, yet it is the
   // one file where a declared-only dependency can be found. Such a finding counts when a label cites that manifest.
   const citedManifests = new Set(labels.vendors.flatMap((label) => label.provenance.manifest.map((loc) => normalizePath(loc.file_path))));
@@ -472,6 +480,7 @@ export function scoreThirdPartyVendors(
       declaredFindingKeys.add(prediction.key);
       continue;
     }
+    if (prediction.cdn === true) cdnKeys.add(prediction.key);
     const list = predictedByKey.get(prediction.key) ?? [];
     list.push(...prediction.locations.map((loc) => ({ ...loc, file_path: normalizePath(loc.file_path) })));
     predictedByKey.set(prediction.key, list);
@@ -551,5 +560,9 @@ export function scoreThirdPartyVendors(
       declaredOnlyFound: vendorKeys(label).some((key) => declaredFindingKeys.has(key)),
     })),
     declaredOnlyFindings: classifyDeclaredOnlyFindings(declaredFindingKeys, predictedByKey, declared, gold),
+    cdn: (() => {
+      const scoredCdn = scoredPredictions.filter((key) => cdnKeys.has(key));
+      return { predicted: scoredCdn.length, falsePositives: scoredCdn.filter((key) => !goldKeys.has(key)).sort() };
+    })(),
   };
 }

@@ -68,10 +68,9 @@ describe("hosts that a markup template loads", () => {
     expect(names(razor)).toEqual(["google_maps"]);
   });
 
-  it("near miss: public script CDNs, relative paths, canonical links, images, comments and the page's own host", () => {
+  it("near miss: package registries, relative paths, canonical links, images, comments and the page's own host", () => {
     const layout = file("app/views/layouts/application.html.erb", "template", [
-      '<script src="https://cdn.jsdelivr.net/npm/vue@3"></script>',
-      '<script src="https://unpkg.com/react@18"></script>',
+      '<script src="https://registry.npmjs.org/vue"></script>',
       '<script src="/assets/app.js"></script>',
       '<link rel="canonical" href="https://example.org/page">',
       '<link rel="alternate" hreflang="de" href="https://de.example.org/page">',
@@ -83,11 +82,9 @@ describe("hosts that a markup template loads", () => {
     expect(hostFindings(layout)).toEqual([]);
   });
 
-  it("near miss: an email template (the mail client loads its fonts) and a library on the Google script CDN", () => {
+  it("near miss: an email template (the mail client loads its fonts)", () => {
     const email = file("saleor/plugins/user_email/default_email_templates/account_delete.html", "template", ['<link href="https://fonts.googleapis.com/css?family=Ubuntu" rel="stylesheet" type="text/css">']);
-    const page = file("src/Views/Layout.html", "template", ['<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>']);
     expect(hostFindings(email)).toEqual([]);
-    expect(hostFindings(page)).toEqual([]);
   });
 
   it("near miss: an inline script that loads nothing, a data block, a file that is not a template", () => {

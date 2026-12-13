@@ -260,6 +260,8 @@ interface ThirdPartyStatsLike extends ThirdPartyTotalsLike {
     precision: Rate;
   };
   asCalled?: { recall: Rate; precision: Rate } | null;
+  /** Public CDN predictions and the ones with no label. Absent in reports from before CDNs counted. */
+  cdn?: { predicted: number; falsePositives: number };
 }
 
 /** The declared-only metric and the old-definition rates of one totals row, under `prefix`. Empty for reports that have neither. */
@@ -273,6 +275,10 @@ function declaredOnlyMetrics(prefix: string, totals: ThirdPartyStatsLike): Recor
     out[`${prefix}declared_only_sends_data_gold`] = d.sendsDataGold;
     out[`${prefix}declared_only_recall`] = d.recall;
     out[`${prefix}declared_only_precision`] = d.precision;
+  }
+  if (totals.cdn) {
+    out[`${prefix}cdn_predicted`] = totals.cdn.predicted;
+    out[`${prefix}cdn_false_positives`] = totals.cdn.falsePositives;
   }
   if (totals.asCalled) {
     out[`${prefix}recall_as_called`] = totals.asCalled.recall;

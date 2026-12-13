@@ -11,7 +11,7 @@ import { parse as parseYaml } from "yaml";
 
 import type { FileInfo } from "../../core/types/file";
 import { getRuleEngine } from "../../rules";
-import { pythonModuleIndexGeneration, repoUrlConstantFiles } from "./source-module-index";
+import { pythonModuleIndexGeneration, repoSourceFiles, repoUrlConstantFiles } from "./source-module-index";
 
 export interface ConfigUrlValue {
   file: string;
@@ -82,6 +82,45 @@ function phpEntries(file: FileInfo, visit: (key: string, line: number, text: str
     }
     if (/^(?:\]|\))\s*[,;]?\s*$/.test(text) && stack.length > 0) stack.pop();
   });
+}
+
+let hostCache: { generation: number; byName: Map<string, ConfigUrlValue[]> } | undefined;
+
+/** The last name before `.default` in a settings file key (`users.gravatar_base_url.default`), or undefined. */
+function settingNameOf(key: string): string | undefined {
+  const parts = key.split(".");
+  return parts.length >= 2 && parts[parts.length - 1] === "default" ? parts[parts.length - 2] : undefined;
+}
+
+/**
+ * The bare host defaults of the settings files of the scan, by setting name. A settings file (discourse `site_settings.yml`)
+ * holds `gravatar_base_url: default: www.gravatar.com`: the default is a host, not a URL. Code reads it by name inside a URL
+ * (`"https://#{SiteSetting.gravatar_base_url}/avatar"`), which is where it becomes an address. The map holds the host as
+ * `https://<host>`. Empty outside a scan.
+ */
+export function settingsHostDefaults(): Map<string, ConfigUrlValue[]> {
+  const generation = pythonModuleIndexGeneration();
+  if (hostCache?.generation === generation) return hostCache.byName;
+  const byName = new Map<string, ConfigUrlValue[]>();
+  const rules = pack();
+  for (const file of repoSourceFiles()) {
+    const ext = path.extname(file.path).toLowerCase();
+    if ((ext !== ".yml" && ext !== ".yaml") || rules.matchString(file.path, { filter: (rule) => rule.outcome.role === "config_value_file" }).length === 0) continue;
+    try {
+      flatten(parseYaml(file.content), "", (key, text) => {
+        const name = settingNameOf(key);
+        const [match] = name ? rules.matchString(text, { filter: (rule) => rule.outcome.role === "config_host_value" }) : [];
+        if (!name || !match || match.outcome.role !== "config_host_value") return;
+        const list = byName.get(name.toLowerCase()) ?? [];
+        list.push({ file: file.path, line: 1, url: `https://${match.outcome.host}`, path: "", ruleId: match.rule.id });
+        byName.set(name.toLowerCase(), list);
+      });
+    } catch {
+      // A file that does not parse holds no readable settings.
+    }
+  }
+  hostCache = { generation, byName };
+  return byName;
 }
 
 /** Every URL value of the configuration files of the scan, by normalized key. Empty outside a scan. */

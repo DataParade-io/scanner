@@ -24,6 +24,9 @@ settings:
   # Languages whose detectors do not follow a URL constant from one file into another. A constant that one of their files
   # binds is used by a request file of the same language elsewhere in the repository (a Defaults class, a constants module).
   url_constant_languages: [csharp, java, kotlin, php, ruby, go, python, typescript, javascript]
+  # The data categories (taxonomy ids) that the visitor's browser sends to a public CDN with every load. The page URL (Referer) goes
+  # too, but the taxonomy has no concept for it.
+  public_cdn_data_categories: [pd:IPAddress]
 
 fragments:
   # A URL literal in quotes: the scheme and host (capture 1) and the static start of the path
@@ -232,7 +235,7 @@ rules:
     languages: [any]
     match:
       any:
-        - '\.(?:html?|erb|liquid|hbs|handlebars|ejs|twig|njk|mustache|jinja2?|j2|cshtml|razor|phtml)$'
+        - '\.(?:html?|erb|liquid|hbs|handlebars|ejs|twig|njk|mustache|jinja2?|j2|cshtml|razor|phtml|vue|svelte)$'
         - '\.blade\.php$'
       flags: i
     outcome: { role: template_path }
@@ -244,6 +247,10 @@ rules:
         - code: 'resources/views/layout.blade.php'
           outcome: { role: template_path }
         - code: 'Views/Checkout/_PickupPoints.cshtml'
+          outcome: { role: template_path }
+        - code: 'src/components/VideoEmbed.vue'
+          outcome: { role: template_path }
+        - code: 'src/routes/+layout.svelte'
           outcome: { role: template_path }
       negative:
         - code: 'app/controllers/pages_controller.rb'
@@ -647,19 +654,18 @@ rules:
     match:
       any:
         - '^(?:registry\.npmjs\.org|registry\.yarnpkg\.com|repo1?\.maven\.org|repo\.maven\.apache\.org|plugins\.gradle\.org|files\.pythonhosted\.org|index\.crates\.io|proxy\.golang\.org|api\.nuget\.org|repo\.packagist\.org)$'
-        - '^(?:cdn\.jsdelivr\.net|unpkg\.com|cdnjs\.cloudflare\.com|esm\.sh|code\.jquery\.com|ajax\.googleapis\.com|stackpath\.bootstrapcdn\.com|maxcdn\.bootstrapcdn\.com)$'
       flags: i
     outcome: { role: non_vendor_host }
-    reason: Package registries and public script CDNs are shared infrastructure that a build or a page uses; the application sends them no data of its own.
+    reason: Package registries are shared infrastructure that a build uses; the application sends them no data of its own. (Public CDNs are not here since 2026-12-13, see public-cdn-host.)
     fixtures:
       positive:
         - code: 'registry.npmjs.org'
           outcome: { role: non_vendor_host }
-        - code: 'cdn.jsdelivr.net'
-          outcome: { role: non_vendor_host }
-        - code: 'ajax.googleapis.com'
+        - code: 'repo.maven.apache.org'
           outcome: { role: non_vendor_host }
       negative:
+        - code: 'cdn.jsdelivr.net'
+        - code: 'ajax.googleapis.com'
         - code: 'api.npmjs.org.example.net'
         - code: 'api.stripe.com'
 
@@ -782,3 +788,374 @@ rules:
           outcome: { role: non_source_path }
       negative:
         - code: 'src/api/client.ts'
+
+  - id: external-hosts/public-cdn-host
+    languages: [any]
+    match:
+      any:
+        - '^(?:(?:cdn|fastly|gcore|testingcf|quantil)\.jsdelivr\.net|unpkg\.com|cdnjs\.cloudflare\.com|esm\.sh|cdn\.skypack\.dev|code\.jquery\.com|ajax\.googleapis\.com|ajax\.aspnetcdn\.com|(?:stackpath|maxcdn|netdna|cdn)\.bootstrapcdn\.com|fonts\.googleapis\.com|fonts\.gstatic\.com|fonts\.bunny\.net)$'
+      flags: i
+    outcome: { role: public_cdn_host }
+    reason: A public CDN serves scripts, stylesheets and fonts to the visitor's browser, which sends its IP address and the page URL to the CDN operator. The operator is a third party that receives data, so the finding is marked as a CDN (decided 2026-12-13).
+    fixtures:
+      positive:
+        - code: 'cdn.jsdelivr.net'
+          outcome: { role: public_cdn_host }
+        - code: 'unpkg.com'
+          outcome: { role: public_cdn_host }
+        - code: 'cdnjs.cloudflare.com'
+          outcome: { role: public_cdn_host }
+        - code: 'ajax.googleapis.com'
+          outcome: { role: public_cdn_host }
+        - code: 'fonts.gstatic.com'
+          outcome: { role: public_cdn_host }
+      negative:
+        - code: 'data.jsdelivr.com'
+        - code: 'api.cloudflare.com'
+        - code: 'maps.googleapis.com'
+        - code: 'cdn.jsdelivr.net.example.test'
+        - code: 'registry.npmjs.org'
+
+  - id: external-hosts/settings-default-path
+    languages: [any]
+    match:
+      any:
+        - '(?:^|/)(?:install|installation|installer|seed|seeds|seeders?)/'
+      flags: i
+    outcome: { role: settings_default_path }
+    reason: The installer or the seed of an application writes its default settings. A binding there (`HmrcApiUrl = "https://api.service.hmrc.gov.uk"`) is the value of a setting that the code reads by name, so the name stands for the host in the files that use it. The installer calls no one itself.
+    fixtures:
+      positive:
+        - code: 'src/Libraries/Nop.Services/Installation/InstallRequiredData.cs'
+          outcome: { role: settings_default_path }
+        - code: 'db/seeds/settings.rb'
+          outcome: { role: settings_default_path }
+      negative:
+        - code: 'src/Libraries/Nop.Services/Tax/CheckVatService.cs'
+        - code: 'tests/fixtures/settings.rb'
+
+  - id: external-hosts/settings-host-read-ruby
+    languages: [ruby]
+    match:
+      any:
+        - '(?:https?:)?\/\/#\{\s*(?:\w+::)*[A-Za-z]*Settings?\.(\w+)\s*\}'
+    outcome: { role: settings_host_read, name: '$1' }
+    reason: A setting read inside the host position of a URL (`"https://#{SiteSetting.gravatar_base_url}/avatar"`) names the host that the URL addresses. When the settings file holds a bare host as the default of that setting, the default is the host.
+    fixtures:
+      positive:
+        - code: '        "https://#{SiteSetting.gravatar_base_url}/avatar/#{email_hash}.png?s=#{max}&d=404"'
+          outcome: { role: settings_host_read, name: gravatar_base_url }
+        - code: '    "//#{SiteSetting.gravatar_base_url}/avatar/#{email_hash(email)}.png"'
+          outcome: { role: settings_host_read, name: gravatar_base_url }
+      negative:
+        - code: '    "https://example.org/#{SiteSetting.path}"'
+        - code: '    url = SiteSetting.gravatar_base_url'
+
+  - id: external-hosts/settings-host-read-interpolation
+    languages: [python, typescript, javascript, php]
+    match:
+      any:
+        - '[''"`]https?:\/\/\$?\{\s*(?:\w+\.)*settings\.(\w+)\s*\}'
+    outcome: { role: settings_host_read, name: '$1' }
+    reason: The same read in a Python f-string or a JavaScript template string (`f"https://{settings.api_host}/v1"`).
+    fixtures:
+      positive:
+        - code: 'url = f"https://{settings.api_host}/v1/items"'
+          outcome: { role: settings_host_read, name: api_host }
+        - code: 'const url = `https://${config.settings.apiHost}/v1`;'
+          outcome: { role: settings_host_read, name: apiHost }
+      negative:
+        - code: 'url = f"https://example.org/{settings.api_host}"'
+
+  - id: external-hosts/config-host-value
+    languages: [any]
+    match:
+      any:
+        - '^"((?:[a-z0-9][a-z0-9-]*\.)+[a-z]{2,24})"$'
+      flags: i
+    outcome: { role: config_host_value, host: '$1' }
+    reason: A default setting that is a bare host name (`www.gravatar.com`), as the settings file of an application holds it. It becomes an address only where code reads the setting inside the host position of a URL.
+    fixtures:
+      positive:
+        - code: '"www.gravatar.com"'
+          outcome: { role: config_host_value, host: www.gravatar.com }
+      negative:
+        - code: '"gravatar"'
+        - code: '"app.css and more"'
+        - code: '"https://www.gravatar.com"'
+
+  - id: external-hosts/class-definition
+    languages: [python, typescript, javascript, ruby, php]
+    match:
+      any:
+        - '^\s*(?:(?:export|default|abstract|final)\s+)*class\s+(\w+)'
+    outcome: { role: class_definition, name: '$1' }
+    reason: A class definition starts the scope of the attributes and methods below it.
+    fixtures:
+      positive:
+        - code: 'class CheckerClient:'
+          outcome: { role: class_definition, name: CheckerClient }
+        - code: 'export default class ApiClient {'
+          outcome: { role: class_definition, name: ApiClient }
+      negative:
+        - code: '    # class of service'
+        - code: 'const klass = "class Foo"'
+
+  - id: external-hosts/constructor-params
+    languages: [python, typescript, javascript, ruby, php]
+    match:
+      any:
+        - '\bdef\s+(?:__init__|initialize)\s*\(([^)]*)\)'
+        - '^\s*(?:public\s+)?constructor\s*\(([^)]*)\)'
+        - '\bfunction\s+__construct\s*\(([^)]*)\)'
+    outcome: { role: constructor_params, params: '$1' }
+    reason: The parameter list of a constructor says which argument of a construction is bound to which name.
+    fixtures:
+      positive:
+        - code: '    def __init__(self, host, api_key):'
+          outcome: { role: constructor_params, params: 'self, host, api_key' }
+        - code: '  constructor(baseUrl: string, token: string) {'
+          outcome: { role: constructor_params, params: 'baseUrl: string, token: string' }
+      negative:
+        - code: '    def run(self, host):'
+
+  - id: external-hosts/attribute-assignment
+    languages: [python, typescript, javascript, ruby, php]
+    match:
+      any:
+        - '^\s*self\.(\w+)\s*=\s*(\w+)(?:\.[lr]?strip\([^)]*\))?\s*$'
+        - '^\s*this\.(\w+)\s*=\s*(\w+)(?:\.replace\([^)]*\))?;?\s*$'
+        - '^\s*@(\w+)\s*=\s*(\w+)\s*$'
+        - '^\s*\$this->(\w+)\s*=\s*\$(\w+);\s*$'
+    outcome: { role: attribute_assignment, attribute: '$1', param: '$2' }
+    reason: A constructor that stores a parameter in an attribute (`self.host = host`) makes the attribute stand for the argument of every construction.
+    fixtures:
+      positive:
+        - code: '        self.host = host'
+          outcome: { role: attribute_assignment, attribute: host, param: host }
+        - code: '    this.baseUrl = baseUrl;'
+          outcome: { role: attribute_assignment, attribute: baseUrl, param: baseUrl }
+        - code: '    @host = host'
+          outcome: { role: attribute_assignment, attribute: host, param: host }
+      negative:
+        - code: '        self.host = "https://example.org"'
+        - code: '        self.host = os.environ.get("HOST")'
+
+  - id: external-hosts/attribute-url-use
+    languages: [python, typescript, javascript, ruby, php]
+    match:
+      any:
+        - '\bself\.(\w+)\s*\+\s*f?["''](\/[^"'']*)["'']'
+        - '\bf["''][^"'']*?\{self\.(\w+)\}(\/[^"''{}]*)'
+        - '\burljoin\(\s*self\.(\w+)\s*,\s*f?["'']\/?([^"'']*)["'']'
+        - '`\$\{this\.(\w+)\}(\/[^`$]*)`'
+        - '\bthis\.(\w+)\s*\+\s*["''`](\/[^"''`]*)["''`]'
+        - '"#\{@(\w+)\}(\/[^"#]*)"'
+        - '\$this->(\w+)\s*\.\s*["''](\/[^"'']*)["'']'
+    outcome: { role: attribute_url_use, attribute: '$1', path: '$2' }
+    reason: An attribute used as the start of a URL string (`self.host + "/v1/reports"`) is the base address of the requests that the line makes.
+    fixtures:
+      positive:
+        - code: "            self.host + '/v1/reports',"
+          outcome: { role: attribute_url_use, attribute: host, path: '/v1/reports' }
+        - code: '        r = requests.get(f"{self.base_url}/items", headers=h)'
+          outcome: { role: attribute_url_use, attribute: base_url, path: '/items' }
+        - code: '    const res = await fetch(`${this.baseUrl}/items`);'
+          outcome: { role: attribute_url_use, attribute: baseUrl, path: '/items' }
+      negative:
+        - code: '        name = self.name + " x"'
+        - code: '        path = self.root + os.sep'
+
+  - id: external-hosts/construction-call
+    languages: [python]
+    match:
+      any:
+        - '(?<![\w.])([A-Z]\w*)\(((?:[^()]|\([^()]*\))*)\)'
+    outcome: { role: construction, name: '$1', args: '$2' }
+    reason: A call of a capitalised name is the construction of an object. Its arguments are bound to the names in the constructor.
+    fixtures:
+      positive:
+        - code: '    check_client = CheckerClient(host=settings.CHECKER_HOST, api_key=checkr_api_key)'
+          outcome: { role: construction, name: CheckerClient, args: 'host=settings.CHECKER_HOST, api_key=checkr_api_key' }
+      negative:
+        - code: '    value = compute(settings.CHECKER_HOST)'
+
+  - id: external-hosts/construction-new
+    languages: [typescript, javascript, php, csharp, java, kotlin, jvm]
+    match:
+      any:
+        - '\bnew\s+(?:[\w\\]+[.\\])*(\w+)\s*(?:<[^>()]*>)?\(((?:[^()]|\([^()]*\))*)\)'
+    outcome: { role: construction, name: '$1', args: '$2' }
+    reason: 'A public CDN serves scripts, stylesheets and fonts to the visitor''s browser, which sends the visitor''s IP address and the page URL to the operator of the CDN. The operator is a third party that receives data, so the finding is marked as a CDN (decided 2026-12-13).'
+    fixtures:
+      positive:
+        - code: '            var s = new EuropaCheckVatService.checkVatPortTypeClient();'
+          outcome: { role: construction, name: checkVatPortTypeClient }
+        - code: '    const client = new ApiClient("https://api.example.org", token);'
+          outcome: { role: construction, name: ApiClient, args: '"https://api.example.org", token' }
+      negative:
+        - code: '    const client = makeClient("https://api.example.org");'
+
+  - id: external-hosts/construction-ruby-new
+    languages: [ruby]
+    match:
+      any:
+        - '\b([A-Z]\w*)\.new\(((?:[^()]|\([^()]*\))*)\)'
+    outcome: { role: construction, name: '$1', args: '$2' }
+    reason: '`Name.new(args)` constructs an object.'
+    fixtures:
+      positive:
+        - code: '    client = ApiClient.new(host: settings.API_HOST)'
+          outcome: { role: construction, name: ApiClient, args: 'host: settings.API_HOST' }
+      negative:
+        - code: '    client = api_client.new(1)'
+
+  - id: external-hosts/soap-client-class
+    languages: [csharp, java, kotlin, jvm]
+    match:
+      any:
+        - '\bclass\s+(\w+)\s*:\s*(?:global::)?(?:System\.ServiceModel\.)?ClientBase<'
+        - '\bclass\s+(\w+)\s+extends\s+(?:(?:javax|jakarta)\.xml\.ws\.)?Service\b'
+    outcome: { role: soap_client_class, name: '$1' }
+    reason: A generated client of a SOAP service (a WCF `ClientBase`, a JAX-WS `Service`) holds the address of the service. The code that constructs the class sends its requests there.
+    fixtures:
+      positive:
+        - code: '    public partial class checkVatPortTypeClient : System.ServiceModel.ClientBase<EuropaCheckVatService.checkVatPortType>, EuropaCheckVatService.checkVatPortType'
+          outcome: { role: soap_client_class, name: checkVatPortTypeClient }
+        - code: 'public class CheckVatService extends Service {'
+          outcome: { role: soap_client_class, name: CheckVatService }
+      negative:
+        - code: 'public class Plain : Base {'
+        - code: 'public class Worker extends Thread {'
+
+  - id: external-hosts/soap-endpoint
+    languages: [csharp, java, kotlin, jvm]
+    match:
+      any:
+        - '\bEndpointAddress\(\s*{literal}'
+        - '\bwsdlLocation\s*=\s*{literal}'
+    outcome: { role: soap_endpoint, url: '$1', path: '$2' }
+    reason: The endpoint address or the WSDL location in a generated SOAP client is the service that the client calls.
+    fixtures:
+      positive:
+        - code: '                return new System.ServiceModel.EndpointAddress("http://ec.europa.eu/taxation_customs/vies/services/checkVatService");'
+          outcome: { role: soap_endpoint, url: 'http://ec.europa.eu' }
+        - code: '@WebServiceClient(name = "X", wsdlLocation = "https://example.org/x?wsdl")'
+          outcome: { role: soap_endpoint, url: 'https://example.org' }
+      negative:
+        - code: '    var address = new EndpointAddress(config.Url);'
+
+  - id: external-hosts/soap-client-url
+    languages: [python, ruby]
+    match:
+      any:
+        - '\bzeep\.(?:Async)?Client\(\s*{literal}'
+        - '\bSavon\.client\(\s*wsdl:\s*{literal}'
+    outcome: { role: request_call, url: '$1', path: '$2' }
+    reason: A SOAP client built from the WSDL address of a service (zeep, Savon) sends its requests to that service.
+    fixtures:
+      positive:
+        - code: "client = zeep.Client('https://ec.europa.eu/taxation_customs/vies/checkVatService.wsdl')"
+          outcome: { role: request_call, url: 'https://ec.europa.eu' }
+        - code: '  client = Savon.client(wsdl: "https://example.org/service?wsdl")'
+          outcome: { role: request_call, url: 'https://example.org' }
+      negative:
+        - code: "client = zeep.Client(settings.WSDL_URL)"
+
+  - id: external-hosts/template-noscript-pixel
+    languages: [template, php, csharp]
+    match:
+      any:
+        - '<noscript>\s*<img\b[^>]*?\bsrc\s*={literal}'
+      flags: i
+    outcome: { role: template_resource, url: '$1', path: '$2' }
+    reason: 'An image inside a noscript tag is a tracking pixel (the Meta pixel, an ad conversion tag): the browser of every visitor without scripts requests it from the vendor, with the address of the page. Other images in a template are pictures and stay out.'
+    fixtures:
+      positive:
+        - code: '<noscript><img height="1" width="1" style="display:none" src="https://www.facebook.com/tr?id={{ pixel_id }}&ev=PageView&noscript=1"/></noscript>'
+          outcome: { role: template_resource, url: 'https://www.facebook.com', path: '/tr?id=' }
+      negative:
+        - code: '<img src="https://www.facebook.com/tr?id=1&ev=PageView&noscript=1">'
+        - code: '<noscript><img src="/pixel.gif"></noscript>'
+
+  - id: external-hosts/constant-argument
+    languages: [any]
+    match:
+      any:
+        - '^\s*(?:[\w.]+\.)?([A-Z][A-Z0-9_]{5,})\s*$'
+    outcome: { role: settings_read, name: '$1' }
+    reason: An argument that is a bare constant (API_HOST, Config.API_HOST) hands the value of that constant of the repository to the constructor.
+    fixtures:
+      positive:
+        - code: 'API_HOST'
+          outcome: { role: settings_read, name: API_HOST }
+        - code: 'Config.API_HOST'
+          outcome: { role: settings_read, name: API_HOST }
+      negative:
+        - code: 'host'
+        - code: 'lookup_host()'
+
+  - id: external-hosts/gateway-marker
+    languages: [typescript, javascript]
+    match:
+      any:
+        - '\bfrom\s+["'']@ai-sdk/gateway["'']'
+        - '\bgateway\.languageModel\s*\('
+        - '\bcreateGateway\s*\('
+        - 'ai-gateway\.vercel\.sh'
+        - '\bimport\s*\{[^}]*\bgateway\b[^}]*\}\s*from\s*["'']ai["'']'
+    outcome: { role: gateway_marker }
+    reason: A file that imports the gateway of the AI SDK, calls it or names its host sends model ids to an AI gateway, which routes them to providers.
+    fixtures:
+      positive:
+        - code: 'import { customProvider, gateway } from "ai";'
+          outcome: { role: gateway_marker }
+        - code: '  return gateway.languageModel(modelId);'
+          outcome: { role: gateway_marker }
+        - code: '          `https://ai-gateway.vercel.sh/v1/models/${model.id}/endpoints`,'
+          outcome: { role: gateway_marker }
+      negative:
+        - code: 'import { generateText } from "ai";'
+        - code: 'const apiGateway = express();'
+
+  - id: external-hosts/gateway-model-word
+    languages: [typescript, javascript]
+    match:
+      any:
+        - '\b(?:id|model|modelId)\s*:\s*["''`]([a-z][a-z0-9_-]*)\/[\w.:-]+["''`]'
+        - '\blanguageModel\(\s*["''`]([a-z][a-z0-9_-]*)\/[\w.:-]+["''`]'
+        - '\bprovider\s*:\s*["''`]([a-z][a-z0-9_-]*)["''`]'
+        - '\b(?:gatewayOrder|providerOrder|order|only)\s*:\s*\[([^\]]*)\]'
+    outcome: { role: gateway_model_word, words: '$1' }
+    reason: 'The model catalog of a gateway names the provider of each model: the part before the slash of a model id, a provider field and a provider order. Only words that the llm_model_prefix rules know as providers count.'
+    fixtures:
+      positive:
+        - code: '    id: "xai/grok-4.1-fast-non-reasoning",'
+          outcome: { role: gateway_model_word, words: xai }
+        - code: '    provider: "moonshotai",'
+          outcome: { role: gateway_model_word, words: moonshotai }
+        - code: '    gatewayOrder: ["bedrock", "deepinfra"],'
+          outcome: { role: gateway_model_word, words: '"bedrock", "deepinfra"' }
+        - code: '  return gateway.languageModel("openai/gpt-oss-20b");'
+          outcome: { role: gateway_model_word, words: openai }
+      negative:
+        - code: '    import font from "next/font";'
+        - code: '    name: "Kimi K2.5",'
+        - code: '    label: "xai",'
+
+  - id: external-hosts/script-registration
+    languages: [php]
+    match:
+      any:
+        - '(?:\bwp_(?:register|enqueue)_(?:script|style)|\$(?:wp_)?(?:scripts|styles)->add)\s*\(\s*["''][\w.-]+["'']\s*,\s*{literal}'
+    outcome: { role: request_call, url: '$1', path: '$2' }
+    reason: A script or a style registered with a URL (wp_enqueue_script, the script registry of WordPress) is loaded by the browser of every visitor of a page that needs it, from the host of the URL.
+    fixtures:
+      positive:
+        - code: "\t$scripts->add( 'prototype', 'https://ajax.googleapis.com/ajax/libs/prototype/1.7.1.0/prototype.js', array(), '1.7.1' );"
+          outcome: { role: request_call, url: 'https://ajax.googleapis.com' }
+        - code: "wp_enqueue_script( 'stripe', 'https://js.stripe.com/v3/', array(), null );"
+          outcome: { role: request_call, url: 'https://js.stripe.com' }
+      negative:
+        - code: "$scripts->add( 'site-icon', '/wp-admin/js/site-icon.js', array( 'jquery' ), false, 1 );"
+        - code: "$list->add( 'name', 'https://example.org/page' );"

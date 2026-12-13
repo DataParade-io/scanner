@@ -27,6 +27,12 @@ export interface DetectedComponent extends RuleProvenance {
    */
   declaredOnly?: boolean;
   /**
+   * Third parties only. True when every call site of the vendor loads a script, a stylesheet or a font from a public
+   * CDN (jsDelivr, cdnjs, unpkg, Google Hosted Libraries, Google Fonts): the visitor's browser sends its IP address and
+   * the page URL to the CDN operator. Absent (never false) on every other component, so existing consumers see no change.
+   */
+  cdn?: boolean;
+  /**
    * Code evidence for STRIDE statuses on processes and data stores (DATAP-977): rate-limit
    * middleware, SQL built from request input. Absent when nothing was seen.
    */

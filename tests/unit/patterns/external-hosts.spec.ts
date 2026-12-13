@@ -63,11 +63,10 @@ describe("external host detector", () => {
     expect(hostFindings(client)).toHaveLength(1);
   });
 
-  it("leaves out registries, script CDNs, discovery documents and a bare url name", () => {
+  it("leaves out registries, discovery documents and a bare url name", () => {
     const quiet = file("app/lib/infra.rb", "ruby", [
-      "Net::HTTP.get(URI(NPM)); Net::HTTP.get(URI(CDN))",
+      "Net::HTTP.get(URI(NPM))",
       'NPM_URL = "https://registry.npmjs.org"',
-      'CDN_URL = "https://cdn.jsdelivr.net/npm"',
       'ISSUER_URL = "https://login.acme-sso.io/.well-known/openid-configuration"',
       'URL = "https://acme-link.io"',
     ]);
