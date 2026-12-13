@@ -530,12 +530,14 @@ rules:
         - '\bOAuth2::Client\b|\b[A-Z]\w*(?:FromUrl|Download|Fetch|Import)\w*(?:Job|Worker)\b|\.perform_(?:later|async|now)\b[^\n]*\burl\b'
         - '\bhttp\.(?:Get|Head|Post|PostForm|NewRequest|NewRequestWithContext|Client|DefaultClient)\b'
         - '\b(?:RestTemplate|WebClient|OkHttp|HttpURLConnection|Retrofit|openConnection)\b'
-        - '\b(?:requests|httpx|aiohttp|urllib)\b|\b(?:axios|fetch|got|ky)\s*[.(]|\bXMLHttpRequest\b'
+        - '\b(?:requests|httpx|aiohttp|urllib)\b|\b(?:axios|fetch|got|ky)\s*[.(]|\bXMLHttpRequest\b|\bthis\.request\('
     outcome: { role: request_shape }
     reason: A file with an HTTP client call makes requests, so a URL that a name in it binds is an address that it calls.
     fixtures:
       positive:
         - code: 'response = HTTParty.get(full_url, options)'
+          outcome: { role: request_shape }
+        - code: '      const response = await this.request(indexNowUrl.toString(), {'
           outcome: { role: request_shape }
         - code: 'var response = await _httpClient.SendAsync(request);'
           outcome: { role: request_shape }
