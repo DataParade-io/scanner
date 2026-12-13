@@ -77,6 +77,10 @@ stride (labelled STRIDE statuses):
 
 - `labels`: labelled threats. `hits`: labels the scanner matched. `decided`: labels where the scanner chose a status. `recall`, `precision`: over those. `unlabeled_decisions`: scanner decisions with no label.
 
+## Mismatch files
+
+`mismatches/<same name as the run record>.json` (third-party only) lists every mismatch of one run, written by `pnpm run benchmark:third-parties:mismatches` and `benchmark:third-parties:heldout:mismatches`. Schema `third-party-mismatches/1`: `run_record` (file name in `runs/`, or null with `--no-history`), `set`, `scanner_commit`, `dirty`, and `mismatches[]`. Each mismatch has `id`, `packet`, `kind` (`miss` or `false_positive`), `vendor`, `cause` (`no_sdk_mapping`, `raw_http_missed`, `provenance_wrong`, `false_positive`), `route`, `uncertain`, `label_evidence`, `scanner_evidence`, and the classification: `root_cause`, `note`, `action` (empty until someone has read the code), with optional `fix` and `label_change`. After the root-cause pass the file also has an `audit` block (seed, pool, sample size, errors found, per-record results). The process is in `../README.md`, "Root-cause loop".
+
 ## Rebuild a series
 
 `pnpm run benchmark:history` prints one CSV table per eval and set, sorted by `recorded_at`. Records with `dirty: true` are left out, because the work tree differed from the named commit; they are still written. Add `--include-dirty` to print them too. The columns are `recorded_at,commit,dirty,source,<metrics...>`. Add `third-party` or `heldout` to filter:

@@ -282,6 +282,10 @@ vendors:
   subject_key: third_party:google_workspace
   aliases:
   - third_party:google
+  - third_party:gmail
+  - third_party:google_calendar
+  - third_party:google_docs
+  - third_party:google_drive
   component_subtype: saas_service
   sends_data: true
   route: sdk
@@ -355,6 +359,10 @@ vendors:
       line: 187
     - file_path: src/dispatch/plugins/dispatch_google/docs/plugin.py
       line: 297
+    review_method: mismatch_adjudication
+    adjudicated_in_run: 20261213T165641Z-third-party-heldout-f7d634f6.json
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-13'
   uncertain: false
   rationale: The Google plugins build a service-account client (common.py) and call Drive, Docs, Calendar, Gmail and Admin Directory APIs through googleapiclient to create documents and folders, share files, create meetings, manage groups and send incident emails (gmail/plugin.py). oauth2client and google-auth-oauthlib are declared but no import of them was found in scope.
   review_state: proposed

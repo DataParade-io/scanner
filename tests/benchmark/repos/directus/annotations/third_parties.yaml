@@ -56,6 +56,8 @@ vendors:
   proposed_at: '2026-11-12'
 - vendor: google_gemini
   subject_key: third_party:google_gemini
+  aliases:
+  - third_party:google_ai
   component_subtype: ai_provider
   sends_data: true
   route: both
@@ -73,6 +75,10 @@ vendors:
     - {file_path: api/src/ai/files/adapters/google.ts, line: 13}
     - {file_path: api/src/ai/files/adapters/google.ts, line: 45}
     - {file_path: api/src/ai/files/lib/upload-to-provider.ts, line: 34}
+    review_method: mismatch_adjudication
+    adjudicated_in_run: 20261213T165541Z-third-party-benchmark-f7d634f6.json
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-13'
   uncertain: false
   rationale: The Google provider from @ai-sdk/google receives chat messages and prompts, and the upload adapter sends user
     files to the Gemini Files API at generativelanguage.googleapis.com.
