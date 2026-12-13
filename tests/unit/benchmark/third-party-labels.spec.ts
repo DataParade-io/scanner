@@ -144,7 +144,81 @@ describe("third-party vendor labels (DATAP-895)", () => {
     expect(score.predictedVendors).toBe(4);
     expect(score.precision).toBeCloseTo(0.75);
     expect(score.missesByCause).toEqual({ no_sdk_mapping: 0, raw_http_missed: 1, provenance_wrong: 1 });
-    expect(score.declaredOnly).toEqual([{ subject_key: "third_party:mailgun", reported: true }]);
+    expect(score.declaredOnly).toEqual([{ subject_key: "third_party:mailgun", reported: true, declaredOnlyFound: false }]);
+    expect(score.declaredOnlyFindings).toEqual({ matched: [], notInGold: [], sendsDataGold: [] });
+  });
+
+  describe("declared-only findings", () => {
+    const file = labels(
+      vendor({
+        vendor: "mailgun",
+        subject_key: "third_party:mailgun",
+        sends_data: false,
+        data_categories: [],
+        provenance: { manifest: [{ file_path: "package.json", line: 4, package: "mailgun.js" }], imports: [], call_sites: [] },
+      }),
+      vendor({
+        vendor: "sentry",
+        subject_key: "third_party:sentry",
+        route: "sdk",
+        provenance: { manifest: [{ file_path: "package.json", line: 6, package: "@sentry/node" }], imports: [], call_sites: [{ file_path: "src/api/errors.ts", line: 5 }] },
+      }),
+      vendor({ vendor: "stripe", subject_key: "third_party:stripe" }),
+    );
+    const predictions = [
+      { key: "third_party:stripe", locations: [{ file_path: "src/api/pay.ts", line: 21 }] },
+      // the manifest names mailgun, which the label says is declared only: matched, and not a prediction
+      { key: "third_party:mailgun", locations: [{ file_path: "src/api/package.json", line: 4 }], declaredOnly: true },
+      // sentry sends data, the scanner found only the dependency: it stays a miss
+      { key: "third_party:sentry", locations: [{ file_path: "src/api/package.json", line: 6 }], declaredOnly: true },
+      // a vendor with no label that only a manifest names
+      { key: "third_party:twilio", locations: [{ file_path: "src/api/package.json", line: 8 }], declaredOnly: true },
+    ];
+
+    it("are left out of the predictions and of precision, and scored apart", () => {
+      const score = scoreThirdPartyVendors(file, predictions, manifest);
+      expect(score.predictedVendors).toBe(1);
+      expect(score.falsePositives).toEqual([]);
+      expect(score.precision).toBe(1);
+      expect(score.declaredOnlyFindings).toEqual({
+        matched: ["third_party:mailgun"],
+        notInGold: ["third_party:twilio"],
+        sendsDataGold: ["third_party:sentry"],
+      });
+      expect(score.declaredOnly).toEqual([{ subject_key: "third_party:mailgun", reported: true, declaredOnlyFound: true }]);
+    });
+
+    it("leave a vendor that sends data a miss, and say the dependency was found", () => {
+      const score = scoreThirdPartyVendors(file, predictions, manifest);
+      expect(score.hits).toBe(1);
+      expect(score.vendorHits).toBe(1);
+      expect(score.misses).toEqual([
+        { subject_key: "third_party:sentry", route: "sdk", cause: "no_sdk_mapping", uncertain: false, declared_only_found: true },
+      ]);
+    });
+
+    it("count as calls under the old definition", () => {
+      const score = scoreThirdPartyVendors(file, predictions, manifest, { declaredOnlyAsCalled: true });
+      expect(score.hits).toBe(1);
+      expect(score.vendorHits).toBe(2);
+      expect(score.falsePositives).toEqual(["third_party:twilio"]);
+      expect(score.predictedVendors).toBe(3);
+      expect(score.precision).toBeCloseTo(2 / 3);
+      expect(score.declaredOnlyFindings).toEqual({ matched: [], notInGold: [], sendsDataGold: [] });
+    });
+
+    it("do not hide a call: a vendor reported with both is called", () => {
+      const score = scoreThirdPartyVendors(
+        file,
+        [
+          { key: "third_party:sentry", locations: [{ file_path: "src/api/errors.ts", line: 5 }] },
+          { key: "third_party:sentry", locations: [{ file_path: "src/api/package.json", line: 6 }], declaredOnly: true },
+        ],
+        manifest,
+      );
+      expect(score.hits).toBe(1);
+      expect(score.declaredOnlyFindings.sendsDataGold).toEqual([]);
+    });
   });
 
   it("counts only the requested review states", () => {

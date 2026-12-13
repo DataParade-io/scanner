@@ -71,6 +71,7 @@ export const detectedComponentSchema = z.object({
   sourceLocations: z.array(sourceLocationSchema),
   properties: z.record(z.string(), z.unknown()),
   dataFlowIds: z.array(z.string().min(1)).optional(),
+  declaredOnly: z.boolean().optional(),
   producedByRules: producedByRulesSchema,
 });
 

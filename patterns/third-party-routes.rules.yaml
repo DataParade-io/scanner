@@ -109,6 +109,23 @@ rules:
       negative:
         - code: '/me/messages/1'
 
+  - id: third-party-routes/facebook-pixel-code-names-hint
+    languages: [any]
+    match: {any: ['pixel'], flags: 'i'}
+    outcome: {role: 'route_hint', host: 'graph.facebook.com', route: 'facebook-pixel-code-names', service_name: 'facebook_pixel', sub_type: 'analytics'}
+    reason: 'On graph.facebook.com, calling code whose file, class, function or URL expression carries the word pixel is the Conversions API of the Facebook pixel: facebook_pixel. A path rule above names the same call by its /events path when the URL has one.'
+    fixtures:
+      positive:
+        - code: 'src/Plugins/Widgets.FacebookPixel/Services/FacebookConversionsHttpClient.cs'
+          outcome: {role: 'route_hint', route: 'facebook-pixel-code-names'}
+        - code: 'src/FacebookPixel/Services/FacebookPixelService.cs'
+          outcome: {role: 'route_hint', route: 'facebook-pixel-code-names'}
+        - code: 'sendPixelEvent'
+          outcome: {role: 'route_hint', route: 'facebook-pixel-code-names'}
+      negative:
+        - code: 'src/mail/send.ts'
+        - code: 'facebook_client'
+
   - id: third-party-routes/google-fonts-host
     languages: [any]
     match: {any: ['^fonts\.googleapis\.com$'], flags: 'i'}

@@ -259,6 +259,10 @@ describe("core/pipeline/orchestrator - DP-P0-CLI-401", () => {
       expect.arrayContaining(["openai", "sentry", "aws"]),
     );
     expect(serviceNames).not.toContain("anthropic");
+    // requirements.txt names them; nothing calls them.
+    for (const component of thirdParties) {
+      expect(component.declaredOnly).toBe(true);
+    }
   });
 
   it("detects third-party services from TypeScript dependency manifests", async () => {
@@ -285,6 +289,17 @@ describe("core/pipeline/orchestrator - DP-P0-CLI-401", () => {
       expect.arrayContaining(["stripe", "sendgrid", "aws", "sentry"]),
     );
     expect(serviceNames).not.toContain("twilio");
+
+    // The fixture has no source that calls them: each is declared only, and has no data flow.
+    for (const component of thirdParties) {
+      expect(component.declaredOnly).toBe(true);
+    }
+    const thirdPartyIds = new Set(thirdParties.map((c) => c.id));
+    expect(
+      scanResult.dataFlows.filter(
+        (f) => thirdPartyIds.has(f.sourceComponentId) || thirdPartyIds.has(f.targetComponentId),
+      ),
+    ).toEqual([]);
   });
 
   it("applies excludePaths to manifest scanning and section derivation", async () => {

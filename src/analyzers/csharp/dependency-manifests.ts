@@ -16,6 +16,7 @@ import {
   extractPackagesFromPaketDependencies,
   extractPackagesFromProjectFile,
 } from "./manifest-parsers";
+import { markDeclaredDependencies } from "../shared/declared-dependency";
 
 function toPosixPath(p: string): string {
   return p.split(path.sep).join("/");
@@ -152,7 +153,7 @@ export async function detectDotnetPatternsFromManifests(
 
   findings.push(...(await detectAppSettingsConnectionStrings(rootPath, opts)));
 
-  return findings;
+  return markDeclaredDependencies(findings);
 }
 
 async function detectAppSettingsConnectionStrings(

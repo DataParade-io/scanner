@@ -24,8 +24,9 @@ import type { UnifiedPatternConfig } from "../config";
 import type { PatternContext } from "../engine";
 import { createLocationFromLine } from "./helpers";
 import { DestinationRouter, remoteServiceName, remoteServiceProperties } from "./python-outbound-http";
+import { pythonModuleIndexGeneration, repoUrlConstantFiles } from "./source-module-index";
 
-type HostRoles = "request_call" | "endpoint_binding" | "mail_host";
+type HostRoles = "request_call" | "endpoint_binding" | "mail_host" | "oembed_endpoint";
 
 interface HostHit {
   line: number;
@@ -39,9 +40,11 @@ interface HostHit {
   confidence: number;
 }
 
-const CONFIDENCE: Record<HostRoles, number> = { request_call: 0.8, endpoint_binding: 0.75, mail_host: 0.7 };
+const CONFIDENCE: Record<HostRoles, number> = { request_call: 0.8, endpoint_binding: 0.75, mail_host: 0.7, oembed_endpoint: 0.75 };
 const URL_SEPARATOR = "://";
-const URL_ROLES: ReadonlySet<string> = new Set(["request_call", "endpoint_binding"]);
+const URL_ROLES: ReadonlySet<string> = new Set(["request_call", "endpoint_binding", "bare_literal", "oembed_endpoint"]);
+/** How far above a bare URL literal the method that returns it can start. */
+const METHOD_LOOKBACK_LINES = 12;
 const NOT_A_CALL_ROLES: ReadonlySet<string> = new Set(["comment_line", "non_call_line"]);
 
 const routers = new WeakMap<UnifiedPatternConfig, DestinationRouter>();
@@ -58,12 +61,31 @@ function routerFor(config: UnifiedPatternConfig): DestinationRouter {
 interface FileHits {
   content: string;
   hits: HostHit[];
+  /** Every literal URL that a name binds (`BaseApiUrl => "https://..."`), used or not, requests in the file or not. */
+  declared: HostHit[];
+  /** True when the file has an HTTP client call. Read lazily: most files never ask. */
+  makesRequests: () => boolean;
 }
 
 const fileCache = new Map<string, FileHits>();
 
 function isIdentifierChar(code: number): boolean {
   return (code >= 48 && code <= 57) || (code >= 65 && code <= 90) || (code >= 97 && code <= 122) || code === 95;
+}
+
+function isClientConfigName(
+  name: string,
+  pack: { matchString(text: string, opts: { filter: (rule: { outcome: { role: string } }) => boolean }): unknown[] },
+): boolean {
+  return pack.matchString(name, { filter: (rule) => rule.outcome.role === "client_config_name" }).length > 0;
+}
+
+/** A method the HTTP client framework itself calls for a base address: the file needs no request call of its own. */
+function isClientBaseMethod(
+  name: string,
+  pack: { matchString(text: string, opts: { filter: (rule: { outcome: { role: string } }) => boolean }): unknown[] },
+): boolean {
+  return pack.matchString(name, { filter: (rule) => rule.outcome.role === "client_base_method" }).length > 0;
 }
 
 /**
@@ -76,7 +98,7 @@ function bindingIsUsed(
   pack: { matchString(text: string, opts: { filter: (rule: { outcome: { role: string } }) => boolean }): unknown[] },
 ): boolean {
   const name = hit.name ?? "";
-  if (pack.matchString(name, { filter: (rule) => rule.outcome.role === "client_config_name" }).length > 0) return true;
+  if (isClientConfigName(name, pack) || isClientBaseMethod(name, pack)) return true;
   let identifier = name.split(".").pop() ?? "";
   while (identifier.startsWith("@") || identifier.startsWith("$")) identifier = identifier.slice(1);
   if (identifier.length === 0) return true;
@@ -89,6 +111,28 @@ function bindingIsUsed(
     }
     return false;
   });
+}
+
+/**
+ * The name of the method whose body ends with a lone URL literal: the nearest method definition
+ * above it, within a few lines (blank lines and a lone opening brace skipped), when it is named like an address.
+ */
+function endpointMethodAbove(
+  lines: readonly string[],
+  literalLine: number,
+  pack: { matchString(text: string, opts: { filter: (rule: { outcome: { role: string } }) => boolean }): Array<{ outcome: Record<string, unknown> }> },
+): string | undefined {
+  let looked = 0;
+  for (let index = literalLine - 2; index >= 0 && looked < METHOD_LOOKBACK_LINES; index -= 1) {
+    const text = lines[index].trim();
+    if (text === "" || text === "{") continue;
+    looked += 1;
+    const [named] = pack.matchString(text, { filter: (rule) => rule.outcome.role === "endpoint_method" });
+    if (named && typeof named.outcome.name === "string") return named.outcome.name;
+    // The nearest method definition owns the literal; when it is not named like an address, there is no binding.
+    if (pack.matchString(text, { filter: (rule) => rule.outcome.role === "method_definition" }).length > 0) return undefined;
+  }
+  return undefined;
 }
 
 const DOCSTRING_QUOTES: readonly string[] = ['"""', "'''"];
@@ -117,17 +161,23 @@ function pythonDocstringLines(lines: readonly string[]): Set<number> {
 }
 
 /** The host literals of a file that reach an outbound call, by line. Cached: every analyzer pass asks again. */
-function hostHitsOf(ctx: PatternContext, content: string): HostHit[] {
-  const key = `${ctx.language}\u0000${ctx.file.path}\u0000${content.length}`;
+function hostHitsOf(path: string, language: string, content: string): FileHits {
+  const key = `${language}\u0000${path}\u0000${content.length}`;
   const cached = fileCache.get(key);
-  if (cached && cached.content === content) return cached.hits;
+  if (cached && cached.content === content) return cached;
 
   const pack = getRuleEngine().pack("external-hosts", "external_host");
-  const language = ctx.language;
-  const path = ctx.file.path;
   const hits: HostHit[] = [];
+  const declared: HostHit[] = [];
+  let fileCalls: boolean | undefined;
+  let linesOfFile: string[] = [];
+  const makesRequests = (): boolean => {
+    fileCalls ??= pack.matchLines({ path, lines: linesOfFile }, { language, filter: (rule) => rule.outcome.role === "request_shape" }).length > 0;
+    return fileCalls;
+  };
   if (pack.matchString(path, { filter: (rule) => rule.outcome.role === "non_source_path" }).length === 0) {
     const lines = content.split("\n");
+    linesOfFile = lines;
     const urlLines: number[] = [];
     lines.forEach((line, index) => {
       if (line.includes(URL_SEPARATOR)) urlLines.push(index);
@@ -146,35 +196,141 @@ function hostHitsOf(ctx: PatternContext, content: string): HostHit[] {
         .map((m) => m.evidence.startLine),
     );
     if (language === "python") for (const line of pythonDocstringLines(lines)) notCalls.add(line);
-    let fileCalls: boolean | undefined;
-    const makesRequests = (): boolean => {
-      fileCalls ??= pack.matchLines({ path, lines }, { language, filter: (rule) => rule.outcome.role === "request_shape" }).length > 0;
-      return fileCalls;
-    };
     const bindingHosts = new Set<string>();
     const bindings: HostHit[] = [];
+    /** Bindings whose name sets the base address of a client library: the client makes the requests, not this file. */
+    const configured: HostHit[] = [];
+    const providerEndpoints: HostHit[] = [];
     for (const match of candidates) {
       const outcome = match.outcome;
-      if (outcome.role !== "request_call" && outcome.role !== "endpoint_binding" && outcome.role !== "mail_host") continue;
-      if (notCalls.has(match.evidence.startLine)) continue;
-      const base = { line: match.evidence.startLine, role: outcome.role, ruleId: match.ruleId, confidence: CONFIDENCE[outcome.role] };
-      if (outcome.role === "mail_host") {
-        hits.push({ ...base, url: `https://${outcome.host}`, path: "" });
+      if (
+        outcome.role !== "request_call" &&
+        outcome.role !== "endpoint_binding" &&
+        outcome.role !== "bare_literal" &&
+        outcome.role !== "oembed_endpoint" &&
+        outcome.role !== "mail_host"
+      ) {
         continue;
       }
-      const hit: HostHit = { ...base, url: outcome.url, path: outcome.path, ...(outcome.role === "endpoint_binding" ? { name: outcome.name } : {}) };
-      if (outcome.role === "request_call") hits.push(hit);
-      else if (bindingIsUsed(lines, hit, pack)) {
-        bindingHosts.add(outcome.url.toLowerCase());
-        bindings.push(hit);
+      if (notCalls.has(match.evidence.startLine)) continue;
+      if (outcome.role === "mail_host") {
+        hits.push({ line: match.evidence.startLine, role: "mail_host", ruleId: match.ruleId, confidence: CONFIDENCE.mail_host, url: `https://${outcome.host}`, path: "" });
+        continue;
+      }
+      // A lone URL literal binds the name of the method above it, when that method is named like an address.
+      const boundName = outcome.role === "bare_literal" ? endpointMethodAbove(lines, match.evidence.startLine, pack) : undefined;
+      if (outcome.role === "bare_literal" && boundName === undefined) continue;
+      const role: HostRoles = outcome.role === "bare_literal" ? "endpoint_binding" : outcome.role;
+      const hit: HostHit = {
+        line: match.evidence.startLine,
+        role,
+        ruleId: match.ruleId,
+        confidence: CONFIDENCE[role],
+        url: outcome.url,
+        path: outcome.path,
+        ...(role === "endpoint_binding" ? { name: boundName ?? (outcome.role === "endpoint_binding" ? outcome.name : "") } : {}),
+      };
+      if (role === "request_call") hits.push(hit);
+      else if (role === "oembed_endpoint") providerEndpoints.push(hit);
+      else {
+        declared.push(hit);
+        if (bindingIsUsed(lines, hit, pack)) {
+          bindingHosts.add(outcome.url.toLowerCase());
+          (isClientBaseMethod(hit.name ?? "", pack) ? configured : bindings).push(hit);
+        }
       }
     }
     // A file that binds many hosts is a list of links (partners, footer links), not integrations.
-    if (bindings.length > 0 && bindingHosts.size <= pack.settings.max_binding_hosts_per_file && makesRequests()) hits.push(...bindings);
+    if (bindingHosts.size <= pack.settings.max_binding_hosts_per_file) {
+      hits.push(...configured);
+      if (bindings.length > 0 && makesRequests()) hits.push(...bindings);
+    }
+    // The provider table of an embed handler lists many hosts by design; the file must make requests to use it.
+    if (providerEndpoints.length > 0 && makesRequests()) hits.push(...providerEndpoints);
   }
   if (fileCache.size > 128) fileCache.clear();
-  fileCache.set(key, { content, hits });
-  return hits;
+  const result: FileHits = { content, hits, declared, makesRequests };
+  fileCache.set(key, result);
+  return result;
+}
+
+interface UrlConstant {
+  file: string;
+  url: string;
+  path: string;
+  ruleId: string;
+}
+
+let urlConstantsCache: { generation: number; byName: Map<string, UrlConstant[]> } | undefined;
+
+/** The shortest name that is taken as one constant of the repository. Shorter names (`url`, `host`) are local variables. */
+const MIN_CONSTANT_NAME_LENGTH = 6;
+
+/** A constant is named in capitals (`API_URL`) or in Pascal case (`BaseApiUrl`); a hash key or a local variable (`server_url`) is not one. */
+function startsWithCapital(name: string): boolean {
+  const first = name.charCodeAt(0);
+  return first >= 65 && first <= 90;
+}
+
+/**
+ * The URL constants of the whole scan, by name: `OmnisendDefaults.BaseApiUrl => "https://api.omnisend.com/v3"` is `BaseApiUrl`.
+ * A request file in the same language that uses the name sends requests to that host, though the host literal is in a
+ * constants class beside it (C#, Java, Kotlin, PHP, Ruby, Go; the TypeScript and Python detectors follow constants themselves).
+ */
+function urlConstants(): Map<string, UrlConstant[]> {
+  const generation = pythonModuleIndexGeneration();
+  if (urlConstantsCache?.generation === generation) return urlConstantsCache.byName;
+  const byName = new Map<string, UrlConstant[]>();
+  const pack = getRuleEngine().pack("external-hosts", "external_host");
+  const languages = new Set(pack.settings.url_constant_languages);
+  for (const file of repoUrlConstantFiles()) {
+    if (!languages.has(file.language)) continue;
+    for (const binding of hostHitsOf(file.path, file.language, file.content ?? "").declared) {
+      const name = (binding.name ?? "").split(".").pop() ?? "";
+      if (name.length < MIN_CONSTANT_NAME_LENGTH || !startsWithCapital(name)) continue;
+      const key = `${file.language}\u0000${name}`;
+      const list = byName.get(key) ?? [];
+      list.push({ file: file.path, url: binding.url, path: binding.path, ruleId: binding.ruleId });
+      byName.set(key, list);
+    }
+  }
+  urlConstantsCache = { generation, byName };
+  return byName;
+}
+
+/**
+ * Hits for the uses of repository URL constants in a file that makes requests. A name counts only when
+ * every definition of it names one host, and the definition is in another file (a file reports its own).
+ */
+function constantUseHits(path: string, language: string, content: string, own: FileHits): HostHit[] {
+  if (!own.makesRequests()) return [];
+  if (!getRuleEngine().pack("external-hosts", "external_host").settings.url_constant_languages.includes(language)) return [];
+  const byName = urlConstants();
+  if (byName.size === 0) return [];
+  const lines = content.split("\n");
+  const uses: HostHit[] = [];
+  for (const [key, definitions] of byName) {
+    if (!key.startsWith(`${language}\u0000`)) continue;
+    const name = key.slice(language.length + 1);
+    if (!content.includes(name)) continue;
+    if (definitions.some((definition) => definition.file === path)) continue;
+    const hosts = new Set(definitions.map((definition) => hostOf(definition.url)));
+    if (hosts.size !== 1) continue;
+    const at = lines.findIndex((line) => usesIdentifier(line, name));
+    if (at === -1) continue;
+    const [definition] = definitions;
+    uses.push({ line: at + 1, role: "endpoint_binding", url: definition.url, path: definition.path, name, ruleId: definition.ruleId, confidence: CONFIDENCE.endpoint_binding });
+  }
+  return uses;
+}
+
+function usesIdentifier(line: string, identifier: string): boolean {
+  for (let at = line.indexOf(identifier); at !== -1; at = line.indexOf(identifier, at + 1)) {
+    const before = at === 0 ? 0 : line.charCodeAt(at - 1);
+    const after = at + identifier.length >= line.length ? 0 : line.charCodeAt(at + identifier.length);
+    if (!isIdentifierChar(before) && !isIdentifierChar(after)) return true;
+  }
+  return false;
 }
 
 /** Languages whose own detectors follow a URL from its definition to the call: they report the call, not the definition. */
@@ -225,7 +381,8 @@ export function detectExternalHostLiterals(
   const content = ctx.strippedContent ?? ctx.file.content ?? "";
   if (!content.includes("http") && !content.includes("smtp") && !content.includes("imap") && !content.includes("pop3")) return [];
 
-  const hits = hostHitsOf(ctx, content);
+  const own = hostHitsOf(ctx.file.path, ctx.language, content);
+  const hits = [...own.hits, ...constantUseHits(ctx.file.path, ctx.language, content, own)];
   if (hits.length === 0) return [];
   const router = routerFor(config);
   const lines = content.split("\n");

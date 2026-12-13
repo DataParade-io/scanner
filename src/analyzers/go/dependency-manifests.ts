@@ -11,6 +11,7 @@ import {
 import { walkForManifests } from "../shared/manifest-fs";
 import type { ManifestPackageSpan } from "../shared/manifest-span";
 import { parseGoMod } from "./manifest-parsers";
+import { markDeclaredDependencies } from "../shared/declared-dependency";
 
 function toPosixPath(p: string): string {
   return p.split(path.sep).join("/");
@@ -114,5 +115,5 @@ export async function detectGoPatternsFromDependencyManifests(
     );
   }
 
-  return findings;
+  return markDeclaredDependencies(findings);
 }

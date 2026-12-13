@@ -13,6 +13,7 @@ import {
   parseGemfile,
   parseGemfileLockVersions,
 } from "./manifest-parsers";
+import { markDeclaredDependencies } from "../shared/declared-dependency";
 
 export interface RubyManifestDependency {
   name: string;
@@ -150,5 +151,5 @@ export async function detectRubyPatternsFromDependencyManifests(
     }
   }
 
-  return findings;
+  return markDeclaredDependencies(findings);
 }

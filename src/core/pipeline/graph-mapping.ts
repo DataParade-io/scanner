@@ -156,6 +156,9 @@ function createNodePosition(
   };
 }
 
+/** The text of an unconnected third-party node whose package a manifest declares and nothing calls. */
+export const DECLARED_ONLY_DESCRIPTION = "Declared, not called";
+
 function mapComponentToNode(
   component: DetectedComponent,
   sectionIndex: number,
@@ -178,6 +181,11 @@ function mapComponentToNode(
   }
   if (typeof component.confidence === "number") {
     (baseData as Record<string, unknown>).scanConfidence = component.confidence;
+  }
+  // A dependency that a manifest declares and no code calls: the node has no edges, and says why.
+  if (component.declaredOnly === true) {
+    (baseData as Record<string, unknown>).declaredOnly = true;
+    baseData.description ??= DECLARED_ONLY_DESCRIPTION;
   }
   if (component.detectedFrom?.length) {
     (baseData as Record<string, unknown>).detectedFrom =

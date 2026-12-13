@@ -94,3 +94,30 @@ describe("DATAP-966: one node per vendor across sections", () => {
     expect(withStableIds.dataFlows.filter((candidate) => candidate.targetComponentId === sentryId)).toHaveLength(2);
   });
 });
+
+describe("declaredOnly across merged copies", () => {
+  const declared = (id: string, sectionId: string): DetectedComponent => ({
+    ...component(id, "Sentry", "third_party", sectionId, `${sectionId}/package.json`),
+    declaredOnly: true,
+  });
+  const called = (id: string, sectionId: string) => component(id, "Sentry", "third_party", sectionId, `${sectionId}/src/sentry.ts`);
+
+  it("stays declared only when every copy is", () => {
+    const merged = mergeSharedVendorsAcrossSections([declared("cmp_1", "a"), declared("cmp_2", "b")], []);
+    const [vendor] = merged.components;
+    expect(merged.components).toHaveLength(1);
+    expect(vendor.declaredOnly).toBe(true);
+  });
+
+  it("is dropped when one copy is called, whichever copy survives", () => {
+    for (const copies of [
+      [declared("cmp_1", "a"), called("cmp_2", "b")],
+      [called("cmp_1", "a"), declared("cmp_2", "b")],
+    ]) {
+      const merged = mergeSharedVendorsAcrossSections(copies, []);
+      expect(merged.components).toHaveLength(1);
+      expect("declaredOnly" in merged.components[0]).toBe(false);
+    }
+  });
+});
+

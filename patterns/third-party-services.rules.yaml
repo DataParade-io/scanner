@@ -3923,3 +3923,441 @@ rules:
       negative:
         - code: 'package-json-clone'
         - code: 'left-pad'
+
+  # Vendors whose documented API hosts do not give their name: a host-derived name (`retellai`, `bsky`, `pca`) is not the vendor key the labels use, and some hosts (`*.googleapis.com`, `ec.europa.eu`) serve several products. General host mappings, not only the hosts of one repository.
+
+  - id: third-party-services/ui-avatars-url-host
+    languages: [any]
+    match: {any: ['ui-avatars\.com'], flags: 'i'}
+    outcome: {role: 'url_host', service: 'ui_avatars', pattern_id: 'external_api_call', confidence: 0.85, domains: ['ui-avatars.com']}
+    reason: 'A URL on a host of UI Avatars (generated avatar images) calls ui_avatars.'
+    fixtures:
+      positive:
+        - code: 'https://ui-avatars.com/api/?name=Jo'
+          outcome: {role: 'url_host', service: 'ui_avatars'}
+      negative:
+        - code: 'https://example.org/ui-avatars'
+        - code: 'https://example.org/ui/avatars'
+        - code: 'https://localhost/api'
+
+  - id: third-party-services/retell-ai-url-host
+    languages: [any]
+    match: {any: ['retellai\.com'], flags: 'i'}
+    outcome: {role: 'url_host', service: 'retell_ai', pattern_id: 'external_api_call', confidence: 0.85, domains: ['retellai.com']}
+    reason: 'A URL on a host of Retell AI (voice agents) calls retell_ai.'
+    fixtures:
+      positive:
+        - code: 'https://api.retellai.com/v2/create-call'
+          outcome: {role: 'url_host', service: 'retell_ai'}
+      negative:
+        - code: 'https://example.org/retellai'
+        - code: 'https://example.org/retell/ai'
+        - code: 'https://localhost/api'
+
+  - id: third-party-services/wit-ai-url-host
+    languages: [any]
+    match: {any: ['api\.wit\.ai'], flags: 'i'}
+    outcome: {role: 'url_host', service: 'wit_ai', pattern_id: 'external_api_call', confidence: 0.85, domains: ['api.wit.ai']}
+    reason: 'A URL on a host of Wit.ai (natural language) calls wit_ai.'
+    fixtures:
+      positive:
+        - code: 'https://api.wit.ai/message?q=hi'
+          outcome: {role: 'url_host', service: 'wit_ai'}
+      negative:
+        - code: 'https://example.org/wit'
+        - code: 'https://www.twit.ai/x'
+        - code: 'https://example.org/wit/ai'
+        - code: 'https://localhost/api'
+
+  - id: third-party-services/amazon-kindle-url-host
+    languages: [any]
+    match: {any: ['read\.amazon\.com', 'read\.amazon\.co\.uk', 'read\.amazon\.com\.au', 'read\.amazon\.cn', 'read\.amazon\.in'], flags: 'i'}
+    outcome: {role: 'url_host', service: 'amazon_kindle', pattern_id: 'external_api_call', confidence: 0.85, domains: ['read.amazon.com', 'read.amazon.co.uk', 'read.amazon.com.au', 'read.amazon.cn', 'read.amazon.in']}
+    reason: 'A URL on a host of Amazon Kindle (oEmbed and previews on read.amazon.*) calls amazon_kindle.'
+    fixtures:
+      positive:
+        - code: 'https://read.amazon.com/kp/api/oembed'
+          outcome: {role: 'url_host', service: 'amazon_kindle'}
+        - code: 'https://read.amazon.co.uk/kp/api/oembed'
+          outcome: {role: 'url_host', service: 'amazon_kindle'}
+      negative:
+        - code: 'https://www.amazon.com/dp/1'
+        - code: 'https://readx.amazon.com/x'
+        - code: 'https://example.org/amazon/kindle'
+        - code: 'https://localhost/api'
+
+  - id: third-party-services/pocket-casts-url-host
+    languages: [any]
+    match: {any: ['pca\.st', 'pocketcasts\.com'], flags: 'i'}
+    outcome: {role: 'url_host', service: 'pocket_casts', pattern_id: 'external_api_call', confidence: 0.85, domains: ['pca.st', 'pocketcasts.com']}
+    reason: 'A URL on a host of Pocket Casts (podcasts) calls pocket_casts.'
+    fixtures:
+      positive:
+        - code: 'https://pca.st/oembed.json'
+          outcome: {role: 'url_host', service: 'pocket_casts'}
+        - code: 'https://api.pocketcasts.com/user/login'
+          outcome: {role: 'url_host', service: 'pocket_casts'}
+      negative:
+        - code: 'https://example.org/pca'
+        - code: 'https://example.org/pocket/casts'
+        - code: 'https://localhost/api'
+
+  - id: third-party-services/wolfram-cloud-url-host
+    languages: [any]
+    match: {any: ['wolframcloud\.com'], flags: 'i'}
+    outcome: {role: 'url_host', service: 'wolfram_cloud', pattern_id: 'external_api_call', confidence: 0.85, domains: ['wolframcloud.com']}
+    reason: 'A URL on a host of Wolfram Cloud calls wolfram_cloud.'
+    fixtures:
+      positive:
+        - code: 'https://www.wolframcloud.com/oembed'
+          outcome: {role: 'url_host', service: 'wolfram_cloud'}
+      negative:
+        - code: 'https://example.org/wolframcloud'
+        - code: 'https://example.org/wolfram/cloud'
+        - code: 'https://localhost/api'
+
+  - id: third-party-services/bluesky-url-host
+    languages: [any]
+    match: {any: ['bsky\.app', 'bsky\.social'], flags: 'i'}
+    outcome: {role: 'url_host', service: 'bluesky', pattern_id: 'external_api_call', confidence: 0.85, domains: ['bsky.app', 'bsky.social']}
+    reason: 'A URL on a host of Bluesky (AT Protocol hosts and the embed service) calls bluesky.'
+    fixtures:
+      positive:
+        - code: 'https://embed.bsky.app/oembed'
+          outcome: {role: 'url_host', service: 'bluesky'}
+        - code: 'https://bsky.social/xrpc/com.atproto.server.createSession'
+          outcome: {role: 'url_host', service: 'bluesky'}
+        - code: 'https://public.api.bsky.app/xrpc/app.bsky.actor.getProfile'
+          outcome: {role: 'url_host', service: 'bluesky'}
+      negative:
+        - code: 'https://example.org/bsky'
+        - code: 'https://example.org/bluesky'
+        - code: 'https://localhost/api'
+
+  - id: third-party-services/microsoft-clarity-url-host
+    languages: [any]
+    match: {any: ['clarity\.ms'], flags: 'i'}
+    outcome: {role: 'url_host', service: 'microsoft_clarity', pattern_id: 'external_api_call', confidence: 0.85, domains: ['clarity.ms']}
+    reason: 'A URL on a host of Microsoft Clarity (session analytics) calls microsoft_clarity.'
+    fixtures:
+      positive:
+        - code: 'https://www.clarity.ms/tag/abc'
+          outcome: {role: 'url_host', service: 'microsoft_clarity'}
+        - code: 'https://c.clarity.ms/collect'
+          outcome: {role: 'url_host', service: 'microsoft_clarity'}
+      negative:
+        - code: 'https://example.org/clarity'
+        - code: 'https://example.org/microsoft/clarity'
+        - code: 'https://localhost/api'
+
+  - id: third-party-services/google-favicon-url-host
+    languages: [any]
+    match: {any: ['google\.com/s2/favicons'], flags: 'i'}
+    outcome: {role: 'url_host', service: 'google_favicon', pattern_id: 'external_api_call', confidence: 0.85, domains: ['google.com/s2/favicons']}
+    reason: 'A URL on a host of the Google favicon service calls google_favicon.'
+    fixtures:
+      positive:
+        - code: 'https://www.google.com/s2/favicons?domain=example.org'
+          outcome: {role: 'url_host', service: 'google_favicon'}
+      negative:
+        - code: 'https://www.google.com/maps'
+        - code: 'https://example.org/s2/favicons'
+        - code: 'https://example.org/google/favicon'
+        - code: 'https://localhost/api'
+
+  - id: third-party-services/google-hosted-libraries-url-host
+    languages: [any]
+    match: {any: ['ajax\.googleapis\.com'], flags: 'i'}
+    outcome: {role: 'url_host', service: 'google_hosted_libraries', pattern_id: 'external_api_call', confidence: 0.85, domains: ['ajax.googleapis.com']}
+    reason: 'A URL on a host of Google Hosted Libraries (script CDN) calls google_hosted_libraries.'
+    fixtures:
+      positive:
+        - code: 'https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js'
+          outcome: {role: 'url_host', service: 'google_hosted_libraries'}
+      negative:
+        - code: 'https://example.org/ajax.googleapis'
+        - code: 'https://example.org/google/hosted/libraries'
+        - code: 'https://localhost/api'
+
+  - id: third-party-services/google-translate-url-host
+    languages: [any]
+    match: {any: ['translation\.googleapis\.com', 'translate\.googleapis\.com'], flags: 'i'}
+    outcome: {role: 'url_host', service: 'google_translate', pattern_id: 'external_api_call', confidence: 0.85, domains: ['translation.googleapis.com', 'translate.googleapis.com']}
+    reason: 'A URL on a host of Google Cloud Translation calls google_translate.'
+    fixtures:
+      positive:
+        - code: 'https://translation.googleapis.com/language/translate/v2'
+          outcome: {role: 'url_host', service: 'google_translate'}
+        - code: 'https://translate.googleapis.com/translate_a/single'
+          outcome: {role: 'url_host', service: 'google_translate'}
+      negative:
+        - code: 'https://www.googleapis.com/storage/v1'
+        - code: 'https://example.org/google/translate'
+        - code: 'https://localhost/api'
+
+  - id: third-party-services/google-maps-url-host
+    languages: [any]
+    match: {any: ['maps\.googleapis\.com', 'maps\.google\.com/maps/api'], flags: 'i'}
+    outcome: {role: 'url_host', service: 'google_maps', pattern_id: 'external_api_call', confidence: 0.85, domains: ['maps.googleapis.com', 'maps.google.com/maps/api']}
+    reason: 'A URL on a host of Google Maps Platform calls google_maps.'
+    fixtures:
+      positive:
+        - code: 'https://maps.googleapis.com/maps/api/geocode/json'
+          outcome: {role: 'url_host', service: 'google_maps'}
+        - code: 'https://maps.google.com/maps/api/js'
+          outcome: {role: 'url_host', service: 'google_maps'}
+      negative:
+        - code: 'https://www.google.com/maps/dir'
+        - code: 'https://example.org/google/maps'
+        - code: 'https://localhost/api'
+
+  - id: third-party-services/google-dialogflow-url-host
+    languages: [any]
+    match: {any: ['dialogflow\.googleapis\.com'], flags: 'i'}
+    outcome: {role: 'url_host', service: 'google_dialogflow', pattern_id: 'external_api_call', confidence: 0.85, domains: ['dialogflow.googleapis.com']}
+    reason: 'A URL on a host of Google Dialogflow calls google_dialogflow.'
+    fixtures:
+      positive:
+        - code: 'https://dialogflow.googleapis.com/v2/projects/p/agent/sessions/s:detectIntent'
+          outcome: {role: 'url_host', service: 'google_dialogflow'}
+      negative:
+        - code: 'https://example.org/dialogflow'
+        - code: 'https://example.org/google/dialogflow'
+        - code: 'https://localhost/api'
+
+  - id: third-party-services/google-cloud-storage-url-host
+    languages: [any]
+    match: {any: ['storage\.googleapis\.com', 'storage\.cloud\.google\.com'], flags: 'i'}
+    outcome: {role: 'url_host', service: 'google_cloud_storage', pattern_id: 'external_api_call', confidence: 0.85, domains: ['storage.googleapis.com', 'storage.cloud.google.com']}
+    reason: 'A URL on a host of Google Cloud Storage calls google_cloud_storage.'
+    fixtures:
+      positive:
+        - code: 'https://storage.googleapis.com/bucket/file.png'
+          outcome: {role: 'url_host', service: 'google_cloud_storage'}
+        - code: 'https://storage.cloud.google.com/bucket/file'
+          outcome: {role: 'url_host', service: 'google_cloud_storage'}
+      negative:
+        - code: 'https://example.org/google/cloud/storage'
+        - code: 'https://localhost/api'
+
+  - id: third-party-services/youtube-url-host
+    languages: [any]
+    match: {any: ['youtube\.googleapis\.com', 'googleapis\.com/youtube'], flags: 'i'}
+    outcome: {role: 'url_host', service: 'youtube', pattern_id: 'external_api_call', confidence: 0.85, domains: ['youtube.googleapis.com', 'googleapis.com/youtube']}
+    reason: 'A URL on a host of YouTube (Data API and oEmbed) calls youtube.'
+    fixtures:
+      positive:
+        - code: 'https://www.googleapis.com/youtube/v3/search'
+          outcome: {role: 'url_host', service: 'youtube'}
+        - code: 'https://youtube.googleapis.com/youtube/v3/videos'
+          outcome: {role: 'url_host', service: 'youtube'}
+      negative:
+        - code: 'https://www.googleapis.com/drive/v3/files'
+        - code: 'https://example.org/youtube'
+        - code: 'https://localhost/api'
+
+  - id: third-party-services/eu-vies-url-host
+    languages: [any]
+    match: {any: ['ec\.europa\.eu/taxation_customs/vies'], flags: 'i'}
+    outcome: {role: 'url_host', service: 'eu_vies', pattern_id: 'external_api_call', confidence: 0.85, domains: ['ec.europa.eu/taxation_customs/vies']}
+    reason: 'A URL on a host of the European Commission VIES VAT number service calls eu_vies.'
+    fixtures:
+      positive:
+        - code: 'https://ec.europa.eu/taxation_customs/vies/checkVatService.wsdl'
+          outcome: {role: 'url_host', service: 'eu_vies'}
+        - code: 'https://ec.europa.eu/taxation_customs/vies/rest-api/check-vat-number'
+          outcome: {role: 'url_host', service: 'eu_vies'}
+      negative:
+        - code: 'https://ec.europa.eu/info/index_en'
+        - code: 'https://example.org/eu/vies'
+        - code: 'https://localhost/api'
+
+  - id: third-party-services/ecb-url-host
+    languages: [any]
+    match: {any: ['ecb\.europa\.eu'], flags: 'i'}
+    outcome: {role: 'url_host', service: 'ecb', pattern_id: 'external_api_call', confidence: 0.85, domains: ['ecb.europa.eu']}
+    reason: 'A URL on a host of the European Central Bank reference rates calls ecb.'
+    fixtures:
+      positive:
+        - code: 'https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml'
+          outcome: {role: 'url_host', service: 'ecb'}
+        - code: 'https://data-api.ecb.europa.eu/service/data/EXR'
+          outcome: {role: 'url_host', service: 'ecb'}
+      negative:
+        - code: 'https://ec.europa.eu/info/index_en'
+        - code: 'https://example.org/ecb'
+        - code: 'https://localhost/api'
+
+  - id: third-party-services/zettle-url-host
+    languages: [any]
+    match: {any: ['zettle\.com', 'izettle\.com'], flags: 'i'}
+    outcome: {role: 'url_host', service: 'zettle', pattern_id: 'external_api_call', confidence: 0.85, domains: ['zettle.com', 'izettle.com']}
+    reason: 'A URL on a host of Zettle by PayPal (formerly iZettle) calls zettle.'
+    fixtures:
+      positive:
+        - code: 'https://oauth.zettle.com/token'
+          outcome: {role: 'url_host', service: 'zettle'}
+        - code: 'https://products.izettle.com/organizations/self/products'
+          outcome: {role: 'url_host', service: 'zettle'}
+        - code: 'https://purchase.zettle.com/purchases/v2'
+          outcome: {role: 'url_host', service: 'zettle'}
+      negative:
+        - code: 'https://example.org/zettle'
+        - code: 'https://example.org/zettle'
+        - code: 'https://localhost/api'
+
+  - id: third-party-services/lastfm-url-host
+    languages: [any]
+    match: {any: ['audioscrobbler\.com', 'last\.fm'], flags: 'i'}
+    outcome: {role: 'url_host', service: 'lastfm', pattern_id: 'external_api_call', confidence: 0.85, domains: ['audioscrobbler.com', 'last.fm']}
+    reason: 'A URL on a host of Last.fm (the audioscrobbler API) calls lastfm.'
+    fixtures:
+      positive:
+        - code: 'https://ws.audioscrobbler.com/2.0/?method=artist.getinfo'
+          outcome: {role: 'url_host', service: 'lastfm'}
+        - code: 'https://www.last.fm/api/auth'
+          outcome: {role: 'url_host', service: 'lastfm'}
+      negative:
+        - code: 'https://example.org/lastfm'
+        - code: 'https://example.org/lastfm'
+        - code: 'https://localhost/api'
+
+  - id: third-party-services/itunes-url-host
+    languages: [any]
+    match: {any: ['itunes\.apple\.com'], flags: 'i'}
+    outcome: {role: 'url_host', service: 'itunes', pattern_id: 'external_api_call', confidence: 0.85, domains: ['itunes.apple.com']}
+    reason: 'A URL on a host of the iTunes Search and Lookup API calls itunes.'
+    fixtures:
+      positive:
+        - code: 'https://itunes.apple.com/search?term=x'
+          outcome: {role: 'url_host', service: 'itunes'}
+        - code: 'https://itunes.apple.com/lookup?id=1'
+          outcome: {role: 'url_host', service: 'itunes'}
+      negative:
+        - code: 'https://developer.apple.com/documentation'
+        - code: 'https://example.org/itunes'
+        - code: 'https://localhost/api'
+
+  - id: third-party-services/prisma-accelerate-url-host
+    languages: [any]
+    match: {any: ['accelerate\.prisma-data\.net'], flags: 'i'}
+    outcome: {role: 'url_host', service: 'prisma_accelerate', pattern_id: 'external_api_call', confidence: 0.85, domains: ['accelerate.prisma-data.net']}
+    reason: 'A URL on a host of Prisma Accelerate calls prisma_accelerate.'
+    fixtures:
+      positive:
+        - code: 'https://accelerate.prisma-data.net/?api_key=x'
+          outcome: {role: 'url_host', service: 'prisma_accelerate'}
+      negative:
+        - code: 'https://example.org/prisma-data'
+        - code: 'https://example.org/prisma/accelerate'
+        - code: 'https://localhost/api'
+
+  - id: third-party-services/wikimedia-url-host
+    languages: [any]
+    match: {any: ['wikipedia\.org', 'wikidata\.org', 'wikimedia\.org'], flags: 'i'}
+    outcome: {role: 'url_host', service: 'wikimedia', pattern_id: 'external_api_call', confidence: 0.85, domains: ['wikipedia.org', 'wikidata.org', 'wikimedia.org']}
+    reason: 'A URL on a host of the Wikimedia APIs (Wikipedia, Wikidata, Commons) calls wikimedia.'
+    fixtures:
+      positive:
+        - code: 'https://en.wikipedia.org/api/rest_v1/page/summary/X'
+          outcome: {role: 'url_host', service: 'wikimedia'}
+        - code: 'https://www.wikidata.org/wiki/Special:EntityData/Q1.json'
+          outcome: {role: 'url_host', service: 'wikimedia'}
+        - code: 'https://commons.wikimedia.org/w/api.php'
+          outcome: {role: 'url_host', service: 'wikimedia'}
+      negative:
+        - code: 'https://example.org/wikipedia'
+        - code: 'https://example.org/wikimedia'
+        - code: 'https://localhost/api'
+
+  - id: third-party-services/pirate-weather-url-host
+    languages: [any]
+    match: {any: ['pirateweather\.net'], flags: 'i'}
+    outcome: {role: 'url_host', service: 'pirate_weather', pattern_id: 'external_api_call', confidence: 0.85, domains: ['pirateweather.net']}
+    reason: 'A URL on a host of Pirate Weather calls pirate_weather.'
+    fixtures:
+      positive:
+        - code: 'https://api.pirateweather.net/forecast/KEY/1,2'
+          outcome: {role: 'url_host', service: 'pirate_weather'}
+      negative:
+        - code: 'https://example.org/pirateweather'
+        - code: 'https://example.org/pirate/weather'
+        - code: 'https://localhost/api'
+
+  - id: third-party-services/wechat-pay-url-host
+    languages: [any]
+    match: {any: ['api\.mch\.weixin\.qq\.com', 'pay\.weixin\.qq\.com'], flags: 'i'}
+    outcome: {role: 'url_host', service: 'wechat_pay', pattern_id: 'external_api_call', confidence: 0.85, domains: ['api.mch.weixin.qq.com', 'pay.weixin.qq.com']}
+    reason: 'A URL on a host of WeChat Pay calls wechat_pay.'
+    fixtures:
+      positive:
+        - code: 'https://api.mch.weixin.qq.com/v3/pay/transactions/jsapi'
+          outcome: {role: 'url_host', service: 'wechat_pay'}
+      negative:
+        - code: 'https://example.org/weixin'
+        - code: 'https://example.org/wechat/pay'
+        - code: 'https://localhost/api'
+
+  - id: third-party-services/brevo-url-host
+    languages: [any]
+    match: {any: ['getbrevo\.com', 'brevo\.com', 'sendinblue\.com'], flags: 'i'}
+    outcome: {role: 'url_host', service: 'brevo', pattern_id: 'external_api_call', confidence: 0.85, domains: ['getbrevo.com', 'brevo.com', 'sendinblue.com']}
+    reason: 'A URL on a host of Brevo (formerly Sendinblue) calls brevo.'
+    fixtures:
+      positive:
+        - code: 'https://api.brevo.com/v3/smtp/email'
+          outcome: {role: 'url_host', service: 'brevo'}
+        - code: 'https://api.sendinblue.com/v3/contacts'
+          outcome: {role: 'url_host', service: 'brevo'}
+      negative:
+        - code: 'https://example.org/brevo'
+        - code: 'https://example.org/brevo'
+        - code: 'https://localhost/api'
+
+  - id: third-party-services/postmark-url-host
+    languages: [any]
+    match: {any: ['postmarkapp\.com'], flags: 'i'}
+    outcome: {role: 'url_host', service: 'postmark', pattern_id: 'external_api_call', confidence: 0.85, domains: ['postmarkapp.com']}
+    reason: 'A URL on a host of Postmark calls postmark.'
+    fixtures:
+      positive:
+        - code: 'https://api.postmarkapp.com/email'
+          outcome: {role: 'url_host', service: 'postmark'}
+      negative:
+        - code: 'https://example.org/postmarkapp'
+        - code: 'https://example.org/postmark'
+        - code: 'https://localhost/api'
+
+  - id: third-party-services/alibaba-cloud-url-host
+    languages: [any]
+    match: {any: ['aliyuncs\.com'], flags: 'i'}
+    outcome: {role: 'url_host', service: 'alibaba_cloud', pattern_id: 'external_api_call', confidence: 0.85, domains: ['aliyuncs.com']}
+    reason: 'A URL on a host of Alibaba Cloud calls alibaba_cloud.'
+    fixtures:
+      positive:
+        - code: 'https://oss-cn-hangzhou.aliyuncs.com/bucket/key'
+          outcome: {role: 'url_host', service: 'alibaba_cloud'}
+        - code: 'https://dysmsapi.aliyuncs.com/'
+          outcome: {role: 'url_host', service: 'alibaba_cloud'}
+      negative:
+        - code: 'https://example.org/aliyuncs'
+        - code: 'https://example.org/alibaba/cloud'
+        - code: 'https://localhost/api'
+
+  - id: third-party-services/google-recaptcha-url-host
+    languages: [any]
+    match: {any: ['recaptcha\.net', 'google\.com/recaptcha', 'gstatic\.com/recaptcha'], flags: 'i'}
+    outcome: {role: 'url_host', service: 'google_recaptcha', pattern_id: 'external_api_call', confidence: 0.85, domains: ['recaptcha.net', 'google.com/recaptcha', 'gstatic.com/recaptcha']}
+    reason: 'A URL on a host of Google reCAPTCHA (also served from recaptcha.net) calls google_recaptcha.'
+    fixtures:
+      positive:
+        - code: 'https://www.recaptcha.net/recaptcha/api/siteverify'
+          outcome: {role: 'url_host', service: 'google_recaptcha'}
+        - code: 'https://www.google.com/recaptcha/api/siteverify'
+          outcome: {role: 'url_host', service: 'google_recaptcha'}
+        - code: 'https://www.gstatic.com/recaptcha/releases/x/recaptcha__en.js'
+          outcome: {role: 'url_host', service: 'google_recaptcha'}
+      negative:
+        - code: 'https://www.google.com/maps/dir'
+        - code: 'https://example.org/google/recaptcha'
+        - code: 'https://localhost/api'

@@ -24,6 +24,7 @@ function score(gold: number, hits: number, predicted: number, falsePositives: st
     missesByCause: { no_sdk_mapping: gold - hits, raw_http_missed: 0, provenance_wrong: 0 },
     falsePositives,
     declaredOnly: [],
+    declaredOnlyFindings: { matched: [], notInGold: [], sendsDataGold: [] },
   };
 }
 
@@ -115,5 +116,54 @@ describe("third-party report totals", () => {
     expect(m.real_macro_recall).toBeCloseTo(0.55, 10);
     expect(m.real_precision_lower).toBeDefined();
     expect(m.real_certain_recall_upper).toBeDefined();
+  });
+
+  it("scores declared-only findings apart, with the old definition beside the headline", () => {
+    const withDeclared = (base: ThirdPartyScore): ThirdPartyPacketRow => ({
+      repoKey: "declared-repo",
+      commit: "c",
+      score: {
+        ...base,
+        declaredOnly: [
+          { subject_key: "third_party:mailgun", reported: true, declaredOnlyFound: true },
+          { subject_key: "third_party:segment", reported: false, declaredOnlyFound: false },
+        ],
+        declaredOnlyFindings: { matched: ["third_party:mailgun"], notInGold: ["third_party:twilio", "third_party:aws"], sendsDataGold: ["third_party:sentry"] },
+      },
+      // under the old definition the three declared-only findings counted as predictions, and the two without a label as false positives
+      scoreAsCalled: score(10, 9, 12, ["third_party:twilio", "third_party:aws"]),
+    });
+    const report = buildThirdPartyReport([withDeclared(score(10, 8, 10))], ["accepted"]);
+    const d = report.totals.declaredOnlyMetric;
+    expect(d).toMatchObject({ gold: 2, matched: 1, notInGold: 2, sendsDataGold: 1 });
+    expect(d.recall).toBeCloseTo(0.5, 10);
+    expect(d.precision).toBeCloseTo(1 / 3, 10);
+    expect(report.totals.precision).toBeCloseTo(1, 10);
+    expect(report.totals.asCalled).toMatchObject({ hits: 9, predictedVendors: 12, truePositives: 10 });
+    expect(report.totals.asCalled!.precision).toBeCloseTo(10 / 12, 10);
+
+    const md = renderThirdPartyReportMarkdown(report);
+    expect(md).toContain("Declared-only metric: 2 labels");
+    expect(md).toContain("Old definition (declared-only findings counted as calls)");
+
+    const m = thirdPartyMetrics(report);
+    expect(m.real_declared_only_gold).toBe(2);
+    expect(m.real_declared_only_matched).toBe(1);
+    expect(m.real_declared_only_not_in_gold).toBe(2);
+    expect(m.real_declared_only_sends_data_gold).toBe(1);
+    expect(m.real_declared_only_recall).toBeCloseTo(0.5, 10);
+    expect(m.real_precision_as_called).toBeCloseTo(10 / 12, 10);
+    expect(m.real_precision).toBeCloseTo(1, 10);
+  });
+
+  it("does not leak vendor names of declared-only findings when lists are left out", () => {
+    const rowWithFindings: ThirdPartyPacketRow = {
+      repoKey: "r",
+      commit: "c",
+      score: { ...score(2, 1, 1), declaredOnlyFindings: { matched: [], notInGold: ["third_party:secret_decl"], sendsDataGold: [] } },
+    };
+    const report = buildThirdPartyReport([rowWithFindings], ["accepted"], { omitVendorLists: true });
+    expect(JSON.stringify(report)).not.toContain("secret_decl");
+    expect(report.totals.declaredOnlyMetric.notInGold).toBe(1);
   });
 });

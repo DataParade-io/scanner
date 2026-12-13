@@ -20,6 +20,7 @@ let activeOwnerKey: string | undefined;
 let activeOwnNames: { labels: readonly string[]; domains: readonly string[] } = { labels: [], domains: [] };
 let activeWorkspacePackages: readonly string[] = [];
 let activeNamespaces: readonly string[] = [];
+let activeUrlConstantFiles: readonly FileInfo[] = [];
 let generation = 0;
 
 function normalize(filePath: string): string {
@@ -46,6 +47,8 @@ export function runWithPythonModuleIndex<T>(files: readonly FileInfo[], fn: () =
   const prevNames = activeOwnNames;
   const prevWorkspacePackages = activeWorkspacePackages;
   const prevNamespaces = activeNamespaces;
+  const prevUrlConstantFiles = activeUrlConstantFiles;
+  activeUrlConstantFiles = files.filter((file) => (file.content ?? "").includes("://"));
   activeIndex = index;
   activeDeclaredDomains = collectRepoDeclaredDomains(files);
   activeOwnerKey = options.gitRemoteOwner ? normalizeOrganizationName(options.gitRemoteOwner) || undefined : undefined;
@@ -62,6 +65,7 @@ export function runWithPythonModuleIndex<T>(files: readonly FileInfo[], fn: () =
     activeOwnNames = prevNames;
     activeWorkspacePackages = prevWorkspacePackages;
     activeNamespaces = prevNamespaces;
+    activeUrlConstantFiles = prevUrlConstantFiles;
     generation += 1;
   }
 }
@@ -92,6 +96,11 @@ export function isRepoOwnModule(module: string): boolean {
     if (lower === namespace || lower.startsWith(`${namespace}.`) || namespace.startsWith(`${lower}.`)) return true;
   }
   return false;
+}
+
+/** The scanned files that hold a URL, for the URL constants that one file binds and another uses. Empty outside a scan. */
+export function repoUrlConstantFiles(): readonly FileInfo[] {
+  return activeUrlConstantFiles;
 }
 
 /** Domains the scanned repository declares as its own (see repo-declared-domains.ts). */

@@ -250,6 +250,35 @@ interface ThirdPartyStatsLike extends ThirdPartyTotalsLike {
   certainRecallInterval?: { lower: number; upper: number } | null;
   precisionInterval?: { lower: number; upper: number } | null;
   macroRecall?: Rate;
+  /** Declared-only metric and the old-definition rates. Absent in reports from before declared-only findings. */
+  declaredOnlyMetric?: {
+    gold: number;
+    matched: number;
+    notInGold: number;
+    sendsDataGold: number;
+    recall: Rate;
+    precision: Rate;
+  };
+  asCalled?: { recall: Rate; precision: Rate } | null;
+}
+
+/** The declared-only metric and the old-definition rates of one totals row, under `prefix`. Empty for reports that have neither. */
+function declaredOnlyMetrics(prefix: string, totals: ThirdPartyStatsLike): Record<string, number | null | undefined> {
+  const out: Record<string, number | null | undefined> = {};
+  const d = totals.declaredOnlyMetric;
+  if (d) {
+    out[`${prefix}declared_only_gold`] = d.gold;
+    out[`${prefix}declared_only_matched`] = d.matched;
+    out[`${prefix}declared_only_not_in_gold`] = d.notInGold;
+    out[`${prefix}declared_only_sends_data_gold`] = d.sendsDataGold;
+    out[`${prefix}declared_only_recall`] = d.recall;
+    out[`${prefix}declared_only_precision`] = d.precision;
+  }
+  if (totals.asCalled) {
+    out[`${prefix}recall_as_called`] = totals.asCalled.recall;
+    out[`${prefix}precision_as_called`] = totals.asCalled.precision;
+  }
+  return out;
 }
 
 /**
@@ -269,6 +298,7 @@ export function thirdPartyMetrics(report: { totals: ThirdPartyStatsLike; totalsI
     no_sdk_mapping: all.missesByCause.no_sdk_mapping,
     raw_http_missed: all.missesByCause.raw_http_missed,
     provenance_wrong: all.missesByCause.provenance_wrong,
+    ...declaredOnlyMetrics("", all),
   };
   if (report.totalsInclFixtures) {
     const r = report.totals;
@@ -285,6 +315,7 @@ export function thirdPartyMetrics(report: { totals: ThirdPartyStatsLike; totalsI
       real_precision_lower: r.precisionInterval?.lower,
       real_precision_upper: r.precisionInterval?.upper,
       real_macro_recall: r.macroRecall,
+      ...declaredOnlyMetrics("real_", r),
     });
   }
   return flatMetrics(out);

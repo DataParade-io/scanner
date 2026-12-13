@@ -68,12 +68,15 @@ describe("third-party-routes pack", () => {
       "whatsapp",
       "instagram",
       "facebook_messenger",
+      "facebook_pixel",
       "facebook_graph",
     ]);
     expect(rules[3]!.ruleIds).toEqual(["third-party-routes/instagram-messages-path", "third-party-routes/instagram-messages-hint"]);
-    expect(rules[5]!.path).toBeUndefined();
-    expect(rules[5]!.hint).toBeUndefined();
-    expect(rules[5]!.ruleIds).toEqual(["third-party-routes/graph-facebook-com-host"]);
+    expect(rules[5]!.ruleIds).toEqual(["third-party-routes/facebook-pixel-code-names-hint"]);
+    expect(rules[5]!.hint).toBeDefined();
+    expect(rules[6]!.path).toBeUndefined();
+    expect(rules[6]!.hint).toBeUndefined();
+    expect(rules[6]!.ruleIds).toEqual(["third-party-routes/graph-facebook-com-host"]);
   });
 
   it("requires a path and a hint for a URL whose host is only known at run time", () => {

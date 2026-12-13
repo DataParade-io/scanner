@@ -18,7 +18,7 @@ function write(p: string, content: string) {
 }
 
 describe("manifest package hub", () => {
-  it("creates twenty-companion hub and declared edge to Anthropic from package.json", async () => {
+  it("creates the twenty-companion hub and an unconnected, declared-only Anthropic from package.json", async () => {
     const root = fs.mkdtempSync(path.join(os.tmpdir(), "dp-companion-"));
     try {
       write(
@@ -60,13 +60,15 @@ describe("manifest package hub", () => {
       expect(hub?.name).toBe("twenty-companion");
       expect(anthropic).toBeDefined();
 
-      const declared = flows.find(
-        (f) =>
-          f.sourceComponentId === hub?.id &&
-          f.targetComponentId === anthropic?.id,
-      );
-      expect(declared).toBeDefined();
-      expect(declared?.enrichmentNotes).toBe("declared_dependency");
+      // package.json declares Anthropic and no code calls it: declared only, so no flow joins it to the hub.
+      expect(anthropic?.declaredOnly).toBe(true);
+      expect(
+        flows.filter(
+          (f) =>
+            f.sourceComponentId === anthropic?.id ||
+            f.targetComponentId === anthropic?.id,
+        ),
+      ).toEqual([]);
     } finally {
       fs.rmSync(root, { recursive: true, force: true });
     }

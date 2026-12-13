@@ -327,6 +327,8 @@ export function isInManifestScope(filePath: string, manifest: BenchmarkManifest)
 export interface PredictedVendor {
   key: string;
   locations: ThirdPartyLocation[];
+  /** The scanner marks the component declared only: a manifest names it and no call was found. */
+  declaredOnly?: boolean;
 }
 
 /** Third-party predictions from benchmark layer findings (components layer, `third_party:` keys). */
@@ -351,6 +353,20 @@ export interface VendorMiss {
   route: ThirdPartyRoute;
   cause: VendorMissCause;
   uncertain: boolean;
+  /** The scanner reported the vendor as declared only: it found the dependency but not the call. */
+  declared_only_found?: boolean;
+}
+
+/**
+ * The scanner's declared-only findings (a manifest names the vendor, no call was found), by
+ * vendor key. They are not "sends data" predictions. `matched` are vendors whose label says declared
+ * only; `notInGold` have no label; `sendsDataGold` are vendors the label says send data (a miss of
+ * the sends-data metric).
+ */
+export interface DeclaredOnlyFindings {
+  matched: string[];
+  notInGold: string[];
+  sendsDataGold: string[];
 }
 
 export interface ThirdPartyScore {
@@ -370,7 +386,33 @@ export interface ThirdPartyScore {
   misses: VendorMiss[];
   missesByCause: Record<VendorMissCause, number>;
   falsePositives: string[];
-  declaredOnly: { subject_key: string; reported: boolean }[];
+  /** Labels of vendors that are declared only (`sends_data: false`). `reported`: the scanner reports the vendor in any way. `declaredOnlyFound`: as a declared-only finding. */
+  declaredOnly: { subject_key: string; reported: boolean; declaredOnlyFound: boolean }[];
+  declaredOnlyFindings: DeclaredOnlyFindings;
+}
+
+/** Sorts the declared-only findings against the labels. A vendor that is also called is not a declared-only finding. */
+function classifyDeclaredOnlyFindings(
+  declaredFindingKeys: Set<string>,
+  calledKeys: Map<string, ThirdPartyLocation[]>,
+  declared: ThirdPartyVendorLabel[],
+  gold: ThirdPartyVendorLabel[],
+): DeclaredOnlyFindings {
+  const result: DeclaredOnlyFindings = { matched: [], notInGold: [], sendsDataGold: [] };
+  const labelOf = (labels: ThirdPartyVendorLabel[], key: string) => labels.find((label) => vendorKeys(label).includes(key));
+  const seen = new Set<string>();
+  for (const key of [...declaredFindingKeys].sort()) {
+    if (calledKeys.has(key)) continue;
+    const declaredLabel = labelOf(declared, key);
+    const goldLabel = labelOf(gold, key);
+    const identity = (declaredLabel ?? goldLabel)?.subject_key ?? key;
+    if (seen.has(identity)) continue;
+    seen.add(identity);
+    if (goldLabel) result.sendsDataGold.push(identity);
+    else if (declaredLabel) result.matched.push(identity);
+    else result.notInGold.push(identity);
+  }
+  return result;
 }
 
 function rate(numerator: number, denominator: number): number | null {
@@ -399,17 +441,30 @@ export function scoreThirdPartyVendors(
   labels: ThirdPartyLabelsFile,
   predictions: PredictedVendor[],
   manifest: BenchmarkManifest,
-  options: { reviewStates?: ReviewState[] } = {},
+  options: {
+    reviewStates?: ReviewState[];
+    /**
+     * The definition before declared-only findings existed: every finding counts as a call, a
+     * declared-only one included. Used for the report's before and after comparison.
+     */
+    declaredOnlyAsCalled?: boolean;
+  } = {},
 ): ThirdPartyScore {
   const states = new Set(options.reviewStates ?? ["accepted", "proposed", "needs_adjudication"]);
   const counted = labels.vendors.filter((label) => states.has(label.review_state));
   const gold = counted.filter((label) => label.sends_data);
   const declared = counted.filter((label) => !label.sends_data);
 
+  // Findings that count as calls, and declared-only findings (a manifest names the vendor, no call found).
   const predictedByKey = new Map<string, ThirdPartyLocation[]>();
+  const declaredFindingKeys = new Set<string>();
   for (const prediction of predictions) {
     const inScope = prediction.locations.filter((loc) => isInManifestScope(loc.file_path, manifest));
     if (inScope.length === 0) {
+      continue;
+    }
+    if (prediction.declaredOnly && !options.declaredOnlyAsCalled) {
+      declaredFindingKeys.add(prediction.key);
       continue;
     }
     const list = predictedByKey.get(prediction.key) ?? [];
@@ -431,6 +486,7 @@ export function scoreThirdPartyVendors(
         route: label.route,
         cause: label.route === "raw_http" ? "raw_http_missed" : "no_sdk_mapping",
         uncertain: label.uncertain,
+        ...(vendorKeys(label).some((key) => declaredFindingKeys.has(key)) ? { declared_only_found: true } : {}),
       });
       continue;
     }
@@ -486,7 +542,9 @@ export function scoreThirdPartyVendors(
     falsePositives,
     declaredOnly: declared.map((label) => ({
       subject_key: label.subject_key,
-      reported: vendorKeys(label).some((key) => predictedByKey.has(key)),
+      reported: vendorKeys(label).some((key) => predictedByKey.has(key) || declaredFindingKeys.has(key)),
+      declaredOnlyFound: vendorKeys(label).some((key) => declaredFindingKeys.has(key)),
     })),
+    declaredOnlyFindings: classifyDeclaredOnlyFindings(declaredFindingKeys, predictedByKey, declared, gold),
   };
 }

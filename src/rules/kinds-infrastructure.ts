@@ -148,7 +148,17 @@ const platformHost = {
  *   the static start of the path (up to a placeholder). An `endpoint_binding` also gives the `name` it binds.
  * - `endpoint_binding`: a line that binds a literal URL to a name that says it is an endpoint (`BASE_URL`,
  *   `base_uri`, `apiUrl`). It counts only in a file that also has a `request_shape` line.
+ * - `bare_literal`: a line that holds only a literal URL (or returns one). It binds the name of the method defined
+ *   just above it, when an `endpoint_method` rule names that method, and then counts as an `endpoint_binding`.
+ * - `endpoint_method`: a method definition line (text) whose method is named like a URL, an endpoint or a base
+ *   address. `name` holds the method name.
+ * - `method_definition`: a line that defines any method. A lone URL literal binds the nearest method definition above it,
+ *   and only when that is an `endpoint_method`.
+ * - `oembed_endpoint`: a literal URL whose path is an oEmbed endpoint (a provider table of an embed handler).
+ *   It counts only in a file that also has a `request_shape` line, and is not limited to a few hosts per file.
  * - `client_config_name`: a binding name (text) that configures the base address of a client library (`base_uri`).
+ * - `client_base_method`: a method name (text) that an HTTP client framework calls for the base address of a connector
+ *   (`resolveBaseUrl`). A literal URL it returns counts without a request call in the same file.
  * - `mail_host`: a literal mail server host (`smtp.resend.com`). `host` holds it.
  * - `request_shape`: a line that makes a request. It says the file calls out; it names no host.
  * - `comment_line`, `non_call_line`: lines whose URLs are comments, documentation, licences or namespaces.
@@ -159,11 +169,18 @@ const externalHost = {
   settings: z.strictObject({
     /** A file whose bindings name more distinct hosts than this is a list of links, not integrations. */
     max_binding_hosts_per_file: z.number().int().positive(),
+    /** Languages whose request files use URL constants that another file of the repository binds. */
+    url_constant_languages: z.array(z.string().min(1)),
   }),
   outcome: z.discriminatedUnion("role", [
     z.strictObject({ role: z.literal("request_call"), url: z.string().min(1), path: z.string() }),
     z.strictObject({ role: z.literal("endpoint_binding"), url: z.string().min(1), path: z.string(), name: z.string().min(1) }),
+    z.strictObject({ role: z.literal("bare_literal"), url: z.string().min(1), path: z.string() }),
+    z.strictObject({ role: z.literal("endpoint_method"), name: z.string().min(1) }),
+    z.strictObject({ role: z.literal("method_definition") }),
+    z.strictObject({ role: z.literal("oembed_endpoint"), url: z.string().min(1), path: z.string() }),
     z.strictObject({ role: z.literal("client_config_name") }),
+    z.strictObject({ role: z.literal("client_base_method") }),
     z.strictObject({ role: z.literal("mail_host"), host: z.string().min(1) }),
     z.strictObject({ role: z.literal("request_shape") }),
     z.strictObject({ role: z.literal("comment_line") }),
