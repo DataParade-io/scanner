@@ -39,6 +39,7 @@ import { detectCppPatternsFromDependencyManifests } from "../../analyzers/cpp/de
 import { detectDotnetPatternsFromManifests } from "../../analyzers/csharp/dependency-manifests";
 import { detectTypeScriptPatternsFromDependencyManifests } from "../../analyzers/typescript/dependency-manifests";
 import { detectRubyPatternsFromDependencyManifests } from "../../analyzers/ruby/dependency-manifests";
+import { detectPhpPatternsFromDependencyManifests } from "../../analyzers/php/dependency-manifests";
 import {
   discoverServiceSections,
   tagFindingsWithServiceSections,
@@ -464,6 +465,22 @@ export async function runStructuralScanPhase(
       const message =
         err instanceof Error ? err.message : "Unknown error parsing manifests.";
       warn(`ruby-manifests: ${message}`);
+    }
+  }
+
+  // Third-party service detection from PHP composer.json declarations.
+  if (!config.languages || config.languages.includes("php")) {
+    try {
+      findings.push(
+        ...(await detectPhpPatternsFromDependencyManifests(scanRootDir, {
+          onWarning: warn,
+          excludePaths: config.excludePaths,
+        })),
+      );
+    } catch (err) {
+      const message =
+        err instanceof Error ? err.message : "Unknown error parsing manifests.";
+      warn(`php-manifests: ${message}`);
     }
   }
 

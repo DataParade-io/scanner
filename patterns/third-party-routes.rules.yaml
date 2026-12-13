@@ -555,3 +555,28 @@ rules:
       negative:
         - code: '/gmailish/v1'
         - code: '/discovery/v1/apis'
+
+  - id: third-party-routes/google-tag-manager-host
+    languages: [any]
+    match: {any: ['(?:^|\.)googletagmanager\.com$'], flags: 'i'}
+    outcome: {role: 'route_host', host: 'www.googletagmanager.com', fallback_service: 'google_tag_manager'}
+    reason: 'The host googletagmanager.com serves the Tag Manager loader (gtm.js) and the gtag.js loader of Google Analytics 4, so the path decides; google_tag_manager when nothing narrower matches.'
+    fixtures:
+      positive:
+        - code: 'www.googletagmanager.com'
+          outcome: {role: 'route_host'}
+      negative:
+        - code: 'googletagmanager.com.example.test'
+
+  - id: third-party-routes/google-analytics-gtag-path
+    languages: [any]
+    match: {any: ['^/gtag/js'], flags: 'i'}
+    outcome: {role: 'route_path', host: 'www.googletagmanager.com', route: 'google-analytics-gtag-loader', service_name: 'google_analytics', sub_type: 'analytics'}
+    reason: 'On googletagmanager.com, the path /gtag/js is the gtag.js loader of Google Analytics 4: google_analytics.'
+    fixtures:
+      positive:
+        - code: '/gtag/js'
+          outcome: {role: 'route_path', route: 'google-analytics-gtag-loader'}
+      negative:
+        - code: '/gtm.js'
+        - code: '/ns.html'

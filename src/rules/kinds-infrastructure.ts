@@ -156,19 +156,38 @@ const platformHost = {
  *   and only when that is an `endpoint_method`.
  * - `oembed_endpoint`: a literal URL whose path is an oEmbed endpoint (a provider table of an embed handler).
  *   It counts only in a file that also has a `request_shape` line, and is not limited to a few hosts per file.
+ * - `template_path`: a path (text) of a markup template (HTML, ERB, Liquid, Handlebars, Blade, Razor ...).
+ * - `email_template_path`: a path (text) of an email template. A mail client loads its fonts and stylesheets, so it names no vendor.
+ * - `template_resource`: a line of a template where a script or frame tag, a stylesheet or preconnect link, or a font-face
+ *   rule loads a literal URL (`url` holds scheme and host, `path` the static path start).
+ * - `inline_script_open`, `inline_script_close`: the lines that open and close an inline script block of a template.
+ * - `snippet_loader_marker`: a line of an inline script that loads another script (createElement of a script, `.src =`,
+ *   `insertBefore`). A block with such a line is a snippet loader.
+ * - `snippet_loader_url`: a URL literal; inside a snippet loader block it is the script that the loader fetches.
+ * - `config_value_file`: a path (text) of a file of application configuration (config arrays, defaults.json, YAML settings).
+ * - `config_read`: a line that reads a configuration key (`config('a.b.c')`, `config.get('a:b')`). `key` holds the key.
+ * - `config_url_value`: a value (text) of a configuration entry that holds a literal URL. `url` and `path` as in `request_call`.
+ * - `settings_read`: a line that reads a settings constant of a framework (`settings.CHECKER_HOST`). `name` holds the constant.
+ *   A URL constant read this way reaches a client without a request call in the same file.
  * - `client_config_name`: a binding name (text) that configures the base address of a client library (`base_uri`).
  * - `client_base_method`: a method name (text) that an HTTP client framework calls for the base address of a connector
  *   (`resolveBaseUrl`). A literal URL it returns counts without a request call in the same file.
  * - `mail_host`: a literal mail server host (`smtp.resend.com`). `host` holds it.
  * - `request_shape`: a line that makes a request. It says the file calls out; it names no host.
  * - `comment_line`, `non_call_line`: lines whose URLs are comments, documentation, licences or namespaces.
- * - `non_vendor_host`: a host (text) that names no vendor: schema, licence, documentation and code-hosting links.
+ * - `non_vendor_host`: a host (text) that names no vendor: schema, licence and documentation links.
+ * - `code_host`: a code host or package registry (text). A literal on it is a link, unless `api_base_name` (the binding's name)
+ *   or `api_path` (the path of the URL) says it addresses an API.
  * - `non_source_path`: a path (text) whose files are generated, vendored, documentation, examples or seed data.
  */
 const externalHost = {
   settings: z.strictObject({
     /** A file whose bindings name more distinct hosts than this is a list of links, not integrations. */
     max_binding_hosts_per_file: z.number().int().positive(),
+    /** A template that loads more distinct hosts than this is a page of links, not an integration. */
+    max_template_hosts_per_file: z.number().int().positive(),
+    /** Hosts that a base address name stands for when each request class of an API binds its own. */
+    max_per_request_hosts: z.number().int().positive(),
     /** Languages whose request files use URL constants that another file of the repository binds. */
     url_constant_languages: z.array(z.string().min(1)),
   }),
@@ -179,6 +198,17 @@ const externalHost = {
     z.strictObject({ role: z.literal("endpoint_method"), name: z.string().min(1) }),
     z.strictObject({ role: z.literal("method_definition") }),
     z.strictObject({ role: z.literal("oembed_endpoint"), url: z.string().min(1), path: z.string() }),
+    z.strictObject({ role: z.literal("template_path") }),
+    z.strictObject({ role: z.literal("email_template_path") }),
+    z.strictObject({ role: z.literal("template_resource"), url: z.string().min(1), path: z.string() }),
+    z.strictObject({ role: z.literal("inline_script_open") }),
+    z.strictObject({ role: z.literal("inline_script_close") }),
+    z.strictObject({ role: z.literal("snippet_loader_marker") }),
+    z.strictObject({ role: z.literal("snippet_loader_url"), url: z.string().min(1), path: z.string() }),
+    z.strictObject({ role: z.literal("config_value_file") }),
+    z.strictObject({ role: z.literal("config_read"), key: z.string().min(1) }),
+    z.strictObject({ role: z.literal("config_url_value"), url: z.string().min(1), path: z.string() }),
+    z.strictObject({ role: z.literal("settings_read"), name: z.string().min(1) }),
     z.strictObject({ role: z.literal("client_config_name") }),
     z.strictObject({ role: z.literal("client_base_method") }),
     z.strictObject({ role: z.literal("mail_host"), host: z.string().min(1) }),
@@ -186,6 +216,9 @@ const externalHost = {
     z.strictObject({ role: z.literal("comment_line") }),
     z.strictObject({ role: z.literal("non_call_line") }),
     z.strictObject({ role: z.literal("non_vendor_host") }),
+    z.strictObject({ role: z.literal("code_host") }),
+    z.strictObject({ role: z.literal("api_base_name") }),
+    z.strictObject({ role: z.literal("api_path") }),
     z.strictObject({ role: z.literal("non_source_path") }),
   ]),
 };

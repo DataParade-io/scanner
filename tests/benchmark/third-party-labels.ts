@@ -458,8 +458,13 @@ export function scoreThirdPartyVendors(
   // Findings that count as calls, and declared-only findings (a manifest names the vendor, no call found).
   const predictedByKey = new Map<string, ThirdPartyLocation[]>();
   const declaredFindingKeys = new Set<string>();
+  // A manifest that is evidence only (composer.json at the root of a packet scoped to app/) is outside the scope, yet it is the
+  // one file where a declared-only dependency can be found. Such a finding counts when a label cites that manifest.
+  const citedManifests = new Set(labels.vendors.flatMap((label) => label.provenance.manifest.map((loc) => normalizePath(loc.file_path))));
   for (const prediction of predictions) {
-    const inScope = prediction.locations.filter((loc) => isInManifestScope(loc.file_path, manifest));
+    const inScope = prediction.locations.filter(
+      (loc) => isInManifestScope(loc.file_path, manifest) || (prediction.declaredOnly === true && citedManifests.has(normalizePath(loc.file_path))),
+    );
     if (inScope.length === 0) {
       continue;
     }

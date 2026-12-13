@@ -16,6 +16,7 @@ import { createPythonAnalyzer } from "./python";
 import { createTerraformAnalyzer } from "./terraform";
 import { createTypeScriptAnalyzer } from "./typescript";
 import { createRubyAnalyzer } from "./ruby";
+import { createTemplateAnalyzer } from "./template";
 import { loadTerraformPatternConfig } from "./terraform/terraform-detection-config";
 import { detectTerraformPatterns } from "./terraform/detector";
 import type { TerraformModuleCallManifest } from "./terraform/terraform-module-manifest";
@@ -36,6 +37,7 @@ const jvmAnalyzer = createJvmAnalyzer();
 const cSharpAnalyzer = createCSharpAnalyzer();
 const terraformAnalyzer = createTerraformAnalyzer();
 const rubyAnalyzer = createRubyAnalyzer();
+const templateAnalyzer = createTemplateAnalyzer();
 
 const registry = new Map<FileLanguage, Analyzer>([
   ["python", pythonAnalyzer],
@@ -51,6 +53,7 @@ const registry = new Map<FileLanguage, Analyzer>([
   ["typescript", typeScriptAnalyzer],
   ["javascript", typeScriptAnalyzer],
   ["ruby", rubyAnalyzer],
+  ["template", templateAnalyzer],
 ]);
 
 export interface RunAnalyzersOptions {

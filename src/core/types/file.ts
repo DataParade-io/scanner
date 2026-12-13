@@ -16,7 +16,8 @@ export type FileLanguage =
   | "rust"
   | "ruby"
   | "swift"
-  | "prisma";
+  | "prisma"
+  | "template";
 
 export interface FileInfo {
   path: string;

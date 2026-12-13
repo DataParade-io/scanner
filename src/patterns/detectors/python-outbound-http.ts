@@ -658,9 +658,14 @@ function parseUrl(text: string): ParsedUrl | undefined {
   return { host, path: m[2] || "/" };
 }
 
-function hostMatches(host: string, pattern: string): boolean {
+function hostMatches(host: string, pattern: string, path?: string): boolean {
   const p = pattern.toLowerCase().replace(/^\./, "").replace(/^https?:\/\//, "").replace(/\/.*$/, "");
-  return host === p || host.endsWith(`.${p}`);
+  if (host !== p && !host.endsWith(`.${p}`)) return false;
+  // A pattern with a path (`googleapis.com/youtube`) names one product of a shared host: the URL path must start with it.
+  if (path === undefined) return true;
+  const afterScheme = pattern.includes("://") ? pattern.slice(pattern.indexOf("://") + 3) : pattern;
+  const slash = afterScheme.indexOf("/");
+  return slash < 0 || path.toLowerCase().startsWith(afterScheme.slice(slash).toLowerCase());
 }
 
 export class DestinationRouter {
@@ -746,7 +751,7 @@ export class DestinationRouter {
 
     let best: { pattern: string; serviceName: string; ruleId?: string } | undefined;
     for (const candidate of this.hostPatterns) {
-      if (!hostMatches(parsed.host, candidate.pattern)) continue;
+      if (!hostMatches(parsed.host, candidate.pattern, parsed.path)) continue;
       if (!best || candidate.pattern.length > best.pattern.length) best = candidate;
     }
     if (best) return this.named(best.serviceName, undefined, best.ruleId ? [best.ruleId] : undefined);
