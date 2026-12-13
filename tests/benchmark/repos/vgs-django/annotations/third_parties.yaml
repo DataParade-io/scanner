@@ -17,13 +17,20 @@ vendors:
     - {file_path: app/checker_client.py, line: 73}
     - {file_path: app/checker_client.py, line: 90}
     - {file_path: app/checker_client.py, line: 109}
+    - {file_path: app/views.py, line: 59}
+    - {file_path: app/views.py, line: 69}
   uncertain: false
   rationale: CheckerClient uses requests against CHECKER_HOST https://api.checkr.com with the API key as basic auth. create_candidate
     posts name, email, phone, zip code, date of birth, SSN and driver license number; the other calls create geos and reports
-    and fetch reports.
+    and fetch reports. The requests are made in checker_client.py. views.py:59 reads settings.CHECKER_HOST and builds the
+    client (the place where the vendor is bound), and views.py:69 hands the SSN and driver license number to create_candidate.
   review_state: proposed
   proposed_by: claude-opus-5.5
   proposed_at: '2026-11-12'
+  review_method: mismatch_adjudication
+  adjudicated_in_run: 20261213T224210Z-third-party-benchmark-3f41dec7.json
+  reviewed_by: claude-sonnet-5.5
+  reviewed_at: '2026-12-13'
 - vendor: vgs
   subject_key: third_party:vgs
   component_subtype: saas_service

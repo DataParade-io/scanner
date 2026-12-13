@@ -1189,12 +1189,16 @@ vendors:
     call_sites:
     - file_path: config/storage.yml
       line: 19
-  uncertain: false
+  uncertain: true
   rationale: The storage.yml google service lets ActiveStorage upload attachments and avatars to a GCS bucket when ACTIVE_STORAGE_SERVICE
-    is google.
+    is google. The vendor is chosen by configuration and the code that talks to it is outside the packet scope (only config/storage.yml names the service, ActiveStorage does the upload), so the record is marked uncertain, like the other labels whose sending code is out of scope (pass 4 consistency flag).
   review_state: proposed
   proposed_by: claude-opus-5.5
   proposed_at: '2026-11-12'
+  review_method: mismatch_adjudication
+  adjudicated_in_run: 20261213T224210Z-third-party-benchmark-3f41dec7.json
+  reviewed_by: claude-sonnet-5.5
+  reviewed_at: '2026-12-13'
 - vendor: azure
   subject_key: third_party:azure
   component_subtype: storage
@@ -1213,12 +1217,16 @@ vendors:
     call_sites:
     - file_path: config/storage.yml
       line: 26
-  uncertain: false
+  uncertain: true
   rationale: The storage.yml microsoft service lets ActiveStorage upload attachments and avatars to Azure Blob Storage when
-    ACTIVE_STORAGE_SERVICE is microsoft.
+    ACTIVE_STORAGE_SERVICE is microsoft. The vendor is chosen by configuration and the code that talks to it is outside the packet scope (only config/storage.yml names the service, ActiveStorage does the upload), so the record is marked uncertain, like the other labels whose sending code is out of scope (pass 4 consistency flag).
   review_state: proposed
   proposed_by: claude-opus-5.5
   proposed_at: '2026-11-12'
+  review_method: mismatch_adjudication
+  adjudicated_in_run: 20261213T224210Z-third-party-benchmark-3f41dec7.json
+  reviewed_by: claude-sonnet-5.5
+  reviewed_at: '2026-12-13'
 - vendor: sentry
   subject_key: third_party:sentry
   component_subtype: monitoring

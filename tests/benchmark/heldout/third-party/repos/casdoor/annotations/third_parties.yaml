@@ -1,5 +1,5 @@
 version: third-party-labels/1
-scope_note: 'Scope is pp/, email/, captcha/ and idv/ (tests excluded). go.mod at the clone root is manifest evidence only. Left out on purpose: pp/gc.go (posts to an operator-set host, generic), pp/balance.go and pp/dummy.go (no outside service), email/smtp.go and email/custom_http.go (operator-set SMTP server or HTTP endpoint), the Jumio idv provider (code only returns an error, sends nothing), captcha/default.go (self-hosted). Altcha is declared-only. No cap applied.'
+scope_note: 'Scope is pp/, email/, captcha/ and idv/ (tests excluded). go.mod at the clone root is manifest evidence only. Left out on purpose: pp/gc.go (posts to an operator-set host, generic), pp/balance.go and pp/dummy.go (no outside service), email/smtp.go and email/custom_http.go (operator-set SMTP server or HTTP endpoint), the Jumio idv provider (code only returns an error, sends nothing), captcha/default.go (self-hosted). Altcha (captcha/altcha.go) is not labeled: the altcha-lib-go library creates and verifies challenges in process, and the optional remote verify posts the proof-of-work payload and the site key to an operator-set GateCHA-compatible endpoint, so no fixed vendor host receives data (pass 4, 2026-12-13; the record was declared-only before, which contradicted the import at captcha/altcha.go:31). No cap applied.'
 vendors:
 - vendor: stripe
   subject_key: third_party:stripe
@@ -555,28 +555,6 @@ vendors:
       line: 82
   uncertain: false
   rationale: captcha/aliyun.go sends the captcha verify param and scene id to Alibaba Cloud captcha (VerifyIntelligentCaptcha). idv/aliyun.go sends the ID card number and real name to Alibaba Cloud cloudauth Id2MetaVerify.
-  review_state: proposed
-  proposed_by: claude-sonnet-5.5
-  proposed_at: '2026-12-12'
-- vendor: altcha
-  subject_key: third_party:altcha
-  component_subtype: saas_service
-  sends_data: false
-  route: sdk
-  subprocessor: 'no'
-  data_categories: []
-  provenance:
-    manifest:
-    - file_path: go.mod
-      line: 22
-      package: github.com/altcha-org/altcha-lib-go/v2
-    imports:
-    - file_path: captcha/altcha.go
-      line: 31
-      module: github.com/altcha-org/altcha-lib-go/v2
-    call_sites: []
-  uncertain: false
-  rationale: The altcha library only issues and verifies challenges locally. The optional remote verify in captcha/altcha.go goes to an operator-set GateCHA endpoint, so it is not labeled as a vendor.
   review_state: proposed
   proposed_by: claude-sonnet-5.5
   proposed_at: '2026-12-12'
