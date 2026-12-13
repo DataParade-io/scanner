@@ -1,0 +1,4070 @@
+{
+  "schema": "third-party-mismatches/1",
+  "run_record": "20261213T192622Z-third-party-benchmark-0f7933b8.json",
+  "eval": "third-party",
+  "set": "benchmark",
+  "generated_at": "2026-12-13T19:26:22.092Z",
+  "scanner_commit": "0f7933b87bdfc11b689b5be890fe81f7024c34e0",
+  "dirty": false,
+  "review_states": [
+    "accepted",
+    "proposed",
+    "needs_adjudication"
+  ],
+  "mismatches": [
+    {
+      "id": "auth0-express/third_party:auth0/miss",
+      "packet": "auth0-express",
+      "kind": "miss",
+      "vendor": "third_party:auth0",
+      "cause": "no_sdk_mapping",
+      "route": "sdk",
+      "uncertain": true,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [
+          {
+            "file_path": "package.json",
+            "line": 38
+          }
+        ],
+        "imports": [
+          {
+            "file_path": "lib/client.js",
+            "line": 2
+          }
+        ],
+        "call_sites": [
+          {
+            "file_path": "lib/client.js",
+            "line": 168
+          },
+          {
+            "file_path": "lib/context.js",
+            "line": 79
+          },
+          {
+            "file_path": "lib/context.js",
+            "line": 260
+          },
+          {
+            "file_path": "lib/context.js",
+            "line": 413
+          },
+          {
+            "file_path": "lib/context.js",
+            "line": 463
+          },
+          {
+            "file_path": "lib/context.js",
+            "line": 598
+          },
+          {
+            "file_path": "lib/context.js",
+            "line": 812
+          },
+          {
+            "file_path": "lib/context.js",
+            "line": 1055
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": "scanner_miss",
+      "note": "lib/client.js:168 openid-client discovery against an operator-set issuer; the vendor is only implied by the auth0 issuer naming in the code. Label is uncertain.",
+      "action": "scanner_fix",
+      "fix": "oidc_issuer_discovery"
+    },
+    {
+      "id": "calcom/third_party:microsoft_graph/miss",
+      "packet": "calcom",
+      "kind": "miss",
+      "vendor": "third_party:microsoft_graph",
+      "cause": "raw_http_missed",
+      "route": "raw_http",
+      "uncertain": false,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [],
+        "imports": [],
+        "call_sites": [
+          {
+            "file_path": "packages/features/auth/lib/next-auth-options.ts",
+            "line": 690
+          },
+          {
+            "file_path": "packages/features/calendar-subscription/adapters/Office365CalendarSubscription.adapter.ts",
+            "line": 250
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": "naming_mismatch",
+      "note": "Label read: next-auth-options.ts:690 and Office365CalendarSubscription.adapter.ts:250 fetch graph.microsoft.com. The scanner names that host third_party:microsoft (domain-derived), the catalog key is microsoft_graph. Same vendor and same call site.",
+      "action": "label_fix",
+      "label_change": "alias third_party:microsoft added to microsoft_graph (canonical key)"
+    },
+    {
+      "id": "calcom/third_party:ui_avatars/miss",
+      "packet": "calcom",
+      "kind": "miss",
+      "vendor": "third_party:ui_avatars",
+      "cause": "raw_http_missed",
+      "route": "raw_http",
+      "uncertain": false,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [],
+        "imports": [],
+        "call_sites": [
+          {
+            "file_path": "packages/lib/defaultAvatarImage.ts",
+            "line": 15
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": "scanner_miss",
+      "note": "defaultAvatarImage.ts:15 builds a template-string URL to builds https://eu.ui-avatars.com/api/ with the name; no host mapping for ui-avatars.com.",
+      "action": "scanner_fix",
+      "fix": "raw_http_host_mapping"
+    },
+    {
+      "id": "calcom/third_party:retell_ai/miss",
+      "packet": "calcom",
+      "kind": "miss",
+      "vendor": "third_party:retell_ai",
+      "cause": "raw_http_missed",
+      "route": "raw_http",
+      "uncertain": true,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [],
+        "imports": [],
+        "call_sites": [
+          {
+            "file_path": "packages/lib/retellAIFetcher.ts",
+            "line": 4
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": "scanner_miss",
+      "note": "retellAIFetcher.ts:4 fetches https://api.retellai.com with a bearer key; no host mapping. Label is uncertain (no caller found).",
+      "action": "scanner_fix",
+      "fix": "raw_http_host_mapping"
+    },
+    {
+      "id": "calcom/third_party:microsoft/false_positive",
+      "packet": "calcom",
+      "kind": "false_positive",
+      "vendor": "third_party:microsoft",
+      "cause": "false_positive",
+      "route": null,
+      "uncertain": null,
+      "label_review_state": null,
+      "label_evidence": null,
+      "scanner_evidence": [
+        {
+          "file_path": "packages/features/auth/lib/next-auth-options.ts",
+          "line": 690
+        }
+      ],
+      "root_cause": "naming_mismatch",
+      "note": "Same finding as microsoft_graph: next-auth-options.ts:690 is the Graph calendar fetch. Resolved by the alias on the microsoft_graph label.",
+      "action": "label_fix",
+      "label_change": "alias, see microsoft_graph"
+    },
+    {
+      "id": "calcom/third_party:stripe/false_positive",
+      "packet": "calcom",
+      "kind": "false_positive",
+      "vendor": "third_party:stripe",
+      "cause": "false_positive",
+      "route": null,
+      "uncertain": null,
+      "label_review_state": null,
+      "label_evidence": null,
+      "scanner_evidence": [
+        {
+          "file_path": "packages/features/package.json",
+          "line": 38
+        },
+        {
+          "file_path": "packages/features/package.json",
+          "line": 39
+        },
+        {
+          "file_path": "packages/features/tasker/tasks/sendAwaitingPaymentEmail.ts",
+          "line": 1
+        },
+        {
+          "file_path": "packages/features/users/lib/deleteUser.ts",
+          "line": 1
+        }
+      ],
+      "root_cause": "scanner_false_positive",
+      "note": "declared_only_dependency. packages/features/package.json:38 declares stripe, and two files import @calcom/app-store/stripepayment wrappers; the calls are in app-store, outside the label scope (scope_note). Label unchanged by design in this pass.",
+      "action": "scanner_fix",
+      "fix": "declared_only_dependency"
+    },
+    {
+      "id": "chatwoot/third_party:telegram/miss",
+      "packet": "chatwoot",
+      "kind": "miss",
+      "vendor": "third_party:telegram",
+      "cause": "raw_http_missed",
+      "route": "raw_http",
+      "uncertain": false,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [],
+        "imports": [],
+        "call_sites": [
+          {
+            "file_path": "app/models/channel/telegram.rb",
+            "line": 46
+          },
+          {
+            "file_path": "app/models/channel/telegram.rb",
+            "line": 56
+          },
+          {
+            "file_path": "app/models/channel/telegram.rb",
+            "line": 86
+          },
+          {
+            "file_path": "app/models/channel/telegram.rb",
+            "line": 96
+          },
+          {
+            "file_path": "app/models/channel/telegram.rb",
+            "line": 97
+          },
+          {
+            "file_path": "app/models/channel/telegram.rb",
+            "line": 162
+          },
+          {
+            "file_path": "app/services/telegram/send_attachments_service.rb",
+            "line": 73
+          },
+          {
+            "file_path": "app/services/telegram/send_attachments_service.rb",
+            "line": 123
+          },
+          {
+            "file_path": "app/services/telegram/incoming_message_service.rb",
+            "line": 153
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": "scanner_miss",
+      "note": "HTTParty calls on telegram_api_url (api.telegram.org/bot<token>), app/models/channel/telegram.rb:46-96.",
+      "action": "scanner_fix",
+      "fix": "raw_http_host_mapping"
+    },
+    {
+      "id": "chatwoot/third_party:tiktok/miss",
+      "packet": "chatwoot",
+      "kind": "miss",
+      "vendor": "third_party:tiktok",
+      "cause": "raw_http_missed",
+      "route": "raw_http",
+      "uncertain": false,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [],
+        "imports": [],
+        "call_sites": [
+          {
+            "file_path": "app/services/tiktok/auth_client.rb",
+            "line": 7
+          },
+          {
+            "file_path": "app/services/tiktok/auth_client.rb",
+            "line": 40
+          },
+          {
+            "file_path": "app/services/tiktok/auth_client.rb",
+            "line": 68
+          },
+          {
+            "file_path": "app/services/tiktok/auth_client.rb",
+            "line": 92
+          },
+          {
+            "file_path": "app/services/tiktok/auth_client.rb",
+            "line": 106
+          },
+          {
+            "file_path": "app/services/tiktok/client.rb",
+            "line": 12
+          },
+          {
+            "file_path": "app/services/tiktok/client.rb",
+            "line": 31
+          },
+          {
+            "file_path": "app/services/tiktok/client.rb",
+            "line": 47
+          },
+          {
+            "file_path": "app/services/tiktok/client.rb",
+            "line": 87
+          },
+          {
+            "file_path": "app/services/tiktok/client.rb",
+            "line": 104
+          },
+          {
+            "file_path": "app/services/tiktok/messaging_helpers.rb",
+            "line": 83
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": "scanner_miss",
+      "note": "HTTParty and OAuth2 calls to business-api.tiktok.com, app/services/tiktok/auth_client.rb:7-92.",
+      "action": "scanner_fix",
+      "fix": "raw_http_host_mapping"
+    },
+    {
+      "id": "chatwoot/third_party:bandwidth/miss",
+      "packet": "chatwoot",
+      "kind": "miss",
+      "vendor": "third_party:bandwidth",
+      "cause": "raw_http_missed",
+      "route": "raw_http",
+      "uncertain": false,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [],
+        "imports": [],
+        "call_sites": [
+          {
+            "file_path": "app/models/channel/sms.rb",
+            "line": 60
+          },
+          {
+            "file_path": "app/models/channel/sms.rb",
+            "line": 92
+          },
+          {
+            "file_path": "app/services/sms/incoming_message_service.rb",
+            "line": 101
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": "scanner_miss",
+      "note": "HTTParty.post to messaging.bandwidth.com, app/models/channel/sms.rb:60.",
+      "action": "scanner_fix",
+      "fix": "raw_http_host_mapping"
+    },
+    {
+      "id": "chatwoot/third_party:gmail/miss",
+      "packet": "chatwoot",
+      "kind": "miss",
+      "vendor": "third_party:gmail",
+      "cause": "raw_http_missed",
+      "route": "raw_http",
+      "uncertain": false,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [
+          {
+            "file_path": "Gemfile",
+            "line": 49
+          }
+        ],
+        "imports": [],
+        "call_sites": [
+          {
+            "file_path": "app/controllers/concerns/google_concern.rb",
+            "line": 8
+          },
+          {
+            "file_path": "app/controllers/oauth_callback_controller.rb",
+            "line": 3
+          },
+          {
+            "file_path": "app/services/base_refresh_oauth_token_service.rb",
+            "line": 31
+          },
+          {
+            "file_path": "app/controllers/google/callbacks_controller.rb",
+            "line": 20
+          },
+          {
+            "file_path": "app/mailers/conversation_reply_mailer_helper.rb",
+            "line": 43
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": "scanner_miss",
+      "note": "imap.gmail.com in app/controllers/google/callbacks_controller.rb:20 and the OAuth2 client of google_concern.rb:8; the Gemfile entry gmail_xoauth is outside the scan scope.",
+      "action": "scanner_fix",
+      "fix": "mail_host_mapping"
+    },
+    {
+      "id": "chatwoot/third_party:google_auth/miss",
+      "packet": "chatwoot",
+      "kind": "miss",
+      "vendor": "third_party:google_auth",
+      "cause": "no_sdk_mapping",
+      "route": "sdk",
+      "uncertain": false,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [
+          {
+            "file_path": "Gemfile",
+            "line": 190
+          }
+        ],
+        "imports": [],
+        "call_sites": [
+          {
+            "file_path": "config/initializers/omniauth.rb",
+            "line": 6
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": "scanner_miss",
+      "note": "config/initializers/omniauth.rb:6 registers provider :google_oauth2; no import in code, the gem is in the Gemfile (outside the scan scope).",
+      "action": "scanner_fix",
+      "fix": "config_driven_provider"
+    },
+    {
+      "id": "chatwoot/third_party:openai/miss",
+      "packet": "chatwoot",
+      "kind": "miss",
+      "vendor": "third_party:openai",
+      "cause": "no_sdk_mapping",
+      "route": "sdk",
+      "uncertain": true,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [
+          {
+            "file_path": "Gemfile",
+            "line": 201
+          },
+          {
+            "file_path": "Gemfile",
+            "line": 202
+          },
+          {
+            "file_path": "Gemfile",
+            "line": 205
+          }
+        ],
+        "imports": [
+          {
+            "file_path": "lib/llm/config.rb",
+            "line": 1
+          },
+          {
+            "file_path": "config/initializers/ai_agents.rb",
+            "line": 3
+          }
+        ],
+        "call_sites": [
+          {
+            "file_path": "lib/integrations/llm_base_service.rb",
+            "line": 107
+          },
+          {
+            "file_path": "lib/integrations/llm_base_service.rb",
+            "line": 133
+          },
+          {
+            "file_path": "lib/integrations/llm_base_service.rb",
+            "line": 136
+          },
+          {
+            "file_path": "lib/captain/base_task_service.rb",
+            "line": 78
+          },
+          {
+            "file_path": "lib/integrations/openai/key_validator.rb",
+            "line": 12
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": "scanner_miss",
+      "note": "lib/llm/config.rb:1 requires ruby_llm and lib/integrations/llm_base_service.rb:107 calls chat.ask with the OpenAI key; the vendor comes from config. Label is uncertain.",
+      "action": "scanner_fix",
+      "fix": "ruby_gem_or_const_mapping"
+    },
+    {
+      "id": "chatwoot/third_party:langfuse/miss",
+      "packet": "chatwoot",
+      "kind": "miss",
+      "vendor": "third_party:langfuse",
+      "cause": "no_sdk_mapping",
+      "route": "sdk",
+      "uncertain": false,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [
+          {
+            "file_path": "Gemfile",
+            "line": 212
+          }
+        ],
+        "imports": [
+          {
+            "file_path": "lib/opentelemetry_config.rb",
+            "line": 2
+          }
+        ],
+        "call_sites": [
+          {
+            "file_path": "lib/opentelemetry_config.rb",
+            "line": 88
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": "scanner_miss",
+      "note": "lib/opentelemetry_config.rb:88 builds an OTLP exporter for LANGFUSE_BASE_URL; the vendor is only in the endpoint default.",
+      "action": "scanner_fix",
+      "fix": "otlp_endpoint_vendor"
+    },
+    {
+      "id": "chatwoot/third_party:notion/miss",
+      "packet": "chatwoot",
+      "kind": "miss",
+      "vendor": "third_party:notion",
+      "cause": "raw_http_missed",
+      "route": "raw_http",
+      "uncertain": false,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [],
+        "imports": [],
+        "call_sites": [
+          {
+            "file_path": "app/controllers/concerns/notion_concern.rb",
+            "line": 8
+          },
+          {
+            "file_path": "app/controllers/oauth_callback_controller.rb",
+            "line": 3
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": "scanner_miss",
+      "note": "OAuth2 client for api.notion.com, app/controllers/concerns/notion_concern.rb:8; the code exchange sends the client secret and code.",
+      "action": "scanner_fix",
+      "fix": "raw_http_host_mapping"
+    },
+    {
+      "id": "chatwoot/third_party:leadsquared/miss",
+      "packet": "chatwoot",
+      "kind": "miss",
+      "vendor": "third_party:leadsquared",
+      "cause": "raw_http_missed",
+      "route": "raw_http",
+      "uncertain": false,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [],
+        "imports": [],
+        "call_sites": [
+          {
+            "file_path": "app/services/crm/leadsquared/api/base_client.rb",
+            "line": 28
+          },
+          {
+            "file_path": "app/services/crm/leadsquared/api/base_client.rb",
+            "line": 42
+          },
+          {
+            "file_path": "app/services/crm/leadsquared/setup_service.rb",
+            "line": 25
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": "scanner_miss",
+      "note": "HTTParty to api.leadsquared.com, app/services/crm/leadsquared/api/base_client.rb:28-42.",
+      "action": "scanner_fix",
+      "fix": "raw_http_host_mapping"
+    },
+    {
+      "id": "chatwoot/third_party:freshdesk/miss",
+      "packet": "chatwoot",
+      "kind": "miss",
+      "vendor": "third_party:freshdesk",
+      "cause": "raw_http_missed",
+      "route": "raw_http",
+      "uncertain": false,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [],
+        "imports": [],
+        "call_sites": [
+          {
+            "file_path": "app/services/data_imports/freshdesk/client.rb",
+            "line": 94
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": "scanner_miss",
+      "note": "HTTParty.get to <domain>.freshdesk.com/api/v2, app/services/data_imports/freshdesk/client.rb:94.",
+      "action": "scanner_fix",
+      "fix": "raw_http_host_mapping"
+    },
+    {
+      "id": "chatwoot/third_party:chatwoot_hub/miss",
+      "packet": "chatwoot",
+      "kind": "miss",
+      "vendor": "third_party:chatwoot_hub",
+      "cause": "raw_http_missed",
+      "route": "raw_http",
+      "uncertain": false,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [],
+        "imports": [],
+        "call_sites": [
+          {
+            "file_path": "lib/chatwoot_hub.rb",
+            "line": 89
+          },
+          {
+            "file_path": "lib/chatwoot_hub.rb",
+            "line": 101
+          },
+          {
+            "file_path": "lib/chatwoot_hub.rb",
+            "line": 118
+          },
+          {
+            "file_path": "lib/chatwoot_hub.rb",
+            "line": 125
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": "scanner_miss",
+      "note": "RestClient.post to hub.2.chatwoot.com, lib/chatwoot_hub.rb:89-125; the project own service.",
+      "action": "scanner_fix",
+      "fix": "vendor_own_endpoint"
+    },
+    {
+      "id": "chatwoot/third_party:gravatar/miss",
+      "packet": "chatwoot",
+      "kind": "miss",
+      "vendor": "third_party:gravatar",
+      "cause": "raw_http_missed",
+      "route": "raw_http",
+      "uncertain": false,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [],
+        "imports": [],
+        "call_sites": [
+          {
+            "file_path": "app/jobs/avatar/avatar_from_gravatar_job.rb",
+            "line": 11
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": "scanner_miss",
+      "note": "www.gravatar.com/avatar URL in app/jobs/avatar/avatar_from_gravatar_job.rb:11.",
+      "action": "scanner_fix",
+      "fix": "raw_http_host_mapping"
+    },
+    {
+      "id": "chatwoot/third_party:google_favicon/miss",
+      "packet": "chatwoot",
+      "kind": "miss",
+      "vendor": "third_party:google_favicon",
+      "cause": "raw_http_missed",
+      "route": "raw_http",
+      "uncertain": false,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [],
+        "imports": [],
+        "call_sites": [
+          {
+            "file_path": "app/jobs/avatar/avatar_from_favicon_job.rb",
+            "line": 9
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": "scanner_miss",
+      "note": "www.google.com/s2/favicons URL in app/jobs/avatar/avatar_from_favicon_job.rb:9.",
+      "action": "scanner_fix",
+      "fix": "raw_http_host_mapping"
+    },
+    {
+      "id": "chatwoot/third_party:google_cloud_storage/miss",
+      "packet": "chatwoot",
+      "kind": "miss",
+      "vendor": "third_party:google_cloud_storage",
+      "cause": "no_sdk_mapping",
+      "route": "sdk",
+      "uncertain": false,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [
+          {
+            "file_path": "Gemfile",
+            "line": 59
+          }
+        ],
+        "imports": [],
+        "call_sites": [
+          {
+            "file_path": "config/storage.yml",
+            "line": 19
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": "scanner_miss",
+      "note": "config/storage.yml:19 service GCS; the gem google-cloud-storage is in the Gemfile only.",
+      "action": "scanner_fix",
+      "fix": "config_driven_provider"
+    },
+    {
+      "id": "chatwoot/third_party:azure/miss",
+      "packet": "chatwoot",
+      "kind": "miss",
+      "vendor": "third_party:azure",
+      "cause": "no_sdk_mapping",
+      "route": "sdk",
+      "uncertain": false,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [
+          {
+            "file_path": "Gemfile",
+            "line": 58
+          }
+        ],
+        "imports": [],
+        "call_sites": [
+          {
+            "file_path": "config/storage.yml",
+            "line": 26
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": "scanner_miss",
+      "note": "config/storage.yml:26 service AzureBlob; the gem azure-blob is in the Gemfile only.",
+      "action": "scanner_fix",
+      "fix": "config_driven_provider"
+    },
+    {
+      "id": "chatwoot/third_party:google_analytics/miss",
+      "packet": "chatwoot",
+      "kind": "miss",
+      "vendor": "third_party:google_analytics",
+      "cause": "raw_http_missed",
+      "route": "raw_http",
+      "uncertain": false,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [],
+        "imports": [],
+        "call_sites": [
+          {
+            "file_path": "app/views/layouts/_portal_analytics.html.erb",
+            "line": 16
+          },
+          {
+            "file_path": "app/views/layouts/_portal_analytics.html.erb",
+            "line": 21
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": "scanner_miss",
+      "note": "Vendor script tag or loader URL in app/views/layouts/_portal_analytics.html.erb (and _portal_analytics_noscript.html.erb), rendered when a portal admin sets the id.",
+      "action": "scanner_fix",
+      "fix": "script_src_host"
+    },
+    {
+      "id": "chatwoot/third_party:google_tag_manager/miss",
+      "packet": "chatwoot",
+      "kind": "miss",
+      "vendor": "third_party:google_tag_manager",
+      "cause": "raw_http_missed",
+      "route": "raw_http",
+      "uncertain": false,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [],
+        "imports": [],
+        "call_sites": [
+          {
+            "file_path": "app/views/layouts/_portal_analytics.html.erb",
+            "line": 9
+          },
+          {
+            "file_path": "app/views/layouts/_portal_analytics_noscript.html.erb",
+            "line": 3
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": "scanner_miss",
+      "note": "Vendor script tag or loader URL in app/views/layouts/_portal_analytics.html.erb (and _portal_analytics_noscript.html.erb), rendered when a portal admin sets the id.",
+      "action": "scanner_fix",
+      "fix": "script_src_host"
+    },
+    {
+      "id": "chatwoot/third_party:hotjar/miss",
+      "packet": "chatwoot",
+      "kind": "miss",
+      "vendor": "third_party:hotjar",
+      "cause": "raw_http_missed",
+      "route": "raw_http",
+      "uncertain": false,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [],
+        "imports": [],
+        "call_sites": [
+          {
+            "file_path": "app/views/layouts/_portal_analytics.html.erb",
+            "line": 35
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": "scanner_miss",
+      "note": "Vendor script tag or loader URL in app/views/layouts/_portal_analytics.html.erb (and _portal_analytics_noscript.html.erb), rendered when a portal admin sets the id.",
+      "action": "scanner_fix",
+      "fix": "script_src_host"
+    },
+    {
+      "id": "chatwoot/third_party:plausible/miss",
+      "packet": "chatwoot",
+      "kind": "miss",
+      "vendor": "third_party:plausible",
+      "cause": "raw_http_missed",
+      "route": "raw_http",
+      "uncertain": false,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [],
+        "imports": [],
+        "call_sites": [
+          {
+            "file_path": "app/views/layouts/_portal_analytics.html.erb",
+            "line": 41
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": "scanner_miss",
+      "note": "Vendor script tag or loader URL in app/views/layouts/_portal_analytics.html.erb (and _portal_analytics_noscript.html.erb), rendered when a portal admin sets the id.",
+      "action": "scanner_fix",
+      "fix": "script_src_host"
+    },
+    {
+      "id": "chatwoot/third_party:amplitude/miss",
+      "packet": "chatwoot",
+      "kind": "miss",
+      "vendor": "third_party:amplitude",
+      "cause": "raw_http_missed",
+      "route": "raw_http",
+      "uncertain": false,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [
+          {
+            "file_path": "package.json",
+            "line": 37
+          }
+        ],
+        "imports": [],
+        "call_sites": [
+          {
+            "file_path": "app/views/layouts/_portal_analytics.html.erb",
+            "line": 46
+          },
+          {
+            "file_path": "app/views/layouts/_portal_analytics.html.erb",
+            "line": 47
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": "scanner_miss",
+      "note": "Vendor script tag or loader URL in app/views/layouts/_portal_analytics.html.erb (and _portal_analytics_noscript.html.erb), rendered when a portal admin sets the id.",
+      "action": "scanner_fix",
+      "fix": "script_src_host"
+    },
+    {
+      "id": "chatwoot/third_party:microsoft_clarity/miss",
+      "packet": "chatwoot",
+      "kind": "miss",
+      "vendor": "third_party:microsoft_clarity",
+      "cause": "raw_http_missed",
+      "route": "raw_http",
+      "uncertain": false,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [],
+        "imports": [],
+        "call_sites": [
+          {
+            "file_path": "app/views/layouts/_portal_analytics.html.erb",
+            "line": 55
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": "scanner_miss",
+      "note": "Vendor script tag or loader URL in app/views/layouts/_portal_analytics.html.erb (and _portal_analytics_noscript.html.erb), rendered when a portal admin sets the id.",
+      "action": "scanner_fix",
+      "fix": "script_src_host"
+    },
+    {
+      "id": "chatwoot/third_party:meta_pixel/miss",
+      "packet": "chatwoot",
+      "kind": "miss",
+      "vendor": "third_party:meta_pixel",
+      "cause": "raw_http_missed",
+      "route": "raw_http",
+      "uncertain": false,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [],
+        "imports": [],
+        "call_sites": [
+          {
+            "file_path": "app/views/layouts/_portal_analytics.html.erb",
+            "line": 71
+          },
+          {
+            "file_path": "app/views/layouts/_portal_analytics.html.erb",
+            "line": 72
+          },
+          {
+            "file_path": "app/views/layouts/_portal_analytics.html.erb",
+            "line": 74
+          },
+          {
+            "file_path": "app/views/layouts/_portal_analytics_noscript.html.erb",
+            "line": 10
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": "scanner_miss",
+      "note": "Vendor script tag or loader URL in app/views/layouts/_portal_analytics.html.erb (and _portal_analytics_noscript.html.erb), rendered when a portal admin sets the id.",
+      "action": "scanner_fix",
+      "fix": "script_src_host"
+    },
+    {
+      "id": "chatwoot/third_party:stripe/false_positive",
+      "packet": "chatwoot",
+      "kind": "false_positive",
+      "vendor": "third_party:stripe",
+      "cause": "false_positive",
+      "route": null,
+      "uncertain": null,
+      "label_review_state": null,
+      "label_evidence": null,
+      "scanner_evidence": [
+        {
+          "file_path": "config/initializers/stripe.rb",
+          "line": 1
+        }
+      ],
+      "root_cause": "scanner_false_positive",
+      "note": "declared_only_dependency. config/initializers/stripe.rb:1-3 requires stripe and sets Stripe.api_key; the calls are in enterprise/, outside the label scope.",
+      "action": "scanner_fix",
+      "fix": "declared_only_dependency"
+    },
+    {
+      "id": "directus/third_party:vercel/miss",
+      "packet": "directus",
+      "kind": "miss",
+      "vendor": "third_party:vercel",
+      "cause": "raw_http_missed",
+      "route": "raw_http",
+      "uncertain": false,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [],
+        "imports": [],
+        "call_sites": [
+          {
+            "file_path": "api/src/deployment/drivers/vercel.ts",
+            "line": 113
+          },
+          {
+            "file_path": "api/src/deployment/drivers/vercel.ts",
+            "line": 318
+          },
+          {
+            "file_path": "api/src/deployment/drivers/vercel.ts",
+            "line": 385
+          },
+          {
+            "file_path": "api/src/deployment/deployment.ts",
+            "line": 60
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": "scanner_miss",
+      "note": "VercelDriver.API_URL api.vercel.com in api/src/deployment/drivers/vercel.ts:113.",
+      "action": "scanner_fix",
+      "fix": "raw_http_host_mapping"
+    },
+    {
+      "id": "directus/third_party:directus/miss",
+      "packet": "directus",
+      "kind": "miss",
+      "vendor": "third_party:directus",
+      "cause": "no_sdk_mapping",
+      "route": "both",
+      "uncertain": false,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [
+          {
+            "file_path": "api/package.json",
+            "line": 84
+          },
+          {
+            "file_path": "api/package.json",
+            "line": 82
+          }
+        ],
+        "imports": [
+          {
+            "file_path": "api/src/license/manager.ts",
+            "line": 3
+          },
+          {
+            "file_path": "api/src/controllers/extensions.ts",
+            "line": 4
+          },
+          {
+            "file_path": "api/src/services/extensions.ts",
+            "line": 3
+          },
+          {
+            "file_path": "api/src/extensions/lib/get-extensions-settings.ts",
+            "line": 3
+          },
+          {
+            "file_path": "api/src/extensions/lib/installation/manager.ts",
+            "line": 8
+          }
+        ],
+        "call_sites": [
+          {
+            "file_path": "api/src/telemetry/lib/send-report.ts",
+            "line": 34
+          },
+          {
+            "file_path": "api/src/license/manager.ts",
+            "line": 282
+          },
+          {
+            "file_path": "api/src/license/manager.ts",
+            "line": 306
+          },
+          {
+            "file_path": "api/src/license/manager.ts",
+            "line": 347
+          },
+          {
+            "file_path": "api/src/license/manager.ts",
+            "line": 375
+          },
+          {
+            "file_path": "api/src/license/manager.ts",
+            "line": 445
+          },
+          {
+            "file_path": "api/src/license/manager.ts",
+            "line": 483
+          },
+          {
+            "file_path": "api/src/license/manager.ts",
+            "line": 503
+          },
+          {
+            "file_path": "api/src/license/manager.ts",
+            "line": 538
+          },
+          {
+            "file_path": "api/src/license/manager.ts",
+            "line": 582
+          },
+          {
+            "file_path": "api/src/controllers/extensions.ts",
+            "line": 111
+          },
+          {
+            "file_path": "api/src/controllers/extensions.ts",
+            "line": 142
+          },
+          {
+            "file_path": "api/src/controllers/extensions.ts",
+            "line": 173
+          },
+          {
+            "file_path": "api/src/services/extensions.ts",
+            "line": 50
+          },
+          {
+            "file_path": "api/src/extensions/lib/get-extensions-settings.ts",
+            "line": 86
+          },
+          {
+            "file_path": "api/src/extensions/lib/installation/manager.ts",
+            "line": 40
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": "scanner_miss",
+      "note": "Telemetry post (send-report.ts:34) and the @directus/license client (license/manager.ts:282); the project own service and its own workspace packages.",
+      "action": "scanner_fix",
+      "fix": "vendor_own_endpoint"
+    },
+    {
+      "id": "discourse/third_party:gravatar/miss",
+      "packet": "discourse",
+      "kind": "miss",
+      "vendor": "third_party:gravatar",
+      "cause": "raw_http_missed",
+      "route": "raw_http",
+      "uncertain": false,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [],
+        "imports": [],
+        "call_sites": [
+          {
+            "file_path": "app/models/user_avatar.rb",
+            "line": 47
+          },
+          {
+            "file_path": "app/models/user.rb",
+            "line": 1215
+          },
+          {
+            "file_path": "config/site_settings.yml",
+            "line": 1266
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": "scanner_miss",
+      "note": "gravatar_base_url setting default www.gravatar.com (config/site_settings.yml:1266) and FileHelper.download in app/models/user_avatar.rb:47.",
+      "action": "scanner_fix",
+      "fix": "raw_http_host_mapping"
+    },
+    {
+      "id": "discourse/third_party:aws/miss",
+      "packet": "discourse",
+      "kind": "miss",
+      "vendor": "third_party:aws",
+      "cause": "no_sdk_mapping",
+      "route": "sdk",
+      "uncertain": true,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [
+          {
+            "file_path": "Gemfile",
+            "line": 64
+          },
+          {
+            "file_path": "Gemfile",
+            "line": 66
+          },
+          {
+            "file_path": "Gemfile",
+            "line": 67
+          }
+        ],
+        "imports": [],
+        "call_sites": [
+          {
+            "file_path": "app/models/upload.rb",
+            "line": 596
+          },
+          {
+            "file_path": "app/models/upload.rb",
+            "line": 214
+          },
+          {
+            "file_path": "app/models/upload.rb",
+            "line": 506
+          },
+          {
+            "file_path": "app/models/optimized_image.rb",
+            "line": 155
+          },
+          {
+            "file_path": "app/models/optimized_video.rb",
+            "line": 49
+          },
+          {
+            "file_path": "app/models/site_setting.rb",
+            "line": 346
+          },
+          {
+            "file_path": "config/site_settings.yml",
+            "line": 2622
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": "scanner_miss",
+      "note": "Discourse.store is the S3 store only when enable_s3_uploads is set; aws-sdk-s3 is in the Gemfile only (label uncertain).",
+      "action": "scanner_fix",
+      "fix": "config_driven_provider"
+    },
+    {
+      "id": "discourse/third_party:google_auth/miss",
+      "packet": "discourse",
+      "kind": "miss",
+      "vendor": "third_party:google_auth",
+      "cause": "no_sdk_mapping",
+      "route": "sdk",
+      "uncertain": true,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [
+          {
+            "file_path": "Gemfile",
+            "line": 89
+          }
+        ],
+        "imports": [],
+        "call_sites": [
+          {
+            "file_path": "config/site_settings.yml",
+            "line": 758
+          },
+          {
+            "file_path": "config/site_settings.yml",
+            "line": 764
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": "uncertain",
+      "note": "config/site_settings.yml defines the login switch and secret; the OmniAuth authenticator that sends is in lib/auth, outside the scope. Gem is in the Gemfile. Label kept, uncertain (see PR: open question).",
+      "action": "none"
+    },
+    {
+      "id": "discourse/third_party:github_auth/miss",
+      "packet": "discourse",
+      "kind": "miss",
+      "vendor": "third_party:github_auth",
+      "cause": "no_sdk_mapping",
+      "route": "sdk",
+      "uncertain": true,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [
+          {
+            "file_path": "Gemfile",
+            "line": 85
+          }
+        ],
+        "imports": [],
+        "call_sites": [
+          {
+            "file_path": "config/site_settings.yml",
+            "line": 820
+          },
+          {
+            "file_path": "config/site_settings.yml",
+            "line": 827
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": "uncertain",
+      "note": "config/site_settings.yml defines the login switch and secret; the OmniAuth authenticator that sends is in lib/auth, outside the scope. Gem is in the Gemfile. Label kept, uncertain (see PR: open question).",
+      "action": "none"
+    },
+    {
+      "id": "discourse/third_party:twitter_auth/miss",
+      "packet": "discourse",
+      "kind": "miss",
+      "vendor": "third_party:twitter_auth",
+      "cause": "no_sdk_mapping",
+      "route": "sdk",
+      "uncertain": true,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [
+          {
+            "file_path": "Gemfile",
+            "line": 84
+          }
+        ],
+        "imports": [],
+        "call_sites": [
+          {
+            "file_path": "config/site_settings.yml",
+            "line": 795
+          },
+          {
+            "file_path": "config/site_settings.yml",
+            "line": 802
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": "uncertain",
+      "note": "config/site_settings.yml defines the login switch and secret; the OmniAuth authenticator that sends is in lib/auth, outside the scope. Gem is in the Gemfile. Label kept, uncertain (see PR: open question).",
+      "action": "none"
+    },
+    {
+      "id": "discourse/third_party:facebook_auth/miss",
+      "packet": "discourse",
+      "kind": "miss",
+      "vendor": "third_party:facebook_auth",
+      "cause": "no_sdk_mapping",
+      "route": "sdk",
+      "uncertain": true,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [
+          {
+            "file_path": "Gemfile",
+            "line": 83
+          }
+        ],
+        "imports": [],
+        "call_sites": [
+          {
+            "file_path": "config/site_settings.yml",
+            "line": 807
+          },
+          {
+            "file_path": "config/site_settings.yml",
+            "line": 815
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": "uncertain",
+      "note": "config/site_settings.yml defines the login switch and secret; the OmniAuth authenticator that sends is in lib/auth, outside the scope. Gem is in the Gemfile. Label kept, uncertain (see PR: open question).",
+      "action": "none"
+    },
+    {
+      "id": "discourse/third_party:discord_auth/miss",
+      "packet": "discourse",
+      "kind": "miss",
+      "vendor": "third_party:discord_auth",
+      "cause": "no_sdk_mapping",
+      "route": "sdk",
+      "uncertain": true,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [
+          {
+            "file_path": "Gemfile",
+            "line": 87
+          }
+        ],
+        "imports": [],
+        "call_sites": [
+          {
+            "file_path": "config/site_settings.yml",
+            "line": 832
+          },
+          {
+            "file_path": "config/site_settings.yml",
+            "line": 838
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": "uncertain",
+      "note": "config/site_settings.yml defines the login switch and secret; the OmniAuth authenticator that sends is in lib/auth, outside the scope. Gem is in the Gemfile. Label kept, uncertain (see PR: open question).",
+      "action": "none"
+    },
+    {
+      "id": "discourse/third_party:linkedin_auth/miss",
+      "packet": "discourse",
+      "kind": "miss",
+      "vendor": "third_party:linkedin_auth",
+      "cause": "no_sdk_mapping",
+      "route": "sdk",
+      "uncertain": true,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [
+          {
+            "file_path": "Gemfile",
+            "line": 87
+          }
+        ],
+        "imports": [],
+        "call_sites": [
+          {
+            "file_path": "config/site_settings.yml",
+            "line": 847
+          },
+          {
+            "file_path": "config/site_settings.yml",
+            "line": 855
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": "uncertain",
+      "note": "config/site_settings.yml defines the login switch and secret; the OmniAuth authenticator that sends is in lib/auth, outside the scope. Gem is in the Gemfile. Label kept, uncertain (see PR: open question).",
+      "action": "none"
+    },
+    {
+      "id": "discourse/third_party:discourse_hub/miss",
+      "packet": "discourse",
+      "kind": "miss",
+      "vendor": "third_party:discourse_hub",
+      "cause": "raw_http_missed",
+      "route": "raw_http",
+      "uncertain": true,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [],
+        "imports": [],
+        "call_sites": [
+          {
+            "file_path": "config/site_settings.yml",
+            "line": 4522
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": "uncertain",
+      "note": "config/site_settings.yml:4522 only lists api.discourse.org in an allowlist of redirect targets; the controller that redirects is outside the scope. Label kept, uncertain.",
+      "action": "none"
+    },
+    {
+      "id": "discourse/third_party:maxmind/miss",
+      "packet": "discourse",
+      "kind": "miss",
+      "vendor": "third_party:maxmind",
+      "cause": "raw_http_missed",
+      "route": "raw_http",
+      "uncertain": true,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [],
+        "imports": [],
+        "call_sites": [
+          {
+            "file_path": "config/discourse_defaults.conf",
+            "line": 313
+          },
+          {
+            "file_path": "config/discourse_defaults.conf",
+            "line": 314
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": "uncertain",
+      "note": "config/discourse_defaults.conf:313-314 holds credentials only; the download code is in lib, outside the scope. Label kept, uncertain. Shows the open question on labels whose sender is out of scope.",
+      "action": "none"
+    },
+    {
+      "id": "ghost/third_party:tinybird/miss",
+      "packet": "ghost",
+      "kind": "miss",
+      "vendor": "third_party:tinybird",
+      "cause": "raw_http_missed",
+      "route": "raw_http",
+      "uncertain": false,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [],
+        "imports": [],
+        "call_sites": [
+          {
+            "file_path": "ghost/core/core/frontend/helpers/ghost_head.js",
+            "line": 320
+          },
+          {
+            "file_path": "ghost/core/core/server/services/stats/utils/tinybird.js",
+            "line": 148
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": "scanner_miss",
+      "note": "ghost_head.js:320 injects the ghost-stats script pointing at the configured Tinybird endpoint; tinybird.js:148 queries it.",
+      "action": "scanner_fix",
+      "fix": "script_src_host"
+    },
+    {
+      "id": "ghost/third_party:gravatar/miss",
+      "packet": "ghost",
+      "kind": "miss",
+      "vendor": "third_party:gravatar",
+      "cause": "raw_http_missed",
+      "route": "raw_http",
+      "uncertain": false,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [],
+        "imports": [],
+        "call_sites": [
+          {
+            "file_path": "ghost/core/core/server/lib/image/gravatar.js",
+            "line": 37
+          },
+          {
+            "file_path": "ghost/core/core/server/models/user.js",
+            "line": 252
+          },
+          {
+            "file_path": "ghost/core/core/server/models/member.js",
+            "line": 652
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": "scanner_miss",
+      "note": "gravatar.js:37 and the gravatar package use in models/user.js:252 and member.js:652.",
+      "action": "scanner_fix",
+      "fix": "raw_http_host_mapping"
+    },
+    {
+      "id": "ghost/third_party:ghost/miss",
+      "packet": "ghost",
+      "kind": "miss",
+      "vendor": "third_party:ghost",
+      "cause": "raw_http_missed",
+      "route": "raw_http",
+      "uncertain": false,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [],
+        "imports": [],
+        "call_sites": [
+          {
+            "file_path": "ghost/core/core/server/services/update-check/update-check-service.js",
+            "line": 151
+          },
+          {
+            "file_path": "ghost/core/core/server/services/explore-ping/explore-ping-service.ts",
+            "line": 171
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": "scanner_miss",
+      "note": "update-check-service.js:151 posts to updates.ghost.org; explore-ping-service.ts:171 to explore.ghost.org.",
+      "action": "scanner_fix",
+      "fix": "vendor_own_endpoint"
+    },
+    {
+      "id": "ghost/third_party:jsdelivr/miss",
+      "packet": "ghost",
+      "kind": "miss",
+      "vendor": "third_party:jsdelivr",
+      "cause": "raw_http_missed",
+      "route": "raw_http",
+      "uncertain": false,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [],
+        "imports": [],
+        "call_sites": [
+          {
+            "file_path": "ghost/core/core/frontend/helpers/ghost_head.js",
+            "line": 162
+          },
+          {
+            "file_path": "ghost/core/core/frontend/helpers/ghost_head.js",
+            "line": 189
+          },
+          {
+            "file_path": "ghost/core/core/frontend/helpers/ghost_head.js",
+            "line": 229
+          },
+          {
+            "file_path": "ghost/core/core/frontend/helpers/ghost_head.js",
+            "line": 272
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": "scanner_miss",
+      "note": "ghost_head.js:162-272 emit script tags whose default URLs in defaults.json are cdn.jsdelivr.net.",
+      "action": "scanner_fix",
+      "fix": "script_src_host"
+    },
+    {
+      "id": "ghost/third_party:twitter/miss",
+      "packet": "ghost",
+      "kind": "miss",
+      "vendor": "third_party:twitter",
+      "cause": "no_sdk_mapping",
+      "route": "both",
+      "uncertain": false,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [
+          {
+            "file_path": "ghost/core/package.json",
+            "line": 82
+          }
+        ],
+        "imports": [
+          {
+            "file_path": "ghost/core/core/server/services/oembed/twitter-oembed-provider.js",
+            "line": 48
+          }
+        ],
+        "call_sites": [
+          {
+            "file_path": "ghost/core/core/server/services/oembed/twitter-oembed-provider.js",
+            "line": 131
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": "scanner_miss",
+      "note": "twitter-oembed-provider.js:48 uses @extractus/oembed-extractor and :131 calls api.twitter.com/2/tweets.",
+      "action": "scanner_fix",
+      "fix": "oembed_provider_table"
+    },
+    {
+      "id": "ghost/third_party:opensea/miss",
+      "packet": "ghost",
+      "kind": "miss",
+      "vendor": "third_party:opensea",
+      "cause": "raw_http_missed",
+      "route": "raw_http",
+      "uncertain": false,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [],
+        "imports": [],
+        "call_sites": [
+          {
+            "file_path": "ghost/core/core/server/services/oembed/nft-oembed-provider.js",
+            "line": 44
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": "scanner_miss",
+      "note": "nft-oembed-provider.js:44 calls api.opensea.io.",
+      "action": "scanner_fix",
+      "fix": "raw_http_host_mapping"
+    },
+    {
+      "id": "ghost/third_party:indexnow/miss",
+      "packet": "ghost",
+      "kind": "miss",
+      "vendor": "third_party:indexnow",
+      "cause": "raw_http_missed",
+      "route": "raw_http",
+      "uncertain": false,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [],
+        "imports": [],
+        "call_sites": [
+          {
+            "file_path": "ghost/core/core/server/services/indexnow-ping/indexnow-ping-service.ts",
+            "line": 211
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": "scanner_miss",
+      "note": "indexnow-ping-service.ts:211 posts to api.indexnow.org.",
+      "action": "scanner_fix",
+      "fix": "raw_http_host_mapping"
+    },
+    {
+      "id": "ghost/third_party:github/miss",
+      "packet": "ghost",
+      "kind": "miss",
+      "vendor": "third_party:github",
+      "cause": "raw_http_missed",
+      "route": "raw_http",
+      "uncertain": false,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [],
+        "imports": [],
+        "call_sites": [
+          {
+            "file_path": "ghost/core/core/server/services/themes/installer.js",
+            "line": 48
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": "scanner_miss",
+      "note": "themes/installer.js:48 downloads from api.github.com zipball.",
+      "action": "scanner_fix",
+      "fix": "raw_http_host_mapping"
+    },
+    {
+      "id": "ghost/third_party:tempo/miss",
+      "packet": "ghost",
+      "kind": "miss",
+      "vendor": "third_party:tempo",
+      "cause": "no_sdk_mapping",
+      "route": "sdk",
+      "uncertain": true,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [
+          {
+            "file_path": "ghost/core/package.json",
+            "line": 222
+          }
+        ],
+        "imports": [
+          {
+            "file_path": "ghost/core/core/server/services/machine-payments/adapters/mpp-adapter.ts",
+            "line": 147
+          }
+        ],
+        "call_sites": [
+          {
+            "file_path": "ghost/core/core/server/services/machine-payments/adapters/mpp-adapter.ts",
+            "line": 184
+          },
+          {
+            "file_path": "ghost/core/core/server/services/machine-payments/adapters/mpp-adapter.ts",
+            "line": 227
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": "uncertain",
+      "note": "mpp-adapter.ts:184 calls mppx tempo.charge; the network RPC is set inside mppx, outside the clone. Label kept, uncertain.",
+      "action": "none"
+    },
+    {
+      "id": "magento/third_party:eu_vies/miss",
+      "packet": "magento",
+      "kind": "miss",
+      "vendor": "third_party:eu_vies",
+      "cause": "raw_http_missed",
+      "route": "raw_http",
+      "uncertain": false,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [],
+        "imports": [],
+        "call_sites": [
+          {
+            "file_path": "app/code/Magento/Customer/Model/Vat.php",
+            "line": 202
+          },
+          {
+            "file_path": "app/code/Magento/Customer/Model/Vat.php",
+            "line": 236
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": "scanner_miss",
+      "note": "SoapClient on the ec.europa.eu VIES WSDL, Vat.php:236 and :202.",
+      "action": "scanner_fix",
+      "fix": "raw_http_host_mapping"
+    },
+    {
+      "id": "nopcommerce/third_party:nopcommerce/miss",
+      "packet": "nopcommerce",
+      "kind": "miss",
+      "vendor": "third_party:nopcommerce",
+      "cause": "raw_http_missed",
+      "route": "raw_http",
+      "uncertain": false,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [],
+        "imports": [],
+        "call_sites": [
+          {
+            "file_path": "src/Libraries/Nop.Services/Common/NopHttpClient.cs",
+            "line": 71
+          },
+          {
+            "file_path": "src/Libraries/Nop.Services/Common/NopHttpClient.cs",
+            "line": 97
+          },
+          {
+            "file_path": "src/Libraries/Nop.Services/Common/NopHttpClient.cs",
+            "line": 125
+          },
+          {
+            "file_path": "src/Libraries/Nop.Services/Common/NopHttpClient.cs",
+            "line": 151
+          },
+          {
+            "file_path": "src/Libraries/Nop.Services/Common/NopHttpClient.cs",
+            "line": 173
+          },
+          {
+            "file_path": "src/Libraries/Nop.Services/Common/NopHttpClient.cs",
+            "line": 206
+          },
+          {
+            "file_path": "src/Libraries/Nop.Services/Common/NopHttpClient.cs",
+            "line": 224
+          },
+          {
+            "file_path": "src/Libraries/Nop.Services/Common/NopHttpClient.cs",
+            "line": 241
+          },
+          {
+            "file_path": "src/Libraries/Nop.Services/Common/NopHttpClient.cs",
+            "line": 258
+          },
+          {
+            "file_path": "src/Libraries/Nop.Services/Common/NopHttpClient.cs",
+            "line": 284
+          },
+          {
+            "file_path": "src/Plugins/Nop.Plugin.Payments.PayPalCommerce/Services/OnboardingHttpClient.cs",
+            "line": 46
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": "scanner_miss",
+      "note": "NopHttpClient.cs:71-151 GETs www.nopcommerce.com.",
+      "action": "scanner_fix",
+      "fix": "vendor_own_endpoint"
+    },
+    {
+      "id": "nopcommerce/third_party:github/miss",
+      "packet": "nopcommerce",
+      "kind": "miss",
+      "vendor": "third_party:github",
+      "cause": "raw_http_missed",
+      "route": "raw_http",
+      "uncertain": false,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [],
+        "imports": [],
+        "call_sites": [
+          {
+            "file_path": "src/Presentation/Nop.Web/Areas/Admin/Factories/CommonModelFactory.cs",
+            "line": 790
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": "scanner_miss",
+      "note": "CommonModelFactory.cs:790 GETs api.github.com releases.",
+      "action": "scanner_fix",
+      "fix": "raw_http_host_mapping"
+    },
+    {
+      "id": "nopcommerce/third_party:hmrc/miss",
+      "packet": "nopcommerce",
+      "kind": "miss",
+      "vendor": "third_party:hmrc",
+      "cause": "raw_http_missed",
+      "route": "raw_http",
+      "uncertain": false,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [],
+        "imports": [],
+        "call_sites": [
+          {
+            "file_path": "src/Libraries/Nop.Services/Tax/CheckVatService.cs",
+            "line": 55
+          },
+          {
+            "file_path": "src/Libraries/Nop.Services/Tax/CheckVatService.cs",
+            "line": 102
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": "scanner_miss",
+      "note": "CheckVatService.cs:55,102 call api.service.hmrc.gov.uk.",
+      "action": "scanner_fix",
+      "fix": "raw_http_host_mapping"
+    },
+    {
+      "id": "nopcommerce/third_party:eu_vies/miss",
+      "packet": "nopcommerce",
+      "kind": "miss",
+      "vendor": "third_party:eu_vies",
+      "cause": "raw_http_missed",
+      "route": "raw_http",
+      "uncertain": false,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [],
+        "imports": [],
+        "call_sites": [
+          {
+            "file_path": "src/Libraries/Nop.Services/Tax/CheckVatService.cs",
+            "line": 122
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": "scanner_miss",
+      "note": "CheckVatService.cs:122 calls the VIES SOAP service (generated client).",
+      "action": "scanner_fix",
+      "fix": "raw_http_host_mapping"
+    },
+    {
+      "id": "nopcommerce/third_party:openai/miss",
+      "packet": "nopcommerce",
+      "kind": "miss",
+      "vendor": "third_party:openai",
+      "cause": "raw_http_missed",
+      "route": "raw_http",
+      "uncertain": false,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [],
+        "imports": [],
+        "call_sites": [
+          {
+            "file_path": "src/Libraries/Nop.Services/ArtificialIntelligence/ChatGptHttpClientHelper.cs",
+            "line": 22
+          },
+          {
+            "file_path": "src/Libraries/Nop.Services/ArtificialIntelligence/ChatGptHttpClientHelper.cs",
+            "line": 42
+          },
+          {
+            "file_path": "src/Libraries/Nop.Services/ArtificialIntelligence/ArtificialIntelligenceHttpClient.cs",
+            "line": 64
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": "scanner_miss",
+      "note": "ChatGptHttpClientHelper.cs:22 sets BaseAddress to api.openai.com.",
+      "action": "scanner_fix",
+      "fix": "raw_http_host_mapping"
+    },
+    {
+      "id": "nopcommerce/third_party:google_gemini/miss",
+      "packet": "nopcommerce",
+      "kind": "miss",
+      "vendor": "third_party:google_gemini",
+      "cause": "raw_http_missed",
+      "route": "raw_http",
+      "uncertain": false,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [],
+        "imports": [],
+        "call_sites": [
+          {
+            "file_path": "src/Libraries/Nop.Services/ArtificialIntelligence/GeminiHttpClientHelper.cs",
+            "line": 21
+          },
+          {
+            "file_path": "src/Libraries/Nop.Services/ArtificialIntelligence/GeminiHttpClientHelper.cs",
+            "line": 40
+          },
+          {
+            "file_path": "src/Libraries/Nop.Services/ArtificialIntelligence/ArtificialIntelligenceHttpClient.cs",
+            "line": 64
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": "scanner_miss",
+      "note": "GeminiHttpClientHelper.cs:21 sets BaseAddress to generativelanguage.googleapis.com.",
+      "action": "scanner_fix",
+      "fix": "raw_http_host_mapping"
+    },
+    {
+      "id": "nopcommerce/third_party:deepseek/miss",
+      "packet": "nopcommerce",
+      "kind": "miss",
+      "vendor": "third_party:deepseek",
+      "cause": "raw_http_missed",
+      "route": "raw_http",
+      "uncertain": false,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [],
+        "imports": [],
+        "call_sites": [
+          {
+            "file_path": "src/Libraries/Nop.Services/ArtificialIntelligence/DeepSeekHttpClientHelper.cs",
+            "line": 22
+          },
+          {
+            "file_path": "src/Libraries/Nop.Services/ArtificialIntelligence/DeepSeekHttpClientHelper.cs",
+            "line": 42
+          },
+          {
+            "file_path": "src/Libraries/Nop.Services/ArtificialIntelligence/ArtificialIntelligenceHttpClient.cs",
+            "line": 64
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": "scanner_miss",
+      "note": "DeepSeekHttpClientHelper.cs:22 sets BaseAddress to api.deepseek.com.",
+      "action": "scanner_fix",
+      "fix": "raw_http_host_mapping"
+    },
+    {
+      "id": "nopcommerce/third_party:google_recaptcha/miss",
+      "packet": "nopcommerce",
+      "kind": "miss",
+      "vendor": "third_party:google_recaptcha",
+      "cause": "raw_http_missed",
+      "route": "raw_http",
+      "uncertain": false,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [],
+        "imports": [],
+        "call_sites": [
+          {
+            "file_path": "src/Presentation/Nop.Web.Framework/Security/Captcha/CaptchaHttpClient.cs",
+            "line": 62
+          },
+          {
+            "file_path": "src/Presentation/Nop.Web.Framework/Security/Captcha/HtmlExtensions.cs",
+            "line": 63
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": "scanner_miss",
+      "note": "CaptchaHttpClient.cs:62 verifies against the reCAPTCHA API URL; HtmlExtensions.cs:63 loads the script.",
+      "action": "scanner_fix",
+      "fix": "raw_http_host_mapping"
+    },
+    {
+      "id": "nopcommerce/third_party:gmail/miss",
+      "packet": "nopcommerce",
+      "kind": "miss",
+      "vendor": "third_party:gmail",
+      "cause": "no_sdk_mapping",
+      "route": "sdk",
+      "uncertain": false,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [
+          {
+            "file_path": "src/Libraries/Nop.Services/Nop.Services.csproj",
+            "line": 17
+          }
+        ],
+        "imports": [
+          {
+            "file_path": "src/Libraries/Nop.Services/Messages/SmtpBuilder.cs",
+            "line": 3
+          },
+          {
+            "file_path": "src/Libraries/Nop.Services/Messages/SmtpBuilder.cs",
+            "line": 4
+          },
+          {
+            "file_path": "src/Libraries/Nop.Services/Messages/SmtpBuilder.cs",
+            "line": 5
+          }
+        ],
+        "call_sites": [
+          {
+            "file_path": "src/Libraries/Nop.Services/Messages/SmtpBuilder.cs",
+            "line": 74
+          },
+          {
+            "file_path": "src/Libraries/Nop.Services/Messages/SmtpBuilder.cs",
+            "line": 80
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": "scanner_miss",
+      "note": "SmtpBuilder.cs:3-4 uses Google.Apis.Auth.OAuth2 for the Gmail scope; round 1 skipped Google.Apis.Auth because the labels differ.",
+      "action": "scanner_fix",
+      "fix": "dotnet_namespace_mapping"
+    },
+    {
+      "id": "nopcommerce/third_party:microsoft_365/miss",
+      "packet": "nopcommerce",
+      "kind": "miss",
+      "vendor": "third_party:microsoft_365",
+      "cause": "no_sdk_mapping",
+      "route": "sdk",
+      "uncertain": false,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [],
+        "imports": [
+          {
+            "file_path": "src/Libraries/Nop.Services/Messages/SmtpBuilder.cs",
+            "line": 9
+          }
+        ],
+        "call_sites": [
+          {
+            "file_path": "src/Libraries/Nop.Services/Messages/SmtpBuilder.cs",
+            "line": 103
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": "scanner_miss",
+      "note": "SmtpBuilder.cs:9 uses Microsoft.Identity.Client (MSAL) for the Exchange Online SMTP token.",
+      "action": "scanner_fix",
+      "fix": "dotnet_namespace_mapping"
+    },
+    {
+      "id": "nopcommerce/third_party:google_maps/miss",
+      "packet": "nopcommerce",
+      "kind": "miss",
+      "vendor": "third_party:google_maps",
+      "cause": "no_sdk_mapping",
+      "route": "sdk",
+      "uncertain": false,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [],
+        "imports": [],
+        "call_sites": [
+          {
+            "file_path": "src/Presentation/Nop.Web/Views/Checkout/_PickupPoints.cshtml",
+            "line": 109
+          },
+          {
+            "file_path": "src/Presentation/Nop.Web/Views/Checkout/_PickupPoints.cshtml",
+            "line": 158
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": "scanner_miss",
+      "note": "_PickupPoints.cshtml:109 builds the maps.googleapis.com script URL.",
+      "action": "scanner_fix",
+      "fix": "script_src_host"
+    },
+    {
+      "id": "nopcommerce/third_party:sharethis/miss",
+      "packet": "nopcommerce",
+      "kind": "miss",
+      "vendor": "third_party:sharethis",
+      "cause": "no_sdk_mapping",
+      "route": "sdk",
+      "uncertain": true,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [],
+        "imports": [],
+        "call_sites": [
+          {
+            "file_path": "src/Libraries/Nop.Services/Installation/InstallRequiredData.cs",
+            "line": 1475
+          },
+          {
+            "file_path": "src/Presentation/Nop.Web/Factories/ProductModelFactory.cs",
+            "line": 1592
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": "scanner_miss",
+      "note": "InstallRequiredData.cs:1475 embeds platform-api.sharethis.com in the default share code (label uncertain).",
+      "action": "scanner_fix",
+      "fix": "script_src_host"
+    },
+    {
+      "id": "nopcommerce/third_party:paypal/miss",
+      "packet": "nopcommerce",
+      "kind": "miss",
+      "vendor": "third_party:paypal",
+      "cause": "no_sdk_mapping",
+      "route": "both",
+      "uncertain": false,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [],
+        "imports": [],
+        "call_sites": [
+          {
+            "file_path": "src/Plugins/Nop.Plugin.Payments.PayPalCommerce/Services/PayPalCommerceHttpClient.cs",
+            "line": 128
+          },
+          {
+            "file_path": "src/Plugins/Nop.Plugin.Payments.PayPalCommerce/Services/PayPalCommerceServiceManager.cs",
+            "line": 1275
+          },
+          {
+            "file_path": "src/Plugins/Nop.Plugin.Payments.PayPalCommerce/Views/Admin/Configure.cshtml",
+            "line": 160
+          },
+          {
+            "file_path": "src/Plugins/Nop.Plugin.Payments.PayPalCommerce/Views/Public/_Buttons.cshtml",
+            "line": 33
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": "scanner_miss",
+      "note": "PayPalCommerceHttpClient.cs:128 sends to api-m.paypal.com; the plugin namespace was the only name evidence.",
+      "action": "scanner_fix",
+      "fix": "dotnet_namespace_mapping"
+    },
+    {
+      "id": "nopcommerce/third_party:apple_pay/miss",
+      "packet": "nopcommerce",
+      "kind": "miss",
+      "vendor": "third_party:apple_pay",
+      "cause": "no_sdk_mapping",
+      "route": "sdk",
+      "uncertain": false,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [],
+        "imports": [],
+        "call_sites": [
+          {
+            "file_path": "src/Plugins/Nop.Plugin.Payments.PayPalCommerce/Views/Public/_Buttons.cshtml",
+            "line": 25
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": "scanner_miss",
+      "note": "_Buttons.cshtml:25 loads the Apple Pay JS SDK (applepay.cdn-apple.com).",
+      "action": "scanner_fix",
+      "fix": "script_src_host"
+    },
+    {
+      "id": "nopcommerce/third_party:google_pay/miss",
+      "packet": "nopcommerce",
+      "kind": "miss",
+      "vendor": "third_party:google_pay",
+      "cause": "no_sdk_mapping",
+      "route": "sdk",
+      "uncertain": false,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [],
+        "imports": [],
+        "call_sites": [
+          {
+            "file_path": "src/Plugins/Nop.Plugin.Payments.PayPalCommerce/Views/Public/_Buttons.cshtml",
+            "line": 29
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": "scanner_miss",
+      "note": "_Buttons.cshtml:29 loads pay.google.com/gp/p/js/pay.js.",
+      "action": "scanner_fix",
+      "fix": "script_src_host"
+    },
+    {
+      "id": "nopcommerce/third_party:zettle/miss",
+      "packet": "nopcommerce",
+      "kind": "miss",
+      "vendor": "third_party:zettle",
+      "cause": "raw_http_missed",
+      "route": "raw_http",
+      "uncertain": false,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [],
+        "imports": [],
+        "call_sites": [
+          {
+            "file_path": "src/Plugins/Nop.Plugin.Misc.Zettle/Services/ZettleHttpClient.cs",
+            "line": 110
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": "scanner_miss",
+      "note": "ZettleHttpClient.cs:110 sends to the izettle.com APIs.",
+      "action": "scanner_fix",
+      "fix": "raw_http_host_mapping"
+    },
+    {
+      "id": "nopcommerce/third_party:omnisend/miss",
+      "packet": "nopcommerce",
+      "kind": "miss",
+      "vendor": "third_party:omnisend",
+      "cause": "raw_http_missed",
+      "route": "raw_http",
+      "uncertain": false,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [],
+        "imports": [],
+        "call_sites": [
+          {
+            "file_path": "src/Plugins/Nop.Plugin.Misc.Omnisend/Services/OmnisendHttpClient.cs",
+            "line": 101
+          },
+          {
+            "file_path": "src/Plugins/Nop.Plugin.Misc.Omnisend/OmnisendPlugin.cs",
+            "line": 97
+          },
+          {
+            "file_path": "src/Plugins/Nop.Plugin.Misc.Omnisend/Components/CustomViewComponent.cs",
+            "line": 141
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": "scanner_miss",
+      "note": "OmnisendHttpClient.cs:101 sends to api.omnisend.com; OmnisendPlugin.cs:97 loads omnisnippet1.com.",
+      "action": "scanner_fix",
+      "fix": "raw_http_host_mapping"
+    },
+    {
+      "id": "nopcommerce/third_party:cloudflare/miss",
+      "packet": "nopcommerce",
+      "kind": "miss",
+      "vendor": "third_party:cloudflare",
+      "cause": "raw_http_missed",
+      "route": "raw_http",
+      "uncertain": false,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [],
+        "imports": [],
+        "call_sites": [
+          {
+            "file_path": "src/Plugins/Nop.Plugin.Misc.CloudflareImages/Services/CloudflareImagesHttpClient.cs",
+            "line": 57
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": "scanner_miss",
+      "note": "CloudflareImagesHttpClient.cs:57 sends to api.cloudflare.com.",
+      "action": "scanner_fix",
+      "fix": "raw_http_host_mapping"
+    },
+    {
+      "id": "nopcommerce/third_party:facebook_pixel/miss",
+      "packet": "nopcommerce",
+      "kind": "miss",
+      "vendor": "third_party:facebook_pixel",
+      "cause": "no_sdk_mapping",
+      "route": "both",
+      "uncertain": false,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [],
+        "imports": [],
+        "call_sites": [
+          {
+            "file_path": "src/Plugins/Nop.Plugin.Widgets.FacebookPixel/Services/FacebookConversionsHttpClient.cs",
+            "line": 51
+          },
+          {
+            "file_path": "src/Plugins/Nop.Plugin.Widgets.FacebookPixel/Services/FacebookPixelService.cs",
+            "line": 294
+          },
+          {
+            "file_path": "src/Plugins/Nop.Plugin.Widgets.FacebookPixel/Services/FacebookPixelService.cs",
+            "line": 373
+          },
+          {
+            "file_path": "src/Plugins/Nop.Plugin.Widgets.FacebookPixel/Services/FacebookPixelService.cs",
+            "line": 1073
+          },
+          {
+            "file_path": "src/Plugins/Nop.Plugin.Widgets.FacebookPixel/Components/FacebookPixelViewComponent.cs",
+            "line": 47
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": "scanner_miss",
+      "note": "FacebookPixelService.cs:1073 loads connect.facebook.net fbevents.js; FacebookConversionsHttpClient.cs:51 posts to graph.facebook.com.",
+      "action": "scanner_fix",
+      "fix": "script_src_host"
+    },
+    {
+      "id": "nopcommerce/third_party:google_analytics/miss",
+      "packet": "nopcommerce",
+      "kind": "miss",
+      "vendor": "third_party:google_analytics",
+      "cause": "no_sdk_mapping",
+      "route": "both",
+      "uncertain": false,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [],
+        "imports": [],
+        "call_sites": [
+          {
+            "file_path": "src/Plugins/Nop.Plugin.Widgets.GoogleAnalytics/GoogleAnalyticsPlugin.cs",
+            "line": 91
+          },
+          {
+            "file_path": "src/Plugins/Nop.Plugin.Widgets.GoogleAnalytics/Components/WidgetsGoogleAnalyticsViewComponent.cs",
+            "line": 55
+          },
+          {
+            "file_path": "src/Plugins/Nop.Plugin.Widgets.GoogleAnalytics/Api/GoogleAnalyticsHttpClient.cs",
+            "line": 56
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": "scanner_miss",
+      "note": "GoogleAnalyticsPlugin.cs:91 loads googletagmanager.com gtag.js; GoogleAnalyticsHttpClient.cs:56 posts to the Measurement Protocol.",
+      "action": "scanner_fix",
+      "fix": "script_src_host"
+    },
+    {
+      "id": "nopcommerce/third_party:jotform/miss",
+      "packet": "nopcommerce",
+      "kind": "miss",
+      "vendor": "third_party:jotform",
+      "cause": "no_sdk_mapping",
+      "route": "sdk",
+      "uncertain": true,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [],
+        "imports": [],
+        "call_sites": [
+          {
+            "file_path": "src/Plugins/Nop.Plugin.Widgets.Jotform/Components/WidgetJotformViewComponent.cs",
+            "line": 41
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": "uncertain",
+      "note": "WidgetJotformViewComponent.cs:41 writes admin-supplied embed code; the vendor is only in configuration. Label kept, uncertain.",
+      "action": "none"
+    },
+    {
+      "id": "nopcommerce/third_party:ecb/miss",
+      "packet": "nopcommerce",
+      "kind": "miss",
+      "vendor": "third_party:ecb",
+      "cause": "raw_http_missed",
+      "route": "raw_http",
+      "uncertain": false,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [],
+        "imports": [],
+        "call_sites": [
+          {
+            "file_path": "src/Plugins/Nop.Plugin.ExchangeRate.EcbExchange/EcbExchangeRateProvider.cs",
+            "line": 70
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": "scanner_miss",
+      "note": "EcbExchangeRateProvider.cs:70 GETs www.ecb.europa.eu (default EcbLink).",
+      "action": "scanner_fix",
+      "fix": "raw_http_host_mapping"
+    },
+    {
+      "id": "orchard-core/third_party:google_recaptcha/miss",
+      "packet": "orchard-core",
+      "kind": "miss",
+      "vendor": "third_party:google_recaptcha",
+      "cause": "raw_http_missed",
+      "route": "raw_http",
+      "uncertain": false,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [],
+        "imports": [],
+        "call_sites": [
+          {
+            "file_path": "src/OrchardCore/OrchardCore.ReCaptcha.Core/Services/ReCaptchaService.cs",
+            "line": 103
+          },
+          {
+            "file_path": "src/OrchardCore/OrchardCore.ReCaptcha.Core/Services/ReCaptchaShape.cs",
+            "line": 48
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": "scanner_miss",
+      "note": "ReCaptchaService.cs:103 posts to the siteverify host; ReCaptchaShape.cs:48 loads api.js.",
+      "action": "scanner_fix",
+      "fix": "raw_http_host_mapping"
+    },
+    {
+      "id": "spree/third_party:nominatim/miss",
+      "packet": "spree",
+      "kind": "miss",
+      "vendor": "third_party:nominatim",
+      "cause": "no_sdk_mapping",
+      "route": "sdk",
+      "uncertain": true,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [
+          {
+            "file_path": "spree/core/spree_core.gemspec",
+            "line": 43
+          }
+        ],
+        "imports": [
+          {
+            "file_path": "spree/core/lib/spree/core.rb",
+            "line": 31
+          }
+        ],
+        "call_sites": [
+          {
+            "file_path": "spree/core/app/jobs/spree/addresses/geocode_address_job.rb",
+            "line": 11
+          },
+          {
+            "file_path": "spree/core/app/models/spree/address.rb",
+            "line": 384
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": "scanner_miss",
+      "note": "GeocodeAddressJob (geocode_address_job.rb:11) calls Geocoder.coordinates; the Nominatim default lives in the geocoder gem. Label is uncertain.",
+      "action": "scanner_fix",
+      "fix": "config_inferred_backend"
+    },
+    {
+      "id": "spree/third_party:google_fonts/miss",
+      "packet": "spree",
+      "kind": "miss",
+      "vendor": "third_party:google_fonts",
+      "cause": "raw_http_missed",
+      "route": "raw_http",
+      "uncertain": true,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [],
+        "imports": [],
+        "call_sites": [
+          {
+            "file_path": "spree/core/app/views/spree/shared/_base_mailer_stylesheets.html.erb",
+            "line": 9
+          },
+          {
+            "file_path": "spree/core/app/views/spree/shared/_base_mailer_stylesheets.html.erb",
+            "line": 30
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": "scanner_miss",
+      "note": "fonts.gstatic.com @font-face URLs in _base_mailer_stylesheets.html.erb:9-30. Label is uncertain (client side request).",
+      "action": "scanner_fix",
+      "fix": "script_src_host"
+    },
+    {
+      "id": "strapi/third_party:strapi/miss",
+      "packet": "strapi",
+      "kind": "miss",
+      "vendor": "third_party:strapi",
+      "cause": "no_sdk_mapping",
+      "route": "both",
+      "uncertain": false,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [
+          {
+            "file_path": "packages/core/strapi/package.json",
+            "line": 114
+          },
+          {
+            "file_path": "packages/core/content-type-builder/package.json",
+            "line": 80
+          },
+          {
+            "file_path": "packages/core/content-type-builder/package.json",
+            "line": 69
+          }
+        ],
+        "imports": [
+          {
+            "file_path": "packages/core/strapi/src/cli/commands/index.ts",
+            "line": 1
+          },
+          {
+            "file_path": "packages/core/content-type-builder/admin/src/components/AIChat/hooks/useAIFetch.ts",
+            "line": 12
+          }
+        ],
+        "call_sites": [
+          {
+            "file_path": "packages/core/core/src/services/metrics/sender.ts",
+            "line": 109
+          },
+          {
+            "file_path": "packages/core/core/src/ee/license.ts",
+            "line": 122
+          },
+          {
+            "file_path": "packages/core/strapi/src/cli/utils/telemetry.ts",
+            "line": 6
+          },
+          {
+            "file_path": "packages/core/strapi/src/cli/commands/index.ts",
+            "line": 72
+          },
+          {
+            "file_path": "packages/core/admin/admin/src/features/Tracking.tsx",
+            "line": 56
+          },
+          {
+            "file_path": "packages/core/admin/admin/src/features/Tracking.tsx",
+            "line": 558
+          },
+          {
+            "file_path": "packages/core/admin/admin/src/components/NpsSurvey.tsx",
+            "line": 200
+          },
+          {
+            "file_path": "packages/core/admin/admin/src/pages/UseCasePage.tsx",
+            "line": 85
+          },
+          {
+            "file_path": "packages/core/admin/server/src/ai/services/ai.ts",
+            "line": 128
+          },
+          {
+            "file_path": "packages/core/admin/server/src/ai/services/ai.ts",
+            "line": 216
+          },
+          {
+            "file_path": "packages/core/upload/server/src/services/ai-metadata.ts",
+            "line": 315
+          },
+          {
+            "file_path": "packages/core/content-type-builder/admin/src/components/AIChat/lib/aiClient.ts",
+            "line": 204
+          },
+          {
+            "file_path": "packages/core/content-type-builder/admin/src/components/AIChat/hooks/useAIFetch.ts",
+            "line": 225
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": "scanner_miss",
+      "note": "metrics/sender.ts:109 and cli/utils/telemetry.ts:6 post to analytics.strapi.io; license.ts:122 to license.strapi.io.",
+      "action": "scanner_fix",
+      "fix": "vendor_own_endpoint"
+    },
+    {
+      "id": "strapi/third_party:jsdelivr/miss",
+      "packet": "strapi",
+      "kind": "miss",
+      "vendor": "third_party:jsdelivr",
+      "cause": "raw_http_missed",
+      "route": "raw_http",
+      "uncertain": false,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [],
+        "imports": [],
+        "call_sites": [
+          {
+            "file_path": "packages/core/content-manager/server/src/preview/controllers/previewScript.js",
+            "line": 305
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": "scanner_miss",
+      "note": "previewScript.js:305 imports @vercel/stega from cdn.jsdelivr.net.",
+      "action": "scanner_fix",
+      "fix": "raw_http_host_mapping"
+    },
+    {
+      "id": "supabase-js/third_party:supabase/miss",
+      "packet": "supabase-js",
+      "kind": "miss",
+      "vendor": "third_party:supabase",
+      "cause": "provenance_wrong",
+      "route": "raw_http",
+      "uncertain": false,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [
+          {
+            "file_path": "package.json",
+            "line": 53
+          }
+        ],
+        "imports": [],
+        "call_sites": [
+          {
+            "file_path": "packages/core/supabase-js/src/lib/fetch.ts",
+            "line": 113
+          },
+          {
+            "file_path": "packages/core/auth-js/src/lib/fetch.ts",
+            "line": 227
+          },
+          {
+            "file_path": "packages/core/postgrest-js/src/PostgrestBuilder.ts",
+            "line": 336
+          },
+          {
+            "file_path": "packages/core/storage-js/src/lib/common/fetch.ts",
+            "line": 158
+          },
+          {
+            "file_path": "packages/core/storage-js/src/packages/StorageAnalyticsClient.ts",
+            "line": 385
+          },
+          {
+            "file_path": "packages/core/functions-js/src/FunctionsClient.ts",
+            "line": 284
+          },
+          {
+            "file_path": "packages/core/realtime-js/src/RealtimeClient.ts",
+            "line": 313
+          },
+          {
+            "file_path": "packages/core/realtime-js/src/RealtimeClient.ts",
+            "line": 485
+          },
+          {
+            "file_path": "packages/core/realtime-js/src/RealtimeChannel.ts",
+            "line": 1175
+          }
+        ]
+      },
+      "scanner_evidence": [
+        {
+          "file_path": "packages/core/auth-js/example/react/package.json",
+          "line": 15
+        },
+        {
+          "file_path": "packages/core/realtime-js/example/package.json",
+          "line": 16
+        },
+        {
+          "file_path": "packages/core/realtime-js/package.json",
+          "line": 45
+        },
+        {
+          "file_path": "packages/core/realtime-js/src/phoenix/channelAdapter.ts",
+          "line": 1
+        },
+        {
+          "file_path": "packages/core/realtime-js/src/phoenix/presenceAdapter.ts",
+          "line": 1
+        },
+        {
+          "file_path": "packages/core/realtime-js/src/phoenix/socketAdapter.ts",
+          "line": 1
+        },
+        {
+          "file_path": "packages/core/supabase-js/package.json",
+          "line": 112
+        },
+        {
+          "file_path": "packages/core/supabase-js/package.json",
+          "line": 113
+        },
+        {
+          "file_path": "packages/core/supabase-js/package.json",
+          "line": 114
+        },
+        {
+          "file_path": "packages/core/supabase-js/package.json",
+          "line": 115
+        },
+        {
+          "file_path": "packages/core/supabase-js/package.json",
+          "line": 116
+        }
+      ],
+      "root_cause": "scanner_miss",
+      "note": "The repository is the vendor own SDK: fetch calls in supabase-js/src/lib/fetch.ts:113 and the sub-clients go to a project URL. The scanner reports supabase only at example package.json files (workspace links).",
+      "action": "scanner_fix",
+      "fix": "vendor_own_repo"
+    },
+    {
+      "id": "vgs-django/third_party:checkr/miss",
+      "packet": "vgs-django",
+      "kind": "miss",
+      "vendor": "third_party:checkr",
+      "cause": "raw_http_missed",
+      "route": "raw_http",
+      "uncertain": false,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [],
+        "imports": [],
+        "call_sites": [
+          {
+            "file_path": "app/checker_client.py",
+            "line": 44
+          },
+          {
+            "file_path": "app/checker_client.py",
+            "line": 61
+          },
+          {
+            "file_path": "app/checker_client.py",
+            "line": 73
+          },
+          {
+            "file_path": "app/checker_client.py",
+            "line": 90
+          },
+          {
+            "file_path": "app/checker_client.py",
+            "line": 109
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": "scanner_miss",
+      "note": "CheckerClient requests.post to api.checkr.com, app/checker_client.py:44-90.",
+      "action": "scanner_fix",
+      "fix": "raw_http_host_mapping"
+    },
+    {
+      "id": "vgs-django/third_party:vgs/miss",
+      "packet": "vgs-django",
+      "kind": "miss",
+      "vendor": "third_party:vgs",
+      "cause": "raw_http_missed",
+      "route": "raw_http",
+      "uncertain": false,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [],
+        "imports": [],
+        "call_sites": [
+          {
+            "file_path": "app/views.py",
+            "line": 17
+          },
+          {
+            "file_path": "app/checker_client.py",
+            "line": 44
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": "scanner_miss",
+      "note": "app/views.py:17 sets HTTPS_PROXY to the VGS outbound route; the host comes from settings.",
+      "action": "scanner_fix",
+      "fix": "proxy_env_host"
+    },
+    {
+      "id": "wordpress/third_party:wordpress_org/miss",
+      "packet": "wordpress",
+      "kind": "miss",
+      "vendor": "third_party:wordpress_org",
+      "cause": "raw_http_missed",
+      "route": "raw_http",
+      "uncertain": false,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [],
+        "imports": [],
+        "call_sites": [
+          {
+            "file_path": "src/wp-includes/update.php",
+            "line": 246
+          },
+          {
+            "file_path": "src/wp-includes/update.php",
+            "line": 258
+          },
+          {
+            "file_path": "src/wp-includes/update.php",
+            "line": 472
+          },
+          {
+            "file_path": "src/wp-includes/update.php",
+            "line": 484
+          },
+          {
+            "file_path": "src/wp-includes/update.php",
+            "line": 758
+          },
+          {
+            "file_path": "src/wp-includes/update.php",
+            "line": 770
+          },
+          {
+            "file_path": "src/wp-includes/rest-api/endpoints/class-wp-rest-pattern-directory-controller.php",
+            "line": 130
+          },
+          {
+            "file_path": "src/wp-includes/fonts.php",
+            "line": 269
+          },
+          {
+            "file_path": "src/wp-includes/fonts/class-wp-font-collection.php",
+            "line": 182
+          },
+          {
+            "file_path": "src/wp-includes/formatting.php",
+            "line": 6042
+          },
+          {
+            "file_path": "src/wp-includes/formatting.php",
+            "line": 6060
+          },
+          {
+            "file_path": "src/wp-includes/formatting.php",
+            "line": 6167
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": "scanner_miss",
+      "note": "update.php:246-484 wp_remote_post to api.wordpress.org.",
+      "action": "scanner_fix",
+      "fix": "raw_http_host_mapping"
+    },
+    {
+      "id": "wordpress/third_party:gravatar/miss",
+      "packet": "wordpress",
+      "kind": "miss",
+      "vendor": "third_party:gravatar",
+      "cause": "raw_http_missed",
+      "route": "raw_http",
+      "uncertain": false,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [],
+        "imports": [],
+        "call_sites": [
+          {
+            "file_path": "src/wp-includes/link-template.php",
+            "line": 4619
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": "scanner_miss",
+      "note": "link-template.php:4619 builds the secure.gravatar.com URL.",
+      "action": "scanner_fix",
+      "fix": "raw_http_host_mapping"
+    },
+    {
+      "id": "wordpress/third_party:google_hosted_libraries/miss",
+      "packet": "wordpress",
+      "kind": "miss",
+      "vendor": "third_party:google_hosted_libraries",
+      "cause": "raw_http_missed",
+      "route": "raw_http",
+      "uncertain": true,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [],
+        "imports": [],
+        "call_sites": [
+          {
+            "file_path": "src/wp-includes/script-loader.php",
+            "line": 890
+          },
+          {
+            "file_path": "src/wp-includes/script-loader.php",
+            "line": 891
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": "uncertain",
+      "note": "script-loader.php:890-891 registers prototype and scriptaculous from ajax.googleapis.com; core does not enqueue them. Label kept, uncertain.",
+      "action": "none"
+    },
+    {
+      "id": "wordpress/third_party:youtube/miss",
+      "packet": "wordpress",
+      "kind": "miss",
+      "vendor": "third_party:youtube",
+      "cause": "raw_http_missed",
+      "route": "raw_http",
+      "uncertain": false,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [],
+        "imports": [],
+        "call_sites": [
+          {
+            "file_path": "src/wp-includes/class-wp-oembed.php",
+            "line": 57
+          },
+          {
+            "file_path": "src/wp-includes/class-wp-oembed.php",
+            "line": 634
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": "scanner_miss",
+      "note": "class-wp-oembed.php provider table row, fetched at :634 with wp_safe_remote_get; the public embed URL is sent.",
+      "action": "scanner_fix",
+      "fix": "oembed_provider_table"
+    },
+    {
+      "id": "wordpress/third_party:vimeo/miss",
+      "packet": "wordpress",
+      "kind": "miss",
+      "vendor": "third_party:vimeo",
+      "cause": "raw_http_missed",
+      "route": "raw_http",
+      "uncertain": false,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [],
+        "imports": [],
+        "call_sites": [
+          {
+            "file_path": "src/wp-includes/class-wp-oembed.php",
+            "line": 62
+          },
+          {
+            "file_path": "src/wp-includes/class-wp-oembed.php",
+            "line": 634
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": "scanner_miss",
+      "note": "class-wp-oembed.php provider table row, fetched at :634 with wp_safe_remote_get; the public embed URL is sent.",
+      "action": "scanner_fix",
+      "fix": "oembed_provider_table"
+    },
+    {
+      "id": "wordpress/third_party:dailymotion/miss",
+      "packet": "wordpress",
+      "kind": "miss",
+      "vendor": "third_party:dailymotion",
+      "cause": "raw_http_missed",
+      "route": "raw_http",
+      "uncertain": false,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [],
+        "imports": [],
+        "call_sites": [
+          {
+            "file_path": "src/wp-includes/class-wp-oembed.php",
+            "line": 63
+          },
+          {
+            "file_path": "src/wp-includes/class-wp-oembed.php",
+            "line": 634
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": "scanner_miss",
+      "note": "class-wp-oembed.php provider table row, fetched at :634 with wp_safe_remote_get; the public embed URL is sent.",
+      "action": "scanner_fix",
+      "fix": "oembed_provider_table"
+    },
+    {
+      "id": "wordpress/third_party:flickr/miss",
+      "packet": "wordpress",
+      "kind": "miss",
+      "vendor": "third_party:flickr",
+      "cause": "raw_http_missed",
+      "route": "raw_http",
+      "uncertain": false,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [],
+        "imports": [],
+        "call_sites": [
+          {
+            "file_path": "src/wp-includes/class-wp-oembed.php",
+            "line": 65
+          },
+          {
+            "file_path": "src/wp-includes/class-wp-oembed.php",
+            "line": 634
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": "scanner_miss",
+      "note": "class-wp-oembed.php provider table row, fetched at :634 with wp_safe_remote_get; the public embed URL is sent.",
+      "action": "scanner_fix",
+      "fix": "oembed_provider_table"
+    },
+    {
+      "id": "wordpress/third_party:smugmug/miss",
+      "packet": "wordpress",
+      "kind": "miss",
+      "vendor": "third_party:smugmug",
+      "cause": "raw_http_missed",
+      "route": "raw_http",
+      "uncertain": false,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [],
+        "imports": [],
+        "call_sites": [
+          {
+            "file_path": "src/wp-includes/class-wp-oembed.php",
+            "line": 67
+          },
+          {
+            "file_path": "src/wp-includes/class-wp-oembed.php",
+            "line": 634
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": "scanner_miss",
+      "note": "class-wp-oembed.php provider table row, fetched at :634 with wp_safe_remote_get; the public embed URL is sent.",
+      "action": "scanner_fix",
+      "fix": "oembed_provider_table"
+    },
+    {
+      "id": "wordpress/third_party:scribd/miss",
+      "packet": "wordpress",
+      "kind": "miss",
+      "vendor": "third_party:scribd",
+      "cause": "raw_http_missed",
+      "route": "raw_http",
+      "uncertain": false,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [],
+        "imports": [],
+        "call_sites": [
+          {
+            "file_path": "src/wp-includes/class-wp-oembed.php",
+            "line": 68
+          },
+          {
+            "file_path": "src/wp-includes/class-wp-oembed.php",
+            "line": 634
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": "scanner_miss",
+      "note": "class-wp-oembed.php provider table row, fetched at :634 with wp_safe_remote_get; the public embed URL is sent.",
+      "action": "scanner_fix",
+      "fix": "oembed_provider_table"
+    },
+    {
+      "id": "wordpress/third_party:wordpress_tv/miss",
+      "packet": "wordpress",
+      "kind": "miss",
+      "vendor": "third_party:wordpress_tv",
+      "cause": "raw_http_missed",
+      "route": "raw_http",
+      "uncertain": false,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [],
+        "imports": [],
+        "call_sites": [
+          {
+            "file_path": "src/wp-includes/class-wp-oembed.php",
+            "line": 69
+          },
+          {
+            "file_path": "src/wp-includes/class-wp-oembed.php",
+            "line": 634
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": "scanner_miss",
+      "note": "class-wp-oembed.php provider table row, fetched at :634 with wp_safe_remote_get; the public embed URL is sent.",
+      "action": "scanner_fix",
+      "fix": "oembed_provider_table"
+    },
+    {
+      "id": "wordpress/third_party:crowdsignal/miss",
+      "packet": "wordpress",
+      "kind": "miss",
+      "vendor": "third_party:crowdsignal",
+      "cause": "raw_http_missed",
+      "route": "raw_http",
+      "uncertain": false,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [],
+        "imports": [],
+        "call_sites": [
+          {
+            "file_path": "src/wp-includes/class-wp-oembed.php",
+            "line": 70
+          },
+          {
+            "file_path": "src/wp-includes/class-wp-oembed.php",
+            "line": 634
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": "scanner_miss",
+      "note": "class-wp-oembed.php provider table row, fetched at :634 with wp_safe_remote_get; the public embed URL is sent.",
+      "action": "scanner_fix",
+      "fix": "oembed_provider_table"
+    },
+    {
+      "id": "wordpress/third_party:twitter/miss",
+      "packet": "wordpress",
+      "kind": "miss",
+      "vendor": "third_party:twitter",
+      "cause": "raw_http_missed",
+      "route": "raw_http",
+      "uncertain": false,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [],
+        "imports": [],
+        "call_sites": [
+          {
+            "file_path": "src/wp-includes/class-wp-oembed.php",
+            "line": 74
+          },
+          {
+            "file_path": "src/wp-includes/class-wp-oembed.php",
+            "line": 634
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": "scanner_miss",
+      "note": "class-wp-oembed.php provider table row, fetched at :634 with wp_safe_remote_get; the public embed URL is sent.",
+      "action": "scanner_fix",
+      "fix": "oembed_provider_table"
+    },
+    {
+      "id": "wordpress/third_party:soundcloud/miss",
+      "packet": "wordpress",
+      "kind": "miss",
+      "vendor": "third_party:soundcloud",
+      "cause": "raw_http_missed",
+      "route": "raw_http",
+      "uncertain": false,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [],
+        "imports": [],
+        "call_sites": [
+          {
+            "file_path": "src/wp-includes/class-wp-oembed.php",
+            "line": 80
+          },
+          {
+            "file_path": "src/wp-includes/class-wp-oembed.php",
+            "line": 634
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": "scanner_miss",
+      "note": "class-wp-oembed.php provider table row, fetched at :634 with wp_safe_remote_get; the public embed URL is sent.",
+      "action": "scanner_fix",
+      "fix": "oembed_provider_table"
+    },
+    {
+      "id": "wordpress/third_party:spotify/miss",
+      "packet": "wordpress",
+      "kind": "miss",
+      "vendor": "third_party:spotify",
+      "cause": "raw_http_missed",
+      "route": "raw_http",
+      "uncertain": false,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [],
+        "imports": [],
+        "call_sites": [
+          {
+            "file_path": "src/wp-includes/class-wp-oembed.php",
+            "line": 81
+          },
+          {
+            "file_path": "src/wp-includes/class-wp-oembed.php",
+            "line": 634
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": "scanner_miss",
+      "note": "class-wp-oembed.php provider table row, fetched at :634 with wp_safe_remote_get; the public embed URL is sent.",
+      "action": "scanner_fix",
+      "fix": "oembed_provider_table"
+    },
+    {
+      "id": "wordpress/third_party:imgur/miss",
+      "packet": "wordpress",
+      "kind": "miss",
+      "vendor": "third_party:imgur",
+      "cause": "raw_http_missed",
+      "route": "raw_http",
+      "uncertain": false,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [],
+        "imports": [],
+        "call_sites": [
+          {
+            "file_path": "src/wp-includes/class-wp-oembed.php",
+            "line": 82
+          },
+          {
+            "file_path": "src/wp-includes/class-wp-oembed.php",
+            "line": 634
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": "scanner_miss",
+      "note": "class-wp-oembed.php provider table row, fetched at :634 with wp_safe_remote_get; the public embed URL is sent.",
+      "action": "scanner_fix",
+      "fix": "oembed_provider_table"
+    },
+    {
+      "id": "wordpress/third_party:issuu/miss",
+      "packet": "wordpress",
+      "kind": "miss",
+      "vendor": "third_party:issuu",
+      "cause": "raw_http_missed",
+      "route": "raw_http",
+      "uncertain": false,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [],
+        "imports": [],
+        "call_sites": [
+          {
+            "file_path": "src/wp-includes/class-wp-oembed.php",
+            "line": 83
+          },
+          {
+            "file_path": "src/wp-includes/class-wp-oembed.php",
+            "line": 634
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": "scanner_miss",
+      "note": "class-wp-oembed.php provider table row, fetched at :634 with wp_safe_remote_get; the public embed URL is sent.",
+      "action": "scanner_fix",
+      "fix": "oembed_provider_table"
+    },
+    {
+      "id": "wordpress/third_party:mixcloud/miss",
+      "packet": "wordpress",
+      "kind": "miss",
+      "vendor": "third_party:mixcloud",
+      "cause": "raw_http_missed",
+      "route": "raw_http",
+      "uncertain": false,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [],
+        "imports": [],
+        "call_sites": [
+          {
+            "file_path": "src/wp-includes/class-wp-oembed.php",
+            "line": 84
+          },
+          {
+            "file_path": "src/wp-includes/class-wp-oembed.php",
+            "line": 634
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": "scanner_miss",
+      "note": "class-wp-oembed.php provider table row, fetched at :634 with wp_safe_remote_get; the public embed URL is sent.",
+      "action": "scanner_fix",
+      "fix": "oembed_provider_table"
+    },
+    {
+      "id": "wordpress/third_party:ted/miss",
+      "packet": "wordpress",
+      "kind": "miss",
+      "vendor": "third_party:ted",
+      "cause": "raw_http_missed",
+      "route": "raw_http",
+      "uncertain": false,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [],
+        "imports": [],
+        "call_sites": [
+          {
+            "file_path": "src/wp-includes/class-wp-oembed.php",
+            "line": 85
+          },
+          {
+            "file_path": "src/wp-includes/class-wp-oembed.php",
+            "line": 634
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": "scanner_miss",
+      "note": "class-wp-oembed.php provider table row, fetched at :634 with wp_safe_remote_get; the public embed URL is sent.",
+      "action": "scanner_fix",
+      "fix": "oembed_provider_table"
+    },
+    {
+      "id": "wordpress/third_party:animoto/miss",
+      "packet": "wordpress",
+      "kind": "miss",
+      "vendor": "third_party:animoto",
+      "cause": "raw_http_missed",
+      "route": "raw_http",
+      "uncertain": false,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [],
+        "imports": [],
+        "call_sites": [
+          {
+            "file_path": "src/wp-includes/class-wp-oembed.php",
+            "line": 86
+          },
+          {
+            "file_path": "src/wp-includes/class-wp-oembed.php",
+            "line": 634
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": "scanner_miss",
+      "note": "class-wp-oembed.php provider table row, fetched at :634 with wp_safe_remote_get; the public embed URL is sent.",
+      "action": "scanner_fix",
+      "fix": "oembed_provider_table"
+    },
+    {
+      "id": "wordpress/third_party:tumblr/miss",
+      "packet": "wordpress",
+      "kind": "miss",
+      "vendor": "third_party:tumblr",
+      "cause": "raw_http_missed",
+      "route": "raw_http",
+      "uncertain": false,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [],
+        "imports": [],
+        "call_sites": [
+          {
+            "file_path": "src/wp-includes/class-wp-oembed.php",
+            "line": 87
+          },
+          {
+            "file_path": "src/wp-includes/class-wp-oembed.php",
+            "line": 634
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": "scanner_miss",
+      "note": "class-wp-oembed.php provider table row, fetched at :634 with wp_safe_remote_get; the public embed URL is sent.",
+      "action": "scanner_fix",
+      "fix": "oembed_provider_table"
+    },
+    {
+      "id": "wordpress/third_party:kickstarter/miss",
+      "packet": "wordpress",
+      "kind": "miss",
+      "vendor": "third_party:kickstarter",
+      "cause": "raw_http_missed",
+      "route": "raw_http",
+      "uncertain": false,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [],
+        "imports": [],
+        "call_sites": [
+          {
+            "file_path": "src/wp-includes/class-wp-oembed.php",
+            "line": 88
+          },
+          {
+            "file_path": "src/wp-includes/class-wp-oembed.php",
+            "line": 634
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": "scanner_miss",
+      "note": "class-wp-oembed.php provider table row, fetched at :634 with wp_safe_remote_get; the public embed URL is sent.",
+      "action": "scanner_fix",
+      "fix": "oembed_provider_table"
+    },
+    {
+      "id": "wordpress/third_party:cloudup/miss",
+      "packet": "wordpress",
+      "kind": "miss",
+      "vendor": "third_party:cloudup",
+      "cause": "raw_http_missed",
+      "route": "raw_http",
+      "uncertain": false,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [],
+        "imports": [],
+        "call_sites": [
+          {
+            "file_path": "src/wp-includes/class-wp-oembed.php",
+            "line": 90
+          },
+          {
+            "file_path": "src/wp-includes/class-wp-oembed.php",
+            "line": 634
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": "scanner_miss",
+      "note": "class-wp-oembed.php provider table row, fetched at :634 with wp_safe_remote_get; the public embed URL is sent.",
+      "action": "scanner_fix",
+      "fix": "oembed_provider_table"
+    },
+    {
+      "id": "wordpress/third_party:reverbnation/miss",
+      "packet": "wordpress",
+      "kind": "miss",
+      "vendor": "third_party:reverbnation",
+      "cause": "raw_http_missed",
+      "route": "raw_http",
+      "uncertain": false,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [],
+        "imports": [],
+        "call_sites": [
+          {
+            "file_path": "src/wp-includes/class-wp-oembed.php",
+            "line": 91
+          },
+          {
+            "file_path": "src/wp-includes/class-wp-oembed.php",
+            "line": 634
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": "scanner_miss",
+      "note": "class-wp-oembed.php provider table row, fetched at :634 with wp_safe_remote_get; the public embed URL is sent.",
+      "action": "scanner_fix",
+      "fix": "oembed_provider_table"
+    },
+    {
+      "id": "wordpress/third_party:videopress/miss",
+      "packet": "wordpress",
+      "kind": "miss",
+      "vendor": "third_party:videopress",
+      "cause": "raw_http_missed",
+      "route": "raw_http",
+      "uncertain": false,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [],
+        "imports": [],
+        "call_sites": [
+          {
+            "file_path": "src/wp-includes/class-wp-oembed.php",
+            "line": 92
+          },
+          {
+            "file_path": "src/wp-includes/class-wp-oembed.php",
+            "line": 634
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": "scanner_miss",
+      "note": "class-wp-oembed.php provider table row, fetched at :634 with wp_safe_remote_get; the public embed URL is sent.",
+      "action": "scanner_fix",
+      "fix": "oembed_provider_table"
+    },
+    {
+      "id": "wordpress/third_party:reddit/miss",
+      "packet": "wordpress",
+      "kind": "miss",
+      "vendor": "third_party:reddit",
+      "cause": "raw_http_missed",
+      "route": "raw_http",
+      "uncertain": false,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [],
+        "imports": [],
+        "call_sites": [
+          {
+            "file_path": "src/wp-includes/class-wp-oembed.php",
+            "line": 93
+          },
+          {
+            "file_path": "src/wp-includes/class-wp-oembed.php",
+            "line": 634
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": "scanner_miss",
+      "note": "class-wp-oembed.php provider table row, fetched at :634 with wp_safe_remote_get; the public embed URL is sent.",
+      "action": "scanner_fix",
+      "fix": "oembed_provider_table"
+    },
+    {
+      "id": "wordpress/third_party:speakerdeck/miss",
+      "packet": "wordpress",
+      "kind": "miss",
+      "vendor": "third_party:speakerdeck",
+      "cause": "raw_http_missed",
+      "route": "raw_http",
+      "uncertain": false,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [],
+        "imports": [],
+        "call_sites": [
+          {
+            "file_path": "src/wp-includes/class-wp-oembed.php",
+            "line": 94
+          },
+          {
+            "file_path": "src/wp-includes/class-wp-oembed.php",
+            "line": 634
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": "scanner_miss",
+      "note": "class-wp-oembed.php provider table row, fetched at :634 with wp_safe_remote_get; the public embed URL is sent.",
+      "action": "scanner_fix",
+      "fix": "oembed_provider_table"
+    },
+    {
+      "id": "wordpress/third_party:amazon_kindle/miss",
+      "packet": "wordpress",
+      "kind": "miss",
+      "vendor": "third_party:amazon_kindle",
+      "cause": "raw_http_missed",
+      "route": "raw_http",
+      "uncertain": false,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [],
+        "imports": [],
+        "call_sites": [
+          {
+            "file_path": "src/wp-includes/class-wp-oembed.php",
+            "line": 95
+          },
+          {
+            "file_path": "src/wp-includes/class-wp-oembed.php",
+            "line": 96
+          },
+          {
+            "file_path": "src/wp-includes/class-wp-oembed.php",
+            "line": 97
+          },
+          {
+            "file_path": "src/wp-includes/class-wp-oembed.php",
+            "line": 98
+          },
+          {
+            "file_path": "src/wp-includes/class-wp-oembed.php",
+            "line": 102
+          },
+          {
+            "file_path": "src/wp-includes/class-wp-oembed.php",
+            "line": 634
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": "scanner_miss",
+      "note": "class-wp-oembed.php provider table row, fetched at :634 with wp_safe_remote_get; the public embed URL is sent.",
+      "action": "scanner_fix",
+      "fix": "oembed_provider_table"
+    },
+    {
+      "id": "wordpress/third_party:someecards/miss",
+      "packet": "wordpress",
+      "kind": "miss",
+      "vendor": "third_party:someecards",
+      "cause": "raw_http_missed",
+      "route": "raw_http",
+      "uncertain": false,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [],
+        "imports": [],
+        "call_sites": [
+          {
+            "file_path": "src/wp-includes/class-wp-oembed.php",
+            "line": 105
+          },
+          {
+            "file_path": "src/wp-includes/class-wp-oembed.php",
+            "line": 634
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": "scanner_miss",
+      "note": "class-wp-oembed.php provider table row, fetched at :634 with wp_safe_remote_get; the public embed URL is sent.",
+      "action": "scanner_fix",
+      "fix": "oembed_provider_table"
+    },
+    {
+      "id": "wordpress/third_party:tiktok/miss",
+      "packet": "wordpress",
+      "kind": "miss",
+      "vendor": "third_party:tiktok",
+      "cause": "raw_http_missed",
+      "route": "raw_http",
+      "uncertain": false,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [],
+        "imports": [],
+        "call_sites": [
+          {
+            "file_path": "src/wp-includes/class-wp-oembed.php",
+            "line": 108
+          },
+          {
+            "file_path": "src/wp-includes/class-wp-oembed.php",
+            "line": 634
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": "scanner_miss",
+      "note": "class-wp-oembed.php provider table row, fetched at :634 with wp_safe_remote_get; the public embed URL is sent.",
+      "action": "scanner_fix",
+      "fix": "oembed_provider_table"
+    },
+    {
+      "id": "wordpress/third_party:pinterest/miss",
+      "packet": "wordpress",
+      "kind": "miss",
+      "vendor": "third_party:pinterest",
+      "cause": "raw_http_missed",
+      "route": "raw_http",
+      "uncertain": false,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [],
+        "imports": [],
+        "call_sites": [
+          {
+            "file_path": "src/wp-includes/class-wp-oembed.php",
+            "line": 110
+          },
+          {
+            "file_path": "src/wp-includes/class-wp-oembed.php",
+            "line": 634
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": "scanner_miss",
+      "note": "class-wp-oembed.php provider table row, fetched at :634 with wp_safe_remote_get; the public embed URL is sent.",
+      "action": "scanner_fix",
+      "fix": "oembed_provider_table"
+    },
+    {
+      "id": "wordpress/third_party:wolfram_cloud/miss",
+      "packet": "wordpress",
+      "kind": "miss",
+      "vendor": "third_party:wolfram_cloud",
+      "cause": "raw_http_missed",
+      "route": "raw_http",
+      "uncertain": false,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [],
+        "imports": [],
+        "call_sites": [
+          {
+            "file_path": "src/wp-includes/class-wp-oembed.php",
+            "line": 111
+          },
+          {
+            "file_path": "src/wp-includes/class-wp-oembed.php",
+            "line": 634
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": "scanner_miss",
+      "note": "class-wp-oembed.php provider table row, fetched at :634 with wp_safe_remote_get; the public embed URL is sent.",
+      "action": "scanner_fix",
+      "fix": "oembed_provider_table"
+    },
+    {
+      "id": "wordpress/third_party:pocket_casts/miss",
+      "packet": "wordpress",
+      "kind": "miss",
+      "vendor": "third_party:pocket_casts",
+      "cause": "raw_http_missed",
+      "route": "raw_http",
+      "uncertain": false,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [],
+        "imports": [],
+        "call_sites": [
+          {
+            "file_path": "src/wp-includes/class-wp-oembed.php",
+            "line": 112
+          },
+          {
+            "file_path": "src/wp-includes/class-wp-oembed.php",
+            "line": 634
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": "scanner_miss",
+      "note": "class-wp-oembed.php provider table row, fetched at :634 with wp_safe_remote_get; the public embed URL is sent.",
+      "action": "scanner_fix",
+      "fix": "oembed_provider_table"
+    },
+    {
+      "id": "wordpress/third_party:anghami/miss",
+      "packet": "wordpress",
+      "kind": "miss",
+      "vendor": "third_party:anghami",
+      "cause": "raw_http_missed",
+      "route": "raw_http",
+      "uncertain": false,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [],
+        "imports": [],
+        "call_sites": [
+          {
+            "file_path": "src/wp-includes/class-wp-oembed.php",
+            "line": 113
+          },
+          {
+            "file_path": "src/wp-includes/class-wp-oembed.php",
+            "line": 634
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": "scanner_miss",
+      "note": "class-wp-oembed.php provider table row, fetched at :634 with wp_safe_remote_get; the public embed URL is sent.",
+      "action": "scanner_fix",
+      "fix": "oembed_provider_table"
+    },
+    {
+      "id": "wordpress/third_party:bluesky/miss",
+      "packet": "wordpress",
+      "kind": "miss",
+      "vendor": "third_party:bluesky",
+      "cause": "raw_http_missed",
+      "route": "raw_http",
+      "uncertain": false,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [],
+        "imports": [],
+        "call_sites": [
+          {
+            "file_path": "src/wp-includes/class-wp-oembed.php",
+            "line": 114
+          },
+          {
+            "file_path": "src/wp-includes/class-wp-oembed.php",
+            "line": 634
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": "scanner_miss",
+      "note": "class-wp-oembed.php provider table row, fetched at :634 with wp_safe_remote_get; the public embed URL is sent.",
+      "action": "scanner_fix",
+      "fix": "oembed_provider_table"
+    },
+    {
+      "id": "wordpress/third_party:canva/miss",
+      "packet": "wordpress",
+      "kind": "miss",
+      "vendor": "third_party:canva",
+      "cause": "raw_http_missed",
+      "route": "raw_http",
+      "uncertain": false,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [],
+        "imports": [],
+        "call_sites": [
+          {
+            "file_path": "src/wp-includes/class-wp-oembed.php",
+            "line": 115
+          },
+          {
+            "file_path": "src/wp-includes/class-wp-oembed.php",
+            "line": 634
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": "scanner_miss",
+      "note": "class-wp-oembed.php provider table row, fetched at :634 with wp_safe_remote_get; the public embed URL is sent.",
+      "action": "scanner_fix",
+      "fix": "oembed_provider_table"
+    }
+  ],
+  "audit": {
+    "seed": 20261213,
+    "pool": 93,
+    "sampled": 25,
+    "wrong": 0,
+    "results": {
+      "calcom/third_party:formbricks": {
+        "result": "ok",
+        "note": "packages/lib/formbricks.ts:26,35 calls api.client.response.create and people.update with feedback and email. Uncertain flag (host may be self-hosted) is right."
+      },
+      "calcom/third_party:sentry": {
+        "result": "ok",
+        "note": "@sentry/nextjs imports with captureException and spans, PrismaAppRepository.ts:33, getUserAvailability.ts:443."
+      },
+      "calcom/third_party:vercel": {
+        "result": "ok",
+        "note": "BotDetectionService.ts:66 checkBotId and domainManager/deploymentServices/vercel.ts:24 fetch to api.vercel.com."
+      },
+      "chatwoot/third_party:aws": {
+        "result": "ok",
+        "note": "ses_suppression_service.rb:13,23 send email addresses to SESv2; storage.yml:11 S3 service."
+      },
+      "chatwoot/third_party:elastic_apm": {
+        "result": "ok",
+        "note": "config/application.rb:16 requires elastic-apm when the token is set. Uncertain flag is right (self-hosted APM possible)."
+      },
+      "chatwoot/third_party:facebook_graph": {
+        "result": "ok",
+        "note": "message_builder.rb:150 koala get_object; facebook_page.rb:51 Messenger subscribe."
+      },
+      "chatwoot/third_party:hcaptcha": {
+        "result": "ok",
+        "note": "lib/chatwoot_captcha.rb:15 HTTParty.post to hcaptcha.com/siteverify."
+      },
+      "chatwoot/third_party:linear": {
+        "result": "ok",
+        "note": "lib/linear.rb:86 HTTParty.post to the Linear GraphQL API; callbacks_controller.rb:7 token exchange."
+      },
+      "chatwoot/third_party:openrouter": {
+        "result": "ok",
+        "note": "jev_client.rb:4,31-38 default endpoint openrouter.ai/api with the systemone path, posted with conversation state; overridable by config."
+      },
+      "chatwoot/third_party:scout_apm": {
+        "result": "ok",
+        "note": "config/application.rb:17 requires scout_apm when SCOUT_KEY is set."
+      },
+      "chatwoot/third_party:sentry": {
+        "result": "ok",
+        "note": "config/initializers/sentry.rb:2 Sentry.init; chatwoot_exception_tracker.rb:29 capture_exception."
+      },
+      "chatwoot/third_party:slack": {
+        "result": "ok",
+        "note": "send_on_slack_service.rb:114 chat_postMessage, :129 files_upload_v2."
+      },
+      "chatwoot/third_party:twilio": {
+        "result": "ok",
+        "note": "twilio_sms.rb:67,72 Twilio::REST::Client sends messages."
+      },
+      "chatwoot/third_party:whatsapp": {
+        "result": "ok",
+        "note": "whatsapp/facebook_api_client.rb:12-38 HTTParty to the Cloud API base URL."
+      },
+      "directus/third_party:cloudinary": {
+        "result": "ok",
+        "note": "get-storage-driver.ts:9 maps the cloudinary driver; files.ts:151 disk.write uploads."
+      },
+      "directus/third_party:openai": {
+        "result": "ok",
+        "note": "ai/providers/registry.ts:57 createOpenAI; create-ui-stream.ts:87 streamText."
+      },
+      "directus/third_party:supabase": {
+        "result": "ok",
+        "note": "get-storage-driver.ts:6 maps the supabase driver; files.ts:151 disk.write."
+      },
+      "ghost/third_party:geojs": {
+        "result": "ok",
+        "note": "session-service.js:377 and geolocation-service.js:25 got() to get.geojs.io with the IP."
+      },
+      "marketmenow/third_party:instagram": {
+        "result": "ok",
+        "note": "adapters/instagram/adapter.py:166,284 httpx get and post to graph.instagram.com."
+      },
+      "marketmenow/third_party:reddit": {
+        "result": "ok",
+        "note": "adapters/reddit/client.py:160,170 httpx get and post to reddit.com."
+      },
+      "nopcommerce/third_party:facebook_login": {
+        "result": "ok",
+        "note": "FacebookAuthenticationRegistrar.cs:21 AddFacebook; controller :122,128 Challenge and Authenticate."
+      },
+      "nopcommerce/third_party:twilio": {
+        "result": "ok",
+        "note": "TwilioService.cs:47 MessageResource.Create; TwilioHttpClient.cs:40 TwilioRestClient."
+      },
+      "orchard-core/third_party:aws": {
+        "result": "ok",
+        "note": "AwsFileStorage.cs:119,141,181 IAmazonS3 put and delete calls."
+      },
+      "strapi/third_party:mux": {
+        "result": "ok",
+        "note": "AssetPreview.tsx:52 MuxPlayer src={url} with no playback id or env key. Whether Mux receives data depends on library behaviour outside the clone, so the uncertain flag stays; not changed."
+      },
+      "strapi/third_party:npm": {
+        "result": "ok",
+        "note": "update-notifier/index.ts:60-61 package-json lookup of the package name on the npm registry."
+      }
+    }
+  }
+}
