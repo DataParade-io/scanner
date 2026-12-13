@@ -1,0 +1,2195 @@
+{
+  "schema": "third-party-mismatches/1",
+  "run_record": "20261213T192726Z-third-party-heldout-0f7933b8.json",
+  "eval": "third-party",
+  "set": "heldout",
+  "generated_at": "2026-12-13T19:27:26.542Z",
+  "scanner_commit": "0f7933b87bdfc11b689b5be890fe81f7024c34e0",
+  "dirty": false,
+  "review_states": [
+    "accepted",
+    "proposed",
+    "needs_adjudication"
+  ],
+  "mismatches": [
+    {
+      "id": "ai-chatbot/third_party:moonshotai/miss",
+      "packet": "ai-chatbot",
+      "kind": "miss",
+      "vendor": "third_party:moonshotai",
+      "cause": "no_sdk_mapping",
+      "route": "sdk",
+      "uncertain": true,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [
+          {
+            "file_path": "package.json",
+            "line": 40
+          }
+        ],
+        "imports": [
+          {
+            "file_path": "lib/ai/providers.ts",
+            "line": 1
+          }
+        ],
+        "call_sites": [
+          {
+            "file_path": "app/(chat)/api/chat/route.ts",
+            "line": 269
+          },
+          {
+            "file_path": "lib/ai/generate-title.ts",
+            "line": 16
+          },
+          {
+            "file_path": "lib/ai/models.ts",
+            "line": 6
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": "scanner_miss",
+      "note": "lib/ai/models.ts lists the vendor in a gateway model id or gatewayOrder string; prompts go through the Vercel AI Gateway (route.ts:269). Label is uncertain (indirect).",
+      "action": "scanner_fix",
+      "fix": "ai_gateway_model_ids"
+    },
+    {
+      "id": "ai-chatbot/third_party:deepseek/miss",
+      "packet": "ai-chatbot",
+      "kind": "miss",
+      "vendor": "third_party:deepseek",
+      "cause": "no_sdk_mapping",
+      "route": "sdk",
+      "uncertain": true,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [
+          {
+            "file_path": "package.json",
+            "line": 40
+          }
+        ],
+        "imports": [
+          {
+            "file_path": "lib/ai/providers.ts",
+            "line": 1
+          }
+        ],
+        "call_sites": [
+          {
+            "file_path": "app/(chat)/api/chat/route.ts",
+            "line": 269
+          },
+          {
+            "file_path": "lib/ai/generate-title.ts",
+            "line": 16
+          },
+          {
+            "file_path": "lib/ai/models.ts",
+            "line": 30
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": "scanner_miss",
+      "note": "lib/ai/models.ts lists the vendor in a gateway model id or gatewayOrder string; prompts go through the Vercel AI Gateway (route.ts:269). Label is uncertain (indirect).",
+      "action": "scanner_fix",
+      "fix": "ai_gateway_model_ids"
+    },
+    {
+      "id": "ai-chatbot/third_party:openai/miss",
+      "packet": "ai-chatbot",
+      "kind": "miss",
+      "vendor": "third_party:openai",
+      "cause": "no_sdk_mapping",
+      "route": "sdk",
+      "uncertain": true,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [
+          {
+            "file_path": "package.json",
+            "line": 40
+          }
+        ],
+        "imports": [
+          {
+            "file_path": "lib/ai/providers.ts",
+            "line": 1
+          }
+        ],
+        "call_sites": [
+          {
+            "file_path": "app/(chat)/api/chat/route.ts",
+            "line": 269
+          },
+          {
+            "file_path": "lib/ai/generate-title.ts",
+            "line": 16
+          },
+          {
+            "file_path": "lib/ai/models.ts",
+            "line": 44
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": "scanner_miss",
+      "note": "lib/ai/models.ts lists the vendor in a gateway model id or gatewayOrder string; prompts go through the Vercel AI Gateway (route.ts:269). Label is uncertain (indirect).",
+      "action": "scanner_fix",
+      "fix": "ai_gateway_model_ids"
+    },
+    {
+      "id": "ai-chatbot/third_party:xai/miss",
+      "packet": "ai-chatbot",
+      "kind": "miss",
+      "vendor": "third_party:xai",
+      "cause": "no_sdk_mapping",
+      "route": "sdk",
+      "uncertain": true,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [
+          {
+            "file_path": "package.json",
+            "line": 40
+          }
+        ],
+        "imports": [
+          {
+            "file_path": "lib/ai/providers.ts",
+            "line": 1
+          }
+        ],
+        "call_sites": [
+          {
+            "file_path": "app/(chat)/api/chat/route.ts",
+            "line": 269
+          },
+          {
+            "file_path": "lib/ai/generate-title.ts",
+            "line": 16
+          },
+          {
+            "file_path": "lib/ai/models.ts",
+            "line": 60
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": "scanner_miss",
+      "note": "lib/ai/models.ts lists the vendor in a gateway model id or gatewayOrder string; prompts go through the Vercel AI Gateway (route.ts:269). Label is uncertain (indirect).",
+      "action": "scanner_fix",
+      "fix": "ai_gateway_model_ids"
+    },
+    {
+      "id": "ai-chatbot/third_party:aws/miss",
+      "packet": "ai-chatbot",
+      "kind": "miss",
+      "vendor": "third_party:aws",
+      "cause": "no_sdk_mapping",
+      "route": "sdk",
+      "uncertain": true,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [
+          {
+            "file_path": "package.json",
+            "line": 40
+          }
+        ],
+        "imports": [
+          {
+            "file_path": "lib/ai/providers.ts",
+            "line": 1
+          }
+        ],
+        "call_sites": [
+          {
+            "file_path": "app/(chat)/api/chat/route.ts",
+            "line": 269
+          },
+          {
+            "file_path": "lib/ai/generate-title.ts",
+            "line": 16
+          },
+          {
+            "file_path": "lib/ai/models.ts",
+            "line": 5
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": "scanner_miss",
+      "note": "lib/ai/models.ts lists the vendor in a gateway model id or gatewayOrder string; prompts go through the Vercel AI Gateway (route.ts:269). Label is uncertain (indirect).",
+      "action": "scanner_fix",
+      "fix": "ai_gateway_model_ids"
+    },
+    {
+      "id": "ai-chatbot/third_party:fireworks/miss",
+      "packet": "ai-chatbot",
+      "kind": "miss",
+      "vendor": "third_party:fireworks",
+      "cause": "no_sdk_mapping",
+      "route": "sdk",
+      "uncertain": true,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [
+          {
+            "file_path": "package.json",
+            "line": 40
+          }
+        ],
+        "imports": [
+          {
+            "file_path": "lib/ai/providers.ts",
+            "line": 1
+          }
+        ],
+        "call_sites": [
+          {
+            "file_path": "app/(chat)/api/chat/route.ts",
+            "line": 269
+          },
+          {
+            "file_path": "lib/ai/generate-title.ts",
+            "line": 16
+          },
+          {
+            "file_path": "lib/ai/models.ts",
+            "line": 5
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": "scanner_miss",
+      "note": "lib/ai/models.ts lists the vendor in a gateway model id or gatewayOrder string; prompts go through the Vercel AI Gateway (route.ts:269). Label is uncertain (indirect).",
+      "action": "scanner_fix",
+      "fix": "ai_gateway_model_ids"
+    },
+    {
+      "id": "ai-chatbot/third_party:groq/miss",
+      "packet": "ai-chatbot",
+      "kind": "miss",
+      "vendor": "third_party:groq",
+      "cause": "no_sdk_mapping",
+      "route": "sdk",
+      "uncertain": true,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [
+          {
+            "file_path": "package.json",
+            "line": 40
+          }
+        ],
+        "imports": [
+          {
+            "file_path": "lib/ai/providers.ts",
+            "line": 1
+          }
+        ],
+        "call_sites": [
+          {
+            "file_path": "app/(chat)/api/chat/route.ts",
+            "line": 269
+          },
+          {
+            "file_path": "lib/ai/generate-title.ts",
+            "line": 16
+          },
+          {
+            "file_path": "lib/ai/models.ts",
+            "line": 43
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": "scanner_miss",
+      "note": "lib/ai/models.ts lists the vendor in a gateway model id or gatewayOrder string; prompts go through the Vercel AI Gateway (route.ts:269). Label is uncertain (indirect).",
+      "action": "scanner_fix",
+      "fix": "ai_gateway_model_ids"
+    },
+    {
+      "id": "ai-chatbot/third_party:deepinfra/miss",
+      "packet": "ai-chatbot",
+      "kind": "miss",
+      "vendor": "third_party:deepinfra",
+      "cause": "no_sdk_mapping",
+      "route": "sdk",
+      "uncertain": true,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [
+          {
+            "file_path": "package.json",
+            "line": 40
+          }
+        ],
+        "imports": [
+          {
+            "file_path": "lib/ai/providers.ts",
+            "line": 1
+          }
+        ],
+        "call_sites": [
+          {
+            "file_path": "app/(chat)/api/chat/route.ts",
+            "line": 269
+          },
+          {
+            "file_path": "lib/ai/generate-title.ts",
+            "line": 16
+          },
+          {
+            "file_path": "lib/ai/models.ts",
+            "line": 29
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": "scanner_miss",
+      "note": "lib/ai/models.ts lists the vendor in a gateway model id or gatewayOrder string; prompts go through the Vercel AI Gateway (route.ts:269). Label is uncertain (indirect).",
+      "action": "scanner_fix",
+      "fix": "ai_gateway_model_ids"
+    },
+    {
+      "id": "casdoor/third_party:lemonsqueezy/miss",
+      "packet": "casdoor",
+      "kind": "miss",
+      "vendor": "third_party:lemonsqueezy",
+      "cause": "no_sdk_mapping",
+      "route": "sdk",
+      "uncertain": false,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [
+          {
+            "file_path": "go.mod",
+            "line": 9
+          }
+        ],
+        "imports": [
+          {
+            "file_path": "pp/lemonsqueezy.go",
+            "line": 23
+          }
+        ],
+        "call_sites": [
+          {
+            "file_path": "pp/lemonsqueezy.go",
+            "line": 85
+          },
+          {
+            "file_path": "pp/lemonsqueezy.go",
+            "line": 105
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": "naming_mismatch",
+      "note": "pp/lemonsqueezy.go:23,85,105 uses the Lemon Squeezy Go SDK. Scanner catalog key is lemon_squeezy.",
+      "action": "label_fix",
+      "label_change": "alias third_party:lemon_squeezy added"
+    },
+    {
+      "id": "casdoor/third_party:azure/miss",
+      "packet": "casdoor",
+      "kind": "miss",
+      "vendor": "third_party:azure",
+      "cause": "raw_http_missed",
+      "route": "raw_http",
+      "uncertain": false,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [],
+        "imports": [],
+        "call_sites": [
+          {
+            "file_path": "email/azure_acs.go",
+            "line": 148
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": "scanner_miss",
+      "note": "email/azure_acs.go:148 posts to an operator-set Azure Communication Services endpoint (host from config).",
+      "action": "scanner_fix",
+      "fix": "raw_http_host_mapping"
+    },
+    {
+      "id": "casdoor/third_party:hcaptcha/miss",
+      "packet": "casdoor",
+      "kind": "miss",
+      "vendor": "third_party:hcaptcha",
+      "cause": "raw_http_missed",
+      "route": "raw_http",
+      "uncertain": false,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [],
+        "imports": [],
+        "call_sites": [
+          {
+            "file_path": "captcha/hcaptcha.go",
+            "line": 40
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": "scanner_miss",
+      "note": "captcha/hcaptcha.go:40 posts to hcaptcha.com/siteverify.",
+      "action": "scanner_fix",
+      "fix": "raw_http_host_mapping"
+    },
+    {
+      "id": "casdoor/third_party:google_recaptcha/miss",
+      "packet": "casdoor",
+      "kind": "miss",
+      "vendor": "third_party:google_recaptcha",
+      "cause": "raw_http_missed",
+      "route": "raw_http",
+      "uncertain": false,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [],
+        "imports": [],
+        "call_sites": [
+          {
+            "file_path": "captcha/recaptcha.go",
+            "line": 49
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": "scanner_miss",
+      "note": "captcha/recaptcha.go:49 posts to recaptcha.net/recaptcha/api/siteverify.",
+      "action": "scanner_fix",
+      "fix": "raw_http_host_mapping"
+    },
+    {
+      "id": "casdoor/third_party:cloudflare/miss",
+      "packet": "casdoor",
+      "kind": "miss",
+      "vendor": "third_party:cloudflare",
+      "cause": "raw_http_missed",
+      "route": "raw_http",
+      "uncertain": false,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [],
+        "imports": [],
+        "call_sites": [
+          {
+            "file_path": "captcha/turnstile.go",
+            "line": 40
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": "scanner_miss",
+      "note": "captcha/turnstile.go:40 posts to challenges.cloudflare.com siteverify.",
+      "action": "scanner_fix",
+      "fix": "raw_http_host_mapping"
+    },
+    {
+      "id": "dispatch/third_party:confluence/miss",
+      "packet": "dispatch",
+      "kind": "miss",
+      "vendor": "third_party:confluence",
+      "cause": "no_sdk_mapping",
+      "route": "both",
+      "uncertain": false,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [
+          {
+            "file_path": "pyproject.toml",
+            "line": 36
+          }
+        ],
+        "imports": [
+          {
+            "file_path": "src/dispatch/plugins/dispatch_atlassian_confluence/plugin.py",
+            "line": 7
+          },
+          {
+            "file_path": "src/dispatch/plugins/dispatch_atlassian_confluence/docs/plugin.py",
+            "line": 4
+          },
+          {
+            "file_path": "src/dispatch/plugins/dispatch_atlassian_confluence/plugin.py",
+            "line": 8
+          }
+        ],
+        "call_sites": [
+          {
+            "file_path": "src/dispatch/plugins/dispatch_atlassian_confluence/plugin.py",
+            "line": 70
+          },
+          {
+            "file_path": "src/dispatch/plugins/dispatch_atlassian_confluence/plugin.py",
+            "line": 102
+          },
+          {
+            "file_path": "src/dispatch/plugins/dispatch_atlassian_confluence/plugin.py",
+            "line": 99
+          },
+          {
+            "file_path": "src/dispatch/plugins/dispatch_atlassian_confluence/plugin.py",
+            "line": 135
+          },
+          {
+            "file_path": "src/dispatch/plugins/dispatch_atlassian_confluence/docs/plugin.py",
+            "line": 9
+          },
+          {
+            "file_path": "src/dispatch/plugins/dispatch_atlassian_confluence/docs/plugin.py",
+            "line": 17
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": "scanner_miss",
+      "note": "plugin.py:7 imports atlassian Confluence (atlassian-python-api); the module serves jira and confluence.",
+      "action": "scanner_fix",
+      "fix": "python_atlassian_module"
+    },
+    {
+      "id": "huginn/third_party:telegram/miss",
+      "packet": "huginn",
+      "kind": "miss",
+      "vendor": "third_party:telegram",
+      "cause": "raw_http_missed",
+      "route": "raw_http",
+      "uncertain": false,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [
+          {
+            "file_path": "Gemfile",
+            "line": 113
+          }
+        ],
+        "imports": [
+          {
+            "file_path": "app/models/agents/telegram_agent.rb",
+            "line": 1
+          }
+        ],
+        "call_sites": [
+          {
+            "file_path": "app/models/agents/telegram_agent.rb",
+            "line": 147
+          },
+          {
+            "file_path": "app/models/agents/telegram_agent.rb",
+            "line": 64
+          },
+          {
+            "file_path": "app/models/agents/telegram_agent.rb",
+            "line": 60
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": "scanner_miss",
+      "note": "telegram_agent.rb:147 HTTMultiParty.post to api.telegram.org/bot<token>.",
+      "action": "scanner_fix",
+      "fix": "raw_http_host_mapping"
+    },
+    {
+      "id": "huginn/third_party:openai/miss",
+      "packet": "huginn",
+      "kind": "miss",
+      "vendor": "third_party:openai",
+      "cause": "raw_http_missed",
+      "route": "raw_http",
+      "uncertain": true,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [],
+        "imports": [
+          {
+            "file_path": "app/models/agents/openai_image_generation_agent.rb",
+            "line": 3
+          },
+          {
+            "file_path": "app/models/agents/openai_llm_agent.rb",
+            "line": 3
+          },
+          {
+            "file_path": "app/models/agents/openai_speech_agent.rb",
+            "line": 3
+          },
+          {
+            "file_path": "app/models/agents/openai_video_generation_agent.rb",
+            "line": 3
+          }
+        ],
+        "call_sites": [
+          {
+            "file_path": "app/models/agents/openai_llm_agent.rb",
+            "line": 109
+          },
+          {
+            "file_path": "app/models/agents/openai_image_generation_agent.rb",
+            "line": 122
+          },
+          {
+            "file_path": "app/models/agents/openai_speech_agent.rb",
+            "line": 161
+          },
+          {
+            "file_path": "app/models/agents/openai_speech_agent.rb",
+            "line": 190
+          },
+          {
+            "file_path": "app/models/agents/openai_speech_agent.rb",
+            "line": 215
+          },
+          {
+            "file_path": "app/models/agents/openai_video_generation_agent.rb",
+            "line": 166
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": "scanner_miss",
+      "note": "OpenaiConcern requests (openai_llm_agent.rb:109) to a configurable base URL defaulting to api.openai.com; label is uncertain.",
+      "action": "scanner_fix",
+      "fix": "raw_http_host_mapping"
+    },
+    {
+      "id": "huginn/third_party:wit_ai/miss",
+      "packet": "huginn",
+      "kind": "miss",
+      "vendor": "third_party:wit_ai",
+      "cause": "raw_http_missed",
+      "route": "raw_http",
+      "uncertain": false,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [
+          {
+            "file_path": "Gemfile",
+            "line": 114
+          }
+        ],
+        "imports": [],
+        "call_sites": [
+          {
+            "file_path": "app/models/agents/witai_agent.rb",
+            "line": 58
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": "scanner_miss",
+      "note": "witai_agent.rb:58 HTTParty.get to api.wit.ai.",
+      "action": "scanner_fix",
+      "fix": "raw_http_host_mapping"
+    },
+    {
+      "id": "huginn/third_party:gmail/miss",
+      "packet": "huginn",
+      "kind": "miss",
+      "vendor": "third_party:gmail",
+      "cause": "raw_http_missed",
+      "route": "raw_http",
+      "uncertain": true,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [
+          {
+            "file_path": "Gemfile",
+            "line": 51
+          },
+          {
+            "file_path": "Gemfile",
+            "line": 52
+          }
+        ],
+        "imports": [
+          {
+            "file_path": "app/models/agents/imap_folder_agent.rb",
+            "line": 8
+          }
+        ],
+        "call_sites": [
+          {
+            "file_path": "app/models/agents/imap_folder_agent.rb",
+            "line": 360
+          },
+          {
+            "file_path": "app/models/service.rb",
+            "line": 60
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": "scanner_miss",
+      "note": "imap_folder_agent.rb:360 XOAUTH2 against imap.gmail.com (label uncertain; IMAP host may be user-set).",
+      "action": "scanner_fix",
+      "fix": "mail_host_mapping"
+    },
+    {
+      "id": "huginn/third_party:pirate_weather/miss",
+      "packet": "huginn",
+      "kind": "miss",
+      "vendor": "third_party:pirate_weather",
+      "cause": "no_sdk_mapping",
+      "route": "sdk",
+      "uncertain": false,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [
+          {
+            "file_path": "Gemfile",
+            "line": 90
+          }
+        ],
+        "imports": [
+          {
+            "file_path": "app/models/agents/weather_agent.rb",
+            "line": 8
+          }
+        ],
+        "call_sites": [
+          {
+            "file_path": "app/models/agents/weather_agent.rb",
+            "line": 136
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": "scanner_miss",
+      "note": "weather_agent.rb:136 calls ForecastIO.forecast from pirate_weather_forecast_ruby; the constant has no mapping.",
+      "action": "scanner_fix",
+      "fix": "ruby_gem_or_const_mapping"
+    },
+    {
+      "id": "huginn/third_party:aftership/miss",
+      "packet": "huginn",
+      "kind": "miss",
+      "vendor": "third_party:aftership",
+      "cause": "raw_http_missed",
+      "route": "raw_http",
+      "uncertain": false,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [
+          {
+            "file_path": "Gemfile",
+            "line": 114
+          }
+        ],
+        "imports": [],
+        "call_sites": [
+          {
+            "file_path": "app/models/agents/aftership_agent.rb",
+            "line": 105
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": "scanner_miss",
+      "note": "aftership_agent.rb:105 HTTParty.get to api.aftership.com.",
+      "action": "scanner_fix",
+      "fix": "raw_http_host_mapping"
+    },
+    {
+      "id": "huginn/third_party:nextbus/miss",
+      "packet": "huginn",
+      "kind": "miss",
+      "vendor": "third_party:nextbus",
+      "cause": "raw_http_missed",
+      "route": "raw_http",
+      "uncertain": false,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [
+          {
+            "file_path": "Gemfile",
+            "line": 142
+          }
+        ],
+        "imports": [],
+        "call_sites": [
+          {
+            "file_path": "app/models/agents/public_transport_agent.rb",
+            "line": 77
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": "scanner_miss",
+      "note": "public_transport_agent.rb:77 Typhoeus to webservices.nextbus.com.",
+      "action": "scanner_fix",
+      "fix": "raw_http_host_mapping"
+    },
+    {
+      "id": "huginn/third_party:stubhub/miss",
+      "packet": "huginn",
+      "kind": "miss",
+      "vendor": "third_party:stubhub",
+      "cause": "raw_http_missed",
+      "route": "raw_http",
+      "uncertain": false,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [],
+        "imports": [],
+        "call_sites": [
+          {
+            "file_path": "app/models/agents/stubhub_agent.rb",
+            "line": 78
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": "scanner_miss",
+      "note": "stubhub_agent.rb:78 Net::HTTP to www.stubhub.com.",
+      "action": "scanner_fix",
+      "fix": "raw_http_host_mapping"
+    },
+    {
+      "id": "koel/third_party:lastfm/miss",
+      "packet": "koel",
+      "kind": "miss",
+      "vendor": "third_party:lastfm",
+      "cause": "raw_http_missed",
+      "route": "raw_http",
+      "uncertain": false,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [
+          {
+            "file_path": "composer.json",
+            "line": 34
+          }
+        ],
+        "imports": [
+          {
+            "file_path": "app/Http/Integrations/Lastfm/LastfmConnector.php",
+            "line": 6
+          },
+          {
+            "file_path": "app/Http/Integrations/Lastfm/Requests/GetAlbumInfoRequest.php",
+            "line": 10
+          },
+          {
+            "file_path": "app/Http/Integrations/Lastfm/Requests/GetArtistInfoRequest.php",
+            "line": 9
+          },
+          {
+            "file_path": "app/Http/Integrations/Lastfm/Requests/GetSessionKeyRequest.php",
+            "line": 7
+          },
+          {
+            "file_path": "app/Http/Integrations/Lastfm/Requests/ScrobbleRequest.php",
+            "line": 11
+          },
+          {
+            "file_path": "app/Http/Integrations/Lastfm/Requests/ToggleLoveTrackRequest.php",
+            "line": 10
+          },
+          {
+            "file_path": "app/Http/Integrations/Lastfm/Requests/UpdateNowPlayingRequest.php",
+            "line": 11
+          }
+        ],
+        "call_sites": [
+          {
+            "file_path": "app/Services/Integrations/LastfmService.php",
+            "line": 61
+          },
+          {
+            "file_path": "app/Services/Integrations/LastfmService.php",
+            "line": 78
+          },
+          {
+            "file_path": "app/Services/Integrations/LastfmService.php",
+            "line": 87
+          },
+          {
+            "file_path": "app/Services/Integrations/LastfmService.php",
+            "line": 92
+          },
+          {
+            "file_path": "app/Services/Integrations/LastfmService.php",
+            "line": 106
+          },
+          {
+            "file_path": "app/Services/Integrations/LastfmService.php",
+            "line": 111
+          },
+          {
+            "file_path": "app/Services/Integrations/LastfmService.php",
+            "line": 121
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": "scanner_miss",
+      "note": "LastfmConnector (Saloon) to ws.audioscrobbler.com, LastfmService.php:61-92.",
+      "action": "scanner_fix",
+      "fix": "raw_http_host_mapping"
+    },
+    {
+      "id": "koel/third_party:listenbrainz/miss",
+      "packet": "koel",
+      "kind": "miss",
+      "vendor": "third_party:listenbrainz",
+      "cause": "raw_http_missed",
+      "route": "raw_http",
+      "uncertain": false,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [
+          {
+            "file_path": "composer.json",
+            "line": 34
+          }
+        ],
+        "imports": [
+          {
+            "file_path": "app/Http/Integrations/ListenBrainz/ListenBrainzConnector.php",
+            "line": 5
+          },
+          {
+            "file_path": "app/Http/Integrations/ListenBrainz/Requests/SubmitListensRequest.php",
+            "line": 11
+          },
+          {
+            "file_path": "app/Http/Integrations/ListenBrainz/Requests/ValidateTokenRequest.php",
+            "line": 6
+          }
+        ],
+        "call_sites": [
+          {
+            "file_path": "app/Services/Integrations/ListenBrainzService.php",
+            "line": 27
+          },
+          {
+            "file_path": "app/Services/Integrations/ListenBrainzService.php",
+            "line": 34
+          },
+          {
+            "file_path": "app/Services/Integrations/ListenBrainzService.php",
+            "line": 48
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": "scanner_miss",
+      "note": "ListenBrainzConnector (Saloon) to api.listenbrainz.org, ListenBrainzService.php:27-48.",
+      "action": "scanner_fix",
+      "fix": "raw_http_host_mapping"
+    },
+    {
+      "id": "koel/third_party:musicbrainz/miss",
+      "packet": "koel",
+      "kind": "miss",
+      "vendor": "third_party:musicbrainz",
+      "cause": "raw_http_missed",
+      "route": "raw_http",
+      "uncertain": false,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [
+          {
+            "file_path": "composer.json",
+            "line": 34
+          }
+        ],
+        "imports": [
+          {
+            "file_path": "app/Http/Integrations/MusicBrainz/MusicBrainzConnector.php",
+            "line": 9
+          },
+          {
+            "file_path": "app/Http/Integrations/MusicBrainz/Requests/GetArtistUrlRelationshipsRequest.php",
+            "line": 6
+          },
+          {
+            "file_path": "app/Http/Integrations/MusicBrainz/Requests/GetRecordingsRequest.php",
+            "line": 6
+          },
+          {
+            "file_path": "app/Http/Integrations/MusicBrainz/Requests/GetReleaseGroupForReleaseRequest.php",
+            "line": 6
+          },
+          {
+            "file_path": "app/Http/Integrations/MusicBrainz/Requests/GetReleaseGroupUrlRelationshipsRequest.php",
+            "line": 6
+          },
+          {
+            "file_path": "app/Http/Integrations/MusicBrainz/Requests/SearchForArtistRequest.php",
+            "line": 7
+          },
+          {
+            "file_path": "app/Http/Integrations/MusicBrainz/Requests/SearchForReleaseRequest.php",
+            "line": 7
+          },
+          {
+            "file_path": "app/Http/Integrations/CoverArtArchive/CoverArtArchiveConnector.php",
+            "line": 6
+          },
+          {
+            "file_path": "app/Http/Integrations/CoverArtArchive/Requests/GetReleaseCoverRequest.php",
+            "line": 6
+          },
+          {
+            "file_path": "app/Http/Integrations/CoverArtArchive/Requests/GetReleaseGroupCoverRequest.php",
+            "line": 6
+          }
+        ],
+        "call_sites": [
+          {
+            "file_path": "app/Pipelines/Encyclopedia/GetMbidForArtist.php",
+            "line": 26
+          },
+          {
+            "file_path": "app/Pipelines/Encyclopedia/GetAlbumYearUsingReleaseMbid.php",
+            "line": 28
+          },
+          {
+            "file_path": "app/Pipelines/Encyclopedia/GetAlbumTracksUsingMbid.php",
+            "line": 32
+          },
+          {
+            "file_path": "app/Pipelines/Encyclopedia/GetAlbumWikidataIdUsingReleaseGroupMbid.php",
+            "line": 30
+          },
+          {
+            "file_path": "app/Pipelines/Encyclopedia/GetReleaseAndReleaseGroupMbidsForAlbum.php",
+            "line": 29
+          },
+          {
+            "file_path": "app/Pipelines/Encyclopedia/GetArtistWikidataIdUsingMbid.php",
+            "line": 30
+          },
+          {
+            "file_path": "app/Pipelines/Encyclopedia/GetReleaseGroupMbidUsingReleaseMbid.php",
+            "line": 27
+          },
+          {
+            "file_path": "app/Services/Integrations/CoverArtArchiveService.php",
+            "line": 47
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": "scanner_miss",
+      "note": "MusicBrainzConnector (Saloon) to musicbrainz.org and coverartarchive.org.",
+      "action": "scanner_fix",
+      "fix": "raw_http_host_mapping"
+    },
+    {
+      "id": "koel/third_party:wikimedia/miss",
+      "packet": "koel",
+      "kind": "miss",
+      "vendor": "third_party:wikimedia",
+      "cause": "raw_http_missed",
+      "route": "raw_http",
+      "uncertain": false,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [
+          {
+            "file_path": "composer.json",
+            "line": 34
+          }
+        ],
+        "imports": [
+          {
+            "file_path": "app/Http/Integrations/Wikipedia/Requests/GetPageSummaryRequest.php",
+            "line": 6
+          },
+          {
+            "file_path": "app/Http/Integrations/Wikipedia/WikipediaConnector.php",
+            "line": 6
+          },
+          {
+            "file_path": "app/Http/Integrations/Wikidata/Requests/GetEntityDataRequest.php",
+            "line": 6
+          },
+          {
+            "file_path": "app/Http/Integrations/Wikidata/WikidataConnector.php",
+            "line": 6
+          }
+        ],
+        "call_sites": [
+          {
+            "file_path": "app/Pipelines/Encyclopedia/GetArtistImageUsingWikidataId.php",
+            "line": 32
+          },
+          {
+            "file_path": "app/Pipelines/Encyclopedia/GetWikipediaPageTitleUsingWikidataId.php",
+            "line": 27
+          },
+          {
+            "file_path": "app/Pipelines/Encyclopedia/GetWikipediaPageSummaryUsingPageTitle.php",
+            "line": 29
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": "scanner_miss",
+      "note": "WikipediaConnector (Saloon) to wikidata.org and en.wikipedia.org.",
+      "action": "scanner_fix",
+      "fix": "raw_http_host_mapping"
+    },
+    {
+      "id": "koel/third_party:itunes/miss",
+      "packet": "koel",
+      "kind": "miss",
+      "vendor": "third_party:itunes",
+      "cause": "raw_http_missed",
+      "route": "raw_http",
+      "uncertain": false,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [
+          {
+            "file_path": "composer.json",
+            "line": 34
+          }
+        ],
+        "imports": [
+          {
+            "file_path": "app/Http/Integrations/iTunes/ITunesConnector.php",
+            "line": 5
+          },
+          {
+            "file_path": "app/Http/Integrations/iTunes/Requests/GetTrackRequest.php",
+            "line": 8
+          },
+          {
+            "file_path": "app/Http/Integrations/iTunes/Requests/LookupPodcastRequest.php",
+            "line": 6
+          }
+        ],
+        "call_sites": [
+          {
+            "file_path": "app/Services/Integrations/ITunesService.php",
+            "line": 32
+          },
+          {
+            "file_path": "app/Services/Integrations/ITunesService.php",
+            "line": 51
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": "scanner_miss",
+      "note": "ITunesConnector (Saloon) to itunes.apple.com, ITunesService.php:32,51.",
+      "action": "scanner_fix",
+      "fix": "raw_http_host_mapping"
+    },
+    {
+      "id": "koel/third_party:ticketmaster/miss",
+      "packet": "koel",
+      "kind": "miss",
+      "vendor": "third_party:ticketmaster",
+      "cause": "raw_http_missed",
+      "route": "raw_http",
+      "uncertain": false,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [
+          {
+            "file_path": "composer.json",
+            "line": 34
+          }
+        ],
+        "imports": [
+          {
+            "file_path": "app/Http/Integrations/Ticketmaster/Requests/AttractionSearchRequest.php",
+            "line": 8
+          },
+          {
+            "file_path": "app/Http/Integrations/Ticketmaster/Requests/EventSearchRequest.php",
+            "line": 8
+          },
+          {
+            "file_path": "app/Http/Integrations/Ticketmaster/TicketmasterConnector.php",
+            "line": 6
+          }
+        ],
+        "call_sites": [
+          {
+            "file_path": "app/Services/Integrations/TicketmasterService.php",
+            "line": 65
+          },
+          {
+            "file_path": "app/Services/Integrations/TicketmasterService.php",
+            "line": 80
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": "scanner_miss",
+      "note": "TicketmasterService.php:65,80 via Saloon to app.ticketmaster.com.",
+      "action": "scanner_fix",
+      "fix": "raw_http_host_mapping"
+    },
+    {
+      "id": "koel/third_party:youtube/miss",
+      "packet": "koel",
+      "kind": "miss",
+      "vendor": "third_party:youtube",
+      "cause": "raw_http_missed",
+      "route": "raw_http",
+      "uncertain": false,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [
+          {
+            "file_path": "composer.json",
+            "line": 34
+          }
+        ],
+        "imports": [
+          {
+            "file_path": "app/Http/Integrations/YouTube/Requests/SearchVideosRequest.php",
+            "line": 7
+          },
+          {
+            "file_path": "app/Http/Integrations/YouTube/YouTubeConnector.php",
+            "line": 6
+          }
+        ],
+        "call_sites": [
+          {
+            "file_path": "app/Services/Integrations/YouTubeService.php",
+            "line": 82
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": "scanner_miss",
+      "note": "YouTubeConnector (Saloon) to www.googleapis.com/youtube/v3, YouTubeService.php:82.",
+      "action": "scanner_fix",
+      "fix": "raw_http_host_mapping"
+    },
+    {
+      "id": "koel/third_party:lemonsqueezy/miss",
+      "packet": "koel",
+      "kind": "miss",
+      "vendor": "third_party:lemonsqueezy",
+      "cause": "raw_http_missed",
+      "route": "raw_http",
+      "uncertain": true,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [
+          {
+            "file_path": "composer.json",
+            "line": 34
+          }
+        ],
+        "imports": [
+          {
+            "file_path": "app/Http/Integrations/LemonSqueezy/LemonSqueezyConnector.php",
+            "line": 5
+          },
+          {
+            "file_path": "app/Http/Integrations/LemonSqueezy/Requests/ActivateLicenseRequest.php",
+            "line": 7
+          },
+          {
+            "file_path": "app/Http/Integrations/LemonSqueezy/Requests/DeactivateLicenseRequest.php",
+            "line": 8
+          },
+          {
+            "file_path": "app/Http/Integrations/LemonSqueezy/Requests/ValidateLicenseRequest.php",
+            "line": 8
+          }
+        ],
+        "call_sites": [
+          {
+            "file_path": "app/Services/License/LicenseService.php",
+            "line": 40
+          },
+          {
+            "file_path": "app/Services/License/LicenseService.php",
+            "line": 61
+          },
+          {
+            "file_path": "app/Services/License/LicenseService.php",
+            "line": 104
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": "naming_mismatch",
+      "note": "LicenseService.php:40-104 uses the LemonSqueezy connector (app/Http/Integrations/LemonSqueezy). Scanner catalog key is lemon_squeezy. Whether the vendor or the Koel license server receives the data stays uncertain.",
+      "action": "label_fix",
+      "label_change": "alias third_party:lemon_squeezy added"
+    },
+    {
+      "id": "koel/third_party:gravatar/miss",
+      "packet": "koel",
+      "kind": "miss",
+      "vendor": "third_party:gravatar",
+      "cause": "raw_http_missed",
+      "route": "raw_http",
+      "uncertain": true,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [],
+        "imports": [],
+        "call_sites": [
+          {
+            "file_path": "app/Helpers.php",
+            "line": 108
+          },
+          {
+            "file_path": "app/Helpers.php",
+            "line": 115
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": "scanner_miss",
+      "note": "Helpers.php:115 builds the gravatar URL from config services.gravatar.url (label uncertain; browser request).",
+      "action": "scanner_fix",
+      "fix": "raw_http_host_mapping"
+    },
+    {
+      "id": "koel/third_party:openai/miss",
+      "packet": "koel",
+      "kind": "miss",
+      "vendor": "third_party:openai",
+      "cause": "no_sdk_mapping",
+      "route": "sdk",
+      "uncertain": true,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [
+          {
+            "file_path": "composer.json",
+            "line": 53
+          }
+        ],
+        "imports": [
+          {
+            "file_path": "app/Ai/Services/AiProviderRegistrar.php",
+            "line": 9
+          },
+          {
+            "file_path": "app/Values/AiSettings.php",
+            "line": 5
+          },
+          {
+            "file_path": "app/Ai/Agents/KoelAssistant.php",
+            "line": 18
+          },
+          {
+            "file_path": "app/Http/Controllers/API/AiController.php",
+            "line": 18
+          }
+        ],
+        "call_sites": [
+          {
+            "file_path": "app/Http/Controllers/API/AiController.php",
+            "line": 62
+          },
+          {
+            "file_path": "app/Ai/Services/AiProviderRegistrar.php",
+            "line": 35
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": "scanner_miss",
+      "note": "AiController.php:62 prompts the provider an admin selects through laravel/ai (AiSettings::PROVIDERS). Label is uncertain (dynamic).",
+      "action": "scanner_fix",
+      "fix": "dynamic_provider_list"
+    },
+    {
+      "id": "koel/third_party:anthropic/miss",
+      "packet": "koel",
+      "kind": "miss",
+      "vendor": "third_party:anthropic",
+      "cause": "no_sdk_mapping",
+      "route": "sdk",
+      "uncertain": true,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [
+          {
+            "file_path": "composer.json",
+            "line": 53
+          }
+        ],
+        "imports": [
+          {
+            "file_path": "app/Ai/Services/AiProviderRegistrar.php",
+            "line": 9
+          },
+          {
+            "file_path": "app/Values/AiSettings.php",
+            "line": 5
+          },
+          {
+            "file_path": "app/Ai/Agents/KoelAssistant.php",
+            "line": 18
+          },
+          {
+            "file_path": "app/Http/Controllers/API/AiController.php",
+            "line": 18
+          }
+        ],
+        "call_sites": [
+          {
+            "file_path": "app/Http/Controllers/API/AiController.php",
+            "line": 62
+          },
+          {
+            "file_path": "app/Ai/Services/AiProviderRegistrar.php",
+            "line": 35
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": "scanner_miss",
+      "note": "AiController.php:62 prompts the provider an admin selects through laravel/ai (AiSettings::PROVIDERS). Label is uncertain (dynamic).",
+      "action": "scanner_fix",
+      "fix": "dynamic_provider_list"
+    },
+    {
+      "id": "koel/third_party:google_gemini/miss",
+      "packet": "koel",
+      "kind": "miss",
+      "vendor": "third_party:google_gemini",
+      "cause": "no_sdk_mapping",
+      "route": "sdk",
+      "uncertain": true,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [
+          {
+            "file_path": "composer.json",
+            "line": 53
+          }
+        ],
+        "imports": [
+          {
+            "file_path": "app/Ai/Services/AiProviderRegistrar.php",
+            "line": 9
+          },
+          {
+            "file_path": "app/Values/AiSettings.php",
+            "line": 5
+          },
+          {
+            "file_path": "app/Ai/Agents/KoelAssistant.php",
+            "line": 18
+          },
+          {
+            "file_path": "app/Http/Controllers/API/AiController.php",
+            "line": 18
+          }
+        ],
+        "call_sites": [
+          {
+            "file_path": "app/Http/Controllers/API/AiController.php",
+            "line": 62
+          },
+          {
+            "file_path": "app/Ai/Services/AiProviderRegistrar.php",
+            "line": 35
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": "scanner_miss",
+      "note": "AiController.php:62 prompts the provider an admin selects through laravel/ai (AiSettings::PROVIDERS). Label is uncertain (dynamic).",
+      "action": "scanner_fix",
+      "fix": "dynamic_provider_list"
+    },
+    {
+      "id": "koel/third_party:deepseek/miss",
+      "packet": "koel",
+      "kind": "miss",
+      "vendor": "third_party:deepseek",
+      "cause": "no_sdk_mapping",
+      "route": "sdk",
+      "uncertain": true,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [
+          {
+            "file_path": "composer.json",
+            "line": 53
+          }
+        ],
+        "imports": [
+          {
+            "file_path": "app/Ai/Services/AiProviderRegistrar.php",
+            "line": 9
+          },
+          {
+            "file_path": "app/Values/AiSettings.php",
+            "line": 5
+          },
+          {
+            "file_path": "app/Ai/Agents/KoelAssistant.php",
+            "line": 18
+          },
+          {
+            "file_path": "app/Http/Controllers/API/AiController.php",
+            "line": 18
+          }
+        ],
+        "call_sites": [
+          {
+            "file_path": "app/Http/Controllers/API/AiController.php",
+            "line": 62
+          },
+          {
+            "file_path": "app/Ai/Services/AiProviderRegistrar.php",
+            "line": 35
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": "scanner_miss",
+      "note": "AiController.php:62 prompts the provider an admin selects through laravel/ai (AiSettings::PROVIDERS). Label is uncertain (dynamic).",
+      "action": "scanner_fix",
+      "fix": "dynamic_provider_list"
+    },
+    {
+      "id": "koel/third_party:groq/miss",
+      "packet": "koel",
+      "kind": "miss",
+      "vendor": "third_party:groq",
+      "cause": "no_sdk_mapping",
+      "route": "sdk",
+      "uncertain": true,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [
+          {
+            "file_path": "composer.json",
+            "line": 53
+          }
+        ],
+        "imports": [
+          {
+            "file_path": "app/Ai/Services/AiProviderRegistrar.php",
+            "line": 9
+          },
+          {
+            "file_path": "app/Values/AiSettings.php",
+            "line": 5
+          },
+          {
+            "file_path": "app/Ai/Agents/KoelAssistant.php",
+            "line": 18
+          },
+          {
+            "file_path": "app/Http/Controllers/API/AiController.php",
+            "line": 18
+          }
+        ],
+        "call_sites": [
+          {
+            "file_path": "app/Http/Controllers/API/AiController.php",
+            "line": 62
+          },
+          {
+            "file_path": "app/Ai/Services/AiProviderRegistrar.php",
+            "line": 35
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": "scanner_miss",
+      "note": "AiController.php:62 prompts the provider an admin selects through laravel/ai (AiSettings::PROVIDERS). Label is uncertain (dynamic).",
+      "action": "scanner_fix",
+      "fix": "dynamic_provider_list"
+    },
+    {
+      "id": "koel/third_party:mistral/miss",
+      "packet": "koel",
+      "kind": "miss",
+      "vendor": "third_party:mistral",
+      "cause": "no_sdk_mapping",
+      "route": "sdk",
+      "uncertain": true,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [
+          {
+            "file_path": "composer.json",
+            "line": 53
+          }
+        ],
+        "imports": [
+          {
+            "file_path": "app/Ai/Services/AiProviderRegistrar.php",
+            "line": 9
+          },
+          {
+            "file_path": "app/Values/AiSettings.php",
+            "line": 5
+          },
+          {
+            "file_path": "app/Ai/Agents/KoelAssistant.php",
+            "line": 18
+          },
+          {
+            "file_path": "app/Http/Controllers/API/AiController.php",
+            "line": 18
+          }
+        ],
+        "call_sites": [
+          {
+            "file_path": "app/Http/Controllers/API/AiController.php",
+            "line": 62
+          },
+          {
+            "file_path": "app/Ai/Services/AiProviderRegistrar.php",
+            "line": 35
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": "scanner_miss",
+      "note": "AiController.php:62 prompts the provider an admin selects through laravel/ai (AiSettings::PROVIDERS). Label is uncertain (dynamic).",
+      "action": "scanner_fix",
+      "fix": "dynamic_provider_list"
+    },
+    {
+      "id": "koel/third_party:openrouter/miss",
+      "packet": "koel",
+      "kind": "miss",
+      "vendor": "third_party:openrouter",
+      "cause": "no_sdk_mapping",
+      "route": "sdk",
+      "uncertain": true,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [
+          {
+            "file_path": "composer.json",
+            "line": 53
+          }
+        ],
+        "imports": [
+          {
+            "file_path": "app/Ai/Services/AiProviderRegistrar.php",
+            "line": 9
+          },
+          {
+            "file_path": "app/Values/AiSettings.php",
+            "line": 5
+          },
+          {
+            "file_path": "app/Ai/Agents/KoelAssistant.php",
+            "line": 18
+          },
+          {
+            "file_path": "app/Http/Controllers/API/AiController.php",
+            "line": 18
+          }
+        ],
+        "call_sites": [
+          {
+            "file_path": "app/Http/Controllers/API/AiController.php",
+            "line": 62
+          },
+          {
+            "file_path": "app/Ai/Services/AiProviderRegistrar.php",
+            "line": 35
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": "scanner_miss",
+      "note": "AiController.php:62 prompts the provider an admin selects through laravel/ai (AiSettings::PROVIDERS). Label is uncertain (dynamic).",
+      "action": "scanner_fix",
+      "fix": "dynamic_provider_list"
+    },
+    {
+      "id": "koel/third_party:xai/miss",
+      "packet": "koel",
+      "kind": "miss",
+      "vendor": "third_party:xai",
+      "cause": "no_sdk_mapping",
+      "route": "sdk",
+      "uncertain": true,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [
+          {
+            "file_path": "composer.json",
+            "line": 53
+          }
+        ],
+        "imports": [
+          {
+            "file_path": "app/Ai/Services/AiProviderRegistrar.php",
+            "line": 9
+          },
+          {
+            "file_path": "app/Values/AiSettings.php",
+            "line": 5
+          },
+          {
+            "file_path": "app/Ai/Agents/KoelAssistant.php",
+            "line": 18
+          },
+          {
+            "file_path": "app/Http/Controllers/API/AiController.php",
+            "line": 18
+          }
+        ],
+        "call_sites": [
+          {
+            "file_path": "app/Http/Controllers/API/AiController.php",
+            "line": 62
+          },
+          {
+            "file_path": "app/Ai/Services/AiProviderRegistrar.php",
+            "line": 35
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": "scanner_miss",
+      "note": "AiController.php:62 prompts the provider an admin selects through laravel/ai (AiSettings::PROVIDERS). Label is uncertain (dynamic).",
+      "action": "scanner_fix",
+      "fix": "dynamic_provider_list"
+    },
+    {
+      "id": "koel/third_party:google_auth/miss",
+      "packet": "koel",
+      "kind": "miss",
+      "vendor": "third_party:google_auth",
+      "cause": "no_sdk_mapping",
+      "route": "sdk",
+      "uncertain": false,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [
+          {
+            "file_path": "composer.json",
+            "line": 36
+          }
+        ],
+        "imports": [
+          {
+            "file_path": "app/Http/Controllers/SSO/GoogleCallbackController.php",
+            "line": 10
+          }
+        ],
+        "call_sites": [
+          {
+            "file_path": "app/Http/Controllers/SSO/GoogleCallbackController.php",
+            "line": 17
+          },
+          {
+            "file_path": "routes/web.base.php",
+            "line": 54
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": "scanner_miss",
+      "note": "GoogleCallbackController.php:17 Socialite::driver('google'); the package laravel/socialite was skipped in round 1.",
+      "action": "scanner_fix",
+      "fix": "php_socialite_driver"
+    },
+    {
+      "id": "koel/third_party:algolia/miss",
+      "packet": "koel",
+      "kind": "miss",
+      "vendor": "third_party:algolia",
+      "cause": "no_sdk_mapping",
+      "route": "sdk",
+      "uncertain": true,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [
+          {
+            "file_path": "composer.json",
+            "line": 25
+          }
+        ],
+        "imports": [],
+        "call_sites": [
+          {
+            "file_path": "app/Repositories/SongRepository.php",
+            "line": 892
+          },
+          {
+            "file_path": "app/Console/Commands/DoctorCommand.php",
+            "line": 294
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": "scanner_miss",
+      "note": "Laravel Scout driver set by SCOUT_DRIVER; SongRepository.php:892 Song::search. Label uncertain.",
+      "action": "scanner_fix",
+      "fix": "config_driven_provider"
+    },
+    {
+      "id": "koel/third_party:pusher/miss",
+      "packet": "koel",
+      "kind": "miss",
+      "vendor": "third_party:pusher",
+      "cause": "no_sdk_mapping",
+      "route": "sdk",
+      "uncertain": true,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [
+          {
+            "file_path": "composer.json",
+            "line": 16
+          }
+        ],
+        "imports": [],
+        "call_sites": [
+          {
+            "file_path": "config/broadcasting.php",
+            "line": 49
+          },
+          {
+            "file_path": "app/Events/Event.php",
+            "line": 10
+          },
+          {
+            "file_path": "app/Responses/BroadcastableResponse.php",
+            "line": 16
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": "scanner_miss",
+      "note": "config/broadcasting.php:49 driver pusher; ShouldBroadcast events. Label uncertain.",
+      "action": "scanner_fix",
+      "fix": "config_driven_provider"
+    },
+    {
+      "id": "readthedocs/third_party:gitlab/miss",
+      "packet": "readthedocs",
+      "kind": "miss",
+      "vendor": "third_party:gitlab",
+      "cause": "raw_http_missed",
+      "route": "raw_http",
+      "uncertain": false,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [
+          {
+            "file_path": "requirements/pip.in",
+            "line": 56
+          },
+          {
+            "file_path": "requirements/pip.in",
+            "line": 58
+          }
+        ],
+        "imports": [
+          {
+            "file_path": "readthedocs/oauth/services/gitlab.py",
+            "line": 9
+          },
+          {
+            "file_path": "readthedocs/oauth/services/gitlab.py",
+            "line": 11
+          }
+        ],
+        "call_sites": [
+          {
+            "file_path": "readthedocs/oauth/services/gitlab.py",
+            "line": 40
+          },
+          {
+            "file_path": "readthedocs/oauth/services/gitlab.py",
+            "line": 126
+          },
+          {
+            "file_path": "readthedocs/oauth/services/gitlab.py",
+            "line": 335
+          },
+          {
+            "file_path": "readthedocs/oauth/services/gitlab.py",
+            "line": 394
+          },
+          {
+            "file_path": "readthedocs/oauth/services/gitlab.py",
+            "line": 451
+          },
+          {
+            "file_path": "readthedocs/oauth/services/gitlab.py",
+            "line": 536
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": "scanner_miss",
+      "note": "oauth/services/gitlab.py:40 base_api_url https://gitlab.com with session.get/post.",
+      "action": "scanner_fix",
+      "fix": "raw_http_host_mapping"
+    },
+    {
+      "id": "readthedocs/third_party:mailerlite/miss",
+      "packet": "readthedocs",
+      "kind": "miss",
+      "vendor": "third_party:mailerlite",
+      "cause": "raw_http_missed",
+      "route": "raw_http",
+      "uncertain": false,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [],
+        "imports": [],
+        "call_sites": [
+          {
+            "file_path": "readthedocs/core/signals.py",
+            "line": 69
+          },
+          {
+            "file_path": "readthedocs/core/signals.py",
+            "line": 65
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": "scanner_miss",
+      "note": "core/signals.py:69 requests.post with the MailerLite key; the URL comes from settings.",
+      "action": "scanner_fix",
+      "fix": "raw_http_host_mapping"
+    },
+    {
+      "id": "readthedocs/third_party:slack/miss",
+      "packet": "readthedocs",
+      "kind": "miss",
+      "vendor": "third_party:slack",
+      "cause": "raw_http_missed",
+      "route": "raw_http",
+      "uncertain": false,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [],
+        "imports": [],
+        "call_sites": [
+          {
+            "file_path": "readthedocs/subscriptions/event_handlers.py",
+            "line": 292
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": "scanner_miss",
+      "note": "subscriptions/event_handlers.py:292 requests.post to the Slack incoming webhook URL from settings.",
+      "action": "scanner_fix",
+      "fix": "raw_http_host_mapping"
+    },
+    {
+      "id": "readthedocs/third_party:elasticsearch/false_positive",
+      "packet": "readthedocs",
+      "kind": "false_positive",
+      "vendor": "third_party:elasticsearch",
+      "cause": "false_positive",
+      "route": null,
+      "uncertain": null,
+      "label_review_state": null,
+      "label_evidence": null,
+      "scanner_evidence": [
+        {
+          "file_path": "readthedocs/search/documents.py",
+          "line": 6
+        },
+        {
+          "file_path": "readthedocs/search/faceted_search.py",
+          "line": 4
+        },
+        {
+          "file_path": "readthedocs/search/faceted_search.py",
+          "line": 5
+        },
+        {
+          "file_path": "readthedocs/search/faceted_search.py",
+          "line": 6
+        },
+        {
+          "file_path": "readthedocs/search/faceted_search.py",
+          "line": 7
+        },
+        {
+          "file_path": "readthedocs/search/faceted_search.py",
+          "line": 8
+        },
+        {
+          "file_path": "readthedocs/search/faceted_search.py",
+          "line": 9
+        },
+        {
+          "file_path": "readthedocs/search/faceted_search.py",
+          "line": 10
+        },
+        {
+          "file_path": "readthedocs/search/faceted_search.py",
+          "line": 11
+        },
+        {
+          "file_path": "readthedocs/search/faceted_search.py",
+          "line": 12
+        },
+        {
+          "file_path": "readthedocs/search/faceted_search.py",
+          "line": 13
+        }
+      ],
+      "root_cause": "scanner_false_positive",
+      "note": "Round 1 suspected a missing label. Code: settings/base.py:1014-1016 points ELASTICSEARCH_DSL at http://elastic:password@search:9200, a container-internal host, and search/documents.py and faceted_search.py use the client against it. No vendor receives data in scope, so the scope_note correctly leaves self-hosted Elasticsearch out. No label added.",
+      "action": "scanner_fix",
+      "fix": "self_hosted_service"
+    },
+    {
+      "id": "taxonomy/third_party:shadcn/false_positive",
+      "packet": "taxonomy",
+      "kind": "false_positive",
+      "vendor": "third_party:shadcn",
+      "cause": "false_positive",
+      "route": null,
+      "uncertain": null,
+      "label_review_state": null,
+      "label_evidence": null,
+      "scanner_evidence": [
+        {
+          "file_path": "app/layout.tsx",
+          "line": 43
+        },
+        {
+          "file_path": "config/site.ts",
+          "line": 7
+        }
+      ],
+      "root_cause": "scanner_false_positive",
+      "note": "app/layout.tsx:43 and config/site.ts:7 are the app own site metadata URLs (tx.shadcn.com), not requests.",
+      "action": "scanner_fix",
+      "fix": "ts_url_literal_repo_owner"
+    }
+  ],
+  "audit": {
+    "seed": 20261213,
+    "pool": 62,
+    "sampled": 25,
+    "wrong": 0,
+    "results": {
+      "casdoor/third_party:geetest": {
+        "result": "ok",
+        "note": "captcha/geetest.go:55 PostForm to the Geetest validate URL."
+      },
+      "casdoor/third_party:paddle": {
+        "result": "ok",
+        "note": "pp/paddle.go:107,136 CreateTransaction and GetTransaction."
+      },
+      "casdoor/third_party:polar": {
+        "result": "ok",
+        "note": "pp/polar.go:68,88 Checkouts.Create and Get."
+      },
+      "casdoor/third_party:resend": {
+        "result": "ok",
+        "note": "email/resend.go:44 Emails.Send."
+      },
+      "casdoor/third_party:stripe": {
+        "result": "ok",
+        "note": "pp/stripe.go:64,74,102 product, price and checkout session creation."
+      },
+      "casdoor/third_party:wechat_pay": {
+        "result": "ok",
+        "note": "pp/wechatpay.go:125,152,169 V3 transaction calls."
+      },
+      "dispatch/third_party:github": {
+        "result": "ok",
+        "note": "dispatch_github/plugin.py:94 requests.get to api.github.com."
+      },
+      "dispatch/third_party:google_workspace": {
+        "result": "ok",
+        "note": "dispatch_google/common.py:39 discovery.build; gmail/plugin.py:35 messages().send()."
+      },
+      "dispatch/third_party:microsoft_teams": {
+        "result": "ok",
+        "note": "conference/client.py:54,66 msal token and POST to Graph onlineMeetings. Graph alias added for naming only."
+      },
+      "dispatch/third_party:pagerduty": {
+        "result": "ok",
+        "note": "dispatch_pagerduty/service.py:18-54 pdpyras APISession reads."
+      },
+      "dispatch/third_party:slack": {
+        "result": "ok",
+        "note": "dispatch_slack/service.py:181-183 api_call; plugin.py:150 files_upload_v2."
+      },
+      "huginn/third_party:aws": {
+        "result": "ok",
+        "note": "s3_agent.rb:142,151,205 Aws::S3::Client get, put and list."
+      },
+      "huginn/third_party:dropbox": {
+        "result": "ok",
+        "note": "lib/dropbox_api_client.rb:11,32,48 POST to the Dropbox API."
+      },
+      "huginn/third_party:evernote": {
+        "result": "ok",
+        "note": "evernote_agent.rb:134,337 note_store create and find. Client setup is outside the scope, calls are in scope."
+      },
+      "huginn/third_party:google_recaptcha": {
+        "result": "ok",
+        "note": "webhook_agent.rb:101 faraday.post to the siteverify URL."
+      },
+      "huginn/third_party:google_translate": {
+        "result": "ok",
+        "note": "google_translation_agent.rb:90,113 Translate V2 translate."
+      },
+      "huginn/third_party:slack": {
+        "result": "ok",
+        "note": "slack_agent.rb:90 slack_notifier.ping."
+      },
+      "huginn/third_party:tumblr": {
+        "result": "ok",
+        "note": "lib/tumblr_api_client.rb:41,45 get and post to api.tumblr.com."
+      },
+      "huginn/third_party:twitter": {
+        "result": "ok",
+        "note": "twitter_publish_agent.rb:100 twitter.update; twitter_action_agent.rb:63-64."
+      },
+      "huginn/third_party:weibo": {
+        "result": "ok",
+        "note": "lib/weibo_api_client.rb:78,84,92 posts and reads at api.weibo.com."
+      },
+      "koel/third_party:dropbox": {
+        "result": "ok",
+        "note": "DropboxStorage.php:36 token POST to api.dropboxapi.com; :78 writeStream."
+      },
+      "readthedocs/third_party:bitbucket": {
+        "result": "ok",
+        "note": "oauth/services/bitbucket.py:30,320,373 api.bitbucket.org session calls."
+      },
+      "readthedocs/third_party:gravatar": {
+        "result": "ok",
+        "note": "organizations/models.py:283 get_gravatar_url builds the URL only; the browser fetches it. Uncertain flag is right; not changed."
+      },
+      "taxonomy/third_party:postmark": {
+        "result": "ok",
+        "note": "lib/auth.ts:48 postmarkClient.sendEmailWithTemplate."
+      },
+      "taxonomy/third_party:vercel": {
+        "result": "ok",
+        "note": "components/analytics.tsx:6 renders VercelAnalytics."
+      }
+    }
+  }
+}

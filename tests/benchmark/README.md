@@ -166,6 +166,15 @@ Bias guards:
 - Fixing labels only where the scanner disagrees inflates the metrics. The audit of matched records is the counterweight, and the with and without numbers show the size of the effect.
 - Aliases and renames change scoring only through naming; they never add or remove a vendor.
 
+Naming conventions (decided in pass 2, 2026-12-13):
+
+- A label uses the scanner's vendor catalog key (`patterns/classifier/third-party.classifier.yaml`) when the catalog has one. Where the scanner derives a different name (for example from the domain), the label lists that name in `aliases`.
+- `graph.microsoft.com` and the Microsoft Graph SDKs are `microsoft_graph`. The scanner's generic host detector names the same host `microsoft` (the registrable domain), so every `microsoft_graph` label carries the alias `third_party:microsoft`. A bare `microsoft` label is not used: Microsoft has separate keys for `azure`, `microsoft_365`, `microsoft_teams` and `microsoft_clarity`. A label for a Graph-backed service under another key (dispatch `microsoft_teams`) lists `third_party:microsoft` and `third_party:microsoft_graph` as aliases.
+- `lemon_squeezy` is the catalog key; labels written `lemonsqueezy` carry the alias `third_party:lemon_squeezy`.
+- Self-hosted services that no vendor operates (a container-internal Elasticsearch, Redis, Postgres) get no label, and the scanner reporting one is a `scanner_false_positive` (`self_hosted_service`). Elasticsearch is labelled only where the code can reach Elastic Cloud (orchard-core).
+
+Audit sampling (pass 2): the pool is every label with `sends_data: true` in a real repository (packets whose key starts with `scanner-fixtures` are left out) that is not a miss in the run, sorted by id. It is shuffled with a Fisher-Yates walk from the last index down to 1 using mulberry32 seeded with the recorded seed, and the first 25 are read. The seed, pool size and per-record result are in the mismatch file's `audit` block.
+
 Mismatch files are committed with the run record they belong to. `history/mismatches/` is described in `history/README.md`.
 
 ## Four-layer scorecard vector (opt-in)
