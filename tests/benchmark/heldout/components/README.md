@@ -80,7 +80,7 @@ npx -y pnpm@9.15.9 run benchmark:scorecard:components-dev             # componen
 npx -y pnpm@9.15.9 run benchmark:scorecard:components-dev:mismatches  # also writes the mismatch file to tests/benchmark/history/mismatches/
 ```
 
-The runners take `--root tests/benchmark/heldout/components` (relative to the package root): `node dist/tests/benchmark/run-four-layer-scorecard.js --root ...`, `materialize-repo.js --root ... --all`, and `check-components-labels.js --root ... [packet]`. `--no-history` skips the run record. The run record has `set: components-dev`. `tests/unit/benchmark/components-devset.spec.ts` checks the packets without a clone (pinned commit, permissive licence, accepted provenance, unique ids, no email-like strings, none of the repositories in another set). `.briefs/` (gitignored) holds the labelling brief and full read-only checkouts used while labelling.
+The runners take `--root tests/benchmark/heldout/components` (relative to the package root): `node dist/tests/benchmark/run-four-layer-scorecard.js --root ...`, `materialize-repo.js --root ... --all`, and `check-components-labels.js --root ... [packet]`. `--no-history` skips the run record. The run record has `set: components-dev`. `tests/unit/benchmark/components-devset.spec.ts` checks the packets without a clone (pinned commit, permissive licence, accepted provenance, unique ids, no email-like strings, none of the repositories in another set). `.briefs/` (gitignored) held the labelling brief while labelling.
 
 The scorecard scores the components layer only, with the accepted labels. The scorecard of the main corpus is unchanged.
 
