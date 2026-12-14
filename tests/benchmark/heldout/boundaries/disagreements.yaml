@@ -998,3 +998,148 @@ disagreements:
     rationale: In-process call (getCurrentMember) in the same server process.
   decision: null
   note: ''
+audit:
+  method: Seeded random sample of agreed labels (seed 20261214, mulberry32 Fisher-Yates over the label ids sorted, tests/benchmark/root-cause/seeded-sample.js),
+    each read against the pinned code by a third reader (claude-opus-5.5, fresh context) who saw neither draft nor any scanner
+    output.
+  seed: 20261214
+  pool: 132
+  sample_size: 25
+  counts:
+    ok: 22
+    wrong: 1
+    uncertain: 2
+  action: No label was changed; findings are listed for a person.
+  demoted: []
+  results:
+  - id: healthchecks/healthchecks-asset-database-boundary
+    result: ok
+    note: docker/docker-compose.yml:5-11 runs a separate `db` service (image postgres:16, own volume) apart from `web`; hc/settings.py:208-216
+      defaults DATABASES to SQLite and :224-235 switches to PostgreSQL (MySQL further down). A database is its own data_store
+      boundary under the brief.
+  - id: mall/mall-asset-auth-service-asset-service-crossing
+    result: ok
+    note: UmsMemberServiceImpl.java:66 (memberCacheService.setMember) and :117 (memberCacheService.setAuthCode) are in-process
+      calls to the UmsMemberCacheService Spring bean in the same mall-portal process; no boundary is crossed. The crossing
+      hop is inside UmsMemberCacheServiceImpl.java:51/58 (redisService.set to Redis, asset:cache), which is a different flow.
+  - id: ntfy/ntfy-asset-api-asset-database-crossing
+    result: ok
+    note: 'Handlers write the user/webpush stores: server_account.go:48 userManager.AddUser (handleAccountCreate), server_payments.go:521
+      userManager.ChangeBilling (updateSubscriptionAndTier), server_webpush.go:118 webPush.UpsertSubscription, server_account.go:356
+      userManager.ChangeToken. The stores are SQLite or PostgreSQL databases (user/manager_sqlite.go:352, user/manager_postgres.go:342,
+      webpush/store_sqlite.go:76), a separate data_store boundary, so the flow crosses.'
+  - id: healthchecks/healthchecks-asset-api-asset-auth-service-crossing
+    result: ok
+    note: hc/accounts/views.py:269 calls django authenticate(), which runs the backends listed in hc/settings.py:156-159 (hc.accounts.backends.EmailBackend/ProfileBackend,
+      hc/accounts/backends.py:21-40) in the same Django process; no crossing.
+  - id: saas-starter/saas-starter-actor-customer-asset-auth-service-crossing
+    result: ok
+    note: middleware.ts:9 reads the browser's `session` cookie; lines 20-33 verify and re-sign it with lib/auth/session (session
+      code, asset:auth_service). config.runtime is 'nodejs' (line 48), so it runs server-side; external actor to server crosses.
+  - id: healthchecks/healthchecks-asset-api-asset-database-crossing
+    result: ok
+    note: hc/api/views.py:255 check.ping(...) in the ping view stores the ping via the Check model; hc/accounts/views.py:80
+      user.save() in _make_user. Web process to the separate database store crosses.
+  - id: mall/mall-third-party-alibaba-cloud-boundary
+    result: ok
+    note: mall-admin application.yml:72 endpoint oss-cn-shenzhen.aliyuncs.com; OssServiceImpl.java:44 autowired OSSClient,
+      :66 builds the upload host from bucket + endpoint, :71/:74 sign the post policy with the client. Aliyun OSS is cloud-vendor
+      object storage, a third party per the brief; key alibaba_cloud matches the catalog serviceName (subType cloud_provider,
+      domain aliyuncs.com).
+  - id: healthchecks/healthchecks-asset-service-asset-database-crossing
+    result: ok
+    note: hc/api/management/commands/smtpd.py:61 Check.objects.get and :91 check.ping(...) in the SMTP listener command; hc/integrations/sms/transport.py:55
+      profile.authorize_sms(), which saves the profile (hc/accounts/models.py:332-334). Process code to the database crosses
+      (smtpd is a management command; service or worker boundary, both differ from the database).
+  - id: healthchecks/healthchecks-asset-service-asset-storage-crossing
+    result: uncertain
+    note: 'The flow and the crossing are real: hc/lib/s3.py:87 client().get_object and :109 client().put_object against settings.S3_ENDPOINT
+      (hc/lib/s3.py:35-41, hc/settings.py:345). But the target key is not settled: the code uses the MinIO client library
+      against any operator-configured S3-compatible endpoint (README.md "External Object Storage": "S3-compatible object storage";
+      docker/.env.example S3_ENDPOINT empty) and names no server. The brief makes a self-hosted MinIO server asset:storage
+      and cloud-vendor S3 third_party:cloud_provider; this code fits either. crosses: true holds for both keys.'
+  - id: ntfy/ntfy-asset-service-asset-database-crossing
+    result: wrong
+    note: 'Key and crossing are right: server_webpush.go:141 webPush.SubscriptionsForTopic in the publishToWebPushEndpoints
+      goroutine (server.go:1111) and :209 webPush.RemoveExpiredSubscriptions in the manager''s pruner (server_manager.go:21)
+      are sender/worker code reading and writing the webpush store. The third evidence item is wrong: server_account.go:825
+      is userManager.AddMagicLink inside enqueueEmailVerification, called from the account handlers (server_account.go:61,
+      719, 812) and the Stripe path (server_payments.go:271). That write belongs to flow:asset:api->asset:database, not to
+      a sender. The ACL checks the element names are server_webpush.go:180-191 (UsersByIDs, Authorize), which are not cited.'
+  - id: mall/mall-actor-customer-boundary
+    result: ok
+    note: UmsMemberController.java:27 maps /sso; :39 register(username, password, telephone, authCode) and :50 login(username,
+      password) take requests from mall members outside the system. external_actor is right.
+  - id: bookstack/bookstack-asset-service-asset-storage-crossing
+    result: ok
+    note: 'app/Uploads/UserAvatars.php:127 imageService->saveNew writes the avatar image to the image disk. The disk is chosen
+      by ImageStorage::getDiskName (app/Uploads/ImageStorage.php:73-89): by default ''local'' (filesystems.php:18 and :32-38,
+      public_path), or local_secure_images (:47-52, the cited line) when STORAGE_TYPE is local_secure. Either is an operator-run
+      local file store (asset:storage), so the flow crosses. The cited line :47 is the non-default disk; :32 is the default.
+      If STORAGE_TYPE=s3 (:54-64) the target would be a vendor, but the default is local.'
+  - id: ntfy/ntfy-asset-api-third-party-saas-service-crossing
+    result: ok
+    note: server_account.go:644 s.twilio.Verify(req.Number, req.Channel) in handleAccountPhoneNumberVerify and :659 s.twilio.CheckVerify
+      in handleAccountPhoneNumberAdd; the client calls https://verify.twilio.com (server/config.go:335, twilio/client.go:71/93).
+      Twilio is saas_service in the catalog; server to vendor crosses.
+  - id: saas-starter/saas-starter-asset-api-boundary
+    result: ok
+    note: 'app/(login)/actions.ts:1 ''use server''; app/api/stripe/webhook/route.ts:7 and app/api/user/route.ts:3 export route
+      handlers; package.json:27 next 15.6.0-canary.59. These run in the Next.js server process: service boundary.'
+  - id: saas-starter/saas-starter-actor-customer-asset-api-crossing
+    result: ok
+    note: app/(login)/actions.ts:52-53 the signIn server action receives the user's form data (email, password). User to server
+      crosses.
+  - id: bookstack/bookstack-asset-api-boundary
+    result: ok
+    note: 'app/Access/Controllers/LoginController.php:16 and RegisterController.php:16 are Laravel controllers; LoginController.php:69
+      login(Request $request); app/Http/Kernel.php:29 the ''web'' middleware group that wraps them. Server code: service boundary.'
+  - id: human-essentials/human-essentials-third-party-google-recaptcha-boundary
+    result: ok
+    note: config/initializers/recaptcha.rb:3-5 configures the recaptcha gem with site and secret keys from ENV; the gem is
+      used at app/controllers/account_requests_controller.rb:28 (verify_recaptcha, a call to Google) and app/views/account_requests/new.html.erb:74
+      (recaptcha_tags). Key google_recaptcha matches the catalog; third_party is right. The cited lines are config only; the
+      verifying call is account_requests_controller.rb:28.
+  - id: mall/mall-third-party-payment-processor-asset-api-crossing
+    result: ok
+    note: Alipay posts to AlipayController.java:56-63 (POST /alipay/notify, copies request params and calls alipayService.notify);
+      the cited AlipayServiceImpl.java:86 (rsaCheckV1 signature check) and :92 (trade_status) read those vendor-sent params.
+      Vendor to server crosses; alipay is payment_processor in the catalog. The inbound line itself is AlipayController.java:56-61,
+      not cited.
+  - id: human-essentials/human-essentials-asset-api-actor-customer-crossing
+    result: ok
+    note: app/controllers/partners/children_controller.rb:20 and families_controller.rb:22 send_data the generated CSV to
+      the partner user's browser. Server to external actor crosses; partner users are end users of the app (actor:customer).
+  - id: healthchecks/healthchecks-third-party-saas-service-asset-api-crossing
+    result: ok
+    note: hc/api/views.py:836-838 notification_status is a csrf_exempt POST endpoint; :857 reads Twilio's MessageStatus and
+      :862 CallStatus (:852 the generic error key). Its URL is sent to Twilio as StatusCallback (hc/integrations/sms/transport.py:65,
+      call/transport.py:62, whatsapp/transport.py:88). Vendor to web server crosses; twilio is saas_service in the catalog.
+  - id: ntfy/ntfy-third-party-stripe-boundary
+    result: ok
+    note: 'server/server_payments.go:9 imports stripe-go; :173 s.stripe.NewCheckoutSession; :579 session.New(params); :386
+      s.stripe.ConstructWebhookEvent verifies Stripe webhooks. Stripe is outside the system: third_party, key stripe matches
+      the catalog.'
+  - id: healthchecks/healthchecks-asset-api-actor-customer-crossing
+    result: ok
+    note: 'hc/accounts/views.py:144 auth_login(request, user) sets the session cookie and :151 response.set_cookie("auto-login",
+      ...) in _set_autologin_cookie; server to browser crosses. The third item, :779, is not a cookie: it builds the TOTP
+      provisioning URI that the setup page renders with the secret (:780-785). It is still an api to customer flow, so the
+      key and crossing stand, but it does not match the element''s "cookies" description.'
+  - id: mall/mall-asset-message-queue-boundary
+    result: uncertain
+    note: 'The code settles that RabbitMQ is a separate broker: document/docker/docker-compose-env.yml:33-40 runs a rabbitmq
+      container, mall-portal application-dev.yml:29-34 connects to it, CancelOrderSender.java:25 amqpTemplate.convertAndSend
+      publishes to the TTL queue. So it is its own boundary and flows to it cross. The kind is not settled: the brief''s model
+      lists data stores as "database, cache, storage, config" and has no broker kind, so data_store versus other is a convention
+      the brief does not decide.'
+  - id: healthchecks/healthchecks-actor-customer-boundary
+    result: ok
+    note: 'hc/accounts/views.py:162-167 login reads request.POST from the user''s browser; hc/api/views.py:215 reads the pinging
+      client''s address (HTTP pings from users'' cron jobs); hc/api/management/commands/smtpd.py:121 processes email pings
+      sent by users. All act from outside the system: external_actor.'
+  - id: mall/mall-third-party-alipay-boundary
+    result: ok
+    note: 'mall-portal application-dev.yml:46 gatewayUrl https://openapi-sandbox.dl.alipaydev.com/gateway.do; AlipayServiceImpl.java:73
+      alipayClient.pageExecute and :125 alipayClient.execute call the gateway. Alipay is an external vendor: third_party,
+      key alipay matches the catalog (payment_processor).'
