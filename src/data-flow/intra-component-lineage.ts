@@ -178,10 +178,6 @@ function coOccursInFunctionScope(span: string, scopeText: string, queryCall: boo
   if (!queryCall && !hasStrongTransformationOnSpan(span)) {
     return false;
   }
-  // A call into the WordPress user API always handles credentials or identity.
-  if (hasStructureSignal(span, "wordpress_auth_call")) {
-    return true;
-  }
   return hasPersonalDataReference(span, scopeText);
 }
 
@@ -376,11 +372,6 @@ function isBareScopeHeaderSpan(span: string, contextSpan: string): boolean {
   return !hasStructureSignal(span, "def_line", "call_or_arrow");
 }
 
-/** A call into the WordPress user API is its own flow; it does not share the slot of its function. */
-function isSpanAnchoredDedupeSpan(span: string): boolean {
-  return hasStructureSignal(span, "wordpress_auth_call");
-}
-
 function shouldPreferCandidateFlow(
   candidateSpan: string,
   candidateLine: number,
@@ -567,9 +558,7 @@ export function detectIntraComponentLineage(
         ? insidePersonalDataRouteBlock
           ? enclosingRouteLine
           : spanLine
-        : isSpanAnchoredDedupeSpan(span)
-          ? spanLine
-          : scope.startLine;
+        : scope.startLine;
       const key = dedupeKey(component.id, flowType, file.path, dedupeAnchorLine);
       const categories = collectDataCategories(flowSpan, flowContextSpan);
       const score = transformationScore(flowSpan, flowContextSpan, !insidePersonalDataRouteBlock && frameworkCalls.has(lineIndex));
