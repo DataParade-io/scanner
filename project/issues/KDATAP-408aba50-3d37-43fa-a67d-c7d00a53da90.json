@@ -10,16 +10,24 @@
   "parent": "KDATAP-182788f4-5749-4d39-a333-bd0e1d002ffd",
   "labels": [],
   "dependencies": [],
-  "comments": [],
+  "comments": [
+    {
+      "id": "e57c115d-b8e4-4dff-9299-c6be456e85e0",
+      "author": "ubuntu",
+      "text": "Running log 2026-12-14 18:05 UTC. Baseline at the writer commit (before rebase, a7339b57, scanner identical to develop): occurrences recall 82.8% (53/64), precision 1.7% (51/3025); 2974 false positives, 2786 with no label of any kind on the line; 11 misses (10 comment-only gold, 1 concept_differs). PR #213 already did the false-positive root-cause sample (40 items: 55% real unlabelled, 33% noise, 12% uncertain), so it is cited, not redone. Owner decisions landed in #214 (user_id is pd:UID; a code comment is not an occurrence; precision counts only predictions in fully labelled files). Rebased on develop 00bd56dd. Plan, one stacked PR each: (1) measurement: occurrence mismatch file, closed-world precision cap and read-scope precision (old definition) in run records; (2) label pass: comment-only gold out of scope, occurrence scope claims only for fully labelled files; (3) scanner: user_id to pd:UID; (4) scanner: name, path, message and settings-key reads; (5) label census of files read in full.",
+      "created_at": "2026-12-14T18:03:02.822645411Z",
+      "comment_type": "default"
+    }
+  ],
   "created_at": "2026-12-14T17:39:44.234986Z",
-  "updated_at": "2026-12-14T17:39:46.933310Z",
+  "updated_at": "2026-12-14T18:03:02.823062181Z",
   "closed_at": null,
-  "right_now_summary": null,
-  "right_now_updated_at": null,
-  "custom": {},
   "agent": {
     "platform": "cursor",
     "model": "claude-opus-5.5",
     "name": "Cloud Agent"
-  }
+  },
+  "right_now_summary": null,
+  "right_now_updated_at": null,
+  "custom": {}
 }
