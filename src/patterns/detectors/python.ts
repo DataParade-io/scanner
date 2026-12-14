@@ -115,7 +115,8 @@ export function detectPythonDatabaseConnectionsFromImportsAndContent(
     const callHits = callRegex ? contentRegexHits(ctx.file, content, [callRegex]) : [];
     const callLocations = dedupeLocations(callHits.map((hit) => hit.location));
     const hasImport = importLocations.length > 0;
-    const hasCall = callRegex ? callRegex.test(content) : false;
+    // The same per-line reading as the locations, so a rule anchored at the start of a line (`^DATABASES =`) gates too.
+    const hasCall = callHits.length > 0;
 
     if (db.importModules.length > 0) {
       // Driver declares import modules — require the import to be present.
