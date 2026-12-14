@@ -23,6 +23,7 @@ import {
 } from "./helpers";
 import { detectPythonOutboundHttp, type RawHttpLibrary } from "./python-outbound-http";
 import { apiGroupOfFile, apiGroupOfName, firstResourceSegment, isApplicationReceiver } from "./route-groups";
+import { drfViewClassOfRoute } from "./drf-views";
 
 /** A router object of a Flask or FastAPI file (a Blueprint, an APIRouter) and the name of the API it makes. */
 interface DeclaredRouter {
@@ -390,6 +391,7 @@ export function detectPythonRoutesFromConfig(
     if (!supportsFramework) continue;
 
     if (fw.id === "django_urls" && fw.pathRegex) {
+      const drfClassLines = new Set<string>();
       // Line-based route detection in urls.py
       for (let i = 0; i < lines.length; i += 1) {
         let text = lines[i].trim();
@@ -421,6 +423,35 @@ export function detectPythonRoutesFromConfig(
 
         // The routes of one urls file are one API (the Django app). An include() only mounts another urls file.
         const mountsInclude = (fw.routeKindRegexes["include_mount"] ?? []).some((regex) => regex.test(text));
+        // A DRF view class is a REST endpoint: its routes are the API of their resource, as the list and
+        // detail routes of one viewset are. A path that names no resource is the API of its view class.
+        const openIndex = lines[i]!.indexOf("(");
+        const callText = openIndex >= 0 ? callArguments(lines, i, openIndex) : text;
+        const drfView = detectorSignals().has(callText, "py_django_as_view") ? drfViewClassOfRoute(ctx.file.path, imports, callText) : undefined;
+        if (drfView) {
+          const resource = firstResourceSegment(routePath ?? "");
+          const group = apiGroupOfName("drf", resource ?? drfView.name);
+          findings.push({
+            pattern: fw.patternId,
+            name: `DRF_ROUTE ${routePath}`,
+            confidence: fw.confidence,
+            location: { filePath: ctx.file.path, startLine: i + 1, endLine: i + 1, code: text },
+            ...ruleIdField(regexRuleField(fw.pathRegex), signalRuleIds),
+            properties: { framework: "drf", httpMethods: [], path: routePath, handlerType: "class_based_view", handler: drfView.name, ...group },
+          });
+          const classKey = `${drfView.filePath}:${drfView.line}`;
+          if (!drfClassLines.has(classKey)) {
+            drfClassLines.add(classKey);
+            findings.push({
+              pattern: fw.patternId,
+              name: drfView.name,
+              confidence: fw.confidence,
+              location: { filePath: drfView.filePath, startLine: drfView.line, endLine: drfView.line, code: drfView.code },
+              properties: { framework: "drf", httpMethods: [], handlerType: "drf_view_class", controller: drfView.name, ...group },
+            });
+          }
+          continue;
+        }
         findings.push({
           pattern: fw.patternId,
           name: `DJANGO_ROUTE ${routePath}`,

@@ -61,3 +61,22 @@ describe("Go routes registered through a wrapper type (components round 3)", () 
     expect(locations).not.toContain("api_test.go");
   });
 });
+
+describe("Django REST framework view classes (components round 3)", () => {
+  it("makes the DRF views of one resource one API, located at the routes and the view classes", async () => {
+    const apis = apisOf((await scanFixture(fixturePath("api-groups", "drf"))).components);
+    expect(apis.map((c) => c.name).sort()).toEqual(["Orders API", "Pages API", "Store Product API", "Upload API"]);
+    // The list and detail views of orders are one API, as one viewset would be; the path( call over several lines is read.
+    expect(lines(byName(apis, "Orders API"))).toEqual(["urls.py:6", "urls.py:7", "views.py:5", "views.py:9"]);
+    // A view that extends another view of the module that extends APIView is a DRF view too.
+    expect(lines(byName(apis, "Upload API"))).toEqual(["urls.py:13", "urls.py:14", "views.py:17", "views.py:21"]);
+    // A path that names no resource is the API of its view class.
+    expect(lines(byName(apis, "Store Product API"))).toEqual(["urls.py:15", "views.py:25"]);
+  });
+
+  it("keeps the routes of a Django app without DRF views one API per urls file", async () => {
+    const apis = apisOf((await scanFixture(fixturePath("api-groups", "drf"))).components);
+    // TemplateView is a Django page, not a DRF endpoint.
+    expect(lines(byName(apis, "Pages API"))).toEqual(["urls.py:6", "urls.py:7"]);
+  });
+});
