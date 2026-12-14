@@ -33,4 +33,11 @@ describe("datastores (components round 4)", () => {
     const stores = await storesOf("redis-ts");
     expect(stores.map((c) => `${c.subType}:${c.name}`)).toEqual(["cache:Redis"]);
   });
+
+  it("C#: a global using is evidence only in the file that declares it", async () => {
+    const stores = await storesOf("global-usings");
+    expect(stores).toHaveLength(1);
+    // BasketItem.cs uses nothing of Redis: the global using of GlobalUsings.cs:2 is not a location there.
+    expect(lines(stores[0]!)).toEqual(["BasketStore.cs:5", "GlobalUsings.cs:2", "Shop.csproj:3"]);
+  });
 });

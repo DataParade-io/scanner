@@ -61,7 +61,7 @@ import {
   detectJvmRoutesFromConfig as detectJvmRoutesFromConfigAdapter,
   detectJvmServerlessHandlersFromConfig as detectJvmServerlessHandlersFromConfigAdapter,
 } from "./detectors/jvm";
-import { evidenceLineRange } from "./detectors/helpers";
+import { evidenceLineRange, isDeclaredElsewhere } from "./detectors/helpers";
 import { isRepoOwnModule } from "./detectors/source-module-index";
 import { ruleIdField } from "../rules/provenance";
 import {
@@ -93,6 +93,12 @@ export interface ImportLike {
   startLine?: number;
   /** 1-based inclusive end line; defaults to startLine when omitted. */
   endLine?: number;
+  /**
+   * The file that declares the import when it is not the scanned file: a C# `global using` applies to every file of
+   * its project but is written in one. Such an import tells a detector that the namespace is in scope; it is no
+   * evidence in the scanned file, so its lines are never a location there.
+   */
+  declaredIn?: string;
 }
 
 export interface PatternContext {
@@ -224,6 +230,7 @@ function detectThirdPartyServicesFromImportsWithConfig(
           return fragment !== undefined && !isFamilyFragmentOutrankedByProductFragment(imp, fragment);
         }) || svc.symbolPatterns.some((pattern) => importsSymbol(imp, pattern));
       if (!matches) continue;
+      if (isDeclaredElsewhere(imp, ctx.file.path)) continue;
 
       const { startLine, endLine } = evidenceLineRange(imp);
       const spanKey = `${startLine}:${endLine}`;
