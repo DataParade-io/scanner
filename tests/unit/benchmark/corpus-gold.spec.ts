@@ -105,7 +105,8 @@ describe("imported corpus gold", () => {
     // DATAP-818: +34 accepted third_party components and +34 accepted flows in the seven raw-HTTP packets.
     // Components root-cause pass 1 (2026-12-14): -5 accepted components rejected after the code was read.
     // Owner decisions of 2026-12-14: -90 function-level and entity-class components rejected, +77 routes labelled.
-    expect(acceptedEvalCases).toBe(942);
+    // Routes of redmine and discourse config/routes.rb all labelled (+1132 instead of +77), magento EMAIL rejected (-1).
+    expect(acceptedEvalCases).toBe(1996);
   });
 
   it("emits canonical gold expectations from corpus annotations (KDATAP-521953)", () => {

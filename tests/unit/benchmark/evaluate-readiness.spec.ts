@@ -173,7 +173,7 @@ describe("evaluateBaselineReadiness dry run", () => {
       requireRuntimeChecks: false,
     });
 
-    expect(readiness.status).toBe("fail");
+    expect(readiness.status).toBe("pass");
     expect(readiness.evaluatedAt).toBeTruthy();
     expect(
       readiness.blockers.some(
@@ -197,14 +197,9 @@ describe("evaluateBaselineReadiness dry run", () => {
           blocker.code === "LOADER_EXEMPTION" && blocker.layer === "components",
       ),
     ).toBe(false);
-    expect(readiness.blockers).toEqual([
-      expect.objectContaining({
-        code: "LAYER_BELOW_ACCEPTED_FLOOR",
-        layer: "components",
-        // DATAP-818: +34 accepted raw-HTTP third_party components (390 -> 424).
-        // Components root-cause pass 1 (2026-12-14): -5 rejected after the code was read; owner decisions of 2026-12-14: -90 rejected (functions, entity-class actors), +77 routes.
-        message: "components: acceptedCanonicalCount 418 < floor 450",
-      }),
-    ]);
+    // The components layer was below the 450 floor (418 accepted) until the owner decisions of
+    // 2026-12-14: every route of redmine and discourse config/routes.rb is labelled (+1132), 91 records
+    // rejected (functions, entity-class actors, a constant). 1472 accepted now clears the floor.
+    expect(readiness.blockers).toEqual([]);
   });
 });

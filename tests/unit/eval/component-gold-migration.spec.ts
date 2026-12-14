@@ -23,17 +23,18 @@ describe("component gold structured identity migration (KDATAP-8aed54)", () => {
   // DATAP-818: +46 accepted raw-HTTP rows, 42 with a vendor (390 -> 436, vendor 16 -> 58).
   // Components root-cause pass 1 (2026-12-14): -5 rows rejected after the code was read (436 -> 431).
   // Owner decisions of 2026-12-14: -59 function-level and -31 entity-class rows rejected, +77 route rows
-  // (redmine 74, discourse 3) labelled (431 -> 418).
-  it("accounts for all 418 accepted component rows after Ruby taxonomy correction", () => {
-    expect(ledger.totalRows).toBe(418);
-    expect(ledger.buckets.mechanical).toBe(357);
+  // (redmine 74, discourse 3) labelled (431 -> 418). Then every route of both files labelled from the file (+1132) and
+  // magento CustomerInterface::EMAIL rejected (418 - 77 + 1132 - 1 = 1472).
+  it("accounts for all 1472 accepted component rows after Ruby taxonomy correction", () => {
+    expect(ledger.totalRows).toBe(1472);
+    expect(ledger.buckets.mechanical).toBe(1411);
     expect(ledger.buckets.vendor).toBe(58);
     expect(ledger.buckets.actor_user_retarget).toBe(3);
     expect(
       ledger.buckets.mechanical +
         ledger.buckets.vendor +
         ledger.buckets.actor_user_retarget,
-    ).toBe(418);
+    ).toBe(1472);
   });
 
   it("assigns distinct entityIds and shared identityKey for discourse asset:database", () => {
