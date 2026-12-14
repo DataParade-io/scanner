@@ -107,8 +107,12 @@ annotations:
       proposed_by: composer-2.5-swarm
       proposed_at: 2026-08-30
       review_state: accepted
-      reviewed_by: grok-4.6-refine
-      reviewed_at: 2026-08-30
+      reviewed_by: claude-opus-5.5
+      reviewed_at: '2026-12-14'
+      prior_reviewed_by: grok-4.6-refine
+      review_method: label_audit
+      adjudicated_in_run: 20261214T211110Z-scorecard-benchmark-49a97c09.json
+      adjudication_note: 'core/record_tokens.go:86-94 signs JWT claims holding the record id, collection id and m.Email(); the signing key (line 81) is m.TokenKey() plus the collection secret, a random per-record key, not the password. pd:Password removed from flow_canonical.data_categories.'
     candidate:
       kind: flow
       disposition_candidate: intra_component_lineage
@@ -134,7 +138,6 @@ annotations:
           endpoint_key: auth_service
           component_subtype: auth_service
       data_categories:
-        - pd:Password
         - pd:EmailAddress
   - id: pocketbase-token-key-to-jwt
     layer: data_flows
