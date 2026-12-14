@@ -1,0 +1,638 @@
+{
+  "schema": "boundary-mismatches/1",
+  "run_record": "20261214T185941Z-boundaries-benchmark-759cd5b3.json",
+  "eval": "boundaries",
+  "set": "benchmark",
+  "generated_at": "2026-12-14T18:59:41.518Z",
+  "scanner_commit": "759cd5b3ffe7d792dc9ee3f733c7de6330630dad",
+  "dirty": false,
+  "review_states": [
+    "proposed",
+    "accepted"
+  ],
+  "totals": {
+    "elements": {
+      "labels": 27,
+      "hits": 25,
+      "accuracy": 0.9259259259259259,
+      "byKind": {
+        "service": {
+          "labels": 4,
+          "hits": 2
+        },
+        "data_store": {
+          "labels": 4,
+          "hits": 4
+        },
+        "third_party": {
+          "labels": 19,
+          "hits": 19
+        }
+      }
+    },
+    "flows": {
+      "labels": 23,
+      "hits": 18,
+      "accuracy": 0.782608695652174,
+      "truePositives": 18,
+      "falsePositives": 0,
+      "falseNegatives": 4,
+      "trueNegatives": 0,
+      "recall": 0.8181818181818182,
+      "precision": 1
+    },
+    "missesByCause": {
+      "element_missing": 6,
+      "no_boundary": 0,
+      "wrong_kind": 1,
+      "wrong_crossing": 0
+    }
+  },
+  "matched": [
+    {
+      "id": "chatwoot-hcaptcha-flow-crosses",
+      "packet": "chatwoot",
+      "type": "flow_crossing",
+      "subject_key": "flow:asset:application->third_party:hcaptcha",
+      "expected": "crosses"
+    },
+    {
+      "id": "chatwoot-hcaptcha-third-party",
+      "packet": "chatwoot",
+      "type": "element_boundary",
+      "subject_key": "third_party:hcaptcha",
+      "expected": "third_party"
+    },
+    {
+      "id": "chatwoot-postgres-data-store",
+      "packet": "chatwoot",
+      "type": "element_boundary",
+      "subject_key": "asset:database",
+      "expected": "data_store"
+    },
+    {
+      "id": "chatwoot-postgres-flow-crosses",
+      "packet": "chatwoot",
+      "type": "flow_crossing",
+      "subject_key": "flow:asset:application->asset:database",
+      "expected": "crosses"
+    },
+    {
+      "id": "chatwoot-redis-cache",
+      "packet": "chatwoot",
+      "type": "element_boundary",
+      "subject_key": "asset:cache",
+      "expected": "data_store"
+    },
+    {
+      "id": "chatwoot-redis-flow-crosses",
+      "packet": "chatwoot",
+      "type": "flow_crossing",
+      "subject_key": "flow:asset:application->asset:cache",
+      "expected": "crosses"
+    },
+    {
+      "id": "chatwoot-telegram-flow-crosses",
+      "packet": "chatwoot",
+      "type": "flow_crossing",
+      "subject_key": "flow:asset:application->third_party:telegram",
+      "expected": "crosses"
+    },
+    {
+      "id": "chatwoot-telegram-third-party",
+      "packet": "chatwoot",
+      "type": "element_boundary",
+      "subject_key": "third_party:telegram",
+      "expected": "third_party"
+    },
+    {
+      "id": "chatwoot-twilio-flow-crosses",
+      "packet": "chatwoot",
+      "type": "flow_crossing",
+      "subject_key": "flow:asset:application->third_party:twilio",
+      "expected": "crosses"
+    },
+    {
+      "id": "chatwoot-twilio-third-party",
+      "packet": "chatwoot",
+      "type": "element_boundary",
+      "subject_key": "third_party:twilio",
+      "expected": "third_party"
+    },
+    {
+      "id": "directus-anthropic-third-party",
+      "packet": "directus",
+      "type": "element_boundary",
+      "subject_key": "third_party:anthropic",
+      "expected": "third_party"
+    },
+    {
+      "id": "directus-auth-service",
+      "packet": "directus",
+      "type": "element_boundary",
+      "subject_key": "asset:auth_service",
+      "expected": "service"
+    },
+    {
+      "id": "directus-aws-ses-third-party",
+      "packet": "directus",
+      "type": "element_boundary",
+      "subject_key": "third_party:aws",
+      "expected": "third_party"
+    },
+    {
+      "id": "directus-database-data-store",
+      "packet": "directus",
+      "type": "element_boundary",
+      "subject_key": "asset:database",
+      "expected": "data_store"
+    },
+    {
+      "id": "directus-google-gemini-third-party",
+      "packet": "directus",
+      "type": "element_boundary",
+      "subject_key": "third_party:google_ai",
+      "expected": "third_party"
+    },
+    {
+      "id": "directus-openai-third-party",
+      "packet": "directus",
+      "type": "element_boundary",
+      "subject_key": "third_party:openai",
+      "expected": "third_party"
+    },
+    {
+      "id": "directus-service-database-flow-crosses",
+      "packet": "directus",
+      "type": "flow_crossing",
+      "subject_key": "flow:asset:api->asset:database",
+      "expected": "crosses"
+    },
+    {
+      "id": "directus-users-service",
+      "packet": "directus",
+      "type": "element_boundary",
+      "subject_key": "asset:service",
+      "expected": "service"
+    },
+    {
+      "id": "juice-shop-sqlite-data-store",
+      "packet": "juice-shop",
+      "type": "element_boundary",
+      "subject_key": "asset:database",
+      "expected": "data_store"
+    },
+    {
+      "id": "marketmenow-facebook-graph-flow-crosses",
+      "packet": "marketmenow",
+      "type": "flow_crossing",
+      "subject_key": "flow:asset:application->third_party:facebook_graph",
+      "expected": "crosses"
+    },
+    {
+      "id": "marketmenow-facebook-graph-third-party",
+      "packet": "marketmenow",
+      "type": "element_boundary",
+      "subject_key": "third_party:facebook_graph",
+      "expected": "third_party"
+    },
+    {
+      "id": "marketmenow-instagram-flow-crosses",
+      "packet": "marketmenow",
+      "type": "flow_crossing",
+      "subject_key": "flow:asset:application->third_party:instagram",
+      "expected": "crosses"
+    },
+    {
+      "id": "marketmenow-instagram-third-party",
+      "packet": "marketmenow",
+      "type": "element_boundary",
+      "subject_key": "third_party:instagram",
+      "expected": "third_party"
+    },
+    {
+      "id": "marketmenow-linkedin-flow-crosses",
+      "packet": "marketmenow",
+      "type": "flow_crossing",
+      "subject_key": "flow:asset:application->third_party:linkedin",
+      "expected": "crosses"
+    },
+    {
+      "id": "marketmenow-linkedin-third-party",
+      "packet": "marketmenow",
+      "type": "element_boundary",
+      "subject_key": "third_party:linkedin",
+      "expected": "third_party"
+    },
+    {
+      "id": "marketmenow-reddit-flow-crosses",
+      "packet": "marketmenow",
+      "type": "flow_crossing",
+      "subject_key": "flow:asset:application->third_party:reddit",
+      "expected": "crosses"
+    },
+    {
+      "id": "marketmenow-reddit-third-party",
+      "packet": "marketmenow",
+      "type": "element_boundary",
+      "subject_key": "third_party:reddit",
+      "expected": "third_party"
+    },
+    {
+      "id": "scanner-fixtures-cerebras-flow-crosses",
+      "packet": "scanner-fixtures",
+      "type": "flow_crossing",
+      "subject_key": "flow:asset:application->third_party:cerebras",
+      "expected": "crosses"
+    },
+    {
+      "id": "scanner-fixtures-cerebras-third-party",
+      "packet": "scanner-fixtures",
+      "type": "element_boundary",
+      "subject_key": "third_party:cerebras",
+      "expected": "third_party"
+    },
+    {
+      "id": "scanner-fixtures-crisp-flow-crosses",
+      "packet": "scanner-fixtures",
+      "type": "flow_crossing",
+      "subject_key": "flow:asset:application->third_party:crisp",
+      "expected": "crosses"
+    },
+    {
+      "id": "scanner-fixtures-crisp-third-party",
+      "packet": "scanner-fixtures",
+      "type": "element_boundary",
+      "subject_key": "third_party:crisp",
+      "expected": "third_party"
+    },
+    {
+      "id": "scanner-fixtures-google-analytics-flow-crosses",
+      "packet": "scanner-fixtures",
+      "type": "flow_crossing",
+      "subject_key": "flow:asset:application->third_party:google_analytics",
+      "expected": "crosses"
+    },
+    {
+      "id": "scanner-fixtures-google-analytics-third-party",
+      "packet": "scanner-fixtures",
+      "type": "element_boundary",
+      "subject_key": "third_party:google_analytics",
+      "expected": "third_party"
+    },
+    {
+      "id": "scanner-fixtures-make-flow-crosses",
+      "packet": "scanner-fixtures",
+      "type": "flow_crossing",
+      "subject_key": "flow:asset:application->third_party:make",
+      "expected": "crosses"
+    },
+    {
+      "id": "scanner-fixtures-make-third-party",
+      "packet": "scanner-fixtures",
+      "type": "element_boundary",
+      "subject_key": "third_party:make",
+      "expected": "third_party"
+    },
+    {
+      "id": "scanner-fixtures-meta-conversions-api-flow-crosses",
+      "packet": "scanner-fixtures",
+      "type": "flow_crossing",
+      "subject_key": "flow:asset:application->third_party:meta_conversions_api",
+      "expected": "crosses"
+    },
+    {
+      "id": "scanner-fixtures-meta-conversions-api-third-party",
+      "packet": "scanner-fixtures",
+      "type": "element_boundary",
+      "subject_key": "third_party:meta_conversions_api",
+      "expected": "third_party"
+    },
+    {
+      "id": "scanner-fixtures-openrouter-flow-crosses",
+      "packet": "scanner-fixtures",
+      "type": "flow_crossing",
+      "subject_key": "flow:asset:application->third_party:openrouter",
+      "expected": "crosses"
+    },
+    {
+      "id": "scanner-fixtures-openrouter-third-party",
+      "packet": "scanner-fixtures",
+      "type": "element_boundary",
+      "subject_key": "third_party:openrouter",
+      "expected": "third_party"
+    },
+    {
+      "id": "scanner-fixtures-shopify-flow-crosses",
+      "packet": "scanner-fixtures",
+      "type": "flow_crossing",
+      "subject_key": "flow:asset:application->third_party:shopify",
+      "expected": "crosses"
+    },
+    {
+      "id": "scanner-fixtures-shopify-third-party",
+      "packet": "scanner-fixtures",
+      "type": "element_boundary",
+      "subject_key": "third_party:shopify",
+      "expected": "third_party"
+    },
+    {
+      "id": "scanner-fixtures-telegram-flow-crosses",
+      "packet": "scanner-fixtures",
+      "type": "flow_crossing",
+      "subject_key": "flow:asset:application->third_party:telegram",
+      "expected": "crosses"
+    },
+    {
+      "id": "scanner-fixtures-telegram-third-party",
+      "packet": "scanner-fixtures",
+      "type": "element_boundary",
+      "subject_key": "third_party:telegram",
+      "expected": "third_party"
+    }
+  ],
+  "mismatches": [
+    {
+      "id": "chatwoot-rails-service",
+      "packet": "chatwoot",
+      "type": "element_boundary",
+      "subject_key": "asset:application",
+      "expected": "service",
+      "predicted": "browser",
+      "cause": "wrong_kind",
+      "label_evidence": [
+        "docker-compose.production.yaml:10",
+        "Procfile:2"
+      ],
+      "root_cause": "scanner_miss",
+      "note": "Label pass 2 re-keyed the label from asset:api to asset:application (asset:api is one controller or resource, #214). The label is right: the Rails server is its own process and container (Procfile:2 web: rails server; docker-compose.production.yaml:10 rails service). The scanner places the hub in the browser boundary: the chatwoot section has a frontend framework (Vue) and no server framework hint, because SERVER_FRAMEWORK_HINTS (src/patterns/frontend-frameworks.ts) lists only nest, express and serverless, so inferBoundaries (src/boundaries/boundaries.ts) treats the section as frontend and only asset:api escapes to service. Same cause as the hub-in-browser finding in root-cause/boundaries-1/README.md. A boundary rule fix, held by the owner.",
+      "action": "scanner_fix (boundaries, on hold until DATAP-1045)",
+      "near_elements": [
+        {
+          "key": "asset:application",
+          "name": "@chatwoot/chatwoot",
+          "boundary": "browser",
+          "evidence": [
+            "package.json:101"
+          ]
+        }
+      ],
+      "data_flows_fix": false,
+      "carried_from": "20261214T185256Z-boundaries-benchmark-3209166c.json"
+    },
+    {
+      "id": "directus-anthropic-flow-crosses",
+      "packet": "directus",
+      "type": "flow_crossing",
+      "subject_key": "flow:asset:application->third_party:anthropic",
+      "expected": "crosses",
+      "predicted": null,
+      "cause": "element_missing",
+      "label_evidence": [
+        "api/src/ai/providers/registry.ts:60"
+      ],
+      "root_cause": "scanner_miss",
+      "note": "Label pass 3 re-keyed the label from asset:api to asset:application (#214: asset:api is one controller or resource; a package named api is not). The label is right: the call is app-wide backend code (api/src/ai/providers/registry.ts:60), not a controller. The scanner emits no asset:application component for directus. It models the whole backend as an asset:api component named 'api' built from routes registered on the app object (api/src/app.ts:266 app.get('/'), :274, :305), and attaches the vendor flow to it (flow:asset:api->third_party:anthropic, crosses, source boundary service). So boundary placement and crossing are right; the source element identity is wrong. A components-layer fix (emit the application hub instead of a catch-all asset:api, see the merged asset:api note in tests/benchmark/README.md #214), not a boundary rule and not a data-flows fix.",
+      "action": "scanner_fix (components: no application hub, whole backend emitted as asset:api)",
+      "near_flows": [
+        {
+          "key": "flow:asset:api->third_party:anthropic",
+          "source_key": "asset:api",
+          "target_key": "third_party:anthropic",
+          "crosses": true,
+          "source_boundary": "service",
+          "target_boundary": "third_party",
+          "evidence": [
+            "api/src/ai/providers/anthropic-file-support.ts:1"
+          ]
+        }
+      ],
+      "data_flows_fix": false
+    },
+    {
+      "id": "directus-auth-service-flow-stays-inside",
+      "packet": "directus",
+      "type": "flow_crossing",
+      "subject_key": "flow:asset:auth_service->asset:service",
+      "expected": "does not cross",
+      "predicted": null,
+      "cause": "element_missing",
+      "label_evidence": [
+        "api/src/services/authentication.ts:99",
+        "api/src/auth/drivers/openid.ts:327",
+        "api/src/auth/auth.ts:14",
+        "api/src/services/users.ts:40"
+      ],
+      "root_cause": "scanner_miss",
+      "note": "The scanner emits no flow between asset:auth_service and asset:service (it has api->service, api->auth_service, auth_service->auth_service and service->service flows). Code: AuthenticationService.login (api/src/services/authentication.ts:71,99) calls getAuthProvider(...).getUserID; the OpenID driver's getUserID (api/src/auth/drivers/openid.ts:211) builds a UsersService through getUsersService (api/src/auth/auth.ts:13-14) and calls updateOne/createOne (openid.ts:328,359); SAML does the same (saml.ts:100). So the flow exists through the driver, in one process, and the expected 'does not cross' is right. The label's rationale ('call each other directly') is not: neither class imports the other. Its evidence authentication.ts:44 is a blank line (the class is at :39) and users.ts:42 is inside the constructor (the class is at :40). All asset:api, asset:service and asset:auth_service components are in the one 'api' service boundary, so an emitted flow would not cross: a data-flows fix (DATAP-1040) turns this into a hit. Label pass 1 fixed the rationale and evidence (authentication.ts:99, openid.ts:327, auth.ts:14, users.ts:40); the scanner part remains.",
+      "action": "scanner_fix (data-flows)",
+      "near_flows": [
+        {
+          "key": "flow:asset:api->asset:service",
+          "source_key": "asset:api",
+          "target_key": "asset:service",
+          "crosses": false,
+          "source_boundary": "service",
+          "target_boundary": "service",
+          "evidence": []
+        },
+        {
+          "key": "flow:asset:api->asset:service",
+          "source_key": "asset:api",
+          "target_key": "asset:service",
+          "crosses": false,
+          "source_boundary": "service",
+          "target_boundary": "service",
+          "evidence": [
+            "api/src/app.ts:319"
+          ]
+        },
+        {
+          "key": "flow:asset:service->asset:service",
+          "source_key": "asset:service",
+          "target_key": "asset:service",
+          "crosses": false,
+          "source_boundary": "service",
+          "target_boundary": "service",
+          "evidence": [
+            "api/src/services/authentication.ts:152"
+          ]
+        },
+        {
+          "key": "flow:asset:service->asset:service",
+          "source_key": "asset:service",
+          "target_key": "asset:service",
+          "crosses": false,
+          "source_boundary": "service",
+          "target_boundary": "service",
+          "evidence": [
+            "api/src/services/import/import.ts:724"
+          ]
+        },
+        {
+          "key": "flow:asset:service->asset:service",
+          "source_key": "asset:service",
+          "target_key": "asset:service",
+          "crosses": false,
+          "source_boundary": "service",
+          "target_boundary": "service",
+          "evidence": [
+            "api/src/services/mcp-oauth/index.ts:306"
+          ]
+        },
+        {
+          "key": "flow:asset:service->asset:service",
+          "source_key": "asset:service",
+          "target_key": "asset:service",
+          "crosses": false,
+          "source_boundary": "service",
+          "target_boundary": "service",
+          "evidence": [
+            "api/src/services/tfa.ts:23"
+          ]
+        },
+        {
+          "key": "flow:asset:service->asset:service",
+          "source_key": "asset:service",
+          "target_key": "asset:service",
+          "crosses": false,
+          "source_boundary": "service",
+          "target_boundary": "service",
+          "evidence": [
+            "api/src/services/tfa.ts:53"
+          ]
+        },
+        {
+          "key": "flow:asset:service->asset:service",
+          "source_key": "asset:service",
+          "target_key": "asset:service",
+          "crosses": false,
+          "source_boundary": "service",
+          "target_boundary": "service",
+          "evidence": [
+            "api/src/services/tfa.ts:65"
+          ]
+        }
+      ],
+      "data_flows_fix": true,
+      "carried_from": "20261214T185256Z-boundaries-benchmark-3209166c.json"
+    },
+    {
+      "id": "directus-gemini-flow-crosses",
+      "packet": "directus",
+      "type": "flow_crossing",
+      "subject_key": "flow:asset:application->third_party:google_ai",
+      "expected": "crosses",
+      "predicted": null,
+      "cause": "element_missing",
+      "label_evidence": [
+        "api/src/ai/providers/registry.ts:63"
+      ],
+      "root_cause": "scanner_miss",
+      "note": "Label pass 3 re-keyed the label from asset:api to asset:application (#214: asset:api is one controller or resource; a package named api is not). The label is right: the call is app-wide backend code (api/src/ai/providers/registry.ts:63), not a controller. The scanner emits no asset:application component for directus. It models the whole backend as an asset:api component named 'api' built from routes registered on the app object (api/src/app.ts:266 app.get('/'), :274, :305), and attaches the vendor flow to it (flow:asset:api->third_party:google_ai, crosses, source boundary service). So boundary placement and crossing are right; the source element identity is wrong. A components-layer fix (emit the application hub instead of a catch-all asset:api, see the merged asset:api note in tests/benchmark/README.md #214), not a boundary rule and not a data-flows fix.",
+      "action": "scanner_fix (components: no application hub, whole backend emitted as asset:api)",
+      "near_flows": [
+        {
+          "key": "flow:asset:api->third_party:google_ai",
+          "source_key": "asset:api",
+          "target_key": "third_party:google_ai",
+          "crosses": true,
+          "source_boundary": "service",
+          "target_boundary": "third_party",
+          "evidence": [
+            "api/src/ai/files/adapters/google.ts:13",
+            "api/src/ai/providers/registry.ts:1"
+          ]
+        }
+      ],
+      "data_flows_fix": false
+    },
+    {
+      "id": "directus-openai-flow-crosses",
+      "packet": "directus",
+      "type": "flow_crossing",
+      "subject_key": "flow:asset:application->third_party:openai",
+      "expected": "crosses",
+      "predicted": null,
+      "cause": "element_missing",
+      "label_evidence": [
+        "api/src/ai/providers/registry.ts:57"
+      ],
+      "root_cause": "scanner_miss",
+      "note": "Label pass 3 re-keyed the label from asset:api to asset:application (#214: asset:api is one controller or resource; a package named api is not). The label is right: the call is app-wide backend code (api/src/ai/providers/registry.ts:57), not a controller. The scanner emits no asset:application component for directus. It models the whole backend as an asset:api component named 'api' built from routes registered on the app object (api/src/app.ts:266 app.get('/'), :274, :305), and attaches the vendor flow to it (flow:asset:api->third_party:openai, crosses, source boundary service). So boundary placement and crossing are right; the source element identity is wrong. A components-layer fix (emit the application hub instead of a catch-all asset:api, see the merged asset:api note in tests/benchmark/README.md #214), not a boundary rule and not a data-flows fix.",
+      "action": "scanner_fix (components: no application hub, whole backend emitted as asset:api)",
+      "near_flows": [
+        {
+          "key": "flow:asset:api->third_party:openai",
+          "source_key": "asset:api",
+          "target_key": "third_party:openai",
+          "crosses": true,
+          "source_boundary": "service",
+          "target_boundary": "third_party",
+          "evidence": [
+            "api/src/ai/providers/registry.ts:2",
+            "api/src/ai/providers/registry.ts:3"
+          ]
+        }
+      ],
+      "data_flows_fix": false
+    },
+    {
+      "id": "directus-ses-flow-crosses",
+      "packet": "directus",
+      "type": "flow_crossing",
+      "subject_key": "flow:asset:application->third_party:aws",
+      "expected": "crosses",
+      "predicted": null,
+      "cause": "element_missing",
+      "label_evidence": [
+        "api/src/mailer.ts:27"
+      ],
+      "root_cause": "scanner_miss",
+      "note": "Label pass 3 re-keyed the label from asset:api to asset:application (#214: asset:api is one controller or resource; a package named api is not). The label is right: the call is app-wide backend code (api/src/mailer.ts:27), not a controller. The scanner emits no asset:application component for directus. It models the whole backend as an asset:api component named 'api' built from routes registered on the app object (api/src/app.ts:266 app.get('/'), :274, :305), and attaches the vendor flow to it (flow:asset:api->third_party:aws, crosses, source boundary service). So boundary placement and crossing are right; the source element identity is wrong. A components-layer fix (emit the application hub instead of a catch-all asset:api, see the merged asset:api note in tests/benchmark/README.md #214), not a boundary rule and not a data-flows fix.",
+      "action": "scanner_fix (components: no application hub, whole backend emitted as asset:api)",
+      "near_flows": [
+        {
+          "key": "flow:asset:api->third_party:aws",
+          "source_key": "asset:api",
+          "target_key": "third_party:aws",
+          "crosses": true,
+          "source_boundary": "service",
+          "target_boundary": "third_party",
+          "evidence": []
+        },
+        {
+          "key": "flow:asset:api->third_party:aws",
+          "source_key": "asset:api",
+          "target_key": "third_party:aws",
+          "crosses": true,
+          "source_boundary": "service",
+          "target_boundary": "third_party",
+          "evidence": [
+            "api/src/mailer.ts:27",
+            "api/src/storage/get-storage-driver.ts:5"
+          ]
+        }
+      ],
+      "data_flows_fix": false
+    },
+    {
+      "id": "juice-shop-express-api-service",
+      "packet": "juice-shop",
+      "type": "element_boundary",
+      "subject_key": "asset:application",
+      "expected": "service",
+      "predicted": null,
+      "cause": "element_missing",
+      "label_evidence": [
+        "server.ts:131",
+        "Dockerfile:42"
+      ],
+      "root_cause": "scanner_miss",
+      "note": "Label pass 3 re-keyed the label from asset:api to asset:application (#214). The label is right: server.ts:131 const app = express() is the one Express backend, built into one image (Dockerfile:42). The scanner emits no asset:application component for juice-shop. It models the whole backend as the asset:api component 'root API' (117 route lines on the app object, from server.ts:183 app.options('*', cors())), in the service boundary, and attaches the vendor flows to it. The boundary kind would be right; the element identity is wrong. A components-layer fix, not a boundary rule and not a data-flows fix.",
+      "action": "scanner_fix (components: no application hub, whole backend emitted as asset:api)",
+      "near_elements": [],
+      "data_flows_fix": false
+    }
+  ]
+}
