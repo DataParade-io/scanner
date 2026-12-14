@@ -208,6 +208,12 @@ const platformHost = {
  * - `client_base_method`: a method name (text) that an HTTP client framework calls for the base address of a connector
  *   (`resolveBaseUrl`). A literal URL it returns counts without a request call in the same file.
  * - `mail_host`: a literal mail server host (`smtp.resend.com`). `host` holds it.
+ * - `mail_host_literal`: a mail server host (`smtp.gmail.com`) that stands as a whole string anywhere in code (`return 'smtp.gmail.com' if google?`).
+ *   It counts only when the vendor catalog names the host; a mail host that the catalog does not know is not named after its domain.
+ * - `template_constant`: a script or frame tag of a view whose `src` is a constant of the repository (`src="@PayPalCommerceDefaults.ApplePayScriptUrl"`);
+ *   `name` holds the dotted name. The URL constants of the languages in `settings.template_constant_languages` resolve it.
+ * - `config_vendor_section`: a read of a key in a configuration section named after a vendor (`config.get('tinybird:tracker')`). `name` holds the
+ *   section. It counts only for a vendor of the catalog that is not an everyday word.
  * - `request_shape`: a line that makes a request. It says the file calls out; it names no host.
  * - `request_argument`: a request call whose first argument is a name or a property path (`wp_remote_post( $url, $args )`,
  *   `httpClient.GetStreamAsync(settings.EcbLink)`, `requests.post(settings.SLACK_WEBHOOK, json=m)`). `expr` holds the argument. The name
@@ -240,6 +246,8 @@ const externalHost = {
     max_per_request_hosts: z.number().int().positive(),
     /** Languages whose request files use URL constants that another file of the repository binds. */
     url_constant_languages: z.array(z.string().min(1)),
+    /** The languages of the code behind a view (`.cshtml` is C#, `.erb` is Ruby): the constants of these languages resolve a `src` of a view. */
+    template_constant_languages: z.array(z.string().min(1)),
     /** The data categories (taxonomy ids) that the visitor's browser sends to a public CDN with every load: the IP address and the page URL. */
     public_cdn_data_categories: z.array(z.string().min(1)),
     /** Text that a file holds when it can name AI providers: an AI gateway or an AI framework. Other files are not read for provider lists. */
@@ -288,6 +296,9 @@ const externalHost = {
     z.strictObject({ role: z.literal("client_config_name") }),
     z.strictObject({ role: z.literal("client_base_method") }),
     z.strictObject({ role: z.literal("mail_host"), host: z.string().min(1) }),
+    z.strictObject({ role: z.literal("mail_host_literal"), host: z.string().min(1) }),
+    z.strictObject({ role: z.literal("template_constant"), name: z.string().min(1) }),
+    z.strictObject({ role: z.literal("config_vendor_section"), name: z.string().min(1) }),
     z.strictObject({ role: z.literal("request_shape") }),
     z.strictObject({ role: z.literal("request_argument"), expr: z.string().min(1) }),
     z.strictObject({ role: z.literal("named_literal"), url: z.string().min(1), path: z.string(), name: z.string().min(1) }),

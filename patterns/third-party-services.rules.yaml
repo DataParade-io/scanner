@@ -4678,3 +4678,67 @@ rules:
       negative:
         - code: 'cerebras-utils'
         - code: 'left-pad'
+
+  - id: third-party-services/gmail-url-host
+    languages: [any]
+    match: {any: ['smtp\.gmail\.com', 'imap\.gmail\.com', 'pop\.gmail\.com', 'gmail\.googleapis\.com'], flags: 'i'}
+    outcome: {role: 'url_host', service: 'gmail', pattern_id: 'external_api_call', confidence: 0.85, domains: ['smtp.gmail.com', 'imap.gmail.com', 'pop.gmail.com', 'gmail.googleapis.com']}
+    reason: 'A URL or mail host on smtp.gmail.com, imap.gmail.com or pop.gmail.com is the mail server of a Gmail account; gmail.googleapis.com is the Gmail API. The code sends mail to Gmail or reads mail from it.'
+    fixtures:
+      positive:
+        - code: 'smtp.gmail.com'
+          outcome: {role: 'url_host', service: 'gmail'}
+        - code: 'https://imap.gmail.com'
+          outcome: {role: 'url_host', service: 'gmail'}
+      negative:
+        - code: 'https://example.org/gmail'
+        - code: 'https://mail.example.com'
+
+  - id: third-party-services/tinybird-import
+    languages: [any]
+    match: {any: ['^@tinybirdco/', '^tinybird[-_]', '^tinybird$'], flags: 'i'}
+    outcome: {role: 'import', service: 'tinybird', pattern_id: 'external_api_call', confidence: 0.85}
+    reason: 'An import or manifest entry for a Tinybird SDK (@tinybirdco/charts, tinybird-py) uses tinybird.'
+    fixtures:
+      positive:
+        - code: '@tinybirdco/charts'
+          outcome: {role: 'import', service: 'tinybird'}
+      negative:
+        - code: 'tinybirdish'
+        - code: 'left-pad'
+
+  - id: third-party-services/tinybird-url-host
+    languages: [any]
+    match: {any: ['tinybird\.co'], flags: 'i'}
+    outcome: {role: 'url_host', service: 'tinybird', pattern_id: 'external_api_call', confidence: 0.85, domains: ['tinybird.co']}
+    reason: 'A URL on tinybird.co (api.tinybird.co and the regional hosts) calls the Tinybird analytics API, which receives the events and queries that the code sends.'
+    fixtures:
+      positive:
+        - code: 'https://api.tinybird.co/v0/events'
+          outcome: {role: 'url_host', service: 'tinybird'}
+      negative:
+        - code: 'https://example.org/tinybird'
+
+  - id: third-party-services/apple-pay-url-host
+    languages: [any]
+    match: {any: ['applepay\.cdn-apple\.com', 'apple-pay-gateway\.apple\.com'], flags: 'i'}
+    outcome: {role: 'url_host', service: 'apple_pay', pattern_id: 'external_api_call', confidence: 0.85, domains: ['applepay.cdn-apple.com', 'apple-pay-gateway.apple.com']}
+    reason: 'A URL on applepay.cdn-apple.com loads the Apple Pay JS SDK in the visitor''s browser, and apple-pay-gateway.apple.com is the Apple Pay payment gateway. Both receive the page URL, the visitor''s address and the payment session.'
+    fixtures:
+      positive:
+        - code: 'https://applepay.cdn-apple.com/jsapi/v1/apple-pay-sdk.js'
+          outcome: {role: 'url_host', service: 'apple_pay'}
+      negative:
+        - code: 'https://example.org/applepay'
+
+  - id: third-party-services/google-pay-url-host
+    languages: [any]
+    match: {any: ['pay\.google\.com', 'payments\.developers\.google\.com'], flags: 'i'}
+    outcome: {role: 'url_host', service: 'google_pay', pattern_id: 'external_api_call', confidence: 0.85, domains: ['pay.google.com', 'payments.developers.google.com']}
+    reason: 'A URL on pay.google.com that loads the Google Pay JS API (pay.js) runs Google Pay in the visitor''s browser; Google receives the page URL, the visitor''s address and the payment session.'
+    fixtures:
+      positive:
+        - code: 'https://pay.google.com/gp/p/js/pay.js'
+          outcome: {role: 'url_host', service: 'google_pay'}
+      negative:
+        - code: 'https://example.org/pay'

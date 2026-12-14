@@ -11,6 +11,11 @@
  */
 
 export interface StripCommentsOptions {
+  /**
+   * `//` line comments and slash-star block comments (default true). Ruby has neither: a heredoc that
+   * says "the `text/*` parts" would otherwise blank the code up to the next `*` and `/`.
+   */
+  cStyleComments?: boolean;
   /** C++ raw string literals: `R"delim( ... )delim"`. */
   rawStrings?: boolean;
   /** C# verbatim string literals: `@"..."`, where `""` is an escaped quote. */
@@ -49,8 +54,10 @@ export function stripCommentsPreservingLayout(
     const ch = chars[i];
     const next = i + 1 < length ? chars[i + 1] : "";
 
+    const cStyle = options.cStyleComments !== false;
+
     // Line comment.
-    if (ch === "/" && next === "/") {
+    if (cStyle && ch === "/" && next === "/") {
       let end = i;
       while (end < length && chars[end] !== "\n") end += 1;
       blankOut(chars, i, end);
@@ -59,7 +66,7 @@ export function stripCommentsPreservingLayout(
     }
 
     // Block comment.
-    if (ch === "/" && next === "*") {
+    if (cStyle && ch === "/" && next === "*") {
       let end = i + 2;
 
       if (options.nestedBlockComments) {

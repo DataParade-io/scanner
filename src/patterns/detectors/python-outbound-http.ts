@@ -706,7 +706,7 @@ export class DestinationRouter {
     url: string,
     hint: string,
     fallback: boolean,
-  ): { serviceName: string; subType?: string; ruleIds?: string[] } | "unknown" | { remote: RemoteService; ruleIds?: string[] } {
+  ): { serviceName: string; subType?: string; ruleIds?: string[]; derived?: true } | "unknown" | { remote: RemoteService; ruleIds?: string[] } {
     const parsed = parseUrl(url);
     if (!parsed) {
       // Host known only at runtime: a path route needs both its path and its hint.
@@ -765,7 +765,10 @@ export class DestinationRouter {
 
     if (!fallback) return "unknown";
     const derived = defaultServiceNameFromLiteralPublicUrl(concrete);
-    return derived ? this.named(derived) : "unknown";
+    if (!derived) return "unknown";
+    const named = this.named(derived);
+    // The catalog did not name the host: the name comes from the domain.
+    return named === "unknown" ? named : { ...named, derived: true };
   }
 
   /** Provider of an LLM gateway model id (`groq/llama-3.1-8b-instant` -> groq). */
