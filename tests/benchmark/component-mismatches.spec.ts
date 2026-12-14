@@ -1,3 +1,6 @@
+import fs from "fs";
+import path from "path";
+
 import { COMPONENT_MISMATCH_SCHEMA, validateComponentMismatchFile, type ComponentMismatch } from "./component-mismatches";
 
 function mismatch(overrides: Partial<ComponentMismatch> = {}): ComponentMismatch {
@@ -48,5 +51,24 @@ describe("validateComponentMismatchFile", () => {
       "vgs-django/vgs-django-database-pii/miss: listed twice",
       "vgs-django/vgs-django-database-pii/miss: scanner_miss cannot take label_fix",
     ]);
+  });
+});
+
+describe("committed component mismatch files", () => {
+  const dir = path.join(__dirname, "history/mismatches");
+
+  it("are valid, name an existing run record, and add up to the run's totals", () => {
+    for (const name of fs.readdirSync(dir).filter((f) => f.endsWith(".json") && f.includes("-scorecard-"))) {
+      const content = JSON.parse(fs.readFileSync(path.join(dir, name), "utf8"));
+      expect(validateComponentMismatchFile(content)).toEqual([]);
+      if (content.run_record) {
+        expect(fs.existsSync(path.join(dir, "..", "runs", content.run_record))).toBe(true);
+      }
+      const misses = content.mismatches.filter((m: ComponentMismatch) => m.kind === "miss").length;
+      const falsePositives = content.mismatches.filter((m: ComponentMismatch) => m.kind === "false_positive").length;
+      expect(misses).toBe(content.totals.gold - content.totals.matched);
+      expect(falsePositives).toBe(content.totals.predicted - content.totals.predicted_matched);
+      expect(content.matched).toHaveLength(content.totals.matched);
+    }
   });
 });

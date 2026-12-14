@@ -202,7 +202,8 @@ describe("evaluateBaselineReadiness dry run", () => {
         code: "LAYER_BELOW_ACCEPTED_FLOOR",
         layer: "components",
         // DATAP-818: +34 accepted raw-HTTP third_party components (390 -> 424).
-        message: "components: acceptedCanonicalCount 436 < floor 450",
+        // Components root-cause pass 1 (2026-12-14): -5 rejected after the code was read.
+        message: "components: acceptedCanonicalCount 431 < floor 450",
       }),
     ]);
   });

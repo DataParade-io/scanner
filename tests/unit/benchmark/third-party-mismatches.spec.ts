@@ -82,7 +82,7 @@ describe("third-party mismatch file", () => {
 
   it("every committed mismatch file is valid and names an existing run record", () => {
     if (!fs.existsSync(MISMATCH_DIR)) return;
-    for (const name of fs.readdirSync(MISMATCH_DIR).filter((f) => f.endsWith(".json"))) {
+    for (const name of fs.readdirSync(MISMATCH_DIR).filter((f) => f.endsWith(".json") && f.includes("-third-party-"))) {
       const file = JSON.parse(fs.readFileSync(path.join(MISMATCH_DIR, name), "utf8"));
       expect(validateMismatchFile(file)).toEqual([]);
       if (file.run_record) {

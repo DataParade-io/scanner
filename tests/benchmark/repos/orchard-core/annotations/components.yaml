@@ -255,19 +255,20 @@ annotations:
       start_line: 3
       end_line: 3
     expected:
-      status: positive
-      labels:
-        - service
+      status: negative
+      labels: []
     rationale: ForgotPasswordForm models the email address used to request a
       password reset.
     provenance:
       proposed_by: composer-2.5-swarm
       proposed_at: 2026-08-30
-      review_state: accepted
-      reviewed_by: ryan-porter
-      reviewed_at: '2026-12-13'
-      review_method: bulk_unread
+      review_state: rejected
+      reviewed_by: claude-sonnet-5.5
+      reviewed_at: '2026-12-14'
+      review_method: mismatch_adjudication
       prior_reviewed_by: grok-4.6-refine
+      adjudicated_in_run: 20261214T013120Z-scorecard-benchmark-05bbf39e.json
+      adjudication_note: "ForgotPasswordForm.cs:3 is the namespace line of a form model holding an email address. A form DTO is not a service (asset:service is a background or internal service)."
     canonical:
       entity_id: orchard-core::orchard-forgot-password-form
       identity_key: asset:service

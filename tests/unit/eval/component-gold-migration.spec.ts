@@ -46,16 +46,17 @@ describe("component gold structured identity migration (KDATAP-8aed54)", () => {
   const ledger = buildComponentMigrationLedger(benchmarkRoot);
 
   // DATAP-818: +46 accepted raw-HTTP rows, 42 with a vendor (390 -> 436, vendor 16 -> 58).
-  it("accounts for all 436 accepted component rows after Ruby taxonomy correction", () => {
-    expect(ledger.totalRows).toBe(436);
-    expect(ledger.buckets.mechanical).toBe(348);
+  // Components root-cause pass 1 (2026-12-14): -5 rows rejected after the code was read (436 -> 431).
+  it("accounts for all 431 accepted component rows after Ruby taxonomy correction", () => {
+    expect(ledger.totalRows).toBe(431);
+    expect(ledger.buckets.mechanical).toBe(343);
     expect(ledger.buckets.vendor).toBe(58);
     expect(ledger.buckets.actor_user_retarget).toBe(30);
     expect(
       ledger.buckets.mechanical +
         ledger.buckets.vendor +
         ledger.buckets.actor_user_retarget,
-    ).toBe(436);
+    ).toBe(431);
   });
 
   it("assigns distinct entityIds and shared identityKey for discourse asset:database", () => {
