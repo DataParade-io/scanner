@@ -1,0 +1,512 @@
+{
+  "schema": "third-party-mismatches/1",
+  "run_record": "20261214T082957Z-third-party-heldout-fbbe11e7.json",
+  "eval": "third-party",
+  "set": "heldout",
+  "generated_at": "2026-12-14T08:29:57.707Z",
+  "scanner_commit": "fbbe11e75121fcdaa3a1c97c1648a74b8e093be8",
+  "dirty": false,
+  "review_states": [
+    "accepted",
+    "proposed",
+    "needs_adjudication"
+  ],
+  "mismatches": [
+    {
+      "id": "casdoor/third_party:azure/miss",
+      "packet": "casdoor",
+      "kind": "miss",
+      "vendor": "third_party:azure",
+      "cause": "raw_http_missed",
+      "route": "raw_http",
+      "uncertain": false,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [],
+        "imports": [],
+        "call_sites": [
+          {
+            "file_path": "email/azure_acs.go",
+            "line": 148
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": "scanner_miss",
+      "note": "email/azure_acs.go:148 client.Do(req) to the Azure Communication Services endpoint from provider config.",
+      "action": "scanner_fix",
+      "fix": "host_from_setting",
+      "carried_from": "20261214T011446Z-third-party-heldout-46aa31d2.json",
+      "reread": true
+    },
+    {
+      "id": "casdoor/third_party:altcha/false_positive",
+      "packet": "casdoor",
+      "kind": "false_positive",
+      "vendor": "third_party:altcha",
+      "cause": "false_positive",
+      "route": null,
+      "uncertain": null,
+      "label_review_state": null,
+      "label_evidence": null,
+      "scanner_evidence": [
+        {
+          "file_path": "captcha/altcha.go",
+          "line": 31
+        }
+      ],
+      "root_cause": "scanner_false_positive",
+      "note": "captcha/altcha.go:17 imports altcha-lib-go and :44-60 create and verify challenges in process with an HMAC key; the optional endpoint (:30-35) is an operator-set GateCHA-compatible server with no fixed vendor host. Pass 4 deleted the label for this reason (convention: a library that runs in process is not a vendor); the scanner still reports it from the import.",
+      "action": "scanner_fix",
+      "fix": "in_process_library",
+      "carried_from": "20261214T011446Z-third-party-heldout-46aa31d2.json",
+      "reread": true
+    },
+    {
+      "id": "dispatch/third_party:confluence/miss",
+      "packet": "dispatch",
+      "kind": "miss",
+      "vendor": "third_party:confluence",
+      "cause": "no_sdk_mapping",
+      "route": "both",
+      "uncertain": false,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [
+          {
+            "file_path": "pyproject.toml",
+            "line": 36
+          }
+        ],
+        "imports": [
+          {
+            "file_path": "src/dispatch/plugins/dispatch_atlassian_confluence/plugin.py",
+            "line": 7
+          },
+          {
+            "file_path": "src/dispatch/plugins/dispatch_atlassian_confluence/docs/plugin.py",
+            "line": 4
+          },
+          {
+            "file_path": "src/dispatch/plugins/dispatch_atlassian_confluence/plugin.py",
+            "line": 8
+          }
+        ],
+        "call_sites": [
+          {
+            "file_path": "src/dispatch/plugins/dispatch_atlassian_confluence/plugin.py",
+            "line": 70
+          },
+          {
+            "file_path": "src/dispatch/plugins/dispatch_atlassian_confluence/plugin.py",
+            "line": 102
+          },
+          {
+            "file_path": "src/dispatch/plugins/dispatch_atlassian_confluence/plugin.py",
+            "line": 99
+          },
+          {
+            "file_path": "src/dispatch/plugins/dispatch_atlassian_confluence/plugin.py",
+            "line": 135
+          },
+          {
+            "file_path": "src/dispatch/plugins/dispatch_atlassian_confluence/docs/plugin.py",
+            "line": 9
+          },
+          {
+            "file_path": "src/dispatch/plugins/dispatch_atlassian_confluence/docs/plugin.py",
+            "line": 17
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": "scanner_miss",
+      "note": "plugin.py:70 and :102 Confluence client create_page (atlassian-python-api).",
+      "action": "scanner_fix",
+      "fix": "sdk_unmapped",
+      "carried_from": "20261214T011446Z-third-party-heldout-46aa31d2.json",
+      "reread": true
+    },
+    {
+      "id": "huginn/third_party:openai/miss",
+      "packet": "huginn",
+      "kind": "miss",
+      "vendor": "third_party:openai",
+      "cause": "raw_http_missed",
+      "route": "raw_http",
+      "uncertain": true,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [],
+        "imports": [
+          {
+            "file_path": "app/models/agents/openai_image_generation_agent.rb",
+            "line": 3
+          },
+          {
+            "file_path": "app/models/agents/openai_llm_agent.rb",
+            "line": 3
+          },
+          {
+            "file_path": "app/models/agents/openai_speech_agent.rb",
+            "line": 3
+          },
+          {
+            "file_path": "app/models/agents/openai_video_generation_agent.rb",
+            "line": 3
+          }
+        ],
+        "call_sites": [
+          {
+            "file_path": "app/models/agents/openai_llm_agent.rb",
+            "line": 109
+          },
+          {
+            "file_path": "app/models/agents/openai_image_generation_agent.rb",
+            "line": 122
+          },
+          {
+            "file_path": "app/models/agents/openai_speech_agent.rb",
+            "line": 161
+          },
+          {
+            "file_path": "app/models/agents/openai_speech_agent.rb",
+            "line": 190
+          },
+          {
+            "file_path": "app/models/agents/openai_speech_agent.rb",
+            "line": 215
+          },
+          {
+            "file_path": "app/models/agents/openai_video_generation_agent.rb",
+            "line": 166
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": "uncertain",
+      "note": "Checked against the code. The four OpenAI agents call openai_request or openai_multipart_request (openai_llm_agent.rb:109, openai_image_generation_agent.rb:122, openai_speech_agent.rb:161, :190, openai_video_generation_agent.rb:166). OpenaiConcern is not in the checked-out scope (no app/concerns). The default host appears only in agent help text (openai_llm_agent.rb:17, 'defaults to https://api.openai.com/v1'), and base_url is user-set (Ollama, Groq, vLLM). In-scope code holds no request and no host, so no scanner rule can see the vendor. Label is right and stays uncertain (sending code out of scope, pass 4 convention). Earlier passes called this scanner_miss host_from_setting.",
+      "action": "none",
+      "fix": "sender_out_of_scope",
+      "carried_from": "20261214T011446Z-third-party-heldout-46aa31d2.json",
+      "reread": true
+    },
+    {
+      "id": "huginn/third_party:gmail/miss",
+      "packet": "huginn",
+      "kind": "miss",
+      "vendor": "third_party:gmail",
+      "cause": "raw_http_missed",
+      "route": "raw_http",
+      "uncertain": true,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [
+          {
+            "file_path": "Gemfile",
+            "line": 51
+          },
+          {
+            "file_path": "Gemfile",
+            "line": 52
+          }
+        ],
+        "imports": [
+          {
+            "file_path": "app/models/agents/imap_folder_agent.rb",
+            "line": 8
+          }
+        ],
+        "call_sites": [
+          {
+            "file_path": "app/models/agents/imap_folder_agent.rb",
+            "line": 360
+          },
+          {
+            "file_path": "app/models/service.rb",
+            "line": 60
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": "scanner_miss",
+      "note": "imap_folder_agent.rb:360 XOAUTH2 login and service.rb:60 refresh token post. Label uncertain, right.",
+      "action": "scanner_fix",
+      "fix": "oauth_client_host",
+      "carried_from": "20261214T011446Z-third-party-heldout-46aa31d2.json",
+      "reread": true
+    },
+    {
+      "id": "koel/third_party:algolia/miss",
+      "packet": "koel",
+      "kind": "miss",
+      "vendor": "third_party:algolia",
+      "cause": "no_sdk_mapping",
+      "route": "sdk",
+      "uncertain": true,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [
+          {
+            "file_path": "composer.json",
+            "line": 25
+          }
+        ],
+        "imports": [],
+        "call_sites": [
+          {
+            "file_path": "app/Repositories/SongRepository.php",
+            "line": 892
+          },
+          {
+            "file_path": "app/Console/Commands/DoctorCommand.php",
+            "line": 294
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": "uncertain",
+      "note": "SongRepository.php:892 calls Song::search, the generic Laravel Scout search (Song.php:112 uses Searchable). config/scout.php:19 sets the default driver to tntsearch (a local index); Algolia is used only when SCOUT_DRIVER is set to algolia (composer.json:25 declares the client). DoctorCommand.php:294-295 tests that setup. A config-selected vendor with the sending code in the library, so uncertain. Label is uncertain, right. Earlier passes called this scanner_miss framework_driver_config.",
+      "action": "none",
+      "fix": "config_selected_vendor",
+      "carried_from": "20261214T011446Z-third-party-heldout-46aa31d2.json",
+      "reread": true
+    },
+    {
+      "id": "readthedocs/third_party:elasticsearch/false_positive",
+      "packet": "readthedocs",
+      "kind": "false_positive",
+      "vendor": "third_party:elasticsearch",
+      "cause": "false_positive",
+      "route": null,
+      "uncertain": null,
+      "label_review_state": null,
+      "label_evidence": null,
+      "scanner_evidence": [
+        {
+          "file_path": "readthedocs/search/documents.py",
+          "line": 6
+        },
+        {
+          "file_path": "readthedocs/search/faceted_search.py",
+          "line": 4
+        },
+        {
+          "file_path": "readthedocs/search/faceted_search.py",
+          "line": 5
+        },
+        {
+          "file_path": "readthedocs/search/faceted_search.py",
+          "line": 6
+        },
+        {
+          "file_path": "readthedocs/search/faceted_search.py",
+          "line": 7
+        },
+        {
+          "file_path": "readthedocs/search/faceted_search.py",
+          "line": 8
+        },
+        {
+          "file_path": "readthedocs/search/faceted_search.py",
+          "line": 9
+        },
+        {
+          "file_path": "readthedocs/search/faceted_search.py",
+          "line": 10
+        },
+        {
+          "file_path": "readthedocs/search/faceted_search.py",
+          "line": 11
+        },
+        {
+          "file_path": "readthedocs/search/faceted_search.py",
+          "line": 12
+        },
+        {
+          "file_path": "readthedocs/search/faceted_search.py",
+          "line": 13
+        },
+        {
+          "file_path": "requirements/deploy.txt",
+          "line": 199
+        },
+        {
+          "file_path": "requirements/docker.txt",
+          "line": 205
+        },
+        {
+          "file_path": "requirements/pip.in",
+          "line": 61
+        },
+        {
+          "file_path": "requirements/pip.txt",
+          "line": 158
+        },
+        {
+          "file_path": "requirements/testing.txt",
+          "line": 210
+        }
+      ],
+      "root_cause": "scanner_false_positive",
+      "note": "search/documents.py:29 connects to settings.ELASTICSEARCH_DSL, the project's own cluster. Self-hosted; the packet scope_note leaves it out. Round 5 added five Python manifest locations (requirements/deploy.txt:199, docker.txt:205, pip.in:61, pip.txt:158, testing.txt:210) for the same elasticsearch client packages; they are dependency lines of the same self-hosted cluster, so the classification is unchanged.",
+      "action": "scanner_fix",
+      "fix": "self_hosted_service",
+      "carried_from": "20261214T011446Z-third-party-heldout-46aa31d2.json",
+      "reread": true
+    },
+    {
+      "id": "taxonomy/third_party:shadcn/false_positive",
+      "packet": "taxonomy",
+      "kind": "false_positive",
+      "vendor": "third_party:shadcn",
+      "cause": "false_positive",
+      "route": null,
+      "uncertain": null,
+      "label_review_state": null,
+      "label_evidence": null,
+      "scanner_evidence": [
+        {
+          "file_path": "app/layout.tsx",
+          "line": 43
+        },
+        {
+          "file_path": "config/site.ts",
+          "line": 7
+        }
+      ],
+      "root_cause": "scanner_false_positive",
+      "note": "config/site.ts:7 and app/layout.tsx:43 are site metadata URLs (author link, canonical URL), not calls.",
+      "action": "scanner_fix",
+      "fix": "site_metadata_url",
+      "carried_from": "20261214T011446Z-third-party-heldout-46aa31d2.json",
+      "reread": true
+    }
+  ],
+  "audit": {
+    "seed": 202612147,
+    "pool": 103,
+    "pool_note": "labels with sends_data true in real repositories (packets whose key starts with scanner-fixtures are left out) that are not a miss in the run, sorted by id, shuffled with mulberry32 and a Fisher-Yates walk from the last index down",
+    "sampled": 25,
+    "wrong": 0,
+    "results": {
+      "ai-chatbot/third_party:moonshotai": {
+        "result": "ok",
+        "note": "models.ts:6 lists moonshotai/kimi-k2.5; route.ts:269 streamText and generate-title.ts:16 generateText send the prompts through the gateway. Uncertain (runtime model choice), right."
+      },
+      "ai-chatbot/third_party:open_meteo": {
+        "result": "ok",
+        "note": "get-weather.ts:8 fetch of the geocoding API with the city name and :58 fetch of the forecast API with coordinates."
+      },
+      "casdoor/third_party:cloudflare": {
+        "result": "ok",
+        "note": "captcha/turnstile.go:40 http.PostForm of the secret and token to the Turnstile verify URL."
+      },
+      "casdoor/third_party:hcaptcha": {
+        "result": "ok",
+        "note": "captcha/hcaptcha.go:40 http.PostForm to the hCaptcha verify URL."
+      },
+      "casdoor/third_party:paypal": {
+        "result": "ok",
+        "note": "pp/paypal.go:25 imports gopay/paypal; :75 CreateOrder, :96 OrderCapture, :116 OrderDetail."
+      },
+      "casdoor/third_party:resend": {
+        "result": "ok",
+        "note": "email/resend.go:20 imports resend-go; :44 Emails.Send."
+      },
+      "dispatch/third_party:google_workspace": {
+        "result": "ok",
+        "note": "google/common.py:39 googleapiclient.discovery.build with the service account; gmail/plugin.py:35 users().messages().send; :37 generic client call."
+      },
+      "dispatch/third_party:openai": {
+        "result": "ok",
+        "note": "openai/plugin.py:11 imports OpenAI; :43 chat.completions.create and :68 chat.completions.parse."
+      },
+      "dispatch/third_party:opsgenie": {
+        "result": "ok",
+        "note": "opsgenie/service.py:13 requests.get and :43 requests.post to api.opsgenie.com."
+      },
+      "dispatch/third_party:pagerduty": {
+        "result": "ok",
+        "note": "pagerduty/plugin.py:8 imports pdpyras APISession; service.py:18, :36, :54 rget calls."
+      },
+      "huginn/third_party:aftership": {
+        "result": "ok",
+        "note": "aftership_agent.rb:105 HTTParty.get of the Aftership API URL."
+      },
+      "huginn/third_party:google_calendar": {
+        "result": "ok",
+        "note": "google_calendar_publish_agent.rb:2 requires google/apis/calendar_v3; lib/google_calendar.rb:14 fetch_access_token!, :27 insert_event, :45 list_events."
+      },
+      "huginn/third_party:google_translate": {
+        "result": "ok",
+        "note": "google_translation_agent.rb:7 requires google/cloud/translate/v2; :90 builds the client and :113 api.translate."
+      },
+      "huginn/third_party:hipchat": {
+        "result": "ok",
+        "note": "hipchat_agent.rb:76 client[room].send and :52 client.rooms through the hipchat gem (the service is retired, the code still sends)."
+      },
+      "huginn/third_party:jira": {
+        "result": "ok",
+        "note": "jira_agent.rb:125 HTTParty.get of the configured jira_url; user-supplied host, so uncertain is right."
+      },
+      "huginn/third_party:nextbus": {
+        "result": "ok",
+        "note": "public_transport_agent.rb:77 Typhoeus::Request.new of the NextBus feed URL (webservices.nextbus.com, documented at :27)."
+      },
+      "huginn/third_party:pirate_weather": {
+        "result": "ok",
+        "note": "weather_agent.rb:132-136 pirate_weather method sets ForecastIO.api_key and calls ForecastIO.forecast(lat, lng)."
+      },
+      "huginn/third_party:raindrop": {
+        "result": "ok",
+        "note": "lib/raindrop_api_client.rb:1 requires faraday; :11 get and :21 post against api.raindrop.io; raindrop_publish_agent.rb:69 create_raindrop."
+      },
+      "huginn/third_party:threads": {
+        "result": "ok",
+        "note": "lib/threads_api_client.rb:24 get, :39 and :48 post to graph.threads.net."
+      },
+      "huginn/third_party:weibo": {
+        "result": "ok",
+        "note": "lib/weibo_api_client.rb:78 statuses/update, :84 statuses/upload, :92 user_timeline against api.weibo.com."
+      },
+      "koel/third_party:google_gemini": {
+        "result": "ok",
+        "note": "AiController.php:62 agent prompt with the selected provider; AiProviderRegistrar.php:35 registers the driver dynamically. Uncertain (admin picks the provider), right."
+      },
+      "koel/third_party:groq": {
+        "result": "ok",
+        "note": "Same call path as google_gemini (AiController.php:62, AiProviderRegistrar.php:35); Lab::Groq is one of the providers. Uncertain, right."
+      },
+      "koel/third_party:spotify": {
+        "result": "ok",
+        "note": "SpotifyClient.php:34 requestCredentialsToken; SpotifyService.php:31 and :46 search with artist and album names."
+      },
+      "koel/third_party:xai": {
+        "result": "ok",
+        "note": "Same call path as google_gemini; Lab::xAI is one of the providers. Uncertain, right."
+      },
+      "taxonomy/third_party:stripe": {
+        "result": "ok",
+        "note": "lib/stripe.ts:1 imports stripe; users/stripe route.ts:25 billingPortal.sessions.create, :35 checkout.sessions.create, :28 subscriptions.retrieve."
+      }
+    }
+  },
+  "decisions": [
+    {
+      "item": "huginn/third_party:openai",
+      "decision": "no label change, root cause moved to uncertain",
+      "note": "Sending code (OpenaiConcern, no app/concerns in scope) is out of scope; the default host https://api.openai.com/v1 appears only in agent help text (openai_llm_agent.rb:17). Label stays uncertain."
+    },
+    {
+      "item": "koel/third_party:algolia",
+      "decision": "no label change, root cause moved to uncertain",
+      "note": "SongRepository.php:892 is a generic Scout call; the default driver is tntsearch (config/scout.php:19), Algolia only with SCOUT_DRIVER=algolia."
+    },
+    {
+      "item": "casdoor/third_party:altcha, readthedocs/third_party:elasticsearch, taxonomy/third_party:shadcn",
+      "decision": "no label change",
+      "note": "Scanner false positives under the pass 4 conventions (in-process library, self-hosted service, site metadata URL)."
+    }
+  ]
+}

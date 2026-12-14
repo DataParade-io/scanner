@@ -116,8 +116,11 @@ vendors:
   review_state: proposed
   proposed_by: claude-opus-5.5
   proposed_at: '2026-11-12'
-- vendor: facebook_auth
-  subject_key: third_party:facebook_auth
+- vendor: facebook_login
+  subject_key: third_party:facebook_login
+  aliases:
+  - third_party:facebook_auth
+  convention: one_key_per_vendor
   component_subtype: auth_provider
   sends_data: true
   route: sdk
@@ -137,6 +140,10 @@ vendors:
   review_state: proposed
   proposed_by: claude-opus-5.5
   proposed_at: '2026-11-12'
+  review_method: mismatch_adjudication
+  adjudicated_in_run: 20261214T083821Z-third-party-benchmark-fbbe11e7.json
+  reviewed_by: claude-sonnet-5.5
+  reviewed_at: '2026-12-14'
 - vendor: discord_auth
   subject_key: third_party:discord_auth
   component_subtype: auth_provider
