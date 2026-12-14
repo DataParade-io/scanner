@@ -73,6 +73,33 @@ Scope gaps the labellers reported: Casa `app/policies`, `app/helpers` and `app/d
 - **Datastores.** One database per datastore, evidenced at the connection or configuration line, not per model. Supabase's is at its `DBConfiguration` because the connection code is outside the scope. Pterodactyl's game-server databases are operator-chosen at run time.
 - **Vendors without a call in scope.** Umami MaxMind (opens a local file) and the telemetry pixel (loaded by the browser); Pontoon Bugzilla (called in the browser).
 
+## Data items
+
+Added on 2026-12-14 for the data-items lane ([DATAP-1044](https://dataparade.atlassian.net/browse/DATAP-1044)), so that a data-items change can be checked on code the rules were not tuned on. `repos/<key>/annotations/data_items.yaml` has the format of `tests/benchmark/repos/*/annotations/data_items.yaml`; each manifest now lists the `data_items` layer and `layer-scopes.yaml` has a `data_items` scope.
+
+The labels were written by reading the code, by `claude-opus-5.5`, before the scanner produced data items for these packets: until this change their manifests declared the components layer only, so no data-item output existed. No human has reviewed them. Provenance of every record: `review_method: agent_review`, `reviewed_by: claude-opus-5.5`, `reviewed_at: '2026-12-14'`. The scope lists only the files read in full; a data item the scanner reports in another file of the packet is not scored.
+
+| Packet | Files read in full (the scope) | Accepted | Unresolved (`needs_adjudication`) |
+| --- | --- | ---: | ---: |
+| umami | `prisma/schema.prisma` | 1 | 5 |
+| jhipster-sample-app | `domain/User.java`, `web/rest/vm/LoginVM.java`, `ManagedUserVM.java`, `KeyAndPasswordVM.java` | 8 | 4 |
+| eshop | `Identity.API/Models/ApplicationUser.cs` and the 9 files of `AccountViewModels/` | 11 | 6 |
+| supabase-auth | `internal/models/identity.go`, `internal/api/signup.go` | 4 | 3 |
+| pterodactyl | `app/Models/User.php` | 5 | 2 |
+| casa | `app/models/user.rb`, `app/models/address.rb` | 7 | 10 |
+| pontoon | `pontoon/base/models/user.py`, `user_profile.py` | 8 | 2 |
+| **All** | 21 files | **44** | **32** |
+
+Conventions are the main set's (`tests/benchmark/README.md`, "Root-cause loop (data items)"):
+
+- Accepted records use only the closed concept map (the scanner's concepts). Personal data of other concepts (address parts, city and region of a visitor, user and provider ids, IP addresses, tokens, two-factor secrets, free-text bios and metadata) is recorded as `needs_adjudication`, so it does not count until the owner decides on those concepts.
+- A plaintext password is `pd:Password`, including a confirmation field and a password attribute declared by Devise `:database_authenticatable` (casa, judgement call, anchored like the main set's `has_secure_password`). A stored hash (`password_hash`, a 60-character bcrypt column, `encrypted_password`) is `dpx:PasswordVerifier`, unresolved, until the owner answers the stored-hash question (#237).
+- A sign-in name is `pd:Username`. A username at another service (pontoon `chat` and `github`) is `pd:Username` too (judgement call, as the main set's posthog GitHub login).
+- Display names are `pd:Name`, unresolved (open question). Derived names (pterodactyl `name()`, pontoon `display_name`) are not labelled.
+- Rails annotate schema lines are the declaration of a column (casa), as in the main set (discourse).
+
+Judgement calls a reviewer should look at: eshop `ApplicationUser.Name` labelled `dpx:FirstName` because `LastName` sits beside it; casa Devise password; pontoon external usernames; pontoon `user.py` records anchored where the file reads the Django user's `first_name` and `email` (it declares no field).
+
 ## Run
 
 ```bash

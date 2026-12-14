@@ -1,0 +1,137 @@
+annotations:
+- id: umami-user-username
+  layer: data_items
+  subject:
+    key: data_item:username
+    name: username
+  evidence:
+    file_path: prisma/schema.prisma
+    start_line: 14
+    end_line: 14
+  expected:
+    status: positive
+    labels:
+    - pd:Username
+  rationale: 'User.username, unique: the name of the account.'
+  provenance:
+    proposed_by: claude-opus-5.5
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: agent_review
+  candidate:
+    kind: data_item
+    proposed_identity_key: data_item:pd:Username
+    proposed_concept_leaf: pd:Username
+    proposed_ancestry:
+    - pd:External
+    - pd:Identifying
+    - pd:Username
+    candidate_confidence: high
+    evidence_validation: verified
+- id: umami-user-password-hash
+  layer: data_items
+  subject:
+    key: data_item:password
+    name: password
+  evidence:
+    file_path: prisma/schema.prisma
+    start_line: 15
+    end_line: 15
+  expected:
+    status: positive
+    labels:
+    - dpx:PasswordVerifier
+  rationale: 'User.password is VarChar(60), a bcrypt hash: a stored verifier. Open question on stored hashes (PR #237).'
+  provenance:
+    proposed_by: claude-opus-5.5
+    proposed_at: '2026-12-14'
+    review_state: needs_adjudication
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: agent_review
+- id: umami-user-display-name
+  layer: data_items
+  subject:
+    key: data_item:displayName
+    name: displayName
+  evidence:
+    file_path: prisma/schema.prisma
+    start_line: 18
+    end_line: 18
+  expected:
+    status: positive
+    labels:
+    - pd:Name
+  rationale: User.displayName is a name shown for the account; pd:Name or dpx:FullName is an open owner question.
+  provenance:
+    proposed_by: claude-opus-5.5
+    proposed_at: '2026-12-14'
+    review_state: needs_adjudication
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: agent_review
+- id: umami-session-region
+  layer: data_items
+  subject:
+    key: data_item:region
+    name: region
+  evidence:
+    file_path: prisma/schema.prisma
+    start_line: 64
+    end_line: 64
+  expected:
+    status: positive
+    labels:
+    - pd:Region
+  rationale: Session.region of a website visitor, from geolocation; outside the closed concept map.
+  provenance:
+    proposed_by: claude-opus-5.5
+    proposed_at: '2026-12-14'
+    review_state: needs_adjudication
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: agent_review
+- id: umami-session-city
+  layer: data_items
+  subject:
+    key: data_item:city
+    name: city
+  evidence:
+    file_path: prisma/schema.prisma
+    start_line: 65
+    end_line: 65
+  expected:
+    status: positive
+    labels:
+    - pd:City
+  rationale: Session.city of a website visitor, from geolocation; outside the closed concept map.
+  provenance:
+    proposed_by: claude-opus-5.5
+    proposed_at: '2026-12-14'
+    review_state: needs_adjudication
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: agent_review
+- id: umami-session-distinct-id
+  layer: data_items
+  subject:
+    key: data_item:distinctId
+    name: distinctId
+  evidence:
+    file_path: prisma/schema.prisma
+    start_line: 66
+    end_line: 66
+  expected:
+    status: positive
+    labels:
+    - pd:UID
+  rationale: Session.distinctId is the site's own identifier of a visitor; pd:UID is outside the closed concept map.
+  provenance:
+    proposed_by: claude-opus-5.5
+    proposed_at: '2026-12-14'
+    review_state: needs_adjudication
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: agent_review

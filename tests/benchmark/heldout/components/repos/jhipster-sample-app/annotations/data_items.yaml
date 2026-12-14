@@ -1,0 +1,326 @@
+annotations:
+- id: jhipster-user-login
+  layer: data_items
+  subject:
+    key: data_item:login
+    name: login
+  evidence:
+    file_path: src/main/java/io/github/jhipster/sample/domain/User.java
+    start_line: 38
+    end_line: 42
+  expected:
+    status: positive
+    labels:
+    - pd:Username
+  rationale: User.login is the unique, validated sign-in name (lowercased on set).
+  provenance:
+    proposed_by: claude-opus-5.5
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: agent_review
+  candidate:
+    kind: data_item
+    proposed_identity_key: data_item:pd:Username
+    proposed_concept_leaf: pd:Username
+    proposed_ancestry: &id001
+    - pd:External
+    - pd:Identifying
+    - pd:Username
+    candidate_confidence: high
+    evidence_validation: verified
+- id: jhipster-user-password-hash
+  layer: data_items
+  subject:
+    key: data_item:password
+    name: password
+  evidence:
+    file_path: src/main/java/io/github/jhipster/sample/domain/User.java
+    start_line: 44
+    end_line: 49
+  expected:
+    status: positive
+    labels:
+    - dpx:PasswordVerifier
+  rationale: 'User.password maps to column password_hash, 60 characters (BCrypt): a stored verifier. Open question on stored hashes.'
+  provenance:
+    proposed_by: claude-opus-5.5
+    proposed_at: '2026-12-14'
+    review_state: needs_adjudication
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: agent_review
+- id: jhipster-user-first-name
+  layer: data_items
+  subject:
+    key: data_item:firstName
+    name: firstName
+  evidence:
+    file_path: src/main/java/io/github/jhipster/sample/domain/User.java
+    start_line: 51
+    end_line: 53
+  expected:
+    status: positive
+    labels:
+    - dpx:FirstName
+  rationale: User.firstName, column first_name.
+  provenance:
+    proposed_by: claude-opus-5.5
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: agent_review
+  candidate:
+    kind: data_item
+    proposed_identity_key: data_item:dpx:FirstName
+    proposed_concept_leaf: dpx:FirstName
+    proposed_ancestry:
+    - pd:External
+    - pd:Identifying
+    - pd:Name
+    - dpx:FirstName
+    candidate_confidence: high
+    evidence_validation: verified
+- id: jhipster-user-last-name
+  layer: data_items
+  subject:
+    key: data_item:lastName
+    name: lastName
+  evidence:
+    file_path: src/main/java/io/github/jhipster/sample/domain/User.java
+    start_line: 55
+    end_line: 57
+  expected:
+    status: positive
+    labels:
+    - dpx:LastName
+  rationale: User.lastName, column last_name.
+  provenance:
+    proposed_by: claude-opus-5.5
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: agent_review
+  candidate:
+    kind: data_item
+    proposed_identity_key: data_item:dpx:LastName
+    proposed_concept_leaf: dpx:LastName
+    proposed_ancestry:
+    - pd:External
+    - pd:Identifying
+    - pd:Name
+    - dpx:LastName
+    candidate_confidence: high
+    evidence_validation: verified
+- id: jhipster-user-email
+  layer: data_items
+  subject:
+    key: data_item:email
+    name: email
+  evidence:
+    file_path: src/main/java/io/github/jhipster/sample/domain/User.java
+    start_line: 59
+    end_line: 62
+  expected:
+    status: positive
+    labels:
+    - pd:EmailAddress
+  rationale: User.email, @Email, unique column email.
+  provenance:
+    proposed_by: claude-opus-5.5
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: agent_review
+  candidate:
+    kind: data_item
+    proposed_identity_key: data_item:pd:EmailAddress
+    proposed_concept_leaf: pd:EmailAddress
+    proposed_ancestry:
+    - pd:Tracking
+    - pd:Contact
+    - pd:EmailAddress
+    candidate_confidence: high
+    evidence_validation: verified
+- id: jhipster-user-activation-key
+  layer: data_items
+  subject:
+    key: data_item:activationKey
+    name: activationKey
+  evidence:
+    file_path: src/main/java/io/github/jhipster/sample/domain/User.java
+    start_line: 77
+    end_line: 81
+  expected:
+    status: positive
+    labels:
+    - dpx:AccessToken
+  rationale: User.activationKey is the account activation token; outside the closed concept map.
+  provenance:
+    proposed_by: claude-opus-5.5
+    proposed_at: '2026-12-14'
+    review_state: needs_adjudication
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: agent_review
+- id: jhipster-user-reset-key
+  layer: data_items
+  subject:
+    key: data_item:resetKey
+    name: resetKey
+  evidence:
+    file_path: src/main/java/io/github/jhipster/sample/domain/User.java
+    start_line: 83
+    end_line: 87
+  expected:
+    status: positive
+    labels:
+    - dpx:AccessToken
+  rationale: User.resetKey is the password reset token; outside the closed concept map.
+  provenance:
+    proposed_by: claude-opus-5.5
+    proposed_at: '2026-12-14'
+    review_state: needs_adjudication
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: agent_review
+- id: jhipster-managed-user-password
+  layer: data_items
+  subject:
+    key: data_item:password
+    name: password
+  evidence:
+    file_path: src/main/java/io/github/jhipster/sample/web/rest/vm/ManagedUserVM.java
+    start_line: 16
+    end_line: 17
+  expected:
+    status: positive
+    labels:
+    - pd:Password
+  rationale: ManagedUserVM.password is the plaintext password the user management UI sends (4 to 72 characters, the BCrypt input limit).
+  provenance:
+    proposed_by: claude-opus-5.5
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: agent_review
+  candidate:
+    kind: data_item
+    proposed_identity_key: data_item:pd:Password
+    proposed_concept_leaf: pd:Password
+    proposed_ancestry: &id002
+    - pd:Internal
+    - pd:Authenticating
+    - pd:Password
+    candidate_confidence: high
+    evidence_validation: verified
+- id: jhipster-login-username
+  layer: data_items
+  subject:
+    key: data_item:username
+    name: username
+  evidence:
+    file_path: src/main/java/io/github/jhipster/sample/web/rest/vm/LoginVM.java
+    start_line: 11
+    end_line: 13
+  expected:
+    status: positive
+    labels:
+    - pd:Username
+  rationale: LoginVM.username is the name submitted to sign in.
+  provenance:
+    proposed_by: claude-opus-5.5
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: agent_review
+  candidate:
+    kind: data_item
+    proposed_identity_key: data_item:pd:Username
+    proposed_concept_leaf: pd:Username
+    proposed_ancestry: *id001
+    candidate_confidence: high
+    evidence_validation: verified
+- id: jhipster-login-password
+  layer: data_items
+  subject:
+    key: data_item:password
+    name: password
+  evidence:
+    file_path: src/main/java/io/github/jhipster/sample/web/rest/vm/LoginVM.java
+    start_line: 15
+    end_line: 17
+  expected:
+    status: positive
+    labels:
+    - pd:Password
+  rationale: LoginVM.password is the plaintext password submitted to sign in.
+  provenance:
+    proposed_by: claude-opus-5.5
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: agent_review
+  candidate:
+    kind: data_item
+    proposed_identity_key: data_item:pd:Password
+    proposed_concept_leaf: pd:Password
+    proposed_ancestry: *id002
+    candidate_confidence: high
+    evidence_validation: verified
+- id: jhipster-reset-key
+  layer: data_items
+  subject:
+    key: data_item:key
+    name: key
+  evidence:
+    file_path: src/main/java/io/github/jhipster/sample/web/rest/vm/KeyAndPasswordVM.java
+    start_line: 8
+    end_line: 8
+  expected:
+    status: positive
+    labels:
+    - dpx:AccessToken
+  rationale: KeyAndPasswordVM.key is the reset key sent with the new password; outside the closed concept map.
+  provenance:
+    proposed_by: claude-opus-5.5
+    proposed_at: '2026-12-14'
+    review_state: needs_adjudication
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: agent_review
+- id: jhipster-reset-new-password
+  layer: data_items
+  subject:
+    key: data_item:newPassword
+    name: newPassword
+  evidence:
+    file_path: src/main/java/io/github/jhipster/sample/web/rest/vm/KeyAndPasswordVM.java
+    start_line: 10
+    end_line: 10
+  expected:
+    status: positive
+    labels:
+    - pd:Password
+  rationale: KeyAndPasswordVM.newPassword is the plaintext password a reset sets.
+  provenance:
+    proposed_by: claude-opus-5.5
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: agent_review
+  candidate:
+    kind: data_item
+    proposed_identity_key: data_item:pd:Password
+    proposed_concept_leaf: pd:Password
+    proposed_ancestry: *id002
+    candidate_confidence: high
+    evidence_validation: verified
