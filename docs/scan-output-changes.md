@@ -10,19 +10,22 @@ DATAP-575. A new export, `linddunPass({ components, dataFlows, boundaries? })`, 
 consumer (the CLI) calls it on Facts or scan output. `ScanResult` gains no field. The table is `patterns/linddun.rules.yaml`
 (version 1, rule ids `linddun/v1/...`). The records follow the ontology 0.9.0 `LinddunThreat` (DataParade-io/ontology PR #10).
 
-- It returns `{ elements, diagramInterviewGaps }`. An element (`elementId`, `elementKind` `component` or `dataFlow`,
-  `frameworkElementKind`, the DFD3 shape) is listed when it has personal data and a threat or a gap. `linddunCategories`
-  lists the categories of its threats, in LINDDUN order.
+- It returns `{ elements, diagramThreats }`. An element (`elementId`, `elementKey`, `elementKind` `component` or
+  `dataFlow`, `frameworkElementKind`, the DFD3 shape) is listed when it has personal data and a threat.
+  `linddunCategories` lists only the categories code evidenced on it (`L`, `I`, `D`, `Dd`), in LINDDUN order.
 - A threat has `framework: "linddun"`, `category` (ontology `LinddunCategory`: `L I Nr D Dd U Nc`), `status` (always
   `unknown`), `triageStatus` (always `proposed`), `source: "derived"` (a rule over properties already on the diagram),
-  `ruleId`, `producedByRules`, and `propertyEvidence` (`propertyPath`, `propertyValue`: `dataFlow[<id>].dataCategories`,
-  `component[<id>].type`, `boundary[<id>].kind`; at most six).
-- Tagged categories: `L` (one join key reaches two or more data stores or third parties), `I` (a direct identifier on a
-  flow), `Dd` (personal data to a third party, or into a browser or third-party boundary when `boundaries` is given) and `D`
-  (partial: a device signal such as an IP address to a third party). `loadLinddunRules().partial` lists `D`.
-- `U`, `Nc` and `Nr` are never threats. They are interview gaps (`status: "unknown"`, `source: "derived"`, `question`,
-  `propertyEvidence`): `U` on actors and third parties at the ends of a flow with personal data, `Nr` on processes and data
-  stores there, and `Nc` once for the whole diagram (`diagramInterviewGaps`).
+  `ruleId`, `producedByRules`, and `propertyEvidence` (`propertyPath`, `propertyValue`: `dataFlow[<key>].dataCategories`,
+  `component[<key>].type`, `boundary[<id>].kind`; at most six). `<key>` is the input's optional `stableKey` (the DATAP-1053
+  stable key), or the element id when the input has none; `elementKey` is the key used.
+- Evidenced categories: `L` (one join key reaches two or more data stores or third parties; names, email addresses,
+  phone numbers, user and account ids, IP addresses and device ids are join keys), `I` (a direct identifier such as a name
+  or email address on a flow, or an IP address or device id together with other personal data), `Dd` (personal data to a
+  third party, or across any trust boundary, internal or cross-border, when `boundaries` is given; data at rest is not
+  tagged) and `D` (partial: a device signal such as an IP address to a third party). `loadLinddunRules().partial` lists `D`.
+- `U`, `Nc` and `Nr` are threats with `status: "unknown"` and an `interviewQuestion`, never in `linddunCategories`: `U` on
+  actors and third parties at the ends of a flow with personal data, `Nr` on processes and data stores there, and `Nc` once
+  for the whole diagram (`diagramThreats`, no element). Ontology 0.9.0 has no slot for the question yet.
 
 ## Data items round 3: reversed name compounds
 

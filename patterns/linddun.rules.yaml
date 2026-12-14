@@ -6,7 +6,8 @@
 # rules yet, so nothing sets "mitigated" or "open". The records match the ontology 0.9.0 LinddunThreat
 # (DataParade-io/ontology PR #10): source "derived" (a rule over properties already on the diagram),
 # triage status "proposed", and property evidence (the flow data categories, component types and
-# boundary kinds that made the category apply).
+# boundaries that made the category apply). A category code cannot evidence is a threat record too,
+# with the interview question on it.
 #
 # Categories (linddun.org): L linking, I identifying, Nr non-repudiation, D detecting,
 # Dd data disclosure, U unawareness and unintervenability, Nc non-compliance. The codes are the
@@ -14,19 +15,23 @@
 #
 # Tagged from code (scanner_tagged), on data flows with personal data (patterns/personal-data-taxonomy.yaml):
 #   L   one join key (a data category of a `linking` rule) reaches at least `linking.min_targets`
-#       distinct data stores or third parties. The flows and the targets get L.
-#   I   the flow carries a direct identifier (an `identifying` rule).
-#   Dd  the flow carries personal data to a third party, or crosses into a boundary of a kind in
-#       `disclosure.crossed_boundary_kinds` (only when the caller passes the boundary graph).
+#       distinct data stores or third parties. The flows and the targets get L. Names and email
+#       addresses are join keys and direct identifiers; IP addresses and device ids are join keys.
+#   I   the flow carries a direct identifier (an `identifying` rule), or a device signal together
+#       with other personal data (a `combined` rule).
+#   Dd  the flow carries personal data to a third party, or crosses any trust boundary, internal or
+#       cross-border (only when the caller passes the boundary graph). Personal data at rest in a
+#       data store is not tagged yet.
 #   D   partial: the flow carries a device signal (an IP address) to a third party, so the third
 #       party can see that a person used the system. Code does not show the other ways to detect a
 #       person: different responses for known and unknown accounts, timing, message sizes, side
 #       effects. No D does not mean the system is safe from detecting.
 #
-# Never tagged (interview_only): Nr, U and Nc depend on notices, consent, purposes, retention and
+# Never evidenced (interview_only): Nr, U and Nc depend on notices, consent, purposes, retention and
 # logging policy, which code does not show. The `interview_gap` rules say which elements with
-# personal data get a gap and what to ask. Nc is about the whole diagram, as most non-compliance
-# threats are, so it is one gap when any flow carries personal data.
+# personal data get an unknown threat of that category and what to ask. These categories never go in
+# an element's linddunCategories. Nc is about the whole diagram, as most non-compliance threats are,
+# so it is one threat with no element when any flow carries personal data.
 #
 # Rule ids carry the version (linddun/v<version>/...). Bump it whenever a change here changes which
 # threats or gaps a scan reports.
@@ -37,8 +42,8 @@ version: 1
 description: >-
   LINDDUN per element. Which LINDDUN categories the data categories on a flow make apply (linking,
   identifying, data disclosure, and a partial detecting), and which elements with personal data, or the
-  whole diagram, get an interview gap for the categories code cannot show (unawareness, non-compliance, non-repudiation). It
-  never says a threat is present; every status is unknown.
+  whole diagram, get an unknown threat with an interview question for the categories code cannot show
+  (unawareness, non-compliance, non-repudiation). It never says a threat is present; every status is unknown.
 
 settings:
   framework: linddun
@@ -70,7 +75,7 @@ settings:
 
   disclosure:
     target_component_types: [third_party]
-    crossed_boundary_kinds: [third_party, browser]
+    any_boundary_crossing: true
 
   detecting:
     target_component_types: [third_party]
@@ -81,18 +86,31 @@ rules:
   # Within a LINDDUN category the first matching rule is the threat's ruleId.
   - id: linddun/v1/linking/join-key
     languages: [any]
-    match: { any: ['(?:^| )pd:(?:UID|Username|EmailAddress|TelephoneNumber|OfficialID|AccountIdentifier|PaymentCardNumber)(?: |$)'] }
+    match: { any: ['(?:^| )pd:(?:UID|Username|Name|EmailAddress|TelephoneNumber|OfficialID|AccountIdentifier|PaymentCardNumber)(?: |$)'] }
     outcome: { role: data_category, category: L }
     reason: >-
-      A user id, username, email address, telephone number, official id or account or card number keeps
-      its value from one system to the next, so two systems that receive it can join their records on it.
+      A user id, username, name, email address, telephone number, official id or account or card number
+      keeps its value from one system to the next, so two systems that receive it can join their records on it.
     fixtures:
       positive:
         - { code: 'dpv:PersonalData pd:Tracking pd:Contact pd:EmailAddress', outcome: { category: L } }
         - { code: 'dpv:PersonalData pd:External pd:Identifying pd:OfficialID dpx:SocialSecurityNumber', outcome: { category: L } }
+        - { code: 'dpv:PersonalData pd:External pd:Identifying pd:Name dpx:FirstName', outcome: { category: L } }
       negative:
-        - { code: 'dpv:PersonalData pd:External pd:Identifying pd:Name dpx:FirstName' }
-        - { code: 'dpv:PersonalData pd:Tracking pd:DeviceBased pd:IPAddress' }
+        - { code: 'dpv:PersonalData pd:External pd:PhysicalCharacteristic pd:Age pd:BirthDate' }
+
+  - id: linddun/v1/linking/device-key
+    languages: [any]
+    match: { any: ['(?:^| )pd:DeviceBased(?: |$)'] }
+    outcome: { role: data_category, category: L }
+    reason: >-
+      An IP address or device id stays the same across the systems a device talks to, so two systems that
+      receive it can join their records on it.
+    fixtures:
+      positive:
+        - { code: 'dpv:PersonalData pd:Tracking pd:DeviceBased pd:IPAddress', outcome: { category: L } }
+      negative:
+        - { code: 'dpv:PersonalData pd:Tracking pd:Location pd:PhysicalAddress' }
 
   - id: linddun/v1/identifying/dpv-identifying
     languages: [any]
@@ -117,6 +135,19 @@ rules:
         - { code: 'dpv:PersonalData pd:Tracking pd:Contact pd:TelephoneNumber', outcome: { category: I } }
       negative:
         - { code: 'dpv:PersonalData pd:Tracking pd:Location pd:PhysicalAddress' }
+
+  - id: linddun/v1/identifying/device-combined
+    languages: [any]
+    match: { any: ['(?:^| )pd:DeviceBased(?: |$)'] }
+    outcome: { role: data_category, category: I, combined: true }
+    reason: >-
+      An IP address or device id alone points to a device, not a person. Together with other personal data
+      on the same flow it singles out the person using the device.
+    fixtures:
+      positive:
+        - { code: 'dpv:PersonalData pd:Tracking pd:DeviceBased pd:IPAddress', outcome: { category: I, combined: true } }
+      negative:
+        - { code: 'dpv:PersonalData pd:External pd:PhysicalCharacteristic pd:Age pd:BirthDate' }
 
   - id: linddun/v1/detecting/device-signal
     languages: [any]

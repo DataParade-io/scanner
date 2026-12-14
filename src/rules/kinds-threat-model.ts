@@ -145,9 +145,11 @@ const boundaryKind = {
 /**
  * LINDDUN applicability (patterns/linddun.rules.yaml, DATAP-575). `data_category` rules read the
  * DPV ancestry of one data category on a flow (`dpv:PersonalData pd:External pd:Identifying pd:Name`)
- * and say which LINDDUN category it can make apply. `interview_gap` rules read `<element kind>/<type>`
- * (`data_flow/`, `external_entity/actor`, or `diagram/` for the whole diagram) and name a category the scanner cannot tag, with the question
- * for the interview; `{element}` in the question is the element's name. `settings` holds the taxonomy and
+ * and say which LINDDUN category it can make apply; a `combined` rule applies only when the flow also
+ * carries a personal-data category that no combined rule of that LINDDUN category matches.
+ * `interview_gap` rules read `<element kind>/<type>` (`external_entity/actor`, or `diagram/` for the whole
+ * diagram) and name a category the scanner cannot evidence, with the question for the interview;
+ * `{element}` in the question is the element's name. `settings` holds the taxonomy and
  * which elements a category applies to; the loader in src/threats/linddun.ts checks every category id.
  */
 const linddunKind = {
@@ -156,7 +158,7 @@ const linddunKind = {
     categories: z.array(z.strictObject({ id: nonEmpty, name: nonEmpty })).min(1),
     /** Categories the pass tags from code. */
     scanner_tagged: z.array(nonEmpty).min(1),
-    /** Categories the pass never tags; it emits them as interview gaps. */
+    /** Categories the pass cannot evidence; it emits them as unknown threats with an interview question. */
     interview_only: z.array(nonEmpty),
     /** Tagged categories that code shows only in part. */
     partial: z.array(nonEmpty).default([]),
@@ -168,13 +170,13 @@ const linddunKind = {
     }),
     disclosure: z.strictObject({
       target_component_types: z.array(nonEmpty),
-      /** A flow that crosses into the innermost boundary of one of these kinds discloses. */
-      crossed_boundary_kinds: z.array(z.enum(BOUNDARY_KINDS)),
+      /** A flow whose ends are in different innermost boundaries discloses, whatever the boundary kinds. */
+      any_boundary_crossing: z.boolean(),
     }),
     detecting: z.strictObject({ target_component_types: z.array(nonEmpty) }),
   }),
   outcome: z.discriminatedUnion("role", [
-    z.strictObject({ role: z.literal("data_category"), category: nonEmpty }),
+    z.strictObject({ role: z.literal("data_category"), category: nonEmpty, combined: z.boolean().default(false) }),
     z.strictObject({ role: z.literal("interview_gap"), category: nonEmpty, question: nonEmpty }),
   ]),
 };

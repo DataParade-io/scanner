@@ -1,5 +1,5 @@
 {
-  "description": "Synthetic DFD for the LINDDUN applicability pass (DATAP-575). Invented names, paths and lines; no real repository.",
+  "description": "Synthetic DFD for the LINDDUN applicability pass (DATAP-575). Invented names, paths, lines and stable keys; no real repository.",
   "components": [
     { "id": "customer", "name": "Customer", "type": "actor", "subType": "customer" },
     { "id": "web", "name": "Web app", "type": "asset", "subType": "frontend" },
@@ -7,7 +7,7 @@
     { "id": "worker", "name": "Worker", "type": "asset", "subType": "service" },
     { "id": "orders-db", "name": "Orders DB", "type": "asset", "subType": "database" },
     { "id": "audit-db", "name": "Audit DB", "type": "asset", "subType": "database" },
-    { "id": "mailer", "name": "Mailer", "type": "third_party", "subType": "email" },
+    { "id": "mailer", "stableKey": "cmp_3a11e7000c0d", "name": "Mailer", "type": "third_party", "subType": "email" },
     { "id": "analytics", "name": "Analytics", "type": "third_party", "subType": "analytics" }
   ],
   "dataFlows": [
@@ -30,6 +30,7 @@
     },
     {
       "id": "flow-welcome-mail",
+      "stableKey": "flow_5e1c0de0a1b2",
       "sourceComponentId": "api",
       "targetComponentId": "mailer",
       "dataCategories": ["dpx:FirstName", "pd:EmailAddress"],
@@ -48,6 +49,20 @@
       "targetComponentId": "web",
       "dataCategories": ["pd:BirthDate"],
       "sourceLocation": { "filePath": "src/routes/profile.ts", "startLine": 22, "endLine": 22 }
+    },
+    {
+      "id": "flow-checkout",
+      "sourceComponentId": "web",
+      "targetComponentId": "api",
+      "dataCategories": ["pd:IPAddress", "pd:PhysicalAddress"],
+      "sourceLocation": { "filePath": "web/src/checkout.ts", "startLine": 17, "endLine": 17 }
+    },
+    {
+      "id": "flow-login-log",
+      "sourceComponentId": "api",
+      "targetComponentId": "orders-db",
+      "dataCategories": ["pd:IPAddress"],
+      "sourceLocation": { "filePath": "src/auth/login.ts", "startLine": 44, "endLine": 44 }
     },
     {
       "id": "flow-audit",

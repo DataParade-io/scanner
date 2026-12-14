@@ -175,7 +175,6 @@ export type {
   LinddunElement,
   LinddunFlowInput,
   LinddunGraphInput,
-  LinddunInterviewGap,
   LinddunPassResult,
   LinddunRules,
   LinddunThreat,
