@@ -64,33 +64,6 @@ function toEvidenceLocation(location: SourceLocation): EvidenceLocation {
   };
 }
 
-function flowEvidenceCode(flow: DetectedDataFlow): string {
-  if (flow.sourceLocation?.code?.trim()) {
-    return flow.sourceLocation.code;
-  }
-  if (flow.sourceLocations?.length) {
-    return flow.sourceLocations
-      .map((location) => location.code ?? "")
-      .filter((code) => code.trim().length > 0)
-      .join("\n");
-  }
-  return "";
-}
-
-/**
- * Full-repo scans often attach intra-component flows to coarse database or API
- * components while gold expects auth_service or email_provider identity keys.
- */
-function inferIntraLineageEndpointKey(flow: DetectedDataFlow): string | undefined {
-  const code = flowEvidenceCode(flow);
-
-  if (/webhooks\/sendgrid/i.test(code)) {
-    return "third_party:email_provider";
-  }
-
-  return undefined;
-}
-
 /**
  * An internal hub flow: the application routing to its own API (`relationship: exposes`, from
  * the main application to a section API, a route declaration, or a hub link to an API). It is
@@ -105,11 +78,6 @@ export function dataFlowScannerIdentityKey(
   flow: DetectedDataFlow,
   componentsById: Map<string, DetectedComponent>,
 ): string {
-  const inferredEndpoint = inferIntraLineageEndpointKey(flow);
-  if (inferredEndpoint) {
-    return `flow:${inferredEndpoint}->${inferredEndpoint}`;
-  }
-
   const source = componentsById.get(flow.sourceComponentId);
   const target = componentsById.get(flow.targetComponentId);
   const sourceKey = source ? flowComponentIdentityKey(source) : flow.sourceComponentId;
@@ -117,15 +85,7 @@ export function dataFlowScannerIdentityKey(
   return `flow:${sourceKey}->${targetKey}`;
 }
 
-function resolveFlowEndpointVendor(
-  flow: DetectedDataFlow,
-  component?: DetectedComponent,
-): string | undefined {
-  const code = flowEvidenceCode(flow);
-  const webhookMatch = code.match(/webhooks\/(sendgrid|mailgun|postmark|mandrill|sparkpost)/i);
-  if (webhookMatch) {
-    return webhookMatch[1]!.toLowerCase();
-  }
+function resolveFlowEndpointVendor(component?: DetectedComponent): string | undefined {
   const vendor = component?.properties?.vendor;
   if (typeof vendor === "string" && vendor.trim()) {
     return thirdPartyVendorKey(vendor);
@@ -154,21 +114,6 @@ function enrichFlowEndpointsWithSubtypes(
   flow: DetectedDataFlow,
   componentsById: Map<string, DetectedComponent>,
 ): AssertedFlowEndpoints {
-  const inferredEndpoint = inferIntraLineageEndpointKey(flow);
-  if (inferredEndpoint) {
-    const parsed = parseTypedFlowKey(`flow:${inferredEndpoint}->${inferredEndpoint}`);
-    if (parsed.parsed) {
-      const vendor = resolveFlowEndpointVendor(
-        flow,
-        componentsById.get(flow.sourceComponentId),
-      );
-      return {
-        source: enrichTypedFlowEndpoint(parsed.endpoints.source, vendor),
-        target: enrichTypedFlowEndpoint(parsed.endpoints.target, vendor),
-      };
-    }
-  }
-
   const source = componentsById.get(flow.sourceComponentId);
   const target = componentsById.get(flow.targetComponentId);
 
@@ -176,8 +121,8 @@ function enrichFlowEndpointsWithSubtypes(
   const targetEndpointKey = endpointKeyForFlowComponent(target, endpoints.target.endpointKey);
   const sourceSubtype = flowEndpointSubType(source);
   const targetSubtype = flowEndpointSubType(target);
-  const sourceVendor = resolveFlowEndpointVendor(flow, source);
-  const targetVendor = resolveFlowEndpointVendor(flow, target);
+  const sourceVendor = resolveFlowEndpointVendor(source);
+  const targetVendor = resolveFlowEndpointVendor(target);
 
   return {
     source: enrichTypedFlowEndpoint(
