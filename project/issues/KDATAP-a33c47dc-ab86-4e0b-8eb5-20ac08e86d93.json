@@ -17,17 +17,24 @@
       "text": "Plan (label pass only, no src/ or patterns/ changes). Branch eval/components-label-pass-2 from origin/develop eee1081d. Start from PRs #210/#211 suspected label problems: merge duplicate gold records on one line (discourse postgresql database/adapter, redis cache/ping, session auth/cookie key; magento customer entity/model; easy-school two databases), fix the ghost members-database anchor that is one line off, raise the pontoon API convention conflict as an owner question. Measure benchmark:scorecard:mismatches and benchmark:scorecard:components-dev:mismatches before and after, audit a seeded sample of 25 matched labels per set, report metrics with and without mismatch-driven fixes. Stack later label passes on top.",
       "created_at": "2026-12-14T17:37:14.667609Z",
       "comment_type": "default"
+    },
+    {
+      "id": "1b1d073f-c2bd-411f-9042-e9d76a462363",
+      "author": "ubuntu",
+      "text": "Before runs on 7627f016 (clean): main 20261214T180026Z-scorecard-benchmark-7627f016 components recall 65.6% (324/494), precision 89.0% (324/364), macro 42.4% (38 packets) / 32.0% (32 real); dev 20261214T180206Z-scorecard-components-dev-7627f016 recall 40.6% (201/495), precision 75.0% (201/268), macro 39.2%. Same mismatch ids as round 2 (2789534a). Classified all 210 main (110 carried from 1b81b399, 13 re-read) and 361 dev mismatches. Audit seed 2026121402: main 0 wrong/1 weak of 25 (pool 293), dev 0 wrong/1 weak of 25 (pool 201). Label edits for pass 2: 16 duplicate records rejected and merged into survivors via evidence_locations (discourse x4, ghost, medusa, nopcommerce x3, magento x4, drupal x2, easy-school), drupal flows remapped to drupal-users-database, casa hearing-types and volunteers route spans cut before nested resources. Ghost members anchor read: 85-86 already contains the knex call and matches since round 2, no edit. Owner rule noted (2026-12-14 18:00): scorer/metric changes never share a PR with scanner changes; this lane changes labels only.",
+      "created_at": "2026-12-14T18:02:45.359200699Z",
+      "comment_type": "default"
     }
   ],
   "created_at": "2026-12-14T17:37:10.769476Z",
-  "updated_at": "2026-12-14T17:37:14.685065Z",
+  "updated_at": "2026-12-14T18:02:45.359585111Z",
   "closed_at": null,
-  "right_now_summary": null,
-  "right_now_updated_at": null,
-  "custom": {},
   "agent": {
     "platform": "cursor",
     "model": "Claude Opus 5.5",
     "name": "Cloud Agent"
-  }
+  },
+  "right_now_summary": null,
+  "right_now_updated_at": null,
+  "custom": {}
 }
