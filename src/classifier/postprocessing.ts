@@ -640,7 +640,8 @@ export function compactAuthServiceComponents(
     const framework = component.properties.framework;
     const strategy = component.properties.strategy;
     // A class that implements a framework's authentication extension point is named by the class (components round 3).
-    const extensionInstance = strategy === FRAMEWORK_EXTENSION_STRATEGY ? instanceOfComponent(component) : undefined;
+    const strategies = Array.isArray(strategy) ? strategy : [strategy];
+    const extensionInstance = strategies.includes(FRAMEWORK_EXTENSION_STRATEGY) ? instanceOfComponent(component) : undefined;
     if (extensionInstance) {
       return { ...component, name: wordsOfName(extensionInstance.name).join(" ") };
     }

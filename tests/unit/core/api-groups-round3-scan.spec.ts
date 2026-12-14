@@ -84,7 +84,7 @@ describe("Django REST framework view classes (components round 3)", () => {
 describe("one auth service per class that implements a framework authentication extension point (components round 3)", () => {
   it("names each strategy class and locates it at its declaration, annotations included", async () => {
     const services = (await scanFixture(fixturePath("instances", "auth-extension"))).components.filter(
-      (c) => c.type === "asset" && c.subType === "auth_service" && c.properties?.strategy === "framework_extension",
+      (c) => c.type === "asset" && c.subType === "auth_service" && ([] as unknown[]).concat(c.properties?.strategy).includes("framework_extension"),
     );
     expect(services.map((c) => c.name).sort()).toEqual([
       "Cookie",
@@ -92,14 +92,22 @@ describe("one auth service per class that implements a framework authentication 
       "Email Backend",
       "Profile Service",
       "Shop Social Adapter",
+      "Token Authentication",
     ]);
     // Spring: the @Service annotation line starts the declaration.
     expect(lines(byName(services, "Domain User Details Service"))).toEqual(["DomainUserDetailsService.java:7-8"]);
     // Drupal, Duende IdentityServer, django-allauth and a Django authentication backend.
     expect(lines(byName(services, "Cookie"))).toEqual(["Cookie.php:8"]);
     expect(lines(byName(services, "Profile Service"))).toEqual(["ProfileService.cs:5"]);
-    expect(lines(byName(services, "Shop Social Adapter"))).toEqual(["adapter.py:5"]);
-    expect(lines(byName(services, "Email Backend"))).toEqual(["adapter.py:10"]);
+    expect(lines(byName(services, "Shop Social Adapter"))).toEqual(["adapter.py:6"]);
+    expect(lines(byName(services, "Email Backend"))).toEqual(["adapter.py:11"]);
+  });
+
+  it("joins the auth evidence inside a strategy class to that class", async () => {
+    const components = (await scanFixture(fixturePath("instances", "auth-extension"))).components;
+    // The Authorization header read on line 22 is inside TokenAuthentication(BaseAuthentication): one auth service.
+    expect(lines(byName(components, "Token Authentication"))).toEqual(["adapter.py:20", "adapter.py:22"]);
+    expect(components.some((c) => c.subType === "auth_service" && c.sourceLocations.some((l) => l.startLine === 22) && c.name !== "Token Authentication")).toBe(false);
   });
 
   it("leaves classes that implement other interfaces alone", async () => {

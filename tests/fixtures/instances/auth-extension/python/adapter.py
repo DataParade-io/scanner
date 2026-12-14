@@ -1,4 +1,5 @@
 from allauth.socialaccount.adapter import DefaultSocialAccountAdapter
+from rest_framework.authentication import BaseAuthentication
 from django.contrib.auth.backends import ModelBackend
 
 
@@ -14,3 +15,11 @@ class EmailBackend(ModelBackend):
 
 class Helper(object):
     pass
+
+
+class TokenAuthentication(BaseAuthentication):
+    def authenticate(self, request):
+        auth_header = request.headers.get("Authorization")
+        if not auth_header or not auth_header.startswith("Bearer "):
+            return None
+        return None
