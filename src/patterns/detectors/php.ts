@@ -413,6 +413,10 @@ function controllerReferenceOf(
   return undefined;
 }
 
+function withoutPhpExtension(base: string): string {
+  return base.endsWith(".php") ? base.slice(0, -4) : base;
+}
+
 /** A controller action class is one API: keyed by its file, named by its path under Controller/ (Account Login API). */
 function actionClassGroupProperties(
   filePath: string,
@@ -421,7 +425,7 @@ function actionClassGroupProperties(
 ): Record<string, unknown> {
   const posixPath = filePath.split("\\").join("/");
   const fromPath = pathRule?.pathGroup ? pathRule.regex.exec(posixPath)?.[pathRule.pathGroup] : undefined;
-  const name = apiGroupDisplayName(fromPath ?? className ?? posixPath);
+  const name = apiGroupDisplayName(fromPath ?? className ?? withoutPhpExtension(posixPath.slice(posixPath.lastIndexOf("/") + 1)));
   return apiGroupProperties({ key: posixPath.toLowerCase(), name });
 }
 

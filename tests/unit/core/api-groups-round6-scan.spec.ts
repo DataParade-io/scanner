@@ -30,4 +30,10 @@ describe("APIs (components round 6)", () => {
     // A controller the file does not import keeps its short name.
     expect(lines(byName(apis, "Order API"))).toEqual(["api-admin.php:7"]);
   });
+
+  it("Drupal: a REST resource plugin is one API, at its #[RestResource] attribute and its class", async () => {
+    const apis = await apisOf("drupal-rest");
+    expect(apis.map((c) => c.name)).toEqual(["Order Resource API"]);
+    expect(lines(apis[0]!)).toEqual(["OrderResource.php:12", "OrderResource.php:19"]);
+  });
 });
