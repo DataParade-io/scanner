@@ -26,6 +26,7 @@ import { isRailsDatabaseYmlPath, normalizeRubyPath } from "./ruby/parser";
 import { detectCloudFormationResources, looksLikeCloudFormationTemplate } from "./cloudformation/detector";
 import { runWithOrganizationDomainsScope } from "../classifier/organization-domains-scan-scope";
 import { runWithPythonModuleIndex } from "../patterns/detectors/source-module-index";
+import { detectConfigDrivers } from "../patterns/detectors/config-drivers";
 import { organizationDomainsConfiguredOrDeclaredByRepository } from "../patterns/detectors/repo-declared-domains";
 
 const typeScriptAnalyzer = createTypeScriptAnalyzer();
@@ -105,6 +106,7 @@ export function runAnalyzers(
       }
 
       if (file.language === "yaml") {
+        findings.push(...detectConfigDrivers({ path: file.path, language: "yaml", content: file.content }, file));
         const normalizedPath = normalizeRubyPath(file.path);
         if (isRailsDatabaseYmlPath(normalizedPath)) {
           const rubyConfig = loadUnifiedPatternConfig();

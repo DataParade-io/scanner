@@ -654,8 +654,15 @@ function parseUrl(text: string): ParsedUrl | undefined {
   if (!m) return undefined;
   let host = m[1].toLowerCase();
   host = host.slice(host.lastIndexOf("@") + 1).replace(/:\d+$/, "");
+  let path = m[2] || "/";
+  // A placeholder that ends the host part (`https://api.example.com{endpoint}`) is the start of the path, not part of the name.
+  const open = host.indexOf("{");
+  if (open > 0 && host.slice(0, open).includes(".") && !host.slice(0, open).endsWith(".") && !host.slice(0, open).endsWith("-") && host.endsWith("}")) {
+    path = `${host.slice(open)}${m[2] ?? ""}`;
+    host = host.slice(0, open);
+  }
   if (!host || host.includes("{") || !host.includes(".")) return undefined;
-  return { host, path: m[2] || "/" };
+  return { host, path };
 }
 
 function hostMatches(host: string, pattern: string, path?: string): boolean {

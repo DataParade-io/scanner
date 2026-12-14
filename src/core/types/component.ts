@@ -33,6 +33,13 @@ export interface DetectedComponent extends RuleProvenance {
    */
   cdn?: boolean;
   /**
+   * Third parties only. True when every call site of the vendor sends to a service that the maintainers of the scanned project
+   * run for every deployment (update check, telemetry, licence check, hub) on the project's own domain. The operator who
+   * deploys the software is a different party from its maintainers, so the service is a third party for the operator. Absent
+   * (never false) on every other component, so existing consumers see no change.
+   */
+  ownService?: boolean;
+  /**
    * Code evidence for STRIDE statuses on processes and data stores (DATAP-977): rate-limit
    * middleware, SQL built from request input. Absent when nothing was seen.
    */

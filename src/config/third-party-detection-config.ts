@@ -168,6 +168,7 @@ export function loadThirdPartyDetectionConfig(): ThirdPartyDetectionConfig {
       }
       case "llm_model_prefix":
       case "google_api":
+      case "path_signature":
         routeServiceNames.push(outcome.service_name);
         break;
     }
@@ -202,12 +203,12 @@ export function loadThirdPartyDetectionConfig(): ThirdPartyDetectionConfig {
   return cached;
 }
 
-function namedService(text: string, role: "llm_model_prefix" | "google_api"): ThirdPartyNamedService | undefined {
+function namedService(text: string, role: "llm_model_prefix" | "google_api" | "path_signature"): ThirdPartyNamedService | undefined {
   const match = getRuleEngine()
     .pack("third-party-routes", "third_party_route")
     .firstString(text, { filter: (rule) => rule.outcome.role === role });
   const outcome = match?.outcome;
-  return match && outcome && (outcome.role === "llm_model_prefix" || outcome.role === "google_api")
+  return match && outcome && (outcome.role === "llm_model_prefix" || outcome.role === "google_api" || outcome.role === "path_signature")
     ? { serviceName: outcome.service_name, ruleId: match.rule.id }
     : undefined;
 }
@@ -215,6 +216,11 @@ function namedService(text: string, role: "llm_model_prefix" | "google_api"): Th
 /** The provider of an LLM gateway model prefix (`groq` in `groq/llama-3.1-8b`). The prefix is lower case (DATAP-818). */
 export function lookupLlmModelPrefix(prefix: string): ThirdPartyNamedService | undefined {
   return namedService(prefix, "llm_model_prefix");
+}
+
+/** The vendor whose API alone uses a URL path (`/api/public/otel/v1/traces` is Langfuse). */
+export function lookupPathSignature(path: string): ThirdPartyNamedService | undefined {
+  return namedService(path, "path_signature");
 }
 
 /** The Google product of a `googleapiclient.discovery.build("<api>", ...)` API name, in lower case (DATAP-818). */

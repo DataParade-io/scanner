@@ -190,6 +190,9 @@ function mapComponentToNode(
   if (component.cdn === true) {
     (baseData as Record<string, unknown>).cdn = true;
   }
+  if (component.ownService === true) {
+    (baseData as Record<string, unknown>).ownService = true;
+  }
   if (component.detectedFrom?.length) {
     (baseData as Record<string, unknown>).detectedFrom =
       component.detectedFrom.map((ref) => stripCodeFromDetectedFromRef(ref));

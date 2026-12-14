@@ -73,6 +73,7 @@ export const detectedComponentSchema = z.object({
   dataFlowIds: z.array(z.string().min(1)).optional(),
   declaredOnly: z.boolean().optional(),
   cdn: z.boolean().optional(),
+  ownService: z.boolean().optional(),
   producedByRules: producedByRulesSchema,
 });
 

@@ -47,8 +47,11 @@ describe("external host detector", () => {
     const own = file("app/lib/own.rb", "ruby", ['BOOKING_URL = "https://go.cal.com/booking"', "Net::HTTP.get(URI(BOOKING_URL))"]);
     expect(hostFindings(own)).toHaveLength(1);
     expect(runWithPythonModuleIndex([], () => hostFindings(own), { gitRemoteRepo: "cal.com" })).toEqual([]);
+    const app = file("app/lib/app.rb", "ruby", ['APP_URL = "https://app.chatwoot.com"', "Net::HTTP.get(URI(APP_URL))"]);
+    expect(runWithPythonModuleIndex([], () => hostFindings(app), { gitRemoteRepo: "chatwoot" })).toEqual([]);
+    // The hub that every installation reports to is a service of the maintainers, not the operator's own host (round 5, ownService).
     const hub = file("app/lib/hub.rb", "ruby", ['HUB_URL = "https://hub.2.chatwoot.com"', "Net::HTTP.get(URI(HUB_URL))"]);
-    expect(runWithPythonModuleIndex([], () => hostFindings(hub), { gitRemoteRepo: "chatwoot" })).toEqual([]);
+    expect(runWithPythonModuleIndex([], () => hostFindings(hub), { gitRemoteRepo: "chatwoot" }).map((f) => f.name)).toEqual(["chatwoot_hub"]);
     const pkg = { path: "package.json", name: "package.json", language: "json" as const, size: 1, content: '{"name":"ghostly"}' };
     const ghost = file("app/lib/ghost.rb", "ruby", ['PING_URL = "https://api.ghostly.org/ping"', "Net::HTTP.get(URI(PING_URL))"]);
     expect(runWithPythonModuleIndex([pkg], () => hostFindings(ghost))).toEqual([]);

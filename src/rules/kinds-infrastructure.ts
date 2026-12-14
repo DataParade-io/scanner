@@ -112,6 +112,8 @@ const thirdPartyService = {
  * - `path_route_path` and `path_route_hint`: the same for a URL whose host is only known at run time.
  *   Both tests are required.
  * - `llm_model_prefix`: the `provider/` part of a gateway model id (the text is lower case).
+ * - `path_signature`: the start of a URL path (text) that only one vendor's API uses (`/api/public/otel/v1/traces` is Langfuse). It names
+ *   the vendor when the host comes from a setting.
  * - `google_api`: the API name of `googleapiclient.discovery.build` (the text is lower case).
  */
 const thirdPartyRoute = {
@@ -133,6 +135,7 @@ const thirdPartyRoute = {
     }),
     z.strictObject({ role: z.literal("llm_model_prefix"), service_name: serviceName }),
     z.strictObject({ role: z.literal("google_api"), service_name: serviceName }),
+    z.strictObject({ role: z.literal("path_signature"), service_name: serviceName }),
   ]),
 };
 
@@ -150,6 +153,27 @@ const platformHost = {
  *   `base_uri`, `apiUrl`). It counts only in a file that also has a `request_shape` line.
  * - `bare_literal`: a line that holds only a literal URL (or returns one). It binds the name of the method defined
  *   just above it, when an `endpoint_method` rule names that method, and then counts as an `endpoint_binding`.
+ * - `dynamic_call_arg`: a function call whose first argument is a URL with a static vendor host and a path or query built at run
+ *   time (`externalRequest(`https://api.opensea.io/api/v1/asset/${id}`)`). `name` holds the function. A function that
+ *   `non_call_function` names (open, redirect, log ...) does not count.
+ * - `dynamic_resource`: a URL with a static vendor host and a run-time path or query, in code about an avatar, favicon, logo or
+ *   other picture. The picture service receives what the placeholder holds. A line that `link_line` matches is a link, not a load.
+ * - `driver_config_path`: a path (text) of a file in which a framework configuration selects a driver (`config/storage.yml`,
+ *   `config/broadcasting.php`). `context` names the kind of file; a `driver_selection` rule of the same context applies to it,
+ *   and one with context `any` applies to every file of its language.
+ * - `driver_selection`: a line that selects a vendor by the name of a driver, a provider or a package (`service: GCS`, `'driver' => 'pusher'`,
+ *   `Socialite::driver('google')`, `provider :google_oauth2`, `@directus/storage-driver-gcs`). The choice may be made at run time by
+ *   configuration; the code can route to the vendor, so it is reported at that line with the property `selection: config`.
+ * - `placeholder_path`: a string that starts with a placeholder (the host comes from a setting) and continues with a path (`"#{endpoint}/api/public/otel/v1/traces"`).
+ *   A `path_signature` rule of the routes pack may name the vendor whose API has that path.
+ * - `own_service_host`, `own_service_path`: a host (text) or a request path (text) of a service that the maintainers of the project run
+ *   for every installation (telemetry, update check, licence check, hub). A request to such a host or path on the project's own domain is
+ *   reported with `ownService: true` instead of being left out as first-party: the operator who deploys the software is another party
+ *   than its maintainers. `suffix` is added to the name of the project (`hub` gives `chatwoot_hub`).
+ * - `binding_alias`: a line that sets a variable from a setting with a literal URL as its default (`const analyticsUrl = env('X_URL', 'https://...')`).
+ *   `name` is the variable. A binding counts as used when the variable is used again in the file, not the name of the setting.
+ * - `non_call_function`: a function name (text) whose URL argument is shown, logged or followed, not requested.
+ * - `link_line`: a line that sets the target of a link (`<a href=...>`, `link_to`, `href:`).
  * - `endpoint_method`: a method definition line (text) whose method is named like a URL, an endpoint or a base
  *   address. `name` holds the method name.
  * - `method_definition`: a line that defines any method. A lone URL literal binds the nearest method definition above it,
@@ -205,11 +229,23 @@ const externalHost = {
     url_constant_languages: z.array(z.string().min(1)),
     /** The data categories (taxonomy ids) that the visitor's browser sends to a public CDN with every load: the IP address and the page URL. */
     public_cdn_data_categories: z.array(z.string().min(1)),
+    /** Text that a file holds when it can name AI providers: an AI gateway or an AI framework. Other files are not read for provider lists. */
+    provider_list_hints: z.array(z.string().min(1)).min(1),
   }),
   outcome: z.discriminatedUnion("role", [
     z.strictObject({ role: z.literal("request_call"), url: z.string().min(1), path: z.string() }),
     z.strictObject({ role: z.literal("endpoint_binding"), url: z.string().min(1), path: z.string(), name: z.string().min(1) }),
     z.strictObject({ role: z.literal("bare_literal"), url: z.string().min(1), path: z.string() }),
+    z.strictObject({ role: z.literal("dynamic_call_arg"), url: z.string().min(1), path: z.string(), name: z.string().min(1) }),
+    z.strictObject({ role: z.literal("dynamic_resource"), url: z.string().min(1), path: z.string() }),
+    z.strictObject({ role: z.literal("non_call_function") }),
+    z.strictObject({ role: z.literal("driver_config_path"), context: z.string().min(1) }),
+    z.strictObject({ role: z.literal("driver_selection"), context: z.string().min(1), service_name: serviceName, sub_type: z.string().min(1).optional() }),
+    z.strictObject({ role: z.literal("placeholder_path"), path: z.string().min(1) }),
+    z.strictObject({ role: z.literal("own_service_host"), suffix: z.string().min(1).optional() }),
+    z.strictObject({ role: z.literal("own_service_path") }),
+    z.strictObject({ role: z.literal("binding_alias"), name: z.string().min(1) }),
+    z.strictObject({ role: z.literal("link_line") }),
     z.strictObject({ role: z.literal("endpoint_method"), name: z.string().min(1) }),
     z.strictObject({ role: z.literal("method_definition") }),
     z.strictObject({ role: z.literal("oembed_endpoint"), url: z.string().min(1), path: z.string() }),

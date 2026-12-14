@@ -4,6 +4,34 @@ This page lists changes to the scan result that consumers can see. The newest ch
 first. Read it before you upgrade the scanner in a tool that stores or compares scan
 results.
 
+## Round 5: services that the project's maintainers run (`ownService`), and vendors that configuration selects
+
+Additive; nothing is removed or renamed.
+
+- `ownService?: true` is a new optional field on components, in the scan result schema (`detectedComponentSchema`) and as
+  `data.ownService` on the node of the diagram graph. It is set on a `third_party` component when every call site of the vendor goes
+  to a service that the maintainers of the scanned project run for every installation (update check, telemetry, licence check, hub)
+  on the project's own domain. The operator who deploys the software is another party than its maintainers, so for the operator the
+  service is a third party. The scanner used to leave the project's own domains out as first-party. Now a request to the project's own
+  domain whose host starts with `hub.`, `telemetry.`, `analytics.`, `licenses.`, `updates.` and similar, or whose path says telemetry,
+  update check, version check or licence, is reported. The rules are `external-hosts/own-service-host-*` and
+  `external-hosts/own-service-path`. The field is absent, never `false`, on every other component, so a consumer that does not know it
+  sees no change. A vendor that is also reached another way is a normal component. The name is the domain label of the project, plus `_hub`
+  for a hub (`chatwoot_hub`). The host of the operator's own deployment is still left out.
+- A vendor that configuration selects: an Active Storage service (`service: GCS` in `config/storage.yml`), a Laravel broadcasting,
+  filesystem or Scout driver, `Socialite::driver('google')`, an OmniAuth `google_oauth2` provider, and a table of storage driver
+  packages (`@directus/storage-driver-gcs`) are reported at the line of the choice. The finding carries `selection: "config"` in the
+  properties of the component (a run-time choice: the code can route to the vendor, a deployment may not). The set of providers that an
+  application on `laravel/ai` offers (`Lab::OpenAI`, `Lab::Anthropic`) is reported the same way.
+- More URLs name a vendor: a host that ends in a placeholder (`` `https://api.retellai.com${endpoint}` ``), a URL that a function takes as its
+  first argument with a path built at run time, and a picture URL (avatar, favicon, logo, thumbnail) with a run-time part
+  (`https://eu.ui-avatars.com/api/?name=${name}`). Links (`<a href>`, `link_to`), log lines, redirects and comments stay out. A string that
+  starts with a placeholder and continues with a path that only one vendor's API uses (Langfuse `/api/public/otel/v1/traces`) names that vendor.
+- `import("pkg")` with a package name counts as an import, like `require("pkg")`. A path, a URL and a variable do not.
+- Python manifests: `requirements/*.txt` and `requirements/*.in` (any list file in a folder named `requirements`), `*-requirements.txt`,
+  `requirements*.in`, and in `pyproject.toml` the optional extras, PEP 735 dependency groups and `[tool.uv] dev-dependencies` are read as
+  declared dependencies. Constraint and lock files are not manifests. A vendor named only there is a declared-only component.
+
 ## Round 4: public CDNs are third parties (`cdn`)
 
 Additive; nothing is removed or renamed. Decided 2026-12-13: a script, stylesheet or font that a page loads from a public
