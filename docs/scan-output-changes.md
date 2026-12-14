@@ -7,7 +7,9 @@ results.
 ## Data items round 4: user ids are user identifiers
 
 - `user_id`, `userId` and `userid` are no longer `pd:Username`. A new rule `pii-signals/user-identifier` gives them `pd:UID` (owner
-  decision of 2026-12-14, `tests/benchmark/README.md`, data-flow and occurrence conventions). Occurrences, data items and the
+  decision of 2026-12-14, `tests/benchmark/README.md`, data-flow and occurrence conventions). The same rule reports `member_id`,
+  `customer_id`, `author_id` and `distinct_id` (any case or separator) as `pd:UID`: user identifiers are data items (data-item
+  conventions, decided by Project Manager on Ryan's delegation, 2026-12-14). Occurrences, data items and the
   `dataShared` labels of data flows that carried `pd:Username` for a user id now carry `pd:UID`; a data item `data_item:pd:UID`
   appears where the code holds user ids.
 
