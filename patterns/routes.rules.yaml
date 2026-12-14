@@ -70,9 +70,9 @@ rules:
     languages: [typescript]
     match:
       any:
-        - '\b(app|router)\.(get|post|put|delete|patch|options|head)\(\s*["''`]([^"''`]+)["''`]'
+        - '\b(app|router|\w+Router)\.(get|post|put|delete|patch|options|head)\(\s*["''`]([^"''`]+)["''`]'
     outcome: { entry: express, role: call }
-    reason: 'A call to app or router with an HTTP method name and a literal path is an Express route.'
+    reason: 'A call to app, router or a variable named like a router (usersRouter) with an HTTP method name and a literal path is an Express route.'
     fixtures:
       positive:
         - code: |
@@ -81,6 +81,9 @@ rules:
         - code: |
             const router = express.Router();
             router.post("/orders", requireUser, createOrder);
+          outcome: { entry: express, role: call }
+        - code: |
+            usersRouter.get("/:id", showUser);
           outcome: { entry: express, role: call }
       negative:
         - code: |
@@ -140,6 +143,76 @@ rules:
             @UseGuards(AuthGuard)
             remove() {}
 
+  - id: routes/typescript-express-app-creation
+    languages: [typescript]
+    match:
+      any:
+        - '\bexpress\s*\(\s*\)'
+    outcome: { entry: express, role: route_pattern, route_kind: app_creation }
+    reason: 'A file that calls express() creates the application. Its routes on the application object stay in the application hub; the routes of a router module are one API per module.'
+    fixtures:
+      positive:
+        - code: |
+            const app = express();
+          outcome: { entry: express, role: route_pattern }
+      negative:
+        - code: |
+            const router = express.Router();
+        - code: |
+            app.use(express.json());
+
+  - id: routes/typescript-nest-controller-class-name
+    languages: [typescript]
+    match:
+      any:
+        - '\bclass\s+(\w+)'
+    outcome: { entry: nest, role: route_pattern, route_kind: controller_class_name }
+    reason: 'The class under a @Controller decorator is the controller: one NestJS controller is one API.'
+    fixtures:
+      positive:
+        - code: |
+            export class OrdersController {
+          outcome: { entry: nest, role: route_pattern }
+      negative:
+        - code: |
+            @Controller('orders')
+
+  - id: routes/typescript-next-route-segment-app-router
+    languages: [typescript]
+    match:
+      any:
+        - '(?:^|/)app/api/(?:\([^/]*\)/|v\d+/)*([^/]+)(?:/|$)'
+        - '(?:^|/)app/(?:\([^/]*\)/)*([^/]+)/(?:.*/)?route\.[cm]?[jt]s$'
+    outcome: { entry: next_route_handler, role: file_path, route_kind: segment_group }
+    reason: 'In the Next.js app router, the first segment under app/api (after a route group in brackets or a version) is the resource that a route.ts serves. All route files of one segment are one API.'
+    fixtures:
+      positive:
+        - code: |
+            src/app/api/users/[id]/route.ts
+          outcome: { entry: next_route_handler, role: file_path }
+        - code: |
+            app/api/(public)/v1/orders/route.ts
+          outcome: { entry: next_route_handler, role: file_path }
+      negative:
+        - code: |
+            src/lib/api/users.ts
+
+  - id: routes/typescript-next-route-segment-pages-router
+    languages: [typescript]
+    match:
+      any:
+        - '(?:^|/)pages/api/([^/]+)'
+    outcome: { entry: next_route_handler, role: file_path, route_kind: segment_group }
+    reason: 'In the Next.js pages router, the first path part under pages/api (a folder or a file) is the resource that the handler serves.'
+    fixtures:
+      positive:
+        - code: |
+            pages/api/orders/[id].ts
+          outcome: { entry: next_route_handler, role: file_path }
+      negative:
+        - code: |
+            pages/orders/index.tsx
+
   - id: routes/typescript-grpc-route-pattern
     languages: [typescript]
     match:
@@ -187,7 +260,7 @@ rules:
     languages: [python]
     match:
       any:
-        - '(path|re_path|url)\(\s*[''\"]([^''\"]+)[''\"]'
+        - '(path|re_path|url)\(\s*[''\"]([^''\"]*)[''\"]'
     outcome: { entry: django_urls, role: path_pattern }
     reason: 'path(), re_path() or url() with a literal route string declares a Django URL.'
     fixtures:
@@ -198,11 +271,150 @@ rules:
         - code: |
             re_path('^archive/$', views.archive),
           outcome: { entry: django_urls, role: path_pattern }
+        - code: |
+            path("", views.index, name="index"),
+          outcome: { entry: django_urls, role: path_pattern }
       negative:
         - code: |
             from django.urls import path
         - code: |
             urlpatterns = [path(prefix, include(sub_urls))]
+
+  - id: routes/python-django-path-open
+    languages: [python]
+    match:
+      any:
+        - '\b(?:path|re_path|url)\(\s*(?:#.*)?$'
+    outcome: { entry: django_urls, role: route_pattern, route_kind: path_open }
+    reason: 'A path( call that ends the line starts a route whose string is on the next line (Black style, with a comment line allowed). The route is read from the joined lines.'
+    fixtures:
+      positive:
+        - code: |
+            path(
+          outcome: { entry: django_urls, role: route_pattern }
+        - code: |
+            path(  # locales
+          outcome: { entry: django_urls, role: route_pattern }
+      negative:
+        - code: |
+            path("users/", views.users)
+
+  - id: routes/python-django-include-mount
+    languages: [python]
+    match:
+      any:
+        - '\binclude\s*\('
+    outcome: { entry: django_urls, role: route_pattern, route_kind: include_mount }
+    reason: 'A path() that calls include() mounts another URL file. It is not an endpoint of the file it is in, so it joins no API group.'
+    fixtures:
+      positive:
+        - code: |
+            path("teams/", include("app.teams.urls")),
+          outcome: { entry: django_urls, role: route_pattern }
+      negative:
+        - code: |
+            path("teams/", views.team_list),
+
+  - id: routes/python-flask-router-declaration
+    languages: [python]
+    match:
+      any:
+        - '^\s*(\w+)\s*=\s*(?:\w+\.)?Blueprint\(\s*(?:["'']([^"'']+)["''])?'
+    outcome: { entry: flask, role: route_pattern, route_kind: router_declaration }
+    reason: 'A Blueprint is a Flask router: its routes are one API, named by the blueprint.'
+    fixtures:
+      positive:
+        - code: |
+            users_bp = Blueprint("users", __name__, url_prefix="/users")
+          outcome: { entry: flask, role: route_pattern }
+      negative:
+        - code: |
+            app = Flask(__name__)
+
+  - id: routes/python-flask-router-decorator
+    languages: [python]
+    match:
+      any:
+        - '^@(\w+)\.(route|get|post|put|delete|patch)\(\s*(?:["'']([^"'']*)["''])?(?:[^)]*\bmethods\s*=\s*[\[(]\s*["''](\w+))?'
+    outcome: { entry: flask, role: route_pattern, route_kind: router_decorator }
+    reason: 'A route decorator on a Blueprint (or on any router object other than the application) is a route of that router.'
+    fixtures:
+      positive:
+        - code: |
+            @users_bp.route("/<int:user_id>", methods=["GET", "POST"])
+          outcome: { entry: flask, role: route_pattern }
+        - code: |
+            @bp.get("/health")
+          outcome: { entry: flask, role: route_pattern }
+      negative:
+        - code: |
+            @login_required
+        - code: |
+            @app.errorhandler(404)
+
+  - id: routes/python-fastapi-router-declaration
+    languages: [python]
+    match:
+      any:
+        - '^\s*(\w+)\s*=\s*(?:\w+\.)?APIRouter\('
+    outcome: { entry: fastapi, role: route_pattern, route_kind: router_declaration }
+    reason: 'An APIRouter is a FastAPI router: its routes are one API, named by its prefix or tag.'
+    fixtures:
+      positive:
+        - code: |
+            router = APIRouter(prefix="/users", tags=["users"])
+          outcome: { entry: fastapi, role: route_pattern }
+      negative:
+        - code: |
+            app = FastAPI()
+
+  - id: routes/python-fastapi-router-prefix
+    languages: [python]
+    match:
+      any:
+        - '\bprefix\s*=\s*["'']([^"'']*)["'']'
+    outcome: { entry: fastapi, role: route_pattern, route_kind: router_prefix }
+    reason: 'The prefix of an APIRouter names the resource it serves.'
+    fixtures:
+      positive:
+        - code: |
+            prefix="/api/v1/users"
+          outcome: { entry: fastapi, role: route_pattern }
+      negative:
+        - code: |
+            tags=["users"]
+
+  - id: routes/python-fastapi-router-tag
+    languages: [python]
+    match:
+      any:
+        - '\btags\s*=\s*\[\s*["'']([^"'']+)["'']'
+    outcome: { entry: fastapi, role: route_pattern, route_kind: router_tag }
+    reason: 'The first tag of an APIRouter names its API when it has no prefix.'
+    fixtures:
+      positive:
+        - code: |
+            tags=["users"]
+          outcome: { entry: fastapi, role: route_pattern }
+      negative:
+        - code: |
+            prefix="/users"
+
+  - id: routes/python-fastapi-router-decorator
+    languages: [python]
+    match:
+      any:
+        - '^@(\w+)\.(get|post|put|delete|patch|api_route)\(\s*(?:["'']([^"'']*)["''])?(?:[^)]*\bmethods\s*=\s*[\[(]\s*["''](\w+))?'
+    outcome: { entry: fastapi, role: route_pattern, route_kind: router_decorator }
+    reason: 'A route decorator on an APIRouter (or on any router object other than the application) is a route of that router.'
+    fixtures:
+      positive:
+        - code: |
+            @router.get("/{user_id}")
+          outcome: { entry: fastapi, role: route_pattern }
+      negative:
+        - code: |
+            @router.on_event("startup")
 
   - id: routes/python-grpc-path-pattern
     languages: [python]
@@ -827,17 +1039,24 @@ rules:
     languages: [go]
     match:
       any:
-        - '\b[A-Za-z_]\w*\.(Get|Post|Put|Delete|Patch|Head|Options)\s*\(\s*"([^"]+)"'
+        - '(?:\b[A-Za-z_]\w*|\))\.(Get|Post|Put|Delete|Patch|Head|Options)\s*\(\s*"(/[^"]*)"'
     outcome: { entry: chi, role: route_pattern, method_group: 1, path_group: 2 }
-    reason: 'router.Get, router.Post and the like with a literal path declare a chi route.'
+    reason: 'router.Get, router.Post and the like with a literal path declare a chi route, also after a middleware chain (r.With(mw).Post).'
     fixtures:
       positive:
         - code: |
             r.Get("/orders", listOrders)
           outcome: { entry: chi, role: route_pattern }
+        - code: |
+            r.With(requireAuth).Post("/orders", createOrder)
+          outcome: { entry: chi, role: route_pattern }
       negative:
         - code: |
             v := cfg.Get(key)
+        - code: |
+            client := query.Get("client_id")
+        - code: |
+            host := r.URL.Query().Get("filter")
 
   - id: routes/go-gin-route-verb
     languages: [go]
@@ -886,6 +1105,86 @@ rules:
       negative:
         - code: |
             app.Listen(":3000")
+
+  - id: routes/go-chi-route-block
+    languages: [go]
+    match:
+      any:
+        - '\.Route\(\s*"([^"]+)"\s*,\s*func\b'
+    outcome: { entry: chi, role: route_pattern, route_kind: group_block }
+    reason: 'router.Route("/users", func(r chi.Router) { ... }) mounts the routes inside the block under a path prefix: they are the routes of one resource.'
+    fixtures:
+      positive:
+        - code: |
+            r.Route("/users", func(r chi.Router) {
+          outcome: { entry: chi, role: route_pattern }
+      negative:
+        - code: |
+            r.Route(prefix, func(r chi.Router) {
+
+  - id: routes/go-gin-route-group
+    languages: [go]
+    match:
+      any:
+        - '^(\w+)\s*:?=\s*(\w+)\.Group\(\s*"([^"]*)"'
+    outcome: { entry: gin, role: route_pattern, route_kind: group_declaration }
+    reason: 'users := router.Group("/users") holds a group of routes under a path prefix. The variable is a resource.'
+    fixtures:
+      positive:
+        - code: |
+            users := v1.Group("/users")
+          outcome: { entry: gin, role: route_pattern }
+      negative:
+        - code: |
+            users := v1.Group(prefix)
+
+  - id: routes/go-echo-route-group
+    languages: [go]
+    match:
+      any:
+        - '^(\w+)\s*:?=\s*(\w+)\.Group\(\s*"([^"]*)"'
+    outcome: { entry: echo, role: route_pattern, route_kind: group_declaration }
+    reason: 'g := e.Group("/users") holds a group of routes under a path prefix. The variable is a resource.'
+    fixtures:
+      positive:
+        - code: |
+            g := e.Group("/users", authMiddleware)
+          outcome: { entry: echo, role: route_pattern }
+      negative:
+        - code: |
+            g := e.Group(prefix)
+
+  - id: routes/go-fiber-route-group
+    languages: [go]
+    match:
+      any:
+        - '^(\w+)\s*:?=\s*(\w+)\.Group\(\s*"([^"]*)"'
+    outcome: { entry: fiber, role: route_pattern, route_kind: group_declaration }
+    reason: 'api := app.Group("/api") holds a group of routes under a path prefix. The variable is a resource.'
+    fixtures:
+      positive:
+        - code: |
+            users := api.Group("/users")
+          outcome: { entry: fiber, role: route_pattern }
+      negative:
+        - code: |
+            users := api.Group(prefix)
+
+  - id: routes/go-gorilla-mux-subrouter
+    languages: [go]
+    match:
+      any:
+        - '^(\w+)\s*:?=\s*(\w+)\.PathPrefix\(\s*"([^"]+)"\s*\)\.Subrouter\('
+    outcome: { entry: gorilla_mux, role: route_pattern, route_kind: group_declaration }
+    reason: 'users := r.PathPrefix("/users").Subrouter() holds the routes of one resource under a path prefix.'
+    fixtures:
+      positive:
+        - code: |
+            users := r.PathPrefix("/users").Subrouter()
+          outcome: { entry: gorilla_mux, role: route_pattern }
+      negative:
+        - code: |
+            r.PathPrefix("/static/").Handler(files)
 
   - id: routes/go-grpc-route-register
     languages: [go]
@@ -1165,6 +1464,22 @@ rules:
       negative:
         - code: |
             app.MapControllers();
+
+  - id: routes/csharp-aspnet-core-minimal-api-route-group
+    languages: [csharp]
+    match:
+      any:
+        - '(\w+)\s*=\s*(\w+)\.MapGroup\(\s*@?"([^"]*)"'
+    outcome: { entry: aspnet_core_minimal_api, role: route_pattern, route_kind: group_declaration }
+    reason: 'var orders = app.MapGroup("/orders") holds the routes of one resource under a path prefix: they are one API.'
+    fixtures:
+      positive:
+        - code: |
+            var api = app.MapGroup("api/orders");
+          outcome: { entry: aspnet_core_minimal_api, role: route_pattern }
+      negative:
+        - code: |
+            var api = app.MapGroup(prefix);
 
   - id: routes/csharp-aspnet-core-grpc-route-service
     languages: [csharp]

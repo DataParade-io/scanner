@@ -4,7 +4,7 @@
  * typed view the detectors read.
  */
 import { type PatternId } from "../../core/types/detection";
-import { entriesWithRules, envConfigLists, regexesFor, rulesFor } from "../shared/detection-rules";
+import { entriesWithRules, envConfigLists, regexesByRouteKind, regexesFor, rulesFor } from "../shared/detection-rules";
 
 /** Normalized config entries (after validation); patternId is guaranteed valid. */
 export interface WithPatternId {
@@ -16,6 +16,7 @@ export interface RouteRegexConfig {
   methodGroup?: number;
   pathGroup?: number;
   defaultMethod?: string;
+  routeKind?: string;
 }
 
 export interface RouteFrameworkConfig extends WithPatternId {
@@ -25,6 +26,8 @@ export interface RouteFrameworkConfig extends WithPatternId {
   controllerDecoratorRegexes: RegExp[];
   routeDecoratorRegexes: RegExp[];
   routeRegexes: RouteRegexConfig[];
+  /** Rules that read a controller class, a file path or an app creation instead of a route line, by `route_kind`. */
+  routeKindRegexes: Record<string, RegExp[]>;
   confidence: number;
 }
 
@@ -102,7 +105,7 @@ export interface HeuristicsConfig {
     patternId: PatternId;
     confidence: number;
   };
-  nextRouteHandler: { regex: RegExp; confidence: number };
+  nextRouteHandler: { regex: RegExp; confidence: number; segmentRegexes: RegExp[] };
   configKeyAccess: { regex: RegExp };
 }
 
@@ -177,8 +180,10 @@ function build(): TypeScriptPatternConfig {
               methodGroup: rule.outcome.method_group,
               pathGroup: rule.outcome.path_group,
               defaultMethod: rule.outcome.default_method,
+              routeKind: rule.outcome.route_kind,
             })),
           ),
+          routeKindRegexes: regexesByRouteKind(rules),
           confidence: entry.confidence,
         })),
     },
@@ -249,7 +254,11 @@ function build(): TypeScriptPatternConfig {
     heuristics: {
       processEnv: { regex: processEnv.regex, confidence: processEnv.confidence },
       sqlKeyword,
-      nextRouteHandler: { regex: nextRouteHandler.regex, confidence: nextRouteHandler.confidence },
+      nextRouteHandler: {
+        regex: nextRouteHandler.regex,
+        confidence: nextRouteHandler.confidence,
+        segmentRegexes: regexesFor(routes.find((r) => r.entry.id === "next_route_handler")?.rules ?? [], "file_path"),
+      },
       configKeyAccess: { regex: configKeyAccess.regex },
     },
     envVariables: { importantKeys: envSettings.importantKeys },

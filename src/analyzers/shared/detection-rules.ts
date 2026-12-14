@@ -45,6 +45,21 @@ export function rulesFor<K extends SectionKind>(rules: ReadonlyArray<SectionRule
   return rules.filter((r) => (r.outcome as { role: string }).role === role);
 }
 
+/**
+ * The regexes of the rules that name a `route_kind`, by kind: the rules that read a router
+ * declaration, a controller class or a file path instead of a route line (components round 2).
+ * Kinds are free text chosen in the rule pack; a detector asks for the kinds it understands.
+ */
+export function regexesByRouteKind<K extends SectionKind>(rules: ReadonlyArray<SectionRule<K>>): Record<string, RegExp[]> {
+  const byKind: Record<string, RegExp[]> = {};
+  for (const rule of rules) {
+    const kind = (rule.outcome as { route_kind?: string }).route_kind;
+    if (!kind) continue;
+    (byKind[kind] ??= []).push(...rule.regexes);
+  }
+  return byKind;
+}
+
 /** The environment variable names and config keys the env-config pack lists for a language. */
 export function envConfigLists(language: string): {
   importantKeys: string[];

@@ -4,13 +4,14 @@
  * reads.
  */
 import { type PatternId } from "../../core/types/detection";
-import { entriesWithRules, regexesFor, rulesFor } from "../shared/detection-rules";
+import { entriesWithRules, regexesByRouteKind, regexesFor, rulesFor } from "../shared/detection-rules";
 
 export interface CSharpRouteRegex {
   regex: RegExp;
   methodGroup?: number;
   pathGroup?: number;
   defaultMethod?: string;
+  routeKind?: string;
 }
 
 export interface CSharpAttributeRoute {
@@ -54,6 +55,8 @@ export interface CSharpRouteFrameworkConfig {
   controllerRouteAttributes: string[];
   controllerBaseTypes: string[];
   routeRegexes: CSharpRouteRegex[];
+  /** Rules that read a route group declaration (MapGroup), by `route_kind`. */
+  routeKindRegexes: Record<string, RegExp[]>;
   confidence: number;
 }
 
@@ -178,8 +181,10 @@ function build(): CSharpPatternConfig {
             methodGroup: rule.outcome.method_group,
             pathGroup: rule.outcome.path_group,
             defaultMethod: rule.outcome.default_method,
+            routeKind: rule.outcome.route_kind,
           })),
         ),
+        routeKindRegexes: regexesByRouteKind(rules),
         confidence: entry.confidence,
       })),
     },

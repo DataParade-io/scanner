@@ -33,7 +33,7 @@ describe("C# analyzer patterns", () => {
     const findings = detectCSharpPatterns(
       makeCSharpFile(content, "Controllers/UsersController.cs"),
     );
-    const routes = findings.filter((f) => f.pattern === "express_route");
+    const routes = findings.filter((f) => f.pattern === "express_route" && f.properties.handlerType !== "controller_class");
 
     expect(routes.map((r) => r.name).sort()).toEqual([
       "GET api/Users/{id}",
@@ -59,7 +59,7 @@ describe("C# analyzer patterns", () => {
     ].join("\n");
 
     const findings = detectCSharpPatterns(makeCSharpFile(content));
-    const routes = findings.filter((f) => f.pattern === "express_route");
+    const routes = findings.filter((f) => f.pattern === "express_route" && f.properties.handlerType !== "controller_class");
     expect(routes.map((route) => route.name)).toEqual([
       "POST account/oauth2/access_token",
     ]);
@@ -78,7 +78,7 @@ describe("C# analyzer patterns", () => {
     ].join("\n");
 
     const findings = detectCSharpPatterns(makeCSharpFile(content));
-    const routes = findings.filter((f) => f.pattern === "express_route");
+    const routes = findings.filter((f) => f.pattern === "express_route" && f.properties.handlerType !== "controller_class");
 
     expect(routes.map((r) => r.name).sort()).toEqual([
       "GET /health",
@@ -380,7 +380,7 @@ describe("C# analyzer patterns", () => {
       controller,
       otherProject,
     ]);
-    const routes = findings.filter((f) => f.pattern === "express_route");
+    const routes = findings.filter((f) => f.pattern === "express_route" && f.properties.handlerType !== "controller_class");
 
     expect(routes.map((route) => route.name)).toEqual([
       "GET v{v:apiVersion}/products/{id}",

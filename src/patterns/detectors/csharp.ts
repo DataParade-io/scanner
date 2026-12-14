@@ -1,4 +1,5 @@
 import type { PatternContext } from "../engine";
+import { apiGroupOfFile, apiGroupOfName, firstResourceSegment, joinPaths, receiverBefore } from "./route-groups";
 import { regexRuleField, ruleIdField } from "../../rules/provenance";
 import { detectorSignals } from "./detector-signals";
 import { CALL_SHAPES, callNamesRegex } from "../../rules/call-names";
@@ -364,6 +365,8 @@ export function detectCSharpRoutesFromConfig(
       // Controller-level route template, e.g. [Route("api/[controller]")].
       let routePrefix: string | undefined;
       let controllerName: string | undefined;
+      let controllerLocation: SourceLocation | undefined;
+      let routesOfController = 0;
 
       for (const type of types) {
         const typeAttributes = attributesOf(type.decorators);
@@ -379,6 +382,7 @@ export function detectCSharpRoutesFromConfig(
         if (!isController) continue;
 
         controllerName = type.name;
+        controllerLocation = type.location;
         const routeAttribute = typeAttributes.find((attr) =>
           fw.controllerRouteAttributes.includes(attr.name),
         );
@@ -407,6 +411,7 @@ export function detectCSharpRoutesFromConfig(
             ? `${httpMethod} ${routePath ?? method.name}`
             : `ROUTE ${routePath ?? method.name}`;
 
+          routesOfController += 1;
           findings.push({
             pattern: fw.patternId,
             name,
@@ -419,13 +424,43 @@ export function detectCSharpRoutesFromConfig(
               handler: method.name,
               handlerType: "controller_action",
               ...(controllerName ? { controller: controllerName } : {}),
+              // One controller class is one API (the owner convention of components round 1).
+              ...(controllerName ? apiGroupOfName(ctx.file.path, controllerName) : {}),
             },
           });
         }
       }
+      // The controller class is the API; its declaration line anchors it next to its action methods.
+      if (controllerName && controllerLocation && routesOfController > 0) {
+        findings.push({
+          pattern: fw.patternId,
+          name: controllerName,
+          confidence: fw.confidence,
+          location: controllerLocation,
+          properties: {
+            framework: fw.id,
+            httpMethods: [],
+            handlerType: "controller_class",
+            controller: controllerName,
+            ...apiGroupOfName(ctx.file.path, controllerName),
+          },
+        });
+      }
+    }
+
+    // Minimal APIs: `var orders = app.MapGroup("/orders")` holds the routes of one resource.
+    const groupVariables = new Map<string, string>();
+    for (const line of lines) {
+      for (const regex of fw.routeKindRegexes["group_declaration"] ?? []) {
+        const declared = regex.exec(line.trim());
+        if (!declared?.[1] || declared[3] === undefined) continue;
+        groupVariables.set(declared[1], joinPaths(groupVariables.get(declared[2] ?? "") ?? "", declared[3]));
+        break;
+      }
     }
 
     for (const routeRegex of fw.routeRegexes) {
+      if (routeRegex.routeKind !== undefined) continue;
       for (let i = 0; i < lines.length; i += 1) {
         const text = lines[i].trim();
         if (!text) continue;
@@ -442,6 +477,16 @@ export function detectCSharpRoutesFromConfig(
           routeRegex.pathGroup != null
             ? match[routeRegex.pathGroup]
             : undefined;
+
+        const receiver = receiverBefore(text, match.index);
+        const fullPath = joinPaths(receiver ? groupVariables.get(receiver) ?? "" : "", routePath ?? "");
+        const resource = routePath !== undefined ? firstResourceSegment(fullPath) : undefined;
+        const group =
+          routePath === undefined || fw.routeKindRegexes["group_declaration"] === undefined
+            ? {}
+            : resource
+              ? apiGroupOfName("cs", resource)
+              : apiGroupOfFile(ctx.file.path);
 
         findings.push({
           pattern: fw.patternId,
@@ -461,6 +506,7 @@ export function detectCSharpRoutesFromConfig(
             httpMethods: method ? [method] : [],
             ...(routePath ? { path: routePath } : {}),
             handlerType: "minimal_api",
+            ...group,
           },
         });
       }

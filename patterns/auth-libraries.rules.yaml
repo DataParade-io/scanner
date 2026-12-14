@@ -319,8 +319,8 @@ rules:
     match:
       any:
         - '\bhas_secure_password\b'
-    outcome: { entry: has_secure_password, role: content }
-    reason: 'has_secure_password gives a model bcrypt password authentication.'
+    outcome: { entry: has_secure_password, role: content, route_kind: per_class_instance }
+    reason: 'has_secure_password gives a model bcrypt password authentication. The model is one auth service: two models with it are two credential stores.'
     fixtures:
       positive:
         - code: |
@@ -375,6 +375,54 @@ rules:
       negative:
         - code: |
             def authenticated?(token)
+
+  - id: auth-libraries/ruby-devise-model-declaration
+    languages: [ruby]
+    match:
+      any:
+        - '^\s*devise\s+:[A-Za-z_]'
+    outcome: { entry: devise, role: content, route_kind: per_class_instance }
+    reason: 'devise :modules in a model class declares the credentials of that model. Each Devise model is its own auth service (a scope), so two models are two auth strategies.'
+    fixtures:
+      positive:
+        - code: |
+            devise :database_authenticatable, :registerable
+          outcome: { entry: devise, role: content }
+      negative:
+        - code: |
+            before_action :authenticate_user!
+
+  - id: auth-libraries/ruby-devise-class-scope
+    languages: [ruby]
+    match:
+      any:
+        - '^\s*class\s+(\w+)'
+    outcome: { entry: devise, role: content, route_kind: class_scope }
+    reason: 'The class line tells which model a devise declaration belongs to.'
+    fixtures:
+      positive:
+        - code: |
+            class AdminUser < ApplicationRecord
+          outcome: { entry: devise, role: content }
+      negative:
+        - code: |
+            module Admin
+
+  - id: auth-libraries/ruby-has-secure-password-class-scope
+    languages: [ruby]
+    match:
+      any:
+        - '^\s*class\s+(\w+)'
+    outcome: { entry: has_secure_password, role: content, route_kind: class_scope }
+    reason: 'The class line tells which model a has_secure_password declaration belongs to.'
+    fixtures:
+      positive:
+        - code: |
+            class Customer < ApplicationRecord
+          outcome: { entry: has_secure_password, role: content }
+      negative:
+        - code: |
+            module Spree
 
   - id: auth-libraries/ruby-warden-content
     languages: [ruby]

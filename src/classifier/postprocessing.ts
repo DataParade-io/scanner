@@ -1,3 +1,5 @@
+import { wordsOfName } from "./api-group";
+import { instanceOfComponent } from "./instance-group";
 import type {
   DetectedComponent,
   DetectedFromRef,
@@ -627,6 +629,12 @@ export function compactAuthServiceComponents(
     const strategy = component.properties.strategy;
     if (framework !== "rails" || typeof strategy !== "string") {
       return component;
+    }
+
+    // The credentials of one model are one auth service, named by the model (components round 2).
+    const instance = instanceOfComponent(component);
+    if (instance) {
+      return { ...component, name: `${wordsOfName(instance.name).join(" ")} Auth` };
     }
 
     const canonicalStrategy =

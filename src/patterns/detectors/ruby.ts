@@ -1,3 +1,4 @@
+import { instanceProperties } from "../../classifier/instance-group";
 import type { PatternContext } from "../engine";
 import type { UnifiedPatternConfig } from "../config";
 import type { RawFinding } from "../../core/types/detection";
@@ -156,10 +157,17 @@ export function detectRubyAuthFromConfig(
       continue;
     }
 
+    let currentClass: string | undefined;
     for (let i = 0; i < lines.length; i += 1) {
       const text = lines[i];
+      for (const scope of lib.classScopeRegexes) {
+        const opened = scope.exec(text)?.[1];
+        if (opened) currentClass = opened;
+      }
       const matchedRegex = lib.contentRegexes.find((regex) => regex.test(text));
       if (!matchedRegex) continue;
+      // The credentials of a model are its own auth service: two models with `devise` are two auth strategies.
+      const perClass = currentClass !== undefined && lib.perClassRegexes.some((regex) => regex.test(text));
 
       pushLineFinding(findings, ctx, {
         pattern: lib.patternId,
@@ -171,6 +179,7 @@ export function detectRubyAuthFromConfig(
         properties: {
           framework: "rails",
           ...(lib.strategy ? { strategy: lib.strategy } : {}),
+          ...(perClass ? instanceProperties({ key: `${ctx.file.path}::${currentClass}`, name: currentClass! }) : {}),
         },
       });
     }

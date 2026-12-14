@@ -4,7 +4,7 @@
  * reads.
  */
 import { type PatternId } from "../../core/types/detection";
-import { entriesWithRules, regexesFor } from "../shared/detection-rules";
+import { entriesWithRules, regexesByRouteKind, regexesFor } from "../shared/detection-rules";
 
 export interface PythonDbClientConfig {
   id: string;
@@ -69,6 +69,8 @@ export interface PythonPatternConfig {
       decoratorNames: string[];
       urlsFileSuffix?: string;
       pathRegex?: RegExp;
+      /** Rules that read a router declaration or a view reference instead of a route line, by `route_kind`. */
+      routeKindRegexes: Record<string, RegExp[]>;
       confidence: number;
     }>;
   };
@@ -188,6 +190,7 @@ function build(): PythonPatternConfig {
         decoratorNames: entry.decorator_names,
         urlsFileSuffix: entry.urls_file_suffix,
         pathRegex: regexesFor(rules, "path_pattern")[0],
+        routeKindRegexes: regexesByRouteKind(rules),
         confidence: entry.confidence,
       })),
     },
