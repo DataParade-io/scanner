@@ -177,6 +177,17 @@ describe("predictedStrideElements", () => {
     expect(elements.map((e) => e.key).sort()).toEqual(["asset:api", "asset:application"]);
     expect(elements.find((e) => e.key === "asset:api")!.threats.find((t) => t.category === "D")!.status).toBe("unknown");
   });
+
+  it("keeps a component defined outside the scope when in-scope code reaches it or shows a control on it", () => {
+    const components = [
+      comp("a", "asset", "App", "application", "src/app.ts"),
+      comp("db", "asset", "Database", "database", "data/db.ts"),
+      { ...comp("hub", "asset", "App hub", "service", "Gemfile"), controls: [{ control: "rate_limit", effect: "mitigates", filePath: "src/limit.ts", line: 1 }] },
+    ];
+    const flows = [{ id: "q", sourceComponentId: "a", targetComponentId: "db", sourceLocation: { filePath: "src/routes.ts", startLine: 5, endLine: 5 } }];
+    const keys = predictedStrideElements(components as never, flows as never, { inScope: (file) => file.startsWith("src/") }).map((e) => e.key);
+    expect(keys).toEqual(expect.arrayContaining(["asset:database", "asset:service"]));
+  });
 });
 
 describe("precisionWithUnknown", () => {
