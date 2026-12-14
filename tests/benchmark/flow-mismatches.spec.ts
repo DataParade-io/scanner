@@ -8,6 +8,7 @@ import {
   buildFlowMismatches,
   FLOW_MISMATCH_SCHEMA,
   flowMismatchDir,
+  flowPrecisionCap,
   validateFlowMismatchFile,
   type FlowMismatch,
 } from "./flow-mismatches";
@@ -99,7 +100,8 @@ describe("buildFlowMismatches", () => {
       root,
     );
 
-    expect(totals).toEqual({ gold: 2, matched: 1, predicted: 4, predicted_matched: 1, unread_gold: 0 });
+    expect(totals).toEqual({ gold: 2, matched: 1, predicted: 4, predicted_matched: 1, unread_gold: 0, precision_cap_matches: 2 });
+    expect(flowPrecisionCap(totals)).toBe(0.5);
     expect(matched.map((match) => match.label.id)).toEqual(["edge"]);
     const byId = new Map(mismatches.map((mismatch) => [mismatch.id, mismatch]));
     const miss = byId.get("demo/loop/miss")!;

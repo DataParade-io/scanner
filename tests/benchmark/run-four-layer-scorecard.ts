@@ -30,7 +30,7 @@ import {
   COMPONENT_MISMATCH_SCHEMA,
   writeComponentMismatchFile,
 } from "./component-mismatches";
-import { buildFlowMismatches, FLOW_MISMATCH_SCHEMA, writeFlowMismatchFile } from "./flow-mismatches";
+import { buildFlowMismatches, FLOW_MISMATCH_SCHEMA, flowPrecisionCap, writeFlowMismatchFile } from "./flow-mismatches";
 import type { BenchmarkRepoResult } from "./run-benchmark";
 
 export interface RunFourLayerScorecardOptions extends RunBenchmarkOptions {
@@ -214,12 +214,22 @@ async function main(): Promise<void> {
 
   console.log(formatScorecardVectorMarkdown(vector));
 
+  const flows = buildFlowMismatches(results, benchmarkRoot);
+  const flowCap = flowPrecisionCap(flows.totals);
+  if (flowCap !== null) {
+    console.log(
+      `\nData-flows precision cap: ${(flowCap * 100).toFixed(1)}% (${flows.totals.precision_cap_matches}/${flows.totals.predicted}). ` +
+        "The layer scope counts every flow in a scope file, and a gold flow pairs with one prediction, so even a scanner " +
+        "that matched every gold flow could not have a higher precision with this many predictions.",
+    );
+  }
+
   let runRecordFile: string | null = null;
   if (!historyDisabled(args) && repoKeys.length === 0) {
     runRecordFile = recordEvalRun({
       eval: "scorecard",
       set: evalSet,
-      metrics: scorecardMetrics(vector),
+      metrics: { ...scorecardMetrics(vector), data_flows_precision_cap: flowCap },
       labelFiles: scorecardLabelFiles(vector.packets.map((packet) => packet.repoKey), benchmarkRoot),
       packets: vector.packets.length,
       startedAtMs,
@@ -258,7 +268,6 @@ async function main(): Promise<void> {
     );
     console.log(`Wrote ${target} (${mismatches.length} component mismatches)`);
 
-    const flows = buildFlowMismatches(results, benchmarkRoot);
     if (flows.totals.gold > 0 || flows.totals.predicted > 0) {
       const flowTarget = writeFlowMismatchFile(
         {

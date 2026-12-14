@@ -139,6 +139,27 @@ export interface FlowMatch {
   scanner: { key: string; view: FlowView; relationship?: string; evidence: FlowLocation[]; evidence_total: number };
 }
 
+export interface FlowMismatchTotals {
+  gold: number;
+  matched: number;
+  predicted: number;
+  predicted_matched: number;
+  unread_gold: number;
+  /**
+   * Sum over packets of min(gold flows, in-scope predictions): the most predictions that can match,
+   * because a gold flow pairs with one prediction. Over `predicted` it is the precision cap.
+   */
+  precision_cap_matches: number;
+}
+
+/**
+ * The highest precision a scanner could reach with today's number of predictions: the layer scope
+ * counts every flow in a scope file, and the gold has far fewer flows than those files hold.
+ */
+export function flowPrecisionCap(totals: Pick<FlowMismatchTotals, "predicted" | "precision_cap_matches">): number | null {
+  return totals.predicted === 0 ? null : totals.precision_cap_matches / totals.predicted;
+}
+
 export interface FlowMismatchFile {
   schema: typeof FLOW_MISMATCH_SCHEMA;
   run_record: string | null;
@@ -149,7 +170,7 @@ export interface FlowMismatchFile {
   dirty: boolean;
   review_states: string[];
   /** Data-flows layer totals of the run, so the file can be checked against the scorecard. */
-  totals: { gold: number; matched: number; predicted: number; predicted_matched: number; unread_gold: number };
+  totals: FlowMismatchTotals;
   read?: Record<string, unknown>;
   mismatches: FlowMismatch[];
   matched: FlowMatch[];
@@ -241,7 +262,7 @@ export function buildFlowMismatches(
 ): { mismatches: FlowMismatch[]; matched: FlowMatch[]; totals: FlowMismatchFile["totals"] } {
   const mismatches: FlowMismatch[] = [];
   const matched: FlowMatch[] = [];
-  const totals = { gold: 0, matched: 0, predicted: 0, predicted_matched: 0, unread_gold: 0 };
+  const totals: FlowMismatchTotals = { gold: 0, matched: 0, predicted: 0, predicted_matched: 0, unread_gold: 0, precision_cap_matches: 0 };
 
   for (const result of results) {
     const cases: EvalCase[] = result.evalCases.filter((evalCase) => evalCase.layer === "data-flows");
@@ -371,8 +392,9 @@ export function buildFlowMismatches(
       const unscoredRecords = allRecords.filter(
         (record) => !evaluableGold.some((gold) => gold.id === record.id) && record.expected.status !== "negative",
       );
-      for (const finding of bucket.findings) {
-        if (!findingInScope(finding, scopeFiles, bucket.conceptScopes)) continue;
+      const inScope = bucket.findings.filter((finding) => findingInScope(finding, scopeFiles, bucket.conceptScopes));
+      totals.precision_cap_matches += Math.min(evaluableGold.length, inScope.length);
+      for (const finding of inScope) {
         totals.predicted += 1;
         if (matchedFindings.has(finding.id)) {
           totals.predicted_matched += 1;
