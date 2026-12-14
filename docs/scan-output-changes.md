@@ -12,6 +12,9 @@ results.
   `django_settings_caches`.
 - **ClickHouse (JavaScript and TypeScript)**: `createClient(...)` of `@clickhouse/client` is a ClickHouse database
   (`databaseType: clickhouse`), entry `clickhouse_js`.
+- **Prisma schemas**: the `datasource` block of a `.prisma` file is a location of the project's database, with the engine from its
+  `provider` (`postgresql` is `postgres`, `sqlserver` is `mssql`, ...), entry `prisma_datasource`. `.prisma` files were ingested but
+  no detector read them. New `db_client` rule roles `datasource_block` and `datasource_provider`.
 - A Python `db_client` creation rule now gates on the same per-line reading that gives its locations, so a rule anchored at the
   start of a line works.
 
