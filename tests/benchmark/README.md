@@ -224,6 +224,11 @@ Decided in components pass 1 (2026-12-14, run `20261214T013120Z-scorecard-benchm
 - **Third-party records in `components.yaml` were not edited.** Third-party label changes are another change; those mismatches are classified only.
 - **Provenance of a record that was read and kept.** `review_method: agent_review` replaces `bulk_unread` (`prior_reviewed_by` stays), with `reviewed_by: claude-sonnet-5.5`, `reviewed_at: '2026-12-14'` and `adjudicated_in_run`. The bulk acceptance by the owner on 2026-12-13 stays in git history. Records that were only matched by a rule, or read and left `uncertain`, keep `bulk_unread`. The audit records carry `audit_seed`.
 
+Decided in components label pass 2 (2026-12-14, runs `20261214T180026Z-scorecard-benchmark-7627f016.json` and `20261214T180206Z-scorecard-components-dev-7627f016.json`; the owner can reverse any of these):
+
+- **One component, one record.** Two accepted records that name the same component (the same line, or the classes of one entity: a model and its resource model, an entity and its `IRepository<T>` field, an interface and the class that implements it) are merged: the survivor keeps its id and lists the other record's lines in `evidence_locations`, and the other record is rejected (`review_method: mismatch_adjudication`, reason in `adjudication_note`). The one-to-one assignment drops every pair of a scanner finding that overlaps two records of the same identity, so a duplicate also hides a correct finding. Flow gold that named a rejected record names the survivor. The grain of a database record (one per datastore or one per table or entity) is not decided by this; see the pass's pull request.
+- **A nested resource line belongs to the nested controller.** In a Rails route file, `resources :notes` inside a `resources :volunteers do` block routes to `NotesController`, so the parent controller's span stops before it (casa Hearing Types and Volunteers).
+
 ## Components development set
 
 `heldout/components/` holds further packets with component labels only, scored with `benchmark:scorecard:components-dev`. It is a development set, not a sealed test set. See [`heldout/components/README.md`](heldout/components/README.md).
