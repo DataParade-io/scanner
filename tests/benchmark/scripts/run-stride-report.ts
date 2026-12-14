@@ -8,11 +8,14 @@
  *   node dist/tests/benchmark/scripts/run-stride-report.js --elements juice-shop
  *   node dist/tests/benchmark/scripts/run-stride-report.js --accepted-only --write-report
  *   node dist/tests/benchmark/scripts/run-stride-report.js --root tests/benchmark/heldout/stride --mismatches
+ *   node dist/tests/benchmark/scripts/run-stride-report.js --decisions
  *
  * Every full run (all packets) also writes a record under tests/benchmark/history/runs. --no-history skips it.
  * --root <dir> (relative to the package root) scores the packets of a separate benchmark root (a development
  * set); the run record's set is `<dir name>-dev`. --mismatches also writes the missed labels and the scanner
- * decisions without a label to tests/benchmark/history/mismatches/, named like the run record.
+ * decisions without a label, and the matched labels (the audit pool), to tests/benchmark/history/mismatches/,
+ * named like the run record. --decisions prints the element key and category of every scanner decision that
+ * has no label, without its status, for a blind label pass.
  *
  * --check-only parses the labels and checks every cited file and line against the clone,
  * without scanning. --elements prints the scanner's element keys and STRIDE kinds for a
@@ -34,7 +37,7 @@ import {
 import { STRIDE_MISMATCH_SCHEMA, strideMismatches, writeStrideMismatchFile } from "../stride-mismatches";
 import { developmentSetName, findPackageRoot } from "../paths";
 import type { ReviewState } from "../schema";
-import { loadStrideLabels } from "../stride-labels";
+import { loadStrideLabels, type StrideLabelsFile } from "../stride-labels";
 import {
   buildStrideReport,
   checkStrideLabelsAgainstClone,
@@ -99,6 +102,14 @@ async function main(): Promise<void> {
   for (const repoKey of repoKeys) {
     rows.push(await runStridePacket(repoKey, { reviewStates, benchmarkRoot }));
   }
+
+  if (args.includes("--decisions")) {
+    for (const row of rows) {
+      for (const d of row.score.unlabeledDecisions) console.log(`${row.repoKey}\t${d.key}\t${d.category}`);
+    }
+    return;
+  }
+
   const report = buildStrideReport(rows, reviewStates);
   let runRecordFile: string | null = null;
   if (!historyDisabled(args) && named.length === 0) {
@@ -115,7 +126,12 @@ async function main(): Promise<void> {
   if (args.includes("--mismatches")) {
     const git = readGitState();
     const now = new Date();
-    const { mismatches, totals } = strideMismatches(report);
+    const labelsByPacket = new Map<string, StrideLabelsFile>();
+    for (const repoKey of repoKeys) {
+      const labels = loadStrideLabels(stridePacketDir(repoKey, benchmarkRoot));
+      if (labels) labelsByPacket.set(repoKey, labels);
+    }
+    const { mismatches, matched, totals } = strideMismatches(report, labelsByPacket);
     const target = writeStrideMismatchFile(
       {
         schema: STRIDE_MISMATCH_SCHEMA,
@@ -127,6 +143,7 @@ async function main(): Promise<void> {
         dirty: git.dirty,
         review_states: [...reviewStates],
         totals,
+        matched,
         mismatches,
       },
       runRecordFile,

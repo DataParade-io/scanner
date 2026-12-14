@@ -77,3 +77,14 @@ describe("committed STRIDE mismatch files", () => {
     }
   });
 });
+
+describe("strideMismatches with the matched labels", () => {
+  it("lists hits as matched, and a scanner-side root cause cannot take label_fix", () => {
+    const { matched } = strideMismatches(report);
+    expect(matched).toEqual([
+      { packet: "ntfy", label_id: "ntfy-api-s", subject_key: "asset:api", category: "S", status: "mitigated", evidence_file_match: false },
+    ]);
+    const file = { schema: STRIDE_MISMATCH_SCHEMA, mismatches: [entry({ root_cause: "scanner_miss", action: "label_fix", note: "n" })] };
+    expect(validateStrideMismatchFile(file)).toEqual(["ntfy/ntfy-api-d/miss: scanner_miss cannot take label_fix"]);
+  });
+});

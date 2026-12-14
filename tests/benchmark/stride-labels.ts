@@ -22,6 +22,20 @@ export type StrideCategory = (typeof STRIDE_CATEGORIES)[number];
 export const STRIDE_ELEMENT_KINDS = ["external_entity", "process", "data_store", "data_flow"] as const;
 export type StrideLabelElementKind = (typeof STRIDE_ELEMENT_KINDS)[number];
 export type ExpectedStatus = "open" | "mitigated";
+/**
+ * How a label was last read (tests/benchmark/README.md, "Root-cause loop (STRIDE layer)"):
+ * blind_decision_labelling for a label written from the code with only the scanner's decision key
+ * (element and category) known, not its status; mismatch_adjudication for a label changed or added
+ * after a mismatch was read; audit_matched_sample for the audit of matched labels; agent_review for a
+ * label read and kept.
+ */
+export const STRIDE_REVIEW_METHODS = [
+  "blind_decision_labelling",
+  "mismatch_adjudication",
+  "audit_matched_sample",
+  "agent_review",
+] as const;
+export type StrideReviewMethod = (typeof STRIDE_REVIEW_METHODS)[number];
 
 export interface StrideLabelLocation {
   file_path: string;
@@ -47,6 +61,14 @@ export interface StrideLabel {
   review_state: ReviewState;
   proposed_by: string;
   proposed_at: string;
+  /** Review provenance, for people; scoring does not read it. */
+  review_method?: StrideReviewMethod;
+  /** File name of the run record in history/runs/ the review read. */
+  adjudicated_in_run?: string;
+  reviewed_by?: string;
+  reviewed_at?: string;
+  audit_seed?: number;
+  review_note?: string;
 }
 
 export interface StrideLabelsFile {
@@ -71,6 +93,12 @@ const LABEL_FIELDS = new Set([
   "review_state",
   "proposed_by",
   "proposed_at",
+  "review_method",
+  "adjudicated_in_run",
+  "reviewed_by",
+  "reviewed_at",
+  "audit_seed",
+  "review_note",
 ]);
 
 function fail(where: string, message: string): never {
@@ -149,6 +177,19 @@ export function parseStrideLabels(raw: unknown, filePath: string): StrideLabelsF
     } else if (exampleApp) {
       fail(`${where}.public_source`, "every label of an example app must cite a public source");
     }
+    if (record.review_method !== undefined) {
+      label.review_method = oneOf(record.review_method, STRIDE_REVIEW_METHODS, `${where}.review_method`);
+    }
+    for (const key of ["adjudicated_in_run", "reviewed_by", "reviewed_at", "review_note"] as const) {
+      if (record[key] !== undefined) label[key] = requireString(record[key], `${where}.${key}`);
+    }
+    if (record.audit_seed !== undefined) {
+      if (typeof record.audit_seed !== "number" || !Number.isInteger(record.audit_seed)) fail(`${where}.audit_seed`, "expected an integer");
+      label.audit_seed = record.audit_seed;
+    }
+    if (label.review_method !== undefined && (label.reviewed_by === undefined || label.reviewed_at === undefined)) {
+      fail(where, "a label with review_method needs reviewed_by and reviewed_at");
+    }
     return label;
   });
   return {
@@ -192,6 +233,8 @@ export interface StrideLabelOutcome {
   cause?: StrideMissCause;
   /** For a hit: one of the scanner's evidence lines is in a labelled evidence file. */
   evidence_file_match?: boolean;
+  /** For a decided status: the scanner's evidence lines. */
+  scanner_evidence?: StrideLabelLocation[];
 }
 
 export interface StrideScore {
@@ -205,7 +248,7 @@ export interface StrideScore {
   byCategory: Record<string, { labels: number; hits: number }>;
   outcomes: StrideLabelOutcome[];
   /** Scanner decisions (open or mitigated) on element and category pairs that have no label. */
-  unlabeledDecisions: Array<{ key: string; category: string; status: "open" | "mitigated" }>;
+  unlabeledDecisions: Array<{ key: string; category: string; status: "open" | "mitigated"; evidence: StrideLabelLocation[] }>;
 }
 
 function rate(numerator: number, denominator: number): number | null {
@@ -268,11 +311,18 @@ export function scoreStrideLabels(
         predicted_status: combined.status,
         hit: true,
         evidence_file_match: combined.evidence.some((e) => files.has(e.file_path)),
+        scanner_evidence: combined.evidence,
       };
     }
     const cause: StrideMissCause = combined.status === "unknown" ? "left_unknown" : "wrong_status";
     missesByCause[cause] += 1;
-    return { ...base, predicted_status: combined.status, hit: false, cause };
+    return {
+      ...base,
+      predicted_status: combined.status,
+      hit: false,
+      cause,
+      ...(combined.status === "unknown" ? {} : { scanner_evidence: combined.evidence }),
+    };
   });
   const labelled = new Set(counted.map((label) => `${label.subject_key}#${label.category}`));
   const unlabeledDecisions: StrideScore["unlabeledDecisions"] = [];
@@ -283,7 +333,9 @@ export function scoreStrideLabels(
       if (labelled.has(pair) || seen.has(pair)) continue;
       seen.add(pair);
       const combined = combinedStatus(elements, category);
-      if (combined && combined.status !== "unknown") unlabeledDecisions.push({ key, category, status: combined.status });
+      if (combined && combined.status !== "unknown") {
+        unlabeledDecisions.push({ key, category, status: combined.status, evidence: combined.evidence });
+      }
     }
   }
   const hits = outcomes.filter((o) => o.hit).length;
