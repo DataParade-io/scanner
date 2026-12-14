@@ -1,4 +1,4 @@
-import { wordsOfName } from "./api-group";
+import { API_GROUP_PROPERTY, isApiGroupComponent, wordsOfName } from "./api-group";
 import { instanceOfComponent } from "./instance-group";
 import type {
   DetectedComponent,
@@ -145,6 +145,12 @@ function buildComponentDedupeKey(
 
   if (component.type === "asset" && component.subType === "database") {
     return `asset:database:${sectionId}:${getDatabaseCanonicalKey(component)}`;
+  }
+
+  // One controller or router is its own API: it does not merge with a service of the same name
+  // (`Access API` and the `Access` service), nor with an API group of another key (components round 2).
+  if (isApiGroupComponent(component)) {
+    return `asset:api-group:${sectionId}:${String(component.properties[API_GROUP_PROPERTY]).trim().toLowerCase()}`;
   }
 
   if (component.type === "asset" && component.subType === "auth_service") {

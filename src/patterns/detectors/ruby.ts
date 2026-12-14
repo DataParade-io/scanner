@@ -152,18 +152,32 @@ export function detectRubyAuthFromConfig(
   const lines = sourceOf(ctx).split(/\r?\n/);
   const findings: RawFinding[] = [];
 
+  // The class a finding sits in, so that every finding of the strategy that a class declares (bcrypt calls next to
+  // has_secure_password) joins that class's auth service.
+  const classOfFinding = new Map<RawFinding, string>();
+  const declared = new Set<string>();
+
+  // The class that each line sits in, read with the class rules of every auth library.
+  const classAtLine: Array<string | undefined> = [];
+  let openClass: string | undefined;
+  for (const text of lines) {
+    for (const lib of config.ruby.auth.libraries) {
+      for (const scope of lib.classScopeRegexes) {
+        const opened = scope.exec(text)?.[1];
+        if (opened) openClass = opened;
+      }
+    }
+    classAtLine.push(openClass);
+  }
+
   for (const lib of config.ruby.auth.libraries) {
     if (lib.filePathRegex && !pathMatches(normalizedPath, lib.filePathRegex)) {
       continue;
     }
 
-    let currentClass: string | undefined;
     for (let i = 0; i < lines.length; i += 1) {
       const text = lines[i];
-      for (const scope of lib.classScopeRegexes) {
-        const opened = scope.exec(text)?.[1];
-        if (opened) currentClass = opened;
-      }
+      const currentClass = classAtLine[i];
       const matchedRegex = lib.contentRegexes.find((regex) => regex.test(text));
       if (!matchedRegex) continue;
       // The credentials of a model are its own auth service: two models with `devise` are two auth strategies.
@@ -179,9 +193,20 @@ export function detectRubyAuthFromConfig(
         properties: {
           framework: "rails",
           ...(lib.strategy ? { strategy: lib.strategy } : {}),
-          ...(perClass ? instanceProperties({ key: `${ctx.file.path}::${currentClass}`, name: currentClass! }) : {}),
         },
       });
+      const finding = findings[findings.length - 1]!;
+      if (currentClass !== undefined && lib.strategy) {
+        classOfFinding.set(finding, currentClass);
+        if (perClass) declared.add(`${currentClass}::${lib.strategy}`);
+      }
+    }
+  }
+
+  for (const [finding, className] of classOfFinding) {
+    const strategy = finding.properties?.strategy;
+    if (typeof strategy === "string" && declared.has(`${className}::${strategy}`)) {
+      Object.assign(finding.properties ?? {}, instanceProperties({ key: `${ctx.file.path}::${className}`, name: className }));
     }
   }
 
