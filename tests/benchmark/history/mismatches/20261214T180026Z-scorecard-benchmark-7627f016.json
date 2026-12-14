@@ -5695,12 +5695,12 @@
           "evidence_total": 1
         }
       ],
-      "root_cause": "identity_model",
-      "note": "This scanner asset:database component overlaps several gold records, so the one-to-one assignment drops it. Scanner and label agree on the component; the scorer cannot tell the instances apart.",
-      "action": "scorer_fix",
-      "fix": "merged_component_ambiguity",
-      "basis": "rule",
-      "carried_from": "20261214T131906Z-scorecard-benchmark-c319e6d9.json"
+      "root_cause": "label_wrong",
+      "note": "The scanner database at config/database.yml:10 (and the test and profile sections) overlapped two gold records of the one PostgreSQL database (discourse-postgresql-database and -adapter, both line 10), so the assignment dropped it. The duplicate was rejected in this pass; the finding now matches.",
+      "action": "label_fix",
+      "basis": "read",
+      "carried_from": "20261214T131906Z-scorecard-benchmark-c319e6d9.json",
+      "reread": true
     },
     {
       "id": "discourse/third_party:facebook_login#config/site_settings.yml:807/false_positive",
@@ -5989,12 +5989,12 @@
           "evidence_total": 1
         }
       ],
-      "root_cause": "identity_model",
-      "note": "This scanner asset:cache component overlaps several gold records, so the one-to-one assignment drops it. Scanner and label agree on the component; the scorer cannot tell the instances apart.",
-      "action": "scorer_fix",
-      "fix": "merged_component_ambiguity",
-      "basis": "rule",
-      "carried_from": "20261214T131906Z-scorecard-benchmark-c319e6d9.json"
+      "root_cause": "label_wrong",
+      "note": "The scanner Redis cache (001-redis.rb:5 and 9) overlapped two gold records of the one Redis store (discourse-redis-cache and -ping, both line 9). The duplicate was rejected in this pass; the finding now matches.",
+      "action": "label_fix",
+      "basis": "read",
+      "carried_from": "20261214T131906Z-scorecard-benchmark-c319e6d9.json",
+      "reread": true
     },
     {
       "id": "discourse/asset:auth_service#config/initializers/009-omniauth.rb:21/false_positive",
@@ -6097,12 +6097,12 @@
           "evidence_total": 1
         }
       ],
-      "root_cause": "identity_model",
-      "note": "This scanner asset:auth_service component overlaps several gold records, so the one-to-one assignment drops it. Scanner and label agree on the component; the scorer cannot tell the instances apart.",
-      "action": "scorer_fix",
-      "fix": "merged_component_ambiguity",
-      "basis": "rule",
-      "carried_from": "20261214T131906Z-scorecard-benchmark-c319e6d9.json"
+      "root_cause": "label_wrong",
+      "note": "The scanner auth service includes config/initializers/100-session_store.rb:5, where two gold records named the one session store (discourse-session-auth-service and -cookie-key). The duplicate was rejected in this pass; the finding now matches.",
+      "action": "label_fix",
+      "basis": "read",
+      "carried_from": "20261214T131906Z-scorecard-benchmark-c319e6d9.json",
+      "reread": true
     },
     {
       "id": "drupal/drupal-user-authentication-auth-service/miss",
@@ -11706,12 +11706,12 @@
           "evidence_total": 1
         }
       ],
-      "root_cause": "identity_model",
-      "note": "This scanner asset:database component overlaps several gold records, so the one-to-one assignment drops it. Scanner and label agree on the component; the scorer cannot tell the instances apart.",
-      "action": "scorer_fix",
-      "fix": "merged_component_ambiguity",
+      "root_cause": "label_wrong",
+      "note": "The scanner database has locations at ResourceModel/Customer.php and Model/Customer.php, where two gold records named the one customer entity (magento-customer-entity-database and magento-customer-model). The duplicate was rejected in this pass; the finding now matches. Its first location (.php-cs-fixer.dist.php:1) is an anchor problem of the scanner.",
+      "action": "label_fix",
       "basis": "read",
-      "carried_from": "20261214T131906Z-scorecard-benchmark-c319e6d9.json"
+      "carried_from": "20261214T131906Z-scorecard-benchmark-c319e6d9.json",
+      "reread": true
     },
     {
       "id": "medusa/medusa-auth-module/miss",
@@ -18793,9 +18793,9 @@
           "evidence_total": 2
         }
       ],
-      "root_cause": "label_wrong",
-      "note": "customer_methods.rb:29 is one generates_token_for declaration in a model concern, like the query scope pass 1 rejected; the auth service is the has_secure_password model (matched by round 2). Next label pass.",
-      "action": "label_fix",
+      "root_cause": "uncertain",
+      "note": "spree/core/app/models/concerns/spree/customer_methods.rb:29 is one generates_token_for :password_reset declaration in a model concern; the auth service is the has_secure_password model (matched since round 2). Whether one token declaration is its own auth component is the owner question on authentication inside one method or declaration.",
+      "action": "none",
       "basis": "read"
     },
     {
@@ -19449,9 +19449,9 @@
       },
       "scanner": null,
       "near": [],
-      "root_cause": "label_wrong",
-      "note": "session-manager.ts:1 is an import line; the record names the session manager module. Anchor fix in a later pass.",
-      "action": "label_fix",
+      "root_cause": "uncertain",
+      "note": "packages/core/core/src/services/session-manager.ts:1 is an import line, and the module's SessionManager (line 221) keeps sessions through DatabaseSessionProvider (line 70), i.e. in the strapi_sessions table, while the record says asset:cache. Type and anchor both need a decision; left for the owner question on session stores.",
+      "action": "none",
       "basis": "read"
     },
     {
@@ -39563,10 +39563,10 @@
     "date": "2026-12-14",
     "summary": {
       "mismatches": 210,
-      "read": 205,
-      "rule": 5,
-      "carried": 97,
-      "reread": 13,
+      "read": 208,
+      "rule": 2,
+      "carried": 93,
+      "reread": 17,
       "unclassified": 0
     },
     "by_root_cause": {
@@ -39575,15 +39575,15 @@
         "rule": 0
       },
       "uncertain": {
-        "read": 46,
+        "read": 48,
         "rule": 2
       },
       "identity_model": {
-        "read": 19,
-        "rule": 3
+        "read": 18,
+        "rule": 0
       },
       "label_wrong": {
-        "read": 41,
+        "read": 43,
         "rule": 0
       },
       "scanner_false_positive": {

@@ -15508,9 +15508,9 @@
           "evidence_total": 2
         }
       ],
-      "root_cause": "label_wrong",
-      "note": "customer_methods.rb:29 is one generates_token_for declaration in a model concern, like the query scope pass 1 rejected; the auth service is the has_secure_password model (matched by round 2). Next label pass.",
-      "action": "label_fix",
+      "root_cause": "uncertain",
+      "note": "spree/core/app/models/concerns/spree/customer_methods.rb:29 is one generates_token_for :password_reset declaration in a model concern; the auth service is the has_secure_password model (matched since round 2). Whether one token declaration is its own auth component is the owner question on authentication inside one method or declaration.",
+      "action": "none",
       "basis": "read",
       "carried_from": "20261214T180026Z-scorecard-benchmark-7627f016.json"
     },
@@ -16167,9 +16167,9 @@
       },
       "scanner": null,
       "near": [],
-      "root_cause": "label_wrong",
-      "note": "session-manager.ts:1 is an import line; the record names the session manager module. Anchor fix in a later pass.",
-      "action": "label_fix",
+      "root_cause": "uncertain",
+      "note": "packages/core/core/src/services/session-manager.ts:1 is an import line, and the module's SessionManager (line 221) keeps sessions through DatabaseSessionProvider (line 70), i.e. in the strapi_sessions table, while the record says asset:cache. Type and anchor both need a decision; left for the owner question on session stores.",
+      "action": "none",
       "basis": "read",
       "carried_from": "20261214T180026Z-scorecard-benchmark-7627f016.json"
     },
