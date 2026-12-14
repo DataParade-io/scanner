@@ -16,9 +16,21 @@ annotations:
     provenance:
       proposed_by: composer-2.5-swarm
       proposed_at: 2026-08-30
-      review_state: needs_adjudication
-      reviewed_by: grok-4.6-refine
-      reviewed_at: 2026-08-30
+      review_state: accepted
+      reviewed_by: claude-opus-5.5
+      reviewed_at: '2026-12-14'
+      prior_reviewed_by: grok-4.6-refine
+      review_method: agent_review
+      adjudicated_in_run: label-pass-2 (owner decisions 2026-12-14)
+      adjudication_note: "Owner decision (Project Manager on Ryan's delegation, 2026-12-14) 1: a user identifier (the key of a person's record, a key that points to one, or the person's subject id at an identity provider) is pd:UID and a data item. class-wp-rest-users-controller.php:1404-1408 declares the schema id, 'Unique identifier for the user'."
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:pd:UID
+      proposed_concept_leaf: pd:UID
+      proposed_ancestry:
+        - pd:External
+        - pd:Identifying
+        - pd:UID
   - id: wordpress-user-login
     layer: data_items
     subject:
@@ -132,9 +144,21 @@ annotations:
     provenance:
       proposed_by: composer-2.5-swarm
       proposed_at: 2026-08-30
-      review_state: needs_adjudication
-      reviewed_by: grok-4.6-refine
-      reviewed_at: 2026-08-30
+      review_state: accepted
+      reviewed_by: claude-opus-5.5
+      reviewed_at: '2026-12-14'
+      prior_reviewed_by: grok-4.6-refine
+      review_method: agent_review
+      adjudicated_in_run: label-pass-2 (owner decisions 2026-12-14)
+      adjudication_note: "Owner decision (Project Manager on Ryan's delegation, 2026-12-14) 3: a display name is pd:Name. class-wp-user.php:33 declares $display_name."
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:pd:Name
+      proposed_concept_leaf: pd:Name
+      proposed_ancestry:
+        - pd:External
+        - pd:Identifying
+        - pd:Name
   - id: wordpress-first-name
     layer: data_items
     subject:
@@ -354,9 +378,21 @@ annotations:
     provenance:
       proposed_by: grok-4.6-data-item-fill
       proposed_at: 2026-08-30
-      review_state: needs_adjudication
-      reviewed_by: grok-4.6-refine
-      reviewed_at: 2026-08-30
+      review_state: accepted
+      reviewed_by: claude-opus-5.5
+      reviewed_at: '2026-12-14'
+      prior_reviewed_by: grok-4.6-refine
+      review_method: agent_review
+      adjudicated_in_run: label-pass-2 (owner decisions 2026-12-14)
+      adjudication_note: "Owner decision (Project Manager on Ryan's delegation, 2026-12-14) 1: a user identifier (the key of a person's record, a key that points to one, or the person's subject id at an identity provider) is pd:UID and a data item. class-wp-user.php:62 declares WP_User::$ID."
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:pd:UID
+      proposed_concept_leaf: pd:UID
+      proposed_ancestry:
+        - pd:External
+        - pd:Identifying
+        - pd:UID
   - id: wordpress-nickname
     layer: data_items
     subject:
@@ -374,9 +410,21 @@ annotations:
     provenance:
       proposed_by: grok-4.6-data-item-fill
       proposed_at: 2026-08-30
-      review_state: needs_adjudication
-      reviewed_by: grok-4.6-refine
-      reviewed_at: 2026-08-30
+      review_state: accepted
+      reviewed_by: claude-opus-5.5
+      reviewed_at: '2026-12-14'
+      prior_reviewed_by: grok-4.6-refine
+      review_method: agent_review
+      adjudicated_in_run: label-pass-2 (owner decisions 2026-12-14)
+      adjudication_note: "Owner decision (Project Manager on Ryan's delegation, 2026-12-14) 3: a display name is pd:Name. class-wp-user.php:17 declares $nickname, a name the user chooses to be shown by."
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:pd:Name
+      proposed_concept_leaf: pd:Name
+      proposed_ancestry:
+        - pd:External
+        - pd:Identifying
+        - pd:Name
   - id: wordpress-user-nicename
     layer: data_items
     subject:
@@ -414,9 +462,21 @@ annotations:
     provenance:
       proposed_by: grok-4.6-data-item-fill
       proposed_at: 2026-08-30
-      review_state: needs_adjudication
-      reviewed_by: grok-4.6-refine
-      reviewed_at: 2026-08-30
+      review_state: accepted
+      reviewed_by: claude-opus-5.5
+      reviewed_at: '2026-12-14'
+      prior_reviewed_by: grok-4.6-refine
+      review_method: agent_review
+      adjudicated_in_run: label-pass-2 (owner decisions 2026-12-14)
+      adjudication_note: "Owner decision (Project Manager on Ryan's delegation, 2026-12-14) 3: a display name is pd:Name. class-wp-comment.php:91 declares $comment_author, the commenter's name."
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:pd:Name
+      proposed_concept_leaf: pd:Name
+      proposed_ancestry:
+        - pd:External
+        - pd:Identifying
+        - pd:Name
   - id: wordpress-comment-author-email
     layer: data_items
     subject:
@@ -460,14 +520,26 @@ annotations:
     expected:
       status: positive
       labels:
-        - dpx:PasswordVerifier
+        - pd:Password
     rationale: The stored application password field is a one-way hash, not plaintext.
     provenance:
       proposed_by: grok-4.6-data-item-fill
       proposed_at: 2026-08-30
-      review_state: rejected
-      reviewed_by: grok-4.6-refine
-      reviewed_at: 2026-08-30
+      review_state: accepted
+      reviewed_by: claude-opus-5.5
+      reviewed_at: '2026-12-14'
+      prior_reviewed_by: grok-4.6-refine
+      review_method: agent_review
+      adjudicated_in_run: label-pass-2 (owner decisions 2026-12-14)
+      adjudication_note: "Owner decision (Project Manager on Ryan's delegation, 2026-12-14) 6: a stored password hash is pd:Password. class-wp-application-passwords.php:105 stores the hash of the user's application password."
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:pd:Password
+      proposed_concept_leaf: pd:Password
+      proposed_ancestry:
+        - pd:Internal
+        - pd:Authenticating
+        - pd:Password
   - id: wordpress-comment-author-ip
     layer: data_items
     subject:
@@ -480,14 +552,26 @@ annotations:
     expected:
       status: positive
       labels:
-        - pd:UID
+        - pd:IPAddress
     rationale: comment_author_IP stores the commenter's client IP on the comment object.
     provenance:
       proposed_by: grok-4.6-data-item-fill2
       proposed_at: 2026-08-30
       review_state: needs_adjudication
-      reviewed_by: grok-4.6-refine
-      reviewed_at: 2026-08-30
+      reviewed_by: claude-opus-5.5
+      reviewed_at: '2026-12-14'
+      prior_reviewed_by: grok-4.6-refine
+      review_method: agent_review
+      adjudicated_in_run: label-pass-2 (owner decisions 2026-12-14)
+      adjudication_note: "Not a user identifier: the field holds an IP address. Moved from pd:UID to pd:IPAddress; no owner decision covers IP addresses, so it stays unresolved."
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:pd:IPAddress
+      proposed_concept_leaf: pd:IPAddress
+      proposed_ancestry:
+        - pd:Tracking
+        - pd:DeviceBased
+        - pd:IPAddress
   - id: wordpress-rest-username-schema
     layer: data_items
     subject:
@@ -624,14 +708,26 @@ annotations:
     expected:
       status: positive
       labels:
-        - pd:UID
+        - pd:IPAddress
     rationale: Comment REST schema author_ip is the commenter's IP address.
     provenance:
       proposed_by: grok-4.6-data-item-fill2
       proposed_at: 2026-08-30
       review_state: needs_adjudication
-      reviewed_by: grok-4.6-refine
-      reviewed_at: 2026-08-30
+      reviewed_by: claude-opus-5.5
+      reviewed_at: '2026-12-14'
+      prior_reviewed_by: grok-4.6-refine
+      review_method: agent_review
+      adjudicated_in_run: label-pass-2 (owner decisions 2026-12-14)
+      adjudication_note: "Not a user identifier: the field holds an IP address. Moved from pd:UID to pd:IPAddress; no owner decision covers IP addresses, so it stays unresolved."
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:pd:IPAddress
+      proposed_concept_leaf: pd:IPAddress
+      proposed_ancestry:
+        - pd:Tracking
+        - pd:DeviceBased
+        - pd:IPAddress
   - id: wordpress-rest-comment-author-name-schema
     layer: data_items
     subject:
@@ -649,9 +745,21 @@ annotations:
     provenance:
       proposed_by: grok-4.6-data-item-fill2
       proposed_at: 2026-08-30
-      review_state: needs_adjudication
-      reviewed_by: grok-4.6-refine
-      reviewed_at: 2026-08-30
+      review_state: accepted
+      reviewed_by: claude-opus-5.5
+      reviewed_at: '2026-12-14'
+      prior_reviewed_by: grok-4.6-refine
+      review_method: agent_review
+      adjudicated_in_run: label-pass-2 (owner decisions 2026-12-14)
+      adjudication_note: "Owner decision (Project Manager on Ryan's delegation, 2026-12-14) 3: a display name is pd:Name. class-wp-rest-comments-controller.php:1532-1539 author_name, 'Display name for the comment author'."
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:pd:Name
+      proposed_concept_leaf: pd:Name
+      proposed_ancestry:
+        - pd:External
+        - pd:Identifying
+        - pd:Name
   - id: wordpress-application-password-plaintext
     layer: data_items
     subject:
@@ -689,6 +797,43 @@ annotations:
     provenance:
       proposed_by: grok-4.6-data-item-fill2
       proposed_at: 2026-08-30
-      review_state: needs_adjudication
-      reviewed_by: grok-4.6-refine
-      reviewed_at: 2026-08-30
+      review_state: rejected
+      reviewed_by: claude-opus-5.5
+      reviewed_at: '2026-12-14'
+      prior_reviewed_by: grok-4.6-refine
+      review_method: agent_review
+      adjudicated_in_run: label-pass-2 (owner decisions 2026-12-14)
+      adjudication_note: "Owner decision (Project Manager on Ryan's delegation, 2026-12-14) 1: Not a user identifier: class-wp-application-passwords.php:102 uuid names one application password; the user is $user_id."
+  - id: wordpress-user-id-uid-210
+    layer: data_items
+    subject:
+      key: data_item:user_id
+      name: user_id
+    evidence:
+      file_path: src/wp-includes/class-wp-comment.php
+      start_line: 210
+      end_line: 210
+    expected:
+      status: positive
+      labels:
+        - pd:UID
+    rationale: declares WP_Comment::$user_id, the commenting user's id
+    provenance:
+      proposed_by: claude-opus-5.5
+      proposed_at: '2026-12-14'
+      review_state: accepted
+      reviewed_by: claude-opus-5.5
+      reviewed_at: '2026-12-14'
+      review_method: agent_review
+      adjudicated_in_run: label-pass-2 (owner decisions 2026-12-14)
+      adjudication_note: "Owner decision (Project Manager on Ryan's delegation, 2026-12-14) 1: a user identifier (the key of a person's record, a key that points to one, or the person's subject id at an identity provider) is pd:UID and a data item. class-wp-comment.php:210 declares WP_Comment::$user_id, the commenting user's id"
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:pd:UID
+      proposed_concept_leaf: pd:UID
+      proposed_ancestry:
+        - pd:External
+        - pd:Identifying
+        - pd:UID
+      candidate_confidence: high
+      evidence_validation: verified

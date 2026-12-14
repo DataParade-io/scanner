@@ -16,7 +16,20 @@ annotations:
     provenance:
       proposed_by: corpus-curation-agent
       proposed_at: 2026-08-26
-      review_state: rejected
+      review_state: accepted
+      reviewed_by: claude-opus-5.5
+      reviewed_at: '2026-12-14'
+      review_method: agent_review
+      adjudicated_in_run: label-pass-2 (owner decisions 2026-12-14)
+      adjudication_note: "Owner decision (Project Manager on Ryan's delegation, 2026-12-14) 1: a user identifier (the key of a person's record, a key that points to one, or the person's subject id at an identity provider) is pd:UID and a data item. models/auth/access_token.go:22 declares AccessToken.UID, the owning user's id."
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:pd:UID
+      proposed_concept_leaf: pd:UID
+      proposed_ancestry:
+        - pd:External
+        - pd:Identifying
+        - pd:UID
   - id: gitea-token-name
     layer: data_items
     subject:
@@ -171,7 +184,20 @@ annotations:
     provenance:
       proposed_by: corpus-curation-agent
       proposed_at: 2026-08-26
-      review_state: needs_adjudication
+      review_state: accepted
+      reviewed_by: claude-opus-5.5
+      reviewed_at: '2026-12-14'
+      review_method: agent_review
+      adjudicated_in_run: label-pass-2 (owner decisions 2026-12-14)
+      adjudication_note: "Owner decision (Project Manager on Ryan's delegation, 2026-12-14) 1: a user identifier (the key of a person's record, a key that points to one, or the person's subject id at an identity provider) is pd:UID and a data item. modules/structs/user.go:17 declares User.ID, 'the user's id'."
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:pd:UID
+      proposed_concept_leaf: pd:UID
+      proposed_ancestry:
+        - pd:External
+        - pd:Identifying
+        - pd:UID
   - id: gitea-username
     layer: data_items
     subject:
@@ -217,7 +243,20 @@ annotations:
     provenance:
       proposed_by: corpus-curation-agent
       proposed_at: 2026-08-26
-      review_state: needs_adjudication
+      review_state: accepted
+      reviewed_by: claude-opus-5.5
+      reviewed_at: '2026-12-14'
+      review_method: agent_review
+      adjudicated_in_run: label-pass-2 (owner decisions 2026-12-14)
+      adjudication_note: "Owner decision (Project Manager on Ryan's delegation, 2026-12-14) 1: a user identifier (the key of a person's record, a key that points to one, or the person's subject id at an identity provider) is pd:UID and a data item. modules/structs/user.go:20-21: LoginName is the 'identifier of the user, provided by the external authenticator'; the sign-in name is UserName at 19."
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:pd:UID
+      proposed_concept_leaf: pd:UID
+      proposed_ancestry:
+        - pd:External
+        - pd:Identifying
+        - pd:UID
   - id: gitea-auth-source-id
     layer: data_items
     subject:
@@ -557,3 +596,36 @@ annotations:
       proposed_by: corpus-curation-agent
       proposed_at: 2026-08-26
       review_state: needs_adjudication
+  - id: gitea-userid-uid-130
+    layer: data_items
+    subject:
+      key: data_item:userid
+      name: UserID
+    evidence:
+      file_path: modules/structs/user.go
+      start_line: 130
+      end_line: 130
+    expected:
+      status: positive
+      labels:
+        - pd:UID
+    rationale: declares UserBadge.UserID, the key to the user
+    provenance:
+      proposed_by: claude-opus-5.5
+      proposed_at: '2026-12-14'
+      review_state: accepted
+      reviewed_by: claude-opus-5.5
+      reviewed_at: '2026-12-14'
+      review_method: agent_review
+      adjudicated_in_run: label-pass-2 (owner decisions 2026-12-14)
+      adjudication_note: "Owner decision (Project Manager on Ryan's delegation, 2026-12-14) 1: a user identifier (the key of a person's record, a key that points to one, or the person's subject id at an identity provider) is pd:UID and a data item. user.go:130 declares UserBadge.UserID, the key to the user"
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:pd:UID
+      proposed_concept_leaf: pd:UID
+      proposed_ancestry:
+        - pd:External
+        - pd:Identifying
+        - pd:UID
+      candidate_confidence: high
+      evidence_validation: verified

@@ -101,10 +101,20 @@ annotations:
   provenance:
     proposed_by: claude-opus-5.5
     proposed_at: '2026-12-14'
-    review_state: needs_adjudication
+    review_state: accepted
     reviewed_by: claude-opus-5.5
     reviewed_at: '2026-12-14'
     review_method: agent_review
+    adjudicated_in_run: label-pass-2 (owner decisions 2026-12-14)
+    adjudication_note: "Owner decision (Project Manager on Ryan's delegation, 2026-12-14) 3: a display name is pd:Name. app/models/user.rb:206 annotates users.display_name."
+  candidate:
+    kind: data_item
+    proposed_identity_key: data_item:pd:Name
+    proposed_concept_leaf: pd:Name
+    proposed_ancestry:
+    - pd:External
+    - pd:Identifying
+    - pd:Name
 - id: casa-user-email
   layer: data_items
   subject:
@@ -148,15 +158,25 @@ annotations:
   expected:
     status: positive
     labels:
-    - dpx:PasswordVerifier
+    - pd:Password
   rationale: 'users.encrypted_password, the Devise hash: a stored verifier.'
   provenance:
     proposed_by: claude-opus-5.5
     proposed_at: '2026-12-14'
-    review_state: needs_adjudication
+    review_state: accepted
     reviewed_by: claude-opus-5.5
     reviewed_at: '2026-12-14'
     review_method: agent_review
+    adjudicated_in_run: label-pass-2 (owner decisions 2026-12-14)
+    adjudication_note: "Owner decision (Project Manager on Ryan's delegation, 2026-12-14) 6: a stored password hash is pd:Password. app/models/user.rb:208 annotates encrypted_password, Devise's stored hash."
+  candidate:
+    kind: data_item
+    proposed_identity_key: data_item:pd:Password
+    proposed_concept_leaf: pd:Password
+    proposed_ancestry:
+    - pd:Internal
+    - pd:Authenticating
+    - pd:Password
 - id: casa-user-last-sign-in-ip
   layer: data_items
   subject:
@@ -303,10 +323,21 @@ annotations:
   provenance:
     proposed_by: claude-opus-5.5
     proposed_at: '2026-12-14'
-    review_state: needs_adjudication
+    review_state: accepted
     reviewed_by: claude-opus-5.5
     reviewed_at: '2026-12-14'
     review_method: agent_review
+    adjudicated_in_run: label-pass-2 (owner decisions 2026-12-14)
+    adjudication_note: "Owner decision (Project Manager on Ryan's delegation, 2026-12-14) 2: an address part the code holds as its own field is labelled as that part (pd:Street, pd:PostalCode, pd:City, pd:Region); pd:PhysicalAddress is for a single whole-address field. app/models/address.rb:38 annotates city."
+  candidate:
+    kind: data_item
+    proposed_identity_key: data_item:pd:City
+    proposed_concept_leaf: pd:City
+    proposed_ancestry:
+    - pd:Tracking
+    - pd:Location
+    - pd:PhysicalAddress
+    - pd:City
 - id: casa-address-content
   layer: data_items
   subject:
@@ -355,10 +386,21 @@ annotations:
   provenance:
     proposed_by: claude-opus-5.5
     proposed_at: '2026-12-14'
-    review_state: needs_adjudication
+    review_state: accepted
     reviewed_by: claude-opus-5.5
     reviewed_at: '2026-12-14'
     review_method: agent_review
+    adjudicated_in_run: label-pass-2 (owner decisions 2026-12-14)
+    adjudication_note: "Owner decision (Project Manager on Ryan's delegation, 2026-12-14) 2: an address part the code holds as its own field is labelled as that part (pd:Street, pd:PostalCode, pd:City, pd:Region); pd:PhysicalAddress is for a single whole-address field. app/models/address.rb:40 annotates line_1."
+  candidate:
+    kind: data_item
+    proposed_identity_key: data_item:pd:Street
+    proposed_concept_leaf: pd:Street
+    proposed_ancestry:
+    - pd:Tracking
+    - pd:Location
+    - pd:PhysicalAddress
+    - pd:Street
 - id: casa-address-line-2
   layer: data_items
   subject:
@@ -376,10 +418,21 @@ annotations:
   provenance:
     proposed_by: claude-opus-5.5
     proposed_at: '2026-12-14'
-    review_state: needs_adjudication
+    review_state: accepted
     reviewed_by: claude-opus-5.5
     reviewed_at: '2026-12-14'
     review_method: agent_review
+    adjudicated_in_run: label-pass-2 (owner decisions 2026-12-14)
+    adjudication_note: "Owner decision (Project Manager on Ryan's delegation, 2026-12-14) 2: an address part the code holds as its own field is labelled as that part (pd:Street, pd:PostalCode, pd:City, pd:Region); pd:PhysicalAddress is for a single whole-address field. app/models/address.rb:41 annotates line_2."
+  candidate:
+    kind: data_item
+    proposed_identity_key: data_item:pd:Street
+    proposed_concept_leaf: pd:Street
+    proposed_ancestry:
+    - pd:Tracking
+    - pd:Location
+    - pd:PhysicalAddress
+    - pd:Street
 - id: casa-address-state
   layer: data_items
   subject:
@@ -397,10 +450,21 @@ annotations:
   provenance:
     proposed_by: claude-opus-5.5
     proposed_at: '2026-12-14'
-    review_state: needs_adjudication
+    review_state: accepted
     reviewed_by: claude-opus-5.5
     reviewed_at: '2026-12-14'
     review_method: agent_review
+    adjudicated_in_run: label-pass-2 (owner decisions 2026-12-14)
+    adjudication_note: "Owner decision (Project Manager on Ryan's delegation, 2026-12-14) 2: an address part the code holds as its own field is labelled as that part (pd:Street, pd:PostalCode, pd:City, pd:Region); pd:PhysicalAddress is for a single whole-address field. app/models/address.rb:42 annotates state."
+  candidate:
+    kind: data_item
+    proposed_identity_key: data_item:pd:Region
+    proposed_concept_leaf: pd:Region
+    proposed_ancestry:
+    - pd:Tracking
+    - pd:Location
+    - pd:PhysicalAddress
+    - pd:Region
 - id: casa-address-zip
   layer: data_items
   subject:
@@ -418,7 +482,51 @@ annotations:
   provenance:
     proposed_by: claude-opus-5.5
     proposed_at: '2026-12-14'
-    review_state: needs_adjudication
+    review_state: accepted
     reviewed_by: claude-opus-5.5
     reviewed_at: '2026-12-14'
     review_method: agent_review
+    adjudicated_in_run: label-pass-2 (owner decisions 2026-12-14)
+    adjudication_note: "Owner decision (Project Manager on Ryan's delegation, 2026-12-14) 2: an address part the code holds as its own field is labelled as that part (pd:Street, pd:PostalCode, pd:City, pd:Region); pd:PhysicalAddress is for a single whole-address field. app/models/address.rb:43 annotates zip."
+  candidate:
+    kind: data_item
+    proposed_identity_key: data_item:pd:PostalCode
+    proposed_concept_leaf: pd:PostalCode
+    proposed_ancestry:
+    - pd:Tracking
+    - pd:Location
+    - pd:PhysicalAddress
+    - pd:PostalCode
+- id: casa-user-id-uid-46
+  layer: data_items
+  subject:
+    key: data_item:user_id
+    name: user_id
+  evidence:
+    file_path: app/models/address.rb
+    start_line: 46
+    end_line: 46
+  expected:
+    status: positive
+    labels:
+    - pd:UID
+  rationale: annotates user_id, the key to the user
+  provenance:
+    proposed_by: claude-opus-5.5
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: agent_review
+    adjudicated_in_run: label-pass-2 (owner decisions 2026-12-14)
+    adjudication_note: "Owner decision (Project Manager on Ryan's delegation, 2026-12-14) 1: a user identifier (the key of a person's record, a key that points to one, or the person's subject id at an identity provider) is pd:UID and a data item. address.rb:46 annotates user_id, the key to the user"
+  candidate:
+    kind: data_item
+    proposed_identity_key: data_item:pd:UID
+    proposed_concept_leaf: pd:UID
+    proposed_ancestry:
+    - pd:External
+    - pd:Identifying
+    - pd:UID
+    candidate_confidence: high
+    evidence_validation: verified

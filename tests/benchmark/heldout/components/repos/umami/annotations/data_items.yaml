@@ -42,15 +42,25 @@ annotations:
   expected:
     status: positive
     labels:
-    - dpx:PasswordVerifier
+    - pd:Password
   rationale: 'User.password is VarChar(60), a bcrypt hash: a stored verifier. Open question on stored hashes (PR #237).'
   provenance:
     proposed_by: claude-opus-5.5
     proposed_at: '2026-12-14'
-    review_state: needs_adjudication
+    review_state: accepted
     reviewed_by: claude-opus-5.5
     reviewed_at: '2026-12-14'
     review_method: agent_review
+    adjudicated_in_run: label-pass-2 (owner decisions 2026-12-14)
+    adjudication_note: "Owner decision (Project Manager on Ryan's delegation, 2026-12-14) 6: a stored password hash is pd:Password. prisma/schema.prisma:15 declares User.password, a 60-character hash."
+  candidate:
+    kind: data_item
+    proposed_identity_key: data_item:pd:Password
+    proposed_concept_leaf: pd:Password
+    proposed_ancestry:
+    - pd:Internal
+    - pd:Authenticating
+    - pd:Password
 - id: umami-user-display-name
   layer: data_items
   subject:
@@ -68,10 +78,20 @@ annotations:
   provenance:
     proposed_by: claude-opus-5.5
     proposed_at: '2026-12-14'
-    review_state: needs_adjudication
+    review_state: accepted
     reviewed_by: claude-opus-5.5
     reviewed_at: '2026-12-14'
     review_method: agent_review
+    adjudicated_in_run: label-pass-2 (owner decisions 2026-12-14)
+    adjudication_note: "Owner decision (Project Manager on Ryan's delegation, 2026-12-14) 3: a display name is pd:Name. prisma/schema.prisma:18 declares User.displayName."
+  candidate:
+    kind: data_item
+    proposed_identity_key: data_item:pd:Name
+    proposed_concept_leaf: pd:Name
+    proposed_ancestry:
+    - pd:External
+    - pd:Identifying
+    - pd:Name
 - id: umami-session-region
   layer: data_items
   subject:
@@ -89,10 +109,21 @@ annotations:
   provenance:
     proposed_by: claude-opus-5.5
     proposed_at: '2026-12-14'
-    review_state: needs_adjudication
+    review_state: accepted
     reviewed_by: claude-opus-5.5
     reviewed_at: '2026-12-14'
     review_method: agent_review
+    adjudicated_in_run: label-pass-2 (owner decisions 2026-12-14)
+    adjudication_note: "Owner decision (Project Manager on Ryan's delegation, 2026-12-14) 2: an address part the code holds as its own field is labelled as that part (pd:Street, pd:PostalCode, pd:City, pd:Region); pd:PhysicalAddress is for a single whole-address field. prisma/schema.prisma:64 Session.region, the visitor's region."
+  candidate:
+    kind: data_item
+    proposed_identity_key: data_item:pd:Region
+    proposed_concept_leaf: pd:Region
+    proposed_ancestry:
+    - pd:Tracking
+    - pd:Location
+    - pd:PhysicalAddress
+    - pd:Region
 - id: umami-session-city
   layer: data_items
   subject:
@@ -110,10 +141,21 @@ annotations:
   provenance:
     proposed_by: claude-opus-5.5
     proposed_at: '2026-12-14'
-    review_state: needs_adjudication
+    review_state: accepted
     reviewed_by: claude-opus-5.5
     reviewed_at: '2026-12-14'
     review_method: agent_review
+    adjudicated_in_run: label-pass-2 (owner decisions 2026-12-14)
+    adjudication_note: "Owner decision (Project Manager on Ryan's delegation, 2026-12-14) 2: an address part the code holds as its own field is labelled as that part (pd:Street, pd:PostalCode, pd:City, pd:Region); pd:PhysicalAddress is for a single whole-address field. prisma/schema.prisma:65 Session.city, the visitor's city."
+  candidate:
+    kind: data_item
+    proposed_identity_key: data_item:pd:City
+    proposed_concept_leaf: pd:City
+    proposed_ancestry:
+    - pd:Tracking
+    - pd:Location
+    - pd:PhysicalAddress
+    - pd:City
 - id: umami-session-distinct-id
   layer: data_items
   subject:
@@ -131,7 +173,512 @@ annotations:
   provenance:
     proposed_by: claude-opus-5.5
     proposed_at: '2026-12-14'
-    review_state: needs_adjudication
+    review_state: accepted
     reviewed_by: claude-opus-5.5
     reviewed_at: '2026-12-14'
     review_method: agent_review
+    adjudicated_in_run: label-pass-2 (owner decisions 2026-12-14)
+    adjudication_note: "Owner decision (Project Manager on Ryan's delegation, 2026-12-14) 1: a user identifier (the key of a person's record, a key that points to one, or the person's subject id at an identity provider) is pd:UID and a data item. prisma/schema.prisma:66 declares Session.distinctId, the id a site assigns to identify its visitor (as posthog distinct_id)."
+  candidate:
+    kind: data_item
+    proposed_identity_key: data_item:pd:UID
+    proposed_concept_leaf: pd:UID
+    proposed_ancestry:
+    - pd:External
+    - pd:Identifying
+    - pd:UID
+- id: umami-id-uid-13
+  layer: data_items
+  subject:
+    key: data_item:id
+    name: id
+  evidence:
+    file_path: prisma/schema.prisma
+    start_line: 13
+    end_line: 13
+  expected:
+    status: positive
+    labels:
+    - pd:UID
+  rationale: declares User.id (user_id), the user primary key
+  provenance:
+    proposed_by: claude-opus-5.5
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: agent_review
+    adjudicated_in_run: label-pass-2 (owner decisions 2026-12-14)
+    adjudication_note: "Owner decision (Project Manager on Ryan's delegation, 2026-12-14) 1: a user identifier (the key of a person's record, a key that points to one, or the person's subject id at an identity provider) is pd:UID and a data item. schema.prisma:13 declares User.id (user_id), the user primary key"
+  candidate:
+    kind: data_item
+    proposed_identity_key: data_item:pd:UID
+    proposed_concept_leaf: pd:UID
+    proposed_ancestry:
+    - pd:External
+    - pd:Identifying
+    - pd:UID
+    candidate_confidence: high
+    evidence_validation: verified
+- id: umami-distinctid-uid-90
+  layer: data_items
+  subject:
+    key: data_item:distinctid
+    name: distinctId
+  evidence:
+    file_path: prisma/schema.prisma
+    start_line: 90
+    end_line: 90
+  expected:
+    status: positive
+    labels:
+    - pd:UID
+  rationale: declares SessionLink.distinctId, the site's id for its visitor
+  provenance:
+    proposed_by: claude-opus-5.5
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: agent_review
+    adjudicated_in_run: label-pass-2 (owner decisions 2026-12-14)
+    adjudication_note: "Owner decision (Project Manager on Ryan's delegation, 2026-12-14) 1: a user identifier (the key of a person's record, a key that points to one, or the person's subject id at an identity provider) is pd:UID and a data item. schema.prisma:90 declares SessionLink.distinctId, the site's id for its visitor"
+  candidate:
+    kind: data_item
+    proposed_identity_key: data_item:pd:UID
+    proposed_concept_leaf: pd:UID
+    proposed_ancestry:
+    - pd:External
+    - pd:Identifying
+    - pd:UID
+    candidate_confidence: high
+    evidence_validation: verified
+- id: umami-distinctid-uid-217
+  layer: data_items
+  subject:
+    key: data_item:distinctid
+    name: distinctId
+  evidence:
+    file_path: prisma/schema.prisma
+    start_line: 217
+    end_line: 217
+  expected:
+    status: positive
+    labels:
+    - pd:UID
+  rationale: declares SessionData.distinctId, the site's id for its visitor
+  provenance:
+    proposed_by: claude-opus-5.5
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: agent_review
+    adjudicated_in_run: label-pass-2 (owner decisions 2026-12-14)
+    adjudication_note: "Owner decision (Project Manager on Ryan's delegation, 2026-12-14) 1: a user identifier (the key of a person's record, a key that points to one, or the person's subject id at an identity provider) is pd:UID and a data item. schema.prisma:217 declares SessionData.distinctId, the site's id for its visitor"
+  candidate:
+    kind: data_item
+    proposed_identity_key: data_item:pd:UID
+    proposed_concept_leaf: pd:UID
+    proposed_ancestry:
+    - pd:External
+    - pd:Identifying
+    - pd:UID
+    candidate_confidence: high
+    evidence_validation: verified
+- id: umami-userid-uid-42
+  layer: data_items
+  subject:
+    key: data_item:userid
+    name: userId
+  evidence:
+    file_path: prisma/schema.prisma
+    start_line: 42
+    end_line: 42
+  expected:
+    status: positive
+    labels:
+    - pd:UID
+  rationale: declares ApiKey.userId (user_id), the key to the user
+  provenance:
+    proposed_by: claude-opus-5.5
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: agent_review
+    adjudicated_in_run: label-pass-2 (owner decisions 2026-12-14)
+    adjudication_note: "Owner decision (Project Manager on Ryan's delegation, 2026-12-14) 1: a user identifier (the key of a person's record, a key that points to one, or the person's subject id at an identity provider) is pd:UID and a data item. schema.prisma:42 declares ApiKey.userId (user_id), the key to the user"
+  candidate:
+    kind: data_item
+    proposed_identity_key: data_item:pd:UID
+    proposed_concept_leaf: pd:UID
+    proposed_ancestry:
+    - pd:External
+    - pd:Identifying
+    - pd:UID
+    candidate_confidence: high
+    evidence_validation: verified
+- id: umami-userid-uid-103
+  layer: data_items
+  subject:
+    key: data_item:userid
+    name: userId
+  evidence:
+    file_path: prisma/schema.prisma
+    start_line: 103
+    end_line: 103
+  expected:
+    status: positive
+    labels:
+    - pd:UID
+  rationale: declares Website.userId (user_id), the key to the user
+  provenance:
+    proposed_by: claude-opus-5.5
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: agent_review
+    adjudicated_in_run: label-pass-2 (owner decisions 2026-12-14)
+    adjudication_note: "Owner decision (Project Manager on Ryan's delegation, 2026-12-14) 1: a user identifier (the key of a person's record, a key that points to one, or the person's subject id at an identity provider) is pd:UID and a data item. schema.prisma:103 declares Website.userId (user_id), the key to the user"
+  candidate:
+    kind: data_item
+    proposed_identity_key: data_item:pd:UID
+    proposed_concept_leaf: pd:UID
+    proposed_ancestry:
+    - pd:External
+    - pd:Identifying
+    - pd:UID
+    candidate_confidence: high
+    evidence_validation: verified
+- id: umami-userid-uid-255
+  layer: data_items
+  subject:
+    key: data_item:userid
+    name: userId
+  evidence:
+    file_path: prisma/schema.prisma
+    start_line: 255
+    end_line: 255
+  expected:
+    status: positive
+    labels:
+    - pd:UID
+  rationale: declares TeamUser.userId (user_id), the key to the user
+  provenance:
+    proposed_by: claude-opus-5.5
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: agent_review
+    adjudicated_in_run: label-pass-2 (owner decisions 2026-12-14)
+    adjudication_note: "Owner decision (Project Manager on Ryan's delegation, 2026-12-14) 1: a user identifier (the key of a person's record, a key that points to one, or the person's subject id at an identity provider) is pd:UID and a data item. schema.prisma:255 declares TeamUser.userId (user_id), the key to the user"
+  candidate:
+    kind: data_item
+    proposed_identity_key: data_item:pd:UID
+    proposed_concept_leaf: pd:UID
+    proposed_ancestry:
+    - pd:External
+    - pd:Identifying
+    - pd:UID
+    candidate_confidence: high
+    evidence_validation: verified
+- id: umami-userid-uid-270
+  layer: data_items
+  subject:
+    key: data_item:userid
+    name: userId
+  evidence:
+    file_path: prisma/schema.prisma
+    start_line: 270
+    end_line: 270
+  expected:
+    status: positive
+    labels:
+    - pd:UID
+  rationale: declares Report.userId (user_id), the key to the user
+  provenance:
+    proposed_by: claude-opus-5.5
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: agent_review
+    adjudicated_in_run: label-pass-2 (owner decisions 2026-12-14)
+    adjudication_note: "Owner decision (Project Manager on Ryan's delegation, 2026-12-14) 1: a user identifier (the key of a person's record, a key that points to one, or the person's subject id at an identity provider) is pd:UID and a data item. schema.prisma:270 declares Report.userId (user_id), the key to the user"
+  candidate:
+    kind: data_item
+    proposed_identity_key: data_item:pd:UID
+    proposed_concept_leaf: pd:UID
+    proposed_ancestry:
+    - pd:External
+    - pd:Identifying
+    - pd:UID
+    candidate_confidence: high
+    evidence_validation: verified
+- id: umami-userid-uid-292
+  layer: data_items
+  subject:
+    key: data_item:userid
+    name: userId
+  evidence:
+    file_path: prisma/schema.prisma
+    start_line: 292
+    end_line: 292
+  expected:
+    status: positive
+    labels:
+    - pd:UID
+  rationale: declares Annotation.userId (user_id), the key to the user
+  provenance:
+    proposed_by: claude-opus-5.5
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: agent_review
+    adjudicated_in_run: label-pass-2 (owner decisions 2026-12-14)
+    adjudication_note: "Owner decision (Project Manager on Ryan's delegation, 2026-12-14) 1: a user identifier (the key of a person's record, a key that points to one, or the person's subject id at an identity provider) is pd:UID and a data item. schema.prisma:292 declares Annotation.userId (user_id), the key to the user"
+  candidate:
+    kind: data_item
+    proposed_identity_key: data_item:pd:UID
+    proposed_concept_leaf: pd:UID
+    proposed_ancestry:
+    - pd:External
+    - pd:Identifying
+    - pd:UID
+    candidate_confidence: high
+    evidence_validation: verified
+- id: umami-userid-uid-345
+  layer: data_items
+  subject:
+    key: data_item:userid
+    name: userId
+  evidence:
+    file_path: prisma/schema.prisma
+    start_line: 345
+    end_line: 345
+  expected:
+    status: positive
+    labels:
+    - pd:UID
+  rationale: declares Link.userId (user_id), the key to the user
+  provenance:
+    proposed_by: claude-opus-5.5
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: agent_review
+    adjudicated_in_run: label-pass-2 (owner decisions 2026-12-14)
+    adjudication_note: "Owner decision (Project Manager on Ryan's delegation, 2026-12-14) 1: a user identifier (the key of a person's record, a key that points to one, or the person's subject id at an identity provider) is pd:UID and a data item. schema.prisma:345 declares Link.userId (user_id), the key to the user"
+  candidate:
+    kind: data_item
+    proposed_identity_key: data_item:pd:UID
+    proposed_concept_leaf: pd:UID
+    proposed_ancestry:
+    - pd:External
+    - pd:Identifying
+    - pd:UID
+    candidate_confidence: high
+    evidence_validation: verified
+- id: umami-userid-uid-365
+  layer: data_items
+  subject:
+    key: data_item:userid
+    name: userId
+  evidence:
+    file_path: prisma/schema.prisma
+    start_line: 365
+    end_line: 365
+  expected:
+    status: positive
+    labels:
+    - pd:UID
+  rationale: declares Pixel.userId (user_id), the key to the user
+  provenance:
+    proposed_by: claude-opus-5.5
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: agent_review
+    adjudicated_in_run: label-pass-2 (owner decisions 2026-12-14)
+    adjudication_note: "Owner decision (Project Manager on Ryan's delegation, 2026-12-14) 1: a user identifier (the key of a person's record, a key that points to one, or the person's subject id at an identity provider) is pd:UID and a data item. schema.prisma:365 declares Pixel.userId (user_id), the key to the user"
+  candidate:
+    kind: data_item
+    proposed_identity_key: data_item:pd:UID
+    proposed_concept_leaf: pd:UID
+    proposed_ancestry:
+    - pd:External
+    - pd:Identifying
+    - pd:UID
+    candidate_confidence: high
+    evidence_validation: verified
+- id: umami-userid-uid-387
+  layer: data_items
+  subject:
+    key: data_item:userid
+    name: userId
+  evidence:
+    file_path: prisma/schema.prisma
+    start_line: 387
+    end_line: 387
+  expected:
+    status: positive
+    labels:
+    - pd:UID
+  rationale: declares Board.userId (user_id), the key to the user
+  provenance:
+    proposed_by: claude-opus-5.5
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: agent_review
+    adjudicated_in_run: label-pass-2 (owner decisions 2026-12-14)
+    adjudication_note: "Owner decision (Project Manager on Ryan's delegation, 2026-12-14) 1: a user identifier (the key of a person's record, a key that points to one, or the person's subject id at an identity provider) is pd:UID and a data item. schema.prisma:387 declares Board.userId (user_id), the key to the user"
+  candidate:
+    kind: data_item
+    proposed_identity_key: data_item:pd:UID
+    proposed_concept_leaf: pd:UID
+    proposed_ancestry:
+    - pd:External
+    - pd:Identifying
+    - pd:UID
+    candidate_confidence: high
+    evidence_validation: verified
+- id: umami-userid-uid-485
+  layer: data_items
+  subject:
+    key: data_item:userid
+    name: userId
+  evidence:
+    file_path: prisma/schema.prisma
+    start_line: 485
+    end_line: 485
+  expected:
+    status: positive
+    labels:
+    - pd:UID
+  rationale: declares TwoFactorAuth.userId (user_id), the key to the user
+  provenance:
+    proposed_by: claude-opus-5.5
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: agent_review
+    adjudicated_in_run: label-pass-2 (owner decisions 2026-12-14)
+    adjudication_note: "Owner decision (Project Manager on Ryan's delegation, 2026-12-14) 1: a user identifier (the key of a person's record, a key that points to one, or the person's subject id at an identity provider) is pd:UID and a data item. schema.prisma:485 declares TwoFactorAuth.userId (user_id), the key to the user"
+  candidate:
+    kind: data_item
+    proposed_identity_key: data_item:pd:UID
+    proposed_concept_leaf: pd:UID
+    proposed_ancestry:
+    - pd:External
+    - pd:Identifying
+    - pd:UID
+    candidate_confidence: high
+    evidence_validation: verified
+- id: umami-userid-uid-497
+  layer: data_items
+  subject:
+    key: data_item:userid
+    name: userId
+  evidence:
+    file_path: prisma/schema.prisma
+    start_line: 497
+    end_line: 497
+  expected:
+    status: positive
+    labels:
+    - pd:UID
+  rationale: declares TwoFactorBackupCode.userId (user_id), the key to the user
+  provenance:
+    proposed_by: claude-opus-5.5
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: agent_review
+    adjudicated_in_run: label-pass-2 (owner decisions 2026-12-14)
+    adjudication_note: "Owner decision (Project Manager on Ryan's delegation, 2026-12-14) 1: a user identifier (the key of a person's record, a key that points to one, or the person's subject id at an identity provider) is pd:UID and a data item. schema.prisma:497 declares TwoFactorBackupCode.userId (user_id), the key to the user"
+  candidate:
+    kind: data_item
+    proposed_identity_key: data_item:pd:UID
+    proposed_concept_leaf: pd:UID
+    proposed_ancestry:
+    - pd:External
+    - pd:Identifying
+    - pd:UID
+    candidate_confidence: high
+    evidence_validation: verified
+- id: umami-userid-uid-509
+  layer: data_items
+  subject:
+    key: data_item:userid
+    name: userId
+  evidence:
+    file_path: prisma/schema.prisma
+    start_line: 509
+    end_line: 509
+  expected:
+    status: positive
+    labels:
+    - pd:UID
+  rationale: declares TwoFactorOtpUsed.userId (user_id), the key to the user
+  provenance:
+    proposed_by: claude-opus-5.5
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: agent_review
+    adjudicated_in_run: label-pass-2 (owner decisions 2026-12-14)
+    adjudication_note: "Owner decision (Project Manager on Ryan's delegation, 2026-12-14) 1: a user identifier (the key of a person's record, a key that points to one, or the person's subject id at an identity provider) is pd:UID and a data item. schema.prisma:509 declares TwoFactorOtpUsed.userId (user_id), the key to the user"
+  candidate:
+    kind: data_item
+    proposed_identity_key: data_item:pd:UID
+    proposed_concept_leaf: pd:UID
+    proposed_ancestry:
+    - pd:External
+    - pd:Identifying
+    - pd:UID
+    candidate_confidence: high
+    evidence_validation: verified
+- id: umami-userid-uid-520
+  layer: data_items
+  subject:
+    key: data_item:userid
+    name: userId
+  evidence:
+    file_path: prisma/schema.prisma
+    start_line: 520
+    end_line: 520
+  expected:
+    status: positive
+    labels:
+    - pd:UID
+  rationale: declares TwoFactorRateLimit.userId (user_id), the key to the user
+  provenance:
+    proposed_by: claude-opus-5.5
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: agent_review
+    adjudicated_in_run: label-pass-2 (owner decisions 2026-12-14)
+    adjudication_note: "Owner decision (Project Manager on Ryan's delegation, 2026-12-14) 1: a user identifier (the key of a person's record, a key that points to one, or the person's subject id at an identity provider) is pd:UID and a data item. schema.prisma:520 declares TwoFactorRateLimit.userId (user_id), the key to the user"
+  candidate:
+    kind: data_item
+    proposed_identity_key: data_item:pd:UID
+    proposed_concept_leaf: pd:UID
+    proposed_ancestry:
+    - pd:External
+    - pd:Identifying
+    - pd:UID
+    candidate_confidence: high
+    evidence_validation: verified

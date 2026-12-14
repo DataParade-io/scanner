@@ -42,15 +42,25 @@ annotations:
   expected:
     status: positive
     labels:
-    - dpx:PasswordVerifier
+    - pd:Password
   rationale: 'User.password maps to column password_hash, 60 characters (BCrypt): a stored verifier. Open question on stored hashes.'
   provenance:
     proposed_by: claude-opus-5.5
     proposed_at: '2026-12-14'
-    review_state: needs_adjudication
+    review_state: accepted
     reviewed_by: claude-opus-5.5
     reviewed_at: '2026-12-14'
     review_method: agent_review
+    adjudicated_in_run: label-pass-2 (owner decisions 2026-12-14)
+    adjudication_note: "Owner decision (Project Manager on Ryan's delegation, 2026-12-14) 6: a stored password hash is pd:Password. domain/User.java:44-49 declares password_hash."
+  candidate:
+    kind: data_item
+    proposed_identity_key: data_item:pd:Password
+    proposed_concept_leaf: pd:Password
+    proposed_ancestry:
+    - pd:Internal
+    - pd:Authenticating
+    - pd:Password
 - id: jhipster-user-first-name
   layer: data_items
   subject:
@@ -322,5 +332,38 @@ annotations:
     proposed_identity_key: data_item:pd:Password
     proposed_concept_leaf: pd:Password
     proposed_ancestry: *id002
+    candidate_confidence: high
+    evidence_validation: verified
+- id: jhipster-sample-app-id-uid-33
+  layer: data_items
+  subject:
+    key: data_item:id
+    name: id
+  evidence:
+    file_path: src/main/java/io/github/jhipster/sample/domain/User.java
+    start_line: 33
+    end_line: 36
+  expected:
+    status: positive
+    labels:
+    - pd:UID
+  rationale: declares User.id (@Id, column id, 33-36), the user primary key
+  provenance:
+    proposed_by: claude-opus-5.5
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: agent_review
+    adjudicated_in_run: label-pass-2 (owner decisions 2026-12-14)
+    adjudication_note: "Owner decision (Project Manager on Ryan's delegation, 2026-12-14) 1: a user identifier (the key of a person's record, a key that points to one, or the person's subject id at an identity provider) is pd:UID and a data item. User.java:33 declares User.id (@Id, column id, 33-36), the user primary key"
+  candidate:
+    kind: data_item
+    proposed_identity_key: data_item:pd:UID
+    proposed_concept_leaf: pd:UID
+    proposed_ancestry:
+    - pd:External
+    - pd:Identifying
+    - pd:UID
     candidate_confidence: high
     evidence_validation: verified
