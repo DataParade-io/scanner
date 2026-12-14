@@ -30,6 +30,27 @@ No element was labelled `worker`, `browser`, `system` or `other`: none of the sc
 
 [`disagreements.yaml`](disagreements.yaml) lists 55 rows for a person: no row where both drafts labelled the same key and disagreed; 34 that only draft A wrote (12 elements, 22 flows), 20 that only draft B wrote (13 elements, 7 flows), and 1 invalid draft row (a flow key that named a vendor instead of a third-party subtype). Most one-sided element rows are the same vendor under two keys (hackathon-starter: `github` against `github_auth`, `linkedin` against `linkedin_auth`, `twitter` against `twitter_auth`). Nine one-sided flow rows are in-process flows that draft A labelled as not crossing (`asset:api` to `asset:auth_service` or `asset:service`) and draft B left out; deciding them would add the negatives this set lacks (only 3 of 62 agreed flows do not cross).
 
+## Baseline
+
+Run on 2026-12-14 on commit `cfe8bc70` (the data-flows set's commits plus this set; no scanner change), from a clean work tree, after every label was committed. Record: [`history/runs/20261214T183858Z-boundaries-boundaries-dev-cfe8bc70.json`](../../history/runs/20261214T183858Z-boundaries-boundaries-dev-cfe8bc70.json); mismatch file with the same name in `history/mismatches/` (84 misses, nothing classified yet).
+
+| Set | Element labels | Boundary accuracy | Flow labels | Crossing accuracy | Crossing recall | Crossing precision |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| This set | 70 | 48.6% (34) | 62 | 22.6% (14) | 23.7% (14/59) | 100.0% |
+| Main set, same scanner | 27 | 100.0% (27) | 23 | 8.7% (2) | 9.1% | 100.0% |
+
+| Packet | Element labels | Boundary hits | Flow labels | Crossing hits |
+| --- | ---: | ---: | ---: | ---: |
+| saas-starter | 6 | 4 | 9 | 1 |
+| hackathon-starter | 12 | 6 | 7 | 3 |
+| healthchecks | 8 | 4 | 11 | 1 |
+| human-essentials | 10 | 5 | 5 | 2 |
+| ntfy | 10 | 5 | 9 | 3 |
+| bookstack | 12 | 4 | 9 | 2 |
+| mall | 12 | 6 | 12 | 2 |
+
+Every miss is `element_missing`: the scanner has no component or flow with the labelled key. By key: 48 flow keys, 13 vendors, 7 `asset:config`, 5 `asset:service`, 4 `asset:storage`, 2 `asset:cache`, 2 `actor:admin`, and 1 each of `asset:message_queue`, `actor:customer` and `asset:auth_service`. Where the scanner has the key, the boundary kind and the crossing were always right. Element accuracy on the main set is 100% on 27 labels; here it is 48.6%, so the main number does not carry over to unseen code.
+
 ## Run
 
 ```bash
