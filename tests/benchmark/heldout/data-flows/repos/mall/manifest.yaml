@@ -1,0 +1,28 @@
+repository: macrozheng/mall
+commit: dcaa93b3150352e5044708d7211b5bed0af4509f
+license: Apache-2.0
+scope:
+  include:
+  - mall-portal/
+  - mall-admin/
+  - mall-security/
+  - mall-common/
+  - mall-search/
+  - mall-mbg/
+  - document/docker/
+  - pom.xml
+  exclude:
+  - path: '**/src/test/'
+    reason: tests, not labeled
+coverage:
+  layers:
+  - data_flows
+  languages:
+  - java
+  domains:
+  - ecommerce
+  - payments
+selection_rationale: 'Data-flows development set (docs/dev-set-candidates.md). Spring Boot e-commerce system: members with
+  phone, birthday and addresses, Alipay payments, member caches in Redis, browsing history in MongoDB, order timeouts through
+  RabbitMQ, uploads to Aliyun OSS or MinIO, an admin login log with IP addresses.'
+annotation_version: 1

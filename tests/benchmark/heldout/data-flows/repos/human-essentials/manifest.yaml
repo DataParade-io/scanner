@@ -1,0 +1,32 @@
+repository: rubyforgood/human-essentials
+commit: 8bea86f617077e1fc95682ee6daf00a4eec4166e
+license: MIT
+scope:
+  include:
+  - app/controllers/
+  - app/models/
+  - app/services/
+  - app/mailers/
+  - app/jobs/
+  - app/queries/
+  - app/pdfs/
+  - app/events/
+  - config/
+  - db/schema.rb
+  exclude:
+  - path: config/locales/
+    reason: translations
+  - path: config/credentials/
+    reason: encrypted credentials
+coverage:
+  layers:
+  - data_flows
+  languages:
+  - ruby
+  domains:
+  - social-services
+  - identity
+selection_rationale: 'Data-flows development set (docs/dev-set-candidates.md). Rails inventory system for diaper banks with
+  a partner portal where agencies record the families and children they serve: names, birth dates, race, health insurance,
+  guardian employment; CSV exports, mailers, geocoding, cloud storage.'
+annotation_version: 1
