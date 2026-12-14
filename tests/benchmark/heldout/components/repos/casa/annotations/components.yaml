@@ -1385,7 +1385,7 @@ annotations:
     end_line: 1
   - file_path: config/routes.rb
     start_line: 124
-    end_line: 126
+    end_line: 124
   rationale: "HearingTypesController is declared at app/controllers/hearing_types_controller.rb:1 and config/routes.rb maps routes to it."
   expected:
     status: positive
@@ -1395,9 +1395,12 @@ annotations:
     proposed_by: claude-sonnet-5.5
     proposed_at: '2026-12-14'
     review_state: accepted
-    reviewed_by: claude-sonnet-5.5
+    reviewed_by: claude-opus-5.5
     reviewed_at: '2026-12-14'
-    review_method: agent_review
+    review_method: mismatch_adjudication
+    adjudicated_in_run: 20261214T180206Z-scorecard-components-dev-7627f016.json
+    adjudication_note: "config/routes.rb:125 is resources :checklist_items nested in the hearing_types block; Rails maps it to ChecklistItemsController (casa-checklist-items-api), not HearingTypesController. The span now ends at line 124 (126 is the block end)."
+    prior_reviewed_by: claude-sonnet-5.5
   canonical:
     entity_id: casa::casa-hearing-types-api
     identity_key: asset:api
@@ -2345,7 +2348,7 @@ annotations:
     end_line: 1
   - file_path: config/routes.rb
     start_line: 175
-    end_line: 186
+    end_line: 184
   rationale: "VolunteersController is declared at app/controllers/volunteers_controller.rb:1 and config/routes.rb maps routes to it."
   expected:
     status: positive
@@ -2355,9 +2358,12 @@ annotations:
     proposed_by: claude-sonnet-5.5
     proposed_at: '2026-12-14'
     review_state: accepted
-    reviewed_by: claude-sonnet-5.5
+    reviewed_by: claude-opus-5.5
     reviewed_at: '2026-12-14'
-    review_method: agent_review
+    review_method: mismatch_adjudication
+    adjudicated_in_run: 20261214T180206Z-scorecard-components-dev-7627f016.json
+    adjudication_note: "config/routes.rb:185 is resources :notes nested in the volunteers block; Rails maps it to NotesController (casa-notes-api), not VolunteersController. The span now ends at line 184 (186 is the block end)."
+    prior_reviewed_by: claude-sonnet-5.5
   canonical:
     entity_id: casa::casa-volunteers-api
     identity_key: asset:api

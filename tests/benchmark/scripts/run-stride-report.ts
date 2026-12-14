@@ -31,7 +31,7 @@ import {
   runRecordFilename,
   strideMetrics,
 } from "../history/record-run";
-import { STRIDE_MISMATCH_SCHEMA, strideMismatches, writeLabelReportMismatchFile } from "../label-report-mismatches";
+import { STRIDE_MISMATCH_SCHEMA, strideMismatches, writeStrideMismatchFile } from "../stride-mismatches";
 import { developmentSetName, findPackageRoot } from "../paths";
 import type { ReviewState } from "../schema";
 import { loadStrideLabels } from "../stride-labels";
@@ -116,7 +116,7 @@ async function main(): Promise<void> {
     const git = readGitState();
     const now = new Date();
     const { mismatches, totals } = strideMismatches(report);
-    const target = writeLabelReportMismatchFile(
+    const target = writeStrideMismatchFile(
       {
         schema: STRIDE_MISMATCH_SCHEMA,
         run_record: runRecordFile ? path.basename(runRecordFile) : null,
