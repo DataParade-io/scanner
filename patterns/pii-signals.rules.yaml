@@ -294,11 +294,10 @@ rules:
       any:
         - '\b(password|passwd|pass|pwd|passphrase|secret)\b'
       flags: i
-    outcome: {concept: pd:Password, category: credentials, name_words: [password], aliases: [pass, passwd, user_pass, share_password, new_password, plain, getpassword, get_password, has_secure_password, database_authenticatable]}
+    outcome: {concept: pd:Password, category: credentials, name_words: [password], aliases: [pass, passwd, user_pass, share_password, new_password, plain, getpassword, get_password, has_secure_password]}
     reason: >-
       A password, passphrase or secret identifier holds a credential a person signs in with. A Rails
-      has_secure_password declaration, or the Devise database_authenticatable module, gives the model a
-      password attribute (stored as password_digest or encrypted_password).
+      has_secure_password declaration gives the model a password attribute (stored as password_digest).
     fixtures:
       positive:
         - code: 'password = form.password.data'

@@ -4,10 +4,8 @@ This page lists changes to the scan result that consumers can see. The newest ch
 first. Read it before you upgrade the scanner in a tool that stores or compares scan
 results.
 
-## Data items round 3: Devise passwords, reversed name compounds
+## Data items round 3: reversed name compounds
 
-- The Devise module `database_authenticatable` (`devise :database_authenticatable, ...`) is a `pd:Password` occurrence and part of the
-  data item: it gives the model a password attribute (stored as `encrypted_password`), as `has_secure_password` does.
 - `name_first` and `name_last` (the reversed forms of `first_name` and `last_name`) are `dpx:FirstName` and `dpx:LastName`.
 
 ## Components round 8: YAML config templates are read
