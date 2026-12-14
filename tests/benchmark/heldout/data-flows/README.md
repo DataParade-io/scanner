@@ -83,6 +83,8 @@ Run on 2026-12-14 on commit `a9e95dac` (develop `00bd56dd` plus the candidates d
 | mall | 65 | 0 | 2 |
 | **All** | **329** | **1** | **9** |
 
+Re-run after merging `origin/develop` `39a78298` (Scanner round 9, components label pass 2), on `ae142399`: the same numbers (recall 1/329, precision 0/9, 184 flows without a location). Record [`history/runs/20261214T193143Z-scorecard-data-flows-dev-ae142399.json`](../../history/runs/20261214T193143Z-scorecard-data-flows-dev-ae142399.json), with its mismatch file.
+
 Mechanical causes in the mismatch file (a reason to look, not a root cause): of the 328 misses, 284 have no scanner flow overlapping the labelled lines, 43 have one with another endpoint identity, and 1 has the same identity with another endpoint key. Of the 9 false positives, 5 are anchored on an import or on a file's first line (the Stripe import of `app/api/stripe/checkout/route.ts`, the Alipay and Aliyun OSS imports in mall, `require('mongoose')` in hackathon-starter's `app.js`, `<?php` of BookStack's `RegisterController.php`). The main set's data-flows recall on the same scanner is 5.5%; this set has no labels written against the scanner's flow model, so the gap is the overfitting signal the set exists to show.
 
 ## Run
