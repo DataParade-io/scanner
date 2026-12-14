@@ -4,6 +4,13 @@ This page lists changes to the scan result that consumers can see. The newest ch
 first. Read it before you upgrade the scanner in a tool that stores or compares scan
 results.
 
+## Data items round 4: user ids are user identifiers
+
+- `user_id`, `userId` and `userid` are no longer `pd:Username`. A new rule `pii-signals/user-identifier` gives them `pd:UID` (owner
+  decision of 2026-12-14, `tests/benchmark/README.md`, data-flow and occurrence conventions). Occurrences, data items and the
+  `dataShared` labels of data flows that carried `pd:Username` for a user id now carry `pd:UID`; a data item `data_item:pd:UID`
+  appears where the code holds user ids.
+
 ## LINDDUN applicability per element (library API; the scan result does not change)
 
 DATAP-575. A new export, `linddunPass({ components, dataFlows, boundaries? })`, works like the STRIDE functions: a

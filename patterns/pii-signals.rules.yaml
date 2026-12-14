@@ -258,6 +258,10 @@ rules:
           outcome: {concept: pd:UID}
         - code: 'tokens, err := s.manager.Tokens(session.MaybeUserID)'
           outcome: {concept: pd:UID}
+        - code: 'orders = Order.objects.filter(user_id=self.pk)'
+          outcome: {concept: pd:UID}
+        - code: 'validateUUID(params.userId)'
+          outcome: {concept: pd:UID}
       negative:
         - code: 'username = request.form[''username'']'
         - code: 'user_identity = UserIdentity.find(id)'
