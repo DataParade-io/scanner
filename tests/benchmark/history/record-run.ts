@@ -11,7 +11,7 @@ import { resolveDefaultBenchmarkRoot } from "../paths";
 
 export const RUN_RECORD_SCHEMA = "eval-run/1";
 export const EVAL_NAMES = ["third-party", "scorecard", "boundaries", "stride"] as const;
-export const EVAL_SETS = ["benchmark", "heldout", "components-dev", "data-flows-dev", "boundaries-dev"] as const;
+export const EVAL_SETS = ["benchmark", "heldout", "components-dev", "data-flows-dev", "boundaries-dev", "stride-dev"] as const;
 export const RECORD_SOURCES = ["run", "reconstructed"] as const;
 
 export type EvalName = (typeof EVAL_NAMES)[number];
