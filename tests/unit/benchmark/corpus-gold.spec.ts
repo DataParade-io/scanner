@@ -6,6 +6,8 @@ import { loadAnnotations, loadBenchmarkManifest, loadConceptScopes, loadLayerSco
 import { listBenchmarkRepoKeys } from "../../benchmark/run-benchmark";
 import { loadCanonicalGoldFromAnnotation } from "../../eval/canonical";
 import { annotationsToEvalCases } from "../../benchmark/to-eval-cases";
+import { loadPartialScopeFiles } from "../../benchmark/precision-scopes";
+import type { EvalLayer } from "../../eval/types";
 
 const PATTERNS_ROOT = path.join(__dirname, "../../../patterns");
 const TAXONOMY_PATH = path.join(PATTERNS_ROOT, "component-taxonomy.yaml");
@@ -172,7 +174,9 @@ describe("imported corpus gold", () => {
         if (scopes.has(canonical as typeof layer)) {
           const record = scopes.get(canonical as typeof layer)!;
           expect(record.provenance.review_state).toBe("accepted");
-          expect(record.exhaustive_scope_files.length).toBeGreaterThan(0);
+          // A scope with no fully labelled file lists the files it read as partial (owner decision, 2026-12-14).
+          const read = record.exhaustive_scope_files.length + loadPartialScopeFiles(repoDir, canonical as EvalLayer).length;
+          expect(read).toBeGreaterThan(0);
         }
       }
     }
