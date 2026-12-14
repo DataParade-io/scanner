@@ -427,7 +427,9 @@ export function detectPythonRoutesFromConfig(
         // detail routes of one viewset are. A path that names no resource is the API of its view class.
         const openIndex = lines[i]!.indexOf("(");
         const callText = openIndex >= 0 ? callArguments(lines, i, openIndex) : text;
-        const drfView = detectorSignals().has(callText, "py_django_as_view") ? drfViewClassOfRoute(ctx.file.path, imports, callText) : undefined;
+        const { value: drfView, ruleIds: drfRuleIds } = traceRules(() =>
+          detectorSignals().has(callText, "py_django_as_view") ? drfViewClassOfRoute(ctx.file.path, imports, callText) : undefined,
+        );
         if (drfView) {
           const resource = firstResourceSegment(routePath ?? "");
           const group = apiGroupOfName("drf", resource ?? drfView.name);
@@ -436,7 +438,7 @@ export function detectPythonRoutesFromConfig(
             name: `DRF_ROUTE ${routePath}`,
             confidence: fw.confidence,
             location: { filePath: ctx.file.path, startLine: i + 1, endLine: i + 1, code: text },
-            ...ruleIdField(regexRuleField(fw.pathRegex), signalRuleIds),
+            ...ruleIdField(regexRuleField(fw.pathRegex), signalRuleIds, drfRuleIds),
             properties: { framework: "drf", httpMethods: [], path: routePath, handlerType: "class_based_view", handler: drfView.name, ...group },
           });
           const classKey = `${drfView.filePath}:${drfView.line}`;
@@ -447,6 +449,7 @@ export function detectPythonRoutesFromConfig(
               name: drfView.name,
               confidence: fw.confidence,
               location: { filePath: drfView.filePath, startLine: drfView.line, endLine: drfView.line, code: drfView.code },
+              ...ruleIdField(drfRuleIds),
               properties: { framework: "drf", httpMethods: [], handlerType: "drf_view_class", controller: drfView.name, ...group },
             });
           }
