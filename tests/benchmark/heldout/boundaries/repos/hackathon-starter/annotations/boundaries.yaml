@@ -1,0 +1,318 @@
+version: boundary-labels/1
+scope_note: 'Two-draft labels (DATAP-918 method): two models labelled the boundary scope files independently from the code,
+  without scanner output; only labels where both drafts agreed are here, marked accepted. No person has reviewed them. Disagreements
+  are in heldout/boundaries/disagreements.yaml. Labels are definite cases, not exhaustive.'
+labels:
+- id: hackathon-starter-actor-customer-boundary
+  type: element_boundary
+  subject_key: actor:customer
+  element: End users of the web app
+  expected_boundary_kind: external_actor
+  evidence:
+  - file_path: app.js
+    line: 253
+  - file_path: controllers/contact.js
+    line: 56
+  - file_path: app.js
+    line: 138
+  - file_path: controllers/user.js
+    line: 35
+  rationale: 'Draft A: Users sign up, log in and submit forms over HTTP (POST /login at app.js 253, contact form fields read
+    at contact.js 56-59); the code does not distinguish admin roles. Draft B: Browsers submit forms (login, signup, contact)
+    that the Express app parses; they sit in the shared external-actor boundary.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: hackathon-starter-asset-api-boundary
+  type: element_boundary
+  subject_key: asset:api
+  element: Express web server and route handlers
+  expected_boundary_kind: service
+  evidence:
+  - file_path: app.js
+    line: 110
+  - file_path: app.js
+    line: 438
+  - file_path: app.js
+    line: 253
+  - file_path: controllers/user.js
+    line: 33
+  rationale: 'Draft A: app.js creates one Express app (110) and listens on PORT (438); all controllers are mounted in this
+    server process. Draft B: The controllers mounted on the Express app run in the single server process.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: hackathon-starter-asset-auth-service-boundary
+  type: element_boundary
+  subject_key: asset:auth_service
+  element: Passport strategies, session handling and account/2FA/passkey auth handlers
+  expected_boundary_kind: service
+  evidence:
+  - file_path: app.js
+    line: 153
+  - file_path: config/passport.js
+    line: 28
+  rationale: 'Draft A: Passport is initialised as middleware in the same Express process (app.js 153-154) and the strategies
+    are registered in config/passport.js (28 onward); the auth code runs inside the server boundary, not a separate service.
+    Draft B: Passport config and session middleware run in the same Express server process as the controllers.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: hackathon-starter-asset-config-boundary
+  type: element_boundary
+  subject_key: asset:config
+  element: Environment variables loaded from .env.example
+  expected_boundary_kind: data_store
+  evidence:
+  - file_path: app.js
+    line: 22
+  - file_path: .env.example
+    line: 14
+  - file_path: .env.example
+    line: 9
+  rationale: 'Draft A: process.loadEnvFile(''.env.example'') at app.js 22 loads secrets such as SESSION_SECRET (.env.example
+    14) and SMTP/OAuth credentials into process.env. Draft B: app.js loads variables with process.loadEnvFile and reads secrets
+    and settings from process.env.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: hackathon-starter-asset-database-boundary
+  type: element_boundary
+  subject_key: asset:database
+  element: MongoDB (users and sessions collections)
+  expected_boundary_kind: data_store
+  evidence:
+  - file_path: app.js
+    line: 116
+  - file_path: app.js
+    line: 150
+  - file_path: .env.example
+    line: 10
+  - file_path: models/User.js
+    line: 287
+  rationale: 'Draft A: mongoose.connect(process.env.MONGODB_URI) (app.js 116), sessions stored with MongoStore (app.js 150),
+    MONGODB_URI=mongodb://localhost:27017/test (.env.example 10); User and Session models are Mongoose models. A separate
+    database server is its own data-store boundary. Draft B: MONGODB_URI points at a MongoDB server; the User and Session
+    models and the session store all use it.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: hackathon-starter-asset-service-boundary
+  type: element_boundary
+  subject_key: asset:service
+  element: Nodemailer mail helper
+  expected_boundary_kind: service
+  evidence:
+  - file_path: config/nodemailer.js
+    line: 6
+  - file_path: controllers/contact.js
+    line: 108
+  - file_path: config/nodemailer.js
+    line: 17
+  rationale: 'Draft A: sendMail is a module function called in-process by the controllers (contact.js 108), so it runs in
+    the server boundary. Draft B: sendMail builds a transport and sends mail from inside the server process.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: hackathon-starter-third-party-email-provider-boundary
+  type: element_boundary
+  subject_key: third_party:email_provider
+  element: Operator-configured SMTP server
+  expected_boundary_kind: third_party
+  evidence:
+  - file_path: config/nodemailer.js
+    line: 8
+  - file_path: .env.example
+    line: 18
+  rationale: 'Draft A: nodemailer transport host is process.env.SMTP_HOST (nodemailer.js 8), configured by the operator (.env.example
+    18); no vendor is named. Draft B: The operator configures the SMTP host; no vendor is named in code.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: hackathon-starter-third-party-google-auth-boundary
+  type: element_boundary
+  subject_key: third_party:google_auth
+  element: Google OAuth and OpenID userinfo
+  expected_boundary_kind: third_party
+  evidence:
+  - file_path: config/passport.js
+    line: 440
+  - file_path: config/passport.js
+    line: 452
+  rationale: 'Draft A: Google OAuth endpoints (440-441) and userinfo fetch (452). Draft B: Passport callback fetches www.googleapis.com/oauth2/v3/userinfo.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: hackathon-starter-third-party-google-recaptcha-boundary
+  type: element_boundary
+  subject_key: third_party:google_recaptcha
+  element: Google reCAPTCHA Enterprise
+  expected_boundary_kind: third_party
+  evidence:
+  - file_path: controllers/contact.js
+    line: 8
+  - file_path: controllers/contact.js
+    line: 15
+  rationale: 'Draft A: validateReCAPTCHA posts to https://recaptchaenterprise.googleapis.com (8, 15). Draft B: The contact
+    handler posts the captcha token to recaptchaenterprise.googleapis.com.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: hackathon-starter-third-party-steam-boundary
+  type: element_boundary
+  subject_key: third_party:steam
+  element: Steam OpenID and Web API
+  expected_boundary_kind: third_party
+  evidence:
+  - file_path: config/passport.js
+    line: 746
+  - file_path: config/passport.js
+    line: 751
+  rationale: 'Draft A: GetPlayerSummaries URL (746) fetched at 751. Draft B: Passport callback fetches api.steampowered.com
+    player summaries.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: hackathon-starter-third-party-tumblr-boundary
+  type: element_boundary
+  subject_key: third_party:tumblr
+  element: Tumblr OAuth 1.0a and API
+  expected_boundary_kind: third_party
+  evidence:
+  - file_path: config/passport.js
+    line: 669
+  - file_path: config/passport.js
+    line: 691
+  rationale: 'Draft A: Tumblr OAuth endpoints (669-671) and user/info fetch (690-691). Draft B: Passport callback fetches
+    api.tumblr.com/v2/user/info.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: hackathon-starter-third-party-twitch-boundary
+  type: element_boundary
+  subject_key: third_party:twitch
+  element: Twitch OAuth and Helix API
+  expected_boundary_kind: third_party
+  evidence:
+  - file_path: config/passport.js
+    line: 612
+  - file_path: config/passport.js
+    line: 624
+  rationale: 'Draft A: Twitch OAuth endpoints (612-613) and Helix users fetch (624). Draft B: Passport callback fetches api.twitch.tv/helix/users.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: hackathon-starter-actor-customer-asset-api-crossing
+  type: flow_crossing
+  subject_key: flow:actor:customer->asset:api
+  element: Users submit forms to the Express handlers
+  expected_crossing: true
+  evidence:
+  - file_path: controllers/contact.js
+    line: 56
+  - file_path: controllers/user.js
+    line: 35
+  - file_path: controllers/webauthn.js
+    line: 27
+  - file_path: app.js
+    line: 253
+  rationale: 'Draft A: The user (external-actor boundary) sends requests to the server process (service boundary). Draft B:
+    Browser requests come from outside the server process.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: hackathon-starter-asset-api-asset-database-crossing
+  type: flow_crossing
+  subject_key: flow:asset:api->asset:database
+  element: Profile update and account deletion write MongoDB
+  expected_crossing: true
+  evidence:
+  - file_path: controllers/user.js
+    line: 352
+  - file_path: controllers/user.js
+    line: 404
+  - file_path: controllers/user.js
+    line: 46
+  rationale: 'Draft A: Server process to the MongoDB data-store boundary. Draft B: The database is its own data-store boundary.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: hackathon-starter-asset-api-third-party-saas-service-crossing
+  type: flow_crossing
+  subject_key: flow:asset:api->third_party:saas_service
+  element: Contact handler calls Google reCAPTCHA
+  expected_crossing: true
+  evidence:
+  - file_path: controllers/contact.js
+    line: 15
+  - file_path: controllers/user.js
+    line: 402
+  rationale: 'Draft A: Server process to the Google third-party boundary. Draft B: Calls leave the server for a vendor boundary.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: hackathon-starter-asset-auth-service-actor-customer-crossing
+  type: flow_crossing
+  subject_key: flow:asset:auth_service->actor:customer
+  element: Session cookie sent to the user's browser
+  expected_crossing: true
+  evidence:
+  - file_path: app.js
+    line: 145
+  - file_path: app.js
+    line: 148
+  rationale: 'Draft A: The session id cookie leaves the server boundary to the user''s browser. Draft B: The cookie leaves
+    the server and is kept by the browser, an external actor.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: hackathon-starter-asset-auth-service-asset-database-crossing
+  type: flow_crossing
+  subject_key: flow:asset:auth_service->asset:database
+  element: Auth code reads and writes users and sessions in MongoDB
+  expected_crossing: true
+  evidence:
+  - file_path: config/passport.js
+    line: 30
+  - file_path: controllers/user.js
+    line: 58
+  - file_path: controllers/user.js
+    line: 770
+  - file_path: app.js
+    line: 150
+  rationale: 'Draft A: Server process to the separate MongoDB data-store boundary. Draft B: The database is its own data-store
+    boundary.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: hackathon-starter-asset-auth-service-third-party-saas-service-crossing
+  type: flow_crossing
+  subject_key: flow:asset:auth_service->third_party:saas_service
+  element: Google, Tumblr and Steam profile fetches
+  expected_crossing: true
+  evidence:
+  - file_path: config/passport.js
+    line: 452
+  - file_path: config/passport.js
+    line: 751
+  - file_path: config/passport.js
+    line: 330
+  rationale: 'Draft A: Outbound calls from the server to vendor boundaries. Draft B: Each provider API is outside the system.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: hackathon-starter-asset-service-third-party-email-provider-crossing
+  type: flow_crossing
+  subject_key: flow:asset:service->third_party:email_provider
+  element: Nodemailer transport sends to SMTP_HOST
+  expected_crossing: true
+  evidence:
+  - file_path: config/nodemailer.js
+    line: 20
+  - file_path: config/nodemailer.js
+    line: 19
+  rationale: 'Draft A: The SMTP connection goes from the server process to an external server. Draft B: The SMTP server is
+    a third-party boundary.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'

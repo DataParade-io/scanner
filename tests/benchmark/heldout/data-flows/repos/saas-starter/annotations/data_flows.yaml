@@ -1,0 +1,925 @@
+annotations:
+- id: saas-starter-login-actions-inbound
+  layer: data_flows
+  subject:
+    key: flow:actor:customer->asset:api
+    name: User submits sign-in and account forms to the login server actions
+  evidence:
+    file_path: app/(login)/actions.ts
+    start_line: 53
+    end_line: 53
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: Server actions file; first read of personal data from the request is signIn destructuring email and
+    password from the parsed form data (line 53). The file also receives name (line 349), new passwords (line 240) and invitee
+    email (line 402). Draft B: Server actions read email and password at line 53 (also name, email, memberId, role further
+    down) from validated form data. Server actions are the API surface; the auth ones could also be asset:auth_service.'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:saas-starter-login-actions-inbound B:saas-starter-actions-inbound-forms
+  flow_canonical:
+    identity_key: flow:actor:customer->asset:api
+    disposition_candidate: graph_edge
+    source_entity_id: saas-starter::actor:customer
+    target_entity_id: saas-starter::asset:api
+    endpoints:
+      source:
+        component_type: actor
+        endpoint_key: customer
+        component_subtype: customer
+      target:
+        component_type: asset
+        endpoint_key: api
+        component_subtype: api
+    flow_type: api_call
+    data_categories:
+    - pd:EmailAddress
+    - pd:Password
+- id: saas-starter-login-actions-log-activity-insert
+  layer: data_flows
+  subject:
+    key: flow:asset:api->asset:database
+    name: Activity log row (team id, user id, action) inserted for each account event
+  evidence:
+    file_path: app/(login)/actions.ts
+    start_line: 38
+    end_line: 44
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  uncertain: true
+  rationale: 'Draft A: logActivity builds newActivity with teamId, userId, action, ipAddress (lines 38-43) and inserts it
+    into activity_logs (line 44). No caller passes ipAddress, so it is always '''' and pd:IPAddress is left out; the other
+    reading would add pd:IPAddress because the column and field are written. Draft B: logActivity inserts userId, action and
+    ipAddress into activityLogs at line 44; one helper used by every action. No caller passes an ip so the address is always
+    an empty string. Other reading: ipAddress is always empty so no personal data moves, categories [pd:UID].'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:saas-starter-login-actions-log-activity-insert B:saas-starter-actions-log-activity-insert
+  flow_canonical:
+    identity_key: flow:asset:api->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: saas-starter::asset:api
+    target_entity_id: saas-starter::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: api
+        component_subtype: api
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query
+    data_categories:
+    - pd:UID
+- id: saas-starter-login-update-password
+  layer: data_flows
+  subject:
+    key: flow:asset:api->asset:database
+    name: New password hash written to the user row
+  evidence:
+    file_path: app/(login)/actions.ts
+    start_line: 278
+    end_line: 281
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: db.update(users).set({ passwordHash newPasswordHash }).where(users.id = user.id) at lines 278-281;
+    hash computed at line 274. Draft B: updatePassword updates users.passwordHash for the user id, lines 277-281.'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:saas-starter-login-update-password B:saas-starter-actions-update-password
+  flow_canonical:
+    identity_key: flow:asset:api->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: saas-starter::asset:api
+    target_entity_id: saas-starter::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: api
+        component_subtype: api
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query
+    data_categories:
+    - dpx:PasswordVerifier
+    - pd:UID
+- id: saas-starter-login-delete-account-soft-delete
+  layer: data_flows
+  subject:
+    key: flow:asset:api->asset:database
+    name: Account soft-deleted by setting deletedAt and rewriting the email
+  evidence:
+    file_path: app/(login)/actions.ts
+    start_line: 317
+    end_line: 323
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: Lines 317-323 update users set deletedAt and email = CONCAT(email, ''-'', id, ''-deleted'') where id
+    = user.id. Draft B: deleteAccount sets deletedAt and rewrites email with CONCAT, lines 317-323.'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:saas-starter-login-delete-account-soft-delete B:saas-starter-actions-delete-account-user
+  flow_canonical:
+    identity_key: flow:asset:api->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: saas-starter::asset:api
+    target_entity_id: saas-starter::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: api
+        component_subtype: api
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query
+    data_categories:
+    - pd:EmailAddress
+    - pd:UID
+- id: saas-starter-login-delete-account-membership
+  layer: data_flows
+  subject:
+    key: flow:asset:api->asset:database
+    name: Deleted user's team membership removed
+  evidence:
+    file_path: app/(login)/actions.ts
+    start_line: 326
+    end_line: 333
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  uncertain: true
+  rationale: 'Draft A: db.delete(teamMembers) where userId = user.id and teamId = userWithTeam.teamId (lines 326-333). Kept
+    separate from the soft-delete because it is a different table and statement; the other reading would merge the two as
+    one flow. Draft B: deleteAccount deletes the teamMembers row of the user, lines 326-333.'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:saas-starter-login-delete-account-membership B:saas-starter-actions-delete-account-membership
+  flow_canonical:
+    identity_key: flow:asset:api->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: saas-starter::asset:api
+    target_entity_id: saas-starter::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: api
+        component_subtype: api
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query
+    data_categories:
+    - pd:UID
+- id: saas-starter-login-update-account
+  layer: data_flows
+  subject:
+    key: flow:asset:api->asset:database
+    name: User name and email updated
+  evidence:
+    file_path: app/(login)/actions.ts
+    start_line: 353
+    end_line: 353
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: db.update(users).set({ name, email }).where(users.id = user.id) at line 353. Draft B: updateAccount
+    updates users name and email at line 353.'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:saas-starter-login-update-account B:saas-starter-actions-update-account
+  flow_canonical:
+    identity_key: flow:asset:api->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: saas-starter::asset:api
+    target_entity_id: saas-starter::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: api
+        component_subtype: api
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query
+    data_categories:
+    - pd:EmailAddress
+    - pd:Name
+    - pd:UID
+- id: saas-starter-login-remove-team-member
+  layer: data_flows
+  subject:
+    key: flow:asset:api->asset:database
+    name: Team member row deleted by member id within the caller's team
+  evidence:
+    file_path: app/(login)/actions.ts
+    start_line: 375
+    end_line: 382
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: Lines 375-382 delete from team_members where id = memberId and teamId = caller''s team id. Draft B:
+    removeTeamMember deletes teamMembers by memberId within the caller team, lines 375-382.'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:saas-starter-login-remove-team-member B:saas-starter-actions-remove-team-member
+  flow_canonical:
+    identity_key: flow:asset:api->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: saas-starter::asset:api
+    target_entity_id: saas-starter::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: api
+        component_subtype: api
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query
+    data_categories:
+    - pd:UID
+- id: saas-starter-login-invite-existing-member
+  layer: data_flows
+  subject:
+    key: flow:asset:api->asset:database
+    name: Check whether the invitee email is already a member of the team
+  evidence:
+    file_path: app/(login)/actions.ts
+    start_line: 409
+    end_line: 416
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: Lines 409-416 select users joined with team_members where users.email = email and teamId = caller''s
+    team. Draft B: inviteTeamMember selects users joined to teamMembers by email, lines 409-416.'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:saas-starter-login-invite-existing-member B:saas-starter-actions-invite-existing-member-check
+  flow_canonical:
+    identity_key: flow:asset:api->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: saas-starter::asset:api
+    target_entity_id: saas-starter::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: api
+        component_subtype: api
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query
+    data_categories:
+    - pd:EmailAddress
+    - pd:UID
+- id: saas-starter-login-invite-existing-invitation
+  layer: data_flows
+  subject:
+    key: flow:asset:api->asset:database
+    name: Check for a pending invitation for the email in the team
+  evidence:
+    file_path: app/(login)/actions.ts
+    start_line: 423
+    end_line: 433
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: Lines 423-433 select invitations where email = email, teamId and status ''pending''; returned rows
+    include invitedBy user id. Draft B: inviteTeamMember selects invitations by email, team and status, lines 423-433.'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:saas-starter-login-invite-existing-invitation B:saas-starter-actions-invite-existing-invitation-check
+  flow_canonical:
+    identity_key: flow:asset:api->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: saas-starter::asset:api
+    target_entity_id: saas-starter::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: api
+        component_subtype: api
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query
+    data_categories:
+    - pd:EmailAddress
+    - pd:UID
+- id: saas-starter-login-invite-insert
+  layer: data_flows
+  subject:
+    key: flow:asset:api->asset:database
+    name: Invitation inserted with invitee email, role and inviting user id
+  evidence:
+    file_path: app/(login)/actions.ts
+    start_line: 440
+    end_line: 446
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: db.insert(invitations).values({ teamId, email, role, invitedBy user.id, status }) at lines 440-446.
+    No email is sent (only a comment at lines 454-455). Draft B: inviteTeamMember inserts invitations with email, role and
+    invitedBy, lines 440-446. The email is not sent (TODO in a comment, not used as evidence).'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:saas-starter-login-invite-insert B:saas-starter-actions-invite-insert
+  flow_canonical:
+    identity_key: flow:asset:api->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: saas-starter::asset:api
+    target_entity_id: saas-starter::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: api
+        component_subtype: api
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query
+    data_categories:
+    - pd:EmailAddress
+    - pd:UID
+- id: saas-starter-checkout-session-retrieve
+  layer: data_flows
+  subject:
+    key: flow:asset:api->third_party:payment_processor
+    name: Completed checkout session retrieved from Stripe with customer and subscription expanded
+  evidence:
+    file_path: app/api/stripe/checkout/route.ts
+    start_line: 18
+    end_line: 20
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: stripe.checkout.sessions.retrieve(sessionId, { expand customer, subscription }) at lines 18-20; the
+    response gives customer id (line 26), subscription (lines 27-30) and client_reference_id user id (line 52). Draft B: stripe.checkout.sessions.retrieve
+    with session_id, expanding customer and subscription, lines 18-20. The reply carries the Stripe customer and client_reference_id
+    (user id).'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:saas-starter-checkout-session-retrieve B:saas-starter-checkout-stripe-session-retrieve
+  flow_canonical:
+    identity_key: flow:asset:api->third_party:payment_processor
+    disposition_candidate: graph_edge
+    source_entity_id: saas-starter::asset:api
+    target_entity_id: saas-starter::third_party:payment_processor
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: api
+        component_subtype: api
+      target:
+        component_type: third_party
+        endpoint_key: stripe
+        component_subtype: payment_processor
+        vendor: stripe
+    flow_type: api_call
+    data_categories:
+    - pd:UID
+- id: saas-starter-checkout-subscription-retrieve
+  layer: data_flows
+  subject:
+    key: flow:asset:api->third_party:payment_processor
+    name: Subscription retrieved from Stripe with price and product expanded
+  evidence:
+    file_path: app/api/stripe/checkout/route.ts
+    start_line: 36
+    end_line: 38
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  uncertain: true
+  rationale: 'Draft A: stripe.subscriptions.retrieve(subscriptionId, { expand items.data.price.product }) at lines 36-38;
+    plan and status used at lines 40 and 86. Draft B: stripe.subscriptions.retrieve by subscription id, lines 36-38.'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:saas-starter-checkout-subscription-retrieve B:saas-starter-checkout-stripe-subscription-retrieve
+  flow_canonical:
+    identity_key: flow:asset:api->third_party:payment_processor
+    disposition_candidate: graph_edge
+    source_entity_id: saas-starter::asset:api
+    target_entity_id: saas-starter::third_party:payment_processor
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: api
+        component_subtype: api
+      target:
+        component_type: third_party
+        endpoint_key: stripe
+        component_subtype: payment_processor
+        vendor: stripe
+    flow_type: api_call
+- id: saas-starter-checkout-user-select
+  layer: data_flows
+  subject:
+    key: flow:asset:api->asset:database
+    name: User loaded by the user id from the checkout session
+  evidence:
+    file_path: app/api/stripe/checkout/route.ts
+    start_line: 57
+    end_line: 61
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: db.select().from(users).where(users.id = Number(userId)) at lines 57-61 reads the full users row. Draft
+    B: select() of users where id = Number(userId), lines 57-61.'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:saas-starter-checkout-user-select B:saas-starter-checkout-user-select
+  flow_canonical:
+    identity_key: flow:asset:api->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: saas-starter::asset:api
+    target_entity_id: saas-starter::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: api
+        component_subtype: api
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query
+    data_categories:
+    - dpx:PasswordVerifier
+    - pd:EmailAddress
+    - pd:Name
+    - pd:UID
+- id: saas-starter-checkout-team-member-select
+  layer: data_flows
+  subject:
+    key: flow:asset:api->asset:database
+    name: User's team id read from team_members
+  evidence:
+    file_path: app/api/stripe/checkout/route.ts
+    start_line: 67
+    end_line: 73
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: Lines 67-73 select teamMembers.teamId where userId = user[0].id. Draft B: Selects teamMembers.teamId
+    by user id, lines 67-73.'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:saas-starter-checkout-team-member-select B:saas-starter-checkout-team-member-select
+  flow_canonical:
+    identity_key: flow:asset:api->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: saas-starter::asset:api
+    target_entity_id: saas-starter::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: api
+        component_subtype: api
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query
+    data_categories:
+    - pd:UID
+- id: saas-starter-checkout-team-update
+  layer: data_flows
+  subject:
+    key: flow:asset:api->asset:database
+    name: Team updated with Stripe customer id, subscription id, product, plan name and status
+  evidence:
+    file_path: app/api/stripe/checkout/route.ts
+    start_line: 79
+    end_line: 89
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: db.update(teams).set({ stripeCustomerId, stripeSubscriptionId, stripeProductId, planName, subscriptionStatus,
+    updatedAt }) at lines 79-89. Draft B: Updates teams with stripeCustomerId, subscription id, product id, plan and status,
+    lines 79-89.'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:saas-starter-checkout-team-update B:saas-starter-checkout-team-update
+  flow_canonical:
+    identity_key: flow:asset:api->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: saas-starter::asset:api
+    target_entity_id: saas-starter::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: api
+        component_subtype: api
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query
+    data_categories:
+    - pd:Purchase
+    - pd:UID
+- id: saas-starter-webhook-secret-config
+  layer: data_flows
+  subject:
+    key: flow:asset:config->asset:api
+    name: Stripe webhook signing secret read from the environment
+  evidence:
+    file_path: app/api/stripe/webhook/route.ts
+    start_line: 5
+    end_line: 5
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  uncertain: true
+  rationale: 'Draft A: const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET! at line 5. Same uncertainty as the Stripe
+    key row about whether an operator secret takes a category. Draft B: process.env.STRIPE_WEBHOOK_SECRET at line 5. Other
+    reading: a config read is not a flow.'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:saas-starter-webhook-secret-config B:saas-starter-webhook-config-secret
+  flow_canonical:
+    identity_key: flow:asset:config->asset:api
+    disposition_candidate: graph_edge
+    source_entity_id: saas-starter::asset:config
+    target_entity_id: saas-starter::asset:api
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: config
+        component_subtype: config
+      target:
+        component_type: asset
+        endpoint_key: api
+        component_subtype: api
+    flow_type: data_transfer
+    data_categories:
+    - dpx:ClientSecret
+- id: saas-starter-webhook-inbound
+  layer: data_flows
+  subject:
+    key: flow:third_party:payment_processor->asset:api
+    name: Stripe posts subscription update/delete events to the webhook endpoint
+  evidence:
+    file_path: app/api/stripe/webhook/route.ts
+    start_line: 8
+    end_line: 14
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  uncertain: true
+  rationale: 'Draft A: The POST handler reads the raw payload and stripe-signature header (lines 8-9) and constructs the event
+    (line 14); subscription objects (customer id, status, plan) are passed on at lines 26-27. Categories are a judgement call.
+    Draft B: POST handler reads the raw body and stripe-signature header (lines 8-9) and verifies with constructEvent (line
+    14). Events carry customer and subscription ids.'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:saas-starter-webhook-inbound B:saas-starter-webhook-inbound-stripe
+  flow_canonical:
+    identity_key: flow:third_party:payment_processor->asset:api
+    disposition_candidate: graph_edge
+    source_entity_id: saas-starter::third_party:payment_processor
+    target_entity_id: saas-starter::asset:api
+    endpoints:
+      source:
+        component_type: third_party
+        endpoint_key: stripe
+        component_subtype: payment_processor
+        vendor: stripe
+      target:
+        component_type: asset
+        endpoint_key: api
+        component_subtype: api
+    flow_type: webhook
+    data_categories:
+    - pd:Purchase
+    - pd:UID
+- id: saas-starter-user-route-response
+  layer: data_flows
+  subject:
+    key: flow:asset:api->actor:customer
+    name: GET /api/user returns the full current user row as JSON, including the password hash
+  evidence:
+    file_path: app/api/user/route.ts
+    start_line: 4
+    end_line: 5
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  uncertain: true
+  rationale: 'Draft A: getUser() (line 4) returns the full users row (queries.ts lines 26-30, select() of all columns) and
+    Response.json(user) sends it (line 5). The route reads no personal data from the request, so no inbound row. Draft B:
+    Response.json(user) returns the whole row from getUser (select all columns), including passwordHash.'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:saas-starter-user-route-response B:saas-starter-user-route-response
+  flow_canonical:
+    identity_key: flow:asset:api->actor:customer
+    disposition_candidate: graph_edge
+    source_entity_id: saas-starter::asset:api
+    target_entity_id: saas-starter::actor:customer
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: api
+        component_subtype: api
+      target:
+        component_type: actor
+        endpoint_key: customer
+        component_subtype: customer
+    flow_type: api_call
+    data_categories:
+    - dpx:PasswordVerifier
+    - pd:EmailAddress
+    - pd:Name
+    - pd:UID
+- id: saas-starter-team-route-response
+  layer: data_flows
+  subject:
+    key: flow:asset:api->actor:customer
+    name: GET /api/team returns the user's team with members' id, name and email and plan data
+  evidence:
+    file_path: app/api/team/route.ts
+    start_line: 4
+    end_line: 5
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  uncertain: true
+  rationale: 'Draft A: getTeamForUser() (line 4) returns the team row (plan, subscription status) and members'' id/name/email
+    (queries.ts lines 108-120); Response.json(team) at line 5. Draft B: Response.json(team) returns the team with member id,
+    name and email.'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:saas-starter-team-route-response B:saas-starter-team-route-response
+  flow_canonical:
+    identity_key: flow:asset:api->actor:customer
+    disposition_candidate: graph_edge
+    source_entity_id: saas-starter::asset:api
+    target_entity_id: saas-starter::actor:customer
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: api
+        component_subtype: api
+      target:
+        component_type: actor
+        endpoint_key: customer
+        component_subtype: customer
+    flow_type: api_call
+    data_categories:
+    - pd:EmailAddress
+    - pd:Name
+    - pd:UID
+- id: saas-starter-session-auth-secret-config
+  layer: data_flows
+  subject:
+    key: flow:asset:config->asset:auth_service
+    name: JWT signing key read from AUTH_SECRET
+  evidence:
+    file_path: lib/auth/session.ts
+    start_line: 6
+    end_line: 6
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  uncertain: true
+  rationale: 'Draft A: const key = new TextEncoder().encode(process.env.AUTH_SECRET) at line 6. Same uncertainty about categorising
+    an operator secret. Draft B: new TextEncoder().encode(process.env.AUTH_SECRET) at line 6. Other reading: not a flow.'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:saas-starter-session-auth-secret-config B:saas-starter-session-config-auth-secret
+  flow_canonical:
+    identity_key: flow:asset:config->asset:auth_service
+    disposition_candidate: graph_edge
+    source_entity_id: saas-starter::asset:config
+    target_entity_id: saas-starter::asset:auth_service
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: config
+        component_subtype: config
+      target:
+        component_type: asset
+        endpoint_key: auth_service
+        component_subtype: auth_service
+    flow_type: data_transfer
+- id: saas-starter-session-set-cookie
+  layer: data_flows
+  subject:
+    key: flow:asset:auth_service->actor:customer
+    name: Signed session JWT carrying the user id set as an httpOnly cookie
+  evidence:
+    file_path: lib/auth/session.ts
+    start_line: 53
+    end_line: 58
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: setSession builds { user id, expires } (lines 48-51), signs it (line 52) and sets the ''session'' cookie
+    with httpOnly, secure, sameSite lax (lines 53-58). Draft B: setSession signs a JWT with user id and sets it in the session
+    cookie (httpOnly, secure, sameSite lax), lines 52-58. The browser keeps it.'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:saas-starter-session-set-cookie B:saas-starter-session-cookie-set
+  flow_canonical:
+    identity_key: flow:asset:auth_service->actor:customer
+    disposition_candidate: graph_edge
+    source_entity_id: saas-starter::asset:auth_service
+    target_entity_id: saas-starter::actor:customer
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: auth_service
+        component_subtype: auth_service
+      target:
+        component_type: actor
+        endpoint_key: customer
+        component_subtype: customer
+    flow_type: data_transfer
+    data_categories:
+    - dpx:SessionToken
+    - pd:UID
+- id: saas-starter-middleware-session-cookie-refresh
+  layer: data_flows
+  subject:
+    key: flow:asset:auth_service->actor:customer
+    name: Session cookie re-signed with a new expiry on every GET request
+  evidence:
+    file_path: middleware.ts
+    start_line: 23
+    end_line: 33
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: res.cookies.set at lines 23-33 sets ''session'' to signToken({...parsed, expires}) where parsed holds
+    the user id (line 20), httpOnly/secure/sameSite lax. Draft B: On GET requests the middleware re-signs the token with a
+    new expiry and sets the cookie, lines 23-33.'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:saas-starter-middleware-session-cookie-refresh B:saas-starter-middleware-session-cookie-refresh
+  flow_canonical:
+    identity_key: flow:asset:auth_service->actor:customer
+    disposition_candidate: graph_edge
+    source_entity_id: saas-starter::asset:auth_service
+    target_entity_id: saas-starter::actor:customer
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: auth_service
+        component_subtype: auth_service
+      target:
+        component_type: actor
+        endpoint_key: customer
+        component_subtype: customer
+    flow_type: data_transfer
+    data_categories:
+    - dpx:SessionToken
+    - pd:UID

@@ -1,0 +1,2457 @@
+version: two-draft-disagreements/1
+set: stride-dev
+drafts:
+  A: claude-opus-5.5
+  B: claude-sonnet-5.5
+how_to_review: 'For each entry read the cited code at the packet''s pinned commit and set decision to a (draft A is right),
+  b (draft B is right), both (both rows are right and differ, for example two flows), neither, or edit (write the correct
+  row in note). kind: differs (both drafts have the row and disagree on the listed fields), only_in_a, only_in_b, invalid_row
+  (a draft row that broke the format or cited lines that do not exist; listed for completeness), categories_differ (data flows
+  only: the flow was merged with the categories both drafts gave; only_a and only_b list the others).'
+stats:
+  saas-starter:
+    agreed: 15
+    differs: 0
+    only_in_a: 4
+    only_in_b: 6
+    invalid: 0
+    rows_a: 19
+    rows_b: 21
+  hackathon-starter:
+    agreed: 15
+    differs: 0
+    only_in_a: 12
+    only_in_b: 5
+    invalid: 0
+    rows_a: 27
+    rows_b: 20
+  healthchecks:
+    agreed: 22
+    differs: 2
+    only_in_a: 6
+    only_in_b: 8
+    invalid: 0
+    rows_a: 30
+    rows_b: 32
+  human-essentials:
+    agreed: 13
+    differs: 0
+    only_in_a: 2
+    only_in_b: 5
+    invalid: 0
+    rows_a: 15
+    rows_b: 18
+  ntfy:
+    agreed: 23
+    differs: 1
+    only_in_a: 12
+    only_in_b: 3
+    invalid: 0
+    rows_a: 36
+    rows_b: 27
+  bookstack:
+    agreed: 18
+    differs: 0
+    only_in_a: 5
+    only_in_b: 4
+    invalid: 3
+    rows_a: 23
+    rows_b: 25
+  mall:
+    agreed: 15
+    differs: 4
+    only_in_a: 5
+    only_in_b: 5
+    invalid: 0
+    rows_a: 24
+    rows_b: 24
+  nodegoat:
+    agreed: 14
+    differs: 0
+    only_in_a: 0
+    only_in_b: 4
+    invalid: 0
+    rows_a: 14
+    rows_b: 18
+disagreements:
+- id: saas-starter/001
+  packet: saas-starter
+  kind: only_in_b
+  layer_part: stride
+  draft_b:
+    id: saas-starter-db-r
+    subject_key: asset:database
+    element_kind: data_store
+    element: PostgreSQL
+    category: R
+    status: mitigated
+    control: activity_logs table stores user, team, action and timestamp
+    evidence:
+    - file: lib/db/schema.ts
+      line: 46
+    - file: app/(login)/actions.ts
+      line: 44
+    rationale: Audit rows are written for user actions.
+    uncertain: false
+  decision: null
+  note: ''
+- id: saas-starter/002
+  packet: saas-starter
+  kind: only_in_a
+  layer_part: stride
+  draft_a:
+    id: saas-starter-stride-database-t
+    subject_key: asset:database
+    element_kind: data_store
+    element: PostgreSQL database
+    category: T
+    status: mitigated
+    control: All queries go through Drizzle query builders with bound parameters; no SQL built from input
+    evidence:
+    - file: lib/db/queries.ts
+      line: 29
+    - file: app/(login)/actions.ts
+      line: 63
+    rationale: Every query uses eq()/and() builders (e.g. queries.ts line 29, actions.ts line 63); the only raw sql`` fragments
+      (actions.ts lines 320-321) are constant. Uncertain because parameterised queries are an injection control rather than
+      a store-integrity control.
+    uncertain: true
+  decision: null
+  note: ''
+- id: saas-starter/003
+  packet: saas-starter
+  kind: only_in_b
+  layer_part: stride
+  draft_b:
+    id: saas-starter-service-e
+    subject_key: asset:service
+    element_kind: process
+    element: Repository functions
+    category: E
+    status: mitigated
+    control: Queries scoped to the authenticated user
+    evidence:
+    - file: lib/db/queries.ts
+      line: 83
+    - file: lib/db/queries.ts
+      line: 97
+    - file: lib/db/queries.ts
+      line: 109
+    rationale: getActivityLogs and getTeamForUser use the signed-in user id from the session.
+    uncertain: false
+  decision: null
+  note: ''
+- id: saas-starter/004
+  packet: saas-starter
+  kind: only_in_b
+  layer_part: stride
+  draft_b:
+    id: saas-starter-service-t
+    subject_key: asset:service
+    element_kind: process
+    element: Repository functions
+    category: T
+    status: mitigated
+    control: Parameterized Drizzle query builder
+    evidence:
+    - file: lib/db/queries.ts
+      line: 26
+    - file: lib/db/queries.ts
+      line: 29
+    - file: lib/db/queries.ts
+      line: 43
+    rationale: Queries use eq()/and() so input is bound, not concatenated.
+    uncertain: false
+  decision: null
+  note: ''
+- id: saas-starter/005
+  packet: saas-starter
+  kind: only_in_a
+  layer_part: stride
+  draft_a:
+    id: saas-starter-stride-flow-api-stripe-i
+    subject_key: flow:asset:api->third_party:payment_processor
+    element_kind: data_flow
+    element: Server calls to the Stripe API
+    category: I
+    status: mitigated
+    control: Official Stripe SDK, which calls the HTTPS Stripe API
+    evidence:
+    - file: lib/payments/stripe.ts
+      line: 10
+    rationale: Same as T - TLS comes from the SDK default endpoint, not from a line in this code.
+    uncertain: true
+  decision: null
+  note: ''
+- id: saas-starter/006
+  packet: saas-starter
+  kind: only_in_a
+  layer_part: stride
+  draft_a:
+    id: saas-starter-stride-flow-api-stripe-t
+    subject_key: flow:asset:api->third_party:payment_processor
+    element_kind: data_flow
+    element: Server calls to the Stripe API
+    category: T
+    status: mitigated
+    control: Official Stripe SDK, which calls the HTTPS Stripe API
+    evidence:
+    - file: lib/payments/stripe.ts
+      line: 10
+    rationale: All Stripe calls go through the stripe SDK client created at line 10, which uses https://api.stripe.com by
+      default. No https URL is visible in the code, so this relies on SDK defaults.
+    uncertain: true
+  decision: null
+  note: ''
+- id: saas-starter/007
+  packet: saas-starter
+  kind: only_in_b
+  layer_part: stride
+  draft_b:
+    id: saas-starter-flow-svc-stripe-i
+    subject_key: flow:asset:service->third_party:payment_processor
+    element_kind: data_flow
+    element: Stripe SDK calls
+    category: I
+    status: mitigated
+    control: Stripe SDK uses HTTPS by default
+    evidence:
+    - file: lib/payments/stripe.ts
+      line: 10
+    - file: lib/payments/stripe.ts
+      line: 110
+    rationale: Same reasoning as the tamper label.
+    uncertain: true
+  decision: null
+  note: ''
+- id: saas-starter/008
+  packet: saas-starter
+  kind: only_in_b
+  layer_part: stride
+  draft_b:
+    id: saas-starter-flow-svc-stripe-t
+    subject_key: flow:asset:service->third_party:payment_processor
+    element_kind: data_flow
+    element: Stripe SDK calls
+    category: T
+    status: mitigated
+    control: Stripe SDK uses HTTPS by default
+    evidence:
+    - file: lib/payments/stripe.ts
+      line: 10
+    - file: lib/payments/stripe.ts
+      line: 27
+    rationale: The code uses the official SDK with no custom http host, so calls go to api.stripe.com over TLS; the URL is
+      not shown in code.
+    uncertain: true
+  decision: null
+  note: ''
+- id: saas-starter/009
+  packet: saas-starter
+  kind: only_in_b
+  layer_part: stride
+  draft_b:
+    id: saas-starter-stripe-s
+    subject_key: third_party:payment_processor
+    element_kind: external_entity
+    element: Stripe
+    category: S
+    status: mitigated
+    control: Webhook signature verified with constructEvent
+    evidence:
+    - file: app/api/stripe/webhook/route.ts
+      line: 14
+    rationale: Requests with an invalid stripe-signature get 400 (lines 15-20).
+    uncertain: false
+  decision: null
+  note: ''
+- id: saas-starter/010
+  packet: saas-starter
+  kind: only_in_a
+  layer_part: stride
+  draft_a:
+    id: saas-starter-stride-stripe-s
+    subject_key: third_party:stripe
+    element_kind: external_entity
+    element: Stripe
+    category: S
+    status: mitigated
+    control: Webhook signature verified with the signing secret
+    evidence:
+    - file: app/api/stripe/webhook/route.ts
+      line: 14
+    rationale: stripe.webhooks.constructEvent(payload, signature, webhookSecret) at line 14; a failed check returns 400 (lines
+      15-20).
+    uncertain: false
+  decision: null
+  note: ''
+- id: hackathon-starter/011
+  packet: hackathon-starter
+  kind: only_in_a
+  layer_part: stride
+  draft_a:
+    id: hackathon-starter-st-api-i
+    subject_key: asset:api
+    element_kind: process
+    element: Express route handlers
+    category: I
+    status: mitigated
+    control: Generic 500 error response outside development and X-Powered-By disabled
+    evidence:
+    - file: app.js
+      line: 431
+    - file: app.js
+      line: 168
+    rationale: Outside NODE_ENV=development errors are logged and the client gets only 'Server Error' (429-432); errorhandler
+      with stack traces is enabled only in development (425-427). app.disable('x-powered-by') at 168.
+    uncertain: false
+  decision: null
+  note: ''
+- id: hackathon-starter/012
+  packet: hackathon-starter
+  kind: only_in_b
+  layer_part: stride
+  draft_b:
+    id: hackathon-starter-auth-e
+    subject_key: asset:auth_service
+    element_kind: process
+    element: Passport strategies, session and login code
+    category: E
+    status: mitigated
+    control: Provider login cannot attach to an existing account with the same email
+    evidence:
+    - file: config/passport.js
+      line: 129
+    - file: config/passport.js
+      line: 130
+    rationale: handleAuthLogin throws EMAIL_COLLISION when an account with the email exists, so a provider cannot take over
+      it.
+    uncertain: false
+  decision: null
+  note: ''
+- id: hackathon-starter/013
+  packet: hackathon-starter
+  kind: only_in_b
+  layer_part: stride
+  draft_b:
+    id: hackathon-starter-auth-t
+    subject_key: asset:auth_service
+    element_kind: process
+    element: Passport strategies, session and login code
+    category: T
+    status: mitigated
+    control: Signed session cookie and OAuth state parameter
+    evidence:
+    - file: app.js
+      line: 144
+    - file: config/passport.js
+      line: 255
+    rationale: 'The session secret signs the cookie (line 144); OAuth strategies use state: true to bind the callback to the
+      request.'
+    uncertain: false
+  decision: null
+  note: ''
+- id: hackathon-starter/014
+  packet: hackathon-starter
+  kind: only_in_b
+  layer_part: stride
+  draft_b:
+    id: hackathon-starter-config-i
+    subject_key: asset:config
+    element_kind: data_store
+    element: Environment configuration
+    category: I
+    status: open
+    control: Committed .env.example holds secrets and is loaded at startup
+    evidence:
+    - file: app.js
+      line: 22
+    - file: .env.example
+      line: 33
+    rationale: app.js loads .env.example, which holds provider secrets and a default SESSION_SECRET in the repository. The
+      file says the values are placeholders.
+    uncertain: true
+  decision: null
+  note: ''
+- id: hackathon-starter/015
+  packet: hackathon-starter
+  kind: only_in_a
+  layer_part: stride
+  draft_a:
+    id: hackathon-starter-st-db-t
+    subject_key: asset:database
+    element_kind: data_store
+    element: MongoDB
+    category: T
+    status: mitigated
+    control: User-supplied values wrapped in $eq in Mongo queries, preventing operator injection
+    evidence:
+    - file: controllers/user.js
+      line: 46
+    - file: config/passport.js
+      line: 30
+    rationale: 'Lookups by email or token use { $eq: value } (user.js 46, 264, 495, 653, 713; passport.js 30), so an object
+      in the request body cannot inject query operators.'
+    uncertain: false
+  decision: null
+  note: ''
+- id: hackathon-starter/016
+  packet: hackathon-starter
+  kind: only_in_b
+  layer_part: stride
+  draft_b:
+    id: hackathon-starter-f-api-db-t
+    subject_key: flow:asset:api->asset:database
+    element_kind: data_flow
+    element: Controllers query MongoDB
+    category: T
+    status: mitigated
+    control: Request values are wrapped in $eq in queries
+    evidence:
+    - file: controllers/user.js
+      line: 46
+    - file: controllers/user.js
+      line: 264
+    rationale: 'Queries use { $eq: value }, which blocks operator injection from request bodies.'
+    uncertain: false
+  decision: null
+  note: ''
+- id: hackathon-starter/017
+  packet: hackathon-starter
+  kind: only_in_a
+  layer_part: stride
+  draft_a:
+    id: hackathon-starter-st-api-idp-d
+    subject_key: flow:asset:api->third_party:auth_provider
+    element_kind: data_flow
+    element: OAuth token revocation on account deletion
+    category: D
+    status: mitigated
+    control: 8-second AbortController timeout on revocation requests
+    evidence:
+    - file: config/token-revocation.js
+      line: 54
+    - file: config/token-revocation.js
+      line: 40
+    rationale: REVOKE_TIMEOUT_MS = 8000 (40); setTimeout(() => controller.abort(), REVOKE_TIMEOUT_MS) (54) with signal passed
+      to fetch (110), and calls are wrapped in Promise.allSettled (132, 138).
+    uncertain: false
+  decision: null
+  note: ''
+- id: hackathon-starter/018
+  packet: hackathon-starter
+  kind: only_in_a
+  layer_part: stride
+  draft_a:
+    id: hackathon-starter-st-api-idp-i
+    subject_key: flow:asset:api->third_party:auth_provider
+    element_kind: data_flow
+    element: OAuth token revocation on account deletion
+    category: I
+    status: mitigated
+    control: Tokens and client secrets sent only to https:// revocation URLs
+    evidence:
+    - file: config/passport.js
+      line: 886
+    - file: config/token-revocation.js
+      line: 110
+    rationale: Revocation requests carry the token and sometimes the client secret (token-revocation.js 61-69) to https://
+      endpoints (passport.js 886-926).
+    uncertain: false
+  decision: null
+  note: ''
+- id: hackathon-starter/019
+  packet: hackathon-starter
+  kind: only_in_a
+  layer_part: stride
+  draft_a:
+    id: hackathon-starter-st-api-idp-t
+    subject_key: flow:asset:api->third_party:auth_provider
+    element_kind: data_flow
+    element: OAuth token revocation on account deletion
+    category: T
+    status: mitigated
+    control: All revocation URLs are https://
+    evidence:
+    - file: config/passport.js
+      line: 886
+    - file: config/token-revocation.js
+      line: 110
+    rationale: providerRevocationConfig uses https:// revokeURLs for every provider (passport.js 886-926); revokeToken fetches
+      finalURL built from them (token-revocation.js 110).
+    uncertain: false
+  decision: null
+  note: ''
+- id: hackathon-starter/020
+  packet: hackathon-starter
+  kind: only_in_a
+  layer_part: stride
+  draft_a:
+    id: hackathon-starter-st-api-smtp-i
+    subject_key: flow:asset:api->third_party:email_provider
+    element_kind: data_flow
+    element: Contact form email
+    category: I
+    status: open
+    control: Sent through the nodemailer helper that disables certificate verification on retry
+    evidence:
+    - file: controllers/contact.js
+      line: 108
+    - file: config/nodemailer.js
+      line: 28
+    rationale: Sender name, email and message (contact.js 93-95) can be read by an interceptor once rejectUnauthorized is
+      false (nodemailer.js 28).
+    uncertain: false
+  decision: null
+  note: ''
+- id: hackathon-starter/021
+  packet: hackathon-starter
+  kind: only_in_a
+  layer_part: stride
+  draft_a:
+    id: hackathon-starter-st-api-smtp-t
+    subject_key: flow:asset:api->third_party:email_provider
+    element_kind: data_flow
+    element: Contact form email
+    category: T
+    status: open
+    control: Sent through the nodemailer helper that disables certificate verification on retry
+    evidence:
+    - file: controllers/contact.js
+      line: 108
+    - file: config/nodemailer.js
+      line: 28
+    rationale: postContact sends via nodemailerConfig.sendMail (contact.js 108); the helper's retry accepts any certificate
+      (nodemailer.js 28).
+    uncertain: false
+  decision: null
+  note: ''
+- id: hackathon-starter/022
+  packet: hackathon-starter
+  kind: only_in_b
+  layer_part: stride
+  draft_b:
+    id: hackathon-starter-f-api-saas-d
+    subject_key: flow:asset:api->third_party:saas_service
+    element_kind: data_flow
+    element: reCAPTCHA and token revocation calls
+    category: D
+    status: mitigated
+    control: 8 second abort timeout on token revocation requests
+    evidence:
+    - file: config/token-revocation.js
+      line: 40
+    - file: config/token-revocation.js
+      line: 54
+    rationale: AbortController aborts the revocation fetch after REVOKE_TIMEOUT_MS; the reCAPTCHA fetch has no timeout, so
+      the other reading is open.
+    uncertain: true
+  decision: null
+  note: ''
+- id: hackathon-starter/023
+  packet: hackathon-starter
+  kind: only_in_a
+  layer_part: stride
+  draft_a:
+    id: hackathon-starter-st-auth-idp-i
+    subject_key: flow:asset:auth_service->third_party:auth_provider
+    element_kind: data_flow
+    element: OAuth profile fetches to sign-in providers
+    category: I
+    status: mitigated
+    control: Bearer tokens sent only over https:// endpoints
+    evidence:
+    - file: config/passport.js
+      line: 330
+    - file: config/passport.js
+      line: 573
+    rationale: Access tokens travel in Authorization headers to https:// URLs (327-330, 573-574, 624-626, 831-833).
+    uncertain: false
+  decision: null
+  note: ''
+- id: hackathon-starter/024
+  packet: hackathon-starter
+  kind: only_in_a
+  layer_part: stride
+  draft_a:
+    id: hackathon-starter-st-auth-idp-t
+    subject_key: flow:asset:auth_service->third_party:auth_provider
+    element_kind: data_flow
+    element: OAuth profile fetches to sign-in providers
+    category: T
+    status: mitigated
+    control: All provider endpoints are https:// URLs
+    evidence:
+    - file: config/passport.js
+      line: 330
+    - file: config/passport.js
+      line: 518
+    - file: config/passport.js
+      line: 831
+    rationale: Facebook (268), GitHub (330), X (390), LinkedIn (518), Microsoft (573), Twitch (624) and Discord (831) calls
+      all use https:// endpoints.
+    uncertain: false
+  decision: null
+  note: ''
+- id: hackathon-starter/025
+  packet: hackathon-starter
+  kind: only_in_a
+  layer_part: stride
+  draft_a:
+    id: hackathon-starter-st-auth-smtp-i
+    subject_key: flow:asset:auth_service->third_party:email_provider
+    element_kind: data_flow
+    element: Login, reset, verification and 2FA emails
+    category: I
+    status: open
+    control: Sent through the nodemailer helper that disables certificate verification on retry
+    evidence:
+    - file: controllers/user.js
+      line: 747
+    - file: config/nodemailer.js
+      line: 28
+    rationale: Reset links and 2FA codes (user.js 734, 793) can be read by a man-in-the-middle once rejectUnauthorized is
+      false (nodemailer.js 28).
+    uncertain: false
+  decision: null
+  note: ''
+- id: hackathon-starter/026
+  packet: hackathon-starter
+  kind: only_in_a
+  layer_part: stride
+  draft_a:
+    id: hackathon-starter-st-auth-smtp-t
+    subject_key: flow:asset:auth_service->third_party:email_provider
+    element_kind: data_flow
+    element: Login, reset, verification and 2FA emails
+    category: T
+    status: open
+    control: Sent through the nodemailer helper that disables certificate verification on retry
+    evidence:
+    - file: controllers/user.js
+      line: 80
+    - file: config/nodemailer.js
+      line: 28
+    rationale: These emails go through nodemailerConfig.sendMail (user.js 80, 747, 795), whose retry sets rejectUnauthorized
+      = false (nodemailer.js 28).
+    uncertain: false
+  decision: null
+  note: ''
+- id: hackathon-starter/027
+  packet: hackathon-starter
+  kind: only_in_a
+  layer_part: stride
+  draft_a:
+    id: hackathon-starter-st-smtp-s
+    subject_key: third_party:email_provider
+    element_kind: external_entity
+    element: Operator SMTP server
+    category: S
+    status: open
+    control: SMTP server certificate validation disabled on retry
+    evidence:
+    - file: config/nodemailer.js
+      line: 28
+    rationale: When sending fails with 'self signed certificate in certificate chain' the helper sets tls.rejectUnauthorized
+      = false and resends (25-31), so any host presenting a self-signed certificate is accepted as the SMTP server.
+    uncertain: false
+  decision: null
+  note: ''
+- id: healthchecks/028
+  packet: healthchecks
+  kind: differs
+  layer_part: stride
+  fields:
+  - status
+  draft_a:
+    id: healthchecks-s-api-i
+    subject_key: asset:api
+    element_kind: process
+    element: Django views (accounts and API)
+    category: I
+    status: open
+    control: DEBUG defaults to True
+    evidence:
+    - file: hc/settings.py
+      line: 71
+    rationale: 'With DEBUG unset the app runs in debug mode, exposing tracebacks and settings on errors. Uncertain: the operator
+      is expected to set DEBUG=False; sensitive_post_parameters partly limits what leaks.'
+    uncertain: true
+  draft_b:
+    id: healthchecks-api-i
+    subject_key: asset:api
+    element_kind: process
+    element: Django views
+    category: I
+    status: mitigated
+    control: Project ownership checked before returning check data
+    evidence:
+    - file: hc/api/views.py
+      line: 505
+    - file: hc/api/views.py
+      line: 506
+    rationale: get_check returns 403 when check.project_id differs from the API key's project; the same check is in update,
+      delete, pause, resume, pings and flips.
+    uncertain: false
+  decision: null
+  note: ''
+- id: healthchecks/029
+  packet: healthchecks
+  kind: differs
+  layer_part: stride
+  fields:
+  - status
+  draft_a:
+    id: healthchecks-s-api-r
+    subject_key: asset:api
+    element_kind: process
+    element: Django views (accounts and API)
+    category: R
+    status: open
+    control: Ping source IP taken from client-supplied X-Forwarded-For
+    evidence:
+    - file: hc/api/views.py
+      line: 215
+    rationale: 'The recorded remote_addr of a ping prefers the X-Forwarded-For header, which a client can forge when no proxy
+      overwrites it. Uncertain: behind a trusted proxy this is intended.'
+    uncertain: true
+  draft_b:
+    id: healthchecks-api-r
+    subject_key: asset:api
+    element_kind: process
+    element: Django views
+    category: R
+    status: mitigated
+    control: Each ping row records remote address, method and user agent
+    evidence:
+    - file: hc/api/views.py
+      line: 255
+    - file: hc/api/views.py
+      line: 214
+    rationale: check.ping stores remote_addr, scheme, method and ua so a ping can be traced to its source; other actions are
+      not audit logged, so this is partial.
+    uncertain: true
+  decision: null
+  note: ''
+- id: healthchecks/030
+  packet: healthchecks
+  kind: only_in_b
+  layer_part: stride
+  draft_b:
+    id: healthchecks-auth-e
+    subject_key: asset:auth_service
+    element_kind: process
+    element: Authentication backends and login views
+    category: E
+    status: mitigated
+    control: Sudo mode required for sensitive account changes
+    evidence:
+    - file: hc/accounts/views.py
+      line: 579
+    - file: hc/accounts/views.py
+      line: 602
+    - file: hc/accounts/views.py
+      line: 684
+    rationale: require_sudo_mode wraps set_password, change_email and close account.
+    uncertain: false
+  decision: null
+  note: ''
+- id: healthchecks/031
+  packet: healthchecks
+  kind: only_in_b
+  layer_part: stride
+  draft_b:
+    id: healthchecks-config-i
+    subject_key: asset:config
+    element_kind: data_store
+    element: Settings and environment variables
+    category: I
+    status: mitigated
+    control: Secrets can be read from files instead of the environment
+    evidence:
+    - file: hc/settings.py
+      line: 57
+    - file: hc/settings.py
+      line: 64
+    rationale: envsecret reads s + '_FILE' and fails loudly when the path is not a file.
+    uncertain: false
+  decision: null
+  note: ''
+- id: healthchecks/032
+  packet: healthchecks
+  kind: only_in_b
+  layer_part: stride
+  draft_b:
+    id: healthchecks-config-t
+    subject_key: asset:config
+    element_kind: data_store
+    element: Settings and environment variables
+    category: T
+    status: open
+    control: ''
+    evidence:
+    - file: hc/settings.py
+      line: 69
+    - file: hc/settings.py
+      line: 71
+    rationale: SECRET_KEY falls back to the fixed string '---' and DEBUG defaults to True when the variables are not set;
+      signed links and sessions depend on that key.
+    uncertain: true
+  decision: null
+  note: ''
+- id: healthchecks/033
+  packet: healthchecks
+  kind: only_in_b
+  layer_part: stride
+  draft_b:
+    id: healthchecks-service-d
+    subject_key: asset:service
+    element_kind: process
+    element: Notification transports and SMTP ping listener
+    category: D
+    status: mitigated
+    control: Monthly SMS limit enforced before sending
+    evidence:
+    - file: hc/integrations/sms/transport.py
+      line: 55
+    - file: hc/integrations/sms/transport.py
+      line: 57
+    rationale: authorize_sms() false raises 'Monthly SMS limit exceeded' so the transport does not send; call and WhatsApp
+      use the same gate.
+    uncertain: false
+  decision: null
+  note: ''
+- id: healthchecks/034
+  packet: healthchecks
+  kind: only_in_a
+  layer_part: stride
+  draft_a:
+    id: healthchecks-s-service-e
+    subject_key: asset:service
+    element_kind: process
+    element: Notification transports
+    category: E
+    status: mitigated
+    control: Outbound integration requests to private IPs blocked by default
+    evidence:
+    - file: hc/settings.py
+      line: 446
+    rationale: 'INTEGRATIONS_ALLOW_PRIVATE_IPS defaults to False, and curl.request refuses private addresses, so user webhooks
+      cannot reach internal hosts (SSRF). Uncertain: SSRF could also be read as an information-disclosure control.'
+    uncertain: true
+  decision: null
+  note: ''
+- id: healthchecks/035
+  packet: healthchecks
+  kind: only_in_b
+  layer_part: stride
+  draft_b:
+    id: healthchecks-service-t
+    subject_key: asset:service
+    element_kind: process
+    element: Notification transports and SMTP ping listener
+    category: T
+    status: mitigated
+    control: Input validation in the SMTP listener and header sanitising in the webhook transport
+    evidence:
+    - file: hc/api/management/commands/smtpd.py
+      line: 111
+    - file: hc/api/management/commands/smtpd.py
+      line: 113
+    - file: hc/integrations/webhook/transport.py
+      line: 58
+    - file: hc/integrations/webhook/transport.py
+      line: 59
+    rationale: process_rcpt rejects other domains and malformed mailboxes; webhook header values have CR and LF replaced so
+      a value cannot inject headers.
+    uncertain: false
+  decision: null
+  note: ''
+- id: healthchecks/036
+  packet: healthchecks
+  kind: only_in_b
+  layer_part: stride
+  draft_b:
+    id: healthchecks-storage-d
+    subject_key: asset:storage
+    element_kind: data_store
+    element: Object storage bucket
+    category: D
+    status: mitigated
+    control: Client timeout and a single retry
+    evidence:
+    - file: hc/lib/s3.py
+      line: 42
+    - file: hc/lib/s3.py
+      line: 43
+    rationale: PoolManager(timeout=settings.S3_TIMEOUT, retries=Retry(total=1)) bounds each call.
+    uncertain: false
+  decision: null
+  note: ''
+- id: healthchecks/037
+  packet: healthchecks
+  kind: only_in_b
+  layer_part: stride
+  draft_b:
+    id: healthchecks-flow-cust-d
+    subject_key: flow:actor:customer->asset:api
+    element_kind: data_flow
+    element: Requests from users to the views
+    category: D
+    status: mitigated
+    control: Ping body size limit
+    evidence:
+    - file: hc/api/views.py
+      line: 228
+    rationale: The stored body is cut to PING_BODY_LIMIT.
+    uncertain: false
+  decision: null
+  note: ''
+- id: healthchecks/038
+  packet: healthchecks
+  kind: only_in_b
+  layer_part: stride
+  draft_b:
+    id: healthchecks-flow-cust-t
+    subject_key: flow:actor:customer->asset:api
+    element_kind: data_flow
+    element: Requests from users to the views
+    category: T
+    status: mitigated
+    control: CSRF tokens and strict input schema
+    evidence:
+    - file: hc/settings.py
+      line: 145
+    - file: hc/api/views.py
+      line: 463
+    rationale: CsrfViewMiddleware is enabled and API bodies are validated strictly.
+    uncertain: false
+  decision: null
+  note: ''
+- id: healthchecks/039
+  packet: healthchecks
+  kind: only_in_a
+  layer_part: stride
+  draft_a:
+    id: healthchecks-s-flow-api-db-i
+    subject_key: flow:asset:api->asset:database
+    element_kind: data_flow
+    element: Views to database
+    category: I
+    status: open
+    control: PostgreSQL sslmode defaults to prefer
+    evidence:
+    - file: hc/settings.py
+      line: 234
+    rationale: 'sslmode ''prefer'' falls back to an unencrypted connection, so TLS is not enforced by default. Uncertain:
+      configurable through DB_SSLMODE and the compose database is on a local network.'
+    uncertain: true
+  decision: null
+  note: ''
+- id: healthchecks/040
+  packet: healthchecks
+  kind: only_in_a
+  layer_part: stride
+  draft_a:
+    id: healthchecks-s-flow-api-smtp-d
+    subject_key: flow:asset:api->third_party:email_provider
+    element_kind: data_flow
+    element: Views (login/invite emails) to SMTP server
+    category: D
+    status: mitigated
+    control: 30 second SMTP timeout
+    evidence:
+    - file: hc/settings.py
+      line: 332
+    rationale: MAILERS sets timeout 30.
+    uncertain: false
+  decision: null
+  note: ''
+- id: healthchecks/041
+  packet: healthchecks
+  kind: only_in_a
+  layer_part: stride
+  draft_a:
+    id: healthchecks-s-flow-twilio-d
+    subject_key: flow:asset:service->third_party:saas_service
+    element_kind: data_flow
+    element: Transports to Twilio and webhooks
+    category: D
+    status: mitigated
+    control: 30 second timeout on outbound HTTP
+    evidence:
+    - file: hc/api/transports.py
+      line: 159
+    rationale: HttpTransport._request passes timeout=30 to curl for every Twilio and webhook request.
+    uncertain: false
+  decision: null
+  note: ''
+- id: healthchecks/042
+  packet: healthchecks
+  kind: only_in_a
+  layer_part: stride
+  draft_a:
+    id: healthchecks-s-flow-twilio-callback-t
+    subject_key: flow:third_party:saas_service->asset:api
+    element_kind: data_flow
+    element: Twilio status callback
+    category: T
+    status: open
+    control: Callback body not signature-verified
+    evidence:
+    - file: hc/api/views.py
+      line: 852
+    - file: hc/api/views.py
+      line: 857
+    rationale: The POSTed status fields are used as-is to set errors and disable channels. Uncertain for the same reason as
+      the Twilio spoofing label.
+    uncertain: true
+  decision: null
+  note: ''
+- id: healthchecks/043
+  packet: healthchecks
+  kind: only_in_a
+  layer_part: stride
+  draft_a:
+    id: healthchecks-s-twilio-s
+    subject_key: third_party:twilio
+    element_kind: external_entity
+    element: Twilio status callbacks
+    category: S
+    status: open
+    control: No Twilio signature check on the status callback
+    evidence:
+    - file: hc/api/views.py
+      line: 836
+    - file: hc/api/views.py
+      line: 852
+    - file: hc/api/views.py
+      line: 872
+    rationale: 'notification_status is csrf_exempt and trusts POSTed MessageStatus/error/mark_disabled without verifying X-Twilio-Signature,
+      and can disable a channel. Uncertain: the callback URL holds an unguessable notification UUID valid for one hour.'
+    uncertain: true
+  decision: null
+  note: ''
+- id: human-essentials/044
+  packet: human-essentials
+  kind: only_in_b
+  layer_part: stride
+  draft_b:
+    id: human-essentials-api-d
+    subject_key: asset:api
+    element_kind: process
+    element: Rails partner controllers
+    category: D
+    status: mitigated
+    control: reCAPTCHA is configured
+    evidence:
+    - file: config/initializers/recaptcha.rb
+      line: 5
+    rationale: The gem has a site and secret key. It is used on the account request form (app/controllers/account_requests_controller.rb:28),
+      not on the partner controllers, so the other reading is to leave D out.
+    uncertain: true
+  decision: null
+  note: ''
+- id: human-essentials/045
+  packet: human-essentials
+  kind: only_in_b
+  layer_part: stride
+  draft_b:
+    id: human-essentials-auth-d
+    subject_key: asset:auth_service
+    element_kind: process
+    element: Devise authentication
+    category: D
+    status: open
+    control: No account lockout on failed sign-ins
+    evidence:
+    - file: app/models/user.rb
+      line: 64
+    - file: app/models/user.rb
+      line: 66
+    rationale: The User model lists devise modules without :lockable, and the lockable settings in devise.rb are all commented
+      out. No rack-attack or similar gem is in the Gemfile. The other reading is that throttling is done at the platform edge,
+      outside the repository.
+    uncertain: true
+  decision: null
+  note: ''
+- id: human-essentials/046
+  packet: human-essentials
+  kind: only_in_a
+  layer_part: stride
+  draft_a:
+    id: human-essentials-st-db-i
+    subject_key: asset:database
+    element_kind: data_store
+    element: PostgreSQL database
+    category: I
+    status: mitigated
+    control: User passwords stored as bcrypt hashes
+    evidence:
+    - file: config/initializers/devise.rb
+      line: 108
+    rationale: Devise database_authenticatable stores encrypted_password hashed with bcrypt at cost 11; plaintext passwords
+      are not stored.
+    uncertain: false
+  decision: null
+  note: ''
+- id: human-essentials/047
+  packet: human-essentials
+  kind: only_in_b
+  layer_part: stride
+  draft_b:
+    id: human-essentials-database-t
+    subject_key: asset:database
+    element_kind: data_store
+    element: PostgreSQL database
+    category: T
+    status: mitigated
+    control: Queries bind input as parameters
+    evidence:
+    - file: app/services/partner_create_service.rb
+      line: 50
+    rationale: The user-supplied storage location name is passed as a bound ? value, not concatenated into SQL. The sort_order
+      built by concatenation (children_controller.rb:94) only uses a column name checked against column_names (104) and a
+      direction checked against asc/desc (99).
+    uncertain: false
+  decision: null
+  note: ''
+- id: human-essentials/048
+  packet: human-essentials
+  kind: only_in_b
+  layer_part: stride
+  draft_b:
+    id: human-essentials-service-e
+    subject_key: asset:service
+    element_kind: process
+    element: Rails service objects
+    category: E
+    status: mitigated
+    control: Items not visible to partners cannot be requested
+    evidence:
+    - file: app/services/partners/family_request_create_service.rb
+      line: 78
+    - file: app/services/partners/family_request_create_service.rb
+      line: 81
+    rationale: check_for_item_visibility adds an error for any item whose visible_to_partners is false.
+    uncertain: false
+  decision: null
+  note: ''
+- id: human-essentials/049
+  packet: human-essentials
+  kind: only_in_a
+  layer_part: stride
+  draft_a:
+    id: human-essentials-st-service-r
+    subject_key: asset:service
+    element_kind: process
+    element: Request creation service
+    category: R
+    status: mitigated
+    control: Each request records the user who made it
+    evidence:
+    - file: app/services/partners/request_create_service.rb
+      line: 38
+    rationale: 'Request.new(... partner_user_id: user_id) stores the requesting user on the request. Other reading: storing
+      the creator is not an audit log.'
+    uncertain: true
+  decision: null
+  note: ''
+- id: human-essentials/050
+  packet: human-essentials
+  kind: only_in_b
+  layer_part: stride
+  draft_b:
+    id: human-essentials-flow-api-database-d
+    subject_key: flow:asset:api->asset:database
+    element_kind: data_flow
+    element: Controller queries to PostgreSQL
+    category: D
+    status: mitigated
+    control: Database connection timeout of 5000 ms
+    evidence:
+    - file: config/database.yml
+      line: 9
+    rationale: The default connection block sets timeout 5000 and pool 20 (8), inherited by every environment.
+    uncertain: true
+  decision: null
+  note: ''
+- id: ntfy/051
+  packet: ntfy
+  kind: only_in_a
+  layer_part: stride
+  draft_a:
+    id: ntfy-s-customer-r
+    subject_key: actor:customer
+    element_kind: external_entity
+    element: ntfy users
+    category: R
+    status: mitigated
+    control: User id and IP attached to log lines; token origin recorded
+    evidence:
+    - file: server/visitor.go
+      line: 111
+    - file: server/visitor.go
+      line: 134
+    - file: server/server_auth.go
+      line: 105
+    rationale: Visitor log context carries visitor_ip, user_id and user_name; token uses record LastOrigin.
+    uncertain: true
+  decision: null
+  note: ''
+- id: ntfy/052
+  packet: ntfy
+  kind: only_in_b
+  layer_part: stride
+  draft_b:
+    id: ntfy-api-i
+    subject_key: asset:api
+    element_kind: process
+    element: ntfy HTTP handlers and SMTP receiver
+    category: I
+    status: mitigated
+    control: Password reset request always returns the same success response, so account existence is not disclosed
+    evidence:
+    - file: server/server_account.go
+      line: 846
+    - file: server/server_account.go
+      line: 861
+    - file: server/server_account.go
+      line: 864
+    rationale: The handler consumes a rate-limit token and returns newSuccessResponse() whether or not the identifier matched.
+    uncertain: false
+  decision: null
+  note: ''
+- id: ntfy/053
+  packet: ntfy
+  kind: only_in_a
+  layer_part: stride
+  draft_a:
+    id: ntfy-s-auth-i
+    subject_key: asset:auth_service
+    element_kind: process
+    element: ntfy request authentication (maybeAuthenticate, Basic/Bearer)
+    category: I
+    status: open
+    control: Credentials accepted in the ?auth= query parameter
+    evidence:
+    - file: server/server_auth.go
+      line: 69
+    - file: server/server_auth.go
+      line: 71
+    rationale: 'readAuthHeader accepts the Authorization value (Basic user:pass or Bearer token) base64-encoded in the auth
+      query parameter, so credentials end up in URLs that proxies and access logs record. Other reading: an accepted design
+      for WebSocket clients, not a weakness.'
+    uncertain: true
+  decision: null
+  note: ''
+- id: ntfy/054
+  packet: ntfy
+  kind: only_in_a
+  layer_part: stride
+  draft_a:
+    id: ntfy-s-auth-r
+    subject_key: asset:auth_service
+    element_kind: process
+    element: ntfy request authentication (maybeAuthenticate, Basic/Bearer)
+    category: R
+    status: mitigated
+    control: Token last access time and origin IP recorded
+    evidence:
+    - file: server/server_auth.go
+      line: 105
+    - file: server/server_auth.go
+      line: 107
+    rationale: Every bearer-token use enqueues LastAccess and LastOrigin for the token, giving a record of where each token
+      was used.
+    uncertain: true
+  decision: null
+  note: ''
+- id: ntfy/055
+  packet: ntfy
+  kind: differs
+  layer_part: stride
+  fields:
+  - status
+  draft_a:
+    id: ntfy-s-db-i
+    subject_key: asset:database
+    element_kind: data_store
+    element: SQLite / PostgreSQL user and web push stores
+    category: I
+    status: open
+    control: Access tokens and web push auth secrets stored in clear (passwords are bcrypt-hashed)
+    evidence:
+    - file: server/server_account.go
+      line: 156
+    - file: server/server_account.go
+      line: 168
+    - file: server/server_webpush.go
+      line: 118
+    rationale: 'Tokens(u.ID) returns each token''s value from the database and GET /v1/account returns it, so bearer tokens
+      are stored unhashed; web push auth secrets are stored as received. Passwords are bcrypt-hashed (config.go 302) and magic-link
+      tokens hashed. Other reading: mitigated, because passwords are hashed.'
+    uncertain: true
+  draft_b:
+    id: ntfy-db-i
+    subject_key: asset:database
+    element_kind: data_store
+    element: User, message cache and web push databases
+    category: I
+    status: mitigated
+    control: User passwords are stored as bcrypt hashes (configurable cost)
+    evidence:
+    - file: server/config.go
+      line: 302
+    rationale: 'AuthBcryptCost applies to the stored user password hash. Other reading: access tokens are returned by value
+      from the store (ac 168), so tokens look plaintext at rest; this label is about passwords only.'
+    uncertain: true
+  decision: null
+  note: ''
+- id: ntfy/056
+  packet: ntfy
+  kind: only_in_b
+  layer_part: stride
+  draft_b:
+    id: ntfy-svc-e
+    subject_key: asset:service
+    element_kind: process
+    element: Outgoing mail and push senders
+    category: E
+    status: mitigated
+    control: Read access is re-checked for every web push subscription at send time
+    evidence:
+    - file: server/server_webpush.go
+      line: 154
+    - file: server/server_webpush.go
+      line: 188
+    - file: server/server_webpush.go
+      line: 191
+    rationale: webPushAuthorizations returns per-user read access; unauthorized subscriptions are skipped.
+    uncertain: false
+  decision: null
+  note: ''
+- id: ntfy/057
+  packet: ntfy
+  kind: only_in_a
+  layer_part: stride
+  draft_a:
+    id: ntfy-s-svc-i
+    subject_key: asset:service
+    element_kind: process
+    element: In-process senders and SMTP receiver
+    category: I
+    status: mitigated
+    control: Protected-topic content withheld from Firebase; read access re-checked before each web push
+    evidence:
+    - file: server/server_firebase.go
+      line: 239
+    - file: server/server_firebase.go
+      line: 240
+    - file: server/server_webpush.go
+      line: 154
+    rationale: Messages of topics not readable anonymously are replaced by poll requests before going to Firebase; web push
+      skips subscribers whose read access is gone.
+    uncertain: false
+  decision: null
+  note: ''
+- id: ntfy/058
+  packet: ntfy
+  kind: only_in_a
+  layer_part: stride
+  draft_a:
+    id: ntfy-s-svc-s
+    subject_key: asset:service
+    element_kind: process
+    element: In-process senders and SMTP receiver
+    category: S
+    status: mitigated
+    control: SMTP-supplied token or AUTH PLAIN credentials are verified by the HTTP publish path
+    evidence:
+    - file: server/smtp_server.go
+      line: 221
+    - file: server/smtp_server.go
+      line: 223
+    - file: server/smtp_server.go
+      line: 227
+    rationale: 'The SMTP session forwards topic+token or AUTH PLAIN credentials as an Authorization header to s.backend.handler,
+      which authenticates and authorizes like any publish. Other reading: anonymous publishing is still possible when the
+      topic allows anonymous writes.'
+    uncertain: true
+  decision: null
+  note: ''
+- id: ntfy/059
+  packet: ntfy
+  kind: only_in_a
+  layer_part: stride
+  draft_a:
+    id: ntfy-s-customer-api-t
+    subject_key: flow:actor:customer->asset:api
+    element_kind: data_flow
+    element: User requests to the HTTP API
+    category: T
+    status: open
+    control: Default listener is plain HTTP on :80
+    evidence:
+    - file: server/config.go
+      line: 22
+    - file: server/config.go
+      line: 133
+    - file: docker-compose.yml
+      line: 14
+    rationale: 'Same as I: without TLS by default, requests can be modified in transit.'
+    uncertain: true
+  decision: null
+  note: ''
+- id: ntfy/060
+  packet: ntfy
+  kind: only_in_a
+  layer_part: stride
+  draft_a:
+    id: ntfy-s-smtp-in-i
+    subject_key: flow:actor:customer->asset:service
+    element_kind: data_flow
+    element: Email to ntfy's SMTP server
+    category: I
+    status: open
+    control: AUTH PLAIN accepted without TLS
+    evidence:
+    - file: server/smtp_server.go
+      line: 94
+    - file: server/smtp_server.go
+      line: 101
+    - file: server/server.go
+      line: 2250
+    rationale: The SMTP server offers only PLAIN, has no TLS configured and sets AllowInsecureAuth = true, so usernames, passwords
+      and message content travel in clear.
+    uncertain: false
+  decision: null
+  note: ''
+- id: ntfy/061
+  packet: ntfy
+  kind: only_in_a
+  layer_part: stride
+  draft_a:
+    id: ntfy-s-stripe-flow-i
+    subject_key: flow:asset:api->third_party:payment_processor
+    element_kind: data_flow
+    element: Handlers to Stripe API
+    category: I
+    status: mitigated
+    control: stripe-go SDK calls the HTTPS Stripe API
+    evidence:
+    - file: server/server_payments.go
+      line: 9
+    - file: server/server_payments.go
+      line: 579
+    rationale: Same as T.
+    uncertain: true
+  decision: null
+  note: ''
+- id: ntfy/062
+  packet: ntfy
+  kind: only_in_a
+  layer_part: stride
+  draft_a:
+    id: ntfy-s-stripe-flow-t
+    subject_key: flow:asset:api->third_party:payment_processor
+    element_kind: data_flow
+    element: Handlers to Stripe API
+    category: T
+    status: mitigated
+    control: stripe-go SDK calls the HTTPS Stripe API
+    evidence:
+    - file: server/server_payments.go
+      line: 9
+    - file: server/server_payments.go
+      line: 579
+    rationale: All Stripe calls go through stripe-go (session.New, customer.Get, subscription.Update ...), which uses https://api.stripe.com.
+      The control lives in the SDK, not in this repository.
+    uncertain: true
+  decision: null
+  note: ''
+- id: ntfy/063
+  packet: ntfy
+  kind: only_in_a
+  layer_part: stride
+  draft_a:
+    id: ntfy-s-twilio-verify-d
+    subject_key: flow:asset:api->third_party:saas_service
+    element_kind: data_flow
+    element: Account handlers to Twilio Verify
+    category: D
+    status: open
+    control: Twilio requests use http.DefaultClient with no timeout
+    evidence:
+    - file: server/server_account.go
+      line: 644
+    - file: twilio/client.go
+      line: 151
+    rationale: The handler calls s.twilio.Verify synchronously; twilio.Client sends with http.DefaultClient (no Timeout),
+      so a stalled Twilio connection holds the request handler indefinitely.
+    uncertain: false
+  decision: null
+  note: ''
+- id: ntfy/064
+  packet: ntfy
+  kind: only_in_a
+  layer_part: stride
+  draft_a:
+    id: ntfy-s-twilio-verify-i
+    subject_key: flow:asset:api->third_party:saas_service
+    element_kind: data_flow
+    element: Account handlers to Twilio Verify
+    category: I
+    status: mitigated
+    control: HTTPS Twilio Verify base URL
+    evidence:
+    - file: server/config.go
+      line: 335
+    rationale: Same https:// default as for T.
+    uncertain: false
+  decision: null
+  note: ''
+- id: ntfy/065
+  packet: ntfy
+  kind: only_in_a
+  layer_part: stride
+  draft_a:
+    id: ntfy-s-twilio-verify-t
+    subject_key: flow:asset:api->third_party:saas_service
+    element_kind: data_flow
+    element: Account handlers to Twilio Verify
+    category: T
+    status: mitigated
+    control: HTTPS Twilio Verify base URL
+    evidence:
+    - file: server/config.go
+      line: 335
+    rationale: TwilioVerifyBaseURL defaults to https://verify.twilio.com, so phone numbers and codes travel over TLS.
+    uncertain: false
+  decision: null
+  note: ''
+- id: ntfy/066
+  packet: ntfy
+  kind: only_in_b
+  layer_part: stride
+  draft_b:
+    id: ntfy-flow-svc-smtp-i
+    subject_key: flow:asset:service->third_party:email_provider
+    element_kind: data_flow
+    element: Outgoing email to the SMTP server
+    category: I
+    status: mitigated
+    control: PLAIN auth is delegated to net/smtp PlainAuth, which refuses to send the password over an unencrypted connection
+      to a non-local host
+    evidence:
+    - file: mail/sender.go
+      line: 162
+    - file: mail/sender.go
+      line: 170
+    rationale: Start calls a.plain.Start(server) first so the TLS and host checks of PlainAuth apply.
+    uncertain: false
+  decision: null
+  note: ''
+- id: bookstack/067
+  packet: bookstack
+  kind: invalid_row
+  layer_part: stride
+  problems:
+  - subject_key flow:asset:service->third_party:gravatar is not a component or flow key
+  draft: B
+  draft_b:
+    id: bookstack-flow-gravatar-tampering-https
+    subject_key: flow:asset:service->third_party:gravatar
+    element_kind: data_flow
+    element: Avatar fetch from Gravatar
+    category: T
+    status: mitigated
+    control: Default avatar URL uses https
+    evidence:
+    - file: app/Uploads/UserAvatars.php
+      line: 190
+    rationale: The default template is https://www.gravatar.com/avatar/...; an operator can override it with AVATAR_URL.
+    uncertain: false
+  decision: null
+  note: ''
+- id: bookstack/068
+  packet: bookstack
+  kind: invalid_row
+  layer_part: stride
+  problems:
+  - subject_key flow:asset:service->third_party:gravatar is not a component or flow key
+  draft: B
+  draft_b:
+    id: bookstack-flow-gravatar-disclosure-https
+    subject_key: flow:asset:service->third_party:gravatar
+    element_kind: data_flow
+    element: Avatar fetch from Gravatar
+    category: I
+    status: mitigated
+    control: https URL and only an MD5 hash of the email in the path
+    evidence:
+    - file: app/Uploads/UserAvatars.php
+      line: 109
+    - file: app/Uploads/UserAvatars.php
+      line: 190
+    rationale: The request carries md5(email) by default and is sent over TLS.
+    uncertain: false
+  decision: null
+  note: ''
+- id: bookstack/069
+  packet: bookstack
+  kind: invalid_row
+  layer_part: stride
+  problems:
+  - subject_key flow:asset:service->third_party:gravatar is not a component or flow key
+  draft: B
+  draft_b:
+    id: bookstack-flow-gravatar-dos-timeout
+    subject_key: flow:asset:service->third_party:gravatar
+    element_kind: data_flow
+    element: Avatar fetch from Gravatar
+    category: D
+    status: mitigated
+    control: 5 second client timeout and a redirect cap of 3
+    evidence:
+    - file: app/Uploads/UserAvatars.php
+      line: 143
+    - file: app/Uploads/UserAvatars.php
+      line: 151
+    rationale: buildClient(5) sets the timeout and the loop stops after three responses.
+    uncertain: false
+  decision: null
+  note: ''
+- id: bookstack/070
+  packet: bookstack
+  kind: only_in_a
+  layer_part: stride
+  draft_a:
+    id: bookstack-customer-s
+    subject_key: actor:customer
+    element_kind: external_entity
+    element: End users
+    category: S
+    status: mitigated
+    control: Password authentication with optional MFA before a session is granted
+    evidence:
+    - file: app/Access/LoginService.php
+      line: 167
+    - file: app/Access/LoginService.php
+      line: 44
+    rationale: A user must pass the credential check and, where required, MFA before auth()->login is called.
+    uncertain: false
+  decision: null
+  note: ''
+- id: bookstack/071
+  packet: bookstack
+  kind: only_in_a
+  layer_part: stride
+  draft_a:
+    id: bookstack-api-r
+    subject_key: asset:api
+    element_kind: process
+    element: Laravel HTTP controllers
+    category: R
+    status: mitigated
+    control: Failed login attempts are logged with the attempted username
+    evidence:
+    - file: app/Access/Controllers/LoginController.php
+      line: 92
+    rationale: Activity::logFailedLogin($username) is called on lockout, login exceptions and failed attempts (lines 76, 85,
+      92); the log channel and message are operator-configured.
+    uncertain: false
+  decision: null
+  note: ''
+- id: bookstack/072
+  packet: bookstack
+  kind: only_in_a
+  layer_part: stride
+  draft_a:
+    id: bookstack-service-t
+    subject_key: asset:service
+    element_kind: process
+    element: UserRepo, ActivityLogger, UserAvatars, webhook job
+    category: T
+    status: mitigated
+    control: Webhook endpoint checked against the SSR URL allow-list and redirects followed strictly
+    evidence:
+    - file: app/Activity/DispatchWebhookJob.php
+      line: 57
+    - file: app/Activity/DispatchWebhookJob.php
+      line: 61
+    rationale: SsrUrlValidator::ensureAllowed blocks server-side request forgery to disallowed hosts before the POST. SSRF
+      protection could instead be read as E on the service or as a property of the webhook flow.
+    uncertain: true
+  decision: null
+  note: ''
+- id: bookstack/073
+  packet: bookstack
+  kind: only_in_b
+  layer_part: stride
+  draft_b:
+    id: bookstack-flow-user-api-dos-post-size
+    subject_key: flow:actor:customer->asset:api
+    element_kind: data_flow
+    element: User requests to the web app
+    category: D
+    status: mitigated
+    control: Global request post-size validation
+    evidence:
+    - file: app/Http/Kernel.php
+      line: 17
+    rationale: ValidatePostSize is in the global middleware list for every request.
+    uncertain: false
+  decision: null
+  note: ''
+- id: bookstack/074
+  packet: bookstack
+  kind: only_in_a
+  layer_part: stride
+  draft_a:
+    id: bookstack-flow-api-cache-i
+    subject_key: flow:asset:api->asset:cache
+    element_kind: data_flow
+    element: Login input flashed to the session
+    category: I
+    status: open
+    control: Full login input including the password is flashed into the session
+    evidence:
+    - file: app/Access/Controllers/LoginController.php
+      line: 176
+    rationale: $request->flash() stores all input, including the plaintext password, in the session when an LDAP login needs
+      an email; sessions are not encrypted by default (config/session.php 'encrypt' => false). The other reading is that this
+      one-request flash is an accepted UX trade-off, or that it is I on asset:cache rather than on the flow.
+    uncertain: true
+  decision: null
+  note: ''
+- id: bookstack/075
+  packet: bookstack
+  kind: only_in_b
+  layer_part: stride
+  draft_b:
+    id: bookstack-flow-idp-tampering-token-validation
+    subject_key: flow:asset:auth_service->third_party:auth_provider
+    element_kind: data_flow
+    element: OIDC calls to the identity provider
+    category: T
+    status: mitigated
+    control: ID token and userinfo responses validated before the claims are used
+    evidence:
+    - file: app/Access/Oidc/OidcService.php
+      line: 203
+    - file: app/Access/Oidc/OidcService.php
+      line: 268
+    rationale: Responses that fail validation raise OidcException.
+    uncertain: false
+  decision: null
+  note: ''
+- id: bookstack/076
+  packet: bookstack
+  kind: only_in_b
+  layer_part: stride
+  draft_b:
+    id: bookstack-flow-smtp-tampering-verify-peer
+    subject_key: flow:asset:auth_service->third_party:email_provider
+    element_kind: data_flow
+    element: Confirmation and invite mail over SMTP
+    category: T
+    status: mitigated
+    control: SMTP certificate verification on by default
+    evidence:
+    - file: app/Config/mail.php
+      line: 40
+    rationale: verify_peer defaults to true. TLS itself is only required when MAIL_ENCRYPTION is tls or ssl or the port is
+      465 (line 43), so this covers TLS sessions only.
+    uncertain: true
+  decision: null
+  note: ''
+- id: bookstack/077
+  packet: bookstack
+  kind: only_in_a
+  layer_part: stride
+  draft_a:
+    id: bookstack-flow-avatar-idp-d
+    subject_key: flow:asset:service->third_party:auth_provider
+    element_kind: data_flow
+    element: Avatar fetch from OIDC picture URL
+    category: D
+    status: mitigated
+    control: 5 second timeout and 3-redirect limit
+    evidence:
+    - file: app/Uploads/UserAvatars.php
+      line: 143
+    - file: app/Uploads/UserAvatars.php
+      line: 151
+    rationale: getAvatarImageData builds the client with a 5 second timeout and loops at most 3 times on redirects.
+    uncertain: false
+  decision: null
+  note: ''
+- id: bookstack/078
+  packet: bookstack
+  kind: only_in_b
+  layer_part: stride
+  draft_b:
+    id: bookstack-flow-webhook-tampering-unsigned
+    subject_key: flow:asset:service->third_party:saas_service
+    element_kind: data_flow
+    element: Webhook POST to the configured endpoint
+    category: T
+    status: open
+    control: none seen
+    evidence:
+    - file: app/Http/HttpRequestService.php
+      line: 35
+    - file: app/Activity/DispatchWebhookJob.php
+      line: 64
+    rationale: The request carries only a Content-Type header and a JSON body, with no signature or shared-secret header,
+      so the receiver cannot check that the payload is unmodified. The other reading is that this is not a weakness of this
+      code.
+    uncertain: true
+  decision: null
+  note: ''
+- id: mall/079
+  packet: mall
+  kind: only_in_b
+  layer_part: stride
+  draft_b:
+    id: mall-s-api-e
+    subject_key: asset:api
+    element_kind: process
+    element: Controller layer behind Spring Security
+    category: E
+    status: mitigated
+    control: Dynamic authorization manager checks resource access per path when configured
+    evidence:
+    - file: mall-security/src/main/java/com/macro/mall/security/config/SecurityConfig.java
+      line: 53
+    rationale: 'access() uses the DynamicAuthorizationManager when present (admin application). Other reading: the portal
+      only requires authentication.'
+    uncertain: true
+  decision: null
+  note: ''
+- id: mall/080
+  packet: mall
+  kind: differs
+  layer_part: stride
+  fields:
+  - status
+  draft_a:
+    id: mall-st-auth-s
+    subject_key: asset:auth_service
+    element_kind: process
+    element: Member login, registration and password reset
+    category: S
+    status: open
+    control: Verification code that proves phone ownership is returned to whoever requests it
+    evidence:
+    - file: mall-portal/src/main/java/com/macro/mall/portal/controller/UmsMemberController.java
+      line: 78
+    - file: mall-portal/src/main/java/com/macro/mall/portal/service/impl/UmsMemberServiceImpl.java
+      line: 113
+    - file: mall-portal/src/main/java/com/macro/mall/portal/service/impl/UmsMemberServiceImpl.java
+      line: 130
+    - file: mall-portal/src/main/java/com/macro/mall/portal/service/impl/UmsMemberServiceImpl.java
+      line: 134
+    rationale: getAuthCode returns the 6-digit code in the response (78), generated with java.util.Random (113). updatePassword
+      only checks that code (130) before setting a new password for the member with that phone (134-135), and /sso/** is whitelisted,
+      so anyone can reset any member's password knowing only the phone number. BCrypt hashing (95, 171) does not offset this.
+    uncertain: false
+  draft_b:
+    id: mall-s-auth-s
+    subject_key: asset:auth_service
+    element_kind: process
+    element: Login code for members and admins
+    category: S
+    status: mitigated
+    control: Password compared with the stored hash and JWT signature verified
+    evidence:
+    - file: mall-portal/src/main/java/com/macro/mall/portal/service/impl/UmsMemberServiceImpl.java
+      line: 171
+    - file: mall-admin/src/main/java/com/macro/mall/service/impl/UmsAdminServiceImpl.java
+      line: 104
+    - file: mall-security/src/main/java/com/macro/mall/security/util/JwtTokenUtil.java
+      line: 62
+    rationale: passwordEncoder.matches checks credentials and JwtTokenUtil verifies the token signature.
+    uncertain: false
+  decision: null
+  note: ''
+- id: mall/081
+  packet: mall
+  kind: differs
+  layer_part: stride
+  fields:
+  - status
+  draft_a:
+    id: mall-st-auth-t
+    subject_key: asset:auth_service
+    element_kind: process
+    element: JWT issuing and validation
+    category: T
+    status: mitigated
+    control: JWT signature verified with the HMAC secret before any claim is used
+    evidence:
+    - file: mall-security/src/main/java/com/macro/mall/security/util/JwtTokenUtil.java
+      line: 62
+    - file: mall-security/src/main/java/com/macro/mall/security/util/JwtTokenUtil.java
+      line: 96
+    rationale: getPayloadFromToken returns null unless JWTUtil.verify passes (62-65), and validateToken also checks username,
+      expiry and enabled status (95-98). The other reading is open, because the signing secret is a fixed value committed
+      in config (mall-portal application.yml 17, mall-admin application.yml 21), so anyone who keeps the default can forge
+      tokens.
+    uncertain: true
+  draft_b:
+    id: mall-s-auth-t
+    subject_key: asset:auth_service
+    element_kind: process
+    element: JWT signing
+    category: T
+    status: open
+    control: ''
+    evidence:
+    - file: mall-portal/src/main/resources/application.yml
+      line: 17
+    - file: mall-admin/src/main/resources/application.yml
+      line: 21
+    rationale: 'The JWT signing secrets are fixed strings in the committed YAML (mall-portal-secret, mall-admin-secret), so
+      anyone with the repo can forge tokens. Other reading: signature check at JwtTokenUtil 62 mitigates tampering.'
+    uncertain: true
+  decision: null
+  note: ''
+- id: mall/082
+  packet: mall
+  kind: only_in_b
+  layer_part: stride
+  draft_b:
+    id: mall-s-cache-i
+    subject_key: asset:cache
+    element_kind: data_store
+    element: Redis
+    category: I
+    status: open
+    control: ''
+    evidence:
+    - file: mall-portal/src/main/resources/application-dev.yml
+      line: 27
+    rationale: Redis password is empty, while the cache holds member objects with password hashes and the SMS codes.
+    uncertain: false
+  decision: null
+  note: ''
+- id: mall/083
+  packet: mall
+  kind: only_in_b
+  layer_part: stride
+  draft_b:
+    id: mall-s-config-i
+    subject_key: asset:config
+    element_kind: data_store
+    element: Application YAML
+    category: I
+    status: open
+    control: ''
+    evidence:
+    - file: mall-admin/src/main/resources/application-dev.yml
+      line: 26
+    - file: mall-admin/src/main/resources/application-dev.yml
+      line: 27
+    - file: mall-admin/src/main/resources/application.yml
+      line: 73
+    - file: mall-admin/src/main/resources/application.yml
+      line: 74
+    rationale: MinIO keys (minioadmin) and OSS keys are plain text in committed YAML.
+    uncertain: false
+  decision: null
+  note: ''
+- id: mall/084
+  packet: mall
+  kind: only_in_b
+  layer_part: stride
+  draft_b:
+    id: mall-s-db-t
+    subject_key: asset:database
+    element_kind: data_store
+    element: MySQL
+    category: T
+    status: open
+    control: ''
+    evidence:
+    - file: mall-portal/src/main/resources/application-dev.yml
+      line: 7
+    - file: mall-portal/src/main/resources/application-dev.yml
+      line: 8
+    rationale: 'The dev datasource connects as root with password root (and docker-compose sets MYSQL_ROOT_PASSWORD root,
+      line 9). Other reading: dev profile only.'
+    uncertain: true
+  decision: null
+  note: ''
+- id: mall/085
+  packet: mall
+  kind: differs
+  layer_part: stride
+  fields:
+  - status
+  draft_a:
+    id: mall-st-service-e
+    subject_key: asset:service
+    element_kind: process
+    element: Portal order service
+    category: E
+    status: open
+    control: A member can cancel another member's unpaid order
+    evidence:
+    - file: mall-portal/src/main/java/com/macro/mall/portal/service/impl/OmsPortalOrderServiceImpl.java
+      line: 300
+    - file: mall-portal/src/main/java/com/macro/mall/portal/service/impl/OmsPortalOrderServiceImpl.java
+      line: 309
+    rationale: cancelOrder filters only on order id, status and delete status (300) before setting status 4 (308-309), releasing
+      stock and restoring coupons and points. It is reachable as POST /order/cancelUserOrder. Address operations do scope
+      by memberId (UmsMemberReceiveAddressServiceImpl 36, 45, 74), but order cancel does not.
+    uncertain: false
+  draft_b:
+    id: mall-s-svc-e
+    subject_key: asset:service
+    element_kind: process
+    element: Order service
+    category: E
+    status: mitigated
+    control: Order owner checked against the current member before confirm or delete
+    evidence:
+    - file: mall-portal/src/main/java/com/macro/mall/portal/service/impl/OmsPortalOrderServiceImpl.java
+      line: 340
+    - file: mall-portal/src/main/java/com/macro/mall/portal/service/impl/OmsPortalOrderServiceImpl.java
+      line: 412
+    rationale: Fails with an error when member id differs from order.memberId.
+    uncertain: false
+  decision: null
+  note: ''
+- id: mall/086
+  packet: mall
+  kind: differs
+  layer_part: stride
+  fields:
+  - status
+  draft_a:
+    id: mall-st-service-t
+    subject_key: asset:service
+    element_kind: process
+    element: Portal order service
+    category: T
+    status: open
+    control: Any order can be marked paid without payment verification or ownership check
+    evidence:
+    - file: mall-portal/src/main/java/com/macro/mall/portal/service/impl/OmsPortalOrderServiceImpl.java
+      line: 253
+    - file: mall-portal/src/main/java/com/macro/mall/portal/service/impl/OmsPortalOrderServiceImpl.java
+      line: 260
+    rationale: paySuccess(orderId, payType) sets status 1 and payment time and saves (255-260) with no check of the caller
+      or of a payment record. It is exposed to any logged-in member as POST /order/paySuccess (OmsPortalOrderController 49-52),
+      so an order can be set to paid without paying.
+    uncertain: false
+  draft_b:
+    id: mall-s-svc-t
+    subject_key: asset:service
+    element_kind: process
+    element: Alipay payment service
+    category: T
+    status: mitigated
+    control: Payment amount taken from the stored order, not the request
+    evidence:
+    - file: mall-portal/src/main/java/com/macro/mall/portal/service/impl/AlipayServiceImpl.java
+      line: 59
+    - file: mall-portal/src/main/java/com/macro/mall/portal/service/impl/AlipayServiceImpl.java
+      line: 63
+    - file: mall-portal/src/main/java/com/macro/mall/portal/service/impl/AlipayServiceImpl.java
+      line: 65
+    rationale: total_amount is the order payAmount from the database, so a client cannot change the price.
+    uncertain: false
+  decision: null
+  note: ''
+- id: mall/087
+  packet: mall
+  kind: only_in_a
+  layer_part: stride
+  draft_a:
+    id: mall-st-flow-admin-oss-i
+    subject_key: flow:actor:admin->third_party:cloud_provider
+    element_kind: data_flow
+    element: Browser upload to Aliyun OSS using the signed policy
+    category: I
+    status: open
+    control: Upload host returned to the client uses plain http
+    evidence:
+    - file: mall-admin/src/main/java/com/macro/mall/service/impl/OssServiceImpl.java
+      line: 66
+    rationale: Same http:// upload host (66); file contents, the policy and the signature travel in clear.
+    uncertain: true
+  decision: null
+  note: ''
+- id: mall/088
+  packet: mall
+  kind: only_in_a
+  layer_part: stride
+  draft_a:
+    id: mall-st-flow-admin-oss-t
+    subject_key: flow:actor:admin->third_party:cloud_provider
+    element_kind: data_flow
+    element: Browser upload to Aliyun OSS using the signed policy
+    category: T
+    status: open
+    control: Upload host returned to the client uses plain http
+    evidence:
+    - file: mall-admin/src/main/java/com/macro/mall/service/impl/OssServiceImpl.java
+      line: 66
+    - file: mall-admin/src/main/java/com/macro/mall/service/impl/OssServiceImpl.java
+      line: 82
+    rationale: action is built as "http://" + bucket + "." + endpoint (66) and returned as the upload host (82), so the admin's
+      browser posts files to OSS without TLS. The upload itself happens in the browser, not in this code, which is why this
+      is marked uncertain.
+    uncertain: true
+  decision: null
+  note: ''
+- id: mall/089
+  packet: mall
+  kind: only_in_b
+  layer_part: stride
+  draft_b:
+    id: mall-s-flow-minio-i
+    subject_key: flow:asset:api->asset:storage
+    element_kind: data_flow
+    element: Upload to MinIO
+    category: I
+    status: open
+    control: ''
+    evidence:
+    - file: mall-admin/src/main/resources/application-dev.yml
+      line: 24
+    rationale: 'The MinIO endpoint is http://, not https. Other reading: localhost dev setting.'
+    uncertain: true
+  decision: null
+  note: ''
+- id: mall/090
+  packet: mall
+  kind: only_in_a
+  layer_part: stride
+  draft_a:
+    id: mall-st-flow-auth-db-i
+    subject_key: flow:asset:auth_service->asset:database
+    element_kind: data_flow
+    element: Auth code queries MySQL
+    category: I
+    status: open
+    control: JDBC connection with SSL disabled
+    evidence:
+    - file: mall-portal/src/main/resources/application-dev.yml
+      line: 6
+    - file: mall-admin/src/main/resources/application-dev.yml
+      line: 3
+    rationale: Password hashes, phone numbers and login IPs (UmsMemberServiceImpl 105, UmsAdminServiceImpl 134) cross unencrypted.
+    uncertain: false
+  decision: null
+  note: ''
+- id: mall/091
+  packet: mall
+  kind: only_in_a
+  layer_part: stride
+  draft_a:
+    id: mall-st-flow-auth-db-t
+    subject_key: flow:asset:auth_service->asset:database
+    element_kind: data_flow
+    element: Auth code queries MySQL
+    category: T
+    status: open
+    control: JDBC connection with SSL disabled
+    evidence:
+    - file: mall-portal/src/main/resources/application-dev.yml
+      line: 6
+    - file: mall-admin/src/main/resources/application-dev.yml
+      line: 3
+    rationale: Both portal and admin datasource URLs set useSSL=false, so member and admin credential rows are read and written
+      without TLS.
+    uncertain: false
+  decision: null
+  note: ''
+- id: mall/092
+  packet: mall
+  kind: only_in_a
+  layer_part: stride
+  draft_a:
+    id: mall-st-flow-service-cache-d
+    subject_key: flow:asset:service->asset:cache
+    element_kind: data_flow
+    element: Services read and write Redis
+    category: D
+    status: mitigated
+    control: Redis connection timeout of 300 ms
+    evidence:
+    - file: mall-portal/src/main/resources/application-dev.yml
+      line: 28
+    rationale: spring.data.redis.timeout 300ms bounds waits on Redis calls such as UmsMemberCacheServiceImpl 45 and 51.
+    uncertain: false
+  decision: null
+  note: ''
+- id: nodegoat/093
+  packet: nodegoat
+  kind: only_in_b
+  layer_part: stride
+  draft_b:
+    id: nodegoat-actor-customer-spoofing-open-redirect
+    subject_key: actor:customer
+    element_kind: external_entity
+    element: Logged-in end user
+    category: S
+    status: open
+    control: 'none: redirect target comes from the url query parameter'
+    evidence:
+    - file: app/routes/index.js
+      line: 72
+    rationale: 'GET /learn does res.redirect(req.query.url) with no validation, so a crafted link on the trusted host sends
+      a user to an attacker site, which can impersonate the app. Other reading: this is an A10 redirect issue and not S, so
+      leave out.'
+    public_source:
+      title: A10-Unvalidated Redirects and Forwards
+      url: https://github.com/OWASP/NodeGoat/blob/c5cb68a7084e4ae7dcc60e6a98768720a81841e8/app/views/tutorial/a10.html
+    uncertain: true
+  decision: null
+  note: ''
+- id: nodegoat/094
+  packet: nodegoat
+  kind: only_in_b
+  layer_part: stride
+  draft_b:
+    id: nodegoat-auth-dos-no-lockout
+    subject_key: asset:auth_service
+    element_kind: process
+    element: Login, signup and session handling
+    category: D
+    status: open
+    control: 'none seen: no lockout or rate limit on login'
+    evidence:
+    - file: app/routes/session.js
+      line: 53
+    - file: app/routes/index.js
+      line: 34
+    rationale: POST /login goes straight to handleLoginRequest with no limiter middleware, and validateLogin keeps no failed-attempt
+      counter. Absence is inferred from the files in scope, so another layer outside the scope could exist; the other reading
+      is to leave it out.
+    public_source:
+      title: A2-Broken Authentication and Session Management
+      url: https://github.com/OWASP/NodeGoat/blob/c5cb68a7084e4ae7dcc60e6a98768720a81841e8/app/views/tutorial/a2.html
+    uncertain: true
+  decision: null
+  note: ''
+- id: nodegoat/095
+  packet: nodegoat
+  kind: only_in_b
+  layer_part: stride
+  draft_b:
+    id: nodegoat-flow-api-customer-tampering-xss
+    subject_key: flow:asset:api->actor:customer
+    element_kind: data_flow
+    element: HTML responses rendered to the browser
+    category: T
+    status: open
+    control: 'none: template auto-escaping disabled'
+    evidence:
+    - file: server.js
+      line: 137
+    - file: app/routes/memos.js
+      line: 28
+    - file: app/data/memos-dao.js
+      line: 19
+    rationale: 'swig.setDefaults sets autoescape: false (server.js 137; the autoescape: true fix at 140 is commented). Memos
+      are stored raw (memos-dao.js 19) and rendered back to every user (memos.js 28), so stored script reaches other browsers.
+      Profile names have the same issue.'
+    public_source:
+      title: A3-Cross-Site Scripting (XSS)
+      url: https://github.com/OWASP/NodeGoat/blob/c5cb68a7084e4ae7dcc60e6a98768720a81841e8/app/views/tutorial/a3.html
+    uncertain: false
+  decision: null
+  note: ''
+- id: nodegoat/096
+  packet: nodegoat
+  kind: only_in_b
+  layer_part: stride
+  draft_b:
+    id: nodegoat-flow-api-external-disclosure-ssrf
+    subject_key: flow:asset:api->third_party:saas_service
+    element_kind: data_flow
+    element: Research page server-side HTTP fetch
+    category: I
+    status: open
+    control: 'none: request target is built from query parameters'
+    evidence:
+    - file: app/routes/research.js
+      line: 15
+    - file: app/routes/research.js
+      line: 16
+    rationale: url = req.query.url + req.query.symbol is fetched with needle.get and the body is written back to the user
+      (research.js 15-25), with no allow-list. The remote end is attacker-chosen, not a fixed vendor; the flow key uses saas_service
+      as a guess, so the key is uncertain.
+    public_source:
+      title: Server-Side Request Forgery (SSRF)
+      url: https://github.com/OWASP/NodeGoat/blob/c5cb68a7084e4ae7dcc60e6a98768720a81841e8/app/views/tutorial/ssrf.html
+    uncertain: true
+  decision: null
+  note: ''
+audit:
+  method: Seeded random sample of agreed labels (seed 20261214, mulberry32 Fisher-Yates over the label ids sorted, tests/benchmark/root-cause/seeded-sample.js),
+    each read against the pinned code by a third reader (claude-opus-5.5, fresh context) who saw neither draft nor any scanner
+    output.
+  seed: 20261214
+  pool: 135
+  sample_size: 25
+  counts:
+    ok: 19
+    wrong: 5
+    uncertain: 1
+  action: Labels the audit found wrong were set to review_state needs_adjudication (not counted) with the audit note appended
+    to the rationale; a person decides them.
+  demoted:
+  - mall/mall-asset-api-s
+  - bookstack/bookstack-asset-auth-service-i
+  - human-essentials/human-essentials-asset-api-i
+  - human-essentials/human-essentials-flow-actor-customer-asset-api-t
+  - nodegoat/nodegoat-asset-database-t
+  results:
+  - id: human-essentials/human-essentials-actor-customer-s
+    result: ok
+    note: app/controllers/application_controller.rb:7 runs before_action :authenticate_user! for every controller; Partners::BaseController
+      inherits it and no partner controller skips it (the only skips are static, account_requests, users/sessions and distributions#calendar,
+      none of them partner-user actions). config/initializers/devise.rb:218 sets timeout_in = 7.days. Partner users are identified
+      by Devise before any partner action runs.
+  - id: hackathon-starter/hackathon-starter-flow-asset-service-third-party-email-provider-t
+    result: ok
+    note: 'config/nodemailer.js:25-31: on the error ''self signed certificate in certificate chain'' the code sets transportConfig.tls.rejectUnauthorized
+      = false (line 28) and resends (29-31). A man in the middle that presents a self-signed chain triggers exactly this path,
+      so mail on the SMTP_HOST flow can be altered.'
+  - id: healthchecks/healthchecks-flow-asset-service-third-party-saas-service-i
+    result: ok
+    note: hc/integrations/sms/transport.py:17, call/transport.py:18 and whatsapp/transport.py:18 hard-code https://api.twilio.com/...
+      ; hc/lib/curl.py sets no option that disables peer verification. Twilio is saas_service in the classifier. The other
+      saas_service-like vendors on this key (GitHub github/transport.py:43, Trello trello/transport.py:10) are also https.
+      User-chosen webhook URLs have no vendor and are not saas_service.
+  - id: ntfy/ntfy-flow-third-party-payment-processor-asset-api-d
+    result: ok
+    note: server/server_payments.go:380 reads the Stripe webhook body with util.Peek(r.Body, jsonBodyBytesLimit), which allocates
+      and reads at most the limit (util/peek.go:28-29); line 383-384 returns errHTTPEntityTooLargeJSONBody when the limit
+      is reached, before signature verification or parsing.
+  - id: nodegoat/nodegoat-asset-api-i
+    result: ok
+    note: app/routes/allocations.js:16-18 takes userId from req.params (the session-based fix at 12-15 is commented out) and
+      line 23 queries that user's allocations; app/routes/index.js:63 guards /allocations/:userId only with isLoggedIn. Any
+      logged-in user reads another user's allocations and name.
+  - id: mall/mall-asset-api-s
+    result: wrong
+    note: The JWT chain is real (SecurityConfig.java:51-53, 62; JwtAuthenticationTokenFilter.java:47), but S on the controllers
+      is not definitely mitigated. The portal whitelist /sso/** (mall-portal application.yml:33) exposes GET /sso/getAuthCode,
+      which returns the verification code in the response body (UmsMemberController.java:76-78, UmsMemberServiceImpl.java:110-118),
+      and POST /sso/updatePassword, which resets any member's password given telephone and that code (UmsMemberServiceImpl.java:122-135).
+      Anyone can take over any member account and then hold a valid JWT. Status should be open (or the label dropped if this
+      weakness is filed under asset:auth_service). mall-admin also whitelists /admin/register (application.yml:46) and /druid/**
+      with default druid/druid credentials (application-prod.yml:13-14).
+  - id: healthchecks/healthchecks-flow-asset-service-asset-storage-t
+    result: ok
+    note: 'hc/lib/s3.py:41 passes secure=settings.S3_SECURE to the Minio client; hc/settings.py:349 defaults it to True. The
+      urllib3 PoolManager (s3.py:42) keeps certificate verification on. (Key choice asset:storage is defensible: the endpoint
+      is operator-configured S3-compatible storage, no vendor named in code.)'
+  - id: human-essentials/human-essentials-asset-api-r
+    result: ok
+    note: app/controllers/application_controller.rb:13 before_action :set_paper_trail_whodunnit; Partners::Child (app/models/partners/child.rb:24),
+      Family (family.rb:30), AuthorizedFamilyMember (17), Profile (81), ItemRequest, ChildItemRequest and Request (request.rb:21)
+      declare has_paper_trail, so changes made through the partner controllers are attributed to the acting user.
+  - id: healthchecks/healthchecks-flow-third-party-email-provider-asset-api-t
+    result: ok
+    note: 'hc/api/views.py:909 unsign_bounce_id(to_local, max_age=48h) (HMAC, hc/lib/signing.py:13-48) gates every write (lines
+      942-976); a bad or expired signature returns at 913. A bounce cannot be forged for a notification or report address
+      the sender has not seen. Caveat: only the address is signed, not the bounce body (status/diagnostic), so a holder of
+      a valid bounce address could still forge its content.'
+  - id: saas-starter/saas-starter-flow-asset-api-actor-customer-i
+    result: ok
+    note: app/api/user/route.ts:5 returns Response.json(user) where getUser selects the whole users row (lib/db/queries.ts:26-30),
+      including passwordHash (lib/db/schema.ts:15); app/layout.tsx:34 also embeds getUser() in the SWR fallback of every page.
+      app/(login)/actions.ts:67-71 and 82-86 return the submitted plaintext password in the action state. The recipient is
+      the account owner, but the hash and password leave the server with no need.
+  - id: bookstack/bookstack-asset-auth-service-i
+    result: wrong
+    note: The cited control does not balance timing. app/Access/LoginService.php:185 checks against a bcrypt hash of cost
+      04 ($2y$04$...), while real hashes use cost 12 (app/Config/hashing.php:24 BCRYPT_ROUNDS default 12), so the dummy check
+      is about 256 times faster than a real one. The 0-250 ms random sleep (190-191) adds noise but does not equalize the
+      means; any balancing comes from the framework, not from these lines. The element also covers registration, which discloses
+      existing emails when registration is enabled (app/Access/Controllers/RegisterController.php:76 'unique:users'; RegistrationService.php:85-87
+      error_user_exists_different_creds). I for the element is not definitely mitigated.
+  - id: nodegoat/nodegoat-asset-auth-service-i
+    result: ok
+    note: app/routes/session.js:85 renders invalidUserNameErrorMessage ('Invalid username', line 60) when the user does not
+      exist, and line 94 renders 'Invalid password' (line 61) when it does; the generic errorMessage fix is commented out
+      (87, 96). This reveals which usernames exist.
+  - id: healthchecks/healthchecks-flow-asset-service-third-party-email-provider-i
+    result: ok
+    note: 'hc/settings.py:328 "use_tls": envbool("EMAIL_USE_TLS", "True") in the MAILERS SMTP backend options (Django 6.1,
+      requirements.txt:2), used by hc/lib/emails.py send(). STARTTLS is on by default for mail content and SMTP credentials.'
+  - id: human-essentials/human-essentials-asset-api-i
+    result: wrong
+    note: 'Not every partner controller scopes lookups to current_partner. app/controllers/partners/distributions_controller.rb:16
+      does Distribution.find(params[:id]) in #print (route GET /partners/distributions/:id/print, config/routes.rb:50-52)
+      with no partner check; the PDF shows the other partner''s name, primary contact email and phone and delivery address
+      (app/pdfs/distribution_pdf.rb:36-71). authorize_user (application_controller.rb:76-82) only checks the user has some
+      partner role. Children (children_controller.rb:29) and families (families_controller.rb:28) are scoped, but I on the
+      partner controllers should be open.'
+  - id: mall/mall-asset-auth-service-r
+    result: ok
+    note: 'mall-admin UmsAdminServiceImpl.java:114 calls insertLoginLog after a successful login, which stores adminId (129),
+      createTime (130) and an IP (131-133) in ums_admin_login_log (134). Caveat: the IP comes from RequestUtil, which trusts
+      the client-supplied x-forwarded-for header first, so the IP field is spoofable; admin id and time are reliable. Member
+      logins in mall-portal are not logged.'
+  - id: human-essentials/human-essentials-flow-actor-customer-asset-api-t
+    result: wrong
+    note: 'Wrong element for the cited controls. protect_from_forgery (application_controller.rb:6) and strong params (children_controller.rb:77,
+      families_controller.rb:73) are request-validation controls on the receiving process, which the brief files as T on asset:api,
+      not T on the data flow. For the flow in transit the app does not enforce TLS: config/environments/production.rb:68 has
+      config.force_ssl commented out, with SSL left to Cloud66, so the code does not settle T for this flow.'
+  - id: mall/mall-asset-service-i
+    result: ok
+    note: mall-portal OmsPortalOrderServiceImpl.java:397 loads the order by primary key and 400 its items, with no memberId
+      comparison (unlike confirmReceiveOrder 340 and deleteOrder 411). OmsPortalOrderController.java:85-88 exposes it as GET
+      /order/detail/{orderId} and passes the id straight through, so any member can read other members' orders, including
+      receiver details.
+  - id: healthchecks/healthchecks-flow-asset-service-third-party-saas-service-t
+    result: ok
+    note: 'Same evidence as the I label: https://api.twilio.com endpoints at sms/transport.py:17, call/transport.py:18 and
+      whatsapp/transport.py:18, with no TLS verification disabled in hc/lib/curl.py. Other saas_service vendors on the key
+      (GitHub, Trello) are https as well.'
+  - id: mall/mall-asset-api-d
+    result: uncertain
+    note: 'mall-admin application.yml:9 max-file-size: 10MB is a real cap, but it raises Spring Boot''s 1MB default. It applies
+      only to multipart uploads in mall-admin. Nothing in the code bounds other request bodies or rate-limits any endpoint,
+      for example unauthenticated /sso/getAuthCode and the login endpoints. No concrete D weakness is shown either, so the
+      code does not settle D for the controllers of both apps.'
+  - id: nodegoat/nodegoat-asset-database-t
+    result: wrong
+    note: Wrong category. app/data/allocations-dao.js:78 does interpolate the raw threshold into $where, but the query is
+      a read-only allocationsCol.find (line 86), and $where JavaScript cannot write to the database, so the injection discloses
+      every user's allocations (I) or hangs the server (D, labelled separately); it does not modify stored data. app/data/user-dao.js:92
+      is a read-only findOne on login whose result is then password-checked with === (61, 75), so it shows no tampering either.
+  - id: healthchecks/healthchecks-asset-api-e
+    result: ok
+    note: hc/api/views.py:505 returns 403 when the check's project differs from the API key's project (same check at 524,
+      547, 571, 598, 620, 650, 672). hc/accounts/views.py:386 requires rw to create keys, 414 requires manager to invite,
+      473 requires owner to transfer (also 400, 440, 461).
+  - id: ntfy/ntfy-actor-admin-s
+    result: ok
+    note: server/server_auth.go:44 authenticates the Basic or Bearer credentials (after the auth rate limit at 41); server/server_middleware.go:127-128
+      rejects with errHTTPUnauthorized unless v.User().IsAdmin() (nil-safe, user/types.go:38-39). All /v1/users, access, tokens
+      and tiers admin routes are wrapped in ensureAdmin (server/server.go:785-819).
+  - id: human-essentials/human-essentials-asset-api-s
+    result: ok
+    note: app/controllers/application_controller.rb:7 authenticate_user! is inherited by Partners::BaseController, which adds
+      require_partner (partners/base_controller.rb:5). RequestsController replaces require_partner with require_partner_or_org_admin
+      for new/create/validate (requests_controller.rb:5-6) but never skips authentication.
+  - id: nodegoat/nodegoat-asset-database-d
+    result: ok
+    note: app/data/allocations-dao.js:78 interpolates the unvalidated threshold into a $where expression (the parseInt and
+      range-check fix at 70-75 is commented out); the comment at 67 even gives 0';while(true){}'. find at line 86 sets no
+      maxTimeMS, so the injected loop ties up MongoDB.
+  - id: healthchecks/healthchecks-flow-asset-service-asset-storage-d
+    result: ok
+    note: hc/lib/s3.py:42-44 builds the client with PoolManager(timeout=settings.S3_TIMEOUT, retries=Retry(total=1)); hc/settings.py:348
+      defaults S3_TIMEOUT to 60 seconds.

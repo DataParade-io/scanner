@@ -1,0 +1,297 @@
+version: stride-labels/1
+scope_note: 'Two-draft labels (DATAP-918 method): two models labelled the STRIDE scope files independently from the code,
+  without scanner output; only labels where both drafts agreed are here, marked accepted. No person has reviewed them. Disagreements
+  are in heldout/stride/disagreements.yaml. Labels are definite cases, not exhaustive.'
+labels:
+- id: hackathon-starter-actor-customer-s
+  subject_key: actor:customer
+  element_kind: external_entity
+  element: End user
+  category: S
+  expected_status: mitigated
+  control: Users authenticate with bcrypt-checked password, email link, OAuth or WebAuthn passkey
+  evidence:
+  - file_path: config/passport.js
+    line: 40
+  - file_path: controllers/webauthn.js
+    line: 70
+  - file_path: controllers/user.js
+    line: 109
+  - file_path: controllers/user.js
+    line: 110
+  rationale: 'Draft A: Password checked with comparePassword (passport.js 40); passkey assertion verified against challenge,
+    origin and RP id (webauthn.js 70-82). This overlaps with S on asset:auth_service. Draft B: When 2FA is enabled the session
+    only gets twoFactorPendingUserId and the user must pass an email or TOTP code first.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: hackathon-starter-asset-api-d
+  subject_key: asset:api
+  element_kind: process
+  element: Express route handlers
+  category: D
+  expected_status: mitigated
+  control: Global express-rate-limit limiter (200 requests per 15 minutes by default)
+  evidence:
+  - file_path: app.js
+    line: 139
+  - file_path: app.js
+    line: 47
+  - file_path: app.js
+    line: 253
+  - file_path: app.js
+    line: 265
+  rationale: 'Draft A: rateLimit with windowMs 15 min and max RATE_LIMIT_GLOBAL (47-52) is applied to all routes with app.use(limiter)
+    at 139. Draft B: app.use(limiter) caps all requests; login and forgot routes add stricter limiters.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: hackathon-starter-asset-api-e
+  subject_key: asset:api
+  element_kind: process
+  element: Express route handlers
+  category: E
+  expected_status: mitigated
+  control: Account handlers act only on the logged-in user's own record (req.user.id)
+  evidence:
+  - file_path: controllers/user.js
+    line: 326
+  - file_path: controllers/user.js
+    line: 404
+  - file_path: controllers/user.js
+    line: 384
+  - file_path: controllers/user.js
+    line: 398
+  rationale: 'Draft A: Profile update, password change and deletion load or delete User by req.user.id (326, 384, 404), never
+    by an id from the request, so one user cannot change another''s data. There are no roles; the other reading is that E
+    has no explicit control to cite. Draft B: Password change, profile and delete handlers load or delete the record of req.user.id
+    rather than an id from the request.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: hackathon-starter-asset-api-s
+  subject_key: asset:api
+  element_kind: process
+  element: Express route handlers
+  category: S
+  expected_status: mitigated
+  control: passportConfig.isAuthenticated required on all /account routes
+  evidence:
+  - file_path: app.js
+    line: 274
+  - file_path: config/passport.js
+    line: 938
+  - file_path: app.js
+    line: 275
+  - file_path: config/passport.js
+    line: 937
+  rationale: 'Draft A: Account routes (app.js 272-288) chain passportConfig.isAuthenticated, which calls req.isAuthenticated()
+    and redirects to /login otherwise (passport.js 937-943). Draft B: Account routes run isAuthenticated, which redirects
+    to /login when req.isAuthenticated() is false (passport.js lines 937-942).'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: hackathon-starter-asset-api-t
+  subject_key: asset:api
+  element_kind: process
+  element: Express route handlers
+  category: T
+  expected_status: mitigated
+  control: lusca CSRF token check on every request except two multipart routes, which chain lusca csrf themselves
+  evidence:
+  - file_path: app.js
+    line: 163
+  - file_path: app.js
+    line: 312
+  rationale: 'Draft A: Global middleware runs lusca.csrf() for all paths (app.js 156-165); /api/upload and /ai/llm-camera
+    re-add lusca({ csrf: true }) on the route (312, 331). Draft B: lusca.csrf() runs for all paths (line 163); the two multipart
+    paths chain lusca({ csrf: true }) in their routes (line 312).'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: hackathon-starter-asset-auth-service-d
+  subject_key: asset:auth_service
+  element_kind: process
+  element: Login, reset and 2FA endpoints
+  category: D
+  expected_status: mitigated
+  control: Dedicated login, 2FA and strict rate limiters on auth routes
+  evidence:
+  - file_path: app.js
+    line: 253
+  - file_path: app.js
+    line: 265
+  - file_path: app.js
+    line: 62
+  - file_path: app.js
+    line: 260
+  rationale: 'Draft A: loginLimiter (10 per hour, 62-67) on POST /login, /reset, webauthn; strictLimiter (5 per hour) on /forgot
+    and 2FA resend (257, 265); login2FALimiter on 2FA pages. Draft B: Login attempts are limited per hour by express-rate-limit.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: hackathon-starter-asset-auth-service-i
+  subject_key: asset:auth_service
+  element_kind: process
+  element: Passport local login strategy
+  category: I
+  expected_status: open
+  control: Login reveals whether an email has an account
+  evidence:
+  - file_path: config/passport.js
+    line: 33
+  - file_path: controllers/user.js
+    line: 106
+  rationale: 'Draft A: LocalStrategy returns ''Email ${email} not found.'' for unknown emails (passport.js 33) versus ''Invalid
+    email or password.'' (47), and postLogin flashes that info to the user (user.js 106). This allows account enumeration
+    even though other flows use generic messages (user.js 50, 717). Draft B: LocalStrategy returns ''Email ... not found.''
+    for unknown emails, which discloses which emails have accounts (unlike the generic messages at controllers/user.js line
+    50).'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: hackathon-starter-asset-auth-service-s
+  subject_key: asset:auth_service
+  element_kind: process
+  element: Passport local/OAuth/passkey login and 2FA
+  category: S
+  expected_status: mitigated
+  control: bcrypt password hashing and verification, plus optional email/TOTP second factor
+  evidence:
+  - file_path: models/User.js
+    line: 128
+  - file_path: models/User.js
+    line: 135
+  - file_path: controllers/user.js
+    line: 109
+  - file_path: config/passport.js
+    line: 40
+  rationale: 'Draft A: Passwords are hashed with bcrypt cost 10 before save (User.js 128) and checked with bcrypt.verify (135);
+    a user with 2FA enabled is sent to the TOTP or email-code step before login (user.js 109-121). Draft B: Passwords are
+    compared with bcrypt.verify; users with 2FA get a second step before req.logIn.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: hackathon-starter-asset-database-i
+  subject_key: asset:database
+  element_kind: data_store
+  element: MongoDB
+  category: I
+  expected_status: open
+  control: TOTP secrets and OAuth access/refresh tokens stored in plain text
+  evidence:
+  - file_path: controllers/user.js
+    line: 1016
+  - file_path: config/passport.js
+    line: 201
+  - file_path: models/User.js
+    line: 28
+  - file_path: models/User.js
+    line: 57
+  rationale: 'Draft A: user.totpSecret = req.session.totpSecret is saved as a plain String (user.js 1016, User.js 28); OAuth
+    accessToken/refreshToken are written unencrypted into user.tokens (passport.js 201, 208). Passwords are bcrypt-hashed
+    (User.js 128), which is the mitigated reading for passwords only. Draft B: totpSecret is saved as received (line 1016)
+    and tokens is a plain Array of access and refresh tokens. Passwords are bcrypt hashed (models/User.js line 128), so the
+    other reading is mitigated.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: hackathon-starter-flow-asset-api-third-party-saas-service-i
+  subject_key: flow:asset:api->third_party:saas_service
+  element_kind: data_flow
+  element: reCAPTCHA assessment call
+  category: I
+  expected_status: mitigated
+  control: https:// endpoint
+  evidence:
+  - file_path: controllers/contact.js
+    line: 8
+  - file_path: config/passport.js
+    line: 886
+  rationale: 'Draft A: API key and token are sent to an https:// URL (8). Draft B: The API key and tokens travel inside TLS.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: hackathon-starter-flow-asset-api-third-party-saas-service-t
+  subject_key: flow:asset:api->third_party:saas_service
+  element_kind: data_flow
+  element: reCAPTCHA assessment call
+  category: T
+  expected_status: mitigated
+  control: https:// endpoint
+  evidence:
+  - file_path: controllers/contact.js
+    line: 8
+  - file_path: config/token-revocation.js
+    line: 110
+  rationale: 'Draft A: The assessment URL is https://recaptchaenterprise.googleapis.com/... (8), posted at 15-19. Draft B:
+    The reCAPTCHA URL is https, and revocation URLs in passport.js lines 886-925 are https.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: hackathon-starter-flow-asset-auth-service-third-party-saas-service-i
+  subject_key: flow:asset:auth_service->third_party:saas_service
+  element_kind: data_flow
+  element: Steam/Google/Tumblr profile fetches
+  category: I
+  expected_status: open
+  control: STEAM_KEY and Steam id sent in an http:// query string
+  evidence:
+  - file_path: config/passport.js
+    line: 746
+  rationale: 'Draft A: The Steam Web API key and the user''s Steam id are sent unencrypted in the URL (746). Google and Tumblr
+    paths use https. Draft B: STEAM_KEY is put in the query string of an http URL and goes over the network in clear text.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: hackathon-starter-flow-asset-auth-service-third-party-saas-service-t
+  subject_key: flow:asset:auth_service->third_party:saas_service
+  element_kind: data_flow
+  element: Steam/Google/Tumblr profile fetches
+  category: T
+  expected_status: open
+  control: Steam profile fetched over plain http
+  evidence:
+  - file_path: config/passport.js
+    line: 746
+  rationale: 'Draft A: profileURL is http://api.steampowered.com/... with the API key and Steam id (746), fetched at 751;
+    the response (persona name, avatar) can be altered in transit. Google (452) and Tumblr (690) use https, which is the other
+    reading for this flow key. Draft B: The Steam URL is http://api.steampowered.com, so the response can be altered in transit.
+    The other providers use https.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: hackathon-starter-flow-asset-service-third-party-email-provider-i
+  subject_key: flow:asset:service->third_party:email_provider
+  element_kind: data_flow
+  element: Nodemailer to SMTP_HOST
+  category: I
+  expected_status: open
+  control: TLS certificate verification turned off on self-signed certificate error
+  evidence:
+  - file_path: config/nodemailer.js
+    line: 28
+  - file_path: config/nodemailer.js
+    line: 31
+  rationale: 'Draft A: secure: true (10) is undermined by the fallback that accepts any certificate (28), so login links,
+    reset links and 2FA codes can be read by an interceptor. Draft B: The retry sends login links and codes over a connection
+    that does not check the server certificate. The first attempt uses implicit TLS (line 10), so the other reading is mitigated.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: hackathon-starter-flow-asset-service-third-party-email-provider-t
+  subject_key: flow:asset:service->third_party:email_provider
+  element_kind: data_flow
+  element: Nodemailer to SMTP_HOST
+  category: T
+  expected_status: open
+  control: TLS certificate verification turned off on self-signed certificate error
+  evidence:
+  - file_path: config/nodemailer.js
+    line: 28
+  rationale: 'Draft A: transportConfig.tls.rejectUnauthorized = false (28) before resending (30-31) lets a man-in-the-middle
+    alter mail in transit. Draft B: After a self-signed certificate error the code sets tls.rejectUnauthorized = false and
+    sends again, so a man in the middle can present any certificate.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
