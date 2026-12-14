@@ -9,16 +9,19 @@ annotations:
       start_line: 247
       end_line: 248
     expected:
-      status: positive
-      labels:
-        - data_flow
+      status: negative
+      labels: []
     rationale: email and pending_email are ORM columns written on the User table.
     provenance:
       proposed_by: composer-2.5-swarm
       proposed_at: 2026-08-30
-      review_state: accepted
-      reviewed_by: grok-4.6-refine
-      reviewed_at: 2026-08-30
+      review_state: rejected
+      reviewed_by: claude-opus-5.5
+      reviewed_at: '2026-12-14'
+      prior_reviewed_by: grok-4.6-refine
+      review_method: mismatch_adjudication
+      adjudicated_in_run: 20261214T182344Z-scorecard-benchmark-223c7562.json
+      adjudication_note: posthog/models/user.py:247-248 are EmailField column declarations (owner decision).
     candidate:
       kind: flow
       disposition_candidate: intra_component_lineage

@@ -16,9 +16,14 @@ annotations:
     provenance:
       proposed_by: composer-2.5-swarm
       proposed_at: 2026-08-30
-      review_state: accepted
-      reviewed_by: grok-4.6-refine
-      reviewed_at: 2026-08-30
+      review_state: rejected
+      reviewed_by: claude-opus-5.5
+      reviewed_at: '2026-12-14'
+      prior_reviewed_by: grok-4.6-refine
+      review_method: mismatch_adjudication
+      adjudicated_in_run: 20261214T182344Z-scorecard-benchmark-223c7562.json
+      duplicate_of: directus-local-get-user-id
+      adjudication_note: api/src/auth/drivers/local.ts:25-35 is one query (select id from directus_users by lowercased email); both records name it.
     candidate:
       kind: flow
       disposition_candidate: intra_component_lineage
@@ -406,18 +411,21 @@ annotations:
       start_line: 42
       end_line: 42
     expected:
-      status: positive
-      labels:
-        - in_process_flow
+      status: negative
+      labels: []
     rationale: UsersService is constructed for the directus_users collection used throughout auth flows.
     dfd3_attributes:
       dfd3_kind: none
     provenance:
       proposed_by: composer-2.5-swarm
       proposed_at: 2026-08-30
-      review_state: accepted
-      reviewed_by: grok-4.6-refine
-      reviewed_at: 2026-08-30
+      review_state: rejected
+      reviewed_by: claude-opus-5.5
+      reviewed_at: '2026-12-14'
+      prior_reviewed_by: grok-4.6-refine
+      review_method: mismatch_adjudication
+      adjudicated_in_run: 20261214T182344Z-scorecard-benchmark-223c7562.json
+      adjudication_note: "api/src/services/users.ts:42 is super('directus_users', options): the constructor names the collection the service binds to. No data moves at the line."
     candidate:
       kind: flow
       disposition_candidate: intra_component_lineage
