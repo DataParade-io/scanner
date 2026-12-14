@@ -259,6 +259,7 @@ describe("matchPiiSignalsInFile", () => {
   it.each([
     ["form.ts", "const label = first_name_label;"],
     ["Settings.java", "int max = phone_number_format.length();"],
+    ["users_controller.rb", "limit = SiteSetting.max_username_length"],
   ])("does not match a name that only starts with the concept (%s: %s)", (filePath, content) => {
     const hits = matchPiiSignalsInFile({ filePath, content }, rules);
     expect(hits.map((hit) => hit.id)).toEqual([]);

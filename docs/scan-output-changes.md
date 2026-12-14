@@ -70,7 +70,8 @@ More occurrence and data-item findings where a name ends in a personal-data word
 `getLastName()`, `getTelephone()` and `getUsername()`, Python `get_full_name()`, and compound names such as
 `billing_first_name` or `customer_phone_number`. The line regexes missed them because `_` is a word character and a camel-case
 getter has no word boundary before the concept. Rule pack `pii-signals` has new `aliases` (a name ending in `_<alias>` matches):
-`first_name`, `last_name`, `full_name`, `birth_date`, `date_of_birth`, `telephone`, `phone_number` and `username`. Names that only
+`first_name`, `last_name`, `full_name`, `birth_date`, `date_of_birth` and `phone_number`, and the getters
+`get_telephone` and `get_username` (also without `_`). Names that only
 start with the word (`first_name_label`) are unchanged, and phone names that end in another word (`phone_number_format`) are still
 left out.
 

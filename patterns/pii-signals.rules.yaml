@@ -75,7 +75,7 @@ rules:
       any:
         - '\b(phone|phone[_-]?number|telephone|tel|mobile|mobile[_-]?number|cell|msisdn)\b'
       flags: i
-    outcome: {concept: pd:TelephoneNumber, category: profile_data, name_words: [phone, number], aliases: [phone, mobile, tel, fax, new_phone, telephone, phone_number]}
+    outcome: {concept: pd:TelephoneNumber, category: profile_data, name_words: [phone, number], aliases: [phone, mobile, tel, fax, new_phone, phone_number, gettelephone, get_telephone]}
     reason: A phone, mobile or msisdn identifier holds a person's telephone number, and so does a name ending in it (getTelephone, customer_phone_number).
     fixtures:
       positive:
@@ -195,8 +195,8 @@ rules:
       any:
         - '\b(username|user[_-]?name|login|login[_-]?id)\b'
       flags: i
-    outcome: {concept: pd:Username, category: credentials, name_words: [username], aliases: [user_login, external_username, user_nicename, username]}
-    reason: A username or login identifier, or a name ending in username (getUsername), holds the name a person signs in with. A user id is the account key, not the name (pii-signals/user-id).
+    outcome: {concept: pd:Username, category: credentials, name_words: [username], aliases: [user_login, external_username, user_nicename, getusername, get_username]}
+    reason: A username or login identifier, or a username getter (getUsername), holds the name a person signs in with. A user id is the account key, not the name (pii-signals/user-id).
     fixtures:
       positive:
         - code: 'username = request.form[''username'']'
