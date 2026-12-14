@@ -476,6 +476,94 @@ rules:
         - code: "rstripx"
         - code: "zzz-not-listed"
 
+  - id: detector-signals/route-role-word
+    languages: [any]
+    match:
+      words: ["route", "routes", "router", "routers", "routing", "controller", "controllers", "handler", "handlers", "api", "apis", "view", "views", "viewset", "viewsets", "urls", "url", "endpoint", "endpoints", "resource", "resources", "service"]
+    outcome: { signal: route_role_word }
+    reason: "A word of a file or class name that says what the file does for routing, not which resource it serves (users.routes.ts serves users)."
+    fixtures:
+      positive:
+        - code: "routes"
+          outcome: { signal: route_role_word }
+        - code: "controller"
+          outcome: { signal: route_role_word }
+      negative:
+        - code: "users"
+        - code: "zzz-not-listed"
+
+  - id: detector-signals/route-empty-file-stem
+    languages: [any]
+    match:
+      words: ["index", "main", "init", "__init__", "mod", "route", "routes", "app", "server", "handler", "urls", "views", "api", "router", "controller"]
+    outcome: { signal: route_empty_file_stem }
+    reason: "A file name that carries no resource name: the directory names the resource then (orders/index.js, teams/urls.py)."
+    fixtures:
+      positive:
+        - code: "index"
+          outcome: { signal: route_empty_file_stem }
+        - code: "urls"
+          outcome: { signal: route_empty_file_stem }
+      negative:
+        - code: "orders"
+        - code: "zzz-not-listed"
+
+  - id: detector-signals/route-container-directory
+    languages: [any]
+    match:
+      words: ["src", "app", "lib", "server", "backend", "internal", "pkg", "cmd", "source", "main", "java", "web"]
+    outcome: { signal: route_container_directory }
+    reason: "A directory that holds code and names no resource, skipped when a route file's own name says nothing."
+    fixtures:
+      positive:
+        - code: "src"
+          outcome: { signal: route_container_directory }
+      negative:
+        - code: "orders"
+        - code: "zzz-not-listed"
+
+  - id: detector-signals/route-application-receiver
+    languages: [any]
+    match:
+      words: ["app", "server", "application"]
+    outcome: { signal: route_application_receiver }
+    reason: "The name of the application object of a web framework. A route on it is a route of the application itself, not of a router."
+    fixtures:
+      positive:
+        - code: "app"
+          outcome: { signal: route_application_receiver }
+      negative:
+        - code: "usersRouter"
+        - code: "zzz-not-listed"
+
+  - id: detector-signals/route-generic-verb
+    languages: [any]
+    match:
+      words: ["route", "api_route", "add_url_rule"]
+    outcome: { signal: route_generic_verb }
+    reason: "A router decorator that does not name the HTTP method itself (Flask route): the method is a keyword argument, GET when absent."
+    fixtures:
+      positive:
+        - code: "route"
+          outcome: { signal: route_generic_verb }
+      negative:
+        - code: "get"
+        - code: "zzz-not-listed"
+
+  - id: detector-signals/route-prefix-segment
+    languages: [any]
+    match:
+      words: ["api", "rest", "rpc", "public", "private", "internal"]
+    outcome: { signal: route_prefix_segment }
+    reason: "A first path segment that says how the API is exposed, not which resource it serves (/api/users is the users resource)."
+    fixtures:
+      positive:
+        - code: "api"
+          outcome: { signal: route_prefix_segment }
+      negative:
+        - code: "users"
+        - code: "zzz-not-listed"
+
   - id: detector-signals/litellm-call
     languages: [any]
     match:

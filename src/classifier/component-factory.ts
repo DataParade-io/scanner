@@ -36,6 +36,7 @@ import {
 import { FRONTEND_FRAMEWORK_HINTS_SET } from "../patterns/frontend-frameworks";
 import { toDisplayName, isHttpRouteLabel, removeNameSuffixPatterns } from "./naming";
 import { API_GROUP_NAME_PROPERTY, apiGroupOfFinding } from "./api-group";
+import { instanceOfFinding } from "./instance-group";
 
 interface FindingGroup {
   key: string;
@@ -272,7 +273,11 @@ function groupFindings(
       const filePath = finding.location.filePath
         .replace(/\\/g, "/")
         .toLowerCase();
-      key = `${sectionId}::${keyBase}::${filePath}`;
+      // Two instances of one kind (the credentials of two models) are two components (components round 2).
+      const instance = instanceOfFinding(finding);
+      key = instance
+        ? `${sectionId}::${keyBase}::instance::${instance.key.toLowerCase()}`
+        : `${sectionId}::${keyBase}::${filePath}`;
       displayName = toDisplayName(keyBase, keyBase);
     }
 
@@ -632,7 +637,9 @@ export function classifyRawFindings(
         (f) =>
           f.pattern === "express_route" &&
           typeof f.location.filePath === "string" &&
-          f.location.filePath.endsWith(".py"),
+          f.location.filePath.endsWith(".py") &&
+          // A route that a detector put in a controller or router group is an API (components round 2).
+          !apiGroupOfFinding(f),
       )
     ) {
       continue;

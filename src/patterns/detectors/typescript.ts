@@ -5,6 +5,7 @@ import { getRuleEngine } from "../../rules";
 import path from "path";
 
 import { detectTsOutboundHttp } from "./typescript-outbound-http";
+import { apiGroupOfFile, apiGroupOfName, isApplicationReceiver } from "./route-groups";
 import {
   defaultServiceNameFromLiteralPublicUrl,
   shouldIgnoreExternalHttpUrl,
@@ -141,6 +142,19 @@ function isListOfLinksRatherThanIntegrations(
   return distinctHosts.size > maximumDistinctHostsPerFile;
 }
 
+/** The route segment group of a Next.js route file (`users` for `app/api/users/[id]/route.ts`), by the rules of the pack. */
+function nextRouteSegment(normalizedPath: string, segmentRegexes: readonly RegExp[]): string | undefined {
+  for (const regex of segmentRegexes) {
+    const raw = regex.exec(normalizedPath)?.[1];
+    if (!raw) continue;
+    const dot = raw.lastIndexOf(".");
+    const segment = dot > 0 ? raw.slice(0, dot) : raw;
+    if (!segment || segment.toLowerCase() === "route" || segment.toLowerCase() === "index") continue;
+    return segment;
+  }
+  return undefined;
+}
+
 export function detectTypeScriptRoutesFromConfig(
   ctx: PatternContext,
   config: UnifiedPatternConfig,
@@ -173,10 +187,15 @@ export function detectTypeScriptRoutesFromConfig(
     if (!hasFrameworkImport) continue;
 
     if (fw.id === "express") {
+      // A route on the application object of the file that creates the application stays in the
+      // application hub. A route on a router, or on an application object passed into a route
+      // module, belongs to that module: one API per router file (components round 2).
+      const createsApp = (fw.routeKindRegexes["app_creation"] ?? []).some((appRegex) => appRegex.test(content));
       for (const regex of fw.routeCallRegexes) {
         const matches = findLineMatches(content, regex);
         for (const { line, match } of matches) {
-          const [, , method, path] = match;
+          const [, receiver, method, path] = match;
+          const onApplication = createsApp && isApplicationReceiver(receiver);
           const upperMethod =
             typeof method === "string" && method.toUpperCase
               ? method.toUpperCase()
@@ -193,11 +212,41 @@ export function detectTypeScriptRoutesFromConfig(
               httpMethods: [upperMethod],
               path,
               handlerType: "route_handler",
+              ...(onApplication ? {} : apiGroupOfFile(ctx.file.path)),
             },
           });
         }
       }
     } else if (fw.id === "nest") {
+      // One controller class is one API: a route decorator belongs to the controller above it.
+      const controllers: Array<{ line: number; group: Record<string, unknown> }> = [];
+      const classRegexes = fw.routeKindRegexes["controller_class_name"] ?? [];
+      for (const regex of fw.controllerDecoratorRegexes) {
+        for (const { line, match } of findLineMatches(content, regex)) {
+          let className: string | undefined;
+          for (let offset = 0; offset < 8 && className === undefined; offset += 1) {
+            const text = lines[line - 1 + offset] ?? "";
+            for (const classRegex of classRegexes) {
+              className = classRegex.exec(text)?.[1];
+              if (className) break;
+            }
+          }
+          const basePath = match[1];
+          const source = className ?? (basePath ? basePath.split("/").filter(Boolean).pop() : undefined);
+          controllers.push({
+            line,
+            group: source ? apiGroupOfName(ctx.file.path, source) : apiGroupOfFile(ctx.file.path),
+          });
+        }
+      }
+      controllers.sort((a, b) => a.line - b.line);
+      const controllerAbove = (line: number): Record<string, unknown> => {
+        let found: Record<string, unknown> = {};
+        for (const controller of controllers) {
+          if (controller.line <= line) found = controller.group;
+        }
+        return found;
+      };
       for (const regex of fw.controllerDecoratorRegexes) {
         const controllerMatches = findLineMatches(content, regex);
         for (const { line, match } of controllerMatches) {
@@ -212,6 +261,7 @@ export function detectTypeScriptRoutesFromConfig(
               framework: "nest",
               httpMethods: [],
               path: basePath || "/",
+              ...controllerAbove(line),
             },
           });
         }
@@ -237,6 +287,7 @@ export function detectTypeScriptRoutesFromConfig(
               httpMethods: [upperMethod],
               path: routePath || "/",
               handlerType: "controller_action",
+              ...controllerAbove(line),
             },
           });
         }
@@ -245,6 +296,7 @@ export function detectTypeScriptRoutesFromConfig(
 
     if (fw.routeRegexes.length > 0) {
       for (const routeRegex of fw.routeRegexes) {
+        if (routeRegex.routeKind !== undefined) continue;
         for (let i = 0; i < lines.length; i += 1) {
           const text = lines[i]?.trim() ?? "";
           if (!text) continue;
@@ -288,8 +340,11 @@ export function detectTypeScriptRoutesFromConfig(
     normalizedPath.endsWith("route.ts") ||
     normalizedPath.endsWith("route.js")
   ) {
-    const { regex, confidence } = tsCfg.heuristics.nextRouteHandler;
+    const { regex, confidence, segmentRegexes } = tsCfg.heuristics.nextRouteHandler;
     const handlerMatches = findLineMatches(content, regex);
+    // One API per route segment group: `app/api/users/[id]/route.ts` and `app/api/users/route.ts` are the Users API.
+    const segment = nextRouteSegment(ctx.normalizedPath, segmentRegexes);
+    const nextGroup = segment !== undefined ? apiGroupOfName("next", segment) : {};
 
     for (const { line, match } of handlerMatches) {
       findings.push({
@@ -302,6 +357,7 @@ export function detectTypeScriptRoutesFromConfig(
           framework: "next_or_react_route",
           httpMethods: [],
           path: undefined,
+          ...nextGroup,
         },
       });
     }

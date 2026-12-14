@@ -171,8 +171,19 @@ function annotationOwnerLocations(
           annotationNames.includes(annotation.name),
         ),
       )
-      .map((owner) => owner.location),
+      .map((owner) => withAnnotationLines(ctx, owner.location)),
   );
+}
+
+/**
+ * A class or method is declared by its annotations as much as by its head line: the span of an
+ * annotated declaration starts at the first of the annotation lines above it (components round 2).
+ */
+function withAnnotationLines(ctx: PatternContext, location: SourceLocation): SourceLocation {
+  const lines = (ctx.file.content ?? "").split("\n");
+  let start = location.startLine;
+  while (start > 1 && (lines[start - 2] ?? "").trim().startsWith("@")) start -= 1;
+  return start === location.startLine ? location : { ...location, startLine: start };
 }
 
 export function detectJvmDatabaseConnectionsFromConfig(

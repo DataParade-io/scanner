@@ -4,6 +4,39 @@ This page lists changes to the scan result that consumers can see. The newest ch
 first. Read it before you upgrade the scanner in a tool that stores or compares scan
 results.
 
+## Components round 2: one API per router for more frameworks, one auth service per model
+
+The merged `API` component of a framework is replaced by one `asset:api` component per controller, router or resource, as round 1 did for
+Rails, Magento, WordPress, Laravel and Spring. No field is added to the component, and ids keep the same hash of section, type, sub type,
+first file and name. A consumer sees more `asset:api` components, one `api_call` flow from the application hub to each, and (Python) API
+components that were never emitted before.
+
+- **Express**: a route on a router (`router`, `usersRouter`) is one API per router file (`routes/users.js` is `Users API`). A route on
+  `app` in the file that calls `express()` stays in the hub, so a small server keeps its `API` hub. The hub now exposes each router with an
+  `api_call` flow; the lineage flows sit on the router that holds the line.
+- **NestJS**: one API per `@Controller` class, named by the class (`Cats API`); the route decorators below it are its locations.
+- **Next.js** (app and pages router): one API per first segment under `app/api` or `pages/api` (`Users API` for `users/route.ts` and
+  `users/[id]/route.ts`). A route group in brackets and a version segment are skipped.
+- **Django**: one API per urls file (the app), keyed by the directory so the urls file and the views of one app are one group. An
+  `include()` only mounts and is no API. A `path()` whose route string is on the next line, or empty, is a route. A DRF
+  `router.register(...)` is one API per viewset.
+- **Flask and FastAPI**: one API per `Blueprint` or `APIRouter` (named by the prefix, then the tag or blueprint name, then the file). The
+  decorator forms `@bp.get` and `@router.get` are read. Routes of a Python file were never made into components; a route that carries a
+  group now is. A route on `app` is still not.
+- **Go** (chi, gin, echo, fiber, gorilla/mux, net/http): one API per resource, the first path segment under the group prefixes (`r.Route`,
+  `v1.Group`, `PathPrefix().Subrouter()`). A chi route after `r.With(mw)` is read, and a chi route path must start with `/` (so
+  `query.Get("id")` is no route any more).
+- **ASP.NET**: one API per controller class, also anchored at the class line (like Spring), and one per `MapGroup` of minimal APIs.
+- New finding properties `instanceKey` and `instanceName` on a finding make a separate component of one kind per instance (the
+  credentials of one model). Used for Rails `devise` and `has_secure_password`: one `asset:auth_service` per model, named `<Model> Auth`
+  (`Customer Auth`), where one `devise` or `bcrypt` component stood for all.
+- Database evidence moves toward the code that uses the store: a Django `Model` or `AbstractUser` class line is a location of the
+  database, and an annotated JVM class (`@Entity`, `@Table`) starts at its first annotation line.
+- Rule packs: `routes` has `route_kind` rules (`app_creation`, `controller_class_name`, `segment_group`, `router_declaration`,
+  `router_decorator`, `group_block`, `group_declaration`, `include_mount`, `path_open`), `detector-signals` has the word lists
+  `route_role_word`, `route_empty_file_stem`, `route_container_directory`, `route_application_receiver`, `route_prefix_segment` and
+  `route_generic_verb`, `auth-libraries` has `per_class_instance` and `class_scope` rules, `db-clients` has a Django model class rule.
+
 ## Round 8: symbol-level imports, namespace-qualified C# types, vendor-named files, and fewer links read as calls
 
 Additive for the most part; nothing is renamed, and no field is added. A consumer sees more findings of the kinds it already knows,

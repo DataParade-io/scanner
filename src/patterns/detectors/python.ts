@@ -22,6 +22,72 @@ import {
   spansOrFileStart,
 } from "./helpers";
 import { detectPythonOutboundHttp, type RawHttpLibrary } from "./python-outbound-http";
+import { apiGroupOfFile, apiGroupOfName, firstResourceSegment, isApplicationReceiver } from "./route-groups";
+
+/** A router object of a Flask or FastAPI file (a Blueprint, an APIRouter) and the name of the API it makes. */
+interface DeclaredRouter {
+  variable: string;
+  name?: string;
+}
+
+/** The text between the parentheses of the call that starts at `openIndex`, over up to ten lines. */
+function callArguments(lines: readonly string[], startLine: number, openIndex: number): string {
+  let depth = 0;
+  let text = "";
+  for (let i = startLine; i < Math.min(lines.length, startLine + 10); i += 1) {
+    const line = i === startLine ? lines[i]!.slice(openIndex) : lines[i]!;
+    for (const ch of line) {
+      if (ch === "(") depth += 1;
+      if (ch === ")") {
+        depth -= 1;
+        if (depth === 0) return text.slice(1);
+      }
+      text += ch;
+    }
+    text += "\n";
+  }
+  return text.slice(1);
+}
+
+/**
+ * The routers a file declares: `users = Blueprint("users", __name__)`, `router = APIRouter(prefix="/users")`.
+ * The rules of the pack say what a declaration looks like (variable in group 1, a literal name in group 2),
+ * what in its arguments names the API (a prefix, a tag) and which routers are only containers.
+ */
+function declaredRouters(
+  lines: readonly string[],
+  kinds: Record<string, RegExp[]>,
+): Map<string, DeclaredRouter> {
+  const routers = new Map<string, DeclaredRouter>();
+  const declarations = kinds["router_declaration"] ?? [];
+  if (declarations.length === 0) return routers;
+  for (let i = 0; i < lines.length; i += 1) {
+    const text = lines[i]!;
+    for (const regex of declarations) {
+      const match = regex.exec(text);
+      if (!match?.[1]) continue;
+      const open = text.indexOf("(", match.index + match[0].length - 1);
+      const args = open >= 0 ? callArguments(lines, i, open) : "";
+      let name: string | undefined;
+      for (const prefixRegex of kinds["router_prefix"] ?? []) {
+        const prefix = prefixRegex.exec(args)?.[1];
+        const segment = prefix ? firstResourceSegment(prefix) : undefined;
+        if (segment) name = segment;
+        if (name) break;
+      }
+      if (!name) {
+        for (const tagRegex of kinds["router_tag"] ?? []) {
+          name = tagRegex.exec(args)?.[1];
+          if (name) break;
+        }
+      }
+      if (!name && match[2]) name = match[2];
+      routers.set(match[1], { variable: match[1], ...(name ? { name } : {}) });
+      break;
+    }
+  }
+  return routers;
+}
 
 function pythonImportLocations(
   ctx: PatternContext,
@@ -326,8 +392,22 @@ export function detectPythonRoutesFromConfig(
     if (fw.id === "django_urls" && fw.pathRegex) {
       // Line-based route detection in urls.py
       for (let i = 0; i < lines.length; i += 1) {
-        const text = lines[i].trim();
-        const match = fw.pathRegex.exec(text);
+        let text = lines[i].trim();
+        let match = fw.pathRegex.exec(text);
+        // path(\n    "users/",\n    views.users) writes the route string on a later line (comment lines between).
+        if (!match && (fw.routeKindRegexes["path_open"] ?? []).some((open) => open.test(text))) {
+          let joined = text;
+          for (let next = i + 1; next < Math.min(lines.length, i + 4); next += 1) {
+            const more = lines[next]!.trim();
+            if (more.startsWith("#")) continue;
+            joined = `${joined} ${more}`;
+            match = fw.pathRegex.exec(joined);
+            if (match) {
+              text = joined;
+              break;
+            }
+          }
+        }
         if (!match) continue;
 
         const routePath = match[2] ?? match[1];
@@ -339,6 +419,8 @@ export function detectPythonRoutesFromConfig(
           isDrfRouterPath: detectorSignals().has(text, "py_drf_router_call"),
         }));
 
+        // The routes of one urls file are one API (the Django app). An include() only mounts another urls file.
+        const mountsInclude = (fw.routeKindRegexes["include_mount"] ?? []).some((regex) => regex.test(text));
         findings.push({
           pattern: fw.patternId,
           name: `DJANGO_ROUTE ${routePath}`,
@@ -356,6 +438,7 @@ export function detectPythonRoutesFromConfig(
             path: routePath,
             ...(isClassBasedView ? { handlerType: "class_based_view" } : {}),
             ...(isDrfRouterPath ? { handlerType: "viewset_route" } : {}),
+            ...(mountsInclude ? {} : apiGroupOfFile(ctx.file.path)),
           },
         });
       }
@@ -394,6 +477,8 @@ export function detectPythonRoutesFromConfig(
               path: routePath,
               handlerType: "viewset_route",
               handler: viewsetName,
+              // A viewset is a resource: one API per viewset.
+              ...apiGroupOfName("drf", viewsetName),
             },
           });
         }
@@ -431,8 +516,53 @@ export function detectPythonRoutesFromConfig(
       continue;
     }
 
+    // A route on a router object (Blueprint, APIRouter) belongs to that router: one API per router.
+    const routers = declaredRouters(lines, fw.routeKindRegexes);
+    const handledRouteLines = new Set<number>();
+    const routerDecorators = fw.routeKindRegexes["router_decorator"] ?? [];
+    if ((fw.id === "flask" || fw.id === "fastapi") && routerDecorators.length > 0) {
+      for (const fn of functions) {
+        const startIndex = fn.location.startLine - 1;
+        for (let i = startIndex; i >= Math.max(0, startIndex - 10); i -= 1) {
+          const decoratorText = lines[i]?.trim() ?? "";
+          let decorated: RegExpExecArray | null = null;
+          let decoratorRegex: RegExp | undefined;
+          for (const regex of routerDecorators) {
+            decorated = regex.exec(decoratorText);
+            if (decorated) {
+              decoratorRegex = regex;
+              break;
+            }
+          }
+          if (!decorated) continue;
+          const [, receiver, verb, routePath, firstMethod] = decorated;
+          if (!receiver || !verb) continue;
+          const router = routers.get(receiver);
+          if (!router && isApplicationReceiver(receiver)) continue;
+          handledRouteLines.add(fn.location.startLine);
+          // `.route` takes its method from methods=[...] (GET by default); `.get`, `.post` name it.
+          const method = (firstMethod ?? (detectorSignals().has(verb.toLowerCase(), "route_generic_verb") ? "GET" : verb)).toUpperCase();
+          findings.push({
+            pattern: fw.patternId,
+            name: `${method} ${routePath ?? fn.name}`,
+            confidence: fw.confidence,
+            location: fn.location,
+            ...regexRuleField(decoratorRegex),
+            properties: {
+              framework: fw.id,
+              httpMethods: [method],
+              path: routePath,
+              ...(router?.name ? apiGroupOfName(ctx.file.path, `${router.name}`) : apiGroupOfFile(ctx.file.path)),
+            },
+          });
+          break;
+        }
+      }
+    }
+
     // Decorator-based frameworks (FastAPI, Flask, Starlette, Bottle)
     for (const fn of functions) {
+      if (handledRouteLines.has(fn.location.startLine)) continue;
       if (fw.id === "fastapi") {
         const hasDecorator = fn.decorators.some((d: string) =>
           fw.decoratorPrefixes.some((prefix) => d.startsWith(prefix)),

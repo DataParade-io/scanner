@@ -4,7 +4,7 @@
  * detector reads.
  */
 import { type PatternId } from "../../core/types/detection";
-import { entriesWithRules, regexesFor, rulesFor } from "../shared/detection-rules";
+import { entriesWithRules, regexesByRouteKind, regexesFor, rulesFor } from "../shared/detection-rules";
 
 export interface RubyRouteRegex {
   regex: RegExp;
@@ -38,6 +38,10 @@ export interface RubyAuthLibraryConfig {
   patternId: PatternId;
   filePathRegex?: RegExp;
   contentRegexes: RegExp[];
+  /** Content lines that declare the credentials of one class (`devise :x`, `has_secure_password`): one auth service per class. */
+  perClassRegexes: RegExp[];
+  /** Lines that open a class (group 1 is its name), so a declaration knows which class it sits in. */
+  classScopeRegexes: RegExp[];
   strategy?: string;
   confidence: number;
 }
@@ -138,7 +142,11 @@ function build(): RubyPatternConfig {
         id: entry.id,
         patternId: entry.pattern_id,
         filePathRegex: regexesFor(rules, "file_path")[0],
-        contentRegexes: regexesFor(rules, "content"),
+        contentRegexes: rulesFor(rules, "content")
+          .filter((rule) => rule.outcome.route_kind !== "class_scope")
+          .flatMap((rule) => rule.regexes),
+        perClassRegexes: regexesByRouteKind(rules)["per_class_instance"] ?? [],
+        classScopeRegexes: regexesByRouteKind(rules)["class_scope"] ?? [],
         strategy: entry.strategy,
         confidence: entry.confidence,
       })),

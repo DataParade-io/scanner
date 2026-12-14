@@ -405,6 +405,25 @@ rules:
         - code: |
             cur = conn.cursor()
 
+  - id: db-clients/python-django-model-class-creation
+    languages: [python]
+    match:
+      any:
+        - '^class\s+\w+\(\s*(?:[\w.]*\.)?(?:Model|AbstractUser|AbstractBaseUser)\b'
+    outcome: { entry: django_model_class, role: creation }
+    reason: 'A class that extends Django Model (or AbstractUser) is stored in the database: the model is where the code uses the store, so it anchors the database next to the django.db import.'
+    fixtures:
+      positive:
+        - code: |
+            class PiiData(models.Model):
+          outcome: { entry: django_model_class, role: creation }
+        - code: |
+            class User(AbstractUser):
+          outcome: { entry: django_model_class, role: creation }
+      negative:
+        - code: |
+            class UserForm(forms.Form):
+
   - id: db-clients/python-sqlalchemy-creation
     languages: [python]
     match:

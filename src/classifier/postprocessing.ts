@@ -1,3 +1,5 @@
+import { API_GROUP_PROPERTY, isApiGroupComponent, wordsOfName } from "./api-group";
+import { instanceOfComponent } from "./instance-group";
 import type {
   DetectedComponent,
   DetectedFromRef,
@@ -145,7 +147,18 @@ function buildComponentDedupeKey(
     return `asset:database:${sectionId}:${getDatabaseCanonicalKey(component)}`;
   }
 
+  // One controller or router is its own API: it does not merge with a service of the same name
+  // (`Access API` and the `Access` service), nor with an API group of another key (components round 2).
+  if (isApiGroupComponent(component)) {
+    return `asset:api-group:${sectionId}:${String(component.properties[API_GROUP_PROPERTY]).trim().toLowerCase()}`;
+  }
+
   if (component.type === "asset" && component.subType === "auth_service") {
+    // The credentials of two models are two auth services even when the same strategy reads both (components round 2).
+    const instance = instanceOfComponent(component);
+    if (instance) {
+      return `asset:auth_service:${sectionId}:instance:${instance.key.toLowerCase()}`;
+    }
     // Distinct auth services in one section stay separate (they carry distinct
     // names); the same library detected across many files collapses to one node.
     const normalized = normalizeComponentName(
@@ -627,6 +640,12 @@ export function compactAuthServiceComponents(
     const strategy = component.properties.strategy;
     if (framework !== "rails" || typeof strategy !== "string") {
       return component;
+    }
+
+    // The credentials of one model are one auth service, named by the model (components round 2).
+    const instance = instanceOfComponent(component);
+    if (instance) {
+      return { ...component, name: `${wordsOfName(instance.name).join(" ")} Auth` };
     }
 
     const canonicalStrategy =

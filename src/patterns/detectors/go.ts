@@ -15,6 +15,7 @@ import {
   sourceOf,
   spansOrFileStart,
 } from "./helpers";
+import { apiGroupOfFile, apiGroupOfName, firstResourceSegment, joinPaths, receiverBefore } from "./route-groups";
 
 /**
  * Match a Go import path against a configured path, exactly or as a path
@@ -301,6 +302,55 @@ export function detectGoEnvAndConfigFromConfig(
   return findings;
 }
 
+function indentOf(raw: string): number {
+  let n = 0;
+  while (n < raw.length && (raw[n] === " " || raw[n] === "\t")) n += 1;
+  return n;
+}
+
+/**
+ * The path prefix that each line of a Go file sits under: the routes of a `r.Route("/users", func(r) { ... })`
+ * block (found by indentation, as gofmt writes it), and the variables that hold a group
+ * (`users := api.Group("/users")`, `sub := r.PathPrefix("/x").Subrouter()`). The rules of the pack
+ * say what a block and a group declaration look like.
+ */
+function goRoutePrefixes(
+  lines: readonly string[],
+  kinds: Record<string, RegExp[]>,
+): { blockPrefixAt(lineIndex: number): string; variablePrefix(variable: string | undefined): string } {
+  const variables = new Map<string, string>();
+  const blockPrefixes: string[] = new Array(lines.length).fill("");
+  const stack: Array<{ indent: number; prefix: string }> = [];
+  for (let i = 0; i < lines.length; i += 1) {
+    const raw = lines[i]!;
+    if (!raw.trim()) {
+      blockPrefixes[i] = stack.length > 0 ? stack[stack.length - 1]!.prefix : "";
+      continue;
+    }
+    const indent = indentOf(raw);
+    while (stack.length > 0 && indent <= stack[stack.length - 1]!.indent) stack.pop();
+    blockPrefixes[i] = stack.length > 0 ? stack[stack.length - 1]!.prefix : "";
+    const text = raw.trim();
+    for (const regex of kinds["group_block"] ?? []) {
+      const prefix = regex.exec(text)?.[1];
+      if (prefix === undefined) continue;
+      stack.push({ indent, prefix: joinPaths(blockPrefixes[i]!, prefix) });
+      break;
+    }
+    for (const regex of kinds["group_declaration"] ?? []) {
+      const declared = regex.exec(text);
+      if (!declared?.[1] || declared[3] === undefined) continue;
+      const parent = variables.get(declared[2] ?? "") ?? "";
+      variables.set(declared[1], joinPaths(joinPaths(blockPrefixes[i]!, parent), declared[3]));
+      break;
+    }
+  }
+  return {
+    blockPrefixAt: (lineIndex) => blockPrefixes[lineIndex] ?? "",
+    variablePrefix: (variable) => (variable ? variables.get(variable) ?? "" : ""),
+  };
+}
+
 export function detectGoRoutesFromConfig(
   ctx: PatternContext,
   config: UnifiedPatternConfig,
@@ -315,7 +365,9 @@ export function detectGoRoutesFromConfig(
       fw.importPaths.length === 0 || hasAnyImport(ctx, fw.importPaths);
     if (!supportsFramework) continue;
 
+    const prefixes = goRoutePrefixes(lines, fw.routeKindRegexes);
     for (const routeRegex of fw.routeRegexes) {
+      if (routeRegex.routeKind !== undefined) continue;
       for (let i = 0; i < lines.length; i += 1) {
         const text = lines[i].trim();
         if (!text) continue;
@@ -335,6 +387,15 @@ export function detectGoRoutesFromConfig(
           ? `${method} ${routePath ?? ""}`.trim()
           : `${fw.id.toUpperCase()}_ROUTE ${routePath ?? ""}`.trim();
 
+        // One API per resource: the first path segment under the group prefixes of the block and the
+        // group variable. A route with no segment (a root path) belongs to the API of its file.
+        const fullPath = joinPaths(
+          joinPaths(prefixes.blockPrefixAt(i), prefixes.variablePrefix(receiverBefore(text, match.index))),
+          routePath ?? "",
+        );
+        const resource = routePath !== undefined ? firstResourceSegment(fullPath) : undefined;
+        const group = routePath === undefined ? {} : resource ? apiGroupOfName("go", resource) : apiGroupOfFile(ctx.file.path);
+
         findings.push({
           pattern: fw.patternId,
           name,
@@ -350,6 +411,7 @@ export function detectGoRoutesFromConfig(
             framework: fw.id,
             httpMethods: method ? [method] : [],
             ...(routePath ? { path: routePath } : {}),
+            ...group,
           },
         });
       }
