@@ -30,6 +30,12 @@ import {
   COMPONENT_MISMATCH_SCHEMA,
   writeComponentMismatchFile,
 } from "./component-mismatches";
+import {
+  buildOccurrenceMismatches,
+  OCCURRENCE_MISMATCH_SCHEMA,
+  occurrenceMismatchDir,
+  writeOccurrenceMismatchFile,
+} from "./occurrence-mismatches";
 import type { BenchmarkRepoResult } from "./run-benchmark";
 
 export interface RunFourLayerScorecardOptions extends RunBenchmarkOptions {
@@ -256,6 +262,30 @@ async function main(): Promise<void> {
       path.join(path.dirname(historyRunsDir()), "mismatches"),
     );
     console.log(`Wrote ${target} (${mismatches.length} component mismatches)`);
+
+    const occurrences = buildOccurrenceMismatches(results, benchmarkRoot);
+    if (occurrences.totals.gold > 0 || occurrences.totals.predicted > 0) {
+      const occurrenceTarget = writeOccurrenceMismatchFile(
+        {
+          schema: OCCURRENCE_MISMATCH_SCHEMA,
+          run_record: runRecordFile ? path.basename(runRecordFile) : null,
+          eval: "scorecard",
+          layer: "occurrences",
+          set: evalSet,
+          generated_at: now.toISOString(),
+          scanner_commit: git.commit,
+          dirty: git.dirty,
+          review_states: [...states],
+          totals: occurrences.totals,
+          mismatches: occurrences.mismatches,
+          matched: occurrences.matched,
+        },
+        runRecordFile,
+        fallbackName,
+        occurrenceMismatchDir(path.join(path.dirname(historyRunsDir()), "mismatches")),
+      );
+      console.log(`Wrote ${occurrenceTarget} (${occurrences.mismatches.length} occurrence mismatches)`);
+    }
   }
 
   if (writeReportPath) {
