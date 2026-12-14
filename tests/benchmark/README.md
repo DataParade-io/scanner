@@ -229,6 +229,17 @@ Decided in components label pass 2 (2026-12-14, runs `20261214T180026Z-scorecard
 - **One component, one record.** Two accepted records that name the same component (the same line, or the classes of one entity: a model and its resource model, an entity and its `IRepository<T>` field, an interface and the class that implements it) are merged: the survivor keeps its id and lists the other record's lines in `evidence_locations`, and the other record is rejected (`review_method: mismatch_adjudication`, reason in `adjudication_note`). The one-to-one assignment drops every pair of a scanner finding that overlaps two records of the same identity, so a duplicate also hides a correct finding. Flow gold that named a rejected record names the survivor. The grain of a database record (one per datastore or one per table or entity) is not decided by this; see the pass's pull request.
 - **A nested resource line belongs to the nested controller.** In a Rails route file, `resources :notes` inside a `resources :volunteers do` block routes to `NotesController`, so the parent controller's span stops before it (casa Hearing Types and Volunteers).
 
+## Data-flow and occurrence conventions (owner decisions, 2026-12-14)
+
+Decided from the root-cause analysis in [analysis/2026-12-14-data-flows/](analysis/2026-12-14-data-flows/README.md). Labels and the scorer follow these; a change needs the owner.
+
+- **An ORM or entity declaration is not a data flow.** A model, schema or column declaration says where data is stored. A flow is data that moves from one component to another.
+- **Route flows are grouped per controller or resource**, the same grain as API components: one flow per data path through an API, not one per route line.
+- **Internal hub flows are not scored.** The application's own routing to its APIs is structure, not data movement.
+- **Precision counts only predictions in fully labelled files.** A prediction in a file where not every flow has been labelled is not counted as a false positive. A scope that claims a file is exhaustive must label every flow in it.
+- **`user_id` and similar keys are a user identifier (`pd:UID`), not a username (`pd:Username`).**
+- **A code comment is not an occurrence.** The occurrence layer drops comments, as it does today; comment-only gold records are out of scope.
+
 ## Components development set
 
 `heldout/components/` holds further packets with component labels only, scored with `benchmark:scorecard:components-dev`. It is a development set, not a sealed test set. See [`heldout/components/README.md`](heldout/components/README.md).
