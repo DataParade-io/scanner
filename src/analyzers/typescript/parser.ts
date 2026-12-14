@@ -174,11 +174,14 @@ export function buildCodeModel(file: FileInfo): ParserResult {
 
   const collectRequireCall = (node: ts.CallExpression): void => {
     const expression = node.expression;
-    if (!ts.isIdentifier(expression) || expression.text !== "require") return;
+    // `import("pkg")` loads a package like `require("pkg")`; only a package name counts (a path or a URL is not a vendor).
+    const isDynamicImport = expression.kind === ts.SyntaxKind.ImportKeyword;
+    if (!isDynamicImport && !(ts.isIdentifier(expression) && expression.text === "require")) return;
     if (node.arguments.length === 0) return;
 
     const arg = node.arguments[0];
-    if (!ts.isStringLiteral(arg)) return;
+    if (!ts.isStringLiteral(arg) && !ts.isNoSubstitutionTemplateLiteral(arg)) return;
+    if (isDynamicImport && (arg.text.startsWith(".") || arg.text.startsWith("/") || arg.text.includes(":"))) return;
 
     const moduleSpecifier = arg.text;
     const importedNames: string[] = [];

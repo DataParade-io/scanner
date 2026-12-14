@@ -699,3 +699,19 @@ rules:
       negative:
         - code: 'coherex'
         - code: 'unknown-provider'
+
+  - id: third-party-routes/path-signature-langfuse
+    languages: [any]
+    match:
+      any: ['^/api/public/(?:otel|ingestion)\b']
+    outcome: {role: 'path_signature', service_name: 'langfuse'}
+    reason: 'The ingestion and OpenTelemetry paths under /api/public/ belong to the Langfuse API, whatever host (cloud or self-hosted) a setting names.'
+    fixtures:
+      positive:
+        - code: '/api/public/otel/v1/traces'
+          outcome: {role: 'path_signature', service_name: 'langfuse'}
+        - code: '/api/public/ingestion'
+          outcome: {role: 'path_signature', service_name: 'langfuse'}
+      negative:
+        - code: '/api/public/users'
+        - code: '/v1/traces'

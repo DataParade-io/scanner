@@ -655,8 +655,11 @@ export function classifyRawFindings(
     if (
       type === "third_party" &&
       group.findings.length > 0 &&
-      group.findings.every((f) =>
-        isNonRuntimeMetadataPath(f.location.filePath),
+      group.findings.every(
+        (f) =>
+          isNonRuntimeMetadataPath(f.location.filePath) &&
+          // A driver that a framework configuration selects (config/storage.yml) is the place the vendor is chosen.
+          f.properties?.selection !== "config",
       ) &&
       !group.findings.some(
         (f) => f.properties?.sourceContext === "dependency_manifest",
@@ -715,7 +718,7 @@ export function classifyRawFindings(
     const mergedProperties: Record<string, unknown> = {};
     for (const finding of group.findings) {
       // The `cdn` mark of a finding becomes the field of the component (below), not a property.
-      const { cdn: _cdn, ...findingProperties } = { ...finding.properties };
+      const { cdn: _cdn, ownService: _ownService, ...findingProperties } = { ...finding.properties };
       ensureLocationEvidenceForValuedKeys(
         findingProperties,
         finding.location,
@@ -763,6 +766,15 @@ export function classifyRawFindings(
       group.findings.every((f) => f.properties?.cdn === true)
     ) {
       component.cdn = true;
+    }
+
+    // A vendor that every call site reaches as a service the project's maintainers run (update check, telemetry, licence, hub) is marked as one.
+    if (
+      component.type === "third_party" &&
+      group.findings.length > 0 &&
+      group.findings.every((f) => f.properties?.ownService === true)
+    ) {
+      component.ownService = true;
     }
 
     if (component.type === "third_party") {

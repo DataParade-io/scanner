@@ -21,6 +21,25 @@ function toPosixPath(p: string): string {
   return p.split(path.sep).join("/");
 }
 
+/** Folder names that hold one requirements file per purpose (`requirements/deploy.txt`, `requirements/base.in`). */
+const REQUIREMENTS_FOLDERS: ReadonlySet<string> = new Set(["requirements", "requirement", "reqs", "pip"]);
+/** A file of this kind pins versions; it does not declare what the project uses. */
+const NON_DECLARING_WORDS: readonly string[] = ["constraint", "lock", "hash"];
+
+/**
+ * True for a file that lists Python dependencies: `requirements*.txt` and `*-requirements.txt`,
+ * `requirements*.in` (pip-tools input), and any `.txt` or `.in` file inside a folder named
+ * `requirements`. Constraint and lock files are not manifests.
+ */
+export function isPythonRequirementsFile(entryPath: string): boolean {
+  const parts = toPosixPath(entryPath).toLowerCase().split("/");
+  const name = parts[parts.length - 1] ?? "";
+  const isList = name.endsWith(".txt") || name.endsWith(".in");
+  if (!isList || NON_DECLARING_WORDS.some((word) => name.includes(word))) return false;
+  if (name.includes("requirements")) return true;
+  return parts.length > 1 && REQUIREMENTS_FOLDERS.has(parts[parts.length - 2] ?? "");
+}
+
 export interface PythonManifestPackages {
   manifestRelativePath: string;
   packages: ManifestPackageSpan[];
@@ -51,8 +70,7 @@ export async function parsePythonDependencyManifests(
     isManifestFile: (_entry, entryPath) => {
       const name = path.basename(entryPath);
       const lower = name.toLowerCase();
-      const isRequirements =
-        lower.startsWith("requirements") && lower.endsWith(".txt");
+      const isRequirements = isPythonRequirementsFile(entryPath);
       const isPyproject = lower === "pyproject.toml";
       const isPipfile = name === "Pipfile";
       return isRequirements || isPyproject || isPipfile;
@@ -79,7 +97,7 @@ export async function parsePythonDependencyManifests(
     bytesRead += raw.length;
 
     let packages: ManifestPackageSpan[] = [];
-    if (lower.startsWith("requirements") && lower.endsWith(".txt")) {
+    if (isPythonRequirementsFile(manifestAbsPath)) {
       packages = extractPackagesFromRequirementsTxt(raw);
     } else if (lower === "pyproject.toml") {
       packages = extractPackagesFromPyprojectToml(raw);

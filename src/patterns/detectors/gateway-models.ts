@@ -1,6 +1,10 @@
 /**
  * Providers named by the model catalog of an AI gateway (DATAP-1031, round 4).
  *
+ * The same holds for a list of provider names in the code of an application on an AI framework: `Lab::OpenAI, Lab::Anthropic` in
+ * the settings of a Laravel application that calls its models through `laravel/ai`. The list is the set of providers the
+ * application can route to; the choice among them is made at run time.
+ *
  * A chat application that calls its models through the Vercel AI Gateway holds the models in a catalog: `id: "xai/grok-4"`,
  * `provider: "xai"`, `gatewayOrder: ["bedrock", "groq"]`. The call itself takes a model id from a variable, so no call site
  * names the provider. The catalog does: the provider part of a gateway model id is a vendor that receives the prompt.
@@ -31,10 +35,10 @@ function wordsOf(text: string): string[] {
 }
 
 export function detectGatewayModelProviders(ctx: PatternContext): RawFinding[] {
-  if (ctx.language !== "typescript" && ctx.language !== "javascript") return [];
   const content = ctx.strippedContent ?? ctx.file.content ?? "";
-  if (!content.includes("ateway") || !content.includes("/")) return [];
   const pack = getRuleEngine().pack("external-hosts", "external_host");
+  // A file is read only when it names an AI gateway or an AI framework (the hints are a setting of the pack).
+  if (!pack.settings.provider_list_hints.some((hint) => content.includes(hint))) return [];
   const lines = content.split("\n");
   const source = { path: ctx.file.path, lines };
   // A catalog is read only in a file that names a gateway: its own import, the gateway call, or the gateway host.

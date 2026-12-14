@@ -100,6 +100,8 @@ export function isOrganizationOwnedExternalApiFinding(
   organizationDomains: readonly string[],
 ): boolean {
   if (organizationDomains.length === 0) return false;
+  // A service that the maintainers run for every installation is on the project's domain on purpose (ownService).
+  if (finding.properties?.ownService === true) return false;
   const url = externalApiCallFindingUrl(finding);
   if (!url) return false;
   return urlMatchesOrganizationDomains(url, organizationDomains);
@@ -314,7 +316,9 @@ export function inferThirdPartyFromLiteralHttpUrl(
   options?: ExternalHttpUrlOptions,
 ): { serviceName: string; subType: string } | undefined {
   const urlString = extractLiteralHttpUrl(finding);
-  if (!urlString || shouldIgnoreExternalHttpUrl(urlString, options)) {
+  // A service that the project's maintainers run (ownService) is on the project's own domain, which is otherwise ignored.
+  const ownService = finding.properties?.ownService === true;
+  if (!urlString || (!ownService && shouldIgnoreExternalHttpUrl(urlString, options))) {
     return undefined;
   }
 
@@ -337,7 +341,8 @@ export function inferThirdPartyFromLiteralHttpUrl(
     return undefined;
   }
 
-  const serviceName = vendorNameFromHostname(hostname);
+  const named = ownService ? finding.properties?.serviceName : undefined;
+  const serviceName = typeof named === "string" && named.trim() ? named.trim() : vendorNameFromHostname(hostname);
   if (!serviceName) {
     return undefined;
   }

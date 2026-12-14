@@ -27,6 +27,8 @@ settings:
   # The data categories (taxonomy ids) that the visitor's browser sends to a public CDN with every load. The page URL (Referer) goes
   # too, but the taxonomy has no concept for it.
   public_cdn_data_categories: [pd:IPAddress]
+  # A file is read for the providers it names (`gateway-model-word` rules) only when it holds one of these texts.
+  provider_list_hints: [ateway, 'Laravel\Ai']
 
 fragments:
   # A URL literal in quotes: the scheme and host (capture 1) and the static start of the path
@@ -35,6 +37,10 @@ fragments:
   literal: '[@$]?["''`](https?:\/\/(?=[A-Za-z0-9-]+\.)[A-Za-z0-9](?:[A-Za-z0-9.-]*[A-Za-z0-9])?)(?![A-Za-z0-9.-])((?:\/[^"''`\s$#{%]*)?)'
   # The same, for a URL whose path names an oEmbed endpoint (`/oembed`, `/oembed.json`, `/_oembed`, `/oembeds/create`).
   oembed_literal: '["''`](https?:\/\/(?=[A-Za-z0-9-]+\.)[A-Za-z0-9](?:[A-Za-z0-9.-]*[A-Za-z0-9])?)(?![A-Za-z0-9.-])((?:\/[^"''`\s$#{%]*)?\/_?oembed[^"''`\s$#{%]*)'
+
+  # What follows the static start of a URL literal when the rest of the string is built at run time: a placeholder (`${x}`, `#{x}`,
+  # `{{x}}`, `{name}`, `%s`) or a concatenation (`'https://x.org/avatar/' . $hash`).
+  dynamic_tail: '[^"''`]*?(?:\$\{|#\{|\{\{|%[sd]|\{[A-Za-z_]|["''`]\s*[.+]\s*[$@\w(])'
 
 rules:
   - id: external-hosts/request-call-url
@@ -557,6 +563,110 @@ rules:
       negative:
         - code: 'class Mailer < ApplicationMailer'
 
+  - id: external-hosts/dynamic-call-arg
+    languages: *source
+    match:
+      any:
+        - '(?:^|[^\w$])([A-Za-z_$][\w$]*(?:(?:\.|::|->)[A-Za-z_$][\w$]*)*)\s*\(\s*[fFrR]?{literal}{dynamic_tail}'
+    outcome: { role: dynamic_call_arg, url: '$2', path: '$3', name: '$1' }
+    reason: A function that takes a URL as its first argument, when the URL has a static vendor host and a path or query that the code fills in at run time, sends that data to the host (the caller is not a link or log function, see non-call-function).
+    fixtures:
+      positive:
+        - code: '    const result = await externalRequest(`https://api.opensea.io/api/v1/asset/${transaction}/${asset}/?format=json`, {'
+          outcome: { role: dynamic_call_arg, url: 'https://api.opensea.io', path: '/api/v1/asset/', name: externalRequest }
+        - code: '    response = fetch_json(f"https://api.example.org/v2/items/{item_id}")'
+          outcome: { role: dynamic_call_arg, url: 'https://api.example.org', path: '/v2/items/', name: fetch_json }
+      negative:
+        - code: '    const result = await externalRequest("https://api.opensea.io/api/v1/asset/")'
+        - code: '    const result = await externalRequest(`${base}/api/v1/asset/${id}`)'
+        - code: '    response = fetch_json(f"https://{tenant}.example.org/v2/items/{item_id}")'
+
+  - id: external-hosts/dynamic-call-arg-next-line
+    languages: *source
+    match:
+      any:
+        - '^\s*[fFrR]?{literal}{dynamic_tail}'
+    requires:
+      near: { any: ['(?:^|[^\w$])[A-Za-z_$][\w$.:>-]*\(\s*$'], lines_before: 1, lines_after: 0, exclude_self: true }
+      not_near: { any: ['(?:^|[^\w$.])(?:window\.open|redirect\w*|link_to|\w*[lL]og\w*\.?\w*|puts|print|raise|throw|navigate|push|replace|assign|format|t|info|warn|error|debug|encodeURI|encodeURIComponent|escape|String|array|list)\(\s*$'], lines_before: 1, lines_after: 0, exclude_self: true }
+    outcome: { role: dynamic_call_arg, url: '$1', path: '$2', name: call }
+    reason: A URL on the line after the opening of a call is the first argument of that call (a request helper that takes the URL on its own line). With a static vendor host and a run-time path it sends data to that host, unless the call is a link, redirect or log function.
+    fixtures:
+      positive:
+        - code: "    const result = await externalRequest(\n      `https://api.opensea.io/api/v1/asset/${transaction}/${asset}/?format=json`,"
+          line: 2
+          outcome: { role: dynamic_call_arg, url: 'https://api.opensea.io', path: '/api/v1/asset/' }
+      negative:
+        - code: "    window.open(\n      `https://twitter.com/intent/tweet?text=${text}`,"
+        - code: "    const l = encodeURI(\n      `https://outlook.live.com/calendar/0/deeplink/compose?body=${text}`"
+        - code: "    const urls = [\n      `https://api.opensea.io/api/v1/asset/${transaction}`,"
+
+  - id: external-hosts/dynamic-resource-literal
+    languages: *source
+    match:
+      any:
+        - '{literal}{dynamic_tail}'
+    requires:
+      near: { any: ['(?:avatar|gravatar|favicon|identicon|thumbnail|screenshot|qr_?code)'], lines_before: 0, lines_after: 0 }
+      not_near: { any: ['(?:[Dd]eprecated|DEPRECATED)'], lines_before: 6, lines_after: 0, exclude_self: true }
+    outcome: { role: dynamic_resource, url: '$1', path: '$2' }
+    reason: A URL with a static vendor host and a run-time path or query, on a line about an avatar, favicon, thumbnail or screenshot, is an image that a service renders for a person or a domain, so it receives the name, the email hash or the domain.
+    evidence: line
+    fixtures:
+      positive:
+        - code: "function getPlaceholderAvatar(name) {\n  return `https://eu.ui-avatars.com/api/?name=${encodeURIComponent(name || '')}`;\n}"
+          line: 2
+          outcome: { role: dynamic_resource, url: 'https://eu.ui-avatars.com', path: '/api/?name=' }
+        - code: '    favicon_url = "https://www.google.com/s2/favicons?domain=#{company.domain}&sz=256"'
+          outcome: { role: dynamic_resource, url: 'https://www.google.com', path: '/s2/favicons?domain=' }
+        - code: "\t$url = 'https://secure.gravatar.com/avatar/' . $email_hash;"
+          outcome: { role: dynamic_resource, url: 'https://secure.gravatar.com', path: '/avatar/' }
+      negative:
+        - code: '    profile_url = "https://secure.gravatar.com/avatar/"'
+        - code: "    trigger_error('Favicon handling is deprecated', E_USER_DEPRECATED);\n    return 'https://www.google.com/s2/favicons?domain=' . urlencode($url);"
+        - code: '    const link = `https://github.com/${repo}`;'
+        - code: "function avatarOf(repo) {\n  return `https://github.com/${repo}`;\n}"
+
+  - id: external-hosts/non-call-function
+    languages: [any]
+    match:
+      words: [array, list, dict, tuple, Array, Set, Map, push, append, add, merge, encodeURI, encodeURIComponent, escape, String, open, redirect, redirect_to, redirectTo, link_to, log, info, warn, error, debug, print, puts, t, i18n, translate, navigate, push, replace, assign, href, toast, alert, message, raise, throw, Error, expect, assert, format, sprintf, printf, console.log, window.open, router.push, router.replace, location.assign, location.replace, logger.info, logger.debug, logger.warn, logger.error, Rails.logger.info, Rails.logger.warn, Rails.logger.error, Rails.logger.debug]
+    outcome: { role: non_call_function }
+    reason: A function that opens a link, redirects, logs, formats a message or raises an error takes a URL as text; it does not send a request to it.
+    fixtures:
+      positive:
+        - code: 'window.open'
+          outcome: { role: non_call_function }
+        - code: 'link_to'
+          outcome: { role: non_call_function }
+        - code: 'encodeURI'
+          outcome: { role: non_call_function }
+        - code: 'array'
+          outcome: { role: non_call_function }
+        - code: 'logger.info'
+          outcome: { role: non_call_function }
+      negative:
+        - code: 'externalRequest'
+        - code: 'fetch_json'
+
+  - id: external-hosts/link-line
+    languages: *source
+    match:
+      any:
+        - '<a\s[^>]*\bhref\s*=|\bhref\s*[:=]|\blink_to\b|<Link\b|\bto\s*=\s*[{"'']'
+    outcome: { role: link_line }
+    reason: A line that sets the target of a link (an anchor, a link component, link_to) shows the URL to the visitor; the browser sends nothing until the visitor follows it.
+    fixtures:
+      positive:
+        - code: '<a href="https://example.org/${slug}">'
+          outcome: { role: link_line }
+        - code: '  href: `https://example.org/profile/${id}`,'
+          outcome: { role: link_line }
+        - code: "link_to 'Profile', \"https://example.org/#{id}\""
+          outcome: { role: link_line }
+      negative:
+        - code: 'avatar = `https://ui-avatars.com/api/?name=${n}`'
+
   - id: external-hosts/comment-line
     languages: [typescript, javascript, python, ruby, php, csharp, go, java, kotlin, jvm, cpp, template]
     match:
@@ -578,7 +688,7 @@ rules:
     languages: *source
     match:
       any:
-        - '\b(?:xmlns|schemaLocation|DOCTYPE|SPDX)\b|\$schema|@(?:see|link|license)\b|licen[sc]e'
+        - '\b(?:xmlns|schemaLocation|DOCTYPE|SPDX)\b|\$schema|@(?:see|link|license)\b|licen[sc]e(?!s\.)'
         - '(?:^|[^\w])[\w.@$]*(?:doc|homepage|website|repository|repo|bugs|issue|help|terms|privacy|policy|support|readme|changelog|sponsor|funding|spec|credential|signup|learn|about|poweredby|powered_by|schema|namespace|thumbnail|logo|favicon|author|maintainer|creator)\w*["'']?\s*(?:=>|[:=])\s*[@$]?["''`]https?:\/\/'
         - '<a\s[^>]*\bhref\s*='
         - '(?:^|[^\w.])(?:(?:public|private|protected|static|readonly|const|final|var|let|val)\s+)*[$@]?(?:url|uri)["'']?\s*(?:=>|[:=])\s*[@$]?["''`]https?:\/\/'
@@ -610,6 +720,7 @@ rules:
       negative:
         - code: 'BASE_URL = "https://api.cloudflare.com/client/v4"'
         - code: 'AUTH_BASE_URL = "https://api.cloudflare.com/client/v4"'
+        - code: "        return 'https://licenses.koel.dev/v1/';"
 
   - id: external-hosts/non-vendor-schema-hosts
     languages: [any]
@@ -653,7 +764,7 @@ rules:
     languages: [any]
     match:
       any:
-        - '^(?:registry\.npmjs\.org|registry\.yarnpkg\.com|repo1?\.maven\.org|repo\.maven\.apache\.org|plugins\.gradle\.org|files\.pythonhosted\.org|index\.crates\.io|proxy\.golang\.org|api\.nuget\.org|repo\.packagist\.org)$'
+        - '^(?:registry\.npmjs\.org|registry\.yarnpkg\.com|repo1?\.maven\.org|repo\.maven\.apache\.org|plugins\.gradle\.org|files\.pythonhosted\.org|index\.crates\.io|proxy\.golang\.org|api\.nuget\.org|repo\.packagist\.org|deno\.land|jsr\.io)$'
       flags: i
     outcome: { role: non_vendor_host }
     reason: Package registries are shared infrastructure that a build uses; the application sends them no data of its own. (Public CDNs are not here since 2026-12-13, see public-cdn-host.)
@@ -662,6 +773,8 @@ rules:
         - code: 'registry.npmjs.org'
           outcome: { role: non_vendor_host }
         - code: 'repo.maven.apache.org'
+          outcome: { role: non_vendor_host }
+        - code: 'deno.land'
           outcome: { role: non_vendor_host }
       negative:
         - code: 'cdn.jsdelivr.net'
@@ -1142,6 +1255,359 @@ rules:
         - code: '    import font from "next/font";'
         - code: '    name: "Kimi K2.5",'
         - code: '    label: "xai",'
+
+  - id: external-hosts/php-ai-framework-marker
+    languages: [php]
+    match:
+      any:
+        - '^\s*use\s+Laravel\\Ai\\'
+    outcome: { role: gateway_marker }
+    reason: A PHP file that imports the Laravel AI package (`laravel/ai`) sends prompts to the AI provider that its settings select.
+    fixtures:
+      positive:
+        - code: 'use Laravel\Ai\Enums\Lab;'
+          outcome: { role: gateway_marker }
+      negative:
+        - code: 'use Illuminate\Support\Arr;'
+
+  - id: external-hosts/php-ai-provider-enum
+    languages: [php]
+    match:
+      any:
+        - '\b(?:Lab|AiProvider|LlmProvider)::([A-Za-z][A-Za-z0-9]*)\b'
+    outcome: { role: gateway_model_word, words: '$1' }
+    reason: A member of the provider enum of the Laravel AI package (`Lab::OpenAI`, `Lab::Anthropic`) names a provider the application can send prompts to. The list of members the code offers is the list of providers it can route to; only words that the llm_model_prefix rules know as providers count.
+    fixtures:
+      positive:
+        - code: '        Lab::OpenAI,'
+          outcome: { role: gateway_model_word, words: OpenAI }
+        - code: "        Lab::xAI,"
+          outcome: { role: gateway_model_word, words: xAI }
+      negative:
+        - code: '        Status::Active,'
+
+  - id: external-hosts/placeholder-path
+    languages: *source
+    match:
+      any:
+        - '["''`](?:\$\{[^}"''`]*\}|#\{[^}"''`]*\}|\{[A-Za-z_][^}"''`]*\})(\/[A-Za-z0-9_.\/-]{6,})'
+    outcome: { role: placeholder_path, path: '$1' }
+    reason: A string that starts with a placeholder and continues with a path is an address whose host a setting supplies. A path that only one vendor's API uses (path-signature rules of the routes pack) then names that vendor.
+    fixtures:
+      positive:
+        - code: '      "#{credentials[:endpoint]}/api/public/otel/v1/traces"'
+          outcome: { role: placeholder_path, path: '/api/public/otel/v1/traces' }
+        - code: '  const url = `${baseUrl}/api/public/ingestion`;'
+          outcome: { role: placeholder_path, path: '/api/public/ingestion' }
+      negative:
+        - code: '  const url = `${baseUrl}/x`;'
+        - code: '  const url = `https://example.org/${path}/api/public/ingestion`;'
+
+  - id: external-hosts/driver-path-rails-storage
+    languages: [any]
+    match:
+      any: ['(?:^|\/)config\/storage\.ya?ml$']
+    outcome: { role: driver_config_path, context: rails_storage }
+    reason: config/storage.yml is the Active Storage configuration of a Rails application; each service names a storage driver.
+    fixtures:
+      positive:
+        - code: 'config/storage.yml'
+          outcome: { role: driver_config_path, context: rails_storage }
+      negative:
+        - code: 'config/database.yml'
+
+  - id: external-hosts/driver-path-laravel-config
+    languages: [any]
+    match:
+      any: ['(?:^|\/)config\/(?:broadcasting|filesystems|scout)\.php$']
+    outcome: { role: driver_config_path, context: laravel_services }
+    reason: The Laravel configuration files for broadcasting, file storage and search each list the drivers the application can use. Mail transports are left out on purpose, because every Laravel application lists them.
+    fixtures:
+      positive:
+        - code: 'config/broadcasting.php'
+          outcome: { role: driver_config_path, context: laravel_services }
+        - code: 'config/scout.php'
+          outcome: { role: driver_config_path, context: laravel_services }
+      negative:
+        - code: 'config/mail.php'
+        - code: 'config/services.php'
+
+  - id: external-hosts/driver-rails-storage-s3
+    languages: [yaml]
+    match:
+      any: ['^\s*service:\s*S3\s*$']
+    outcome: { role: driver_selection, context: rails_storage, service_name: aws, sub_type: storage }
+    reason: An Active Storage service of type S3 stores the uploaded files at Amazon S3.
+    fixtures:
+      positive:
+        - code: '  service: S3'
+          outcome: { role: driver_selection, context: rails_storage, service_name: aws }
+      negative:
+        - code: '  service: Disk'
+
+  - id: external-hosts/driver-rails-storage-gcs
+    languages: [yaml]
+    match:
+      any: ['^\s*service:\s*GCS\s*$']
+    outcome: { role: driver_selection, context: rails_storage, service_name: google_cloud_storage, sub_type: storage }
+    reason: An Active Storage service of type GCS stores the uploaded files at Google Cloud Storage.
+    fixtures:
+      positive:
+        - code: '  service: GCS'
+          outcome: { role: driver_selection, context: rails_storage, service_name: google_cloud_storage }
+      negative:
+        - code: '  service: Mirror'
+
+  - id: external-hosts/driver-rails-storage-azure
+    languages: [yaml]
+    match:
+      any: ['^\s*service:\s*AzureBlob\s*$']
+    outcome: { role: driver_selection, context: rails_storage, service_name: azure, sub_type: storage }
+    reason: An Active Storage service of type AzureBlob stores the uploaded files at Azure Blob Storage.
+    fixtures:
+      positive:
+        - code: '  service: AzureBlob'
+          outcome: { role: driver_selection, context: rails_storage, service_name: azure }
+      negative:
+        - code: '  service: Disk'
+
+  - id: external-hosts/driver-laravel-pusher
+    languages: [php]
+    match:
+      any: ['[''"]driver[''"]\s*=>\s*[''"]pusher[''"]']
+    outcome: { role: driver_selection, context: laravel_services, service_name: pusher }
+    reason: A broadcasting connection with the driver pusher sends the events of the application to Pusher.
+    fixtures:
+      positive:
+        - code: "            'driver' => 'pusher',"
+          outcome: { role: driver_selection, context: laravel_services, service_name: pusher }
+      negative:
+        - code: "            'driver' => 'reverb',"
+
+  - id: external-hosts/driver-laravel-algolia
+    languages: [php]
+    match:
+      any: ['[''"]driver[''"]\s*=>\s*[''"]algolia[''"]|SCOUT_DRIVER[''"]\s*,\s*[''"]algolia[''"]']
+    outcome: { role: driver_selection, context: laravel_services, service_name: algolia }
+    reason: A Scout configuration whose driver is algolia (or whose default driver is) sends the indexed records to Algolia.
+    fixtures:
+      positive:
+        - code: "    'driver' => env('SCOUT_DRIVER', 'algolia'),"
+          outcome: { role: driver_selection, context: laravel_services, service_name: algolia }
+      negative:
+        - code: "    'driver' => env('SCOUT_DRIVER', 'tntsearch'),"
+
+  - id: external-hosts/driver-laravel-s3
+    languages: [php]
+    match:
+      any: ['[''"]driver[''"]\s*=>\s*[''"]s3[''"]']
+    outcome: { role: driver_selection, context: laravel_services, service_name: aws, sub_type: storage }
+    reason: A filesystem disk with the driver s3 stores files at Amazon S3 (or a store with the S3 API).
+    fixtures:
+      positive:
+        - code: "            'driver' => 's3',"
+          outcome: { role: driver_selection, context: laravel_services, service_name: aws }
+      negative:
+        - code: "            'driver' => 'local',"
+
+  - id: external-hosts/driver-socialite-google
+    languages: [php]
+    match:
+      any: ['\bSocialite::driver\(\s*[''"]google[''"]']
+    outcome: { role: driver_selection, context: any, service_name: google_auth }
+    reason: Laravel Socialite with the driver google signs the user in through Google and receives the Google account.
+    fixtures:
+      positive:
+        - code: "        $user = Socialite::driver('google')->user();"
+          outcome: { role: driver_selection, context: any, service_name: google_auth }
+      negative:
+        - code: "        $user = Socialite::driver('saml2')->user();"
+
+  - id: external-hosts/driver-omniauth-google
+    languages: [ruby]
+    match:
+      any: ['^\s*provider\s+:google_oauth2\b']
+    outcome: { role: driver_selection, context: any, service_name: google_auth }
+    reason: An OmniAuth provider google_oauth2 signs the user in through Google and receives the Google account.
+    fixtures:
+      positive:
+        - code: '  provider :google_oauth2, ENV.fetch("GOOGLE_OAUTH_CLIENT_ID", nil), ENV.fetch("GOOGLE_OAUTH_CLIENT_SECRET", nil), {'
+          outcome: { role: driver_selection, context: any, service_name: google_auth }
+      negative:
+        - code: '  provider :developer'
+
+  - id: external-hosts/driver-package-storage-gcs
+    languages: [typescript, javascript]
+    match:
+      any: ['[''"](?:@directus\/storage-driver-gcs|@strapi\/provider-upload-google-cloud-storage)[''"]']
+    outcome: { role: driver_selection, context: any, service_name: google_cloud_storage, sub_type: storage }
+    reason: The name of a storage driver package for Google Cloud Storage, in a table that maps a configured driver name to its package, shows the application can store files there.
+    fixtures:
+      positive:
+        - code: "\tgcs: '@directus/storage-driver-gcs',"
+          outcome: { role: driver_selection, context: any, service_name: google_cloud_storage }
+      negative:
+        - code: "\tlocal: '@directus/storage-driver-local',"
+
+  - id: external-hosts/driver-package-storage-azure
+    languages: [typescript, javascript]
+    match:
+      any: ['[''"](?:@directus\/storage-driver-azure|@strapi\/provider-upload-azure-storage)[''"]']
+    outcome: { role: driver_selection, context: any, service_name: azure, sub_type: storage }
+    reason: The name of a storage driver package for Azure Blob Storage, in a table that maps a configured driver name to its package, shows the application can store files there.
+    fixtures:
+      positive:
+        - code: "\tazure: '@directus/storage-driver-azure',"
+          outcome: { role: driver_selection, context: any, service_name: azure }
+      negative:
+        - code: "\tlocal: '@directus/storage-driver-local',"
+
+  - id: external-hosts/driver-package-storage-cloudinary
+    languages: [typescript, javascript]
+    match:
+      any: ['[''"](?:@directus\/storage-driver-cloudinary|@strapi\/provider-upload-cloudinary)[''"]']
+    outcome: { role: driver_selection, context: any, service_name: cloudinary, sub_type: storage }
+    reason: The name of a storage driver package for Cloudinary, in a table that maps a configured driver name to its package, shows the application can store files there.
+    fixtures:
+      positive:
+        - code: "\tcloudinary: '@directus/storage-driver-cloudinary',"
+          outcome: { role: driver_selection, context: any, service_name: cloudinary }
+      negative:
+        - code: "\tlocal: '@directus/storage-driver-local',"
+
+  - id: external-hosts/driver-package-storage-supabase
+    languages: [typescript, javascript]
+    match:
+      any: ['[''"]@directus\/storage-driver-supabase[''"]']
+    outcome: { role: driver_selection, context: any, service_name: supabase, sub_type: storage }
+    reason: The name of a storage driver package for Supabase Storage, in a table that maps a configured driver name to its package, shows the application can store files there.
+    fixtures:
+      positive:
+        - code: "\tsupabase: '@directus/storage-driver-supabase',"
+          outcome: { role: driver_selection, context: any, service_name: supabase }
+      negative:
+        - code: "\tlocal: '@directus/storage-driver-local',"
+
+  - id: external-hosts/driver-package-storage-s3
+    languages: [typescript, javascript]
+    match:
+      any: ['[''"](?:@directus\/storage-driver-s3|@strapi\/provider-upload-aws-s3)[''"]']
+    outcome: { role: driver_selection, context: any, service_name: aws, sub_type: storage }
+    reason: The name of a storage driver package for Amazon S3, in a table that maps a configured driver name to its package, shows the application can store files there.
+    fixtures:
+      positive:
+        - code: "\ts3: '@directus/storage-driver-s3',"
+          outcome: { role: driver_selection, context: any, service_name: aws }
+      negative:
+        - code: "\tlocal: '@directus/storage-driver-local',"
+
+  - id: external-hosts/own-service-host-hub
+    languages: [any]
+    match:
+      any: ['^hub\.']
+    outcome: { role: own_service_host, suffix: hub }
+    reason: A host that starts with hub is the hub that every installation of the project reports to (chatwoot hub, discourse hub). The service is named after the project and the word hub.
+    fixtures:
+      positive:
+        - code: 'hub.2.chatwoot.com'
+          outcome: { role: own_service_host, suffix: hub }
+      negative:
+        - code: 'www.chatwoot.com'
+
+  - id: external-hosts/own-service-host-service-label
+    languages: [any]
+    match:
+      any: ['^(?:telemetry|analytics|stats|metrics|licen[cs]es?|updates?|update-check|version|versions|registry|ping|beacon|phone-home|usage)\.']
+    outcome: { role: own_service_host }
+    reason: A first label such as telemetry, analytics, licenses or updates names a service of the project that receives reports from every installation, not the host of the operator's own deployment.
+    fixtures:
+      positive:
+        - code: 'telemetry.directus.io'
+          outcome: { role: own_service_host }
+        - code: 'analytics.strapi.io'
+          outcome: { role: own_service_host }
+        - code: 'licenses.koel.dev'
+          outcome: { role: own_service_host }
+        - code: 'updates.ghost.org'
+          outcome: { role: own_service_host }
+      negative:
+        - code: 'app.example.org'
+        - code: 'api.example.org'
+        - code: 'www.example.org'
+
+  - id: external-hosts/own-service-path
+    languages: [any]
+    match:
+      any: ['(?:^|/)(?:telemetry|analytics|licen[cs]es?|update[-_]?check|check[-_]?updates?|version[-_]?check|check[-_]?version|latest[-_]?version|phone[-_]?home|heartbeat)(?:/|$|\.|\?)']
+      flags: i
+    outcome: { role: own_service_path }
+    reason: A request path that reports telemetry, checks for an update or checks a licence names a service of the maintainers when it goes to the project's own domain.
+    fixtures:
+      positive:
+        - code: '/core/version-check/1.7/'
+          outcome: { role: own_service_path }
+        - code: '/api/v1/telemetry'
+          outcome: { role: own_service_path }
+        - code: '/check_updates'
+          outcome: { role: own_service_path }
+        - code: '/v1/licenses/validate'
+          outcome: { role: own_service_path }
+      negative:
+        - code: '/api/v1/users'
+        - code: '/dashboard/analytics-settings-page'
+        - code: '/blog/licensing-explained-in-detail'
+
+  - id: external-hosts/url-import
+    languages: [typescript, javascript]
+    match:
+      any:
+        - '\bimport\s*\(\s*{literal}'
+        - '^\s*import\b[^"''`]*\bfrom\s*{literal}'
+    outcome: { role: request_call, url: '$1', path: '$2' }
+    reason: A module imported from a URL (a dynamic import() of a CDN address, or an import from a URL as Deno and browsers allow) is fetched from that host by the code that runs it.
+    fixtures:
+      positive:
+        - code: "const lib = await import('https://cdn.jsdelivr.net/npm/@vercel/stega@0.1.2/+esm');"
+          outcome: { role: request_call, url: 'https://cdn.jsdelivr.net' }
+        - code: 'import confetti from "https://esm.sh/canvas-confetti@1";'
+          outcome: { role: request_call, url: 'https://esm.sh' }
+      negative:
+        - code: "const lib = await import('./local.js');"
+        - code: "const link = 'https://cdn.jsdelivr.net/npm/x';"
+
+  - id: external-hosts/url-import-next-line
+    languages: [typescript, javascript]
+    match:
+      any:
+        - '^\s*{literal}'
+    requires:
+      near: { any: ['\bimport\s*\(\s*$'], lines_before: 3, lines_after: 0, exclude_self: true }
+    outcome: { role: request_call, url: '$1', path: '$2' }
+    reason: A URL on the line after `import(` (a comment may stand between them) is the module that the dynamic import fetches.
+    fixtures:
+      positive:
+        - code: "({ a } = await import(\n  // @ts-ignore it is not a local dependency\n  'https://cdn.jsdelivr.net/npm/@vercel/stega@0.1.2/+esm'\n));"
+          line: 3
+          outcome: { role: request_call, url: 'https://cdn.jsdelivr.net' }
+      negative:
+        - code: "const urls = [\n  'https://cdn.jsdelivr.net/npm/x',\n];"
+
+  - id: external-hosts/setting-default-binding
+    languages: *source
+    match:
+      any:
+        - '^\s*(?:(?:const|let|var|final|val|private|public|static|readonly)\s+)*[$@]?([A-Za-z_][\w.]*)\s*(?::[^=]+)?=\s*[\w.:]*(?:env|getenv|fetch|config|get|ENV)\w*[\.(\[]\s*[''"][A-Za-z_][\w.:]*[''"]\s*,\s*[''"`]https?:'
+    outcome: { role: binding_alias, name: '$1' }
+    reason: A variable that is set from a setting with a literal URL as the default (`const analyticsUrl = env('ANALYTICS_URL', 'https://analytics.example.org')`) holds that URL; the variable is the name that the rest of the file uses, not the name of the setting.
+    fixtures:
+      positive:
+        - code: "      const analyticsUrl = env('STRAPI_ANALYTICS_URL', 'https://analytics.strapi.io');"
+          outcome: { role: binding_alias, name: analyticsUrl }
+        - code: "    endpoint = ENV.fetch('API_ENDPOINT', 'https://api.example.org')"
+          outcome: { role: binding_alias, name: endpoint }
+      negative:
+        - code: "      const analyticsUrl = 'https://analytics.strapi.io';"
+        - code: "      log('API_ENDPOINT', 'https://api.example.org')"
 
   - id: external-hosts/script-registration
     languages: [php]

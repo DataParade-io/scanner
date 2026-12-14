@@ -26,10 +26,11 @@ import { createLocationFromLine } from "./helpers";
 import { DestinationRouter, remoteServiceName, remoteServiceProperties } from "./python-outbound-http";
 import { configUrlValues, normalizeConfigKey, settingsHostDefaults } from "./config-url-values";
 import { detectGatewayModelProviders } from "./gateway-models";
+import { detectConfigDrivers } from "./config-drivers";
 import { clientAttributeHits, soapClientUseHits, type HopHit } from "./host-hops";
 import { pythonModuleIndexGeneration, repoUrlConstantFiles } from "./source-module-index";
 
-type HostRoles = "request_call" | "endpoint_binding" | "mail_host" | "oembed_endpoint" | "template_resource";
+type HostRoles = "request_call" | "endpoint_binding" | "mail_host" | "oembed_endpoint" | "template_resource" | "dynamic_url";
 
 interface HostHit {
   line: number;
@@ -43,10 +44,12 @@ interface HostHit {
   confidence: number;
 }
 
-const CONFIDENCE: Record<HostRoles, number> = { request_call: 0.8, endpoint_binding: 0.75, mail_host: 0.7, oembed_endpoint: 0.75, template_resource: 0.75 };
+const CONFIDENCE: Record<HostRoles, number> = { request_call: 0.8, endpoint_binding: 0.75, mail_host: 0.7, oembed_endpoint: 0.75, template_resource: 0.75, dynamic_url: 0.65 };
 const URL_SEPARATOR = "://";
 const MAIL_PROTOCOLS: readonly string[] = ["smtp", "imap", "pop3"];
 const URL_ROLES: ReadonlySet<string> = new Set(["request_call", "endpoint_binding", "bare_literal", "oembed_endpoint"]);
+/** Roles of a URL with a run-time part: a call that takes it, or code about a picture that builds it. */
+const DYNAMIC_URL_ROLES: ReadonlySet<string> = new Set(["dynamic_call_arg", "dynamic_resource"]);
 /** How far above a bare URL literal the method that returns it can start. */
 const METHOD_LOOKBACK_LINES = 12;
 const NOT_A_CALL_ROLES: ReadonlySet<string> = new Set(["comment_line", "non_call_line"]);
@@ -249,7 +252,7 @@ function hostHitsOf(path: string, language: string, content: string): FileHits {
       if (distinct.size <= pack.settings.max_template_hosts_per_file) hits.push(...found);
     }
     const candidates = [
-      ...pack.matchLines({ path, lines }, { language, indexes: urlLines, filter: (rule) => URL_ROLES.has(rule.outcome.role) }),
+      ...pack.matchLines({ path, lines }, { language, indexes: urlLines, filter: (rule) => URL_ROLES.has(rule.outcome.role) || DYNAMIC_URL_ROLES.has(rule.outcome.role) }),
       ...(MAIL_PROTOCOLS.some((protocol) => content.includes(protocol))
         ? pack.matchLines({ path, lines }, { language, filter: (rule) => rule.outcome.role === "mail_host" })
         : []),
@@ -276,8 +279,19 @@ function hostHitsOf(path: string, language: string, content: string): FileHits {
         outcome.role !== "endpoint_binding" &&
         outcome.role !== "bare_literal" &&
         outcome.role !== "oembed_endpoint" &&
+        outcome.role !== "dynamic_call_arg" &&
+        outcome.role !== "dynamic_resource" &&
         outcome.role !== "mail_host"
       ) {
+        continue;
+      }
+      if (outcome.role === "dynamic_call_arg" || outcome.role === "dynamic_resource") {
+        // A URL with a run-time part that a call takes, or that code about a picture builds. A name that says the line is a picture
+        // (the image rule of non-call-line) is what the second role is for, so only comments and links stop it.
+        const line = lines[match.evidence.startLine - 1] ?? "";
+        if (pack.matchString(line, { filter: (rule) => rule.outcome.role === "link_line" || rule.outcome.role === "comment_line" }).length > 0) continue;
+        if (outcome.role === "dynamic_call_arg" && matchesRole(outcome.name, "non_call_function")) continue;
+        hits.push({ line: match.evidence.startLine, role: "dynamic_url", ruleId: match.ruleId, confidence: CONFIDENCE.dynamic_url, url: outcome.url, path: outcome.path });
         continue;
       }
       if (notCalls.has(match.evidence.startLine)) continue;
@@ -289,6 +303,10 @@ function hostHitsOf(path: string, language: string, content: string): FileHits {
       const boundName = outcome.role === "bare_literal" ? endpointMethodAbove(lines, match.evidence.startLine, pack) : undefined;
       if (outcome.role === "bare_literal" && boundName === undefined) continue;
       const role: HostRoles = outcome.role === "bare_literal" ? "endpoint_binding" : outcome.role;
+      // `const analyticsUrl = env('X_URL', 'https://...')`: the variable is what the rest of the file uses.
+      const alias =
+        role === "endpoint_binding" ? pack.matchString(lines[match.evidence.startLine - 1] ?? "", { filter: (rule) => rule.outcome.role === "binding_alias" })[0] : undefined;
+      const aliasName = alias?.outcome.role === "binding_alias" ? alias.outcome.name : undefined;
       const hit: HostHit = {
         line: match.evidence.startLine,
         role,
@@ -296,7 +314,7 @@ function hostHitsOf(path: string, language: string, content: string): FileHits {
         confidence: CONFIDENCE[role],
         url: outcome.url,
         path: outcome.path,
-        ...(role === "endpoint_binding" ? { name: boundName ?? (outcome.role === "endpoint_binding" ? outcome.name : "") } : {}),
+        ...(role === "endpoint_binding" ? { name: aliasName ?? boundName ?? (outcome.role === "endpoint_binding" ? outcome.name : "") } : {}),
       };
       if (role === "request_call") hits.push(hit);
       else if (role === "oembed_endpoint") providerEndpoints.push(hit);
@@ -562,6 +580,23 @@ function isNonVendorHost(hit: HostHit): boolean {
   return !(matchesRole(hit.name ?? "", "api_base_name") || matchesRole(hit.path, "api_path"));
 }
 
+/**
+ * The name of a service that the project's maintainers run for every installation, when a request goes to the project's own
+ * domain and the host or the path says it is such a service (telemetry, update check, licence, hub). The name is the project's
+ * domain label, plus the suffix a host rule gives (`hub`).
+ */
+function ownServiceName(hit: HostHit): string | undefined {
+  const host = hostOf(hit.url);
+  if (!host) return undefined;
+  const pack = getRuleEngine().pack("external-hosts", "external_host");
+  const hostRule = pack.matchString(host, { filter: (rule) => rule.outcome.role === "own_service_host" })[0];
+  if (!hostRule && !matchesRole(hit.path, "own_service_path")) return undefined;
+  const label = (registrableDomainOf(host).split(".")[0] ?? "").split("-").join("_");
+  if (!label) return undefined;
+  const suffix = hostRule?.outcome.role === "own_service_host" ? hostRule.outcome.suffix : undefined;
+  return suffix ? `${label}_${suffix}` : label;
+}
+
 export function detectExternalHostLiterals(
   ctx: PatternContext,
   config: UnifiedPatternConfig,
@@ -571,7 +606,10 @@ export function detectExternalHostLiterals(
   if (isScript && !ctx.includeThirdPartyHttpLinePatterns) return [];
   const content = ctx.strippedContent ?? ctx.file.content ?? "";
   // The model catalog of an AI gateway names the providers that receive the prompts.
-  const gateway = detectGatewayModelProviders(ctx);
+  const gateway = [
+    ...detectGatewayModelProviders(ctx),
+    ...detectConfigDrivers({ path: ctx.file.path, language: ctx.language, content }, ctx.file),
+  ];
   // A file with no URL and no read of a setting or a constant has nothing to report.
   const mentionsUrl = content.includes("http") || MAIL_PROTOCOLS.some((protocol) => content.includes(protocol));
   // A class that holds a host handed in by its constructor, and a line that constructs a client, need no URL of their own.
@@ -602,7 +640,27 @@ export function detectExternalHostLiterals(
     // A public CDN (a script, a stylesheet or a font) is a vendor that the visitor's browser sends its address and page to.
     const cdn = matchesRole(hostOf(hit.url), "public_cdn_host") ? { cdn: true } : {};
     if ("remote" in routed) {
-      if (routed.remote.firstParty) continue;
+      if (routed.remote.firstParty) {
+        // The project's own domain: the operator's deployment is not a vendor, but a service that the maintainers run for every
+        // installation (telemetry, update check, licence, hub) is a third party for the operator.
+        const own = ownServiceName(hit);
+        if (own) {
+          const ownKey = `own:${own}:${hit.line}`;
+          if (!seen.has(ownKey)) {
+            seen.add(ownKey);
+            const host = hostOf(hit.url);
+            findings.push({
+              pattern: "external_api_call",
+              name: own,
+              confidence: hit.confidence,
+              location,
+              ...ruleIdField(hit.ruleId, routed.ruleIds),
+              properties: { serviceName: own, url: hit.url, host, registeredDomain: registrableDomainOf(host), hostSource: hit.role, ownService: true },
+            });
+          }
+        }
+        continue;
+      }
       const key = `remote:${routed.remote.host}:${hit.line}`;
       if (seen.has(key)) continue;
       seen.add(key);
