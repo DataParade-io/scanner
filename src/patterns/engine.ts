@@ -2,7 +2,6 @@ import type { FileInfo, SourceLocation } from "../core/types/file";
 import { signalsOf } from "../data-flow/rule-signals";
 import { detectorSignals } from "./detectors/detector-signals";
 import { detectExternalHostLiterals } from "./detectors/external-hosts";
-import { detectRubyServiceClasses } from "./detectors/ruby-service-classes";
 import { detectAuthExtensionClasses, joinStrategyClassMembers } from "./detectors/auth-extension-classes";
 import type { RawFinding } from "../core/types/detection";
 import { loadUnifiedPatternConfig, type UnifiedPatternConfig } from "./config";
@@ -396,7 +395,6 @@ export function matchPatterns(ctx: PatternContext): RawFinding[] {
   findings.push(...detectRubyRoutesFromConfigAdapter(ctx, config));
   findings.push(...detectRubyExternalApisFromConfigAdapter(ctx, config));
   findings.push(...detectRubyServicesFromConfigAdapter(ctx, config));
-  findings.push(...detectRubyServiceClasses(ctx));
 
   findings.push(...detectJvmDatabaseConnectionsFromConfigAdapter(ctx, config));
   findings.push(...detectJvmAuthFromConfigAdapter(ctx, config));

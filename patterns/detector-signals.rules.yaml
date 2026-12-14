@@ -267,46 +267,6 @@ rules:
       negative:
         - { code: 'builder.AddRedisClient(connectionName);' }
 
-  - id: detector-signals/ruby-class-declaration-name
-    languages: [ruby]
-    match:
-      any: ['^\s*class\s+([A-Z][A-Za-z0-9_:]*)\s*<\s*[A-Z]']
-    outcome: { signal: ruby_class_declaration_name, value: '$1' }
-    reason: A Ruby class declaration with a superclass. The value is the class name as written.
-    fixtures:
-      positive:
-        - { code: 'class FollowupNotifier < BaseNotifier', outcome: { signal: ruby_class_declaration_name, value: FollowupNotifier } }
-      negative:
-        - { code: 'class Report' }
-
-  - id: detector-signals/ruby-class-declaration-base
-    languages: [ruby]
-    match:
-      any: ['^\s*class\s+[A-Z][A-Za-z0-9_:]*\s*<\s*([A-Z][A-Za-z0-9_:]*)']
-    outcome: { signal: ruby_class_declaration_base, value: '$1' }
-    reason: A Ruby class declaration with a superclass. The value is the superclass as written.
-    fixtures:
-      positive:
-        - { code: 'class ApplicationMailer < ActionMailer::Base', outcome: { signal: ruby_class_declaration_base, value: 'ActionMailer::Base' } }
-      negative:
-        - { code: 'class Report' }
-
-  - id: detector-signals/ruby-service-base
-    languages: [ruby]
-    match:
-      words: ["ActionMailer::Base", "Noticed::Event", "Noticed::Base", "Noticed::Ephemeral", "Noticed::DeliveryMethod"]
-    outcome: { signal: ruby_service_base }
-    reason: "A Rails mailer base (ActionMailer::Base) or a Noticed notifier or delivery method base. A class that extends one, directly or through the app's own base class, sends messages to people: a service."
-    fixtures:
-      positive:
-        - code: "ActionMailer::Base"
-          outcome: { signal: ruby_service_base }
-        - code: "Noticed::Event"
-          outcome: { signal: ruby_service_base }
-      negative:
-        - code: "ApplicationRecord"
-        - code: "ActiveJob::Base"
-
   - id: detector-signals/py-drf-router-call
     languages: [python]
     match:
