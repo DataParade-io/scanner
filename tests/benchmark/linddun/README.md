@@ -28,6 +28,27 @@ Labels are definite cases, not exhaustive: a scanner decision on an element and 
 
 `Uncertain` counts labels where at least one drafter set `uncertain: true`; they count like the others.
 
+## Audit
+
+A third reader (claude-opus-5.5, fresh context, no draft and no scanner output) checked a seeded random sample of 25 of the 208 agreed labels against the pinned code (seed 20261214, `tests/benchmark/root-cause/seeded-sample.js` over the sorted label ids): 21 right, 0 wrong, 4 uncertain. The 25 labels have `review_method: audit_sample`, `audit_seed: 20261214` and the verdict in `provenance.note`; all verdicts are in the `audit` block of [`disagreements.yaml`](disagreements.yaml). The uncertain ones are three marketmenow labels that rest on the Instagram Business Account id being a person's id (it may be the brand's), and scanner-fixtures `third_party:crisp` D, `not_applicable`, where the Crisp session id in the URL could count as a browser identifier. They stay `accepted`.
+
+## Baseline
+
+First run on 2026-12-14 on commit `7a1da1dc` (labels committed, no scanner change), from a clean work tree. Its record, [`history/runs/20261214T213603Z-linddun-benchmark-7a1da1dc.json`](../history/runs/20261214T213603Z-linddun-benchmark-7a1da1dc.json), is every label's `adjudicated_in_run`. The baseline is the second run, on `79085721` (the audit notes and run ids added, no label decision changed), with the same numbers: [`history/runs/20261214T214324Z-linddun-benchmark-79085721.json`](../history/runs/20261214T214324Z-linddun-benchmark-79085721.json), mismatch file with the same name in `history/mismatches/`.
+
+| Category | Applies | Hits | Recall | Not applicable | Wrongly applied | Precision |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| L | 46 | 7 | 15.2% | 8 | 0 | 100.0% |
+| I | 38 | 1 | 2.6% | 5 | 0 | 100.0% |
+| Nr | 12 | 5 | 41.7% | 0 | 0 | 100.0% |
+| D | 3 | 0 | 0.0% | 19 | 0 | n/a |
+| Dd | 43 | 1 | 2.3% | 2 | 0 | 100.0% |
+| U | 26 | 10 | 38.5% | 1 | 1 | 90.9% |
+| Nc | 5 | 5 | 100.0% | 0 | 0 | 100.0% |
+| **All** | **173** | **29** | **16.8%** | **35** | **1** | **96.7%** |
+
+140 of the 144 misses are `element_missing` (the scanner has no element with the label's key) and 4 are `category_not_applied`. The scanner made 145 decisions on elements and categories with no label (unlabelled decisions, not scored).
+
 ## Disagreements
 
 [`disagreements.yaml`](disagreements.yaml) lists 59 rows: 5 where both drafts labelled the same pair with opposite values, 27 that only draft A wrote and 27 that only draft B wrote. Many one-sided rows are the same element under two vendor keys (for example `third_party:github` and `third_party:github_auth`), which the merge does not reconcile.
