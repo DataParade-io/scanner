@@ -23,13 +23,15 @@ export const STRIDE_ELEMENT_KINDS = ["external_entity", "process", "data_store",
 export type StrideLabelElementKind = (typeof STRIDE_ELEMENT_KINDS)[number];
 export type ExpectedStatus = "open" | "mitigated";
 /**
- * How a label was last read (tests/benchmark/README.md, "Root-cause loop (STRIDE layer)"):
+ * How a label was last read (tests/benchmark/README.md, "STRIDE label passes"):
+ * two_draft_agreement for a label that two independent AI drafts gave the same status (DATAP-918);
  * blind_decision_labelling for a label written from the code with only the scanner's decision key
  * (element and category) known, not its status; mismatch_adjudication for a label changed or added
  * after a mismatch was read; audit_matched_sample for the audit of matched labels; agent_review for a
  * label read and kept.
  */
 export const STRIDE_REVIEW_METHODS = [
+  "two_draft_agreement",
   "blind_decision_labelling",
   "mismatch_adjudication",
   "audit_matched_sample",
