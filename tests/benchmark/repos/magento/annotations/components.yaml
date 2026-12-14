@@ -66,6 +66,13 @@ annotations:
       file_path: app/code/Magento/Customer/Model/ResourceModel/Customer.php
       start_line: 38
       end_line: 39
+    evidence_locations:
+      - file_path: app/code/Magento/Customer/Model/ResourceModel/Customer.php
+        start_line: 38
+        end_line: 39
+      - file_path: app/code/Magento/Customer/Model/Customer.php
+        start_line: 49
+        end_line: 49
     expected:
       status: positive
       labels:
@@ -76,11 +83,12 @@ annotations:
       proposed_by: composer-2.5-swarm
       proposed_at: 2026-08-30
       review_state: accepted
-      reviewed_by: claude-sonnet-5.5
+      reviewed_by: claude-opus-5.5
       reviewed_at: '2026-12-14'
-      review_method: agent_review
+      review_method: mismatch_adjudication
       prior_reviewed_by: grok-4.6-refine
-      adjudicated_in_run: 20261214T013120Z-scorecard-benchmark-05bbf39e.json
+      adjudicated_in_run: 20261214T180026Z-scorecard-benchmark-7627f016.json
+      adjudication_note: "Merged with magento-customer-model: Model/Customer.php:334 binds the Customer model to this resource model (_init(ResourceModel\\Customer::class)), which reads and writes customer_entity. One entity, one record; Model/Customer.php:49 is now a location of this record."
     canonical:
       entity_id: magento::magento-customer-entity-database
       identity_key: asset:database
@@ -287,18 +295,19 @@ annotations:
       start_line: 49
       end_line: 49
     expected:
-      status: positive
-      labels:
-        - database
+      status: negative
+      labels: []
     rationale: Customer model maps storefront accounts to EAV customer entity tables.
     provenance:
       proposed_by: composer-2.5-swarm
       proposed_at: 2026-08-30
-      review_state: accepted
-      reviewed_by: ryan-porter
-      reviewed_at: '2026-12-13'
-      review_method: bulk_unread
+      review_state: rejected
+      reviewed_by: claude-opus-5.5
+      reviewed_at: '2026-12-14'
+      review_method: mismatch_adjudication
       prior_reviewed_by: grok-4.6-refine
+      adjudicated_in_run: 20261214T180026Z-scorecard-benchmark-7627f016.json
+      adjudication_note: "Duplicate of magento-customer-entity-database. Model/Customer.php:334 binds this model to ResourceModel\\Customer (customer_entity); the model and its resource model are one entity store. The class line is now a location of that record."
     canonical:
       entity_id: magento::magento-customer-model
       identity_key: asset:database
@@ -314,18 +323,19 @@ annotations:
       start_line: 26
       end_line: 26
     expected:
-      status: positive
-      labels:
-        - database
+      status: negative
+      labels: []
     rationale: Address model stores customer street, city, and postal address data.
     provenance:
       proposed_by: composer-2.5-swarm
       proposed_at: 2026-08-30
-      review_state: accepted
-      reviewed_by: ryan-porter
-      reviewed_at: '2026-12-13'
-      review_method: bulk_unread
+      review_state: rejected
+      reviewed_by: claude-opus-5.5
+      reviewed_at: '2026-12-14'
+      review_method: mismatch_adjudication
       prior_reviewed_by: grok-4.6-refine
+      adjudicated_in_run: 20261214T180026Z-scorecard-benchmark-7627f016.json
+      adjudication_note: "Duplicate of magento-address-resource-model. Model/Address.php:143 binds this model to ResourceModel\\Address; the model and its resource model are one entity store. The class line is now a location of that record."
     canonical:
       entity_id: magento::magento-address-model
       identity_key: asset:database
@@ -340,6 +350,13 @@ annotations:
       file_path: app/code/Magento/Customer/Model/ResourceModel/Address.php
       start_line: 20
       end_line: 20
+    evidence_locations:
+      - file_path: app/code/Magento/Customer/Model/ResourceModel/Address.php
+        start_line: 20
+        end_line: 20
+      - file_path: app/code/Magento/Customer/Model/Address.php
+        start_line: 26
+        end_line: 26
     expected:
       status: positive
       labels:
@@ -349,10 +366,12 @@ annotations:
       proposed_by: composer-2.5-swarm
       proposed_at: 2026-08-30
       review_state: accepted
-      reviewed_by: ryan-porter
-      reviewed_at: '2026-12-13'
-      review_method: bulk_unread
+      reviewed_by: claude-opus-5.5
+      reviewed_at: '2026-12-14'
+      review_method: mismatch_adjudication
       prior_reviewed_by: grok-4.6-refine
+      adjudicated_in_run: 20261214T180026Z-scorecard-benchmark-7627f016.json
+      adjudication_note: "Merged with magento-address-model: Model/Address.php:143 binds the Address model to this resource model (_init(ResourceModel\\Address::class)). One entity, one record, as for the customer entity; Model/Address.php:26 is now a location of this record."
     canonical:
       entity_id: magento::magento-address-resource-model
       identity_key: asset:database
@@ -851,19 +870,20 @@ annotations:
       start_line: 14
       end_line: 14
     expected:
-      status: positive
-      labels:
-        - database
+      status: negative
+      labels: []
     rationale: AddressInterface models customer postal addresses including street
       and region.
     provenance:
       proposed_by: composer-2.5-swarm
       proposed_at: 2026-08-30
-      review_state: accepted
-      reviewed_by: ryan-porter
-      reviewed_at: '2026-12-13'
-      review_method: bulk_unread
+      review_state: rejected
+      reviewed_by: claude-opus-5.5
+      reviewed_at: '2026-12-14'
+      review_method: mismatch_adjudication
       prior_reviewed_by: grok-4.6-refine
+      adjudicated_in_run: 20261214T180026Z-scorecard-benchmark-7627f016.json
+      adjudication_note: "Api/Data/AddressInterface.php:14 is the data interface of the address entity: key constants and getters, nothing persisted. The store of addresses is magento-address-resource-model. Same reading as the CustomerInterface constants rejected in components pass 1."
     canonical:
       entity_id: magento::magento-address-interface
       identity_key: asset:database
@@ -936,19 +956,20 @@ annotations:
       start_line: 14
       end_line: 14
     expected:
-      status: positive
-      labels:
-        - auth_service
+      status: negative
+      labels: []
     rationale: AccountManagementInterface declares authenticate, reset, and
       activation contracts.
     provenance:
       proposed_by: composer-2.5-swarm
       proposed_at: 2026-08-30
-      review_state: accepted
-      reviewed_by: ryan-porter
-      reviewed_at: '2026-12-13'
-      review_method: bulk_unread
+      review_state: rejected
+      reviewed_by: claude-opus-5.5
+      reviewed_at: '2026-12-14'
+      review_method: mismatch_adjudication
       prior_reviewed_by: grok-4.6-refine
+      adjudicated_in_run: 20261214T180026Z-scorecard-benchmark-7627f016.json
+      adjudication_note: "Duplicate of magento-account-management-auth-service. Api/AccountManagementInterface.php is the service contract (the cited line 14 is the @api tag of its doc comment; the interface is at line 17) that Model/AccountManagement.php:71 implements; that record already names the component."
     canonical:
       entity_id: magento::magento-account-management-interface
       identity_key: asset:auth_service

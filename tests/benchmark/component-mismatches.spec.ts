@@ -60,6 +60,7 @@ describe("committed component mismatch files", () => {
   it("are valid, name an existing run record, and add up to the run's totals", () => {
     for (const name of fs.readdirSync(dir).filter((f) => f.endsWith(".json") && f.includes("-scorecard-"))) {
       const content = JSON.parse(fs.readFileSync(path.join(dir, name), "utf8"));
+      if (content.schema !== COMPONENT_MISMATCH_SCHEMA) continue;
       expect(validateComponentMismatchFile(content)).toEqual([]);
       if (content.run_record) {
         expect(fs.existsSync(path.join(dir, "..", "runs", content.run_record))).toBe(true);

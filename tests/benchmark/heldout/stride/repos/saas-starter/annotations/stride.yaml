@@ -1,0 +1,308 @@
+version: stride-labels/1
+scope_note: 'Two-draft labels (DATAP-918 method): two models labelled the STRIDE scope files independently from the code,
+  without scanner output; only labels where both drafts agreed are here, marked accepted. No person has reviewed them. Disagreements
+  are in heldout/stride/disagreements.yaml. Labels are definite cases, not exhaustive.'
+labels:
+- id: saas-starter-actor-customer-r
+  subject_key: actor:customer
+  element_kind: external_entity
+  element: End user
+  category: R
+  expected_status: mitigated
+  control: User actions logged with user id and action type
+  evidence:
+  - file_path: app/(login)/actions.ts
+    line: 44
+  - file_path: app/(login)/actions.ts
+    line: 91
+  rationale: 'Draft A: logActivity records userId and action for each account event (lines 38-44). The IP field is always
+    empty because no caller passes it. Draft B: logActivity writes who did what (sign in, update, delete) at line 44.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: saas-starter-actor-customer-s
+  subject_key: actor:customer
+  element_kind: external_entity
+  element: End user
+  category: S
+  expected_status: mitigated
+  control: Users authenticate with email and bcrypt-checked password, then a signed session cookie
+  evidence:
+  - file_path: app/(login)/actions.ts
+    line: 76
+  - file_path: lib/db/queries.ts
+    line: 13
+  - file_path: app/(login)/actions.ts
+    line: 81
+  rationale: 'Draft A: signIn compares the submitted password with the stored hash (actions.ts lines 76-79) and gives the
+    same error for unknown email and wrong password (lines 67-71, 81-86); later requests are tied to the user by the verified
+    session (queries.ts line 13). Draft B: signIn rejects wrong passwords at lines 76-87 so a user cannot be impersonated
+    without the password.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: saas-starter-asset-api-e
+  subject_key: asset:api
+  element_kind: process
+  element: Next.js route handlers and server actions
+  category: E
+  expected_status: open
+  control: none
+  evidence:
+  - file_path: app/(login)/actions.ts
+    line: 375
+  - file_path: app/(login)/actions.ts
+    line: 440
+  rationale: 'Draft A: removeTeamMember deletes another member''s membership (lines 375-382) and inviteTeamMember lets any
+    member invite with role ''owner'' (lines 396, 440-446). Neither checks the caller''s team role, even though roles are
+    stored (schema.ts line 42). Scoping to the caller''s team (line 380) stops changes to other teams but not privilege escalation
+    inside the team. Draft B: removeTeamMember and inviteTeamMember never check users.role; any member of a team can remove
+    members or invite owners. The role check exists only in a dashboard page.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: saas-starter-asset-api-i
+  subject_key: asset:api
+  element_kind: process
+  element: Next.js route handlers and server actions
+  category: I
+  expected_status: open
+  control: none
+  evidence:
+  - file_path: app/api/user/route.ts
+    line: 5
+  - file_path: lib/db/queries.ts
+    line: 27
+  - file_path: app/api/user/route.ts
+    line: 4
+  - file_path: lib/db/queries.ts
+    line: 26
+  rationale: 'Draft A: GET /api/user returns Response.json(user) where user is the full users row from db.select() (queries.ts
+    lines 26-30), so the bcrypt password_hash is sent to the browser. Server actions also echo the submitted plaintext password
+    back in the action state on errors (actions.ts lines 67-71). Draft B: GET /api/user returns Response.json(user) where
+    getUser selects all columns, so passwordHash is sent to the browser.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: saas-starter-asset-api-r
+  subject_key: asset:api
+  element_kind: process
+  element: Next.js route handlers and server actions
+  category: R
+  expected_status: mitigated
+  control: Activity log rows record which user did which account action
+  evidence:
+  - file_path: app/(login)/actions.ts
+    line: 44
+  - file_path: app/(login)/actions.ts
+    line: 38
+  rationale: 'Draft A: logActivity inserts teamId, userId and action into activity_logs (lines 38-44) and is called for sign-in,
+    sign-up, sign-out, password change, account update/delete, member removal and invitation (lines 91, 211, 227, 282, 310,
+    354, 384, 448). Draft B: Actions call logActivity (e.g. lines 91, 211, 282, 354, 384, 448).'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: saas-starter-asset-api-s
+  subject_key: asset:api
+  element_kind: process
+  element: Next.js route handlers and server actions
+  category: S
+  expected_status: mitigated
+  control: Middleware redirects requests to /dashboard without a session cookie; authenticated actions require getUser()
+  evidence:
+  - file_path: middleware.ts
+    line: 12
+  - file_path: lib/auth/middleware.ts
+    line: 43
+  - file_path: lib/auth/middleware.ts
+    line: 42
+  - file_path: lib/auth/middleware.ts
+    line: 44
+  rationale: 'Draft A: middleware.ts line 12 redirects to /sign-in when the protected route has no session cookie; validatedActionWithUser
+    throws when getUser() returns no user (lib/auth/middleware.ts lines 42-45), and withTeam redirects (lines 63-66). Other
+    reading - app/api/stripe/checkout/route.ts sets a session (line 91) for the user named in the Stripe session''s client_reference_id
+    (line 52) without checking the caller''s own session, which some would label S open. Draft B: validatedActionWithUser
+    throws without a verified user (lines 42-45); middleware redirects dashboard requests without a cookie (lines 12-14).'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: saas-starter-asset-api-t
+  subject_key: asset:api
+  element_kind: process
+  element: Next.js route handlers and server actions
+  category: T
+  expected_status: mitigated
+  control: Zod schema validation of all server-action form input
+  evidence:
+  - file_path: lib/auth/middleware.ts
+    line: 22
+  - file_path: app/(login)/actions.ts
+    line: 47
+  - file_path: lib/auth/middleware.ts
+    line: 47
+  rationale: 'Draft A: validatedAction / validatedActionWithUser run schema.safeParse on the form data and reject invalid
+    input (lib/auth/middleware.ts lines 22-25, 47-50); schemas restrict email format and lengths (actions.ts lines 47-50,
+    341-344, 394-397). Draft B: safeParse on formData rejects invalid input before the action runs; queries use the Drizzle
+    builder.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: saas-starter-asset-auth-service-i
+  subject_key: asset:auth_service
+  element_kind: process
+  element: Password and session module (lib/auth/session.ts, middleware.ts)
+  category: I
+  expected_status: mitigated
+  control: Session cookie set httpOnly, secure, sameSite lax
+  evidence:
+  - file_path: lib/auth/session.ts
+    line: 55
+  - file_path: middleware.ts
+    line: 29
+  - file_path: lib/auth/session.ts
+    line: 56
+  rationale: 'Draft A: setSession sets httpOnly and secure (session.ts lines 55-56) and middleware refresh sets the same flags
+    (middleware.ts lines 29-31), so scripts cannot read the token and it is not sent over plain HTTP. Draft B: The cookie
+    cannot be read by scripts and is sent only over HTTPS.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: saas-starter-asset-auth-service-s
+  subject_key: asset:auth_service
+  element_kind: process
+  element: Password and session module (lib/auth/session.ts, middleware.ts)
+  category: S
+  expected_status: mitigated
+  control: bcrypt password hashing and comparison; HS256-verified session JWT
+  evidence:
+  - file_path: lib/auth/session.ts
+    line: 10
+  - file_path: lib/auth/session.ts
+    line: 17
+  - file_path: lib/auth/session.ts
+    line: 34
+  - file_path: lib/auth/session.ts
+    line: 27
+  rationale: 'Draft A: hashPassword uses bcrypt with 10 rounds (lines 7, 10), comparePasswords uses bcrypt compare (line 17),
+    and verifyToken checks the JWT signature with algorithms pinned to HS256 (lines 34-36). Draft B: Passwords are hashed
+    with 10 rounds and sessions are signed with AUTH_SECRET.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: saas-starter-asset-auth-service-t
+  subject_key: asset:auth_service
+  element_kind: process
+  element: Password and session module (lib/auth/session.ts, middleware.ts)
+  category: T
+  expected_status: mitigated
+  control: Session cookie is a signed JWT verified with a pinned algorithm
+  evidence:
+  - file_path: lib/auth/session.ts
+    line: 27
+  - file_path: lib/auth/session.ts
+    line: 35
+  - file_path: lib/auth/session.ts
+    line: 34
+  rationale: 'Draft A: signToken signs with HS256 (lines 26-30); verifyToken rejects tampered tokens (lines 34-36); middleware
+    deletes the cookie when verification fails (middleware.ts lines 34-36). Draft B: verifyToken uses jwtVerify with a fixed
+    algorithm so a forged session is rejected.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: saas-starter-asset-database-i
+  subject_key: asset:database
+  element_kind: data_store
+  element: PostgreSQL database
+  category: I
+  expected_status: mitigated
+  control: Passwords stored as bcrypt hashes
+  evidence:
+  - file_path: app/(login)/actions.ts
+    line: 126
+  - file_path: lib/db/schema.ts
+    line: 15
+  - file_path: app/(login)/actions.ts
+    line: 130
+  - file_path: lib/auth/session.ts
+    line: 10
+  rationale: 'Draft A: Sign-up hashes the password before insert (actions.ts lines 126-134), password change does the same
+    (lines 274-280); the users table has only password_hash (schema.ts line 15). Draft B: signUp stores passwordHash, not
+    the password.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: saas-starter-flow-asset-api-actor-customer-i
+  subject_key: flow:asset:api->actor:customer
+  element_kind: data_flow
+  element: API JSON responses and server action state returned to the browser
+  category: I
+  expected_status: open
+  control: none
+  evidence:
+  - file_path: app/api/user/route.ts
+    line: 5
+  - file_path: app/(login)/actions.ts
+    line: 70
+  rationale: 'Draft A: /api/user sends the full user row including password_hash (route line 5, queries.ts lines 26-30), and
+    failed sign-in returns the plaintext password in the response (actions.ts lines 67-71). Draft B: Response.json(user) with
+    the full users row, including passwordHash.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: saas-starter-flow-asset-auth-service-actor-customer-i
+  subject_key: flow:asset:auth_service->actor:customer
+  element_kind: data_flow
+  element: Session JWT cookie sent to the browser
+  category: I
+  expected_status: mitigated
+  control: Cookie marked secure and httpOnly
+  evidence:
+  - file_path: lib/auth/session.ts
+    line: 56
+  - file_path: middleware.ts
+    line: 30
+  - file_path: lib/auth/session.ts
+    line: 55
+  rationale: 'Draft A: secure true (session.ts line 56, middleware.ts line 30) restricts the cookie to HTTPS; httpOnly (lines
+    55, 29) keeps it from scripts. Draft B: Cookie is not readable by scripts and only sent over HTTPS.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: saas-starter-flow-asset-auth-service-actor-customer-t
+  subject_key: flow:asset:auth_service->actor:customer
+  element_kind: data_flow
+  element: Session JWT cookie sent to the browser
+  category: T
+  expected_status: mitigated
+  control: Cookie value is an HS256-signed JWT, verified on each use
+  evidence:
+  - file_path: lib/auth/session.ts
+    line: 52
+  - file_path: lib/auth/session.ts
+    line: 34
+  - file_path: lib/auth/session.ts
+    line: 27
+  - file_path: lib/auth/session.ts
+    line: 57
+  rationale: 'Draft A: The cookie value is signToken(session) (line 52), and the server verifies the signature before trusting
+    it (lines 34-36). Draft B: The token is signed and cannot be altered without AUTH_SECRET.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: saas-starter-flow-third-party-payment-processor-asset-api-t
+  subject_key: flow:third_party:payment_processor->asset:api
+  element_kind: data_flow
+  element: Stripe webhook events to /api/stripe/webhook
+  category: T
+  expected_status: mitigated
+  control: Raw payload checked against the stripe-signature header
+  evidence:
+  - file_path: app/api/stripe/webhook/route.ts
+    line: 14
+  - file_path: app/api/stripe/webhook/route.ts
+    line: 8
+  rationale: 'Draft A: The raw body (line 8) and signature header (line 9) go to constructEvent (line 14), which rejects modified
+    payloads. Draft B: constructEvent checks the signature against the raw body.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
