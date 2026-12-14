@@ -4,6 +4,13 @@ This page lists changes to the scan result that consumers can see. The newest ch
 first. Read it before you upgrade the scanner in a tool that stores or compares scan
 results.
 
+## Components round 8: YAML config templates are read
+
+- A YAML file shipped as a template to copy, with a `.example`, `.sample` or `.dist` suffix (`config/database.yml.example`,
+  `config/cdn.yml.sample`), now gets the language `yaml` and is ingested. Before, it had no language and no detector read it. The
+  Rails `config/database.yml.example` now gives the project's database (the `database_yml` entry already named `.example` copies),
+  and the YAML config detectors read these files like any other YAML file. Other files with these suffixes are unchanged.
+
 ## Components round 7: where a framework configures its stores (Django settings, ClickHouse)
 
 - **Django settings**: a `DATABASES = {...}` assignment in a settings module is a location of the project's SQL database (it joins
