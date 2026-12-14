@@ -7,6 +7,7 @@
  * catalog directly.
  */
 
+import { getRuleEngine } from "../../rules";
 import {
   pushManifestSpan,
   type ManifestPackageSpan,
@@ -36,6 +37,11 @@ function isValidModulePath(token: string): boolean {
   return /^[A-Za-z0-9][A-Za-z0-9._~/-]*$/.test(token);
 }
 
+/** A requirement that go.mod marks `// indirect` is a dependency of a dependency; the module does not declare it (rule `manifest-patterns/go-indirect-requirement`). */
+function isIndirectRequirement(rawLine: string): boolean {
+  return getRuleEngine().pack("manifest-patterns", "manifest_pattern").matchString(rawLine, { filter: (rule) => rule.outcome.role === "indirect_requirement" }).length > 0;
+}
+
 export function parseGoMod(content: string): GoModuleManifest {
   const requires: ManifestPackageSpan[] = [];
   let modulePath: string | undefined;
@@ -60,7 +66,7 @@ export function parseGoMod(content: string): GoModuleManifest {
         continue;
       }
       const entry = line.match(REQUIRE_ENTRY_REGEX);
-      if (entry && isValidModulePath(entry[1])) {
+      if (entry && isValidModulePath(entry[1]) && !isIndirectRequirement(lines[i] ?? "")) {
         pushManifestSpan(requires, entry[1], lineNumber);
       }
       continue;
@@ -87,7 +93,7 @@ export function parseGoMod(content: string): GoModuleManifest {
     }
 
     const single = line.match(REQUIRE_SINGLE_REGEX);
-    if (single && isValidModulePath(single[1])) {
+    if (single && isValidModulePath(single[1]) && !isIndirectRequirement(lines[i] ?? "")) {
       pushManifestSpan(requires, single[1], lineNumber);
     }
   }

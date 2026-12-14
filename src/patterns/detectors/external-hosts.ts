@@ -18,6 +18,7 @@
 
 import type { RawFinding } from "../../core/types/detection";
 import { registrableDomainOf } from "../../classifier/external-url-third-party";
+import { loadThirdPartyDetectionConfig } from "../../config/third-party-detection-config";
 import { ruleIdField } from "../../rules/provenance";
 import { getRuleEngine } from "../../rules";
 import type { UnifiedPatternConfig } from "../config";
@@ -214,6 +215,102 @@ function templateHits(path: string, language: string, lines: readonly string[], 
   return hits;
 }
 
+/** The last name of a property path, without a sigil: `_ecbSettings.EcbLink` is `EcbLink`, `$url` is `url`. */
+function lastNameOf(expression: string): string {
+  let name = expression;
+  for (const separator of ["->", "::", "."]) {
+    const at = name.lastIndexOf(separator);
+    if (at !== -1) name = name.slice(at + separator.length);
+  }
+  while (name.startsWith("$") || name.startsWith("@")) name = name.slice(1);
+  return name;
+}
+
+/** The names that request calls of the file take as their first argument. */
+function requestArgumentNames(path: string, language: string, lines: readonly string[], pack: HostPack): Set<string> {
+  const names = new Set<string>();
+  for (const match of pack.matchLines({ path, lines }, { language, filter: (rule) => rule.outcome.role === "request_argument" })) {
+    if (match.outcome.role === "request_argument") names.add(lastNameOf(match.outcome.expr));
+  }
+  return names;
+}
+
+/**
+ * A literal URL bound to a name that a request call of the same file takes as its argument (`EcbLink = "https://..."` and
+ * `GetStreamAsync(settings.EcbLink)`, `$url = 'http://...'` and `wp_remote_post( $url )`) is the address that the call requests.
+ * Only for the languages whose own detectors do not follow constants (the rule says which).
+ */
+function namedLiteralHits(path: string, language: string, lines: readonly string[], urlLines: readonly number[], pack: HostPack, calls: boolean): HostHit[] {
+  if (!calls) return [];
+  const literals = pack.matchLines({ path, lines }, { language, indexes: urlLines, filter: (rule) => rule.outcome.role === "named_literal" });
+  if (literals.length === 0) return [];
+  const taken = requestArgumentNames(path, language, lines, pack);
+  const hits: HostHit[] = [];
+  for (const match of literals) {
+    const outcome = match.outcome;
+    if (outcome.role !== "named_literal" || !taken.has(lastNameOf(outcome.name))) continue;
+    const line = lines[match.evidence.startLine - 1] ?? "";
+    if (pack.matchString(line, { filter: (rule) => rule.outcome.role === "comment_line" || rule.outcome.role === "link_line" }).length > 0) continue;
+    hits.push({
+      line: match.evidence.startLine,
+      role: "endpoint_binding",
+      ruleId: match.ruleId,
+      confidence: CONFIDENCE.endpoint_binding,
+      url: outcome.url,
+      path: outcome.path,
+      name: outcome.name,
+    });
+  }
+  // A file that binds many hosts is a list of links, not integrations.
+  return new Set(hits.map((hit) => hit.url.toLowerCase())).size <= pack.settings.max_binding_hosts_per_file ? hits : [];
+}
+
+/**
+ * A request call whose URL has a placeholder as its whole host (`HTTParty.get("https://#{@domain}/api/v2#{path}")` in a file that
+ * names one fixed domain as a host suffix (`"#{name}.freshdesk.com"`, `\.freshdesk\.com\z`): the domain is the host.
+ */
+function dynamicHostHits(path: string, language: string, lines: readonly string[], urlLines: readonly number[], pack: HostPack): HostHit[] {
+  const calls = pack.matchLines({ path, lines }, { language, indexes: urlLines, filter: (rule) => rule.outcome.role === "dynamic_host_call" });
+  if (calls.length === 0) return [];
+  const domains = new Set<string>();
+  for (const match of pack.matchLines({ path, lines }, { language, filter: (rule) => rule.outcome.role === "host_suffix" })) {
+    if (match.outcome.role !== "host_suffix") continue;
+    const text = lines[match.evidence.startLine - 1] ?? "";
+    if (pack.matchString(text, { filter: (rule) => rule.outcome.role === "comment_line" }).length > 0) continue;
+    domains.add(match.outcome.host.split("\\").join("").toLowerCase());
+  }
+  if (domains.size !== 1) return [];
+  const [domain] = [...domains];
+  return calls.map((match) => ({
+    line: match.evidence.startLine,
+    role: "request_call" as const,
+    ruleId: match.ruleId,
+    confidence: CONFIDENCE.request_call,
+    url: `https://${domain}`,
+    path: "",
+  }));
+}
+
+/**
+ * A literal URL on a public CDN in a script or component file (a JSX `src="https://cdn.jsdelivr.net/..."`, a property that holds a
+ * script URL) is a script, a stylesheet or a font that the visitor's browser loads. Comments and links are left out; a `<link>` tag is
+ * a stylesheet or a preconnect and is not a link to a page.
+ */
+function cdnLiteralHits(path: string, language: string, lines: readonly string[], urlLines: readonly number[], pack: HostPack): HostHit[] {
+  const hits: HostHit[] = [];
+  for (const match of pack.matchLines({ path, lines }, { language, indexes: urlLines, filter: (rule) => rule.outcome.role === "url_literal" })) {
+    const outcome = match.outcome;
+    if (outcome.role !== "url_literal" || !matchesRole(hostOf(outcome.url), "public_cdn_host")) continue;
+    const line = lines[match.evidence.startLine - 1] ?? "";
+    if (pack.matchString(line, { filter: (rule) => rule.outcome.role === "comment_line" }).length > 0) continue;
+    // A line that holds only the URL is an item of a list of links (the import rules read the module imported from a URL).
+    if (pack.matchString(line, { filter: (rule) => rule.outcome.role === "bare_literal" }).length > 0) continue;
+    if (!line.includes("<link") && pack.matchString(line, { filter: (rule) => rule.outcome.role === "link_line" }).length > 0) continue;
+    hits.push({ line: match.evidence.startLine, role: "template_resource", ruleId: match.ruleId, confidence: CONFIDENCE.template_resource, url: outcome.url, path: outcome.path });
+  }
+  return hits;
+}
+
 /** The host literals of a file that reach an outbound call, by line. Cached: every analyzer pass asks again. */
 function hostHitsOf(path: string, language: string, content: string): FileHits {
   const key = `${language}\u0000${path}\u0000${content.length}`;
@@ -333,6 +430,11 @@ function hostHitsOf(path: string, language: string, content: string): FileHits {
     }
     // The provider table of an embed handler lists many hosts by design; the file must make requests to use it.
     if (providerEndpoints.length > 0 && makesRequests()) hits.push(...providerEndpoints);
+    if (urlLines.length > 0) {
+      hits.push(...namedLiteralHits(path, language, lines, urlLines, pack, makesRequests()));
+      hits.push(...dynamicHostHits(path, language, lines, urlLines, pack));
+      hits.push(...cdnLiteralHits(path, language, lines, urlLines, pack));
+    }
     if (defaultsOnly) hits.length = 0;
   }
   if (fileCache.size > 128) fileCache.clear();
@@ -471,7 +573,7 @@ function configReadHits(path: string, language: string, content: string): HostHi
   const seen = new Set<string>();
   for (const read of reads) {
     if (read.outcome.role !== "config_read") continue;
-    const key = normalizeConfigKey(read.outcome.key);
+    const key = normalizeConfigKey(read.outcome.property ? `${read.outcome.key}.${read.outcome.property}` : read.outcome.key);
     const definitions = values.get(key);
     if (!definitions || seen.has(key)) continue;
     if (new Set(definitions.map((definition) => hostOf(definition.url))).size !== 1) continue;
@@ -597,6 +699,89 @@ function ownServiceName(hit: HostHit): string | undefined {
   return suffix ? `${label}_${suffix}` : label;
 }
 
+/** The words of a name in lower case: `slackSettings.url` is slack, settings, url; `SLACK_WEBHOOK_URL` is slack, webhook, url. */
+function wordsOfName(expression: string): string[] {
+  const words: string[] = [];
+  let current = "";
+  const flush = (): void => {
+    if (current !== "") words.push(current.toLowerCase());
+    current = "";
+  };
+  const isUpper = (code: number): boolean => code >= 65 && code <= 90;
+  const isLower = (code: number): boolean => code >= 97 && code <= 122;
+  const isDigit = (code: number): boolean => code >= 48 && code <= 57;
+  for (let index = 0; index < expression.length; index += 1) {
+    const code = expression.charCodeAt(index);
+    if (!isUpper(code) && !isLower(code) && !isDigit(code)) {
+      flush();
+      continue;
+    }
+    if (isUpper(code)) {
+      const before = index > 0 ? expression.charCodeAt(index - 1) : 0;
+      const after = index + 1 < expression.length ? expression.charCodeAt(index + 1) : 0;
+      // A new word starts at a capital that follows a lower case letter or a digit, and at the last capital of a run before a lower case letter.
+      if (isLower(before) || isDigit(before) || (isUpper(before) && isLower(after))) flush();
+    }
+    current += expression[index];
+  }
+  flush();
+  return words;
+}
+
+let vendorNamesCache: Set<string> | undefined;
+
+/** The names of the vendors of the catalog (the services of the services pack, and the services that routes name). */
+function catalogVendorNames(): Set<string> {
+  if (!vendorNamesCache) {
+    const config = loadThirdPartyDetectionConfig();
+    vendorNamesCache = new Set([...config.services.map((service) => service.serviceName), ...config.routeServiceNames]);
+  }
+  return vendorNamesCache;
+}
+
+/** The shortest word of a setting name that can name a vendor. */
+const MIN_VENDOR_WORD_LENGTH = 3;
+
+/**
+ * A request call whose address is a name with a vendor in it (`requests.post(settings.SLACK_WEBHOOK_URL)`, `this.request(slackSettings.url)`)
+ * sends the request to that vendor: the address is a setting, and the setting is named after the vendor it belongs to. Only the vendors
+ * of the catalog count, and not the words that are also everyday words (`ambiguous_vendor_word`).
+ */
+function vendorWordFindings(ctx: PatternContext, content: string, existing: readonly RawFinding[]): RawFinding[] {
+  if (!content.includes("(")) return [];
+  const own = hostHitsOf(ctx.file.path, ctx.language, content);
+  if (!own.makesRequests()) return [];
+  const pack = getRuleEngine().pack("external-hosts", "external_host");
+  const lines = content.split("\n");
+  const vendors = catalogVendorNames();
+  const findings: RawFinding[] = [];
+  const seen = new Set<string>();
+  for (const match of pack.matchLines({ path: ctx.file.path, lines }, { language: ctx.language, filter: (rule) => rule.outcome.role === "request_argument" })) {
+    if (match.outcome.role !== "request_argument") continue;
+    const line = match.evidence.startLine;
+    if (coveredBy(existing, ctx.file.path, line)) continue;
+    if (pack.matchString(lines[line - 1] ?? "", { filter: (rule) => rule.outcome.role === "comment_line" }).length > 0) continue;
+    const words = wordsOfName(match.outcome.expr);
+    if (!words.some((word) => matchesRole(word, "address_word"))) continue;
+    const candidates = [...words, ...words.slice(1).map((word, index) => `${words[index]}_${word}`)];
+    for (const word of candidates) {
+      if (word.length < MIN_VENDOR_WORD_LENGTH || !vendors.has(word) || matchesRole(word, "ambiguous_vendor_word")) continue;
+      const key = `${word}:${line}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      findings.push({
+        pattern: "external_api_call",
+        name: word,
+        confidence: 0.6,
+        location: createLocationFromLine(ctx.file, line, lines[line - 1]?.trim()),
+        ...ruleIdField(match.ruleId),
+        properties: { serviceName: word, hostSource: "setting_name" },
+      });
+    }
+  }
+  return findings;
+}
+
 export function detectExternalHostLiterals(
   ctx: PatternContext,
   config: UnifiedPatternConfig,
@@ -610,6 +795,7 @@ export function detectExternalHostLiterals(
     ...detectGatewayModelProviders(ctx),
     ...detectConfigDrivers({ path: ctx.file.path, language: ctx.language, content }, ctx.file),
   ];
+  gateway.push(...vendorWordFindings(ctx, content, existing));
   // A file with no URL and no read of a setting or a constant has nothing to report.
   const mentionsUrl = content.includes("http") || MAIL_PROTOCOLS.some((protocol) => content.includes(protocol));
   // A class that holds a host handed in by its constructor, and a line that constructs a client, need no URL of their own.

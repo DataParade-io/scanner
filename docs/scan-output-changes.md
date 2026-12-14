@@ -4,6 +4,28 @@ This page lists changes to the scan result that consumers can see. The newest ch
 first. Read it before you upgrade the scanner in a tool that stores or compares scan
 results.
 
+## Round 6: vendors named by a setting, a name that a request takes, and sign-in switches
+
+Additive; nothing is removed or renamed, and no field is added. A consumer sees more findings of the kinds it already knows.
+
+- `hostSource: "setting_name"` is a new value of the `hostSource` property of a finding. It marks a vendor that the scanner names by a
+  word in the name of the setting that a request call takes (`requests.post(settings.SLACK_WEBHOOK_URL, ...)`,
+  `this.request(slackSettings.url, ...)`). The finding has no `url` and no `host`, like the findings of `gateway_model` and
+  `config_driver`. The confidence is 0.6.
+- A literal URL bound to any name (`EcbLink = "https://..."`, `$url = 'http://...'`) is reported as `hostSource: "endpoint_binding"` when the
+  same file passes that name to a request call. A URL after `||`, `??` or `or` as the default of an endpoint name is reported the same
+  way. A request whose URL has a placeholder as its whole host, in a file that names exactly one fixed domain as a host suffix
+  (`"#{name}.freshdesk.com"`), is reported as `request_call` for that domain.
+- A property of a configuration object (`this.config.get('gravatar').url`) reads the entry `gravatar.url` of the configuration file.
+- The switches for sign-in providers in a site settings file (`enable_github_logins:` in `config/site_settings.yml`) are reported at the
+  line of the switch with `selection: "config"`, as the drivers of round 5 are.
+- Two new service names: `discord_auth` and `linkedin_auth` (the OmniAuth and Passport strategies, next to `github_auth` and
+  `twitter_auth`). Both are `third_party` components of the sub type `auth_provider`.
+- More imports name a vendor: the provider packages of the AI SDK and of LangChain (`@ai-sdk/groq`, `@langchain/mistralai`,
+  `langchain_cohere`, `@ai-sdk/amazon-bedrock` ...), `omniauth-facebook`, and the Ruby constant `ForecastIO` (Pirate Weather).
+- Gateway provider names `fireworks` (Fireworks AI) and `togetherai` (Together AI) are read in a model catalog, and `gatewayOrder:` marks
+  a file as a gateway catalog on its own.
+
 ## Round 5: services that the project's maintainers run (`ownService`), and vendors that configuration selects
 
 Additive; nothing is removed or renamed.
