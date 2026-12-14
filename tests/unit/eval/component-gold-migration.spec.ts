@@ -27,38 +27,31 @@ describe("component gold structured identity migration (KDATAP-8aed54)", () => {
   // magento CustomerInterface::EMAIL and two orchard form models rejected (418 - 77 + 1132 - 3 = 1470).
   // Then API components regrouped to one per controller or resource: 1132 route records + 9 older discourse route records + 41 webapi.xml records +
   // 2 drupal records (1184 in all) became 209 records (1470 - 1184 + 209 = 495), owner decision of 2026-12-14; the discourse redirect group is rejected (494).
-  it("accounts for all 494 accepted component rows after Ruby taxonomy correction", () => {
-    expect(ledger.totalRows).toBe(494);
-    expect(ledger.buckets.mechanical).toBe(433);
+  // Components label pass 2 (2026-12-14): -16 duplicate records of one component rejected and merged into the survivor (478).
+  it("accounts for all 478 accepted component rows after Ruby taxonomy correction", () => {
+    expect(ledger.totalRows).toBe(478);
+    expect(ledger.buckets.mechanical).toBe(417);
     expect(ledger.buckets.vendor).toBe(58);
     expect(ledger.buckets.actor_user_retarget).toBe(3);
     expect(
       ledger.buckets.mechanical +
         ledger.buckets.vendor +
         ledger.buckets.actor_user_retarget,
-    ).toBe(494);
+    ).toBe(478);
   });
 
-  it("assigns distinct entityIds and shared identityKey for discourse asset:database", () => {
-    const discourseRows = ledger.entries.filter(
-      (entry: ComponentMigrationLedgerEntry) =>
-        entry.repoKey === "discourse" &&
-        entry.legacySubjectKey === "asset:database",
-    );
+  it("assigns distinct entityIds to rows that share an identityKey in one packet", () => {
+    const groups = new Map<string, ComponentMigrationLedgerEntry[]>();
+    for (const entry of ledger.entries) {
+      const key = `${entry.repoKey}|${entry.identityKey}`;
+      groups.set(key, [...(groups.get(key) ?? []), entry]);
+    }
+    const shared = [...groups.values()].filter((rows) => rows.length > 1);
 
-    expect(discourseRows).toHaveLength(2);
-    expect(
-      new Set(
-        discourseRows.map(
-          (row: ComponentMigrationLedgerEntry) => row.identityKey,
-        ),
-      ),
-    ).toEqual(new Set(["asset:database"]));
-    expect(
-      new Set(
-        discourseRows.map((row: ComponentMigrationLedgerEntry) => row.entityId),
-      ).size,
-    ).toBe(2);
+    expect(shared.length).toBeGreaterThan(0);
+    for (const rows of shared) {
+      expect(new Set(rows.map((row) => row.entityId)).size).toBe(rows.length);
+    }
   });
 
   it("never invents optionalAssertion.instance on migrated gold", () => {

@@ -224,6 +224,11 @@ Decided in components pass 1 (2026-12-14, run `20261214T013120Z-scorecard-benchm
 - **Third-party records in `components.yaml` were not edited.** Third-party label changes are another change; those mismatches are classified only.
 - **Provenance of a record that was read and kept.** `review_method: agent_review` replaces `bulk_unread` (`prior_reviewed_by` stays), with `reviewed_by: claude-sonnet-5.5`, `reviewed_at: '2026-12-14'` and `adjudicated_in_run`. The bulk acceptance by the owner on 2026-12-13 stays in git history. Records that were only matched by a rule, or read and left `uncertain`, keep `bulk_unread`. The audit records carry `audit_seed`.
 
+Decided in components label pass 2 (2026-12-14, runs `20261214T180026Z-scorecard-benchmark-7627f016.json` and `20261214T180206Z-scorecard-components-dev-7627f016.json`; the owner can reverse any of these):
+
+- **One component, one record.** Two accepted records that name the same component (the same line, or the classes of one entity: a model and its resource model, an entity and its `IRepository<T>` field, an interface and the class that implements it) are merged: the survivor keeps its id and lists the other record's lines in `evidence_locations`, and the other record is rejected (`review_method: mismatch_adjudication`, reason in `adjudication_note`). The one-to-one assignment drops every pair of a scanner finding that overlaps two records of the same identity, so a duplicate also hides a correct finding. Flow gold that named a rejected record names the survivor. The grain of a database record (one per datastore or one per table or entity) is not decided by this; see the pass's pull request.
+- **A nested resource line belongs to the nested controller.** In a Rails route file, `resources :notes` inside a `resources :volunteers do` block routes to `NotesController`, so the parent controller's span stops before it (casa Hearing Types and Volunteers).
+
 ## Data-flow and occurrence conventions (owner decisions, 2026-12-14)
 
 Decided from the root-cause analysis in [analysis/2026-12-14-data-flows/](analysis/2026-12-14-data-flows/README.md). Labels and the scorer follow these; a change needs the owner.
@@ -234,6 +239,17 @@ Decided from the root-cause analysis in [analysis/2026-12-14-data-flows/](analys
 - **Precision counts only predictions in fully labelled files.** A prediction in a file where not every flow has been labelled is not counted as a false positive. A scope that claims a file is exhaustive must label every flow in it.
 - **`user_id` and similar keys are a user identifier (`pd:UID`), not a username (`pd:Username`).**
 - **A code comment is not an occurrence.** The occurrence layer drops comments, as it does today; comment-only gold records are out of scope.
+
+## Root-cause loop (boundaries)
+
+Boundary labels (`annotations/boundaries.yaml`, `boundary-labels/1`) give the innermost boundary kind of an element and whether a flow crosses a boundary, for the STRIDE packets (chatwoot, directus, juice-shop, marketmenow, scanner-fixtures). They are definite cases only, not exhaustive, so precision covers labelled flows only. The same loop as for the other layers applies:
+
+1. Run `pnpm run benchmark:boundaries:mismatches` on a clean tree. It writes a run record and a mismatch file (`boundary-mismatches/1`, `history/README.md`). Each missed label lists the scanner flows or elements near it.
+2. Read the code at the label's evidence and at the near scanner evidence, and fill in `root_cause` (the causes of the components loop), `action` (`scanner_fix`, `label_fix`, `scorer_fix` or `none`), `note` and `data_flows_fix`: true when the miss would become a hit if the scanner emitted the labelled flow. A boundary scanner round changes boundary rules only (`patterns/boundaries.rules.yaml`, `src/boundaries/`); a miss that needs a new or different flow belongs to the data-flows layer.
+3. The root-cause table of each pass is in `root-cause/` (`root-cause/boundaries-*/README.md`).
+4. A changed label gets a `provenance` mapping (`review_method`, `adjudicated_in_run`, `reviewed_by`, `reviewed_at`, and `audit_seed` for the audit). The parser keeps it and the scorer ignores it.
+
+A label's `subject_key` uses the element key convention, `componentScannerIdentityKey`: `third_party:<vendor name>` for a vendor, `asset:<subtype>` or `actor:<subtype>` otherwise. A flow label is `flow:<source key>-><target key>` with the same convention at each end. The scorer still matches flow labels on the data-flows key (`dataFlowScannerIdentityKey`), which since 2026-12-07 names a third party by its subtype and the application hub as `service`; `root-cause/boundaries-1/README.md` shows what that does to the scores.
 
 ## Components development set
 

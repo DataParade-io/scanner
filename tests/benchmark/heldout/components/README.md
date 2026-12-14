@@ -28,7 +28,7 @@ Every manifest pins a full commit. Tests, migrations, templates, static assets a
 
 Conventions (owner decisions of 2026-12-14, from PR #204): one API component per controller or resource, with all route lines in `evidence_locations`; functions and methods are not components; entity classes are not actors and not components, the datastore is the component; redirects without a controller handle no data and are not labelled. Third parties need evidence inside the manifest scope.
 
-Provenance of every record: `review_state: accepted`, `reviewed_by: claude-sonnet-5.5`, `reviewed_at: '2026-12-14'`, `review_method: agent_review`. The labels were written by reading the code, in one pass per packet by a Sonnet agent, and not by running the scanner. No human has reviewed them. Labels are fair game for the root-cause loop.
+Provenance of every record as labelled: `review_state: accepted`, `reviewed_by: claude-sonnet-5.5`, `reviewed_at: '2026-12-14'`, `review_method: agent_review`. The labels were written by reading the code, in one pass per packet by a Sonnet agent, and not by running the scanner. No human has reviewed them. Labels are fair game for the root-cause loop. A record that a root-cause pass changed has `review_method: mismatch_adjudication` (or `audit_matched_sample`), the new model reviewer in `reviewed_by`, the labeller in `prior_reviewed_by`, the run in `adjudicated_in_run` and the reason in `adjudication_note`; the root-cause conventions of `../../README.md` apply.
 
 | Packet | API | Auth service | Data store (db, cache, storage, queue) | Other service | Actor | Third party | All | Uncertain | Scope files |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
