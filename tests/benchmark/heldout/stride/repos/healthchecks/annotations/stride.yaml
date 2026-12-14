@@ -1,0 +1,392 @@
+version: stride-labels/1
+scope_note: 'Two-draft labels (DATAP-918 method): two models labelled the STRIDE scope files independently from the code,
+  without scanner output; only labels where both drafts agreed are here, marked accepted. No person has reviewed them. Disagreements
+  are in heldout/stride/disagreements.yaml. Labels are definite cases, not exhaustive.'
+labels:
+- id: healthchecks-actor-customer-s
+  subject_key: actor:customer
+  element_kind: external_entity
+  element: Users and their scripts
+  category: S
+  expected_status: mitigated
+  control: Password/magic-link login and API keys
+  evidence:
+  - file_path: hc/accounts/views.py
+    line: 167
+  - file_path: hc/api/decorators.py
+    line: 59
+  - file_path: hc/api/decorators.py
+    line: 56
+  - file_path: hc/api/decorators.py
+    line: 61
+  rationale: 'Draft A: Users authenticate with a password or emailed login link (with optional 2FA); API clients with project
+    API keys. Draft B: API calls need a valid 32-character key and web sessions need login and optional second factor.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: healthchecks-asset-api-d
+  subject_key: asset:api
+  element_kind: process
+  element: Django views (accounts and API)
+  category: D
+  expected_status: mitigated
+  control: Ping body size limit and invite rate limit
+  evidence:
+  - file_path: hc/api/views.py
+    line: 228
+  - file_path: hc/accounts/views.py
+    line: 424
+  - file_path: hc/settings.py
+    line: 273
+  rationale: 'Draft A: Ping bodies are truncated to PING_BODY_LIMIT; invites are rate limited with TokenBucket.authorize_invite.
+    Draft B: request.body[: settings.PING_BODY_LIMIT] caps the stored body, default 10000 bytes.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: healthchecks-asset-api-e
+  subject_key: asset:api
+  element_kind: process
+  element: Django views (accounts and API)
+  category: E
+  expected_status: mitigated
+  control: Project ownership and role checks before changes
+  evidence:
+  - file_path: hc/api/views.py
+    line: 505
+  - file_path: hc/accounts/views.py
+    line: 386
+  - file_path: hc/accounts/views.py
+    line: 414
+  - file_path: hc/accounts/views.py
+    line: 473
+  rationale: 'Draft A: API views return 403 when the check belongs to another project; project settings require rw or manager
+    role. Draft B: Handlers return 403 unless the member has rw, manager or owner rights; the read-only API key is rejected
+    by authorize (decorators.py line 59, accept_ro=False).'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: healthchecks-asset-api-s
+  subject_key: asset:api
+  element_kind: process
+  element: Django views (accounts and API)
+  category: S
+  expected_status: mitigated
+  control: API key required on API views; login required on account views
+  evidence:
+  - file_path: hc/api/decorators.py
+    line: 59
+  - file_path: hc/api/decorators.py
+    line: 60
+  - file_path: hc/accounts/views.py
+    line: 287
+  - file_path: hc/api/decorators.py
+    line: 56
+  rationale: 'Draft A: authorize/authorize_read look up the project by API key and return 401 when none matches; account views
+    carry @login_required. Draft B: authorize rejects a missing key (line 57) or an unknown key (line 61) with 401; accounts
+    views use login_required (accounts/views.py line 287).'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: healthchecks-asset-api-t
+  subject_key: asset:api
+  element_kind: process
+  element: Django views (accounts and API)
+  category: T
+  expected_status: mitigated
+  control: CSRF middleware and strict pydantic validation of API input
+  evidence:
+  - file_path: hc/settings.py
+    line: 145
+  - file_path: hc/api/views.py
+    line: 463
+  rationale: 'Draft A: CsrfViewMiddleware protects session-authenticated forms; API create/update validate JSON with Spec.model_validate(strict=True).
+    Draft B: CsrfViewMiddleware is enabled; Spec.model_validate(request.json, strict=True) rejects malformed check specs.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: healthchecks-asset-auth-service-d
+  subject_key: asset:auth_service
+  element_kind: process
+  element: Authentication backends, 2FA and WebAuthn
+  category: D
+  expected_status: mitigated
+  control: TOTP attempt rate limit
+  evidence:
+  - file_path: hc/accounts/views.py
+    line: 907
+  - file_path: hc/accounts/views.py
+    line: 908
+  rationale: 'Draft A: TokenBucket.authorize_totp_attempt limits TOTP attempts per user (96 per 24h). Draft B: TokenBucket.authorize_totp_attempt(user)
+    returns the try-later page after the allowance is used.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: healthchecks-asset-auth-service-i
+  subject_key: asset:auth_service
+  element_kind: process
+  element: Authentication backends, 2FA and WebAuthn
+  category: I
+  expected_status: mitigated
+  control: Passwords hidden from error reports
+  evidence:
+  - file_path: hc/accounts/views.py
+    line: 161
+  - file_path: hc/accounts/views.py
+    line: 578
+  rationale: 'Draft A: @sensitive_post_parameters on login and set_password keeps POSTed passwords out of error reports. Draft
+    B: @sensitive_post_parameters() on login and set_password keeps posted passwords out of debug and error output.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: healthchecks-asset-auth-service-s
+  subject_key: asset:auth_service
+  element_kind: process
+  element: Authentication backends, 2FA and WebAuthn
+  category: S
+  expected_status: mitigated
+  control: Argon2 password hashing, TOTP/WebAuthn second factor, TOTP replay protection
+  evidence:
+  - file_path: hc/settings.py
+    line: 260
+  - file_path: hc/accounts/backends.py
+    line: 59
+  - file_path: hc/accounts/views.py
+    line: 128
+  - file_path: hc/accounts/views.py
+    line: 915
+  rationale: 'Draft A: Passwords checked against Argon2 hashes; users with keys or TOTP must pass a second factor; reused
+    TOTP timecodes are rejected; WebAuthn rejects cross-origin. Draft B: EmailBackend uses check_password, Argon2 is the first
+    hasher, ProfileBackend checks a hashed token, and TOTP/WebAuthn steps follow in the login views.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: healthchecks-asset-auth-service-t
+  subject_key: asset:auth_service
+  element_kind: process
+  element: Authentication backends, 2FA and WebAuthn
+  category: T
+  expected_status: mitigated
+  control: Signed, time-limited email-change and unsubscribe payloads
+  evidence:
+  - file_path: hc/accounts/views.py
+    line: 633
+  - file_path: hc/accounts/views.py
+    line: 650
+  rationale: 'Draft A: TimestampSigner().unsign_object(max_age=900) and signer.unsign reject altered payloads. Draft B: TimestampSigner().unsign_object(signed_payload,
+    max_age=900) rejects a modified or old payload.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: healthchecks-asset-database-i
+  subject_key: asset:database
+  element_kind: data_store
+  element: Application database
+  category: I
+  expected_status: mitigated
+  control: Passwords stored as Argon2/PBKDF2 hashes
+  evidence:
+  - file_path: hc/settings.py
+    line: 260
+  - file_path: hc/accounts/views.py
+    line: 585
+  rationale: 'Draft A: PASSWORD_HASHERS starts with Argon2; set_password stores a hash, not the password. Draft B: set_password
+    stores a hash (Argon2 first), and _make_user uses set_unusable_password (line 79). The TOTP secret is stored as plain
+    text (line 769), so this is partial.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: healthchecks-flow-asset-api-third-party-email-provider-i
+  subject_key: flow:asset:api->third_party:email_provider
+  element_kind: data_flow
+  element: Views (login/invite emails) to SMTP server
+  category: I
+  expected_status: mitigated
+  control: SMTP STARTTLS on by default
+  evidence:
+  - file_path: hc/settings.py
+    line: 328
+  rationale: 'Draft A: EMAIL_USE_TLS defaults to True, so mail and SMTP credentials are encrypted in transit. Draft B: Same
+    SMTP options as the service flow.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: healthchecks-flow-asset-api-third-party-email-provider-t
+  subject_key: flow:asset:api->third_party:email_provider
+  element_kind: data_flow
+  element: Views (login/invite emails) to SMTP server
+  category: T
+  expected_status: mitigated
+  control: SMTP STARTTLS on by default
+  evidence:
+  - file_path: hc/settings.py
+    line: 328
+  rationale: 'Draft A: EMAIL_USE_TLS defaults to True in MAILERS. Draft B: Same SMTP options as the service flow.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: healthchecks-flow-asset-service-asset-storage-d
+  subject_key: flow:asset:service->asset:storage
+  element_kind: data_flow
+  element: S3 helper to object storage
+  category: D
+  expected_status: mitigated
+  control: Request timeout on the S3 client
+  evidence:
+  - file_path: hc/lib/s3.py
+    line: 43
+  - file_path: hc/settings.py
+    line: 348
+  rationale: 'Draft A: PoolManager(timeout=settings.S3_TIMEOUT) with default 60 seconds. Draft B: timeout=settings.S3_TIMEOUT
+    (default 60) and Retry(total=1).'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: healthchecks-flow-asset-service-asset-storage-i
+  subject_key: flow:asset:service->asset:storage
+  element_kind: data_flow
+  element: S3 helper to object storage
+  category: I
+  expected_status: mitigated
+  control: TLS on by default (S3_SECURE)
+  evidence:
+  - file_path: hc/lib/s3.py
+    line: 41
+  - file_path: hc/settings.py
+    line: 349
+  rationale: 'Draft A: Ping bodies travel over https unless the operator disables S3_SECURE. Draft B: secure=settings.S3_SECURE,
+    default ''True''.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: healthchecks-flow-asset-service-asset-storage-t
+  subject_key: flow:asset:service->asset:storage
+  element_kind: data_flow
+  element: S3 helper to object storage
+  category: T
+  expected_status: mitigated
+  control: TLS on by default (S3_SECURE)
+  evidence:
+  - file_path: hc/lib/s3.py
+    line: 41
+  - file_path: hc/settings.py
+    line: 349
+  rationale: 'Draft A: Minio client secure=settings.S3_SECURE, which defaults to True. Draft B: secure=settings.S3_SECURE,
+    default ''True''.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: healthchecks-flow-asset-service-third-party-email-provider-d
+  subject_key: flow:asset:service->third_party:email_provider
+  element_kind: data_flow
+  element: Mailer to SMTP server
+  category: D
+  expected_status: mitigated
+  control: 30 second SMTP timeout
+  evidence:
+  - file_path: hc/settings.py
+    line: 332
+  - file_path: hc/lib/emails.py
+    line: 16
+  rationale: 'Draft A: MAILERS sets timeout 30. Draft B: ''timeout'': 30 in the mailer options and MAX_TRIES = 3 in EmailThread.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: healthchecks-flow-asset-service-third-party-email-provider-i
+  subject_key: flow:asset:service->third_party:email_provider
+  element_kind: data_flow
+  element: Mailer to SMTP server
+  category: I
+  expected_status: mitigated
+  control: SMTP STARTTLS on by default
+  evidence:
+  - file_path: hc/settings.py
+    line: 328
+  rationale: 'Draft A: EMAIL_USE_TLS defaults to True, so mail and SMTP credentials are encrypted in transit. Draft B: Same
+    option encrypts the SMTP session.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: healthchecks-flow-asset-service-third-party-email-provider-t
+  subject_key: flow:asset:service->third_party:email_provider
+  element_kind: data_flow
+  element: Mailer to SMTP server
+  category: T
+  expected_status: mitigated
+  control: SMTP STARTTLS on by default
+  evidence:
+  - file_path: hc/settings.py
+    line: 328
+  rationale: 'Draft A: EMAIL_USE_TLS defaults to True in MAILERS. Draft B: EMAIL_USE_TLS defaults to ''True'' in the SMTP
+    options.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: healthchecks-flow-asset-service-third-party-saas-service-i
+  subject_key: flow:asset:service->third_party:saas_service
+  element_kind: data_flow
+  element: Transports to Twilio
+  category: I
+  expected_status: mitigated
+  control: https Twilio endpoints
+  evidence:
+  - file_path: hc/integrations/sms/transport.py
+    line: 17
+  - file_path: hc/integrations/call/transport.py
+    line: 18
+  - file_path: hc/integrations/whatsapp/transport.py
+    line: 18
+  rationale: 'Draft A: Phone numbers and message text go over https. Uncertain: webhook URLs on the same flow key may be http.
+    Draft B: Same as the T label: the Twilio calls use TLS; webhook targets are user chosen.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: healthchecks-flow-asset-service-third-party-saas-service-t
+  subject_key: flow:asset:service->third_party:saas_service
+  element_kind: data_flow
+  element: Transports to Twilio
+  category: T
+  expected_status: mitigated
+  control: https Twilio endpoints
+  evidence:
+  - file_path: hc/integrations/sms/transport.py
+    line: 17
+  - file_path: hc/integrations/call/transport.py
+    line: 18
+  - file_path: hc/integrations/whatsapp/transport.py
+    line: 18
+  rationale: 'Draft A: All Twilio URLs use https://api.twilio.com. Uncertain: the same flow key covers user-configured webhook
+    URLs, which may be http. Draft B: URL = ''https://api.twilio.com/...''. Webhook URLs are set by the user and may be http,
+    so the key is mixed.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: healthchecks-flow-third-party-email-provider-asset-api-t
+  subject_key: flow:third_party:email_provider->asset:api
+  element_kind: data_flow
+  element: Bounce webhook
+  category: T
+  expected_status: mitigated
+  control: Signed bounce id checked before acting
+  evidence:
+  - file_path: hc/api/views.py
+    line: 909
+  rationale: 'Draft A: Bounces with a bad or expired signature are ignored (lines 910-913) before any write. Draft B: unsign_bounce_id(to_local,
+    max_age=3600 * 48) rejects a forged or old bounce address; a bad signature is ignored (line 913).'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: healthchecks-third-party-email-provider-s
+  subject_key: third_party:email_provider
+  element_kind: external_entity
+  element: Bounce sender
+  category: S
+  expected_status: mitigated
+  control: Signed, time-limited bounce ids
+  evidence:
+  - file_path: hc/api/views.py
+    line: 909
+  rationale: 'Draft A: unsign_bounce_id(to_local, max_age=48h) rejects bounces whose To address was not signed by the app.
+    Draft B: Only messages addressed to a validly signed bounce id are acted on.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'

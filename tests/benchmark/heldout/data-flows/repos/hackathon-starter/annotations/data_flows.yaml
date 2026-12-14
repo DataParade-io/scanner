@@ -1,0 +1,924 @@
+annotations:
+- id: hackathon-starter-session-store-mongo
+  layer: data_flows
+  subject:
+    key: flow:asset:auth_service->asset:database
+    name: express-session persists every session (keyed by session id, holding the Passport user id) in MongoDB through connect-mongo
+  evidence:
+    file_path: app.js
+    start_line: 150
+    end_line: 150
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  uncertain: true
+  rationale: 'Draft A: The session() middleware (140-152) uses store MongoStore.create({ mongoUrl: process.env.MONGODB_URI
+    }) at line 150, so session records (session id plus the serialized user id that Passport writes) move from the session
+    middleware to MongoDB. Uncertain whether a store configuration line counts as the movement line; the writes happen inside
+    express-session/connect-mongo. Draft B: session() with store MongoStore.create({ mongoUrl: MONGODB_URI }) (lines 141-151);
+    passport.session() at line 154 puts the user id in it. Could also be labelled from asset:api.'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:hackathon-starter-session-store-mongo B:hackathon-starter-app-session-store
+  flow_canonical:
+    identity_key: flow:asset:auth_service->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: hackathon-starter::asset:auth_service
+    target_entity_id: hackathon-starter::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: auth_service
+        component_subtype: auth_service
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query
+    data_categories:
+    - dpx:SessionToken
+    - pd:UID
+- id: hackathon-starter-session-cookie
+  layer: data_flows
+  subject:
+    key: flow:asset:auth_service->actor:customer
+    name: Session cookie 'startercookie' (signed with SESSION_SECRET) set in the user's browser for two weeks
+  evidence:
+    file_path: app.js
+    start_line: 145
+    end_line: 149
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  uncertain: true
+  rationale: 'Draft A: Lines 144-149 configure the session cookie name, secret, maxAge 1209600000 and secure flag; express-session
+    sends the session id cookie to the browser, which keeps it. Draft B: session cookie settings: name startercookie, maxAge
+    two weeks, secure flag from BASE_URL (lines 145-149).'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:hackathon-starter-session-cookie B:hackathon-starter-app-session-cookie
+  flow_canonical:
+    identity_key: flow:asset:auth_service->actor:customer
+    disposition_candidate: graph_edge
+    source_entity_id: hackathon-starter::asset:auth_service
+    target_entity_id: hackathon-starter::actor:customer
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: auth_service
+        component_subtype: auth_service
+      target:
+        component_type: actor
+        endpoint_key: customer
+        component_subtype: customer
+    flow_type: data_transfer
+    data_categories:
+    - dpx:SessionToken
+- id: hackathon-starter-contact-form-inbound
+  layer: data_flows
+  subject:
+    key: flow:actor:customer->asset:api
+    name: Visitor submits the contact form with name, email and message
+  evidence:
+    file_path: controllers/contact.js
+    start_line: 56
+    end_line: 59
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: postContact reads req.body.name (56), req.body.email (57) and req.body.message (59). The name is a
+    single field, so pd:Name. Draft B: postContact reads req.body.name and req.body.email (lines 56-57) and req.body.message
+    (line 59).'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:hackathon-starter-contact-form-inbound B:hackathon-starter-contact-request
+  flow_canonical:
+    identity_key: flow:actor:customer->asset:api
+    disposition_candidate: graph_edge
+    source_entity_id: hackathon-starter::actor:customer
+    target_entity_id: hackathon-starter::asset:api
+    endpoints:
+      source:
+        component_type: actor
+        endpoint_key: customer
+        component_subtype: customer
+      target:
+        component_type: asset
+        endpoint_key: api
+        component_subtype: api
+    flow_type: api_call
+    data_categories:
+    - pd:Communication
+    - pd:EmailAddress
+    - pd:Name
+- id: hackathon-starter-contact-recaptcha
+  layer: data_flows
+  subject:
+    key: flow:asset:api->third_party:saas_service
+    name: reCAPTCHA token from the contact form sent to Google reCAPTCHA Enterprise for an assessment
+  evidence:
+    file_path: controllers/contact.js
+    start_line: 15
+    end_line: 19
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: validateReCAPTCHA POSTs { event: { token, siteKey } } to https://recaptchaenterprise.googleapis.com
+    (url at line 8, fetch at 15-19). The token comes from req.body[''g-recaptcha-response''] (line 65). Catalog key google_recaptcha
+    (matchKey recaptcha). The token is not one of the listed personal-data concepts; one could argue pd:Tracking because reCAPTCHA
+    tokens carry browser signals. Draft B: fetch POST to recaptchaenterprise.googleapis.com with the g-recaptcha-response
+    token and site key (lines 8-19). No personal data besides the captcha token.'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:hackathon-starter-contact-recaptcha B:hackathon-starter-contact-recaptcha
+  flow_canonical:
+    identity_key: flow:asset:api->third_party:saas_service
+    disposition_candidate: graph_edge
+    source_entity_id: hackathon-starter::asset:api
+    target_entity_id: hackathon-starter::third_party:saas_service
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: api
+        component_subtype: api
+      target:
+        component_type: third_party
+        endpoint_key: google_recaptcha
+        component_subtype: saas_service
+        vendor: google_recaptcha
+    flow_type: api_call
+- id: hackathon-starter-nodemailer-smtp-send
+  layer: data_flows
+  subject:
+    key: flow:asset:service->third_party:email_provider
+    name: Mail helper sends settings.mailOptions through an SMTP transport to SMTP_HOST (retried with TLS verification off
+      on a self-signed certificate)
+  evidence:
+    file_path: config/nodemailer.js
+    start_line: 19
+    end_line: 20
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  uncertain: true
+  rationale: 'Draft A: nodemailer.createTransport(transportConfig) with host process.env.SMTP_HOST and SMTP_USER/SMTP_PASSWORD
+    (7-15), then transporter.sendMail(settings.mailOptions) at 19-20; the retry at 29-31 sends the same mailOptions to the
+    same host, so one row. mailOptions is built by the callers, not in this function, so no category is visible here; in practice
+    it always carries recipient email addresses and message text. Draft B: transporter.sendMail(settings.mailOptions) (lines
+    19-20) over the SMTP host from SMTP_HOST on port 465 (lines 6-9). mailOptions come from callers: recipient addresses and
+    message text.'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:hackathon-starter-nodemailer-smtp-send B:hackathon-starter-nodemailer-send
+  flow_canonical:
+    identity_key: flow:asset:service->third_party:email_provider
+    disposition_candidate: graph_edge
+    source_entity_id: hackathon-starter::asset:service
+    target_entity_id: hackathon-starter::third_party:email_provider
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: service
+        component_subtype: service
+      target:
+        component_type: third_party
+        endpoint_key: email_provider
+        component_subtype: email_provider
+    flow_type: data_transfer
+- id: hackathon-starter-user-inbound
+  layer: data_flows
+  subject:
+    key: flow:actor:customer->asset:api
+    name: User submits login, signup, profile, password and 2FA forms to the account controller
+  evidence:
+    file_path: controllers/user.js
+    start_line: 35
+    end_line: 35
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: First read of personal data from the request in this file is req.body.email in postLogin (35, normalized
+    at 41). Later handlers also read req.body.password (97, 249, 377), name/location (335-337) and 2FA codes (888), but the
+    file is one inbound flow. Draft B: postLogin reads req.body.email at line 35 (the password is read at line 97, outside
+    this range).'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:hackathon-starter-user-inbound B:hackathon-starter-user-login-request
+  flow_canonical:
+    identity_key: flow:actor:customer->asset:api
+    disposition_candidate: graph_edge
+    source_entity_id: hackathon-starter::actor:customer
+    target_entity_id: hackathon-starter::asset:api
+    endpoints:
+      source:
+        component_type: actor
+        endpoint_key: customer
+        component_subtype: customer
+      target:
+        component_type: asset
+        endpoint_key: api
+        component_subtype: api
+    flow_type: api_call
+    data_categories:
+    - pd:EmailAddress
+- id: hackathon-starter-profile-save
+  layer: data_flows
+  subject:
+    key: flow:asset:api->asset:database
+    name: Updated email, name, gender, location, website and picture choice saved on the user
+  evidence:
+    file_path: controllers/user.js
+    start_line: 352
+    end_line: 352
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  uncertain: true
+  rationale: 'Draft A: user.email, profile.name, gender, location, website set from req.body at 334-338 and saved with user.save()
+    at 352. Gender and website have no category in the list. Draft B: Lines 334-338 assign email, name, gender, location and
+    website from req.body onto the user, line 352 saves it.'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:hackathon-starter-profile-save B:hackathon-starter-user-profile-save
+  flow_canonical:
+    identity_key: flow:asset:api->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: hackathon-starter::asset:api
+    target_entity_id: hackathon-starter::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: api
+        component_subtype: api
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query
+    data_categories:
+    - pd:EmailAddress
+    - pd:Location
+    - pd:Name
+- id: hackathon-starter-delete-account-delete-user
+  layer: data_flows
+  subject:
+    key: flow:asset:api->asset:database
+    name: User document deleted by id
+  evidence:
+    file_path: controllers/user.js
+    start_line: 404
+    end_line: 404
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  uncertain: true
+  rationale: 'Draft A: User.deleteOne({ _id: userId }) at 404, userId = req.user.id (400). Draft B: User.deleteOne({ _id:
+    userId }) at line 404.'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:hackathon-starter-delete-account-delete-user B:hackathon-starter-user-delete-account
+  flow_canonical:
+    identity_key: flow:asset:api->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: hackathon-starter::asset:api
+    target_entity_id: hackathon-starter::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: api
+        component_subtype: api
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query
+    data_categories:
+    - pd:UID
+- id: hackathon-starter-webauthn-inbound
+  layer: data_flows
+  subject:
+    key: flow:actor:customer->asset:api
+    name: User starts passkey login, optionally scoping it to an email address
+  evidence:
+    file_path: controllers/webauthn.js
+    start_line: 27
+    end_line: 28
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: postLoginStart reads email and useEmailWithBiometrics from req.body at 27 and uses the email at 28.
+    Later handlers read the WebAuthn credential (51, 164). Draft B: postLoginStart destructures email from req.body (line
+    27) and stores the lowercased email in the session (line 28).'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:hackathon-starter-webauthn-inbound B:hackathon-starter-webauthn-login-request
+  flow_canonical:
+    identity_key: flow:actor:customer->asset:api
+    disposition_candidate: graph_edge
+    source_entity_id: hackathon-starter::actor:customer
+    target_entity_id: hackathon-starter::asset:api
+    endpoints:
+      source:
+        component_type: actor
+        endpoint_key: customer
+        component_subtype: customer
+      target:
+        component_type: asset
+        endpoint_key: api
+        component_subtype: api
+    flow_type: api_call
+    data_categories:
+    - pd:EmailAddress
+- id: hackathon-starter-passport-deserialize
+  layer: data_flows
+  subject:
+    key: flow:asset:auth_service->asset:database
+    name: User loaded by id from the session on every authenticated request
+  evidence:
+    file_path: config/passport.js
+    start_line: 19
+    end_line: 19
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: User.findById(id) at 19 in passport.deserializeUser. Draft B: User.findById(id) in deserializeUser
+    (line 19).'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:hackathon-starter-passport-deserialize B:hackathon-starter-passport-deserialize
+  flow_canonical:
+    identity_key: flow:asset:auth_service->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: hackathon-starter::asset:auth_service
+    target_entity_id: hackathon-starter::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: auth_service
+        component_subtype: auth_service
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query
+    data_categories:
+    - pd:UID
+- id: hackathon-starter-local-login-find-user
+  layer: data_flows
+  subject:
+    key: flow:asset:auth_service->asset:database
+    name: Email/password login finds the user by email and reads the stored password hash
+  evidence:
+    file_path: config/passport.js
+    start_line: 30
+    end_line: 30
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: User.findOne({ email: { $eq: email.toLowerCase() } }) at 30; the returned user.password hash is compared
+    at 40 (bcrypt.verify in models/User.js 135). Draft B: User.findOne by the submitted email (line 30).'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:hackathon-starter-local-login-find-user B:hackathon-starter-passport-local-lookup
+  flow_canonical:
+    identity_key: flow:asset:auth_service->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: hackathon-starter::asset:auth_service
+    target_entity_id: hackathon-starter::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: auth_service
+        component_subtype: auth_service
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query
+    data_categories:
+    - pd:EmailAddress
+- id: hackathon-starter-oauth-linked-find-provider-id
+  layer: data_flows
+  subject:
+    key: flow:asset:auth_service->asset:database
+    name: OAuth linking checks whether the provider account id is already linked to another user
+  evidence:
+    file_path: config/passport.js
+    start_line: 76
+    end_line: 78
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: User.findOne({ [providerName]: { $eq: providerProfile.id } }) at 76-78. Draft B: User.findOne by providerProfile.id
+    (lines 76-78).'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:hackathon-starter-oauth-linked-find-provider-id B:hackathon-starter-passport-oauth-collision-lookup
+  flow_canonical:
+    identity_key: flow:asset:auth_service->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: hackathon-starter::asset:auth_service
+    target_entity_id: hackathon-starter::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: auth_service
+        component_subtype: auth_service
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query
+    data_categories:
+    - pd:UID
+- id: hackathon-starter-oauth-linked-save-profile
+  layer: data_flows
+  subject:
+    key: flow:asset:auth_service->asset:database
+    name: Provider id, OAuth tokens and provider profile (name, gender, picture, location, website) saved on the linked user
+  evidence:
+    file_path: config/passport.js
+    start_line: 108
+    end_line: 108
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  uncertain: true
+  rationale: 'Draft A: tokens (86), user[providerName] = providerProfile.id (88), profile.name/gender/picture/location/website
+    (89-107), user.save() at 108. Draft B: Tokens assigned (lines 84-86), provider id and profile fields assigned (88-107),
+    user.save() at 108.'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:hackathon-starter-oauth-linked-save-profile B:hackathon-starter-passport-oauth-link-save
+  flow_canonical:
+    identity_key: flow:asset:auth_service->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: hackathon-starter::asset:auth_service
+    target_entity_id: hackathon-starter::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: auth_service
+        component_subtype: auth_service
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query
+    data_categories:
+    - dpx:AccessToken
+    - pd:Location
+    - pd:Name
+    - pd:UID
+- id: hackathon-starter-oauth-login-find-provider-id
+  layer: data_flows
+  subject:
+    key: flow:asset:auth_service->asset:database
+    name: OAuth sign-in looks for a returning user by provider account id
+  evidence:
+    file_path: config/passport.js
+    start_line: 112
+    end_line: 112
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: User.findOne({ [providerName]: { $eq: providerProfile.id } }) at 112. Draft B: User.findOne by providerProfile.id
+    (line 112).'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:hackathon-starter-oauth-login-find-provider-id B:hackathon-starter-passport-oauth-provider-lookup
+  flow_canonical:
+    identity_key: flow:asset:auth_service->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: hackathon-starter::asset:auth_service
+    target_entity_id: hackathon-starter::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: auth_service
+        component_subtype: auth_service
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query
+    data_categories:
+    - pd:UID
+- id: hackathon-starter-oauth1-login-save-tokens
+  layer: data_flows
+  subject:
+    key: flow:asset:auth_service->asset:database
+    name: Returning OAuth 1.0a user's new access token and token secret saved
+  evidence:
+    file_path: config/passport.js
+    start_line: 118
+    end_line: 119
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: existingUser.tokens replaced with { kind, accessToken, tokenSecret } at 118 and saved at 119. Draft
+    B: existingUser.tokens replaced then save (lines 118-119).'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:hackathon-starter-oauth1-login-save-tokens B:hackathon-starter-passport-oauth-existing-save
+  flow_canonical:
+    identity_key: flow:asset:auth_service->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: hackathon-starter::asset:auth_service
+    target_entity_id: hackathon-starter::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: auth_service
+        component_subtype: auth_service
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query
+    data_categories:
+    - dpx:AccessToken
+- id: hackathon-starter-oauth-login-find-email
+  layer: data_flows
+  subject:
+    key: flow:asset:auth_service->asset:database
+    name: OAuth sign-up checks whether the provider email already has an account
+  evidence:
+    file_path: config/passport.js
+    start_line: 126
+    end_line: 128
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: User.findOne({ email: { $eq: normalizedEmail } }) at 126-128. Draft B: User.findOne by normalizedEmail
+    (lines 126-128).'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:hackathon-starter-oauth-login-find-email B:hackathon-starter-passport-oauth-email-lookup
+  flow_canonical:
+    identity_key: flow:asset:auth_service->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: hackathon-starter::asset:auth_service
+    target_entity_id: hackathon-starter::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: auth_service
+        component_subtype: auth_service
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query
+    data_categories:
+    - pd:EmailAddress
+- id: hackathon-starter-oauth-create-user
+  layer: data_flows
+  subject:
+    key: flow:asset:auth_service->asset:database
+    name: New user created from the provider profile (email, provider id, tokens, name, gender, picture, location, website)
+  evidence:
+    file_path: config/passport.js
+    start_line: 153
+    end_line: 153
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: user.email (133), user[providerName] (134), tokens (137-139), profile fields (141-152), user.save()
+    at 153. Draft B: Lines 133-152 populate email, provider id, tokens and profile fields, save at line 153.'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:hackathon-starter-oauth-create-user B:hackathon-starter-passport-oauth-create-save
+  flow_canonical:
+    identity_key: flow:asset:auth_service->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: hackathon-starter::asset:auth_service
+    target_entity_id: hackathon-starter::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: auth_service
+        component_subtype: auth_service
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query
+    data_categories:
+    - dpx:AccessToken
+    - pd:EmailAddress
+    - pd:Location
+    - pd:Name
+    - pd:UID
+- id: hackathon-starter-oauth2-save-tokens
+  layer: data_flows
+  subject:
+    key: flow:asset:auth_service->asset:database
+    name: OAuth 2.0 access and refresh tokens with expiries saved on the user
+  evidence:
+    file_path: config/passport.js
+    start_line: 235
+    end_line: 236
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: saveOAuth2UserTokens sets accessToken/refreshToken on the provider token (199-229), markModified(''tokens'')
+    at 235 and user.save() at 236. Draft B: user.markModified(tokens) then user.save() in saveOAuth2UserTokens (lines 235-236).'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:hackathon-starter-oauth2-save-tokens B:hackathon-starter-passport-oauth2-token-save
+  flow_canonical:
+    identity_key: flow:asset:auth_service->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: hackathon-starter::asset:auth_service
+    target_entity_id: hackathon-starter::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: auth_service
+        component_subtype: auth_service
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query
+    data_categories:
+    - dpx:AccessToken
+- id: hackathon-starter-google-profile
+  layer: data_flows
+  subject:
+    key: flow:asset:auth_service->third_party:saas_service
+    name: Google OpenID userinfo fetched with the bearer token (sub, name, picture, email)
+  evidence:
+    file_path: config/passport.js
+    start_line: 452
+    end_line: 454
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: fetch https://www.googleapis.com/oauth2/v3/userinfo with Authorization Bearer accessToken at 452-454;
+    sub, name, picture, email used at 463-468. Host matches catalog google_auth (subType saas_service). Draft B: fetch of
+    www.googleapis.com/oauth2/v3/userinfo with a Bearer token (lines 452-454).'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:hackathon-starter-google-profile B:hackathon-starter-passport-google-profile
+  flow_canonical:
+    identity_key: flow:asset:auth_service->third_party:saas_service
+    disposition_candidate: graph_edge
+    source_entity_id: hackathon-starter::asset:auth_service
+    target_entity_id: hackathon-starter::third_party:saas_service
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: auth_service
+        component_subtype: auth_service
+      target:
+        component_type: third_party
+        endpoint_key: google_auth
+        component_subtype: saas_service
+        vendor: google_auth
+    flow_type: api_call
+    data_categories:
+    - dpx:AccessToken
+- id: hackathon-starter-tumblr-profile
+  layer: data_flows
+  subject:
+    key: flow:asset:auth_service->third_party:saas_service
+    name: Tumblr /v2/user/info fetched with an OAuth 1.0a header (user name, primary blog uuid, avatar, url)
+  evidence:
+    file_path: config/passport.js
+    start_line: 690
+    end_line: 691
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  uncertain: true
+  rationale: 'Draft A: fetch https://api.tumblr.com/v2/user/info with getTumblrAuthHeader (token, tokenSecret) at 690-691;
+    name and blog uuid used at 700-703. Tumblr is not in the catalog; key tumblr, subtype saas_service (authorization for
+    API examples, not sign-in). Draft B: fetch of api.tumblr.com/v2/user/info with an authHeader built from token and tokenSecret
+    (lines 686-691). Tumblr is not in the catalog.'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:hackathon-starter-tumblr-profile B:hackathon-starter-passport-tumblr-profile
+  flow_canonical:
+    identity_key: flow:asset:auth_service->third_party:saas_service
+    disposition_candidate: graph_edge
+    source_entity_id: hackathon-starter::asset:auth_service
+    target_entity_id: hackathon-starter::third_party:saas_service
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: auth_service
+        component_subtype: auth_service
+      target:
+        component_type: third_party
+        endpoint_key: tumblr
+        component_subtype: saas_service
+        vendor: tumblr
+    flow_type: api_call
+    data_categories:
+    - dpx:AccessToken
+- id: hackathon-starter-steam-profile
+  layer: data_flows
+  subject:
+    key: flow:asset:auth_service->third_party:saas_service
+    name: Steam GetPlayerSummaries called over plain http with the API key and the user's Steam id
+  evidence:
+    file_path: config/passport.js
+    start_line: 746
+    end_line: 751
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  uncertain: true
+  rationale: 'Draft A: profileURL http://api.steampowered.com/...?key=STEAM_KEY&steamids=${steamId} at 746, fetch(profileURL)
+    at 751; personaname and avatar used at 763-764. Steam is not in the catalog; key steam, subtype saas_service. Draft B:
+    profileURL http://api.steampowered.com ... ?key=STEAM_KEY&steamids=steamId (line 746) fetched at line 751. Steam is not
+    in the catalog.'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:hackathon-starter-steam-profile B:hackathon-starter-passport-steam-profile
+  flow_canonical:
+    identity_key: flow:asset:auth_service->third_party:saas_service
+    disposition_candidate: graph_edge
+    source_entity_id: hackathon-starter::asset:auth_service
+    target_entity_id: hackathon-starter::third_party:saas_service
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: auth_service
+        component_subtype: auth_service
+      target:
+        component_type: third_party
+        endpoint_key: steam
+        component_subtype: saas_service
+        vendor: steam
+    flow_type: api_call
+    data_categories:
+    - pd:UID
+- id: hackathon-starter-oauth-refresh-save
+  layer: data_flows
+  subject:
+    key: flow:asset:auth_service->asset:database
+    name: Refreshed access and refresh tokens saved on the user
+  evidence:
+    file_path: config/passport.js
+    start_line: 986
+    end_line: 987
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: tokens updated at 965-983, markModified(''tokens'') at 986 and req.user.save() at 987. Draft B: tokens
+    updated in place, markModified and req.user.save() (lines 986-987).'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:hackathon-starter-oauth-refresh-save B:hackathon-starter-passport-refresh-token-save
+  flow_canonical:
+    identity_key: flow:asset:auth_service->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: hackathon-starter::asset:auth_service
+    target_entity_id: hackathon-starter::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: auth_service
+        component_subtype: auth_service
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query
+    data_categories:
+    - dpx:AccessToken

@@ -1,0 +1,45 @@
+{
+  "id": "KDATAP-c5b3887b-2dc7-4088-abff-f52f8ca4d24f",
+  "title": "Boundaries root cause 1: crossing misses (DATAP-1042)",
+  "description": "Lane F of the evaluation loop (DATAP-1042). Element placement is 27/27; crossing recall is 2/22 with 100% precision on benchmark:boundaries. Give every missed crossing a root cause from the code, record which misses a data-flows fix (DATAP-1040, flows lane) would solve, and put the table under tests/benchmark/root-cause/. Labels change only where the code proves them wrong. Scanner changes only as boundary rules that do not depend on flow detection, in their own PRs, stacked. Branch eval/boundaries-root-cause-1 from origin/develop.",
+  "type": "task",
+  "status": "in_progress",
+  "priority": 1,
+  "assignee": null,
+  "creator": null,
+  "parent": "KDATAP-eeda2794-462d-4d51-8d4f-3714ddedf339",
+  "labels": [],
+  "dependencies": [],
+  "comments": [
+    {
+      "id": "f12afbd9-75ad-4b8e-8e99-6230db518c67",
+      "author": "ubuntu",
+      "text": "Measured on clean tree 6d17f7ee (develop scanner): elements 27/27, crossings 2/23 (recall 2/22, precision 2/2). Root cause of the collapse from 20/23 (2026-12-07): 61be84ff changed dataFlowScannerIdentityKey to name the kind of each end (third party by subtype, hub as service); the boundary scorer reuses it, labels use element keys. 21 mismatches read: 16 identity_model, 4 naming_mismatch (chatwoot asset:api vs hub asset:application since #210), 1 scanner_miss for the flows lane (directus auth driver -> UsersService). Also found: the application hub is in the browser boundary in chatwoot (Rails not a server framework hint), 194 unlabelled false crossings. Added boundary mismatch tooling (benchmark:boundaries:mismatches) and label provenance. Table: tests/benchmark/root-cause/boundaries-1. Next: scorer fix PR, label pass 1, scanner round 1 (hub boundary).",
+      "created_at": "2026-12-14T17:51:12.305669Z",
+      "comment_type": "default"
+    },
+    {
+      "id": "b53c1d26-09f1-463b-b50e-8b3a348c2def",
+      "author": "ubuntu",
+      "text": "Owner review 2026-12-14: lane stays with root-cause analysis plus label fixes the code proves; boundary scanner tuning on hold until a boundaries dev set (DATAP-1045) and the flows lane's owner decisions. Analysis PR #215 is the deliverable. The scorer fix (flows keyed by element key; 18/23, recall 18/22, precision 18/18; 278 jest suites pass) is parked on branch cursor/boundaries-scorer-identity-22f9 with no PR, waiting for PR question 1. Audit sample seed 20261214 of the scorer-fixed run read: 25/25 right on expected value, 2 off evidence lines. Stopping here.",
+      "created_at": "2026-12-14T17:59:24.090061Z",
+      "comment_type": "default",
+      "agent": {
+        "platform": "cursor",
+        "model": "claude-opus-5.5",
+        "name": "lane-f-boundaries"
+      }
+    }
+  ],
+  "created_at": "2026-12-14T17:37:49.602112Z",
+  "updated_at": "2026-12-14T17:59:24.107451Z",
+  "closed_at": null,
+  "right_now_summary": null,
+  "right_now_updated_at": null,
+  "custom": {},
+  "agent": {
+    "platform": "cursor",
+    "model": "claude-opus-5.5",
+    "name": "lane-f-boundaries"
+  }
+}

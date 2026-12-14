@@ -12,7 +12,6 @@ import type { DetectedComponent } from "../../src/core/types/component";
 import type { DetectedDataFlow } from "../../src/core/types/data-flow";
 import { createDefaultScanConfiguration, scan } from "../../src/core/pipeline/orchestrator";
 import { componentScannerIdentityKey } from "../../src/eval/canonical/scanner/components";
-import { dataFlowScannerIdentityKey } from "../../src/eval/canonical/scanner/data-flows";
 import { loadBenchmarkManifest } from "./manifest";
 import {
   type BoundaryLabelsFile,
@@ -34,6 +33,39 @@ export interface BoundaryPacketRow {
   score: BoundaryScore;
 }
 
+/** One scanner flow as the boundary scorer sees it, for mismatch files. */
+export interface PredictedFlowDetail {
+  /** The key the scorer matches labels on ({@link boundaryFlowKey}). */
+  key: string;
+  /** `componentScannerIdentityKey` of each end, the key convention of element labels. */
+  source_key: string;
+  target_key: string;
+  /** Null when an end has no boundary. */
+  crosses: boolean | null;
+  source_boundary: BoundaryKind | null;
+  target_boundary: BoundaryKind | null;
+  evidence: string[];
+}
+
+/** One scanner component with its innermost boundary kind, for mismatch files. */
+export interface PredictedElementDetail {
+  key: string;
+  name: string;
+  boundary: BoundaryKind | null;
+  evidence: string[];
+}
+
+export interface PredictedBoundaryDetail {
+  flows: PredictedFlowDetail[];
+  elements: PredictedElementDetail[];
+}
+
+const DETAIL_EVIDENCE_LIMIT = 4;
+
+function locationRefs(locations: Array<{ filePath: string; startLine: number }> | undefined): string[] {
+  return (locations ?? []).slice(0, DETAIL_EVIDENCE_LIMIT).map((l) => `${l.filePath}:${l.startLine}`);
+}
+
 export interface BoundaryReport {
   version: string;
   reviewStates: ReviewState[];
@@ -42,31 +74,63 @@ export interface BoundaryReport {
   totals: Omit<BoundaryScore, "outcomes">;
 }
 
+function flowEndKey(componentId: string, componentsById: Map<string, DetectedComponent>): string {
+  const component = componentsById.get(componentId);
+  return component ? componentScannerIdentityKey(component) : componentId;
+}
+
+/**
+ * The key a flow label is matched on: `flow:<source>-><target>` with the element key
+ * (`componentScannerIdentityKey`) at each end, the convention of the element labels. Not the
+ * data-flows key (`dataFlowScannerIdentityKey`), which names a third party by its subtype and the
+ * application hub as a service, so that two vendors of one kind share a key.
+ */
+export function boundaryFlowKey(
+  flow: Pick<DetectedDataFlow, "sourceComponentId" | "targetComponentId">,
+  componentsById: Map<string, DetectedComponent>,
+): string {
+  return `flow:${flowEndKey(flow.sourceComponentId, componentsById)}->${flowEndKey(flow.targetComponentId, componentsById)}`;
+}
+
 /** Innermost boundary kind per component key, and crossing per flow key, of a scan. */
 export function predictBoundaries(
   components: DetectedComponent[],
   dataFlows: DetectedDataFlow[],
-): { predicted: PredictedBoundaries; rulesVersion: number } {
+): { predicted: PredictedBoundaries; rulesVersion: number; detail: PredictedBoundaryDetail } {
   const graph = inferBoundaries(components);
   const kindOf = new Map(graph.boundaries.map((b) => [b.id, b.kind]));
   const boundaryOf = new Map(graph.inside.map((e) => [e.source, e.target]));
   const componentsById = new Map(components.map((c) => [c.id, c]));
   const crossing = new Set(boundaryCrossings(dataFlows, graph).map((c) => c.flowId));
+  const kindOfComponent = (id: string): BoundaryKind | null => kindOf.get(boundaryOf.get(id) ?? "") ?? null;
   const elements = new Map<string, BoundaryKind[]>();
+  const elementDetail: PredictedElementDetail[] = [];
   for (const c of components) {
-    const kind = kindOf.get(boundaryOf.get(c.id) ?? "");
-    if (!kind) continue;
+    const kind = kindOfComponent(c.id);
     const key = componentScannerIdentityKey(c);
+    elementDetail.push({ key, name: c.name, boundary: kind, evidence: locationRefs(c.sourceLocations) });
+    if (!kind) continue;
     elements.set(key, [...(elements.get(key) ?? []), kind]);
   }
   const flows = new Map<string, boolean[]>();
+  const flowDetail: PredictedFlowDetail[] = [];
   for (const f of dataFlows) {
-    const key = dataFlowScannerIdentityKey(f, componentsById);
+    const key = boundaryFlowKey(f, componentsById);
     const list = flows.get(key) ?? [];
-    if (boundaryOf.has(f.sourceComponentId) && boundaryOf.has(f.targetComponentId)) list.push(crossing.has(f.id));
+    const bothEnds = boundaryOf.has(f.sourceComponentId) && boundaryOf.has(f.targetComponentId);
+    if (bothEnds) list.push(crossing.has(f.id));
     flows.set(key, list);
+    flowDetail.push({
+      key,
+      source_key: flowEndKey(f.sourceComponentId, componentsById),
+      target_key: flowEndKey(f.targetComponentId, componentsById),
+      crosses: bothEnds ? crossing.has(f.id) : null,
+      source_boundary: kindOfComponent(f.sourceComponentId),
+      target_boundary: kindOfComponent(f.targetComponentId),
+      evidence: locationRefs(f.sourceLocations?.length ? f.sourceLocations : f.sourceLocation ? [f.sourceLocation] : []),
+    });
   }
-  return { predicted: { elements, flows }, rulesVersion: graph.rulesVersion };
+  return { predicted: { elements, flows }, rulesVersion: graph.rulesVersion, detail: { flows: flowDetail, elements: elementDetail } };
 }
 
 /** Packets with an annotations/boundaries.yaml file, from repos/ and stride-packets/. */
@@ -104,7 +168,7 @@ export function checkBoundaryLabelsAgainstClone(labels: BoundaryLabelsFile, clon
 export async function runBoundaryPacket(
   repoKey: string,
   options: { benchmarkRoot?: string; reviewStates?: ReviewState[] } = {},
-): Promise<BoundaryPacketRow & { rulesVersion: number }> {
+): Promise<BoundaryPacketRow & { rulesVersion: number; labels: BoundaryLabelsFile; detail: PredictedBoundaryDetail }> {
   const repoDir = stridePacketDir(repoKey, options.benchmarkRoot);
   const manifest = loadBenchmarkManifest(repoDir);
   const labels = loadBoundaryLabels(repoDir);
@@ -113,8 +177,15 @@ export async function runBoundaryPacket(
   const problems = checkBoundaryLabelsAgainstClone(labels, cloneRoot);
   if (problems.length > 0) throw new Error(`${repoKey} labels do not match the clone:\n  ${problems.join("\n  ")}`);
   const { scanResult } = await scan(cloneRoot, createDefaultScanConfiguration({ enableAiInference: false }));
-  const { predicted, rulesVersion } = predictBoundaries(scanResult.components, scanResult.dataFlows);
-  return { repoKey, commit: manifest.commit, rulesVersion, score: scoreBoundaryLabels(labels, predicted, { reviewStates: options.reviewStates }) };
+  const { predicted, rulesVersion, detail } = predictBoundaries(scanResult.components, scanResult.dataFlows);
+  return {
+    repoKey,
+    commit: manifest.commit,
+    rulesVersion,
+    labels,
+    detail,
+    score: scoreBoundaryLabels(labels, predicted, { reviewStates: options.reviewStates }),
+  };
 }
 
 function rate(numerator: number, denominator: number): number | null {

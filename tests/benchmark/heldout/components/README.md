@@ -28,7 +28,7 @@ Every manifest pins a full commit. Tests, migrations, templates, static assets a
 
 Conventions (owner decisions of 2026-12-14, from PR #204): one API component per controller or resource, with all route lines in `evidence_locations`; functions and methods are not components; entity classes are not actors and not components, the datastore is the component; redirects without a controller handle no data and are not labelled. Third parties need evidence inside the manifest scope.
 
-Provenance of every record: `review_state: accepted`, `reviewed_by: claude-sonnet-5.5`, `reviewed_at: '2026-12-14'`, `review_method: agent_review`. The labels were written by reading the code, in one pass per packet by a Sonnet agent, and not by running the scanner. No human has reviewed them. Labels are fair game for the root-cause loop.
+Provenance of every record as labelled: `review_state: accepted`, `reviewed_by: claude-sonnet-5.5`, `reviewed_at: '2026-12-14'`, `review_method: agent_review`. The labels were written by reading the code, in one pass per packet by a Sonnet agent, and not by running the scanner. No human has reviewed them. Labels are fair game for the root-cause loop. A record that a root-cause pass changed has `review_method: mismatch_adjudication` (or `audit_matched_sample`), the new model reviewer in `reviewed_by`, the labeller in `prior_reviewed_by`, the run in `adjudicated_in_run` and the reason in `adjudication_note`; the root-cause conventions of `../../README.md` apply.
 
 | Packet | API | Auth service | Data store (db, cache, storage, queue) | Other service | Actor | Third party | All | Uncertain | Scope files |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -40,6 +40,8 @@ Provenance of every record: `review_state: accepted`, `reviewed_by: claude-sonne
 | eshop | 9 | 6 | 5 | 11 | 0 | 0 | 31 | 4 | 116 |
 | jhipster-sample-app | 9 | 4 | 3 | 1 | 2 | 0 | 19 | 3 | 65 |
 | **All** | **268** | **60** | **30** | **52** | **16** | **69** | **495** | **91** | **921** |
+
+The table counts the labels as written. Components label pass 3 rejected 23 casa `asset:service` records (mailers, notifiers, a delivery method and service objects, under the 2026-09-21 Ruby policy) and the 4 casa actors (entity classes); see `../../README.md`.
 
 "Other service" covers `asset:service`, `asset:config` and similar. By subtype (all packets): 268 api, 60 auth_service, 12 database, 10 cache, 5 message_queue, 3 storage, 49 service, 3 config; actors: 7 admin, 4 customer, 3 employee, 2 service_account; 69 third parties (28 auth_provider, 14 saas_service, 8 messaging, 8 email_provider, 4 monitoring, 4 cloud_provider, 2 analytics, 1 ai_provider). eShop and the JHipster sample call no vendor in scope, so they have no third-party records.
 
