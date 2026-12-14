@@ -235,6 +235,17 @@ Decided from the root-cause analysis in [analysis/2026-12-14-data-flows/](analys
 - **`user_id` and similar keys are a user identifier (`pd:UID`), not a username (`pd:Username`).**
 - **A code comment is not an occurrence.** The occurrence layer drops comments, as it does today; comment-only gold records are out of scope.
 
+## Root-cause loop (boundaries)
+
+Boundary labels (`annotations/boundaries.yaml`, `boundary-labels/1`) give the innermost boundary kind of an element and whether a flow crosses a boundary, for the STRIDE packets (chatwoot, directus, juice-shop, marketmenow, scanner-fixtures). They are definite cases only, not exhaustive, so precision covers labelled flows only. The same loop as for the other layers applies:
+
+1. Run `pnpm run benchmark:boundaries:mismatches` on a clean tree. It writes a run record and a mismatch file (`boundary-mismatches/1`, `history/README.md`). Each missed label lists the scanner flows or elements near it.
+2. Read the code at the label's evidence and at the near scanner evidence, and fill in `root_cause` (the causes of the components loop), `action` (`scanner_fix`, `label_fix`, `scorer_fix` or `none`), `note` and `data_flows_fix`: true when the miss would become a hit if the scanner emitted the labelled flow. A boundary scanner round changes boundary rules only (`patterns/boundaries.rules.yaml`, `src/boundaries/`); a miss that needs a new or different flow belongs to the data-flows layer.
+3. The root-cause table of each pass is in `root-cause/` (`root-cause/boundaries-*/README.md`).
+4. A changed label gets a `provenance` mapping (`review_method`, `adjudicated_in_run`, `reviewed_by`, `reviewed_at`, and `audit_seed` for the audit). The parser keeps it and the scorer ignores it.
+
+A label's `subject_key` uses the element key convention, `componentScannerIdentityKey`: `third_party:<vendor name>` for a vendor, `asset:<subtype>` or `actor:<subtype>` otherwise. A flow label is `flow:<source key>-><target key>` with the same convention at each end. The scorer still matches flow labels on the data-flows key (`dataFlowScannerIdentityKey`), which since 2026-12-07 names a third party by its subtype and the application hub as `service`; `root-cause/boundaries-1/README.md` shows what that does to the scores.
+
 ## Components development set
 
 `heldout/components/` holds further packets with component labels only, scored with `benchmark:scorecard:components-dev`. It is a development set, not a sealed test set. See [`heldout/components/README.md`](heldout/components/README.md).

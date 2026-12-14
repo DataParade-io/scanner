@@ -59,7 +59,7 @@ Use pnpm 9: call `npx -y pnpm@9.15.9 <script>` directly. Don't put the command i
 | --- | --- | --- |
 | Third-party vendors | `benchmark:third-parties:mismatches` | `benchmark:third-parties:heldout:mismatches` |
 | Components, data items, occurrences, data flows | `benchmark:scorecard:mismatches` | `benchmark:scorecard:components-dev:mismatches` (components only) |
-| Trust boundaries | `benchmark:boundaries` | none yet |
+| Trust boundaries | `benchmark:boundaries:mismatches` | none yet |
 | STRIDE threats | `benchmark:stride` | none yet |
 
 The first run needs the clones: `benchmark:materialize`, `benchmark:materialize:heldout` and `benchmark:materialize:components-dev`. If another worktree already has them, copy them with `cp -cR`. Don't clone them again.
