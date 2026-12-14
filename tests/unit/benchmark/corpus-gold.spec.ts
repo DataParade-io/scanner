@@ -104,7 +104,8 @@ describe("imported corpus gold", () => {
     // Rails ActiveRecord models are no longer components (a89f3fea): -129 accepted components.
     // DATAP-818: +34 accepted third_party components and +34 accepted flows in the seven raw-HTTP packets.
     // Components root-cause pass 1 (2026-12-14): -5 accepted components rejected after the code was read.
-    expect(acceptedEvalCases).toBe(955);
+    // Owner decisions of 2026-12-14: -90 function-level and entity-class components rejected, +77 routes labelled.
+    expect(acceptedEvalCases).toBe(942);
   });
 
   it("emits canonical gold expectations from corpus annotations (KDATAP-521953)", () => {

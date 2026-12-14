@@ -238,7 +238,7 @@ annotations:
       start_line: 3
       end_line: 3
     expected:
-      status: positive
+      status: negative
       labels:
         - customer
     rationale: The User ActiveRecord model is the forum end-user account, not a
@@ -246,13 +246,14 @@ annotations:
     provenance:
       proposed_by: composer-2.5-swarm
       proposed_at: 2026-08-30
-      review_state: accepted
+      review_state: rejected
       reviewed_by: claude-sonnet-5.5
       reviewed_at: '2026-12-14'
-      review_method: agent_review
+      review_method: mismatch_adjudication
       prior_reviewed_by: grok-4.6-refine
-      adjudicated_in_run: 20261214T013120Z-scorecard-benchmark-05bbf39e.json
       audit_seed: 20261214
+      adjudicated_in_run: 20261214T013120Z-scorecard-benchmark-05bbf39e.json
+      adjudication_note: "Entity class record. The evidence is a data model (entity class, interface, type or schema) and an entity is not an actor; owner decision of 2026-12-14."
     canonical:
       entity_id: discourse::discourse-user-actor
       identity_key: actor:customer
@@ -3815,18 +3816,20 @@ annotations:
       start_line: 47
       end_line: 47
     expected:
-      status: positive
+      status: negative
       labels:
         - auth_service
     rationale: password_validator enforces password policy before hashes are stored.
     provenance:
       proposed_by: composer-2.5-swarm
       proposed_at: 2026-08-30
-      review_state: accepted
-      reviewed_by: ryan-porter
-      reviewed_at: '2026-12-13'
-      review_method: bulk_unread
+      review_state: rejected
+      reviewed_by: claude-sonnet-5.5
+      reviewed_at: '2026-12-14'
+      review_method: mismatch_adjudication
       prior_reviewed_by: grok-4.6-refine
+      adjudicated_in_run: 20261214T013120Z-scorecard-benchmark-05bbf39e.json
+      adjudication_note: "Function- or method-level record. The evidence is one function, method or scope and the name is that callable; owner decision of 2026-12-14: a function or method is not a component."
     canonical:
       entity_id: discourse::discourse-user-password-validator
       identity_key: asset:auth_service
@@ -3869,18 +3872,20 @@ annotations:
       start_line: 145
       end_line: 145
     expected:
-      status: positive
+      status: negative
       labels:
         - auth_service
     rationale: UserAuthToken.lookup resolves hashed session tokens to user sessions.
     provenance:
       proposed_by: composer-2.5-swarm
       proposed_at: 2026-08-30
-      review_state: accepted
-      reviewed_by: ryan-porter
-      reviewed_at: '2026-12-13'
-      review_method: bulk_unread
+      review_state: rejected
+      reviewed_by: claude-sonnet-5.5
+      reviewed_at: '2026-12-14'
+      review_method: mismatch_adjudication
       prior_reviewed_by: grok-4.6-refine
+      adjudicated_in_run: 20261214T013120Z-scorecard-benchmark-05bbf39e.json
+      adjudication_note: "Function- or method-level record. The evidence is one function, method or scope and the name is that callable; owner decision of 2026-12-14: a function or method is not a component."
     canonical:
       entity_id: discourse::discourse-user-auth-token-lookup
       identity_key: asset:auth_service
@@ -3896,18 +3901,20 @@ annotations:
       start_line: 13
       end_line: 13
     expected:
-      status: positive
+      status: negative
       labels:
         - auth_service
     rationale: totps scope selects enabled TOTP second-factor records for a user.
     provenance:
       proposed_by: composer-2.5-swarm
       proposed_at: 2026-08-30
-      review_state: accepted
-      reviewed_by: ryan-porter
-      reviewed_at: '2026-12-13'
-      review_method: bulk_unread
+      review_state: rejected
+      reviewed_by: claude-sonnet-5.5
+      reviewed_at: '2026-12-14'
+      review_method: mismatch_adjudication
       prior_reviewed_by: grok-4.6-refine
+      adjudicated_in_run: 20261214T013120Z-scorecard-benchmark-05bbf39e.json
+      adjudication_note: "Function- or method-level record. The evidence is one function, method or scope and the name is that callable; owner decision of 2026-12-14: a function or method is not a component."
     canonical:
       entity_id: discourse::discourse-user-totp-scope
       identity_key: asset:auth_service
@@ -4048,18 +4055,20 @@ annotations:
       start_line: 26
       end_line: 26
     expected:
-      status: positive
+      status: negative
       labels:
         - auth_service
     rationale: ApiKey hashes raw keys before storing key_hash in the database.
     provenance:
       proposed_by: composer-2.5-swarm
       proposed_at: 2026-08-30
-      review_state: accepted
-      reviewed_by: ryan-porter
-      reviewed_at: '2026-12-13'
-      review_method: bulk_unread
+      review_state: rejected
+      reviewed_by: claude-sonnet-5.5
+      reviewed_at: '2026-12-14'
+      review_method: mismatch_adjudication
       prior_reviewed_by: grok-4.6-refine
+      adjudicated_in_run: 20261214T013120Z-scorecard-benchmark-05bbf39e.json
+      adjudication_note: "Function- or method-level record. The evidence is one function, method or scope and the name is that callable; owner decision of 2026-12-14: a function or method is not a component."
     canonical:
       entity_id: discourse::discourse-global-api-key-hash
       identity_key: asset:auth_service
@@ -4142,3 +4151,84 @@ annotations:
       component_type: third_party
       component_subtype: payment_processor
       vendor: paypal
+  - id: discourse-route-24-api
+    layer: components
+    subject:
+      key: asset:api
+      name: "ExceptionsController#not_found"
+    evidence:
+      file_path: config/routes.rb
+      start_line: 24
+      end_line: 24
+    expected:
+      status: positive
+      labels:
+        - api
+    rationale: "routes.rb:24 routes GET and POST /404 to ExceptionsController#not_found, an inbound HTTP endpoint."
+    provenance:
+      proposed_by: claude-sonnet-5.5
+      proposed_at: '2026-12-14'
+      review_state: accepted
+      reviewed_by: claude-sonnet-5.5
+      reviewed_at: '2026-12-14'
+      review_method: mismatch_adjudication
+      adjudicated_in_run: 20261214T013120Z-scorecard-benchmark-05bbf39e.json
+    canonical:
+      entity_id: discourse::discourse-route-24-api
+      identity_key: asset:api
+      component_type: asset
+      component_subtype: api
+  - id: discourse-route-1346-api
+    layer: components
+    subject:
+      key: asset:api
+      name: "Users::OmniauthCallbacksController#failure"
+    evidence:
+      file_path: config/routes.rb
+      start_line: 1346
+      end_line: 1346
+    expected:
+      status: positive
+      labels:
+        - api
+    rationale: "routes.rb:1346 routes GET and POST /auth/failure to Users::OmniauthCallbacksController#failure, an inbound HTTP endpoint."
+    provenance:
+      proposed_by: claude-sonnet-5.5
+      proposed_at: '2026-12-14'
+      review_state: accepted
+      reviewed_by: claude-sonnet-5.5
+      reviewed_at: '2026-12-14'
+      review_method: mismatch_adjudication
+      adjudicated_in_run: 20261214T013120Z-scorecard-benchmark-05bbf39e.json
+    canonical:
+      entity_id: discourse::discourse-route-1346-api
+      identity_key: asset:api
+      component_type: asset
+      component_subtype: api
+  - id: discourse-route-1349-api
+    layer: components
+    subject:
+      key: asset:api
+      name: "Users::OmniauthCallbacksController#complete"
+    evidence:
+      file_path: config/routes.rb
+      start_line: 1349
+      end_line: 1349
+    expected:
+      status: positive
+      labels:
+        - api
+    rationale: "routes.rb:1349 routes GET and POST /auth/:provider/callback to Users::OmniauthCallbacksController#complete, an inbound HTTP endpoint."
+    provenance:
+      proposed_by: claude-sonnet-5.5
+      proposed_at: '2026-12-14'
+      review_state: accepted
+      reviewed_by: claude-sonnet-5.5
+      reviewed_at: '2026-12-14'
+      review_method: mismatch_adjudication
+      adjudicated_in_run: 20261214T013120Z-scorecard-benchmark-05bbf39e.json
+    canonical:
+      entity_id: discourse::discourse-route-1349-api
+      identity_key: asset:api
+      component_type: asset
+      component_subtype: api

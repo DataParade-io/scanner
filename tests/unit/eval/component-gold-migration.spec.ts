@@ -8,37 +8,12 @@ import {
   type ComponentMigrationLedgerEntry,
 } from "../../eval/canonical";
 
+// Components root-cause pass 1 (2026-12-14): entity-class actor records were rejected, so only the
+// actor records that are not entity classes are still retargeted.
 const ACTOR_USER_MIGRATION_IDS = [
   "auth0-express-customer-actor",
-  "directus-admin-actor",
-  "directus-user-type",
-  "discourse-user-actor",
-  "drupal-user-actor",
-  "easy-school-student-actor",
-  "flask-login-customer-actor",
-  "gitea-user-actor",
   "hyperswitch-merchant-customer-actor",
-  "keycloak-user-actor",
-  "magento-customer-actor",
-  "medusa-customer-user-actor",
-  "nopcommerce-customer-actor",
-  "orchard-user-actor",
-  "orchard-iuser-abstraction",
-  "pocketbase-customer-actor",
-  "posthog-user-actor",
-  "redmine-employee-actor",
-  "redmine-anonymous-user-actor",
-  "redmine-group-actor",
-  "saleor-customer-actor",
-  "spree-customer-actor",
-  "spring-petclinic-customer-actor",
-  "strapi-admin-actor",
-  "strapi-admin-user-content-type",
-  "supabase-js-customer-actor",
   "vapor-customer-actor",
-  "wordpress-wp-user-actor",
-  "wordpress-comment-actor",
-  "yjdh-employee-actor",
 ] as const;
 
 describe("component gold structured identity migration (KDATAP-8aed54)", () => {
@@ -47,16 +22,18 @@ describe("component gold structured identity migration (KDATAP-8aed54)", () => {
 
   // DATAP-818: +46 accepted raw-HTTP rows, 42 with a vendor (390 -> 436, vendor 16 -> 58).
   // Components root-cause pass 1 (2026-12-14): -5 rows rejected after the code was read (436 -> 431).
-  it("accounts for all 431 accepted component rows after Ruby taxonomy correction", () => {
-    expect(ledger.totalRows).toBe(431);
-    expect(ledger.buckets.mechanical).toBe(343);
+  // Owner decisions of 2026-12-14: -59 function-level and -31 entity-class rows rejected, +77 route rows
+  // (redmine 74, discourse 3) labelled (431 -> 418).
+  it("accounts for all 418 accepted component rows after Ruby taxonomy correction", () => {
+    expect(ledger.totalRows).toBe(418);
+    expect(ledger.buckets.mechanical).toBe(357);
     expect(ledger.buckets.vendor).toBe(58);
-    expect(ledger.buckets.actor_user_retarget).toBe(30);
+    expect(ledger.buckets.actor_user_retarget).toBe(3);
     expect(
       ledger.buckets.mechanical +
         ledger.buckets.vendor +
         ledger.buckets.actor_user_retarget,
-    ).toBe(431);
+    ).toBe(418);
   });
 
   it("assigns distinct entityIds and shared identityKey for discourse asset:database", () => {

@@ -121,7 +121,7 @@ annotations:
       start_line: 22
       end_line: 22
     expected:
-      status: positive
+      status: negative
       labels:
         - employee
     rationale: User is the internal staff account Redmine authenticates and
@@ -129,11 +129,13 @@ annotations:
     provenance:
       proposed_by: composer-2.5-swarm
       proposed_at: 2026-08-30
-      review_state: accepted
-      reviewed_by: ryan-porter
-      reviewed_at: '2026-12-13'
-      review_method: bulk_unread
+      review_state: rejected
+      reviewed_by: claude-sonnet-5.5
+      reviewed_at: '2026-12-14'
+      review_method: mismatch_adjudication
       prior_reviewed_by: grok-4.6-refine
+      adjudicated_in_run: 20261214T013120Z-scorecard-benchmark-05bbf39e.json
+      adjudication_note: "Entity class record. The evidence is a data model (entity class, interface, type or schema) and an entity is not an actor; owner decision of 2026-12-14."
     canonical:
       entity_id: redmine::redmine-employee-actor
       identity_key: actor:employee
@@ -149,7 +151,7 @@ annotations:
       start_line: 154
       end_line: 157
     expected:
-      status: positive
+      status: negative
       labels:
         - admin
     rationale: The admin scope and admin? gate elevated operator privileges distinct
@@ -157,11 +159,13 @@ annotations:
     provenance:
       proposed_by: composer-2.5-swarm
       proposed_at: 2026-08-30
-      review_state: accepted
-      reviewed_by: ryan-porter
-      reviewed_at: '2026-12-13'
-      review_method: bulk_unread
+      review_state: rejected
+      reviewed_by: claude-sonnet-5.5
+      reviewed_at: '2026-12-14'
+      review_method: mismatch_adjudication
       prior_reviewed_by: grok-4.6-refine
+      adjudicated_in_run: 20261214T013120Z-scorecard-benchmark-05bbf39e.json
+      adjudication_note: "Function- or method-level record. The evidence is one function, method or scope and the name is that callable; owner decision of 2026-12-14: a function or method is not a component. The evidence is `scope :admin`, a query scope."
     canonical:
       entity_id: redmine::redmine-admin-actor
       identity_key: actor:admin
@@ -364,7 +368,7 @@ annotations:
       start_line: 20
       end_line: 21
     expected:
-      status: positive
+      status: negative
       labels:
         - customer
     rationale: AnonymousUser represents unauthenticated visitors with a fixed
@@ -372,11 +376,13 @@ annotations:
     provenance:
       proposed_by: composer-2.5-swarm
       proposed_at: 2026-08-30
-      review_state: accepted
-      reviewed_by: ryan-porter
-      reviewed_at: '2026-12-13'
-      review_method: bulk_unread
+      review_state: rejected
+      reviewed_by: claude-sonnet-5.5
+      reviewed_at: '2026-12-14'
+      review_method: mismatch_adjudication
       prior_reviewed_by: grok-4.6-refine
+      adjudicated_in_run: 20261214T013120Z-scorecard-benchmark-05bbf39e.json
+      adjudication_note: "Entity class record. The evidence is a data model (entity class, interface, type or schema) and an entity is not an actor; owner decision of 2026-12-14."
     canonical:
       entity_id: redmine::redmine-anonymous-user-actor
       identity_key: actor:customer
@@ -447,18 +453,20 @@ annotations:
       start_line: 20
       end_line: 21
     expected:
-      status: positive
+      status: negative
       labels:
         - employee
     rationale: Group principals bundle staff users for shared permissions inside Redmine.
     provenance:
       proposed_by: composer-2.5-swarm
       proposed_at: 2026-08-30
-      review_state: accepted
-      reviewed_by: ryan-porter
-      reviewed_at: '2026-12-13'
-      review_method: bulk_unread
+      review_state: rejected
+      reviewed_by: claude-sonnet-5.5
+      reviewed_at: '2026-12-14'
+      review_method: mismatch_adjudication
       prior_reviewed_by: grok-4.6-refine
+      adjudicated_in_run: 20261214T013120Z-scorecard-benchmark-05bbf39e.json
+      adjudication_note: "Entity class record. The evidence is a data model (entity class, interface, type or schema) and an entity is not an actor; owner decision of 2026-12-14."
     canonical:
       entity_id: redmine::redmine-group-actor
       identity_key: actor:employee
@@ -499,7 +507,7 @@ annotations:
       start_line: 412
       end_line: 414
     expected:
-      status: positive
+      status: negative
       labels:
         - auth_service
     rationale: User.twofa_active? gates two-factor authentication state on stored
@@ -507,11 +515,13 @@ annotations:
     provenance:
       proposed_by: composer-2.5-swarm
       proposed_at: 2026-08-30
-      review_state: accepted
-      reviewed_by: ryan-porter
-      reviewed_at: '2026-12-13'
-      review_method: bulk_unread
+      review_state: rejected
+      reviewed_by: claude-sonnet-5.5
+      reviewed_at: '2026-12-14'
+      review_method: mismatch_adjudication
       prior_reviewed_by: grok-4.6-refine
+      adjudicated_in_run: 20261214T013120Z-scorecard-benchmark-05bbf39e.json
+      adjudication_note: "Function- or method-level record. The evidence is one function, method or scope and the name is that callable; owner decision of 2026-12-14: a function or method is not a component."
     canonical:
       entity_id: redmine::redmine-twofa-auth-service
       identity_key: asset:auth_service
@@ -527,7 +537,7 @@ annotations:
       start_line: 457
       end_line: 461
     expected:
-      status: positive
+      status: negative
       labels:
         - auth_service
     rationale: User.api_key issues persistent API tokens used to authenticate REST
@@ -535,13 +545,2013 @@ annotations:
     provenance:
       proposed_by: composer-2.5-swarm
       proposed_at: 2026-08-30
-      review_state: accepted
-      reviewed_by: ryan-porter
-      reviewed_at: '2026-12-13'
-      review_method: bulk_unread
+      review_state: rejected
+      reviewed_by: claude-sonnet-5.5
+      reviewed_at: '2026-12-14'
+      review_method: mismatch_adjudication
       prior_reviewed_by: grok-4.6-refine
+      adjudicated_in_run: 20261214T013120Z-scorecard-benchmark-05bbf39e.json
+      adjudication_note: "Function- or method-level record. The evidence is one function, method or scope and the name is that callable; owner decision of 2026-12-14: a function or method is not a component."
     canonical:
       entity_id: redmine::redmine-api-key-auth-service
       identity_key: asset:auth_service
       component_type: asset
       component_subtype: auth_service
+  - id: redmine-route-28-api
+    layer: components
+    subject:
+      key: asset:api
+      name: "AccountController#login"
+    evidence:
+      file_path: config/routes.rb
+      start_line: 28
+      end_line: 28
+    expected:
+      status: positive
+      labels:
+        - api
+    rationale: "routes.rb:28 routes GET and POST login to AccountController#login, an inbound HTTP endpoint."
+    provenance:
+      proposed_by: claude-sonnet-5.5
+      proposed_at: '2026-12-14'
+      review_state: accepted
+      reviewed_by: claude-sonnet-5.5
+      reviewed_at: '2026-12-14'
+      review_method: mismatch_adjudication
+      adjudicated_in_run: 20261214T013120Z-scorecard-benchmark-05bbf39e.json
+    canonical:
+      entity_id: redmine::redmine-route-28-api
+      identity_key: asset:api
+      component_type: asset
+      component_subtype: api
+  - id: redmine-route-29-api
+    layer: components
+    subject:
+      key: asset:api
+      name: "AccountController#logout"
+    evidence:
+      file_path: config/routes.rb
+      start_line: 29
+      end_line: 29
+    expected:
+      status: positive
+      labels:
+        - api
+    rationale: "routes.rb:29 routes GET and POST logout to AccountController#logout, an inbound HTTP endpoint."
+    provenance:
+      proposed_by: claude-sonnet-5.5
+      proposed_at: '2026-12-14'
+      review_state: accepted
+      reviewed_by: claude-sonnet-5.5
+      reviewed_at: '2026-12-14'
+      review_method: mismatch_adjudication
+      adjudicated_in_run: 20261214T013120Z-scorecard-benchmark-05bbf39e.json
+    canonical:
+      entity_id: redmine::redmine-route-29-api
+      identity_key: asset:api
+      component_type: asset
+      component_subtype: api
+  - id: redmine-route-30-api
+    layer: components
+    subject:
+      key: asset:api
+      name: "AccountController#twofa_confirm"
+    evidence:
+      file_path: config/routes.rb
+      start_line: 30
+      end_line: 30
+    expected:
+      status: positive
+      labels:
+        - api
+    rationale: "routes.rb:30 routes GET account/twofa/confirm to AccountController#twofa_confirm, an inbound HTTP endpoint."
+    provenance:
+      proposed_by: claude-sonnet-5.5
+      proposed_at: '2026-12-14'
+      review_state: accepted
+      reviewed_by: claude-sonnet-5.5
+      reviewed_at: '2026-12-14'
+      review_method: mismatch_adjudication
+      adjudicated_in_run: 20261214T013120Z-scorecard-benchmark-05bbf39e.json
+    canonical:
+      entity_id: redmine::redmine-route-30-api
+      identity_key: asset:api
+      component_type: asset
+      component_subtype: api
+  - id: redmine-route-31-api
+    layer: components
+    subject:
+      key: asset:api
+      name: "AccountController#twofa_resend"
+    evidence:
+      file_path: config/routes.rb
+      start_line: 31
+      end_line: 31
+    expected:
+      status: positive
+      labels:
+        - api
+    rationale: "routes.rb:31 routes POST account/twofa/resend to AccountController#twofa_resend, an inbound HTTP endpoint."
+    provenance:
+      proposed_by: claude-sonnet-5.5
+      proposed_at: '2026-12-14'
+      review_state: accepted
+      reviewed_by: claude-sonnet-5.5
+      reviewed_at: '2026-12-14'
+      review_method: mismatch_adjudication
+      adjudicated_in_run: 20261214T013120Z-scorecard-benchmark-05bbf39e.json
+    canonical:
+      entity_id: redmine::redmine-route-31-api
+      identity_key: asset:api
+      component_type: asset
+      component_subtype: api
+  - id: redmine-route-32-api
+    layer: components
+    subject:
+      key: asset:api
+      name: "AccountController#twofa"
+    evidence:
+      file_path: config/routes.rb
+      start_line: 32
+      end_line: 32
+    expected:
+      status: positive
+      labels:
+        - api
+    rationale: "routes.rb:32 routes GET and POST account/twofa to AccountController#twofa, an inbound HTTP endpoint."
+    provenance:
+      proposed_by: claude-sonnet-5.5
+      proposed_at: '2026-12-14'
+      review_state: accepted
+      reviewed_by: claude-sonnet-5.5
+      reviewed_at: '2026-12-14'
+      review_method: mismatch_adjudication
+      adjudicated_in_run: 20261214T013120Z-scorecard-benchmark-05bbf39e.json
+    canonical:
+      entity_id: redmine::redmine-route-32-api
+      identity_key: asset:api
+      component_type: asset
+      component_subtype: api
+  - id: redmine-route-33-api
+    layer: components
+    subject:
+      key: asset:api
+      name: "AccountController#register"
+    evidence:
+      file_path: config/routes.rb
+      start_line: 33
+      end_line: 33
+    expected:
+      status: positive
+      labels:
+        - api
+    rationale: "routes.rb:33 routes GET and POST account/register to AccountController#register, an inbound HTTP endpoint."
+    provenance:
+      proposed_by: claude-sonnet-5.5
+      proposed_at: '2026-12-14'
+      review_state: accepted
+      reviewed_by: claude-sonnet-5.5
+      reviewed_at: '2026-12-14'
+      review_method: mismatch_adjudication
+      adjudicated_in_run: 20261214T013120Z-scorecard-benchmark-05bbf39e.json
+    canonical:
+      entity_id: redmine::redmine-route-33-api
+      identity_key: asset:api
+      component_type: asset
+      component_subtype: api
+  - id: redmine-route-34-api
+    layer: components
+    subject:
+      key: asset:api
+      name: "AccountController#lost_password"
+    evidence:
+      file_path: config/routes.rb
+      start_line: 34
+      end_line: 34
+    expected:
+      status: positive
+      labels:
+        - api
+    rationale: "routes.rb:34 routes GET and POST account/lost_password to AccountController#lost_password, an inbound HTTP endpoint."
+    provenance:
+      proposed_by: claude-sonnet-5.5
+      proposed_at: '2026-12-14'
+      review_state: accepted
+      reviewed_by: claude-sonnet-5.5
+      reviewed_at: '2026-12-14'
+      review_method: mismatch_adjudication
+      adjudicated_in_run: 20261214T013120Z-scorecard-benchmark-05bbf39e.json
+    canonical:
+      entity_id: redmine::redmine-route-34-api
+      identity_key: asset:api
+      component_type: asset
+      component_subtype: api
+  - id: redmine-route-35-api
+    layer: components
+    subject:
+      key: asset:api
+      name: "AccountController#activate"
+    evidence:
+      file_path: config/routes.rb
+      start_line: 35
+      end_line: 35
+    expected:
+      status: positive
+      labels:
+        - api
+    rationale: "routes.rb:35 routes GET account/activate to AccountController#activate, an inbound HTTP endpoint."
+    provenance:
+      proposed_by: claude-sonnet-5.5
+      proposed_at: '2026-12-14'
+      review_state: accepted
+      reviewed_by: claude-sonnet-5.5
+      reviewed_at: '2026-12-14'
+      review_method: mismatch_adjudication
+      adjudicated_in_run: 20261214T013120Z-scorecard-benchmark-05bbf39e.json
+    canonical:
+      entity_id: redmine::redmine-route-35-api
+      identity_key: asset:api
+      component_type: asset
+      component_subtype: api
+  - id: redmine-route-36-api
+    layer: components
+    subject:
+      key: asset:api
+      name: "AccountController#activation_email"
+    evidence:
+      file_path: config/routes.rb
+      start_line: 36
+      end_line: 36
+    expected:
+      status: positive
+      labels:
+        - api
+    rationale: "routes.rb:36 routes GET account/activation_email to AccountController#activation_email, an inbound HTTP endpoint."
+    provenance:
+      proposed_by: claude-sonnet-5.5
+      proposed_at: '2026-12-14'
+      review_state: accepted
+      reviewed_by: claude-sonnet-5.5
+      reviewed_at: '2026-12-14'
+      review_method: mismatch_adjudication
+      adjudicated_in_run: 20261214T013120Z-scorecard-benchmark-05bbf39e.json
+    canonical:
+      entity_id: redmine::redmine-route-36-api
+      identity_key: asset:api
+      component_type: asset
+      component_subtype: api
+  - id: redmine-route-38-api
+    layer: components
+    subject:
+      key: asset:api
+      name: "WebhooksController"
+    evidence:
+      file_path: config/routes.rb
+      start_line: 38
+      end_line: 38
+    expected:
+      status: positive
+      labels:
+        - api
+    rationale: "routes.rb:38 `resources :webhooks, only: [:index, :new, :create, :edit, :update, :destroy]` declares the RESTful routes of WebhooksController (index, new, create, edit, update and destroy), inbound HTTP endpoints."
+    provenance:
+      proposed_by: claude-sonnet-5.5
+      proposed_at: '2026-12-14'
+      review_state: accepted
+      reviewed_by: claude-sonnet-5.5
+      reviewed_at: '2026-12-14'
+      review_method: mismatch_adjudication
+      adjudicated_in_run: 20261214T013120Z-scorecard-benchmark-05bbf39e.json
+    canonical:
+      entity_id: redmine::redmine-route-38-api
+      identity_key: asset:api
+      component_type: asset
+      component_subtype: api
+  - id: redmine-route-40-api
+    layer: components
+    subject:
+      key: asset:api
+      name: "PreviewsController#news"
+    evidence:
+      file_path: config/routes.rb
+      start_line: 40
+      end_line: 40
+    expected:
+      status: positive
+      labels:
+        - api
+    rationale: "routes.rb:40 routes GET, POST, PUT and PATCH /news/preview to PreviewsController#news, an inbound HTTP endpoint."
+    provenance:
+      proposed_by: claude-sonnet-5.5
+      proposed_at: '2026-12-14'
+      review_state: accepted
+      reviewed_by: claude-sonnet-5.5
+      reviewed_at: '2026-12-14'
+      review_method: mismatch_adjudication
+      adjudicated_in_run: 20261214T013120Z-scorecard-benchmark-05bbf39e.json
+    canonical:
+      entity_id: redmine::redmine-route-40-api
+      identity_key: asset:api
+      component_type: asset
+      component_subtype: api
+  - id: redmine-route-41-api
+    layer: components
+    subject:
+      key: asset:api
+      name: "PreviewsController#issue"
+    evidence:
+      file_path: config/routes.rb
+      start_line: 41
+      end_line: 41
+    expected:
+      status: positive
+      labels:
+        - api
+    rationale: "routes.rb:41 routes GET, POST, PUT and PATCH /issues/preview to PreviewsController#issue, an inbound HTTP endpoint."
+    provenance:
+      proposed_by: claude-sonnet-5.5
+      proposed_at: '2026-12-14'
+      review_state: accepted
+      reviewed_by: claude-sonnet-5.5
+      reviewed_at: '2026-12-14'
+      review_method: mismatch_adjudication
+      adjudicated_in_run: 20261214T013120Z-scorecard-benchmark-05bbf39e.json
+    canonical:
+      entity_id: redmine::redmine-route-41-api
+      identity_key: asset:api
+      component_type: asset
+      component_subtype: api
+  - id: redmine-route-42-api
+    layer: components
+    subject:
+      key: asset:api
+      name: "PreviewsController#text"
+    evidence:
+      file_path: config/routes.rb
+      start_line: 42
+      end_line: 42
+    expected:
+      status: positive
+      labels:
+        - api
+    rationale: "routes.rb:42 routes GET, POST, PUT and PATCH /preview/text to PreviewsController#text, an inbound HTTP endpoint."
+    provenance:
+      proposed_by: claude-sonnet-5.5
+      proposed_at: '2026-12-14'
+      review_state: accepted
+      reviewed_by: claude-sonnet-5.5
+      reviewed_at: '2026-12-14'
+      review_method: mismatch_adjudication
+      adjudicated_in_run: 20261214T013120Z-scorecard-benchmark-05bbf39e.json
+    canonical:
+      entity_id: redmine::redmine-route-42-api
+      identity_key: asset:api
+      component_type: asset
+      component_subtype: api
+  - id: redmine-route-44-api
+    layer: components
+    subject:
+      key: asset:api
+      name: "WikisController#destroy"
+    evidence:
+      file_path: config/routes.rb
+      start_line: 44
+      end_line: 44
+    expected:
+      status: positive
+      labels:
+        - api
+    rationale: "routes.rb:44 routes GET and POST projects/:id/wiki/destroy to WikisController#destroy, an inbound HTTP endpoint."
+    provenance:
+      proposed_by: claude-sonnet-5.5
+      proposed_at: '2026-12-14'
+      review_state: accepted
+      reviewed_by: claude-sonnet-5.5
+      reviewed_at: '2026-12-14'
+      review_method: mismatch_adjudication
+      adjudicated_in_run: 20261214T013120Z-scorecard-benchmark-05bbf39e.json
+    canonical:
+      entity_id: redmine::redmine-route-44-api
+      identity_key: asset:api
+      component_type: asset
+      component_subtype: api
+  - id: redmine-route-46-api
+    layer: components
+    subject:
+      key: asset:api
+      name: "MessagesController#new"
+    evidence:
+      file_path: config/routes.rb
+      start_line: 46
+      end_line: 46
+    expected:
+      status: positive
+      labels:
+        - api
+    rationale: "routes.rb:46 routes GET and POST boards/:board_id/topics/new to MessagesController#new, an inbound HTTP endpoint."
+    provenance:
+      proposed_by: claude-sonnet-5.5
+      proposed_at: '2026-12-14'
+      review_state: accepted
+      reviewed_by: claude-sonnet-5.5
+      reviewed_at: '2026-12-14'
+      review_method: mismatch_adjudication
+      adjudicated_in_run: 20261214T013120Z-scorecard-benchmark-05bbf39e.json
+    canonical:
+      entity_id: redmine::redmine-route-46-api
+      identity_key: asset:api
+      component_type: asset
+      component_subtype: api
+  - id: redmine-route-48-api
+    layer: components
+    subject:
+      key: asset:api
+      name: "MessagesController#quote"
+    evidence:
+      file_path: config/routes.rb
+      start_line: 48
+      end_line: 48
+    expected:
+      status: positive
+      labels:
+        - api
+    rationale: "routes.rb:48 routes GET and POST boards/:board_id/topics/quote/:id to MessagesController#quote, an inbound HTTP endpoint."
+    provenance:
+      proposed_by: claude-sonnet-5.5
+      proposed_at: '2026-12-14'
+      review_state: accepted
+      reviewed_by: claude-sonnet-5.5
+      reviewed_at: '2026-12-14'
+      review_method: mismatch_adjudication
+      adjudicated_in_run: 20261214T013120Z-scorecard-benchmark-05bbf39e.json
+    canonical:
+      entity_id: redmine::redmine-route-48-api
+      identity_key: asset:api
+      component_type: asset
+      component_subtype: api
+  - id: redmine-route-57-api
+    layer: components
+    subject:
+      key: asset:api
+      name: "AutoCompletesController#issues"
+    evidence:
+      file_path: config/routes.rb
+      start_line: 57
+      end_line: 57
+    expected:
+      status: positive
+      labels:
+        - api
+    rationale: "routes.rb:57 routes GET /issues/auto_complete to AutoCompletesController#issues, an inbound HTTP endpoint."
+    provenance:
+      proposed_by: claude-sonnet-5.5
+      proposed_at: '2026-12-14'
+      review_state: accepted
+      reviewed_by: claude-sonnet-5.5
+      reviewed_at: '2026-12-14'
+      review_method: mismatch_adjudication
+      adjudicated_in_run: 20261214T013120Z-scorecard-benchmark-05bbf39e.json
+    canonical:
+      entity_id: redmine::redmine-route-57-api
+      identity_key: asset:api
+      component_type: asset
+      component_subtype: api
+  - id: redmine-route-58-api
+    layer: components
+    subject:
+      key: asset:api
+      name: "AutoCompletesController#wiki_pages"
+    evidence:
+      file_path: config/routes.rb
+      start_line: 58
+      end_line: 58
+    expected:
+      status: positive
+      labels:
+        - api
+    rationale: "routes.rb:58 routes GET /wiki_pages/auto_complete to AutoCompletesController#wiki_pages, an inbound HTTP endpoint."
+    provenance:
+      proposed_by: claude-sonnet-5.5
+      proposed_at: '2026-12-14'
+      review_state: accepted
+      reviewed_by: claude-sonnet-5.5
+      reviewed_at: '2026-12-14'
+      review_method: mismatch_adjudication
+      adjudicated_in_run: 20261214T013120Z-scorecard-benchmark-05bbf39e.json
+    canonical:
+      entity_id: redmine::redmine-route-58-api
+      identity_key: asset:api
+      component_type: asset
+      component_subtype: api
+  - id: redmine-route-61-api
+    layer: components
+    subject:
+      key: asset:api
+      name: "ContextMenus::IssuesController#index"
+    evidence:
+      file_path: config/routes.rb
+      start_line: 61
+      end_line: 61
+    expected:
+      status: positive
+      labels:
+        - api
+    rationale: "routes.rb:61 routes GET and POST /issues/context_menu to ContextMenus::IssuesController#index, an inbound HTTP endpoint."
+    provenance:
+      proposed_by: claude-sonnet-5.5
+      proposed_at: '2026-12-14'
+      review_state: accepted
+      reviewed_by: claude-sonnet-5.5
+      reviewed_at: '2026-12-14'
+      review_method: mismatch_adjudication
+      adjudicated_in_run: 20261214T013120Z-scorecard-benchmark-05bbf39e.json
+    canonical:
+      entity_id: redmine::redmine-route-61-api
+      identity_key: asset:api
+      component_type: asset
+      component_subtype: api
+  - id: redmine-route-62-api
+    layer: components
+    subject:
+      key: asset:api
+      name: "JournalsController#index"
+    evidence:
+      file_path: config/routes.rb
+      start_line: 62
+      end_line: 62
+    expected:
+      status: positive
+      labels:
+        - api
+    rationale: "routes.rb:62 routes GET /issues/changes to JournalsController#index, an inbound HTTP endpoint."
+    provenance:
+      proposed_by: claude-sonnet-5.5
+      proposed_at: '2026-12-14'
+      review_state: accepted
+      reviewed_by: claude-sonnet-5.5
+      reviewed_at: '2026-12-14'
+      review_method: mismatch_adjudication
+      adjudicated_in_run: 20261214T013120Z-scorecard-benchmark-05bbf39e.json
+    canonical:
+      entity_id: redmine::redmine-route-62-api
+      identity_key: asset:api
+      component_type: asset
+      component_subtype: api
+  - id: redmine-route-63-api
+    layer: components
+    subject:
+      key: asset:api
+      name: "JournalsController#new"
+    evidence:
+      file_path: config/routes.rb
+      start_line: 63
+      end_line: 63
+    expected:
+      status: positive
+      labels:
+        - api
+    rationale: "routes.rb:63 routes POST /issues/:id/quoted to JournalsController#new, an inbound HTTP endpoint."
+    provenance:
+      proposed_by: claude-sonnet-5.5
+      proposed_at: '2026-12-14'
+      review_state: accepted
+      reviewed_by: claude-sonnet-5.5
+      reviewed_at: '2026-12-14'
+      review_method: mismatch_adjudication
+      adjudicated_in_run: 20261214T013120Z-scorecard-benchmark-05bbf39e.json
+    canonical:
+      entity_id: redmine::redmine-route-63-api
+      identity_key: asset:api
+      component_type: asset
+      component_subtype: api
+  - id: redmine-route-90-api
+    layer: components
+    subject:
+      key: asset:api
+      name: "ImportsController#settings"
+    evidence:
+      file_path: config/routes.rb
+      start_line: 90
+      end_line: 90
+    expected:
+      status: positive
+      labels:
+        - api
+    rationale: "routes.rb:90 routes GET and POST /imports/:id/settings to ImportsController#settings, an inbound HTTP endpoint."
+    provenance:
+      proposed_by: claude-sonnet-5.5
+      proposed_at: '2026-12-14'
+      review_state: accepted
+      reviewed_by: claude-sonnet-5.5
+      reviewed_at: '2026-12-14'
+      review_method: mismatch_adjudication
+      adjudicated_in_run: 20261214T013120Z-scorecard-benchmark-05bbf39e.json
+    canonical:
+      entity_id: redmine::redmine-route-90-api
+      identity_key: asset:api
+      component_type: asset
+      component_subtype: api
+  - id: redmine-route-91-api
+    layer: components
+    subject:
+      key: asset:api
+      name: "ImportsController#mapping"
+    evidence:
+      file_path: config/routes.rb
+      start_line: 91
+      end_line: 91
+    expected:
+      status: positive
+      labels:
+        - api
+    rationale: "routes.rb:91 routes GET and POST /imports/:id/mapping to ImportsController#mapping, an inbound HTTP endpoint."
+    provenance:
+      proposed_by: claude-sonnet-5.5
+      proposed_at: '2026-12-14'
+      review_state: accepted
+      reviewed_by: claude-sonnet-5.5
+      reviewed_at: '2026-12-14'
+      review_method: mismatch_adjudication
+      adjudicated_in_run: 20261214T013120Z-scorecard-benchmark-05bbf39e.json
+    canonical:
+      entity_id: redmine::redmine-route-91-api
+      identity_key: asset:api
+      component_type: asset
+      component_subtype: api
+  - id: redmine-route-92-api
+    layer: components
+    subject:
+      key: asset:api
+      name: "ImportsController#run"
+    evidence:
+      file_path: config/routes.rb
+      start_line: 92
+      end_line: 92
+    expected:
+      status: positive
+      labels:
+        - api
+    rationale: "routes.rb:92 routes GET and POST /imports/:id/run to ImportsController#run, an inbound HTTP endpoint."
+    provenance:
+      proposed_by: claude-sonnet-5.5
+      proposed_at: '2026-12-14'
+      review_state: accepted
+      reviewed_by: claude-sonnet-5.5
+      reviewed_at: '2026-12-14'
+      review_method: mismatch_adjudication
+      adjudicated_in_run: 20261214T013120Z-scorecard-benchmark-05bbf39e.json
+    canonical:
+      entity_id: redmine::redmine-route-92-api
+      identity_key: asset:api
+      component_type: asset
+      component_subtype: api
+  - id: redmine-route-94-api
+    layer: components
+    subject:
+      key: asset:api
+      name: "MyController#account"
+    evidence:
+      file_path: config/routes.rb
+      start_line: 94
+      end_line: 94
+    expected:
+      status: positive
+      labels:
+        - api
+    rationale: "routes.rb:94 routes GET and PUT my/account to MyController#account, an inbound HTTP endpoint."
+    provenance:
+      proposed_by: claude-sonnet-5.5
+      proposed_at: '2026-12-14'
+      review_state: accepted
+      reviewed_by: claude-sonnet-5.5
+      reviewed_at: '2026-12-14'
+      review_method: mismatch_adjudication
+      adjudicated_in_run: 20261214T013120Z-scorecard-benchmark-05bbf39e.json
+    canonical:
+      entity_id: redmine::redmine-route-94-api
+      identity_key: asset:api
+      component_type: asset
+      component_subtype: api
+  - id: redmine-route-95-api
+    layer: components
+    subject:
+      key: asset:api
+      name: "MyController#destroy"
+    evidence:
+      file_path: config/routes.rb
+      start_line: 95
+      end_line: 95
+    expected:
+      status: positive
+      labels:
+        - api
+    rationale: "routes.rb:95 routes GET and POST my/account/destroy to MyController#destroy, an inbound HTTP endpoint."
+    provenance:
+      proposed_by: claude-sonnet-5.5
+      proposed_at: '2026-12-14'
+      review_state: accepted
+      reviewed_by: claude-sonnet-5.5
+      reviewed_at: '2026-12-14'
+      review_method: mismatch_adjudication
+      adjudicated_in_run: 20261214T013120Z-scorecard-benchmark-05bbf39e.json
+    canonical:
+      entity_id: redmine::redmine-route-95-api
+      identity_key: asset:api
+      component_type: asset
+      component_subtype: api
+  - id: redmine-route-96-api
+    layer: components
+    subject:
+      key: asset:api
+      name: "MyController#page"
+    evidence:
+      file_path: config/routes.rb
+      start_line: 96
+      end_line: 96
+    expected:
+      status: positive
+      labels:
+        - api
+    rationale: "routes.rb:96 routes GET my/page to MyController#page, an inbound HTTP endpoint."
+    provenance:
+      proposed_by: claude-sonnet-5.5
+      proposed_at: '2026-12-14'
+      review_state: accepted
+      reviewed_by: claude-sonnet-5.5
+      reviewed_at: '2026-12-14'
+      review_method: mismatch_adjudication
+      adjudicated_in_run: 20261214T013120Z-scorecard-benchmark-05bbf39e.json
+    canonical:
+      entity_id: redmine::redmine-route-96-api
+      identity_key: asset:api
+      component_type: asset
+      component_subtype: api
+  - id: redmine-route-98-api
+    layer: components
+    subject:
+      key: asset:api
+      name: "MyController#index"
+    evidence:
+      file_path: config/routes.rb
+      start_line: 98
+      end_line: 98
+    expected:
+      status: positive
+      labels:
+        - api
+    rationale: "routes.rb:98 routes GET my to MyController#index, an inbound HTTP endpoint."
+    provenance:
+      proposed_by: claude-sonnet-5.5
+      proposed_at: '2026-12-14'
+      review_state: accepted
+      reviewed_by: claude-sonnet-5.5
+      reviewed_at: '2026-12-14'
+      review_method: mismatch_adjudication
+      adjudicated_in_run: 20261214T013120Z-scorecard-benchmark-05bbf39e.json
+    canonical:
+      entity_id: redmine::redmine-route-98-api
+      identity_key: asset:api
+      component_type: asset
+      component_subtype: api
+  - id: redmine-route-102-api
+    layer: components
+    subject:
+      key: asset:api
+      name: "MyController#password"
+    evidence:
+      file_path: config/routes.rb
+      start_line: 102
+      end_line: 102
+    expected:
+      status: positive
+      labels:
+        - api
+    rationale: "routes.rb:102 routes GET and POST my/password to MyController#password, an inbound HTTP endpoint."
+    provenance:
+      proposed_by: claude-sonnet-5.5
+      proposed_at: '2026-12-14'
+      review_state: accepted
+      reviewed_by: claude-sonnet-5.5
+      reviewed_at: '2026-12-14'
+      review_method: mismatch_adjudication
+      adjudicated_in_run: 20261214T013120Z-scorecard-benchmark-05bbf39e.json
+    canonical:
+      entity_id: redmine::redmine-route-102-api
+      identity_key: asset:api
+      component_type: asset
+      component_subtype: api
+  - id: redmine-route-103-api
+    layer: components
+    subject:
+      key: asset:api
+      name: "MyController#add_block"
+    evidence:
+      file_path: config/routes.rb
+      start_line: 103
+      end_line: 103
+    expected:
+      status: positive
+      labels:
+        - api
+    rationale: "routes.rb:103 routes POST my/add_block to MyController#add_block, an inbound HTTP endpoint."
+    provenance:
+      proposed_by: claude-sonnet-5.5
+      proposed_at: '2026-12-14'
+      review_state: accepted
+      reviewed_by: claude-sonnet-5.5
+      reviewed_at: '2026-12-14'
+      review_method: mismatch_adjudication
+      adjudicated_in_run: 20261214T013120Z-scorecard-benchmark-05bbf39e.json
+    canonical:
+      entity_id: redmine::redmine-route-103-api
+      identity_key: asset:api
+      component_type: asset
+      component_subtype: api
+  - id: redmine-route-104-api
+    layer: components
+    subject:
+      key: asset:api
+      name: "MyController#remove_block"
+    evidence:
+      file_path: config/routes.rb
+      start_line: 104
+      end_line: 104
+    expected:
+      status: positive
+      labels:
+        - api
+    rationale: "routes.rb:104 routes POST my/remove_block to MyController#remove_block, an inbound HTTP endpoint."
+    provenance:
+      proposed_by: claude-sonnet-5.5
+      proposed_at: '2026-12-14'
+      review_state: accepted
+      reviewed_by: claude-sonnet-5.5
+      reviewed_at: '2026-12-14'
+      review_method: mismatch_adjudication
+      adjudicated_in_run: 20261214T013120Z-scorecard-benchmark-05bbf39e.json
+    canonical:
+      entity_id: redmine::redmine-route-104-api
+      identity_key: asset:api
+      component_type: asset
+      component_subtype: api
+  - id: redmine-route-105-api
+    layer: components
+    subject:
+      key: asset:api
+      name: "MyController#order_blocks"
+    evidence:
+      file_path: config/routes.rb
+      start_line: 105
+      end_line: 105
+    expected:
+      status: positive
+      labels:
+        - api
+    rationale: "routes.rb:105 routes POST my/order_blocks to MyController#order_blocks, an inbound HTTP endpoint."
+    provenance:
+      proposed_by: claude-sonnet-5.5
+      proposed_at: '2026-12-14'
+      review_state: accepted
+      reviewed_by: claude-sonnet-5.5
+      reviewed_at: '2026-12-14'
+      review_method: mismatch_adjudication
+      adjudicated_in_run: 20261214T013120Z-scorecard-benchmark-05bbf39e.json
+    canonical:
+      entity_id: redmine::redmine-route-105-api
+      identity_key: asset:api
+      component_type: asset
+      component_subtype: api
+  - id: redmine-route-106-api
+    layer: components
+    subject:
+      key: asset:api
+      name: "TwofaController#activate_init"
+    evidence:
+      file_path: config/routes.rb
+      start_line: 106
+      end_line: 106
+    expected:
+      status: positive
+      labels:
+        - api
+    rationale: "routes.rb:106 routes POST my/twofa/activate/init to TwofaController#activate_init, an inbound HTTP endpoint."
+    provenance:
+      proposed_by: claude-sonnet-5.5
+      proposed_at: '2026-12-14'
+      review_state: accepted
+      reviewed_by: claude-sonnet-5.5
+      reviewed_at: '2026-12-14'
+      review_method: mismatch_adjudication
+      adjudicated_in_run: 20261214T013120Z-scorecard-benchmark-05bbf39e.json
+    canonical:
+      entity_id: redmine::redmine-route-106-api
+      identity_key: asset:api
+      component_type: asset
+      component_subtype: api
+  - id: redmine-route-107-api
+    layer: components
+    subject:
+      key: asset:api
+      name: "TwofaController#activate_init"
+    evidence:
+      file_path: config/routes.rb
+      start_line: 107
+      end_line: 107
+    expected:
+      status: positive
+      labels:
+        - api
+    rationale: "routes.rb:107 routes POST my/twofa/:scheme/activate/init to TwofaController#activate_init, an inbound HTTP endpoint."
+    provenance:
+      proposed_by: claude-sonnet-5.5
+      proposed_at: '2026-12-14'
+      review_state: accepted
+      reviewed_by: claude-sonnet-5.5
+      reviewed_at: '2026-12-14'
+      review_method: mismatch_adjudication
+      adjudicated_in_run: 20261214T013120Z-scorecard-benchmark-05bbf39e.json
+    canonical:
+      entity_id: redmine::redmine-route-107-api
+      identity_key: asset:api
+      component_type: asset
+      component_subtype: api
+  - id: redmine-route-108-api
+    layer: components
+    subject:
+      key: asset:api
+      name: "TwofaController#activate_confirm"
+    evidence:
+      file_path: config/routes.rb
+      start_line: 108
+      end_line: 108
+    expected:
+      status: positive
+      labels:
+        - api
+    rationale: "routes.rb:108 routes GET my/twofa/:scheme/activate/confirm to TwofaController#activate_confirm, an inbound HTTP endpoint."
+    provenance:
+      proposed_by: claude-sonnet-5.5
+      proposed_at: '2026-12-14'
+      review_state: accepted
+      reviewed_by: claude-sonnet-5.5
+      reviewed_at: '2026-12-14'
+      review_method: mismatch_adjudication
+      adjudicated_in_run: 20261214T013120Z-scorecard-benchmark-05bbf39e.json
+    canonical:
+      entity_id: redmine::redmine-route-108-api
+      identity_key: asset:api
+      component_type: asset
+      component_subtype: api
+  - id: redmine-route-109-api
+    layer: components
+    subject:
+      key: asset:api
+      name: "TwofaController#activate"
+    evidence:
+      file_path: config/routes.rb
+      start_line: 109
+      end_line: 109
+    expected:
+      status: positive
+      labels:
+        - api
+    rationale: "routes.rb:109 routes GET and POST my/twofa/:scheme/activate to TwofaController#activate, an inbound HTTP endpoint."
+    provenance:
+      proposed_by: claude-sonnet-5.5
+      proposed_at: '2026-12-14'
+      review_state: accepted
+      reviewed_by: claude-sonnet-5.5
+      reviewed_at: '2026-12-14'
+      review_method: mismatch_adjudication
+      adjudicated_in_run: 20261214T013120Z-scorecard-benchmark-05bbf39e.json
+    canonical:
+      entity_id: redmine::redmine-route-109-api
+      identity_key: asset:api
+      component_type: asset
+      component_subtype: api
+  - id: redmine-route-110-api
+    layer: components
+    subject:
+      key: asset:api
+      name: "TwofaController#deactivate_init"
+    evidence:
+      file_path: config/routes.rb
+      start_line: 110
+      end_line: 110
+    expected:
+      status: positive
+      labels:
+        - api
+    rationale: "routes.rb:110 routes POST my/twofa/:scheme/deactivate/init to TwofaController#deactivate_init, an inbound HTTP endpoint."
+    provenance:
+      proposed_by: claude-sonnet-5.5
+      proposed_at: '2026-12-14'
+      review_state: accepted
+      reviewed_by: claude-sonnet-5.5
+      reviewed_at: '2026-12-14'
+      review_method: mismatch_adjudication
+      adjudicated_in_run: 20261214T013120Z-scorecard-benchmark-05bbf39e.json
+    canonical:
+      entity_id: redmine::redmine-route-110-api
+      identity_key: asset:api
+      component_type: asset
+      component_subtype: api
+  - id: redmine-route-111-api
+    layer: components
+    subject:
+      key: asset:api
+      name: "TwofaController#deactivate_confirm"
+    evidence:
+      file_path: config/routes.rb
+      start_line: 111
+      end_line: 111
+    expected:
+      status: positive
+      labels:
+        - api
+    rationale: "routes.rb:111 routes GET my/twofa/:scheme/deactivate/confirm to TwofaController#deactivate_confirm, an inbound HTTP endpoint."
+    provenance:
+      proposed_by: claude-sonnet-5.5
+      proposed_at: '2026-12-14'
+      review_state: accepted
+      reviewed_by: claude-sonnet-5.5
+      reviewed_at: '2026-12-14'
+      review_method: mismatch_adjudication
+      adjudicated_in_run: 20261214T013120Z-scorecard-benchmark-05bbf39e.json
+    canonical:
+      entity_id: redmine::redmine-route-111-api
+      identity_key: asset:api
+      component_type: asset
+      component_subtype: api
+  - id: redmine-route-112-api
+    layer: components
+    subject:
+      key: asset:api
+      name: "TwofaController#deactivate"
+    evidence:
+      file_path: config/routes.rb
+      start_line: 112
+      end_line: 112
+    expected:
+      status: positive
+      labels:
+        - api
+    rationale: "routes.rb:112 routes GET and POST my/twofa/:scheme/deactivate to TwofaController#deactivate, an inbound HTTP endpoint."
+    provenance:
+      proposed_by: claude-sonnet-5.5
+      proposed_at: '2026-12-14'
+      review_state: accepted
+      reviewed_by: claude-sonnet-5.5
+      reviewed_at: '2026-12-14'
+      review_method: mismatch_adjudication
+      adjudicated_in_run: 20261214T013120Z-scorecard-benchmark-05bbf39e.json
+    canonical:
+      entity_id: redmine::redmine-route-112-api
+      identity_key: asset:api
+      component_type: asset
+      component_subtype: api
+  - id: redmine-route-113-api
+    layer: components
+    subject:
+      key: asset:api
+      name: "TwofaController#select_scheme"
+    evidence:
+      file_path: config/routes.rb
+      start_line: 113
+      end_line: 113
+    expected:
+      status: positive
+      labels:
+        - api
+    rationale: "routes.rb:113 routes GET my/twofa/select_scheme to TwofaController#select_scheme, an inbound HTTP endpoint."
+    provenance:
+      proposed_by: claude-sonnet-5.5
+      proposed_at: '2026-12-14'
+      review_state: accepted
+      reviewed_by: claude-sonnet-5.5
+      reviewed_at: '2026-12-14'
+      review_method: mismatch_adjudication
+      adjudicated_in_run: 20261214T013120Z-scorecard-benchmark-05bbf39e.json
+    canonical:
+      entity_id: redmine::redmine-route-113-api
+      identity_key: asset:api
+      component_type: asset
+      component_subtype: api
+  - id: redmine-route-114-api
+    layer: components
+    subject:
+      key: asset:api
+      name: "TwofaBackupCodesController#init"
+    evidence:
+      file_path: config/routes.rb
+      start_line: 114
+      end_line: 114
+    expected:
+      status: positive
+      labels:
+        - api
+    rationale: "routes.rb:114 routes POST my/twofa/backup_codes/init to TwofaBackupCodesController#init, an inbound HTTP endpoint."
+    provenance:
+      proposed_by: claude-sonnet-5.5
+      proposed_at: '2026-12-14'
+      review_state: accepted
+      reviewed_by: claude-sonnet-5.5
+      reviewed_at: '2026-12-14'
+      review_method: mismatch_adjudication
+      adjudicated_in_run: 20261214T013120Z-scorecard-benchmark-05bbf39e.json
+    canonical:
+      entity_id: redmine::redmine-route-114-api
+      identity_key: asset:api
+      component_type: asset
+      component_subtype: api
+  - id: redmine-route-115-api
+    layer: components
+    subject:
+      key: asset:api
+      name: "TwofaBackupCodesController#confirm"
+    evidence:
+      file_path: config/routes.rb
+      start_line: 115
+      end_line: 115
+    expected:
+      status: positive
+      labels:
+        - api
+    rationale: "routes.rb:115 routes GET my/twofa/backup_codes/confirm to TwofaBackupCodesController#confirm, an inbound HTTP endpoint."
+    provenance:
+      proposed_by: claude-sonnet-5.5
+      proposed_at: '2026-12-14'
+      review_state: accepted
+      reviewed_by: claude-sonnet-5.5
+      reviewed_at: '2026-12-14'
+      review_method: mismatch_adjudication
+      adjudicated_in_run: 20261214T013120Z-scorecard-benchmark-05bbf39e.json
+    canonical:
+      entity_id: redmine::redmine-route-115-api
+      identity_key: asset:api
+      component_type: asset
+      component_subtype: api
+  - id: redmine-route-116-api
+    layer: components
+    subject:
+      key: asset:api
+      name: "TwofaBackupCodesController#create"
+    evidence:
+      file_path: config/routes.rb
+      start_line: 116
+      end_line: 116
+    expected:
+      status: positive
+      labels:
+        - api
+    rationale: "routes.rb:116 routes GET and POST my/twofa/backup_codes/create to TwofaBackupCodesController#create, an inbound HTTP endpoint."
+    provenance:
+      proposed_by: claude-sonnet-5.5
+      proposed_at: '2026-12-14'
+      review_state: accepted
+      reviewed_by: claude-sonnet-5.5
+      reviewed_at: '2026-12-14'
+      review_method: mismatch_adjudication
+      adjudicated_in_run: 20261214T013120Z-scorecard-benchmark-05bbf39e.json
+    canonical:
+      entity_id: redmine::redmine-route-116-api
+      identity_key: asset:api
+      component_type: asset
+      component_subtype: api
+  - id: redmine-route-117-api
+    layer: components
+    subject:
+      key: asset:api
+      name: "TwofaBackupCodesController#show"
+    evidence:
+      file_path: config/routes.rb
+      start_line: 117
+      end_line: 117
+    expected:
+      status: positive
+      labels:
+        - api
+    rationale: "routes.rb:117 routes GET my/twofa/backup_codes to TwofaBackupCodesController#show, an inbound HTTP endpoint."
+    provenance:
+      proposed_by: claude-sonnet-5.5
+      proposed_at: '2026-12-14'
+      review_state: accepted
+      reviewed_by: claude-sonnet-5.5
+      reviewed_at: '2026-12-14'
+      review_method: mismatch_adjudication
+      adjudicated_in_run: 20261214T013120Z-scorecard-benchmark-05bbf39e.json
+    canonical:
+      entity_id: redmine::redmine-route-117-api
+      identity_key: asset:api
+      component_type: asset
+      component_subtype: api
+  - id: redmine-route-118-api
+    layer: components
+    subject:
+      key: asset:api
+      name: "TwofaController#admin_deactivate"
+    evidence:
+      file_path: config/routes.rb
+      start_line: 118
+      end_line: 118
+    expected:
+      status: positive
+      labels:
+        - api
+    rationale: "routes.rb:118 routes POST users/:user_id/twofa/deactivate to TwofaController#admin_deactivate, an inbound HTTP endpoint."
+    provenance:
+      proposed_by: claude-sonnet-5.5
+      proposed_at: '2026-12-14'
+      review_state: accepted
+      reviewed_by: claude-sonnet-5.5
+      reviewed_at: '2026-12-14'
+      review_method: mismatch_adjudication
+      adjudicated_in_run: 20261214T013120Z-scorecard-benchmark-05bbf39e.json
+    canonical:
+      entity_id: redmine::redmine-route-118-api
+      identity_key: asset:api
+      component_type: asset
+      component_subtype: api
+  - id: redmine-route-120-api
+    layer: components
+    subject:
+      key: asset:api
+      name: "ContextMenus::UsersController#index"
+    evidence:
+      file_path: config/routes.rb
+      start_line: 120
+      end_line: 120
+    expected:
+      status: positive
+      labels:
+        - api
+    rationale: "routes.rb:120 routes GET and POST /users/context_menu to ContextMenus::UsersController#index, an inbound HTTP endpoint."
+    provenance:
+      proposed_by: claude-sonnet-5.5
+      proposed_at: '2026-12-14'
+      review_state: accepted
+      reviewed_by: claude-sonnet-5.5
+      reviewed_at: '2026-12-14'
+      review_method: mismatch_adjudication
+      adjudicated_in_run: 20261214T013120Z-scorecard-benchmark-05bbf39e.json
+    canonical:
+      entity_id: redmine::redmine-route-120-api
+      identity_key: asset:api
+      component_type: asset
+      component_subtype: api
+  - id: redmine-route-151-api
+    layer: components
+    subject:
+      key: asset:api
+      name: "ProjectsController#archive"
+    evidence:
+      file_path: config/routes.rb
+      start_line: 151
+      end_line: 151
+    expected:
+      status: positive
+      labels:
+        - api
+    rationale: "routes.rb:151 declares the nested route `archive` (POST and PUT) of `resources :projects` (line 143), handled by ProjectsController, an inbound HTTP endpoint."
+    provenance:
+      proposed_by: claude-sonnet-5.5
+      proposed_at: '2026-12-14'
+      review_state: accepted
+      reviewed_by: claude-sonnet-5.5
+      reviewed_at: '2026-12-14'
+      review_method: mismatch_adjudication
+      adjudicated_in_run: 20261214T013120Z-scorecard-benchmark-05bbf39e.json
+    canonical:
+      entity_id: redmine::redmine-route-151-api
+      identity_key: asset:api
+      component_type: asset
+      component_subtype: api
+  - id: redmine-route-152-api
+    layer: components
+    subject:
+      key: asset:api
+      name: "ProjectsController#unarchive"
+    evidence:
+      file_path: config/routes.rb
+      start_line: 152
+      end_line: 152
+    expected:
+      status: positive
+      labels:
+        - api
+    rationale: "routes.rb:152 declares the nested route `unarchive` (POST and PUT) of `resources :projects` (line 143), handled by ProjectsController, an inbound HTTP endpoint."
+    provenance:
+      proposed_by: claude-sonnet-5.5
+      proposed_at: '2026-12-14'
+      review_state: accepted
+      reviewed_by: claude-sonnet-5.5
+      reviewed_at: '2026-12-14'
+      review_method: mismatch_adjudication
+      adjudicated_in_run: 20261214T013120Z-scorecard-benchmark-05bbf39e.json
+    canonical:
+      entity_id: redmine::redmine-route-152-api
+      identity_key: asset:api
+      component_type: asset
+      component_subtype: api
+  - id: redmine-route-153-api
+    layer: components
+    subject:
+      key: asset:api
+      name: "ProjectsController#close"
+    evidence:
+      file_path: config/routes.rb
+      start_line: 153
+      end_line: 153
+    expected:
+      status: positive
+      labels:
+        - api
+    rationale: "routes.rb:153 declares the nested route `close` (POST and PUT) of `resources :projects` (line 143), handled by ProjectsController, an inbound HTTP endpoint."
+    provenance:
+      proposed_by: claude-sonnet-5.5
+      proposed_at: '2026-12-14'
+      review_state: accepted
+      reviewed_by: claude-sonnet-5.5
+      reviewed_at: '2026-12-14'
+      review_method: mismatch_adjudication
+      adjudicated_in_run: 20261214T013120Z-scorecard-benchmark-05bbf39e.json
+    canonical:
+      entity_id: redmine::redmine-route-153-api
+      identity_key: asset:api
+      component_type: asset
+      component_subtype: api
+  - id: redmine-route-154-api
+    layer: components
+    subject:
+      key: asset:api
+      name: "ProjectsController#reopen"
+    evidence:
+      file_path: config/routes.rb
+      start_line: 154
+      end_line: 154
+    expected:
+      status: positive
+      labels:
+        - api
+    rationale: "routes.rb:154 declares the nested route `reopen` (POST and PUT) of `resources :projects` (line 143), handled by ProjectsController, an inbound HTTP endpoint."
+    provenance:
+      proposed_by: claude-sonnet-5.5
+      proposed_at: '2026-12-14'
+      review_state: accepted
+      reviewed_by: claude-sonnet-5.5
+      reviewed_at: '2026-12-14'
+      review_method: mismatch_adjudication
+      adjudicated_in_run: 20261214T013120Z-scorecard-benchmark-05bbf39e.json
+    canonical:
+      entity_id: redmine::redmine-route-154-api
+      identity_key: asset:api
+      component_type: asset
+      component_subtype: api
+  - id: redmine-route-155-api
+    layer: components
+    subject:
+      key: asset:api
+      name: "ProjectsController#copy"
+    evidence:
+      file_path: config/routes.rb
+      start_line: 155
+      end_line: 155
+    expected:
+      status: positive
+      labels:
+        - api
+    rationale: "routes.rb:155 declares the nested route `copy` (GET and POST) of `resources :projects` (line 143), handled by ProjectsController, an inbound HTTP endpoint."
+    provenance:
+      proposed_by: claude-sonnet-5.5
+      proposed_at: '2026-12-14'
+      review_state: accepted
+      reviewed_by: claude-sonnet-5.5
+      reviewed_at: '2026-12-14'
+      review_method: mismatch_adjudication
+      adjudicated_in_run: 20261214T013120Z-scorecard-benchmark-05bbf39e.json
+    canonical:
+      entity_id: redmine::redmine-route-155-api
+      identity_key: asset:api
+      component_type: asset
+      component_subtype: api
+  - id: redmine-route-156-api
+    layer: components
+    subject:
+      key: asset:api
+      name: "ProjectsController#bookmark"
+    evidence:
+      file_path: config/routes.rb
+      start_line: 156
+      end_line: 156
+    expected:
+      status: positive
+      labels:
+        - api
+    rationale: "routes.rb:156 declares the nested route `bookmark` (DELETE and POST) of `resources :projects` (line 143), handled by ProjectsController, an inbound HTTP endpoint."
+    provenance:
+      proposed_by: claude-sonnet-5.5
+      proposed_at: '2026-12-14'
+      review_state: accepted
+      reviewed_by: claude-sonnet-5.5
+      reviewed_at: '2026-12-14'
+      review_method: mismatch_adjudication
+      adjudicated_in_run: 20261214T013120Z-scorecard-benchmark-05bbf39e.json
+    canonical:
+      entity_id: redmine::redmine-route-156-api
+      identity_key: asset:api
+      component_type: asset
+      component_subtype: api
+  - id: redmine-route-198-api
+    layer: components
+    subject:
+      key: asset:api
+      name: "RepositoriesController#committers"
+    evidence:
+      file_path: config/routes.rb
+      start_line: 198
+      end_line: 198
+    expected:
+      status: positive
+      labels:
+        - api
+    rationale: "routes.rb:198 declares the nested route `committers` (GET and POST) of `resources :repositories` (line 196), handled by RepositoriesController, an inbound HTTP endpoint."
+    provenance:
+      proposed_by: claude-sonnet-5.5
+      proposed_at: '2026-12-14'
+      review_state: accepted
+      reviewed_by: claude-sonnet-5.5
+      reviewed_at: '2026-12-14'
+      review_method: mismatch_adjudication
+      adjudicated_in_run: 20261214T013120Z-scorecard-benchmark-05bbf39e.json
+    canonical:
+      entity_id: redmine::redmine-route-198-api
+      identity_key: asset:api
+      component_type: asset
+      component_subtype: api
+  - id: redmine-route-203-api
+    layer: components
+    subject:
+      key: asset:api
+      name: "WikiController#index"
+    evidence:
+      file_path: config/routes.rb
+      start_line: 203
+      end_line: 203
+    expected:
+      status: positive
+      labels:
+        - api
+    rationale: "routes.rb:203 routes GET wiki/index to WikiController#index, an inbound HTTP endpoint."
+    provenance:
+      proposed_by: claude-sonnet-5.5
+      proposed_at: '2026-12-14'
+      review_state: accepted
+      reviewed_by: claude-sonnet-5.5
+      reviewed_at: '2026-12-14'
+      review_method: mismatch_adjudication
+      adjudicated_in_run: 20261214T013120Z-scorecard-benchmark-05bbf39e.json
+    canonical:
+      entity_id: redmine::redmine-route-203-api
+      identity_key: asset:api
+      component_type: asset
+      component_subtype: api
+  - id: redmine-route-210-api
+    layer: components
+    subject:
+      key: asset:api
+      name: "WikiController#preview"
+    evidence:
+      file_path: config/routes.rb
+      start_line: 210
+      end_line: 210
+    expected:
+      status: positive
+      labels:
+        - api
+    rationale: "routes.rb:210 declares the nested route `preview` (POST, PUT and PATCH) of `resources :wiki` (line 204), handled by WikiController, an inbound HTTP endpoint."
+    provenance:
+      proposed_by: claude-sonnet-5.5
+      proposed_at: '2026-12-14'
+      review_state: accepted
+      reviewed_by: claude-sonnet-5.5
+      reviewed_at: '2026-12-14'
+      review_method: mismatch_adjudication
+      adjudicated_in_run: 20261214T013120Z-scorecard-benchmark-05bbf39e.json
+    canonical:
+      entity_id: redmine::redmine-route-210-api
+      identity_key: asset:api
+      component_type: asset
+      component_subtype: api
+  - id: redmine-route-220-api
+    layer: components
+    subject:
+      key: asset:api
+      name: "WikiController#show"
+    evidence:
+      file_path: config/routes.rb
+      start_line: 220
+      end_line: 220
+    expected:
+      status: positive
+      labels:
+        - api
+    rationale: "routes.rb:220 routes GET wiki to WikiController#show, an inbound HTTP endpoint."
+    provenance:
+      proposed_by: claude-sonnet-5.5
+      proposed_at: '2026-12-14'
+      review_state: accepted
+      reviewed_by: claude-sonnet-5.5
+      reviewed_at: '2026-12-14'
+      review_method: mismatch_adjudication
+      adjudicated_in_run: 20261214T013120Z-scorecard-benchmark-05bbf39e.json
+    canonical:
+      entity_id: redmine::redmine-route-220-api
+      identity_key: asset:api
+      component_type: asset
+      component_subtype: api
+  - id: redmine-route-234-api
+    layer: components
+    subject:
+      key: asset:api
+      name: "IssuesController#bulk_edit"
+    evidence:
+      file_path: config/routes.rb
+      start_line: 234
+      end_line: 234
+    expected:
+      status: positive
+      labels:
+        - api
+    rationale: "routes.rb:234 declares the nested route `bulk_edit` (GET and POST) of `resources :issues` (line 227), handled by IssuesController, an inbound HTTP endpoint."
+    provenance:
+      proposed_by: claude-sonnet-5.5
+      proposed_at: '2026-12-14'
+      review_state: accepted
+      reviewed_by: claude-sonnet-5.5
+      reviewed_at: '2026-12-14'
+      review_method: mismatch_adjudication
+      adjudicated_in_run: 20261214T013120Z-scorecard-benchmark-05bbf39e.json
+    canonical:
+      entity_id: redmine::redmine-route-234-api
+      identity_key: asset:api
+      component_type: asset
+      component_subtype: api
+  - id: redmine-route-235-api
+    layer: components
+    subject:
+      key: asset:api
+      name: "IssuesController#bulk_update"
+    evidence:
+      file_path: config/routes.rb
+      start_line: 235
+      end_line: 235
+    expected:
+      status: positive
+      labels:
+        - api
+    rationale: "routes.rb:235 declares the nested route `bulk_update` (POST and PATCH) of `resources :issues` (line 227), handled by IssuesController, an inbound HTTP endpoint."
+    provenance:
+      proposed_by: claude-sonnet-5.5
+      proposed_at: '2026-12-14'
+      review_state: accepted
+      reviewed_by: claude-sonnet-5.5
+      reviewed_at: '2026-12-14'
+      review_method: mismatch_adjudication
+      adjudicated_in_run: 20261214T013120Z-scorecard-benchmark-05bbf39e.json
+    canonical:
+      entity_id: redmine::redmine-route-235-api
+      identity_key: asset:api
+      component_type: asset
+      component_subtype: api
+  - id: redmine-route-244-api
+    layer: components
+    subject:
+      key: asset:api
+      name: "IssuesController#destroy"
+    evidence:
+      file_path: config/routes.rb
+      start_line: 244
+      end_line: 244
+    expected:
+      status: positive
+      labels:
+        - api
+    rationale: "routes.rb:244 routes DELETE /issues to IssuesController#destroy, an inbound HTTP endpoint."
+    provenance:
+      proposed_by: claude-sonnet-5.5
+      proposed_at: '2026-12-14'
+      review_state: accepted
+      reviewed_by: claude-sonnet-5.5
+      reviewed_at: '2026-12-14'
+      review_method: mismatch_adjudication
+      adjudicated_in_run: 20261214T013120Z-scorecard-benchmark-05bbf39e.json
+    canonical:
+      entity_id: redmine::redmine-route-244-api
+      identity_key: asset:api
+      component_type: asset
+      component_subtype: api
+  - id: redmine-route-250-api
+    layer: components
+    subject:
+      key: asset:api
+      name: "CommentsController#create"
+    evidence:
+      file_path: config/routes.rb
+      start_line: 250
+      end_line: 250
+    expected:
+      status: positive
+      labels:
+        - api
+    rationale: "routes.rb:250 routes POST /news/:id/comments to CommentsController#create, an inbound HTTP endpoint."
+    provenance:
+      proposed_by: claude-sonnet-5.5
+      proposed_at: '2026-12-14'
+      review_state: accepted
+      reviewed_by: claude-sonnet-5.5
+      reviewed_at: '2026-12-14'
+      review_method: mismatch_adjudication
+      adjudicated_in_run: 20261214T013120Z-scorecard-benchmark-05bbf39e.json
+    canonical:
+      entity_id: redmine::redmine-route-250-api
+      identity_key: asset:api
+      component_type: asset
+      component_subtype: api
+  - id: redmine-route-251-api
+    layer: components
+    subject:
+      key: asset:api
+      name: "CommentsController#destroy"
+    evidence:
+      file_path: config/routes.rb
+      start_line: 251
+      end_line: 251
+    expected:
+      status: positive
+      labels:
+        - api
+    rationale: "routes.rb:251 routes DELETE /news/:id/comments/:comment_id to CommentsController#destroy, an inbound HTTP endpoint."
+    provenance:
+      proposed_by: claude-sonnet-5.5
+      proposed_at: '2026-12-14'
+      review_state: accepted
+      reviewed_by: claude-sonnet-5.5
+      reviewed_at: '2026-12-14'
+      review_method: mismatch_adjudication
+      adjudicated_in_run: 20261214T013120Z-scorecard-benchmark-05bbf39e.json
+    canonical:
+      entity_id: redmine::redmine-route-251-api
+      identity_key: asset:api
+      component_type: asset
+      component_subtype: api
+  - id: redmine-route-261-api
+    layer: components
+    subject:
+      key: asset:api
+      name: "ContextMenus::TimeEntriesController#index"
+    evidence:
+      file_path: config/routes.rb
+      start_line: 261
+      end_line: 261
+    expected:
+      status: positive
+      labels:
+        - api
+    rationale: "routes.rb:261 routes GET and POST /time_entries/context_menu to ContextMenus::TimeEntriesController#index, an inbound HTTP endpoint."
+    provenance:
+      proposed_by: claude-sonnet-5.5
+      proposed_at: '2026-12-14'
+      review_state: accepted
+      reviewed_by: claude-sonnet-5.5
+      reviewed_at: '2026-12-14'
+      review_method: mismatch_adjudication
+      adjudicated_in_run: 20261214T013120Z-scorecard-benchmark-05bbf39e.json
+    canonical:
+      entity_id: redmine::redmine-route-261-api
+      identity_key: asset:api
+      component_type: asset
+      component_subtype: api
+  - id: redmine-route-274-api
+    layer: components
+    subject:
+      key: asset:api
+      name: "TimelogController#destroy"
+    evidence:
+      file_path: config/routes.rb
+      start_line: 274
+      end_line: 274
+    expected:
+      status: positive
+      labels:
+        - api
+    rationale: "routes.rb:274 routes DELETE /time_entries/:id to TimelogController#destroy, an inbound HTTP endpoint."
+    provenance:
+      proposed_by: claude-sonnet-5.5
+      proposed_at: '2026-12-14'
+      review_state: accepted
+      reviewed_by: claude-sonnet-5.5
+      reviewed_at: '2026-12-14'
+      review_method: mismatch_adjudication
+      adjudicated_in_run: 20261214T013120Z-scorecard-benchmark-05bbf39e.json
+    canonical:
+      entity_id: redmine::redmine-route-274-api
+      identity_key: asset:api
+      component_type: asset
+      component_subtype: api
+  - id: redmine-route-276-api
+    layer: components
+    subject:
+      key: asset:api
+      name: "TimelogController#destroy"
+    evidence:
+      file_path: config/routes.rb
+      start_line: 276
+      end_line: 276
+    expected:
+      status: positive
+      labels:
+        - api
+    rationale: "routes.rb:276 routes DELETE /time_entries/destroy to TimelogController#destroy, an inbound HTTP endpoint."
+    provenance:
+      proposed_by: claude-sonnet-5.5
+      proposed_at: '2026-12-14'
+      review_state: accepted
+      reviewed_by: claude-sonnet-5.5
+      reviewed_at: '2026-12-14'
+      review_method: mismatch_adjudication
+      adjudicated_in_run: 20261214T013120Z-scorecard-benchmark-05bbf39e.json
+    canonical:
+      entity_id: redmine::redmine-route-276-api
+      identity_key: asset:api
+      component_type: asset
+      component_subtype: api
+  - id: redmine-route-354-api
+    layer: components
+    subject:
+      key: asset:api
+      name: "TrackersController#fields"
+    evidence:
+      file_path: config/routes.rb
+      start_line: 354
+      end_line: 354
+    expected:
+      status: positive
+      labels:
+        - api
+    rationale: "routes.rb:354 declares the nested route `fields` (GET and POST) of `resources :trackers` (line 352), handled by TrackersController, an inbound HTTP endpoint."
+    provenance:
+      proposed_by: claude-sonnet-5.5
+      proposed_at: '2026-12-14'
+      review_state: accepted
+      reviewed_by: claude-sonnet-5.5
+      reviewed_at: '2026-12-14'
+      review_method: mismatch_adjudication
+      adjudicated_in_run: 20261214T013120Z-scorecard-benchmark-05bbf39e.json
+    canonical:
+      entity_id: redmine::redmine-route-354-api
+      identity_key: asset:api
+      component_type: asset
+      component_subtype: api
+  - id: redmine-route-373-api
+    layer: components
+    subject:
+      key: asset:api
+      name: "EnumerationsController#index"
+    evidence:
+      file_path: config/routes.rb
+      start_line: 373
+      end_line: 373
+    expected:
+      status: positive
+      labels:
+        - api
+    rationale: "routes.rb:373 routes GET enumerations/:type to EnumerationsController#index, an inbound HTTP endpoint."
+    provenance:
+      proposed_by: claude-sonnet-5.5
+      proposed_at: '2026-12-14'
+      review_state: accepted
+      reviewed_by: claude-sonnet-5.5
+      reviewed_at: '2026-12-14'
+      review_method: mismatch_adjudication
+      adjudicated_in_run: 20261214T013120Z-scorecard-benchmark-05bbf39e.json
+    canonical:
+      entity_id: redmine::redmine-route-373-api
+      identity_key: asset:api
+      component_type: asset
+      component_subtype: api
+  - id: redmine-route-387-api
+    layer: components
+    subject:
+      key: asset:api
+      name: "ContextMenus::ProjectsController#index"
+    evidence:
+      file_path: config/routes.rb
+      start_line: 387
+      end_line: 387
+    expected:
+      status: positive
+      labels:
+        - api
+    rationale: "routes.rb:387 routes GET and POST /admin/projects_context_menu to ContextMenus::ProjectsController#index, an inbound HTTP endpoint."
+    provenance:
+      proposed_by: claude-sonnet-5.5
+      proposed_at: '2026-12-14'
+      review_state: accepted
+      reviewed_by: claude-sonnet-5.5
+      reviewed_at: '2026-12-14'
+      review_method: mismatch_adjudication
+      adjudicated_in_run: 20261214T013120Z-scorecard-benchmark-05bbf39e.json
+    canonical:
+      entity_id: redmine::redmine-route-387-api
+      identity_key: asset:api
+      component_type: asset
+      component_subtype: api
+  - id: redmine-route-409-api
+    layer: components
+    subject:
+      key: asset:api
+      name: "SettingsController#index"
+    evidence:
+      file_path: config/routes.rb
+      start_line: 409
+      end_line: 409
+    expected:
+      status: positive
+      labels:
+        - api
+    rationale: "routes.rb:409 routes GET settings to SettingsController#index, an inbound HTTP endpoint."
+    provenance:
+      proposed_by: claude-sonnet-5.5
+      proposed_at: '2026-12-14'
+      review_state: accepted
+      reviewed_by: claude-sonnet-5.5
+      reviewed_at: '2026-12-14'
+      review_method: mismatch_adjudication
+      adjudicated_in_run: 20261214T013120Z-scorecard-benchmark-05bbf39e.json
+    canonical:
+      entity_id: redmine::redmine-route-409-api
+      identity_key: asset:api
+      component_type: asset
+      component_subtype: api
+  - id: redmine-route-410-api
+    layer: components
+    subject:
+      key: asset:api
+      name: "SettingsController#edit"
+    evidence:
+      file_path: config/routes.rb
+      start_line: 410
+      end_line: 410
+    expected:
+      status: positive
+      labels:
+        - api
+    rationale: "routes.rb:410 routes GET and POST settings/edit to SettingsController#edit, an inbound HTTP endpoint."
+    provenance:
+      proposed_by: claude-sonnet-5.5
+      proposed_at: '2026-12-14'
+      review_state: accepted
+      reviewed_by: claude-sonnet-5.5
+      reviewed_at: '2026-12-14'
+      review_method: mismatch_adjudication
+      adjudicated_in_run: 20261214T013120Z-scorecard-benchmark-05bbf39e.json
+    canonical:
+      entity_id: redmine::redmine-route-410-api
+      identity_key: asset:api
+      component_type: asset
+      component_subtype: api
+  - id: redmine-route-411-api
+    layer: components
+    subject:
+      key: asset:api
+      name: "SettingsController#plugin"
+    evidence:
+      file_path: config/routes.rb
+      start_line: 411
+      end_line: 411
+    expected:
+      status: positive
+      labels:
+        - api
+    rationale: "routes.rb:411 routes GET and POST settings/plugin/:id to SettingsController#plugin, an inbound HTTP endpoint."
+    provenance:
+      proposed_by: claude-sonnet-5.5
+      proposed_at: '2026-12-14'
+      review_state: accepted
+      reviewed_by: claude-sonnet-5.5
+      reviewed_at: '2026-12-14'
+      review_method: mismatch_adjudication
+      adjudicated_in_run: 20261214T013120Z-scorecard-benchmark-05bbf39e.json
+    canonical:
+      entity_id: redmine::redmine-route-411-api
+      identity_key: asset:api
+      component_type: asset
+      component_subtype: api
+  - id: redmine-route-413-api
+    layer: components
+    subject:
+      key: asset:api
+      name: "SysController#projects"
+    evidence:
+      file_path: config/routes.rb
+      start_line: 413
+      end_line: 413
+    expected:
+      status: positive
+      labels:
+        - api
+    rationale: "routes.rb:413 routes GET sys/projects to SysController#projects, an inbound HTTP endpoint."
+    provenance:
+      proposed_by: claude-sonnet-5.5
+      proposed_at: '2026-12-14'
+      review_state: accepted
+      reviewed_by: claude-sonnet-5.5
+      reviewed_at: '2026-12-14'
+      review_method: mismatch_adjudication
+      adjudicated_in_run: 20261214T013120Z-scorecard-benchmark-05bbf39e.json
+    canonical:
+      entity_id: redmine::redmine-route-413-api
+      identity_key: asset:api
+      component_type: asset
+      component_subtype: api
+  - id: redmine-route-414-api
+    layer: components
+    subject:
+      key: asset:api
+      name: "SysController#create_project_repository"
+    evidence:
+      file_path: config/routes.rb
+      start_line: 414
+      end_line: 414
+    expected:
+      status: positive
+      labels:
+        - api
+    rationale: "routes.rb:414 routes POST sys/projects/:id/repository to SysController#create_project_repository, an inbound HTTP endpoint."
+    provenance:
+      proposed_by: claude-sonnet-5.5
+      proposed_at: '2026-12-14'
+      review_state: accepted
+      reviewed_by: claude-sonnet-5.5
+      reviewed_at: '2026-12-14'
+      review_method: mismatch_adjudication
+      adjudicated_in_run: 20261214T013120Z-scorecard-benchmark-05bbf39e.json
+    canonical:
+      entity_id: redmine::redmine-route-414-api
+      identity_key: asset:api
+      component_type: asset
+      component_subtype: api
+  - id: redmine-route-415-api
+    layer: components
+    subject:
+      key: asset:api
+      name: "SysController#fetch_changesets"
+    evidence:
+      file_path: config/routes.rb
+      start_line: 415
+      end_line: 415
+    expected:
+      status: positive
+      labels:
+        - api
+    rationale: "routes.rb:415 routes GET and POST sys/fetch_changesets to SysController#fetch_changesets, an inbound HTTP endpoint."
+    provenance:
+      proposed_by: claude-sonnet-5.5
+      proposed_at: '2026-12-14'
+      review_state: accepted
+      reviewed_by: claude-sonnet-5.5
+      reviewed_at: '2026-12-14'
+      review_method: mismatch_adjudication
+      adjudicated_in_run: 20261214T013120Z-scorecard-benchmark-05bbf39e.json
+    canonical:
+      entity_id: redmine::redmine-route-415-api
+      identity_key: asset:api
+      component_type: asset
+      component_subtype: api
+  - id: redmine-route-417-api
+    layer: components
+    subject:
+      key: asset:api
+      name: "AttachmentsController#upload"
+    evidence:
+      file_path: config/routes.rb
+      start_line: 417
+      end_line: 417
+    expected:
+      status: positive
+      labels:
+        - api
+    rationale: "routes.rb:417 routes POST uploads to AttachmentsController#upload, an inbound HTTP endpoint."
+    provenance:
+      proposed_by: claude-sonnet-5.5
+      proposed_at: '2026-12-14'
+      review_state: accepted
+      reviewed_by: claude-sonnet-5.5
+      reviewed_at: '2026-12-14'
+      review_method: mismatch_adjudication
+      adjudicated_in_run: 20261214T013120Z-scorecard-benchmark-05bbf39e.json
+    canonical:
+      entity_id: redmine::redmine-route-417-api
+      identity_key: asset:api
+      component_type: asset
+      component_subtype: api
