@@ -64,6 +64,13 @@ same hash of section, type, sub type, first file and name.
 - Rule packs: `routes` has `routes/go-chi-route-block-package-constant` (`route_kind: group_block_package`); `detector-signals` has
   `route_namespace_segment`, `py_django_as_view_class`, `py_class_declaration_name`, `py_class_declaration_bases`,
   `py_drf_api_view_base`, `php_class_declaration_name`, `php_class_declaration_bases` and `auth_extension_point_base`.
+## Occurrences round 4: a name that holds either of two values names both
+
+More username findings, and more occurrence and data-item findings in general, where a name joins two personal-data words with `or`:
+`UsernameOrEmail`, `username_or_email`, `email_or_phone_number`. Before, such a name gave only the concept its alias named
+(`usernameoremail` was an email alias), so the username was lost. Now each side of the `or` is read as a name of its own and gives its
+concept too. The joiner word is rule `pii-name-heuristics/alternative-joiner-word`.
+
 ## Occurrences round 3: getters and compound names that end in a personal-data word
 
 More occurrence and data-item findings where a name ends in a personal-data word: getters such as Java `getFirstName()`,
