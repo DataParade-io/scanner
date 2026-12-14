@@ -180,12 +180,19 @@ const platformHost = {
  *   than its maintainers. `suffix` is added to the name of the project (`hub` gives `chatwoot_hub`). `literal_call: true` marks a rule for every host
  *   of the project's domain: it applies only to a literal URL that a request call takes or that a name binds for a client, because upstream source that
  *   hard-codes a request to its own domain calls a service of its maintainers (an operator's own host is never in upstream source).
+ *   `provider_endpoint: true` marks a rule for the endpoint of an embed provider table (`oembed_endpoint`) on the project's domain: the table lists the services that
+ *   receive the URL an author embedded, so a provider on the project's own domain is a service of the maintainers. `tld_in_name: true` adds the top-level
+ *   domain to the name (`wordpress.tv` is `wordpress_tv`), because the project's domain label alone names the project, not that service.
  * - `proxy_assignment`: a line that sets the proxy of the process (`os.environ["HTTPS_PROXY"] = vgs_outbound_route`). Every request that follows goes through the
  *   proxy, so the vendor named by a word of the name (a catalog vendor) receives the requests. `expr` is the name or property path.
  * - `site_metadata_url`: a line with a `url` property whose object is the metadata of a site (an og image, a theme colour, a creator or a
  *   site name stands near it). That URL is a link to the site, not a call; the line patterns of the HTTP client pack skip it.
  * - `vendor_named_file`: the path (text) of a source file of the application. A word of its name that is a catalog vendor (`email/azure_acs.go`)
  *   names the vendor that the file talks to when the file makes requests and its host is a setting of the operator.
+ * - `embedded_script`: a script tag whose `src` is a literal URL inside a string of a settings default (`PageShareCode = "<script src=\"https://...\">"` of an installer). The application renders the
+ *   default into its pages, so every installation that keeps it makes the visitor's browser load that host. `url` and `path` as in `request_call`.
+ * - `optional_endpoint_guard`: a line that runs a branch only when an endpoint setting is set (`if captcha.endpoint != ""`). A provider class with such a guard
+ *   works without the vendor by default (it checks in process), so the vendor is a choice of the operator, and a file named after it is not a vendor call.
  * - `qualified_reference`: a type that code names with its whole namespace and no `using` (`Google.Cloud.Translation.V2.TranslationClient.CreateFromApiKey(...)`).
  *   `name` is the namespace path. The catalog reads it as the import it stands for.
  * - `binding_alias`: a line that sets a variable from a setting with a literal URL as its default (`const analyticsUrl = env('X_URL', 'https://...')`).
@@ -282,7 +289,7 @@ const externalHost = {
     z.strictObject({ role: z.literal("driver_config_path"), context: z.string().min(1) }),
     z.strictObject({ role: z.literal("driver_selection"), context: z.string().min(1), service_name: serviceName, sub_type: z.string().min(1).optional() }),
     z.strictObject({ role: z.literal("placeholder_path"), path: z.string().min(1) }),
-    z.strictObject({ role: z.literal("own_service_host"), suffix: z.string().min(1).optional(), literal_call: z.literal(true).optional() }),
+    z.strictObject({ role: z.literal("own_service_host"), suffix: z.string().min(1).optional(), literal_call: z.literal(true).optional(), provider_endpoint: z.literal(true).optional(), tld_in_name: z.literal(true).optional() }),
     z.strictObject({ role: z.literal("own_service_path") }),
     z.strictObject({ role: z.literal("binding_alias"), name: z.string().min(1) }),
     z.strictObject({ role: z.literal("link_line") }),
@@ -321,6 +328,8 @@ const externalHost = {
     z.strictObject({ role: z.literal("request_shape") }),
     z.strictObject({ role: z.literal("site_metadata_url") }),
     z.strictObject({ role: z.literal("vendor_named_file") }),
+    z.strictObject({ role: z.literal("embedded_script"), url: z.string().min(1), path: z.string() }),
+    z.strictObject({ role: z.literal("optional_endpoint_guard") }),
     z.strictObject({ role: z.literal("qualified_reference"), name: z.string().min(1) }),
     z.strictObject({ role: z.literal("request_argument"), expr: z.string().min(1) }),
     z.strictObject({ role: z.literal("proxy_assignment"), expr: z.string().min(1) }),
