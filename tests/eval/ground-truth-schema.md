@@ -65,6 +65,8 @@ Scoring lives in `tests/eval/score.ts`. Headline metrics are computed per layer;
 
 A data flow matches when the identity key, the evidence, the `flow_canonical` endpoints, the flow type and the data categories (superset) all agree. The flow type `data_transfer` is generic: a gold flow with no `flow_type` loads as `data_transfer`, and any scanner flow type satisfies it. A gold `api_call` or `database_query` asks for that type. Assignment is a maximum one-to-one matching over those strict matches: a gold flow with several matching scanner flows is credited once, and a scanner flow that matches several gold flows is paired with one of them (`assignDataFlowsOneToOne`). Internal hub flows, the application routing to its own API (scanner `relationship: exposes`), are not scored: they are neither matched nor counted in precision (`isInternalHubFlow`; owner decision, `tests/benchmark/README.md`, "Data-flow and occurrence conventions").
 
+Precision counts predictions in the files of an accepted `data_flows` layer scope. A packet whose accepted scope holds no flow has no gold case to carry the scope, so the benchmark adds a scope-only case (`scopeOnlyEvalCase`, `scopeOnly: true`): every prediction in those files is a false positive, and the case is not an expectation and is not counted as a case.
+
 ## Case status
 
 Each ground-truth case carries an `expected.status`:

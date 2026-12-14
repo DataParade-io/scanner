@@ -5,7 +5,7 @@ import type { EvalCase, EvalLayer, EvalScoreReport, FixtureScanResult } from "..
 import { scoreEvalCasesByLayer } from "../eval/score";
 import { loadAnnotations, loadBenchmarkManifest, loadConceptScopes, loadLayerScopes } from "./manifest";
 import type { ReviewState } from "./schema";
-import { annotationsToEvalCases, type ToEvalCasesOptions } from "./to-eval-cases";
+import { annotationsToEvalCases, scopeOnlyEvalCase, type ToEvalCasesOptions } from "./to-eval-cases";
 import { eligibleProcessedPaths } from "../eval/eligibility/ledger-access";
 import { normalizeRepoRelativePath, scanRepoByManifestLayers } from "./scan-repo";
 import { resolveDefaultBenchmarkRoot } from "./paths";
@@ -148,9 +148,9 @@ function loadEvalCasesForRepo(
 
   for (const layer of manifest.coverage.layers) {
     const annotations = loadAnnotations(repoDir, layer);
-    evalCases.push(
-      ...annotationsToEvalCases(annotations, repoKey, { ...options, layerScopes, conceptScopes }),
-    );
+    const layerCases = annotationsToEvalCases(annotations, repoKey, { ...options, layerScopes, conceptScopes });
+    const scopeOnly = scopeOnlyEvalCase(layer, repoKey, layerCases, layerScopes);
+    evalCases.push(...layerCases, ...(scopeOnly ? [scopeOnly] : []));
   }
 
   return evalCases;
@@ -225,7 +225,7 @@ function formatRate(value: number | null): string {
 
 function printScoreBlock(title: string, score: EvalScoreReport, evalCases: EvalCase[]): void {
   console.log(title);
-  console.log(`  Eval cases: ${evalCases.length}`);
+  console.log(`  Eval cases: ${evalCases.filter((entry) => !entry.scopeOnly).length}`);
   console.log(`  Recall: ${formatRate(score.scores.recall)}`);
   console.log(`  Label accuracy: ${formatRate(score.scores.labelAccuracy)}`);
   console.log(`  Correct-label recall: ${formatRate(score.scores.correctLabelRecall)}`);

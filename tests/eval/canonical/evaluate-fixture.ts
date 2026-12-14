@@ -114,15 +114,16 @@ function buildBuckets(cases: EvalCase[], scanResults: FixtureScanResult[]): Map<
 
   for (const caseRecord of cases) {
     const key = scopeBucketKey(caseRecord.fixture, caseRecord.layer);
+    const scored = caseRecord.scopeOnly ? [] : [caseRecord];
     const existing = buckets.get(key);
     if (existing) {
-      existing.cases.push(caseRecord);
+      existing.cases.push(...scored);
       continue;
     }
     buckets.set(key, {
       fixture: caseRecord.fixture,
       layer: caseRecord.layer,
-      cases: [caseRecord],
+      cases: scored,
     });
     void byFixture;
   }
@@ -434,7 +435,7 @@ export function evaluateCanonical(
     byFixture,
   );
 
-  const caseResults: EvalCaseResult[] = cases.map((caseRecord) => {
+  const caseResults: EvalCaseResult[] = cases.filter((caseRecord) => !caseRecord.scopeOnly).map((caseRecord) => {
     const outcome = outcomeByCaseId.get(caseRecord.id);
     if (!outcome) {
       throw new Error(`Missing evaluation outcome for case '${caseRecord.id}'`);

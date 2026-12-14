@@ -154,6 +154,38 @@ export function annotationToEvalCase(
   };
 }
 
+/**
+ * A data_flows scope accepted as fully labelled whose files hold no flow (owner decision
+ * 2026-12-14: precision counts every prediction in fully labelled files). With no gold there is no
+ * case to carry the scope, so this case carries it alone.
+ */
+export function scopeOnlyEvalCase(
+  layer: BenchmarkLayer,
+  fixture: string,
+  cases: EvalCase[],
+  layerScopes: Map<BenchmarkLayer, LayerScopeRecord> | undefined,
+): EvalCase | null {
+  const evalLayer = toEvalLayer(layer);
+  if (normalizeBenchmarkLayer(layer) !== "data_flows" || cases.some((evalCase) => evalCase.layer === evalLayer)) {
+    return null;
+  }
+  const scopeFiles = acceptedLayerScopeFiles(layer, layerScopes);
+  if (scopeFiles === undefined) {
+    return null;
+  }
+  return {
+    id: `${fixture}::${layer}-scope`,
+    fixture,
+    layer: evalLayer,
+    subject: { key: `scope:${layer}` },
+    evidence: { file_path: scopeFiles[0]!, start_line: 1, end_line: 1 },
+    expected: { status: "negative", labels: [] },
+    rationale: "Fully labelled scope with no gold.",
+    exhaustiveScopeFiles: scopeFiles,
+    scopeOnly: true,
+  };
+}
+
 export function annotationsToEvalCases(
   annotations: AnnotationRecord[],
   fixture: string,
