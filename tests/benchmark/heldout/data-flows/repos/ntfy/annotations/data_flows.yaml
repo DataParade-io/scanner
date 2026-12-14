@@ -1,0 +1,2611 @@
+annotations:
+- id: ntfy-twilio-call
+  layer: data_flows
+  subject:
+    key: flow:asset:service->third_party:saas_service
+    name: Phone call placed through the Twilio Calls API with the message, title and sender
+  evidence:
+    file_path: server/server_twilio.go
+    start_line: 40
+    end_line: 47
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: callPhone (run as a goroutine from the publish dispatch) calls s.twilio.Call(to, CallData{Title, Message,
+    Sender, ...}) at lines 40-47; twilio.Client.Call POSTs To/Twiml to the Twilio Calls API. Sender is the username (line
+    37) or the publisher IP (m.Sender.String(), line 35). Draft B: callPhone passes the destination number (to) and CallData
+    with title, message, tags and sender (user name, or the anonymous sender IP from m.Sender at line 35) to the Twilio client.'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:ntfy-twilio-call B:ntfy-twilio-call-phone
+  flow_canonical:
+    identity_key: flow:asset:service->third_party:saas_service
+    disposition_candidate: graph_edge
+    source_entity_id: ntfy::asset:service
+    target_entity_id: ntfy::third_party:saas_service
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: service
+        component_subtype: service
+      target:
+        component_type: third_party
+        endpoint_key: twilio
+        component_subtype: saas_service
+        vendor: twilio
+    flow_type: api_call
+    data_categories:
+    - pd:Communication
+    - pd:IPAddress
+    - pd:TelephoneNumber
+    - pd:Username
+- id: ntfy-firebase-send
+  layer: data_flows
+  subject:
+    key: flow:asset:service->third_party:saas_service
+    name: Notification (title, message, click, attachment URL) sent to Firebase Cloud Messaging
+  evidence:
+    file_path: server/server_firebase.go
+    start_line: 134
+    end_line: 134
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: firebaseSenderImpl.Send calls c.client.Send(context.Background(), m) (line 134) with the messaging.Message
+    built by toFirebaseMessage (title and message at lines 253-254, APNS alert at 324-325) and passed from firebaseClient.Send
+    at line 87. Messages of non-anonymous-readable topics are reduced to poll requests (line 240). Draft B: firebaseSenderImpl.Send
+    hands the FCM message built by toFirebaseMessage (topic, title, message, tags, click URL, attachment URL, lines 243-270)
+    to the Firebase messaging client.'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:ntfy-firebase-send B:ntfy-firebase-send-fcm
+  flow_canonical:
+    identity_key: flow:asset:service->third_party:saas_service
+    disposition_candidate: graph_edge
+    source_entity_id: ntfy::asset:service
+    target_entity_id: ntfy::third_party:saas_service
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: service
+        component_subtype: service
+      target:
+        component_type: third_party
+        endpoint_key: firebase
+        component_subtype: saas_service
+        vendor: firebase
+    flow_type: api_call
+    data_categories:
+    - pd:Communication
+- id: ntfy-payments-tiers-read
+  layer: data_flows
+  subject:
+    key: flow:asset:api->asset:database
+    name: Billing tiers endpoint lists tiers from the user database
+  evidence:
+    file_path: server/server_payments.go
+    start_line: 62
+    end_line: 62
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: handleBillingTiersGet calls s.userManager.Tiers() (line 62), a query of the tier table. Draft B: handleBillingTiersGet
+    reads all tiers from the user manager; tier definitions hold no personal data.'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:ntfy-payments-tiers-read B:ntfy-payments-tiers-read
+  flow_canonical:
+    identity_key: flow:asset:api->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: ntfy::asset:api
+    target_entity_id: ntfy::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: api
+        component_subtype: api
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query
+- id: ntfy-payments-create-tier-read
+  layer: data_flows
+  subject:
+    key: flow:asset:api->asset:database
+    name: Checkout handler loads the requested tier
+  evidence:
+    file_path: server/server_payments.go
+    start_line: 126
+    end_line: 126
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: s.userManager.Tier(req.Tier) at line 126 reads the tier row. Draft B: handleAccountBillingSubscriptionCreate
+    reads the tier for the requested code.'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:ntfy-payments-create-tier-read B:ntfy-payments-checkout-tier-read
+  flow_canonical:
+    identity_key: flow:asset:api->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: ntfy::asset:api
+    target_entity_id: ntfy::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: api
+        component_subtype: api
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query
+- id: ntfy-payments-get-customer
+  layer: data_flows
+  subject:
+    key: flow:asset:api->third_party:payment_processor
+    name: Existing Stripe customer fetched by customer id to check for subscriptions
+  evidence:
+    file_path: server/server_payments.go
+    start_line: 149
+    end_line: 149
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: s.stripe.GetCustomer(u.Billing.StripeCustomerID) at line 149 (customer.Get, line 599). The Stripe customer
+    id is an opaque key of the person. Draft B: The user''s StripeCustomerID (set at 148) is used to fetch the Stripe customer
+    and check for existing subscriptions.'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:ntfy-payments-get-customer B:ntfy-payments-checkout-get-customer
+  flow_canonical:
+    identity_key: flow:asset:api->third_party:payment_processor
+    disposition_candidate: graph_edge
+    source_entity_id: ntfy::asset:api
+    target_entity_id: ntfy::third_party:payment_processor
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: api
+        component_subtype: api
+      target:
+        component_type: third_party
+        endpoint_key: stripe
+        component_subtype: payment_processor
+        vendor: stripe
+    flow_type: api_call
+    data_categories:
+    - pd:UID
+- id: ntfy-payments-new-checkout-session
+  layer: data_flows
+  subject:
+    key: flow:asset:api->third_party:payment_processor
+    name: Stripe checkout session created with the user id, Stripe customer id and price
+  evidence:
+    file_path: server/server_payments.go
+    start_line: 173
+    end_line: 173
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: CheckoutSessionParams with Customer (stripe customer id) and ClientReferenceID &u.ID (lines 158-159)
+    and the subscription line item (163-167) are sent by s.stripe.NewCheckoutSession(params) at line 173 (session.New, line
+    579). Draft B: NewCheckoutSession is called with params that hold the Stripe customer ID, ClientReferenceID=u.ID (line
+    159) and the price line item (lines 157-172).'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:ntfy-payments-new-checkout-session B:ntfy-payments-checkout-create-session
+  flow_canonical:
+    identity_key: flow:asset:api->third_party:payment_processor
+    disposition_candidate: graph_edge
+    source_entity_id: ntfy::asset:api
+    target_entity_id: ntfy::third_party:payment_processor
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: api
+        component_subtype: api
+      target:
+        component_type: third_party
+        endpoint_key: stripe
+        component_subtype: payment_processor
+        vendor: stripe
+    flow_type: api_call
+    data_categories:
+    - pd:Purchase
+    - pd:UID
+- id: ntfy-payments-get-session
+  layer: data_flows
+  subject:
+    key: flow:asset:api->third_party:payment_processor
+    name: Checkout session retrieved from Stripe (customer, subscription, client reference, billing email)
+  evidence:
+    file_path: server/server_payments.go
+    start_line: 193
+    end_line: 193
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: s.stripe.GetSession(sessionID) at line 193 returns sess with Customer, ClientReferenceID (user id,
+    used at 210) and CustomerDetails.Email (used at 244). Draft B: GetSession and GetSubscription fetch the session (customer,
+    ClientReferenceID, CustomerDetails.Email used at 243-244) and subscription (price, interval) from Stripe.'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:ntfy-payments-get-session B:ntfy-payments-success-get-session
+  flow_canonical:
+    identity_key: flow:asset:api->third_party:payment_processor
+    disposition_candidate: graph_edge
+    source_entity_id: ntfy::asset:api
+    target_entity_id: ntfy::third_party:payment_processor
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: api
+        component_subtype: api
+      target:
+        component_type: third_party
+        endpoint_key: stripe
+        component_subtype: payment_processor
+        vendor: stripe
+    flow_type: api_call
+    data_categories:
+    - pd:EmailAddress
+    - pd:UID
+- id: ntfy-payments-success-tier-by-price
+  layer: data_flows
+  subject:
+    key: flow:asset:api->asset:database
+    name: Tier looked up by Stripe price id
+  evidence:
+    file_path: server/server_payments.go
+    start_line: 206
+    end_line: 206
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: s.userManager.TierByStripePrice(priceID) at line 206. Draft B: TierByStripePrice and UserByID (ID =
+    sess.ClientReferenceID) read the database.'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:ntfy-payments-success-tier-by-price B:ntfy-payments-success-db-reads
+  flow_canonical:
+    identity_key: flow:asset:api->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: ntfy::asset:api
+    target_entity_id: ntfy::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: api
+        component_subtype: api
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query
+- id: ntfy-payments-update-customer-metadata
+  layer: data_flows
+  subject:
+    key: flow:asset:api->third_party:payment_processor
+    name: ntfy user id and username written to the Stripe customer's metadata
+  evidence:
+    file_path: server/server_payments.go
+    start_line: 235
+    end_line: 235
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: CustomerParams metadata user_id u.ID and user_name u.Name (lines 230-231) sent by s.stripe.UpdateCustomer
+    at line 235. Draft B: UpdateCustomer sends metadata user_id and user_name (lines 229-232).'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:ntfy-payments-update-customer-metadata B:ntfy-payments-success-update-customer
+  flow_canonical:
+    identity_key: flow:asset:api->third_party:payment_processor
+    disposition_candidate: graph_edge
+    source_entity_id: ntfy::asset:api
+    target_entity_id: ntfy::third_party:payment_processor
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: api
+        component_subtype: api
+      target:
+        component_type: third_party
+        endpoint_key: stripe
+        component_subtype: payment_processor
+        vendor: stripe
+    flow_type: api_call
+    data_categories:
+    - pd:UID
+    - pd:Username
+- id: ntfy-payments-update-tier-read
+  layer: data_flows
+  subject:
+    key: flow:asset:api->asset:database
+    name: Subscription update handler loads the requested tier
+  evidence:
+    file_path: server/server_payments.go
+    start_line: 287
+    end_line: 287
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: s.userManager.Tier(req.Tier) at line 287. Draft B: handleAccountBillingSubscriptionUpdate reads the
+    tier for the requested code.'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:ntfy-payments-update-tier-read B:ntfy-payments-update-tier-read
+  flow_canonical:
+    identity_key: flow:asset:api->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: ntfy::asset:api
+    target_entity_id: ntfy::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: api
+        component_subtype: api
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query
+- id: ntfy-payments-update-get-subscription
+  layer: data_flows
+  subject:
+    key: flow:asset:api->third_party:payment_processor
+    name: Current Stripe subscription fetched before changing its price
+  evidence:
+    file_path: server/server_payments.go
+    start_line: 309
+    end_line: 309
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: s.stripe.GetSubscription(u.Billing.StripeSubscriptionID) at line 309. Draft B: GetSubscription with
+    the user''s StripeSubscriptionID.'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:ntfy-payments-update-get-subscription B:ntfy-payments-update-get-subscription
+  flow_canonical:
+    identity_key: flow:asset:api->third_party:payment_processor
+    disposition_candidate: graph_edge
+    source_entity_id: ntfy::asset:api
+    target_entity_id: ntfy::third_party:payment_processor
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: api
+        component_subtype: api
+      target:
+        component_type: third_party
+        endpoint_key: stripe
+        component_subtype: payment_processor
+        vendor: stripe
+    flow_type: api_call
+    data_categories:
+    - pd:Purchase
+- id: ntfy-payments-update-subscription-price
+  layer: data_flows
+  subject:
+    key: flow:asset:api->third_party:payment_processor
+    name: Stripe subscription switched to a new price with proration
+  evidence:
+    file_path: server/server_payments.go
+    start_line: 325
+    end_line: 325
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: SubscriptionParams with the new price (lines 315-324) sent by s.stripe.UpdateSubscription(sub.ID, params)
+    at line 325. Draft B: UpdateSubscription sends the subscription item and new price ID (lines 315-324).'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:ntfy-payments-update-subscription-price B:ntfy-payments-update-subscription
+  flow_canonical:
+    identity_key: flow:asset:api->third_party:payment_processor
+    disposition_candidate: graph_edge
+    source_entity_id: ntfy::asset:api
+    target_entity_id: ntfy::third_party:payment_processor
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: api
+        component_subtype: api
+      target:
+        component_type: third_party
+        endpoint_key: stripe
+        component_subtype: payment_processor
+        vendor: stripe
+    flow_type: api_call
+    data_categories:
+    - pd:Purchase
+- id: ntfy-payments-cancel-at-period-end
+  layer: data_flows
+  subject:
+    key: flow:asset:api->third_party:payment_processor
+    name: Stripe subscription set to cancel at period end
+  evidence:
+    file_path: server/server_payments.go
+    start_line: 342
+    end_line: 342
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: SubscriptionParams{CancelAtPeriodEnd true} sent by s.stripe.UpdateSubscription(u.Billing.StripeSubscriptionID,
+    params) at line 342. Draft B: UpdateSubscription with CancelAtPeriodEnd for the user''s subscription.'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:ntfy-payments-cancel-at-period-end B:ntfy-payments-delete-subscription
+  flow_canonical:
+    identity_key: flow:asset:api->third_party:payment_processor
+    disposition_candidate: graph_edge
+    source_entity_id: ntfy::asset:api
+    target_entity_id: ntfy::third_party:payment_processor
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: api
+        component_subtype: api
+      target:
+        component_type: third_party
+        endpoint_key: stripe
+        component_subtype: payment_processor
+        vendor: stripe
+    flow_type: api_call
+    data_categories:
+    - pd:Purchase
+- id: ntfy-payments-portal-session
+  layer: data_flows
+  subject:
+    key: flow:asset:api->third_party:payment_processor
+    name: Billing portal session created for the user's Stripe customer id
+  evidence:
+    file_path: server/server_payments.go
+    start_line: 362
+    end_line: 362
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: BillingPortalSessionParams{Customer u.Billing.StripeCustomerID} (lines 358-361) sent by s.stripe.NewPortalSession
+    at line 362. Draft B: NewPortalSession is sent the user''s Stripe customer ID (line 359).'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:ntfy-payments-portal-session B:ntfy-payments-portal-session
+  flow_canonical:
+    identity_key: flow:asset:api->third_party:payment_processor
+    disposition_candidate: graph_edge
+    source_entity_id: ntfy::asset:api
+    target_entity_id: ntfy::third_party:payment_processor
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: api
+        component_subtype: api
+      target:
+        component_type: third_party
+        endpoint_key: stripe
+        component_subtype: payment_processor
+        vendor: stripe
+    flow_type: api_call
+    data_categories:
+    - pd:UID
+- id: ntfy-payments-stripe-webhook
+  layer: data_flows
+  subject:
+    key: flow:third_party:payment_processor->asset:api
+    name: Stripe posts subscription updated/deleted events to the billing webhook
+  evidence:
+    file_path: server/server_payments.go
+    start_line: 380
+    end_line: 386
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: handleAccountBillingWebhook reads the body (line 380) and verifies it with ConstructWebhookEvent (line
+    386); the events carry the Stripe customer id and subscription status/price/period (used at 414-425). Draft B: handleAccountBillingWebhook
+    reads the body and Stripe-Signature (376) and constructs the event (386); events carry customer ID, subscription status
+    and price.'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:ntfy-payments-stripe-webhook B:ntfy-payments-webhook-inbound
+  flow_canonical:
+    identity_key: flow:third_party:payment_processor->asset:api
+    disposition_candidate: graph_edge
+    source_entity_id: ntfy::third_party:payment_processor
+    target_entity_id: ntfy::asset:api
+    endpoints:
+      source:
+        component_type: third_party
+        endpoint_key: stripe
+        component_subtype: payment_processor
+        vendor: stripe
+      target:
+        component_type: asset
+        endpoint_key: api
+        component_subtype: api
+    flow_type: webhook
+    data_categories:
+    - pd:Purchase
+    - pd:UID
+- id: ntfy-payments-webhook-user-by-customer
+  layer: data_flows
+  subject:
+    key: flow:asset:api->asset:database
+    name: User looked up by Stripe customer id (with retries) for subscription.updated
+  evidence:
+    file_path: server/server_payments.go
+    start_line: 428
+    end_line: 434
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: userFn calls s.userManager.UserByStripeCustomer(ev.Customer) (line 429), retried by util.Retry at line
+    434. Draft B: userFn calls UserByStripeCustomer(ev.Customer); retried at 434.'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:ntfy-payments-webhook-user-by-customer B:ntfy-payments-webhook-updated-user-lookup
+  flow_canonical:
+    identity_key: flow:asset:api->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: ntfy::asset:api
+    target_entity_id: ntfy::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: api
+        component_subtype: api
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query
+    data_categories:
+    - pd:UID
+- id: ntfy-payments-webhook-tier-by-price
+  layer: data_flows
+  subject:
+    key: flow:asset:api->asset:database
+    name: Tier looked up by the webhook's price id
+  evidence:
+    file_path: server/server_payments.go
+    start_line: 453
+    end_line: 453
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: s.userManager.TierByStripePrice(priceID) at line 453. Draft B: TierByStripePrice(priceID) in the subscription-updated
+    webhook.'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:ntfy-payments-webhook-tier-by-price B:ntfy-payments-webhook-updated-tier-lookup
+  flow_canonical:
+    identity_key: flow:asset:api->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: ntfy::asset:api
+    target_entity_id: ntfy::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: api
+        component_subtype: api
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query
+- id: ntfy-payments-webhook-deleted-user-by-customer
+  layer: data_flows
+  subject:
+    key: flow:asset:api->asset:database
+    name: User looked up by Stripe customer id for subscription.deleted
+  evidence:
+    file_path: server/server_payments.go
+    start_line: 471
+    end_line: 471
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: s.userManager.UserByStripeCustomer(ev.Customer) at line 471. Draft B: UserByStripeCustomer(ev.Customer)
+    in the subscription-deleted webhook.'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:ntfy-payments-webhook-deleted-user-by-customer B:ntfy-payments-webhook-deleted-user-lookup
+  flow_canonical:
+    identity_key: flow:asset:api->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: ntfy::asset:api
+    target_entity_id: ntfy::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: api
+        component_subtype: api
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query
+    data_categories:
+    - pd:UID
+- id: ntfy-webpush-subscribe-inbound
+  layer: data_flows
+  subject:
+    key: flow:actor:customer->asset:api
+    name: Browser submits its push subscription (endpoint URL, p256dh key, auth secret) and topics
+  evidence:
+    file_path: server/server_webpush.go
+    start_line: 95
+    end_line: 96
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  uncertain: true
+  rationale: 'Draft A: handleWebPushUpdate reads apiWebPushUpdateSubscriptionRequest and req.Endpoint/P256dh/Auth (lines 95-96).
+    The endpoint identifies the browser; the auth secret proves browser ownership on delete (line 134). Other reading: auth
+    secret as dpx:ClientSecret or pd:SecretText. Draft B: handleWebPushUpdate reads Endpoint, P256dh, Auth and Topics from
+    the request body. The endpoint identifies the browser; the keys are secrets. Other reading: the keys are dpx:ClientSecret.'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:ntfy-webpush-subscribe-inbound B:ntfy-webpush-inbound-update
+  flow_canonical:
+    identity_key: flow:actor:customer->asset:api
+    disposition_candidate: graph_edge
+    source_entity_id: ntfy::actor:customer
+    target_entity_id: ntfy::asset:api
+    endpoints:
+      source:
+        component_type: actor
+        endpoint_key: customer
+        component_subtype: customer
+      target:
+        component_type: asset
+        endpoint_key: api
+        component_subtype: api
+    flow_type: api_call
+    data_categories:
+    - pd:Tracking
+- id: ntfy-webpush-subscribe-authorize
+  layer: data_flows
+  subject:
+    key: flow:asset:api->asset:database
+    name: Read access to each requested topic checked for the subscribing user
+  evidence:
+    file_path: server/server_webpush.go
+    start_line: 110
+    end_line: 110
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  uncertain: true
+  rationale: 'Draft A: s.userManager.Authorize(u, t.ID, PermissionRead) at line 110 reads the user''s ACL entries by username.
+    May be served by the in-memory access cache when enabled. Draft B: userManager.Authorize(u, t.ID, PermissionRead) reads
+    ACLs for the visitor.'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:ntfy-webpush-subscribe-authorize B:ntfy-webpush-authorize-topics
+  flow_canonical:
+    identity_key: flow:asset:api->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: ntfy::asset:api
+    target_entity_id: ntfy::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: api
+        component_subtype: api
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query
+- id: ntfy-webpush-upsert-subscription
+  layer: data_flows
+  subject:
+    key: flow:asset:api->asset:database
+    name: Push subscription stored with endpoint, keys, user id, masked IP and topics
+  evidence:
+    file_path: server/server_webpush.go
+    start_line: 117
+    end_line: 118
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: s.webPush.UpsertSubscription(req.Endpoint, req.Auth, req.P256dh, v.MaybeUserID(), subscriberIP, req.Topics)
+    at line 118; subscriberIP is the masked client IP (line 117). The web push store is SQLite or PostgreSQL. Draft B: UpsertSubscription(endpoint,
+    auth, p256dh, MaybeUserID, subscriberIP, topics).'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:ntfy-webpush-upsert-subscription B:ntfy-webpush-upsert-subscription
+  flow_canonical:
+    identity_key: flow:asset:api->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: ntfy::asset:api
+    target_entity_id: ntfy::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: api
+        component_subtype: api
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query
+    data_categories:
+    - pd:IPAddress
+    - pd:Tracking
+    - pd:UID
+- id: ntfy-webpush-remove-subscription
+  layer: data_flows
+  subject:
+    key: flow:asset:api->asset:database
+    name: Push subscription deleted by endpoint, auth secret or owning user
+  evidence:
+    file_path: server/server_webpush.go
+    start_line: 134
+    end_line: 134
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: s.webPush.RemoveSubscription(req.Endpoint, req.Auth, v.MaybeUserID()) at line 134. Draft B: RemoveSubscription(endpoint,
+    auth, MaybeUserID).'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:ntfy-webpush-remove-subscription B:ntfy-webpush-delete-subscription
+  flow_canonical:
+    identity_key: flow:asset:api->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: ntfy::asset:api
+    target_entity_id: ntfy::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: api
+        component_subtype: api
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query
+    data_categories:
+    - pd:Tracking
+    - pd:UID
+- id: ntfy-webpush-subscriptions-for-topic
+  layer: data_flows
+  subject:
+    key: flow:asset:service->asset:database
+    name: Subscriptions of a topic read for delivery
+  evidence:
+    file_path: server/server_webpush.go
+    start_line: 141
+    end_line: 141
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: publishToWebPushEndpoints (goroutine from publish dispatch) calls s.webPush.SubscriptionsForTopic(m.Topic)
+    at line 141; rows carry endpoint, auth/p256dh keys and user id (used at 154 and 248-252). Draft B: SubscriptionsForTopic
+    returns endpoints, keys and user IDs.'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:ntfy-webpush-subscriptions-for-topic B:ntfy-webpush-subscriptions-for-topic
+  flow_canonical:
+    identity_key: flow:asset:service->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: ntfy::asset:service
+    target_entity_id: ntfy::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: service
+        component_subtype: service
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query
+    data_categories:
+    - pd:Tracking
+    - pd:UID
+- id: ntfy-webpush-users-by-ids
+  layer: data_flows
+  subject:
+    key: flow:asset:service->asset:database
+    name: Subscribing users loaded in one query to re-check read access
+  evidence:
+    file_path: server/server_webpush.go
+    start_line: 180
+    end_line: 180
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: s.userManager.UsersByIDs(util.Dedup(userIDs)) at line 180 (selectUsersByIDs query). Draft B: UsersByIDs
+    for the subscription user IDs (174-179); Authorize at 188 and 191.'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:ntfy-webpush-users-by-ids B:ntfy-webpush-users-lookup
+  flow_canonical:
+    identity_key: flow:asset:service->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: ntfy::asset:service
+    target_entity_id: ntfy::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: service
+        component_subtype: service
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query
+    data_categories:
+    - pd:UID
+- id: ntfy-webpush-expire-and-read-expiring
+  layer: data_flows
+  subject:
+    key: flow:asset:service->asset:database
+    name: Expired subscriptions deleted and soon-to-expire subscriptions read
+  evidence:
+    file_path: server/server_webpush.go
+    start_line: 209
+    end_line: 213
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: Background prune (line 200 goroutine) calls s.webPush.RemoveExpiredSubscriptions (line 209) and s.webPush.SubscriptionsExpiring
+    (line 213), whose rows carry endpoint and keys used to send the warning. Draft B: RemoveExpiredSubscriptions (209) and
+    SubscriptionsExpiring (213) in one maintenance pass.'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:ntfy-webpush-expire-and-read-expiring B:ntfy-webpush-prune-expired
+  flow_canonical:
+    identity_key: flow:asset:service->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: ntfy::asset:service
+    target_entity_id: ntfy::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: service
+        component_subtype: service
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query
+    data_categories:
+    - pd:Tracking
+- id: ntfy-webpush-mark-warning-sent
+  layer: data_flows
+  subject:
+    key: flow:asset:service->asset:database
+    name: Subscriptions marked as having received the expiry warning
+  evidence:
+    file_path: server/server_webpush.go
+    start_line: 231
+    end_line: 231
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: s.webPush.MarkExpiryWarningSent(warningSent) at line 231. Draft B: MarkExpiryWarningSent(warningSent).'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:ntfy-webpush-mark-warning-sent B:ntfy-webpush-mark-warned
+  flow_canonical:
+    identity_key: flow:asset:service->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: ntfy::asset:service
+    target_entity_id: ntfy::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: service
+        component_subtype: service
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query
+    data_categories:
+    - pd:Tracking
+- id: ntfy-webpush-remove-disallowed-endpoint
+  layer: data_flows
+  subject:
+    key: flow:asset:service->asset:database
+    name: Subscription removed when its endpoint is no longer on the allow-list
+  evidence:
+    file_path: server/server_webpush.go
+    start_line: 242
+    end_line: 242
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: s.webPush.RemoveSubscriptionsByEndpoint(sub.Endpoint) at line 242. Draft B: RemoveSubscriptionsByEndpoint
+    when the endpoint fails the send-time allow-list.'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:ntfy-webpush-remove-disallowed-endpoint B:ntfy-webpush-remove-disallowed
+  flow_canonical:
+    identity_key: flow:asset:service->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: ntfy::asset:service
+    target_entity_id: ntfy::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: service
+        component_subtype: service
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query
+    data_categories:
+    - pd:Tracking
+- id: ntfy-webpush-send-notification
+  layer: data_flows
+  subject:
+    key: flow:asset:service->third_party:messaging
+    name: Encrypted notification payload posted to the browser's push service endpoint
+  evidence:
+    file_path: server/server_webpush.go
+    start_line: 254
+    end_line: 261
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  uncertain: true
+  rationale: 'Draft A: webpush.SendNotification(message, payload, Options{Subscriber WebPushEmailAddress, VAPID keys, ...})
+    at lines 254-261; payload carries sub.Endpoint and keys (247-252) and message is the notification JSON (built from m at
+    line 147). Vendor varies per browser (FCM, Mozilla, Apple, WNS hosts at lines 61-70), so no single vendor. Draft B: webpush.SendNotification
+    posts the payload (message JSON from line 147, or expiry notice) to the subscription endpoint with VAPID keys and the
+    operator contact email (255).'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:ntfy-webpush-send-notification B:ntfy-webpush-send-push
+  flow_canonical:
+    identity_key: flow:asset:service->third_party:messaging
+    disposition_candidate: graph_edge
+    source_entity_id: ntfy::asset:service
+    target_entity_id: ntfy::third_party:messaging
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: service
+        component_subtype: service
+      target:
+        component_type: third_party
+        endpoint_key: messaging
+        component_subtype: messaging
+    flow_type: api_call
+    data_categories:
+    - pd:Communication
+    - pd:Tracking
+- id: ntfy-webpush-remove-failed-endpoint
+  layer: data_flows
+  subject:
+    key: flow:asset:service->asset:database
+    name: Subscription removed after a failed or rejected push delivery
+  evidence:
+    file_path: server/server_webpush.go
+    start_line: 270
+    end_line: 270
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: s.webPush.RemoveSubscriptionsByEndpoint(sub.Endpoint) at lines 270 and 278 (error and non-2xx paths).
+    Draft B: RemoveSubscriptionsByEndpoint when sending returned a non-network error.'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:ntfy-webpush-remove-failed-endpoint B:ntfy-webpush-remove-send-error
+  flow_canonical:
+    identity_key: flow:asset:service->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: ntfy::asset:service
+    target_entity_id: ntfy::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: service
+        component_subtype: service
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query
+    data_categories:
+    - pd:Tracking
+- id: ntfy-account-inbound
+  layer: data_flows
+  subject:
+    key: flow:actor:customer->asset:api
+    name: Account handlers receive personal data from users (signup username, password, email; later phone numbers, emails,
+      tokens)
+  evidence:
+    file_path: server/server_account.go
+    start_line: 41
+    end_line: 48
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: handleAccountCreate reads the JSON body into apiAccountCreateRequest (37), then newAccount.Email (41),
+    Username (44) and Password (48); the first request read of personal data in the file. Draft B: handleAccountCreate reads
+    newAccount.Email, Username and Password from the JSON body; the same file reads phone numbers, emails and passwords in
+    other handlers.'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:ntfy-account-inbound B:ntfy-account-inbound
+  flow_canonical:
+    identity_key: flow:actor:customer->asset:api
+    disposition_candidate: graph_edge
+    source_entity_id: ntfy::actor:customer
+    target_entity_id: ntfy::asset:api
+    endpoints:
+      source:
+        component_type: actor
+        endpoint_key: customer
+        component_subtype: customer
+      target:
+        component_type: asset
+        endpoint_key: api
+        component_subtype: api
+    flow_type: api_call
+    data_categories:
+    - pd:EmailAddress
+    - pd:Password
+    - pd:Username
+- id: ntfy-account-signup-user-exists
+  layer: data_flows
+  subject:
+    key: flow:asset:api->asset:database
+    name: Signup checks whether the username exists
+  evidence:
+    file_path: server/server_account.go
+    start_line: 44
+    end_line: 44
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: s.userManager.User(newAccount.Username) at line 44. Draft B: User(newAccount.Username) and AddUser(username,
+    password, role).'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:ntfy-account-signup-user-exists B:ntfy-account-create-user
+  flow_canonical:
+    identity_key: flow:asset:api->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: ntfy::asset:api
+    target_entity_id: ntfy::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: api
+        component_subtype: api
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query
+    data_categories:
+    - pd:Username
+- id: ntfy-account-get-reservations
+  layer: data_flows
+  subject:
+    key: flow:asset:api->asset:database
+    name: Account endpoint reads the user's topic reservations
+  evidence:
+    file_path: server/server_account.go
+    start_line: 142
+    end_line: 142
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: s.userManager.Reservations(u.Name) at line 142. Draft B: Reservations(u.Name).'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:ntfy-account-get-reservations B:ntfy-account-get-reservations
+  flow_canonical:
+    identity_key: flow:asset:api->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: ntfy::asset:api
+    target_entity_id: ntfy::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: api
+        component_subtype: api
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query
+    data_categories:
+    - pd:Username
+- id: ntfy-account-get-tokens
+  layer: data_flows
+  subject:
+    key: flow:asset:api->asset:database
+    name: Account endpoint reads the user's access tokens with last origin IP
+  evidence:
+    file_path: server/server_account.go
+    start_line: 156
+    end_line: 156
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: s.userManager.Tokens(u.ID) at line 156; token value, label and LastOrigin IP returned at 164-172. Draft
+    B: Tokens(u.ID) returns token values and last-origin IPs (164-173).'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:ntfy-account-get-tokens B:ntfy-account-get-tokens
+  flow_canonical:
+    identity_key: flow:asset:api->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: ntfy::asset:api
+    target_entity_id: ntfy::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: api
+        component_subtype: api
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query
+    data_categories:
+    - dpx:AccessToken
+    - pd:IPAddress
+    - pd:UID
+- id: ntfy-account-get-phone-numbers
+  layer: data_flows
+  subject:
+    key: flow:asset:api->asset:database
+    name: Account endpoint reads verified phone numbers
+  evidence:
+    file_path: server/server_account.go
+    start_line: 178
+    end_line: 178
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: s.userManager.PhoneNumbers(u.ID) at line 178. Draft B: PhoneNumbers(u.ID).'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:ntfy-account-get-phone-numbers B:ntfy-account-get-phone-numbers
+  flow_canonical:
+    identity_key: flow:asset:api->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: ntfy::asset:api
+    target_entity_id: ntfy::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: api
+        component_subtype: api
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query
+    data_categories:
+    - pd:TelephoneNumber
+    - pd:UID
+- id: ntfy-account-get-emails
+  layer: data_flows
+  subject:
+    key: flow:asset:api->asset:database
+    name: Account endpoint reads verified and pending email addresses
+  evidence:
+    file_path: server/server_account.go
+    start_line: 187
+    end_line: 191
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: s.userManager.Emails(u.ID) (187) and PendingEmails(u.ID) (191). Draft B: Emails and PendingEmails by
+    user ID.'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:ntfy-account-get-emails B:ntfy-account-get-emails
+  flow_canonical:
+    identity_key: flow:asset:api->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: ntfy::asset:api
+    target_entity_id: ntfy::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: api
+        component_subtype: api
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query
+    data_categories:
+    - pd:EmailAddress
+    - pd:UID
+- id: ntfy-account-delete-confirm-password
+  layer: data_flows
+  subject:
+    key: flow:asset:api->asset:database
+    name: Account deletion confirms the password and checks the user is not provisioned
+  evidence:
+    file_path: server/server_account.go
+    start_line: 222
+    end_line: 225
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: s.userManager.Authenticate(u.Name, req.Password) (222) loads the user and bcrypt-compares; CanChangeUser(u.Name)
+    (225) reloads the user. Draft B: Authenticate(u.Name, req.Password) and CanChangeUser.'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:ntfy-account-delete-confirm-password B:ntfy-account-delete-authenticate
+  flow_canonical:
+    identity_key: flow:asset:api->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: ntfy::asset:api
+    target_entity_id: ntfy::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: api
+        component_subtype: api
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query
+    data_categories:
+    - pd:Password
+    - pd:Username
+- id: ntfy-account-delete-webpush-subscriptions
+  layer: data_flows
+  subject:
+    key: flow:asset:api->asset:database
+    name: Deleted user's web push subscriptions removed
+  evidence:
+    file_path: server/server_account.go
+    start_line: 232
+    end_line: 232
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: s.webPush.RemoveSubscriptionsByUserID(u.ID) at line 232. Draft B: RemoveSubscriptionsByUserID(u.ID).'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:ntfy-account-delete-webpush-subscriptions B:ntfy-account-delete-webpush
+  flow_canonical:
+    identity_key: flow:asset:api->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: ntfy::asset:api
+    target_entity_id: ntfy::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: api
+        component_subtype: api
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query
+    data_categories:
+    - pd:UID
+- id: ntfy-account-delete-cancel-stripe
+  layer: data_flows
+  subject:
+    key: flow:asset:api->third_party:payment_processor
+    name: Deleted user's Stripe subscription cancelled
+  evidence:
+    file_path: server/server_account.go
+    start_line: 238
+    end_line: 238
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: s.stripe.CancelSubscription(u.Billing.StripeSubscriptionID) at line 238 (subscription.Cancel). Draft
+    B: stripe.CancelSubscription(u.Billing.StripeSubscriptionID).'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:ntfy-account-delete-cancel-stripe B:ntfy-account-delete-stripe-cancel
+  flow_canonical:
+    identity_key: flow:asset:api->third_party:payment_processor
+    disposition_candidate: graph_edge
+    source_entity_id: ntfy::asset:api
+    target_entity_id: ntfy::third_party:payment_processor
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: api
+        component_subtype: api
+      target:
+        component_type: third_party
+        endpoint_key: stripe
+        component_subtype: payment_processor
+        vendor: stripe
+    flow_type: api_call
+    data_categories:
+    - pd:Purchase
+- id: ntfy-account-delete-mark-removed
+  layer: data_flows
+  subject:
+    key: flow:asset:api->asset:database
+    name: User marked as deleted
+  evidence:
+    file_path: server/server_account.go
+    start_line: 246
+    end_line: 246
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: s.userManager.MarkUserRemoved(u) at line 246. Draft B: MarkUserRemoved(u).'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:ntfy-account-delete-mark-removed B:ntfy-account-delete-mark-removed
+  flow_canonical:
+    identity_key: flow:asset:api->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: ntfy::asset:api
+    target_entity_id: ntfy::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: api
+        component_subtype: api
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query
+    data_categories:
+    - pd:UID
+    - pd:Username
+- id: ntfy-account-password-change
+  layer: data_flows
+  subject:
+    key: flow:asset:api->asset:database
+    name: Current password verified and new password stored (hashed)
+  evidence:
+    file_path: server/server_account.go
+    start_line: 261
+    end_line: 265
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: s.userManager.Authenticate(u.Name, req.Password) (261) and ChangePassword(u.Name, req.NewPassword,
+    false) (265); the manager hashes the new password before the update. Draft B: Authenticate(u.Name, req.Password) and ChangePassword(u.Name,
+    req.NewPassword).'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:ntfy-account-password-change B:ntfy-account-password-change
+  flow_canonical:
+    identity_key: flow:asset:api->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: ntfy::asset:api
+    target_entity_id: ntfy::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: api
+        component_subtype: api
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query
+    data_categories:
+    - pd:Password
+    - pd:Username
+- id: ntfy-account-login-create-token
+  layer: data_flows
+  subject:
+    key: flow:asset:api->asset:database
+    name: Login mints a token stored with the user id and client IP
+  evidence:
+    file_path: server/server_account.go
+    start_line: 281
+    end_line: 281
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: s.userManager.CreateToken(u.ID, "", expiry, v.IP(), false) at line 281 upserts the generated token
+    with the last-origin IP; the value is returned at 286. Other reading: dpx:SessionToken for the login token. Draft B: CreateToken(u.ID,
+    "", expires, v.IP(), false) stores the token with the origin IP.'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:ntfy-account-login-create-token B:ntfy-account-login-create-token
+  flow_canonical:
+    identity_key: flow:asset:api->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: ntfy::asset:api
+    target_entity_id: ntfy::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: api
+        component_subtype: api
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query
+    data_categories:
+    - pd:IPAddress
+    - pd:UID
+- id: ntfy-account-token-create
+  layer: data_flows
+  subject:
+    key: flow:asset:api->asset:database
+    name: API access token created with label, expiry and client IP
+  evidence:
+    file_path: server/server_account.go
+    start_line: 313
+    end_line: 313
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: s.userManager.CreateToken(u.ID, label, expires, v.IP(), false) at line 313. Draft B: CreateToken(u.ID,
+    label, expires, v.IP(), false).'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:ntfy-account-token-create B:ntfy-account-token-create
+  flow_canonical:
+    identity_key: flow:asset:api->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: ntfy::asset:api
+    target_entity_id: ntfy::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: api
+        component_subtype: api
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query
+    data_categories:
+    - dpx:AccessToken
+    - pd:IPAddress
+    - pd:UID
+- id: ntfy-account-token-update
+  layer: data_flows
+  subject:
+    key: flow:asset:api->asset:database
+    name: Token label/expiry updated
+  evidence:
+    file_path: server/server_account.go
+    start_line: 356
+    end_line: 356
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: s.userManager.ChangeToken(u.ID, req.Token, req.Label, expires) at line 356. Draft B: ChangeToken(u.ID,
+    req.Token, label, expires).'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:ntfy-account-token-update B:ntfy-account-token-update
+  flow_canonical:
+    identity_key: flow:asset:api->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: ntfy::asset:api
+    target_entity_id: ntfy::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: api
+        component_subtype: api
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query
+    data_categories:
+    - dpx:AccessToken
+    - pd:UID
+- id: ntfy-account-token-delete
+  layer: data_flows
+  subject:
+    key: flow:asset:api->asset:database
+    name: Token deleted
+  evidence:
+    file_path: server/server_account.go
+    start_line: 382
+    end_line: 382
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: s.userManager.RemoveToken(u.ID, token) at line 382; token from X-Token header (375). Draft B: RemoveToken(u.ID,
+    token).'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:ntfy-account-token-delete B:ntfy-account-token-delete
+  flow_canonical:
+    identity_key: flow:asset:api->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: ntfy::asset:api
+    target_entity_id: ntfy::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: api
+        component_subtype: api
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query
+    data_categories:
+    - dpx:AccessToken
+    - pd:UID
+- id: ntfy-account-settings-change
+  layer: data_flows
+  subject:
+    key: flow:asset:api->asset:database
+    name: User preferences (language, formats, notification settings) saved
+  evidence:
+    file_path: server/server_account.go
+    start_line: 429
+    end_line: 429
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: s.userManager.ChangeSettings(u.ID, prefs) at line 429. Draft B: ChangeSettings(u.ID, prefs) with language,
+    date format, notification prefs.'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:ntfy-account-settings-change B:ntfy-account-settings-change
+  flow_canonical:
+    identity_key: flow:asset:api->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: ntfy::asset:api
+    target_entity_id: ntfy::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: api
+        component_subtype: api
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query
+    data_categories:
+    - pd:UID
+- id: ntfy-account-subscription-add
+  layer: data_flows
+  subject:
+    key: flow:asset:api->asset:database
+    name: Synced topic subscription added to the user's prefs
+  evidence:
+    file_path: server/server_account.go
+    start_line: 452
+    end_line: 452
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: s.userManager.ChangeSettings(u.ID, prefs) at line 452. Draft B: ChangeSettings(u.ID, prefs).'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:ntfy-account-subscription-add B:ntfy-account-subscription-add
+  flow_canonical:
+    identity_key: flow:asset:api->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: ntfy::asset:api
+    target_entity_id: ntfy::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: api
+        component_subtype: api
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query
+    data_categories:
+    - pd:UID
+- id: ntfy-account-subscription-change
+  layer: data_flows
+  subject:
+    key: flow:asset:api->asset:database
+    name: Synced subscription display name changed
+  evidence:
+    file_path: server/server_account.go
+    start_line: 480
+    end_line: 480
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: s.userManager.ChangeSettings(u.ID, prefs) at line 480. Draft B: ChangeSettings(u.ID, prefs).'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:ntfy-account-subscription-change B:ntfy-account-subscription-change
+  flow_canonical:
+    identity_key: flow:asset:api->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: ntfy::asset:api
+    target_entity_id: ntfy::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: api
+        component_subtype: api
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query
+    data_categories:
+    - pd:UID
+- id: ntfy-account-subscription-delete
+  layer: data_flows
+  subject:
+    key: flow:asset:api->asset:database
+    name: Synced subscription removed from the user's prefs
+  evidence:
+    file_path: server/server_account.go
+    start_line: 505
+    end_line: 505
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: s.userManager.ChangeSettings(u.ID, prefs) at line 505. Draft B: ChangeSettings(u.ID, prefs).'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:ntfy-account-subscription-delete B:ntfy-account-subscription-delete
+  flow_canonical:
+    identity_key: flow:asset:api->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: ntfy::asset:api
+    target_entity_id: ntfy::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: api
+        component_subtype: api
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query
+    data_categories:
+    - pd:UID
+- id: ntfy-account-reservation-allow
+  layer: data_flows
+  subject:
+    key: flow:asset:api->asset:database
+    name: Checks whether the topic can be reserved by the user
+  evidence:
+    file_path: server/server_account.go
+    start_line: 533
+    end_line: 533
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: s.userManager.AllowReservation(u.Name, req.Topic) at line 533. Draft B: AllowReservation(u.Name, topic).'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:ntfy-account-reservation-allow B:ntfy-account-reservation-allow-check
+  flow_canonical:
+    identity_key: flow:asset:api->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: ntfy::asset:api
+    target_entity_id: ntfy::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: api
+        component_subtype: api
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query
+    data_categories:
+    - pd:Username
+- id: ntfy-account-reservation-add
+  layer: data_flows
+  subject:
+    key: flow:asset:api->asset:database
+    name: Topic reservation inserted
+  evidence:
+    file_path: server/server_account.go
+    start_line: 548
+    end_line: 548
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: s.userManager.AddReservation(u.Name, req.Topic, everyone, limit) at line 548. Draft B: AddReservation(u.Name,
+    topic, everyone, limit).'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:ntfy-account-reservation-add B:ntfy-account-reservation-add
+  flow_canonical:
+    identity_key: flow:asset:api->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: ntfy::asset:api
+    target_entity_id: ntfy::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: api
+        component_subtype: api
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query
+    data_categories:
+    - pd:Username
+- id: ntfy-account-reservation-has
+  layer: data_flows
+  subject:
+    key: flow:asset:api->asset:database
+    name: Checks the user owns the reservation before deleting it
+  evidence:
+    file_path: server/server_account.go
+    start_line: 574
+    end_line: 574
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: s.userManager.HasReservation(u.Name, topic) at line 574. Draft B: HasReservation(u.Name, topic).'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:ntfy-account-reservation-has B:ntfy-account-reservation-has
+  flow_canonical:
+    identity_key: flow:asset:api->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: ntfy::asset:api
+    target_entity_id: ntfy::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: api
+        component_subtype: api
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query
+    data_categories:
+    - pd:Username
+- id: ntfy-account-reservation-remove
+  layer: data_flows
+  subject:
+    key: flow:asset:api->asset:database
+    name: Topic reservation deleted
+  evidence:
+    file_path: server/server_account.go
+    start_line: 588
+    end_line: 588
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: s.userManager.RemoveReservations(u.Name, topic) at line 588. Draft B: RemoveReservations(u.Name, topic).'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:ntfy-account-reservation-remove B:ntfy-account-reservation-remove
+  flow_canonical:
+    identity_key: flow:asset:api->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: ntfy::asset:api
+    target_entity_id: ntfy::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: api
+        component_subtype: api
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query
+    data_categories:
+    - pd:Username
+- id: ntfy-account-reservation-expire-messages
+  layer: data_flows
+  subject:
+    key: flow:asset:api->asset:database
+    name: Messages of the released topic marked expired in the message cache
+  evidence:
+    file_path: server/server_account.go
+    start_line: 592
+    end_line: 592
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: s.messageCache.ExpireMessages(topic) at line 592 (message cache is SQLite/PostgreSQL, or in-memory
+    when no cache is configured). Draft B: messageCache.ExpireMessages(topic).'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:ntfy-account-reservation-expire-messages B:ntfy-account-reservation-expire-messages
+  flow_canonical:
+    identity_key: flow:asset:api->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: ntfy::asset:api
+    target_entity_id: ntfy::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: api
+        component_subtype: api
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query
+- id: ntfy-account-phone-verify-read
+  layer: data_flows
+  subject:
+    key: flow:asset:api->asset:database
+    name: Existing phone numbers read before sending a verification
+  evidence:
+    file_path: server/server_account.go
+    start_line: 636
+    end_line: 636
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: s.userManager.PhoneNumbers(u.ID) at line 636. Draft B: PhoneNumbers(u.ID).'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:ntfy-account-phone-verify-read B:ntfy-account-phone-list
+  flow_canonical:
+    identity_key: flow:asset:api->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: ntfy::asset:api
+    target_entity_id: ntfy::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: api
+        component_subtype: api
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query
+    data_categories:
+    - pd:TelephoneNumber
+    - pd:UID
+- id: ntfy-account-twilio-verify
+  layer: data_flows
+  subject:
+    key: flow:asset:api->third_party:saas_service
+    name: Phone number sent to Twilio Verify to start SMS/call verification
+  evidence:
+    file_path: server/server_account.go
+    start_line: 644
+    end_line: 644
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: s.twilio.Verify(req.Number, req.Channel) at line 644 POSTs To and Channel to the Twilio Verify API
+    (twilio/client.go 73-77). Draft B: twilio.Verify(req.Number, req.Channel).'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:ntfy-account-twilio-verify B:ntfy-account-phone-verify-send
+  flow_canonical:
+    identity_key: flow:asset:api->third_party:saas_service
+    disposition_candidate: graph_edge
+    source_entity_id: ntfy::asset:api
+    target_entity_id: ntfy::third_party:saas_service
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: api
+        component_subtype: api
+      target:
+        component_type: third_party
+        endpoint_key: twilio
+        component_subtype: saas_service
+        vendor: twilio
+    flow_type: api_call
+    data_categories:
+    - pd:TelephoneNumber
+- id: ntfy-account-twilio-check-verify
+  layer: data_flows
+  subject:
+    key: flow:asset:api->third_party:saas_service
+    name: Phone number and verification code checked with Twilio Verify
+  evidence:
+    file_path: server/server_account.go
+    start_line: 659
+    end_line: 659
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  uncertain: true
+  rationale: 'Draft A: s.twilio.CheckVerify(req.Number, req.Code) at line 659 POSTs To and Code to VerificationCheck. Other
+    reading: the one-time code as dpx:AccessToken or no category. Draft B: twilio.CheckVerify(req.Number, req.Code).'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:ntfy-account-twilio-check-verify B:ntfy-account-phone-verify-check
+  flow_canonical:
+    identity_key: flow:asset:api->third_party:saas_service
+    disposition_candidate: graph_edge
+    source_entity_id: ntfy::asset:api
+    target_entity_id: ntfy::third_party:saas_service
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: api
+        component_subtype: api
+      target:
+        component_type: third_party
+        endpoint_key: twilio
+        component_subtype: saas_service
+        vendor: twilio
+    flow_type: api_call
+    data_categories:
+    - pd:SecretText
+    - pd:TelephoneNumber
+- id: ntfy-account-phone-add
+  layer: data_flows
+  subject:
+    key: flow:asset:api->asset:database
+    name: Verified phone number stored
+  evidence:
+    file_path: server/server_account.go
+    start_line: 668
+    end_line: 668
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: s.userManager.AddPhoneNumber(u.ID, req.Number) at line 668. Draft B: AddPhoneNumber(u.ID, req.Number).'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:ntfy-account-phone-add B:ntfy-account-phone-add
+  flow_canonical:
+    identity_key: flow:asset:api->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: ntfy::asset:api
+    target_entity_id: ntfy::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: api
+        component_subtype: api
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query
+    data_categories:
+    - pd:TelephoneNumber
+    - pd:UID
+- id: ntfy-account-phone-delete
+  layer: data_flows
+  subject:
+    key: flow:asset:api->asset:database
+    name: Phone number deleted
+  evidence:
+    file_path: server/server_account.go
+    start_line: 684
+    end_line: 684
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: s.userManager.RemovePhoneNumber(u.ID, req.Number) at line 684. Draft B: RemovePhoneNumber(u.ID, req.Number).'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:ntfy-account-phone-delete B:ntfy-account-phone-delete
+  flow_canonical:
+    identity_key: flow:asset:api->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: ntfy::asset:api
+    target_entity_id: ntfy::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: api
+        component_subtype: api
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query
+    data_categories:
+    - pd:TelephoneNumber
+    - pd:UID
+- id: ntfy-account-email-add-read
+  layer: data_flows
+  subject:
+    key: flow:asset:api->asset:database
+    name: Verified emails read before starting a new verification
+  evidence:
+    file_path: server/server_account.go
+    start_line: 708
+    end_line: 708
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: s.userManager.Emails(u.ID) at line 708. Draft B: Emails(u.ID).'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:ntfy-account-email-add-read B:ntfy-account-email-list
+  flow_canonical:
+    identity_key: flow:asset:api->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: ntfy::asset:api
+    target_entity_id: ntfy::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: api
+        component_subtype: api
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query
+    data_categories:
+    - pd:EmailAddress
+    - pd:UID
+- id: ntfy-account-email-verify
+  layer: data_flows
+  subject:
+    key: flow:asset:api->asset:database
+    name: Magic-link token redeemed; address added to the user's verified emails
+  evidence:
+    file_path: server/server_account.go
+    start_line: 736
+    end_line: 736
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: s.userManager.VerifyEmail(req.Token) at line 736 looks up the hashed token, deletes it and inserts
+    the verified address; returns Email and UserID (742, 745). Draft B: VerifyEmail(req.Token) adds the verified address for
+    the token''s user.'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:ntfy-account-email-verify B:ntfy-account-email-verify-token
+  flow_canonical:
+    identity_key: flow:asset:api->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: ntfy::asset:api
+    target_entity_id: ntfy::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: api
+        component_subtype: api
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query
+    data_categories:
+    - dpx:AccessToken
+    - pd:EmailAddress
+    - pd:UID
+- id: ntfy-account-email-delete
+  layer: data_flows
+  subject:
+    key: flow:asset:api->asset:database
+    name: Email address and any pending verification for it deleted
+  evidence:
+    file_path: server/server_account.go
+    start_line: 760
+    end_line: 764
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: s.userManager.RemoveEmail(u.ID, req.Email) (760) and DeleteEmailVerification(u.ID, req.Email) (764).
+    Draft B: RemoveEmail and DeleteEmailVerification.'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:ntfy-account-email-delete B:ntfy-account-email-delete
+  flow_canonical:
+    identity_key: flow:asset:api->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: ntfy::asset:api
+    target_entity_id: ntfy::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: api
+        component_subtype: api
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query
+    data_categories:
+    - pd:EmailAddress
+    - pd:UID
+- id: ntfy-account-email-set-primary
+  layer: data_flows
+  subject:
+    key: flow:asset:api->asset:database
+    name: Verified email set as primary recovery address
+  evidence:
+    file_path: server/server_account.go
+    start_line: 781
+    end_line: 781
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: s.userManager.SetPrimaryEmail(u.ID, req.Email) at line 781. Draft B: SetPrimaryEmail(u.ID, req.Email).'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:ntfy-account-email-set-primary B:ntfy-account-email-set-primary
+  flow_canonical:
+    identity_key: flow:asset:api->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: ntfy::asset:api
+    target_entity_id: ntfy::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: api
+        component_subtype: api
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query
+    data_categories:
+    - pd:EmailAddress
+    - pd:UID
+- id: ntfy-account-email-resend-read
+  layer: data_flows
+  subject:
+    key: flow:asset:api->asset:database
+    name: Pending emails read before resending a verification
+  evidence:
+    file_path: server/server_account.go
+    start_line: 802
+    end_line: 802
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: s.userManager.PendingEmails(u.ID) at line 802. Draft B: PendingEmails(u.ID).'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:ntfy-account-email-resend-read B:ntfy-account-email-pending-read
+  flow_canonical:
+    identity_key: flow:asset:api->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: ntfy::asset:api
+    target_entity_id: ntfy::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: api
+        component_subtype: api
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query
+    data_categories:
+    - pd:EmailAddress
+    - pd:UID
+- id: ntfy-account-reset-password
+  layer: data_flows
+  subject:
+    key: flow:asset:api->asset:database
+    name: Reset token redeemed and new password stored (hashed)
+  evidence:
+    file_path: server/server_account.go
+    start_line: 895
+    end_line: 895
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: s.userManager.ResetPassword(req.Token, req.Password) at line 895 looks up the hashed token and updates
+    the user''s password hash. Draft B: ResetPassword(req.Token, req.Password).'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:ntfy-account-reset-password B:ntfy-account-reset-apply
+  flow_canonical:
+    identity_key: flow:asset:api->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: ntfy::asset:api
+    target_entity_id: ntfy::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: api
+        component_subtype: api
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query
+    data_categories:
+    - dpx:AccessToken
+    - pd:Password

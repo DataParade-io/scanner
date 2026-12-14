@@ -148,6 +148,13 @@ annotations:
       file_path: src/Libraries/Nop.Core/Domain/Customers/CustomerPassword.cs
       start_line: 6
       end_line: 6
+    evidence_locations:
+      - file_path: src/Libraries/Nop.Core/Domain/Customers/CustomerPassword.cs
+        start_line: 6
+        end_line: 6
+      - file_path: src/Libraries/Nop.Services/Customers/CustomerService.cs
+        start_line: 37
+        end_line: 37
     expected:
       status: positive
       labels:
@@ -158,10 +165,12 @@ annotations:
       proposed_by: composer-2.5-swarm
       proposed_at: 2026-08-30
       review_state: accepted
-      reviewed_by: ryan-porter
-      reviewed_at: '2026-12-13'
-      review_method: bulk_unread
+      reviewed_by: claude-opus-5.5
+      reviewed_at: '2026-12-14'
+      review_method: mismatch_adjudication
       prior_reviewed_by: grok-4.6-refine
+      adjudicated_in_run: 20261214T180026Z-scorecard-benchmark-7627f016.json
+      adjudication_note: "Merged with nopcommerce-customer-password-repository: CustomerService.cs:37 is the IRepository<CustomerPassword> field that stores this entity (CustomerPassword.cs:6). One entity, one record; the repository line is now a location of this record."
     canonical:
       entity_id: nopcommerce::nopcommerce-customer-password-entity
       identity_key: asset:database
@@ -176,6 +185,13 @@ annotations:
       file_path: src/Libraries/Nop.Core/Domain/Customers/ExternalAuthenticationRecord.cs
       start_line: 6
       end_line: 6
+    evidence_locations:
+      - file_path: src/Libraries/Nop.Core/Domain/Customers/ExternalAuthenticationRecord.cs
+        start_line: 6
+        end_line: 6
+      - file_path: src/Libraries/Nop.Services/Authentication/External/ExternalAuthenticationService.cs
+        start_line: 34
+        end_line: 34
     expected:
       status: positive
       labels:
@@ -186,10 +202,12 @@ annotations:
       proposed_by: composer-2.5-swarm
       proposed_at: 2026-08-30
       review_state: accepted
-      reviewed_by: ryan-porter
-      reviewed_at: '2026-12-13'
-      review_method: bulk_unread
+      reviewed_by: claude-opus-5.5
+      reviewed_at: '2026-12-14'
+      review_method: mismatch_adjudication
       prior_reviewed_by: grok-4.6-refine
+      adjudicated_in_run: 20261214T180026Z-scorecard-benchmark-7627f016.json
+      adjudication_note: "Merged with nopcommerce-external-auth-repository: ExternalAuthenticationService.cs:34 is the IRepository<ExternalAuthenticationRecord> field that stores this entity (ExternalAuthenticationRecord.cs:6). One entity, one record; the repository line is now a location of this record."
     canonical:
       entity_id: nopcommerce::nopcommerce-external-auth-record-db
       identity_key: asset:database
@@ -289,19 +307,20 @@ annotations:
       start_line: 37
       end_line: 37
     expected:
-      status: positive
-      labels:
-        - database
+      status: negative
+      labels: []
     rationale: CustomerService injects IRepository<CustomerPassword> to persist
       password hashes.
     provenance:
       proposed_by: composer-2.5-swarm
       proposed_at: 2026-08-30
-      review_state: accepted
-      reviewed_by: ryan-porter
-      reviewed_at: '2026-12-13'
-      review_method: bulk_unread
+      review_state: rejected
+      reviewed_by: claude-opus-5.5
+      reviewed_at: '2026-12-14'
+      review_method: mismatch_adjudication
       prior_reviewed_by: grok-4.6-refine
+      adjudicated_in_run: 20261214T180026Z-scorecard-benchmark-7627f016.json
+      adjudication_note: "Duplicate of nopcommerce-customer-password-entity. CustomerService.cs:37 is IRepository<CustomerPassword>, the repository of the CustomerPassword entity (CustomerPassword.cs:6); the line is now a location of that record."
     canonical:
       entity_id: nopcommerce::nopcommerce-customer-password-repository
       identity_key: asset:database
@@ -317,19 +336,20 @@ annotations:
       start_line: 34
       end_line: 34
     expected:
-      status: positive
-      labels:
-        - database
+      status: negative
+      labels: []
     rationale: CustomerService uses IRepository<Customer> as the SQL persistence
       layer for shopper profiles.
     provenance:
       proposed_by: composer-2.5-swarm
       proposed_at: 2026-08-30
-      review_state: accepted
-      reviewed_by: ryan-porter
-      reviewed_at: '2026-12-13'
-      review_method: bulk_unread
+      review_state: rejected
+      reviewed_by: claude-opus-5.5
+      reviewed_at: '2026-12-14'
+      review_method: mismatch_adjudication
       prior_reviewed_by: grok-4.6-refine
+      adjudicated_in_run: 20261214T180026Z-scorecard-benchmark-7627f016.json
+      adjudication_note: "Duplicate of nopcommerce-customer-database. Both cite src/Libraries/Nop.Services/Customers/CustomerService.cs:34 (IRepository<Customer> _customerRepository)."
     canonical:
       entity_id: nopcommerce::nopcommerce-customer-repository
       identity_key: asset:database
@@ -375,19 +395,20 @@ annotations:
       start_line: 34
       end_line: 34
     expected:
-      status: positive
-      labels:
-        - database
+      status: negative
+      labels: []
     rationale: ExternalAuthenticationService stores provider associations through
       IRepository<ExternalAuthenticationRecord>.
     provenance:
       proposed_by: composer-2.5-swarm
       proposed_at: 2026-08-30
-      review_state: accepted
-      reviewed_by: ryan-porter
-      reviewed_at: '2026-12-13'
-      review_method: bulk_unread
+      review_state: rejected
+      reviewed_by: claude-opus-5.5
+      reviewed_at: '2026-12-14'
+      review_method: mismatch_adjudication
       prior_reviewed_by: grok-4.6-refine
+      adjudicated_in_run: 20261214T180026Z-scorecard-benchmark-7627f016.json
+      adjudication_note: "Duplicate of nopcommerce-external-auth-record-db. ExternalAuthenticationService.cs:34 is IRepository<ExternalAuthenticationRecord>, the repository of the ExternalAuthenticationRecord entity (ExternalAuthenticationRecord.cs:6); the line is now a location of that record."
     canonical:
       entity_id: nopcommerce::nopcommerce-external-auth-repository
       identity_key: asset:database

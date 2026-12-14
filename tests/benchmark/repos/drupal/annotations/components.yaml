@@ -65,6 +65,16 @@ annotations:
       file_path: core/modules/user/src/Entity/User.php
       start_line: 71
       end_line: 72
+    evidence_locations:
+      - file_path: core/modules/user/src/Entity/User.php
+        start_line: 71
+        end_line: 72
+      - file_path: core/modules/user/src/UserStorage.php
+        start_line: 15
+        end_line: 15
+      - file_path: core/modules/user/src/Authentication/Provider/Cookie.php
+        start_line: 98
+        end_line: 100
     expected:
       status: positive
       labels:
@@ -74,10 +84,12 @@ annotations:
       proposed_by: composer-2.5-swarm
       proposed_at: 2026-08-30
       review_state: accepted
-      reviewed_by: ryan-porter
-      reviewed_at: '2026-12-13'
-      review_method: bulk_unread
+      reviewed_by: claude-opus-5.5
+      reviewed_at: '2026-12-14'
+      review_method: mismatch_adjudication
       prior_reviewed_by: grok-4.6-refine
+      adjudicated_in_run: 20261214T180026Z-scorecard-benchmark-7627f016.json
+      adjudication_note: "Merged with drupal-user-storage-database and drupal-session-database: the User entity (User.php:49) names UserStorage as its storage handler and its tables users and users_field_data (User.php:71-72); Cookie.php:98-100 reads users_field_data. One entity store, one record; both lines are now locations of this record."
     canonical:
       entity_id: drupal::drupal-users-database
       identity_key: asset:database
@@ -339,18 +351,19 @@ annotations:
       start_line: 15
       end_line: 15
     expected:
-      status: positive
-      labels:
-        - database
+      status: negative
+      labels: []
     rationale: UserStorage persists and updates user rows in users_field_data.
     provenance:
       proposed_by: composer-2.5-swarm
       proposed_at: 2026-08-30
-      review_state: accepted
-      reviewed_by: ryan-porter
-      reviewed_at: '2026-12-13'
-      review_method: bulk_unread
+      review_state: rejected
+      reviewed_by: claude-opus-5.5
+      reviewed_at: '2026-12-14'
+      review_method: mismatch_adjudication
       prior_reviewed_by: grok-4.6-refine
+      adjudicated_in_run: 20261214T180026Z-scorecard-benchmark-7627f016.json
+      adjudication_note: "Duplicate of drupal-users-database. UserStorage (UserStorage.php:15) is the storage handler of the User entity (User.php:49), whose tables are users and users_field_data (User.php:71-72). The class line is now a location of that record."
     canonical:
       entity_id: drupal::drupal-user-storage-database
       identity_key: asset:database
@@ -422,19 +435,20 @@ annotations:
       start_line: 21
       end_line: 25
     expected:
-      status: positive
-      labels:
-        - auth_service
+      status: negative
+      labels: []
     rationale: UserAuthentication uses PasswordInterface to verify and rehash stored
       password hashes.
     provenance:
       proposed_by: composer-2.5-swarm
       proposed_at: 2026-08-30
-      review_state: accepted
-      reviewed_by: ryan-porter
-      reviewed_at: '2026-12-13'
-      review_method: bulk_unread
+      review_state: rejected
+      reviewed_by: claude-opus-5.5
+      reviewed_at: '2026-12-14'
+      review_method: mismatch_adjudication
       prior_reviewed_by: grok-4.6-refine
+      adjudicated_in_run: 20261214T182613Z-scorecard-benchmark-9d52414e.json
+      adjudication_note: "core/modules/user/src/UserAuthentication.php:21-25 is the doc comment and declaration of the protected $passwordChecker property (PasswordInterface) of UserAuthentication. A property is not a component; the password service class lives in core outside the scope."
     canonical:
       entity_id: drupal::drupal-password-checker-service
       identity_key: asset:auth_service
@@ -450,19 +464,20 @@ annotations:
       start_line: 98
       end_line: 100
     expected:
-      status: positive
-      labels:
-        - database
+      status: negative
+      labels: []
     rationale: Cookie authentication queries users_field_data to rebuild sessions
       from stored uid values.
     provenance:
       proposed_by: composer-2.5-swarm
       proposed_at: 2026-08-30
-      review_state: accepted
-      reviewed_by: ryan-porter
-      reviewed_at: '2026-12-13'
-      review_method: bulk_unread
+      review_state: rejected
+      reviewed_by: claude-opus-5.5
+      reviewed_at: '2026-12-14'
+      review_method: mismatch_adjudication
       prior_reviewed_by: grok-4.6-refine
+      adjudicated_in_run: 20261214T180026Z-scorecard-benchmark-7627f016.json
+      adjudication_note: "Duplicate of drupal-users-database. Cookie.php:98-100 queries users_field_data, the data table of the User entity (User.php:72); the session itself is not stored there. The query lines are now a location of that record; the two flow records that named this id now name drupal-users-database."
     canonical:
       entity_id: drupal::drupal-session-database
       identity_key: asset:database

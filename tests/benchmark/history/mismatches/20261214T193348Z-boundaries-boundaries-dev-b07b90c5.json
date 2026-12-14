@@ -1,0 +1,3024 @@
+{
+  "schema": "boundary-mismatches/1",
+  "run_record": "20261214T193348Z-boundaries-boundaries-dev-b07b90c5.json",
+  "eval": "boundaries",
+  "set": "boundaries-dev",
+  "generated_at": "2026-12-14T19:33:48.913Z",
+  "scanner_commit": "b07b90c5f905f28822b46ba08aa13933ae491163",
+  "dirty": false,
+  "review_states": [
+    "proposed",
+    "accepted"
+  ],
+  "totals": {
+    "elements": {
+      "labels": 70,
+      "hits": 34,
+      "accuracy": 0.4857142857142857,
+      "byKind": {
+        "external_actor": {
+          "labels": 9,
+          "hits": 6
+        },
+        "service": {
+          "labels": 17,
+          "hits": 11
+        },
+        "data_store": {
+          "labels": 21,
+          "hits": 7
+        },
+        "third_party": {
+          "labels": 23,
+          "hits": 10
+        }
+      }
+    },
+    "flows": {
+      "labels": 62,
+      "hits": 14,
+      "accuracy": 0.22580645161290322,
+      "truePositives": 14,
+      "falsePositives": 0,
+      "falseNegatives": 45,
+      "trueNegatives": 0,
+      "recall": 0.23728813559322035,
+      "precision": 1
+    },
+    "missesByCause": {
+      "element_missing": 84,
+      "no_boundary": 0,
+      "wrong_kind": 0,
+      "wrong_crossing": 0
+    }
+  },
+  "matched": [
+    {
+      "id": "bookstack-actor-customer-boundary",
+      "packet": "bookstack",
+      "type": "element_boundary",
+      "subject_key": "actor:customer",
+      "expected": "external_actor"
+    },
+    {
+      "id": "bookstack-asset-api-boundary",
+      "packet": "bookstack",
+      "type": "element_boundary",
+      "subject_key": "asset:api",
+      "expected": "service"
+    },
+    {
+      "id": "bookstack-asset-auth-service-boundary",
+      "packet": "bookstack",
+      "type": "element_boundary",
+      "subject_key": "asset:auth_service",
+      "expected": "service"
+    },
+    {
+      "id": "bookstack-asset-database-boundary",
+      "packet": "bookstack",
+      "type": "element_boundary",
+      "subject_key": "asset:database",
+      "expected": "data_store"
+    },
+    {
+      "id": "bookstack-asset-service-asset-database-crossing",
+      "packet": "bookstack",
+      "type": "flow_crossing",
+      "subject_key": "flow:asset:service->asset:database",
+      "expected": "crosses"
+    },
+    {
+      "id": "bookstack-asset-service-third-party-auth-provider-crossing",
+      "packet": "bookstack",
+      "type": "flow_crossing",
+      "subject_key": "flow:asset:service->third_party:auth_provider",
+      "expected": "crosses"
+    },
+    {
+      "id": "hackathon-starter-actor-customer-asset-api-crossing",
+      "packet": "hackathon-starter",
+      "type": "flow_crossing",
+      "subject_key": "flow:actor:customer->asset:api",
+      "expected": "crosses"
+    },
+    {
+      "id": "hackathon-starter-actor-customer-boundary",
+      "packet": "hackathon-starter",
+      "type": "element_boundary",
+      "subject_key": "actor:customer",
+      "expected": "external_actor"
+    },
+    {
+      "id": "hackathon-starter-asset-api-asset-database-crossing",
+      "packet": "hackathon-starter",
+      "type": "flow_crossing",
+      "subject_key": "flow:asset:api->asset:database",
+      "expected": "crosses"
+    },
+    {
+      "id": "hackathon-starter-asset-api-boundary",
+      "packet": "hackathon-starter",
+      "type": "element_boundary",
+      "subject_key": "asset:api",
+      "expected": "service"
+    },
+    {
+      "id": "hackathon-starter-asset-api-third-party-saas-service-crossing",
+      "packet": "hackathon-starter",
+      "type": "flow_crossing",
+      "subject_key": "flow:asset:api->third_party:saas_service",
+      "expected": "crosses"
+    },
+    {
+      "id": "hackathon-starter-asset-auth-service-boundary",
+      "packet": "hackathon-starter",
+      "type": "element_boundary",
+      "subject_key": "asset:auth_service",
+      "expected": "service"
+    },
+    {
+      "id": "hackathon-starter-asset-database-boundary",
+      "packet": "hackathon-starter",
+      "type": "element_boundary",
+      "subject_key": "asset:database",
+      "expected": "data_store"
+    },
+    {
+      "id": "hackathon-starter-third-party-tumblr-boundary",
+      "packet": "hackathon-starter",
+      "type": "element_boundary",
+      "subject_key": "third_party:tumblr",
+      "expected": "third_party"
+    },
+    {
+      "id": "hackathon-starter-third-party-twitch-boundary",
+      "packet": "hackathon-starter",
+      "type": "element_boundary",
+      "subject_key": "third_party:twitch",
+      "expected": "third_party"
+    },
+    {
+      "id": "healthchecks-actor-customer-boundary",
+      "packet": "healthchecks",
+      "type": "element_boundary",
+      "subject_key": "actor:customer",
+      "expected": "external_actor"
+    },
+    {
+      "id": "healthchecks-asset-api-boundary",
+      "packet": "healthchecks",
+      "type": "element_boundary",
+      "subject_key": "asset:api",
+      "expected": "service"
+    },
+    {
+      "id": "healthchecks-asset-auth-service-boundary",
+      "packet": "healthchecks",
+      "type": "element_boundary",
+      "subject_key": "asset:auth_service",
+      "expected": "service"
+    },
+    {
+      "id": "healthchecks-asset-database-boundary",
+      "packet": "healthchecks",
+      "type": "element_boundary",
+      "subject_key": "asset:database",
+      "expected": "data_store"
+    },
+    {
+      "id": "healthchecks-asset-service-asset-database-crossing",
+      "packet": "healthchecks",
+      "type": "flow_crossing",
+      "subject_key": "flow:asset:service->asset:database",
+      "expected": "crosses"
+    },
+    {
+      "id": "human-essentials-actor-customer-boundary",
+      "packet": "human-essentials",
+      "type": "element_boundary",
+      "subject_key": "actor:customer",
+      "expected": "external_actor"
+    },
+    {
+      "id": "human-essentials-asset-api-boundary",
+      "packet": "human-essentials",
+      "type": "element_boundary",
+      "subject_key": "asset:api",
+      "expected": "service"
+    },
+    {
+      "id": "human-essentials-asset-database-boundary",
+      "packet": "human-essentials",
+      "type": "element_boundary",
+      "subject_key": "asset:database",
+      "expected": "data_store"
+    },
+    {
+      "id": "human-essentials-asset-service-asset-database-crossing",
+      "packet": "human-essentials",
+      "type": "flow_crossing",
+      "subject_key": "flow:asset:service->asset:database",
+      "expected": "crosses"
+    },
+    {
+      "id": "human-essentials-asset-service-third-party-email-provider-crossing",
+      "packet": "human-essentials",
+      "type": "flow_crossing",
+      "subject_key": "flow:asset:service->third_party:email_provider",
+      "expected": "crosses"
+    },
+    {
+      "id": "human-essentials-third-party-aws-boundary",
+      "packet": "human-essentials",
+      "type": "element_boundary",
+      "subject_key": "third_party:aws",
+      "expected": "third_party"
+    },
+    {
+      "id": "human-essentials-third-party-bugsnag-boundary",
+      "packet": "human-essentials",
+      "type": "element_boundary",
+      "subject_key": "third_party:bugsnag",
+      "expected": "third_party"
+    },
+    {
+      "id": "mall-actor-customer-boundary",
+      "packet": "mall",
+      "type": "element_boundary",
+      "subject_key": "actor:customer",
+      "expected": "external_actor"
+    },
+    {
+      "id": "mall-asset-api-boundary",
+      "packet": "mall",
+      "type": "element_boundary",
+      "subject_key": "asset:api",
+      "expected": "service"
+    },
+    {
+      "id": "mall-asset-auth-service-boundary",
+      "packet": "mall",
+      "type": "element_boundary",
+      "subject_key": "asset:auth_service",
+      "expected": "service"
+    },
+    {
+      "id": "mall-asset-database-boundary",
+      "packet": "mall",
+      "type": "element_boundary",
+      "subject_key": "asset:database",
+      "expected": "data_store"
+    },
+    {
+      "id": "mall-asset-service-asset-database-crossing",
+      "packet": "mall",
+      "type": "flow_crossing",
+      "subject_key": "flow:asset:service->asset:database",
+      "expected": "crosses"
+    },
+    {
+      "id": "mall-asset-service-third-party-payment-processor-crossing",
+      "packet": "mall",
+      "type": "flow_crossing",
+      "subject_key": "flow:asset:service->third_party:payment_processor",
+      "expected": "crosses"
+    },
+    {
+      "id": "mall-third-party-alibaba-cloud-boundary",
+      "packet": "mall",
+      "type": "element_boundary",
+      "subject_key": "third_party:alibaba_cloud",
+      "expected": "third_party"
+    },
+    {
+      "id": "mall-third-party-alipay-boundary",
+      "packet": "mall",
+      "type": "element_boundary",
+      "subject_key": "third_party:alipay",
+      "expected": "third_party"
+    },
+    {
+      "id": "ntfy-asset-api-asset-database-crossing",
+      "packet": "ntfy",
+      "type": "flow_crossing",
+      "subject_key": "flow:asset:api->asset:database",
+      "expected": "crosses"
+    },
+    {
+      "id": "ntfy-asset-api-boundary",
+      "packet": "ntfy",
+      "type": "element_boundary",
+      "subject_key": "asset:api",
+      "expected": "service"
+    },
+    {
+      "id": "ntfy-asset-api-third-party-payment-processor-crossing",
+      "packet": "ntfy",
+      "type": "flow_crossing",
+      "subject_key": "flow:asset:api->third_party:payment_processor",
+      "expected": "crosses"
+    },
+    {
+      "id": "ntfy-asset-api-third-party-saas-service-crossing",
+      "packet": "ntfy",
+      "type": "flow_crossing",
+      "subject_key": "flow:asset:api->third_party:saas_service",
+      "expected": "crosses"
+    },
+    {
+      "id": "ntfy-asset-database-boundary",
+      "packet": "ntfy",
+      "type": "element_boundary",
+      "subject_key": "asset:database",
+      "expected": "data_store"
+    },
+    {
+      "id": "ntfy-third-party-firebase-boundary",
+      "packet": "ntfy",
+      "type": "element_boundary",
+      "subject_key": "third_party:firebase",
+      "expected": "third_party"
+    },
+    {
+      "id": "ntfy-third-party-stripe-boundary",
+      "packet": "ntfy",
+      "type": "element_boundary",
+      "subject_key": "third_party:stripe",
+      "expected": "third_party"
+    },
+    {
+      "id": "ntfy-third-party-twilio-boundary",
+      "packet": "ntfy",
+      "type": "element_boundary",
+      "subject_key": "third_party:twilio",
+      "expected": "third_party"
+    },
+    {
+      "id": "saas-starter-actor-customer-boundary",
+      "packet": "saas-starter",
+      "type": "element_boundary",
+      "subject_key": "actor:customer",
+      "expected": "external_actor"
+    },
+    {
+      "id": "saas-starter-asset-api-boundary",
+      "packet": "saas-starter",
+      "type": "element_boundary",
+      "subject_key": "asset:api",
+      "expected": "service"
+    },
+    {
+      "id": "saas-starter-asset-api-third-party-payment-processor-crossing",
+      "packet": "saas-starter",
+      "type": "flow_crossing",
+      "subject_key": "flow:asset:api->third_party:payment_processor",
+      "expected": "crosses"
+    },
+    {
+      "id": "saas-starter-asset-database-boundary",
+      "packet": "saas-starter",
+      "type": "element_boundary",
+      "subject_key": "asset:database",
+      "expected": "data_store"
+    },
+    {
+      "id": "saas-starter-third-party-stripe-boundary",
+      "packet": "saas-starter",
+      "type": "element_boundary",
+      "subject_key": "third_party:stripe",
+      "expected": "third_party"
+    }
+  ],
+  "mismatches": [
+    {
+      "id": "bookstack-actor-customer-asset-api-crossing",
+      "packet": "bookstack",
+      "type": "flow_crossing",
+      "subject_key": "flow:actor:customer->asset:api",
+      "expected": "crosses",
+      "predicted": null,
+      "cause": "element_missing",
+      "label_evidence": [
+        "app/Access/Controllers/RegisterController.php:51",
+        "app/Access/Controllers/LoginController.php:72"
+      ],
+      "root_cause": "",
+      "note": "",
+      "action": "",
+      "near_flows": [
+        {
+          "key": "flow:asset:api->asset:api",
+          "source_key": "asset:api",
+          "target_key": "asset:api",
+          "crosses": false,
+          "source_boundary": "service",
+          "target_boundary": "service",
+          "evidence": [
+            "routes/web.php:388"
+          ]
+        },
+        {
+          "key": "flow:asset:service->asset:api",
+          "source_key": "asset:application",
+          "target_key": "asset:api",
+          "crosses": false,
+          "source_boundary": "service",
+          "target_boundary": "service",
+          "evidence": []
+        },
+        {
+          "key": "flow:actor:customer->asset:service",
+          "source_key": "actor:customer",
+          "target_key": "asset:application",
+          "crosses": true,
+          "source_boundary": "external_actor",
+          "target_boundary": "service",
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "id": "bookstack-asset-auth-service-asset-cache-crossing",
+      "packet": "bookstack",
+      "type": "flow_crossing",
+      "subject_key": "flow:asset:auth_service->asset:cache",
+      "expected": "crosses",
+      "predicted": null,
+      "cause": "element_missing",
+      "label_evidence": [
+        "app/Access/Oidc/OidcService.php:115",
+        "app/Access/LoginService.php:122"
+      ],
+      "root_cause": "",
+      "note": "",
+      "action": "",
+      "near_flows": [
+        {
+          "key": "flow:asset:auth_service->asset:auth_service",
+          "source_key": "asset:auth_service",
+          "target_key": "asset:auth_service",
+          "crosses": false,
+          "source_boundary": "service",
+          "target_boundary": "service",
+          "evidence": [
+            "app/Api/ApiTokenGuard.php:150"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bookstack-asset-auth-service-asset-database-crossing",
+      "packet": "bookstack",
+      "type": "flow_crossing",
+      "subject_key": "flow:asset:auth_service->asset:database",
+      "expected": "crosses",
+      "predicted": null,
+      "cause": "element_missing",
+      "label_evidence": [
+        "app/Access/LoginService.php:203",
+        "app/Access/SocialAuthService.php:81",
+        "app/Access/LoginService.php:167",
+        "app/Access/EmailConfirmationService.php:29"
+      ],
+      "root_cause": "",
+      "note": "",
+      "action": "",
+      "near_flows": [
+        {
+          "key": "flow:asset:database->asset:database",
+          "source_key": "asset:database",
+          "target_key": "asset:database",
+          "crosses": false,
+          "source_boundary": "data_store",
+          "target_boundary": "data_store",
+          "evidence": [
+            "app/Access/Controllers/ConfirmEmailController.php:86"
+          ]
+        },
+        {
+          "key": "flow:asset:database->asset:database",
+          "source_key": "asset:database",
+          "target_key": "asset:database",
+          "crosses": false,
+          "source_boundary": "data_store",
+          "target_boundary": "data_store",
+          "evidence": [
+            "app/Access/Controllers/ResetPasswordController.php:56"
+          ]
+        },
+        {
+          "key": "flow:asset:database->asset:database",
+          "source_key": "asset:database",
+          "target_key": "asset:database",
+          "crosses": false,
+          "source_boundary": "data_store",
+          "target_boundary": "data_store",
+          "evidence": [
+            "app/Access/Controllers/UserInviteController.php:72"
+          ]
+        },
+        {
+          "key": "flow:asset:database->asset:database",
+          "source_key": "asset:database",
+          "target_key": "asset:database",
+          "crosses": false,
+          "source_boundary": "data_store",
+          "target_boundary": "data_store",
+          "evidence": [
+            "app/Access/EmailConfirmationService.php:29"
+          ]
+        },
+        {
+          "key": "flow:asset:database->asset:database",
+          "source_key": "asset:database",
+          "target_key": "asset:database",
+          "crosses": false,
+          "source_boundary": "data_store",
+          "target_boundary": "data_store",
+          "evidence": [
+            "app/Access/Guards/LdapSessionGuard.php:128"
+          ]
+        },
+        {
+          "key": "flow:asset:database->asset:database",
+          "source_key": "asset:database",
+          "target_key": "asset:database",
+          "crosses": false,
+          "source_boundary": "data_store",
+          "target_boundary": "data_store",
+          "evidence": [
+            "app/Access/Guards/LdapSessionGuard.php:97"
+          ]
+        },
+        {
+          "key": "flow:asset:database->asset:database",
+          "source_key": "asset:database",
+          "target_key": "asset:database",
+          "crosses": false,
+          "source_boundary": "data_store",
+          "target_boundary": "data_store",
+          "evidence": [
+            "app/Access/LoginService.php:204"
+          ]
+        },
+        {
+          "key": "flow:asset:database->asset:database",
+          "source_key": "asset:database",
+          "target_key": "asset:database",
+          "crosses": false,
+          "source_boundary": "data_store",
+          "target_boundary": "data_store",
+          "evidence": [
+            "app/Access/LoginService.php:88"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bookstack-asset-auth-service-third-party-auth-provider-crossing",
+      "packet": "bookstack",
+      "type": "flow_crossing",
+      "subject_key": "flow:asset:auth_service->third_party:auth_provider",
+      "expected": "crosses",
+      "predicted": null,
+      "cause": "element_missing",
+      "label_evidence": [
+        "app/Access/Oidc/OidcService.php:84",
+        "app/Access/Oidc/OidcService.php:260",
+        "app/Access/SocialAuthService.php:97"
+      ],
+      "root_cause": "",
+      "note": "",
+      "action": "",
+      "near_flows": []
+    },
+    {
+      "id": "bookstack-asset-auth-service-third-party-email-provider-crossing",
+      "packet": "bookstack",
+      "type": "flow_crossing",
+      "subject_key": "flow:asset:auth_service->third_party:email_provider",
+      "expected": "crosses",
+      "predicted": null,
+      "cause": "element_missing",
+      "label_evidence": [
+        "app/Access/EmailConfirmationService.php:31",
+        "app/Access/UserInviteService.php:24"
+      ],
+      "root_cause": "",
+      "note": "",
+      "action": "",
+      "near_flows": []
+    },
+    {
+      "id": "bookstack-asset-cache-boundary",
+      "packet": "bookstack",
+      "type": "element_boundary",
+      "subject_key": "asset:cache",
+      "expected": "data_store",
+      "predicted": null,
+      "cause": "element_missing",
+      "label_evidence": [
+        "app/Access/Oidc/OidcService.php:115",
+        "app/Config/database.php:13",
+        "app/Config/database.php:110",
+        "app/Access/LoginService.php:122"
+      ],
+      "root_cause": "",
+      "note": "",
+      "action": "",
+      "near_elements": []
+    },
+    {
+      "id": "bookstack-asset-config-boundary",
+      "packet": "bookstack",
+      "type": "element_boundary",
+      "subject_key": "asset:config",
+      "expected": "data_store",
+      "predicted": null,
+      "cause": "element_missing",
+      "label_evidence": [
+        "app/Config/database.php:59",
+        "app/Config/mail.php:22",
+        "app/Access/Oidc/OidcService.php:289",
+        "app/Config/mail.php:36"
+      ],
+      "root_cause": "",
+      "note": "",
+      "action": "",
+      "near_elements": []
+    },
+    {
+      "id": "bookstack-asset-service-asset-storage-crossing",
+      "packet": "bookstack",
+      "type": "flow_crossing",
+      "subject_key": "flow:asset:service->asset:storage",
+      "expected": "crosses",
+      "predicted": null,
+      "cause": "element_missing",
+      "label_evidence": [
+        "app/Uploads/UserAvatars.php:127",
+        "app/Config/filesystems.php:47"
+      ],
+      "root_cause": "",
+      "note": "",
+      "action": "",
+      "near_flows": []
+    },
+    {
+      "id": "bookstack-asset-service-boundary",
+      "packet": "bookstack",
+      "type": "element_boundary",
+      "subject_key": "asset:service",
+      "expected": "service",
+      "predicted": null,
+      "cause": "element_missing",
+      "label_evidence": [
+        "app/Users/UserRepo.php:21",
+        "app/Activity/Tools/ActivityLogger.php:16",
+        "app/Uploads/UserAvatars.php:15"
+      ],
+      "root_cause": "",
+      "note": "",
+      "action": "",
+      "near_elements": []
+    },
+    {
+      "id": "bookstack-asset-service-third-party-saas-service-crossing",
+      "packet": "bookstack",
+      "type": "flow_crossing",
+      "subject_key": "flow:asset:service->third_party:saas_service",
+      "expected": "crosses",
+      "predicted": null,
+      "cause": "element_missing",
+      "label_evidence": [
+        "app/Uploads/UserAvatars.php:115",
+        "app/Activity/DispatchWebhookJob.php:64"
+      ],
+      "root_cause": "",
+      "note": "",
+      "action": "",
+      "near_flows": []
+    },
+    {
+      "id": "bookstack-asset-storage-boundary",
+      "packet": "bookstack",
+      "type": "element_boundary",
+      "subject_key": "asset:storage",
+      "expected": "data_store",
+      "predicted": null,
+      "cause": "element_missing",
+      "label_evidence": [
+        "app/Config/filesystems.php:32",
+        "app/Config/filesystems.php:47",
+        "app/Uploads/UserAvatars.php:127",
+        "app/Config/filesystems.php:15"
+      ],
+      "root_cause": "",
+      "note": "",
+      "action": "",
+      "near_elements": []
+    },
+    {
+      "id": "bookstack-third-party-auth-provider-boundary",
+      "packet": "bookstack",
+      "type": "element_boundary",
+      "subject_key": "third_party:auth_provider",
+      "expected": "third_party",
+      "predicted": null,
+      "cause": "element_missing",
+      "label_evidence": [
+        "app/Access/Oidc/OidcService.php:84",
+        "app/Access/SocialAuthService.php:97"
+      ],
+      "root_cause": "",
+      "note": "",
+      "action": "",
+      "near_elements": []
+    },
+    {
+      "id": "bookstack-third-party-email-provider-boundary",
+      "packet": "bookstack",
+      "type": "element_boundary",
+      "subject_key": "third_party:email_provider",
+      "expected": "third_party",
+      "predicted": null,
+      "cause": "element_missing",
+      "label_evidence": [
+        "app/Config/mail.php:36",
+        "docker-compose.yml:32",
+        "app/Access/EmailConfirmationService.php:31"
+      ],
+      "root_cause": "",
+      "note": "",
+      "action": "",
+      "near_elements": []
+    },
+    {
+      "id": "bookstack-third-party-gravatar-boundary",
+      "packet": "bookstack",
+      "type": "element_boundary",
+      "subject_key": "third_party:gravatar",
+      "expected": "third_party",
+      "predicted": null,
+      "cause": "element_missing",
+      "label_evidence": [
+        "app/Uploads/UserAvatars.php:190",
+        "app/Uploads/UserAvatars.php:147"
+      ],
+      "root_cause": "",
+      "note": "",
+      "action": "",
+      "near_elements": []
+    },
+    {
+      "id": "bookstack-third-party-saas-service-boundary",
+      "packet": "bookstack",
+      "type": "element_boundary",
+      "subject_key": "third_party:saas_service",
+      "expected": "third_party",
+      "predicted": null,
+      "cause": "element_missing",
+      "label_evidence": [
+        "app/Activity/DispatchWebhookJob.php:64"
+      ],
+      "root_cause": "",
+      "note": "",
+      "action": "",
+      "near_elements": []
+    },
+    {
+      "id": "hackathon-starter-asset-auth-service-actor-customer-crossing",
+      "packet": "hackathon-starter",
+      "type": "flow_crossing",
+      "subject_key": "flow:asset:auth_service->actor:customer",
+      "expected": "crosses",
+      "predicted": null,
+      "cause": "element_missing",
+      "label_evidence": [
+        "app.js:145",
+        "app.js:148"
+      ],
+      "root_cause": "",
+      "note": "",
+      "action": "",
+      "near_flows": [
+        {
+          "key": "flow:actor:customer->actor:customer",
+          "source_key": "actor:customer",
+          "target_key": "actor:customer",
+          "crosses": false,
+          "source_boundary": "external_actor",
+          "target_boundary": "external_actor",
+          "evidence": [
+            "controllers/user.js:1134"
+          ]
+        },
+        {
+          "key": "flow:actor:customer->actor:customer",
+          "source_key": "actor:customer",
+          "target_key": "actor:customer",
+          "crosses": false,
+          "source_boundary": "external_actor",
+          "target_boundary": "external_actor",
+          "evidence": [
+            "controllers/user.js:322"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hackathon-starter-asset-auth-service-asset-database-crossing",
+      "packet": "hackathon-starter",
+      "type": "flow_crossing",
+      "subject_key": "flow:asset:auth_service->asset:database",
+      "expected": "crosses",
+      "predicted": null,
+      "cause": "element_missing",
+      "label_evidence": [
+        "config/passport.js:30",
+        "controllers/user.js:58",
+        "controllers/user.js:770",
+        "app.js:150"
+      ],
+      "root_cause": "",
+      "note": "",
+      "action": "",
+      "near_flows": [
+        {
+          "key": "flow:asset:api->asset:database",
+          "source_key": "asset:api",
+          "target_key": "asset:database",
+          "crosses": true,
+          "source_boundary": "service",
+          "target_boundary": "data_store",
+          "evidence": [
+            "app.js:12",
+            "app.js:116",
+            "controllers/ai-agent.js:2",
+            "models/Session.js:1"
+          ]
+        },
+        {
+          "key": "flow:asset:database->asset:database",
+          "source_key": "asset:database",
+          "target_key": "asset:database",
+          "crosses": false,
+          "source_boundary": "data_store",
+          "target_boundary": "data_store",
+          "evidence": [
+            "controllers/ai-agent.js:317"
+          ]
+        },
+        {
+          "key": "flow:asset:database->asset:database",
+          "source_key": "asset:database",
+          "target_key": "asset:database",
+          "crosses": false,
+          "source_boundary": "data_store",
+          "target_boundary": "data_store",
+          "evidence": [
+            "controllers/api.js:1221"
+          ]
+        },
+        {
+          "key": "flow:asset:database->asset:database",
+          "source_key": "asset:database",
+          "target_key": "asset:database",
+          "crosses": false,
+          "source_boundary": "data_store",
+          "target_boundary": "data_store",
+          "evidence": [
+            "controllers/user.js:171"
+          ]
+        },
+        {
+          "key": "flow:asset:database->asset:database",
+          "source_key": "asset:database",
+          "target_key": "asset:database",
+          "crosses": false,
+          "source_boundary": "data_store",
+          "target_boundary": "data_store",
+          "evidence": [
+            "controllers/user.js:58"
+          ]
+        },
+        {
+          "key": "flow:asset:database->asset:database",
+          "source_key": "asset:database",
+          "target_key": "asset:database",
+          "crosses": false,
+          "source_boundary": "data_store",
+          "target_boundary": "data_store",
+          "evidence": [
+            "controllers/user.js:660"
+          ]
+        },
+        {
+          "key": "flow:asset:database->asset:database",
+          "source_key": "asset:database",
+          "target_key": "asset:database",
+          "crosses": false,
+          "source_boundary": "data_store",
+          "target_boundary": "data_store",
+          "evidence": [
+            "controllers/user.js:725"
+          ]
+        },
+        {
+          "key": "flow:asset:database->asset:database",
+          "source_key": "asset:database",
+          "target_key": "asset:database",
+          "crosses": false,
+          "source_boundary": "data_store",
+          "target_boundary": "data_store",
+          "evidence": [
+            "models/User.js:123"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hackathon-starter-asset-auth-service-third-party-saas-service-crossing",
+      "packet": "hackathon-starter",
+      "type": "flow_crossing",
+      "subject_key": "flow:asset:auth_service->third_party:saas_service",
+      "expected": "crosses",
+      "predicted": null,
+      "cause": "element_missing",
+      "label_evidence": [
+        "config/passport.js:452",
+        "config/passport.js:751",
+        "config/passport.js:330"
+      ],
+      "root_cause": "",
+      "note": "",
+      "action": "",
+      "near_flows": []
+    },
+    {
+      "id": "hackathon-starter-asset-config-boundary",
+      "packet": "hackathon-starter",
+      "type": "element_boundary",
+      "subject_key": "asset:config",
+      "expected": "data_store",
+      "predicted": null,
+      "cause": "element_missing",
+      "label_evidence": [
+        "app.js:22",
+        ".env.example:14",
+        ".env.example:9"
+      ],
+      "root_cause": "",
+      "note": "",
+      "action": "",
+      "near_elements": []
+    },
+    {
+      "id": "hackathon-starter-asset-service-boundary",
+      "packet": "hackathon-starter",
+      "type": "element_boundary",
+      "subject_key": "asset:service",
+      "expected": "service",
+      "predicted": null,
+      "cause": "element_missing",
+      "label_evidence": [
+        "config/nodemailer.js:6",
+        "controllers/contact.js:108",
+        "config/nodemailer.js:17"
+      ],
+      "root_cause": "",
+      "note": "",
+      "action": "",
+      "near_elements": []
+    },
+    {
+      "id": "hackathon-starter-asset-service-third-party-email-provider-crossing",
+      "packet": "hackathon-starter",
+      "type": "flow_crossing",
+      "subject_key": "flow:asset:service->third_party:email_provider",
+      "expected": "crosses",
+      "predicted": null,
+      "cause": "element_missing",
+      "label_evidence": [
+        "config/nodemailer.js:20",
+        "config/nodemailer.js:19"
+      ],
+      "root_cause": "",
+      "note": "",
+      "action": "",
+      "near_flows": []
+    },
+    {
+      "id": "hackathon-starter-third-party-email-provider-boundary",
+      "packet": "hackathon-starter",
+      "type": "element_boundary",
+      "subject_key": "third_party:email_provider",
+      "expected": "third_party",
+      "predicted": null,
+      "cause": "element_missing",
+      "label_evidence": [
+        "config/nodemailer.js:8",
+        ".env.example:18"
+      ],
+      "root_cause": "",
+      "note": "",
+      "action": "",
+      "near_elements": []
+    },
+    {
+      "id": "hackathon-starter-third-party-google-auth-boundary",
+      "packet": "hackathon-starter",
+      "type": "element_boundary",
+      "subject_key": "third_party:google_auth",
+      "expected": "third_party",
+      "predicted": null,
+      "cause": "element_missing",
+      "label_evidence": [
+        "config/passport.js:440",
+        "config/passport.js:452"
+      ],
+      "root_cause": "",
+      "note": "",
+      "action": "",
+      "near_elements": []
+    },
+    {
+      "id": "hackathon-starter-third-party-google-recaptcha-boundary",
+      "packet": "hackathon-starter",
+      "type": "element_boundary",
+      "subject_key": "third_party:google_recaptcha",
+      "expected": "third_party",
+      "predicted": null,
+      "cause": "element_missing",
+      "label_evidence": [
+        "controllers/contact.js:8",
+        "controllers/contact.js:15"
+      ],
+      "root_cause": "",
+      "note": "",
+      "action": "",
+      "near_elements": []
+    },
+    {
+      "id": "hackathon-starter-third-party-steam-boundary",
+      "packet": "hackathon-starter",
+      "type": "element_boundary",
+      "subject_key": "third_party:steam",
+      "expected": "third_party",
+      "predicted": null,
+      "cause": "element_missing",
+      "label_evidence": [
+        "config/passport.js:746",
+        "config/passport.js:751"
+      ],
+      "root_cause": "",
+      "note": "",
+      "action": "",
+      "near_elements": []
+    },
+    {
+      "id": "healthchecks-actor-customer-asset-api-crossing",
+      "packet": "healthchecks",
+      "type": "flow_crossing",
+      "subject_key": "flow:actor:customer->asset:api",
+      "expected": "crosses",
+      "predicted": null,
+      "cause": "element_missing",
+      "label_evidence": [
+        "hc/accounts/views.py:167",
+        "hc/api/views.py:215",
+        "hc/api/views.py:214"
+      ],
+      "root_cause": "",
+      "note": "",
+      "action": "",
+      "near_flows": [
+        {
+          "key": "flow:asset:api->asset:api",
+          "source_key": "asset:api",
+          "target_key": "asset:api",
+          "crosses": false,
+          "source_boundary": "service",
+          "target_boundary": "service",
+          "evidence": [
+            "hc/front/forms.py:138"
+          ]
+        },
+        {
+          "key": "flow:asset:service->asset:api",
+          "source_key": "asset:application",
+          "target_key": "asset:api",
+          "crosses": false,
+          "source_boundary": "service",
+          "target_boundary": "service",
+          "evidence": []
+        },
+        {
+          "key": "flow:actor:customer->asset:service",
+          "source_key": "actor:customer",
+          "target_key": "asset:application",
+          "crosses": true,
+          "source_boundary": "external_actor",
+          "target_boundary": "service",
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "id": "healthchecks-asset-api-actor-customer-crossing",
+      "packet": "healthchecks",
+      "type": "flow_crossing",
+      "subject_key": "flow:asset:api->actor:customer",
+      "expected": "crosses",
+      "predicted": null,
+      "cause": "element_missing",
+      "label_evidence": [
+        "hc/accounts/views.py:144",
+        "hc/accounts/views.py:151",
+        "hc/accounts/views.py:779"
+      ],
+      "root_cause": "",
+      "note": "",
+      "action": "",
+      "near_flows": []
+    },
+    {
+      "id": "healthchecks-asset-api-asset-auth-service-crossing",
+      "packet": "healthchecks",
+      "type": "flow_crossing",
+      "subject_key": "flow:asset:api->asset:auth_service",
+      "expected": "does not cross",
+      "predicted": null,
+      "cause": "element_missing",
+      "label_evidence": [
+        "hc/accounts/views.py:269",
+        "hc/settings.py:156"
+      ],
+      "root_cause": "",
+      "note": "",
+      "action": "",
+      "near_flows": [
+        {
+          "key": "flow:asset:auth_service->asset:auth_service",
+          "source_key": "asset:auth_service",
+          "target_key": "asset:auth_service",
+          "crosses": false,
+          "source_boundary": "service",
+          "target_boundary": "service",
+          "evidence": [
+            "hc/accounts/decorators.py:43"
+          ]
+        },
+        {
+          "key": "flow:asset:auth_service->asset:auth_service",
+          "source_key": "asset:auth_service",
+          "target_key": "asset:auth_service",
+          "crosses": false,
+          "source_boundary": "service",
+          "target_boundary": "service",
+          "evidence": [
+            "hc/accounts/forms.py:98"
+          ]
+        },
+        {
+          "key": "flow:asset:auth_service->asset:auth_service",
+          "source_key": "asset:auth_service",
+          "target_key": "asset:auth_service",
+          "crosses": false,
+          "source_boundary": "service",
+          "target_boundary": "service",
+          "evidence": [
+            "hc/accounts/views.py:280"
+          ]
+        },
+        {
+          "key": "flow:asset:auth_service->asset:auth_service",
+          "source_key": "asset:auth_service",
+          "target_key": "asset:auth_service",
+          "crosses": false,
+          "source_boundary": "service",
+          "target_boundary": "service",
+          "evidence": [
+            "hc/accounts/views.py:337"
+          ]
+        },
+        {
+          "key": "flow:asset:auth_service->asset:auth_service",
+          "source_key": "asset:auth_service",
+          "target_key": "asset:auth_service",
+          "crosses": false,
+          "source_boundary": "service",
+          "target_boundary": "service",
+          "evidence": [
+            "hc/accounts/views.py:538"
+          ]
+        },
+        {
+          "key": "flow:asset:auth_service->asset:auth_service",
+          "source_key": "asset:auth_service",
+          "target_key": "asset:auth_service",
+          "crosses": false,
+          "source_boundary": "service",
+          "target_boundary": "service",
+          "evidence": [
+            "hc/accounts/views.py:589"
+          ]
+        },
+        {
+          "key": "flow:asset:auth_service->asset:auth_service",
+          "source_key": "asset:auth_service",
+          "target_key": "asset:auth_service",
+          "crosses": false,
+          "source_boundary": "service",
+          "target_boundary": "service",
+          "evidence": [
+            "hc/accounts/views.py:678"
+          ]
+        },
+        {
+          "key": "flow:asset:auth_service->asset:auth_service",
+          "source_key": "asset:auth_service",
+          "target_key": "asset:auth_service",
+          "crosses": false,
+          "source_boundary": "service",
+          "target_boundary": "service",
+          "evidence": [
+            "hc/accounts/views.py:744"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "healthchecks-asset-api-asset-database-crossing",
+      "packet": "healthchecks",
+      "type": "flow_crossing",
+      "subject_key": "flow:asset:api->asset:database",
+      "expected": "crosses",
+      "predicted": null,
+      "cause": "element_missing",
+      "label_evidence": [
+        "hc/api/views.py:255",
+        "hc/accounts/views.py:80"
+      ],
+      "root_cause": "",
+      "note": "",
+      "action": "",
+      "near_flows": [
+        {
+          "key": "flow:asset:database->asset:database",
+          "source_key": "asset:database",
+          "target_key": "asset:database",
+          "crosses": false,
+          "source_boundary": "data_store",
+          "target_boundary": "data_store",
+          "evidence": [
+            "hc/accounts/admin.py:161"
+          ]
+        },
+        {
+          "key": "flow:asset:database->asset:database",
+          "source_key": "asset:database",
+          "target_key": "asset:database",
+          "crosses": false,
+          "source_boundary": "data_store",
+          "target_boundary": "data_store",
+          "evidence": [
+            "hc/accounts/forms.py:129"
+          ]
+        },
+        {
+          "key": "flow:asset:database->asset:database",
+          "source_key": "asset:database",
+          "target_key": "asset:database",
+          "crosses": false,
+          "source_boundary": "data_store",
+          "target_boundary": "data_store",
+          "evidence": [
+            "hc/accounts/forms.py:31"
+          ]
+        },
+        {
+          "key": "flow:asset:database->asset:database",
+          "source_key": "asset:database",
+          "target_key": "asset:database",
+          "crosses": false,
+          "source_boundary": "data_store",
+          "target_boundary": "data_store",
+          "evidence": [
+            "hc/accounts/management/commands/createsuperuser.py:89"
+          ]
+        },
+        {
+          "key": "flow:asset:database->asset:database",
+          "source_key": "asset:database",
+          "target_key": "asset:database",
+          "crosses": false,
+          "source_boundary": "data_store",
+          "target_boundary": "data_store",
+          "evidence": [
+            "hc/accounts/management/commands/senddeletionscheduled.py:46"
+          ]
+        },
+        {
+          "key": "flow:asset:database->asset:database",
+          "source_key": "asset:database",
+          "target_key": "asset:database",
+          "crosses": false,
+          "source_boundary": "data_store",
+          "target_boundary": "data_store",
+          "evidence": [
+            "hc/accounts/management/commands/sendinactivitynotices.py:20"
+          ]
+        },
+        {
+          "key": "flow:asset:database->asset:database",
+          "source_key": "asset:database",
+          "target_key": "asset:database",
+          "crosses": false,
+          "source_boundary": "data_store",
+          "target_boundary": "data_store",
+          "evidence": [
+            "hc/accounts/management/commands/sendinactivitynotices.py:76"
+          ]
+        },
+        {
+          "key": "flow:asset:database->asset:database",
+          "source_key": "asset:database",
+          "target_key": "asset:database",
+          "crosses": false,
+          "source_boundary": "data_store",
+          "target_boundary": "data_store",
+          "evidence": [
+            "hc/accounts/migrations/0018_auto_20190112_1426.py:31"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "healthchecks-asset-api-third-party-email-provider-crossing",
+      "packet": "healthchecks",
+      "type": "flow_crossing",
+      "subject_key": "flow:asset:api->third_party:email_provider",
+      "expected": "crosses",
+      "predicted": null,
+      "cause": "element_missing",
+      "label_evidence": [
+        "hc/accounts/views.py:181",
+        "hc/accounts/views.py:494",
+        "hc/lib/emails.py:25"
+      ],
+      "root_cause": "",
+      "note": "",
+      "action": "",
+      "near_flows": []
+    },
+    {
+      "id": "healthchecks-asset-config-boundary",
+      "packet": "healthchecks",
+      "type": "element_boundary",
+      "subject_key": "asset:config",
+      "expected": "data_store",
+      "predicted": null,
+      "cause": "element_missing",
+      "label_evidence": [
+        "hc/settings.py:57",
+        "hc/settings.py:64",
+        "docker/docker-compose.yml:20",
+        "hc/settings.py:66"
+      ],
+      "root_cause": "",
+      "note": "",
+      "action": "",
+      "near_elements": []
+    },
+    {
+      "id": "healthchecks-asset-service-asset-storage-crossing",
+      "packet": "healthchecks",
+      "type": "flow_crossing",
+      "subject_key": "flow:asset:service->asset:storage",
+      "expected": "crosses",
+      "predicted": null,
+      "cause": "element_missing",
+      "label_evidence": [
+        "hc/lib/s3.py:87",
+        "hc/lib/s3.py:109"
+      ],
+      "root_cause": "",
+      "note": "",
+      "action": "",
+      "near_flows": []
+    },
+    {
+      "id": "healthchecks-asset-service-third-party-email-provider-crossing",
+      "packet": "healthchecks",
+      "type": "flow_crossing",
+      "subject_key": "flow:asset:service->third_party:email_provider",
+      "expected": "crosses",
+      "predicted": null,
+      "cause": "element_missing",
+      "label_evidence": [
+        "hc/lib/emails.py:25",
+        "hc/integrations/email/transport.py:111"
+      ],
+      "root_cause": "",
+      "note": "",
+      "action": "",
+      "near_flows": []
+    },
+    {
+      "id": "healthchecks-asset-service-third-party-saas-service-crossing",
+      "packet": "healthchecks",
+      "type": "flow_crossing",
+      "subject_key": "flow:asset:service->third_party:saas_service",
+      "expected": "crosses",
+      "predicted": null,
+      "cause": "element_missing",
+      "label_evidence": [
+        "hc/integrations/sms/transport.py:75",
+        "hc/integrations/call/transport.py:65",
+        "hc/integrations/whatsapp/transport.py:91",
+        "hc/integrations/webhook/transport.py:96"
+      ],
+      "root_cause": "",
+      "note": "",
+      "action": "",
+      "near_flows": []
+    },
+    {
+      "id": "healthchecks-asset-storage-boundary",
+      "packet": "healthchecks",
+      "type": "element_boundary",
+      "subject_key": "asset:storage",
+      "expected": "data_store",
+      "predicted": null,
+      "cause": "element_missing",
+      "label_evidence": [
+        "hc/lib/s3.py:36",
+        "hc/settings.py:345",
+        "hc/settings.py:347",
+        "hc/settings.py:343"
+      ],
+      "root_cause": "",
+      "note": "",
+      "action": "",
+      "near_elements": []
+    },
+    {
+      "id": "healthchecks-third-party-email-provider-asset-api-crossing",
+      "packet": "healthchecks",
+      "type": "flow_crossing",
+      "subject_key": "flow:third_party:email_provider->asset:api",
+      "expected": "crosses",
+      "predicted": null,
+      "cause": "element_missing",
+      "label_evidence": [
+        "hc/api/views.py:905"
+      ],
+      "root_cause": "",
+      "note": "",
+      "action": "",
+      "near_flows": [
+        {
+          "key": "flow:asset:api->asset:api",
+          "source_key": "asset:api",
+          "target_key": "asset:api",
+          "crosses": false,
+          "source_boundary": "service",
+          "target_boundary": "service",
+          "evidence": [
+            "hc/front/forms.py:138"
+          ]
+        },
+        {
+          "key": "flow:asset:service->asset:api",
+          "source_key": "asset:application",
+          "target_key": "asset:api",
+          "crosses": false,
+          "source_boundary": "service",
+          "target_boundary": "service",
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "id": "healthchecks-third-party-email-provider-boundary",
+      "packet": "healthchecks",
+      "type": "element_boundary",
+      "subject_key": "third_party:email_provider",
+      "expected": "third_party",
+      "predicted": null,
+      "cause": "element_missing",
+      "label_evidence": [
+        "hc/settings.py:326",
+        "hc/lib/emails.py:25",
+        "hc/settings.py:321"
+      ],
+      "root_cause": "",
+      "note": "",
+      "action": "",
+      "near_elements": []
+    },
+    {
+      "id": "healthchecks-third-party-saas-service-asset-api-crossing",
+      "packet": "healthchecks",
+      "type": "flow_crossing",
+      "subject_key": "flow:third_party:saas_service->asset:api",
+      "expected": "crosses",
+      "predicted": null,
+      "cause": "element_missing",
+      "label_evidence": [
+        "hc/api/views.py:852",
+        "hc/api/views.py:857",
+        "hc/api/views.py:862"
+      ],
+      "root_cause": "",
+      "note": "",
+      "action": "",
+      "near_flows": [
+        {
+          "key": "flow:asset:api->asset:api",
+          "source_key": "asset:api",
+          "target_key": "asset:api",
+          "crosses": false,
+          "source_boundary": "service",
+          "target_boundary": "service",
+          "evidence": [
+            "hc/front/forms.py:138"
+          ]
+        },
+        {
+          "key": "flow:asset:service->asset:api",
+          "source_key": "asset:application",
+          "target_key": "asset:api",
+          "crosses": false,
+          "source_boundary": "service",
+          "target_boundary": "service",
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "id": "healthchecks-third-party-twilio-boundary",
+      "packet": "healthchecks",
+      "type": "element_boundary",
+      "subject_key": "third_party:twilio",
+      "expected": "third_party",
+      "predicted": null,
+      "cause": "element_missing",
+      "label_evidence": [
+        "hc/integrations/sms/transport.py:17",
+        "hc/integrations/call/transport.py:18",
+        "hc/integrations/whatsapp/transport.py:18"
+      ],
+      "root_cause": "",
+      "note": "",
+      "action": "",
+      "near_elements": []
+    },
+    {
+      "id": "human-essentials-actor-customer-asset-api-crossing",
+      "packet": "human-essentials",
+      "type": "flow_crossing",
+      "subject_key": "flow:actor:customer->asset:api",
+      "expected": "crosses",
+      "predicted": null,
+      "cause": "element_missing",
+      "label_evidence": [
+        "app/controllers/partners/children_controller.rb:77",
+        "app/controllers/partners/families_controller.rb:73"
+      ],
+      "root_cause": "",
+      "note": "",
+      "action": "",
+      "near_flows": [
+        {
+          "key": "flow:asset:api->asset:api",
+          "source_key": "asset:api",
+          "target_key": "asset:api",
+          "crosses": false,
+          "source_boundary": "service",
+          "target_boundary": "service",
+          "evidence": [
+            "config/routes.rb:203"
+          ]
+        },
+        {
+          "key": "flow:asset:api->asset:api",
+          "source_key": "asset:api",
+          "target_key": "asset:api",
+          "crosses": false,
+          "source_boundary": "service",
+          "target_boundary": "service",
+          "evidence": [
+            "config/routes.rb:214"
+          ]
+        },
+        {
+          "key": "flow:asset:api->asset:api",
+          "source_key": "asset:api",
+          "target_key": "asset:api",
+          "crosses": false,
+          "source_boundary": "service",
+          "target_boundary": "service",
+          "evidence": [
+            "config/routes.rb:266"
+          ]
+        },
+        {
+          "key": "flow:asset:api->asset:api",
+          "source_key": "asset:api",
+          "target_key": "asset:api",
+          "crosses": false,
+          "source_boundary": "service",
+          "target_boundary": "service",
+          "evidence": [
+            "config/routes.rb:267"
+          ]
+        },
+        {
+          "key": "flow:asset:api->asset:api",
+          "source_key": "asset:api",
+          "target_key": "asset:api",
+          "crosses": false,
+          "source_boundary": "service",
+          "target_boundary": "service",
+          "evidence": [
+            "config/routes.rb:272"
+          ]
+        },
+        {
+          "key": "flow:asset:api->asset:api",
+          "source_key": "asset:api",
+          "target_key": "asset:api",
+          "crosses": false,
+          "source_boundary": "service",
+          "target_boundary": "service",
+          "evidence": [
+            "config/routes.rb:273"
+          ]
+        },
+        {
+          "key": "flow:asset:api->asset:api",
+          "source_key": "asset:api",
+          "target_key": "asset:api",
+          "crosses": false,
+          "source_boundary": "service",
+          "target_boundary": "service",
+          "evidence": [
+            "config/routes.rb:274"
+          ]
+        },
+        {
+          "key": "flow:asset:api->asset:api",
+          "source_key": "asset:api",
+          "target_key": "asset:api",
+          "crosses": false,
+          "source_boundary": "service",
+          "target_boundary": "service",
+          "evidence": [
+            "config/routes.rb:277"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "human-essentials-asset-api-actor-customer-crossing",
+      "packet": "human-essentials",
+      "type": "flow_crossing",
+      "subject_key": "flow:asset:api->actor:customer",
+      "expected": "crosses",
+      "predicted": null,
+      "cause": "element_missing",
+      "label_evidence": [
+        "app/controllers/partners/children_controller.rb:20",
+        "app/controllers/partners/families_controller.rb:22"
+      ],
+      "root_cause": "",
+      "note": "",
+      "action": "",
+      "near_flows": []
+    },
+    {
+      "id": "human-essentials-asset-api-asset-database-crossing",
+      "packet": "human-essentials",
+      "type": "flow_crossing",
+      "subject_key": "flow:asset:api->asset:database",
+      "expected": "crosses",
+      "predicted": null,
+      "cause": "element_missing",
+      "label_evidence": [
+        "app/controllers/partners/children_controller.rb:57",
+        "app/controllers/partners/families_controller.rb:42"
+      ],
+      "root_cause": "",
+      "note": "",
+      "action": "",
+      "near_flows": [
+        {
+          "key": "flow:asset:service->asset:database",
+          "source_key": "asset:application",
+          "target_key": "asset:database",
+          "crosses": true,
+          "source_boundary": "service",
+          "target_boundary": "data_store",
+          "evidence": [
+            "config/database.yml:2",
+            "config/database.yml:37"
+          ]
+        },
+        {
+          "key": "flow:asset:api->asset:api",
+          "source_key": "asset:api",
+          "target_key": "asset:api",
+          "crosses": false,
+          "source_boundary": "service",
+          "target_boundary": "service",
+          "evidence": [
+            "config/routes.rb:203"
+          ]
+        },
+        {
+          "key": "flow:asset:api->asset:api",
+          "source_key": "asset:api",
+          "target_key": "asset:api",
+          "crosses": false,
+          "source_boundary": "service",
+          "target_boundary": "service",
+          "evidence": [
+            "config/routes.rb:214"
+          ]
+        },
+        {
+          "key": "flow:asset:api->asset:api",
+          "source_key": "asset:api",
+          "target_key": "asset:api",
+          "crosses": false,
+          "source_boundary": "service",
+          "target_boundary": "service",
+          "evidence": [
+            "config/routes.rb:266"
+          ]
+        },
+        {
+          "key": "flow:asset:api->asset:api",
+          "source_key": "asset:api",
+          "target_key": "asset:api",
+          "crosses": false,
+          "source_boundary": "service",
+          "target_boundary": "service",
+          "evidence": [
+            "config/routes.rb:267"
+          ]
+        },
+        {
+          "key": "flow:asset:api->asset:api",
+          "source_key": "asset:api",
+          "target_key": "asset:api",
+          "crosses": false,
+          "source_boundary": "service",
+          "target_boundary": "service",
+          "evidence": [
+            "config/routes.rb:272"
+          ]
+        },
+        {
+          "key": "flow:asset:api->asset:api",
+          "source_key": "asset:api",
+          "target_key": "asset:api",
+          "crosses": false,
+          "source_boundary": "service",
+          "target_boundary": "service",
+          "evidence": [
+            "config/routes.rb:273"
+          ]
+        },
+        {
+          "key": "flow:asset:api->asset:api",
+          "source_key": "asset:api",
+          "target_key": "asset:api",
+          "crosses": false,
+          "source_boundary": "service",
+          "target_boundary": "service",
+          "evidence": [
+            "config/routes.rb:274"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "human-essentials-asset-config-boundary",
+      "packet": "human-essentials",
+      "type": "element_boundary",
+      "subject_key": "asset:config",
+      "expected": "data_store",
+      "predicted": null,
+      "cause": "element_missing",
+      "label_evidence": [
+        "config/database.yml:4",
+        "config/initializers/bugsnag.rb:1",
+        "config/initializers/recaptcha.rb:4",
+        "config/database.yml:7"
+      ],
+      "root_cause": "",
+      "note": "",
+      "action": "",
+      "near_elements": []
+    },
+    {
+      "id": "human-essentials-asset-service-boundary",
+      "packet": "human-essentials",
+      "type": "element_boundary",
+      "subject_key": "asset:service",
+      "expected": "service",
+      "predicted": null,
+      "cause": "element_missing",
+      "label_evidence": [
+        "app/services/partners/request_create_service.rb:2",
+        "app/services/user_invite_service.rb:1",
+        "app/services/partner_create_service.rb:1",
+        "app/mailers/request_mailer.rb:1"
+      ],
+      "root_cause": "",
+      "note": "",
+      "action": "",
+      "near_elements": []
+    },
+    {
+      "id": "human-essentials-asset-storage-boundary",
+      "packet": "human-essentials",
+      "type": "element_boundary",
+      "subject_key": "asset:storage",
+      "expected": "data_store",
+      "predicted": null,
+      "cause": "element_missing",
+      "label_evidence": [
+        "config/storage.yml:3",
+        "config/storage.yml:2"
+      ],
+      "root_cause": "",
+      "note": "",
+      "action": "",
+      "near_elements": []
+    },
+    {
+      "id": "human-essentials-third-party-email-provider-boundary",
+      "packet": "human-essentials",
+      "type": "element_boundary",
+      "subject_key": "third_party:email_provider",
+      "expected": "third_party",
+      "predicted": null,
+      "cause": "element_missing",
+      "label_evidence": [
+        "app/mailers/distribution_mailer.rb:38",
+        "app/mailers/request_mailer.rb:21",
+        "app/services/user_invite_service.rb:34"
+      ],
+      "root_cause": "",
+      "note": "",
+      "action": "",
+      "near_elements": []
+    },
+    {
+      "id": "human-essentials-third-party-google-recaptcha-boundary",
+      "packet": "human-essentials",
+      "type": "element_boundary",
+      "subject_key": "third_party:google_recaptcha",
+      "expected": "third_party",
+      "predicted": null,
+      "cause": "element_missing",
+      "label_evidence": [
+        "config/initializers/recaptcha.rb:3",
+        "config/initializers/recaptcha.rb:5",
+        "config/initializers/recaptcha.rb:4"
+      ],
+      "root_cause": "",
+      "note": "",
+      "action": "",
+      "near_elements": []
+    },
+    {
+      "id": "mall-actor-admin-boundary",
+      "packet": "mall",
+      "type": "element_boundary",
+      "subject_key": "actor:admin",
+      "expected": "external_actor",
+      "predicted": null,
+      "cause": "element_missing",
+      "label_evidence": [
+        "mall-admin/src/main/java/com/macro/mall/service/impl/UmsAdminServiceImpl.java:99",
+        "mall-admin/src/main/java/com/macro/mall/controller/MinioController.java:44",
+        "mall-admin/src/main/java/com/macro/mall/service/impl/UmsAdminServiceImpl.java:104",
+        "mall-admin/src/main/java/com/macro/mall/service/impl/UmsAdminServiceImpl.java:269"
+      ],
+      "root_cause": "",
+      "note": "",
+      "action": "",
+      "near_elements": []
+    },
+    {
+      "id": "mall-actor-customer-asset-api-crossing",
+      "packet": "mall",
+      "type": "flow_crossing",
+      "subject_key": "flow:actor:customer->asset:api",
+      "expected": "crosses",
+      "predicted": null,
+      "cause": "element_missing",
+      "label_evidence": [
+        "mall-portal/src/main/java/com/macro/mall/portal/controller/UmsMemberController.java:39"
+      ],
+      "root_cause": "",
+      "note": "",
+      "action": "",
+      "near_flows": [
+        {
+          "key": "flow:asset:api->asset:api",
+          "source_key": "asset:api",
+          "target_key": "asset:api",
+          "crosses": false,
+          "source_boundary": "service",
+          "target_boundary": "service",
+          "evidence": [
+            "mall-portal/src/main/java/com/macro/mall/portal/controller/UmsMemberReceiveAddressController.java:51"
+          ]
+        },
+        {
+          "key": "flow:asset:service->asset:api",
+          "source_key": "asset:application",
+          "target_key": "asset:api",
+          "crosses": false,
+          "source_boundary": "service",
+          "target_boundary": "service",
+          "evidence": []
+        },
+        {
+          "key": "flow:actor:customer->asset:service",
+          "source_key": "actor:customer",
+          "target_key": "asset:application",
+          "crosses": true,
+          "source_boundary": "external_actor",
+          "target_boundary": "service",
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "id": "mall-asset-api-actor-customer-crossing",
+      "packet": "mall",
+      "type": "flow_crossing",
+      "subject_key": "flow:asset:api->actor:customer",
+      "expected": "crosses",
+      "predicted": null,
+      "cause": "element_missing",
+      "label_evidence": [
+        "mall-portal/src/main/java/com/macro/mall/portal/controller/UmsMemberController.java:59",
+        "mall-portal/src/main/java/com/macro/mall/portal/controller/UmsMemberController.java:57"
+      ],
+      "root_cause": "",
+      "note": "",
+      "action": "",
+      "near_flows": []
+    },
+    {
+      "id": "mall-asset-api-asset-auth-service-crossing",
+      "packet": "mall",
+      "type": "flow_crossing",
+      "subject_key": "flow:asset:api->asset:auth_service",
+      "expected": "does not cross",
+      "predicted": null,
+      "cause": "element_missing",
+      "label_evidence": [
+        "mall-portal/src/main/java/com/macro/mall/portal/controller/UmsMemberController.java:52",
+        "mall-portal/src/main/java/com/macro/mall/portal/controller/UmsMemberController.java:43"
+      ],
+      "root_cause": "",
+      "note": "",
+      "action": "",
+      "near_flows": [
+        {
+          "key": "flow:asset:auth_service->asset:auth_service",
+          "source_key": "asset:auth_service",
+          "target_key": "asset:auth_service",
+          "crosses": false,
+          "source_boundary": "service",
+          "target_boundary": "service",
+          "evidence": [
+            "mall-admin/src/main/java/com/macro/mall/service/impl/UmsAdminServiceImpl.java:134"
+          ]
+        },
+        {
+          "key": "flow:asset:auth_service->asset:auth_service",
+          "source_key": "asset:auth_service",
+          "target_key": "asset:auth_service",
+          "crosses": false,
+          "source_boundary": "service",
+          "target_boundary": "service",
+          "evidence": [
+            "mall-portal/src/main/java/com/macro/mall/portal/service/impl/UmsMemberServiceImpl.java:105"
+          ]
+        },
+        {
+          "key": "flow:asset:auth_service->asset:auth_service",
+          "source_key": "asset:auth_service",
+          "target_key": "asset:auth_service",
+          "crosses": false,
+          "source_boundary": "service",
+          "target_boundary": "service",
+          "evidence": [
+            "mall-portal/src/main/java/com/macro/mall/portal/service/impl/UmsMemberServiceImpl.java:134"
+          ]
+        },
+        {
+          "key": "flow:asset:auth_service->asset:auth_service",
+          "source_key": "asset:auth_service",
+          "target_key": "asset:auth_service",
+          "crosses": false,
+          "source_boundary": "service",
+          "target_boundary": "service",
+          "evidence": [
+            "mall-security/src/main/java/com/macro/mall/security/util/JwtTokenUtil.java:36"
+          ]
+        },
+        {
+          "key": "flow:asset:service->asset:auth_service",
+          "source_key": "asset:application",
+          "target_key": "asset:auth_service",
+          "crosses": false,
+          "source_boundary": "service",
+          "target_boundary": "service",
+          "evidence": [
+            "mall-admin/src/main/java/com/macro/mall/bo/AdminUserDetails.java:5",
+            "mall-admin/src/main/java/com/macro/mall/bo/AdminUserDetails.java:6",
+            "mall-admin/src/main/java/com/macro/mall/bo/AdminUserDetails.java:7",
+            "mall-admin/src/main/java/com/macro/mall/config/MallSecurityConfig.java:10"
+          ]
+        },
+        {
+          "key": "flow:asset:service->asset:auth_service",
+          "source_key": "asset:application",
+          "target_key": "asset:auth_service",
+          "crosses": false,
+          "source_boundary": "service",
+          "target_boundary": "service",
+          "evidence": [
+            "mall-admin/src/main/java/com/macro/mall/config/SpringDocConfig.java:23"
+          ]
+        },
+        {
+          "key": "flow:asset:service->asset:auth_service",
+          "source_key": "asset:application",
+          "target_key": "asset:auth_service",
+          "crosses": false,
+          "source_boundary": "service",
+          "target_boundary": "service",
+          "evidence": [
+            "mall-portal/src/main/java/com/macro/mall/portal/config/MallSecurityConfig.java:7",
+            "mall-portal/src/main/java/com/macro/mall/portal/domain/MemberDetails.java:4",
+            "mall-portal/src/main/java/com/macro/mall/portal/domain/MemberDetails.java:5",
+            "mall-portal/src/main/java/com/macro/mall/portal/domain/MemberDetails.java:6"
+          ]
+        },
+        {
+          "key": "flow:asset:service->asset:auth_service",
+          "source_key": "asset:application",
+          "target_key": "asset:auth_service",
+          "crosses": false,
+          "source_boundary": "service",
+          "target_boundary": "service",
+          "evidence": [
+            "mall-portal/src/main/java/com/macro/mall/portal/config/SpringDocConfig.java:22"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mall-asset-api-asset-storage-crossing",
+      "packet": "mall",
+      "type": "flow_crossing",
+      "subject_key": "flow:asset:api->asset:storage",
+      "expected": "crosses",
+      "predicted": null,
+      "cause": "element_missing",
+      "label_evidence": [
+        "mall-admin/src/main/java/com/macro/mall/controller/MinioController.java:74"
+      ],
+      "root_cause": "",
+      "note": "",
+      "action": "",
+      "near_flows": [
+        {
+          "key": "flow:asset:api->asset:api",
+          "source_key": "asset:api",
+          "target_key": "asset:api",
+          "crosses": false,
+          "source_boundary": "service",
+          "target_boundary": "service",
+          "evidence": [
+            "mall-portal/src/main/java/com/macro/mall/portal/controller/UmsMemberReceiveAddressController.java:51"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mall-asset-auth-service-asset-database-crossing",
+      "packet": "mall",
+      "type": "flow_crossing",
+      "subject_key": "flow:asset:auth_service->asset:database",
+      "expected": "crosses",
+      "predicted": null,
+      "cause": "element_missing",
+      "label_evidence": [
+        "mall-portal/src/main/java/com/macro/mall/portal/service/impl/UmsMemberServiceImpl.java:105"
+      ],
+      "root_cause": "",
+      "note": "",
+      "action": "",
+      "near_flows": [
+        {
+          "key": "flow:asset:service->asset:database",
+          "source_key": "asset:application",
+          "target_key": "asset:database",
+          "crosses": true,
+          "source_boundary": "service",
+          "target_boundary": "data_store",
+          "evidence": [
+            "mall-admin/src/main/resources/application-dev.yml:3",
+            "mall-admin/src/main/resources/application-prod.yml:3"
+          ]
+        },
+        {
+          "key": "flow:asset:service->asset:database",
+          "source_key": "asset:application",
+          "target_key": "asset:database",
+          "crosses": true,
+          "source_boundary": "service",
+          "target_boundary": "data_store",
+          "evidence": [
+            "mall-portal/pom.xml:30",
+            "mall-portal/src/main/java/com/macro/mall/portal/domain/MemberBrandAttention.java:6",
+            "mall-portal/src/main/java/com/macro/mall/portal/domain/MemberBrandAttention.java:7",
+            "mall-portal/src/main/java/com/macro/mall/portal/domain/MemberProductCollection.java:6"
+          ]
+        },
+        {
+          "key": "flow:asset:service->asset:database",
+          "source_key": "asset:application",
+          "target_key": "asset:database",
+          "crosses": true,
+          "source_boundary": "service",
+          "target_boundary": "data_store",
+          "evidence": [
+            "mall-portal/pom.xml:35"
+          ]
+        },
+        {
+          "key": "flow:asset:service->asset:database",
+          "source_key": "asset:application",
+          "target_key": "asset:database",
+          "crosses": true,
+          "source_boundary": "service",
+          "target_boundary": "data_store",
+          "evidence": [
+            "mall-portal/src/main/resources/application-dev.yml:6",
+            "mall-portal/src/main/resources/application-prod.yml:6"
+          ]
+        },
+        {
+          "key": "flow:asset:service->asset:database",
+          "source_key": "asset:application",
+          "target_key": "asset:database",
+          "crosses": true,
+          "source_boundary": "service",
+          "target_boundary": "data_store",
+          "evidence": [
+            "mall-search/src/main/java/com/macro/mall/search/service/impl/EsProductServiceImpl.java:6",
+            "mall-search/src/main/java/com/macro/mall/search/service/impl/EsProductServiceImpl.java:7",
+            "mall-search/src/main/java/com/macro/mall/search/service/impl/EsProductServiceImpl.java:8",
+            "mall-search/src/main/java/com/macro/mall/search/service/impl/EsProductServiceImpl.java:9"
+          ]
+        },
+        {
+          "key": "flow:asset:service->asset:database",
+          "source_key": "asset:application",
+          "target_key": "asset:database",
+          "crosses": true,
+          "source_boundary": "service",
+          "target_boundary": "data_store",
+          "evidence": [
+            "mall-search/src/main/resources/application-dev.yml:3",
+            "mall-search/src/main/resources/application-prod.yml:3"
+          ]
+        },
+        {
+          "key": "flow:asset:auth_service->asset:auth_service",
+          "source_key": "asset:auth_service",
+          "target_key": "asset:auth_service",
+          "crosses": false,
+          "source_boundary": "service",
+          "target_boundary": "service",
+          "evidence": [
+            "mall-admin/src/main/java/com/macro/mall/service/impl/UmsAdminServiceImpl.java:134"
+          ]
+        },
+        {
+          "key": "flow:asset:auth_service->asset:auth_service",
+          "source_key": "asset:auth_service",
+          "target_key": "asset:auth_service",
+          "crosses": false,
+          "source_boundary": "service",
+          "target_boundary": "service",
+          "evidence": [
+            "mall-portal/src/main/java/com/macro/mall/portal/service/impl/UmsMemberServiceImpl.java:105"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mall-asset-auth-service-asset-service-crossing",
+      "packet": "mall",
+      "type": "flow_crossing",
+      "subject_key": "flow:asset:auth_service->asset:service",
+      "expected": "does not cross",
+      "predicted": null,
+      "cause": "element_missing",
+      "label_evidence": [
+        "mall-portal/src/main/java/com/macro/mall/portal/service/impl/UmsMemberServiceImpl.java:66",
+        "mall-portal/src/main/java/com/macro/mall/portal/service/impl/UmsMemberServiceImpl.java:117"
+      ],
+      "root_cause": "",
+      "note": "",
+      "action": "",
+      "near_flows": [
+        {
+          "key": "flow:asset:auth_service->asset:auth_service",
+          "source_key": "asset:auth_service",
+          "target_key": "asset:auth_service",
+          "crosses": false,
+          "source_boundary": "service",
+          "target_boundary": "service",
+          "evidence": [
+            "mall-admin/src/main/java/com/macro/mall/service/impl/UmsAdminServiceImpl.java:134"
+          ]
+        },
+        {
+          "key": "flow:asset:auth_service->asset:auth_service",
+          "source_key": "asset:auth_service",
+          "target_key": "asset:auth_service",
+          "crosses": false,
+          "source_boundary": "service",
+          "target_boundary": "service",
+          "evidence": [
+            "mall-portal/src/main/java/com/macro/mall/portal/service/impl/UmsMemberServiceImpl.java:105"
+          ]
+        },
+        {
+          "key": "flow:asset:auth_service->asset:auth_service",
+          "source_key": "asset:auth_service",
+          "target_key": "asset:auth_service",
+          "crosses": false,
+          "source_boundary": "service",
+          "target_boundary": "service",
+          "evidence": [
+            "mall-portal/src/main/java/com/macro/mall/portal/service/impl/UmsMemberServiceImpl.java:134"
+          ]
+        },
+        {
+          "key": "flow:asset:auth_service->asset:auth_service",
+          "source_key": "asset:auth_service",
+          "target_key": "asset:auth_service",
+          "crosses": false,
+          "source_boundary": "service",
+          "target_boundary": "service",
+          "evidence": [
+            "mall-security/src/main/java/com/macro/mall/security/util/JwtTokenUtil.java:36"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mall-asset-cache-boundary",
+      "packet": "mall",
+      "type": "element_boundary",
+      "subject_key": "asset:cache",
+      "expected": "data_store",
+      "predicted": null,
+      "cause": "element_missing",
+      "label_evidence": [
+        "document/docker/docker-compose-env.yml:17",
+        "mall-portal/src/main/resources/application-dev.yml:24",
+        "mall-portal/src/main/java/com/macro/mall/portal/service/impl/UmsMemberCacheServiceImpl.java:51"
+      ],
+      "root_cause": "",
+      "note": "",
+      "action": "",
+      "near_elements": []
+    },
+    {
+      "id": "mall-asset-config-boundary",
+      "packet": "mall",
+      "type": "element_boundary",
+      "subject_key": "asset:config",
+      "expected": "data_store",
+      "predicted": null,
+      "cause": "element_missing",
+      "label_evidence": [
+        "mall-portal/src/main/resources/application.yml:17",
+        "mall-admin/src/main/resources/application.yml:21",
+        "mall-portal/src/main/java/com/macro/mall/portal/service/impl/UmsMemberServiceImpl.java:52",
+        "mall-admin/src/main/resources/application-dev.yml:26"
+      ],
+      "root_cause": "",
+      "note": "",
+      "action": "",
+      "near_elements": []
+    },
+    {
+      "id": "mall-asset-message-queue-boundary",
+      "packet": "mall",
+      "type": "element_boundary",
+      "subject_key": "asset:message_queue",
+      "expected": "data_store",
+      "predicted": null,
+      "cause": "element_missing",
+      "label_evidence": [
+        "document/docker/docker-compose-env.yml:34",
+        "mall-portal/src/main/resources/application-dev.yml:30",
+        "mall-portal/src/main/java/com/macro/mall/portal/component/CancelOrderSender.java:25"
+      ],
+      "root_cause": "",
+      "note": "",
+      "action": "",
+      "near_elements": []
+    },
+    {
+      "id": "mall-asset-service-asset-cache-crossing",
+      "packet": "mall",
+      "type": "flow_crossing",
+      "subject_key": "flow:asset:service->asset:cache",
+      "expected": "crosses",
+      "predicted": null,
+      "cause": "element_missing",
+      "label_evidence": [
+        "mall-portal/src/main/java/com/macro/mall/portal/service/impl/UmsMemberCacheServiceImpl.java:51"
+      ],
+      "root_cause": "",
+      "note": "",
+      "action": "",
+      "near_flows": []
+    },
+    {
+      "id": "mall-asset-service-asset-message-queue-crossing",
+      "packet": "mall",
+      "type": "flow_crossing",
+      "subject_key": "flow:asset:service->asset:message_queue",
+      "expected": "crosses",
+      "predicted": null,
+      "cause": "element_missing",
+      "label_evidence": [
+        "mall-portal/src/main/java/com/macro/mall/portal/component/CancelOrderSender.java:25"
+      ],
+      "root_cause": "",
+      "note": "",
+      "action": "",
+      "near_flows": []
+    },
+    {
+      "id": "mall-asset-service-boundary",
+      "packet": "mall",
+      "type": "element_boundary",
+      "subject_key": "asset:service",
+      "expected": "service",
+      "predicted": null,
+      "cause": "element_missing",
+      "label_evidence": [
+        "mall-portal/src/main/java/com/macro/mall/portal/service/impl/OmsPortalOrderServiceImpl.java:33",
+        "mall-portal/src/main/java/com/macro/mall/portal/service/impl/AlipayServiceImpl.java:34",
+        "mall-portal/src/main/java/com/macro/mall/portal/component/CancelOrderSender.java:18",
+        "mall-portal/src/main/java/com/macro/mall/portal/service/impl/UmsMemberCacheServiceImpl.java:17"
+      ],
+      "root_cause": "",
+      "note": "",
+      "action": "",
+      "near_elements": []
+    },
+    {
+      "id": "mall-asset-storage-boundary",
+      "packet": "mall",
+      "type": "element_boundary",
+      "subject_key": "asset:storage",
+      "expected": "data_store",
+      "predicted": null,
+      "cause": "element_missing",
+      "label_evidence": [
+        "document/docker/docker-compose-env.yml:89",
+        "mall-admin/src/main/resources/application-dev.yml:23",
+        "mall-admin/src/main/java/com/macro/mall/controller/MinioController.java:74",
+        "mall-admin/src/main/resources/application-dev.yml:24"
+      ],
+      "root_cause": "",
+      "note": "",
+      "action": "",
+      "near_elements": []
+    },
+    {
+      "id": "mall-third-party-cloud-provider-asset-api-crossing",
+      "packet": "mall",
+      "type": "flow_crossing",
+      "subject_key": "flow:third_party:cloud_provider->asset:api",
+      "expected": "crosses",
+      "predicted": null,
+      "cause": "element_missing",
+      "label_evidence": [
+        "mall-admin/src/main/java/com/macro/mall/service/impl/OssServiceImpl.java:92"
+      ],
+      "root_cause": "",
+      "note": "",
+      "action": "",
+      "near_flows": [
+        {
+          "key": "flow:asset:api->asset:api",
+          "source_key": "asset:api",
+          "target_key": "asset:api",
+          "crosses": false,
+          "source_boundary": "service",
+          "target_boundary": "service",
+          "evidence": [
+            "mall-portal/src/main/java/com/macro/mall/portal/controller/UmsMemberReceiveAddressController.java:51"
+          ]
+        },
+        {
+          "key": "flow:asset:service->asset:api",
+          "source_key": "asset:application",
+          "target_key": "asset:api",
+          "crosses": false,
+          "source_boundary": "service",
+          "target_boundary": "service",
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "id": "mall-third-party-payment-processor-asset-api-crossing",
+      "packet": "mall",
+      "type": "flow_crossing",
+      "subject_key": "flow:third_party:payment_processor->asset:api",
+      "expected": "crosses",
+      "predicted": null,
+      "cause": "element_missing",
+      "label_evidence": [
+        "mall-portal/src/main/java/com/macro/mall/portal/service/impl/AlipayServiceImpl.java:86",
+        "mall-portal/src/main/java/com/macro/mall/portal/service/impl/AlipayServiceImpl.java:92"
+      ],
+      "root_cause": "",
+      "note": "",
+      "action": "",
+      "near_flows": [
+        {
+          "key": "flow:asset:api->asset:api",
+          "source_key": "asset:api",
+          "target_key": "asset:api",
+          "crosses": false,
+          "source_boundary": "service",
+          "target_boundary": "service",
+          "evidence": [
+            "mall-portal/src/main/java/com/macro/mall/portal/controller/UmsMemberReceiveAddressController.java:51"
+          ]
+        },
+        {
+          "key": "flow:asset:service->asset:api",
+          "source_key": "asset:application",
+          "target_key": "asset:api",
+          "crosses": false,
+          "source_boundary": "service",
+          "target_boundary": "service",
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "id": "ntfy-actor-admin-boundary",
+      "packet": "ntfy",
+      "type": "element_boundary",
+      "subject_key": "actor:admin",
+      "expected": "external_actor",
+      "predicted": null,
+      "cause": "element_missing",
+      "label_evidence": [
+        "server/server_account.go:27",
+        "server/server_middleware.go:127"
+      ],
+      "root_cause": "",
+      "note": "",
+      "action": "",
+      "near_elements": []
+    },
+    {
+      "id": "ntfy-actor-customer-asset-api-crossing",
+      "packet": "ntfy",
+      "type": "flow_crossing",
+      "subject_key": "flow:actor:customer->asset:api",
+      "expected": "crosses",
+      "predicted": null,
+      "cause": "element_missing",
+      "label_evidence": [
+        "server/server_account.go:41",
+        "server/server_webpush.go:95",
+        "server/server_account.go:37",
+        "server/smtp_server.go:166"
+      ],
+      "root_cause": "",
+      "note": "",
+      "action": "",
+      "near_flows": [
+        {
+          "key": "flow:actor:employee->asset:api",
+          "source_key": "actor:employee",
+          "target_key": "asset:api",
+          "crosses": true,
+          "source_boundary": "external_actor",
+          "target_boundary": "service",
+          "evidence": [
+            "server/server_account.go:27",
+            "server/server_admin.go:191",
+            "server/server_middleware.go:127",
+            "server/server.go:812"
+          ]
+        },
+        {
+          "key": "flow:asset:api->asset:api",
+          "source_key": "asset:api",
+          "target_key": "asset:api",
+          "crosses": false,
+          "source_boundary": "service",
+          "target_boundary": "service",
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "id": "ntfy-actor-customer-boundary",
+      "packet": "ntfy",
+      "type": "element_boundary",
+      "subject_key": "actor:customer",
+      "expected": "external_actor",
+      "predicted": null,
+      "cause": "element_missing",
+      "label_evidence": [
+        "server/server_account.go:37",
+        "server/server_webpush.go:95",
+        "server/smtp_server.go:101",
+        "server/server_account.go:25"
+      ],
+      "root_cause": "",
+      "note": "",
+      "action": "",
+      "near_elements": []
+    },
+    {
+      "id": "ntfy-asset-config-boundary",
+      "packet": "ntfy",
+      "type": "element_boundary",
+      "subject_key": "asset:config",
+      "expected": "data_store",
+      "predicted": null,
+      "cause": "element_missing",
+      "label_evidence": [
+        "server/config.go:130",
+        "server/config.go:228",
+        "server/config.go:193",
+        "docker-compose.yml:12"
+      ],
+      "root_cause": "",
+      "note": "",
+      "action": "",
+      "near_elements": []
+    },
+    {
+      "id": "ntfy-asset-service-asset-database-crossing",
+      "packet": "ntfy",
+      "type": "flow_crossing",
+      "subject_key": "flow:asset:service->asset:database",
+      "expected": "crosses",
+      "predicted": null,
+      "cause": "element_missing",
+      "label_evidence": [
+        "server/server_webpush.go:141",
+        "server/server_webpush.go:209",
+        "server/server_account.go:825"
+      ],
+      "root_cause": "",
+      "note": "",
+      "action": "",
+      "near_flows": [
+        {
+          "key": "flow:asset:api->asset:database",
+          "source_key": "asset:api",
+          "target_key": "asset:database",
+          "crosses": true,
+          "source_boundary": "service",
+          "target_boundary": "data_store",
+          "evidence": [
+            "go.mod:13",
+            "user/manager_sqlite.go:8",
+            "user/manager_sqlite.go:352"
+          ]
+        },
+        {
+          "key": "flow:asset:api->asset:database",
+          "source_key": "asset:api",
+          "target_key": "asset:database",
+          "crosses": true,
+          "source_boundary": "service",
+          "target_boundary": "data_store",
+          "evidence": [
+            "go.mod:32"
+          ]
+        },
+        {
+          "key": "flow:asset:api->asset:database",
+          "source_key": "asset:api",
+          "target_key": "asset:database",
+          "crosses": true,
+          "source_boundary": "service",
+          "target_boundary": "data_store",
+          "evidence": [
+            "user/manager_sqlite.go:352"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ntfy-asset-service-boundary",
+      "packet": "ntfy",
+      "type": "element_boundary",
+      "subject_key": "asset:service",
+      "expected": "service",
+      "predicted": null,
+      "cause": "element_missing",
+      "label_evidence": [
+        "server/server_twilio.go:34",
+        "server/server_firebase.go:73",
+        "server/server_webpush.go:140",
+        "mail/sender.go:60"
+      ],
+      "root_cause": "",
+      "note": "",
+      "action": "",
+      "near_elements": []
+    },
+    {
+      "id": "ntfy-asset-service-third-party-email-provider-crossing",
+      "packet": "ntfy",
+      "type": "flow_crossing",
+      "subject_key": "flow:asset:service->third_party:email_provider",
+      "expected": "crosses",
+      "predicted": null,
+      "cause": "element_missing",
+      "label_evidence": [
+        "mail/sender.go:137",
+        "server/server_account.go:830"
+      ],
+      "root_cause": "",
+      "note": "",
+      "action": "",
+      "near_flows": []
+    },
+    {
+      "id": "ntfy-asset-service-third-party-messaging-crossing",
+      "packet": "ntfy",
+      "type": "flow_crossing",
+      "subject_key": "flow:asset:service->third_party:messaging",
+      "expected": "crosses",
+      "predicted": null,
+      "cause": "element_missing",
+      "label_evidence": [
+        "server/server_webpush.go:254"
+      ],
+      "root_cause": "",
+      "note": "",
+      "action": "",
+      "near_flows": []
+    },
+    {
+      "id": "ntfy-asset-service-third-party-saas-service-crossing",
+      "packet": "ntfy",
+      "type": "flow_crossing",
+      "subject_key": "flow:asset:service->third_party:saas_service",
+      "expected": "crosses",
+      "predicted": null,
+      "cause": "element_missing",
+      "label_evidence": [
+        "server/server_twilio.go:40",
+        "server/server_firebase.go:134"
+      ],
+      "root_cause": "",
+      "note": "",
+      "action": "",
+      "near_flows": []
+    },
+    {
+      "id": "ntfy-third-party-email-provider-boundary",
+      "packet": "ntfy",
+      "type": "element_boundary",
+      "subject_key": "third_party:email_provider",
+      "expected": "third_party",
+      "predicted": null,
+      "cause": "element_missing",
+      "label_evidence": [
+        "server/config.go:184",
+        "mail/sender.go:137"
+      ],
+      "root_cause": "",
+      "note": "",
+      "action": "",
+      "near_elements": []
+    },
+    {
+      "id": "ntfy-third-party-payment-processor-asset-api-crossing",
+      "packet": "ntfy",
+      "type": "flow_crossing",
+      "subject_key": "flow:third_party:payment_processor->asset:api",
+      "expected": "crosses",
+      "predicted": null,
+      "cause": "element_missing",
+      "label_evidence": [
+        "server/server_payments.go:386",
+        "server/server_payments.go:376"
+      ],
+      "root_cause": "",
+      "note": "",
+      "action": "",
+      "near_flows": [
+        {
+          "key": "flow:actor:employee->asset:api",
+          "source_key": "actor:employee",
+          "target_key": "asset:api",
+          "crosses": true,
+          "source_boundary": "external_actor",
+          "target_boundary": "service",
+          "evidence": [
+            "server/server_account.go:27",
+            "server/server_admin.go:191",
+            "server/server_middleware.go:127",
+            "server/server.go:812"
+          ]
+        },
+        {
+          "key": "flow:asset:api->asset:api",
+          "source_key": "asset:api",
+          "target_key": "asset:api",
+          "crosses": false,
+          "source_boundary": "service",
+          "target_boundary": "service",
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "id": "saas-starter-actor-customer-asset-api-crossing",
+      "packet": "saas-starter",
+      "type": "flow_crossing",
+      "subject_key": "flow:actor:customer->asset:api",
+      "expected": "crosses",
+      "predicted": null,
+      "cause": "element_missing",
+      "label_evidence": [
+        "app/(login)/actions.ts:53"
+      ],
+      "root_cause": "",
+      "note": "",
+      "action": "",
+      "near_flows": [
+        {
+          "key": "flow:asset:service->asset:api",
+          "source_key": "asset:application",
+          "target_key": "asset:api",
+          "crosses": true,
+          "source_boundary": "browser",
+          "target_boundary": "service",
+          "evidence": []
+        },
+        {
+          "key": "flow:actor:customer->asset:service",
+          "source_key": "actor:customer",
+          "target_key": "asset:application",
+          "crosses": true,
+          "source_boundary": "external_actor",
+          "target_boundary": "browser",
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "id": "saas-starter-actor-customer-asset-auth-service-crossing",
+      "packet": "saas-starter",
+      "type": "flow_crossing",
+      "subject_key": "flow:actor:customer->asset:auth_service",
+      "expected": "crosses",
+      "predicted": null,
+      "cause": "element_missing",
+      "label_evidence": [
+        "middleware.ts:9"
+      ],
+      "root_cause": "",
+      "note": "",
+      "action": "",
+      "near_flows": [
+        {
+          "key": "flow:actor:customer->asset:service",
+          "source_key": "actor:customer",
+          "target_key": "asset:application",
+          "crosses": true,
+          "source_boundary": "external_actor",
+          "target_boundary": "browser",
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "id": "saas-starter-asset-api-actor-customer-crossing",
+      "packet": "saas-starter",
+      "type": "flow_crossing",
+      "subject_key": "flow:asset:api->actor:customer",
+      "expected": "crosses",
+      "predicted": null,
+      "cause": "element_missing",
+      "label_evidence": [
+        "app/api/user/route.ts:5",
+        "app/api/team/route.ts:5"
+      ],
+      "root_cause": "",
+      "note": "",
+      "action": "",
+      "near_flows": []
+    },
+    {
+      "id": "saas-starter-asset-api-asset-database-crossing",
+      "packet": "saas-starter",
+      "type": "flow_crossing",
+      "subject_key": "flow:asset:api->asset:database",
+      "expected": "crosses",
+      "predicted": null,
+      "cause": "element_missing",
+      "label_evidence": [
+        "lib/db/queries.ts:40",
+        "app/(login)/actions.ts:134",
+        "app/(login)/actions.ts:353",
+        "app/api/stripe/checkout/route.ts:57"
+      ],
+      "root_cause": "",
+      "note": "",
+      "action": "",
+      "near_flows": [
+        {
+          "key": "flow:asset:database->asset:database",
+          "source_key": "asset:database",
+          "target_key": "asset:database",
+          "crosses": false,
+          "source_boundary": "data_store",
+          "target_boundary": "data_store",
+          "evidence": [
+            "lib/db/seed.ts:45"
+          ]
+        },
+        {
+          "key": "flow:asset:service->asset:database",
+          "source_key": "asset:application",
+          "target_key": "asset:database",
+          "crosses": true,
+          "source_boundary": "browser",
+          "target_boundary": "data_store",
+          "evidence": [
+            "lib/db/schema.ts:1"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "saas-starter-asset-auth-service-actor-customer-crossing",
+      "packet": "saas-starter",
+      "type": "flow_crossing",
+      "subject_key": "flow:asset:auth_service->actor:customer",
+      "expected": "crosses",
+      "predicted": null,
+      "cause": "element_missing",
+      "label_evidence": [
+        "lib/auth/session.ts:53",
+        "middleware.ts:23"
+      ],
+      "root_cause": "",
+      "note": "",
+      "action": "",
+      "near_flows": []
+    },
+    {
+      "id": "saas-starter-asset-auth-service-boundary",
+      "packet": "saas-starter",
+      "type": "element_boundary",
+      "subject_key": "asset:auth_service",
+      "expected": "service",
+      "predicted": null,
+      "cause": "element_missing",
+      "label_evidence": [
+        "lib/auth/session.ts:1",
+        "lib/auth/session.ts:46",
+        "middleware.ts:48",
+        "lib/auth/session.ts:9"
+      ],
+      "root_cause": "",
+      "note": "",
+      "action": "",
+      "near_elements": []
+    },
+    {
+      "id": "saas-starter-asset-config-asset-api-crossing",
+      "packet": "saas-starter",
+      "type": "flow_crossing",
+      "subject_key": "flow:asset:config->asset:api",
+      "expected": "crosses",
+      "predicted": null,
+      "cause": "element_missing",
+      "label_evidence": [
+        "lib/db/drizzle.ts:12",
+        "lib/payments/stripe.ts:10",
+        "app/api/stripe/webhook/route.ts:5"
+      ],
+      "root_cause": "",
+      "note": "",
+      "action": "",
+      "near_flows": [
+        {
+          "key": "flow:asset:service->asset:api",
+          "source_key": "asset:application",
+          "target_key": "asset:api",
+          "crosses": true,
+          "source_boundary": "browser",
+          "target_boundary": "service",
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "id": "saas-starter-asset-config-asset-auth-service-crossing",
+      "packet": "saas-starter",
+      "type": "flow_crossing",
+      "subject_key": "flow:asset:config->asset:auth_service",
+      "expected": "crosses",
+      "predicted": null,
+      "cause": "element_missing",
+      "label_evidence": [
+        "lib/auth/session.ts:6"
+      ],
+      "root_cause": "",
+      "note": "",
+      "action": "",
+      "near_flows": []
+    },
+    {
+      "id": "saas-starter-asset-config-boundary",
+      "packet": "saas-starter",
+      "type": "element_boundary",
+      "subject_key": "asset:config",
+      "expected": "data_store",
+      "predicted": null,
+      "cause": "element_missing",
+      "label_evidence": [
+        ".env.example:3",
+        "lib/db/drizzle.ts:6",
+        "lib/db/setup.ts:192",
+        "lib/auth/session.ts:6"
+      ],
+      "root_cause": "",
+      "note": "",
+      "action": "",
+      "near_elements": []
+    },
+    {
+      "id": "saas-starter-third-party-payment-processor-asset-api-crossing",
+      "packet": "saas-starter",
+      "type": "flow_crossing",
+      "subject_key": "flow:third_party:payment_processor->asset:api",
+      "expected": "crosses",
+      "predicted": null,
+      "cause": "element_missing",
+      "label_evidence": [
+        "app/api/stripe/webhook/route.ts:8",
+        "app/api/stripe/webhook/route.ts:14"
+      ],
+      "root_cause": "",
+      "note": "",
+      "action": "",
+      "near_flows": [
+        {
+          "key": "flow:asset:service->asset:api",
+          "source_key": "asset:application",
+          "target_key": "asset:api",
+          "crosses": true,
+          "source_boundary": "browser",
+          "target_boundary": "service",
+          "evidence": []
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,2059 @@
+annotations:
+- id: bookstack-login-last-attempt-user-read
+  layer: data_flows
+  subject:
+    key: flow:asset:auth_service->asset:database
+    name: User row loaded by the id kept from the last stopped login attempt
+  evidence:
+    file_path: app/Access/LoginService.php
+    start_line: 88
+    end_line: 88
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: User::query()->where(''id'', ''='', $id)->first() reads the users table with the user id taken from
+    the session (line 86). Draft B: Line 88 runs User::query()->where(''id'', ''='', $id)->first() with the user id taken
+    from the session value.'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:bookstack-login-last-attempt-user-read B:bookstack-loginsvc-last-attempt-user-query
+  flow_canonical:
+    identity_key: flow:asset:auth_service->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: bookstack::asset:auth_service
+    target_entity_id: bookstack::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: auth_service
+        component_subtype: auth_service
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query
+    data_categories:
+    - pd:UID
+- id: bookstack-login-last-attempt-session-write
+  layer: data_flows
+  subject:
+    key: flow:asset:auth_service->asset:cache
+    name: User id, login method and time of a stopped login stored in the session
+  evidence:
+    file_path: app/Access/LoginService.php
+    start_line: 122
+    end_line: 125
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  uncertain: true
+  rationale: 'Draft A: session()->put(LAST_LOGIN_ATTEMPTED_SESSION_KEY, implode('':'', [$user->id, $method, $remember, time()]))
+    writes the user id to the session store. Session store treated as asset:cache; it could also be read as file storage (default
+    file driver). Draft B: Lines 122-125 session()->put the user id with the login method. The session store is the Laravel
+    session driver (file by default, so it may be a local file store rather than a cache); treated as asset:cache.'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:bookstack-login-last-attempt-session-write B:bookstack-loginsvc-session-last-attempt
+  flow_canonical:
+    identity_key: flow:asset:auth_service->asset:cache
+    disposition_candidate: graph_edge
+    source_entity_id: bookstack::asset:auth_service
+    target_entity_id: bookstack::asset:cache
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: auth_service
+        component_subtype: auth_service
+      target:
+        component_type: asset
+        endpoint_key: cache
+        component_subtype: cache
+    flow_type: data_transfer
+    data_categories:
+    - pd:UID
+- id: bookstack-login-attempt-credentials-check
+  layer: data_flows
+  subject:
+    key: flow:asset:auth_service->asset:database
+    name: Login credentials checked against the users table
+  evidence:
+    file_path: app/Access/LoginService.php
+    start_line: 167
+    end_line: 167
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  uncertain: true
+  rationale: 'Draft A: auth()->attempt($credentials, $remember) with the standard Eloquent guard looks the user up by email
+    and reads the stored password hash to compare. With the ldap auth method the guard would query an LDAP server instead.
+    Draft B: Line 167 auth()->attempt($credentials) makes the guard query the users table by email and compare the stored
+    hash. The plaintext password is only compared in memory; the other reading is [pd:EmailAddress] only.'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:bookstack-login-attempt-credentials-check B:bookstack-loginsvc-credential-check
+  flow_canonical:
+    identity_key: flow:asset:auth_service->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: bookstack::asset:auth_service
+    target_entity_id: bookstack::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: auth_service
+        component_subtype: auth_service
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query
+    data_categories:
+    - dpx:PasswordVerifier
+    - pd:EmailAddress
+- id: bookstack-login-guest-email-check
+  layer: data_flows
+  subject:
+    key: flow:asset:auth_service->asset:database
+    name: Submitted email checked against the public guest account
+  evidence:
+    file_path: app/Access/LoginService.php
+    start_line: 203
+    end_line: 205
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: User::query()->where(''email'', ''='', $credentials[''email''])->where(''system_name'', ''='', ''public'')->exists()
+    queries users with the submitted email. Draft B: Lines 203-205 query users where email equals the submitted credential
+    and system_name is public.'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:bookstack-login-guest-email-check B:bookstack-loginsvc-guest-email-check
+  flow_canonical:
+    identity_key: flow:asset:auth_service->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: bookstack::asset:auth_service
+    target_entity_id: bookstack::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: auth_service
+        component_subtype: auth_service
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query
+    data_categories:
+    - pd:EmailAddress
+- id: bookstack-register-social-account-save
+  layer: data_flows
+  subject:
+    key: flow:asset:auth_service->asset:database
+    name: Social account linked to the new user saved
+  evidence:
+    file_path: app/Access/RegistrationService.php
+    start_line: 102
+    end_line: 102
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: $newUser->socialAccounts()->save($socialAccount) inserts a social_accounts row with the user id and
+    the provider''s account id (driver_id). Draft B: Line 102 saves the SocialAccount through the user relation, which inserts
+    a social_accounts row holding the provider user id.'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:bookstack-register-social-account-save B:bookstack-regsvc-social-account-save
+  flow_canonical:
+    identity_key: flow:asset:auth_service->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: bookstack::asset:auth_service
+    target_entity_id: bookstack::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: auth_service
+        component_subtype: auth_service
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query
+    data_categories:
+    - pd:UID
+- id: bookstack-register-user-save-before-confirm
+  layer: data_flows
+  subject:
+    key: flow:asset:auth_service->asset:database
+    name: New user saved again before the confirmation email is sent
+  evidence:
+    file_path: app/Access/RegistrationService.php
+    start_line: 110
+    end_line: 110
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  uncertain: true
+  rationale: 'Draft A: $newUser->save() writes the user model. The user was already created at line 97 through UserRepo, so
+    this save may carry no changed fields; it could be left out as a no-op. Draft B: Line 110 $newUser->save() persists the
+    user model (name, email, password hash) when email confirmation is required.'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:bookstack-register-user-save-before-confirm B:bookstack-regsvc-user-save-pending-confirmation
+  flow_canonical:
+    identity_key: flow:asset:auth_service->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: bookstack::asset:auth_service
+    target_entity_id: bookstack::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: auth_service
+        component_subtype: auth_service
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query
+- id: bookstack-social-email-exists
+  layer: data_flows
+  subject:
+    key: flow:asset:auth_service->asset:database
+    name: Social user's email checked against existing users
+  evidence:
+    file_path: app/Access/SocialAuthService.php
+    start_line: 65
+    end_line: 65
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: User::query()->where(''email'', ''='', $socialUser->getEmail())->exists() queries users with the email
+    returned by the provider. Draft B: Line 65 runs User::query()->where(''email'', ''='', $socialUser->getEmail())->exists().'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:bookstack-social-email-exists B:bookstack-socialauth-email-exists
+  flow_canonical:
+    identity_key: flow:asset:auth_service->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: bookstack::asset:auth_service
+    target_entity_id: bookstack::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: auth_service
+        component_subtype: auth_service
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query
+    data_categories:
+    - pd:EmailAddress
+- id: bookstack-social-account-lookup
+  layer: data_flows
+  subject:
+    key: flow:asset:auth_service->asset:database
+    name: Social account looked up by driver and provider account id
+  evidence:
+    file_path: app/Access/SocialAuthService.php
+    start_line: 81
+    end_line: 84
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: SocialAccount::query()->where(''driver'', ...)->where(''driver_id'', ''='', $socialId)->first() reads
+    social_accounts with the provider''s user id. Draft B: Lines 81-85 query social_accounts by driver and driver_id.'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:bookstack-social-account-lookup B:bookstack-socialauth-account-lookup
+  flow_canonical:
+    identity_key: flow:asset:auth_service->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: bookstack::asset:auth_service
+    target_entity_id: bookstack::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: auth_service
+        component_subtype: auth_service
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query
+    data_categories:
+    - pd:UID
+- id: bookstack-social-user-fetch
+  layer: data_flows
+  subject:
+    key: flow:asset:auth_service->third_party:auth_provider
+    name: OAuth code exchanged and social profile fetched from the provider
+  evidence:
+    file_path: app/Access/SocialAuthService.php
+    start_line: 97
+    end_line: 97
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  uncertain: true
+  rationale: 'Draft A: $this->socialite->driver($socialDriver)->user() exchanges the callback code for an access token and
+    fetches the profile; the returned SocialUser''s id, email and avatar are used at lines 61, 65 and 172-173. Categories
+    are inferred from what the returned object is used for. Draft B: Line 97 calls Socialite driver(...)->user(), which exchanges
+    the code for an access token and reads the provider profile (id, name, email, avatar). The provider varies per driver
+    (Google, GitHub, Slack and others), so no single vendor key is used.'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:bookstack-social-user-fetch B:bookstack-socialauth-provider-user
+  flow_canonical:
+    identity_key: flow:asset:auth_service->third_party:auth_provider
+    disposition_candidate: graph_edge
+    source_entity_id: bookstack::asset:auth_service
+    target_entity_id: bookstack::third_party:auth_provider
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: auth_service
+        component_subtype: auth_service
+      target:
+        component_type: third_party
+        endpoint_key: auth_provider
+        component_subtype: auth_provider
+    flow_type: api_call
+    data_categories:
+    - dpx:AccessToken
+    - pd:EmailAddress
+    - pd:UID
+- id: bookstack-social-account-attach
+  layer: data_flows
+  subject:
+    key: flow:asset:auth_service->asset:database
+    name: New social account attached to the logged-in user
+  evidence:
+    file_path: app/Access/SocialAuthService.php
+    start_line: 128
+    end_line: 128
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: newSocialAccount builds driver, driver_id and avatar (lines 170-174) and $currentUser->socialAccounts()->save($account)
+    inserts it with the user id. Draft B: Line 128 saves the new SocialAccount (driver, driver_id, avatar url) through the
+    current user''s relation.'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:bookstack-social-account-attach B:bookstack-socialauth-account-attach
+  flow_canonical:
+    identity_key: flow:asset:auth_service->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: bookstack::asset:auth_service
+    target_entity_id: bookstack::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: auth_service
+        component_subtype: auth_service
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query
+    data_categories:
+    - pd:UID
+- id: bookstack-social-account-detach
+  layer: data_flows
+  subject:
+    key: flow:asset:auth_service->asset:database
+    name: Social account of the current user deleted
+  evidence:
+    file_path: app/Access/SocialAuthService.php
+    start_line: 183
+    end_line: 183
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: user()->socialAccounts()->where(''driver'', ''='', $socialDriver)->delete() deletes social_accounts
+    rows for the current user id. Draft B: Line 183 deletes the user''s social_accounts rows for the given driver.'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:bookstack-social-account-detach B:bookstack-socialauth-account-detach
+  flow_canonical:
+    identity_key: flow:asset:auth_service->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: bookstack::asset:auth_service
+    target_entity_id: bookstack::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: auth_service
+        component_subtype: auth_service
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query
+    data_categories:
+    - pd:UID
+- id: bookstack-email-confirm-token-store
+  layer: data_flows
+  subject:
+    key: flow:asset:auth_service->asset:database
+    name: Old confirmation tokens deleted and a new one stored for the user
+  evidence:
+    file_path: app/Access/EmailConfirmationService.php
+    start_line: 28
+    end_line: 29
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: deleteByUser and createTokenForUser (UserTokenService) delete and insert rows in email_confirmations
+    (line 12) with user_id and a random token. Draft B: Line 28 deletes the user''s rows in email_confirmations and line 29
+    inserts a new token row keyed by user id (see UserTokenService).'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:bookstack-email-confirm-token-store B:bookstack-emailconfirm-token-store
+  flow_canonical:
+    identity_key: flow:asset:auth_service->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: bookstack::asset:auth_service
+    target_entity_id: bookstack::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: auth_service
+        component_subtype: auth_service
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query
+    data_categories:
+    - dpx:AccessToken
+    - pd:UID
+- id: bookstack-email-confirm-send
+  layer: data_flows
+  subject:
+    key: flow:asset:auth_service->third_party:email_provider
+    name: Confirmation email with the token link sent to the user
+  evidence:
+    file_path: app/Access/EmailConfirmationService.php
+    start_line: 31
+    end_line: 31
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: $user->notify(new ConfirmEmailNotification($token)) sends a mail to the user''s address containing
+    a /register/confirm/{token} link, through the operator''s SMTP server (mail driver smtp by default). The notification
+    is ShouldQueue, so it may pass through the queue first. Draft B: Line 31 $user->notify(new ConfirmEmailNotification($token))
+    mails the user''s address with a URL containing the token; the mailer is the operator-configured SMTP host (app/Config/mail.php).'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:bookstack-email-confirm-send B:bookstack-emailconfirm-send-mail
+  flow_canonical:
+    identity_key: flow:asset:auth_service->third_party:email_provider
+    disposition_candidate: graph_edge
+    source_entity_id: bookstack::asset:auth_service
+    target_entity_id: bookstack::third_party:email_provider
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: auth_service
+        component_subtype: auth_service
+      target:
+        component_type: third_party
+        endpoint_key: email_provider
+        component_subtype: email_provider
+    flow_type: data_transfer
+    data_categories:
+    - dpx:AccessToken
+    - pd:EmailAddress
+- id: bookstack-invite-token-store
+  layer: data_flows
+  subject:
+    key: flow:asset:auth_service->asset:database
+    name: Old invite tokens deleted and a new one stored for the user
+  evidence:
+    file_path: app/Access/UserInviteService.php
+    start_line: 20
+    end_line: 21
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: deleteByUser and createTokenForUser delete and insert rows in user_invites (line 10) with user_id and
+    a random token. Draft B: Line 20 deletes the user''s user_invites rows and line 21 inserts a fresh token keyed by user
+    id.'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:bookstack-invite-token-store B:bookstack-userinvite-token-store
+  flow_canonical:
+    identity_key: flow:asset:auth_service->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: bookstack::asset:auth_service
+    target_entity_id: bookstack::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: auth_service
+        component_subtype: auth_service
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query
+    data_categories:
+    - dpx:AccessToken
+    - pd:UID
+- id: bookstack-invite-send
+  layer: data_flows
+  subject:
+    key: flow:asset:auth_service->third_party:email_provider
+    name: Invitation email with the invite token sent to the user
+  evidence:
+    file_path: app/Access/UserInviteService.php
+    start_line: 24
+    end_line: 24
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: $user->notify(new UserInviteNotification($token)) mails the invite token to the user''s email address
+    through the configured mailer. Draft B: Line 24 $user->notify(new UserInviteNotification($token)) sends mail to the user''s
+    address through the configured SMTP server.'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:bookstack-invite-send B:bookstack-userinvite-send-mail
+  flow_canonical:
+    identity_key: flow:asset:auth_service->third_party:email_provider
+    disposition_candidate: graph_edge
+    source_entity_id: bookstack::asset:auth_service
+    target_entity_id: bookstack::third_party:email_provider
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: auth_service
+        component_subtype: auth_service
+      target:
+        component_type: third_party
+        endpoint_key: email_provider
+        component_subtype: email_provider
+    flow_type: data_transfer
+    data_categories:
+    - dpx:AccessToken
+    - pd:EmailAddress
+- id: bookstack-login-controller-request
+  layer: data_flows
+  subject:
+    key: flow:actor:customer->asset:api
+    name: User submits email (and password) to the login controller
+  evidence:
+    file_path: app/Access/Controllers/LoginController.php
+    start_line: 39
+    end_line: 43
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  uncertain: true
+  rationale: 'Draft A: First place the controller reads personal data from the request is getLogin, $request->input(''email'')
+    and (demo env) $request->input(''password''). The main login handler reads the username/email at line 72 and email/password
+    at line 121; another reading would cite those lines. Draft B: Lines 39-43 read email and password from the request in
+    getLogin; login() reads the username at line 72 and credentials() reads username, email and password at line 121. First
+    personal-data read in the file is lines 39-43.'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:bookstack-login-controller-request B:bookstack-logincontroller-inbound
+  flow_canonical:
+    identity_key: flow:actor:customer->asset:api
+    disposition_candidate: graph_edge
+    source_entity_id: bookstack::actor:customer
+    target_entity_id: bookstack::asset:api
+    endpoints:
+      source:
+        component_type: actor
+        endpoint_key: customer
+        component_subtype: customer
+      target:
+        component_type: asset
+        endpoint_key: api
+        component_subtype: api
+    flow_type: api_call
+    data_categories:
+    - pd:EmailAddress
+    - pd:Password
+- id: bookstack-register-controller-request
+  layer: data_flows
+  subject:
+    key: flow:actor:customer->asset:api
+    name: Registration form (name, email, password) submitted to the register controller
+  evidence:
+    file_path: app/Access/Controllers/RegisterController.php
+    start_line: 51
+    end_line: 51
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: $this->validator($request->all())->validate() reads the request body; the validator (lines 75-77) defines
+    name, email and password. Name is a single field, so pd:Name. Draft B: Line 51 validates $request->all(); the validator
+    at lines 74-77 names name, email and password as the fields.'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:bookstack-register-controller-request B:bookstack-registercontroller-inbound
+  flow_canonical:
+    identity_key: flow:actor:customer->asset:api
+    disposition_candidate: graph_edge
+    source_entity_id: bookstack::actor:customer
+    target_entity_id: bookstack::asset:api
+    endpoints:
+      source:
+        component_type: actor
+        endpoint_key: customer
+        component_subtype: customer
+      target:
+        component_type: asset
+        endpoint_key: api
+        component_subtype: api
+    flow_type: api_call
+    data_categories:
+    - pd:EmailAddress
+    - pd:Name
+    - pd:Password
+- id: bookstack-oidc-discovery
+  layer: data_flows
+  subject:
+    key: flow:asset:auth_service->third_party:auth_provider
+    name: OIDC issuer discovery document fetched
+  evidence:
+    file_path: app/Access/Oidc/OidcService.php
+    start_line: 115
+    end_line: 115
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: $settings->discoverFromIssuer($this->http->buildClient(5), ...) fetches the issuer''s discovery document
+    and keys over HTTP. The IdP is operator-configured, so no vendor. Draft B: Line 115 discoverFromIssuer fetches the issuer''s
+    well-known configuration with a 5 second client; no user data is sent.'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:bookstack-oidc-discovery B:bookstack-oidc-discovery
+  flow_canonical:
+    identity_key: flow:asset:auth_service->third_party:auth_provider
+    disposition_candidate: graph_edge
+    source_entity_id: bookstack::asset:auth_service
+    target_entity_id: bookstack::third_party:auth_provider
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: auth_service
+        component_subtype: auth_service
+      target:
+        component_type: third_party
+        endpoint_key: auth_provider
+        component_subtype: auth_provider
+    flow_type: api_call
+- id: bookstack-oidc-token-exchange
+  layer: data_flows
+  subject:
+    key: flow:asset:auth_service->third_party:auth_provider
+    name: Authorization code exchanged for access and ID tokens at the IdP token endpoint
+  evidence:
+    file_path: app/Access/Oidc/OidcService.php
+    start_line: 84
+    end_line: 86
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: $provider->getAccessToken(''authorization_code'', [''code'' => $authorizationCode]) posts the code,
+    with the client credentials sent by HttpBasicAuthOptionProvider (line 144), and receives the access and ID tokens. ClientSecret
+    is set in getProvider, not in this function. Draft B: Lines 84-86 call getAccessToken(''authorization_code'') with the
+    code; the response holds the access and ID tokens. The client secret is added by the provider (basic auth option provider
+    at line 144) but is not in the cited lines.'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:bookstack-oidc-token-exchange B:bookstack-oidc-token-exchange
+  flow_canonical:
+    identity_key: flow:asset:auth_service->third_party:auth_provider
+    disposition_candidate: graph_edge
+    source_entity_id: bookstack::asset:auth_service
+    target_entity_id: bookstack::third_party:auth_provider
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: auth_service
+        component_subtype: auth_service
+      target:
+        component_type: third_party
+        endpoint_key: auth_provider
+        component_subtype: auth_provider
+    flow_type: api_call
+    data_categories:
+    - dpx:AccessToken
+- id: bookstack-oidc-id-token-session
+  layer: data_flows
+  subject:
+    key: flow:asset:auth_service->asset:cache
+    name: Raw ID token stored in the session for later logout
+  evidence:
+    file_path: app/Access/Oidc/OidcService.php
+    start_line: 186
+    end_line: 186
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  uncertain: true
+  rationale: 'Draft A: session()->put("oidc_id_token", $idTokenText) writes the ID token (a JWT carrying the user''s claims)
+    to the session store. Draft B: Line 186 session()->put the raw ID token. The session store may be file-based by default,
+    so asset:cache is the closest component.'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:bookstack-oidc-id-token-session B:bookstack-oidc-session-id-token
+  flow_canonical:
+    identity_key: flow:asset:auth_service->asset:cache
+    disposition_candidate: graph_edge
+    source_entity_id: bookstack::asset:auth_service
+    target_entity_id: bookstack::asset:cache
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: auth_service
+        component_subtype: auth_service
+      target:
+        component_type: asset
+        endpoint_key: cache
+        component_subtype: cache
+    flow_type: data_transfer
+    data_categories:
+    - dpx:AccessToken
+- id: bookstack-oidc-userinfo
+  layer: data_flows
+  subject:
+    key: flow:asset:auth_service->third_party:auth_provider
+    name: Userinfo endpoint called with the access token to complete user details
+  evidence:
+    file_path: app/Access/Oidc/OidcService.php
+    start_line: 260
+    end_line: 262
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  uncertain: true
+  rationale: 'Draft A: getAuthenticatedRequest(''GET'', userinfoEndpoint, $accessToken->getToken()) and $provider->getResponse($request)
+    send the bearer token and receive the claims used to populate external id, email and display name (lines 273-278). Draft
+    B: Lines 260-262 send an authenticated GET to the userinfo endpoint with the bearer token; the response claims populate
+    name, email and external id (lines 273-278).'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:bookstack-oidc-userinfo B:bookstack-oidc-userinfo
+  flow_canonical:
+    identity_key: flow:asset:auth_service->third_party:auth_provider
+    disposition_candidate: graph_edge
+    source_entity_id: bookstack::asset:auth_service
+    target_entity_id: bookstack::third_party:auth_provider
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: auth_service
+        component_subtype: auth_service
+      target:
+        component_type: third_party
+        endpoint_key: auth_provider
+        component_subtype: auth_provider
+    flow_type: api_call
+    data_categories:
+    - dpx:AccessToken
+    - pd:EmailAddress
+    - pd:Name
+    - pd:UID
+- id: bookstack-activity-save
+  layer: data_flows
+  subject:
+    key: flow:asset:service->asset:database
+    name: Activity row with acting user id, IP and detail saved
+  evidence:
+    file_path: app/Activity/Tools/ActivityLogger.php
+    start_line: 39
+    end_line: 39
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  uncertain: true
+  rationale: 'Draft A: newActivityForUser sets user_id and ip (lines 54-55), detail is set at line 32 and $activity->save()
+    writes the activities table. Detail is a user''s logDescriptor "(id) name" when the subject is a user (pd:Name depends
+    on the caller). Draft B: Line 39 saves the activity built at lines 31-32 and 50-56, which sets user_id and ip from the
+    current request.'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:bookstack-activity-save B:bookstack-activitylogger-save
+  flow_canonical:
+    identity_key: flow:asset:service->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: bookstack::asset:service
+    target_entity_id: bookstack::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: service
+        component_subtype: service
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query
+    data_categories:
+    - pd:IPAddress
+    - pd:UID
+- id: bookstack-activity-remove-entity
+  layer: data_flows
+  subject:
+    key: flow:asset:service->asset:database
+    name: Activities of a deleted entity updated to hold the entity name
+  evidence:
+    file_path: app/Activity/Tools/ActivityLogger.php
+    start_line: 66
+    end_line: 70
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: $entity->activity()->update([...]) writes entity name and nulls loggable fields in activities. Draft
+    B: Lines 66-70 update activity rows with the entity name and null the loggable columns.'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:bookstack-activity-remove-entity B:bookstack-activitylogger-remove-entity
+  flow_canonical:
+    identity_key: flow:asset:service->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: bookstack::asset:service
+    target_entity_id: bookstack::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: service
+        component_subtype: service
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query
+- id: bookstack-activity-webhooks-query
+  layer: data_flows
+  subject:
+    key: flow:asset:service->asset:database
+    name: Active webhooks tracking the event loaded
+  evidence:
+    file_path: app/Activity/Tools/ActivityLogger.php
+    start_line: 87
+    end_line: 93
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: Webhook::query()->whereHas(''trackedEvents'', ...)->where(''active'', true)->get() reads webhooks.
+    Draft B: Lines 87-93 query webhooks with tracked events matching the activity type.'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:bookstack-activity-webhooks-query B:bookstack-activitylogger-webhook-query
+  flow_canonical:
+    identity_key: flow:asset:service->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: bookstack::asset:service
+    target_entity_id: bookstack::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: service
+        component_subtype: service
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query
+- id: bookstack-activity-webhook-dispatch
+  layer: data_flows
+  subject:
+    key: flow:asset:service->asset:message_queue
+    name: Webhook job dispatched to the queue
+  evidence:
+    file_path: app/Activity/Tools/ActivityLogger.php
+    start_line: 96
+    end_line: 96
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  uncertain: true
+  rationale: 'Draft A: dispatch(new DispatchWebhookJob($webhook, $type, $detail)) queues the job carrying the initiator user
+    and webhook payload. The default queue connection is sync (config/queue.php line 15), so without database or redis queues
+    the job runs inline and no broker is involved. Draft B: Line 96 dispatches DispatchWebhookJob, a ShouldQueue job whose
+    constructor captures the initiating user and a payload that includes the user''s id and name. The default queue connection
+    is sync (app/Config/queue.php), so the job may run in-process.'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:bookstack-activity-webhook-dispatch B:bookstack-activitylogger-webhook-dispatch
+  flow_canonical:
+    identity_key: flow:asset:service->asset:message_queue
+    disposition_candidate: graph_edge
+    source_entity_id: bookstack::asset:service
+    target_entity_id: bookstack::asset:message_queue
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: service
+        component_subtype: service
+      target:
+        component_type: asset
+        endpoint_key: message_queue
+        component_subtype: message_queue
+    flow_type: message_queue
+    data_categories:
+    - pd:Name
+    - pd:UID
+- id: bookstack-webhook-post
+  layer: data_flows
+  subject:
+    key: flow:asset:service->third_party:saas_service
+    name: Webhook payload POSTed as JSON to the configured endpoint
+  evidence:
+    file_path: app/Activity/DispatchWebhookJob.php
+    start_line: 64
+    end_line: 64
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  uncertain: true
+  rationale: 'Draft A: $client->sendRequest($http->jsonRequest(''POST'', $this->webhook->endpoint, $this->webhookData)) sends
+    the payload from WebhookFormatter, which includes triggered_by (the initiator''s visible attributes - id, name, slug)
+    and its profile URL. The endpoint is any admin-configured URL, so there is no vendor; it could also be read as messaging
+    (chat webhooks). Draft B: Line 64 sends the webhook data (triggered_by attributes with id and name, text with the user''s
+    name) to the operator-defined endpoint. The receiver is an arbitrary external system, so no vendor key is used.'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:bookstack-webhook-post B:bookstack-dispatchwebhook-post
+  flow_canonical:
+    identity_key: flow:asset:service->third_party:saas_service
+    disposition_candidate: graph_edge
+    source_entity_id: bookstack::asset:service
+    target_entity_id: bookstack::third_party:saas_service
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: service
+        component_subtype: service
+      target:
+        component_type: third_party
+        endpoint_key: saas_service
+        component_subtype: saas_service
+    flow_type: api_call
+    data_categories:
+    - pd:Name
+    - pd:UID
+- id: bookstack-webhook-status-save
+  layer: data_flows
+  subject:
+    key: flow:asset:service->asset:database
+    name: Webhook last-called and last-error fields saved
+  evidence:
+    file_path: app/Activity/DispatchWebhookJob.php
+    start_line: 76
+    end_line: 82
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: last_called_at, last_errored_at and last_error are set and $this->webhook->save() writes the webhooks
+    table. Draft B: Lines 76-82 set last_called_at, last_errored_at and last_error and call save().'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:bookstack-webhook-status-save B:bookstack-dispatchwebhook-status-save
+  flow_canonical:
+    identity_key: flow:asset:service->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: bookstack::asset:service
+    target_entity_id: bookstack::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: service
+        component_subtype: service
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query
+- id: bookstack-userrepo-get-by-email
+  layer: data_flows
+  subject:
+    key: flow:asset:service->asset:database
+    name: User looked up by email
+  evidence:
+    file_path: app/Users/UserRepo.php
+    start_line: 35
+    end_line: 35
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: User::query()->where(''email'', ''='', $email)->first(). Draft B: Line 35 queries users where email
+    equals the argument.'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:bookstack-userrepo-get-by-email B:bookstack-userrepo-get-by-email
+  flow_canonical:
+    identity_key: flow:asset:service->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: bookstack::asset:service
+    target_entity_id: bookstack::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: service
+        component_subtype: service
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query
+    data_categories:
+    - pd:EmailAddress
+- id: bookstack-userrepo-get-by-id
+  layer: data_flows
+  subject:
+    key: flow:asset:service->asset:database
+    name: User looked up by id
+  evidence:
+    file_path: app/Users/UserRepo.php
+    start_line: 43
+    end_line: 43
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: User::query()->findOrFail($id). Draft B: Line 43 runs findOrFail($id) on users.'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:bookstack-userrepo-get-by-id B:bookstack-userrepo-get-by-id
+  flow_canonical:
+    identity_key: flow:asset:service->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: bookstack::asset:service
+    target_entity_id: bookstack::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: service
+        component_subtype: service
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query
+    data_categories:
+    - pd:UID
+- id: bookstack-userrepo-get-by-slug
+  layer: data_flows
+  subject:
+    key: flow:asset:service->asset:database
+    name: User looked up by profile slug
+  evidence:
+    file_path: app/Users/UserRepo.php
+    start_line: 51
+    end_line: 51
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  uncertain: true
+  rationale: 'Draft A: User::query()->where(''slug'', ''='', $slug)->firstOrFail(). The slug is a public handle derived from
+    the user''s name; it could also be read as pd:UID or as no personal data. Draft B: Line 51 queries users by slug, which
+    is generated from the user''s name. The other reading is [] because a slug is an opaque URL key.'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:bookstack-userrepo-get-by-slug B:bookstack-userrepo-get-by-slug
+  flow_canonical:
+    identity_key: flow:asset:service->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: bookstack::asset:service
+    target_entity_id: bookstack::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: service
+        component_subtype: service
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query
+- id: bookstack-userrepo-get-by-external-id
+  layer: data_flows
+  subject:
+    key: flow:asset:service->asset:database
+    name: Users looked up by external auth id
+  evidence:
+    file_path: app/Users/UserRepo.php
+    start_line: 62
+    end_line: 62
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: User::query()->where(''external_auth_id'', ''='', $externalId)->get(). Draft B: Line 62 queries users
+    where external_auth_id equals the argument.'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:bookstack-userrepo-get-by-external-id B:bookstack-userrepo-get-by-external-id
+  flow_canonical:
+    identity_key: flow:asset:service->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: bookstack::asset:service
+    target_entity_id: bookstack::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: service
+        component_subtype: service
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query
+    data_categories:
+    - pd:UID
+- id: bookstack-userrepo-create-user
+  layer: data_flows
+  subject:
+    key: flow:asset:service->asset:database
+    name: New user inserted with name, email, password hash and external id
+  evidence:
+    file_path: app/Users/UserRepo.php
+    start_line: 80
+    end_line: 88
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: name, email, Hash::make(password), email_confirmed and external_auth_id are set and $user->save() inserts
+    the users row. Draft B: Lines 80-88 set name, email, hashed password and external auth id, regenerate the slug and save
+    the user.'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:bookstack-userrepo-create-user B:bookstack-userrepo-create-user-save
+  flow_canonical:
+    identity_key: flow:asset:service->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: bookstack::asset:service
+    target_entity_id: bookstack::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: service
+        component_subtype: service
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query
+    data_categories:
+    - dpx:PasswordVerifier
+    - pd:EmailAddress
+    - pd:Name
+- id: bookstack-userrepo-create-language-setting
+  layer: data_flows
+  subject:
+    key: flow:asset:service->asset:database
+    name: New user's language preference stored
+  evidence:
+    file_path: app/Users/UserRepo.php
+    start_line: 90
+    end_line: 92
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: setting()->putUser($user, ''language'', ...) writes a per-user setting keyed by the user. Draft B:
+    Line 91 putUser writes the language setting row for the user.'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:bookstack-userrepo-create-language-setting B:bookstack-userrepo-create-language-setting
+  flow_canonical:
+    identity_key: flow:asset:service->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: bookstack::asset:service
+    target_entity_id: bookstack::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: service
+        component_subtype: service
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query
+- id: bookstack-userrepo-sync-roles
+  layer: data_flows
+  subject:
+    key: flow:asset:service->asset:database
+    name: User role assignments synced
+  evidence:
+    file_path: app/Users/UserRepo.php
+    start_line: 317
+    end_line: 317
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: $user->roles()->sync($roles) writes role_user rows for the user id. Draft B: Line 317 syncs the roles
+    relation for the user id.'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:bookstack-userrepo-sync-roles B:bookstack-userrepo-set-roles
+  flow_canonical:
+    identity_key: flow:asset:service->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: bookstack::asset:service
+    target_entity_id: bookstack::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: service
+        component_subtype: service
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query
+    data_categories:
+    - pd:UID
+- id: bookstack-userrepo-update-user
+  layer: data_flows
+  subject:
+    key: flow:asset:service->asset:database
+    name: Updated user saved (name, email, external id, password hash, remember token)
+  evidence:
+    file_path: app/Users/UserRepo.php
+    start_line: 162
+    end_line: 162
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: Lines 131-151 set name, email, external_auth_id, Hash::make(password) and a new remember token; $user->save()
+    writes them to users. Draft B: Line 162 saves the user after lines 131-151 apply name, email, external id and a re-hashed
+    password.'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:bookstack-userrepo-update-user B:bookstack-userrepo-update-save
+  flow_canonical:
+    identity_key: flow:asset:service->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: bookstack::asset:service
+    target_entity_id: bookstack::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: service
+        component_subtype: service
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query
+    data_categories:
+    - dpx:PasswordVerifier
+    - pd:EmailAddress
+    - pd:Name
+- id: bookstack-userrepo-update-settings
+  layer: data_flows
+  subject:
+    key: flow:asset:service->asset:database
+    name: User language and dark-mode settings stored
+  evidence:
+    file_path: app/Users/UserRepo.php
+    start_line: 153
+    end_line: 160
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: Two setting()->putUser calls write per-user settings within a few lines. Draft B: Lines 154 and 159
+    call putUser for language and dark-mode-enabled.'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:bookstack-userrepo-update-settings B:bookstack-userrepo-update-settings
+  flow_canonical:
+    identity_key: flow:asset:service->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: bookstack::asset:service
+    target_entity_id: bookstack::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: service
+        component_subtype: service
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query
+- id: bookstack-userrepo-delete-user
+  layer: data_flows
+  subject:
+    key: flow:asset:service->asset:database
+    name: User row deleted
+  evidence:
+    file_path: app/Users/UserRepo.php
+    start_line: 194
+    end_line: 194
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: $user->delete() removes the users row. Draft B: Line 194 deletes the user model.'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:bookstack-userrepo-delete-user B:bookstack-userrepo-delete-user
+  flow_canonical:
+    identity_key: flow:asset:service->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: bookstack::asset:service
+    target_entity_id: bookstack::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: service
+        component_subtype: service
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query
+    data_categories:
+    - pd:UID
+- id: bookstack-userrepo-delete-user-settings
+  layer: data_flows
+  subject:
+    key: flow:asset:service->asset:database
+    name: Deleted user's settings removed
+  evidence:
+    file_path: app/Users/UserRepo.php
+    start_line: 200
+    end_line: 200
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: setting()->deleteUserSettings($user->id) deletes per-user settings by user id. Draft B: Line 200 calls
+    deleteUserSettings with the user id.'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:bookstack-userrepo-delete-user-settings B:bookstack-userrepo-delete-settings
+  flow_canonical:
+    identity_key: flow:asset:service->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: bookstack::asset:service
+    target_entity_id: bookstack::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: service
+        component_subtype: service
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query
+    data_categories:
+    - pd:UID
+- id: bookstack-userrepo-find-new-owner
+  layer: data_flows
+  subject:
+    key: flow:asset:service->asset:database
+    name: New content owner loaded by id
+  evidence:
+    file_path: app/Users/UserRepo.php
+    start_line: 205
+    end_line: 205
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: User::query()->find($newOwnerId). Draft B: Line 205 runs User::query()->find($newOwnerId).'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:bookstack-userrepo-find-new-owner B:bookstack-userrepo-find-new-owner
+  flow_canonical:
+    identity_key: flow:asset:service->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: bookstack::asset:service
+    target_entity_id: bookstack::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: service
+        component_subtype: service
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query
+    data_categories:
+    - pd:UID
+- id: bookstack-userrepo-remove-dependants
+  layer: data_flows
+  subject:
+    key: flow:asset:service->asset:database
+    name: User's API tokens, social accounts, favourites, MFA values, watches, tokens and views deleted
+  evidence:
+    file_path: app/Users/UserRepo.php
+    start_line: 214
+    end_line: 223
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: Relation deletes (lines 214-218) and DB::table($table)->where(''user_id'', ...)->delete() for email_confirmations,
+    user_invites and views (lines 220-223), all by user id. Draft B: Lines 214-218 delete related rows through relations and
+    lines 220-223 delete rows from three tables by user_id.'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:bookstack-userrepo-remove-dependants B:bookstack-userrepo-delete-dependents
+  flow_canonical:
+    identity_key: flow:asset:service->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: bookstack::asset:service
+    target_entity_id: bookstack::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: service
+        component_subtype: service
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query
+    data_categories:
+    - pd:UID
+- id: bookstack-userrepo-nullify-relations
+  layer: data_flows
+  subject:
+    key: flow:asset:service->asset:database
+    name: created_by/updated_by/user_id references to the user nulled across tables
+  evidence:
+    file_path: app/Users/UserRepo.php
+    start_line: 240
+    end_line: 246
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: Loop of DB::table($table)->where($column, ''='', $user->id)->update([$column => null]) over the tables
+    listed at lines 227-238. Draft B: Lines 240-246 loop over a table and column map and update each column from the user
+    id to null.'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:bookstack-userrepo-nullify-relations B:bookstack-userrepo-nullify-relations
+  flow_canonical:
+    identity_key: flow:asset:service->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: bookstack::asset:service
+    target_entity_id: bookstack::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: service
+        component_subtype: service
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query
+    data_categories:
+    - pd:UID
+- id: bookstack-userrepo-migrate-ownership
+  layer: data_flows
+  subject:
+    key: flow:asset:service->asset:database
+    name: Entity ownership moved from the deleted user to the new owner
+  evidence:
+    file_path: app/Users/UserRepo.php
+    start_line: 269
+    end_line: 271
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: DB::table(''entities'')->where(''owned_by'', ''='', $fromUser->id)->update([''owned_by'' => $newOwnerValue]).
+    Draft B: Lines 269-271 update entities.owned_by from the old user id to the new owner id.'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:bookstack-userrepo-migrate-ownership B:bookstack-userrepo-migrate-ownership
+  flow_canonical:
+    identity_key: flow:asset:service->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: bookstack::asset:service
+    target_entity_id: bookstack::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: service
+        component_subtype: service
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query
+    data_categories:
+    - pd:UID
+- id: bookstack-avatars-assign-fetched
+  layer: data_flows
+  subject:
+    key: flow:asset:service->asset:database
+    name: Fetched avatar image linked to the user
+  evidence:
+    file_path: app/Uploads/UserAvatars.php
+    start_line: 35
+    end_line: 36
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: $user->avatar()->associate($avatar); $user->save() writes the user''s image_id. Draft B: Lines 35-36
+    associate the avatar image id with the user and save the user row.'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:bookstack-avatars-assign-fetched B:bookstack-useravatars-associate-fetched
+  flow_canonical:
+    identity_key: flow:asset:service->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: bookstack::asset:service
+    target_entity_id: bookstack::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: service
+        component_subtype: service
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query
+    data_categories:
+    - pd:UID
+- id: bookstack-avatars-assign-existing
+  layer: data_flows
+  subject:
+    key: flow:asset:service->asset:database
+    name: Avatar image created from given data linked to the user
+  evidence:
+    file_path: app/Uploads/UserAvatars.php
+    start_line: 50
+    end_line: 51
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: $user->avatar()->associate($avatar); $user->save(). Draft B: Lines 50-51 associate the new image with
+    the user and save the user row.'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:bookstack-avatars-assign-existing B:bookstack-useravatars-associate-data
+  flow_canonical:
+    identity_key: flow:asset:service->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: bookstack::asset:service
+    target_entity_id: bookstack::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: service
+        component_subtype: service
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query
+    data_categories:
+    - pd:UID
+- id: bookstack-avatars-assign-from-url
+  layer: data_flows
+  subject:
+    key: flow:asset:service->asset:database
+    name: Avatar image fetched from a URL linked to the user
+  evidence:
+    file_path: app/Uploads/UserAvatars.php
+    start_line: 73
+    end_line: 74
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: $user->avatar()->associate($avatar); $user->save(). Draft B: Lines 73-74 associate the new image with
+    the user and save the user row.'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:bookstack-avatars-assign-from-url B:bookstack-useravatars-associate-url
+  flow_canonical:
+    identity_key: flow:asset:service->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: bookstack::asset:service
+    target_entity_id: bookstack::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: service
+        component_subtype: service
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query
+    data_categories:
+    - pd:UID
+- id: bookstack-avatars-image-query
+  layer: data_flows
+  subject:
+    key: flow:asset:service->asset:database
+    name: User's existing avatar images loaded
+  evidence:
+    file_path: app/Uploads/UserAvatars.php
+    start_line: 89
+    end_line: 91
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: Image::query()->where(''type'', ''='', ''user'')->where(''uploaded_to'', ''='', $user->id)->get().
+    Draft B: Lines 89-91 query images of type user uploaded_to the user id.'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:bookstack-avatars-image-query B:bookstack-useravatars-find-existing
+  flow_canonical:
+    identity_key: flow:asset:service->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: bookstack::asset:service
+    target_entity_id: bookstack::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: service
+        component_subtype: service
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query
+    data_categories:
+    - pd:UID
+- id: bookstack-avatars-gravatar-fetch
+  layer: data_flows
+  subject:
+    key: flow:asset:service->third_party:saas_service
+    name: Avatar fetched from Gravatar using the user's email hash
+  evidence:
+    file_path: app/Uploads/UserAvatars.php
+    start_line: 114
+    end_line: 115
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: The avatar URL (default https://www.gravatar.com/avatar/${hash}, line 190) is filled with md5 of the
+    email or the urlencoded email (lines 108-112) and fetched by getAvatarImageData (HTTP GET at line 147). The operator can
+    point avatar_url at another service. Draft B: Lines 106-115 lowercase the email, put md5(email) (or the urlencoded email
+    for the ${email} placeholder) in the avatar URL and fetch it; the default URL is https://www.gravatar.com (line 190).'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:bookstack-avatars-gravatar-fetch B:bookstack-useravatars-gravatar-fetch
+  flow_canonical:
+    identity_key: flow:asset:service->third_party:saas_service
+    disposition_candidate: graph_edge
+    source_entity_id: bookstack::asset:service
+    target_entity_id: bookstack::third_party:saas_service
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: service
+        component_subtype: service
+      target:
+        component_type: third_party
+        endpoint_key: gravatar
+        component_subtype: saas_service
+        vendor: gravatar
+    flow_type: api_call
+    data_categories:
+    - pd:EmailAddress
+- id: bookstack-avatars-url-fetch
+  layer: data_flows
+  subject:
+    key: flow:asset:service->third_party:auth_provider
+    name: Avatar image fetched from the OIDC picture URL
+  evidence:
+    file_path: app/Uploads/UserAvatars.php
+    start_line: 64
+    end_line: 64
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  uncertain: true
+  rationale: 'Draft A: getAvatarImageData($avatarUrl) GETs the URL passed by OidcService (picture claim, OidcService line
+    232). The host is whatever the IdP''s picture claim points to, so the subtype could also be saas_service. Draft B: Line
+    64 calls getAvatarImageData with the picture URL, which sends an HTTP GET at line 147. The host is whatever the OIDC claim
+    names, so the target type is a guess; nothing personal is sent beyond the request itself.'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:bookstack-avatars-url-fetch B:bookstack-useravatars-fetch-from-url
+  flow_canonical:
+    identity_key: flow:asset:service->third_party:auth_provider
+    disposition_candidate: graph_edge
+    source_entity_id: bookstack::asset:service
+    target_entity_id: bookstack::third_party:auth_provider
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: service
+        component_subtype: service
+      target:
+        component_type: third_party
+        endpoint_key: auth_provider
+        component_subtype: auth_provider
+    flow_type: api_call
+- id: bookstack-avatars-image-store
+  layer: data_flows
+  subject:
+    key: flow:asset:service->asset:storage
+    name: Avatar image file written to image storage
+  evidence:
+    file_path: app/Uploads/UserAvatars.php
+    start_line: 127
+    end_line: 127
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  uncertain: true
+  rationale: 'Draft A: $this->imageService->saveNew(...) writes the image data with $disk->put (ImageService line 90) to the
+    images disk, local by default (config/filesystems.php line 18). When STORAGE_TYPE is s3 the target is Amazon S3 (third_party
+    aws) instead. Draft B: Line 127 calls ImageService::saveNew, which writes the file to the configured image disk (local
+    by default, S3 if configured).'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:bookstack-avatars-image-store B:bookstack-useravatars-save-image-file
+  flow_canonical:
+    identity_key: flow:asset:service->asset:storage
+    disposition_candidate: graph_edge
+    source_entity_id: bookstack::asset:service
+    target_entity_id: bookstack::asset:storage
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: service
+        component_subtype: service
+      target:
+        component_type: asset
+        endpoint_key: storage
+        component_subtype: storage
+    flow_type: file_transfer
+- id: bookstack-avatars-image-record
+  layer: data_flows
+  subject:
+    key: flow:asset:service->asset:database
+    name: Avatar image record saved with created_by and updated_by
+  evidence:
+    file_path: app/Uploads/UserAvatars.php
+    start_line: 128
+    end_line: 130
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: created_by and updated_by set to $user->id and $image->save() writes the images table. Draft B: Lines
+    128-130 set created_by and updated_by to the user id and save the image.'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:bookstack-avatars-image-record B:bookstack-useravatars-image-record
+  flow_canonical:
+    identity_key: flow:asset:service->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: bookstack::asset:service
+    target_entity_id: bookstack::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: service
+        component_subtype: service
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query
+    data_categories:
+    - pd:UID

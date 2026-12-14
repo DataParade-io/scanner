@@ -1,0 +1,32 @@
+repository: binwiederhier/ntfy
+commit: 077dc2a62bc0cd9defd63c327115331233c41e4f
+license: Apache-2.0
+scope:
+  include:
+  - server/
+  - user/
+  - mail/
+  - model/
+  - payments/
+  - s3/
+  - util/
+  - log/
+  - go.mod
+  - docker-compose.yml
+  exclude:
+  - path: '**/*_test.go'
+    reason: tests, not labeled
+  - path: server/testdata/
+    reason: test data
+coverage:
+  layers: []
+  languages:
+  - go
+  domains:
+  - notifications
+  - payments
+  - identity
+selection_rationale: 'Boundaries development set (docs/dev-set-candidates.md). Go push-notification server (dual Apache-2.0
+  / GPL-2.0, used under Apache-2.0): accounts and tokens, Twilio phone calls, Firebase Cloud Messaging, Web Push, Stripe billing,
+  outbound email and an inbound SMTP server, S3 attachments.'
+annotation_version: 1

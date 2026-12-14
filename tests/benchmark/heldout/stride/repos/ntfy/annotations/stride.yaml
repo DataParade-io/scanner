@@ -1,0 +1,472 @@
+version: stride-labels/1
+scope_note: 'Two-draft labels (DATAP-918 method): two models labelled the STRIDE scope files independently from the code,
+  without scanner output; only labels where both drafts agreed are here, marked accepted. No person has reviewed them. Disagreements
+  are in heldout/stride/disagreements.yaml. Labels are definite cases, not exhaustive.'
+labels:
+- id: ntfy-actor-admin-s
+  subject_key: actor:admin
+  element_kind: external_entity
+  element: ntfy admin users
+  category: S
+  expected_status: mitigated
+  control: Admin routes require an authenticated user with the admin role
+  evidence:
+  - file_path: server/server_middleware.go
+    line: 127
+  - file_path: server/server_auth.go
+    line: 44
+  - file_path: server/server_middleware.go
+    line: 128
+  rationale: 'Draft A: ensureAdmin returns 401 unless v.User().IsAdmin(); the user comes from maybeAuthenticate. Draft B:
+    ensureAdmin returns errHTTPUnauthorized when v.User().IsAdmin() is false.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: ntfy-actor-customer-s
+  subject_key: actor:customer
+  element_kind: external_entity
+  element: ntfy users
+  category: S
+  expected_status: mitigated
+  control: Users authenticate with password (Basic) or bearer token
+  evidence:
+  - file_path: server/server_auth.go
+    line: 44
+  - file_path: server/server_middleware.go
+    line: 118
+  - file_path: server/server_auth.go
+    line: 48
+  rationale: 'Draft A: maybeAuthenticate authenticates the Authorization header; ensureUser requires an authenticated user
+    on account routes. Draft B: authenticate checks username/password or token against the user manager.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: ntfy-asset-api-d
+  subject_key: asset:api
+  element_kind: process
+  element: ntfy HTTP handlers (account, billing, web push)
+  category: D
+  expected_status: mitigated
+  control: Per-visitor request rate limit, account-action limit and JSON body size limit
+  evidence:
+  - file_path: server/server_middleware.go
+    line: 33
+  - file_path: server/server_account.go
+    line: 37
+  - file_path: server/server_account.go
+    line: 843
+  - file_path: server/server_middleware.go
+    line: 61
+  rationale: 'Draft A: limitRequests takes a token from the visitor''s request bucket; readJSONWithLimit caps bodies at jsonBodyBytesLimit;
+    signup and reset requests use AccountActionAllowed. Draft B: limitRequests and limitRequestsWithTopic reject over-limit
+    visitors; bodies are read with jsonBodyBytesLimit.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: ntfy-asset-api-e
+  subject_key: asset:api
+  element_kind: process
+  element: ntfy HTTP handlers (account, billing, web push)
+  category: E
+  expected_status: mitigated
+  control: Topic ACL checks, admin role checks and reservation ownership checks
+  evidence:
+  - file_path: server/server_middleware.go
+    line: 127
+  - file_path: server/server_middleware.go
+    line: 199
+  - file_path: server/server_webpush.go
+    line: 110
+  - file_path: server/server_account.go
+    line: 577
+  rationale: 'Draft A: ensureAdmin requires IsAdmin; authorizeTopic and handleWebPushUpdate call userManager.Authorize per
+    topic; reservation delete requires HasReservation; account handlers act only on v.User(). Draft B: authorizeTopic calls
+    userManager.Authorize for each topic and returns 403; ensureAdmin returns 401 for non-admins.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: ntfy-asset-api-r
+  subject_key: asset:api
+  element_kind: process
+  element: ntfy HTTP handlers (account, billing, web push)
+  category: R
+  expected_status: mitigated
+  control: Account actions logged with visitor IP and user id
+  evidence:
+  - file_path: server/server_account.go
+    line: 47
+  - file_path: server/visitor.go
+    line: 111
+  - file_path: server/visitor.go
+    line: 134
+  - file_path: server/server_account.go
+    line: 264
+  rationale: 'Draft A: logvr(v, r) Info lines record account actions (e.g. Creating user), and the visitor log context adds
+    visitor_ip, user_id and user_name. Draft B: logvr entries record user creation, password change and login with user name
+    and visitor IP.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: ntfy-asset-api-s
+  subject_key: asset:api
+  element_kind: process
+  element: ntfy HTTP handlers (account, billing, web push)
+  category: S
+  expected_status: mitigated
+  control: ensureUser rejects requests without an authenticated user on account routes
+  evidence:
+  - file_path: server/server_middleware.go
+    line: 118
+  - file_path: server/server_middleware.go
+    line: 119
+  - file_path: server/server_auth.go
+    line: 44
+  - file_path: server/server_auth.go
+    line: 48
+  rationale: 'Draft A: ensureUser returns errHTTPUnauthorized when v.User() is nil; account, billing, phone and email routes
+    are wrapped with it (server.go routing). Draft B: ensureUser returns 401 without a user; maybeAuthenticate rejects bad
+    credentials with errHTTPUnauthorized.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: ntfy-asset-api-t
+  subject_key: asset:api
+  element_kind: process
+  element: ntfy HTTP handlers (account, billing, web push)
+  category: T
+  expected_status: mitigated
+  control: Input validation of emails, phone numbers, topics and web push endpoints
+  evidence:
+  - file_path: server/server_account.go
+    line: 41
+  - file_path: server/server_account.go
+    line: 521
+  - file_path: server/server_account.go
+    line: 624
+  - file_path: server/server_webpush.go
+    line: 98
+  rationale: 'Draft A: Handlers reject malformed email addresses (emailAddressRegex), topics (topicRegex), phone numbers (phoneNumberRegex)
+    and non-allow-listed web push endpoints before storing anything. Draft B: Inputs are checked and rejected with 400 before
+    they reach the stores.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: ntfy-asset-auth-service-d
+  subject_key: asset:auth_service
+  element_kind: process
+  element: ntfy request authentication (maybeAuthenticate, Basic/Bearer)
+  category: D
+  expected_status: mitigated
+  control: Auth-failure rate limiter per visitor
+  evidence:
+  - file_path: server/server_auth.go
+    line: 41
+  - file_path: server/server_auth.go
+    line: 46
+  - file_path: server/visitor.go
+    line: 229
+  - file_path: server/server_auth.go
+    line: 42
+  rationale: 'Draft A: maybeAuthenticate refuses attempts when AuthAllowed is exhausted and records AuthFailed on every failure
+    (burst 30, refill 1/min by default). Draft B: AuthAllowed is checked first, and each failure consumes a token.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: ntfy-asset-auth-service-s
+  subject_key: asset:auth_service
+  element_kind: process
+  element: ntfy request authentication (maybeAuthenticate, Basic/Bearer)
+  category: S
+  expected_status: mitigated
+  control: Password checked against bcrypt hash; bearer tokens looked up
+  evidence:
+  - file_path: server/server_auth.go
+    line: 96
+  - file_path: server/server_auth.go
+    line: 100
+  - file_path: server/config.go
+    line: 302
+  - file_path: server/server_auth.go
+    line: 41
+  rationale: 'Draft A: authenticateBasicAuth calls userManager.Authenticate (bcrypt compare, cost from AuthBcryptCost); authenticateBearerAuth
+    calls AuthenticateToken. Draft B: AuthBcryptCost configures hashing for Authenticate (au 96); AuthAllowed/AuthFailed throttle
+    brute force.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: ntfy-asset-service-d
+  subject_key: asset:service
+  element_kind: process
+  element: In-process senders and SMTP receiver
+  category: D
+  expected_status: mitigated
+  control: SMTP message size, recipient and multipart depth limits; Firebase limiter
+  evidence:
+  - file_path: server/smtp_server.go
+    line: 119
+  - file_path: server/smtp_server.go
+    line: 175
+  - file_path: server/smtp_server.go
+    line: 302
+  - file_path: server/server_firebase.go
+    line: 74
+  rationale: 'Draft A: One recipient per mail, body truncated to MessageSizeLimit, multipart nesting capped; Firebase sends
+    stop while the visitor is penalised or over the limiter. Draft B: Send returns errFirebaseTemporarilyBanned or errFirebaseLimited
+    before calling FCM.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: ntfy-asset-service-t
+  subject_key: asset:service
+  element_kind: process
+  element: In-process senders and SMTP receiver
+  category: T
+  expected_status: mitigated
+  control: HTML mail sanitised; email header values checked
+  evidence:
+  - file_path: server/smtp_server.go
+    line: 361
+  - file_path: mail/sender.go
+    line: 112
+  - file_path: mail/sender.go
+    line: 116
+  rationale: 'Draft A: Incoming HTML mail bodies go through bluemonday StrictPolicy; outgoing mail rejects header values that
+    would inject headers (checkHeaderValues). Draft B: checkHeaderValues rejects invalid from/to/subject, and strings.NewReplacer
+    does not re-expand placeholders inside values.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: ntfy-flow-actor-customer-asset-api-d
+  subject_key: flow:actor:customer->asset:api
+  element_kind: data_flow
+  element: User requests to the HTTP API
+  category: D
+  expected_status: mitigated
+  control: Request body size limit
+  evidence:
+  - file_path: server/server_account.go
+    line: 37
+  - file_path: server/server_webpush.go
+    line: 95
+  - file_path: server/server_middleware.go
+    line: 33
+  rationale: 'Draft A: readJSONWithLimit rejects request bodies larger than jsonBodyBytesLimit. Draft B: readJSONWithLimit(...,
+    jsonBodyBytesLimit) and RequestAllowed.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: ntfy-flow-actor-customer-asset-api-i
+  subject_key: flow:actor:customer->asset:api
+  element_kind: data_flow
+  element: User requests to the HTTP API
+  category: I
+  expected_status: open
+  control: Default listener is plain HTTP on :80
+  evidence:
+  - file_path: server/config.go
+    line: 22
+  - file_path: server/config.go
+    line: 133
+  - file_path: docker-compose.yml
+    line: 14
+  - file_path: server/server_auth.go
+    line: 69
+  rationale: 'Draft A: listen-http defaults to :80 and docker-compose publishes only port 80; HTTPS (listen-https) is optional,
+    so passwords and tokens go over plain HTTP unless the operator adds TLS or a TLS proxy. Other reading: TLS termination
+    at a reverse proxy is the expected deployment. Draft B: DefaultListenHTTP is ":80" and docker-compose publishes port 80
+    with no TLS; readAuthHeader accepts the auth value from the URL. Other reading: operators put a TLS proxy in front.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: ntfy-flow-asset-service-third-party-email-provider-d
+  subject_key: flow:asset:service->third_party:email_provider
+  element_kind: data_flow
+  element: Mailer to SMTP relay
+  category: D
+  expected_status: open
+  control: smtp.SendMail without a dial or I/O timeout
+  evidence:
+  - file_path: mail/sender.go
+    line: 137
+  rationale: 'Draft A: net/smtp.SendMail has no timeout parameter and the sender sets no deadline, so a hanging SMTP relay
+    blocks the sending goroutine (and the synchronous verification/reset handlers) indefinitely. Draft B: smtp.SendMail dials
+    without a timeout; a stalled SMTP server blocks the sending goroutine. Other reading: operators run the SMTP host on a
+    trusted network.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: ntfy-flow-asset-service-third-party-messaging-d
+  subject_key: flow:asset:service->third_party:messaging
+  element_kind: data_flow
+  element: Web push delivery to push services
+  category: D
+  expected_status: mitigated
+  control: 15 s request timeout, no redirects, bounded response drain
+  evidence:
+  - file_path: server/server_webpush.go
+    line: 45
+  - file_path: server/server_webpush.go
+    line: 47
+  - file_path: server/server_webpush.go
+    line: 289
+  - file_path: server/server_webpush.go
+    line: 260
+  rationale: 'Draft A: webPushHTTPClient has Timeout webPushRequestTimeout (15 s), refuses redirects, and only drains 4 KB
+    of the response. Draft B: webPushHTTPClient has Timeout webPushRequestTimeout and is passed as HTTPClient.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: ntfy-flow-asset-service-third-party-messaging-i
+  subject_key: flow:asset:service->third_party:messaging
+  element_kind: data_flow
+  element: Web push delivery to push services
+  category: I
+  expected_status: mitigated
+  control: HTTPS-only endpoints and encrypted payload
+  evidence:
+  - file_path: server/server_webpush.go
+    line: 79
+  - file_path: server/server_webpush.go
+    line: 247
+  - file_path: server/server_webpush.go
+    line: 249
+  - file_path: server/server_webpush.go
+    line: 254
+  rationale: 'Draft A: Same controls as T: TLS to the push service and end-to-end payload encryption to the browser keys.
+    Draft B: webpush.SendNotification encrypts the message with sub.P256dh and sub.Auth.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: ntfy-flow-asset-service-third-party-messaging-t
+  subject_key: flow:asset:service->third_party:messaging
+  element_kind: data_flow
+  element: Web push delivery to push services
+  category: T
+  expected_status: mitigated
+  control: HTTPS-only allow-listed endpoints; payload encrypted to the subscription keys
+  evidence:
+  - file_path: server/server_webpush.go
+    line: 79
+  - file_path: server/server_webpush.go
+    line: 240
+  - file_path: server/server_webpush.go
+    line: 247
+  - file_path: server/server_webpush.go
+    line: 46
+  rationale: 'Draft A: Endpoints must be https on allow-listed hosts (checked again at send time) and webpush.SendNotification
+    encrypts the payload with the subscription''s p256dh/auth keys. Draft B: webPushEndpointAllowed requires https and a listed
+    host or suffix; CheckRedirect returns ErrUseLastResponse.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: ntfy-flow-asset-service-third-party-saas-service-d
+  subject_key: flow:asset:service->third_party:saas_service
+  element_kind: data_flow
+  element: Senders to Twilio Calls and Firebase
+  category: D
+  expected_status: open
+  control: No timeout on Twilio call requests or Firebase sends
+  evidence:
+  - file_path: server/server_twilio.go
+    line: 40
+  - file_path: twilio/client.go
+    line: 151
+  - file_path: server/server_firebase.go
+    line: 134
+  rationale: 'Draft A: Twilio calls go through http.DefaultClient without Timeout and the Firebase send uses context.Background()
+    without a deadline; each send runs in its own goroutine, so stalls pile up goroutines. Other reading: the Firebase SDK''s
+    own HTTP client may impose a timeout. Draft B: No timeout is set on the Firebase call; Twilio client code (outside this
+    scope) uses http.DefaultClient. Other reading: SDK-level timeouts exist.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: ntfy-flow-asset-service-third-party-saas-service-i
+  subject_key: flow:asset:service->third_party:saas_service
+  element_kind: data_flow
+  element: Senders to Twilio Calls and Firebase
+  category: I
+  expected_status: mitigated
+  control: HTTPS Twilio Calls base URL; Firebase Admin SDK over HTTPS
+  evidence:
+  - file_path: server/config.go
+    line: 331
+  - file_path: server/server_firebase.go
+    line: 123
+  - file_path: server/config.go
+    line: 335
+  rationale: 'Draft A: Same as T. Draft B: Phone numbers and call text are sent over https.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: ntfy-flow-asset-service-third-party-saas-service-t
+  subject_key: flow:asset:service->third_party:saas_service
+  element_kind: data_flow
+  element: Senders to Twilio Calls and Firebase
+  category: T
+  expected_status: mitigated
+  control: HTTPS Twilio Calls base URL; Firebase Admin SDK over HTTPS
+  evidence:
+  - file_path: server/config.go
+    line: 331
+  - file_path: server/server_firebase.go
+    line: 123
+  - file_path: server/config.go
+    line: 335
+  rationale: 'Draft A: TwilioCallsBaseURL defaults to https://api.twilio.com; the Firebase messaging client talks to FCM over
+    HTTPS. Firebase part relies on SDK defaults outside the repo. Draft B: TwilioCallsBaseURL and TwilioVerifyBaseURL are
+    https URLs.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: ntfy-flow-third-party-payment-processor-asset-api-d
+  subject_key: flow:third_party:payment_processor->asset:api
+  element_kind: data_flow
+  element: Stripe webhook to billing endpoint
+  category: D
+  expected_status: mitigated
+  control: Webhook body size limit
+  evidence:
+  - file_path: server/server_payments.go
+    line: 380
+  - file_path: server/server_payments.go
+    line: 383
+  rationale: 'Draft A: util.Peek reads at most jsonBodyBytesLimit and returns 413 when the limit is reached. Draft B: util.Peek
+    with jsonBodyBytesLimit; larger bodies return errHTTPEntityTooLargeJSONBody.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: ntfy-flow-third-party-payment-processor-asset-api-t
+  subject_key: flow:third_party:payment_processor->asset:api
+  element_kind: data_flow
+  element: Stripe webhook to billing endpoint
+  category: T
+  expected_status: mitigated
+  control: Webhook payload signature verification
+  evidence:
+  - file_path: server/server_payments.go
+    line: 386
+  rationale: 'Draft A: webhook.ConstructEvent rejects payloads whose signature does not match, so a modified body is not processed.
+    Draft B: ConstructWebhookEvent(body, signature, StripeWebhookKey) fails on a modified payload.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: ntfy-third-party-stripe-s
+  subject_key: third_party:stripe
+  element_kind: external_entity
+  element: Stripe
+  category: S
+  expected_status: mitigated
+  control: Stripe webhook signature verified with the webhook secret
+  evidence:
+  - file_path: server/server_payments.go
+    line: 376
+  - file_path: server/server_payments.go
+    line: 386
+  - file_path: server/server_payments.go
+    line: 377
+  rationale: 'Draft A: Requests without Stripe-Signature are rejected; ConstructWebhookEvent verifies the signature with StripeWebhookKey
+    before any event is processed. Draft B: ConstructWebhookEvent verifies the signature using StripeWebhookKey; a missing
+    header is rejected.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'

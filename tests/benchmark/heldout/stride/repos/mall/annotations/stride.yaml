@@ -1,0 +1,282 @@
+version: stride-labels/1
+scope_note: 'Two-draft labels (DATAP-918 method): two models labelled the STRIDE scope files independently from the code,
+  without scanner output; only labels where both drafts agreed are here, marked accepted. No person has reviewed them. Disagreements
+  are in heldout/stride/disagreements.yaml. Labels are definite cases, not exhaustive.'
+labels:
+- id: mall-asset-api-d
+  subject_key: asset:api
+  element_kind: process
+  element: Spring MVC controllers of mall-portal and mall-admin
+  category: D
+  expected_status: mitigated
+  control: Multipart upload size limited to 10 MB in mall-admin
+  evidence:
+  - file_path: mall-admin/src/main/resources/application.yml
+    line: 9
+  rationale: 'Draft A: spring.servlet.multipart.max-file-size 10MB caps upload request size for MinioController.upload. It
+    covers only the admin upload path; no rate limiting is visible for login or verification code endpoints. Draft B: max-file-size
+    caps upload size in the admin app only; no rate limiting seen.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: mall-asset-api-i
+  subject_key: asset:api
+  element_kind: process
+  element: Spring MVC controllers of mall-portal and mall-admin
+  category: I
+  expected_status: open
+  control: /sso/info returns the full member record, including the password hash
+  evidence:
+  - file_path: mall-portal/src/main/java/com/macro/mall/portal/controller/UmsMemberController.java
+    line: 69
+  - file_path: mall-portal/src/main/java/com/macro/mall/portal/controller/UmsMemberController.java
+    line: 70
+  - file_path: mall-portal/src/main/java/com/macro/mall/portal/controller/UmsMemberController.java
+    line: 77
+  - file_path: mall-portal/src/main/java/com/macro/mall/portal/controller/UmsMemberController.java
+    line: 78
+  rationale: 'Draft A: getCurrentMember returns the UmsMember loaded for authentication (MemberDetails.getPassword returns
+    umsMember.getPassword()), and 70 serialises it unchanged; UmsMember has a password field with no JsonIgnore, and the portal
+    ObjectMapper only skips nulls. Draft B: getAuthCode returns the generated SMS verification code to whoever asks for it,
+    so the code never needs to reach the phone.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: mall-asset-api-s
+  subject_key: asset:api
+  element_kind: process
+  element: Spring MVC controllers of mall-portal and mall-admin
+  category: S
+  expected_status: mitigated
+  control: Every request outside the whitelist needs an authenticated JWT; the JWT filter runs before username/password authentication
+  evidence:
+  - file_path: mall-security/src/main/java/com/macro/mall/security/config/SecurityConfig.java
+    line: 51
+  - file_path: mall-security/src/main/java/com/macro/mall/security/config/SecurityConfig.java
+    line: 62
+  - file_path: mall-security/src/main/java/com/macro/mall/security/component/JwtAuthenticationTokenFilter.java
+    line: 47
+  - file_path: mall-security/src/main/java/com/macro/mall/security/config/SecurityConfig.java
+    line: 53
+  rationale: 'Draft A: anyRequest() requires authentication (51-53) and the JWT filter (62) sets the principal only when validateToken
+    passes (47-51). Whitelisted paths (/sso/**, /alipay/**, /minio/upload, /admin/register) are open by design; the unauthenticated
+    MinIO upload is labelled as T on asset:storage. Draft B: anyRequest is authenticated and the JWT filter sets the authentication.
+    Other reading: the whitelists (portal /sso/** and /alipay/**, admin /minio/upload) bypass it. Audit (seed 20261214, claude-opus-5.5):
+    wrong. The JWT chain is real (SecurityConfig.java:51-53, 62; JwtAuthenticationTokenFilter.java:47), but S on the controllers
+    is not definitely mitigated. The portal whitelist /sso/** (mall-portal application.yml:33) exposes GET /sso/getAuthCode,
+    which returns the verification code in the response body (UmsMemberController.java:76-78, UmsMemberServiceImpl.java:110-118),
+    and POST /sso/updatePassword, which resets any member''s password given telephone and that code (UmsMemberServiceImpl.java:122-135).
+    Anyone can take over any member account and then hold a valid JWT. Status should be open (or the label dropped if this
+    weakness is filed under asset:auth_service). mall-admin also whitelists /admin/register (application.yml:46) and /druid/**
+    with default druid/druid credentials (application-prod.yml:13-14).'
+  review_state: needs_adjudication
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: mall-asset-api-t
+  subject_key: asset:api
+  element_kind: process
+  element: Spring MVC controllers of mall-portal and mall-admin
+  category: T
+  expected_status: open
+  control: CSRF protection disabled for all endpoints
+  evidence:
+  - file_path: mall-security/src/main/java/com/macro/mall/security/config/SecurityConfig.java
+    line: 56
+  rationale: 'Draft A: csrf(AbstractHttpConfigurer::disable) at 56. The other reading is that this is safe because sessions
+    are stateless (58) and the JWT travels in the Authorization header, not a cookie, so CSRF is not exploitable. Draft B:
+    CSRF protection is switched off (56). Other reading: the app is stateless with bearer tokens in a header (58), so CSRF
+    does not apply and this is mitigated.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: mall-asset-auth-service-r
+  subject_key: asset:auth_service
+  element_kind: process
+  element: Admin login
+  category: R
+  expected_status: mitigated
+  control: Each admin login is recorded with admin id, time and client IP
+  evidence:
+  - file_path: mall-admin/src/main/java/com/macro/mall/service/impl/UmsAdminServiceImpl.java
+    line: 114
+  - file_path: mall-admin/src/main/java/com/macro/mall/service/impl/UmsAdminServiceImpl.java
+    line: 133
+  - file_path: mall-admin/src/main/java/com/macro/mall/service/impl/UmsAdminServiceImpl.java
+    line: 134
+  - file_path: mall-admin/src/main/java/com/macro/mall/service/impl/UmsAdminServiceImpl.java
+    line: 131
+  rationale: 'Draft A: login calls insertLoginLog (114), which stores adminId, createTime and the request IP in ums_admin_login_log
+    (129-134). Member logins are not logged. Draft B: insertLoginLog stores adminId, createTime and the request IP.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: mall-asset-database-i
+  subject_key: asset:database
+  element_kind: data_store
+  element: MySQL database
+  category: I
+  expected_status: mitigated
+  control: Member and admin passwords stored as BCrypt hashes
+  evidence:
+  - file_path: mall-portal/src/main/java/com/macro/mall/portal/service/impl/UmsMemberServiceImpl.java
+    line: 95
+  - file_path: mall-admin/src/main/java/com/macro/mall/service/impl/UmsAdminServiceImpl.java
+    line: 92
+  rationale: 'Draft A: passwordEncoder.encode before insert or update (member 95 and 134, admin 92, 182 and 258); the PasswordEncoder
+    bean is BCryptPasswordEncoder (CommonSecurityConfig). Draft B: passwordEncoder.encode runs before insert.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: mall-asset-service-i
+  subject_key: asset:service
+  element_kind: process
+  element: Portal order service
+  category: I
+  expected_status: open
+  control: Order detail is returned by id without checking it belongs to the caller
+  evidence:
+  - file_path: mall-portal/src/main/java/com/macro/mall/portal/service/impl/OmsPortalOrderServiceImpl.java
+    line: 397
+  - file_path: mall-portal/src/main/java/com/macro/mall/portal/service/impl/OmsPortalOrderServiceImpl.java
+    line: 400
+  rationale: 'Draft A: detail(orderId) reads the order and its items by primary key (397-400) with no member filter, unlike
+    confirmReceiveOrder (340) and deleteOrder (411). Exposed as GET /order/detail/{orderId}, it discloses other members''
+    receiver name, phone and address. Draft B: detail(orderId) loads any order by id and its items without comparing memberId
+    to the current member, unlike confirm and delete. The controller (OmsPortalOrderController 87-88) passes the id straight
+    in.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: mall-asset-storage-i
+  subject_key: asset:storage
+  element_kind: data_store
+  element: MinIO bucket
+  category: I
+  expected_status: open
+  control: Bucket policy grants anonymous read of every object
+  evidence:
+  - file_path: mall-admin/src/main/java/com/macro/mall/controller/MinioController.java
+    line: 93
+  - file_path: mall-admin/src/main/java/com/macro/mall/controller/MinioController.java
+    line: 94
+  - file_path: mall-admin/src/main/java/com/macro/mall/controller/MinioController.java
+    line: 95
+  rationale: 'Draft A: The policy set at 62 has Principal "*" and Action s3:GetObject (92-95), so all uploaded objects are
+    publicly readable. This is intended for product images, but no control limits disclosure. Draft B: The bucket policy allows
+    Principal * to s3:GetObject, so every uploaded object is publicly readable.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: mall-asset-storage-t
+  subject_key: asset:storage
+  element_kind: data_store
+  element: MinIO bucket
+  category: T
+  expected_status: open
+  control: MinIO upload endpoint is whitelisted, so anyone can write objects without logging in
+  evidence:
+  - file_path: mall-admin/src/main/resources/application.yml
+    line: 49
+  - file_path: mall-admin/src/main/java/com/macro/mall/controller/MinioController.java
+    line: 74
+  rationale: 'Draft A: /minio/upload is in secure.ignored.urls (49), which SecurityConfig permits for all (43-44), and upload
+    stores the posted file with putObject (74) without any auth check. Draft B: /minio/upload is on the security whitelist,
+    so anyone can write objects to the bucket without authentication.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: mall-flow-asset-service-asset-database-i
+  subject_key: flow:asset:service->asset:database
+  element_kind: data_flow
+  element: Services query MySQL
+  category: I
+  expected_status: open
+  control: JDBC connection with SSL disabled
+  evidence:
+  - file_path: mall-portal/src/main/resources/application-dev.yml
+    line: 6
+  rationale: 'Draft A: useSSL=false sends receiver names, phones and addresses (OmsPortalOrderServiceImpl 224) unencrypted
+    between app and MySQL. Draft B: The JDBC URL sets useSSL=false, so personal data travels unencrypted. Other reading: localhost
+    dev setting.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: mall-flow-asset-service-asset-database-t
+  subject_key: flow:asset:service->asset:database
+  element_kind: data_flow
+  element: Services query MySQL
+  category: T
+  expected_status: open
+  control: JDBC connection with SSL disabled
+  evidence:
+  - file_path: mall-portal/src/main/resources/application-dev.yml
+    line: 6
+  rationale: 'Draft A: The datasource URL sets useSSL=false, so order and address queries travel in clear and can be altered
+    on the network. The host is localhost in the dev profile; production config may differ. Draft B: The JDBC URL sets useSSL=false.
+    Other reading: localhost dev setting.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: mall-flow-asset-service-third-party-payment-processor-i
+  subject_key: flow:asset:service->third_party:payment_processor
+  element_kind: data_flow
+  element: Alipay SDK requests
+  category: I
+  expected_status: mitigated
+  control: HTTPS gateway endpoint
+  evidence:
+  - file_path: mall-portal/src/main/resources/application-dev.yml
+    line: 46
+  rationale: 'Draft A: Order number and amount are sent to Alipay over TLS (https gateway URL). Draft B: gatewayUrl is https://.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: mall-flow-asset-service-third-party-payment-processor-t
+  subject_key: flow:asset:service->third_party:payment_processor
+  element_kind: data_flow
+  element: Alipay SDK requests
+  category: T
+  expected_status: mitigated
+  control: HTTPS gateway endpoint
+  evidence:
+  - file_path: mall-portal/src/main/resources/application-dev.yml
+    line: 46
+  rationale: 'Draft A: gatewayUrl is https://openapi-sandbox.dl.alipaydev.com/gateway.do, used by alipayClient.execute (AlipayServiceImpl
+    125); the SDK also signs requests with the app private key. Draft B: gatewayUrl is https://.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: mall-flow-third-party-payment-processor-asset-api-t
+  subject_key: flow:third_party:payment_processor->asset:api
+  element_kind: data_flow
+  element: Alipay payment notification
+  category: T
+  expected_status: mitigated
+  control: Notification parameters accepted only after RSA signature verification
+  evidence:
+  - file_path: mall-portal/src/main/java/com/macro/mall/portal/service/impl/AlipayServiceImpl.java
+    line: 86
+  - file_path: mall-portal/src/main/java/com/macro/mall/portal/service/impl/AlipayServiceImpl.java
+    line: 91
+  rationale: 'Draft A: A tampered trade_status or out_trade_no fails rsaCheckV1 (86) and is ignored (101-102). Draft B: AlipaySignature.rsaCheckV1
+    is checked; status only used when signVerified (91).'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: mall-third-party-alipay-s
+  subject_key: third_party:alipay
+  element_kind: external_entity
+  element: Alipay payment gateway
+  category: S
+  expected_status: mitigated
+  control: Alipay notification signature verified with the Alipay public key
+  evidence:
+  - file_path: mall-portal/src/main/java/com/macro/mall/portal/service/impl/AlipayServiceImpl.java
+    line: 86
+  - file_path: mall-portal/src/main/java/com/macro/mall/portal/service/impl/AlipayServiceImpl.java
+    line: 91
+  rationale: 'Draft A: AlipaySignature.rsaCheckV1 with alipayPublicKey (86); the order is marked paid only if signVerified
+    (91-97). Draft B: Only signed notifications mark an order paid.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'

@@ -1,0 +1,333 @@
+version: boundary-labels/1
+scope_note: 'Two-draft labels (DATAP-918 method): two models labelled the boundary scope files independently from the code,
+  without scanner output; only labels where both drafts agreed are here, marked accepted. No person has reviewed them. Disagreements
+  are in heldout/boundaries/disagreements.yaml. Labels are definite cases, not exhaustive.'
+labels:
+- id: ntfy-actor-admin-boundary
+  type: element_boundary
+  subject_key: actor:admin
+  element: ntfy admin users
+  expected_boundary_kind: external_actor
+  evidence:
+  - file_path: server/server_account.go
+    line: 27
+  - file_path: server/server_middleware.go
+    line: 127
+  rationale: 'Draft A: The code distinguishes the admin role (IsAdmin, ensureAdmin); admins are external actors in the shared
+    external-actor boundary. Draft B: The code distinguishes admins (u.IsAdmin(), ensureAdmin) from normal users; they act
+    through the same API from outside.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: ntfy-actor-customer-boundary
+  type: element_boundary
+  subject_key: actor:customer
+  element: ntfy users (web app, apps, API clients, email senders)
+  expected_boundary_kind: external_actor
+  evidence:
+  - file_path: server/server_account.go
+    line: 37
+  - file_path: server/server_webpush.go
+    line: 95
+  - file_path: server/smtp_server.go
+    line: 101
+  - file_path: server/server_account.go
+    line: 25
+  rationale: 'Draft A: End users sending requests and email to the server; shared external-actor boundary. Draft B: Requests
+    arrive from outside the server (handleAccountCreate takes a signup body; the SMTP backend takes mail from remote senders),
+    so they share the external-actor boundary.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: ntfy-asset-api-boundary
+  type: element_boundary
+  subject_key: asset:api
+  element: ntfy Go net/http server (account, billing, web push and publish handlers)
+  expected_boundary_kind: service
+  evidence:
+  - file_path: server/config.go
+    line: 22
+  - file_path: server/config.go
+    line: 132
+  - file_path: docker-compose.yml
+    line: 14
+  - file_path: server/server_account.go
+    line: 25
+  rationale: 'Draft A: The HTTP handlers run in the single ntfy server process (listen-http, default :80, published as port
+    80 in docker-compose); that server process is the service boundary. Draft B: Handlers run in the ntfy server process;
+    the SMTP backend hands mail to the same in-process HTTP handler (smtp_server.go 227).'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: ntfy-asset-config-boundary
+  type: element_boundary
+  subject_key: asset:config
+  element: server.yml configuration (mounted /etc/ntfy) holding Stripe, Twilio, SMTP and VAPID secrets
+  expected_boundary_kind: data_store
+  evidence:
+  - file_path: server/config.go
+    line: 130
+  - file_path: server/config.go
+    line: 228
+  - file_path: server/config.go
+    line: 193
+  - file_path: docker-compose.yml
+    line: 12
+  rationale: 'Draft A: Config struct is loaded from the config file mounted at /etc/ntfy; it holds secrets (StripeSecretKey,
+    TwilioAuthToken, SMTPSenderPass, WebPushPrivateKey); configuration store boundary. Draft B: docker-compose mounts /etc/ntfy
+    for the config file; Config holds the settings read at startup.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: ntfy-asset-database-boundary
+  type: element_boundary
+  subject_key: asset:database
+  element: SQLite files or PostgreSQL (user/auth DB, web push store, message cache)
+  expected_boundary_kind: data_store
+  evidence:
+  - file_path: server/config.go
+    line: 139
+  - file_path: server/config.go
+    line: 152
+  - file_path: server/config.go
+    line: 157
+  - file_path: server/config.go
+    line: 240
+  rationale: 'Draft A: User, token, email, phone, billing, web push subscription and message data are kept in SQLite files
+    (auth-file, web-push-file, cache-file) or the PostgreSQL database-url; a data store with its own boundary. Draft B: DatabaseURL,
+    CacheFile, AuthFile and WebPushFile configure the databases the user manager, message cache and web push store open; each
+    store is its own boundary.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: ntfy-asset-service-boundary
+  type: element_boundary
+  subject_key: asset:service
+  element: In-process notification senders, mailer and SMTP receiver (Twilio calls, Firebase, web push, SMTP)
+  expected_boundary_kind: service
+  evidence:
+  - file_path: server/server_twilio.go
+    line: 34
+  - file_path: server/server_firebase.go
+    line: 73
+  - file_path: server/server_webpush.go
+    line: 140
+  - file_path: mail/sender.go
+    line: 60
+  rationale: 'Draft A: These modules run as goroutines or listeners inside the same ntfy server process as the HTTP handlers
+    (no separate worker or queue), so their innermost boundary is the same service boundary. Draft B: These are plain Go code
+    in the same server process as the handlers; the goroutines started by dispatch are not a separate worker deployment in
+    these files.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: ntfy-third-party-email-provider-boundary
+  type: element_boundary
+  subject_key: third_party:email_provider
+  element: Operator-configured outbound SMTP server
+  expected_boundary_kind: third_party
+  evidence:
+  - file_path: server/config.go
+    line: 184
+  - file_path: mail/sender.go
+    line: 137
+  rationale: 'Draft A: smtp.SendMail to smtp-sender-addr chosen by the operator; external mail relay outside the system. Draft
+    B: smtp.SendMail dials SMTPSenderAddr, a host the operator configures; no vendor is named in code.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: ntfy-third-party-firebase-boundary
+  type: element_boundary
+  subject_key: third_party:firebase
+  element: Firebase Cloud Messaging
+  expected_boundary_kind: third_party
+  evidence:
+  - file_path: server/server_firebase.go
+    line: 119
+  - file_path: server/server_firebase.go
+    line: 134
+  rationale: 'Draft A: External vendor reached through the Firebase Admin SDK with a service-account credentials file; its
+    own boundary. Draft B: Messages are sent to FCM through the Firebase SDK with service-account credentials.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: ntfy-third-party-stripe-boundary
+  type: element_boundary
+  subject_key: third_party:stripe
+  element: Stripe API (checkout, customers, subscriptions, billing portal, webhooks)
+  expected_boundary_kind: third_party
+  evidence:
+  - file_path: server/server_payments.go
+    line: 9
+  - file_path: server/server_payments.go
+    line: 173
+  - file_path: server/server_payments.go
+    line: 579
+  - file_path: server/server_payments.go
+    line: 386
+  rationale: 'Draft A: External payment processor called through stripe-go and posting webhooks; its own boundary outside
+    the system. Draft B: The server calls Stripe''s API and receives Stripe webhooks; Stripe is outside the system.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: ntfy-third-party-twilio-boundary
+  type: element_boundary
+  subject_key: third_party:twilio
+  element: Twilio Calls and Verify APIs
+  expected_boundary_kind: third_party
+  evidence:
+  - file_path: server/config.go
+    line: 331
+  - file_path: server/config.go
+    line: 335
+  - file_path: server/server_twilio.go
+    line: 40
+  - file_path: server/server_account.go
+    line: 644
+  rationale: 'Draft A: External vendor at https://api.twilio.com and https://verify.twilio.com; its own boundary. Draft B:
+    Calls and verification go to api.twilio.com and verify.twilio.com.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: ntfy-actor-customer-asset-api-crossing
+  type: flow_crossing
+  subject_key: flow:actor:customer->asset:api
+  element: Users send account, billing and web push requests to the HTTP API
+  expected_crossing: true
+  evidence:
+  - file_path: server/server_account.go
+    line: 41
+  - file_path: server/server_webpush.go
+    line: 95
+  - file_path: server/server_account.go
+    line: 37
+  - file_path: server/smtp_server.go
+    line: 166
+  rationale: 'Draft A: External actor to server process: different innermost boundaries. Draft B: The user is an external
+    actor and the server a service boundary.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: ntfy-asset-api-asset-database-crossing
+  type: flow_crossing
+  subject_key: flow:asset:api->asset:database
+  element: Handlers read and write users, tokens, emails, phones, billing, reservations and subscriptions
+  expected_crossing: true
+  evidence:
+  - file_path: server/server_account.go
+    line: 48
+  - file_path: server/server_payments.go
+    line: 521
+  - file_path: server/server_webpush.go
+    line: 118
+  - file_path: server/server_account.go
+    line: 356
+  rationale: 'Draft A: Server process to the database store, a separate data-store boundary. Draft B: Handlers call the user
+    manager, which reads and writes a separate data store.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: ntfy-asset-api-third-party-payment-processor-crossing
+  type: flow_crossing
+  subject_key: flow:asset:api->third_party:payment_processor
+  element: Handlers call Stripe (checkout, customer, subscription, portal, prices)
+  expected_crossing: true
+  evidence:
+  - file_path: server/server_payments.go
+    line: 173
+  - file_path: server/server_account.go
+    line: 238
+  - file_path: server/server_payments.go
+    line: 325
+  rationale: 'Draft A: Server process to an external vendor: crosses. Draft B: Stripe is a separate third-party boundary.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: ntfy-asset-api-third-party-saas-service-crossing
+  type: flow_crossing
+  subject_key: flow:asset:api->third_party:saas_service
+  element: Account handlers call Twilio Verify
+  expected_crossing: true
+  evidence:
+  - file_path: server/server_account.go
+    line: 644
+  - file_path: server/server_account.go
+    line: 659
+  rationale: 'Draft A: Server process to an external vendor: crosses. Draft B: Twilio is a separate third-party boundary.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: ntfy-asset-service-asset-database-crossing
+  type: flow_crossing
+  subject_key: flow:asset:service->asset:database
+  element: Senders read and prune web push subscriptions and check ACLs
+  expected_crossing: true
+  evidence:
+  - file_path: server/server_webpush.go
+    line: 141
+  - file_path: server/server_webpush.go
+    line: 209
+  - file_path: server/server_account.go
+    line: 825
+  rationale: 'Draft A: Server process to the database store: crosses. Draft B: Service code and the databases are in different
+    boundaries.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: ntfy-asset-service-third-party-email-provider-crossing
+  type: flow_crossing
+  subject_key: flow:asset:service->third_party:email_provider
+  element: Mailer sends notification and magic-link emails over SMTP
+  expected_crossing: true
+  evidence:
+  - file_path: mail/sender.go
+    line: 137
+  - file_path: server/server_account.go
+    line: 830
+  rationale: 'Draft A: Server process to the operator''s external SMTP relay: crosses. Draft B: The SMTP server is external
+    to the process.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: ntfy-asset-service-third-party-messaging-crossing
+  type: flow_crossing
+  subject_key: flow:asset:service->third_party:messaging
+  element: Web push notifications posted to browser push services
+  expected_crossing: true
+  evidence:
+  - file_path: server/server_webpush.go
+    line: 254
+  rationale: 'Draft A: Server process to external push services: crosses. Draft B: The push service is external.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: ntfy-asset-service-third-party-saas-service-crossing
+  type: flow_crossing
+  subject_key: flow:asset:service->third_party:saas_service
+  element: Senders call Twilio Calls and Firebase Cloud Messaging
+  expected_crossing: true
+  evidence:
+  - file_path: server/server_twilio.go
+    line: 40
+  - file_path: server/server_firebase.go
+    line: 134
+  rationale: 'Draft A: Server process to external vendors: crosses. Draft B: Twilio and Firebase are separate third-party
+    boundaries (both are saas_service in the catalog).'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: ntfy-third-party-payment-processor-asset-api-crossing
+  type: flow_crossing
+  subject_key: flow:third_party:payment_processor->asset:api
+  element: Stripe posts subscription webhooks
+  expected_crossing: true
+  evidence:
+  - file_path: server/server_payments.go
+    line: 386
+  - file_path: server/server_payments.go
+    line: 376
+  rationale: 'Draft A: External vendor to the server process: crosses. Draft B: The request comes from outside the system
+    to the server.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
