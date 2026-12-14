@@ -891,10 +891,11 @@
         }
       ],
       "root_cause": "label_wrong",
-      "note": "api/src/services/authentication.ts:44 is a blank line; the AuthenticationService class is declared at line 39. Anchor fix in a later pass.",
+      "note": "authentication.ts:44 is a blank line inside the class; the record names AuthenticationService, declared at line 39 (export class AuthenticationService). Anchor moved to the declaration. Moved in components label pass 4.",
       "action": "label_fix",
       "basis": "read",
-      "carried_from": "20261214T180026Z-scorecard-benchmark-7627f016.json"
+      "carried_from": "20261214T180026Z-scorecard-benchmark-7627f016.json",
+      "label_change": "evidence 44-44 -> 39-39"
     },
     {
       "id": "directus/directus-users-service/miss",
@@ -1478,12 +1479,13 @@
           "evidence_total": 4
         }
       ],
-      "root_cause": "scanner_miss",
-      "note": "api/src/middleware/extract-token.ts is the token-extraction middleware (bearer header, cookie, query), a local auth middleware. Label line 9 is in the docblock above it; the scanner reports no auth_service in this file.",
-      "action": "scanner_fix",
-      "fix": "express_auth_middleware",
+      "root_cause": "label_wrong",
+      "note": "extract-token.ts:9 is a line of the doc comment; the middleware is declared at line 14 (const extractToken: RequestHandler). Anchor moved to the declaration. Moved in components label pass 4.",
+      "action": "label_fix",
       "basis": "read",
-      "carried_from": "20261214T131906Z-scorecard-benchmark-c319e6d9.json"
+      "carried_from": "20261214T131906Z-scorecard-benchmark-c319e6d9.json",
+      "reread": true,
+      "label_change": "evidence 9-9 -> 14-14"
     },
     {
       "id": "directus/directus-database-knex/miss",
@@ -1718,10 +1720,11 @@
         }
       ],
       "root_cause": "label_wrong",
-      "note": "api/src/database/index.ts:1 is an import of node:path; the Knex connection is built in getDatabase (line 35). Anchor fix in a later pass.",
+      "note": "database/index.ts:1 is an import of node:path; the Knex connection is created at line 172 (database = knex.default(knexConfig)) inside getDatabase. Anchor moved to the connection, as for the ghost knex record. Moved in components label pass 4.",
       "action": "label_fix",
       "basis": "read",
-      "carried_from": "20261214T180026Z-scorecard-benchmark-7627f016.json"
+      "carried_from": "20261214T180026Z-scorecard-benchmark-7627f016.json",
+      "label_change": "evidence 1-1 -> 172-172"
     },
     {
       "id": "directus/directus-login-rate-limiter/miss",
@@ -5204,10 +5207,11 @@
         }
       ],
       "root_cause": "label_wrong",
-      "note": "DatabaseApi.kt:7-12 is the doc comment; the abstract class DatabaseApi is declared at line 13. Anchor fix in a later pass.",
+      "note": "DatabaseApi.kt:7-12 is the doc comment; the abstract class DatabaseApi is declared at line 13. Anchor moved to the declaration. Moved in components label pass 4.",
       "action": "label_fix",
       "basis": "read",
-      "carried_from": "20261214T180026Z-scorecard-benchmark-7627f016.json"
+      "carried_from": "20261214T180026Z-scorecard-benchmark-7627f016.json",
+      "label_change": "evidence 7-12 -> 13-13"
     },
     {
       "id": "exposed/exposed-statement-builder-query-api/miss",
@@ -15437,10 +15441,11 @@
         }
       ],
       "root_cause": "label_wrong",
-      "note": "middlewares/session.ts:1 is an import line; the middleware factory is at line 18. Anchor fix in a later pass.",
+      "note": "middlewares/session.ts:1 is an import line; the session middleware factory is declared at line 18 (export const session). Anchor moved to the declaration. Moved in components label pass 4.",
       "action": "label_fix",
       "basis": "read",
-      "carried_from": "20261214T180026Z-scorecard-benchmark-7627f016.json"
+      "carried_from": "20261214T180026Z-scorecard-benchmark-7627f016.json",
+      "label_change": "evidence 1-1 -> 18-18"
     },
     {
       "id": "strapi/strapi-local-passport-strategy/miss",
@@ -15614,10 +15619,11 @@
         }
       ],
       "root_cause": "label_wrong",
-      "note": "passport/local-strategy.ts:1 is an import line; createLocalStrategy is at line 6. Anchor fix in a later pass.",
+      "note": "passport/local-strategy.ts:1 is an import line; the strategy is built by createLocalStrategy at line 6. Anchor moved to the declaration. Moved in components label pass 4.",
       "action": "label_fix",
       "basis": "read",
-      "carried_from": "20261214T180026Z-scorecard-benchmark-7627f016.json"
+      "carried_from": "20261214T180026Z-scorecard-benchmark-7627f016.json",
+      "label_change": "evidence 1-1 -> 6-6"
     },
     {
       "id": "strapi/strapi-auth-controller/miss",
@@ -16321,10 +16327,11 @@
         }
       ],
       "root_cause": "label_wrong",
-      "note": "class-wpdb.php:40-44 is the file doc comment; class wpdb is declared at line 55. Anchor fix in a later pass.",
+      "note": "class-wpdb.php:40-44 is the file doc comment; class wpdb is declared at line 55. Anchor moved to the declaration. Moved in components label pass 4.",
       "action": "label_fix",
       "basis": "read",
-      "carried_from": "20261214T180026Z-scorecard-benchmark-7627f016.json"
+      "carried_from": "20261214T180026Z-scorecard-benchmark-7627f016.json",
+      "label_change": "evidence 40-44 -> 55-55"
     },
     {
       "id": "wordpress/wordpress-object-cache/miss",
@@ -16357,12 +16364,13 @@
       },
       "scanner": null,
       "near": [],
-      "root_cause": "scanner_miss",
-      "note": "class-wp-object-cache.php:11-16 docblock of class WP_Object_Cache, an in-memory object cache (asset:cache by the taxonomy). No component reported in the file.",
-      "action": "scanner_fix",
-      "fix": "php_in_memory_cache_class",
+      "root_cause": "label_wrong",
+      "note": "class-wp-object-cache.php:11-16 is the doc comment; class WP_Object_Cache is declared at line 25. Anchor moved to the declaration. Moved in components label pass 4.",
+      "action": "label_fix",
       "basis": "read",
-      "carried_from": "20261214T131906Z-scorecard-benchmark-c319e6d9.json"
+      "carried_from": "20261214T131906Z-scorecard-benchmark-c319e6d9.json",
+      "reread": true,
+      "label_change": "evidence 11-16 -> 25-25"
     },
     {
       "id": "wordpress/wordpress-session-tokens-service/miss",
@@ -16457,12 +16465,13 @@
           "evidence_total": 1
         }
       ],
-      "root_cause": "scanner_miss",
-      "note": "class-wp-session-tokens.php:11 docblock of the abstract class that manages user session tokens: a local session service. No component in the file.",
-      "action": "scanner_fix",
-      "fix": "auth_service_class",
+      "root_cause": "label_wrong",
+      "note": "class-wp-session-tokens.php:11 is the doc comment; abstract class WP_Session_Tokens is declared at line 16. Anchor moved to the declaration. Moved in components label pass 4.",
+      "action": "label_fix",
       "basis": "read",
-      "carried_from": "20261214T131906Z-scorecard-benchmark-c319e6d9.json"
+      "carried_from": "20261214T131906Z-scorecard-benchmark-c319e6d9.json",
+      "reread": true,
+      "label_change": "evidence 11-11 -> 16-16"
     },
     {
       "id": "wordpress/wordpress-rest-users-api/miss",
@@ -16715,11 +16724,11 @@
         }
       ],
       "root_cause": "label_wrong",
-      "note": "The gold span is class-wp-rest-users-controller.php:41-42, the constructor. Every other WP_REST_*_Controller record is anchored at the class line (line 17 here). The scanner reports the controller at the class line and at its register_rest_route calls (17, 56, 77 ...), so the record cannot pair. Looks like a wrong evidence anchor, not a scanner miss. The label is not edited here.",
+      "note": "class-wp-rest-users-controller.php:41-42 is the constructor; the record names WP_REST_Users_Controller, declared at line 17. Every other WP_REST_*_Controller record is anchored at its class line (components pass 1 rule). Anchor moved to the declaration. Moved in components label pass 4.",
       "action": "label_fix",
-      "fix": "php_rest_controller_class",
       "basis": "read",
-      "carried_from": "20261214T131906Z-scorecard-benchmark-c319e6d9.json"
+      "carried_from": "20261214T131906Z-scorecard-benchmark-c319e6d9.json",
+      "label_change": "evidence 41-42 -> 17-17"
     },
     {
       "id": "wordpress/wordpress-application-passwords-auth/miss",
@@ -17406,10 +17415,11 @@
         }
       ],
       "root_cause": "label_wrong",
-      "note": "The scanner reports WP_REST_Users_Controller at the class line 17 and its register_rest_route calls. The one gold record for this controller is anchored at the constructor (41-42), so the finding has no gold at its location. Same cause as the miss of the same controller.",
+      "note": "The scanner reports WP_REST_Users_Controller at its class line 17 and its register_rest_route calls; the one gold record was anchored at the constructor (41-42). Anchor moved to line 17 in components label pass 4.",
       "action": "label_fix",
       "basis": "read",
-      "carried_from": "20261214T150107Z-scorecard-benchmark-1b81b399.json"
+      "carried_from": "20261214T150107Z-scorecard-benchmark-1b81b399.json",
+      "label_change": "wordpress-rest-users-api evidence 41-42 -> 17"
     }
   ],
   "matched": [
@@ -35435,5 +35445,137 @@
         "evidence_total": 3
       }
     }
-  ]
+  ],
+  "read": {
+    "pass": "components label pass 4 (baseline of the pass)",
+    "reviewer": "claude-opus-5.5",
+    "date": "2026-12-14",
+    "summary": {
+      "mismatches": 176,
+      "carried": 176,
+      "anchors_moved_in_pass_4": 11
+    },
+    "by_root_cause": {
+      "scanner_miss": 78,
+      "uncertain": 50,
+      "identity_model": 18,
+      "label_wrong": 12,
+      "scanner_false_positive": 15,
+      "label_missing": 3
+    },
+    "note": "Classifications are carried from the pass 3 baseline (same id and cause). The entries whose anchors pass 4 moves were read for that pass."
+  },
+  "audit": {
+    "pass": "components label pass 4",
+    "seed": 2026121404,
+    "pool": 298,
+    "pool_note": "matched gold records in real repositories (packets whose key starts with scanner-fixtures are left out); ids sorted, Fisher-Yates from the last index down to 1, mulberry32 seeded with the seed (root-cause/seeded-sample.js)",
+    "sampled": 25,
+    "wrong": 0,
+    "weak": 2,
+    "reviewer": "claude-opus-5.5",
+    "date": "2026-12-14",
+    "results": {
+      "discourse/discourse-user-api-key-clients-api": {
+        "result": "ok",
+        "note": "routes.rb:1931-1932 (also in the pass 3 sample)."
+      },
+      "discourse/discourse-admin-email-templates-api": {
+        "result": "ok",
+        "note": "routes.rb:194-200 map to email_templates# actions inside namespace :admin."
+      },
+      "discourse/discourse-post-action-users-api": {
+        "result": "ok",
+        "note": "routes.rb:1363 resources :post_action_users, only: [:index]."
+      },
+      "discourse/discourse-calendar-subscriptions-api": {
+        "result": "ok",
+        "note": "routes.rb:1934-1936 map to calendar_subscriptions# actions."
+      },
+      "discourse/discourse-topics-api": {
+        "result": "ok",
+        "note": "routes.rb: all locations map to topics# actions; bare routes such as put \"topics/bulk\" resolve to topics#bulk."
+      },
+      "discourse/discourse-onebox-api": {
+        "result": "ok",
+        "note": "routes.rb:1695 get onebox => onebox#show."
+      },
+      "discourse/discourse-admin-form-templates-api": {
+        "result": "ok",
+        "note": "routes.rb:265 resources :form_templates inside namespace :admin."
+      },
+      "discourse/discourse-admin-onboarding-events-api": {
+        "result": "ok",
+        "note": "routes.rb:113 post onboarding/events => onboarding_events#create inside namespace :admin."
+      },
+      "redmine/redmine-issues-api": {
+        "result": "ok",
+        "note": "routes.rb:169-244, all issues# (also in the pass 2 sample)."
+      },
+      "discourse/discourse-safe-mode-api": {
+        "result": "ok",
+        "note": "routes.rb:1938-1939 map to safe_mode#index and #enter."
+      },
+      "discourse/discourse-admin-versions-api": {
+        "result": "ok",
+        "note": "routes.rb:327 get version_check => versions#show inside namespace :admin."
+      },
+      "redmine/redmine-rails-health-api": {
+        "result": "ok",
+        "note": "routes.rb:430 get up => rails/health#show (the Rails health check controller)."
+      },
+      "discourse/discourse-topic-view-stats-api": {
+        "result": "ok",
+        "note": "routes.rb:1899 maps to topic_view_stats#index."
+      },
+      "discourse/discourse-admin-config-site-settings-api": {
+        "result": "ok",
+        "note": "routes.rb:420-476: resources :site_settings and the config pages, all site_settings#index."
+      },
+      "wordpress/wordpress-rest-abilities-v1-run-api": {
+        "result": "ok",
+        "note": "class-wp-rest-abilities-v1-run-controller.php:19 class WP_REST_Abilities_V1_Run_Controller extends WP_REST_Controller."
+      },
+      "discourse/discourse-admin-email-style-api": {
+        "result": "weak",
+        "note": "routes.rb:304 resource :email_style; Rails maps it to Admin::EmailStylesController, so the record name is singular (also in the pass 2 sample)."
+      },
+      "spring-petclinic/spring-petclinic-owners-database": {
+        "result": "ok",
+        "note": "Owner.java:47-48 @Entity @Table(name = \"owners\") (also in the pass 2 sample)."
+      },
+      "redmine/redmine-context-menus-issues-api": {
+        "result": "ok",
+        "note": "routes.rb:61 maps /issues/context_menu to context_menus/issues#index."
+      },
+      "discourse/discourse-users-associate-accounts-api": {
+        "result": "ok",
+        "note": "routes.rb:1350-1358 get and post /associate/:token to users/associate_accounts#connect_info and #connect."
+      },
+      "discourse/discourse-site-api": {
+        "result": "ok",
+        "note": "routes.rb:78-87 site#site, the namespace :site gets and site#basic_info, #statistics (the namespace reading is pass 1's flagged judgement call)."
+      },
+      "discourse/discourse-admin-config-design-wizard-api": {
+        "result": "ok",
+        "note": "routes.rb:467-468 map to design_wizard#index and #update."
+      },
+      "wordpress/wordpress-rest-pattern-directory-api": {
+        "result": "ok",
+        "note": "class-wp-rest-pattern-directory-controller.php:20 class WP_REST_Pattern_Directory_Controller extends WP_REST_Controller."
+      },
+      "redmine/redmine-documents-api": {
+        "result": "ok",
+        "note": "routes.rb:193, 257-258 (also in the pass 2 sample)."
+      },
+      "discourse/discourse-admin-backups-api": {
+        "result": "ok",
+        "note": "routes.rb:374-397 resources :backups and its member and collection routes, all backups#."
+      },
+      "ghost/ghost-members-database": {
+        "result": "weak",
+        "note": "connection.js:85-86, the one knex connection named members (also in the pass 3 sample)."
+      }
+    }
+  }
 }
