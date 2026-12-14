@@ -183,8 +183,17 @@ describe("a URL constant defined in another file of the repository", () => {
       expect(hostFindings(noRequest)).toEqual([]);
       expect(hostFindings(ruby)).toEqual([]);
     });
+    // two packages bind the name and the file is in neither: no definition is the one
+    const outside = file("src/Shared/Sender.cs", "csharp", ["class Sender { async Task Go() { await _httpClient.PostAsync(OmnisendDefaults.BaseApiUrl, body); } }"]);
+    runWithPythonModuleIndex([defaults, other, outside], () => {
+      expect(hostFindings(outside)).toEqual([]);
+    });
+  });
+
+  it("names the definition of the package of the file when another package binds the same name", () => {
+    const other = file("src/Plugins/Other/OtherDefaults.cs", "csharp", ["public static class OtherDefaults", "{", '    public static string BaseApiUrl => "https://api.other-vendor.io/v1";', "}"]);
     runWithPythonModuleIndex([defaults, other, client], () => {
-      expect(hostFindings(client)).toEqual([]);
+      expect(hostFindings(client)).toEqual([{ name: "omnisend", line: 3, source: "endpoint_binding" }]);
     });
   });
 });

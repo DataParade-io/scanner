@@ -169,6 +169,11 @@ function fragmentOfImport(imp: ImportLike, pattern: RegExp): string | undefined 
   return undefined;
 }
 
+/** Whether a name that the import binds, written with its module (`atlassian.Confluence`), contains a symbol fragment of the service. */
+function importsSymbol(imp: ImportLike, pattern: RegExp): boolean {
+  return imp.names.some((name) => pattern.test(`${imp.module}.${name}`));
+}
+
 function detectThirdPartyServicesFromImportsWithConfig(
   ctx: PatternContext,
   config: UnifiedPatternConfig,
@@ -206,10 +211,11 @@ function detectThirdPartyServicesFromImportsWithConfig(
       if (detectorSignals().has(imp.module, "instrumentation_package")) continue;
       // A product SDK (`@aws-sdk/client-cognito-identity-provider`) names that product, so the
       // vendor-family fragment it also contains (`@aws-sdk/`, `aws-sdk`) does not add a second vendor.
-      const matches = svc.importPatterns.some((pattern) => {
-        const fragment = fragmentOfImport(imp, pattern);
-        return fragment !== undefined && !isFamilyFragmentOutrankedByProductFragment(imp, fragment);
-      });
+      const matches =
+        svc.importPatterns.some((pattern) => {
+          const fragment = fragmentOfImport(imp, pattern);
+          return fragment !== undefined && !isFamilyFragmentOutrankedByProductFragment(imp, fragment);
+        }) || svc.symbolPatterns.some((pattern) => importsSymbol(imp, pattern));
       if (!matches) continue;
 
       const { startLine, endLine } = evidenceLineRange(imp);
@@ -226,7 +232,7 @@ function detectThirdPartyServicesFromImportsWithConfig(
           startLine,
           endLine,
         },
-        ...ruleIdField(svc.importRuleId),
+        ...ruleIdField(svc.importRuleId ?? svc.symbolRuleId),
         properties: {
           client: svc.serviceName,
           serviceName: svc.serviceName,

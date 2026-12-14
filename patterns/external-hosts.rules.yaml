@@ -21,6 +21,9 @@ settings:
   max_template_hosts_per_file: 12
   # Hosts that a base address name may stand for when each request class of an API binds its own (`BaseUrl` of every request).
   max_per_request_hosts: 6
+  # A name that two or more hosts bind, in different packages (`BaseApiUrl` of two plugins), means the definition of the package of the file that
+  # uses it, when the two paths share at least this many leading directories (`src/Plugins/Cloudflare`) and no other definition does.
+  same_package_directories: 3
   # Languages whose detectors do not follow a URL constant from one file into another. A constant that one of their files
   # binds is used by a request file of the same language elsewhere in the repository (a Defaults class, a constants module).
   url_constant_languages: [csharp, java, kotlin, php, ruby, go, python, typescript, javascript]
@@ -312,6 +315,21 @@ rules:
         - code: '<script src="/assets/app.js"></script>'
         - code: '<script src="https://{{ shop.domain }}/app.js"></script>'
         - code: '<img src="https://example.org/logo.png">'
+
+  - id: external-hosts/template-src-variable
+    languages: [template, php, csharp]
+    match:
+      any:
+        - '^\s*(?:var|let|const|string)\s+(?:src|script\w*)\s*=\s*{literal}'
+    outcome: { role: template_resource, url: '$1', path: '$2' }
+    reason: A view that builds the address of a script in a variable named src (`var src = $"https://maps.googleapis.com/maps/api/js..."`) and writes it into a script tag makes every page that renders the view load that host.
+    fixtures:
+      positive:
+        - code: '            var src = $"https://maps.googleapis.com/maps/api/js{key}";'
+          outcome: { role: template_resource, url: 'https://maps.googleapis.com' }
+      negative:
+        - code: '            var href = $"https://example.org/page{id}";'
+        - code: '            var src = Model.ScriptUrl;'
 
   - id: external-hosts/template-link-rel-first
     languages: [template, php, csharp]
@@ -780,7 +798,7 @@ rules:
         - '<a\s[^>]*\bhref\s*='
         - '(?:^|[^\w.])(?:(?:public|private|protected|static|readonly|const|final|var|let|val)\s+)*[$@]?(?:url|uri)["'']?\s*(?:=>|[:=])\s*[@$]?["''`]https?:\/\/'
         - '\.well-known|openid-configuration'
-        - '["''`]https?:\/\/[^"''`\s]*(?:\.(?:png|jpe?g|gif|svg|webp|ico|woff2?|ttf|eot)\b|\/(?:images?|img)\/)'
+        - '["''`]https?:\/\/(?:[^"''`\s]*\.(?:png|jpe?g|gif|svg|webp|ico|woff2?|ttf|eot)\b|(?![^"''`\s]*\/v\d+[\/{])[^"''`\s]*\/(?:images?|img)\/)'
       flags: i
     outcome: { role: non_call_line }
     reason: A namespace, a licence, a documentation link, a specification link, a project page, a link tag, the address of an image or a font, a discovery document, and a bare `url` name (a link in a table or menu) name a URL that the code does not call as an API.
@@ -805,6 +823,8 @@ rules:
         - code: "'baseUrl' => apply_filters( 'emoji_url', 'https://s.w.org/images/core/emoji/17.0.2/72x72/' ),"
           outcome: { role: non_call_line }
       negative:
+        - code: 'BaseApiUrl => "https://api.cloudflare.com/client/v4/accounts/{0}/images/v1{1}";'
+        - code: 'const generations = "https://api.example.org/v1/images/generations";'
         - code: 'BASE_URL = "https://api.cloudflare.com/client/v4"'
         - code: 'AUTH_BASE_URL = "https://api.cloudflare.com/client/v4"'
         - code: "        return 'https://licenses.koel.dev/v1/';"
@@ -1693,6 +1713,55 @@ rules:
       negative:
         - code: "\tlocal: '@directus/storage-driver-local',"
 
+  - id: external-hosts/site-metadata-url
+    languages: [typescript, javascript]
+    match:
+      any: ['^\s*(?:url|[A-Za-z]*Url)\s*:\s*["''`]https?:\/\/']
+    requires:
+      near: { any: ['\b(?:ogImage|siteName|siteUrl|siteConfig|siteMetadata|metadataBase|openGraph|twitterCard|themeColor|canonical|creator|authors|keywords)\b'], lines_before: 6, lines_after: 6, exclude_self: true }
+    outcome: { role: site_metadata_url }
+    reason: A url property of an object that also holds an og image, a theme colour, a creator or a site name is the address of the site itself (metadata of a site or of an author), a link and not a call.
+    fixtures:
+      positive:
+        - code: "export const siteConfig = {\n  name: 'Demo',\n  url: 'https://demo.example.org',\n  ogImage: 'https://demo.example.org/og.jpg',\n}"
+          line: 3
+          outcome: { role: site_metadata_url }
+      negative:
+        - code: "const config = {\n  url: 'https://api.example.org/v1/items',\n  method: 'GET',\n}"
+
+  - id: external-hosts/vendor-named-file
+    languages: [any]
+    match:
+      any: ['^(?!(?:.*\/)?(?:controllers?|concerns?)\/)(?:.*\/)?[A-Za-z0-9_.-]+\.(?:go|py|rb|php|cs|java|kt)$']
+    outcome: { role: vendor_named_file }
+    reason: A source file named after a vendor that makes requests (a provider class that posts to an endpoint of its settings) talks to that vendor, though no host stands in the file.
+    fixtures:
+      positive:
+        - code: 'email/azure_acs.go'
+          outcome: { role: vendor_named_file }
+        - code: 'Services/SendGridClient.cs'
+          outcome: { role: vendor_named_file }
+      negative:
+        - code: 'README.md'
+        - code: 'config/azure.yml'
+        - code: 'app/controllers/concerns/notion_concern.rb'
+
+  - id: external-hosts/qualified-reference
+    languages: [csharp]
+    match:
+      any:
+        - '^(?!\s*(?:global\s+)?(?:using|namespace)\b).*?(?<![\w.])((?:[A-Z][A-Za-z0-9]*\.){3,}[A-Z][A-Za-z0-9]*)'
+    outcome: { role: qualified_reference, name: '$1' }
+    reason: A type written with its whole namespace (`Google.Cloud.Translation.V2.TranslationClient.CreateFromApiKey(key)`) needs no `using`, so the namespace of the SDK is never imported; the namespace is the import.
+    fixtures:
+      positive:
+        - code: '        var client = Google.Cloud.Translation.V2.TranslationClient.CreateFromApiKey(key);'
+          outcome: { role: qualified_reference, name: Google.Cloud.Translation.V2.TranslationClient.CreateFromApiKey }
+      negative:
+        - code: '        var name = settings.Provider.Name.Value;'
+        - code: '        var client = Translation.Client.Create();'
+        - code: 'using Google.Cloud.Translation.V2.Extra;'
+
   - id: external-hosts/own-service-host-hub
     languages: [any]
     match:
@@ -1726,6 +1795,20 @@ rules:
         - code: 'app.example.org'
         - code: 'api.example.org'
         - code: 'www.example.org'
+
+  - id: external-hosts/own-service-host-literal
+    languages: [any]
+    match:
+      any: ['^[a-z0-9.-]+$']
+    outcome: { role: own_service_host, literal_call: true }
+    reason: A request call that takes a literal URL on the project's own domain, or a client bound to one, calls a service that the maintainers run. An operator's own host is never in upstream source, so such a literal is a service of the maintainers.
+    fixtures:
+      positive:
+        - code: 'www.nopcommerce.com'
+          outcome: { role: own_service_host, literal_call: true }
+      negative:
+        - code: 'https://www.nopcommerce.com'
+        - code: 'API.Example.Org'
 
   - id: external-hosts/own-service-path
     languages: [any]

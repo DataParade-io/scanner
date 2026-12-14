@@ -1029,9 +1029,9 @@ rules:
 
   - id: third-party-services/dub-import
     languages: [any]
-    match: {any: ['^dub$', '^dub/dub-php$', 'dubinc/dub-']}
+    match: {any: ['^dub(?:-package)?$', '^dub/dub-php$', 'dubinc/dub-']}
     outcome: {role: 'import', service: 'dub', pattern_id: 'external_api_call', confidence: 0.85}
-    reason: 'An import or manifest entry for Dub (link management and attribution): the dub package of npm, PyPI and RubyGems, dub/dub-php and dubinc/dub-go uses dub.'
+    reason: 'An import or manifest entry for Dub (link management and attribution): the dub package of npm, PyPI and RubyGems (imported by its alias dub-package where a workspace names it so), dub/dub-php and dubinc/dub-go uses dub.'
     fixtures:
       positive:
         - code: 'dub'
@@ -1039,6 +1039,8 @@ rules:
         - code: 'dub/dub-php'
           outcome: {role: 'import', service: 'dub'}
         - code: 'github.com/dubinc/dub-go'
+          outcome: {role: 'import', service: 'dub'}
+        - code: 'dub-package'
           outcome: {role: 'import', service: 'dub'}
       negative:
         - code: 'dubbing'
@@ -3748,6 +3750,32 @@ rules:
         - code: 'jira-clone'
         - code: 'dispatch_jira'
 
+  - id: third-party-services/jira-import-symbol
+    languages: [any]
+    match: {any: ['^atlassian\.Jira$']}
+    outcome: {role: 'import_symbol', service: 'jira', pattern_id: 'external_api_call', confidence: 0.85}
+    reason: 'The Jira class of the atlassian package (atlassian-python-api serves Jira, Confluence and Bitbucket: `from atlassian import Jira`) uses jira.'
+    fixtures:
+      positive:
+        - code: 'atlassian.Jira'
+          outcome: {role: 'import_symbol', service: 'jira'}
+      negative:
+        - code: 'atlassian.Confluence'
+        - code: 'atlassian'
+
+  - id: third-party-services/confluence-import-symbol
+    languages: [any]
+    match: {any: ['^atlassian\.Confluence$']}
+    outcome: {role: 'import_symbol', service: 'confluence', pattern_id: 'external_api_call', confidence: 0.85}
+    reason: 'The Confluence class of the atlassian package (atlassian-python-api: `from atlassian import Confluence`) uses confluence.'
+    fixtures:
+      positive:
+        - code: 'atlassian.Confluence'
+          outcome: {role: 'import_symbol', service: 'confluence'}
+      negative:
+        - code: 'atlassian.Jira'
+        - code: 'confluence'
+
   - id: third-party-services/duo-import
     languages: [any]
     match: {any: ['^duo[-_]client', '^@duosecurity/', '^duo_api', '^duosecurity/', 'github\.com/duosecurity/', '^com\.duosecurity'], flags: 'i'}
@@ -4466,16 +4494,18 @@ rules:
 
   - id: third-party-services/altcha-import
     languages: [any]
-    match: {any: ['altcha'], flags: 'i'}
+    match: {any: ['^altcha$', '^@altcha/', '^altcha-(?!lib)'], flags: 'i'}
     outcome: {role: 'import', service: 'altcha', pattern_id: 'external_api_call', confidence: 0.85}
-    reason: 'An import or manifest entry for an Altcha package (the altcha widget and the altcha-lib libraries) uses altcha.'
+    reason: 'An import or manifest entry for an Altcha package (the altcha widget) uses altcha. The altcha-lib libraries create and verify challenges in the process of the application, with its own key, and call no one.'
     fixtures:
       positive:
         - code: 'altcha'
           outcome: {role: 'import', service: 'altcha'}
-        - code: 'github.com/altcha-org/altcha-lib-go/v2'
+        - code: '@altcha/sentinel'
           outcome: {role: 'import', service: 'altcha'}
       negative:
+        - code: 'github.com/altcha-org/altcha-lib-go/v2'
+        - code: 'altcha-lib'
         - code: 'left-pad'
         - code: 'lodash'
 

@@ -23,6 +23,9 @@ export interface ThirdPartyServiceConfig {
   /** One regex per package fragment (a module specifier that contains it uses the service). Empty when the service has no import rule. */
   importPatterns: RegExp[];
   importRuleId?: string;
+  /** One regex per `module.Name` form of an import (`atlassian.Confluence`). Empty when the service has no symbol rule. */
+  symbolPatterns: RegExp[];
+  symbolRuleId?: string;
   /** The hosts of the service as whole domains (`api.stripe.com`). */
   urlHostPatterns: string[];
   /** Regexes for a host fragment anywhere in a URL. Empty when the service has no host rule. */
@@ -103,7 +106,7 @@ export function loadThirdPartyDetectionConfig(): ThirdPartyDetectionConfig {
   const serviceFor = (name: string, patternId: PatternId, confidence: number): ThirdPartyServiceConfig => {
     let service = servicesByName.get(name);
     if (!service) {
-      service = { serviceName: name, patternId, confidence, importPatterns: [], urlHostPatterns: [], urlHostRegexes: [] };
+      service = { serviceName: name, patternId, confidence, importPatterns: [], symbolPatterns: [], urlHostPatterns: [], urlHostRegexes: [] };
       servicesByName.set(name, service);
     }
     return service;
@@ -115,6 +118,9 @@ export function loadThirdPartyDetectionConfig(): ThirdPartyDetectionConfig {
     if (outcome.role === "import") {
       service.importPatterns = [...rule.regexes];
       service.importRuleId = rule.id;
+    } else if (outcome.role === "import_symbol") {
+      service.symbolPatterns = [...rule.regexes];
+      service.symbolRuleId = rule.id;
     } else {
       service.urlHostPatterns = [...outcome.domains];
       service.urlHostRegexes = [...rule.regexes];

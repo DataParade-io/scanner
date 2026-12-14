@@ -1,6 +1,7 @@
 import fs from "fs";
 import { signalHit } from "./detector-signals";
 import { regexRuleField, ruleIdField } from "../../rules/provenance";
+import { getRuleEngine } from "../../rules";
 import path from "path";
 
 import { detectTsOutboundHttp } from "./typescript-outbound-http";
@@ -45,6 +46,15 @@ function matchingImportLocations(
   );
 }
 
+/** The lines of a file that give the address of a site in its metadata (a rule of the external-hosts pack): links, not calls. */
+function siteMetadataLines(filePath: string, language: string, content: string): Set<number> {
+  if (!content.includes("://")) return new Set();
+  const pack = getRuleEngine().pack("external-hosts", "external_host");
+  const lines = content.split("\n");
+  const found = pack.matchLines({ path: filePath, lines }, { language, filter: (rule) => rule.outcome.role === "site_metadata_url" });
+  return new Set(found.map((match) => match.evidence.startLine));
+}
+
 export function detectTypeScriptJavaScriptExternalApisFromHttpClients(
   ctx: PatternContext,
   config: UnifiedPatternConfig,
@@ -67,12 +77,13 @@ export function detectTypeScriptJavaScriptExternalApisFromHttpClients(
   const covered = (line: number): boolean =>
     resolved.coveredSpans.some((span) => line >= span.startLine && line <= span.endLine);
 
+  const siteMetadata = siteMetadataLines(ctx.file.path, ctx.language, content);
   for (const client of config.thirdParty.httpClients) {
     const findingsFromThisClient: RawFinding[] = [];
     for (const regex of client.callRegexes) {
       const httpMatches = findLineMatches(content, regex);
       for (const { line, match } of httpMatches) {
-        if (covered(line)) continue;
+        if (covered(line) || siteMetadata.has(line)) continue;
         const [, clientName, methodMaybe, url] = match;
         if (shouldIgnoreExternalHttpUrl(url)) {
           continue;

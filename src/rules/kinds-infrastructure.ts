@@ -73,7 +73,9 @@ const serviceName = z.string().min(1);
  * An `import` rule matches the module or imported name of an import (`match.any` holds each package
  * fragment as a literal). A `url_host` rule matches a literal host fragment anywhere in a URL; `domains`
  * lists the same hosts as whole domains, for the callers that compare a host (a host equals a domain
- * or ends in `.domain`). A test keeps the two lists equal.
+ * or ends in `.domain`). A test keeps the two lists equal. An `import_symbol` rule matches the imported name together
+ * with its module (`atlassian.Confluence` of `from atlassian import Confluence`), for a package that serves several
+ * products and names the product only by the name it exports.
  */
 const thirdPartyService = {
   settings: z.strictObject({
@@ -89,6 +91,12 @@ const thirdPartyService = {
   outcome: z.discriminatedUnion("role", [
     z.strictObject({
       role: z.literal("import"),
+      service: serviceName,
+      pattern_id: patternId,
+      confidence: z.number().gt(0).lte(1),
+    }),
+    z.strictObject({
+      role: z.literal("import_symbol"),
       service: serviceName,
       pattern_id: patternId,
       confidence: z.number().gt(0).lte(1),
@@ -169,7 +177,15 @@ const platformHost = {
  * - `own_service_host`, `own_service_path`: a host (text) or a request path (text) of a service that the maintainers of the project run
  *   for every installation (telemetry, update check, licence check, hub). A request to such a host or path on the project's own domain is
  *   reported with `ownService: true` instead of being left out as first-party: the operator who deploys the software is another party
- *   than its maintainers. `suffix` is added to the name of the project (`hub` gives `chatwoot_hub`).
+ *   than its maintainers. `suffix` is added to the name of the project (`hub` gives `chatwoot_hub`). `literal_call: true` marks a rule for every host
+ *   of the project's domain: it applies only to a literal URL that a request call takes or that a name binds for a client, because upstream source that
+ *   hard-codes a request to its own domain calls a service of its maintainers (an operator's own host is never in upstream source).
+ * - `site_metadata_url`: a line with a `url` property whose object is the metadata of a site (an og image, a theme colour, a creator or a
+ *   site name stands near it). That URL is a link to the site, not a call; the line patterns of the HTTP client pack skip it.
+ * - `vendor_named_file`: the path (text) of a source file of the application. A word of its name that is a catalog vendor (`email/azure_acs.go`)
+ *   names the vendor that the file talks to when the file makes requests and its host is a setting of the operator.
+ * - `qualified_reference`: a type that code names with its whole namespace and no `using` (`Google.Cloud.Translation.V2.TranslationClient.CreateFromApiKey(...)`).
+ *   `name` is the namespace path. The catalog reads it as the import it stands for.
  * - `binding_alias`: a line that sets a variable from a setting with a literal URL as its default (`const analyticsUrl = env('X_URL', 'https://...')`).
  *   `name` is the variable. A binding counts as used when the variable is used again in the file, not the name of the setting.
  * - `non_call_function`: a function name (text) whose URL argument is shown, logged or followed, not requested.
@@ -244,6 +260,7 @@ const externalHost = {
     max_template_hosts_per_file: z.number().int().positive(),
     /** Hosts that a base address name stands for when each request class of an API binds its own. */
     max_per_request_hosts: z.number().int().positive(),
+    same_package_directories: z.number().int().positive(),
     /** Languages whose request files use URL constants that another file of the repository binds. */
     url_constant_languages: z.array(z.string().min(1)),
     /** The languages of the code behind a view (`.cshtml` is C#, `.erb` is Ruby): the constants of these languages resolve a `src` of a view. */
@@ -263,7 +280,7 @@ const externalHost = {
     z.strictObject({ role: z.literal("driver_config_path"), context: z.string().min(1) }),
     z.strictObject({ role: z.literal("driver_selection"), context: z.string().min(1), service_name: serviceName, sub_type: z.string().min(1).optional() }),
     z.strictObject({ role: z.literal("placeholder_path"), path: z.string().min(1) }),
-    z.strictObject({ role: z.literal("own_service_host"), suffix: z.string().min(1).optional() }),
+    z.strictObject({ role: z.literal("own_service_host"), suffix: z.string().min(1).optional(), literal_call: z.literal(true).optional() }),
     z.strictObject({ role: z.literal("own_service_path") }),
     z.strictObject({ role: z.literal("binding_alias"), name: z.string().min(1) }),
     z.strictObject({ role: z.literal("link_line") }),
@@ -300,6 +317,9 @@ const externalHost = {
     z.strictObject({ role: z.literal("template_constant"), name: z.string().min(1) }),
     z.strictObject({ role: z.literal("config_vendor_section"), name: z.string().min(1) }),
     z.strictObject({ role: z.literal("request_shape") }),
+    z.strictObject({ role: z.literal("site_metadata_url") }),
+    z.strictObject({ role: z.literal("vendor_named_file") }),
+    z.strictObject({ role: z.literal("qualified_reference"), name: z.string().min(1) }),
     z.strictObject({ role: z.literal("request_argument"), expr: z.string().min(1) }),
     z.strictObject({ role: z.literal("named_literal"), url: z.string().min(1), path: z.string(), name: z.string().min(1) }),
     z.strictObject({ role: z.literal("ambiguous_vendor_word") }),

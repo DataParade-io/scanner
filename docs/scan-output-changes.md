@@ -4,6 +4,29 @@ This page lists changes to the scan result that consumers can see. The newest ch
 first. Read it before you upgrade the scanner in a tool that stores or compares scan
 results.
 
+## Round 8: symbol-level imports, namespace-qualified C# types, vendor-named files, and fewer links read as calls
+
+Additive for the most part; nothing is renamed, and no field is added. A consumer sees more findings of the kinds it already knows,
+and a few findings fewer (links that were read as calls).
+
+- New rule role `import_symbol` in the `third-party-services` pack. It is tested against the name that an import binds, written with its
+  module (`atlassian.Confluence` of `from atlassian import Confluence`). A service has one `import` rule and may have one
+  `import_symbol` rule. New services `confluence` (`saas_service`); `jira` is also named by `from atlassian import Jira`. The import
+  `dub-package` (the alias that a workspace gives to the `dub` package) names `dub`.
+- A C# type written with its whole namespace and no `using` (`Google.Cloud.Translation.V2.TranslationClient.CreateFromApiKey(...)`) counts as
+  an import of that namespace (new rule `external-hosts/qualified-reference`). The file that does this now gets the `google_translate`
+  finding at that line, as a `using` would give.
+- A source file named after a catalog vendor (`email/azure_acs.go`) that makes requests, and in which no other detector found a host or a
+  vendor, is reported for that vendor with `hostSource: "file_name"` and confidence 0.6. The finding has no `url` and no `host`, like the
+  findings of `setting_name`. Files in `controllers/` and `concerns/` directories are not read this way.
+- A URL whose path has a segment `/images/` or `/img/` after an API version segment (`/client/v4/accounts/{0}/images/v1`) is a call, not
+  the address of a picture. It used to be left out as a picture.
+- Where two packages bind the same constant name to different hosts (`BaseApiUrl` of two plugins), the definition of the package of the
+  file that uses it is taken when the two paths share at least `same_package_directories` (3) leading directories. This used to give no
+  finding, or the host of the other package.
+- Fewer findings: the `url` property of a site metadata object in TypeScript or JavaScript (an og image, a theme colour or a creator
+  stands near it) is a link, not a call; the `altcha-lib` libraries (they work in the process of the application) no longer name `altcha`.
+
 ## Round 7: names a request takes in JavaScript, vendor sections of the configuration, lone mail hosts, and Ruby files with a heredoc
 
 Additive; nothing is removed or renamed, and no field is added. A consumer sees more findings of the kinds it already knows, and one
