@@ -4,6 +4,16 @@ This page lists changes to the scan result that consumers can see. The newest ch
 first. Read it before you upgrade the scanner in a tool that stores or compares scan
 results.
 
+## Components round 6: Laravel controllers by namespace, Drupal REST resources
+
+- **Laravel**: a route line names its controller by short name (`StartupController::class`); the `use` import of the route file now
+  gives the class, so two controllers with one short name in two namespaces are two APIs. The group key is the fully qualified class
+  and the name carries the namespace under `Controllers` (`Client Servers Startup API`, `Admin Servers Startup API`). A controller
+  that the route file does not import keeps its short-name group (`Order API`).
+- **Drupal REST resources**: a class that extends `ResourceBase`, with its `#[RestResource(...)]` attribute, is one `asset:api`
+  (`User Registration Resource API`) located at the attribute and the class line. New route entry `drupal_rest`, gated on the
+  `Drupal\rest` imports. A controller action class without a captured name is now named by its file name rather than its path.
+
 ## Components round 4: datastores (Redis caches, Spring caches, C# global usings, .NET Aspire connections)
 
 - **Redis is a cache** in every language: a component whose `databaseType` is `redis` (TypeScript `redis`, Python `redis`,
