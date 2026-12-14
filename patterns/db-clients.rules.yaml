@@ -58,6 +58,7 @@ settings:
     - { id: hibernate, language: jvm, pattern_id: database_connection, confidence: 0.85, database_type: sql, imports: [org.hibernate], packages: [org.hibernate, org.hibernate.orm], call_names: [Persistence.createEntityManagerFactory, sessionFactory.openSession] }
     - { id: spring_jdbc_template, language: jvm, pattern_id: database_connection, confidence: 0.85, database_type: sql, imports: [org.springframework.jdbc], packages: ['org.springframework.boot:spring-boot-starter-jdbc', 'org.springframework:spring-jdbc'], call_names: [JdbcTemplate, NamedParameterJdbcTemplate, JdbcClient.create] }
     - { id: jooq, language: jvm, pattern_id: database_connection, confidence: 0.85, database_type: sql, imports: [org.jooq], packages: ['org.jooq:jooq'], call_names: [DSL.using] }
+    - { id: spring_cache, language: jvm, pattern_id: database_connection, confidence: 0.85, database_type: cache, annotation_names: [EnableCaching] }
     - { id: mybatis, language: jvm, pattern_id: database_connection, confidence: 0.85, database_type: sql, imports: [org.apache.ibatis, org.mybatis], packages: [org.mybatis], annotation_names: [Mapper] }
     - { id: exposed, language: jvm, pattern_id: database_connection, confidence: 0.9, database_type: sql, imports: [org.jetbrains.exposed], packages: [org.jetbrains.exposed], call_names: [Database.connect] }
     - { id: r2dbc, language: jvm, pattern_id: database_connection, confidence: 0.85, database_type: sql, imports: [io.r2dbc, org.springframework.data.r2dbc], packages: [io.r2dbc, 'org.springframework.boot:spring-boot-starter-data-r2dbc'], call_names: [ConnectionFactories.get] }
@@ -404,6 +405,22 @@ rules:
             import psycopg2
         - code: |
             cur = conn.cursor()
+
+  - id: db-clients/jvm-jcache-create-cache-creation
+    languages: [jvm]
+    match:
+      any:
+        - '\.createCache\(\s*"[^"]+"'
+    outcome: { entry: spring_cache, role: creation }
+    reason: 'A JCache CacheManager createCache("name", ...) call creates a named cache of the application (Spring Boot JCacheManagerCustomizer, Ehcache, Hazelcast).'
+    fixtures:
+      positive:
+        - code: |
+            return cm -> cm.createCache("vets", cacheConfiguration());
+          outcome: { entry: spring_cache, role: creation }
+      negative:
+        - code: |
+            Cache<Object, Object> cache = cacheManager.getCache(name);
 
   - id: db-clients/python-django-model-class-creation
     languages: [python]
