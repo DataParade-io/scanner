@@ -17,10 +17,17 @@
       "text": "Baseline (scanner = develop eee1081d): data items recall 88.6% (124/140), precision 64.3% (81/126). Added data-item mismatch file to benchmark:scorecard:mismatches (no scorer change). Read all 61 mismatches. Misses 16: 15 gold anchored on declaration comments the scanner drops (10 discourse Rails annotate schema lines, 5 WordPress PHPDoc @property/@type), 1 redmine EmailAddress#address read as physical address. FPs 45: 15 scanner errors (user_id as username x3+, login verbs, ip_address/wallet/email 'address' as physical address, mobile flag, swift in a language list, app/provider/content-type displayName, pet birthDate, Stripe config), 9 label errors (6 missing: posthog first name/password/GitHub login, spree password, supabase-js password and WebAuthn displayName; 3 wrong category: drupal name and redmine login labelled pd:UID, discourse plaintext password labelled SecretText and rejected), 6 granularity (scanner pd:PhysicalAddress / dpx:FullName vs unresolved pd:Street/PostalCode/Name/OfficialID records), 3 anchor (gold in a doc comment, scanner elsewhere in file), 4 derived full name methods, 8 uncertain (vgs-django placeholder payload x6, magento login[username] holds email, spree login=email). Decision: scanner round first (31 of 61 scanner-side vs 15 label-side). Round 1 plan: read declaration comments for data items, user_id is not a username, ip/mac/wallet address is not a physical address.",
       "created_at": "2026-12-14T18:07:35.729384Z",
       "comment_type": "default"
+    },
+    {
+      "id": "51985370-3359-41d9-a8f7-8df3c27cd486",
+      "author": "ubuntu",
+      "text": "Stack: #236 round 1 -> #237 label pass 1 -> #254 round 2 -> #255 development set -> round 3 (PR pending). Remaining general mismatches all wait on owner decisions: pd:UID for user ids, display-name concept and derived names, address parts, stored hashes, Devise, placeholder payloads, email as login, VAT numbers.",
+      "created_at": "2026-12-14T20:45:15.939378Z",
+      "comment_type": "default"
     }
   ],
   "created_at": "2026-12-14T17:36:57.092045Z",
-  "updated_at": "2026-12-14T18:07:35.747489Z",
+  "updated_at": "2026-12-14T20:45:15.956760Z",
   "closed_at": null,
   "right_now_summary": null,
   "right_now_updated_at": null,
