@@ -228,6 +228,25 @@ rules:
       negative:
         - code: 'Models/NameField.cs'
 
+  - id: source-paths/email-address-model-path
+    languages: [any]
+    match:
+      any: ['(?:^|/)email[_-]?address(?:es)?\.\w+$']
+      flags: i
+    outcome: { signal: email_address_model_path }
+    reason: >-
+      A file named for an email address (app/models/email_address.rb, EmailAddress.php) holds the
+      email address model, whose bare address field is the email itself, not a postal address.
+    fixtures:
+      positive:
+        - code: 'app/models/email_address.rb'
+          outcome: { signal: email_address_model_path }
+        - code: 'src/Entity/EmailAddress.php'
+          outcome: { signal: email_address_model_path }
+      negative:
+        - code: 'app/models/address.rb'
+        - code: 'app/models/customer_address.rb'
+
   - id: source-paths/ruby-skipped-path
     languages: [ruby]
     match:

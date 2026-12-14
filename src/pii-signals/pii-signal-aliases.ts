@@ -162,13 +162,15 @@ function suffixAliasRuleId(normalizedToken: string): string | undefined {
  * `customerEmail`, `to_emails`, `billing_email_address`. The line regex misses them
  * because `_` is a word character (KDATAP-c8a46a).
  */
+const EMAIL_ADDRESS_CONCEPT = "pd:EmailAddress";
+
 function emailSuffixRuleId(token: string): string | undefined {
   const parts = splitCamelCaseParts(token);
   if (parts.length < 2) return undefined;
   const last = parts[parts.length - 1];
   const lastTwo = parts.slice(-2).join("_");
   return last === "email" || last === "emails" || lastTwo === "email_address" || lastTwo === "email_addresses"
-    ? "pd:EmailAddress"
+    ? EMAIL_ADDRESS_CONCEPT
     : undefined;
 }
 
@@ -244,6 +246,15 @@ export function resolveAliasRuleIdsForToken(
       CONTEXT_GATED_ADDRESS_TOKENS.has(key) &&
       (!isBareAddressFieldDeclaration(line, tokenStartIndex) || namesNonPhysicalAddress(token))
     ) {
+      continue;
+    }
+    // The address field of an email address model (`EmailAddress#address`) is the email.
+    if (
+      CONTEXT_GATED_ADDRESS_TOKENS.has(key) &&
+      normalizeIdentifierToken(token) === key &&
+      signalsOf("source-paths").has(filePath, "email_address_model_path")
+    ) {
+      ruleIds.add(EMAIL_ADDRESS_CONCEPT);
       continue;
     }
     if (

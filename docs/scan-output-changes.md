@@ -4,6 +4,15 @@ This page lists changes to the scan result that consumers can see. The newest ch
 first. Read it before you upgrade the scanner in a tool that stores or compares scan
 results.
 
+## Data items round 2: Rails secure passwords, renamed usernames, email address models
+
+- A Rails `has_secure_password` line is a `pd:Password` occurrence and part of the data item: it declares the model's password
+  attribute (stored as `password_digest`).
+- `new_username` (the name a rename sets, `new_username` in a JSON tag or a form) is a `pd:Username` alias, next to the existing
+  `new_email`, `new_phone` and `new_password`.
+- In a file named for an email address (`email_address.rb`, `EmailAddress.php`), a bare `address` field is `pd:EmailAddress`, not
+  `pd:PhysicalAddress`. New `source-paths` rule `email-address-model-path` (signal `email_address_model_path`).
+
 ## Data items round 1: fields declared in comments, network addresses
 
 - A data item now also rolls up a comment match when the comment line declares the field it names: a `#  column  :type` line of the
