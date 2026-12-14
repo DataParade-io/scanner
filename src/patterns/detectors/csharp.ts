@@ -62,8 +62,11 @@ function usingLocations(
   );
 }
 
+/** True when the namespace is in scope, by a `using` of the file or a `global using` of its project. */
 function hasUsingNamespace(ctx: PatternContext, namespaces: string[]): boolean {
-  return usingLocations(ctx, namespaces).length > 0;
+  return (ctx.imports ?? []).some((imp) =>
+    namespaces.some((want) => imp.module === want || imp.module.startsWith(`${want}.`)),
+  );
 }
 
 function callNameRegex(callNames: string[]): RegExp {
@@ -123,14 +126,14 @@ export function detectCSharpDatabaseConnectionsFromConfig(
       )
       .map((type) => type.location);
 
-    for (const location of spansOrFileStart(
-      ctx.file,
-      dedupeLocations([
-        ...usingLocations(ctx, db.usingNamespaces),
-        ...callLocations,
-        ...typeLocations,
-      ]),
-    )) {
+    const dbLocations = dedupeLocations([
+      ...usingLocations(ctx, db.usingNamespaces),
+      ...callLocations,
+      ...typeLocations,
+    ]);
+    // A file whose only evidence is a global using of its project: the file that declares it holds the finding.
+    if (dbLocations.length === 0) continue;
+    for (const location of spansOrFileStart(ctx.file, dbLocations)) {
       findings.push({
         pattern: db.patternId,
         name: provider ?? db.id,
@@ -174,13 +177,9 @@ export function detectCSharpAuthFromConfig(
           ])
         : [];
 
-    for (const location of spansOrFileStart(
-      ctx.file,
-      dedupeLocations([
-        ...usingLocations(ctx, lib.usingNamespaces),
-        ...callLocations,
-      ]),
-    )) {
+    const authLocations = dedupeLocations([...usingLocations(ctx, lib.usingNamespaces), ...callLocations]);
+    if (authLocations.length === 0) continue;
+    for (const location of spansOrFileStart(ctx.file, authLocations)) {
       findings.push({
         pattern: lib.patternId,
         name: lib.id,

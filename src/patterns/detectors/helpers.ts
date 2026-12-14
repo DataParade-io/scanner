@@ -40,6 +40,11 @@ export function dedupeLocations(
   return deduped;
 }
 
+/** True for an import that another file declares for this one (a C# `global using`). */
+export function isDeclaredElsewhere(imp: ImportLike, filePath: string): boolean {
+  return imp.declaredIn !== undefined && imp.declaredIn !== filePath;
+}
+
 export function locationsForMatchingImports(
   file: FileInfo,
   imports: readonly ImportLike[] | undefined,
@@ -47,6 +52,7 @@ export function locationsForMatchingImports(
 ): SourceLocation[] {
   const locations: SourceLocation[] = [];
   for (const imp of imports ?? []) {
+    if (isDeclaredElsewhere(imp, file.path)) continue;
     if (!predicate(imp)) continue;
     const span = evidenceLineRange(imp);
     locations.push({
