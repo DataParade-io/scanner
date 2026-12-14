@@ -1,0 +1,331 @@
+version: boundary-labels/1
+scope_note: 'Two-draft labels (DATAP-918 method): two models labelled the boundary scope files independently from the code,
+  without scanner output; only labels where both drafts agreed are here, marked accepted. No person has reviewed them. Disagreements
+  are in heldout/boundaries/disagreements.yaml. Labels are definite cases, not exhaustive.'
+labels:
+- id: healthchecks-actor-customer-boundary
+  type: element_boundary
+  subject_key: actor:customer
+  element: Users, their browsers and their cron jobs / scripts
+  expected_boundary_kind: external_actor
+  evidence:
+  - file_path: hc/accounts/views.py
+    line: 167
+  - file_path: hc/api/views.py
+    line: 215
+  - file_path: hc/api/management/commands/smtpd.py
+    line: 121
+  - file_path: hc/accounts/views.py
+    line: 162
+  rationale: 'Draft A: End users submit forms, call the API and send HTTP or email pings from outside the system. Draft B:
+    Browsers submit login and settings forms and scripts send pings; they act from outside the system.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: healthchecks-asset-api-boundary
+  type: element_boundary
+  subject_key: asset:api
+  element: Django web application views (accounts and API)
+  expected_boundary_kind: service
+  evidence:
+  - file_path: hc/settings.py
+    line: 202
+  - file_path: docker/docker-compose.yml
+    line: 12
+  - file_path: docker/docker-compose.yml
+    line: 22
+  - file_path: hc/api/views.py
+    line: 198
+  rationale: 'Draft A: Views run in the Django WSGI web process (WSGI_APPLICATION), the ''web'' compose service on port 8000.
+    Draft B: Request handlers run in the Django server process (middleware stack in settings.py) and are the inbound entry
+    point.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: healthchecks-asset-auth-service-boundary
+  type: element_boundary
+  subject_key: asset:auth_service
+  element: Authentication backends, 2FA and WebAuthn helpers
+  expected_boundary_kind: service
+  evidence:
+  - file_path: hc/settings.py
+    line: 156
+  - file_path: hc/accounts/views.py
+    line: 269
+  - file_path: hc/accounts/backends.py
+    line: 44
+  - file_path: hc/accounts/backends.py
+    line: 22
+  rationale: 'Draft A: AUTHENTICATION_BACKENDS are called in-process by the views through django.contrib.auth.authenticate,
+    so they share the web server boundary. Draft B: Backends are listed in AUTHENTICATION_BACKENDS and called in-process from
+    the views (authenticate at accounts/views.py line 269), so they share the server boundary.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: healthchecks-asset-config-boundary
+  type: element_boundary
+  subject_key: asset:config
+  element: Environment variables and secret files
+  expected_boundary_kind: data_store
+  evidence:
+  - file_path: hc/settings.py
+    line: 57
+  - file_path: hc/settings.py
+    line: 64
+  - file_path: docker/docker-compose.yml
+    line: 20
+  - file_path: hc/settings.py
+    line: 66
+  rationale: 'Draft A: Settings are read from environment variables (compose env_file .env) and from *_FILE secret files via
+    envsecret. Draft B: envsecret reads environment variables or files named by *_FILE, and hc/local_settings.py is imported
+    when present.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: healthchecks-asset-database-boundary
+  type: element_boundary
+  subject_key: asset:database
+  element: PostgreSQL (compose) / SQLite / MySQL database
+  expected_boundary_kind: data_store
+  evidence:
+  - file_path: docker/docker-compose.yml
+    line: 6
+  - file_path: hc/settings.py
+    line: 210
+  - file_path: hc/settings.py
+    line: 224
+  - file_path: hc/settings.py
+    line: 208
+  rationale: 'Draft A: A separate db container running postgres:16 (SQLite by default outside Docker); its own data store
+    boundary. Draft B: The database is a separate store configured in settings.DATABASES; docker-compose runs it as the postgres:16
+    service apart from the web service.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: healthchecks-asset-storage-boundary
+  type: element_boundary
+  subject_key: asset:storage
+  element: S3-compatible object storage for large ping bodies
+  expected_boundary_kind: data_store
+  evidence:
+  - file_path: hc/lib/s3.py
+    line: 36
+  - file_path: hc/settings.py
+    line: 345
+  - file_path: hc/settings.py
+    line: 347
+  - file_path: hc/settings.py
+    line: 343
+  rationale: 'Draft A: Reached over the network with the Minio client at an operator-set S3_ENDPOINT and bucket; its own data
+    store boundary. Could be Amazon S3 (third party) depending on the operator. Draft B: A bucket at an operator-set endpoint,
+    reached through the MinIO client; it holds ping bodies when S3_BUCKET is set.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: healthchecks-third-party-email-provider-boundary
+  type: element_boundary
+  subject_key: third_party:email_provider
+  element: Operator-configured SMTP server
+  expected_boundary_kind: third_party
+  evidence:
+  - file_path: hc/settings.py
+    line: 326
+  - file_path: hc/lib/emails.py
+    line: 25
+  - file_path: hc/settings.py
+    line: 321
+  rationale: 'Draft A: Outgoing mail goes to EMAIL_HOST, a server outside the application chosen by the operator. Draft B:
+    Django''s SMTP backend connects to EMAIL_HOST, a mail server outside the application; no vendor is named in code.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: healthchecks-third-party-twilio-boundary
+  type: element_boundary
+  subject_key: third_party:twilio
+  element: Twilio Messages and Calls API
+  expected_boundary_kind: third_party
+  evidence:
+  - file_path: hc/integrations/sms/transport.py
+    line: 17
+  - file_path: hc/integrations/call/transport.py
+    line: 18
+  - file_path: hc/integrations/whatsapp/transport.py
+    line: 18
+  rationale: 'Draft A: External vendor API at api.twilio.com used for SMS, voice calls and WhatsApp. Draft B: All three transports
+    post to https://api.twilio.com, a vendor outside the system.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: healthchecks-actor-customer-asset-api-crossing
+  type: flow_crossing
+  subject_key: flow:actor:customer->asset:api
+  element: Users and scripts send forms, API calls and pings
+  expected_crossing: true
+  evidence:
+  - file_path: hc/accounts/views.py
+    line: 167
+  - file_path: hc/api/views.py
+    line: 215
+  - file_path: hc/api/views.py
+    line: 214
+  rationale: 'Draft A: External actor to the web server. Draft B: The actor sits in the external-actor boundary and the views
+    in the service boundary.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: healthchecks-asset-api-actor-customer-crossing
+  type: flow_crossing
+  subject_key: flow:asset:api->actor:customer
+  element: Session and auto-login cookies set in the browser
+  expected_crossing: true
+  evidence:
+  - file_path: hc/accounts/views.py
+    line: 144
+  - file_path: hc/accounts/views.py
+    line: 151
+  - file_path: hc/accounts/views.py
+    line: 779
+  rationale: 'Draft A: Web server to the user''s browser. Draft B: Responses go from the service to the external actor.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: healthchecks-asset-api-asset-auth-service-crossing
+  type: flow_crossing
+  subject_key: flow:asset:api->asset:auth_service
+  element: Views call the authentication backends
+  expected_crossing: false
+  evidence:
+  - file_path: hc/accounts/views.py
+    line: 269
+  - file_path: hc/settings.py
+    line: 156
+  rationale: 'Draft A: authenticate() runs the configured backends in the same Django process. Draft B: authenticate() calls
+    the backend classes in the same Django process; no boundary is crossed.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: healthchecks-asset-api-asset-database-crossing
+  type: flow_crossing
+  subject_key: flow:asset:api->asset:database
+  element: Views read and write the database
+  expected_crossing: true
+  evidence:
+  - file_path: hc/api/views.py
+    line: 255
+  - file_path: hc/accounts/views.py
+    line: 80
+  rationale: 'Draft A: Web process to the separate database store. Draft B: The database is its own store boundary, apart
+    from the server code.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: healthchecks-asset-api-third-party-email-provider-crossing
+  type: flow_crossing
+  subject_key: flow:asset:api->third_party:email_provider
+  element: Views trigger login, invite and transfer emails
+  expected_crossing: true
+  evidence:
+  - file_path: hc/accounts/views.py
+    line: 181
+  - file_path: hc/accounts/views.py
+    line: 494
+  - file_path: hc/lib/emails.py
+    line: 25
+  rationale: 'Draft A: Web process to the external SMTP server. Draft B: The mail is delivered through the external SMTP server.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: healthchecks-asset-service-asset-database-crossing
+  type: flow_crossing
+  subject_key: flow:asset:service->asset:database
+  element: smtpd and transports read and write the database
+  expected_crossing: true
+  evidence:
+  - file_path: hc/api/management/commands/smtpd.py
+    line: 91
+  - file_path: hc/integrations/sms/transport.py
+    line: 55
+  - file_path: hc/api/management/commands/smtpd.py
+    line: 61
+  rationale: 'Draft A: Worker to the database store. Draft B: The database is its own store boundary, apart from the process
+    code.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: healthchecks-asset-service-asset-storage-crossing
+  type: flow_crossing
+  subject_key: flow:asset:service->asset:storage
+  element: Ping bodies uploaded, read and removed in object storage
+  expected_crossing: true
+  evidence:
+  - file_path: hc/lib/s3.py
+    line: 87
+  - file_path: hc/lib/s3.py
+    line: 109
+  rationale: 'Draft A: Code to the separate object storage. Draft B: The bucket is a separate store reached over the network
+    by the MinIO client.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: healthchecks-asset-service-third-party-email-provider-crossing
+  type: flow_crossing
+  subject_key: flow:asset:service->third_party:email_provider
+  element: Mailer and email transport send mail over SMTP
+  expected_crossing: true
+  evidence:
+  - file_path: hc/lib/emails.py
+    line: 25
+  - file_path: hc/integrations/email/transport.py
+    line: 111
+  rationale: 'Draft A: Internal code to the external SMTP server. Draft B: message.send() connects to the external SMTP server.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: healthchecks-asset-service-third-party-saas-service-crossing
+  type: flow_crossing
+  subject_key: flow:asset:service->third_party:saas_service
+  element: Transports call Twilio (and user webhooks)
+  expected_crossing: true
+  evidence:
+  - file_path: hc/integrations/sms/transport.py
+    line: 75
+  - file_path: hc/integrations/call/transport.py
+    line: 65
+  - file_path: hc/integrations/whatsapp/transport.py
+    line: 91
+  - file_path: hc/integrations/webhook/transport.py
+    line: 96
+  rationale: 'Draft A: Internal code to an external vendor API. Draft B: The request leaves the server for an external vendor
+    or user-provided host.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: healthchecks-third-party-email-provider-asset-api-crossing
+  type: flow_crossing
+  subject_key: flow:third_party:email_provider->asset:api
+  element: Bounce messages posted to the bounces endpoint
+  expected_crossing: true
+  evidence:
+  - file_path: hc/api/views.py
+    line: 905
+  rationale: 'Draft A: External mail system to the web server. Draft B: bounces parses a message posted from outside the system.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: healthchecks-third-party-saas-service-asset-api-crossing
+  type: flow_crossing
+  subject_key: flow:third_party:saas_service->asset:api
+  element: Twilio delivery status callbacks
+  expected_crossing: true
+  evidence:
+  - file_path: hc/api/views.py
+    line: 852
+  - file_path: hc/api/views.py
+    line: 857
+  - file_path: hc/api/views.py
+    line: 862
+  rationale: 'Draft A: External vendor to the web server. Draft B: notification_status receives requests from the vendor outside
+    the system.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'

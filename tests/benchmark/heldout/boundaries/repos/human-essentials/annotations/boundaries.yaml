@@ -1,0 +1,261 @@
+version: boundary-labels/1
+scope_note: 'Two-draft labels (DATAP-918 method): two models labelled the boundary scope files independently from the code,
+  without scanner output; only labels where both drafts agreed are here, marked accepted. No person has reviewed them. Disagreements
+  are in heldout/boundaries/disagreements.yaml. Labels are definite cases, not exhaustive.'
+labels:
+- id: human-essentials-actor-customer-boundary
+  type: element_boundary
+  subject_key: actor:customer
+  element: Partner agency users
+  expected_boundary_kind: external_actor
+  evidence:
+  - file_path: app/controllers/partners/children_controller.rb
+    line: 77
+  - file_path: app/controllers/partners/base_controller.rb
+    line: 5
+  rationale: 'Draft A: Partner users submit forms to the partner controllers from their browsers; they are in the shared external-actor
+    boundary. Draft B: Partner users send params to the partner controllers, which require a partner role.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: human-essentials-asset-api-boundary
+  type: element_boundary
+  subject_key: asset:api
+  element: Rails partner controllers (children, families, authorized family members, family requests, profiles)
+  expected_boundary_kind: service
+  evidence:
+  - file_path: app/controllers/partners/base_controller.rb
+    line: 2
+  - file_path: app/controllers/partners/children_controller.rb
+    line: 3
+  rationale: 'Draft A: The controllers inherit from ApplicationController (ActionController::Base) and run in the Rails web
+    server process, the service boundary. Draft B: Controllers inherit from ApplicationController and run inside the Rails
+    server process.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: human-essentials-asset-config-boundary
+  type: element_boundary
+  subject_key: asset:config
+  element: Environment variables and YAML configuration
+  expected_boundary_kind: data_store
+  evidence:
+  - file_path: config/database.yml
+    line: 4
+  - file_path: config/initializers/bugsnag.rb
+    line: 1
+  - file_path: config/initializers/recaptcha.rb
+    line: 4
+  - file_path: config/database.yml
+    line: 7
+  rationale: 'Draft A: Database credentials, the Bugsnag API key and the reCAPTCHA keys are read from ENV; configuration is
+    its own data-store boundary. Draft B: Credentials and keys are read from ENV at boot.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: human-essentials-asset-database-boundary
+  type: element_boundary
+  subject_key: asset:database
+  element: PostgreSQL database
+  expected_boundary_kind: data_store
+  evidence:
+  - file_path: config/database.yml
+    line: 2
+  - file_path: config/database.yml
+    line: 37
+  - file_path: config/database.yml
+    line: 4
+  rationale: 'Draft A: adapter: postgresql for all environments; host, username and password come from environment variables,
+    so it is a separate server with its own boundary. Draft B: adapter postgresql, host from PG_HOST or DIAPER_DB_HOST (39).
+    A separate process reached over the network.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: human-essentials-asset-service-boundary
+  type: element_boundary
+  subject_key: asset:service
+  element: Service objects and mailers (request creation, partner create and invite, user invite, CSV export, distribution
+    and request mailers)
+  expected_boundary_kind: service
+  evidence:
+  - file_path: app/services/partners/request_create_service.rb
+    line: 2
+  - file_path: app/services/user_invite_service.rb
+    line: 1
+  - file_path: app/services/partner_create_service.rb
+    line: 1
+  - file_path: app/mailers/request_mailer.rb
+    line: 1
+  rationale: 'Draft A: The service objects are plain Ruby classes called synchronously from controllers in the same Rails
+    process (for example family_requests_controller.rb line 21 builds FamilyRequestCreateService). The mailers are usually
+    delivered from delayed_job (deliver_later), so part of this key runs in a worker; the services in scope run in the web
+    server process. Draft B: Service objects and mailers are plain Ruby classes called from controllers (NotifyPartnerJob.perform_now
+    is called inline at request_create_service.rb:23), so they share the server boundary.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: human-essentials-asset-storage-boundary
+  type: element_boundary
+  subject_key: asset:storage
+  element: Local disk Active Storage service
+  expected_boundary_kind: data_store
+  evidence:
+  - file_path: config/storage.yml
+    line: 3
+  - file_path: config/storage.yml
+    line: 2
+  rationale: 'Draft A: The local service stores uploaded files on disk under Rails.root/storage (used in development); a file
+    store is its own data-store boundary. Draft B: The local service uses the Disk adapter with a root under Rails.root/storage.
+    It is a separate store from the app code, used in development; production uses S3.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: human-essentials-third-party-aws-boundary
+  type: element_boundary
+  subject_key: third_party:aws
+  element: Amazon S3 Active Storage service
+  expected_boundary_kind: third_party
+  evidence:
+  - file_path: config/storage.yml
+    line: 17
+  - file_path: config/storage.yml
+    line: 18
+  - file_path: config/storage.yml
+    line: 16
+  rationale: 'Draft A: The amazon storage service is S3 bucket human-essentials-<env> in us-east-2 (selected by production.rb
+    config.active_storage.service = :amazon); a cloud vendor outside the system. Draft B: The amazon storage service uses
+    the S3 adapter, bucket human-essentials-<env> in us-east-2. Object storage through a cloud vendor is a third party.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: human-essentials-third-party-bugsnag-boundary
+  type: element_boundary
+  subject_key: third_party:bugsnag
+  element: Bugsnag error monitoring
+  expected_boundary_kind: third_party
+  evidence:
+  - file_path: config/initializers/bugsnag.rb
+    line: 2
+  - file_path: config/initializers/bugsnag.rb
+    line: 3
+  - file_path: config/initializers/bugsnag.rb
+    line: 1
+  rationale: 'Draft A: Bugsnag is configured with an API key when BUGSNAG_API_KEY is set; the vendor is outside the system.
+    Draft B: Bugsnag is configured with an API key from ENV. Not in the third-party catalog, so the key is the lowercase vendor
+    name (subtype monitoring).'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: human-essentials-third-party-email-provider-boundary
+  type: element_boundary
+  subject_key: third_party:email_provider
+  element: Operator-configured SMTP server
+  expected_boundary_kind: third_party
+  evidence:
+  - file_path: app/mailers/distribution_mailer.rb
+    line: 38
+  - file_path: app/mailers/request_mailer.rb
+    line: 21
+  - file_path: app/services/user_invite_service.rb
+    line: 34
+  rationale: 'Draft A: Mailers call mail(...); production.rb sets delivery_method :smtp with address ENV[''SMTP_SERVER''],
+    so mail leaves the system to an SMTP server the operator chooses. Draft B: Mailers hand messages to ActionMailer. No vendor
+    is named in the scoped files; the SMTP server is outside the app.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: human-essentials-third-party-google-recaptcha-boundary
+  type: element_boundary
+  subject_key: third_party:google_recaptcha
+  element: Google reCAPTCHA
+  expected_boundary_kind: third_party
+  evidence:
+  - file_path: config/initializers/recaptcha.rb
+    line: 3
+  - file_path: config/initializers/recaptcha.rb
+    line: 5
+  - file_path: config/initializers/recaptcha.rb
+    line: 4
+  rationale: 'Draft A: Recaptcha is configured with a site key and secret key; verification calls Google, outside the system.
+    Draft B: The recaptcha gem is configured with a site key and secret key from ENV. Verification is a remote call to the
+    vendor.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: human-essentials-actor-customer-asset-api-crossing
+  type: flow_crossing
+  subject_key: flow:actor:customer->asset:api
+  element: Partner users submit child, family, member, request and profile forms
+  expected_crossing: true
+  evidence:
+  - file_path: app/controllers/partners/children_controller.rb
+    line: 77
+  - file_path: app/controllers/partners/families_controller.rb
+    line: 73
+  rationale: 'Draft A: Data moves from the external actor into the Rails server process. Draft B: A user in the external actor
+    boundary sends params to the server process.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: human-essentials-asset-api-actor-customer-crossing
+  type: flow_crossing
+  subject_key: flow:asset:api->actor:customer
+  element: Children and families CSV downloads
+  expected_crossing: true
+  evidence:
+  - file_path: app/controllers/partners/children_controller.rb
+    line: 20
+  - file_path: app/controllers/partners/families_controller.rb
+    line: 22
+  rationale: 'Draft A: send_data returns the CSV from the server to the user''s browser, leaving the service boundary. Draft
+    B: send_data returns the file from the server to the external actor.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: human-essentials-asset-api-asset-database-crossing
+  type: flow_crossing
+  subject_key: flow:asset:api->asset:database
+  element: Controllers read and write children, families and members in PostgreSQL
+  expected_crossing: true
+  evidence:
+  - file_path: app/controllers/partners/children_controller.rb
+    line: 57
+  - file_path: app/controllers/partners/families_controller.rb
+    line: 42
+  rationale: 'Draft A: ActiveRecord saves go from the web process to the PostgreSQL server, a separate data-store boundary.
+    Draft B: The database is its own data-store boundary, reached over the network from the server.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: human-essentials-asset-service-asset-database-crossing
+  type: flow_crossing
+  subject_key: flow:asset:service->asset:database
+  element: Services and mailers read and write PostgreSQL
+  expected_crossing: true
+  evidence:
+  - file_path: app/services/partners/request_create_service.rb
+    line: 21
+  - file_path: app/services/user_invite_service.rb
+    line: 24
+  - file_path: app/services/partner_create_service.rb
+    line: 18
+  rationale: 'Draft A: Service code in the application process queries the PostgreSQL server, a separate data-store boundary.
+    Draft B: Same boundary crossing as the controllers.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: human-essentials-asset-service-third-party-email-provider-crossing
+  type: flow_crossing
+  subject_key: flow:asset:service->third_party:email_provider
+  element: Mailers and Devise invitations send email over SMTP
+  expected_crossing: true
+  evidence:
+  - file_path: app/mailers/distribution_mailer.rb
+    line: 38
+  - file_path: app/services/user_invite_service.rb
+    line: 41
+  rationale: 'Draft A: Email leaves the application to the operator''s SMTP server, a third-party boundary. Draft B: The mail
+    server is a third party outside the system.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
