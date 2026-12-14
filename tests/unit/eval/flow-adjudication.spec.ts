@@ -90,8 +90,15 @@ describe("flow-adjudication", () => {
     const root = resolveDefaultBenchmarkRoot();
     const repoDir = path.join(root, "repos", "saleor");
     const flows = loadAnnotations(repoDir, "data_flows");
-    const flow = flows.find((row) => row.id === "saleor-user-email-persisted");
-    expect(flow).toBeDefined();
+    const found = flows.find((row) => row.id === "saleor-user-email-persisted");
+    expect(found).toBeDefined();
+    // Data flows label pass 1 rejected this column declaration (owner decision 2026-12-14); the
+    // adjudication logic is tested on the record as it was before that pass.
+    const flow: typeof found = found && {
+      ...found,
+      expected: { status: "positive", labels: ["data_flow"] },
+      provenance: { ...found.provenance, review_state: "accepted" },
+    };
 
     const components = componentsAsAdjudicated(repoDir);
     const { overlap, rationale, all } = listComponentCandidatesForFlow(flow!, components);
@@ -179,17 +186,18 @@ describe("flow-adjudication", () => {
     }
   });
 
-  it("rejects all 17 negative flow rows", () => {
+  it("rejects every negative flow row", () => {
     const ledger = buildFlowMigrationLedger();
     const adjudication = buildFlowAdjudicationLedger();
     const negativeMigration = ledger.entries.filter((entry) => entry.dispositionCandidate === "rejection");
-    expect(negativeMigration).toHaveLength(17);
+    // 17 legacy negatives, plus 34 declaration and no-movement flows rejected in data flows label pass 1.
+    expect(negativeMigration).toHaveLength(51);
 
     for (const negative of negativeMigration) {
       const adjudicated = adjudication.entries.find((entry) => entry.annotationId === negative.annotationId);
       expect(adjudicated?.disposition).toBe("reject");
     }
-    expect(adjudication.dispositions.reject).toBe(17);
+    expect(adjudication.dispositions.reject).toBe(51);
   });
 
   it("marks ambiguous same-subtype endpoint duplicates unresolved", () => {
