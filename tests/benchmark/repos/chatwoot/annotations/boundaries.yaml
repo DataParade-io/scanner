@@ -4,7 +4,7 @@ scope_note: Containers named in docker-compose.production.yaml and vendors calle
 labels:
   - id: chatwoot-rails-service
     type: element_boundary
-    subject_key: asset:api
+    subject_key: asset:application
     element: Rails web app (the rails service)
     expected_boundary_kind: service
     evidence:
@@ -20,7 +20,10 @@ labels:
     proposed_at: 2026-12-07
     provenance:
       review_method: agent_review
-      adjudicated_in_run: 20261214T175645Z-boundaries-benchmark-1e3f4a26.json
+      prior_adjudicated_in_run: 20261214T175645Z-boundaries-benchmark-1e3f4a26.json
+      prior_change: evidence Procfile line 3 -> 2 (label pass 1)
+      rekey_note: asset:api is one controller or resource API (README, An API component is one per controller or resource, #214); this label names the whole Rails app, so it names the main app component asset:application
+      adjudicated_in_run: 20261214T184525Z-boundaries-benchmark-75ba0e31.json
       reviewed_by: claude-opus-5.5
       reviewed_at: '2026-12-14'
   - id: chatwoot-postgres-data-store
@@ -96,7 +99,7 @@ labels:
     proposed_at: 2026-12-07
   - id: chatwoot-hcaptcha-flow-crosses
     type: flow_crossing
-    subject_key: flow:asset:api->third_party:hcaptcha
+    subject_key: flow:asset:application->third_party:hcaptcha
     element: Rails app to hCaptcha
     expected_crossing: true
     evidence:
@@ -106,9 +109,15 @@ labels:
     review_state: proposed
     proposed_by: claude-sonnet-5.5-blind-relabel
     proposed_at: 2026-12-07
+    provenance:
+      review_method: agent_review
+      rekey_note: asset:api is one controller or resource API (README, An API component is one per controller or resource, #214); this label names the whole Rails app, so it names the main app component asset:application
+      adjudicated_in_run: 20261214T184525Z-boundaries-benchmark-75ba0e31.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: '2026-12-14'
   - id: chatwoot-telegram-flow-crosses
     type: flow_crossing
-    subject_key: flow:asset:api->third_party:telegram
+    subject_key: flow:asset:application->third_party:telegram
     element: Rails app to Telegram
     expected_crossing: true
     evidence:
@@ -118,9 +127,15 @@ labels:
     review_state: proposed
     proposed_by: claude-sonnet-5.5-blind-relabel
     proposed_at: 2026-12-07
+    provenance:
+      review_method: agent_review
+      rekey_note: asset:api is one controller or resource API (README, An API component is one per controller or resource, #214); this label names the whole Rails app, so it names the main app component asset:application
+      adjudicated_in_run: 20261214T184525Z-boundaries-benchmark-75ba0e31.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: '2026-12-14'
   - id: chatwoot-twilio-flow-crosses
     type: flow_crossing
-    subject_key: flow:asset:api->third_party:twilio
+    subject_key: flow:asset:application->third_party:twilio
     element: Rails app to Twilio
     expected_crossing: true
     evidence:
@@ -130,9 +145,15 @@ labels:
     review_state: proposed
     proposed_by: claude-sonnet-5.5-blind-relabel
     proposed_at: 2026-12-07
+    provenance:
+      review_method: agent_review
+      rekey_note: asset:api is one controller or resource API (README, An API component is one per controller or resource, #214); this label names the whole Rails app, so it names the main app component asset:application
+      adjudicated_in_run: 20261214T184525Z-boundaries-benchmark-75ba0e31.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: '2026-12-14'
   - id: chatwoot-postgres-flow-crosses
     type: flow_crossing
-    subject_key: flow:asset:api->asset:database
+    subject_key: flow:asset:application->asset:database
     element: Rails app to PostgreSQL
     expected_crossing: true
     evidence:
@@ -145,6 +166,12 @@ labels:
     review_state: proposed
     proposed_by: claude-sonnet-5.5-blind-relabel
     proposed_at: 2026-12-07
+    provenance:
+      review_method: agent_review
+      rekey_note: asset:api is one controller or resource API (README, An API component is one per controller or resource, #214); this label names the whole Rails app, so it names the main app component asset:application
+      adjudicated_in_run: 20261214T184525Z-boundaries-benchmark-75ba0e31.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: '2026-12-14'
   - id: chatwoot-redis-flow-crosses
     type: flow_crossing
     subject_key: flow:asset:application->asset:cache
