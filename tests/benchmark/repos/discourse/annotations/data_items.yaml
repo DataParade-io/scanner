@@ -501,14 +501,28 @@ annotations:
     expected:
       status: positive
       labels:
-        - pd:SecretText
+        - pd:Password
     rationale: UserPassword#password= holds the submitted plaintext until hashing.
     provenance:
       proposed_by: grok-4.6-data-item-fill
       proposed_at: 2026-08-30
-      review_state: rejected
-      reviewed_by: grok-4.6-refine
-      reviewed_at: 2026-08-30
+      review_state: accepted
+      reviewed_by: claude-opus-5.5
+      reviewed_at: '2026-12-14'
+      review_method: mismatch_adjudication
+      prior_reviewed_by: grok-4.6-refine
+      adjudicated_in_run: 20261214T183134Z-scorecard-benchmark-476c59ca.json
+      adjudication_note: "label_wrong (category). user_password.rb:21-26 password=(pw) keeps the submitted plaintext in @raw_password until it is hashed into password_hash (User#password= at user.rb:965 passes it on). Under the corpus rule of slice 2 (KDATAP-6b1c67: plaintext password fields are pd:Password, hashes and salts are rejected) this is pd:Password; it was rejected under pd:SecretText, a leaf outside the closed map. The hash and salt records stay rejected."
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:pd:Password
+      proposed_concept_leaf: pd:Password
+      proposed_ancestry:
+        - pd:Internal
+        - pd:Authenticating
+        - pd:Password
+      candidate_confidence: high
+      evidence_validation: verified
   - id: discourse-email-token-email
     layer: data_items
     subject:

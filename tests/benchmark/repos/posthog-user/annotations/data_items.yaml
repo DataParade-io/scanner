@@ -247,3 +247,103 @@ annotations:
       proposed_by: corpus-curation-agent
       proposed_at: 2026-08-26
       review_state: needs_adjudication
+  - id: posthog-create-user-first-name
+    layer: data_items
+    subject:
+      key: data_item:first_name
+      name: first_name
+    evidence:
+      file_path: posthog/models/user.py
+      start_line: 122
+      end_line: 122
+    expected:
+      status: positive
+      labels:
+        - dpx:FirstName
+    rationale: UserManager.create_user takes the new user's first_name and writes it onto the User (first_name is a field User inherits from AbstractUser).
+    provenance:
+      proposed_by: claude-opus-5.5
+      proposed_at: '2026-12-14'
+      review_state: accepted
+      reviewed_by: claude-opus-5.5
+      reviewed_at: '2026-12-14'
+      review_method: mismatch_adjudication
+      adjudicated_in_run: 20261214T183134Z-scorecard-benchmark-476c59ca.json
+      adjudication_note: "label_missing. user.py:115 create_user(email, password, first_name) and 122 self.model(email=email, first_name=first_name). The scope is user.py, and the earlier labels covered only the fields declared in the file, not the inherited ones the file writes. Read because the run reported dpx:FirstName in posthog-user with no gold."
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:dpx:FirstName
+      proposed_concept_leaf: dpx:FirstName
+      proposed_ancestry:
+        - pd:External
+        - pd:Identifying
+        - pd:Name
+        - dpx:FirstName
+      candidate_confidence: high
+      evidence_validation: verified
+  - id: posthog-create-user-password
+    layer: data_items
+    subject:
+      key: data_item:password
+      name: password
+    evidence:
+      file_path: posthog/models/user.py
+      start_line: 123
+      end_line: 125
+    expected:
+      status: positive
+      labels:
+        - pd:Password
+    rationale: create_user receives the plaintext password and hashes it onto the user with set_password.
+    provenance:
+      proposed_by: claude-opus-5.5
+      proposed_at: '2026-12-14'
+      review_state: accepted
+      reviewed_by: claude-opus-5.5
+      reviewed_at: '2026-12-14'
+      review_method: mismatch_adjudication
+      adjudicated_in_run: 20261214T183134Z-scorecard-benchmark-476c59ca.json
+      adjudication_note: "label_missing. user.py:123-125 calls user.set_password(password) with the plaintext password create_user was given (signature at 115). Plaintext password = pd:Password under the slice-2 rule (KDATAP-6b1c67). Read because the run reported pd:Password in posthog-user with no gold."
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:pd:Password
+      proposed_concept_leaf: pd:Password
+      proposed_ancestry:
+        - pd:Internal
+        - pd:Authenticating
+        - pd:Password
+      candidate_confidence: high
+      evidence_validation: verified
+  - id: posthog-github-login
+    layer: data_items
+    subject:
+      key: data_item:github_login
+      name: get_github_login
+    evidence:
+      file_path: posthog/models/user.py
+      start_line: 480
+      end_line: 533
+    expected:
+      status: positive
+      labels:
+        - pd:Username
+    rationale: User.get_github_login resolves and returns the user's GitHub login (their GitHub username) from the user integration, the GitHub social-auth record or the team integration.
+    provenance:
+      proposed_by: claude-opus-5.5
+      proposed_at: '2026-12-14'
+      review_state: accepted
+      reviewed_by: claude-opus-5.5
+      reviewed_at: '2026-12-14'
+      review_method: mismatch_adjudication
+      adjudicated_in_run: 20261214T183134Z-scorecard-benchmark-476c59ca.json
+      adjudication_note: "label_missing, judgement call. user.py:480-533 reads the GitHub login from UserGitHubIntegration.github_login (499), social_auth extra_data['login'] (510) or the team integration's connecting_user_github_login (518, 529) and returns it; the docstring calls it a GitHub username (488). A username at another service is still a username. The other reading: it is an account identifier of a third party, not a sign-in name for this app. User.username itself is removed (343, USERNAME_FIELD = email)."
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:pd:Username
+      proposed_concept_leaf: pd:Username
+      proposed_ancestry:
+        - pd:External
+        - pd:Identifying
+        - pd:Username
+      candidate_confidence: low
+      evidence_validation: verified
