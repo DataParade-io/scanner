@@ -154,6 +154,11 @@ function buildComponentDedupeKey(
   }
 
   if (component.type === "asset" && component.subType === "auth_service") {
+    // The credentials of two models are two auth services even when the same strategy reads both (components round 2).
+    const instance = instanceOfComponent(component);
+    if (instance) {
+      return `asset:auth_service:${sectionId}:instance:${instance.key.toLowerCase()}`;
+    }
     // Distinct auth services in one section stay separate (they carry distinct
     // names); the same library detected across many files collapses to one node.
     const normalized = normalizeComponentName(

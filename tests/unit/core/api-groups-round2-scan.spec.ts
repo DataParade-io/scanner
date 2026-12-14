@@ -122,10 +122,13 @@ describe("one API component per router or controller (components round 2)", () =
 });
 
 describe("one auth service per model (components round 2)", () => {
-  it("Rails: has_secure_password and devise in two models are two auth services", async () => {
+  it("Rails: has_secure_password and devise in three models are three auth services, each with its own bcrypt calls", async () => {
     const { scanResult } = await scanFixture(fixturePath("instances", "rails-auth"));
     const auth = scanResult.components.filter((c) => c.type === "asset" && c.subType === "auth_service");
-    expect(auth.map((c) => c.name).sort()).toEqual(["Admin User Auth", "Customer Auth"]);
-    expect(new Set(auth.map((c) => c.id)).size).toBe(2);
+    // Customer and Staff read the same strategy (bcrypt) and stay two components.
+    expect(auth.map((c) => c.name).sort()).toEqual(["Admin User Auth", "Customer Auth", "Staff Auth"]);
+    expect(new Set(auth.map((c) => c.id)).size).toBe(3);
+    const customer = auth.find((c) => c.name === "Customer Auth")!;
+    expect(customer.sourceLocations.map((l) => `${path.basename(l.filePath)}:${l.startLine}`).sort()).toEqual(["customer.rb:2", "customer.rb:5"]);
   });
 });
