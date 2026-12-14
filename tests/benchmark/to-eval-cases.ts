@@ -70,6 +70,22 @@ function acceptedLayerScopeFiles(
   return [...record.exhaustive_scope_files];
 }
 
+/**
+ * A data_flows scope rejected in review because its files are not fully labelled (owner decision
+ * 2026-12-14: precision counts only fully labelled files). Its files stay readable for recall.
+ */
+function reviewedOutScopeFiles(
+  layer: BenchmarkLayer,
+  layerScopes: Map<BenchmarkLayer, LayerScopeRecord> | undefined,
+): string[] | undefined {
+  const canonical = normalizeBenchmarkLayer(layer);
+  const record = layerScopes?.get(canonical);
+  if (canonical !== "data_flows" || !record || record.provenance.review_state !== "rejected") {
+    return undefined;
+  }
+  return record.exhaustive_scope_files.length > 0 ? [...record.exhaustive_scope_files] : undefined;
+}
+
 /** Concept scopes whose review state is included in this run (provisional runs include proposed). */
 function includedConceptScopes(
   layer: BenchmarkLayer,
@@ -95,6 +111,7 @@ export function annotationToEvalCase(
   }
 
   const scopeFiles = acceptedLayerScopeFiles(annotation.layer, options.layerScopes);
+  const recallScopeFiles = reviewedOutScopeFiles(annotation.layer, options.layerScopes);
   const conceptScopes = includedConceptScopes(annotation.layer, options.conceptScopes, allowedStates);
 
   return {
@@ -119,6 +136,7 @@ export function annotationToEvalCase(
     },
     rationale: annotation.rationale,
     ...(scopeFiles !== undefined ? { exhaustiveScopeFiles: scopeFiles } : {}),
+    ...(recallScopeFiles !== undefined ? { recallScopeFiles } : {}),
     ...(conceptScopes !== undefined ? { conceptScopes } : {}),
     ...(annotation.flow_canonical !== undefined
       ? { flow_canonical: annotation.flow_canonical }
