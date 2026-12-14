@@ -76,7 +76,7 @@ export interface ComponentIdentityView {
 }
 
 export interface ComponentMismatch {
-  /** `<packet>/<gold id or scanner key@file:line>/<kind>`, unique within the file. */
+  /** `<packet>/<gold id>/miss`, or `<packet>/<scanner key>#<file>:<line>/false_positive` (first location; `~2` for a second finding that starts at the same line). Unique within the file. */
   id: string;
   packet: string;
   kind: "miss" | "false_positive";
@@ -102,6 +102,7 @@ export interface ComponentMismatch {
     labels: string[];
     identity: ComponentIdentityView;
     evidence: ComponentLocation[];
+    evidence_total: number;
   };
   /** The other side at the same location or the same key, so the reader sees what the pair looked like. */
   near: Array<{
@@ -111,6 +112,8 @@ export interface ComponentMismatch {
     labels: string[];
     identity: ComponentIdentityView;
     evidence: ComponentLocation[];
+    /** Locations the record has in all; `evidence` lists the first few. */
+    evidence_total: number;
   }>;
   /** Classification, empty until someone has read the code. */
   root_cause: ComponentRootCause | null;
@@ -120,6 +123,8 @@ export interface ComponentMismatch {
   fix?: string;
   /** Optional: the label edit made for this mismatch. */
   label_change?: string;
+  /** How the classification was reached: `read` (someone opened the code for this one) or `rule` (a mechanical rule applied to a group, with a sample read to check it). Absent when unclassified. */
+  basis?: "read" | "rule";
 }
 
 /** A gold record the scanner matched, with the scanner component it was paired with (the audit pool). */
@@ -133,7 +138,7 @@ export interface ComponentMatch {
     review_method: string | null;
     evidence: ComponentLocation;
   };
-  scanner: { key: string; labels: string[]; identity: ComponentIdentityView; evidence: ComponentLocation[] };
+  scanner: { key: string; labels: string[]; identity: ComponentIdentityView; evidence: ComponentLocation[]; evidence_total: number };
 }
 
 export interface ComponentMismatchAudit {
@@ -155,6 +160,8 @@ export interface ComponentMismatchFile {
   review_states: string[];
   /** Components layer totals of the run, so the file can be checked against the scorecard. */
   totals: { gold: number; matched: number; predicted: number; predicted_matched: number; unread_gold: number };
+  /** Filled in by the root-cause pass: how the mismatches were read, the sampling and the counts. */
+  read?: Record<string, unknown>;
   mismatches: ComponentMismatch[];
   /** Every matched gold record with its scanner pair, in packet order. The pool for the audit of matched records. */
   matched: ComponentMatch[];
@@ -170,8 +177,18 @@ function identityView(key: string, record: CanonicalGoldExpectation | CanonicalS
   };
 }
 
-function locations(record: CanonicalGoldExpectation | CanonicalScannerFinding): ComponentLocation[] {
-  return record.evidenceLocations.map(({ file_path, start_line, end_line }) => ({ file_path, start_line, end_line }));
+/** Merged scanner components carry hundreds of locations; a file keeps the first few and the total. */
+export const MAX_LISTED_LOCATIONS = 8;
+
+function locations(
+  record: CanonicalGoldExpectation | CanonicalScannerFinding,
+  anchor?: Array<Pick<ComponentLocation, "file_path" | "start_line" | "end_line">>,
+): ComponentLocation[] {
+  const all = record.evidenceLocations.map(({ file_path, start_line, end_line }) => ({ file_path, start_line, end_line }));
+  // Locations that overlap the other side first, so the reader sees why two records were set side by side.
+  const overlapping = anchor ? all.filter((location) => evidenceLocationsOverlap([location], anchor as never)) : [];
+  const rest = all.filter((location) => !overlapping.includes(location));
+  return [...overlapping, ...rest].slice(0, MAX_LISTED_LOCATIONS);
 }
 
 function sameIdentity(a: CanonicalGoldExpectation | CanonicalScannerFinding, b: CanonicalGoldExpectation | CanonicalScannerFinding): boolean {
@@ -268,7 +285,13 @@ export function buildComponentMismatches(
             review_method: record.provenance.review_method ?? null,
             evidence: { file_path: evalCase.evidence.file_path, start_line: evalCase.evidence.start_line, end_line: evalCase.evidence.end_line },
           },
-          scanner: { key: layerFinding.key, labels: layerFinding.labels, identity: identityView(layerFinding.key, finding), evidence: locations(finding) },
+          scanner: {
+            key: layerFinding.key,
+            labels: layerFinding.labels,
+            identity: identityView(layerFinding.key, finding),
+            evidence: locations(finding, gold.evidenceLocations),
+            evidence_total: finding.evidenceLocations.length,
+          },
         });
       }
 
@@ -295,7 +318,8 @@ export function buildComponentMismatches(
             key: layerFinding.key,
             labels: layerFinding.labels,
             identity: identityView(layerFinding.key, finding),
-            evidence: locations(finding),
+            evidence: locations(finding, gold.evidenceLocations),
+            evidence_total: finding.evidenceLocations.length,
           });
         }
         near.sort((a, b) => (a.reason === b.reason ? 0 : a.reason === "same_location" ? -1 : 1));
@@ -364,13 +388,14 @@ export function buildComponentMismatches(
             key: record?.subject.key ?? gold.id,
             labels: record?.expected.labels ?? [],
             identity: identityView(record?.subject.key ?? gold.id, gold),
-            evidence: locations(gold),
+            evidence: locations(gold, finding.evidenceLocations),
+            evidence_total: gold.evidenceLocations.length,
           });
         }
         near.sort((a, b) => (a.reason === b.reason ? 0 : a.reason === "same_location" ? -1 : 1));
         const first = finding.evidenceLocations[0];
         mismatches.push({
-          id: `${result.repoKey}/${layerFinding.key}@${first.file_path}:${first.start_line}/false_positive`,
+          id: `${result.repoKey}/${layerFinding.key}#${first.file_path}:${first.start_line}/false_positive`,
           packet: result.repoKey,
           kind: "false_positive",
           cause,
@@ -381,6 +406,7 @@ export function buildComponentMismatches(
             labels: layerFinding.labels,
             identity: identityView(layerFinding.key, finding),
             evidence: locations(finding),
+            evidence_total: finding.evidenceLocations.length,
           },
           near: near.slice(0, 6),
           root_cause: null,
@@ -396,7 +422,7 @@ export function buildComponentMismatches(
   for (const mismatch of mismatches) {
     const count = (seen.get(mismatch.id) ?? 0) + 1;
     seen.set(mismatch.id, count);
-    if (count > 1) mismatch.id = `${mismatch.id}#${count}`;
+    if (count > 1) mismatch.id = `${mismatch.id}~${count}`;
   }
   return { mismatches, matched, totals };
 }
