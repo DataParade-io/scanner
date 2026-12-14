@@ -1,5 +1,5 @@
 import type { RawFinding } from "../../core/types/detection";
-import { instanceProperties } from "../../classifier/instance-group";
+import { INSTANCE_KEY_PROPERTY, INSTANCE_NAME_PROPERTY, instanceProperties } from "../../classifier/instance-group";
 import { ruleIdField } from "../../rules/provenance";
 import { traceRules } from "../../rules/trace";
 import type { PatternContext } from "../engine";
@@ -78,6 +78,68 @@ function declarationStart(lines: readonly string[], line: number): number {
     start -= 1;
   }
   return start;
+}
+
+function indentOf(raw: string): number {
+  let n = 0;
+  while (n < raw.length && (raw[n] === " " || raw[n] === "\t")) n += 1;
+  return n;
+}
+
+/** Last line of the class whose head is on `line`: the indented block (Python) or the matching brace. */
+function classBodyEnd(ctx: PatternContext, lines: readonly string[], line: number): number {
+  const head = line - 1;
+  if (ctx.language === "python") {
+    const indent = indentOf(lines[head] ?? "");
+    let end = head;
+    for (let i = head + 1; i < lines.length; i += 1) {
+      const raw = lines[i]!;
+      if (!raw.trim()) continue;
+      if (indentOf(raw) <= indent) break;
+      end = i;
+    }
+    return end + 1;
+  }
+  let depth = 0;
+  let opened = false;
+  for (let i = head; i < lines.length; i += 1) {
+    for (const ch of lines[i]!) {
+      if (ch === "{") {
+        depth += 1;
+        opened = true;
+      } else if (ch === "}") {
+        depth -= 1;
+      }
+    }
+    if (opened && depth <= 0) return i + 1;
+  }
+  return line;
+}
+
+/**
+ * Auth evidence inside a strategy class (a bearer header read, a password check) is that class's auth service, as the
+ * bcrypt calls of a Rails model are its model's (components round 2): the finding takes the class's instance.
+ */
+export function joinStrategyClassMembers(ctx: PatternContext, strategies: readonly RawFinding[], findings: RawFinding[]): void {
+  if (strategies.length === 0) return;
+  const lines = (ctx.file.content ?? "").split("\n");
+  const spans = strategies.map((strategy) => ({
+    strategy,
+    start: strategy.location.endLine ?? strategy.location.startLine,
+    end: classBodyEnd(ctx, lines, strategy.location.endLine ?? strategy.location.startLine),
+  }));
+  for (const finding of findings) {
+    if (finding.pattern !== "auth_middleware" || finding.location.filePath !== ctx.file.path) continue;
+    if (finding.properties?.[INSTANCE_KEY_PROPERTY] !== undefined) continue;
+    const line = finding.location.startLine;
+    const span = spans.find((s) => line > s.start && line <= s.end);
+    if (!span) continue;
+    finding.properties = {
+      ...(finding.properties ?? {}),
+      [INSTANCE_KEY_PROPERTY]: span.strategy.properties?.[INSTANCE_KEY_PROPERTY],
+      [INSTANCE_NAME_PROPERTY]: span.strategy.properties?.[INSTANCE_NAME_PROPERTY],
+    };
+  }
 }
 
 export function detectAuthExtensionClasses(ctx: PatternContext): RawFinding[] {
