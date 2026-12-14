@@ -1,6 +1,6 @@
 {
   "id": "KDATAP-d4c57bf2-ad1d-4938-ab45-ac08d864f6dd",
-  "title": "Data flows label pass 1: root-cause every flow mismatch, fix scorer and labels",
+  "title": "Data flows round 1: scorer only (assignment, generic flow type)",
   "description": "",
   "type": "task",
   "status": "in_progress",
@@ -17,10 +17,17 @@
       "text": "Plan: (1) add a data-flows mismatch file to benchmark:scorecard:mismatches (tooling, schema flow-mismatches/1, history/mismatches/data-flows/); (2) measure on the committed tree; (3) root-cause every miss by reading the code and a seeded sample of false positives; (4) fix the scorer where it is wrong and labels where the code proves them wrong, with provenance; (5) audit 25 matched flows; (6) remeasure on the committed tree. Early finding: 158 of 172 accepted real-repo flow labels are intra_component_lineage self-loops promoted by a mechanical script (KDATAP-47e331, KDATAP-7e5b94), and the flow precision scope is the components file list copied by KDATAP-f9bb0f, never reviewed as exhaustive for flows.",
       "created_at": "2026-12-14T17:40:23.810263Z",
       "comment_type": "default"
+    },
+    {
+      "id": "bcc93f25-6f8b-4cf6-8e0c-c19bd9644eb7",
+      "author": "ubuntu",
+      "text": "Change of plan: PR #213 (eval/data-flows-analysis, tests/benchmark/analysis/2026-12-14-data-flows/) already classifies all 189 misses and samples the 889 false positives. This task no longer redoes that analysis; it does round 1 of its plan (section 4.2), scorer only: (a) assignDataFlowsOneToOne is a maximum one-to-one matching, so a gold flow with several strict candidates is credited once instead of blocked; (b) a gold generic data_transfer accepts any scanner flow type (api_call etc.). Kept from my earlier work: the data-flows mismatch file in benchmark:scorecard:mismatches (tooling only). Not done here (owner decisions in #213 section 4.1): third-party endpoint identity, route granularity, declarations, hub flows, precision definition. Branch stacks on #213.",
+      "created_at": "2026-12-14T17:45:51.510887Z",
+      "comment_type": "default"
     }
   ],
   "created_at": "2026-12-14T17:40:20.115189Z",
-  "updated_at": "2026-12-14T17:40:25.929779Z",
+  "updated_at": "2026-12-14T17:45:51.537965Z",
   "closed_at": null,
   "right_now_summary": null,
   "right_now_updated_at": null,

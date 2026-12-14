@@ -311,88 +311,67 @@ export const assignDataItemsOneToOne = assignRolledPersonalDataOneToOne;
 export const assignOccurrencesOneToOne = assignRolledPersonalDataOneToOne;
 
 /**
- * Data-flow assignment: when duplicate gold rows match one finding, credit the
- * strongest evidence overlap instead of blocking the finding entirely.
- * Findings matching multiple gold rows still block the expectation (contract).
+ * Data-flow assignment: a maximum one-to-one matching over the strict candidate pairs. Every
+ * candidate is a full strict match (identity, endpoints, flow type, categories, evidence), so a
+ * gold flow with several candidate scanner flows is credited with one of them, and a scanner flow
+ * that matches several gold flows is paired with one; the others stay unmatched (a duplicate
+ * finding is a false positive, a second gold flow is a miss unless another finding covers it).
+ * Which candidate is paired does not change any count. Candidates are tried strongest evidence
+ * overlap first (same lines, then overlapping lines), then by id, so the pairs are deterministic.
  */
 export function assignDataFlowsOneToOne(
   expectations: Array<CanonicalGoldExpectation & { id: string }>,
   findings: Array<CanonicalScannerFinding & { id: string }>,
 ): AssignmentResult {
-  const candidatePairs: AssignmentPair[] = [];
+  const candidatesByExpectation = new Map<string, Array<{ findingId: string; strength: number }>>();
+  const expectationsPerFinding = new Map<string, number>();
 
   for (const expectation of expectations) {
+    const candidates: Array<{ findingId: string; strength: number }> = [];
     for (const finding of findings) {
       if (findingCouldMatchExpectation(expectation, finding)) {
-        candidatePairs.push({
-          expectationId: expectation.id,
-          findingId: finding.id,
-        });
+        candidates.push({ findingId: finding.id, strength: evidenceOverlapStrength(expectation, finding) });
+        expectationsPerFinding.set(finding.id, (expectationsPerFinding.get(finding.id) ?? 0) + 1);
       }
     }
+    candidates.sort((left, right) => right.strength - left.strength || left.findingId.localeCompare(right.findingId));
+    candidatesByExpectation.set(expectation.id, candidates);
   }
 
-  const expectationById = new Map(expectations.map((entry) => [entry.id, entry]));
-  const findingById = new Map(findings.map((entry) => [entry.id, entry]));
-  const expectationsPerFinding = new Map<string, string[]>();
-  const findingsPerExpectation = new Map<string, string[]>();
+  const bestStrength = (expectationId: string) => candidatesByExpectation.get(expectationId)?.[0]?.strength ?? 0;
+  const order = expectations
+    .map((expectation) => expectation.id)
+    .filter((expectationId) => (candidatesByExpectation.get(expectationId)?.length ?? 0) > 0)
+    .sort((left, right) => bestStrength(right) - bestStrength(left) || left.localeCompare(right));
 
-  for (const pair of candidatePairs) {
-    const byFinding = expectationsPerFinding.get(pair.findingId) ?? [];
-    byFinding.push(pair.expectationId);
-    expectationsPerFinding.set(pair.findingId, byFinding);
-
-    const byExpectation = findingsPerExpectation.get(pair.expectationId) ?? [];
-    byExpectation.push(pair.findingId);
-    findingsPerExpectation.set(pair.expectationId, byExpectation);
-  }
-
-  const blockedExpectationIds = new Set<string>();
-  for (const [expectationId, findingIds] of findingsPerExpectation) {
-    if (findingIds.length > 1) {
-      blockedExpectationIds.add(expectationId);
-    }
-  }
-
-  const pairs: AssignmentPair[] = [];
-  let competingExpectationsPerFinding = 0;
-
-  for (const [findingId, expectationIds] of expectationsPerFinding) {
-    const eligibleExpectationIds = expectationIds.filter(
-      (expectationId) => !blockedExpectationIds.has(expectationId),
-    );
-    if (eligibleExpectationIds.length === 0) {
-      continue;
-    }
-
-    if (eligibleExpectationIds.length > 1) {
-      competingExpectationsPerFinding += 1;
-    }
-
-    const finding = findingById.get(findingId)!;
-    const ranked = [...eligibleExpectationIds].sort((leftId, rightId) => {
-      const leftScore = evidenceOverlapStrength(
-        expectationById.get(leftId)!,
-        finding,
-      );
-      const rightScore = evidenceOverlapStrength(
-        expectationById.get(rightId)!,
-        finding,
-      );
-      if (rightScore !== leftScore) {
-        return rightScore - leftScore;
+  const expectationByFinding = new Map<string, string>();
+  const augment = (expectationId: string, visited: Set<string>): boolean => {
+    for (const { findingId } of candidatesByExpectation.get(expectationId) ?? []) {
+      if (visited.has(findingId)) {
+        continue;
       }
-      return leftId.localeCompare(rightId);
-    });
-
-    pairs.push({
-      expectationId: ranked[0],
-      findingId,
-    });
+      visited.add(findingId);
+      const holder = expectationByFinding.get(findingId);
+      if (holder === undefined || augment(holder, visited)) {
+        expectationByFinding.set(findingId, expectationId);
+        return true;
+      }
+    }
+    return false;
+  };
+  for (const expectationId of order) {
+    augment(expectationId, new Set());
   }
+
+  const findingByExpectation = new Map([...expectationByFinding].map(([findingId, expectationId]) => [expectationId, findingId]));
+  const pairs: AssignmentPair[] = expectations.flatMap((expectation) => {
+    const findingId = findingByExpectation.get(expectation.id);
+    return findingId === undefined ? [] : [{ expectationId: expectation.id, findingId }];
+  });
 
   const ambiguous =
-    blockedExpectationIds.size > 0 || competingExpectationsPerFinding > 0;
+    [...candidatesByExpectation.values()].some((candidates) => candidates.length > 1) ||
+    [...expectationsPerFinding.values()].some((count) => count > 1);
   const matchedExpectationIds = new Set(pairs.map((pair) => pair.expectationId));
   const matchedFindingIds = new Set(pairs.map((pair) => pair.findingId));
 
