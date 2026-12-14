@@ -17,10 +17,17 @@
       "text": "Round 3 of the #213 plan, no longer on hold (owner decisions merged in #214). (1) A flow whose evidence binds a client at module level or on self/this (writer = OpenAI(...), const crm = axios.create(...), self.http = httpx.Client(...)) also reads the request windows of the lines that use it. (2) New pack patterns/payload-category.rules.yaml, read only for flows into a third party (not inside one component, so no new lineage flows): chat messages and message endpoints are pd:Communication, a payload text/content field bound to a value is pd:Communication, compound email names (customer_email, buyerEmail) are pd:EmailAddress, visitor or client IP is pd:IPAddress, user agent is pd:DeviceBased. (3) pii-signals: user_id, userId, uid are pd:UID (new rule pii-signals/user-id); pii-signals/username keeps username, login and login_id (owner decision). Tested on new original fixtures (tests/fixtures/flow-payload-categories) and the open scanner-fixtures packets.",
       "created_at": "2026-12-14T18:27:34.647309Z",
       "comment_type": "default"
+    },
+    {
+      "id": "6d947f3b-9234-48b5-a86a-bbf23ce295d8",
+      "author": "ubuntu",
+      "text": "Measured on 56c79c7f (committed, clean): data flows recall 9/124 -> 26/124 (21.0%), precision 0/47 -> 17/47 (36.2%), cap 42/47; 17 new matches, none lost; 3 matches take their category from another file of the merged vendor flow. Occurrences 51/3025 -> 51/3029, data items 81/126 -> 81/136 (pd:UID data items with no accepted gold; the first version with a bare uid added 46 and 11, narrowed). Other layers unchanged: components dev 201/495, third parties 194/208 and 107/108, boundaries 2/23, STRIDE 10/36. Full jest 277 suites pass after the concept-map, migration and adapter-map pin specs follow the pd:UID rule.",
+      "created_at": "2026-12-14T19:58:09.980278Z",
+      "comment_type": "default"
     }
   ],
   "created_at": "2026-12-14T18:27:30.252161Z",
-  "updated_at": "2026-12-14T18:27:34.665385Z",
+  "updated_at": "2026-12-14T19:58:09.997989Z",
   "closed_at": null,
   "right_now_summary": null,
   "right_now_updated_at": null,
