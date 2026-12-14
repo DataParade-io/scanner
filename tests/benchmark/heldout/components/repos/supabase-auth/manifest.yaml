@@ -1,0 +1,26 @@
+repository: supabase/auth
+commit: 3272cc4d3e9abbacc11c7699ecaa76ca0015119f
+license: MIT
+scope:
+  include:
+  - internal/api/
+  - internal/models/
+  - internal/mailer/
+  - internal/hooks/
+  - internal/conf/
+  exclude:
+  - path: '**/*_test.go'
+    reason: tests, not labeled
+  - path: '**/testdata/'
+    reason: test data, not labeled
+coverage:
+  layers:
+  - components
+  languages:
+  - go
+  domains:
+  - identity
+  - auth
+  - messaging
+selection_rationale: Components development set. Go authentication server with password, magic-link, OTP by SMS and email, OAuth and SAML sign-in, MFA, users, sessions and mailer and SMS providers.
+annotation_version: 1

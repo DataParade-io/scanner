@@ -1,0 +1,30 @@
+repository: rubyforgood/casa
+commit: 34c4d96079257be6055d14219505630b23929f9e
+license: MIT
+scope:
+  include:
+  - app/controllers/
+  - app/models/
+  - app/services/
+  - app/mailers/
+  - app/notifications/
+  - app/jobs/
+  - app/lib/
+  - app/values/
+  - config/
+  exclude:
+  - path: '**/spec/'
+    reason: tests, not labeled
+  - path: config/locales/
+    reason: translation catalogs, not labeled
+coverage:
+  layers:
+  - components
+  languages:
+  - ruby
+  domains:
+  - identity
+  - messaging
+  - child_welfare
+selection_rationale: Components development set. Rails case-management app for court-appointed special advocates with volunteers, supervisors, casa admins, case contacts, SMS (Twilio) and email notifications, and sign-in with Devise.
+annotation_version: 1

@@ -1,0 +1,25 @@
+repository: umami-software/umami
+commit: 71b7be542490e6b7b342e4cf6873af592fbc1833
+license: MIT
+scope:
+  include:
+  - src/app/api/
+  - src/lib/
+  - src/permissions/
+  - prisma/schema.prisma
+  exclude:
+  - path: src/app/api/websites/
+    reason: per-website analytics reports (191 files), not labeled
+  - path: '**/*.test.ts'
+    reason: tests, not labeled
+coverage:
+  layers:
+  - components
+  languages:
+  - typescript
+  domains:
+  - identity
+  - analytics
+  - auth
+selection_rationale: Components development set. Next.js web analytics app with user accounts, teams, share links, two-factor authentication, an admin area, visitor tracking endpoints, Prisma over Postgres and optional ClickHouse, Kafka and Redis.
+annotation_version: 1

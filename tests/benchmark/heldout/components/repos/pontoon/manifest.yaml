@@ -1,0 +1,38 @@
+repository: mozilla/pontoon
+commit: 45e2516e54c4bb8b0bc751b06e09226c1f7c450f
+license: BSD-3-Clause
+scope:
+  include:
+  - pontoon/base/
+  - pontoon/api/
+  - pontoon/settings/
+  - pontoon/sync/
+  - pontoon/messaging/
+  - pontoon/contributors/
+  - pontoon/teams/
+  - pontoon/translations/
+  - pontoon/actionlog/
+  - pontoon/pretranslation/
+  - pontoon/terminology/
+  - pontoon/allauth_urls.py
+  - pontoon/urls.py
+  exclude:
+  - path: '**/tests/'
+    reason: tests, not labeled
+  - path: '**/migrations/'
+    reason: generated schema migrations, not labeled
+  - path: '**/static/'
+    reason: static assets, not labeled
+  - path: '**/templates/'
+    reason: HTML templates, not labeled
+coverage:
+  layers:
+  - components
+  languages:
+  - python
+  domains:
+  - identity
+  - messaging
+  - localization
+selection_rationale: Components development set. Django localization platform with user profiles, Firefox Accounts and other sign-in providers through allauth, contributor emails, messaging, machine translation vendors and a GraphQL API.
+annotation_version: 1
