@@ -4,6 +4,7 @@ import { normalizePhpCallee, phpCallNamesRegex } from "../../rules/call-names";
 import type { UnifiedPatternConfig } from "../config";
 import type { PhpRouteFrameworkConfig, PhpRouteRegex } from "../../analyzers/php/php-rules";
 import { apiGroupDisplayName, apiGroupProperties } from "../../classifier/api-group";
+import { detectorSignals } from "./detector-signals";
 import { defaultServiceNameFromLiteralPublicUrl } from "../../classifier/external-url-third-party";
 import type { RawFinding } from "../../core/types/detection";
 import type { SourceLocation } from "../../core/types/file";
@@ -424,9 +425,26 @@ function actionClassGroupProperties(
   return apiGroupProperties({ key: posixPath.toLowerCase(), name });
 }
 
-function groupPropertiesOf(controller: string | undefined): Record<string, unknown> {
+/**
+ * The class a route names, resolved through the `use` imports of the route file: two controllers with one short name in
+ * two namespaces (`Api\Client\Servers\StartupController`, `Api\Admin\Servers\StartupController`) are two APIs, and the
+ * namespace under `Controllers` is part of the name (`Client Servers Startup API`), as a Rails namespace is.
+ */
+function groupPropertiesOf(controller: string | undefined, imports: PatternContext["imports"]): Record<string, unknown> {
   if (!controller) return {};
-  return apiGroupProperties({ key: controller.toLowerCase(), name: apiGroupDisplayName(controller, ["Controller"]) });
+  const imported = (imports ?? []).find((imp) => {
+    const segments = imp.module.split("\\");
+    return segments[segments.length - 1] === controller;
+  });
+  if (!imported) {
+    return apiGroupProperties({ key: controller.toLowerCase(), name: apiGroupDisplayName(controller, ["Controller"]) });
+  }
+  const segments = imported.module.split("\\").filter(Boolean);
+  const under = segments.lastIndexOf("Controllers");
+  const named = (under >= 0 ? segments.slice(under + 1) : [controller]).filter(
+    (segment, index, all) => index === all.length - 1 || !detectorSignals().has(segment.toLowerCase(), "route_prefix_segment"),
+  );
+  return apiGroupProperties({ key: imported.module.toLowerCase(), name: apiGroupDisplayName(named.join("/"), ["Controller"]) });
 }
 
 /**
@@ -534,7 +552,7 @@ export function detectPhpRoutesFromConfig(
             framework: fw.id,
             httpMethods: method ? [method] : [],
             ...(routePath ? { path: routePath } : {}),
-            ...groupPropertiesOf(controllerReference?.controller),
+            ...groupPropertiesOf(controllerReference?.controller, ctx.imports),
             ...(routeRegex.routeKind === "controller_action_class"
               ? actionClassGroupProperties(ctx.file.path, routePath, controllerPath)
               : {}),
