@@ -550,7 +550,9 @@ export function detectIntraComponentLineage(
         span: flowSpan,
         contextSpan: flowContextSpan,
       });
-      if (!component) {
+      // Code in the repository runs in the application, never inside a vendor, so a step inside
+      // one component cannot be a step inside a third party.
+      if (!component || component.type === "third_party") {
         continue;
       }
 
