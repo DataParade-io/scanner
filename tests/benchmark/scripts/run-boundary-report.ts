@@ -6,8 +6,13 @@
  *   node dist/tests/benchmark/scripts/run-boundary-report.js chatwoot directus
  *   node dist/tests/benchmark/scripts/run-boundary-report.js --check-only
  *   node dist/tests/benchmark/scripts/run-boundary-report.js --accepted-only --write-report
+ *   node dist/tests/benchmark/scripts/run-boundary-report.js --mismatches
  *
  * Every full run (all packets) also writes a record under tests/benchmark/history/runs. --no-history skips it.
+ *
+ * --mismatches writes one file listing every missed label with the scanner elements and flows near it,
+ * and empty root-cause fields, to tests/benchmark/history/mismatches/ under the same name as the run
+ * record (see history/README.md).
  *
  * --check-only parses the labels and checks every cited file and line against the clone,
  * without scanning. Not invoked by CI or pnpm test.
@@ -15,7 +20,8 @@
 import path from "path";
 
 import { checkBoundaryLabelsAgainstClone, buildBoundaryReport, listBoundaryPackets, renderBoundaryReportMarkdown, runBoundaryPacket, writeBoundaryReport } from "../boundary-report";
-import { boundaryMetrics, historyDisabled, recordEvalRun } from "../history/record-run";
+import { BOUNDARY_MISMATCH_FILE_SCHEMA, buildBoundaryMismatches, writeBoundaryMismatchFile, type BoundaryMismatchPacket } from "../boundary-mismatches";
+import { boundaryMetrics, historyDisabled, historyRunsDir, readGitState, recordEvalRun, runRecordFilename } from "../history/record-run";
 import { loadBoundaryLabels } from "../boundary-labels";
 import type { ReviewState } from "../schema";
 import { strideCloneRoot, stridePacketDir } from "../stride-report";
@@ -45,15 +51,18 @@ async function main(): Promise<void> {
 
   const reviewStates: ReviewState[] = args.includes("--accepted-only") ? ["accepted"] : ["proposed", "accepted"];
   const rows = [];
+  const mismatchPackets: BoundaryMismatchPacket[] = [];
   let rulesVersion = 0;
   for (const repoKey of repoKeys) {
     const row = await runBoundaryPacket(repoKey, { reviewStates });
     rulesVersion = row.rulesVersion;
     rows.push({ repoKey: row.repoKey, commit: row.commit, score: row.score });
+    mismatchPackets.push({ repoKey: row.repoKey, labels: row.labels, score: row.score, detail: row.detail });
   }
   const report = buildBoundaryReport(rows, reviewStates, rulesVersion);
+  let runRecordFile: string | null = null;
   if (!historyDisabled(args) && named.length === 0) {
-    recordEvalRun({
+    runRecordFile = recordEvalRun({
       eval: "boundaries",
       set: "benchmark",
       metrics: boundaryMetrics(report),
@@ -62,6 +71,31 @@ async function main(): Promise<void> {
       startedAtMs,
       note: args.includes("--accepted-only") ? "accepted labels only" : undefined,
     });
+  }
+  if (args.includes("--mismatches")) {
+    const git = readGitState();
+    const now = new Date();
+    const name = runRecordFile
+      ? path.basename(runRecordFile)
+      : runRecordFilename({ recorded_at: now.toISOString(), eval: "boundaries", set: "benchmark", scanner_commit: git.commit });
+    const { totals } = report;
+    const target = writeBoundaryMismatchFile(
+      {
+        schema: BOUNDARY_MISMATCH_FILE_SCHEMA,
+        run_record: runRecordFile ? path.basename(runRecordFile) : null,
+        eval: "boundaries",
+        set: "benchmark",
+        generated_at: now.toISOString(),
+        scanner_commit: git.commit,
+        dirty: git.dirty,
+        review_states: reviewStates,
+        totals,
+        ...buildBoundaryMismatches(mismatchPackets),
+      },
+      name,
+      path.join(path.dirname(historyRunsDir()), "mismatches"),
+    );
+    console.log(`Wrote ${target}`);
   }
   if (args.includes("--write-report")) {
     const { jsonPath, markdownPath } = writeBoundaryReport(report);
