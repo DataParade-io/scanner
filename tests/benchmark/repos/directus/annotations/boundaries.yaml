@@ -9,7 +9,7 @@ labels:
     expected_boundary_kind: service
     evidence:
       - file_path: api/src/services/users.ts
-        line: 42
+        line: 40
         note: class UsersService
       - file_path: api/src/server.ts
         line: 38
@@ -21,6 +21,12 @@ labels:
     review_state: proposed
     proposed_by: claude-sonnet-5.5-blind-relabel
     proposed_at: 2026-12-07
+    provenance:
+      review_method: audit_matched_sample
+      audit_seed: 20261214
+      adjudicated_in_run: 20261214T175645Z-boundaries-benchmark-1e3f4a26.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: '2026-12-14'
   - id: directus-auth-service
     type: element_boundary
     subject_key: asset:auth_service
@@ -28,7 +34,7 @@ labels:
     expected_boundary_kind: service
     evidence:
       - file_path: api/src/services/authentication.ts
-        line: 44
+        line: 39
         note: class AuthenticationService
       - file_path: api/src/server.ts
         line: 38
@@ -36,6 +42,12 @@ labels:
     review_state: proposed
     proposed_by: claude-sonnet-5.5-blind-relabel
     proposed_at: 2026-12-07
+    provenance:
+      review_method: audit_matched_sample
+      audit_seed: 20261214
+      adjudicated_in_run: 20261214T175645Z-boundaries-benchmark-1e3f4a26.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: '2026-12-14'
   - id: directus-database-data-store
     type: element_boundary
     subject_key: asset:database
@@ -171,10 +183,19 @@ labels:
     expected_crossing: false
     evidence:
       - file_path: api/src/services/authentication.ts
-        line: 44
+        line: 99
+      - file_path: api/src/auth/drivers/openid.ts
+        line: 327
+      - file_path: api/src/auth/auth.ts
+        line: 14
       - file_path: api/src/services/users.ts
-        line: 42
-    rationale: Both classes are loaded in the one API process and call each other directly.
+        line: 40
+    rationale: AuthenticationService calls the auth provider's getUserID, and the OpenID driver reaches UsersService through the auth driver's getUsersService. All are loaded in the one API process, so no boundary is crossed.
     review_state: proposed
     proposed_by: claude-sonnet-5.5-blind-relabel
     proposed_at: 2026-12-07
+    provenance:
+      review_method: mismatch_adjudication
+      adjudicated_in_run: 20261214T175645Z-boundaries-benchmark-1e3f4a26.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: '2026-12-14'

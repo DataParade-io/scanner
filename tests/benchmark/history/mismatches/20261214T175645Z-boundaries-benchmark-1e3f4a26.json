@@ -778,5 +778,52 @@
     "method": "5 of 5 carried from the previous run (same label, same cause, same scanner flows), checked against the near flows of this run",
     "reviewed_by": "claude-opus-5.5",
     "reviewed_at": "2026-12-14"
+  },
+  "audit": {
+    "method": "seeded sample of matched labels, each read against the code at its evidence",
+    "seed": 20261214,
+    "pool": "matched",
+    "pool_size": 45,
+    "sample_size": 25,
+    "sample": [
+      "directus-anthropic-third-party",
+      "directus-google-gemini-third-party",
+      "scanner-fixtures-google-analytics-flow-crosses",
+      "directus-users-service",
+      "directus-aws-ses-third-party",
+      "marketmenow-linkedin-flow-crosses",
+      "directus-gemini-flow-crosses",
+      "juice-shop-express-api-service",
+      "marketmenow-reddit-flow-crosses",
+      "scanner-fixtures-meta-conversions-api-flow-crosses",
+      "directus-openai-third-party",
+      "chatwoot-redis-flow-crosses",
+      "marketmenow-facebook-graph-third-party",
+      "marketmenow-reddit-third-party",
+      "scanner-fixtures-openrouter-third-party",
+      "scanner-fixtures-telegram-flow-crosses",
+      "directus-auth-service",
+      "directus-anthropic-flow-crosses",
+      "chatwoot-hcaptcha-third-party",
+      "directus-database-data-store",
+      "directus-ses-flow-crosses",
+      "scanner-fixtures-shopify-flow-crosses",
+      "scanner-fixtures-crisp-third-party",
+      "scanner-fixtures-crisp-flow-crosses",
+      "scanner-fixtures-shopify-third-party"
+    ],
+    "expected_value_correct": 25,
+    "label_fixes": [
+      {
+        "id": "directus-users-service",
+        "fix": "evidence api/src/services/users.ts line 42 -> 40 (class UsersService)"
+      },
+      {
+        "id": "directus-auth-service",
+        "fix": "evidence api/src/services/authentication.ts line 44 -> 39 (class AuthenticationService)"
+      }
+    ],
+    "reviewed_by": "claude-opus-5.5",
+    "reviewed_at": "2026-12-14"
   }
 }
