@@ -1,0 +1,2611 @@
+annotations:
+- id: mall-member-get-by-username
+  layer: data_flows
+  subject:
+    key: flow:asset:auth_service->asset:database
+    name: Member record looked up in MySQL by username on a cache miss
+  evidence:
+    file_path: mall-portal/src/main/java/com/macro/mall/portal/service/impl/UmsMemberServiceImpl.java
+    start_line: 63
+    end_line: 63
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: getByUsername builds a criteria on username (62) and calls memberMapper.selectByExample (63) against
+    the ums_member table; used by loadUserByUsername for login. Draft B: selectByExample with username criteria (61-63) returns
+    the member row including the password hash used by login.'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:mall-member-get-by-username B:mall-member-by-username
+  flow_canonical:
+    identity_key: flow:asset:auth_service->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: mall::asset:auth_service
+    target_entity_id: mall::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: auth_service
+        component_subtype: auth_service
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query
+    data_categories:
+    - pd:Username
+- id: mall-member-register-duplicate-check
+  layer: data_flows
+  subject:
+    key: flow:asset:auth_service->asset:database
+    name: Registration checks whether the username or phone already exists
+  evidence:
+    file_path: mall-portal/src/main/java/com/macro/mall/portal/service/impl/UmsMemberServiceImpl.java
+    start_line: 87
+    end_line: 87
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: Criteria on username (85) or phone (86) then memberMapper.selectByExample (87). Draft B: selectByExample
+    with username or phone criteria (84-87).'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:mall-member-register-duplicate-check B:mall-member-register-dupcheck
+  flow_canonical:
+    identity_key: flow:asset:auth_service->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: mall::asset:auth_service
+    target_entity_id: mall::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: auth_service
+        component_subtype: auth_service
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query
+    data_categories:
+    - pd:TelephoneNumber
+    - pd:Username
+- id: mall-member-register-insert
+  layer: data_flows
+  subject:
+    key: flow:asset:auth_service->asset:database
+    name: New member inserted with username, phone and BCrypt password hash
+  evidence:
+    file_path: mall-portal/src/main/java/com/macro/mall/portal/service/impl/UmsMemberServiceImpl.java
+    start_line: 101
+    end_line: 101
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: Default member level read at 101, then memberMapper.insert(umsMember) at 105; umsMember was filled
+    at 93-95 with username, phone and passwordEncoder.encode(password). The level read and insert are within five lines, so
+    one row. Draft B: selectByExample on member level table; no personal data moves.'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:mall-member-register-insert B:mall-member-register-level
+  flow_canonical:
+    identity_key: flow:asset:auth_service->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: mall::asset:auth_service
+    target_entity_id: mall::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: auth_service
+        component_subtype: auth_service
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query
+- id: mall-member-update-password-lookup
+  layer: data_flows
+  subject:
+    key: flow:asset:auth_service->asset:database
+    name: Password reset looks up the member by phone number
+  evidence:
+    file_path: mall-portal/src/main/java/com/macro/mall/portal/service/impl/UmsMemberServiceImpl.java
+    start_line: 125
+    end_line: 125
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: Criteria andPhoneEqualTo(telephone) at 124, selectByExample at 125. Draft B: selectByExample with phone
+    criteria (123-125).'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:mall-member-update-password-lookup B:mall-member-reset-select
+  flow_canonical:
+    identity_key: flow:asset:auth_service->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: mall::asset:auth_service
+    target_entity_id: mall::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: auth_service
+        component_subtype: auth_service
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query
+    data_categories:
+    - pd:TelephoneNumber
+- id: mall-member-update-password-write
+  layer: data_flows
+  subject:
+    key: flow:asset:auth_service->asset:database
+    name: New BCrypt password hash written to the member row
+  evidence:
+    file_path: mall-portal/src/main/java/com/macro/mall/portal/service/impl/UmsMemberServiceImpl.java
+    start_line: 134
+    end_line: 135
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: setPassword(passwordEncoder.encode(password)) at 134 and updateByPrimaryKeySelective at 135 keyed by
+    the member id. Draft B: Encoded password set (134) and updateByPrimaryKeySelective (135).'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:mall-member-update-password-write B:mall-member-reset-update
+  flow_canonical:
+    identity_key: flow:asset:auth_service->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: mall::asset:auth_service
+    target_entity_id: mall::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: auth_service
+        component_subtype: auth_service
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query
+    data_categories:
+    - dpx:PasswordVerifier
+    - pd:UID
+- id: mall-member-cache-del-lookup
+  layer: data_flows
+  subject:
+    key: flow:asset:service->asset:database
+    name: Member read from MySQL by id to build the cache key to evict
+  evidence:
+    file_path: mall-portal/src/main/java/com/macro/mall/portal/service/impl/UmsMemberCacheServiceImpl.java
+    start_line: 35
+    end_line: 35
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: memberMapper.selectByPrimaryKey(memberId) at 35. Draft B: selectByPrimaryKey(memberId) to obtain username.'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:mall-member-cache-del-lookup B:mall-cache-member-db-lookup
+  flow_canonical:
+    identity_key: flow:asset:service->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: mall::asset:service
+    target_entity_id: mall::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: service
+        component_subtype: service
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query
+    data_categories:
+    - pd:UID
+- id: mall-member-cache-del
+  layer: data_flows
+  subject:
+    key: flow:asset:service->asset:cache
+    name: Cached member entry deleted from Redis by a username key
+  evidence:
+    file_path: mall-portal/src/main/java/com/macro/mall/portal/service/impl/UmsMemberCacheServiceImpl.java
+    start_line: 38
+    end_line: 38
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: Key built from umsMember.getUsername() at 37, redisService.del(key) at 38. Draft B: redisService.del(key)
+    with key built from username (37).'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:mall-member-cache-del B:mall-cache-member-del
+  flow_canonical:
+    identity_key: flow:asset:service->asset:cache
+    disposition_candidate: graph_edge
+    source_entity_id: mall::asset:service
+    target_entity_id: mall::asset:cache
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: service
+        component_subtype: service
+      target:
+        component_type: asset
+        endpoint_key: cache
+        component_subtype: cache
+    flow_type: data_transfer
+    data_categories:
+    - pd:Username
+- id: mall-member-cache-get
+  layer: data_flows
+  subject:
+    key: flow:asset:service->asset:cache
+    name: Member record read from Redis by username key
+  evidence:
+    file_path: mall-portal/src/main/java/com/macro/mall/portal/service/impl/UmsMemberCacheServiceImpl.java
+    start_line: 45
+    end_line: 45
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: Key with username at 44, redisService.get(key) at 45 returns a UmsMember. Draft B: redisService.get(key)
+    returns a UmsMember (username, password hash, phone, birthday, city).'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:mall-member-cache-get B:mall-cache-member-get
+  flow_canonical:
+    identity_key: flow:asset:service->asset:cache
+    disposition_candidate: graph_edge
+    source_entity_id: mall::asset:service
+    target_entity_id: mall::asset:cache
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: service
+        component_subtype: service
+      target:
+        component_type: asset
+        endpoint_key: cache
+        component_subtype: cache
+    flow_type: data_transfer
+    data_categories:
+    - pd:Username
+- id: mall-member-cache-set
+  layer: data_flows
+  subject:
+    key: flow:asset:service->asset:cache
+    name: Whole member record cached in Redis under a username key
+  evidence:
+    file_path: mall-portal/src/main/java/com/macro/mall/portal/service/impl/UmsMemberCacheServiceImpl.java
+    start_line: 51
+    end_line: 51
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  uncertain: true
+  rationale: 'Draft A: redisService.set(key, member, REDIS_EXPIRE) at 51 with key from member.getUsername() at 50. The value
+    is the whole UmsMember row (from UmsMemberServiceImpl 63-66), which includes the password hash and phone; those fields
+    are not named in this function, so only the username is listed. Draft B: redisService.set(key, member, REDIS_EXPIRE) stores
+    the whole UmsMember including the password hash and phone.'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:mall-member-cache-set B:mall-cache-member-set
+  flow_canonical:
+    identity_key: flow:asset:service->asset:cache
+    disposition_candidate: graph_edge
+    source_entity_id: mall::asset:service
+    target_entity_id: mall::asset:cache
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: service
+        component_subtype: service
+      target:
+        component_type: asset
+        endpoint_key: cache
+        component_subtype: cache
+    flow_type: data_transfer
+    data_categories:
+    - pd:Username
+- id: mall-authcode-cache-set
+  layer: data_flows
+  subject:
+    key: flow:asset:service->asset:cache
+    name: One-time verification code stored in Redis under the phone number
+  evidence:
+    file_path: mall-portal/src/main/java/com/macro/mall/portal/service/impl/UmsMemberCacheServiceImpl.java
+    start_line: 58
+    end_line: 58
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: Key with telephone at 57, redisService.set(key, authCode, REDIS_EXPIRE_AUTH_CODE) at 58. The verification
+    code is a secret; pd:SecretText is the closest category. Draft B: redisService.set(key,authCode,expire) with the telephone
+    in the key (57).'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:mall-authcode-cache-set B:mall-cache-authcode-set
+  flow_canonical:
+    identity_key: flow:asset:service->asset:cache
+    disposition_candidate: graph_edge
+    source_entity_id: mall::asset:service
+    target_entity_id: mall::asset:cache
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: service
+        component_subtype: service
+      target:
+        component_type: asset
+        endpoint_key: cache
+        component_subtype: cache
+    flow_type: data_transfer
+    data_categories:
+    - pd:SecretText
+    - pd:TelephoneNumber
+- id: mall-authcode-cache-get
+  layer: data_flows
+  subject:
+    key: flow:asset:service->asset:cache
+    name: Verification code read from Redis by phone number
+  evidence:
+    file_path: mall-portal/src/main/java/com/macro/mall/portal/service/impl/UmsMemberCacheServiceImpl.java
+    start_line: 65
+    end_line: 65
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: Key with telephone at 64, redisService.get(key) at 65. Draft B: redisService.get(key) with telephone
+    in the key (64).'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:mall-authcode-cache-get B:mall-cache-authcode-get
+  flow_canonical:
+    identity_key: flow:asset:service->asset:cache
+    disposition_candidate: graph_edge
+    source_entity_id: mall::asset:service
+    target_entity_id: mall::asset:cache
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: service
+        component_subtype: service
+      target:
+        component_type: asset
+        endpoint_key: cache
+        component_subtype: cache
+    flow_type: data_transfer
+    data_categories:
+    - pd:SecretText
+    - pd:TelephoneNumber
+- id: mall-read-history-product-lookup
+  layer: data_flows
+  subject:
+    key: flow:asset:service->asset:database
+    name: Product read from MySQL to denormalise into the history record
+  evidence:
+    file_path: mall-portal/src/main/java/com/macro/mall/portal/service/impl/MemberReadHistoryServiceImpl.java
+    start_line: 48
+    end_line: 48
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: productMapper.selectByPrimaryKey at 48 (MySQL product table), no personal data. Draft B: productMapper.selectByPrimaryKey(productId).'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:mall-read-history-product-lookup B:mall-history-product-select
+  flow_canonical:
+    identity_key: flow:asset:service->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: mall::asset:service
+    target_entity_id: mall::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: service
+        component_subtype: service
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query
+- id: mall-read-history-save
+  layer: data_flows
+  subject:
+    key: flow:asset:service->asset:database
+    name: Browsing history document saved to MongoDB with member id and nickname
+  evidence:
+    file_path: mall-portal/src/main/java/com/macro/mall/portal/service/impl/MemberReadHistoryServiceImpl.java
+    start_line: 57
+    end_line: 57
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  uncertain: true
+  rationale: 'Draft A: memberReadHistoryRepository.save at 57 (MongoRepository); the document got memberId, memberNickname
+    and memberIcon at 42-44. Nickname is mapped to pd:Username as a display handle; pd:Name is the other reading. Draft B:
+    memberId (42), memberNickname (43) and memberIcon set before save; nickname treated as a username handle.'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:mall-read-history-save B:mall-history-save
+  flow_canonical:
+    identity_key: flow:asset:service->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: mall::asset:service
+    target_entity_id: mall::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: service
+        component_subtype: service
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query
+    data_categories:
+    - pd:UID
+    - pd:Username
+- id: mall-read-history-delete
+  layer: data_flows
+  subject:
+    key: flow:asset:service->asset:database
+    name: History documents deleted in MongoDB by document id
+  evidence:
+    file_path: mall-portal/src/main/java/com/macro/mall/portal/service/impl/MemberReadHistoryServiceImpl.java
+    start_line: 69
+    end_line: 69
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: memberReadHistoryRepository.deleteAll(deleteList) at 69; only document ids are sent. Draft B: deleteAll
+    on records that only hold the history ids (64-68).'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:mall-read-history-delete B:mall-history-delete
+  flow_canonical:
+    identity_key: flow:asset:service->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: mall::asset:service
+    target_entity_id: mall::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: service
+        component_subtype: service
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query
+- id: mall-read-history-list
+  layer: data_flows
+  subject:
+    key: flow:asset:service->asset:database
+    name: Member's browsing history read from MongoDB by member id
+  evidence:
+    file_path: mall-portal/src/main/java/com/macro/mall/portal/service/impl/MemberReadHistoryServiceImpl.java
+    start_line: 77
+    end_line: 77
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: findByMemberIdOrderByCreateTimeDesc(member.getId(), pageable) at 77. Draft B: findByMemberIdOrderByCreateTimeDesc(member.getId()).'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:mall-read-history-list B:mall-history-list
+  flow_canonical:
+    identity_key: flow:asset:service->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: mall::asset:service
+    target_entity_id: mall::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: service
+        component_subtype: service
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query
+    data_categories:
+    - pd:UID
+- id: mall-read-history-clear
+  layer: data_flows
+  subject:
+    key: flow:asset:service->asset:database
+    name: All of a member's history deleted in MongoDB
+  evidence:
+    file_path: mall-portal/src/main/java/com/macro/mall/portal/service/impl/MemberReadHistoryServiceImpl.java
+    start_line: 83
+    end_line: 83
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: deleteAllByMemberId(member.getId()) at 83. Draft B: deleteAllByMemberId(member.getId()).'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:mall-read-history-clear B:mall-history-clear
+  flow_canonical:
+    identity_key: flow:asset:service->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: mall::asset:service
+    target_entity_id: mall::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: service
+        component_subtype: service
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query
+    data_categories:
+    - pd:UID
+- id: mall-address-add
+  layer: data_flows
+  subject:
+    key: flow:asset:service->asset:database
+    name: Shipping address inserted for the current member
+  evidence:
+    file_path: mall-portal/src/main/java/com/macro/mall/portal/service/impl/UmsMemberReceiveAddressServiceImpl.java
+    start_line: 29
+    end_line: 29
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  uncertain: true
+  rationale: 'Draft A: memberId set at 28, addressMapper.insert(address) at 29. The UmsMemberReceiveAddress entity holds receiver
+    name, phoneNumber, postCode, province, city, region and detailAddress; those fields are not named in these lines, so the
+    coarse pd:PhysicalAddress is used. Draft B: address (name, phone, post code, province, city, region, detail address) with
+    memberId set at 28.'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:mall-address-add B:mall-address-insert
+  flow_canonical:
+    identity_key: flow:asset:service->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: mall::asset:service
+    target_entity_id: mall::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: service
+        component_subtype: service
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query
+    data_categories:
+    - pd:Name
+    - pd:PhysicalAddress
+    - pd:TelephoneNumber
+    - pd:UID
+- id: mall-address-delete
+  layer: data_flows
+  subject:
+    key: flow:asset:service->asset:database
+    name: Address deleted, scoped to the current member id
+  evidence:
+    file_path: mall-portal/src/main/java/com/macro/mall/portal/service/impl/UmsMemberReceiveAddressServiceImpl.java
+    start_line: 37
+    end_line: 37
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: Criteria on memberId and id at 36, deleteByExample at 37. Draft B: deleteByExample with memberId and
+    id criteria (35-37).'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:mall-address-delete B:mall-address-delete
+  flow_canonical:
+    identity_key: flow:asset:service->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: mall::asset:service
+    target_entity_id: mall::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: service
+        component_subtype: service
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query
+    data_categories:
+    - pd:UID
+- id: mall-address-update
+  layer: data_flows
+  subject:
+    key: flow:asset:service->asset:database
+    name: Previous default address cleared and the address updated for the current member
+  evidence:
+    file_path: mall-portal/src/main/java/com/macro/mall/portal/service/impl/UmsMemberReceiveAddressServiceImpl.java
+    start_line: 57
+    end_line: 57
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  uncertain: true
+  rationale: 'Draft A: updateByExampleSelective clearing the default flag at 57 and updateByExampleSelective(address, example)
+    at 59, both on the address table scoped by memberId. Same caveat as add about field-level categories. Draft B: updateByExampleSelective
+    with memberId criteria (51-57).'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:mall-address-update B:mall-address-clear-default
+  flow_canonical:
+    identity_key: flow:asset:service->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: mall::asset:service
+    target_entity_id: mall::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: service
+        component_subtype: service
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query
+    data_categories:
+    - pd:UID
+- id: mall-address-list
+  layer: data_flows
+  subject:
+    key: flow:asset:service->asset:database
+    name: Member's addresses listed by member id
+  evidence:
+    file_path: mall-portal/src/main/java/com/macro/mall/portal/service/impl/UmsMemberReceiveAddressServiceImpl.java
+    start_line: 67
+    end_line: 67
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: Criteria on memberId at 66, selectByExample at 67. Draft B: selectByExample with memberId criteria.'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:mall-address-list B:mall-address-list
+  flow_canonical:
+    identity_key: flow:asset:service->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: mall::asset:service
+    target_entity_id: mall::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: service
+        component_subtype: service
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query
+    data_categories:
+    - pd:UID
+- id: mall-address-get-item
+  layer: data_flows
+  subject:
+    key: flow:asset:service->asset:database
+    name: One address read, scoped to the current member id
+  evidence:
+    file_path: mall-portal/src/main/java/com/macro/mall/portal/service/impl/UmsMemberReceiveAddressServiceImpl.java
+    start_line: 75
+    end_line: 75
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: Criteria on memberId and id at 74, selectByExample at 75. Draft B: selectByExample with memberId and
+    id criteria.'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:mall-address-get-item B:mall-address-item
+  flow_canonical:
+    identity_key: flow:asset:service->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: mall::asset:service
+    target_entity_id: mall::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: service
+        component_subtype: service
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query
+    data_categories:
+    - pd:UID
+- id: mall-collection-find
+  layer: data_flows
+  subject:
+    key: flow:asset:service->asset:database
+    name: Existing favourite looked up in MongoDB by member id and product id
+  evidence:
+    file_path: mall-portal/src/main/java/com/macro/mall/portal/service/impl/MemberCollectionServiceImpl.java
+    start_line: 42
+    end_line: 42
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: findByMemberIdAndProductId at 42 (MongoRepository). Draft B: findByMemberIdAndProductId.'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:mall-collection-find B:mall-collect-find
+  flow_canonical:
+    identity_key: flow:asset:service->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: mall::asset:service
+    target_entity_id: mall::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: service
+        component_subtype: service
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query
+    data_categories:
+    - pd:UID
+- id: mall-collection-product-lookup
+  layer: data_flows
+  subject:
+    key: flow:asset:service->asset:database
+    name: Product read from MySQL to denormalise into the favourite
+  evidence:
+    file_path: mall-portal/src/main/java/com/macro/mall/portal/service/impl/MemberCollectionServiceImpl.java
+    start_line: 45
+    end_line: 45
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: productMapper.selectByPrimaryKey at 45, no personal data. Draft B: productMapper.selectByPrimaryKey(productId).'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:mall-collection-product-lookup B:mall-collect-product-select
+  flow_canonical:
+    identity_key: flow:asset:service->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: mall::asset:service
+    target_entity_id: mall::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: service
+        component_subtype: service
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query
+- id: mall-collection-save
+  layer: data_flows
+  subject:
+    key: flow:asset:service->asset:database
+    name: Favourite document saved to MongoDB with member id and nickname
+  evidence:
+    file_path: mall-portal/src/main/java/com/macro/mall/portal/service/impl/MemberCollectionServiceImpl.java
+    start_line: 54
+    end_line: 54
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  uncertain: true
+  rationale: 'Draft A: productCollectionRepository.save at 54; memberId, memberNickname and memberIcon were set at 39-41.
+    Nickname mapped to pd:Username (pd:Name is the other reading). Draft B: memberId, memberNickname and memberIcon set at
+    39-41 before save.'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:mall-collection-save B:mall-collect-save
+  flow_canonical:
+    identity_key: flow:asset:service->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: mall::asset:service
+    target_entity_id: mall::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: service
+        component_subtype: service
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query
+    data_categories:
+    - pd:UID
+    - pd:Username
+- id: mall-collection-delete
+  layer: data_flows
+  subject:
+    key: flow:asset:service->asset:database
+    name: Favourite deleted in MongoDB by member id and product id
+  evidence:
+    file_path: mall-portal/src/main/java/com/macro/mall/portal/service/impl/MemberCollectionServiceImpl.java
+    start_line: 63
+    end_line: 63
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: deleteByMemberIdAndProductId(member.getId(), productId) at 63. Draft B: deleteByMemberIdAndProductId.'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:mall-collection-delete B:mall-collect-delete
+  flow_canonical:
+    identity_key: flow:asset:service->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: mall::asset:service
+    target_entity_id: mall::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: service
+        component_subtype: service
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query
+    data_categories:
+    - pd:UID
+- id: mall-collection-list
+  layer: data_flows
+  subject:
+    key: flow:asset:service->asset:database
+    name: Member's favourites listed from MongoDB
+  evidence:
+    file_path: mall-portal/src/main/java/com/macro/mall/portal/service/impl/MemberCollectionServiceImpl.java
+    start_line: 70
+    end_line: 70
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: findByMemberId(member.getId(), pageable) at 70. Draft B: findByMemberId.'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:mall-collection-list B:mall-collect-list
+  flow_canonical:
+    identity_key: flow:asset:service->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: mall::asset:service
+    target_entity_id: mall::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: service
+        component_subtype: service
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query
+    data_categories:
+    - pd:UID
+- id: mall-collection-detail
+  layer: data_flows
+  subject:
+    key: flow:asset:service->asset:database
+    name: One favourite read from MongoDB by member id and product id
+  evidence:
+    file_path: mall-portal/src/main/java/com/macro/mall/portal/service/impl/MemberCollectionServiceImpl.java
+    start_line: 76
+    end_line: 76
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: findByMemberIdAndProductId(member.getId(), productId) at 76. Draft B: findByMemberIdAndProductId.'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:mall-collection-detail B:mall-collect-detail
+  flow_canonical:
+    identity_key: flow:asset:service->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: mall::asset:service
+    target_entity_id: mall::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: service
+        component_subtype: service
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query
+    data_categories:
+    - pd:UID
+- id: mall-collection-clear
+  layer: data_flows
+  subject:
+    key: flow:asset:service->asset:database
+    name: All of a member's favourites deleted in MongoDB
+  evidence:
+    file_path: mall-portal/src/main/java/com/macro/mall/portal/service/impl/MemberCollectionServiceImpl.java
+    start_line: 82
+    end_line: 82
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: deleteAllByMemberId(member.getId()) at 82. Draft B: deleteAllByMemberId.'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:mall-collection-clear B:mall-collect-clear
+  flow_canonical:
+    identity_key: flow:asset:service->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: mall::asset:service
+    target_entity_id: mall::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: service
+        component_subtype: service
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query
+    data_categories:
+    - pd:UID
+- id: mall-order-confirm-integration-setting
+  layer: data_flows
+  subject:
+    key: flow:asset:service->asset:database
+    name: Points usage rules read for the order confirmation page
+  evidence:
+    file_path: mall-portal/src/main/java/com/macro/mall/portal/service/impl/OmsPortalOrderServiceImpl.java
+    start_line: 85
+    end_line: 85
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: integrationConsumeSettingMapper.selectByPrimaryKey(1L) at 85, configuration row only. Draft B: selectByPrimaryKey(1L);
+    config data.'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:mall-order-confirm-integration-setting B:mall-order-integration-setting
+  flow_canonical:
+    identity_key: flow:asset:service->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: mall::asset:service
+    target_entity_id: mall::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: service
+        component_subtype: service
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query
+- id: mall-order-generate-setting
+  layer: data_flows
+  subject:
+    key: flow:asset:service->asset:database
+    name: Order settings read to set the auto-confirm days
+  evidence:
+    file_path: mall-portal/src/main/java/com/macro/mall/portal/service/impl/OmsPortalOrderServiceImpl.java
+    start_line: 218
+    end_line: 218
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: orderSettingMapper.selectByExample at 218. Draft B: selectByExample on order setting table.'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:mall-order-generate-setting B:mall-order-setting-select
+  flow_canonical:
+    identity_key: flow:asset:service->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: mall::asset:service
+    target_entity_id: mall::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: service
+        component_subtype: service
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query
+- id: mall-order-insert
+  layer: data_flows
+  subject:
+    key: flow:asset:service->asset:database
+    name: Order and order items inserted with the member and receiver's shipping details
+  evidence:
+    file_path: mall-portal/src/main/java/com/macro/mall/portal/service/impl/OmsPortalOrderServiceImpl.java
+    start_line: 224
+    end_line: 224
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: orderMapper.insert(order) at 224 and orderItemDao.insertList at 229. The order was filled in the same
+    function with memberId (188), memberUsername (190), receiver name, phone, post code, province, city, region and detail
+    address (201-207), plus amounts and items. Draft B: order carries memberId and username (188-190) and receiver name, phone,
+    post code, province, city, region, detail address (201-207).'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:mall-order-insert B:mall-order-insert
+  flow_canonical:
+    identity_key: flow:asset:service->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: mall::asset:service
+    target_entity_id: mall::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: service
+        component_subtype: service
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query
+    data_categories:
+    - pd:City
+    - pd:Name
+    - pd:PostalCode
+    - pd:Purchase
+    - pd:Region
+    - pd:TelephoneNumber
+    - pd:UID
+    - pd:Username
+- id: mall-order-pay-success
+  layer: data_flows
+  subject:
+    key: flow:asset:service->asset:database
+    name: Order marked paid, then order detail read and stock deducted
+  evidence:
+    file_path: mall-portal/src/main/java/com/macro/mall/portal/service/impl/OmsPortalOrderServiceImpl.java
+    start_line: 260
+    end_line: 260
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: updateByPrimaryKeySelective with status 1, paymentTime and payType at 260 (set at 255-259), portalOrderDao.getDetail
+    at 262 and updateSkuStock at 263, all within four lines. Draft B: updateByPrimaryKeySelective with status, paymentTime,
+    payType (255-259).'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:mall-order-pay-success B:mall-order-pay-update
+  flow_canonical:
+    identity_key: flow:asset:service->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: mall::asset:service
+    target_entity_id: mall::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: service
+        component_subtype: service
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query
+    data_categories:
+    - pd:Transaction
+- id: mall-order-timeout-read
+  layer: data_flows
+  subject:
+    key: flow:asset:service->asset:database
+    name: Order settings and timed-out unpaid orders read
+  evidence:
+    file_path: mall-portal/src/main/java/com/macro/mall/portal/service/impl/OmsPortalOrderServiceImpl.java
+    start_line: 270
+    end_line: 272
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: orderSettingMapper.selectByPrimaryKey at 270 and portalOrderDao.getTimeOutOrders at 272; the returned
+    orders'' memberId is used in the same function (286, 289). Draft B: orderSetting read then getTimeOutOrders returns order
+    details with items.'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:mall-order-timeout-read B:mall-order-timeout-select
+  flow_canonical:
+    identity_key: flow:asset:service->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: mall::asset:service
+    target_entity_id: mall::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: service
+        component_subtype: service
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query
+    data_categories:
+    - pd:UID
+- id: mall-order-timeout-update
+  layer: data_flows
+  subject:
+    key: flow:asset:service->asset:database
+    name: Timed-out orders closed and their stock locks released
+  evidence:
+    file_path: mall-portal/src/main/java/com/macro/mall/portal/service/impl/OmsPortalOrderServiceImpl.java
+    start_line: 281
+    end_line: 281
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: portalOrderDao.updateOrderStatus(ids, 4) at 281 and releaseSkuStockLock at 284. Draft B: updateOrderStatus(ids,
+    4).'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:mall-order-timeout-update B:mall-order-timeout-status
+  flow_canonical:
+    identity_key: flow:asset:service->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: mall::asset:service
+    target_entity_id: mall::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: service
+        component_subtype: service
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query
+- id: mall-order-cancel-read
+  layer: data_flows
+  subject:
+    key: flow:asset:service->asset:database
+    name: Unpaid order read for cancellation
+  evidence:
+    file_path: mall-portal/src/main/java/com/macro/mall/portal/service/impl/OmsPortalOrderServiceImpl.java
+    start_line: 301
+    end_line: 301
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: Criteria on order id, status and delete status at 300, selectByExample at 301; the result''s memberId
+    is used at 318 and 321. Draft B: selectByExample with id, status, deleteStatus criteria returns the order row.'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:mall-order-cancel-read B:mall-order-cancel-select
+  flow_canonical:
+    identity_key: flow:asset:service->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: mall::asset:service
+    target_entity_id: mall::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: service
+        component_subtype: service
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query
+    data_categories:
+    - pd:UID
+- id: mall-order-cancel-update
+  layer: data_flows
+  subject:
+    key: flow:asset:service->asset:database
+    name: Order set to cancelled, its items read and stock locks released
+  evidence:
+    file_path: mall-portal/src/main/java/com/macro/mall/portal/service/impl/OmsPortalOrderServiceImpl.java
+    start_line: 309
+    end_line: 309
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: updateByPrimaryKeySelective at 309, orderItemMapper.selectByExample at 312, releaseSkuStockLock at
+    315. Draft B: updateByPrimaryKeySelective(cancelOrder) on the fetched order.'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:mall-order-cancel-update B:mall-order-cancel-update
+  flow_canonical:
+    identity_key: flow:asset:service->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: mall::asset:service
+    target_entity_id: mall::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: service
+        component_subtype: service
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query
+- id: mall-order-delay-setting
+  layer: data_flows
+  subject:
+    key: flow:asset:service->asset:database
+    name: Order timeout setting read to compute the cancel message delay
+  evidence:
+    file_path: mall-portal/src/main/java/com/macro/mall/portal/service/impl/OmsPortalOrderServiceImpl.java
+    start_line: 330
+    end_line: 330
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: orderSettingMapper.selectByPrimaryKey(1L) at 330. Draft B: selectByPrimaryKey(1L).'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:mall-order-delay-setting B:mall-order-delay-setting
+  flow_canonical:
+    identity_key: flow:asset:service->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: mall::asset:service
+    target_entity_id: mall::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: service
+        component_subtype: service
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query
+- id: mall-order-confirm-receive-read
+  layer: data_flows
+  subject:
+    key: flow:asset:service->asset:database
+    name: Order read to confirm receipt
+  evidence:
+    file_path: mall-portal/src/main/java/com/macro/mall/portal/service/impl/OmsPortalOrderServiceImpl.java
+    start_line: 339
+    end_line: 339
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: orderMapper.selectByPrimaryKey(orderId) at 339; its memberId is compared at 340. Draft B: selectByPrimaryKey(orderId).'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:mall-order-confirm-receive-read B:mall-order-confirm-select
+  flow_canonical:
+    identity_key: flow:asset:service->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: mall::asset:service
+    target_entity_id: mall::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: service
+        component_subtype: service
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query
+    data_categories:
+    - pd:UID
+- id: mall-order-confirm-receive-update
+  layer: data_flows
+  subject:
+    key: flow:asset:service->asset:database
+    name: Order written back as received
+  evidence:
+    file_path: mall-portal/src/main/java/com/macro/mall/portal/service/impl/OmsPortalOrderServiceImpl.java
+    start_line: 349
+    end_line: 349
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: orderMapper.updateByPrimaryKey(order) at 349 writes the full row read at 339 (memberId visible at 340)
+    with status 3 and receive time. Draft B: updateByPrimaryKey(order) writes the whole order row.'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:mall-order-confirm-receive-update B:mall-order-confirm-update
+  flow_canonical:
+    identity_key: flow:asset:service->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: mall::asset:service
+    target_entity_id: mall::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: service
+        component_subtype: service
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query
+    data_categories:
+    - pd:UID
+- id: mall-order-list-read
+  layer: data_flows
+  subject:
+    key: flow:asset:service->asset:database
+    name: Member's orders listed by member id
+  evidence:
+    file_path: mall-portal/src/main/java/com/macro/mall/portal/service/impl/OmsPortalOrderServiceImpl.java
+    start_line: 367
+    end_line: 367
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: Criteria andMemberIdEqualTo(member.getId()) at 361-362, orderMapper.selectByExample at 367. Draft B:
+    selectByExample with memberId criteria (362-366).'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:mall-order-list-read B:mall-order-list
+  flow_canonical:
+    identity_key: flow:asset:service->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: mall::asset:service
+    target_entity_id: mall::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: service
+        component_subtype: service
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query
+    data_categories:
+    - pd:UID
+- id: mall-order-list-items
+  layer: data_flows
+  subject:
+    key: flow:asset:service->asset:database
+    name: Order items read for the listed orders
+  evidence:
+    file_path: mall-portal/src/main/java/com/macro/mall/portal/service/impl/OmsPortalOrderServiceImpl.java
+    start_line: 382
+    end_line: 382
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: orderItemMapper.selectByExample with orderId IN at 382. Draft B: selectByExample on order items.'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:mall-order-list-items B:mall-order-list-items
+  flow_canonical:
+    identity_key: flow:asset:service->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: mall::asset:service
+    target_entity_id: mall::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: service
+        component_subtype: service
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query
+- id: mall-order-detail-read
+  layer: data_flows
+  subject:
+    key: flow:asset:service->asset:database
+    name: Order and its items read by order id
+  evidence:
+    file_path: mall-portal/src/main/java/com/macro/mall/portal/service/impl/OmsPortalOrderServiceImpl.java
+    start_line: 397
+    end_line: 397
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: orderMapper.selectByPrimaryKey at 397 and orderItemMapper.selectByExample at 400. The returned order
+    carries receiver details, but no field is named in this function. Draft B: selectByPrimaryKey(orderId).'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:mall-order-detail-read B:mall-order-detail
+  flow_canonical:
+    identity_key: flow:asset:service->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: mall::asset:service
+    target_entity_id: mall::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: service
+        component_subtype: service
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query
+- id: mall-order-delete-read
+  layer: data_flows
+  subject:
+    key: flow:asset:service->asset:database
+    name: Order read before soft delete
+  evidence:
+    file_path: mall-portal/src/main/java/com/macro/mall/portal/service/impl/OmsPortalOrderServiceImpl.java
+    start_line: 410
+    end_line: 410
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: orderMapper.selectByPrimaryKey(orderId) at 410; memberId compared at 411. Draft B: selectByPrimaryKey(orderId).'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:mall-order-delete-read B:mall-order-delete-select
+  flow_canonical:
+    identity_key: flow:asset:service->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: mall::asset:service
+    target_entity_id: mall::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: service
+        component_subtype: service
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query
+    data_categories:
+    - pd:UID
+- id: mall-order-delete-update
+  layer: data_flows
+  subject:
+    key: flow:asset:service->asset:database
+    name: Order soft-deleted by writing the row back
+  evidence:
+    file_path: mall-portal/src/main/java/com/macro/mall/portal/service/impl/OmsPortalOrderServiceImpl.java
+    start_line: 416
+    end_line: 416
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: orderMapper.updateByPrimaryKey(order) at 416 with deleteStatus 1; the row read at 410 includes memberId
+    (411). Draft B: updateByPrimaryKey(order) with deleteStatus 1.'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:mall-order-delete-update B:mall-order-delete-update
+  flow_canonical:
+    identity_key: flow:asset:service->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: mall::asset:service
+    target_entity_id: mall::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: service
+        component_subtype: service
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query
+    data_categories:
+    - pd:UID
+- id: mall-order-by-sn
+  layer: data_flows
+  subject:
+    key: flow:asset:service->asset:database
+    name: Unpaid order read by order number
+  evidence:
+    file_path: mall-portal/src/main/java/com/macro/mall/portal/service/impl/OmsPortalOrderServiceImpl.java
+    start_line: 437
+    end_line: 437
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: Criteria on orderSn, status and delete status at 432-436, selectByExample at 437. Draft B: selectByExample
+    with orderSn, status and deleteStatus criteria.'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:mall-order-by-sn B:mall-order-by-sn
+  flow_canonical:
+    identity_key: flow:asset:service->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: mall::asset:service
+    target_entity_id: mall::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: service
+        component_subtype: service
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query
+- id: mall-order-sn-counter
+  layer: data_flows
+  subject:
+    key: flow:asset:service->asset:cache
+    name: Daily order number counter incremented in Redis
+  evidence:
+    file_path: mall-portal/src/main/java/com/macro/mall/portal/service/impl/OmsPortalOrderServiceImpl.java
+    start_line: 450
+    end_line: 450
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: Key with date at 449, redisService.incr(key, 1) at 450. Draft B: redisService.incr(key,1) with a date
+    based key.'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:mall-order-sn-counter B:mall-order-sn-counter
+  flow_canonical:
+    identity_key: flow:asset:service->asset:cache
+    disposition_candidate: graph_edge
+    source_entity_id: mall::asset:service
+    target_entity_id: mall::asset:cache
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: service
+        component_subtype: service
+      target:
+        component_type: asset
+        endpoint_key: cache
+        component_subtype: cache
+    flow_type: data_transfer
+- id: mall-order-coupon-status
+  layer: data_flows
+  subject:
+    key: flow:asset:service->asset:database
+    name: Member's coupon history read and its use status updated
+  evidence:
+    file_path: mall-portal/src/main/java/com/macro/mall/portal/service/impl/OmsPortalOrderServiceImpl.java
+    start_line: 509
+    end_line: 509
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: Criteria on memberId and couponId at 507-508, couponHistoryMapper.selectByExample at 509 and updateByPrimaryKeySelective
+    at 514. One row for the helper used by three callers. Draft B: selectByExample with memberId and couponId criteria (506-508).'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:mall-order-coupon-status B:mall-order-coupon-select
+  flow_canonical:
+    identity_key: flow:asset:service->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: mall::asset:service
+    target_entity_id: mall::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: service
+        component_subtype: service
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query
+    data_categories:
+    - pd:UID
+- id: mall-order-lock-stock
+  layer: data_flows
+  subject:
+    key: flow:asset:service->asset:database
+    name: SKU stock read and locked quantity updated
+  evidence:
+    file_path: mall-portal/src/main/java/com/macro/mall/portal/service/impl/OmsPortalOrderServiceImpl.java
+    start_line: 736
+    end_line: 738
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: skuStockMapper.selectByPrimaryKey at 736 and updateByPrimaryKeySelective at 738. Draft B: selectByPrimaryKey
+    then updateByPrimaryKeySelective on sku stock.'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:mall-order-lock-stock B:mall-order-sku-lock
+  flow_canonical:
+    identity_key: flow:asset:service->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: mall::asset:service
+    target_entity_id: mall::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: service
+        component_subtype: service
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query
+- id: mall-alipay-page-pay
+  layer: data_flows
+  subject:
+    key: flow:asset:service->third_party:payment_processor
+    name: Alipay PC page-pay request built with order number, amount and subject
+  evidence:
+    file_path: mall-portal/src/main/java/com/macro/mall/portal/service/impl/AlipayServiceImpl.java
+    start_line: 73
+    end_line: 73
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  uncertain: true
+  rationale: 'Draft A: bizContent with out_trade_no, total_amount and subject (57-67) set at 70 and alipayClient.pageExecute(request)
+    at 73. pageExecute returns a signed form that the buyer''s browser posts to Alipay, so the bytes may reach Alipay through
+    the browser rather than from the server. Draft B: bizContent holds out_trade_no, total_amount, subject (57-69); pageExecute
+    builds the payment form returned to the browser. Other reading: flow goes to the customer browser, not to Alipay.'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:mall-alipay-page-pay B:mall-alipay-page-pay
+  flow_canonical:
+    identity_key: flow:asset:service->third_party:payment_processor
+    disposition_candidate: graph_edge
+    source_entity_id: mall::asset:service
+    target_entity_id: mall::third_party:payment_processor
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: service
+        component_subtype: service
+      target:
+        component_type: third_party
+        endpoint_key: alipay
+        component_subtype: payment_processor
+        vendor: alipay
+    flow_type: api_call
+    data_categories:
+    - pd:Transaction
+- id: mall-alipay-notify
+  layer: data_flows
+  subject:
+    key: flow:third_party:payment_processor->asset:api
+    name: Alipay asynchronous payment notification processed
+  evidence:
+    file_path: mall-portal/src/main/java/com/macro/mall/portal/service/impl/AlipayServiceImpl.java
+    start_line: 92
+    end_line: 96
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: notify(params) is the handler logic behind POST /alipay/notify; after signature check at 86 it reads
+    trade_status (92) and out_trade_no (96) from the posted parameters. Draft B: params from Alipay are signature-checked
+    with rsaCheckV1 (86) then trade_status and out_trade_no read (92,96) and used to mark the order paid (97).'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:mall-alipay-notify B:mall-alipay-notify
+  flow_canonical:
+    identity_key: flow:third_party:payment_processor->asset:api
+    disposition_candidate: graph_edge
+    source_entity_id: mall::third_party:payment_processor
+    target_entity_id: mall::asset:api
+    endpoints:
+      source:
+        component_type: third_party
+        endpoint_key: alipay
+        component_subtype: payment_processor
+        vendor: alipay
+      target:
+        component_type: asset
+        endpoint_key: api
+        component_subtype: api
+    flow_type: webhook
+    data_categories:
+    - pd:Transaction
+- id: mall-alipay-query
+  layer: data_flows
+  subject:
+    key: flow:asset:service->third_party:payment_processor
+    name: Trade status queried from the Alipay gateway
+  evidence:
+    file_path: mall-portal/src/main/java/com/macro/mall/portal/service/impl/AlipayServiceImpl.java
+    start_line: 125
+    end_line: 125
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: bizContent with out_trade_no / trade_no set at 122, alipayClient.execute(request) at 125 calls the
+    gateway and returns the trade status. Draft B: alipayClient.execute(request) with out_trade_no / trade_no (113-122).'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:mall-alipay-query B:mall-alipay-query
+  flow_canonical:
+    identity_key: flow:asset:service->third_party:payment_processor
+    disposition_candidate: graph_edge
+    source_entity_id: mall::asset:service
+    target_entity_id: mall::third_party:payment_processor
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: service
+        component_subtype: service
+      target:
+        component_type: third_party
+        endpoint_key: alipay
+        component_subtype: payment_processor
+        vendor: alipay
+    flow_type: api_call
+    data_categories:
+    - pd:Transaction
+- id: mall-alipay-wap-pay
+  layer: data_flows
+  subject:
+    key: flow:asset:service->third_party:payment_processor
+    name: Alipay mobile web pay request built with order number, amount and subject
+  evidence:
+    file_path: mall-portal/src/main/java/com/macro/mall/portal/service/impl/AlipayServiceImpl.java
+    start_line: 171
+    end_line: 171
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  uncertain: true
+  rationale: 'Draft A: bizContent set at 168 and alipayClient.pageExecute(request) at 171. Same caveat as page pay about the
+    browser carrying the form. Draft B: Same as page pay, with bizContent at 155-167.'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:mall-alipay-wap-pay B:mall-alipay-wap-pay
+  flow_canonical:
+    identity_key: flow:asset:service->third_party:payment_processor
+    disposition_candidate: graph_edge
+    source_entity_id: mall::asset:service
+    target_entity_id: mall::third_party:payment_processor
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: service
+        component_subtype: service
+      target:
+        component_type: third_party
+        endpoint_key: alipay
+        component_subtype: payment_processor
+        vendor: alipay
+    flow_type: api_call
+    data_categories:
+    - pd:Transaction
+- id: mall-cancel-order-publish
+  layer: data_flows
+  subject:
+    key: flow:asset:service->asset:message_queue
+    name: Order id published to the RabbitMQ delay queue with a TTL
+  evidence:
+    file_path: mall-portal/src/main/java/com/macro/mall/portal/component/CancelOrderSender.java
+    start_line: 25
+    end_line: 25
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: amqpTemplate.convertAndSend to the order-cancel TTL exchange with orderId at 25, expiration set at
+    29. Draft B: amqpTemplate.convertAndSend with orderId and a TTL; the order id is a record key not a person key.'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:mall-cancel-order-publish B:mall-cancel-order-publish
+  flow_canonical:
+    identity_key: flow:asset:service->asset:message_queue
+    disposition_candidate: graph_edge
+    source_entity_id: mall::asset:service
+    target_entity_id: mall::asset:message_queue
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: service
+        component_subtype: service
+      target:
+        component_type: asset
+        endpoint_key: message_queue
+        component_subtype: message_queue
+    flow_type: message_queue
+- id: mall-member-controller-inbound
+  layer: data_flows
+  subject:
+    key: flow:actor:customer->asset:api
+    name: Members submit username, password, phone and verification code to /sso
+  evidence:
+    file_path: mall-portal/src/main/java/com/macro/mall/portal/controller/UmsMemberController.java
+    start_line: 39
+    end_line: 42
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: First handler that reads personal data, register reads username, password, telephone and authCode request
+    parameters at 39-42; login, getAuthCode, updatePassword and refreshToken in the same file read the same kinds of data.
+    Draft B: register() reads username, password, telephone and authCode request parameters (39-42); login (50-51), getAuthCode
+    (76) and updatePassword (84-85) read the same kinds of fields in the same file, so one per-file flow.'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:mall-member-controller-inbound B:mall-member-ctrl-inbound
+  flow_canonical:
+    identity_key: flow:actor:customer->asset:api
+    disposition_candidate: graph_edge
+    source_entity_id: mall::actor:customer
+    target_entity_id: mall::asset:api
+    endpoints:
+      source:
+        component_type: actor
+        endpoint_key: customer
+        component_subtype: customer
+      target:
+        component_type: asset
+        endpoint_key: api
+        component_subtype: api
+    flow_type: api_call
+    data_categories:
+    - pd:Password
+    - pd:SecretText
+    - pd:TelephoneNumber
+    - pd:Username
+- id: mall-member-login-token-response
+  layer: data_flows
+  subject:
+    key: flow:asset:api->actor:customer
+    name: JWT returned to the member after login
+  evidence:
+    file_path: mall-portal/src/main/java/com/macro/mall/portal/controller/UmsMemberController.java
+    start_line: 56
+    end_line: 59
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  uncertain: true
+  rationale: 'Draft A: tokenMap with the JWT from memberService.login (52) returned at 56-59. Draft B: tokenMap holds the
+    token from memberService.login and is returned in the response body (56-59). Other reading: a response is not a labelled
+    flow, leave out.'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:mall-member-login-token-response B:mall-member-ctrl-token-out
+  flow_canonical:
+    identity_key: flow:asset:api->actor:customer
+    disposition_candidate: graph_edge
+    source_entity_id: mall::asset:api
+    target_entity_id: mall::actor:customer
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: api
+        component_subtype: api
+      target:
+        component_type: actor
+        endpoint_key: customer
+        component_subtype: customer
+    flow_type: data_transfer
+    data_categories:
+    - dpx:AccessToken
+- id: mall-admin-get-by-username
+  layer: data_flows
+  subject:
+    key: flow:asset:auth_service->asset:database
+    name: Admin account read from MySQL by username on a cache miss
+  evidence:
+    file_path: mall-admin/src/main/java/com/macro/mall/service/impl/UmsAdminServiceImpl.java
+    start_line: 68
+    end_line: 68
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: Criteria on username at 67, adminMapper.selectByExample at 68. Draft B: selectByExample with username
+    criteria (65-68).'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:mall-admin-get-by-username B:mall-admin-by-username
+  flow_canonical:
+    identity_key: flow:asset:auth_service->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: mall::asset:auth_service
+    target_entity_id: mall::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: auth_service
+        component_subtype: auth_service
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query
+    data_categories:
+    - pd:Username
+- id: mall-admin-register-duplicate-check
+  layer: data_flows
+  subject:
+    key: flow:asset:auth_service->asset:database
+    name: Admin registration checks for an existing username
+  evidence:
+    file_path: mall-admin/src/main/java/com/macro/mall/service/impl/UmsAdminServiceImpl.java
+    start_line: 87
+    end_line: 87
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: Criteria on username at 86, selectByExample at 87. Draft B: selectByExample.'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:mall-admin-register-duplicate-check B:mall-admin-register-dupcheck
+  flow_canonical:
+    identity_key: flow:asset:auth_service->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: mall::asset:auth_service
+    target_entity_id: mall::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: auth_service
+        component_subtype: auth_service
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query
+    data_categories:
+    - pd:Username
+- id: mall-admin-register-insert
+  layer: data_flows
+  subject:
+    key: flow:asset:auth_service->asset:database
+    name: New admin inserted with username, BCrypt hash and copied profile fields
+  evidence:
+    file_path: mall-admin/src/main/java/com/macro/mall/service/impl/UmsAdminServiceImpl.java
+    start_line: 94
+    end_line: 94
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  uncertain: true
+  rationale: 'Draft A: passwordEncoder.encode at 92, setPassword at 93, adminMapper.insert at 94. umsAdmin was copied from
+    UmsAdminParam at 81 (username, password, icon, email, nickName, note); email is not named in this function, hence uncertain.
+    Draft B: umsAdmin copied from the param (81), password encoded (92), insert (94).'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:mall-admin-register-insert B:mall-admin-register-insert
+  flow_canonical:
+    identity_key: flow:asset:auth_service->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: mall::asset:auth_service
+    target_entity_id: mall::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: auth_service
+        component_subtype: auth_service
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query
+    data_categories:
+    - dpx:PasswordVerifier
+    - pd:EmailAddress
+    - pd:Username
+- id: mall-admin-login-log
+  layer: data_flows
+  subject:
+    key: flow:asset:auth_service->asset:database
+    name: Admin login log row inserted with admin id and client IP
+  evidence:
+    file_path: mall-admin/src/main/java/com/macro/mall/service/impl/UmsAdminServiceImpl.java
+    start_line: 133
+    end_line: 134
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: loginLog adminId (129), create time (130), IP from the request (133) and loginLogMapper.insert at 134.
+    Draft B: loginLog.setIp(RequestUtil.getRequestIp(request)) then loginLogMapper.insert.'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:mall-admin-login-log B:mall-admin-login-log
+  flow_canonical:
+    identity_key: flow:asset:auth_service->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: mall::asset:auth_service
+    target_entity_id: mall::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: auth_service
+        component_subtype: auth_service
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query
+    data_categories:
+    - pd:IPAddress
+    - pd:UID
+- id: mall-admin-update-login-time
+  layer: data_flows
+  subject:
+    key: flow:asset:auth_service->asset:database
+    name: Admin login time updated by username
+  evidence:
+    file_path: mall-admin/src/main/java/com/macro/mall/service/impl/UmsAdminServiceImpl.java
+    start_line: 145
+    end_line: 145
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  uncertain: true
+  rationale: 'Draft A: updateByExampleSelective at 145 with a username criteria at 144. The only call (113) is commented out,
+    so this private method is never executed; the other reading is to leave it out. Draft B: Private method updateLoginTimeByUsername;
+    its only call (113) is commented out.'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:mall-admin-update-login-time B:mall-admin-login-time-update
+  flow_canonical:
+    identity_key: flow:asset:auth_service->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: mall::asset:auth_service
+    target_entity_id: mall::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: auth_service
+        component_subtype: auth_service
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query
+    data_categories:
+    - pd:Username
+- id: mall-admin-update-password-lookup
+  layer: data_flows
+  subject:
+    key: flow:asset:auth_service->asset:database
+    name: Admin read by username to change the password
+  evidence:
+    file_path: mall-admin/src/main/java/com/macro/mall/service/impl/UmsAdminServiceImpl.java
+    start_line: 250
+    end_line: 250
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: Criteria on param.getUsername() at 249, selectByExample at 250. Draft B: selectByExample with username
+    criteria (248-250).'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:mall-admin-update-password-lookup B:mall-admin-pw-select
+  flow_canonical:
+    identity_key: flow:asset:auth_service->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: mall::asset:auth_service
+    target_entity_id: mall::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: auth_service
+        component_subtype: auth_service
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query
+    data_categories:
+    - pd:Username
+- id: mall-admin-update-password-write
+  layer: data_flows
+  subject:
+    key: flow:asset:auth_service->asset:database
+    name: New admin BCrypt password hash written
+  evidence:
+    file_path: mall-admin/src/main/java/com/macro/mall/service/impl/UmsAdminServiceImpl.java
+    start_line: 259
+    end_line: 259
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: setPassword(passwordEncoder.encode(newPassword)) at 258, adminMapper.updateByPrimaryKey at 259. Draft
+    B: updateByPrimaryKey(umsAdmin) with encoded new password (258).'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:mall-admin-update-password-write B:mall-admin-pw-update
+  flow_canonical:
+    identity_key: flow:asset:auth_service->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: mall::asset:auth_service
+    target_entity_id: mall::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: auth_service
+        component_subtype: auth_service
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query
+    data_categories:
+    - dpx:PasswordVerifier
+- id: mall-minio-upload
+  layer: data_flows
+  subject:
+    key: flow:asset:api->asset:storage
+    name: Uploaded file stored in the MinIO bucket
+  evidence:
+    file_path: mall-admin/src/main/java/com/macro/mall/controller/MinioController.java
+    start_line: 74
+    end_line: 74
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: PutObjectArgs with the multipart file stream at 69-73, minioClient.putObject at 74. Uploads are product
+    images in this admin app; no personal data is visible. Draft B: putObject with the multipart file stream (69-73); file
+    content is not typed so no category is claimed.'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:mall-minio-upload B:mall-minio-upload
+  flow_canonical:
+    identity_key: flow:asset:api->asset:storage
+    disposition_candidate: graph_edge
+    source_entity_id: mall::asset:api
+    target_entity_id: mall::asset:storage
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: api
+        component_subtype: api
+      target:
+        component_type: asset
+        endpoint_key: storage
+        component_subtype: storage
+    flow_type: file_transfer
+- id: mall-minio-delete
+  layer: data_flows
+  subject:
+    key: flow:asset:api->asset:storage
+    name: Object removed from the MinIO bucket
+  evidence:
+    file_path: mall-admin/src/main/java/com/macro/mall/controller/MinioController.java
+    start_line: 111
+    end_line: 111
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  uncertain: true
+  rationale: 'Draft A: minioClient.removeObject at 111 with the objectName request parameter. Draft B: removeObject with objectName.'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:mall-minio-delete B:mall-minio-delete
+  flow_canonical:
+    identity_key: flow:asset:api->asset:storage
+    disposition_candidate: graph_edge
+    source_entity_id: mall::asset:api
+    target_entity_id: mall::asset:storage
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: api
+        component_subtype: api
+      target:
+        component_type: asset
+        endpoint_key: storage
+        component_subtype: storage
+    flow_type: file_transfer
+- id: mall-oss-callback
+  layer: data_flows
+  subject:
+    key: flow:third_party:cloud_provider->asset:api
+    name: Aliyun OSS upload callback parameters read
+  evidence:
+    file_path: mall-admin/src/main/java/com/macro/mall/service/impl/OssServiceImpl.java
+    start_line: 92
+    end_line: 98
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  uncertain: true
+  rationale: 'Draft A: callback(request) behind POST /aliyun/oss/callback reads filename, size, mimeType, width and height
+    posted by OSS (92-98); the callback URL is handed to OSS in the policy at 62. That path is not in the security whitelist
+    (mall-admin application.yml 35-50), so an unauthenticated OSS callback would be rejected; the code path still models a
+    vendor callback. Draft B: request parameters filename, size, mimeType, width, height read (92-98); no personal data.'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:mall-oss-callback B:mall-oss-callback
+  flow_canonical:
+    identity_key: flow:third_party:cloud_provider->asset:api
+    disposition_candidate: graph_edge
+    source_entity_id: mall::third_party:cloud_provider
+    target_entity_id: mall::asset:api
+    endpoints:
+      source:
+        component_type: third_party
+        endpoint_key: alibaba_cloud
+        component_subtype: cloud_provider
+        vendor: alibaba_cloud
+      target:
+        component_type: asset
+        endpoint_key: api
+        component_subtype: api
+    flow_type: webhook

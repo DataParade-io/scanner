@@ -261,6 +261,10 @@ A label's `subject_key` uses the element key convention, `componentScannerIdenti
 
 `heldout/components/` holds further packets with component labels only, scored with `benchmark:scorecard:components-dev`. It is a development set, not a sealed test set. See [`heldout/components/README.md`](heldout/components/README.md).
 
+## Data-flows development set
+
+`heldout/data-flows/` holds packets with data-flow labels only, scored with `benchmark:scorecard:data-flows-dev` (run record set `data-flows-dev`). The labels come from two independent drafts read from the code (the DATAP-918 method); only rows where both drafts agree are labels, and the rest wait for a person in `heldout/data-flows/disagreements.yaml`. `benchmark:scorecard:data-flows-dev:mismatches` writes a flow mismatch file (`flow-mismatches/1`). See [`heldout/data-flows/README.md`](heldout/data-flows/README.md).
+
 ## Four-layer scorecard vector (opt-in)
 
 `benchmark:scorecard` emits the headline evaluation vector: `occurrences`, `data-items`, `components`, and `data-flows`. Raw hits are included only as a diagnostic sidecar and never participate in headline gates. Corpus and fixture `data-actions` remain diagnostic-only — scored by `benchmark:run` / `eval:data-actions`, excluded from `scorecard-vector/3` headlines, and not part of the `diagnostic.raw-hits` sidecar.
