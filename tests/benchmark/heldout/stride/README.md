@@ -71,6 +71,8 @@ Second run, after the audit, on commit `97b87aa4` (the five audited labels held 
 | Before the audit (`1e76c79e`) | 135 | 6 | 4.4% | 9 | 66.7% | 59 | 67 | 3 | 58 |
 | After the audit (`97b87aa4`) | 130 | 6 | 4.6% | 8 | 75.0% | 57 | 65 | 2 | 59 |
 
+Re-run after merging `origin/develop` `39a78298` (Scanner round 9), on `49916001`: the same numbers as the second run. Record [`history/runs/20261214T193453Z-stride-stride-dev-49916001.json`](../../history/runs/20261214T193453Z-stride-stride-dev-49916001.json), with its mismatch file.
+
 The audit removed one of the three wrong statuses: mall `asset:api` S, where the scanner said open and the audit agrees the threat is open. That decision is now an unlabelled one. By category after the audit: S 2/24, T 1/32, R 0/11, I 1/32, D 1/21, E 1/10.
 
 ## Run
