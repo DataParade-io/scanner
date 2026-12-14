@@ -284,7 +284,7 @@ const routeKind = {
 
 const dbClientKind = {
   settings: z.strictObject({ entries: z.array(dbClientEntry).min(1) }),
-  outcome: ruleOutcome(["creation", "content", "file_path", "sql_keyword", "adapter", "database_name", "connection_string"]),
+  outcome: ruleOutcome(["creation", "content", "file_path", "sql_keyword", "adapter", "database_name", "connection_string", "datasource_block", "datasource_provider"]),
 };
 
 const authLibraryKind = {
