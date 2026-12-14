@@ -10,9 +10,17 @@
   "parent": "KDATAP-eeda2794-462d-4d51-8d4f-3714ddedf339",
   "labels": [],
   "dependencies": [],
-  "comments": [],
+  "comments": [
+    {
+      "id": "f12afbd9-75ad-4b8e-8e99-6230db518c67",
+      "author": "ubuntu",
+      "text": "Measured on clean tree 6d17f7ee (develop scanner): elements 27/27, crossings 2/23 (recall 2/22, precision 2/2). Root cause of the collapse from 20/23 (2026-12-07): 61be84ff changed dataFlowScannerIdentityKey to name the kind of each end (third party by subtype, hub as service); the boundary scorer reuses it, labels use element keys. 21 mismatches read: 16 identity_model, 4 naming_mismatch (chatwoot asset:api vs hub asset:application since #210), 1 scanner_miss for the flows lane (directus auth driver -> UsersService). Also found: the application hub is in the browser boundary in chatwoot (Rails not a server framework hint), 194 unlabelled false crossings. Added boundary mismatch tooling (benchmark:boundaries:mismatches) and label provenance. Table: tests/benchmark/root-cause/boundaries-1. Next: scorer fix PR, label pass 1, scanner round 1 (hub boundary).",
+      "created_at": "2026-12-14T17:51:12.305669Z",
+      "comment_type": "default"
+    }
+  ],
   "created_at": "2026-12-14T17:37:49.602112Z",
-  "updated_at": "2026-12-14T17:37:51.841126Z",
+  "updated_at": "2026-12-14T17:51:12.345213Z",
   "closed_at": null,
   "right_now_summary": null,
   "right_now_updated_at": null,
