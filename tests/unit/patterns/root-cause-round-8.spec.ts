@@ -113,6 +113,12 @@ describe("a source file named after a vendor that makes requests", () => {
     expect(findings(file("email/azure_acs.go", "go", provider))).toContainEqual({ name: "azure", line: 3 });
   });
 
+  it("names the vendor also when a library that the file calls has a finding of its own", () => {
+    const source = file("email/azure_acs.go", "go", provider);
+    const found = matchPatterns({ language: "go", file: source, includeThirdPartyHttpLinePatterns: true, imports: [{ module: "net/http", names: ["http"], startLine: 1 }] });
+    expect(found.map((f) => f.name.toLowerCase())).toContain("azure");
+  });
+
   it("near miss: a file whose name has no vendor, an everyday word, no request call, a test file", () => {
     expect(names(file("email/provider.go", "go", provider))).toEqual([]);
     expect(names(file("email/line_items.go", "go", provider))).toEqual([]);

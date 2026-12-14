@@ -868,14 +868,16 @@ function vendorFileFindings(ctx: PatternContext, content: string, existing: read
   const rule = pack.matchString(ctx.file.path, { filter: (candidate) => candidate.outcome.role === "vendor_named_file" })[0];
   if (!rule) return [];
   if (pack.matchString(ctx.file.path, { filter: (candidate) => candidate.outcome.role === "non_source_path" }).length > 0) return [];
-  if (existing.some((f) => f.pattern === "external_api_call" && f.location.filePath === ctx.file.path && typeof f.properties?.serviceName === "string")) return [];
+  const vendors = catalogVendorNames();
+  // A vendor already found in the file stands; a library that the file calls (`net_http_call`) is not a vendor.
+  const named = (f: RawFinding): boolean => typeof f.properties?.serviceName === "string" && vendors.has(f.properties.serviceName.toLowerCase());
+  if (existing.some((f) => f.pattern === "external_api_call" && f.location.filePath === ctx.file.path && named(f))) return [];
   const own = hostHitsOf(ctx.file.path, ctx.language, content);
   if (!own.makesRequests()) return [];
   const lines = content.split("\n");
   const call = pack.matchLines({ path: ctx.file.path, lines }, { language: ctx.language, filter: (candidate) => candidate.outcome.role === "request_shape" })[0];
   if (!call) return [];
   const base = (ctx.file.path.split("/").pop() ?? "").split(".")[0] ?? "";
-  const vendors = catalogVendorNames();
   const words = wordsOfName(base);
   const word = words.find((candidate) => candidate.length >= MIN_VENDOR_WORD_LENGTH && vendors.has(candidate) && !matchesRole(candidate, "ambiguous_vendor_word"));
   if (!word) return [];
