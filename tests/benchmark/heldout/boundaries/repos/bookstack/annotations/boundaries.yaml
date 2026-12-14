@@ -1,0 +1,356 @@
+version: boundary-labels/1
+scope_note: 'Two-draft labels (DATAP-918 method): two models labelled the boundary scope files independently from the code,
+  without scanner output; only labels where both drafts agreed are here, marked accepted. No person has reviewed them. Disagreements
+  are in heldout/boundaries/disagreements.yaml. Labels are definite cases, not exhaustive.'
+labels:
+- id: bookstack-actor-customer-boundary
+  type: element_boundary
+  subject_key: actor:customer
+  element: End users logging in and registering through the browser
+  expected_boundary_kind: external_actor
+  evidence:
+  - file_path: app/Access/Controllers/RegisterController.php
+    line: 51
+  - file_path: app/Access/Controllers/LoginController.php
+    line: 72
+  rationale: 'Draft A: Users submit forms to the controllers from outside the system; shared external-actor boundary. Draft
+    B: The login and register controllers read credentials and profile fields from requests sent by people outside the server.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: bookstack-asset-api-boundary
+  type: element_boundary
+  subject_key: asset:api
+  element: Laravel HTTP controllers (login, registration)
+  expected_boundary_kind: service
+  evidence:
+  - file_path: app/Access/Controllers/LoginController.php
+    line: 16
+  - file_path: app/Access/Controllers/RegisterController.php
+    line: 16
+  - file_path: app/Access/Controllers/LoginController.php
+    line: 69
+  - file_path: app/Http/Kernel.php
+    line: 29
+  rationale: 'Draft A: Controllers run inside the Laravel server process that docker-compose''s app service serves on port
+    80; their innermost boundary is the server (service) boundary. Draft B: Controllers run in the PHP server process, wrapped
+    by the web middleware group.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: bookstack-asset-auth-service-boundary
+  type: element_boundary
+  subject_key: asset:auth_service
+  element: Login, registration, social auth, email confirmation, invite and OIDC services
+  expected_boundary_kind: service
+  evidence:
+  - file_path: app/Access/LoginService.php
+    line: 19
+  - file_path: app/Access/Oidc/OidcService.php
+    line: 24
+  - file_path: app/Access/LoginService.php
+    line: 161
+  rationale: 'Draft A: Plain PHP service classes called in-process by the controllers; same server boundary as the API. Draft
+    B: These classes run in the same PHP server process as the controllers that call them.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: bookstack-asset-cache-boundary
+  type: element_boundary
+  subject_key: asset:cache
+  element: Laravel cache and session store (file by default, optional Redis)
+  expected_boundary_kind: data_store
+  evidence:
+  - file_path: app/Access/Oidc/OidcService.php
+    line: 115
+  - file_path: app/Config/database.php
+    line: 13
+  - file_path: app/Config/database.php
+    line: 110
+  - file_path: app/Access/LoginService.php
+    line: 122
+  rationale: 'Draft A: Cache::store holds OIDC discovery results and the rate limiter counters; Redis servers can be configured.
+    A separate data store from the server code. Draft B: Sessions and the cache store are used by the login and OIDC code
+    and are a separate store from the database.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: bookstack-asset-config-boundary
+  type: element_boundary
+  subject_key: asset:config
+  element: Environment-backed Laravel configuration
+  expected_boundary_kind: data_store
+  evidence:
+  - file_path: app/Config/database.php
+    line: 59
+  - file_path: app/Config/mail.php
+    line: 22
+  - file_path: app/Access/Oidc/OidcService.php
+    line: 289
+  - file_path: app/Config/mail.php
+    line: 36
+  rationale: 'Draft A: Config files read values from env() (.env / environment variables), including secrets such as the OIDC
+    client secret. Draft B: Connection settings and secrets are read from environment variables through the config files.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: bookstack-asset-database-boundary
+  type: element_boundary
+  subject_key: asset:database
+  element: MySQL database
+  expected_boundary_kind: data_store
+  evidence:
+  - file_path: docker-compose.yml
+    line: 9
+  - file_path: app/Config/database.php
+    line: 66
+  - file_path: app/Config/database.php
+    line: 65
+  - file_path: app/Config/database.php
+    line: 59
+  rationale: 'Draft A: docker-compose runs mysql:8.4 as a separate db service and the mysql connection is the default; its
+    own data-store boundary. Draft B: The code reads and writes MySQL through the default mysql connection; the database is
+    a separate server with its own host and credentials.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: bookstack-asset-service-boundary
+  type: element_boundary
+  subject_key: asset:service
+  element: UserRepo, ActivityLogger, UserAvatars and the webhook job
+  expected_boundary_kind: service
+  evidence:
+  - file_path: app/Users/UserRepo.php
+    line: 21
+  - file_path: app/Activity/Tools/ActivityLogger.php
+    line: 16
+  - file_path: app/Uploads/UserAvatars.php
+    line: 15
+  rationale: 'Draft A: In-process service classes of the Laravel app. DispatchWebhookJob is a queued job, but the default
+    queue connection is sync so it runs in the same server process unless a worker queue is configured. Draft B: Plain application
+    classes running in the server process (the webhook job implements ShouldQueue but the default queue connection is sync).'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: bookstack-asset-storage-boundary
+  type: element_boundary
+  subject_key: asset:storage
+  element: Local file storage for uploaded images (public or secure disks)
+  expected_boundary_kind: data_store
+  evidence:
+  - file_path: app/Config/filesystems.php
+    line: 32
+  - file_path: app/Config/filesystems.php
+    line: 47
+  - file_path: app/Uploads/UserAvatars.php
+    line: 127
+  - file_path: app/Config/filesystems.php
+    line: 15
+  rationale: 'Draft A: Image files (including avatars) are written to local disks rooted at public_path() or storage_path(''uploads/images/'');
+    its own data-store boundary. Draft B: The default storage type is local and the secure image disk is a local directory;
+    avatar images are written to this store.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: bookstack-third-party-auth-provider-boundary
+  type: element_boundary
+  subject_key: third_party:auth_provider
+  element: Operator-configured OIDC identity provider and Socialite OAuth providers
+  expected_boundary_kind: third_party
+  evidence:
+  - file_path: app/Access/Oidc/OidcService.php
+    line: 84
+  - file_path: app/Access/SocialAuthService.php
+    line: 97
+  rationale: 'Draft A: External identity providers reached over HTTP (token exchange, userinfo, discovery, OAuth profile fetch);
+    outside the system. The vendor depends on configuration. Draft B: Token exchange, userinfo and social profile calls go
+    to external identity providers the operator configures.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: bookstack-third-party-email-provider-boundary
+  type: element_boundary
+  subject_key: third_party:email_provider
+  element: Operator-configured SMTP server
+  expected_boundary_kind: third_party
+  evidence:
+  - file_path: app/Config/mail.php
+    line: 36
+  - file_path: docker-compose.yml
+    line: 32
+  - file_path: app/Access/EmailConfirmationService.php
+    line: 31
+  rationale: 'Draft A: Mail goes to the SMTP host from MAIL_HOST (mailhog in the dev compose); external to the system. The
+    fallback host smtp.mailgun.org is only a default, so no vendor is fixed. Draft B: Confirmation and invite emails leave
+    the app through an SMTP host the operator sets with MAIL_HOST.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: bookstack-third-party-gravatar-boundary
+  type: element_boundary
+  subject_key: third_party:gravatar
+  element: Gravatar avatar service
+  expected_boundary_kind: third_party
+  evidence:
+  - file_path: app/Uploads/UserAvatars.php
+    line: 190
+  - file_path: app/Uploads/UserAvatars.php
+    line: 147
+  rationale: 'Draft A: Default avatar URL https://www.gravatar.com/avatar/... is fetched over HTTP; an external vendor. Draft
+    B: The default avatar URL is https://www.gravatar.com and the service fetches it over HTTP.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: bookstack-third-party-saas-service-boundary
+  type: element_boundary
+  subject_key: third_party:saas_service
+  element: Admin-configured webhook endpoints
+  expected_boundary_kind: third_party
+  evidence:
+  - file_path: app/Activity/DispatchWebhookJob.php
+    line: 64
+  rationale: 'Draft A: Webhook payloads are POSTed to arbitrary external URLs stored on the webhook; outside the system, no
+    fixed vendor. Draft B: The job posts to an endpoint stored on the webhook, a system outside the app.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: bookstack-actor-customer-asset-api-crossing
+  type: flow_crossing
+  subject_key: flow:actor:customer->asset:api
+  element: Users submit login and registration forms
+  expected_crossing: true
+  evidence:
+  - file_path: app/Access/Controllers/RegisterController.php
+    line: 51
+  - file_path: app/Access/Controllers/LoginController.php
+    line: 72
+  rationale: 'Draft A: From the external-actor boundary into the server boundary. Draft B: People are in the external-actor
+    boundary and the controller is in the server boundary.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: bookstack-asset-auth-service-asset-cache-crossing
+  type: flow_crossing
+  subject_key: flow:asset:auth_service->asset:cache
+  element: Auth services write session values and cached OIDC discovery
+  expected_crossing: true
+  evidence:
+  - file_path: app/Access/Oidc/OidcService.php
+    line: 115
+  - file_path: app/Access/LoginService.php
+    line: 122
+  rationale: 'Draft A: Server code to the cache/session data store. Draft B: The session store is its own data-store boundary
+    separate from the server process.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: bookstack-asset-auth-service-asset-database-crossing
+  type: flow_crossing
+  subject_key: flow:asset:auth_service->asset:database
+  element: Auth services query and write users, social accounts and tokens
+  expected_crossing: true
+  evidence:
+  - file_path: app/Access/LoginService.php
+    line: 203
+  - file_path: app/Access/SocialAuthService.php
+    line: 81
+  - file_path: app/Access/LoginService.php
+    line: 167
+  - file_path: app/Access/EmailConfirmationService.php
+    line: 29
+  rationale: 'Draft A: Server code to the MySQL data store. Draft B: The server process and MySQL are different boundaries.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: bookstack-asset-auth-service-third-party-auth-provider-crossing
+  type: flow_crossing
+  subject_key: flow:asset:auth_service->third_party:auth_provider
+  element: OIDC token exchange, userinfo and social profile fetch
+  expected_crossing: true
+  evidence:
+  - file_path: app/Access/Oidc/OidcService.php
+    line: 84
+  - file_path: app/Access/Oidc/OidcService.php
+    line: 260
+  - file_path: app/Access/SocialAuthService.php
+    line: 97
+  rationale: 'Draft A: Server to an external identity provider boundary. Draft B: Identity providers are third parties outside
+    the system.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: bookstack-asset-auth-service-third-party-email-provider-crossing
+  type: flow_crossing
+  subject_key: flow:asset:auth_service->third_party:email_provider
+  element: Confirmation and invite emails sent via SMTP
+  expected_crossing: true
+  evidence:
+  - file_path: app/Access/EmailConfirmationService.php
+    line: 31
+  - file_path: app/Access/UserInviteService.php
+    line: 24
+  rationale: 'Draft A: Server to the external SMTP server. Draft B: The SMTP server is a third party outside the system.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: bookstack-asset-service-asset-database-crossing
+  type: flow_crossing
+  subject_key: flow:asset:service->asset:database
+  element: UserRepo, ActivityLogger, UserAvatars and webhook job write MySQL
+  expected_crossing: true
+  evidence:
+  - file_path: app/Users/UserRepo.php
+    line: 88
+  - file_path: app/Activity/Tools/ActivityLogger.php
+    line: 39
+  - file_path: app/Users/UserRepo.php
+    line: 35
+  rationale: 'Draft A: Server code to the MySQL data store. Draft B: Server code to the database store crosses the data-store
+    boundary.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: bookstack-asset-service-asset-storage-crossing
+  type: flow_crossing
+  subject_key: flow:asset:service->asset:storage
+  element: Avatar images written to image storage
+  expected_crossing: true
+  evidence:
+  - file_path: app/Uploads/UserAvatars.php
+    line: 127
+  - file_path: app/Config/filesystems.php
+    line: 47
+  rationale: 'Draft A: Server code to the file storage data store. Draft B: The local image disk is a data-store boundary
+    separate from the server code.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: bookstack-asset-service-third-party-auth-provider-crossing
+  type: flow_crossing
+  subject_key: flow:asset:service->third_party:auth_provider
+  element: Avatar fetched from the OIDC picture URL
+  expected_crossing: true
+  evidence:
+  - file_path: app/Uploads/UserAvatars.php
+    line: 64
+  - file_path: app/Uploads/UserAvatars.php
+    line: 147
+  rationale: 'Draft A: Server makes an HTTP GET to an external host given by the IdP''s picture claim. Draft B: The picture
+    host is an external system.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: bookstack-asset-service-third-party-saas-service-crossing
+  type: flow_crossing
+  subject_key: flow:asset:service->third_party:saas_service
+  element: Gravatar avatar fetch and webhook POSTs
+  expected_crossing: true
+  evidence:
+  - file_path: app/Uploads/UserAvatars.php
+    line: 115
+  - file_path: app/Activity/DispatchWebhookJob.php
+    line: 64
+  rationale: 'Draft A: Server to external services (Gravatar, webhook endpoints). Draft B: The receiver is an external system.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'

@@ -374,19 +374,20 @@ annotations:
       start_line: 24
       end_line: 27
     expected:
-      status: positive
-      labels:
-        - database
+      status: negative
+      labels: []
     rationale: EmailField defines the email column type persisted for auth
       collection records.
     provenance:
       proposed_by: composer-2.5-swarm
       proposed_at: 2026-08-30
-      review_state: accepted
-      reviewed_by: ryan-porter
-      reviewed_at: '2026-12-13'
-      review_method: bulk_unread
+      review_state: rejected
+      reviewed_by: claude-opus-5.5
+      reviewed_at: '2026-12-14'
+      review_method: mismatch_adjudication
       prior_reviewed_by: grok-4.6-refine
+      adjudicated_in_run: 20261214T182613Z-scorecard-benchmark-9d52414e.json
+      adjudication_note: "core/field_email.go:24-27 declares EmailField, a field type of the collection schema, not a datastore. The store is pocketbase-sqlite-database (db_connect.go)."
     canonical:
       entity_id: pocketbase::pocketbase-email-field-type
       identity_key: asset:database
@@ -402,18 +403,19 @@ annotations:
       start_line: 32
       end_line: 33
     expected:
-      status: positive
-      labels:
-        - database
+      status: negative
+      labels: []
     rationale: PasswordField stores bcrypt password hashes for auth collection records.
     provenance:
       proposed_by: composer-2.5-swarm
       proposed_at: 2026-08-30
-      review_state: accepted
-      reviewed_by: ryan-porter
-      reviewed_at: '2026-12-13'
-      review_method: bulk_unread
+      review_state: rejected
+      reviewed_by: claude-opus-5.5
+      reviewed_at: '2026-12-14'
+      review_method: mismatch_adjudication
       prior_reviewed_by: grok-4.6-refine
+      adjudicated_in_run: 20261214T182613Z-scorecard-benchmark-9d52414e.json
+      adjudication_note: "core/field_password.go:32-33 is the doc comment of PasswordField, a field type of the collection schema (bcrypt hash field), not a datastore. Flow gold that names this id is left as pass 1 left flows of rejected records."
     canonical:
       entity_id: pocketbase::pocketbase-password-field-type
       identity_key: asset:database
@@ -429,19 +431,20 @@ annotations:
       start_line: 23
       end_line: 26
     expected:
-      status: positive
-      labels:
-        - auth_service
+      status: negative
+      labels: []
     rationale: CollectionTypeAuth marks collections that own password and token
       authentication.
     provenance:
       proposed_by: composer-2.5-swarm
       proposed_at: 2026-08-30
-      review_state: accepted
-      reviewed_by: ryan-porter
-      reviewed_at: '2026-12-13'
-      review_method: bulk_unread
+      review_state: rejected
+      reviewed_by: claude-opus-5.5
+      reviewed_at: '2026-12-14'
+      review_method: mismatch_adjudication
       prior_reviewed_by: grok-4.6-refine
+      adjudicated_in_run: 20261214T182613Z-scorecard-benchmark-9d52414e.json
+      adjudication_note: "core/collection_model.go:23-26 is a const block of collection type names (base, auth, view). A constant is not a component (components pass 1)."
     canonical:
       entity_id: pocketbase::pocketbase-collection-auth-type
       identity_key: asset:auth_service

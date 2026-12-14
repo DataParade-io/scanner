@@ -145,7 +145,7 @@ export interface DataItemMismatchFile {
   schema: typeof DATA_ITEM_MISMATCH_SCHEMA;
   run_record: string | null;
   eval: "scorecard";
-  set: "benchmark" | "components-dev";
+  set: string;
   generated_at: string;
   scanner_commit: string;
   dirty: boolean;

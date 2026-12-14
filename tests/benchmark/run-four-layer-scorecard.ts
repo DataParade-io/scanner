@@ -15,9 +15,11 @@ import {
   type RunBenchmarkOptions,
 } from "./run-benchmark";
 import { loadBenchmarkManifest } from "./manifest";
-import { findPackageRoot, resolveDefaultBenchmarkRoot } from "./paths";
+import { developmentSetName, findPackageRoot, resolveDefaultBenchmarkRoot } from "./paths";
 import { collectGoldPopulation } from "./baseline";
 import {
+  EVAL_SETS,
+  type EvalSet,
   historyDisabled,
   historyRunsDir,
   readGitState,
@@ -35,6 +37,7 @@ import {
   DATA_ITEM_MISMATCH_SCHEMA,
   writeDataItemMismatchFile,
 } from "./data-item-mismatches";
+import { buildFlowMismatches, FLOW_MISMATCH_SCHEMA, writeFlowMismatchFile } from "./flow-mismatches";
 import type { BenchmarkRepoResult } from "./run-benchmark";
 
 export interface RunFourLayerScorecardOptions extends RunBenchmarkOptions {
@@ -183,13 +186,15 @@ async function main(): Promise<void> {
     throw new Error("--root needs a directory");
   }
   const benchmarkRoot = rootArg ? path.resolve(findPackageRoot(__dirname), rootArg) : undefined;
-  const isSeparateRoot =
-    benchmarkRoot !== undefined && benchmarkRoot !== path.resolve(resolveDefaultBenchmarkRoot(__dirname));
-  const evalSet = isSeparateRoot ? "components-dev" : "benchmark";
+  const setName = developmentSetName(benchmarkRoot, __dirname);
+  if (!(EVAL_SETS as readonly string[]).includes(setName)) {
+    throw new Error(`--root ${rootArg} names no known run-log set (${setName}); add it to EVAL_SETS in history/record-run.ts`);
+  }
+  const evalSet = setName as EvalSet;
   const args = rawArgs.filter((_, index) => rootFlag < 0 || (index !== rootFlag && index !== rootFlag + 1));
   const { repoKeys, includeProposed, reviewStates, writeReportPath, concurrency } =
     parseCliArgs(args);
-  if (args.includes("--mismatches") && repoKeys.length > 0) {
+  if ((args.includes("--mismatches") || args.includes("--flow-mismatches")) && repoKeys.length > 0) {
     throw new Error("--mismatches needs a full run: a subset of packets is not comparable with the scorecard");
   }
 
@@ -284,6 +289,37 @@ async function main(): Promise<void> {
       );
       console.log(`Wrote ${dataItemTarget} (${dataItems.mismatches.length} data-item mismatches)`);
     }
+  }
+
+  if (args.includes("--flow-mismatches")) {
+    const git = readGitState();
+    const now = new Date();
+    const { mismatches, matched, totals } = buildFlowMismatches(results, benchmarkRoot);
+    const fallbackName = runRecordFilename({
+      recorded_at: now.toISOString(),
+      eval: "scorecard",
+      set: evalSet,
+      scanner_commit: git.commit,
+    });
+    const target = writeFlowMismatchFile(
+      {
+        schema: FLOW_MISMATCH_SCHEMA,
+        run_record: runRecordFile ? path.basename(runRecordFile) : null,
+        eval: "scorecard",
+        set: evalSet,
+        generated_at: now.toISOString(),
+        scanner_commit: git.commit,
+        dirty: git.dirty,
+        review_states: [...vector.reviewStates],
+        totals,
+        mismatches,
+        matched,
+      },
+      runRecordFile,
+      fallbackName,
+      path.join(path.dirname(historyRunsDir()), "mismatches"),
+    );
+    console.log(`Wrote ${target} (${mismatches.length} data-flow mismatches)`);
   }
 
   if (writeReportPath) {

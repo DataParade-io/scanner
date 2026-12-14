@@ -63,6 +63,7 @@ describe("committed component mismatch files", () => {
       .readdirSync(dir)
       .filter((f) => f.endsWith(".json") && f.includes("-scorecard-") && !f.endsWith(DATA_ITEM_MISMATCH_SUFFIX))) {
       const content = JSON.parse(fs.readFileSync(path.join(dir, name), "utf8"));
+      if (content.schema !== COMPONENT_MISMATCH_SCHEMA) continue;
       expect(validateComponentMismatchFile(content)).toEqual([]);
       if (content.run_record) {
         expect(fs.existsSync(path.join(dir, "..", "runs", content.run_record))).toBe(true);
