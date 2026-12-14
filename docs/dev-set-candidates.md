@@ -1,8 +1,8 @@
 # Development-set candidates: data flows, occurrences, trust boundaries, STRIDE
 
-> **The owner must check every candidate below against the sealed test set before any of them is materialized, cloned into `tests/benchmark/`, labelled or scanned.** This research did not open, clone or read the sealed test set (`scanner-testset-sealed`) and cannot tell which candidates overlap it. Treat every row as not yet safe until the owner's check marks it safe. The check should report only which candidates are safe, as [eval-improvement-loop.md](eval-improvement-loop.md) ("Building a new set") says.
+> **Sealed test set.** This research did not open, clone or read the sealed test set (`scanner-testset-sealed`) and cannot tell which candidates overlap it. The playbook ([eval-improvement-loop.md](eval-improvement-loop.md), "Building a new set") asks for a check against the sealed set before a candidate is used. On 2026-12-14 the owner decided that development sets for data flows, boundaries and STRIDE may be built from this list without waiting for that check. The rules that remain: never open or copy from the sealed set, and leave out any repository known to be in it (none is known to this research). The owner can still run the check; a candidate it flags should be dropped from the development sets.
 
-Research for [DATAP-1045](https://dataparade.atlassian.net/browse/DATAP-1045) (Kanbus `KDATAP-aca06c`). This file proposes repositories; it adds no packet, label, run record or scanner change. Metadata was read from GitHub on 2026-12-14.
+Research for [DATAP-1045](https://dataparade.atlassian.net/browse/DATAP-1045) (Kanbus `KDATAP-aca06c`). This file proposes repositories; it adds no packet, label, run record or scanner change. The development sets built from it are separate changes. Metadata was read from GitHub on 2026-12-14.
 
 ## What is missing
 
@@ -257,7 +257,7 @@ If the check removes one, substitute within its framework: rubygems.org for huma
 
 ## Questions for the owner
 
-1. **Sealed-set check.** Which candidates are safe to use? This research could not check, by design.
+1. **Sealed-set check.** No longer a blocker (owner decision above). If the owner runs it anyway, which candidates should be dropped?
 2. **Synthetic apps.** May the development set include a deliberately vulnerable app (NodeGoat) for STRIDE, as `stride-packets/juice-shop` does for the main set?
 3. **Licences.** Is ntfy acceptable under the Apache-2.0 half of its dual licence? Is the lobsters licence (three-clause BSD text, no SPDX id on GitHub) acceptable if a reserve is needed?
 4. **Same organization.** human-essentials is from rubyforgood, like casa in the components development set; linkedevents is from City-of-Helsinki, like yjdh in the main set. Are different applications from the same organization acceptable?
@@ -265,8 +265,8 @@ If the check removes one, substitute within its framework: rubygems.org for huma
 
 ## Next steps
 
-1. The owner runs the sealed-set check and marks which candidates are safe.
-2. Pick 6–8 safe candidates across frameworks (see "A suggested first selection") and pin the commits.
+1. Pick 6–8 candidates across frameworks (see "A suggested first selection") and pin the commits.
+2. Optional: the owner checks the picks against the sealed set and drops any that overlap.
 3. Write a labelling brief per layer, then label each packet from the code before the scanner runs on it. Each scope lists only the files read in full.
 4. Add `--root` to the boundary and STRIDE report runners and `benchmark:*:<set>` scripts, as the components development set has.
 5. Record one baseline run after every label is committed.
