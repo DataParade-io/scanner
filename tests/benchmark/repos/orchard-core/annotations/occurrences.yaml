@@ -139,9 +139,13 @@ annotations:
     provenance:
       proposed_by: composer-2.5-swarm
       proposed_at: 2026-08-30
-      review_state: needs_adjudication
-      reviewed_by: grok-4.6-refine
-      reviewed_at: 2026-08-30
+      review_state: rejected
+      reviewed_by: claude-opus-5.5
+      reviewed_at: '2026-12-14'
+      review_method: file_census
+      prior_reviewed_by: grok-4.6-refine
+      adjudicated_in_run: 20261214T191935Z-scorecard-benchmark-e3e2b4e9.json
+      adjudication_note: "Read in full (LoginForm.cs:11): RememberMe is a boolean preference, not an email address. Confirmed negative; a negative record is stored as rejected (KDATAP-b702ea)."
   - id: orchard-application-type-not-person-name
     layer: occurrences
     subject:
@@ -186,7 +190,7 @@ annotations:
   - id: orchard-login-username-pii-signal
     layer: occurrences
     subject:
-      key: occurrence:pd:UID
+      key: occurrence:pd:Username
       name: UserName
     evidence:
       file_path: src/OrchardCore/OrchardCore.Users.Core/Models/LoginForm.cs
@@ -195,19 +199,26 @@ annotations:
     expected:
       status: positive
       labels:
-        - pd:UID
-        - legacy-key:pii:user_identifier
+        - pd:Username
     rationale: LoginForm.UserName is the credential handle submitted at sign-in.
     provenance:
       proposed_by: pii-signal-backport
       proposed_at: 2026-08-30
-      review_state: needs_adjudication
-      reviewed_by: grok-4.6-refine
-      reviewed_at: 2026-08-30
+      review_state: accepted
+      reviewed_by: claude-opus-5.5
+      reviewed_at: '2026-12-14'
+      prior_subject_key: occurrence:pd:UID
+      prior_labels:
+        - pd:UID
+        - legacy-key:pii:user_identifier
+      review_method: file_census
+      prior_reviewed_by: grok-4.6-refine
+      adjudicated_in_run: 20261214T191935Z-scorecard-benchmark-e3e2b4e9.json
+      adjudication_note: Read in full (LoginForm.cs:7, UserName). The name a person signs in with is pd:Username; a user id key is pd:UID (owner decision of 2026-12-14). The legacy key pii:user_identifier had mapped it to pd:UID.
   - id: orchard-login-password-pii-signal
     layer: occurrences
     subject:
-      key: occurrence:pd:SecretText
+      key: occurrence:pd:Password
       name: Password
     evidence:
       file_path: src/OrchardCore/OrchardCore.Users.Core/Models/LoginForm.cs
@@ -216,15 +227,22 @@ annotations:
     expected:
       status: positive
       labels:
-        - pd:SecretText
-        - legacy-key:pii:credential_secret
+        - pd:Password
     rationale: LoginForm.Password is the plaintext credential checked by UserService.AuthenticateAsync.
     provenance:
       proposed_by: pii-signal-backport
       proposed_at: 2026-08-30
-      review_state: needs_adjudication
-      reviewed_by: grok-4.6-refine
-      reviewed_at: 2026-08-30
+      review_state: accepted
+      reviewed_by: claude-opus-5.5
+      reviewed_at: '2026-12-14'
+      prior_subject_key: occurrence:pd:SecretText
+      prior_labels:
+        - pd:SecretText
+        - legacy-key:pii:credential_secret
+      review_method: file_census
+      prior_reviewed_by: grok-4.6-refine
+      adjudicated_in_run: 20261214T191935Z-scorecard-benchmark-e3e2b4e9.json
+      adjudication_note: Read in full (LoginForm.cs:9, Password). The submitted password is pd:Password; the legacy key pii:credential_secret had mapped it to pd:SecretText.
   - id: orchard-forgot-password-username-or-email-pii-signal
     layer: occurrences
     subject:
@@ -328,3 +346,113 @@ annotations:
       review_state: needs_adjudication
       reviewed_by: grok-4.6-refine
       reviewed_at: 2026-08-30
+  - id: orchard-core-census-iuser-11-username
+    layer: occurrences
+    subject:
+      key: occurrence:pd:Username
+      name: username
+    evidence:
+      file_path: src/OrchardCore/OrchardCore.Users.Abstractions/IUser.cs
+      start_line: 11
+      end_line: 11
+    expected:
+      status: positive
+      labels:
+        - pd:Username
+    rationale: IUser.UserName is the user's sign-in name.
+    provenance:
+      proposed_by: claude-opus-5.5
+      proposed_at: '2026-12-14'
+      review_state: accepted
+      reviewed_by: claude-opus-5.5
+      reviewed_at: '2026-12-14'
+      review_method: file_census
+      adjudicated_in_run: 20261214T191935Z-scorecard-benchmark-e3e2b4e9.json
+  - id: orchard-core-census-resetpasswordform-7-email
+    layer: occurrences
+    subject:
+      key: occurrence:pd:EmailAddress
+      name: email
+    evidence:
+      file_path: src/OrchardCore/OrchardCore.Users.Core/Models/ResetPasswordForm.cs
+      start_line: 7
+      end_line: 7
+    expected:
+      status: positive
+      labels:
+        - pd:EmailAddress
+    rationale: ResetPasswordForm.UsernameOrEmail holds a user name or an email address.
+    provenance:
+      proposed_by: claude-opus-5.5
+      proposed_at: '2026-12-14'
+      review_state: accepted
+      reviewed_by: claude-opus-5.5
+      reviewed_at: '2026-12-14'
+      review_method: file_census
+      adjudicated_in_run: 20261214T191935Z-scorecard-benchmark-e3e2b4e9.json
+  - id: orchard-core-census-resetpasswordform-7-username
+    layer: occurrences
+    subject:
+      key: occurrence:pd:Username
+      name: username
+    evidence:
+      file_path: src/OrchardCore/OrchardCore.Users.Core/Models/ResetPasswordForm.cs
+      start_line: 7
+      end_line: 7
+    expected:
+      status: positive
+      labels:
+        - pd:Username
+    rationale: ResetPasswordForm.UsernameOrEmail holds a user name or an email address.
+    provenance:
+      proposed_by: claude-opus-5.5
+      proposed_at: '2026-12-14'
+      review_state: accepted
+      reviewed_by: claude-opus-5.5
+      reviewed_at: '2026-12-14'
+      review_method: file_census
+      adjudicated_in_run: 20261214T191935Z-scorecard-benchmark-e3e2b4e9.json
+  - id: orchard-core-census-resetpasswordform-9-password
+    layer: occurrences
+    subject:
+      key: occurrence:pd:Password
+      name: password
+    evidence:
+      file_path: src/OrchardCore/OrchardCore.Users.Core/Models/ResetPasswordForm.cs
+      start_line: 9
+      end_line: 9
+    expected:
+      status: positive
+      labels:
+        - pd:Password
+    rationale: ResetPasswordForm.NewPassword holds the new password.
+    provenance:
+      proposed_by: claude-opus-5.5
+      proposed_at: '2026-12-14'
+      review_state: accepted
+      reviewed_by: claude-opus-5.5
+      reviewed_at: '2026-12-14'
+      review_method: file_census
+      adjudicated_in_run: 20261214T191935Z-scorecard-benchmark-e3e2b4e9.json
+  - id: orchard-core-census-forgotpasswordform-7-username
+    layer: occurrences
+    subject:
+      key: occurrence:pd:Username
+      name: username
+    evidence:
+      file_path: src/OrchardCore/OrchardCore.Users.Core/Models/ForgotPasswordForm.cs
+      start_line: 7
+      end_line: 7
+    expected:
+      status: positive
+      labels:
+        - pd:Username
+    rationale: ForgotPasswordForm.UsernameOrEmail also holds a user name (the email is already labelled).
+    provenance:
+      proposed_by: claude-opus-5.5
+      proposed_at: '2026-12-14'
+      review_state: accepted
+      reviewed_by: claude-opus-5.5
+      reviewed_at: '2026-12-14'
+      review_method: file_census
+      adjudicated_in_run: 20261214T191935Z-scorecard-benchmark-e3e2b4e9.json
