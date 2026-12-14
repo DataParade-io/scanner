@@ -564,6 +564,20 @@ rules:
         - code: "users"
         - code: "zzz-not-listed"
 
+  - id: detector-signals/route-namespace-segment
+    languages: [any]
+    match:
+      words: ["admin"]
+    outcome: { signal: route_namespace_segment }
+    reason: "A path segment that puts the resources under it in a namespace: /admin/users is the admin users resource, as a Rails namespace :admin makes Admin::UsersController. Alone (/admin, /admin/{id}) it is the resource."
+    fixtures:
+      positive:
+        - code: "admin"
+          outcome: { signal: route_namespace_segment }
+      negative:
+        - code: "users"
+        - code: "zzz-not-listed"
+
   - id: detector-signals/litellm-call
     languages: [any]
     match:

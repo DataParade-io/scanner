@@ -1,6 +1,7 @@
 import type { RawFinding } from "../../core/types/detection";
 import { matchPatterns, type ImportLike } from "../../patterns/engine";
-import type { GoSourceFileModel } from "./parser";
+import { goPackageImports } from "./package-imports";
+import type { GoImportEntry, GoSourceFileModel } from "./parser";
 
 /**
  * Represent a Go import as a language-agnostic import.
@@ -11,8 +12,8 @@ import type { GoSourceFileModel } from "./parser";
  * segments are carried as module forms so `sentry-go` and `sentry` both resolve.
  * The alias is a name the file chooses; it is not a module form.
  */
-function importsForEngine(model: GoSourceFileModel): ImportLike[] {
-  return model.imports.map((entry) => {
+function importsForEngine(entries: readonly GoImportEntry[]): ImportLike[] {
+  return entries.map((entry) => {
     const importPath = entry.path;
     const segments = importPath.split("/").filter(Boolean);
     const names = Array.from(
@@ -37,7 +38,8 @@ export function detectGoPatternsFromModel(
     file: model.file,
     normalizedPath: model.normalizedPath,
     strippedContent: model.strippedContent,
-    imports: importsForEngine(model),
+    imports: importsForEngine(model.imports),
+    packageImports: importsForEngine(goPackageImports(model.file, model.packageName)),
     functions: model.functions.map((fn) => ({
       name: fn.name,
       decorators: [],

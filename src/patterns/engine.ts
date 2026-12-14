@@ -106,6 +106,12 @@ export interface PatternContext {
   includeThirdPartyHttpLinePatterns?: boolean;
   imports?: ImportLike[];
   /**
+   * Imports of the other files of the file's package (Go: the `.go` files of one directory with the
+   * same package clause). Only detectors that decide by the framework a package uses read them; the
+   * locations are in the other files.
+   */
+  packageImports?: ImportLike[];
+  /**
    * Source with comments blanked out and line/column layout preserved.
    * Supplied by the C-family analyzers (C++, C#) so line-based rules do not
    * match commented-out code. Falls back to `file.content` when absent.
