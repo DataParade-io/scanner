@@ -504,9 +504,9 @@ function sharedDirectories(a: string, b: string): number {
 }
 
 /** The definitions of a name in the files that share the most directories with the use file, when they share at least two. */
-function nearestDefinitions(usePath: string, definitions: readonly UrlConstant[]): UrlConstant[] {
+function nearestDefinitions(usePath: string, definitions: readonly UrlConstant[], minimumShared = 2): UrlConstant[] {
   const best = Math.max(...definitions.map((definition) => sharedDirectories(usePath, definition.file)));
-  return best < 2 ? [] : definitions.filter((definition) => sharedDirectories(usePath, definition.file) === best);
+  return best < minimumShared ? [] : definitions.filter((definition) => sharedDirectories(usePath, definition.file) === best);
 }
 
 /**
@@ -547,6 +547,14 @@ function constantUseHits(path: string, language: string, content: string, own: F
         definitions = nearest;
         hosts = nearHosts;
         perRequest = true;
+      }
+    }
+    // Two packages bind the same name (`BaseApiUrl` of two plugins): the definition of the package of the file that uses it is the one.
+    if (hosts.size > 1 && !perRequest) {
+      const samePackage = nearestDefinitions(path, definitions, pack.settings.same_package_directories);
+      if (new Set(samePackage.map((definition) => hostOf(definition.url))).size === 1) {
+        definitions = samePackage;
+        hosts = new Set(samePackage.map((definition) => hostOf(definition.url)));
       }
     }
     if (hosts.size !== 1 && !perRequest) continue;
@@ -720,7 +728,9 @@ function ownServiceName(hit: HostHit): string | undefined {
   const host = hostOf(hit.url);
   if (!host) return undefined;
   const pack = getRuleEngine().pack("external-hosts", "external_host");
-  const hostRule = pack.matchString(host, { filter: (rule) => rule.outcome.role === "own_service_host" })[0];
+  // A literal that a request call takes, or that sets the base address of a client. A default of a setting (`url: ENV.fetch('FRONTEND_URL', 'https://app.example.org')`) is the operator's own host.
+  const isCall = hit.role === "request_call" || (hit.role === "endpoint_binding" && isClientConfigName(hit.name ?? "", pack));
+  const hostRule = pack.matchString(host, { filter: (rule) => rule.outcome.role === "own_service_host" && (rule.outcome.literal_call !== true || isCall) })[0];
   if (!hostRule && !matchesRole(hit.path, "own_service_path")) return undefined;
   const label = (registrableDomainOf(host).split(".")[0] ?? "").split("-").join("_");
   if (!label) return undefined;
@@ -777,21 +787,25 @@ const MIN_VENDOR_WORD_LENGTH = 3;
  * of the catalog count, and not the words that are also everyday words (`ambiguous_vendor_word`).
  */
 function vendorWordFindings(ctx: PatternContext, content: string, existing: readonly RawFinding[]): RawFinding[] {
-  if (!content.includes("(")) return [];
+  const hasProxy = content.includes("_PROXY") || content.includes("_proxy");
+  if (!content.includes("(") && !hasProxy) return [];
   const own = hostHitsOf(ctx.file.path, ctx.language, content);
-  if (!own.makesRequests()) return [];
+  const callsMade = own.makesRequests();
+  if (!callsMade && !hasProxy) return [];
   const pack = getRuleEngine().pack("external-hosts", "external_host");
   const lines = content.split("\n");
   const vendors = catalogVendorNames();
   const findings: RawFinding[] = [];
   const seen = new Set<string>();
-  for (const match of pack.matchLines({ path: ctx.file.path, lines }, { language: ctx.language, filter: (rule) => rule.outcome.role === "request_argument" })) {
-    if (match.outcome.role !== "request_argument") continue;
+  const roles = new Set<string>([...(callsMade ? ["request_argument"] : []), ...(hasProxy ? ["proxy_assignment"] : [])]);
+  for (const match of pack.matchLines({ path: ctx.file.path, lines }, { language: ctx.language, filter: (rule) => roles.has(rule.outcome.role) })) {
+    if (match.outcome.role !== "request_argument" && match.outcome.role !== "proxy_assignment") continue;
     const line = match.evidence.startLine;
     if (coveredBy(existing, ctx.file.path, line)) continue;
     if (pack.matchString(lines[line - 1] ?? "", { filter: (rule) => rule.outcome.role === "comment_line" }).length > 0) continue;
     const words = wordsOfName(match.outcome.expr);
-    if (!words.some((word) => matchesRole(word, "address_word"))) continue;
+    // The name that a request takes must say it is an address; the name that sets a proxy is an address by its place.
+    if (match.outcome.role === "request_argument" && !words.some((word) => matchesRole(word, "address_word"))) continue;
     const candidates = [...words, ...words.slice(1).map((word, index) => `${words[index]}_${word}`)];
     for (const word of candidates) {
       if (word.length < MIN_VENDOR_WORD_LENGTH || !vendors.has(word) || matchesRole(word, "ambiguous_vendor_word")) continue;
@@ -844,7 +858,54 @@ function configSectionFindings(ctx: PatternContext, content: string, existing: r
   return findings;
 }
 
+/**
+ * A source file named after a vendor of the catalog (`email/azure_acs.go`) that makes requests, with no host that the other detectors found
+ * in it, talks to that vendor: the host is a setting of the operator (a provider class posts to its configured endpoint). Only vendors of
+ * the catalog count, and not the everyday words that are vendor names too.
+ */
+function vendorFileFindings(ctx: PatternContext, content: string, existing: readonly RawFinding[]): RawFinding[] {
+  const pack = getRuleEngine().pack("external-hosts", "external_host");
+  const rule = pack.matchString(ctx.file.path, { filter: (candidate) => candidate.outcome.role === "vendor_named_file" })[0];
+  if (!rule) return [];
+  if (pack.matchString(ctx.file.path, { filter: (candidate) => candidate.outcome.role === "non_source_path" }).length > 0) return [];
+  const vendors = catalogVendorNames();
+  // A vendor already found in the file stands; a library that the file calls (`net_http_call`) is not a vendor.
+  const named = (f: RawFinding): boolean => typeof f.properties?.serviceName === "string" && vendors.has(f.properties.serviceName.toLowerCase());
+  if (existing.some((f) => f.pattern === "external_api_call" && f.location.filePath === ctx.file.path && named(f))) return [];
+  const own = hostHitsOf(ctx.file.path, ctx.language, content);
+  if (!own.makesRequests()) return [];
+  const lines = content.split("\n");
+  const call = pack.matchLines({ path: ctx.file.path, lines }, { language: ctx.language, filter: (candidate) => candidate.outcome.role === "request_shape" })[0];
+  if (!call) return [];
+  const base = (ctx.file.path.split("/").pop() ?? "").split(".")[0] ?? "";
+  const words = wordsOfName(base);
+  const word = words.find((candidate) => candidate.length >= MIN_VENDOR_WORD_LENGTH && vendors.has(candidate) && !matchesRole(candidate, "ambiguous_vendor_word"));
+  if (!word) return [];
+  const line = call.evidence.startLine;
+  return [
+    {
+      pattern: "external_api_call",
+      name: word,
+      confidence: 0.6,
+      location: createLocationFromLine(ctx.file, line, lines[line - 1]?.trim()),
+      ...ruleIdField(rule.rule.id),
+      properties: { serviceName: word, hostSource: "file_name" },
+    },
+  ];
+}
+
 export function detectExternalHostLiterals(
+  ctx: PatternContext,
+  config: UnifiedPatternConfig,
+  existing: readonly RawFinding[],
+): RawFinding[] {
+  const found = detectHostLiteralFindings(ctx, config, existing);
+  // A file that names its vendor and makes requests, with no host found anywhere in it, talks to that vendor.
+  if (found.length > 0) return found;
+  return vendorFileFindings(ctx, ctx.strippedContent ?? ctx.file.content ?? "", existing);
+}
+
+function detectHostLiteralFindings(
   ctx: PatternContext,
   config: UnifiedPatternConfig,
   existing: readonly RawFinding[],

@@ -1,4 +1,5 @@
 import type { RawFinding } from "../../core/types/detection";
+import { getRuleEngine } from "../../rules";
 import { matchPatterns, type ImportLike } from "../../patterns/engine";
 import type {
   CSharpAttributeEntry,
@@ -48,11 +49,28 @@ function attributesAsDecorators(attributes: CSharpAttributeEntry[]): string[] {
   return Array.from(decorators);
 }
 
+/**
+ * Types that the file names with their whole namespace (`Google.Cloud.Translation.V2.TranslationClient`) stand for the import
+ * that a `using` would make. What counts as such a name is a rule of the external-hosts pack.
+ */
+function qualifiedReferencesAsImports(model: CSharpCompilationUnitModel): ImportLike[] {
+  const pack = getRuleEngine().pack("external-hosts", "external_host");
+  const lines = model.strippedContent.split("\n");
+  const found: ImportLike[] = [];
+  for (const match of pack.matchLines({ path: model.file.path, lines }, { language: "csharp", filter: (rule) => rule.outcome.role === "qualified_reference" })) {
+    if (match.outcome.role !== "qualified_reference") continue;
+    const line = match.evidence.startLine;
+    found.push(usingEntryToImport({ namespace: match.outcome.name, location: { startLine: line, endLine: line } }));
+  }
+  return found;
+}
+
 export function detectCSharpPatternsFromModel(
   model: CSharpCompilationUnitModel,
   projectGlobalImports: ImportLike[] = [],
 ): RawFinding[] {
   const imports = usingsAsImports(model);
+  imports.push(...qualifiedReferencesAsImports(model));
   for (const extra of projectGlobalImports) {
     if (!imports.some((imp) => imp.module === extra.module)) {
       imports.push(extra);
