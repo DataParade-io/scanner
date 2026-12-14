@@ -229,7 +229,7 @@ annotations:
       start_line: 3
       end_line: 3
     expected:
-      status: positive
+      status: negative
       labels:
         - service
     rationale: LoginForm carries the username and password submitted to Orchard's
@@ -237,11 +237,13 @@ annotations:
     provenance:
       proposed_by: composer-2.5-swarm
       proposed_at: 2026-08-30
-      review_state: accepted
-      reviewed_by: ryan-porter
-      reviewed_at: '2026-12-13'
-      review_method: bulk_unread
+      review_state: rejected
+      reviewed_by: claude-sonnet-5.5
+      reviewed_at: '2026-12-14'
+      review_method: mismatch_adjudication
       prior_reviewed_by: grok-4.6-refine
+      adjudicated_in_run: 20261214T013120Z-scorecard-benchmark-05bbf39e.json
+      adjudication_note: "LoginForm.cs:5 is class LoginForm : Entity with a username and a password property: a form model that carries submitted fields. It does no work, so asset:service is not supported by the code. Same reading as the form model rejected earlier in this file."
     canonical:
       entity_id: orchard-core::orchard-login-form-model
       identity_key: asset:service
@@ -286,7 +288,7 @@ annotations:
       start_line: 3
       end_line: 3
     expected:
-      status: positive
+      status: negative
       labels:
         - service
     rationale: ResetPasswordForm captures the reset token and new password for
@@ -294,11 +296,13 @@ annotations:
     provenance:
       proposed_by: composer-2.5-swarm
       proposed_at: 2026-08-30
-      review_state: accepted
-      reviewed_by: ryan-porter
-      reviewed_at: '2026-12-13'
-      review_method: bulk_unread
+      review_state: rejected
+      reviewed_by: claude-sonnet-5.5
+      reviewed_at: '2026-12-14'
+      review_method: mismatch_adjudication
       prior_reviewed_by: grok-4.6-refine
+      adjudicated_in_run: 20261214T013120Z-scorecard-benchmark-05bbf39e.json
+      adjudication_note: "ResetPasswordForm.cs:5 is class ResetPasswordForm : Entity with UsernameOrEmail, NewPassword and ResetToken properties: a form model that carries submitted fields. It does no work, so asset:service is not supported by the code. Same reading as the form model rejected earlier in this file."
     canonical:
       entity_id: orchard-core::orchard-reset-password-form
       identity_key: asset:service

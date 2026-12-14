@@ -199,7 +199,7 @@ describe("evaluateBaselineReadiness dry run", () => {
     ).toBe(false);
     // The components layer was below the 450 floor (418 accepted) until the owner decisions of
     // 2026-12-14: every route of redmine and discourse config/routes.rb is labelled (+1132), 91 records
-    // rejected (functions, entity-class actors, a constant). 1472 accepted now clears the floor.
+    // rejected (functions, entity-class actors, a constant, two form models). 1470 accepted now clears the floor.
     expect(readiness.blockers).toEqual([]);
   });
 });
