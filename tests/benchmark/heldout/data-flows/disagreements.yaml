@@ -12555,3 +12555,137 @@ disagreements:
     uncertain: true
   decision: null
   note: ''
+audit:
+  method: Seeded random sample of agreed labels (seed 20261214, mulberry32 Fisher-Yates over the label ids sorted, tests/benchmark/root-cause/seeded-sample.js),
+    each read against the pinned code by a third reader (claude-opus-5.5, fresh context) who saw neither draft nor any scanner
+    output.
+  seed: 20261214
+  pool: 329
+  sample_size: 25
+  counts:
+    ok: 25
+    wrong: 0
+    uncertain: 0
+  action: No label was changed; findings are listed for a person.
+  demoted: []
+  results:
+  - id: ntfy/ntfy-account-reservation-add
+    result: ok
+    note: server/server_account.go:548 in the HTTP handler handleAccountReservationAdd calls s.userManager.AddReservation(u.Name,
+      req.Topic, everyone, limit); user/manager.go:847-870 upserts user_access rows with the username in a DB transaction.
+      api -> database, database_query, pd:Username (u.Name is the login name) is correct.
+  - id: mall/mall-collection-clear
+    result: ok
+    note: MemberCollectionServiceImpl.java:82 productCollectionRepository.deleteAllByMemberId(member.getId()); the repository
+      extends MongoRepository. service -> database, database_query, pd:UID (member id) correct.
+  - id: healthchecks/healthchecks-accounts-signup-email
+    result: ok
+    note: hc/accounts/views.py:239 profile.send_instant_login_link() -> hc/accounts/models.py:159-173 builds a URL with a
+      fresh login token and calls emails.login(self.user.email, ctx); hc/lib/emails.py:71-89 sends it through Django SMTP
+      (operator-configured). AccessToken and EmailAddress do move. Source is the signup route handler, so asset:api fits;
+      asset:auth_service (sign-up/tokens) would also be defensible.
+  - id: bookstack/bookstack-avatars-image-record
+    result: ok
+    note: app/Uploads/UserAvatars.php:128-130 sets created_by/updated_by to $user->id and $image->save() writes the images
+      table. service -> database, database_query, pd:UID correct.
+  - id: bookstack/bookstack-login-last-attempt-session-write
+    result: ok
+    note: app/Access/LoginService.php:122-125 session()->put(LAST_LOGIN_ATTEMPTED_SESSION_KEY, implode(':', [$user->id, $method,
+      $remember, time()])) in the auth service. pd:UID moves. The session driver defaults to file (app/Config/session.php:17),
+      but the brief lists "session store" under asset:cache, so the target is acceptable; data_transfer is right.
+  - id: mall/mall-read-history-clear
+    result: ok
+    note: MemberReadHistoryServiceImpl.java:83 memberReadHistoryRepository.deleteAllByMemberId(member.getId()); MongoRepository.
+      service -> database, database_query, pd:UID correct.
+  - id: saas-starter/saas-starter-login-invite-existing-invitation
+    result: ok
+    note: 'app/(login)/actions.ts:423-433 in the inviteTeamMember server action: db.select().from(invitations) where email
+      = email, teamId = userWithTeam.teamId, status ''pending''. api -> database, database_query; pd:EmailAddress and pd:UID
+      (team id as query parameter, invitedBy in returned rows) move.'
+  - id: hackathon-starter/hackathon-starter-user-inbound
+    result: ok
+    note: controllers/user.js:35 postLogin reads req.body.email, the first request read of personal data in the controller
+      file (lines 1-34 read none). customer -> api, api_call, pd:EmailAddress correct per the per-file inbound convention.
+  - id: mall/mall-admin-update-password-write
+    result: ok
+    note: 'UmsAdminServiceImpl.java:258-259 in updatePassword: setPassword(passwordEncoder.encode(newPassword)) then adminMapper.updateByPrimaryKey(umsAdmin)
+      writes the BCrypt hash. Password-change code, so auth_service -> database, database_query, dpx:PasswordVerifier correct
+      (the full admin row is rewritten, so the list is short but not wrong).'
+  - id: healthchecks/healthchecks-accounts-make-user-channel
+    result: ok
+    note: 'hc/accounts/views.py:93-99 in _make_user: Channel kind "email", channel.value = email, channel.save() and channel.checks.add(check).
+      The email address is written to the database. api -> database, database_query, pd:EmailAddress correct.'
+  - id: ntfy/ntfy-webpush-subscriptions-for-topic
+    result: ok
+    note: server/server_webpush.go:141 s.webPush.SubscriptionsForTopic(m.Topic) -> webpush/store.go:94-100 SQL select returning
+      endpoint, auth/p256dh keys and user id (used at 154 and 247-252). service -> database, database_query; pd:Tracking (push
+      endpoint/keys) and pd:UID move.
+  - id: mall/mall-order-by-sn
+    result: ok
+    note: OmsPortalOrderServiceImpl.java:437 orderMapper.selectByExample(example) with orderSn/status/deleteStatus criteria
+      (432-436). service -> database, database_query correct. No categories are listed although the returned OmsOrder rows
+      carry member and receiver data; too short, not wrong.
+  - id: human-essentials/human-essentials-children-csv-export
+    result: ok
+    note: app/controllers/partners/children_controller.rb:20 send_data Partners::Child.generate_csv(@children) as a download;
+      app/models/partners/child.rb:96-111 export first_name, last_name, date_of_birth (plus guardian names, health_insurance).
+      api -> customer, file_transfer, FirstName/LastName/BirthDate correct.
+  - id: bookstack/bookstack-email-confirm-send
+    result: ok
+    note: app/Access/EmailConfirmationService.php:31 $user->notify(new ConfirmEmailNotification($token)); the notification
+      mails a /register/confirm/{token} link (ConfirmEmailNotification.php:24) via the mail driver (smtp default, app/Config/mail.php:22).
+      auth_service -> email_provider, data_transfer, AccessToken and EmailAddress correct.
+  - id: bookstack/bookstack-userrepo-get-by-email
+    result: ok
+    note: app/Users/UserRepo.php:35 User::query()->where('email', '=', $email)->first(). service -> database, database_query,
+      pd:EmailAddress correct.
+  - id: healthchecks/healthchecks-accounts-project-invite-db
+    result: ok
+    note: hc/accounts/views.py:428 User.objects.get(email=email) and 430 _make_user(email, with_project=False) (user insert
+      at 76-80) in the project settings handler. api -> database, database_query, pd:EmailAddress correct. The name also mentions
+      saving the membership (project.invite at 432), which is just outside the cited range.
+  - id: ntfy/ntfy-webpush-send-notification
+    result: ok
+    note: server/server_webpush.go:254-261 webpush.SendNotification(message, payload, ...) posts to the subscription's push-service
+      endpoint (payload with endpoint/keys at 247-252; message is the notification JSON from m.ForJSON() at 147). service
+      -> third_party messaging, api_call; pd:Communication and pd:Tracking move. Vendor varies by browser, so no vendor is
+      correct.
+  - id: mall/mall-order-cancel-update
+    result: ok
+    note: OmsPortalOrderServiceImpl.java:309 orderMapper.updateByPrimaryKeySelective(cancelOrder) writes the cancelled order.
+      service -> database, database_query correct. No categories are listed although the fetched order carries member id and
+      receiver data (too short, not wrong); the name's "items read and stock locks released" refers to lines 312 and 315,
+      outside the cited line.
+  - id: human-essentials/human-essentials-user-invite-lookup
+    result: ok
+    note: 'app/services/user_invite_service.rb:24 User.find_by(email: email). service -> database, database_query, pd:EmailAddress
+      correct.'
+  - id: healthchecks/healthchecks-accounts-totp-save
+    result: ok
+    note: 'hc/accounts/views.py:769-771 in add_totp: request.profile.totp = request.session["totp_secret"], totp_created,
+      request.profile.save(). The TOTP secret is written to the database; database_query and pd:SecretText correct. Source
+      is a route handler (asset:api); asset:auth_service (MFA) would also be defensible under the brief.'
+  - id: bookstack/bookstack-activity-remove-entity
+    result: ok
+    note: 'app/Activity/Tools/ActivityLogger.php:66-70 $entity->activity()->update([''detail'' => $entity->name, loggable_id/type
+      => null]). Real write to the activities table; service -> database, database_query. No categories is right: an entity
+      (book/page) name is not personal data.'
+  - id: human-essentials/human-essentials-profiles-inbound
+    result: ok
+    note: app/controllers/partners/profiles_controller.rb:101-110 profile_params permits executive director, primary contact
+      and pick-up name/phone/email from params. Earlier reads (partner name at 48, address fields at 57-61) describe the agency,
+      so 101-110 is the first personal-data read. customer -> api, api_call, EmailAddress/Name/TelephoneNumber correct.
+  - id: healthchecks/healthchecks-email-transport-alert-send
+    result: ok
+    note: hc/integrations/email/transport.py:111 emails.alert(self.channel.email.value, ctx, headers, attachment); ctx holds
+      the ping body (102) and attachment is the last ping email (93); hc/lib/emails.py:96-105 sends via SMTP. service -> email_provider,
+      data_transfer, pd:Communication and pd:EmailAddress correct.
+  - id: healthchecks/healthchecks-accounts-project-transfer-email
+    result: ok
+    note: hc/accounts/views.py:494 profile.send_transfer_request(project) -> hc/accounts/models.py:190-204 builds a login-token
+      URL and calls emails.transfer_request(self.user.email, ctx), sent over SMTP. api -> email_provider, data_transfer, AccessToken
+      and EmailAddress correct.
+  - id: mall/mall-read-history-delete
+    result: ok
+    note: MemberReadHistoryServiceImpl.java:69 memberReadHistoryRepository.deleteAll(deleteList); the list holds only document
+      ids (64-68). Real MongoDB delete; service -> database, database_query; no categories is correct.
