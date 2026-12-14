@@ -1,0 +1,28 @@
+{
+  "id": "KDATAP-21a1ed74-56da-40c5-86eb-80c0fb18eea9",
+  "title": "Data flows scanner round 1: benchmark-named flow-structure rules become framework rules or go",
+  "description": "",
+  "type": "task",
+  "status": "in_progress",
+  "priority": 1,
+  "assignee": null,
+  "creator": null,
+  "parent": "KDATAP-7599a172-cc43-4e9d-97ea-c59bf2ad0cb6",
+  "labels": [],
+  "dependencies": [],
+  "comments": [
+    {
+      "id": "5e7ab9d5-1cc3-4807-a5f4-458c8dad6331",
+      "author": "ubuntu",
+      "text": "Removes overfitting, per the owner's review: patterns/flow-structure.rules.yaml had rules named after benchmark packets. wordpress-auth-api, wordpress-user-write-api, wordpress-lookup-api and wordpress-auth-call (no framework gate, read through hasStructureSignal, which ignores gates) become one framework_evidence rule wordpress-user-api gated on a new framework-manifest/wordpress rule (@wordpress npm scope, wordpress, johnpbloch and roots Composer packages, wpackagist). The WordPress-only branches in intra-component-lineage.ts (wordpress_auth_call: always co-occurs, own dedupe slot) go. magento-customer-api drops the createValidator('customer') pattern (a validator, and exactly one rejected gold line). medusa-data-model goes (a model declaration is not a flow, owner decision). strapi-database-api stays: framework-gated, documented Strapi query and entity service APIs.",
+      "created_at": "2026-12-14T18:26:55.723000Z",
+      "comment_type": "default"
+    }
+  ],
+  "created_at": "2026-12-14T18:11:30.518924Z",
+  "updated_at": "2026-12-14T18:26:55.740775Z",
+  "closed_at": null,
+  "right_now_summary": null,
+  "right_now_updated_at": null,
+  "custom": {}
+}
