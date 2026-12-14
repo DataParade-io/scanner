@@ -207,7 +207,9 @@ export function detectJvmDatabaseConnectionsFromConfig(
         db.annotationNames.includes(annotation.name),
       );
 
-    if (!hasImport && !hasCoordinate && !hasCall && !hasAnnotation) continue;
+    const creationLocations = locationsForContentRegexes(ctx.file, content, db.creationRegexes);
+
+    if (!hasImport && !hasCoordinate && !hasCall && !hasAnnotation && creationLocations.length === 0) continue;
 
     const callLocations =
       db.callNames.length > 0
@@ -227,13 +229,16 @@ export function detectJvmDatabaseConnectionsFromConfig(
         ...packageCoordinateLocations(ctx, db.packageCoordinates),
         ...callLocations,
         ...annotationLocations,
+        ...creationLocations,
       ]),
     )) {
+      const created = creationLocations.some((c) => c.startLine === location.startLine && c.endLine === location.endLine);
       findings.push({
         pattern: db.patternId,
         name: db.id,
         confidence: db.confidence,
         location,
+        ...(created ? regexRuleField(...db.creationRegexes) : {}),
         properties: {
           client: db.id,
           databaseType: db.databaseType,
