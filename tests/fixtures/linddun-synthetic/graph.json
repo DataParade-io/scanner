@@ -1,0 +1,103 @@
+{
+  "description": "Synthetic DFD for the LINDDUN applicability pass (DATAP-575). Invented names, paths and lines; no real repository.",
+  "components": [
+    { "id": "customer", "name": "Customer", "type": "actor", "subType": "customer" },
+    { "id": "web", "name": "Web app", "type": "asset", "subType": "frontend" },
+    { "id": "api", "name": "API", "type": "asset", "subType": "service" },
+    { "id": "worker", "name": "Worker", "type": "asset", "subType": "service" },
+    { "id": "orders-db", "name": "Orders DB", "type": "asset", "subType": "database" },
+    { "id": "audit-db", "name": "Audit DB", "type": "asset", "subType": "database" },
+    { "id": "mailer", "name": "Mailer", "type": "third_party", "subType": "email" },
+    { "id": "analytics", "name": "Analytics", "type": "third_party", "subType": "analytics" }
+  ],
+  "dataFlows": [
+    {
+      "id": "flow-signup",
+      "sourceComponentId": "customer",
+      "targetComponentId": "api",
+      "dataCategories": ["dpx:FirstName", "pd:EmailAddress"],
+      "sourceLocation": { "filePath": "src/routes/signup.ts", "startLine": 14, "endLine": 14 }
+    },
+    {
+      "id": "flow-save-order",
+      "sourceComponentId": "api",
+      "targetComponentId": "orders-db",
+      "dataCategories": ["pd:EmailAddress", "pd:PhysicalAddress"],
+      "sourceLocations": [
+        { "filePath": "src/orders/repo.ts", "startLine": 31, "endLine": 31 },
+        { "filePath": "src/orders/repo.ts", "startLine": 58, "endLine": 58 }
+      ]
+    },
+    {
+      "id": "flow-welcome-mail",
+      "sourceComponentId": "api",
+      "targetComponentId": "mailer",
+      "dataCategories": ["dpx:FirstName", "pd:EmailAddress"],
+      "sourceLocation": { "filePath": "src/mail/welcome.ts", "startLine": 9, "endLine": 9 }
+    },
+    {
+      "id": "flow-page-view",
+      "sourceComponentId": "web",
+      "targetComponentId": "analytics",
+      "dataCategories": ["pd:IPAddress"],
+      "sourceLocation": { "filePath": "web/src/tracking.ts", "startLine": 3, "endLine": 3 }
+    },
+    {
+      "id": "flow-profile",
+      "sourceComponentId": "api",
+      "targetComponentId": "web",
+      "dataCategories": ["pd:BirthDate"],
+      "sourceLocation": { "filePath": "src/routes/profile.ts", "startLine": 22, "endLine": 22 }
+    },
+    {
+      "id": "flow-audit",
+      "sourceComponentId": "worker",
+      "targetComponentId": "audit-db",
+      "dataCategories": [],
+      "sourceLocation": { "filePath": "src/jobs/audit.ts", "startLine": 5, "endLine": 5 }
+    },
+    {
+      "id": "flow-health",
+      "sourceComponentId": "api",
+      "targetComponentId": "worker",
+      "sourceLocation": { "filePath": "src/jobs/health.ts", "startLine": 2, "endLine": 2 }
+    },
+    {
+      "id": "flow-self",
+      "sourceComponentId": "api",
+      "targetComponentId": "api",
+      "dataCategories": ["pd:EmailAddress"],
+      "sourceLocation": { "filePath": "src/users/service.ts", "startLine": 40, "endLine": 40 }
+    },
+    {
+      "id": "flow-depends",
+      "sourceComponentId": "api",
+      "targetComponentId": "mailer",
+      "relationship": "depends_on",
+      "dataCategories": ["pd:EmailAddress"]
+    }
+  ],
+  "boundaries": {
+    "boundaries": [
+      { "id": "system", "name": "System", "kind": "system" },
+      { "id": "browser:web", "name": "Web app (browser)", "kind": "browser" },
+      { "id": "service:api", "name": "API (server)", "kind": "service" },
+      { "id": "data_store:orders-db", "name": "Orders DB", "kind": "data_store" },
+      { "id": "third_party:mailer", "name": "Mailer", "kind": "third_party" },
+      { "id": "third_party:analytics", "name": "Analytics", "kind": "third_party" },
+      { "id": "external_actor", "name": "Users and other actors", "kind": "external_actor" }
+    ],
+    "inside": [
+      { "source": "browser:web", "target": "system", "confidence": 0.8, "evidence": [] },
+      { "source": "service:api", "target": "system", "confidence": 0.8, "evidence": [] },
+      { "source": "data_store:orders-db", "target": "system", "confidence": 0.8, "evidence": [] },
+      { "source": "customer", "target": "external_actor", "confidence": 0.9, "evidence": [] },
+      { "source": "web", "target": "browser:web", "confidence": 0.7, "evidence": [] },
+      { "source": "api", "target": "service:api", "confidence": 0.7, "evidence": [] },
+      { "source": "worker", "target": "service:api", "confidence": 0.7, "evidence": [] },
+      { "source": "orders-db", "target": "data_store:orders-db", "confidence": 0.9, "evidence": [] },
+      { "source": "mailer", "target": "third_party:mailer", "confidence": 0.9, "evidence": [] },
+      { "source": "analytics", "target": "third_party:analytics", "confidence": 0.9, "evidence": [] }
+    ]
+  }
+}

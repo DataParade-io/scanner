@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "event_id": "0f77ca5e-d2a8-4314-a0f4-e6dd13812242",
+  "issue_id": "KDATAP-63208f0b-1f9a-4196-a878-b13f603ebf42",
+  "event_type": "issue_created",
+  "occurred_at": "2026-12-14T19:05:41.668Z",
+  "actor_id": "ubuntu",
+  "payload": {
+    "title": "LINDDUN categories tagged from code, the rest handed to the interview",
+    "description": "As a privacy reviewer, I want each DFD element tagged with the LINDDUN categories code can show, so that the interview only asks about the rest.\n\n```gherkin\nFeature: LINDDUN applicability per DFD element\n\n  Scenario: A direct identifier in a flow makes the flow Identifying\n    Given a synthetic graph where \"api\" sends \"pd:EmailAddress\" to \"orders-db\"\n    When the LINDDUN pass runs\n    Then the flow from \"api\" to \"orders-db\" has LINDDUN \"I\" with status \"unknown\" and source \"scan\"\n    And its evidence cites \"pd:EmailAddress\"\n\n  Scenario: The same join key sent to two stores or third parties is Linking\n    Given a synthetic graph where \"api\" sends \"pd:EmailAddress\" to \"orders-db\" and to \"Mailer\"\n    When the LINDDUN pass runs\n    Then both flows and both targets have LINDDUN \"L\"\n\n  Scenario: Personal data to a third party is Data disclosure\n    Given a synthetic graph where \"api\" sends \"dpx:FirstName\" to \"Mailer\"\n    Then the flow has LINDDUN \"Dd\"\n\n  Scenario: Personal data across a trust boundary is Data disclosure\n    Given a boundary graph where \"api\" is in a service boundary and \"web\" in a browser boundary\n    And \"api\" sends \"pd:BirthDate\" to \"web\"\n    Then the flow has LINDDUN \"Dd\"\n\n  Scenario: Detecting is tagged only from device signals sent to a third party\n    Given \"api\" sends \"pd:IPAddress\" to \"Analytics\"\n    Then the flow has LINDDUN \"D\" and the framework lists \"D\" as partial\n\n  Scenario: Unawareness, Non-compliance and Non-repudiation are interview gaps\n    Given a flow that carries personal data\n    Then no element has a LINDDUN threat \"U\", \"Nc\" or \"Nr\"\n    And the flow has interview gaps \"Nc\" and \"U\"; the process and data store at its ends have \"Nr\"\n\n  Scenario: No personal data, no LINDDUN records\n    Given a flow with no data categories\n    Then the pass returns no element for it\n```",
+    "issue_type": "story",
+    "status": "open",
+    "priority": 2,
+    "assignee": null,
+    "parent": "KDATAP-850007de-71cc-43c6-8330-504fe33e39c9",
+    "labels": []
+  }
+}
