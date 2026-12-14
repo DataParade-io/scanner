@@ -23,7 +23,7 @@ import {
 } from "./bridge";
 import { computeMetricComputability } from "../../../src/eval/canonical/computability";
 import { isAcceptedEvaluablePositive } from "../../../src/eval/canonical/types";
-import type { CanonicalGoldExpectation } from "../../../src/eval/canonical/types";
+import type { CanonicalGoldExpectation, CanonicalScannerFinding } from "../../../src/eval/canonical/types";
 import type { EvalConceptScope, LayerFinding, ScopeDenominators } from "../types";
 import { computeDfd3KindMetric, pairDfd3KindByEndpoints, type MatchedDfd3KindPair } from "../../../src/eval/canonical/dfd3-kind-metrics";
 import {
@@ -260,9 +260,22 @@ function mergeBucketReports(
   };
 }
 
+/** What one fixture-and-layer bucket was scored with, for tools that explain the score (mismatch files). */
+export interface BucketObservation {
+  fixture: string;
+  layer: EvalLayer;
+  expectations: Array<CanonicalGoldExpectation & { id: string }>;
+  findings: Array<CanonicalScannerFinding & { id: string }>;
+  expectationMeta: ExpectationEvaluationMeta[];
+  report: LayerEvaluationReport;
+  scopeFiles: string[];
+  conceptScopes: EvalConceptScope[];
+}
+
 export function evaluateCanonical(
   cases: EvalCase[],
   scanResults: FixtureScanResult[],
+  observer?: (observation: BucketObservation) => void,
 ): EvalScoreReport {
   const byFixture = new Map(scanResults.map((result) => [result.fixture, result]));
   const buckets = buildBuckets(cases, scanResults);
@@ -348,6 +361,16 @@ export function evaluateCanonical(
       },
     });
     bucketReports.push(report);
+    observer?.({
+      fixture: bucket.fixture,
+      layer: bucket.layer,
+      expectations,
+      findings,
+      expectationMeta,
+      report,
+      scopeFiles,
+      conceptScopes: bucketConceptScopes,
+    });
 
     if (bucket.layer === "components" || bucket.layer === "data-flows") {
       const layerFindings = (scan?.findings ?? []).filter(

@@ -17,10 +17,25 @@ import {
 import { loadBenchmarkManifest } from "./manifest";
 import { resolveDefaultBenchmarkRoot } from "./paths";
 import { collectGoldPopulation } from "./baseline";
-import { historyDisabled, recordEvalRun, scorecardMetrics } from "./history/record-run";
+import {
+  historyDisabled,
+  historyRunsDir,
+  readGitState,
+  recordEvalRun,
+  runRecordFilename,
+  scorecardMetrics,
+} from "./history/record-run";
+import {
+  buildComponentMismatches,
+  COMPONENT_MISMATCH_SCHEMA,
+  writeComponentMismatchFile,
+} from "./component-mismatches";
+import type { BenchmarkRepoResult } from "./run-benchmark";
 
 export interface RunFourLayerScorecardOptions extends RunBenchmarkOptions {
   writeReportPath?: string;
+  /** Called with the per-packet results, for tools that explain the score (component mismatch file). */
+  onResults?: (results: BenchmarkRepoResult[]) => void;
 }
 
 function scannerGitSha(): string {
@@ -58,6 +73,7 @@ export async function runFourLayerScorecard(
   options: RunFourLayerScorecardOptions = {},
 ): Promise<ScorecardVector> {
   const results = await runBenchmark(options);
+  options.onResults?.(results);
   const benchmarkRoot = options.benchmarkRoot ?? resolveDefaultBenchmarkRoot(__dirname);
   const goldPopulation = collectGoldPopulation(benchmarkRoot);
   const flowLayerScoreable = resolveFlowLayerScoreable(goldPopulation);
@@ -156,13 +172,20 @@ async function main(): Promise<void> {
   const args = process.argv.slice(2);
   const { repoKeys, includeProposed, reviewStates, writeReportPath, concurrency } =
     parseCliArgs(args);
+  if (args.includes("--mismatches") && repoKeys.length > 0) {
+    throw new Error("--mismatches needs a full run: a subset of packets is not comparable with the scorecard");
+  }
 
+  let results: BenchmarkRepoResult[] = [];
   const options: RunFourLayerScorecardOptions = {
     repoKeys: repoKeys.length > 0 ? repoKeys : undefined,
     includeProposed,
     reviewStates,
     writeReportPath,
     concurrency,
+    onResults: (packetResults) => {
+      results = packetResults;
+    },
   };
 
   if (isProvisionalRun(options)) {
@@ -177,8 +200,9 @@ async function main(): Promise<void> {
 
   console.log(formatScorecardVectorMarkdown(vector));
 
+  let runRecordFile: string | null = null;
   if (!historyDisabled(args) && repoKeys.length === 0) {
-    recordEvalRun({
+    runRecordFile = recordEvalRun({
       eval: "scorecard",
       set: "benchmark",
       metrics: scorecardMetrics(vector),
@@ -187,6 +211,37 @@ async function main(): Promise<void> {
       startedAtMs,
       note: isProvisionalRun(options) ? `review states: ${vector.reviewStates.join(", ")}` : undefined,
     });
+  }
+
+  if (args.includes("--mismatches")) {
+    const git = readGitState();
+    const now = new Date();
+    const states = vector.reviewStates;
+    const { mismatches, totals } = buildComponentMismatches(results);
+    const fallbackName = runRecordFilename({
+      recorded_at: now.toISOString(),
+      eval: "scorecard",
+      set: "benchmark",
+      scanner_commit: git.commit,
+    });
+    const target = writeComponentMismatchFile(
+      {
+        schema: COMPONENT_MISMATCH_SCHEMA,
+        run_record: runRecordFile ? path.basename(runRecordFile) : null,
+        eval: "scorecard",
+        set: "benchmark",
+        generated_at: now.toISOString(),
+        scanner_commit: git.commit,
+        dirty: git.dirty,
+        review_states: [...states],
+        totals,
+        mismatches,
+      },
+      runRecordFile,
+      fallbackName,
+      path.join(path.dirname(historyRunsDir()), "mismatches"),
+    );
+    console.log(`Wrote ${target} (${mismatches.length} component mismatches)`);
   }
 
   if (writeReportPath) {
