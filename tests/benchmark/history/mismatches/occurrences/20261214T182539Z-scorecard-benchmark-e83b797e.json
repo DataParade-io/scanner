@@ -4218,9 +4218,11 @@
         "rationale": "date_of_birth is a date column on users for optional birth-date profile data."
       },
       "near": [],
-      "root_cause": null,
-      "note": "",
-      "action": null
+      "root_cause": "scope_mismatch",
+      "note": "app/models/user.rb:2442 is a Rails schema annotation comment (#  column :type). A code comment is not an occurrence (owner decision 2026-12-14); the occurrence layer drops comments.",
+      "action": "label_fix",
+      "basis": "read",
+      "label_change": "review_state rejected, expected.status negative (comment-only gold is out of scope)"
     },
     {
       "id": "discourse/discourse-user-email-pii-signal/miss",
@@ -4246,9 +4248,11 @@
         "rationale": "user_emails.email is a required string column validated as an email address."
       },
       "near": [],
-      "root_cause": null,
-      "note": "",
-      "action": null
+      "root_cause": "scope_mismatch",
+      "note": "app/models/user_email.rb:125 is a Rails schema annotation comment (#  column :type). A code comment is not an occurrence (owner decision 2026-12-14); the occurrence layer drops comments.",
+      "action": "label_fix",
+      "basis": "read",
+      "label_change": "review_state rejected, expected.status negative (comment-only gold is out of scope)"
     },
     {
       "id": "discourse/discourse-oauth2-email-pii-signal/miss",
@@ -4274,9 +4278,11 @@
         "rationale": "oauth2_user_infos.email stores the email returned by an external OAuth provider."
       },
       "near": [],
-      "root_cause": null,
-      "note": "",
-      "action": null
+      "root_cause": "scope_mismatch",
+      "note": "app/models/oauth2_user_info.rb:20 is a Rails schema annotation comment (#  column :type). A code comment is not an occurrence (owner decision 2026-12-14); the occurrence layer drops comments.",
+      "action": "label_fix",
+      "basis": "read",
+      "label_change": "review_state rejected, expected.status negative (comment-only gold is out of scope)"
     },
     {
       "id": "discourse/discourse-email-token-email-pii-signal/miss",
@@ -4302,9 +4308,11 @@
         "rationale": "email_tokens.email is the mailbox being confirmed or reset."
       },
       "near": [],
-      "root_cause": null,
-      "note": "",
-      "action": null
+      "root_cause": "scope_mismatch",
+      "note": "app/models/email_token.rb:109 is a Rails schema annotation comment (#  column :type). A code comment is not an occurrence (owner decision 2026-12-14); the occurrence layer drops comments.",
+      "action": "label_fix",
+      "basis": "read",
+      "label_change": "review_state rejected, expected.status negative (comment-only gold is out of scope)"
     },
     {
       "id": "discourse/discourse-sso-external-email-pii-signal/miss",
@@ -4330,9 +4338,11 @@
         "rationale": "SSO records store the identity-provider email."
       },
       "near": [],
-      "root_cause": null,
-      "note": "",
-      "action": null
+      "root_cause": "scope_mismatch",
+      "note": "app/models/single_sign_on_record.rb:16 is a Rails schema annotation comment (#  column :type). A code comment is not an occurrence (owner decision 2026-12-14); the occurrence layer drops comments.",
+      "action": "label_fix",
+      "basis": "read",
+      "label_change": "review_state rejected, expected.status negative (comment-only gold is out of scope)"
     },
     {
       "id": "discourse/discourse-incoming-from-address-pii-signal/miss",
@@ -4358,9 +4368,11 @@
         "rationale": "incoming_emails.from_address is the sender mailbox of inbound mail."
       },
       "near": [],
-      "root_cause": null,
-      "note": "",
-      "action": null
+      "root_cause": "scope_mismatch",
+      "note": "app/models/incoming_email.rb:82 is a Rails schema annotation comment (#  column :type). A code comment is not an occurrence (owner decision 2026-12-14); the occurrence layer drops comments.",
+      "action": "label_fix",
+      "basis": "read",
+      "label_change": "review_state rejected, expected.status negative (comment-only gold is out of scope)"
     },
     {
       "id": "discourse/discourse-email-change-new-email-pii-signal/miss",
@@ -4386,9 +4398,11 @@
         "rationale": "email_change_requests.new_email is the mailbox being switched to."
       },
       "near": [],
-      "root_cause": null,
-      "note": "",
-      "action": null
+      "root_cause": "scope_mismatch",
+      "note": "app/models/email_change_request.rb:39 is a Rails schema annotation comment (#  column :type). A code comment is not an occurrence (owner decision 2026-12-14); the occurrence layer drops comments.",
+      "action": "label_fix",
+      "basis": "read",
+      "label_change": "review_state rejected, expected.status negative (comment-only gold is out of scope)"
     },
     {
       "id": "discourse/discourse-screened-email-pii-signal/miss",
@@ -4414,9 +4428,11 @@
         "rationale": "screened_emails.email is a watched signup mailbox."
       },
       "near": [],
-      "root_cause": null,
-      "note": "",
-      "action": null
+      "root_cause": "scope_mismatch",
+      "note": "app/models/screened_email.rb:77 is a Rails schema annotation comment (#  column :type). A code comment is not an occurrence (owner decision 2026-12-14); the occurrence layer drops comments.",
+      "action": "label_fix",
+      "basis": "read",
+      "label_change": "review_state rejected, expected.status negative (comment-only gold is out of scope)"
     },
     {
       "id": "discourse/pd:EmailAddress#app/models/email_change_request.rb:9/false_positive",
@@ -16502,7 +16518,7 @@
         "start_line": 712,
         "end_line": 712
       },
-      "line_text": "default: \"agile|amber|azure|bold|brave|breezy|bright|calm|candid|cheery|civic|clever|cosmic|crisp|curious|daring|deft|eager|earnest|fabled|gentle|golden|happy|hardy|hearty|humble|jolly|keen|kind|lively|lucid|lunar|mellow|merry|mighty|nimble…",
+      "line_text": "default: \"agile|amber|azure|bold|brave|breezy|bright|calm|candid|cheery|civic|clever|cosmic|crisp|curious|daring|deft|eager|earnest|fabled|gentle|golden|happy|hardy|hearty|humble|jolly|keen|kind|lively|lucid|lunar|mellow|merry|mighty|nimble\u2026",
       "match": "signal",
       "label": null,
       "near": [],
@@ -20109,7 +20125,7 @@
         "start_line": 266,
         "end_line": 266
       },
-      "line_text": "$message = $this->formatPlural($flood_config->get('user_limit'), 'There has been more than one failed login attempt for this account. It is temporarily blocked. Try again later or <a href=\":url\">request a new password</a>.', 'There have bee…",
+      "line_text": "$message = $this->formatPlural($flood_config->get('user_limit'), 'There has been more than one failed login attempt for this account. It is temporarily blocked. Try again later or <a href=\":url\">request a new password</a>.', 'There have bee\u2026",
       "match": "signal",
       "label": null,
       "near": [],
@@ -20128,7 +20144,7 @@
         "start_line": 266,
         "end_line": 266
       },
-      "line_text": "$message = $this->formatPlural($flood_config->get('user_limit'), 'There has been more than one failed login attempt for this account. It is temporarily blocked. Try again later or <a href=\":url\">request a new password</a>.', 'There have bee…",
+      "line_text": "$message = $this->formatPlural($flood_config->get('user_limit'), 'There has been more than one failed login attempt for this account. It is temporarily blocked. Try again later or <a href=\":url\">request a new password</a>.', 'There have bee\u2026",
       "match": "signal",
       "label": null,
       "near": [],
@@ -28428,9 +28444,11 @@
         "rationale": "EmailField is declared for storing a single email string address on auth records."
       },
       "near": [],
-      "root_cause": null,
-      "note": "",
-      "action": null
+      "root_cause": "scope_mismatch",
+      "note": "core/field_email.go:24-25 is the Go doc comment above type EmailField (line 27). A code comment is not an occurrence (owner decision 2026-12-14).",
+      "action": "label_fix",
+      "basis": "read",
+      "label_change": "review_state rejected, expected.status negative (comment-only gold is out of scope)"
     },
     {
       "id": "pocketbase/pd:Username#core/collection_model_auth_options.go:37/false_positive",
@@ -30396,9 +30414,11 @@
           }
         }
       ],
-      "root_cause": null,
-      "note": "",
-      "action": null
+      "root_cause": "scanner_miss",
+      "note": "app/models/email_address.rb:32-33 validates :address of the EmailAddress model; address is the email column (validates_format_of :address with URI::MailTo::EMAIL_REGEXP at 35). The scanner reports pd:PhysicalAddress on the line: the bare address token is read as a postal address, without the model's context. The label is right.",
+      "action": "scanner_fix",
+      "basis": "read",
+      "fix": "column_of_email_model"
     },
     {
       "id": "redmine/dpx:FirstName#app/models/auth_source.rb:44/false_positive",
@@ -40293,7 +40313,7 @@
         "start_line": 48,
         "end_line": 48
       },
-      "line_text": "For security reasons, prefer storing the secret in an environment variable and read it in config/admin.js. See https://docs.strapi.io/developer-docs/latest/setup-deployment-guides/configurations/optional/environment.html#configuration-using…",
+      "line_text": "For security reasons, prefer storing the secret in an environment variable and read it in config/admin.js. See https://docs.strapi.io/developer-docs/latest/setup-deployment-guides/configurations/optional/environment.html#configuration-using\u2026",
       "match": "signal",
       "label": null,
       "near": [],
@@ -44131,9 +44151,11 @@
         "rationale": "user_email is the email address field on the core user record."
       },
       "near": [],
-      "root_cause": null,
-      "note": "",
-      "action": null
+      "root_cause": "scope_mismatch",
+      "note": "src/wp-includes/class-wp-user.php:27 is a PHP @property docblock line (* @property string $user_email). A code comment is not an occurrence (owner decision 2026-12-14).",
+      "action": "label_fix",
+      "basis": "read",
+      "label_change": "review_state rejected, expected.status negative (comment-only gold is out of scope)"
     },
     {
       "id": "wordpress/pd:Username#src/wp-includes/class-wp-application-passwords.php:89/false_positive",
@@ -62230,5 +62252,136 @@
         "line_text": "\"birthday\","
       }
     }
-  ]
+  ],
+  "read": {
+    "misses": {
+      "read": 11,
+      "scope_mismatch": 10,
+      "scanner_miss": 1
+    },
+    "false_positives": {
+      "read_here": 0,
+      "classified_in": "tests/benchmark/analysis/2026-12-14-data-flows/README.md, section 3 (PR #213)",
+      "sample": {
+        "seed": 20261214,
+        "size": 40,
+        "label_missing": 22,
+        "scanner_false_positive": 13,
+        "uncertain": 5
+      },
+      "note": "Not read again one by one. The scope census of occurrences label pass 1 read every occurrence scope file instead; see the layer-scopes.yaml partial_scope_reasons of each packet."
+    }
+  },
+  "audit": {
+    "seed": 20261214,
+    "pool": 53,
+    "sampled": 25,
+    "wrong": 3,
+    "note": "Pool: matched gold records sorted by <packet>/<id>; tests/benchmark/root-cause/seeded-sample.js. Every sampled record was read in the pinned clone. wrong counts the two sampled duplicates and the duplicate found next to a sampled record.",
+    "results": {
+      "wordpress/wordpress-rest-comment-author-email-schema-pii-signal": {
+        "result": "ok",
+        "note": "Read: the line holds or declares the value of the labelled concept."
+      },
+      "spree/spree-customer-phone-pii-signal": {
+        "result": "ok",
+        "note": "Read: the line holds or declares the value of the labelled concept."
+      },
+      "redmine/redmine-user-mail-accessor-pii-signal": {
+        "result": "ok",
+        "note": "Read: the line holds or declares the value of the labelled concept."
+      },
+      "wordpress/wordpress-rest-prepare-email-pii-signal": {
+        "result": "ok",
+        "note": "Read: the line holds or declares the value of the labelled concept."
+      },
+      "medusa-customer/medusa-user-email-pii-signal": {
+        "result": "ok",
+        "note": "Read: the line holds or declares the value of the labelled concept."
+      },
+      "redmine/redmine-ldap-attr-mail-signal": {
+        "result": "ok",
+        "note": "Read: the line holds or declares the value of the labelled concept."
+      },
+      "pocketbase/pocketbase-field-name-email-signal": {
+        "result": "ok",
+        "note": "Read: the line holds or declares the value of the labelled concept."
+      },
+      "magento/magento-dob-signal": {
+        "result": "ok",
+        "note": "Read: the line holds or declares the value of the labelled concept."
+      },
+      "medusa-customer/medusa-customer-email-pii-signal": {
+        "result": "ok",
+        "note": "Read: the line holds or declares the value of the labelled concept."
+      },
+      "pocketbase/pocketbase-token-claim-new-email-pii-signal": {
+        "result": "ok",
+        "note": "Read: the line holds or declares the value of the labelled concept."
+      },
+      "gitea/gitea-email-pii-signal": {
+        "result": "ok",
+        "note": "Read: the line holds or declares the value of the labelled concept."
+      },
+      "vapor/vapor-password-signal": {
+        "result": "ok",
+        "note": "Read: the line holds or declares the value of the labelled concept."
+      },
+      "medusa-customer/medusa-invite-email-pii-signal": {
+        "result": "ok",
+        "note": "Read: the line holds or declares the value of the labelled concept."
+      },
+      "nopcommerce/nopcommerce-customer-email-pii-signal": {
+        "result": "ok",
+        "note": "Right (Customer.Email, Customer.cs:29). Reading it found the duplicate nopcommerce-email-signal (27-29, outside the sample), rejected.",
+        "label_change": "nopcommerce-email-signal rejected (duplicate)"
+      },
+      "magento/magento-address-fax-pii-signal": {
+        "result": "ok",
+        "note": "Read: the line holds or declares the value of the labelled concept."
+      },
+      "easy-school/easy-school-student-dob-pii-signal": {
+        "result": "ok",
+        "note": "Read: the line holds or declares the value of the labelled concept."
+      },
+      "spring-petclinic/spring-petclinic-telephone-signal": {
+        "result": "ok",
+        "note": "Read: the line holds or declares the value of the labelled concept."
+      },
+      "nopcommerce/nopcommerce-phone-signal": {
+        "result": "wrong",
+        "note": "Duplicate of nopcommerce-customer-phone-pii-signal: both label Customer.Phone (Customer.cs:94); 92-93 are its doc comment. One finding matched both.",
+        "label_change": "rejected (duplicate)"
+      },
+      "discourse/discourse-invite-email-pii-signal": {
+        "result": "ok",
+        "note": "Read: the line holds or declares the value of the labelled concept."
+      },
+      "wordpress/wordpress-rest-email-schema-pii-signal": {
+        "result": "wrong",
+        "note": "Duplicate of wordpress-rest-email-signal: both label the email property of the REST user schema (class-wp-rest-users-controller.php:1443). The narrower record stays.",
+        "label_change": "rejected (duplicate)"
+      },
+      "supabase-js/supabase-js-password-signal": {
+        "result": "ok",
+        "note": "Read: the line holds or declares the value of the labelled concept."
+      },
+      "nopcommerce/nopcommerce-customer-phone-pii-signal": {
+        "result": "ok",
+        "note": "Read: the line holds or declares the value of the labelled concept."
+      },
+      "pocketbase/pocketbase-token-claim-email-signal": {
+        "result": "ok",
+        "note": "Read: the line holds or declares the value of the labelled concept."
+      },
+      "directus/directus-password-signal": {
+        "result": "ok",
+        "note": "Read: the line holds or declares the value of the labelled concept."
+      },
+      "magento/magento-email-signal": {
+        "result": "ok",
+        "note": "Read: the line holds or declares the value of the labelled concept."
+      }
+    }
+  }
 }
