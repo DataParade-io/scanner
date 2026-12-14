@@ -50,9 +50,13 @@
         ]
       },
       "scanner_evidence": [],
-      "root_cause": null,
-      "note": "",
-      "action": null
+      "root_cause": "scanner_miss",
+      "note": "models.ts:5,36,51 name fireworks in gatewayOrder and route.ts:269 and generate-title.ts:16 send the prompts through the gateway. The scanner reads gatewayOrder only for words that an llm_model_prefix rule knows (external-hosts/gateway-model-word); no rule maps fireworks to the catalog key fireworks_ai, so it reports nothing, while bedrock and groq match. The label key is renamed to the catalog key fireworks_ai (alias fireworks); the miss remains until the scanner learns the word. Label stays uncertain.",
+      "action": "scanner_fix",
+      "fix": "llm_model_prefix_fireworks",
+      "carried_from": "20261213T224347Z-third-party-heldout-3f41dec7.json",
+      "label_change": "subject_key third_party:fireworks renamed to third_party:fireworks_ai, alias third_party:fireworks kept (convention one key per vendor; review_method convention_rename)",
+      "reread": true
     },
     {
       "id": "casdoor/third_party:azure/miss",
@@ -74,9 +78,11 @@
         ]
       },
       "scanner_evidence": [],
-      "root_cause": null,
-      "note": "",
-      "action": null
+      "root_cause": "scanner_miss",
+      "note": "email/azure_acs.go:148 client.Do(req) to the Azure Communication Services endpoint from provider config.",
+      "action": "scanner_fix",
+      "fix": "host_from_setting",
+      "carried_from": "20261213T224347Z-third-party-heldout-3f41dec7.json"
     },
     {
       "id": "casdoor/third_party:altcha/false_positive",
@@ -94,9 +100,10 @@
           "line": 31
         }
       ],
-      "root_cause": null,
-      "note": "",
-      "action": null
+      "root_cause": "scanner_false_positive",
+      "note": "captcha/altcha.go:17 imports altcha-lib-go and :44-60 create and verify challenges in process with an HMAC key; the optional endpoint (:30-35) is an operator-set GateCHA-compatible server with no fixed vendor host. Pass 4 deleted the label for this reason (convention: a library that runs in process is not a vendor); the scanner still reports it from the import.",
+      "action": "scanner_fix",
+      "fix": "in_process_library"
     },
     {
       "id": "dispatch/third_party:confluence/miss",
@@ -156,9 +163,11 @@
         ]
       },
       "scanner_evidence": [],
-      "root_cause": null,
-      "note": "",
-      "action": null
+      "root_cause": "scanner_miss",
+      "note": "plugin.py:70 and :102 Confluence client create_page (atlassian-python-api).",
+      "action": "scanner_fix",
+      "fix": "sdk_unmapped",
+      "carried_from": "20261213T224347Z-third-party-heldout-3f41dec7.json"
     },
     {
       "id": "huginn/third_party:openai/miss",
@@ -217,9 +226,11 @@
         ]
       },
       "scanner_evidence": [],
-      "root_cause": null,
-      "note": "",
-      "action": null
+      "root_cause": "scanner_miss",
+      "note": "openai_llm_agent.rb:109 and image agent :122 openai_request with a configurable base; label uncertain, right.",
+      "action": "scanner_fix",
+      "fix": "host_from_setting",
+      "carried_from": "20261213T224347Z-third-party-heldout-3f41dec7.json"
     },
     {
       "id": "huginn/third_party:gmail/miss",
@@ -259,9 +270,11 @@
         ]
       },
       "scanner_evidence": [],
-      "root_cause": null,
-      "note": "",
-      "action": null
+      "root_cause": "scanner_miss",
+      "note": "imap_folder_agent.rb:360 XOAUTH2 login and service.rb:60 refresh token post. Label uncertain, right.",
+      "action": "scanner_fix",
+      "fix": "oauth_client_host",
+      "carried_from": "20261213T224347Z-third-party-heldout-3f41dec7.json"
     },
     {
       "id": "huginn/third_party:pirate_weather/miss",
@@ -293,9 +306,11 @@
         ]
       },
       "scanner_evidence": [],
-      "root_cause": null,
-      "note": "",
-      "action": null
+      "root_cause": "scanner_miss",
+      "note": "weather_agent.rb:136 ForecastIO.forecast; the agent docs name Pirate Weather.",
+      "action": "scanner_fix",
+      "fix": "sdk_unmapped",
+      "carried_from": "20261213T224347Z-third-party-heldout-3f41dec7.json"
     },
     {
       "id": "koel/third_party:koel/miss",
@@ -347,9 +362,11 @@
         ]
       },
       "scanner_evidence": [],
-      "root_cause": null,
-      "note": "",
-      "action": null
+      "root_cause": "scanner_miss",
+      "note": "LicenseService.php:40, :61 and :104 send the licence key and instance id through a connector whose base URL is licenses.koel.dev (LemonSqueezyConnector.php:16), Koel's own domain. Label kept (convention own_service, pass 3); the scanner cannot report a service of the project itself yet.",
+      "action": "scanner_fix",
+      "fix": "own_service_host",
+      "carried_from": "20261213T224347Z-third-party-heldout-3f41dec7.json"
     },
     {
       "id": "koel/third_party:openai/miss",
@@ -397,9 +414,11 @@
         ]
       },
       "scanner_evidence": [],
-      "root_cause": null,
-      "note": "",
-      "action": null
+      "root_cause": "scanner_miss",
+      "note": "AiController.php:62 agent->prompt with the provider set up in AiProviderRegistrar.php:35 from settings. Labels uncertain, right.",
+      "action": "scanner_fix",
+      "fix": "llm_provider_by_config",
+      "carried_from": "20261213T224347Z-third-party-heldout-3f41dec7.json"
     },
     {
       "id": "koel/third_party:anthropic/miss",
@@ -447,9 +466,11 @@
         ]
       },
       "scanner_evidence": [],
-      "root_cause": null,
-      "note": "",
-      "action": null
+      "root_cause": "scanner_miss",
+      "note": "AiController.php:62 agent->prompt with the provider set up in AiProviderRegistrar.php:35 from settings. Labels uncertain, right.",
+      "action": "scanner_fix",
+      "fix": "llm_provider_by_config",
+      "carried_from": "20261213T224347Z-third-party-heldout-3f41dec7.json"
     },
     {
       "id": "koel/third_party:google_gemini/miss",
@@ -497,9 +518,11 @@
         ]
       },
       "scanner_evidence": [],
-      "root_cause": null,
-      "note": "",
-      "action": null
+      "root_cause": "scanner_miss",
+      "note": "AiController.php:62 agent->prompt with the provider set up in AiProviderRegistrar.php:35 from settings. Labels uncertain, right.",
+      "action": "scanner_fix",
+      "fix": "llm_provider_by_config",
+      "carried_from": "20261213T224347Z-third-party-heldout-3f41dec7.json"
     },
     {
       "id": "koel/third_party:deepseek/miss",
@@ -547,9 +570,11 @@
         ]
       },
       "scanner_evidence": [],
-      "root_cause": null,
-      "note": "",
-      "action": null
+      "root_cause": "scanner_miss",
+      "note": "AiController.php:62 agent->prompt with the provider set up in AiProviderRegistrar.php:35 from settings. Labels uncertain, right.",
+      "action": "scanner_fix",
+      "fix": "llm_provider_by_config",
+      "carried_from": "20261213T224347Z-third-party-heldout-3f41dec7.json"
     },
     {
       "id": "koel/third_party:groq/miss",
@@ -597,9 +622,11 @@
         ]
       },
       "scanner_evidence": [],
-      "root_cause": null,
-      "note": "",
-      "action": null
+      "root_cause": "scanner_miss",
+      "note": "AiController.php:62 agent->prompt with the provider set up in AiProviderRegistrar.php:35 from settings. Labels uncertain, right.",
+      "action": "scanner_fix",
+      "fix": "llm_provider_by_config",
+      "carried_from": "20261213T224347Z-third-party-heldout-3f41dec7.json"
     },
     {
       "id": "koel/third_party:mistral/miss",
@@ -647,9 +674,11 @@
         ]
       },
       "scanner_evidence": [],
-      "root_cause": null,
-      "note": "",
-      "action": null
+      "root_cause": "scanner_miss",
+      "note": "AiController.php:62 agent->prompt with the provider set up in AiProviderRegistrar.php:35 from settings. Labels uncertain, right.",
+      "action": "scanner_fix",
+      "fix": "llm_provider_by_config",
+      "carried_from": "20261213T224347Z-third-party-heldout-3f41dec7.json"
     },
     {
       "id": "koel/third_party:openrouter/miss",
@@ -697,9 +726,11 @@
         ]
       },
       "scanner_evidence": [],
-      "root_cause": null,
-      "note": "",
-      "action": null
+      "root_cause": "scanner_miss",
+      "note": "AiController.php:62 agent->prompt with the provider set up in AiProviderRegistrar.php:35 from settings. Labels uncertain, right.",
+      "action": "scanner_fix",
+      "fix": "llm_provider_by_config",
+      "carried_from": "20261213T224347Z-third-party-heldout-3f41dec7.json"
     },
     {
       "id": "koel/third_party:xai/miss",
@@ -747,9 +778,11 @@
         ]
       },
       "scanner_evidence": [],
-      "root_cause": null,
-      "note": "",
-      "action": null
+      "root_cause": "scanner_miss",
+      "note": "AiController.php:62 agent->prompt with the provider set up in AiProviderRegistrar.php:35 from settings. Labels uncertain, right.",
+      "action": "scanner_fix",
+      "fix": "llm_provider_by_config",
+      "carried_from": "20261213T224347Z-third-party-heldout-3f41dec7.json"
     },
     {
       "id": "koel/third_party:google_auth/miss",
@@ -785,9 +818,11 @@
         ]
       },
       "scanner_evidence": [],
-      "root_cause": null,
-      "note": "",
-      "action": null
+      "root_cause": "scanner_miss",
+      "note": "GoogleCallbackController.php:17 Socialite::driver(google)->user() and web.base.php:54 redirect.",
+      "action": "scanner_fix",
+      "fix": "auth_provider_config",
+      "carried_from": "20261213T224347Z-third-party-heldout-3f41dec7.json"
     },
     {
       "id": "koel/third_party:algolia/miss",
@@ -818,9 +853,11 @@
         ]
       },
       "scanner_evidence": [],
-      "root_cause": null,
-      "note": "",
-      "action": null
+      "root_cause": "scanner_miss",
+      "note": "SongRepository.php:892 Scout search (Algolia) and config/broadcasting.php:49 Pusher driver; selected by configuration. Labels uncertain, right.",
+      "action": "scanner_fix",
+      "fix": "framework_driver_config",
+      "carried_from": "20261213T224347Z-third-party-heldout-3f41dec7.json"
     },
     {
       "id": "koel/third_party:pusher/miss",
@@ -855,9 +892,11 @@
         ]
       },
       "scanner_evidence": [],
-      "root_cause": null,
-      "note": "",
-      "action": null
+      "root_cause": "scanner_miss",
+      "note": "SongRepository.php:892 Scout search (Algolia) and config/broadcasting.php:49 Pusher driver; selected by configuration. Labels uncertain, right.",
+      "action": "scanner_fix",
+      "fix": "framework_driver_config",
+      "carried_from": "20261213T224347Z-third-party-heldout-3f41dec7.json"
     },
     {
       "id": "readthedocs/third_party:slack/miss",
@@ -879,9 +918,11 @@
         ]
       },
       "scanner_evidence": [],
-      "root_cause": null,
-      "note": "",
-      "action": null
+      "root_cause": "scanner_miss",
+      "note": "signals.py:69 and event_handlers.py:292 requests.post to a URL held in a variable or setting.",
+      "action": "scanner_fix",
+      "fix": "host_from_setting",
+      "carried_from": "20261213T224347Z-third-party-heldout-3f41dec7.json"
     },
     {
       "id": "readthedocs/third_party:elasticsearch/false_positive",
@@ -939,9 +980,11 @@
           "line": 13
         }
       ],
-      "root_cause": null,
-      "note": "",
-      "action": null
+      "root_cause": "scanner_false_positive",
+      "note": "search/documents.py:29 connects to settings.ELASTICSEARCH_DSL, the project's own cluster. Self-hosted; the packet scope_note leaves it out.",
+      "action": "scanner_fix",
+      "fix": "self_hosted_service",
+      "carried_from": "20261213T224347Z-third-party-heldout-3f41dec7.json"
     },
     {
       "id": "taxonomy/third_party:shadcn/false_positive",
@@ -963,9 +1006,132 @@
           "line": 7
         }
       ],
-      "root_cause": null,
-      "note": "",
-      "action": null
+      "root_cause": "scanner_false_positive",
+      "note": "config/site.ts:7 and app/layout.tsx:43 are site metadata URLs (author link, canonical URL), not calls.",
+      "action": "scanner_fix",
+      "fix": "site_metadata_url",
+      "carried_from": "20261213T224347Z-third-party-heldout-3f41dec7.json"
+    }
+  ],
+  "audit": {
+    "seed": 202612145,
+    "pool": 88,
+    "sampled": 25,
+    "wrong": 0,
+    "results": {
+      "koel/third_party:github": {
+        "result": "ok",
+        "note": "ApplicationInformationService.php:22 GETs api.github.com/repos/koel/koel/tags; no user data in the request."
+      },
+      "casdoor/third_party:gmail": {
+        "result": "ok",
+        "note": "email/gmail.go:101 gets a token from the Google credentials and :123 sends through the SMTP client."
+      },
+      "huginn/third_party:aftership": {
+        "result": "ok",
+        "note": "aftership_agent.rb:105 HTTParty.get of the Aftership event URL with the API key header."
+      },
+      "huginn/third_party:slack": {
+        "result": "ok",
+        "note": "slack_agent.rb:68 builds Slack::Notifier with the webhook URL and :90 pings it with the message."
+      },
+      "huginn/third_party:evernote": {
+        "result": "ok",
+        "note": "evernote_agent.rb:134 create_or_update_note and :337 findNotesMetadata on the note store."
+      },
+      "casdoor/third_party:airwallex": {
+        "result": "ok",
+        "note": "pp/airwallex.go:161 login with the API key and :218 payment_intents/create with the payer data."
+      },
+      "ai-chatbot/third_party:openai": {
+        "result": "ok",
+        "note": "route.ts:269 streamText and generate-title.ts:16 generateText with gateway model ids; models.ts:44 id openai/gpt-oss-20b. Label uncertain (gateway routing), right."
+      },
+      "casdoor/third_party:wechat_pay": {
+        "result": "ok",
+        "note": "pp/wechatpay.go:125, :152 and :169 V3 transaction calls through go-pay."
+      },
+      "huginn/third_party:google_calendar": {
+        "result": "ok",
+        "note": "google_calendar.rb:27 insert_event and :45 list_events on the Calendar API with a service account."
+      },
+      "readthedocs/third_party:gravatar": {
+        "result": "ok",
+        "note": "organizations/models.py:283 get_gravatar_url from the organization email; label uncertain because the browser fetches the URL, right."
+      },
+      "huginn/third_party:raindrop": {
+        "result": "ok",
+        "note": "raindrop_api_client.rb:21 create_raindrop and :11 raindrops through the Faraday connection to api.raindrop.io."
+      },
+      "ai-chatbot/third_party:groq": {
+        "result": "ok",
+        "note": "models.ts:43 gatewayOrder groq; route.ts:269 and generate-title.ts:16 send the prompts through the gateway. Label uncertain, right."
+      },
+      "koel/third_party:itunes": {
+        "result": "ok",
+        "note": "ITunesService.php:32 and :51 send Saloon requests through ITunesConnector."
+      },
+      "huginn/third_party:tumblr": {
+        "result": "ok",
+        "note": "tumblr_api_client.rb:41 and :45 Faraday get and post (reblog) to api.tumblr.com."
+      },
+      "koel/third_party:aws": {
+        "result": "ok",
+        "note": "ObjectStorageServiceProvider.php:20 S3 client, S3CompatibleStorage.php:57 move and :64 size on the s3 disk."
+      },
+      "casdoor/third_party:lemon_squeezy": {
+        "result": "ok",
+        "note": "pp/lemonsqueezy.go:85 Checkouts.Create with the payer attributes and :105 Checkouts.Get."
+      },
+      "koel/third_party:dropbox": {
+        "result": "ok",
+        "note": "DropboxStorage.php:36 posts the app key and secret to api.dropboxapi.com/oauth2/token; :78 writeStream."
+      },
+      "huginn/third_party:google_recaptcha": {
+        "result": "ok",
+        "note": "webhook_agent.rb:101 posts the secret and token to recaptcha siteverify."
+      },
+      "ai-chatbot/third_party:vercel": {
+        "result": "ok",
+        "note": "providers.ts:1 gateway import, route.ts:269 streamText, :85 checkBotId, generate-title.ts:16 generateText."
+      },
+      "huginn/third_party:twilio": {
+        "result": "ok",
+        "note": "twilio_agent.rb:78 messages.create and :84 calls.create with the receiver number."
+      },
+      "taxonomy/third_party:stripe": {
+        "result": "ok",
+        "note": "api/users/stripe/route.ts:25 billingPortal and :35 checkout sessions; webhooks/stripe/route.ts:28 subscriptions.retrieve."
+      },
+      "readthedocs/third_party:bitbucket": {
+        "result": "ok",
+        "note": "oauth/services/bitbucket.py:30 base_api_url api.bitbucket.org, :320 session.get and :373 session.post."
+      },
+      "huginn/third_party:google_auth": {
+        "result": "ok",
+        "note": "google_calendar.rb:1 requires googleauth and :14 fetch_access_token! sends the service account assertion."
+      },
+      "casdoor/third_party:google_recaptcha": {
+        "result": "ok",
+        "note": "captcha/recaptcha.go:49 posts the secret and the user token to recaptcha.net siteverify. Data categories say non_personal while the post carries a secret and a token (huginn uses dpx:SessionToken): a category nit, no scoring effect, left unchanged."
+      },
+      "readthedocs/third_party:stripe": {
+        "result": "ok",
+        "note": "payments/utils.py:25 StripeClient, :36 customers.retrieve and delete, :53 subscriptions.cancel."
+      }
+    }
+  },
+  "decisions": [
+    {
+      "item": "ai-chatbot fireworks",
+      "decision": "renamed to the catalog key fireworks_ai, alias fireworks",
+      "convention": "one_key_per_vendor",
+      "note": "The catalog key is fireworks_ai (patterns/classifier/third-party.classifier.yaml:922). The record still misses: no llm_model_prefix rule knows the word fireworks, so the gateway order is not read for it."
+    },
+    {
+      "item": "casdoor/third_party:altcha",
+      "decision": "scanner false positive kept as such",
+      "note": "The label was deleted in pass 4 (in-process library); the scanner still reports the import. Ranked as a scanner-side cause."
     }
   ]
 }

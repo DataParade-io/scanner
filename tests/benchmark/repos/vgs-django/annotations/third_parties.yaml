@@ -1,5 +1,5 @@
 version: third-party-labels/1
-scope_note: The app sends candidate PII to Checkr over raw HTTP and routes the candidate request through the VGS outbound proxy; the jQuery CDN script tag in the templates is not labelled.
+scope_note: The app sends candidate PII to Checkr over raw HTTP and routes the candidate request through the VGS outbound proxy; the jQuery CDN script tag in the templates is recorded as `jquery_cdn` (pass 5).
 vendors:
 - vendor: checkr
   subject_key: third_party:checkr
@@ -50,3 +50,26 @@ vendors:
   review_state: proposed
   proposed_by: claude-opus-5.5
   proposed_at: '2026-11-12'
+- vendor: jquery_cdn
+  subject_key: third_party:jquery_cdn
+  convention: public_cdn
+  component_subtype: saas_service
+  sends_data: true
+  route: raw_http
+  subprocessor: "unknown"
+  data_categories: [pd:IPAddress]
+  provenance:
+    manifest: []
+    imports: []
+    call_sites:
+    - {file_path: app/templates/app/index.html, line: 1}
+    - {file_path: app/templates/app/detail.html, line: 1}
+  uncertain: true
+  rationale: Both page templates start with a script tag for https://code.jquery.com/jquery-3.1.0.min.js, so the visitor's browser sends its IP address and the page URL to the jQuery CDN. Convention public_cdn (uncertain). Added in pass 5 as label_missing because the scanner reported index.html:1 and no label listed it; detail.html:1 is the same tag.
+  review_state: proposed
+  proposed_by: claude-sonnet-5.5
+  proposed_at: '2026-12-14'
+  review_method: mismatch_adjudication
+  adjudicated_in_run: 20261214T000553Z-third-party-benchmark-a9c11728.json
+  reviewed_by: claude-sonnet-5.5
+  reviewed_at: '2026-12-14'
