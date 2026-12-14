@@ -107,6 +107,15 @@ export interface LayerFinding {
   occurrenceAttributes?: OccurrenceAttributeValues;
   /** The DFD3 kind the scanner gives a component or data flow finding (DATAP-1001). */
   dfd3Kind?: Dfd3ElementKind;
+  /** Data flows only, for mismatch files: the scanner components at both ends and the rules behind the flow. Never scored. */
+  flowDisplay?: FlowFindingDisplay;
+}
+
+export interface FlowFindingDisplay {
+  source: { name: string; type: string; subType?: string };
+  target: { name: string; type: string; subType?: string };
+  relationship?: string;
+  rules?: string[];
 }
 
 export interface FixtureScanResult {

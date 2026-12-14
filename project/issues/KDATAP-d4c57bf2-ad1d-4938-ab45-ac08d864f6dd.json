@@ -1,0 +1,28 @@
+{
+  "id": "KDATAP-d4c57bf2-ad1d-4938-ab45-ac08d864f6dd",
+  "title": "Data flows label pass 1: root-cause every flow mismatch, fix scorer and labels",
+  "description": "",
+  "type": "task",
+  "status": "in_progress",
+  "priority": 1,
+  "assignee": null,
+  "creator": null,
+  "parent": "KDATAP-7599a172-cc43-4e9d-97ea-c59bf2ad0cb6",
+  "labels": [],
+  "dependencies": [],
+  "comments": [
+    {
+      "id": "5bb1f5b1-2f67-41e1-b02a-94f90a5bed65",
+      "author": "ubuntu",
+      "text": "Plan: (1) add a data-flows mismatch file to benchmark:scorecard:mismatches (tooling, schema flow-mismatches/1, history/mismatches/data-flows/); (2) measure on the committed tree; (3) root-cause every miss by reading the code and a seeded sample of false positives; (4) fix the scorer where it is wrong and labels where the code proves them wrong, with provenance; (5) audit 25 matched flows; (6) remeasure on the committed tree. Early finding: 158 of 172 accepted real-repo flow labels are intra_component_lineage self-loops promoted by a mechanical script (KDATAP-47e331, KDATAP-7e5b94), and the flow precision scope is the components file list copied by KDATAP-f9bb0f, never reviewed as exhaustive for flows.",
+      "created_at": "2026-12-14T17:40:23.810263Z",
+      "comment_type": "default"
+    }
+  ],
+  "created_at": "2026-12-14T17:40:20.115189Z",
+  "updated_at": "2026-12-14T17:40:25.929779Z",
+  "closed_at": null,
+  "right_now_summary": null,
+  "right_now_updated_at": null,
+  "custom": {}
+}

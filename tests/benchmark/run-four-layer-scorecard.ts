@@ -30,6 +30,7 @@ import {
   COMPONENT_MISMATCH_SCHEMA,
   writeComponentMismatchFile,
 } from "./component-mismatches";
+import { buildFlowMismatches, FLOW_MISMATCH_SCHEMA, writeFlowMismatchFile } from "./flow-mismatches";
 import type { BenchmarkRepoResult } from "./run-benchmark";
 
 export interface RunFourLayerScorecardOptions extends RunBenchmarkOptions {
@@ -256,6 +257,29 @@ async function main(): Promise<void> {
       path.join(path.dirname(historyRunsDir()), "mismatches"),
     );
     console.log(`Wrote ${target} (${mismatches.length} component mismatches)`);
+
+    const flows = buildFlowMismatches(results, benchmarkRoot);
+    if (flows.totals.gold > 0 || flows.totals.predicted > 0) {
+      const flowTarget = writeFlowMismatchFile(
+        {
+          schema: FLOW_MISMATCH_SCHEMA,
+          run_record: runRecordFile ? path.basename(runRecordFile) : null,
+          eval: "scorecard",
+          set: evalSet,
+          generated_at: now.toISOString(),
+          scanner_commit: git.commit,
+          dirty: git.dirty,
+          review_states: [...states],
+          totals: flows.totals,
+          mismatches: flows.mismatches,
+          matched: flows.matched,
+        },
+        runRecordFile,
+        fallbackName,
+        path.join(path.dirname(historyRunsDir()), "mismatches"),
+      );
+      console.log(`Wrote ${flowTarget} (${flows.mismatches.length} data-flow mismatches)`);
+    }
   }
 
   if (writeReportPath) {

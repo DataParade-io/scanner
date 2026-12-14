@@ -15,7 +15,7 @@ import {
   layerLedgerFromOutcomes,
 } from "../../eligibility/build-fixture-result";
 import type { CanonicalFixtureScanResult } from "../personal-data-adapter";
-import type { FixtureScanResult, LayerFinding } from "../../types";
+import type { FixtureScanResult, FlowFindingDisplay, LayerFinding } from "../../types";
 
 const FIXTURES_ROOT = path.join(__dirname, "../../../fixtures");
 
@@ -58,6 +58,30 @@ export function toDataFlowLayerFinding(
     flowEndpoints: adapted.flowEndpoints,
     flowAssertion: adapted.flowAssertion,
     dfd3Kind: dfd3FlowFacts(flow).kind,
+    flowDisplay: flowFindingDisplay(flow, componentsById),
+  };
+}
+
+function endpointDisplay(component: DetectedComponent | undefined, fallbackId: string): FlowFindingDisplay["source"] {
+  if (!component) {
+    return { name: fallbackId, type: "unknown" };
+  }
+  return {
+    name: component.name,
+    type: component.type,
+    ...(component.subType ? { subType: component.subType } : {}),
+  };
+}
+
+function flowFindingDisplay(
+  flow: DetectedDataFlow,
+  componentsById: Map<string, DetectedComponent>,
+): FlowFindingDisplay {
+  return {
+    source: endpointDisplay(componentsById.get(flow.sourceComponentId), flow.sourceComponentId),
+    target: endpointDisplay(componentsById.get(flow.targetComponentId), flow.targetComponentId),
+    ...(flow.relationship ? { relationship: flow.relationship } : {}),
+    ...(flow.producedByRules?.length ? { rules: [...flow.producedByRules] } : {}),
   };
 }
 
