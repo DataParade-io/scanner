@@ -150,9 +150,14 @@ const LEGACY_ALIASES: Array<[string, string]> = [
   ["get_username", "pd:Username"],
 ];
 
+const ALIASES_ADDED_TO_THE_PACK: Array<[string, string]> = [
+  ["new_username", "pd:Username"],
+  ["has_secure_password", "pd:Password"],
+];
+
 describe("PII signal aliases from the pack", () => {
-  it("hold the same identifiers and concepts as the old table", () => {
-    expect(piiSignalAliases()).toEqual(Object.fromEntries(LEGACY_ALIASES));
+  it("hold the identifiers and concepts of the old table and the ones added to the pack since", () => {
+    expect(piiSignalAliases()).toEqual(Object.fromEntries([...LEGACY_ALIASES, ...ALIASES_ADDED_TO_THE_PACK]));
   });
 
   it("never give two concepts to one name by suffix, so the order of the table does not matter", () => {
