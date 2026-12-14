@@ -31,7 +31,8 @@ describe("structural scan - Ruby on Rails", () => {
     const apiComponents = scanResult.components.filter(
       (component) => component.type === "asset" && component.subType === "api",
     );
-    expect(apiComponents).toHaveLength(1);
+    // One API component per controller (components round 1): `resources :users` and `resource :profile` in `namespace :api`.
+    expect(apiComponents.map((component) => component.name).sort()).toEqual(["Api Profile API", "Api Users API"]);
 
     const thirdParties = scanResult.components
       .filter((component) => component.type === "third_party")
@@ -84,7 +85,8 @@ describe("structural scan - Ruby on Rails", () => {
       createDefaultScanConfiguration({ enableAiInference: false }),
     );
 
-    expect(scanResult.components.length).toBeLessThanOrEqual(8);
+    // The two controllers of the route file are two API components, and the application is a hub of its own.
+    expect(scanResult.components.length).toBeLessThanOrEqual(9);
     expect(
       scanResult.components.filter(
         (component) =>

@@ -35,6 +35,7 @@ import {
 } from "./property-evidence";
 import { FRONTEND_FRAMEWORK_HINTS_SET } from "../patterns/frontend-frameworks";
 import { toDisplayName, isHttpRouteLabel, removeNameSuffixPatterns } from "./naming";
+import { API_GROUP_NAME_PROPERTY, apiGroupOfFinding } from "./api-group";
 
 interface FindingGroup {
   key: string;
@@ -207,6 +208,11 @@ function groupFindings(
             : undefined;
         key = `${FRONTEND_FRAMEWORK_GROUP_KEY_PREFIX}:${sectionId}:${framework}`;
         displayName = packageDisplayName ?? toDisplayName(framework, framework);
+      } else if (apiGroupOfFinding(finding)) {
+        // A detector that knows the controller or resource of the route names it: one component per group.
+        const apiGroup = apiGroupOfFinding(finding)!;
+        key = `${getSectionIdFromProperties(finding.properties)}::api-group::${apiGroup.key}`;
+        displayName = apiGroup.name;
       } else {
         const sectionId = getSectionIdFromProperties(finding.properties);
         const rawLower = finding.name.toLowerCase();
@@ -718,7 +724,12 @@ export function classifyRawFindings(
     const mergedProperties: Record<string, unknown> = {};
     for (const finding of group.findings) {
       // The `cdn` mark of a finding becomes the field of the component (below), not a property.
-      const { cdn: _cdn, ownService: _ownService, ...findingProperties } = { ...finding.properties };
+      const {
+        cdn: _cdn,
+        ownService: _ownService,
+        [API_GROUP_NAME_PROPERTY]: _apiGroupName,
+        ...findingProperties
+      } = { ...finding.properties };
       ensureLocationEvidenceForValuedKeys(
         findingProperties,
         finding.location,
@@ -791,7 +802,7 @@ export function classifyRawFindings(
       }
     }
 
-    if (component.type === "asset" && component.subType === "api") {
+    if (component.type === "asset" && component.subType === "api" && !group.key.includes("::api-group::")) {
       component.name = normalizeApiDisplayName(
         component.name,
         mergedProperties,

@@ -11,6 +11,8 @@ export interface PhpRouteRegex {
   methodGroup?: number;
   pathGroup?: number;
   defaultMethod?: string;
+  /** What the rule reads (`controller_class`, `route_call`, `controller_reference`) when it is not a route line. */
+  routeKind?: string;
 }
 
 export interface PhpDbClientConfig {
@@ -176,12 +178,13 @@ function build(): PhpPatternConfig {
         patternId: entry.pattern_id,
         importNamespaces: entry.imports,
         packageNames: entry.packages,
-        routeRegexes: rulesFor(rules, "route_pattern").flatMap((rule) =>
+        routeRegexes: [...rulesFor(rules, "route_pattern"), ...rulesFor(rules, "path_pattern")].flatMap((rule) =>
           rule.regexes.map((regex) => ({
             regex,
             methodGroup: rule.outcome.method_group,
             pathGroup: rule.outcome.path_group,
             defaultMethod: rule.outcome.default_method,
+            routeKind: rule.outcome.route_kind,
           })),
         ),
         confidence: entry.confidence,

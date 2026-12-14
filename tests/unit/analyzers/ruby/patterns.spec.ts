@@ -58,14 +58,13 @@ describe("Ruby analyzer patterns", () => {
     );
     const routes = findings.filter((f) => f.pattern === "express_route");
 
-    expect(routes.map((r) => r.name).sort()).toEqual([
-      "GET session",
-      "POST session",
-    ]);
+    expect(routes.map((r) => r.name)).toEqual(["Session API", "Session API"]);
+    expect(routes.map((r) => r.properties.httpMethods)).toEqual([["GET"], ["POST"]]);
+    expect(new Set(routes.map((r) => r.properties.apiGroup))).toEqual(new Set(["session"]));
     expect(routes[0].properties.framework).toBe("rails");
   });
 
-  it("groups Rails route DSL declarations as API findings", () => {
+  it("gives each Rails route declaration the API group of its controller", () => {
     const content = [
       "Rails.application.routes.draw do",
       "  resources :users",
@@ -88,27 +87,10 @@ describe("Ruby analyzer patterns", () => {
     );
     const routes = findings.filter((f) => f.pattern === "express_route");
 
-    expect(routes.map((route) => route.name)).toEqual([
-      "API",
-      "API",
-      "API",
-      "API",
-      "API",
-      "API",
-      "API",
-    ]);
-    expect(routes.map((route) => route.properties.routeKind)).toEqual([
-      "resources",
-      "resource",
-      "namespace",
-      "scope",
-      "member",
-      "collection",
-      "mount",
-    ]);
-    expect(
-      routes.every((route) => route.properties.framework === "rails"),
-    ).toBe(true);
+    // resources and resource are routes. A namespace, a scope, member and collection blocks and a mount are not.
+    expect(routes.map((route) => route.name)).toEqual(["Users API", "Profile API"]);
+    expect(routes.map((route) => route.properties.routeKind)).toEqual(["resources", "resource"]);
+    expect(routes.every((route) => route.properties.framework === "rails")).toBe(true);
   });
 
   it("detects session_store auth in initializers", () => {

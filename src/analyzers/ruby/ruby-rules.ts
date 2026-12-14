@@ -12,6 +12,8 @@ export interface RubyRouteRegex {
   pathGroup?: number;
   defaultMethod?: string;
   routeKind?: string;
+  /** The API group a statement declares by itself (an engine such as Doorkeeper). */
+  groupName?: string;
 }
 
 export interface RubyDatabaseYmlConfig {
@@ -125,6 +127,7 @@ function build(): RubyPatternConfig {
             pathGroup: rule.outcome.path_group,
             defaultMethod: rule.outcome.default_method,
             routeKind: rule.outcome.route_kind,
+            groupName: rule.outcome.group_name,
           })),
         ),
         confidence: entry.confidence,

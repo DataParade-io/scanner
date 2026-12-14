@@ -46,11 +46,14 @@ settings:
     - { id: symfony, language: php, pattern_id: express_route, confidence: 0.85 }
     - { id: slim, language: php, pattern_id: express_route, confidence: 0.9, imports: ['Slim\App', 'Slim\Routing'], packages: [slim/slim] }
     - { id: magento, language: php, pattern_id: express_route, confidence: 0.85 }
+    - { id: wordpress_rest, language: php, pattern_id: express_route, confidence: 0.85 }
     # csharp
     - { id: aspnet_core_mvc, language: csharp, pattern_id: express_route, confidence: 0.9, imports: [Microsoft.AspNetCore.Mvc], controller_annotations: [ApiController], controller_route_annotations: [Route], controller_base_types: [ControllerBase, Controller], annotation_routes: [{ annotation: HttpGet, method: GET }, { annotation: HttpPost, method: POST }, { annotation: HttpPut, method: PUT }, { annotation: HttpDelete, method: DELETE }, { annotation: HttpPatch, method: PATCH }, { annotation: HttpHead, method: HEAD }, { annotation: HttpOptions, method: OPTIONS }, { annotation: Route }] }
     - { id: aspnet_core_minimal_api, language: csharp, pattern_id: express_route, confidence: 0.9 }
     - { id: servicestack, language: csharp, pattern_id: express_route, confidence: 0.85, imports: [ServiceStack] }
     - { id: aspnet_core_grpc, language: csharp, pattern_id: express_route, confidence: 0.8, imports: [Grpc.Core, Grpc.AspNetCore] }
+    # xml
+    - { id: magento_webapi, language: xml, pattern_id: express_route, confidence: 0.9 }
     # cpp
     - { id: crow, language: cpp, pattern_id: express_route, confidence: 0.9, imports: [crow.h, crow_all.h, crow/app.h] }
     - { id: cpp_httplib, language: cpp, pattern_id: express_route, confidence: 0.9, imports: [httplib.h] }
@@ -243,35 +246,66 @@ rules:
         - code: |
             lib/routes.rb
 
+  # The Rails route walker (src/patterns/detectors/ruby-routes.ts) reads config/routes.rb one statement at a
+  # time and keeps the namespace and the controller of the blocks around it. Each rule below tells it what
+  # one kind of statement looks like; the walker owns the nesting. A route belongs to one controller, and
+  # all routes of a controller are one API component.
   - id: routes/ruby-rails-route-verb
     languages: [ruby]
     match:
       any:
-        - '\b(get|post|put|patch|delete|options|match)\s+["'']([^"'']+)["'']'
-    outcome: { entry: rails, role: route_pattern, route_kind: verb, method_group: 1, path_group: 2 }
-    reason: 'A get, post, put, patch, delete, options or match line with a literal path declares one route.'
+        - '^\s*\(?\s*(get|post|put|patch|delete|options|match|root)\b(?!\s*=[^>=~])'
+    outcome: { entry: rails, role: route_pattern, route_kind: verb, method_group: 1 }
+    reason: 'A statement that starts with get, post, put, patch, delete, options, match or root declares routes, with a quoted path, a symbol or none.'
     fixtures:
       positive:
         - code: |
             get "/health", to: "health#show"
           outcome: { entry: rails, role: route_pattern }
         - code: |
-            post '/webhooks', to: 'webhooks#create'
+            post :export, on: :collection
+          outcome: { entry: rails, role: route_pattern }
+        - code: |
+            root to: 'welcome#index'
+          outcome: { entry: rails, role: route_pattern }
+        - code: |
+            get("/ping", to: "health#ping")
           outcome: { entry: rails, role: route_pattern }
       negative:
         - code: |
-            get :show
-        - code: |
             target = get_target("x")
+        - code: |
+            get = 1
+        - code: |
+            the_root = Rails.root
+
+  - id: routes/ruby-rails-route-path
+    languages: [ruby]
+    match:
+      any:
+        - '^\s*\(?\s*\w+\s*\(?\s*["'']([^"'']*)["'']'
+    outcome: { entry: rails, role: route_pattern, route_kind: path, path_group: 1 }
+    reason: 'The first quoted string after a route verb is the route path. An empty path is a route too.'
+    fixtures:
+      positive:
+        - code: |
+            get "/health", to: "health#show"
+          outcome: { entry: rails, role: route_pattern }
+        - code: |
+            get "" => "admin#index"
+          outcome: { entry: rails, role: route_pattern }
+      negative:
+        - code: |
+            post :export
 
   - id: routes/ruby-rails-route-resources
     languages: [ruby]
     match:
       any:
-        - '\bresources\s+:([A-Za-z_]\w*)'
-        - '\bresources\s+["'']([^"'']+)["'']'
+        - '^\s*resources\s*\(?\s*:([A-Za-z_]\w*)'
+        - '^\s*resources\s*\(?\s*["'']([^"'']+)["'']'
     outcome: { entry: rails, role: route_pattern, route_kind: resources, path_group: 1 }
-    reason: 'resources declares the REST routes of a controller.'
+    reason: 'resources declares the REST routes of a controller, and its name is the controller.'
     fixtures:
       positive:
         - code: |
@@ -288,10 +322,10 @@ rules:
     languages: [ruby]
     match:
       any:
-        - '\bresource\s+:([A-Za-z_]\w*)'
-        - '\bresource\s+["'']([^"'']+)["'']'
+        - '^\s*resource\s*\(?\s*:([A-Za-z_]\w*)'
+        - '^\s*resource\s*\(?\s*["'']([^"'']+)["'']'
     outcome: { entry: rails, role: route_pattern, route_kind: resource, path_group: 1 }
-    reason: 'resource declares the routes of a singular controller.'
+    reason: 'resource declares the routes of a singular controller, and its name is the controller.'
     fixtures:
       positive:
         - code: |
@@ -308,10 +342,10 @@ rules:
     languages: [ruby]
     match:
       any:
-        - '\bnamespace\s+:([A-Za-z_]\w*)'
-        - '\bnamespace\s+["'']([^"'']+)["'']'
+        - '^\s*namespace\s*\(?\s*:([A-Za-z_]\w*)'
+        - '^\s*namespace\s*\(?\s*["'']([^"'']+)["'']'
     outcome: { entry: rails, role: route_pattern, route_kind: namespace, path_group: 1 }
-    reason: 'namespace prefixes the routes inside it.'
+    reason: 'namespace puts the controllers inside it in a module of that name.'
     fixtures:
       positive:
         - code: |
@@ -328,20 +362,150 @@ rules:
     languages: [ruby]
     match:
       any:
-        - '\bscope(?:\s+path:)?\s*["'']([^"'']+)["'']'
-    outcome: { entry: rails, role: route_pattern, route_kind: scope, path_group: 1 }
-    reason: 'scope with a literal path prefixes the routes inside it.'
+        - '^\s*scope\b'
+    outcome: { entry: rails, role: route_pattern, route_kind: scope }
+    reason: 'scope groups routes. Only its module option (a separate rule) changes which controller they use.'
     fixtures:
       positive:
         - code: |
             scope "/v1" do
           outcome: { entry: rails, role: route_pattern }
         - code: |
-            scope path: "/v2" do
+            scope path: "/v2", module: "v2" do
           outcome: { entry: rails, role: route_pattern }
       negative:
         - code: |
-            scope :published, -> { where(published: true) }
+            scoped_by = 1
+
+  - id: routes/ruby-rails-route-module-option
+    languages: [ruby]
+    match:
+      any:
+        - '(?:\bmodule:|:module\s*=>)\s*["'':]([\w/]+)'
+    outcome: { entry: rails, role: route_pattern, route_kind: module_option, path_group: 1 }
+    reason: 'A module option on a scope or resources puts its controllers in that module.'
+    fixtures:
+      positive:
+        - code: |
+            scope module: "v2" do
+          outcome: { entry: rails, role: route_pattern }
+        - code: |
+            scope :module => :admin do
+          outcome: { entry: rails, role: route_pattern }
+      negative:
+        - code: |
+            scope "/v2" do
+
+  - id: routes/ruby-rails-route-controller-block
+    languages: [ruby]
+    match:
+      any:
+        - '^\s*controller\s*\(?\s*:([A-Za-z_]\w*)'
+        - '^\s*controller\s*\(?\s*["'']([^"'']+)["'']'
+    outcome: { entry: rails, role: route_pattern, route_kind: controller_block, path_group: 1 }
+    reason: 'A controller block gives the routes inside it one controller.'
+    fixtures:
+      positive:
+        - code: |
+            controller :sessions do
+          outcome: { entry: rails, role: route_pattern }
+      negative:
+        - code: |
+            controller_name = "x"
+
+  - id: routes/ruby-rails-route-controller-option
+    languages: [ruby]
+    match:
+      any:
+        - '(?:\bcontroller:|:controller\s*=>)\s*["'':]([\w/]+)'
+    outcome: { entry: rails, role: route_pattern, route_kind: controller_option, path_group: 1 }
+    reason: 'A controller option names the controller of the route or resource.'
+    fixtures:
+      positive:
+        - code: |
+            match "my", controller: "my", action: "page"
+          outcome: { entry: rails, role: route_pattern }
+        - code: |
+            resources :memberships, :controller => 'principal_memberships'
+          outcome: { entry: rails, role: route_pattern }
+      negative:
+        - code: |
+            match "my", to: "my#page"
+
+  - id: routes/ruby-rails-route-target
+    languages: [ruby]
+    match:
+      any:
+        - '["'']([A-Za-z_][\w/]*)#\w*["'']'
+    outcome: { entry: rails, role: route_pattern, route_kind: target, path_group: 1 }
+    reason: 'A string of the form controller#action names the controller of the route.'
+    fixtures:
+      positive:
+        - code: |
+            get "/health", to: "health#show"
+          outcome: { entry: rails, role: route_pattern }
+        - code: |
+            post "webhooks/aws" => "webhooks#aws"
+          outcome: { entry: rails, role: route_pattern }
+      negative:
+        - code: |
+            get "/health", controller: "health"
+
+  - id: routes/ruby-rails-route-without-controller
+    languages: [ruby]
+    match:
+      any:
+        - '\bredirect\s*[\(\{]'
+        - '(?:\bto:|:to\s*=>|["'']\s*=>)\s*(?:proc|lambda)\b'
+        - '(?:\bto:|:to\s*=>|["'']\s*=>)\s*->'
+        - '(?:\bto:|:to\s*=>|["'']\s*=>)\s*[A-Z][\w:]*\.new\b'
+    outcome: { entry: rails, role: route_pattern, route_kind: no_controller }
+    reason: 'A redirect, a proc or a Rack app handles the route without a controller, so the route is not part of any controller API.'
+    fixtures:
+      positive:
+        - code: |
+            get "/old" => redirect("/new")
+          outcome: { entry: rails, role: route_pattern }
+        - code: |
+            get "/favicon.ico", to: proc { [200, {}, [""]] }
+          outcome: { entry: rails, role: route_pattern }
+      negative:
+        - code: |
+            get "/old" => "pages#old"
+        - code: |
+            get "section/:id" => "section#show", :constraints => AdminConstraint.new
+
+  - id: routes/ruby-rails-route-engine
+    languages: [ruby]
+    match:
+      any:
+        - '^\s*use_doorkeeper\b'
+    outcome: { entry: rails, role: route_pattern, route_kind: engine, group_name: Doorkeeper }
+    reason: 'use_doorkeeper adds the OAuth routes of the Doorkeeper engine. They are one API.'
+    fixtures:
+      positive:
+        - code: |
+            use_doorkeeper do
+          outcome: { entry: rails, role: route_pattern }
+      negative:
+        - code: |
+            doorkeeper_config = {}
+
+  - id: routes/ruby-rails-route-inline-block
+    languages: [ruby]
+    match:
+      any:
+        - '^\s*(?:member|collection)\s*\{'
+    outcome: { entry: rails, role: route_pattern, route_kind: inline_block }
+    reason: 'member { ... } and collection { ... } on one line add routes to the resource around them.'
+    fixtures:
+      positive:
+        - code: |
+            collection { get "live_post_counts" }
+          outcome: { entry: rails, role: route_pattern }
+      negative:
+        - code: |
+            collection = items
 
   - id: routes/ruby-rails-route-member
     languages: [ruby]
@@ -387,17 +551,91 @@ rules:
     languages: [ruby]
     match:
       any:
-        - '\bmount\s+.+?=>\s*["'']([^"'']+)["'']'
-    outcome: { entry: rails, role: route_pattern, route_kind: mount, path_group: 1 }
-    reason: 'mount with a path mounts a Rack app at that path.'
+        - '^\s*mount\b'
+    outcome: { entry: rails, role: route_pattern, route_kind: mount }
+    reason: 'mount puts a Rack app (Sidekiq, Logster) at a path. It is not a controller of this application.'
     fixtures:
       positive:
         - code: |
             mount Sidekiq::Web => "/sidekiq"
           outcome: { entry: rails, role: route_pattern }
-      negative:
         - code: |
             mount Sidekiq::Web, at: "/sidekiq"
+          outcome: { entry: rails, role: route_pattern }
+      negative:
+        - code: |
+            mounted = true
+
+  - id: routes/ruby-rails-block-end
+    languages: [ruby]
+    match:
+      any:
+        - '^\s*end\b'
+    outcome: { entry: rails, role: route_pattern, route_kind: block_end }
+    reason: 'end closes the block that the last do, if, unless, case or begin opened.'
+    fixtures:
+      positive:
+        - code: |
+            end
+          outcome: { entry: rails, role: route_pattern }
+      negative:
+        - code: |
+            endpoint = 1
+
+  - id: routes/ruby-rails-block-keyword
+    languages: [ruby]
+    match:
+      any:
+        - '^\s*(?:if|unless|case|begin|while|until)\b'
+    outcome: { entry: rails, role: route_pattern, route_kind: block_keyword }
+    reason: 'A statement that starts with if, unless, case, begin, while or until opens a block that an end closes.'
+    fixtures:
+      positive:
+        - code: |
+            if Rails.env.development?
+          outcome: { entry: rails, role: route_pattern }
+      negative:
+        - code: |
+            get "/x" if Rails.env.test?
+
+  - id: routes/ruby-rails-block-do
+    languages: [ruby]
+    match:
+      any:
+        - '\bdo\s*(?:\|[^|]*\|)?\s*$'
+    outcome: { entry: rails, role: route_pattern, route_kind: block_do }
+    reason: 'A statement that ends in do, with or without block parameters, opens a block that an end closes.'
+    fixtures:
+      positive:
+        - code: |
+            namespace :admin do
+          outcome: { entry: rails, role: route_pattern }
+        - code: |
+            resources :users do |r|
+          outcome: { entry: rails, role: route_pattern }
+      negative:
+        - code: |
+            resources :users, only: [:index]
+
+  - id: routes/ruby-rails-route-test-only
+    languages: [ruby]
+    match:
+      any:
+        - '\bRails\.env\.(?:test|development|local)\?'
+        - '\bRails\.env\.(?:test|development)\b'
+    outcome: { entry: rails, role: route_pattern, route_kind: test_only }
+    reason: 'A route that exists only when Rails.env is test, development or local is not a route of the deployed application.'
+    fixtures:
+      positive:
+        - code: |
+            get "/favicon.ico" if Rails.env.test?
+          outcome: { entry: rails, role: route_pattern }
+        - code: |
+            if Rails.env.development?
+          outcome: { entry: rails, role: route_pattern }
+      negative:
+        - code: |
+            if Rails.env.production?
 
   - id: routes/jvm-spring-webflux-functional-route-pattern
     languages: [jvm]
@@ -724,8 +962,8 @@ rules:
     match:
       any:
         - 'class\s+(\w+)\s+extends\s+[^{]+implements\s+[^{]*Http(?:Get|Post|Put|Delete|Patch)ActionInterface'
-    outcome: { entry: magento, role: route_pattern, path_group: 1 }
-    reason: 'A Magento controller class implements an Http<Verb>ActionInterface.'
+    outcome: { entry: magento, role: route_pattern, path_group: 1, route_kind: controller_action_class }
+    reason: 'A Magento controller class implements an Http<Verb>ActionInterface. The class is one API.'
     fixtures:
       positive:
         - code: |
@@ -738,6 +976,163 @@ rules:
             class Index extends Action implements ActionInterface
             {
             }
+
+  # Magento declares its REST routes in etc/webapi.xml: a <route url method> with the <service class> that serves it.
+  # A service class is one API component. The route lines are its locations.
+  - id: routes/xml-magento-webapi-file-path
+    languages: [xml]
+    match:
+      any:
+        - '(?:^|/)etc/webapi\.xml$'
+    outcome: { entry: magento_webapi, role: file_path }
+    reason: 'etc/webapi.xml is the Magento web API route file of a module.'
+    fixtures:
+      positive:
+        - code: |
+            app/code/Shop/Customer/etc/webapi.xml
+          outcome: { entry: magento_webapi, role: file_path }
+      negative:
+        - code: |
+            app/code/Shop/Customer/etc/di.xml
+
+  - id: routes/xml-magento-webapi-route
+    languages: [xml]
+    match:
+      any:
+        - '<route\s'
+    outcome: { entry: magento_webapi, role: route_pattern, route_kind: route_open }
+    reason: 'A <route> element declares one REST route.'
+    fixtures:
+      positive:
+        - code: |
+            <route url="/V1/customers/:id" method="GET">
+          outcome: { entry: magento_webapi, role: route_pattern }
+      negative:
+        - code: |
+            <routes xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+
+  - id: routes/xml-magento-webapi-url
+    languages: [xml]
+    match:
+      any:
+        - '\burl="([^"]*)"'
+    outcome: { entry: magento_webapi, role: route_pattern, route_kind: url_attribute, path_group: 1 }
+    reason: 'The url attribute of a <route> is its path.'
+    fixtures:
+      positive:
+        - code: |
+            <route url="/V1/customers/:id" method="GET">
+          outcome: { entry: magento_webapi, role: route_pattern }
+      negative:
+        - code: |
+            <route method="GET">
+
+  - id: routes/xml-magento-webapi-method
+    languages: [xml]
+    match:
+      any:
+        - '\bmethod="([A-Za-z]+)"'
+    outcome: { entry: magento_webapi, role: route_pattern, route_kind: method_attribute, method_group: 1 }
+    reason: 'The method attribute of a <route> is its HTTP method.'
+    fixtures:
+      positive:
+        - code: |
+            <route url="/V1/customers/:id" method="GET">
+          outcome: { entry: magento_webapi, role: route_pattern }
+      negative:
+        - code: |
+            <route url="/V1/customers/:id">
+
+  - id: routes/xml-magento-webapi-service
+    languages: [xml]
+    match:
+      any:
+        - '<service\s[^>]*\bclass="([^"]+)"'
+    outcome: { entry: magento_webapi, role: route_pattern, route_kind: service_class, path_group: 1 }
+    reason: 'The class attribute of the <service> in a <route> is the service class that handles the route.'
+    fixtures:
+      positive:
+        - code: |
+            <service class="Shop\Customer\Api\GroupRepositoryInterface" method="getById"/>
+          outcome: { entry: magento_webapi, role: route_pattern }
+      negative:
+        - code: |
+            <resource ref="Shop_Customer::group"/>
+
+  # Laravel: the controller class of a route line is the API group of the route.
+  - id: routes/php-laravel-route-controller
+    languages: [php]
+    match:
+      any:
+        - '\b([A-Z]\w*Controller)::class'
+        - '["''](?:[\w\\]+\\)?(\w+Controller)@\w+["'']'
+    outcome: { entry: laravel, role: route_pattern, route_kind: controller_reference, path_group: 1 }
+    reason: 'A route line that names a controller class (OrderController::class or "OrderController@index") belongs to that controller.'
+    fixtures:
+      positive:
+        - code: |
+            Route::get('/orders', [OrderController::class, 'index']);
+          outcome: { entry: laravel, role: route_pattern }
+        - code: |
+            Route::post('/orders', 'OrderController@store');
+          outcome: { entry: laravel, role: route_pattern }
+      negative:
+        - code: |
+            Route::get('/health', fn () => 'ok');
+
+  # WordPress: a class that extends a WP_REST_*_Controller registers the REST routes of one resource.
+  - id: routes/php-wordpress-rest-controller-class
+    languages: [php]
+    match:
+      any:
+        - '^\s*class\s+(\w+)\s+extends\s+WP_REST_\w*Controller\b'
+    outcome: { entry: wordpress_rest, role: route_pattern, route_kind: controller_class, path_group: 1 }
+    reason: 'A class that extends WP_REST_Controller, or one of its subclasses, is a REST controller. Its register_routes method registers the routes.'
+    fixtures:
+      positive:
+        - code: |
+            class WP_REST_Users_Controller extends WP_REST_Controller {
+          outcome: { entry: wordpress_rest, role: route_pattern }
+        - code: |
+            class WP_REST_Attachments_Controller extends WP_REST_Posts_Controller {
+          outcome: { entry: wordpress_rest, role: route_pattern }
+      negative:
+        - code: |
+            abstract class WP_REST_Controller {
+        - code: |
+            class WP_Query extends WP_Base {
+
+  - id: routes/php-wordpress-rest-route-call
+    languages: [php]
+    match:
+      any:
+        - '\bregister_rest_route\s*\('
+    outcome: { entry: wordpress_rest, role: route_pattern, route_kind: route_call }
+    reason: 'register_rest_route registers one REST route. In a REST controller class it is a route of that controller.'
+    fixtures:
+      positive:
+        - code: |
+            register_rest_route( $this->namespace, '/' . $this->rest_base, array() );
+          outcome: { entry: wordpress_rest, role: route_pattern }
+      negative:
+        - code: |
+            do_action( 'rest_api_init' );
+
+  - id: routes/php-magento-controller-path
+    languages: [php]
+    match:
+      any:
+        - '(?:^|/)Controller/(.+)\.php$'
+    outcome: { entry: magento, role: path_pattern, route_kind: controller_path, path_group: 1 }
+    reason: 'The path of a Magento controller class under Controller/ (Account/Login) names the controller, because the class name alone (Index, Save, Delete) repeats in every directory.'
+    fixtures:
+      positive:
+        - code: |
+            app/code/Shop/Account/Controller/Login/Post.php
+          outcome: { entry: magento, role: path_pattern }
+      negative:
+        - code: |
+            app/code/Shop/Account/Model/Login.php
 
   - id: routes/csharp-aspnet-core-minimal-api-route-verb
     languages: [csharp]

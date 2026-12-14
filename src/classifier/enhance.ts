@@ -1,3 +1,4 @@
+import { isApiGroupComponent } from "./api-group";
 import type { DetectedComponent } from "../core/types/component";
 import { isHttpRouteLabel } from "./naming";
 import { getDefaultsForType } from "./enhance-defaults";
@@ -256,6 +257,11 @@ function isSingleRouteApiAsset(component: DetectedComponent): boolean {
     return false;
   }
 
+  // One controller or resource is a part of the application, never the hub (components round 1).
+  if (isApiGroupComponent(component)) {
+    return true;
+  }
+
   const name = (component.name || "").trim();
   if (!name) return false;
 
@@ -437,7 +443,7 @@ export function enhanceComponents(
   }
 
   return updated.map((component) => {
-    if (component.type === "asset" && component.subType === "api") {
+    if (component.type === "asset" && component.subType === "api" && !isApiGroupComponent(component)) {
       return {
         ...component,
         name: normalizeApiDisplayName(component.name, component.properties),
