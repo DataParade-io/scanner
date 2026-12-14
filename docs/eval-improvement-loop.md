@@ -59,7 +59,7 @@ Use pnpm 9: call `npx -y pnpm@9.15.9 <script>` directly. Don't put the command i
 | --- | --- | --- |
 | Third-party vendors | `benchmark:third-parties:mismatches` | `benchmark:third-parties:heldout:mismatches` |
 | Components, data items, occurrences, data flows | `benchmark:scorecard:mismatches` | `benchmark:scorecard:components-dev:mismatches` (components only) |
-| Trust boundaries | `benchmark:boundaries` | none yet |
+| Trust boundaries | `benchmark:boundaries:mismatches` | none yet |
 | STRIDE threats | `benchmark:stride` | none yet |
 
 The first run needs the clones: `benchmark:materialize`, `benchmark:materialize:heldout` and `benchmark:materialize:components-dev`. If another worktree already has them, copy them with `cp -cR`. Don't clone them again.
@@ -83,6 +83,8 @@ Title: `Scanner round N: <layer>` or `<Layer> label pass N`. The body has:
 - suspected label problems (rounds) or suspected scanner gaps (passes), for the next pass or round;
 - questions for a person;
 - a ranked "Next round" list.
+
+**The CI comment is the source of truth for merge numbers.** The `Benchmark PR numbers` workflow (`.github/workflows/benchmark-pr.yml`) reruns every benchmark script at the pull request's head commit and at its merge-base with the base branch, and keeps one comment on the pull request up to date with base, head and the difference per layer. The numbers come from the run records the scripts write; a script that fails shows as FAILED with the end of its log. Merge on those numbers, not on the numbers written in the body. The workflow finds `benchmark:*` scripts by the reporter they run, so a new development set's script is measured once it is in `package.json`. It never runs the sealed test set. Pull requests from forks are skipped.
 
 Don't merge your own pull request. A reviewer checks the diff for rules written for one repository, inline regexes in `src/` and label changes made without reading the code, then merges it.
 

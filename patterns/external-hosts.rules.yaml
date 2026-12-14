@@ -1059,6 +1059,24 @@ rules:
         - code: 'src/Libraries/Nop.Services/Tax/CheckVatService.cs'
         - code: 'tests/fixtures/settings.rb'
 
+  - id: external-hosts/embedded-script-default
+    languages: [csharp, php, ruby, python, java, kotlin, go, typescript, javascript]
+    match:
+      any:
+        - '<script\b[^>]*?\bsrc\s*=\s*\\?{literal}'
+      flags: i
+    outcome: { role: embedded_script, url: '$1', path: '$2' }
+    reason: A setting default that holds a script tag with a literal source (the share-button code of an installer) is rendered into the pages of every installation that keeps it, so the visitor's browser loads that host.
+    fixtures:
+      positive:
+        - code: 'PageShareCode = "<div class=\"share\"></div><script type=\"text/javascript\" src=\"https://platform-api.sharethis.com/js/sharethis.js#property=1\" async=\"async\"></script>",'
+          outcome: { role: embedded_script, url: 'https://platform-api.sharethis.com' }
+        - code: "    Setting.create!(name: 'footer', value: '<script src=\"https://widget.example.org/w.js\"></script>')"
+          outcome: { role: embedded_script, url: 'https://widget.example.org' }
+      negative:
+        - code: 'PageShareCode = "<script src=\"/js/share.js\"></script>",'
+        - code: 'Logo = "<img src=\"https://cdn.example.org/logo.png\">",'
+
   - id: external-hosts/settings-host-read-ruby
     languages: [ruby]
     match:
@@ -1746,6 +1764,25 @@ rules:
         - code: 'config/azure.yml'
         - code: 'app/controllers/concerns/notion_concern.rb'
 
+  - id: external-hosts/optional-endpoint-guard
+    languages: [go, python, ruby, php, csharp, java, kotlin]
+    match:
+      any:
+        - '\bif\b[^\n]*\b(?:endpoint|base_?url|server_?url|api_?url)\b[^\n]*(?:!=\s*(?:""|\x27\x27|nil\b|null\b|None\b)|\bis not None\b|\.present\?)'
+      flags: i
+    outcome: { role: optional_endpoint_guard }
+    reason: A provider class that calls an endpoint only when the operator has set one (`if captcha.endpoint != ""`) works without it by default. The vendor of the file name is then one choice among several (a captcha that checks in process), not the service the provider talks to.
+    fixtures:
+      positive:
+        - code: '	if captcha.endpoint != "" {'
+          outcome: { role: optional_endpoint_guard }
+        - code: '    if self.base_url is not None:'
+          outcome: { role: optional_endpoint_guard }
+      negative:
+        - code: '	if a.Endpoint == "" {'
+        - code: '	endpoint := strings.TrimSuffix(a.Endpoint, "/")'
+        - code: '	// without an endpoint the key is the HMAC key'
+
   - id: external-hosts/qualified-reference
     languages: [csharp]
     match:
@@ -1796,6 +1833,20 @@ rules:
         - code: 'app.example.org'
         - code: 'api.example.org'
         - code: 'www.example.org'
+
+  - id: external-hosts/own-service-host-provider-tld
+    languages: [any]
+    match:
+      any: ['\.(?!(?:com|org|net)$)[a-z]{2,}$']
+    outcome: { role: own_service_host, provider_endpoint: true, tld_in_name: true }
+    reason: An embed provider table that lists a site of the project's own domain under another top-level domain (`wordpress.tv`) names a service of the maintainers; its name keeps the top-level domain.
+    fixtures:
+      positive:
+        - code: 'wordpress.tv'
+          outcome: { role: own_service_host, provider_endpoint: true, tld_in_name: true }
+      negative:
+        - code: 'www.wordpress.org'
+        - code: 'api.example.com'
 
   - id: external-hosts/own-service-host-literal
     languages: [any]
