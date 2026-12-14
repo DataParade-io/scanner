@@ -375,7 +375,7 @@ File `patterns/db-clients.rules.yaml`, kind `db_client`, version 1.
 | `db-clients/typescript-cassandra-driver-creation` | typescript | entry=cassandra_driver, role=creation | new Client from cassandra-driver connects to a Cassandra cluster. | 1/1 |
 | `db-clients/typescript-mssql-creation` | typescript | entry=mssql, role=creation | sql.connect, new Connection or connectionPool.connect from mssql or tedious opens a SQL Server connection. | 2/1 |
 | `db-clients/typescript-dynamodb-creation` | typescript | entry=dynamodb, role=creation | new DynamoDBClient, DynamoDB or DynamoDBDocumentClient creates a DynamoDB client. | 2/1 |
-| `db-clients/typescript-knex-creation` | typescript | entry=knex, role=creation | knex(...) builds a Knex SQL query builder bound to a connection. | 1/1 |
+| `db-clients/typescript-knex-creation` | typescript | entry=knex, role=creation | knex(...) or knex.default(...) builds a Knex SQL query builder bound to a connection. | 2/2 |
 | `db-clients/typescript-typeorm-creation` | typescript | entry=typeorm, role=creation | new DataSource, createConnection or createDataSource opens a TypeORM connection. | 2/1 |
 | `db-clients/typescript-elasticsearch-js-creation` | typescript | entry=elasticsearch_js, role=creation | new Client from the Elasticsearch package connects to a cluster. | 1/1 |
 | `db-clients/typescript-sql-keyword` | typescript | entry=sql_keyword, role=sql_keyword | A SQL keyword (SELECT, INSERT, UPDATE or DELETE) in code suggests a raw SQL query. | 1/2 |
