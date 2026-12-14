@@ -5,6 +5,7 @@ import type {
   CanonicalDisposition,
   CanonicalGoldExpectation,
   CanonicalLayer,
+  EvidenceLocation,
   FlowAssertion,
   ObservedTokenCandidate,
   OptionalAssertion,
@@ -527,6 +528,15 @@ function resolveGoldFields(
   return partial;
 }
 
+function goldEvidenceLocations(record: AnnotationRecord): EvidenceLocation[] {
+  const locations = record.evidence_locations ?? [record.evidence];
+  return locations.map((location) => ({
+    file_path: location.file_path,
+    start_line: location.start_line,
+    end_line: location.end_line,
+  }));
+}
+
 function buildRejectedGoldRecord(
   record: AnnotationRecord,
   fields: ResolvedGoldFields,
@@ -544,13 +554,7 @@ function buildRejectedGoldRecord(
       componentSubtype: fields.componentSubtype,
     },
     optionalAssertion: fields.optionalAssertion,
-    evidenceLocations: [
-      {
-        file_path: record.evidence.file_path,
-        start_line: record.evidence.start_line,
-        end_line: record.evidence.end_line,
-      },
-    ],
+    evidenceLocations: goldEvidenceLocations(record),
     observedTokenCandidates:
       fields.observedTokenCandidates.length > 0 ? fields.observedTokenCandidates : undefined,
     display: fields.displayText !== undefined ? { displayText: fields.displayText } : undefined,
@@ -573,13 +577,7 @@ function buildCanonicalRecord(
     componentType: fields.componentType,
     componentSubtype: fields.componentSubtype,
     optionalAssertion: fields.optionalAssertion,
-    evidenceLocations: [
-      {
-        file_path: record.evidence.file_path,
-        start_line: record.evidence.start_line,
-        end_line: record.evidence.end_line,
-      },
-    ],
+    evidenceLocations: goldEvidenceLocations(record),
     observedTokenCandidates:
       fields.observedTokenCandidates.length > 0 ? fields.observedTokenCandidates : undefined,
     displayText: fields.displayText,

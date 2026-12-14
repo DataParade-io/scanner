@@ -25,16 +25,18 @@ describe("component gold structured identity migration (KDATAP-8aed54)", () => {
   // Owner decisions of 2026-12-14: -59 function-level and -31 entity-class rows rejected, +77 route rows
   // (redmine 74, discourse 3) labelled (431 -> 418). Then every route of both files labelled from the file (+1132) and
   // magento CustomerInterface::EMAIL and two orchard form models rejected (418 - 77 + 1132 - 3 = 1470).
-  it("accounts for all 1470 accepted component rows after Ruby taxonomy correction", () => {
-    expect(ledger.totalRows).toBe(1470);
-    expect(ledger.buckets.mechanical).toBe(1409);
+  // Then API components regrouped to one per controller or resource: 1132 route records + 9 older discourse route records + 41 webapi.xml records +
+  // 2 drupal records (1184 in all) became 209 records (1470 - 1184 + 209 = 495), owner decision of 2026-12-14.
+  it("accounts for all 495 accepted component rows after Ruby taxonomy correction", () => {
+    expect(ledger.totalRows).toBe(495);
+    expect(ledger.buckets.mechanical).toBe(434);
     expect(ledger.buckets.vendor).toBe(58);
     expect(ledger.buckets.actor_user_retarget).toBe(3);
     expect(
       ledger.buckets.mechanical +
         ledger.buckets.vendor +
         ledger.buckets.actor_user_retarget,
-    ).toBe(1470);
+    ).toBe(495);
   });
 
   it("assigns distinct entityIds and shared identityKey for discourse asset:database", () => {

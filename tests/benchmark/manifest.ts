@@ -233,6 +233,26 @@ export function validateAnnotation(
       start_line: startLine,
       end_line: endLine,
     },
+    ...(raw.evidence_locations !== undefined
+      ? {
+          evidence_locations: (() => {
+            if (!Array.isArray(raw.evidence_locations) || raw.evidence_locations.length === 0) {
+              throw new Error(`Expected a non-empty evidence_locations list in ${prefix}`);
+            }
+            return raw.evidence_locations.map((entry: unknown, index: number) => {
+              const item = isRecord(entry, `${prefix}:evidence_locations[${index}]`);
+              if (typeof item.start_line !== "number" || typeof item.end_line !== "number") {
+                throw new Error(`Expected numeric line evidence in ${prefix}:evidence_locations[${index}]`);
+              }
+              return {
+                file_path: isNonEmptyString(item.file_path, `${prefix}:evidence_locations[${index}].file_path`),
+                start_line: item.start_line,
+                end_line: item.end_line,
+              };
+            });
+          })(),
+        }
+      : {}),
     rationale: isNonEmptyString(raw.rationale, `${prefix}:rationale`),
     expected: {
       status: status as AnnotationRecord["expected"]["status"],

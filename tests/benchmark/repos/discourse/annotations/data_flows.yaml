@@ -163,7 +163,7 @@ annotations:
   - id: discourse-users-route-flow
     layer: data_flows
     subject:
-      key: flow:http->discourse-users-api
+      key: flow:http->discourse-admin-users-api
       name: UsersController HTTP route
     evidence:
       file_path: config/routes.rb
@@ -183,7 +183,7 @@ annotations:
   - id: discourse-session-csrf-route-flow
     layer: data_flows
     subject:
-      key: flow:http->discourse-session-csrf-api
+      key: flow:http->discourse-session-api
       name: SessionController csrf HTTP route
     evidence:
       file_path: config/routes.rb
@@ -203,7 +203,7 @@ annotations:
   - id: discourse-login-route-flow
     layer: data_flows
     subject:
-      key: flow:http->discourse-login-api
+      key: flow:http->discourse-static-api
       name: StaticController login HTTP route
     evidence:
       file_path: config/routes.rb
@@ -264,7 +264,7 @@ annotations:
   - id: discourse-webhooks-mailgun-route-flow
     layer: data_flows
     subject:
-      key: flow:http->discourse-webhooks-mailgun-api
+      key: flow:http->discourse-webhooks-api
       name: WebhooksController mailgun HTTP route
     evidence:
       file_path: config/routes.rb
@@ -285,14 +285,14 @@ annotations:
       kind: flow
       disposition_candidate: intra_component_lineage
       candidate_confidence: high
-      candidate_notes: Accepted intra-component lineage on discourse-webhooks-mailgun-api (intra_overlap_same_entity).
-      source_entity_id: discourse::discourse-webhooks-mailgun-api
-      target_entity_id: discourse::discourse-webhooks-mailgun-api
+      candidate_notes: Accepted intra-component lineage on discourse-webhooks-api (intra_overlap_same_entity).
+      source_entity_id: discourse::discourse-webhooks-api
+      target_entity_id: discourse::discourse-webhooks-api
     flow_canonical:
       identity_key: flow:asset:api->asset:api
       disposition_candidate: intra_component_lineage
-      source_entity_id: discourse::discourse-webhooks-mailgun-api
-      target_entity_id: discourse::discourse-webhooks-mailgun-api
+      source_entity_id: discourse::discourse-webhooks-api
+      target_entity_id: discourse::discourse-webhooks-api
       endpoints:
         source:
           component_type: asset
@@ -851,16 +851,16 @@ annotations:
       kind: flow
       disposition_candidate: intra_component_lineage
       candidate_confidence: medium
-      candidate_notes: Entity picker resolved discourse-sso-session-api from span content; negative decoys excluded.
-      source_entity_id: discourse::discourse-sso-session-api
-      target_entity_id: discourse::discourse-sso-session-api
+      candidate_notes: Entity picker resolved discourse-session-api from span content; negative decoys excluded.
+      source_entity_id: discourse::discourse-session-api
+      target_entity_id: discourse::discourse-session-api
       proposed_data_categories:
         - dpx:SessionToken
     flow_canonical:
       identity_key: flow:asset:api->asset:api
       disposition_candidate: intra_component_lineage
-      source_entity_id: discourse::discourse-sso-session-api
-      target_entity_id: discourse::discourse-sso-session-api
+      source_entity_id: discourse::discourse-session-api
+      target_entity_id: discourse::discourse-session-api
       endpoints:
         source:
           component_type: asset

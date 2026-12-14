@@ -110,6 +110,9 @@ export function annotationToEvalCase(
       start_line: annotation.evidence.start_line,
       end_line: annotation.evidence.end_line,
     },
+    ...(annotation.evidence_locations !== undefined
+      ? { evidenceLocations: annotation.evidence_locations.map((location) => ({ ...location })) }
+      : {}),
     expected: {
       status: annotation.expected.status,
       labels: [...annotation.expected.labels],

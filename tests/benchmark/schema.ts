@@ -222,6 +222,12 @@ export interface AnnotationRecord {
   layer: BenchmarkLayer;
   subject: AnnotationSubject;
   evidence: AnnotationEvidence;
+  /**
+   * Optional. All locations of a component that spans several places (an API component is one per
+   * controller or resource, so its route lines are listed here). `evidence` stays the first location.
+   * A scanner finding matches the record when it overlaps any of them.
+   */
+  evidence_locations?: AnnotationEvidence[];
   rationale: string;
   expected: AnnotationExpected;
   provenance: AnnotationProvenance;
