@@ -31,7 +31,8 @@ same hash of section, type, sub type, first file and name.
   Drupal `AuthenticationProviderInterface`, `UserAuthenticationInterface`; Symfony authenticators; Django auth backends;
   django-allauth adapters; DRF `BaseAuthentication`) is its own `asset:auth_service`, named by the class
   (`Domain User Details Service`), located at its declaration with the annotation lines above it, with
-  `strategy: "framework_extension"` and `extensionPoint`. Java, Kotlin, C#, PHP and Python.
+  `strategy: "framework_extension"` and `extensionPoint`. Java, Kotlin, C#, PHP and Python. Auth evidence inside such a class (a
+  bearer header read, a password check) joins its auth service instead of making a second one at the same place.
 - Rule packs: `routes` has `routes/go-chi-route-block-package-constant` (`route_kind: group_block_package`); `detector-signals` has
   `route_namespace_segment`, `py_django_as_view_class`, `py_class_declaration_name`, `py_class_declaration_bases`,
   `py_drf_api_view_base`, `php_class_declaration_name`, `php_class_declaration_bases` and `auth_extension_point_base`.
