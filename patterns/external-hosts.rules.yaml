@@ -1750,7 +1750,7 @@ rules:
     languages: [csharp]
     match:
       any:
-        - '^(?!\s*(?:global\s+)?(?:using|namespace)\b).*?(?<![\w.])((?:[A-Z][A-Za-z0-9]*\.){3,}[A-Z][A-Za-z0-9]*)'
+        - '^(?!\s*(?:global\s+)?(?:using|namespace)\b)[^"''`]*?(?<![\w.])((?:[A-Z][A-Za-z0-9]*\.){3,}[A-Z][A-Za-z0-9]*)'
     outcome: { role: qualified_reference, name: '$1' }
     reason: A type written with its whole namespace (`Google.Cloud.Translation.V2.TranslationClient.CreateFromApiKey(key)`) needs no `using`, so the namespace of the SDK is never imported; the namespace is the import.
     fixtures:
@@ -1761,6 +1761,7 @@ rules:
         - code: '        var name = settings.Provider.Name.Value;'
         - code: '        var client = Translation.Client.Create();'
         - code: 'using Google.Cloud.Translation.V2.Extra;'
+        - code: '    [NopResourceDisplayName("Admin.Configuration.Settings.GeneralCommon.TwitterMetaTags")]'
 
   - id: external-hosts/own-service-host-hub
     languages: [any]
@@ -1801,7 +1802,7 @@ rules:
     match:
       any: ['^[a-z0-9.-]+$']
     outcome: { role: own_service_host, literal_call: true }
-    reason: A request call that takes a literal URL on the project's own domain, or a client bound to one, calls a service that the maintainers run. An operator's own host is never in upstream source, so such a literal is a service of the maintainers.
+    reason: A request call that takes a literal URL on the project's own domain, or a client whose base address is one, calls a service that the maintainers run. A default of a setting is the operator's own host, and is not this.
     fixtures:
       positive:
         - code: 'www.nopcommerce.com'
@@ -1923,6 +1924,22 @@ rules:
         - code: '    response = HTTParty.post("https://hcaptcha.com/siteverify", body: params)'
         - code: '    value = cache.get(slackKey)'
         - code: '    const res = await fetch(buildUrl(id))'
+
+  - id: external-hosts/proxy-assignment
+    languages: [python, ruby, php, typescript, javascript, go, java, kotlin, csharp]
+    match:
+      any:
+        - '(?:HTTPS?|ALL)_PROXY["''\]]*\s*=\s*{arg_expr}\s*$'
+      flags: i
+    outcome: { role: proxy_assignment, expr: '$1' }
+    reason: A process that sets its proxy from a name (`os.environ["HTTPS_PROXY"] = vgs_outbound_route`) sends the requests that follow through that proxy, and a word of the name can say which vendor runs it.
+    fixtures:
+      positive:
+        - code: '        os.environ["HTTPS_PROXY"] = vgs_outbound_route'
+          outcome: { role: proxy_assignment, expr: vgs_outbound_route }
+      negative:
+        - code: '        os.environ["HTTPS_PROXY"] = "http://proxy.local:3128"'
+        - code: '        os.environ["PATH"] = vgs_outbound_route'
 
   - id: external-hosts/request-argument-next-line
     languages: *source

@@ -171,3 +171,23 @@ describe("a view that builds the address of a script in a variable", () => {
     expect(names(file("src/Views/B.cshtml", "template", ["    var src = Model.ScriptUrl;"]))).toEqual([]);
   });
 });
+
+describe("a namespace-looking string", () => {
+  it("near miss: a resource key in an attribute is not a qualified type", () => {
+    const source = file("src/Models/SeoSettingsModel.cs", "csharp", ["public class M", "{", '    [NopResourceDisplayName("Admin.Configuration.Settings.GeneralCommon.TwitterMetaTags")]', "    public bool TwitterMetaTags { get; set; }", "}"]);
+    expect(detectCSharpPatternsFromModel(parseCSharpCompilationUnit(source))).toEqual([]);
+  });
+});
+
+describe("a process that sets its proxy from a name with a vendor in it", () => {
+  it("names the vendor, without a request call in the file", () => {
+    const views = file("app/views.py", "python", ["def turn_on_outbound():", "    if vgs_outbound_route is not None:", '        os.environ["HTTPS_PROXY"] = vgs_outbound_route']);
+    expect(findings(views)).toContainEqual({ name: "vgs", line: 3 });
+  });
+
+  it("near miss: a proxy that is a literal, a name with no vendor, another variable", () => {
+    expect(names(file("a.py", "python", ['    os.environ["HTTPS_PROXY"] = "http://proxy.local:3128"']))).toEqual([]);
+    expect(names(file("b.py", "python", ['    os.environ["HTTPS_PROXY"] = corporate_route']))).toEqual([]);
+    expect(names(file("c.py", "python", ['    os.environ["PATH"] = vgs_outbound_route']))).toEqual([]);
+  });
+});

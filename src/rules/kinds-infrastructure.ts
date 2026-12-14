@@ -180,6 +180,8 @@ const platformHost = {
  *   than its maintainers. `suffix` is added to the name of the project (`hub` gives `chatwoot_hub`). `literal_call: true` marks a rule for every host
  *   of the project's domain: it applies only to a literal URL that a request call takes or that a name binds for a client, because upstream source that
  *   hard-codes a request to its own domain calls a service of its maintainers (an operator's own host is never in upstream source).
+ * - `proxy_assignment`: a line that sets the proxy of the process (`os.environ["HTTPS_PROXY"] = vgs_outbound_route`). Every request that follows goes through the
+ *   proxy, so the vendor named by a word of the name (a catalog vendor) receives the requests. `expr` is the name or property path.
  * - `site_metadata_url`: a line with a `url` property whose object is the metadata of a site (an og image, a theme colour, a creator or a
  *   site name stands near it). That URL is a link to the site, not a call; the line patterns of the HTTP client pack skip it.
  * - `vendor_named_file`: the path (text) of a source file of the application. A word of its name that is a catalog vendor (`email/azure_acs.go`)
@@ -321,6 +323,7 @@ const externalHost = {
     z.strictObject({ role: z.literal("vendor_named_file") }),
     z.strictObject({ role: z.literal("qualified_reference"), name: z.string().min(1) }),
     z.strictObject({ role: z.literal("request_argument"), expr: z.string().min(1) }),
+    z.strictObject({ role: z.literal("proxy_assignment"), expr: z.string().min(1) }),
     z.strictObject({ role: z.literal("named_literal"), url: z.string().min(1), path: z.string(), name: z.string().min(1) }),
     z.strictObject({ role: z.literal("ambiguous_vendor_word") }),
     z.strictObject({ role: z.literal("address_word") }),

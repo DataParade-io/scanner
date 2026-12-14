@@ -24,6 +24,15 @@ and a few findings fewer (links that were read as calls).
 - Where two packages bind the same constant name to different hosts (`BaseApiUrl` of two plugins), the definition of the package of the
   file that uses it is taken when the two paths share at least `same_package_directories` (3) leading directories. This used to give no
   finding, or the host of the other package.
+- A request call that takes a literal URL on the project's own domain, or a client whose base address (`BaseAddress`, `base_url`) is one,
+  is reported with `ownService: true`, named after the project (`www.nopcommerce.com` of the store gives `nopcommerce`). Before, only hosts
+  with a marker word (telemetry, hub, licence, update check) were. A default of a setting is not a call of this kind. New rule
+  `external-hosts/own-service-host-literal` (`literal_call: true` on the `own_service_host` role).
+- A view that builds the address of a script in a variable named `src` (`var src = $"https://maps.googleapis.com/maps/api/js..."`) is
+  reported for that host as `template_resource`.
+- A line that sets the proxy of the process from a name (`os.environ["HTTPS_PROXY"] = vgs_outbound_route`) is reported for the catalog vendor
+  that a word of the name stands for (`hostSource: "setting_name"`). New service `vgs` (`saas_service`) with the hosts `verygoodproxy.com`
+  and `verygoodsecurity.com`.
 - Fewer findings: the `url` property of a site metadata object in TypeScript or JavaScript (an og image, a theme colour or a creator
   stands near it) is a link, not a call; the `altcha-lib` libraries (they work in the process of the application) no longer name `altcha`.
 

@@ -728,7 +728,8 @@ function ownServiceName(hit: HostHit): string | undefined {
   const host = hostOf(hit.url);
   if (!host) return undefined;
   const pack = getRuleEngine().pack("external-hosts", "external_host");
-  const isCall = hit.role === "request_call" || hit.role === "endpoint_binding";
+  // A literal that a request call takes, or that sets the base address of a client. A default of a setting (`url: ENV.fetch('FRONTEND_URL', 'https://app.example.org')`) is the operator's own host.
+  const isCall = hit.role === "request_call" || (hit.role === "endpoint_binding" && isClientConfigName(hit.name ?? "", pack));
   const hostRule = pack.matchString(host, { filter: (rule) => rule.outcome.role === "own_service_host" && (rule.outcome.literal_call !== true || isCall) })[0];
   if (!hostRule && !matchesRole(hit.path, "own_service_path")) return undefined;
   const label = (registrableDomainOf(host).split(".")[0] ?? "").split("-").join("_");
@@ -786,21 +787,25 @@ const MIN_VENDOR_WORD_LENGTH = 3;
  * of the catalog count, and not the words that are also everyday words (`ambiguous_vendor_word`).
  */
 function vendorWordFindings(ctx: PatternContext, content: string, existing: readonly RawFinding[]): RawFinding[] {
-  if (!content.includes("(")) return [];
+  const hasProxy = content.includes("_PROXY") || content.includes("_proxy");
+  if (!content.includes("(") && !hasProxy) return [];
   const own = hostHitsOf(ctx.file.path, ctx.language, content);
-  if (!own.makesRequests()) return [];
+  const callsMade = own.makesRequests();
+  if (!callsMade && !hasProxy) return [];
   const pack = getRuleEngine().pack("external-hosts", "external_host");
   const lines = content.split("\n");
   const vendors = catalogVendorNames();
   const findings: RawFinding[] = [];
   const seen = new Set<string>();
-  for (const match of pack.matchLines({ path: ctx.file.path, lines }, { language: ctx.language, filter: (rule) => rule.outcome.role === "request_argument" })) {
-    if (match.outcome.role !== "request_argument") continue;
+  const roles = new Set<string>([...(callsMade ? ["request_argument"] : []), ...(hasProxy ? ["proxy_assignment"] : [])]);
+  for (const match of pack.matchLines({ path: ctx.file.path, lines }, { language: ctx.language, filter: (rule) => roles.has(rule.outcome.role) })) {
+    if (match.outcome.role !== "request_argument" && match.outcome.role !== "proxy_assignment") continue;
     const line = match.evidence.startLine;
     if (coveredBy(existing, ctx.file.path, line)) continue;
     if (pack.matchString(lines[line - 1] ?? "", { filter: (rule) => rule.outcome.role === "comment_line" }).length > 0) continue;
     const words = wordsOfName(match.outcome.expr);
-    if (!words.some((word) => matchesRole(word, "address_word"))) continue;
+    // The name that a request takes must say it is an address; the name that sets a proxy is an address by its place.
+    if (match.outcome.role === "request_argument" && !words.some((word) => matchesRole(word, "address_word"))) continue;
     const candidates = [...words, ...words.slice(1).map((word, index) => `${words[index]}_${word}`)];
     for (const word of candidates) {
       if (word.length < MIN_VENDOR_WORD_LENGTH || !vendors.has(word) || matchesRole(word, "ambiguous_vendor_word")) continue;
@@ -863,7 +868,7 @@ function vendorFileFindings(ctx: PatternContext, content: string, existing: read
   const rule = pack.matchString(ctx.file.path, { filter: (candidate) => candidate.outcome.role === "vendor_named_file" })[0];
   if (!rule) return [];
   if (pack.matchString(ctx.file.path, { filter: (candidate) => candidate.outcome.role === "non_source_path" }).length > 0) return [];
-  if (existing.some((f) => f.pattern === "external_api_call" && f.location.filePath === ctx.file.path)) return [];
+  if (existing.some((f) => f.pattern === "external_api_call" && f.location.filePath === ctx.file.path && typeof f.properties?.serviceName === "string")) return [];
   const own = hostHitsOf(ctx.file.path, ctx.language, content);
   if (!own.makesRequests()) return [];
   const lines = content.split("\n");

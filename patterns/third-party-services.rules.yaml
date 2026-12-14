@@ -4494,7 +4494,7 @@ rules:
 
   - id: third-party-services/altcha-import
     languages: [any]
-    match: {any: ['^altcha$', '^@altcha/', '^altcha-(?!lib)'], flags: 'i'}
+    match: {any: ['^altcha$', '^@altcha/', '^altcha-(?!lib|org)'], flags: 'i'}
     outcome: {role: 'import', service: 'altcha', pattern_id: 'external_api_call', confidence: 0.85}
     reason: 'An import or manifest entry for an Altcha package (the altcha widget) uses altcha. The altcha-lib libraries create and verify challenges in the process of the application, with its own key, and call no one.'
     fixtures:
@@ -4748,6 +4748,20 @@ rules:
           outcome: {role: 'url_host', service: 'tinybird'}
       negative:
         - code: 'https://example.org/tinybird'
+
+  - id: third-party-services/vgs-url-host
+    languages: [any]
+    match: {any: ['verygoodproxy\.com', 'verygoodsecurity\.com', 'vgsproxy\.com'], flags: 'i'}
+    outcome: {role: 'url_host', service: 'vgs', pattern_id: 'external_api_call', confidence: 0.85, domains: ['verygoodproxy.com', 'verygoodsecurity.com', 'vgsproxy.com']}
+    reason: 'A URL on verygoodproxy.com or verygoodsecurity.com is a route of Very Good Security (VGS), a vault and proxy that receives the data that passes through its inbound and outbound routes.'
+    fixtures:
+      positive:
+        - code: 'https://tnt123.sandbox.verygoodproxy.com:8080'
+          outcome: {role: 'url_host', service: 'vgs'}
+        - code: 'https://api.verygoodsecurity.com/aliases'
+          outcome: {role: 'url_host', service: 'vgs'}
+      negative:
+        - code: 'https://example.org/verygood'
 
   - id: third-party-services/apple-pay-url-host
     languages: [any]
