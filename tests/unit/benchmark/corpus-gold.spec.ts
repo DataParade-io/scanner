@@ -120,6 +120,21 @@ describe("imported corpus gold", () => {
     expect(acceptedEvalCases).toBe(1111);
   });
 
+  it("gives every annotation record an id unique within its packet and layer", () => {
+    const duplicates: string[] = [];
+    for (const repoKey of repoKeys) {
+      const repoDir = path.join(benchmarkRoot, "repos", repoKey);
+      for (const layer of loadBenchmarkManifest(repoDir).coverage.layers) {
+        const seen = new Set<string>();
+        for (const record of loadAnnotations(repoDir, layer)) {
+          if (seen.has(record.id)) duplicates.push(`${repoKey}/${layer}/${record.id}`);
+          seen.add(record.id);
+        }
+      }
+    }
+    expect(duplicates).toEqual([]);
+  });
+
   it("emits canonical gold expectations from corpus annotations (KDATAP-521953)", () => {
     const repoDir = path.join(benchmarkRoot, "repos", "wordpress");
     const annotations = loadAnnotations(repoDir, "components");
