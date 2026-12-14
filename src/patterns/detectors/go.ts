@@ -16,6 +16,7 @@ import {
   spansOrFileStart,
 } from "./helpers";
 import { apiGroupOfFile, apiGroupOfName, firstResourceSegment, joinPaths, receiverBefore } from "./route-groups";
+import { API_GROUP_PROPERTY } from "../../classifier/api-group";
 
 /**
  * Match a Go import path against a configured path, exactly or as a path
@@ -314,13 +315,26 @@ function indentOf(raw: string): number {
  * (`users := api.Group("/users")`, `sub := r.PathPrefix("/x").Subrouter()`). The rules of the pack
  * say what a block and a group declaration look like.
  */
+/** A line that opens a route block or declares a group variable, with the prefix it adds to and the prefix it makes. */
+interface GoGroupDeclaration {
+  lineIndex: number;
+  parentPrefix: string;
+  prefix: string;
+  regex: RegExp;
+}
+
 function goRoutePrefixes(
   lines: readonly string[],
   kinds: Record<string, RegExp[]>,
-): { blockPrefixAt(lineIndex: number): string; variablePrefix(variable: string | undefined): string } {
+): {
+  blockPrefixAt(lineIndex: number): string;
+  variablePrefix(variable: string | undefined): string;
+  declarations: GoGroupDeclaration[];
+} {
   const variables = new Map<string, string>();
   const blockPrefixes: string[] = new Array(lines.length).fill("");
   const stack: Array<{ indent: number; prefix: string }> = [];
+  const declarations: GoGroupDeclaration[] = [];
   for (let i = 0; i < lines.length; i += 1) {
     const raw = lines[i]!;
     if (!raw.trim()) {
@@ -331,24 +345,54 @@ function goRoutePrefixes(
     while (stack.length > 0 && indent <= stack[stack.length - 1]!.indent) stack.pop();
     blockPrefixes[i] = stack.length > 0 ? stack[stack.length - 1]!.prefix : "";
     const text = raw.trim();
-    for (const regex of kinds["group_block"] ?? []) {
-      const prefix = regex.exec(text)?.[1];
-      if (prefix === undefined) continue;
-      stack.push({ indent, prefix: joinPaths(blockPrefixes[i]!, prefix) });
-      break;
+    const blockKinds: Array<[string, (captured: string) => string]> = [
+      ["group_block", (captured) => captured],
+      // A constant of another package (`scim.BasePath`): the package is the resource, its value is unknown here.
+      ["group_block_package", (captured) => `/${captured}`],
+    ];
+    let opened = false;
+    for (const [kind, prefixOf] of blockKinds) {
+      for (const regex of kinds[kind] ?? []) {
+        const captured = regex.exec(text)?.[1];
+        if (captured === undefined) continue;
+        const full = joinPaths(blockPrefixes[i]!, prefixOf(captured));
+        stack.push({ indent, prefix: full });
+        declarations.push({ lineIndex: i, parentPrefix: blockPrefixes[i]!, prefix: full, regex });
+        opened = true;
+        break;
+      }
+      if (opened) break;
     }
     for (const regex of kinds["group_declaration"] ?? []) {
       const declared = regex.exec(text);
       if (!declared?.[1] || declared[3] === undefined) continue;
-      const parent = variables.get(declared[2] ?? "") ?? "";
-      variables.set(declared[1], joinPaths(joinPaths(blockPrefixes[i]!, parent), declared[3]));
+      const parent = joinPaths(blockPrefixes[i]!, variables.get(declared[2] ?? "") ?? "");
+      const full = joinPaths(parent, declared[3]);
+      variables.set(declared[1], full);
+      declarations.push({ lineIndex: i, parentPrefix: parent, prefix: full, regex });
       break;
     }
   }
   return {
     blockPrefixAt: (lineIndex) => blockPrefixes[lineIndex] ?? "",
     variablePrefix: (variable) => (variable ? variables.get(variable) ?? "" : ""),
+    declarations,
   };
+}
+
+/**
+ * The first line of the statement that ends on `lineIndex`. gofmt breaks a method chain after a dot,
+ * so a line before the route that ends in a dot is the start of the same call
+ * (`r.With(limit).` then `With(captcha).Post("/recover", h)`).
+ */
+function statementStartIndex(lines: readonly string[], lineIndex: number): number {
+  let start = lineIndex;
+  while (start > 0 && lines[start - 1]!.trimEnd().endsWith(".")) start -= 1;
+  return start;
+}
+
+function frameworkInPackage(ctx: PatternContext, paths: string[]): boolean {
+  return (ctx.packageImports ?? []).some((imp) => paths.some((want) => importMatchesPath(imp.module, want)));
 }
 
 export function detectGoRoutesFromConfig(
@@ -361,11 +405,14 @@ export function detectGoRoutesFromConfig(
   const findings: RawFinding[] = [];
 
   for (const fw of config.go.routes.frameworks) {
+    // A file of a package that wraps the framework in its own type (`type router struct{ chi chi.Router }`
+    // in router.go) registers routes on that type without importing the framework itself.
     const supportsFramework =
-      fw.importPaths.length === 0 || hasAnyImport(ctx, fw.importPaths);
+      fw.importPaths.length === 0 || hasAnyImport(ctx, fw.importPaths) || frameworkInPackage(ctx, fw.importPaths);
     if (!supportsFramework) continue;
 
     const prefixes = goRoutePrefixes(lines, fw.routeKindRegexes);
+    const routeGroupKeys = new Set<string>();
     for (const routeRegex of fw.routeRegexes) {
       if (routeRegex.routeKind !== undefined) continue;
       for (let i = 0; i < lines.length; i += 1) {
@@ -395,6 +442,8 @@ export function detectGoRoutesFromConfig(
         );
         const resource = routePath !== undefined ? firstResourceSegment(fullPath) : undefined;
         const group = routePath === undefined ? {} : resource ? apiGroupOfName("go", resource) : apiGroupOfFile(ctx.file.path);
+        const groupKey = group[API_GROUP_PROPERTY];
+        if (typeof groupKey === "string") routeGroupKeys.add(groupKey);
 
         findings.push({
           pattern: fw.patternId,
@@ -402,7 +451,7 @@ export function detectGoRoutesFromConfig(
           confidence: fw.confidence,
           location: {
             filePath: ctx.file.path,
-            startLine: i + 1,
+            startLine: statementStartIndex(lines, i) + 1,
             endLine: i + 1,
             code: text,
           },
@@ -415,6 +464,36 @@ export function detectGoRoutesFromConfig(
           },
         });
       }
+    }
+
+    // The block or group variable that names a resource (`r.Route("/users", ...)`, `users := v1.Group("/users")`)
+    // is where that resource's API is declared, so it is a location of the API next to its routes. A nested
+    // block under the same resource (`r.Route("/{id}", ...)`) declares nothing new.
+    for (const declaration of prefixes.declarations) {
+      const resource = firstResourceSegment(declaration.prefix);
+      if (!resource || resource === firstResourceSegment(declaration.parentPrefix)) continue;
+      const group = apiGroupOfName("go", resource);
+      if (!routeGroupKeys.has(group[API_GROUP_PROPERTY] as string)) continue;
+      const text = lines[declaration.lineIndex]!.trim();
+      findings.push({
+        pattern: fw.patternId,
+        name: `ROUTES ${declaration.prefix}`,
+        confidence: fw.confidence,
+        location: {
+          filePath: ctx.file.path,
+          startLine: statementStartIndex(lines, declaration.lineIndex) + 1,
+          endLine: declaration.lineIndex + 1,
+          code: text,
+        },
+        ...regexRuleField(declaration.regex),
+        properties: {
+          framework: fw.id,
+          httpMethods: [],
+          path: declaration.prefix,
+          handlerType: "route_group",
+          ...group,
+        },
+      });
     }
   }
 

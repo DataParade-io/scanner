@@ -35,6 +35,14 @@ describe("route group naming (components round 2)", () => {
     expect(firstResourceSegment("health")).toBe("health");
   });
 
+  it("joins a namespace segment with the resource after it (components round 3)", () => {
+    expect(firstResourceSegment("/admin/users/{id}")).toBe("admin_users");
+    expect(firstResourceSegment("/api/v1/admin/audit")).toBe("admin_audit");
+    expect(firstResourceSegment("/admin")).toBe("admin");
+    expect(firstResourceSegment("/admin/{id}")).toBe("admin");
+    expect(firstResourceSegment("/users/admin")).toBe("users");
+  });
+
   it("finds the receiver of a route call, joins paths and knows the application object", () => {
     expect(receiverBefore('r.Get("/x", h)', 2)).toBe("r");
     expect(receiverBefore('api.MapGet("/x")', 3)).toBe("api");

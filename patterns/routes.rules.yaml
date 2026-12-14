@@ -1122,6 +1122,24 @@ rules:
         - code: |
             r.Route(prefix, func(r chi.Router) {
 
+  - id: routes/go-chi-route-block-package-constant
+    languages: [go]
+    match:
+      any:
+        - '\.Route\(\s*([A-Za-z_]\w*)\.[A-Za-z_]\w*\s*,\s*func\b'
+    outcome: { entry: chi, role: route_pattern, route_kind: group_block_package }
+    reason: 'router.Route(scim.BasePath, func(r chi.Router) { ... }) mounts the block under a path constant that another package exports. The value is not in this file, so the routes inside are the resource of that package, not of their own first segment.'
+    fixtures:
+      positive:
+        - code: |
+            r.Route(scim.BasePath, func(r *router) {
+          outcome: { entry: chi, role: route_pattern }
+      negative:
+        - code: |
+            r.Route(prefix, func(r chi.Router) {
+        - code: |
+            r.Route("/users", func(r chi.Router) {
+
   - id: routes/go-gin-route-group
     languages: [go]
     match:
