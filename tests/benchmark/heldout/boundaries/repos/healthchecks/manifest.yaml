@@ -1,0 +1,29 @@
+repository: healthchecks/healthchecks
+commit: adabf9194e3964999ec936c04c5f456e57bb3500
+license: BSD-3-Clause
+scope:
+  include:
+  - hc/
+  - docker/
+  - requirements.txt
+  exclude:
+  - path: '**/tests/'
+    reason: tests, not labeled
+  - path: '**/migrations/'
+    reason: migrations, not labeled
+  - path: static/
+    reason: static assets
+  - path: templates/
+    reason: templates
+coverage:
+  layers: []
+  languages:
+  - python
+  domains:
+  - monitoring
+  - notifications
+  - identity
+selection_rationale: 'Boundaries development set (docs/dev-set-candidates.md). Django cron monitoring service: accounts with
+  WebAuthn and TOTP, a public ping endpoint that stores the caller''s IP and user agent, an inbound SMTP listener, notification
+  transports that send phone numbers and emails to Twilio and other vendors, ping bodies in S3.'
+annotation_version: 1

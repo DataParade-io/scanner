@@ -224,6 +224,21 @@ Decided in components pass 1 (2026-12-14, run `20261214T013120Z-scorecard-benchm
 - **Third-party records in `components.yaml` were not edited.** Third-party label changes are another change; those mismatches are classified only.
 - **Provenance of a record that was read and kept.** `review_method: agent_review` replaces `bulk_unread` (`prior_reviewed_by` stays), with `reviewed_by: claude-sonnet-5.5`, `reviewed_at: '2026-12-14'` and `adjudicated_in_run`. The bulk acceptance by the owner on 2026-12-13 stays in git history. Records that were only matched by a rule, or read and left `uncertain`, keep `bulk_unread`. The audit records carry `audit_seed`.
 
+Decided in components label pass 2 (2026-12-14, runs `20261214T180026Z-scorecard-benchmark-7627f016.json` and `20261214T180206Z-scorecard-components-dev-7627f016.json`; the owner can reverse any of these):
+
+- **One component, one record.** Two accepted records that name the same component (the same line, or the classes of one entity: a model and its resource model, an entity and its `IRepository<T>` field, an interface and the class that implements it) are merged: the survivor keeps its id and lists the other record's lines in `evidence_locations`, and the other record is rejected (`review_method: mismatch_adjudication`, reason in `adjudication_note`). The one-to-one assignment drops every pair of a scanner finding that overlaps two records of the same identity, so a duplicate also hides a correct finding. Flow gold that named a rejected record names the survivor. The grain of a database record (one per datastore or one per table or entity) is not decided by this; see the pass's pull request.
+- **A nested resource line belongs to the nested controller.** In a Rails route file, `resources :notes` inside a `resources :volunteers do` block routes to `NotesController`, so the parent controller's span stops before it (casa Hearing Types and Volunteers).
+
+Applied in components label pass 3 (2026-12-14, runs `20261214T182613Z-scorecard-benchmark-9d52414e.json` and `20261214T182754Z-scorecard-components-dev-9d52414e.json`). No new convention; existing decisions applied to records that had not been read against them:
+
+- **The 2026-09-21 Ruby policy covers the development set.** `corpus-changes/2026-09-21-ruby-component-taxonomy.yaml` (approved by the user) makes Rails models, controllers, concerns, jobs, mailers, serializers and ordinary service classes evidence, not components; concrete authentication mechanisms, datastores, APIs, actors and third parties stay. The casa mailers, Noticed notifiers, the SMS delivery method and the plain service objects (23 records) are rejected; the vendors they call stay. API records per controller follow the later owner decision and stay.
+- **Entity-class actors in the development set** (casa `AllCasaAdmin` and the `User` STI subclasses) are rejected under the owner decision of 2026-12-14.
+- **A record that names no component** is rejected: one call (directus `emitter.emitFilter('auth.login')`), a property (drupal `$passwordChecker`), a field type or a constant block (pocketbase `EmailField`, `PasswordField`, collection type names), a serializer (yjdh `EmployeeSerializer`), a model with no logic over a log table (discourse `UserAuthTokenLog`) and an association line (discourse `has_many :scopes`). Records whose standing depends on an open owner question (Rails models with token or credential logic, authentication implemented in one handler function) are not changed.
+
+Applied in components label pass 4 (2026-12-14, runs `20261214T185400Z-scorecard-benchmark-f3673d4c.json` and `20261214T185542Z-scorecard-components-dev-f3673d4c.json`):
+
+- **The evidence of a record is the code it names.** A record anchored on a blank line, a doc comment, an import or a constructor of the class it names is moved to the declaration of that class, function or connection (directus `AuthenticationService`, `extract-token`, the Knex connection; exposed `DatabaseApi`; strapi `session` middleware and local strategy; wordpress `wpdb`, `WP_Object_Cache`, `WP_Session_Tokens`, `WP_REST_Users_Controller`). The candidates came from a scan of every accepted record for evidence lines that hold no code; each was read before the move. A third-party record that cites the import of the vendor SDK keeps it (third-party provenance). Records whose existence or type is an open owner question (discourse `site_settings`, strapi `session-manager`, the pterodactyl Wings actor) were not moved.
+
 ## Data-flow and occurrence conventions (owner decisions, 2026-12-14)
 
 Decided from the root-cause analysis in [analysis/2026-12-14-data-flows/](analysis/2026-12-14-data-flows/README.md). Labels and the scorer follow these; a change needs the owner.
@@ -249,9 +264,32 @@ Applied in occurrences label pass 1 (2026-12-14, owner decisions above):
 - **A file returns to the exhaustive scope only after a census** (occurrences label pass 2): every line of the file is read and every occurrence of a concept the occurrence layer reports gets an accepted record (`review_method: file_census`). An occurrence is a line that names the data (a field, key, parameter, variable or accessor named for it); an intermediate value that carries it under another name (a decoded header) is not labelled. Needs-adjudication records on those lines are adjudicated instead of duplicated: the legacy keys `user_identifier`, `credential_secret` and `person_name` had mapped a username to `pd:UID`, a password to `pd:SecretText` and a first or last name to `pd:Name`; the census corrects the concept from the code (`prior_subject_key` and `prior_labels` keep the old values). Files whose occurrences depend on an open question (route parameters, user-model primary keys, `created_by`-style keys) wait for the owner.
 - **What a citation counts.** A line counts when it holds, reads, writes, passes, validates or declares the value or its field, as in the concept packets: `validates :email`, `$credentials['mail']`, `findOne({ where: { email } })`, a column or property declaration, a user id key (`pd:UID`). Datasource credentials count, as the `jvm-manifests-basic` fixture gold has it (`config/database.yml.example` `password:`). Route parameters (`:username`, `/V1/customers/:email/activate`), a wallet address that signs a user in, the OIDC `sub` claim and a settings key that only names a password setting were cited as uncertain; uncertain is enough to leave a file out of the exhaustive scope.
 
+## Root-cause loop (boundaries)
+
+Boundary labels (`annotations/boundaries.yaml`, `boundary-labels/1`) give the innermost boundary kind of an element and whether a flow crosses a boundary, for the STRIDE packets (chatwoot, directus, juice-shop, marketmenow, scanner-fixtures). They are definite cases only, not exhaustive, so precision covers labelled flows only. The same loop as for the other layers applies:
+
+1. Run `pnpm run benchmark:boundaries:mismatches` on a clean tree. It writes a run record and a mismatch file (`boundary-mismatches/1`, `history/README.md`). Each missed label lists the scanner flows or elements near it.
+2. Read the code at the label's evidence and at the near scanner evidence, and fill in `root_cause` (the causes of the components loop), `action` (`scanner_fix`, `label_fix`, `scorer_fix` or `none`), `note` and `data_flows_fix`: true when the miss would become a hit if the scanner emitted the labelled flow. A boundary scanner round changes boundary rules only (`patterns/boundaries.rules.yaml`, `src/boundaries/`); a miss that needs a new or different flow belongs to the data-flows layer.
+3. The root-cause table of each pass is in `root-cause/` (`root-cause/boundaries-*/README.md`).
+4. A changed label gets a `provenance` mapping (`review_method`, `adjudicated_in_run`, `reviewed_by`, `reviewed_at`, and `audit_seed` for the audit). The parser keeps it and the scorer ignores it.
+
+A label's `subject_key` uses the element key convention, `componentScannerIdentityKey`: `third_party:<vendor name>` for a vendor, `asset:<subtype>` or `actor:<subtype>` otherwise. A flow label is `flow:<source key>-><target key>` with the same convention at each end, and the scorer keys scanner flows the same way (`boundaryFlowKey` in `boundary-report.ts`). It does not use the data-flows key (`dataFlowScannerIdentityKey`), which since 2026-12-07 names a third party by its subtype and the application hub as `service`: two vendors of one kind would share a key, and the label parser allows one label per key (`root-cause/boundaries-1/README.md`).
+
 ## Components development set
 
 `heldout/components/` holds further packets with component labels only, scored with `benchmark:scorecard:components-dev`. It is a development set, not a sealed test set. See [`heldout/components/README.md`](heldout/components/README.md).
+
+## Data-flows development set
+
+`heldout/data-flows/` holds packets with data-flow labels only, scored with `benchmark:scorecard:data-flows-dev` (run record set `data-flows-dev`). The labels come from two independent drafts read from the code (the DATAP-918 method); only rows where both drafts agree are labels, and the rest wait for a person in `heldout/data-flows/disagreements.yaml`. `benchmark:scorecard:data-flows-dev:mismatches` writes a flow mismatch file (`flow-mismatches/1`). See [`heldout/data-flows/README.md`](heldout/data-flows/README.md).
+
+## Boundaries development set
+
+`heldout/boundaries/` holds boundary labels (`boundaries.yaml`) for the seven packets of the data-flows development set, made with the same two-draft method, and reported with `benchmark:boundaries-dev` (run record set `boundaries-dev`). `benchmark:boundaries-dev:mismatches` writes a `boundary-mismatches/1` file. Open disagreements are in `heldout/boundaries/disagreements.yaml`. See [`heldout/boundaries/README.md`](heldout/boundaries/README.md).
+
+## STRIDE development set
+
+`heldout/stride/` holds STRIDE labels (`stride.yaml`) for the seven packets of the data-flows development set and for OWASP NodeGoat (a known-answer example app, like `stride-packets/juice-shop`), made with the same two-draft method and reported with `benchmark:stride-dev` (run record set `stride-dev`). `benchmark:stride-dev:mismatches` writes a `stride-mismatches/1` file. Open disagreements are in `heldout/stride/disagreements.yaml`. See [`heldout/stride/README.md`](heldout/stride/README.md).
 
 ## Four-layer scorecard vector (opt-in)
 

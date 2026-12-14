@@ -1,0 +1,2986 @@
+annotations:
+- id: healthchecks-sms-limit-notice-email
+  layer: data_flows
+  subject:
+    key: flow:asset:service->third_party:email_provider
+    name: SMS limit notice with the alert text emailed to the project team
+  evidence:
+    file_path: hc/integrations/sms/transport.py
+    start_line: 56
+    end_line: 56
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  uncertain: true
+  rationale: 'Draft A: send_sms_limit_notice (api/models.py 1128-1137) passes the rendered SMS text to emails.sms_limit for
+    the team emails; only the text is visible at this call site. Draft B: send_sms_limit_notice (models) builds a context
+    with the recipient phone number and owner email and emails the team via emails.sms_limit; the SMTP send is not in this
+    file.'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:healthchecks-sms-limit-notice-email B:healthchecks-sms-limit-notice-email
+  flow_canonical:
+    identity_key: flow:asset:service->third_party:email_provider
+    disposition_candidate: graph_edge
+    source_entity_id: healthchecks::asset:service
+    target_entity_id: healthchecks::third_party:email_provider
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: service
+        component_subtype: service
+      target:
+        component_type: third_party
+        endpoint_key: email_provider
+        component_subtype: email_provider
+    flow_type: data_transfer
+- id: healthchecks-sms-twilio-send
+  layer: data_flows
+  subject:
+    key: flow:asset:service->third_party:saas_service
+    name: SMS alert posted to the Twilio Messages API
+  evidence:
+    file_path: hc/integrations/sms/transport.py
+    start_line: 75
+    end_line: 75
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: Line 75 posts data (To = channel phone number line 63, Body = alert text line 64) to https://api.twilio.com
+    (line 17) with Basic auth (TWILIO_ACCOUNT, TWILIO_AUTH) from line 60. Draft B: self.post(url, data=data, auth=auth) sends
+    data built at lines 62-73 with To=self.channel.phone.value (line 63) and Body text to the Twilio URL defined at line 17.'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:healthchecks-sms-twilio-send B:healthchecks-sms-twilio-send
+  flow_canonical:
+    identity_key: flow:asset:service->third_party:saas_service
+    disposition_candidate: graph_edge
+    source_entity_id: healthchecks::asset:service
+    target_entity_id: healthchecks::third_party:saas_service
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: service
+        component_subtype: service
+      target:
+        component_type: third_party
+        endpoint_key: twilio
+        component_subtype: saas_service
+        vendor: twilio
+    flow_type: api_call
+    data_categories:
+    - pd:TelephoneNumber
+- id: healthchecks-call-limit-notice-email
+  layer: data_flows
+  subject:
+    key: flow:asset:service->third_party:email_provider
+    name: Phone call limit notice with the call message emailed to the project team
+  evidence:
+    file_path: hc/integrations/call/transport.py
+    start_line: 52
+    end_line: 52
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  uncertain: true
+  rationale: 'Draft A: send_call_limit_notice (api/models.py 1117-1126) sends the message to the team emails via emails.call_limit.
+    Draft B: send_call_limit_notice is a helper that emails the team with the phone number and owner email; the SMTP send
+    happens outside this file.'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:healthchecks-call-limit-notice-email B:healthchecks-call-limit-notice-email
+  flow_canonical:
+    identity_key: flow:asset:service->third_party:email_provider
+    disposition_candidate: graph_edge
+    source_entity_id: healthchecks::asset:service
+    target_entity_id: healthchecks::third_party:email_provider
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: service
+        component_subtype: service
+      target:
+        component_type: third_party
+        endpoint_key: email_provider
+        component_subtype: email_provider
+    flow_type: data_transfer
+- id: healthchecks-call-twilio-send
+  layer: data_flows
+  subject:
+    key: flow:asset:service->third_party:saas_service
+    name: Voice call request posted to the Twilio Calls API
+  evidence:
+    file_path: hc/integrations/call/transport.py
+    start_line: 65
+    end_line: 65
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: Line 65 posts data with To = channel phone number (line 60) and the TwiML message (line 61) to https://api.twilio.com
+    (line 18), Basic auth with TWILIO_AUTH (line 56). Draft B: self.post(url, data=data, auth=auth) at line 65 sends To=self.channel.phone.value
+    (line 60) and a TwiML message to the Twilio URL at line 18.'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:healthchecks-call-twilio-send B:healthchecks-call-twilio-send
+  flow_canonical:
+    identity_key: flow:asset:service->third_party:saas_service
+    disposition_candidate: graph_edge
+    source_entity_id: healthchecks::asset:service
+    target_entity_id: healthchecks::third_party:saas_service
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: service
+        component_subtype: service
+      target:
+        component_type: third_party
+        endpoint_key: twilio
+        component_subtype: saas_service
+        vendor: twilio
+    flow_type: api_call
+    data_categories:
+    - pd:TelephoneNumber
+- id: healthchecks-whatsapp-limit-notice-email
+  layer: data_flows
+  subject:
+    key: flow:asset:service->third_party:email_provider
+    name: WhatsApp limit notice with the substitute SMS text emailed to the project team
+  evidence:
+    file_path: hc/integrations/whatsapp/transport.py
+    start_line: 71
+    end_line: 71
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  uncertain: true
+  rationale: 'Draft A: send_sms_limit_notice(''WhatsApp'', text) sends the text rendered at lines 63-69 to the team emails
+    via emails.sms_limit. Draft B: send_sms_limit_notice emails the team with recipient phone and owner email; SMTP send is
+    outside this file.'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:healthchecks-whatsapp-limit-notice-email B:healthchecks-whatsapp-limit-notice-email
+  flow_canonical:
+    identity_key: flow:asset:service->third_party:email_provider
+    disposition_candidate: graph_edge
+    source_entity_id: healthchecks::asset:service
+    target_entity_id: healthchecks::third_party:email_provider
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: service
+        component_subtype: service
+      target:
+        component_type: third_party
+        endpoint_key: email_provider
+        component_subtype: email_provider
+    flow_type: data_transfer
+- id: healthchecks-whatsapp-twilio-send
+  layer: data_flows
+  subject:
+    key: flow:asset:service->third_party:saas_service
+    name: WhatsApp alert posted to the Twilio Messages API
+  evidence:
+    file_path: hc/integrations/whatsapp/transport.py
+    start_line: 91
+    end_line: 91
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: Line 91 posts data with To = whatsapp:<channel phone> (line 83) and ContentVariables with the check
+    name (line 87) to https://api.twilio.com (line 18), Basic auth with TWILIO_AUTH (line 76). Draft B: self.post(url, data=data,
+    auth=auth) at line 91 sends To=whatsapp:<phone> (line 83) and a content SID with the check name as variable (line 87).'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:healthchecks-whatsapp-twilio-send B:healthchecks-whatsapp-twilio-send
+  flow_canonical:
+    identity_key: flow:asset:service->third_party:saas_service
+    disposition_candidate: graph_edge
+    source_entity_id: healthchecks::asset:service
+    target_entity_id: healthchecks::third_party:saas_service
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: service
+        component_subtype: service
+      target:
+        component_type: third_party
+        endpoint_key: twilio
+        component_subtype: saas_service
+        vendor: twilio
+    flow_type: api_call
+    data_categories:
+    - pd:TelephoneNumber
+- id: healthchecks-email-transport-profile-ping
+  layer: data_flows
+  subject:
+    key: flow:asset:service->asset:database
+    name: Email transport looks up the recipient's profile by email and loads the last ping and its body
+  evidence:
+    file_path: hc/integrations/email/transport.py
+    start_line: 82
+    end_line: 85
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: Line 82 queries Profile by user__email = channel email; line 83 lists projects; line 85 falls back
+    to the owner''s profile; line 88 last_ping queries ping_set; line 89 reads the stored ping body (body_raw or object storage).
+    Draft B: Profile.objects.get(user__email=self.channel.email.value) at line 82 queries by email; the except branch fetches
+    the owner''s profile at line 85.'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:healthchecks-email-transport-profile-ping B:healthchecks-email-transport-profile-lookup
+  flow_canonical:
+    identity_key: flow:asset:service->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: healthchecks::asset:service
+    target_entity_id: healthchecks::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: service
+        component_subtype: service
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query
+    data_categories:
+    - pd:EmailAddress
+- id: healthchecks-email-transport-alert-send
+  layer: data_flows
+  subject:
+    key: flow:asset:service->third_party:email_provider
+    name: Alert email with ping body and attachment sent to the channel's email address
+  evidence:
+    file_path: hc/integrations/email/transport.py
+    start_line: 111
+    end_line: 111
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  uncertain: true
+  rationale: 'Draft A: emails.alert(self.channel.email.value, ctx, headers, attachment) renders the alert (ctx includes ping
+    body and subject, lines 98-108) and sends it over SMTP (emails.py 102-105, 25). Draft B: emails.alert(self.channel.email.value,
+    ctx, headers, attachment) at line 111; ctx holds the ping body (line 102) and attachment is the sanitized last ping email
+    (line 93). SMTP send is in hc/lib/emails.py.'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:healthchecks-email-transport-alert-send B:healthchecks-email-transport-send-alert
+  flow_canonical:
+    identity_key: flow:asset:service->third_party:email_provider
+    disposition_candidate: graph_edge
+    source_entity_id: healthchecks::asset:service
+    target_entity_id: healthchecks::third_party:email_provider
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: service
+        component_subtype: service
+      target:
+        component_type: third_party
+        endpoint_key: email_provider
+        component_subtype: email_provider
+    flow_type: data_transfer
+    data_categories:
+    - pd:Communication
+    - pd:EmailAddress
+- id: healthchecks-webhook-last-ping
+  layer: data_flows
+  subject:
+    key: flow:asset:service->asset:database
+    name: Webhook transport loads the last ping (body and exit status) to fill template variables
+  evidence:
+    file_path: hc/integrations/webhook/transport.py
+    start_line: 41
+    end_line: 43
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  uncertain: true
+  rationale: 'Draft A: Line 41 get_ping_body(self.last_ping(flip)) and line 47 self.last_ping(flip) query the check''s pings
+    (transports.py 105-117). Draft B: get_ping_body(self.last_ping(flip)) at line 41 reads the Ping row (and possibly object
+    storage) only if the template contains $BODY.'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:healthchecks-webhook-last-ping B:healthchecks-webhook-ping-body-read
+  flow_canonical:
+    identity_key: flow:asset:service->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: healthchecks::asset:service
+    target_entity_id: healthchecks::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: service
+        component_subtype: service
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query
+- id: healthchecks-webhook-request
+  layer: data_flows
+  subject:
+    key: flow:asset:service->third_party:saas_service
+    name: HTTP request to the user-configured webhook URL with check data and optional ping body
+  evidence:
+    file_path: hc/integrations/webhook/transport.py
+    start_line: 96
+    end_line: 96
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  uncertain: true
+  rationale: 'Draft A: Line 96 self.request(method, url, data=body_bytes, headers=headers) sends to spec.url with check name,
+    tags, JSON and $BODY substituted (lines 28-53). The target is whatever URL the user configured (no vendor named), so third_party
+    saas_service without vendor is a guess; another reading is the user''s own system (actor:customer). Categories [] because
+    check names and ping bodies are not definitely personal data. Draft B: self.request(method, url, retry=retry, data=body_bytes,
+    headers=headers) at line 96 sends check code, name, tags, status and optionally the ping body to a URL the user set (lines
+    73-94); the vendor is not named in code.'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:healthchecks-webhook-request B:healthchecks-webhook-request
+  flow_canonical:
+    identity_key: flow:asset:service->third_party:saas_service
+    disposition_candidate: graph_edge
+    source_entity_id: healthchecks::asset:service
+    target_entity_id: healthchecks::third_party:saas_service
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: service
+        component_subtype: service
+      target:
+        component_type: third_party
+        endpoint_key: saas_service
+        component_subtype: saas_service
+    flow_type: api_call
+- id: healthchecks-emails-smtp-send
+  layer: data_flows
+  subject:
+    key: flow:asset:service->third_party:email_provider
+    name: Mailer sends every outgoing email (login links, alerts, reports, notices) through the configured SMTP server
+  evidence:
+    file_path: hc/lib/emails.py
+    start_line: 25
+    end_line: 25
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: EmailThread.run calls self.message.send(); the message is built by make_message (lines 39-68) with
+    to_list recipients, subject and rendered body; Django''s SMTP backend uses MAILERS (settings.py 321-334). Draft B: EmailThread.run
+    calls self.message.send() at line 25; the message built at lines 44-67 is addressed to the to_list recipients (line 65)
+    through the operator''s SMTP server configured in settings.MAILERS.'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:healthchecks-emails-smtp-send B:healthchecks-emails-smtp-send
+  flow_canonical:
+    identity_key: flow:asset:service->third_party:email_provider
+    disposition_candidate: graph_edge
+    source_entity_id: healthchecks::asset:service
+    target_entity_id: healthchecks::third_party:email_provider
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: service
+        component_subtype: service
+      target:
+        component_type: third_party
+        endpoint_key: email_provider
+        component_subtype: email_provider
+    flow_type: data_transfer
+    data_categories:
+    - pd:EmailAddress
+- id: healthchecks-s3-get-object
+  layer: data_flows
+  subject:
+    key: flow:asset:service->asset:storage
+    name: Ping body object read from S3-compatible object storage
+  evidence:
+    file_path: hc/lib/s3.py
+    start_line: 87
+    end_line: 88
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  uncertain: true
+  rationale: 'Draft A: Line 87 client().get_object(settings.S3_BUCKET, key) and line 88 response.read() fetch the stored ping
+    body. Storage is reached with the generic Minio client at an operator-set S3_ENDPOINT (lines 36-45), no vendor named,
+    so asset:storage; another reading is third_party aws cloud_provider (Amazon S3). Ping bodies are arbitrary job output,
+    so no category is definite. Draft B: client().get_object(...) and response.read() at lines 87-88.'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:healthchecks-s3-get-object B:healthchecks-s3-get-object
+  flow_canonical:
+    identity_key: flow:asset:service->asset:storage
+    disposition_candidate: graph_edge
+    source_entity_id: healthchecks::asset:service
+    target_entity_id: healthchecks::asset:storage
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: service
+        component_subtype: service
+      target:
+        component_type: asset
+        endpoint_key: storage
+        component_subtype: storage
+    flow_type: file_transfer
+- id: healthchecks-s3-put-object
+  layer: data_flows
+  subject:
+    key: flow:asset:service->asset:storage
+    name: Large ping body uploaded to S3-compatible object storage
+  evidence:
+    file_path: hc/lib/s3.py
+    start_line: 109
+    end_line: 109
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  uncertain: true
+  rationale: 'Draft A: client().put_object(settings.S3_BUCKET, key, BytesIO(data), len(data)) uploads the ping body. Storage
+    is reached with the generic Minio client at an operator-set S3_ENDPOINT (lines 36-45), no vendor named, so asset:storage;
+    another reading is third_party aws cloud_provider (Amazon S3). Ping bodies are arbitrary job output, so no category is
+    definite. Draft B: client().put_object(settings.S3_BUCKET, key, BytesIO(data), len(data)) at line 109 writes the ping
+    body under <check code>/<n>. The endpoint is operator-configured (S3_ENDPOINT, line 35) through the MinIO client.'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:healthchecks-s3-put-object B:healthchecks-s3-put-object
+  flow_canonical:
+    identity_key: flow:asset:service->asset:storage
+    disposition_candidate: graph_edge
+    source_entity_id: healthchecks::asset:service
+    target_entity_id: healthchecks::asset:storage
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: service
+        component_subtype: service
+      target:
+        component_type: asset
+        endpoint_key: storage
+        component_subtype: storage
+    flow_type: file_transfer
+- id: healthchecks-s3-remove-objects
+  layer: data_flows
+  subject:
+    key: flow:asset:service->asset:storage
+    name: Old ping body objects listed and deleted from object storage
+  evidence:
+    file_path: hc/lib/s3.py
+    start_line: 127
+    end_line: 133
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  uncertain: true
+  rationale: 'Draft A: Line 127 list_objects with prefix; line 133 remove_objects deletes them. Storage is reached with the
+    generic Minio client at an operator-set S3_ENDPOINT (lines 36-45), no vendor named, so asset:storage; another reading
+    is third_party aws cloud_provider (Amazon S3). Ping bodies are arbitrary job output, so no category is definite. Draft
+    B: list_objects at line 127 and remove_objects at line 133 prune keys of a check up to a given n.'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:healthchecks-s3-remove-objects B:healthchecks-s3-remove-objects
+  flow_canonical:
+    identity_key: flow:asset:service->asset:storage
+    disposition_candidate: graph_edge
+    source_entity_id: healthchecks::asset:service
+    target_entity_id: healthchecks::asset:storage
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: service
+        component_subtype: service
+      target:
+        component_type: asset
+        endpoint_key: storage
+        component_subtype: storage
+    flow_type: file_transfer
+- id: healthchecks-smtpd-check-lookup
+  layer: data_flows
+  subject:
+    key: flow:asset:service->asset:database
+    name: SMTP listener looks up the check by ping key and slug or by code
+  evidence:
+    file_path: hc/api/management/commands/smtpd.py
+    start_line: 61
+    end_line: 61
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: Line 61 Check.objects.get(slug=slug, project__ping_key=ping_key); line 70 Check.objects.get(code=code).
+    Draft B: Check.objects.get(slug=slug, project__ping_key=ping_key) at line 61.'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:healthchecks-smtpd-check-lookup B:healthchecks-smtpd-check-lookup-slug
+  flow_canonical:
+    identity_key: flow:asset:service->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: healthchecks::asset:service
+    target_entity_id: healthchecks::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: service
+        component_subtype: service
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query
+- id: healthchecks-smtpd-ping-write
+  layer: data_flows
+  subject:
+    key: flow:asset:service->asset:database
+    name: Email ping stored with sender address, remote IP and message body
+  evidence:
+    file_path: hc/api/management/commands/smtpd.py
+    start_line: 91
+    end_line: 99
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: check.ping(remote_addr=remote_addr, ua=f''Email from {mailfrom}'', body=data, ...) updates the check
+    and saves a Ping row (api/models.py 508-564). Draft B: check.ping(remote_addr=..., ua=f"Email from {mailfrom}", body=data,
+    ...) at lines 91-99 saves a Ping row (and possibly uploads the body).'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:healthchecks-smtpd-ping-write B:healthchecks-smtpd-ping-write
+  flow_canonical:
+    identity_key: flow:asset:service->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: healthchecks::asset:service
+    target_entity_id: healthchecks::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: service
+        component_subtype: service
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query
+    data_categories:
+    - pd:Communication
+    - pd:EmailAddress
+    - pd:IPAddress
+- id: healthchecks-api-inbound
+  layer: data_flows
+  subject:
+    key: flow:actor:customer->asset:api
+    name: Ping and API requests received by hc/api/views.py
+  evidence:
+    file_path: hc/api/views.py
+    start_line: 215
+    end_line: 216
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: First personal-data read in the file: the ping handler reads the client IP from X-Forwarded-For/REMOTE_ADDR
+    (line 215) and the User-Agent (line 227), plus the request body (line 228). Draft B: ping reads HTTP_X_FORWARDED_FOR/REMOTE_ADDR
+    (lines 214-216) and HTTP_USER_AGENT (line 227) from request.META and the body (line 228).'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:healthchecks-api-inbound B:healthchecks-api-ping-inbound
+  flow_canonical:
+    identity_key: flow:actor:customer->asset:api
+    disposition_candidate: graph_edge
+    source_entity_id: healthchecks::actor:customer
+    target_entity_id: healthchecks::asset:api
+    endpoints:
+      source:
+        component_type: actor
+        endpoint_key: customer
+        component_subtype: customer
+      target:
+        component_type: asset
+        endpoint_key: api
+        component_subtype: api
+    flow_type: api_call
+    data_categories:
+    - pd:IPAddress
+    - pd:Tracking
+- id: healthchecks-api-ping-write
+  layer: data_flows
+  subject:
+    key: flow:asset:api->asset:database
+    name: Ping stored with client IP, user agent and body
+  evidence:
+    file_path: hc/api/views.py
+    start_line: 255
+    end_line: 255
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: check.ping(remote_addr, scheme, method, ua, body, action, rid, exitstatus) saves the Check and a Ping
+    row (api/models.py 508-564); remote_addr and ua come from lines 215 and 227. Draft B: check.ping(remote_addr, scheme,
+    method, ua, body, action, rid, exitstatus) at line 255 creates a Ping row.'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:healthchecks-api-ping-write B:healthchecks-api-ping-write
+  flow_canonical:
+    identity_key: flow:asset:api->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: healthchecks::asset:api
+    target_entity_id: healthchecks::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: api
+        component_subtype: api
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query
+    data_categories:
+    - pd:IPAddress
+    - pd:Tracking
+- id: healthchecks-api-ping-slug-create
+  layer: data_flows
+  subject:
+    key: flow:asset:api->asset:database
+    name: Ping-by-slug auto-provisions a new check
+  evidence:
+    file_path: hc/api/views.py
+    start_line: 293
+    end_line: 295
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: Line 290 counts checks used; lines 293-295 save a new Check and assign all channels. Draft B: Check(project=project,
+    name=slug, slug=slug).save() and assign_all_channels() at lines 293-295.'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:healthchecks-api-ping-slug-create B:healthchecks-api-ping-by-slug-create
+  flow_canonical:
+    identity_key: flow:asset:api->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: healthchecks::asset:api
+    target_entity_id: healthchecks::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: api
+        component_subtype: api
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query
+- id: healthchecks-api-update-check-write
+  layer: data_flows
+  subject:
+    key: flow:asset:api->asset:database
+    name: Check created or updated and its channels set
+  evidence:
+    file_path: hc/api/views.py
+    start_line: 419
+    end_line: 428
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: Lines 419/423 check.save(...); line 428 check.channel_set.set(new_channels). Draft B: check.save(...)
+    at lines 419/423 and check.channel_set.set(new_channels) at line 428.'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:healthchecks-api-update-check-write B:healthchecks-api-update-check-save
+  flow_canonical:
+    identity_key: flow:asset:api->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: healthchecks::asset:api
+    target_entity_id: healthchecks::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: api
+        component_subtype: api
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query
+- id: healthchecks-api-get-checks
+  layer: data_flows
+  subject:
+    key: flow:asset:api->asset:database
+    name: List checks of the API key's project
+  evidence:
+    file_path: hc/api/views.py
+    start_line: 433
+    end_line: 433
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: Check.objects.filter(project=request.project) with channel prefetch, evaluated in the loop at line
+    452. Draft B: Check.objects.filter(project=request.project) with tag and slug filters (lines 433-449).'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:healthchecks-api-get-checks B:healthchecks-api-get-checks
+  flow_canonical:
+    identity_key: flow:asset:api->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: healthchecks::asset:api
+    target_entity_id: healthchecks::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: api
+        component_subtype: api
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query
+- id: healthchecks-api-channels-list
+  layer: data_flows
+  subject:
+    key: flow:asset:api->asset:database
+    name: List integrations of the project
+  evidence:
+    file_path: hc/api/views.py
+    start_line: 497
+    end_line: 498
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: Channel.objects.filter(project=request.project) serialised with to_dict. Draft B: Channel.objects.filter(project=request.project)
+    at line 497.'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:healthchecks-api-channels-list B:healthchecks-api-channels-read
+  flow_canonical:
+    identity_key: flow:asset:api->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: healthchecks::asset:api
+    target_entity_id: healthchecks::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: api
+        component_subtype: api
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query
+- id: healthchecks-api-delete-check
+  layer: data_flows
+  subject:
+    key: flow:asset:api->asset:database
+    name: Delete-check loads and deletes the check
+  evidence:
+    file_path: hc/api/views.py
+    start_line: 550
+    end_line: 550
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: Line 546 get_object_or_404; line 550 check.rename_and_delete(). Draft B: check.rename_and_delete()
+    at line 550.'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:healthchecks-api-delete-check B:healthchecks-api-delete-check
+  flow_canonical:
+    identity_key: flow:asset:api->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: healthchecks::asset:api
+    target_entity_id: healthchecks::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: api
+        component_subtype: api
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query
+- id: healthchecks-api-pause-write
+  layer: data_flows
+  subject:
+    key: flow:asset:api->asset:database
+    name: Pause writes a flip, the check status and next nag dates
+  evidence:
+    file_path: hc/api/views.py
+    start_line: 579
+    end_line: 584
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: Line 579 create_flip; line 584 check.save(update_fields=...); line 588 project.update_next_nag_dates().
+    Draft B: create_flip at line 579 and check.save(update_fields=...) at line 584.'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:healthchecks-api-pause-write B:healthchecks-api-pause-check
+  flow_canonical:
+    identity_key: flow:asset:api->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: healthchecks::asset:api
+    target_entity_id: healthchecks::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: api
+        component_subtype: api
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query
+- id: healthchecks-api-resume-write
+  layer: data_flows
+  subject:
+    key: flow:asset:api->asset:database
+    name: Resume writes a flip and the check status
+  evidence:
+    file_path: hc/api/views.py
+    start_line: 604
+    end_line: 610
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: Line 604 create_flip; line 610 check.save(update_fields=...). Draft B: create_flip at line 604 and
+    check.save(update_fields=...) at line 610.'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:healthchecks-api-resume-write B:healthchecks-api-resume-check
+  flow_canonical:
+    identity_key: flow:asset:api->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: healthchecks::asset:api
+    target_entity_id: healthchecks::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: api
+        component_subtype: api
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query
+- id: healthchecks-api-pings-read
+  layer: data_flows
+  subject:
+    key: flow:asset:api->asset:database
+    name: Pings list reads the owner's profile and the latest pings with IP and user agent
+  evidence:
+    file_path: hc/api/views.py
+    start_line: 626
+    end_line: 635
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: Line 626 Profile.objects.get(user__project=...); lines 632-635 Ping.objects.filter(owner=check) evaluated;
+    Ping.to_dict returns remote_addr and ua (api/models.py 722-724). Draft B: Ping.objects.filter(owner=check) at line 632;
+    Ping rows hold remote_addr and ua (see line 255).'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:healthchecks-api-pings-read B:healthchecks-api-pings-read
+  flow_canonical:
+    identity_key: flow:asset:api->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: healthchecks::asset:api
+    target_entity_id: healthchecks::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: api
+        component_subtype: api
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query
+    data_categories:
+    - pd:IPAddress
+    - pd:Tracking
+- id: healthchecks-api-ping-body-read
+  layer: data_flows
+  subject:
+    key: flow:asset:api->asset:database
+    name: Ping body endpoint reads check, profile, ping and the stored body
+  evidence:
+    file_path: hc/api/views.py
+    start_line: 658
+    end_line: 660
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  uncertain: true
+  rationale: 'Draft A: Line 649 check; line 653 profile; line 658 Ping get; line 660 ping.get_body_bytes() (body_raw or object
+    storage). Draft B: get_object_or_404(Ping, owner=check, n=n) at line 658 and ping.get_body_bytes() at line 660.'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:healthchecks-api-ping-body-read B:healthchecks-api-ping-body-read
+  flow_canonical:
+    identity_key: flow:asset:api->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: healthchecks::asset:api
+    target_entity_id: healthchecks::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: api
+        component_subtype: api
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query
+- id: healthchecks-api-flips-read
+  layer: data_flows
+  subject:
+    key: flow:asset:api->asset:database
+    name: Flips list query
+  evidence:
+    file_path: hc/api/views.py
+    start_line: 679
+    end_line: 679
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: Flip.objects.filter(owner=check) with date filters, evaluated at line 691. Draft B: Flip.objects.filter(owner=check)
+    at line 679 with date filters.'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:healthchecks-api-flips-read B:healthchecks-api-flips-read
+  flow_canonical:
+    identity_key: flow:asset:api->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: healthchecks::asset:api
+    target_entity_id: healthchecks::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: api
+        component_subtype: api
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query
+- id: healthchecks-api-badge-read
+  layer: data_flows
+  subject:
+    key: flow:asset:api->asset:database
+    name: Public badge reads checks by badge key and tag
+  evidence:
+    file_path: hc/api/views.py
+    start_line: 764
+    end_line: 769
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: Line 764 Check.objects.filter(project__badge_key=badge_key), line 768 tag filter, evaluated at line
+    772. Draft B: Check.objects.filter(project__badge_key=badge_key) at line 764.'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:healthchecks-api-badge-read B:healthchecks-api-badge-read
+  flow_canonical:
+    identity_key: flow:asset:api->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: healthchecks::asset:api
+    target_entity_id: healthchecks::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: api
+        component_subtype: api
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query
+- id: healthchecks-api-check-badge-read
+  layer: data_flows
+  subject:
+    key: flow:asset:api->asset:database
+    name: Single-check badge loads the check by badge key
+  evidence:
+    file_path: hc/api/views.py
+    start_line: 811
+    end_line: 811
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: get_object_or_404(Check, badge_key=badge_key). Draft B: get_object_or_404(Check, badge_key=badge_key)
+    at line 811.'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:healthchecks-api-check-badge-read B:healthchecks-api-check-badge-read
+  flow_canonical:
+    identity_key: flow:asset:api->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: healthchecks::asset:api
+    target_entity_id: healthchecks::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: api
+        component_subtype: api
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query
+- id: healthchecks-api-twilio-status-callback
+  layer: data_flows
+  subject:
+    key: flow:third_party:saas_service->asset:api
+    name: Twilio (or another integration) posts a delivery status callback
+  evidence:
+    file_path: hc/api/views.py
+    start_line: 852
+    end_line: 859
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: notification_status reads POST error/mark_disabled (852-854), Twilio MessageStatus (857-859) and CallStatus
+    (862); the callback URL is sent to Twilio as StatusCallback by the SMS/call/WhatsApp transports. Draft B: notification_status
+    reads MessageStatus/CallStatus/error from request.POST (lines 852-862); the callback URL is Notification.status_url()
+    sent to Twilio in the transports.'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:healthchecks-api-twilio-status-callback B:healthchecks-api-notification-status-inbound
+  flow_canonical:
+    identity_key: flow:third_party:saas_service->asset:api
+    disposition_candidate: graph_edge
+    source_entity_id: healthchecks::third_party:saas_service
+    target_entity_id: healthchecks::asset:api
+    endpoints:
+      source:
+        component_type: third_party
+        endpoint_key: twilio
+        component_subtype: saas_service
+        vendor: twilio
+      target:
+        component_type: asset
+        endpoint_key: api
+        component_subtype: api
+    flow_type: webhook
+- id: healthchecks-api-notification-status-write
+  layer: data_flows
+  subject:
+    key: flow:asset:api->asset:database
+    name: Status callback records the delivery error and may disable the channel
+  evidence:
+    file_path: hc/api/views.py
+    start_line: 866
+    end_line: 872
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: Line 867 notification.save; line 870 channel last_error update; line 872 disabled=True. Draft B: notification.save(update_fields=[''error''])
+    at line 867 and channel_q.update(last_error=error) at line 870.'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:healthchecks-api-notification-status-write B:healthchecks-api-notification-status-write
+  flow_canonical:
+    identity_key: flow:asset:api->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: healthchecks::asset:api
+    target_entity_id: healthchecks::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: api
+        component_subtype: api
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query
+- id: healthchecks-api-metrics-read
+  layer: data_flows
+  subject:
+    key: flow:asset:api->asset:database
+    name: Metrics endpoint reads max ids and unprocessed flip count
+  evidence:
+    file_path: hc/api/views.py
+    start_line: 887
+    end_line: 889
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: Ping, Notification and Flip queries at lines 887-889. Draft B: Ping.objects.values_list(...) and Notification
+    and Flip queries at lines 887-889.'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:healthchecks-api-metrics-read B:healthchecks-api-metrics-read
+  flow_canonical:
+    identity_key: flow:asset:api->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: healthchecks::asset:api
+    target_entity_id: healthchecks::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: api
+        component_subtype: api
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query
+- id: healthchecks-api-status-db
+  layer: data_flows
+  subject:
+    key: flow:asset:api->asset:database
+    name: Health status endpoint runs SELECT 1
+  evidence:
+    file_path: hc/api/views.py
+    start_line: 896
+    end_line: 898
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: connection.cursor() executes SELECT 1. Draft B: c.execute(''SELECT 1'') at line 897.'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:healthchecks-api-status-db B:healthchecks-api-status-select
+  flow_canonical:
+    identity_key: flow:asset:api->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: healthchecks::asset:api
+    target_entity_id: healthchecks::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: api
+        component_subtype: api
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query
+- id: healthchecks-api-bounce-webhook
+  layer: data_flows
+  subject:
+    key: flow:third_party:email_provider->asset:api
+    name: Mail server posts a bounce message to the bounces endpoint
+  evidence:
+    file_path: hc/api/views.py
+    start_line: 905
+    end_line: 906
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  uncertain: true
+  rationale: 'Draft A: Line 905 parses request.body as an email; line 906 takes the To local part, a signed bounce id that
+    carries a notification code or ''r.<username>'' (line 965); usernames are opaque ids. Source could also be read as a generic
+    external system; email_provider fits the bounce sender. Draft B: bounces parses request.body as an email and reads the
+    To header (lines 905-906) and status and diagnostic code (lines 916-919).'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:healthchecks-api-bounce-webhook B:healthchecks-api-bounces-inbound
+  flow_canonical:
+    identity_key: flow:third_party:email_provider->asset:api
+    disposition_candidate: graph_edge
+    source_entity_id: healthchecks::third_party:email_provider
+    target_entity_id: healthchecks::asset:api
+    endpoints:
+      source:
+        component_type: third_party
+        endpoint_key: email_provider
+        component_subtype: email_provider
+      target:
+        component_type: asset
+        endpoint_key: api
+        component_subtype: api
+    flow_type: webhook
+- id: healthchecks-api-bounce-notification-write
+  layer: data_flows
+  subject:
+    key: flow:asset:api->asset:database
+    name: Bounce handler records the delivery error and may disable the channel
+  evidence:
+    file_path: hc/api/views.py
+    start_line: 955
+    end_line: 962
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: Line 956 n.save; line 959 channel last_error; line 962 disabled=True. Draft B: n.save(update_fields=[''error''])
+    at line 956, channel_q.update(last_error=error) at line 959, disabled=True at line 962.'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:healthchecks-api-bounce-notification-write B:healthchecks-api-bounces-notification-write
+  flow_canonical:
+    identity_key: flow:asset:api->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: healthchecks::asset:api
+    target_entity_id: healthchecks::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: api
+        component_subtype: api
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query
+- id: healthchecks-api-bounce-profile
+  layer: data_flows
+  subject:
+    key: flow:asset:api->asset:database
+    name: Report bounce turns off the user's reports
+  evidence:
+    file_path: hc/api/views.py
+    start_line: 968
+    end_line: 976
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: Line 968 Profile.objects.get(user__username=username); line 976 profile.save() with reports off. Draft
+    B: Profile.objects.get(user__username=username) at line 968 and profile.save() at line 976.'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:healthchecks-api-bounce-profile B:healthchecks-api-bounces-profile-write
+  flow_canonical:
+    identity_key: flow:asset:api->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: healthchecks::asset:api
+    target_entity_id: healthchecks::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: api
+        component_subtype: api
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query
+    data_categories:
+    - pd:UID
+- id: healthchecks-accounts-inbound
+  layer: data_flows
+  subject:
+    key: flow:actor:customer->asset:api
+    name: Login, sign-up, profile and project forms received by hc/accounts/views.py
+  evidence:
+    file_path: hc/accounts/views.py
+    start_line: 166
+    end_line: 173
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: First personal-data read in the file: login builds PasswordLoginForm(request.POST) (email + password,
+    line 167) and EmailLoginForm(request) (email, line 173). Draft B: login builds PasswordLoginForm(request.POST) (line 167)
+    or EmailLoginForm(request) (line 173) from the posted form fields.'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:healthchecks-accounts-inbound B:healthchecks-accounts-login-inbound
+  flow_canonical:
+    identity_key: flow:actor:customer->asset:api
+    disposition_candidate: graph_edge
+    source_entity_id: healthchecks::actor:customer
+    target_entity_id: healthchecks::asset:api
+    endpoints:
+      source:
+        component_type: actor
+        endpoint_key: customer
+        component_subtype: customer
+      target:
+        component_type: asset
+        endpoint_key: api
+        component_subtype: api
+    flow_type: api_call
+    data_categories:
+    - pd:EmailAddress
+    - pd:Password
+- id: healthchecks-accounts-make-user
+  layer: data_flows
+  subject:
+    key: flow:asset:api->asset:database
+    name: New user account saved with email and random username
+  evidence:
+    file_path: hc/accounts/views.py
+    start_line: 77
+    end_line: 80
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: Line 77 username = uuid4 prefix; line 78 User(username, email); line 80 user.save(). Draft B: User(username=username,
+    email=email) and user.save() at lines 78-80.'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:healthchecks-accounts-make-user B:healthchecks-accounts-make-user-save
+  flow_canonical:
+    identity_key: flow:asset:api->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: healthchecks::asset:api
+    target_entity_id: healthchecks::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: api
+        component_subtype: api
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query
+    data_categories:
+    - pd:EmailAddress
+    - pd:UID
+- id: healthchecks-accounts-make-user-project
+  layer: data_flows
+  subject:
+    key: flow:asset:api->asset:database
+    name: New user's first project and check saved
+  evidence:
+    file_path: hc/accounts/views.py
+    start_line: 84
+    end_line: 91
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: Lines 84-86 Project(owner=user) with badge_key = user.username saved; lines 88-91 first Check saved.
+    Draft B: Project(owner=user).save() at line 86 and Check.save() at line 91.'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:healthchecks-accounts-make-user-project B:healthchecks-accounts-make-user-project
+  flow_canonical:
+    identity_key: flow:asset:api->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: healthchecks::asset:api
+    target_entity_id: healthchecks::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: api
+        component_subtype: api
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query
+    data_categories:
+    - pd:UID
+- id: healthchecks-accounts-make-user-channel
+  layer: data_flows
+  subject:
+    key: flow:asset:api->asset:database
+    name: New user's email integration saved with their email address
+  evidence:
+    file_path: hc/accounts/views.py
+    start_line: 93
+    end_line: 99
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: Channel kind email with value = email (line 95) saved at line 97 and linked at line 99. Draft B: Channel(project=project)
+    with channel.value = email saved at lines 93-97 and added to the check at line 99.'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:healthchecks-accounts-make-user-channel B:healthchecks-accounts-make-user-channel
+  flow_canonical:
+    identity_key: flow:asset:api->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: healthchecks::asset:api
+    target_entity_id: healthchecks::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: api
+        component_subtype: api
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query
+    data_categories:
+    - pd:EmailAddress
+- id: healthchecks-accounts-2fa-session
+  layer: data_flows
+  subject:
+    key: flow:asset:api->asset:database
+    name: User id and email stored in the session between auth steps
+  evidence:
+    file_path: hc/accounts/views.py
+    start_line: 134
+    end_line: 134
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  uncertain: true
+  rationale: 'Draft A: request.session[''2fa_user''] = [user.id, user.email, timestamp]; sessions use Django''s default database
+    backend (no SESSION_ENGINE in settings.py). Other reading: this handler is login/session/MFA code, so the source could
+    be asset:auth_service instead of asset:api. Draft B: request.session[''2fa_user''] = [user.id, user.email, int(time.time())]
+    at line 134; sessions use the Django session app with the default database backend (settings.py line 98).'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:healthchecks-accounts-2fa-session B:healthchecks-accounts-session-2fa
+  flow_canonical:
+    identity_key: flow:asset:api->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: healthchecks::asset:api
+    target_entity_id: healthchecks::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: api
+        component_subtype: api
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query
+    data_categories:
+    - pd:EmailAddress
+    - pd:UID
+- id: healthchecks-accounts-login-session-cookie
+  layer: data_flows
+  subject:
+    key: flow:asset:api->actor:customer
+    name: User logged in; session cookie set in the browser
+  evidence:
+    file_path: hc/accounts/views.py
+    start_line: 144
+    end_line: 144
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  uncertain: true
+  rationale: 'Draft A: auth_login(request, user) creates the authenticated session whose id the browser keeps as the session
+    cookie. Other reading: this handler is login/session/MFA code, so the source could be asset:auth_service instead of asset:api.
+    Draft B: auth_login(request, user) at line 144 creates the session and sets its cookie in the browser.'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:healthchecks-accounts-login-session-cookie B:healthchecks-accounts-login-session-cookie
+  flow_canonical:
+    identity_key: flow:asset:api->actor:customer
+    disposition_candidate: graph_edge
+    source_entity_id: healthchecks::asset:api
+    target_entity_id: healthchecks::actor:customer
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: api
+        component_subtype: api
+      target:
+        component_type: actor
+        endpoint_key: customer
+        component_subtype: customer
+    flow_type: data_transfer
+    data_categories:
+    - dpx:SessionToken
+- id: healthchecks-accounts-login-magic-link-email
+  layer: data_flows
+  subject:
+    key: flow:asset:api->third_party:email_provider
+    name: Login link emailed to the user
+  evidence:
+    file_path: hc/accounts/views.py
+    start_line: 181
+    end_line: 181
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  uncertain: true
+  rationale: 'Draft A: profile.send_instant_login_link → emails.login(self.user.email, ctx) with a URL carrying the signed
+    login token (accounts/models.py 162-173). Draft B: profile.send_instant_login_link(...) at line 181 builds a tokenized
+    URL and emails it via hc.lib.emails.login; the SMTP send is outside this file.'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:healthchecks-accounts-login-magic-link-email B:healthchecks-accounts-login-link-email
+  flow_canonical:
+    identity_key: flow:asset:api->third_party:email_provider
+    disposition_candidate: graph_edge
+    source_entity_id: healthchecks::asset:api
+    target_entity_id: healthchecks::third_party:email_provider
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: api
+        component_subtype: api
+      target:
+        component_type: third_party
+        endpoint_key: email_provider
+        component_subtype: email_provider
+    flow_type: data_transfer
+    data_categories:
+    - dpx:AccessToken
+    - pd:EmailAddress
+- id: healthchecks-accounts-signup-lookup
+  layer: data_flows
+  subject:
+    key: flow:asset:api->asset:database
+    name: Sign-up checks rate limits and looks up an existing user by email
+  evidence:
+    file_path: hc/accounts/views.py
+    start_line: 227
+    end_line: 227
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: Line 224 SignupForm.is_valid (TokenBucket rate limits, forms.py 38-50); line 227 User.objects.get(email=email).
+    Draft B: User.objects.get(email=email) at line 227.'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:healthchecks-accounts-signup-lookup B:healthchecks-accounts-signup-lookup
+  flow_canonical:
+    identity_key: flow:asset:api->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: healthchecks::asset:api
+    target_entity_id: healthchecks::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: api
+        component_subtype: api
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query
+    data_categories:
+    - pd:EmailAddress
+- id: healthchecks-accounts-signup-email
+  layer: data_flows
+  subject:
+    key: flow:asset:api->third_party:email_provider
+    name: Sign-up login link emailed to the new user
+  evidence:
+    file_path: hc/accounts/views.py
+    start_line: 239
+    end_line: 239
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  uncertain: true
+  rationale: 'Draft A: send_instant_login_link → emails.login(self.user.email, ctx). Draft B: profile.send_instant_login_link()
+    at line 239.'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:healthchecks-accounts-signup-email B:healthchecks-accounts-signup-link-email
+  flow_canonical:
+    identity_key: flow:asset:api->third_party:email_provider
+    disposition_candidate: graph_edge
+    source_entity_id: healthchecks::asset:api
+    target_entity_id: healthchecks::third_party:email_provider
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: api
+        component_subtype: api
+      target:
+        component_type: third_party
+        endpoint_key: email_provider
+        component_subtype: email_provider
+    flow_type: data_transfer
+    data_categories:
+    - dpx:AccessToken
+    - pd:EmailAddress
+- id: healthchecks-accounts-check-token-write
+  layer: data_flows
+  subject:
+    key: flow:asset:api->asset:database
+    name: Login link applies a pending email change and clears the token
+  evidence:
+    file_path: hc/accounts/views.py
+    start_line: 272
+    end_line: 280
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: Line 272 filter(email=new_email).exists(); lines 276-277 user.email = new_email, save; lines 279-280
+    profile.token cleared and saved. Draft B: User.objects.filter(email=new_email) at line 272, user.save() at line 277, user.profile.save()
+    at line 280.'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:healthchecks-accounts-check-token-write B:healthchecks-accounts-check-token-email-update
+  flow_canonical:
+    identity_key: flow:asset:api->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: healthchecks::asset:api
+    target_entity_id: healthchecks::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: api
+        component_subtype: api
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query
+    data_categories:
+    - pd:EmailAddress
+- id: healthchecks-accounts-profile-leave-project
+  layer: data_flows
+  subject:
+    key: flow:asset:api->asset:database
+    name: User leaves a project; membership deleted
+  evidence:
+    file_path: hc/accounts/views.py
+    start_line: 328
+    end_line: 328
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: Line 322 Project.objects.get(code=..., member__user=request.user); line 328 Member.objects.filter(project,
+    user=request.user).delete(). Draft B: Member.objects.filter(project=project, user=request.user).delete() at line 328.'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:healthchecks-accounts-profile-leave-project B:healthchecks-accounts-profile-leave-project
+  flow_canonical:
+    identity_key: flow:asset:api->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: healthchecks::asset:api
+    target_entity_id: healthchecks::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: api
+        component_subtype: api
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query
+    data_categories:
+    - pd:UID
+- id: healthchecks-accounts-add-project
+  layer: data_flows
+  subject:
+    key: flow:asset:api->asset:database
+    name: New project saved for the user
+  evidence:
+    file_path: hc/accounts/views.py
+    start_line: 353
+    end_line: 356
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: Project(owner=request.user) with name saved at line 356. Draft B: Project(owner=request.user) saved
+    at line 356.'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:healthchecks-accounts-add-project B:healthchecks-accounts-add-project
+  flow_canonical:
+    identity_key: flow:asset:api->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: healthchecks::asset:api
+    target_entity_id: healthchecks::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: api
+        component_subtype: api
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query
+    data_categories:
+    - pd:UID
+- id: healthchecks-accounts-project-create-key
+  layer: data_flows
+  subject:
+    key: flow:asset:api->asset:database
+    name: New API key or ping key stored on the project
+  evidence:
+    file_path: hc/accounts/views.py
+    start_line: 390
+    end_line: 395
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: set_api_key / set_api_key_readonly store an HMAC hash of the new key (accounts/models.py 585-593),
+    set_ping_key stores the ping key; project.save() at line 395. Draft B: project.set_api_key() / set_ping_key() and project.save()
+    at lines 390-395.'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:healthchecks-accounts-project-create-key B:healthchecks-accounts-project-keys
+  flow_canonical:
+    identity_key: flow:asset:api->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: healthchecks::asset:api
+    target_entity_id: healthchecks::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: api
+        component_subtype: api
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query
+    data_categories:
+    - dpx:AccessToken
+- id: healthchecks-accounts-project-invite-db
+  layer: data_flows
+  subject:
+    key: flow:asset:api->asset:database
+    name: Team invite looks up or creates the invitee and saves the membership
+  evidence:
+    file_path: hc/accounts/views.py
+    start_line: 427
+    end_line: 430
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: Line 422 invite_suggestions().filter(email=email); line 424 TokenBucket.authorize_invite; line 428
+    User.objects.get(email=email); line 430 _make_user; line 432 project.invite creates the Member (accounts/models.py 507).
+    Draft B: User.objects.get(email=email) at line 428 and _make_user(email, ...) at line 430.'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:healthchecks-accounts-project-invite-db B:healthchecks-accounts-invite-user
+  flow_canonical:
+    identity_key: flow:asset:api->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: healthchecks::asset:api
+    target_entity_id: healthchecks::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: api
+        component_subtype: api
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query
+    data_categories:
+    - pd:EmailAddress
+- id: healthchecks-accounts-project-invite-email
+  layer: data_flows
+  subject:
+    key: flow:asset:api->third_party:email_provider
+    name: Invitation login link emailed to the invitee
+  evidence:
+    file_path: hc/accounts/views.py
+    start_line: 432
+    end_line: 432
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  uncertain: true
+  rationale: 'Draft A: project.invite → profile.send_instant_login_link(membership=m, ...) → emails.login (accounts/models.py
+    512, 173). Draft B: project.invite(user, role=...) creates the Member row and, when MAILERS is set, emails a login link
+    (hc/accounts/models.py).'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:healthchecks-accounts-project-invite-email B:healthchecks-accounts-invite-email
+  flow_canonical:
+    identity_key: flow:asset:api->third_party:email_provider
+    disposition_candidate: graph_edge
+    source_entity_id: healthchecks::asset:api
+    target_entity_id: healthchecks::third_party:email_provider
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: api
+        component_subtype: api
+      target:
+        component_type: third_party
+        endpoint_key: email_provider
+        component_subtype: email_provider
+    flow_type: data_transfer
+    data_categories:
+    - dpx:AccessToken
+    - pd:EmailAddress
+- id: healthchecks-accounts-project-remove-member
+  layer: data_flows
+  subject:
+    key: flow:asset:api->asset:database
+    name: Team member looked up by email and removed
+  evidence:
+    file_path: hc/accounts/views.py
+    start_line: 449
+    end_line: 456
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: Lines 445-449 User.objects.filter(email=..., memberships__project=project).first(); line 456 Member
+    delete. Draft B: User.objects.filter(email=..., memberships__project=project) at line 445 and Member delete at line 456.'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:healthchecks-accounts-project-remove-member B:healthchecks-accounts-remove-member
+  flow_canonical:
+    identity_key: flow:asset:api->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: healthchecks::asset:api
+    target_entity_id: healthchecks::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: api
+        component_subtype: api
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query
+    data_categories:
+    - pd:EmailAddress
+- id: healthchecks-accounts-project-rename
+  layer: data_flows
+  subject:
+    key: flow:asset:api->asset:database
+    name: Project name saved
+  evidence:
+    file_path: hc/accounts/views.py
+    start_line: 466
+    end_line: 467
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: project.name set and saved. Draft B: project.name = ...; project.save() at lines 466-467.'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:healthchecks-accounts-project-rename B:healthchecks-accounts-set-project-name
+  flow_canonical:
+    identity_key: flow:asset:api->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: healthchecks::asset:api
+    target_entity_id: healthchecks::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: api
+        component_subtype: api
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query
+- id: healthchecks-accounts-project-transfer-db
+  layer: data_flows
+  subject:
+    key: flow:asset:api->asset:database
+    name: Project transfer request recorded on the new owner's membership
+  evidence:
+    file_path: hc/accounts/views.py
+    start_line: 481
+    end_line: 490
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: Line 481 member_set.filter(user__email=email).get(); line 485 update(transfer_request_date=None); lines
+    489-490 membership saved. Draft B: project.member_set.filter(user__email=email).get() at line 481 and membership.save()
+    at line 490.'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:healthchecks-accounts-project-transfer-db B:healthchecks-accounts-transfer-request
+  flow_canonical:
+    identity_key: flow:asset:api->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: healthchecks::asset:api
+    target_entity_id: healthchecks::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: api
+        component_subtype: api
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query
+    data_categories:
+    - pd:EmailAddress
+- id: healthchecks-accounts-project-transfer-email
+  layer: data_flows
+  subject:
+    key: flow:asset:api->third_party:email_provider
+    name: Transfer request emailed to the proposed owner
+  evidence:
+    file_path: hc/accounts/views.py
+    start_line: 494
+    end_line: 494
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  uncertain: true
+  rationale: 'Draft A: send_transfer_request → emails.transfer_request(self.user.email, ctx) with a login-token URL (accounts/models.py
+    190-204). Draft B: profile.send_transfer_request(project) at line 494.'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:healthchecks-accounts-project-transfer-email B:healthchecks-accounts-transfer-email
+  flow_canonical:
+    identity_key: flow:asset:api->third_party:email_provider
+    disposition_candidate: graph_edge
+    source_entity_id: healthchecks::asset:api
+    target_entity_id: healthchecks::third_party:email_provider
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: api
+        component_subtype: api
+      target:
+        component_type: third_party
+        endpoint_key: email_provider
+        component_subtype: email_provider
+    flow_type: data_transfer
+    data_categories:
+    - dpx:AccessToken
+    - pd:EmailAddress
+- id: healthchecks-accounts-project-accept-transfer
+  layer: data_flows
+  subject:
+    key: flow:asset:api->asset:database
+    name: Project ownership transferred to the current user
+  evidence:
+    file_path: hc/accounts/views.py
+    start_line: 522
+    end_line: 526
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: Inside transaction.atomic: membership user/role saved (line 522) and project.owner = request.user saved
+    (lines 525-526). Draft B: tr.save() at line 522 and project.save() at line 526.'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:healthchecks-accounts-project-accept-transfer B:healthchecks-accounts-accept-transfer
+  flow_canonical:
+    identity_key: flow:asset:api->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: healthchecks::asset:api
+    target_entity_id: healthchecks::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: api
+        component_subtype: api
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query
+    data_categories:
+    - pd:UID
+- id: healthchecks-accounts-notifications-save
+  layer: data_flows
+  subject:
+    key: flow:asset:api->asset:database
+    name: Report and nag settings saved on the profile
+  evidence:
+    file_path: hc/accounts/views.py
+    start_line: 571
+    end_line: 571
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: Profile report/nag fields set (559-569) and saved at line 571. Draft B: profile.save() at line 571.'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:healthchecks-accounts-notifications-save B:healthchecks-accounts-notifications-save
+  flow_canonical:
+    identity_key: flow:asset:api->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: healthchecks::asset:api
+    target_entity_id: healthchecks::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: api
+        component_subtype: api
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query
+- id: healthchecks-accounts-set-password
+  layer: data_flows
+  subject:
+    key: flow:asset:api->asset:database
+    name: New password hash saved and login token cleared
+  evidence:
+    file_path: hc/accounts/views.py
+    start_line: 585
+    end_line: 586
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  uncertain: true
+  rationale: 'Draft A: Line 585 request.user.set_password(password) hashes with PASSWORD_HASHERS (Argon2); line 586 save;
+    lines 588-589 token cleared. Other reading: this handler is login/session/MFA code, so the source could be asset:auth_service
+    instead of asset:api. Draft B: request.user.set_password(password) and request.user.save() at lines 585-586.'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:healthchecks-accounts-set-password B:healthchecks-accounts-set-password
+  flow_canonical:
+    identity_key: flow:asset:api->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: healthchecks::asset:api
+    target_entity_id: healthchecks::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: api
+        component_subtype: api
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query
+    data_categories:
+    - dpx:PasswordVerifier
+- id: healthchecks-accounts-change-email-email
+  layer: data_flows
+  subject:
+    key: flow:asset:api->third_party:email_provider
+    name: Email-change login link sent to the new address
+  evidence:
+    file_path: hc/accounts/views.py
+    start_line: 617
+    end_line: 617
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  uncertain: true
+  rationale: 'Draft A: send_change_email_link(email) → emails.login(new_email, ctx) with a signed payload holding username,
+    token and new email (accounts/models.py 175-188). Draft B: request.profile.send_change_email_link(email) at line 617.'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:healthchecks-accounts-change-email-email B:healthchecks-accounts-change-email-link
+  flow_canonical:
+    identity_key: flow:asset:api->third_party:email_provider
+    disposition_candidate: graph_edge
+    source_entity_id: healthchecks::asset:api
+    target_entity_id: healthchecks::third_party:email_provider
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: api
+        component_subtype: api
+      target:
+        component_type: third_party
+        endpoint_key: email_provider
+        component_subtype: email_provider
+    flow_type: data_transfer
+    data_categories:
+    - dpx:AccessToken
+    - pd:EmailAddress
+- id: healthchecks-accounts-unsubscribe-user
+  layer: data_flows
+  subject:
+    key: flow:asset:api->asset:database
+    name: Report unsubscribe looks up the user by signed username
+  evidence:
+    file_path: hc/accounts/views.py
+    start_line: 655
+    end_line: 655
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: User.objects.get(username=username). Draft B: User.objects.get(username=username) at line 655.'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:healthchecks-accounts-unsubscribe-user B:healthchecks-accounts-unsubscribe-lookup
+  flow_canonical:
+    identity_key: flow:asset:api->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: healthchecks::asset:api
+    target_entity_id: healthchecks::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: api
+        component_subtype: api
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query
+    data_categories:
+    - pd:UID
+- id: healthchecks-accounts-unsubscribe-save
+  layer: data_flows
+  subject:
+    key: flow:asset:api->asset:database
+    name: Reports and nags turned off on the profile
+  evidence:
+    file_path: hc/accounts/views.py
+    start_line: 673
+    end_line: 678
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: Profile.for_user(user); reports off; profile.save(). Draft B: profile.reports = ''off'' ... profile.save()
+    at lines 674-678.'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:healthchecks-accounts-unsubscribe-save B:healthchecks-accounts-unsubscribe-save
+  flow_canonical:
+    identity_key: flow:asset:api->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: healthchecks::asset:api
+    target_entity_id: healthchecks::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: api
+        component_subtype: api
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query
+- id: healthchecks-accounts-close-account
+  layer: data_flows
+  subject:
+    key: flow:asset:api->asset:database
+    name: Account closure reads the subscription and deletes the user
+  evidence:
+    file_path: hc/accounts/views.py
+    start_line: 695
+    end_line: 695
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: Line 691 Subscription.objects.filter(user=user).first(); line 695 user.delete() cascades to profile,
+    checks and channels. sub.cancel() is a stub (payments/models.py). Draft B: user.delete() at line 695.'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:healthchecks-accounts-close-account B:healthchecks-accounts-close-delete-user
+  flow_canonical:
+    identity_key: flow:asset:api->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: healthchecks::asset:api
+    target_entity_id: healthchecks::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: api
+        component_subtype: api
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query
+    data_categories:
+    - pd:UID
+- id: healthchecks-accounts-remove-project
+  layer: data_flows
+  subject:
+    key: flow:asset:api->asset:database
+    name: Project and its checks deleted
+  evidence:
+    file_path: hc/accounts/views.py
+    start_line: 711
+    end_line: 714
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: get_object_or_404(Project, code=code, owner=request.user); checks renamed and deleted; project.delete().
+    Draft B: Project lookup at line 711, rename_and_delete for each check at line 713 and project.delete() at line 714.'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:healthchecks-accounts-remove-project B:healthchecks-accounts-remove-project
+  flow_canonical:
+    identity_key: flow:asset:api->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: healthchecks::asset:api
+    target_entity_id: healthchecks::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: api
+        component_subtype: api
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query
+    data_categories:
+    - pd:UID
+- id: healthchecks-accounts-webauthn-credential-save
+  layer: data_flows
+  subject:
+    key: flow:asset:api->asset:database
+    name: New WebAuthn credential saved
+  evidence:
+    file_path: hc/accounts/views.py
+    start_line: 741
+    end_line: 744
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  uncertain: true
+  rationale: 'Draft A: Credential(user=request.user) with name and credential data saved. Other reading: this handler is login/session/MFA
+    code, so the source could be asset:auth_service instead of asset:api. Draft B: Credential(user=request.user) with name
+    and data saved at lines 741-744.'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:healthchecks-accounts-webauthn-credential-save B:healthchecks-accounts-webauthn-save-credential
+  flow_canonical:
+    identity_key: flow:asset:api->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: healthchecks::asset:api
+    target_entity_id: healthchecks::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: api
+        component_subtype: api
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query
+- id: healthchecks-accounts-totp-save
+  layer: data_flows
+  subject:
+    key: flow:asset:api->asset:database
+    name: TOTP secret saved on the profile
+  evidence:
+    file_path: hc/accounts/views.py
+    start_line: 769
+    end_line: 771
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  uncertain: true
+  rationale: 'Draft A: request.profile.totp = request.session[''totp_secret'']; totp_created; profile.save(). Other reading:
+    this handler is login/session/MFA code, so the source could be asset:auth_service instead of asset:api. Draft B: request.profile.totp
+    = request.session[''totp_secret''] and save() at lines 769-771.'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:healthchecks-accounts-totp-save B:healthchecks-accounts-totp-save-secret
+  flow_canonical:
+    identity_key: flow:asset:api->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: healthchecks::asset:api
+    target_entity_id: healthchecks::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: api
+        component_subtype: api
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query
+    data_categories:
+    - pd:SecretText
+- id: healthchecks-accounts-totp-remove
+  layer: data_flows
+  subject:
+    key: flow:asset:api->asset:database
+    name: TOTP disabled on the profile
+  evidence:
+    file_path: hc/accounts/views.py
+    start_line: 793
+    end_line: 795
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  uncertain: true
+  rationale: 'Draft A: profile.totp = None; profile.save(). Other reading: this handler is login/session/MFA code, so the
+    source could be asset:auth_service instead of asset:api. Draft B: request.profile.totp = None and save() at lines 793-795.'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:healthchecks-accounts-totp-remove B:healthchecks-accounts-remove-totp
+  flow_canonical:
+    identity_key: flow:asset:api->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: healthchecks::asset:api
+    target_entity_id: healthchecks::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: api
+        component_subtype: api
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query
+- id: healthchecks-accounts-credential-remove
+  layer: data_flows
+  subject:
+    key: flow:asset:api->asset:database
+    name: Security key looked up and deleted
+  evidence:
+    file_path: hc/accounts/views.py
+    start_line: 816
+    end_line: 816
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: Line 810 Credential.objects.get(user=request.user, code=code); line 816 credential.delete(). Draft
+    B: credential.delete() at line 816.'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:healthchecks-accounts-credential-remove B:healthchecks-accounts-remove-credential
+  flow_canonical:
+    identity_key: flow:asset:api->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: healthchecks::asset:api
+    target_entity_id: healthchecks::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: api
+        component_subtype: api
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query
+- id: healthchecks-accounts-webauthn-login-read
+  layer: data_flows
+  subject:
+    key: flow:asset:api->asset:database
+    name: WebAuthn login loads the user by session id and email and their credentials
+  evidence:
+    file_path: hc/accounts/views.py
+    start_line: 845
+    end_line: 845
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  uncertain: true
+  rationale: 'Draft A: Line 845 User.objects.get(id=user_id, email=email); line 849 user.credentials.values_list(''data'').
+    Other reading: this handler is login/session/MFA code, so the source could be asset:auth_service instead of asset:api.
+    Draft B: User.objects.get(id=user_id, email=email) at line 845.'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:healthchecks-accounts-webauthn-login-read B:healthchecks-accounts-login-webauthn-user-lookup
+  flow_canonical:
+    identity_key: flow:asset:api->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: healthchecks::asset:api
+    target_entity_id: healthchecks::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: api
+        component_subtype: api
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query
+    data_categories:
+    - pd:EmailAddress
+    - pd:UID
+- id: healthchecks-accounts-webauthn-login-cookie
+  layer: data_flows
+  subject:
+    key: flow:asset:api->actor:customer
+    name: User logged in after WebAuthn; session cookie set
+  evidence:
+    file_path: hc/accounts/views.py
+    start_line: 864
+    end_line: 864
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  uncertain: true
+  rationale: 'Draft A: auth_login(request, user, ...) creates the session. Other reading: this handler is login/session/MFA
+    code, so the source could be asset:auth_service instead of asset:api. Draft B: auth_login(request, user, ...) at line
+    864.'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:healthchecks-accounts-webauthn-login-cookie B:healthchecks-accounts-login-webauthn-session
+  flow_canonical:
+    identity_key: flow:asset:api->actor:customer
+    disposition_candidate: graph_edge
+    source_entity_id: healthchecks::asset:api
+    target_entity_id: healthchecks::actor:customer
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: api
+        component_subtype: api
+      target:
+        component_type: actor
+        endpoint_key: customer
+        component_subtype: customer
+    flow_type: data_transfer
+    data_categories:
+    - dpx:SessionToken
+- id: healthchecks-accounts-totp-login-read
+  layer: data_flows
+  subject:
+    key: flow:asset:api->asset:database
+    name: TOTP login loads the user and their TOTP secret
+  evidence:
+    file_path: hc/accounts/views.py
+    start_line: 896
+    end_line: 896
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  uncertain: true
+  rationale: 'Draft A: Line 896 User.objects.get(id=user_id, email=email); lines 900/903 user.profile.totp read. Other reading:
+    this handler is login/session/MFA code, so the source could be asset:auth_service instead of asset:api. Draft B: User.objects.get(id=user_id,
+    email=email) at line 896.'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:healthchecks-accounts-totp-login-read B:healthchecks-accounts-login-totp-user-lookup
+  flow_canonical:
+    identity_key: flow:asset:api->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: healthchecks::asset:api
+    target_entity_id: healthchecks::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: api
+        component_subtype: api
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query
+    data_categories:
+    - pd:EmailAddress
+    - pd:UID
+- id: healthchecks-accounts-totp-login-write
+  layer: data_flows
+  subject:
+    key: flow:asset:api->asset:database
+    name: TOTP login records the attempt and the last used timecode
+  evidence:
+    file_path: hc/accounts/views.py
+    start_line: 907
+    end_line: 907
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  uncertain: true
+  rationale: 'Draft A: Line 907 TokenBucket.authorize_totp_attempt(user); line 915 update_totp_last_timecode. Other reading:
+    this handler is login/session/MFA code, so the source could be asset:auth_service instead of asset:api. Draft B: TokenBucket.authorize_totp_attempt(user)
+    at line 907.'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:healthchecks-accounts-totp-login-write B:healthchecks-accounts-login-totp-attempts
+  flow_canonical:
+    identity_key: flow:asset:api->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: healthchecks::asset:api
+    target_entity_id: healthchecks::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: api
+        component_subtype: api
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query
+- id: healthchecks-accounts-totp-login-cookie
+  layer: data_flows
+  subject:
+    key: flow:asset:api->actor:customer
+    name: User logged in after TOTP; session cookie set
+  evidence:
+    file_path: hc/accounts/views.py
+    start_line: 919
+    end_line: 919
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  uncertain: true
+  rationale: 'Draft A: auth_login(request, user, ...) creates the session. Other reading: this handler is login/session/MFA
+    code, so the source could be asset:auth_service instead of asset:api. Draft B: auth_login(request, user, ...) at line
+    919.'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:healthchecks-accounts-totp-login-cookie B:healthchecks-accounts-login-totp-session
+  flow_canonical:
+    identity_key: flow:asset:api->actor:customer
+    disposition_candidate: graph_edge
+    source_entity_id: healthchecks::asset:api
+    target_entity_id: healthchecks::actor:customer
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: api
+        component_subtype: api
+      target:
+        component_type: actor
+        endpoint_key: customer
+        component_subtype: customer
+    flow_type: data_transfer
+    data_categories:
+    - dpx:SessionToken
+- id: healthchecks-accounts-appearance-save
+  layer: data_flows
+  subject:
+    key: flow:asset:api->asset:database
+    name: Theme saved on the profile
+  evidence:
+    file_path: hc/accounts/views.py
+    start_line: 940
+    end_line: 941
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: profile.theme = theme; profile.save(). Draft B: profile.theme = theme; profile.save() at lines 940-941.'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:healthchecks-accounts-appearance-save B:healthchecks-accounts-appearance-save
+  flow_canonical:
+    identity_key: flow:asset:api->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: healthchecks::asset:api
+    target_entity_id: healthchecks::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: api
+        component_subtype: api
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query

@@ -104,7 +104,7 @@ export interface OccurrenceMismatchFile {
   run_record: string | null;
   eval: "scorecard";
   layer: "occurrences";
-  set: "benchmark" | "components-dev";
+  set: string;
   generated_at: string;
   scanner_commit: string;
   dirty: boolean;

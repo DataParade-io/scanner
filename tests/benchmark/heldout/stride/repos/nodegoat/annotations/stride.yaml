@@ -1,0 +1,360 @@
+version: stride-labels/1
+scope_note: 'Two-draft labels (DATAP-918 method): two models labelled the STRIDE scope files independently from the code,
+  without scanner output; only labels where both drafts agreed are here, marked accepted. No person has reviewed them. Disagreements
+  are in heldout/stride/disagreements.yaml. Labels are definite cases, not exhaustive.'
+example_app: true
+labels:
+- id: nodegoat-asset-api-d
+  subject_key: asset:api
+  element_kind: process
+  element: Express route handlers (app/routes)
+  category: D
+  expected_status: open
+  control: Catastrophic-backtracking regex applied to user input on profile update
+  evidence:
+  - file_path: app/routes/profile.js
+    line: 59
+  - file_path: app/routes/profile.js
+    line: 61
+  - file_path: app/routes/contributions.js
+    line: 32
+  public_source:
+    title: ReDoS Regular Expressions DoS
+    url: https://github.com/OWASP/NodeGoat/blob/c5cb68a7084e4ae7dcc60e6a98768720a81841e8/app/views/tutorial/redos.html
+  rationale: 'Draft A: handleProfileUpdate tests req.body.bankRouting against /([0-9]+)+\#/ (nested quantifier), which blocks
+    the single Node.js event loop on a long digit string; the safe pattern is only in a comment (line 58). eval() of contribution
+    fields (contributions.js line 32) also allows while(1) or process.exit() denial of service. Draft B: contributions.js
+    32-34 evals req.body.preTax, afterTax and roth, so input such as while(1) blocks the process. profile.js 59-61 tests bankRouting
+    with the catastrophic-backtracking regex /([0-9]+)+\#/. The tutorial documents both (eval under A1, regex under ReDoS;
+    the cited source is the A1 page).'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: nodegoat-asset-api-e
+  subject_key: asset:api
+  element_kind: process
+  element: Express route handlers (app/routes)
+  category: E
+  expected_status: open
+  control: Admin-only benefits routes have no role check (isAdmin middleware defined but not used)
+  evidence:
+  - file_path: app/routes/index.js
+    line: 55
+  - file_path: app/routes/index.js
+    line: 56
+  - file_path: app/routes/benefits.js
+    line: 35
+  - file_path: app/routes/session.js
+    line: 25
+  public_source:
+    title: A7-Missing Function Level Access Control
+    url: https://github.com/OWASP/NodeGoat/blob/c5cb68a7084e4ae7dcc60e6a98768720a81841e8/app/views/tutorial/a7.html
+  rationale: 'Draft A: GET and POST /benefits use only isLoggedIn; the isAdmin variants are commented out (index.js lines
+    57-60). updateBenefits writes benefitStartDate for any userId from req.body (benefits.js lines 30-35), so any non-admin
+    user can change other employees'' benefit dates. The isAdmin middleware exists (session.js lines 25-34) but is never mounted.
+    eval() of request input (contributions.js lines 32-34) is a further code-execution escalation. Draft B: GET and POST /benefits
+    use only isLoggedIn, so any logged-in user can view all non-admin users and change benefit start dates. The isAdmin variant
+    is at index.js 58-59 inside a comment; isAdminUserMiddleware (session.js 25) is defined but unused.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: nodegoat-asset-api-i
+  subject_key: asset:api
+  element_kind: process
+  element: Express route handlers (app/routes)
+  category: I
+  expected_status: open
+  control: Allocations handler takes the user id from the URL with no ownership check
+  evidence:
+  - file_path: app/routes/allocations.js
+    line: 18
+  - file_path: app/routes/allocations.js
+    line: 23
+  - file_path: app/routes/index.js
+    line: 63
+  public_source:
+    title: A4-Insecure Direct Object References
+    url: https://github.com/OWASP/NodeGoat/blob/c5cb68a7084e4ae7dcc60e6a98768720a81841e8/app/views/tutorial/a4.html
+  rationale: 'Draft A: displayAllocations reads userId from req.params (lines 16-18) and queries that user''s allocations
+    (line 23); the session-based fix is commented out (lines 12-15). Any logged-in user can read another user''s allocations
+    and name by changing /allocations/:userId. The research handler also fetches an attacker-chosen URL and returns the body
+    (research.js lines 15-16, 25), an SSRF that discloses internal resources. Draft B: displayAllocations reads req.params.userId
+    (allocations.js 16-18) and queries by it (23) while the route only requires login (index.js 63). The session-based fix
+    at allocations.js 12-15 is commented out, so any user can read another user''s allocations and name.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: nodegoat-asset-api-s
+  subject_key: asset:api
+  element_kind: process
+  element: Express route handlers (app/routes)
+  category: S
+  expected_status: mitigated
+  control: isLoggedIn middleware (session userId check) on every data route
+  evidence:
+  - file_path: app/routes/index.js
+    line: 47
+  - file_path: app/routes/index.js
+    line: 63
+  - file_path: app/routes/session.js
+    line: 37
+  public_source:
+    title: A7-Missing Function Level Access Control
+    url: https://github.com/OWASP/NodeGoat/blob/c5cb68a7084e4ae7dcc60e6a98768720a81841e8/app/views/tutorial/a7.html
+  rationale: 'Draft A: Every data route (dashboard, profile, contributions, benefits, allocations, memos, learn, research;
+    index.js lines 44-76) is mounted behind isLoggedIn, which redirects to /login unless req.session.userId is set (session.js
+    lines 36-42). Only login, signup, logout, the welcome page and the tutorial are public. Other reading: open, because the
+    session behind isLoggedIn is weak (no regeneration at login, cookie without httpOnly/secure, server.js lines 78-101) and
+    /learn is an open redirect (index.js line 72); those are labelled on asset:auth_service S and the transport flow here
+    instead. Draft B: Every data route (dashboard, profile, contributions, benefits, allocations, memos, learn, research)
+    is registered with isLoggedIn, which only calls next() when a session user id exists. Login, signup and the tutorial are
+    intentionally public.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: nodegoat-asset-api-t
+  subject_key: asset:api
+  element_kind: process
+  element: Express route handlers (app/routes)
+  category: T
+  expected_status: open
+  control: CSRF middleware (csurf) is commented out; state-changing POST routes accept forged requests
+  evidence:
+  - file_path: app/routes/index.js
+    line: 48
+  - file_path: app/routes/index.js
+    line: 52
+  - file_path: app/routes/index.js
+    line: 56
+  - file_path: server.js
+    line: 78
+  public_source:
+    title: A8-Cross-Site Request Forgery (CSRF)
+    url: https://github.com/OWASP/NodeGoat/blob/c5cb68a7084e4ae7dcc60e6a98768720a81841e8/app/views/tutorial/a8.html
+  rationale: 'Draft A: csurf is only required and mounted inside comments (server.js lines 7 and 104-113), so it is absent.
+    The live POST routes for profile (bank account, routing number, SSN), contributions, benefits and memos (index.js lines
+    48, 52, 56, 67) rely only on the session cookie, so a forged cross-site form changes the victim''s data. Further tampering
+    weaknesses on the same element: template auto-escaping is disabled (server.js line 137, stored XSS through profile names)
+    and contribution inputs are passed to eval() (contributions.js lines 32-34). Draft B: server.js 104-113 (csrf() and csrftoken)
+    is commented out, so POST /profile (index.js 48) and the other POST routes accept a forged cross-site form carrying only
+    the session cookie (session set up at server.js 78).'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: nodegoat-asset-auth-service-i
+  subject_key: asset:auth_service
+  element_kind: process
+  element: Login, signup and session handling (session.js, user-dao.js)
+  category: I
+  expected_status: open
+  control: Login returns different errors for unknown user and wrong password
+  evidence:
+  - file_path: app/routes/session.js
+    line: 85
+  - file_path: app/routes/session.js
+    line: 94
+  public_source:
+    title: A2-Broken Authentication and Session Management
+    url: https://github.com/OWASP/NodeGoat/blob/c5cb68a7084e4ae7dcc60e6a98768720a81841e8/app/views/tutorial/a2.html
+  rationale: 'Draft A: handleLoginRequest renders "Invalid username" (lines 60, 85) when the user does not exist and "Invalid
+    password" (lines 61, 94) when it does; the generic message is only in comments (lines 86-87, 95-96). This discloses which
+    user names exist. Draft B: Login renders ''Invalid username'' (session.js 85) or ''Invalid password'' (94), which reveals
+    which usernames exist. The generic errorMessage fix (lines 87 and 96) is commented out.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: nodegoat-asset-auth-service-r
+  subject_key: asset:auth_service
+  element_kind: process
+  element: Login, signup and session handling (session.js, user-dao.js)
+  category: R
+  expected_status: open
+  control: Failed-login log line writes the raw user name, allowing forged log entries
+  evidence:
+  - file_path: app/routes/session.js
+    line: 64
+  public_source:
+    title: A1 - Injection
+    url: https://github.com/OWASP/NodeGoat/blob/c5cb68a7084e4ae7dcc60e6a98768720a81841e8/app/views/tutorial/a1.html
+  rationale: 'Draft A: The only record of a failed login is console.log with the unencoded req.body userName (line 64); the
+    ESAPI encoding and CRLF replacement are commented out (lines 66-80). A user name containing newlines forges or hides log
+    entries, so the log cannot be trusted to show who did what. Draft B: Failed-login logging concatenates req.body.userName
+    into console.log without encoding; CRLF in it can forge log lines. The ESAPI encoding fix (session.js 66-80) is commented
+    out. The only audit trail is console output. Uncertain mapping of log forging to R rather than T.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: nodegoat-asset-auth-service-s
+  subject_key: asset:auth_service
+  element_kind: process
+  element: Login, signup and session handling (session.js, user-dao.js)
+  category: S
+  expected_status: open
+  control: Passwords compared in clear, weak password rule, session id not regenerated at login
+  evidence:
+  - file_path: app/data/user-dao.js
+    line: 61
+  - file_path: app/routes/session.js
+    line: 116
+  - file_path: app/routes/session.js
+    line: 144
+  public_source:
+    title: A2-Broken Authentication and Session Management
+    url: https://github.com/OWASP/NodeGoat/blob/c5cb68a7084e4ae7dcc60e6a98768720a81841e8/app/views/tutorial/a2.html
+  rationale: 'Draft A: validateLogin compares the stored password with === (user-dao.js line 61); the bcrypt compare is commented
+    out (lines 62-66). handleLoginRequest sets req.session.userId on the existing session without req.session.regenerate (session.js
+    line 116; the fix is only described in comments at lines 104-115), allowing session fixation. The signup password rule
+    accepts 1 to 20 of any character (session.js line 144; the strong rule is commented out at lines 145-149). Draft B: validateLogin
+    compares the plaintext stored password with === (user-dao.js 61; bcrypt is commented out at 62-66). The password policy
+    is /^.{1,20}$/ (session.js 144, the strong regex is commented). Login sets req.session.userId without req.session.regenerate
+    (session.js 116; regenerate only appears in comments at 112-115), so a pre-login session id stays valid. Signup does regenerate
+    (session.js 234), but login does not, so the category is open.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: nodegoat-asset-config-i
+  subject_key: asset:config
+  element_kind: data_store
+  element: Application configuration (config/env/*.js)
+  category: I
+  expected_status: open
+  control: Session cookie secret and crypto key hard-coded in source and printed to the console
+  evidence:
+  - file_path: config/env/all.js
+    line: 8
+  - file_path: config/env/all.js
+    line: 9
+  - file_path: config/config.js
+    line: 13
+  - file_path: config/env/development.js
+    line: 6
+  public_source:
+    title: A5-Security Misconfiguration
+    url: https://github.com/OWASP/NodeGoat/blob/c5cb68a7084e4ae7dcc60e6a98768720a81841e8/app/views/tutorial/a5.html
+  rationale: 'Draft A: cookieSecret and cryptoKey are string literals in all.js (lines 8-9), not read from the environment,
+    and the whole merged config is logged with util.inspect at startup (config.js line 13). development.js line 6 also hard-codes
+    the ZAP API key. Anyone with the source or the logs can forge signed session cookies. Uncertain because no tutorial page
+    names hard-coded secrets as the weakness (A5 covers misconfiguration in custom code in general); the other reading leaves
+    this label out. Draft B: cookieSecret and cryptoKey are hard-coded (all.js 8-9), a ZAP API key is in development.js 6,
+    and config.js 13 logs the full merged config including those values. The A6 page only mentions key management in general
+    terms, so the source match is loose.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: nodegoat-asset-database-d
+  subject_key: asset:database
+  element_kind: data_store
+  element: MongoDB (nodegoat database)
+  category: D
+  expected_status: open
+  control: Injected $where JavaScript can loop forever on the MongoDB server
+  evidence:
+  - file_path: app/data/allocations-dao.js
+    line: 78
+  public_source:
+    title: A1 - Injection
+    url: https://github.com/OWASP/NodeGoat/blob/c5cb68a7084e4ae7dcc60e6a98768720a81841e8/app/views/tutorial/a1.html
+  rationale: 'Draft A: The same unvalidated threshold interpolation (line 78) lets '';while(true){};'' execute inside MongoDB''s
+    $where evaluation, tying up the database server. No input check or query timeout is applied before allocationsCol.find
+    (line 86). Draft B: The tutorial shows threshold=5'';while(true){};'' which loops on the MongoDB server because the unvalidated
+    value is interpolated into $where at allocations-dao.js 78.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: nodegoat-asset-database-i
+  subject_key: asset:database
+  element_kind: data_store
+  element: MongoDB (nodegoat database)
+  category: I
+  expected_status: open
+  control: SSN, date of birth and passwords stored unencrypted
+  evidence:
+  - file_path: app/data/profile-dao.js
+    line: 62
+  - file_path: app/data/profile-dao.js
+    line: 65
+  - file_path: app/data/user-dao.js
+    line: 25
+  public_source:
+    title: A6-Sensitive Data Exposure
+    url: https://github.com/OWASP/NodeGoat/blob/c5cb68a7084e4ae7dcc60e6a98768720a81841e8/app/views/tutorial/a6.html
+  rationale: 'Draft A: updateUser writes ssn and dob as received (profile-dao.js lines 61-66) into users (line 78); the encrypt/decrypt
+    helpers and their use are commented out (lines 15-40 and 67-76). addUser stores the raw password (user-dao.js line 25)
+    with bcrypt hashing commented out (lines 26-30). Bank account and routing numbers are also stored in clear (profile-dao.js
+    lines 55-60). Draft B: addUser stores the password as received (user-dao.js 25; bcrypt hash is in a comment at 29). updateUser
+    stores ssn and dob in clear (profile-dao.js 62, 65; the encrypt() variant at 70-75 is commented) along with bankAcc and
+    bankRouting (56, 59). The cited source is A6; password storage is also covered on the A2 page.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: nodegoat-asset-database-t
+  subject_key: asset:database
+  element_kind: data_store
+  element: MongoDB (nodegoat database)
+  category: T
+  expected_status: open
+  control: $where query built by string interpolation of the threshold query parameter
+  evidence:
+  - file_path: app/data/allocations-dao.js
+    line: 78
+  - file_path: app/data/user-dao.js
+    line: 92
+  public_source:
+    title: A1 - Injection
+    url: https://github.com/OWASP/NodeGoat/blob/c5cb68a7084e4ae7dcc60e6a98768720a81841e8/app/views/tutorial/a1.html
+  rationale: 'Draft A: getByUserIdAndThreshold builds a $where JavaScript expression with ''${threshold}'' taken unvalidated
+    from req.query (allocations.js lines 19-23; allocations-dao.js line 78), and runs it at line 86. Input such as 1''; return
+    1 == ''1 rewrites the query to return every user''s allocations. The parseInt/range-check fix is commented out (lines
+    63-76). Draft B: allocations-dao.js 78 builds the $where expression with the raw threshold query parameter; the parseInt
+    validation is in a comment (70-75). user-dao.js 92 uses req.body.userName directly as a query value, and bodyParser.json
+    (server.js 71) lets an object like {$gt: ''''} through. Audit (seed 20261214, claude-opus-5.5): wrong. Wrong category.
+    app/data/allocations-dao.js:78 does interpolate the raw threshold into $where, but the query is a read-only allocationsCol.find
+    (line 86), and $where JavaScript cannot write to the database, so the injection discloses every user''s allocations (I)
+    or hangs the server (D, labelled separately); it does not modify stored data. app/data/user-dao.js:92 is a read-only findOne
+    on login whose result is then password-checked with === (61, 75), so it shows no tampering either.'
+  review_state: needs_adjudication
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: nodegoat-flow-actor-customer-asset-api-i
+  subject_key: flow:actor:customer->asset:api
+  element_kind: data_flow
+  element: Browser requests and session cookie to the Express server
+  category: I
+  expected_status: open
+  control: Server listens on plain HTTP and the session cookie has no secure flag
+  evidence:
+  - file_path: server.js
+    line: 145
+  - file_path: server.js
+    line: 78
+  public_source:
+    title: A6-Sensitive Data Exposure
+    url: https://github.com/OWASP/NodeGoat/blob/c5cb68a7084e4ae7dcc60e6a98768720a81841e8/app/views/tutorial/a6.html
+  rationale: 'Draft A: Only an HTTP listener is started (line 145; HTTPS commented out at lines 149-155). The session middleware
+    (lines 78-102) sets no cookie options; httpOnly and secure are commented out (lines 92-100). Login credentials, profile
+    PII and the session id travel in clear text. Draft B: The session() options (server.js 78-85) set no cookie flags; the
+    cookie block with httpOnly and secure is commented out at 92-100. Combined with the plain HTTP listener (145), the session
+    id and posted passwords are readable in transit.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: nodegoat-flow-actor-customer-asset-api-t
+  subject_key: flow:actor:customer->asset:api
+  element_kind: data_flow
+  element: Browser requests and session cookie to the Express server
+  category: T
+  expected_status: open
+  control: Server listens on plain HTTP; HTTPS server is commented out
+  evidence:
+  - file_path: server.js
+    line: 145
+  public_source:
+    title: A6-Sensitive Data Exposure
+    url: https://github.com/OWASP/NodeGoat/blob/c5cb68a7084e4ae7dcc60e6a98768720a81841e8/app/views/tutorial/a6.html
+  rationale: 'Draft A: http.createServer(app).listen (line 145) is the only live listener; the https options and https.createServer
+    are inside comments (lines 18-28 and 149-155). Requests carrying passwords, SSN and bank data, and the session cookie,
+    can be modified in transit. Draft B: http.createServer(app) is the live listener (server.js 145). The https.createServer
+    variant at 149-155 is in a comment, so requests and session cookies can be modified on the network.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'

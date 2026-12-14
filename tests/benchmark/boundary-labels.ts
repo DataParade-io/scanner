@@ -41,6 +41,8 @@ export interface BoundaryLabel {
   review_state: ReviewState;
   proposed_by: string;
   proposed_at: string;
+  /** Review record of a later change (review_method, adjudicated_in_run, reviewed_by, reviewed_at, ...). Not scored. */
+  provenance?: Record<string, string | number>;
 }
 
 export interface BoundaryLabelsFile {
@@ -61,7 +63,18 @@ const LABEL_FIELDS = new Set([
   "review_state",
   "proposed_by",
   "proposed_at",
+  "provenance",
 ]);
+
+function parseProvenance(raw: unknown, where: string): Record<string, string | number> {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) fail(where, "expected a mapping");
+  const out: Record<string, string | number> = {};
+  for (const [key, value] of Object.entries(raw as Record<string, unknown>)) {
+    if (typeof value !== "string" && typeof value !== "number") fail(`${where}.${key}`, "expected a string or a number");
+    out[key] = value;
+  }
+  return out;
+}
 
 function fail(where: string, message: string): never {
   throw new Error(`${where}: ${message}`);
@@ -125,6 +138,7 @@ export function parseBoundaryLabels(raw: unknown, filePath: string): BoundaryLab
       proposed_by: requireString(record.proposed_by, `${where}.proposed_by`),
       proposed_at: requireString(record.proposed_at, `${where}.proposed_at`),
     };
+    if (record.provenance !== undefined) label.provenance = parseProvenance(record.provenance, `${where}.provenance`);
     if (type === "element_boundary") {
       if (record.expected_crossing !== undefined) fail(where, "an element_boundary label has no expected_crossing");
       label.expected_boundary_kind = oneOf(record.expected_boundary_kind, BOUNDARY_KINDS, `${where}.expected_boundary_kind`);
