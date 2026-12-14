@@ -1,0 +1,33 @@
+{
+  "id": "KDATAP-b0877edf-1ca1-47f8-92ac-8196a795bbf2",
+  "title": "LINDDUN label report scores labels per element and category",
+  "description": "",
+  "type": "story",
+  "status": "open",
+  "priority": 2,
+  "assignee": null,
+  "creator": null,
+  "parent": "KDATAP-b78b9ffc-e9e6-4ce6-ab1b-b7eb29e20f04",
+  "labels": [],
+  "dependencies": [],
+  "comments": [
+    {
+      "id": "01c157c8-d6cf-4887-8f79-94f6ac9d50af",
+      "author": "ubuntu",
+      "text": "Feature: LINDDUN label report\n  Scenario: A labelled category the scanner applies is a hit\n    Given a packet with a linddun.yaml label that says category I applies to flow:asset:api->third_party:email_provider\n    And the scanner's LINDDUN pass lists I in that flow's linddunCategories\n    When the LINDDUN report scores the packet\n    Then the label is a hit and counts toward recall of I\n\n  Scenario: A category the scanner applies where the label says not_applicable is a false positive\n    Given a label that says Dd is not_applicable to a flow\n    And the scanner applies Dd to that flow\n    Then the label is wrong_applied and lowers precision of Dd\n\n  Scenario: Scanner decisions without a label are counted, not scored\n    Given the scanner applies L to an element and category with no label\n    Then the report counts one unlabelled decision and recall and precision do not change\n\n  Scenario: Interview categories count when the scanner raises the question\n    Given a label that says U applies to actor:customer\n    And the scanner emits an unknown U threat with an interview question on actor:customer\n    Then the label is a hit\n\n  Scenario: A full run writes a history record\n    When benchmark:linddun runs over every packet with linddun.yaml\n    Then it writes an eval-run/1 record with eval linddun, per-category and overall recall and precision and unlabeled_decisions",
+      "created_at": "2026-12-14T21:06:57.839732Z",
+      "comment_type": "default"
+    }
+  ],
+  "created_at": "2026-12-14T21:06:53.006552Z",
+  "updated_at": "2026-12-14T21:06:57.857340Z",
+  "closed_at": null,
+  "right_now_summary": null,
+  "right_now_updated_at": null,
+  "custom": {},
+  "agent": {
+    "platform": "cursor",
+    "model": "Claude Opus 5.5",
+    "name": "Cloud Agent"
+  }
+}

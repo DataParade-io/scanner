@@ -1,0 +1,1318 @@
+version: linddun-labels/1
+scope_note: "Two-draft LINDDUN labels (DATAP-1070, tests/benchmark/linddun/README.md): drafts A (claude-opus-5.5) and B (claude-sonnet-5.5) read the scope files in full from the pinned code, without scanner output, following tests/benchmark/linddun/brief.md. Only rows where both drafts agree on subject key, category and expected value are labels; the rest are in the set's disagreements.yaml. Definite cases only, not exhaustive."
+scope_files:
+  - src/adapters/instagram/adapter.py
+  - src/adapters/instagram/token_manager.py
+  - src/adapters/facebook/orchestrator.py
+  - src/adapters/linkedin/api_client.py
+  - src/adapters/reddit/client.py
+labels:
+  - id: marketmenow-service-nr-nr
+    subject_key: asset:service
+    element_kind: process
+    element: Platform adapters and Facebook engagement orchestrator
+    category: Nr
+    expected: applies
+    data_categories:
+      - pd:Communication
+      - pd:Name
+    evidence:
+      - file_path: src/adapters/facebook/orchestrator.py
+        line: 232
+        note: _log_audit(AuditEntry(...)) for every comment posted
+      - file_path: src/adapters/facebook/orchestrator.py
+        line: 234
+        note: timestamp stamped on the audit entry
+      - file_path: src/adapters/linkedin/api_client.py
+        line: 157
+        note: logs the author URN of every post created
+      - file_path: src/adapters/instagram/adapter.py
+        line: 180
+        note: logs the resolved Instagram app-scoped id and username
+      - file_path: src/adapters/facebook/orchestrator.py
+        line: 282
+        note: entry appended
+    rationale: "A: The orchestrator writes a timestamped audit entry tying each comment to the post and its author (lines 232-242); the LinkedIn client logs the author URN per post (157) and the Instagram adapter logs the account id and username (180-184). B: The orchestrator writes an audit entry with a timestamp per comment, and the Instagram adapter logs the resolved username and id."
+    uncertain: true
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - marketmenow-service-nr
+        - marketmenow-service-nr
+  - id: marketmenow-storage-l-l
+    subject_key: asset:storage
+    element_kind: data_store
+    element: Local audit log (JSONL) and comment history files
+    category: L
+    expected: applies
+    data_categories:
+      - pd:Name
+    evidence:
+      - file_path: src/adapters/facebook/orchestrator.py
+        line: 237
+        note: post_author name written to the audit log
+      - file_path: src/adapters/facebook/orchestrator.py
+        line: 162
+        note: same post (with post_author) passed to the LLM comment generator
+      - file_path: src/adapters/facebook/orchestrator.py
+        line: 278
+        note: _log_audit
+      - file_path: src/adapters/facebook/orchestrator.py
+        line: 281
+        note: file opened in append mode
+      - file_path: src/adapters/facebook/orchestrator.py
+        line: 282
+        note: JSON audit entry written
+    rationale: "A: The post author's name is stored in the audit log (237, 281) and the same kind of key (the author name) also reaches the LLM provider through generate_comment (162), so records can be joined. B: The file receives the author name, which also reaches Gemini."
+    uncertain: true
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - marketmenow-storage-l
+        - marketmenow-storage-l
+  - id: marketmenow-storage-nr-nr
+    subject_key: asset:storage
+    element_kind: data_store
+    element: Local audit log (JSONL) and comment history files
+    category: Nr
+    expected: applies
+    data_categories:
+      - pd:Communication
+      - pd:Name
+    evidence:
+      - file_path: src/adapters/facebook/orchestrator.py
+        line: 281
+        note: appends the audit entry JSON to audit_log_path
+      - file_path: src/adapters/facebook/orchestrator.py
+        line: 237
+        note: entry holds post_author
+      - file_path: src/adapters/facebook/orchestrator.py
+        line: 238
+        note: entry holds comment_text
+      - file_path: src/adapters/facebook/orchestrator.py
+        line: 40
+        note: AuditEntry model with timestamp, post_author, comment_text
+      - file_path: src/adapters/facebook/orchestrator.py
+        line: 232
+        note: entry built per comment
+      - file_path: src/adapters/facebook/orchestrator.py
+        line: 282
+        note: entry appended to the log
+    rationale: "A: The audit log keeps a timestamped record of each comment posted, with the post author and the comment text (lines 233-242, written at 281). It is a local file written by the CLI; another reading would not treat a local file as asset:storage. B: It is an audit log with a timestamp, the post author and the comment, which records who was commented on and when. The entry has no field for the operator, so the other reading is that it does not tie a person to their own action."
+    uncertain: true
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - marketmenow-storage-nr
+        - marketmenow-storage-nr
+  - id: marketmenow-diagram-nc-nc
+    subject_key: diagram
+    element_kind: diagram
+    element: Whole marketmenow system (social posting and engagement adapters)
+    category: Nc
+    expected: applies
+    data_categories:
+      - dpx:AccessToken
+      - pd:Communication
+      - pd:Name
+      - pd:UID
+    evidence:
+      - file_path: src/adapters/facebook/orchestrator.py
+        line: 237
+        note: audit entry records post_author of a scraped Facebook post
+      - file_path: src/adapters/linkedin/api_client.py
+        line: 145
+        note: post body carries the person author URN
+      - file_path: src/adapters/reddit/client.py
+        line: 27
+        note: reddit_session cookie of the operator sent on every request
+      - file_path: src/adapters/instagram/adapter.py
+        line: 176
+        note: GET /me asks for id, username and user_id
+    rationale: "A: The scope processes personal data (operator access tokens, account ids, session cookie, and names and post text of Facebook post authors), so Nc applies. B: The scope files send account ids, usernames, access tokens and posted text to social platforms and write the names of post authors into a local audit log, so personal data is processed."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - marketmenow-diagram-nc
+        - marketmenow-system-nc
+  - id: marketmenow-flow-service-storage-l-l
+    subject_key: flow:asset:service->asset:storage
+    element_kind: data_flow
+    element: Orchestrator appends audit entries to the local audit log
+    category: L
+    expected: applies
+    data_categories:
+      - pd:Name
+    evidence:
+      - file_path: src/adapters/facebook/orchestrator.py
+        line: 237
+        note: post_author written
+      - file_path: src/adapters/facebook/orchestrator.py
+        line: 162
+        note: post with author also sent to the LLM
+      - file_path: src/adapters/facebook/orchestrator.py
+        line: 278
+        note: _log_audit
+      - file_path: src/adapters/facebook/orchestrator.py
+        line: 281
+        note: file opened in append mode
+      - file_path: src/adapters/facebook/orchestrator.py
+        line: 282
+        note: JSON audit entry written
+    rationale: "A: The author name is a join key and the same kind of key also reaches the LLM provider (162). B: The author name is written to the file and also reaches Gemini (line 162)."
+    uncertain: true
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - marketmenow-flow-service-storage-l
+        - marketmenow-service-to-storage-l
+  - id: marketmenow-flow-service-storage-i-i
+    subject_key: flow:asset:service->asset:storage
+    element_kind: data_flow
+    element: Orchestrator appends audit entries to the local audit log
+    category: I
+    expected: applies
+    data_categories:
+      - pd:Name
+    evidence:
+      - file_path: src/adapters/facebook/orchestrator.py
+        line: 237
+        note: post_author
+      - file_path: src/adapters/facebook/orchestrator.py
+        line: 281
+        note: f.write(entry.model_dump_json())
+      - file_path: src/adapters/facebook/orchestrator.py
+        line: 278
+        note: _log_audit
+      - file_path: src/adapters/facebook/orchestrator.py
+        line: 282
+        note: JSON audit entry written
+    rationale: "A: The audit entry written to the file carries the name of the Facebook post author (237), which directly identifies a person. B: Each audit entry holds the post author name, group name, comment text and timestamp (lines 40-47, 232-242)."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - marketmenow-flow-service-storage-i
+        - marketmenow-service-to-storage-i
+  - id: marketmenow-flow-service-storage-dd-dd
+    subject_key: flow:asset:service->asset:storage
+    element_kind: data_flow
+    element: Orchestrator appends audit entries to the local audit log
+    category: Dd
+    expected: applies
+    data_categories:
+      - pd:Communication
+      - pd:Name
+    evidence:
+      - file_path: src/adapters/facebook/orchestrator.py
+        line: 281
+        note: audit JSON appended to a file
+      - file_path: src/adapters/facebook/orchestrator.py
+        line: 278
+        note: _log_audit
+      - file_path: src/adapters/facebook/orchestrator.py
+        line: 282
+        note: JSON audit entry written
+      - file_path: src/adapters/facebook/orchestrator.py
+        line: 237
+        note: post_author in the entry
+    rationale: "A: Personal data (author name, comment text, lines 237-238) moves from the process to its file storage. Another reading is that a local file on the same host is not a trust boundary. B: Names and comment text are written from the process to a file store."
+    uncertain: true
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - marketmenow-flow-service-storage-dd
+        - marketmenow-service-to-storage-dd
+  - id: marketmenow-flow-service-facebook-dd-dd
+    subject_key: flow:asset:service->third_party:facebook
+    element_kind: data_flow
+    element: Browser posts a generated comment on a Facebook group post
+    category: Dd
+    expected: applies
+    data_categories:
+      - pd:Communication
+    evidence:
+      - file_path: src/adapters/facebook/orchestrator.py
+        line: 223
+        note: row.comment_text posted
+      - file_path: src/adapters/facebook/orchestrator.py
+        line: 221
+        note: comment text posted to Facebook
+    rationale: "A: A message written in the operator's name moves to Facebook. B: A comment written for a person persona is sent to Facebook."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - marketmenow-flow-service-facebook-dd
+        - marketmenow-service-to-facebook-dd
+  - id: marketmenow-flow-service-fbgraph-l-l
+    subject_key: flow:asset:service->third_party:facebook_graph
+    element_kind: data_flow
+    element: Facebook Graph API calls (EAA-token publishing, token exchange and debug)
+    category: L
+    expected: applies
+    data_categories:
+      - pd:UID
+    evidence:
+      - file_path: src/adapters/instagram/adapter.py
+        line: 167
+        note: account id in path
+      - file_path: src/adapters/instagram/adapter.py
+        line: 141
+        note: base_url chosen from the token prefix, so the same account id goes to either vendor key
+    rationale: "A: The account id reaches the Facebook Graph API; user ids of the same kind also reach Instagram and LinkedIn. B: The same account id value is sent to graph.instagram.com or graph.facebook.com depending on the token prefix (lines 22-27, 141), so both receivers get a join key of the same kind. The other reading is that one deployment uses only one of them."
+    uncertain: true
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - marketmenow-flow-service-fbgraph-l
+        - marketmenow-service-to-facebook_graph-l
+  - id: marketmenow-flow-service-fbgraph-i-i
+    subject_key: flow:asset:service->third_party:facebook_graph
+    element_kind: data_flow
+    element: Facebook Graph API calls (EAA-token publishing, token exchange and debug)
+    category: I
+    expected: applies
+    data_categories:
+      - dpx:AccessToken
+      - pd:UID
+    evidence:
+      - file_path: src/adapters/instagram/adapter.py
+        line: 27
+        note: EAA tokens use graph.facebook.com
+      - file_path: src/adapters/instagram/adapter.py
+        line: 167
+        note: GET /{account_id} fields id,username
+      - file_path: src/adapters/instagram/token_manager.py
+        line: 36
+        note: fb_exchange_token carries the user token
+      - file_path: src/adapters/instagram/adapter.py
+        line: 13
+        note: base URL constant for graph.facebook.com
+    rationale: "A: With Facebook Login tokens the adapter sends the account id in the path to graph.facebook.com (27, 167, 245); the token manager sends the user's token for exchange (36, 54, 68). B: Every Graph call puts the business or app-scoped account id in the path (adapter lines 167, 237, 245, 266, 338) and the access token in the query (line 153), which singles out an account. The other reading is that this is a business account, not a person."
+    uncertain: true
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - marketmenow-flow-service-fbgraph-i
+        - marketmenow-service-to-facebook_graph-i
+  - id: marketmenow-flow-service-fbgraph-d-d
+    subject_key: flow:asset:service->third_party:facebook_graph
+    element_kind: data_flow
+    element: Facebook Graph API calls (EAA-token publishing, token exchange and debug)
+    category: D
+    expected: not_applicable
+    data_categories: []
+    evidence:
+      - file_path: src/adapters/instagram/token_manager.py
+        line: 26
+        note: plain httpx client to graph.facebook.com
+      - file_path: src/adapters/instagram/token_manager.py
+        line: 68
+        note: params are input_token and app token
+      - file_path: src/adapters/instagram/adapter.py
+        line: 153
+        note: only an access token query parameter is added
+      - file_path: src/adapters/instagram/adapter.py
+        line: 142
+        note: client built with only base_url and timeout, no user-agent or device header
+    rationale: "A: Requests carry tokens, app credentials and account ids; no device or network signal. B: The calls carry an access token, ids and media text. No IP, device id, cookie or user agent is added by the code."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - marketmenow-flow-service-fbgraph-d
+        - marketmenow-service-to-facebook_graph-d
+  - id: marketmenow-flow-service-fbgraph-dd-dd
+    subject_key: flow:asset:service->third_party:facebook_graph
+    element_kind: data_flow
+    element: Facebook Graph API calls (EAA-token publishing, token exchange and debug)
+    category: Dd
+    expected: applies
+    data_categories:
+      - dpx:AccessToken
+      - pd:UID
+    evidence:
+      - file_path: src/adapters/instagram/token_manager.py
+        line: 36
+        note: user token sent to Meta
+      - file_path: src/adapters/instagram/adapter.py
+        line: 153
+        note: access token query param
+      - file_path: src/adapters/instagram/adapter.py
+        line: 248
+        note: caption posted
+    rationale: "A: The user's access token moves to a third party. B: Account ids, access tokens and caption text leave the process for a vendor."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - marketmenow-flow-service-fbgraph-dd
+        - marketmenow-service-to-facebook_graph-dd
+  - id: marketmenow-flow-service-googleai-l-l
+    subject_key: flow:asset:service->third_party:google_ai
+    element_kind: data_flow
+    element: Scraped Facebook post (author, text) sent to the Gemini LLM to generate a comment
+    category: L
+    expected: applies
+    data_categories:
+      - pd:Name
+    evidence:
+      - file_path: src/adapters/facebook/orchestrator.py
+        line: 162
+        note: post with author sent to LLM
+      - file_path: src/adapters/facebook/orchestrator.py
+        line: 237
+        note: same author name stored in audit log
+      - file_path: src/adapters/facebook/orchestrator.py
+        line: 117
+        note: gemini_model setting selects the model
+      - file_path: src/adapters/facebook/orchestrator.py
+        line: 24
+        note: Vertex GOOGLE_APPLICATION_CREDENTIALS is set
+    rationale: "A: The post author name reaches the LLM and also the local audit log (237), so the two receivers can join on it. B: The author name reaches Gemini and also the local audit log (line 237), two receivers of the same join key kind."
+    uncertain: true
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - marketmenow-flow-service-googleai-l
+        - marketmenow-service-to-google-ai-l
+  - id: marketmenow-flow-service-googleai-i-i
+    subject_key: flow:asset:service->third_party:google_ai
+    element_kind: data_flow
+    element: Scraped Facebook post (author, text) sent to the Gemini LLM to generate a comment
+    category: I
+    expected: applies
+    data_categories:
+      - pd:Communication
+      - pd:Name
+    evidence:
+      - file_path: src/adapters/facebook/orchestrator.py
+        line: 162
+        note: generator.generate_comment(post, ...)
+      - file_path: src/adapters/facebook/orchestrator.py
+        line: 117
+        note: model=self._settings.gemini_model
+      - file_path: src/adapters/facebook/orchestrator.py
+        line: 24
+        note: sets GOOGLE_APPLICATION_CREDENTIALS for Vertex
+    rationale: "A: The discovered post (which carries post_author, see 182) is handed to the comment generator, whose prompt includes the author name and post text and goes to Gemini through Vertex (lines 21-24, 117). The provider is pluggable, so the vendor key is uncertain. B: The post object has post_author and post_text (lines 33-34) and is passed to the generator, which fills them into the prompt. The Gemini call itself is in comment_generator.py, outside the scope files."
+    uncertain: true
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - marketmenow-flow-service-googleai-i
+        - marketmenow-service-to-google-ai-i
+  - id: marketmenow-flow-service-googleai-d-d
+    subject_key: flow:asset:service->third_party:google_ai
+    element_kind: data_flow
+    element: Scraped Facebook post (author, text) sent to the Gemini LLM to generate a comment
+    category: D
+    expected: not_applicable
+    data_categories: []
+    evidence:
+      - file_path: src/adapters/facebook/orchestrator.py
+        line: 162
+        note: only the post object and comment number are passed
+    rationale: "A: The prompt carries post text, author and group name; no IP, device id, user agent or cookie of a person. B: The prompt content is post text and author name, with no device or network signal."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - marketmenow-flow-service-googleai-d
+        - marketmenow-service-to-google-ai-d
+  - id: marketmenow-flow-service-googleai-dd-dd
+    subject_key: flow:asset:service->third_party:google_ai
+    element_kind: data_flow
+    element: Scraped Facebook post (author, text) sent to the Gemini LLM to generate a comment
+    category: Dd
+    expected: applies
+    data_categories:
+      - pd:Communication
+      - pd:Name
+    evidence:
+      - file_path: src/adapters/facebook/orchestrator.py
+        line: 162
+        note: post sent to LLM provider
+      - file_path: src/adapters/facebook/orchestrator.py
+        line: 117
+        note: gemini_model setting selects the model
+      - file_path: src/adapters/facebook/orchestrator.py
+        line: 24
+        note: Vertex GOOGLE_APPLICATION_CREDENTIALS is set
+    rationale: "A: A third person's name and the post they wrote move to an external LLM vendor. B: Third-party post authors and post text go to a Google AI model."
+    uncertain: true
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - marketmenow-flow-service-googleai-dd
+        - marketmenow-service-to-google-ai-dd
+  - id: marketmenow-flow-service-instagram-l-l
+    subject_key: flow:asset:service->third_party:instagram
+    element_kind: data_flow
+    element: Instagram Graph API calls (media containers, publish) with token and account id
+    category: L
+    expected: applies
+    data_categories:
+      - pd:UID
+    evidence:
+      - file_path: src/adapters/instagram/adapter.py
+        line: 266
+        note: account id in request path
+      - file_path: src/adapters/linkedin/api_client.py
+        line: 145
+        note: a person URN (user id) also goes to LinkedIn
+      - file_path: src/adapters/instagram/adapter.py
+        line: 167
+        note: account id in path
+      - file_path: src/adapters/instagram/adapter.py
+        line: 141
+        note: base_url chosen from the token prefix, so the same account id goes to either vendor key
+    rationale: "A: The account (user) id reaches Instagram; a user id of the same person also reaches LinkedIn (author URN) and the Facebook Graph API, so receivers can be linked. B: The same account id value is sent to graph.instagram.com or graph.facebook.com depending on the token prefix (lines 22-27, 141), so both receivers get a join key of the same kind. The other reading is that one deployment uses only one of them."
+    uncertain: true
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - marketmenow-flow-service-instagram-l
+        - marketmenow-service-to-instagram-l
+  - id: marketmenow-flow-service-instagram-i-i
+    subject_key: flow:asset:service->third_party:instagram
+    element_kind: data_flow
+    element: Instagram Graph API calls (media containers, publish) with token and account id
+    category: I
+    expected: applies
+    data_categories:
+      - dpx:AccessToken
+      - pd:UID
+    evidence:
+      - file_path: src/adapters/instagram/adapter.py
+        line: 245
+        note: POST /{account_id}/media
+      - file_path: src/adapters/instagram/adapter.py
+        line: 153
+        note: access_token param on every call
+      - file_path: src/adapters/instagram/adapter.py
+        line: 185
+        note: account id set to the app-scoped user id from /me
+      - file_path: src/adapters/instagram/adapter.py
+        line: 14
+        note: base URL constant for instagram
+      - file_path: src/adapters/instagram/adapter.py
+        line: 167
+        note: account id is in the request path
+      - file_path: src/adapters/instagram/adapter.py
+        line: 248
+        note: caption text is posted to the media endpoint
+    rationale: "A: Every call names the Instagram account id (for IGAA tokens the app-scoped user id resolved at 179-185) in the path and sends the user's access token (153). B: Every Graph call puts the business or app-scoped account id in the path (adapter lines 167, 237, 245, 266, 338) and the access token in the query (line 153), which singles out an account. The other reading is that this is a business account, not a person."
+    uncertain: true
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - marketmenow-flow-service-instagram-i
+        - marketmenow-service-to-instagram-i
+  - id: marketmenow-flow-service-instagram-d-d
+    subject_key: flow:asset:service->third_party:instagram
+    element_kind: data_flow
+    element: Instagram Graph API calls (media containers, publish) with token and account id
+    category: D
+    expected: not_applicable
+    data_categories: []
+    evidence:
+      - file_path: src/adapters/instagram/adapter.py
+        line: 140
+        note: plain httpx client, no user agent or cookie set
+      - file_path: src/adapters/instagram/adapter.py
+        line: 267
+        note: payload is media type, video URL and caption
+      - file_path: src/adapters/instagram/adapter.py
+        line: 153
+        note: only an access token query parameter is added
+      - file_path: src/adapters/instagram/adapter.py
+        line: 142
+        note: client built with only base_url and timeout, no user-agent or device header
+    rationale: "A: The requests carry a token, account id, media URLs and captions; no device or network signal of a person is set. B: The calls carry an access token, ids and media text. No IP, device id, cookie or user agent is added by the code."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - marketmenow-flow-service-instagram-d
+        - marketmenow-service-to-instagram-d
+  - id: marketmenow-flow-service-instagram-dd-dd
+    subject_key: flow:asset:service->third_party:instagram
+    element_kind: data_flow
+    element: Instagram Graph API calls (media containers, publish) with token and account id
+    category: Dd
+    expected: applies
+    data_categories:
+      - dpx:AccessToken
+      - pd:UID
+    evidence:
+      - file_path: src/adapters/instagram/adapter.py
+        line: 284
+        note: client.post with params access_token
+      - file_path: src/adapters/instagram/adapter.py
+        line: 153
+        note: access_token is sent as a query parameter on every Graph call
+      - file_path: src/adapters/instagram/adapter.py
+        line: 167
+        note: account id is in the request path
+      - file_path: src/adapters/instagram/adapter.py
+        line: 248
+        note: caption text is posted to the media endpoint
+    rationale: "A: The user's access token and account id go to a third party. B: Account ids, access tokens and caption text leave the process for a vendor."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - marketmenow-flow-service-instagram-dd
+        - marketmenow-service-to-instagram-dd
+  - id: marketmenow-flow-service-linkedin-i-i
+    subject_key: flow:asset:service->third_party:linkedin
+    element_kind: data_flow
+    element: LinkedIn REST Posts and Images API calls
+    category: I
+    expected: applies
+    data_categories:
+      - pd:UID
+    evidence:
+      - file_path: src/adapters/linkedin/api_client.py
+        line: 145
+        note: author URN in post body
+      - file_path: src/adapters/linkedin/api_client.py
+        line: 46
+        note: owner URN in image upload
+      - file_path: src/adapters/linkedin/api_client.py
+        line: 28
+        note: bearer access token
+    rationale: "A: Every post and upload names the author URN (a person URN by default) and carries the member's access token. B: Every post and upload names the author person URN (settings.author_urn, line 23), a person account id."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - marketmenow-flow-service-linkedin-i
+        - marketmenow-service-to-linkedin-i
+  - id: marketmenow-flow-service-linkedin-d-d
+    subject_key: flow:asset:service->third_party:linkedin
+    element_kind: data_flow
+    element: LinkedIn REST Posts and Images API calls
+    category: D
+    expected: not_applicable
+    data_categories: []
+    evidence:
+      - file_path: src/adapters/linkedin/api_client.py
+        line: 27
+        note: headers are Authorization, LinkedIn-Version, Restli protocol
+    rationale: "A: Headers and body carry a token, URNs, text and images; no device or network signal. B: No IP, device id, cookie or user agent is added by the code."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - marketmenow-flow-service-linkedin-d
+        - marketmenow-service-to-linkedin-d
+  - id: marketmenow-flow-service-linkedin-dd-dd
+    subject_key: flow:asset:service->third_party:linkedin
+    element_kind: data_flow
+    element: LinkedIn REST Posts and Images API calls
+    category: Dd
+    expected: applies
+    data_categories:
+      - dpx:AccessToken
+      - pd:Communication
+      - pd:UID
+    evidence:
+      - file_path: src/adapters/linkedin/api_client.py
+        line: 158
+        note: POST /rest/posts with body
+      - file_path: src/adapters/linkedin/api_client.py
+        line: 55
+        note: image bytes PUT to upload URL
+    rationale: "A: The member URN, token and post text written in the member's name move to LinkedIn. B: Author URN, bearer token and post text go to LinkedIn."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - marketmenow-flow-service-linkedin-dd
+        - marketmenow-service-to-linkedin-dd
+  - id: marketmenow-flow-service-reddit-i-i
+    subject_key: flow:asset:service->third_party:reddit
+    element_kind: data_flow
+    element: Reddit JSON API calls with the reddit_session cookie (read, submit, comment)
+    category: I
+    expected: not_applicable
+    data_categories:
+      - dpx:SessionToken
+    evidence:
+      - file_path: src/adapters/reddit/client.py
+        line: 27
+        note: reddit_session cookie
+      - file_path: src/adapters/reddit/client.py
+        line: 121
+        note: submit payload sr, kind, title, text, uh
+    rationale: "A: Requests carry the session cookie, modhash, subreddit and post text; the username field (19) is never sent. Another reading is that the session cookie identifies the account to Reddit, so I would apply. B: The payloads hold post text, a modhash and a session cookie. The username is stored on the client (line 19) but is never sent. A session cookie alone is not a name, id or email. The other reading is that a session cookie singles out the account."
+    uncertain: true
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - marketmenow-flow-service-reddit-i
+        - marketmenow-service-to-reddit-i
+  - id: marketmenow-flow-service-reddit-d-d
+    subject_key: flow:asset:service->third_party:reddit
+    element_kind: data_flow
+    element: Reddit JSON API calls with the reddit_session cookie (read, submit, comment)
+    category: D
+    expected: applies
+    data_categories:
+      - dpx:SessionToken
+      - pd:DeviceBased
+    evidence:
+      - file_path: src/adapters/reddit/client.py
+        line: 27
+        note: 'cookies={"reddit_session": session_cookie}'
+      - file_path: src/adapters/reddit/client.py
+        line: 26
+        note: User-Agent header
+    rationale: "A: The client sends the browser cookie copied from the operator's browser (hint at 182). The user agent (20) is a fixed app string, not the person's. Another reading treats the cookie only as a session token, not a device signal. B: A browser session cookie and a user agent string go on every request, so Reddit can tell the same logged-in browser session is used. The other reading is that the user agent is a fixed app string (line 20) and the cookie is a credential."
+    uncertain: true
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - marketmenow-flow-service-reddit-d
+        - marketmenow-service-to-reddit-d
+  - id: marketmenow-flow-service-reddit-dd-dd
+    subject_key: flow:asset:service->third_party:reddit
+    element_kind: data_flow
+    element: Reddit JSON API calls with the reddit_session cookie (read, submit, comment)
+    category: Dd
+    expected: applies
+    data_categories:
+      - dpx:SessionToken
+      - pd:Communication
+    evidence:
+      - file_path: src/adapters/reddit/client.py
+        line: 170
+        note: POST with payload over the cookie-bearing client
+      - file_path: src/adapters/reddit/client.py
+        line: 142
+        note: comment payload with text
+      - file_path: src/adapters/reddit/client.py
+        line: 27
+        note: session cookie
+    rationale: "A: The operator's session cookie and posts or comments written in their name go to Reddit. B: Comment and post text written by a person and the session cookie go to Reddit."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - marketmenow-flow-service-reddit-dd
+        - marketmenow-service-to-reddit-dd
+  - id: marketmenow-flow-facebook-service-i-i
+    subject_key: flow:third_party:facebook->asset:service
+    element_kind: data_flow
+    element: Browser scrape of Facebook group posts (author, text) into the orchestrator
+    category: I
+    expected: applies
+    data_categories:
+      - pd:Communication
+      - pd:Name
+    evidence:
+      - file_path: src/adapters/facebook/orchestrator.py
+        line: 137
+        note: discoverer.discover_all_groups(...) scrapes posts
+      - file_path: src/adapters/facebook/orchestrator.py
+        line: 182
+        note: post_author taken from each discovered post
+      - file_path: src/adapters/facebook/orchestrator.py
+        line: 181
+        note: post_text copied
+    rationale: "A: Posts discovered from facebook.com carry the author name and post text (137, 181-182). B: Each discovered post carries its author name and text."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - marketmenow-flow-facebook-service-i
+        - marketmenow-facebook-to-service-i
+  - id: marketmenow-flow-facebook-service-dd-dd
+    subject_key: flow:third_party:facebook->asset:service
+    element_kind: data_flow
+    element: Browser scrape of Facebook group posts (author, text) into the orchestrator
+    category: Dd
+    expected: applies
+    data_categories:
+      - pd:Communication
+      - pd:Name
+    evidence:
+      - file_path: src/adapters/facebook/orchestrator.py
+        line: 137
+        note: posts scraped from Facebook
+      - file_path: src/adapters/facebook/orchestrator.py
+        line: 182
+        note: post_author copied
+    rationale: "A: Names and posts of third persons cross from the vendor site into the operator's process. B: Names and post text of other people cross from Facebook into the process."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - marketmenow-flow-facebook-service-dd
+        - marketmenow-facebook-to-service-dd
+  - id: marketmenow-flow-instagram-service-i-i
+    subject_key: flow:third_party:instagram->asset:service
+    element_kind: data_flow
+    element: Instagram /me response with id and username
+    category: I
+    expected: applies
+    data_categories:
+      - pd:UID
+      - pd:Username
+    evidence:
+      - file_path: src/adapters/instagram/adapter.py
+        line: 176
+        note: GET /me fields id,username,user_id
+      - file_path: src/adapters/instagram/adapter.py
+        line: 179
+        note: app_scoped_id = data["id"]
+      - file_path: src/adapters/instagram/adapter.py
+        line: 168
+        note: fields id,username requested
+      - file_path: src/adapters/instagram/adapter.py
+        line: 180
+        note: username and id logged
+    rationale: "A: The response carries the account's user id and username. B: authenticate and resolve_user_id read the account id and username back from the response and log them (lines 180-184)."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - marketmenow-flow-instagram-service-i
+        - marketmenow-instagram-to-service-i
+  - id: marketmenow-flow-instagram-service-dd-dd
+    subject_key: flow:third_party:instagram->asset:service
+    element_kind: data_flow
+    element: Instagram /me response with id and username
+    category: Dd
+    expected: applies
+    data_categories:
+      - pd:UID
+      - pd:Username
+    evidence:
+      - file_path: src/adapters/instagram/adapter.py
+        line: 178
+        note: data = resp.json()
+      - file_path: src/adapters/instagram/adapter.py
+        line: 168
+        note: fields id,username requested
+      - file_path: src/adapters/instagram/adapter.py
+        line: 176
+        note: /me response data
+    rationale: "A: Identifiers of the account holder cross from the vendor into the CLI process. B: The username and account id cross from the vendor into the process."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - marketmenow-flow-instagram-service-dd
+        - marketmenow-instagram-to-service-dd
+  - id: marketmenow-flow-reddit-service-i-i
+    subject_key: flow:third_party:reddit->asset:service
+    element_kind: data_flow
+    element: Reddit /api/me and listing responses
+    category: I
+    expected: applies
+    data_categories:
+      - pd:Username
+    evidence:
+      - file_path: src/adapters/reddit/client.py
+        line: 47
+        note: GET /api/me.json
+      - file_path: src/adapters/reddit/client.py
+        line: 55
+        note: me.get("name") username
+      - file_path: src/adapters/reddit/client.py
+        line: 211
+        note: posts listing children are returned
+    rationale: "A: /api/me returns the account username (55); listings return posts of Reddit users (212). B: get_me returns the logged-in user data including the name, and post listings carry authors."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - marketmenow-flow-reddit-service-i
+        - marketmenow-reddit-to-service-i
+  - id: marketmenow-flow-reddit-service-dd-dd
+    subject_key: flow:third_party:reddit->asset:service
+    element_kind: data_flow
+    element: Reddit /api/me and listing responses
+    category: Dd
+    expected: applies
+    data_categories:
+      - pd:Communication
+      - pd:Username
+    evidence:
+      - file_path: src/adapters/reddit/client.py
+        line: 163
+        note: resp.json() returned to callers
+      - file_path: src/adapters/reddit/client.py
+        line: 47
+        note: GET /api/me.json
+      - file_path: src/adapters/reddit/client.py
+        line: 212
+        note: post data returned to the caller
+    rationale: "A: Usernames and posts cross from Reddit into the CLI process. B: Usernames and post text cross from Reddit into the process."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - marketmenow-flow-reddit-service-dd
+        - marketmenow-reddit-to-service-dd
+  - id: marketmenow-facebook-u-u
+    subject_key: third_party:facebook
+    element_kind: external_entity
+    element: facebook.com (browser automation)
+    category: U
+    expected: applies
+    data_categories:
+      - pd:Communication
+    evidence:
+      - file_path: src/adapters/facebook/orchestrator.py
+        line: 221
+        note: comments posted to Facebook
+    rationale: "A: Comments made under the operator's account reach Facebook. B: Comment text reaches Facebook. The vendor is not in the catalog (only facebook_graph, facebook_messenger, facebook_login are), so it is named facebook."
+    uncertain: true
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - marketmenow-facebook-u
+        - marketmenow-facebook-u
+  - id: marketmenow-fbgraph-l-l
+    subject_key: third_party:facebook_graph
+    element_kind: external_entity
+    element: Facebook Graph API
+    category: L
+    expected: applies
+    data_categories:
+      - pd:UID
+    evidence:
+      - file_path: src/adapters/instagram/adapter.py
+        line: 167
+        note: receives account id
+      - file_path: src/adapters/instagram/adapter.py
+        line: 141
+        note: vendor host depends on token prefix
+    rationale: "A: Receives the account id, a user id kind that also reaches Instagram and LinkedIn. B: It receives the account id, and the same id kind is sent to the sibling Graph host."
+    uncertain: true
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - marketmenow-fbgraph-l
+        - marketmenow-facebook_graph-l
+  - id: marketmenow-fbgraph-u-u
+    subject_key: third_party:facebook_graph
+    element_kind: external_entity
+    element: Facebook Graph API
+    category: U
+    expected: applies
+    data_categories:
+      - dpx:AccessToken
+      - pd:UID
+    evidence:
+      - file_path: src/adapters/instagram/token_manager.py
+        line: 36
+        note: user token sent
+      - file_path: src/adapters/instagram/adapter.py
+        line: 153
+        note: token sent
+      - file_path: src/adapters/instagram/adapter.py
+        line: 167
+        note: account id sent
+      - file_path: src/adapters/instagram/adapter.py
+        line: 248
+        note: caption sent
+    rationale: "A: The user's token and account id reach Meta. B: Personal data (account id, token, posted text) reaches this vendor."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - marketmenow-fbgraph-u
+        - marketmenow-facebook_graph-u
+  - id: marketmenow-googleai-l-l
+    subject_key: third_party:google_ai
+    element_kind: external_entity
+    element: Gemini / Vertex AI LLM provider
+    category: L
+    expected: applies
+    data_categories:
+      - pd:Name
+    evidence:
+      - file_path: src/adapters/facebook/orchestrator.py
+        line: 162
+        note: receives post with author name
+    rationale: "A: Receives the post author name, which also reaches the audit log (237). B: It receives the author name, which is also stored in the audit log."
+    uncertain: true
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - marketmenow-googleai-l
+        - marketmenow-google-ai-l
+  - id: marketmenow-googleai-u-u
+    subject_key: third_party:google_ai
+    element_kind: external_entity
+    element: Gemini / Vertex AI LLM provider
+    category: U
+    expected: applies
+    data_categories:
+      - pd:Communication
+      - pd:Name
+    evidence:
+      - file_path: src/adapters/facebook/orchestrator.py
+        line: 162
+        note: post author and text reach the LLM
+      - file_path: src/adapters/facebook/orchestrator.py
+        line: 117
+        note: gemini_model setting selects the model
+    rationale: "A: Personal data of Facebook post authors (name, post text) reaches this vendor. B: Author names and post text reach the model vendor."
+    uncertain: true
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - marketmenow-googleai-u
+        - marketmenow-google-ai-u
+  - id: marketmenow-instagram-l-l
+    subject_key: third_party:instagram
+    element_kind: external_entity
+    element: Instagram Graph API
+    category: L
+    expected: applies
+    data_categories:
+      - pd:UID
+    evidence:
+      - file_path: src/adapters/instagram/adapter.py
+        line: 245
+        note: receives the account id
+      - file_path: src/adapters/instagram/adapter.py
+        line: 167
+        note: account id sent
+      - file_path: src/adapters/instagram/adapter.py
+        line: 141
+        note: vendor host depends on token prefix
+    rationale: "A: Receives the account (user) id, a join key of a kind that also reaches LinkedIn and Facebook Graph. B: It receives the account id, and the same id kind is sent to the sibling Graph host."
+    uncertain: true
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - marketmenow-instagram-l
+        - marketmenow-instagram-l
+  - id: marketmenow-instagram-u-u
+    subject_key: third_party:instagram
+    element_kind: external_entity
+    element: Instagram Graph API
+    category: U
+    expected: applies
+    data_categories:
+      - dpx:AccessToken
+      - pd:UID
+    evidence:
+      - file_path: src/adapters/instagram/adapter.py
+        line: 153
+        note: access token sent
+      - file_path: src/adapters/instagram/adapter.py
+        line: 167
+        note: account id sent
+      - file_path: src/adapters/instagram/adapter.py
+        line: 248
+        note: caption sent
+    rationale: "A: The account holder's token and account id reach Instagram. B: Personal data (account id, token, posted text) reaches this vendor."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - marketmenow-instagram-u
+        - marketmenow-instagram-u
+  - id: marketmenow-linkedin-u-u
+    subject_key: third_party:linkedin
+    element_kind: external_entity
+    element: LinkedIn REST API
+    category: U
+    expected: applies
+    data_categories:
+      - dpx:AccessToken
+      - pd:Communication
+      - pd:UID
+    evidence:
+      - file_path: src/adapters/linkedin/api_client.py
+        line: 145
+        note: author URN
+      - file_path: src/adapters/linkedin/api_client.py
+        line: 28
+        note: bearer token sent
+    rationale: "A: The member's URN, token and posts reach LinkedIn. B: The author person URN, token and post text reach LinkedIn."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - marketmenow-linkedin-u
+        - marketmenow-linkedin-u
+  - id: marketmenow-reddit-u-u
+    subject_key: third_party:reddit
+    element_kind: external_entity
+    element: Reddit JSON API
+    category: U
+    expected: applies
+    data_categories:
+      - dpx:SessionToken
+      - pd:Communication
+    evidence:
+      - file_path: src/adapters/reddit/client.py
+        line: 27
+        note: session cookie
+      - file_path: src/adapters/reddit/client.py
+        line: 125
+        note: post text
+    rationale: "A: The operator's session cookie and posts reach Reddit. B: The session cookie and posted text reach Reddit."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - marketmenow-reddit-u
+        - marketmenow-reddit-u

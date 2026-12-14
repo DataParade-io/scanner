@@ -1,0 +1,1047 @@
+version: linddun-labels/1
+scope_note: "Two-draft LINDDUN labels (DATAP-1070, tests/benchmark/linddun/README.md): drafts A (claude-opus-5.5) and B (claude-sonnet-5.5) read the scope files in full from the pinned code, without scanner output, following tests/benchmark/linddun/brief.md. Only rows where both drafts agree on subject key, category and expected value are labels; the rest are in the set's disagreements.yaml. Definite cases only, not exhaustive."
+scope_files:
+  - routes/login.ts
+  - routes/currentUser.ts
+  - routes/changePassword.ts
+  - routes/resetPassword.ts
+  - routes/saveLoginIp.ts
+  - routes/trackOrder.ts
+  - routes/order.ts
+  - routes/payment.ts
+  - routes/address.ts
+  - routes/wallet.ts
+  - routes/basket.ts
+  - routes/dataExport.ts
+  - routes/createProductReviews.ts
+  - routes/updateProductReviews.ts
+  - routes/showProductReviews.ts
+  - routes/profileImageUrlUpload.ts
+  - models/index.ts
+  - data/mongodb.ts
+  - lib/insecurity.ts
+labels:
+  - id: juice-shop-customer-u-u
+    subject_key: actor:customer
+    element_kind: external_entity
+    element: Shop customer
+    category: U
+    expected: applies
+    data_categories:
+      - pd:EmailAddress
+      - pd:IPAddress
+      - pd:PaymentCard
+      - pd:PhysicalAddress
+      - pd:Purchase
+    evidence:
+      - file_path: routes/login.ts
+        line: 34
+        note: email and password from the login body
+      - file_path: routes/saveLoginIp.ts
+        line: 18
+        note: client IP header read
+      - file_path: routes/createProductReviews.ts
+        line: 26
+        note: review author stored
+      - file_path: routes/order.ts
+        line: 65
+        note: customer email printed on the order PDF
+      - file_path: routes/payment.ts
+        line: 26
+        note: cardholder name stored
+      - file_path: routes/saveLoginIp.ts
+        line: 32
+        note: last login IP recorded
+    rationale: "A: The code collects the customer's email and password (login.ts 34; resetPassword.ts 18-21), records their IP (saveLoginIp.ts 18, 28, 32), stores their orders, reviews and profile image (order.ts 164-175; createProductReviews.ts 23-29; profileImageUrlUpload.ts 29-32) and reads their cards and addresses (payment.ts 21; address.ts 11). B: The code collects email, password, cards, addresses, orders and the login IP of customers."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - juice-shop-customer-u
+        - juice-shop-actor-customer-u
+  - id: juice-shop-api-nr-nr
+    subject_key: asset:api
+    element_kind: process
+    element: Shop REST routes (orders, payments, addresses, wallet, reviews, data export, profile)
+    category: Nr
+    expected: applies
+    data_categories:
+      - pd:EmailAddress
+      - pd:IPAddress
+    evidence:
+      - file_path: routes/createProductReviews.ts
+        line: 26
+        note: review stored with its author
+      - file_path: routes/order.ts
+        line: 164
+        note: order record inserted with customer email (170)
+      - file_path: routes/saveLoginIp.ts
+        line: 32
+        note: last login IP stamped on the user
+    rationale: "A: The routes write records that tie a person to an action - reviews with author (createProductReviews.ts 23-29), orders with the (masked) customer email and order id derived from the email (order.ts 40, 164-175), and the user's last login IP (saveLoginIp.ts 32). B: The handlers stamp the author, last login IP and order on records they create. Other reading: the records are kept by the database, not the handlers."
+    uncertain: true
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - juice-shop-api-nr
+        - juice-shop-asset-api-nr
+  - id: juice-shop-auth-nr-nr
+    subject_key: asset:auth_service
+    element_kind: process
+    element: Login, change/reset password and JWT/session helpers
+    category: Nr
+    expected: applies
+    data_categories:
+      - dpx:SessionToken
+      - pd:EmailAddress
+      - pd:UID
+    evidence:
+      - file_path: routes/login.ts
+        line: 25
+        note: issued token mapped to the authenticated user
+      - file_path: lib/insecurity.ts
+        line: 75
+        note: idMap ties user id to token
+      - file_path: lib/insecurity.ts
+        line: 54
+        note: jwt signed for the user, 6h
+      - file_path: lib/insecurity.ts
+        line: 178
+        note: UserId appended from the token map
+    rationale: "A: On login the auth code signs a token for the user (login.ts 24; insecurity.ts 54) and records which token belongs to which user (login.ts 25; insecurity.ts 73-76), a session record tied to the person. Other reading - it is current-session state only, not a history, so Nr could be left out. B: It issues signed tokens and a token to user map that records who logged in."
+    uncertain: true
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - juice-shop-auth-nr
+        - juice-shop-asset-auth-service-nr
+  - id: juice-shop-cache-l-l
+    subject_key: asset:cache
+    element_kind: data_store
+    element: In-memory token-to-user map (authenticatedUsers)
+    category: L
+    expected: applies
+    data_categories:
+      - pd:EmailAddress
+      - pd:UID
+    evidence:
+      - file_path: routes/login.ts
+        line: 25
+        note: user record (id, email) stored under the token
+      - file_path: lib/insecurity.ts
+        line: 75
+        note: user id stored
+      - file_path: lib/insecurity.ts
+        line: 71
+        note: tokenMap
+      - file_path: lib/insecurity.ts
+        line: 72
+        note: idMap by user id
+    rationale: "A: The map stores the full user record with id and email (login.ts 23-25; insecurity.ts 73-76); the same id and email are stored in the database (login.ts 34; order.ts 170). B: The map receives the user record with email and id, which also reach the database and file storage."
+    uncertain: true
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - juice-shop-cache-l
+        - juice-shop-asset-cache-l
+  - id: juice-shop-cache-nr-nr
+    subject_key: asset:cache
+    element_kind: data_store
+    element: In-memory token-to-user map (authenticatedUsers)
+    category: Nr
+    expected: applies
+    data_categories:
+      - dpx:SessionToken
+      - pd:UID
+    evidence:
+      - file_path: lib/insecurity.ts
+        line: 74
+        note: tokenMap[token] = user
+      - file_path: lib/insecurity.ts
+        line: 75
+        note: idMap[user.id] = token
+      - file_path: lib/insecurity.ts
+        line: 81
+        note: tokenOf returns the token of a user
+    rationale: "A: The map keeps a session record tying each user to their issued token (insecurity.ts 70-76). Other reading - short-lived session state, not an action record, so Nr could be left out. B: It is a session store tying each token to the user who logged in."
+    uncertain: true
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - juice-shop-cache-nr
+        - juice-shop-asset-cache-nr
+  - id: juice-shop-database-l-l
+    subject_key: asset:database
+    element_kind: data_store
+    element: SQLite via Sequelize and MarsDB collections
+    category: L
+    expected: applies
+    data_categories:
+      - pd:EmailAddress
+      - pd:UID
+    evidence:
+      - file_path: routes/login.ts
+        line: 34
+        note: email sent to SQLite
+      - file_path: routes/payment.ts
+        line: 21
+        note: user id used to read cards
+      - file_path: models/index.ts
+        line: 42
+        note: sqlite storage data/juiceshop.sqlite
+      - file_path: data/mongodb.ts
+        line: 9
+        note: reviews collection
+      - file_path: routes/createProductReviews.ts
+        line: 26
+        note: author email
+    rationale: "A: The database receives user emails and user ids (login.ts 34; payment.ts 21; address.ts 11); the email also reaches the order PDF in file storage (order.ts 65) and the user id names the profile image file (profileImageUrlUpload.ts 29), and both sit in the in-memory session map (login.ts 25). B: The databases receive email and user id, which also reach file storage and the session map."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - juice-shop-database-l
+        - juice-shop-asset-database-l
+  - id: juice-shop-database-nr-nr
+    subject_key: asset:database
+    element_kind: data_store
+    element: SQLite via Sequelize and MarsDB collections (reviews, orders)
+    category: Nr
+    expected: applies
+    data_categories:
+      - pd:Communication
+      - pd:EmailAddress
+      - pd:IPAddress
+    evidence:
+      - file_path: models/index.ts
+        line: 42
+        note: SQLite file data/juiceshop.sqlite
+      - file_path: data/mongodb.ts
+        line: 9
+        note: reviews collection
+      - file_path: data/mongodb.ts
+        line: 10
+        note: orders collection
+      - file_path: routes/createProductReviews.ts
+        line: 26
+        note: review author
+      - file_path: routes/saveLoginIp.ts
+        line: 32
+        note: lastLoginIp stored on the user
+      - file_path: routes/order.ts
+        line: 164
+        note: order record
+    rationale: "A: The stores hold reviews with their author (createProductReviews.ts 23-29), orders with the customer email (order.ts 164-175) and the user's last login IP (saveLoginIp.ts 32). B: Reviews carry their author and orders and the last login IP are recorded per user."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - juice-shop-database-nr
+        - juice-shop-asset-database-nr
+  - id: juice-shop-storage-l-l
+    subject_key: asset:storage
+    element_kind: data_store
+    element: Local file storage (ftp/ order PDFs, profile image uploads)
+    category: L
+    expected: applies
+    data_categories:
+      - pd:EmailAddress
+      - pd:UID
+    evidence:
+      - file_path: routes/order.ts
+        line: 65
+        note: customer email written into the PDF
+      - file_path: routes/profileImageUrlUpload.ts
+        line: 29
+        note: file named by the user id
+    rationale: "A: Order PDFs carry the customer email (order.ts 44-45, 65) and profile images are named by the user id (profileImageUrlUpload.ts 29); the same email and id are stored in the database (login.ts 34; profileImageUrlUpload.ts 32). B: Storage receives email and user id, which also reach the database."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - juice-shop-storage-l
+        - juice-shop-asset-storage-l
+  - id: juice-shop-storage-nr-nr
+    subject_key: asset:storage
+    element_kind: data_store
+    element: Local file storage (ftp/ order PDFs, profile image uploads)
+    category: Nr
+    expected: applies
+    data_categories:
+      - pd:EmailAddress
+      - pd:Purchase
+    evidence:
+      - file_path: routes/order.ts
+        line: 65
+        note: Customer email on the confirmation
+      - file_path: routes/order.ts
+        line: 68
+        note: order date on the confirmation
+    rationale: "A: Each order confirmation PDF records the customer email, order number, date and purchased items (order.ts 41-45, 65-68, 104), a dated record of what the person bought. B: Each order PDF is a dated record of what the customer ordered."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - juice-shop-storage-nr
+        - juice-shop-asset-storage-nr
+  - id: juice-shop-diagram-nc-nc
+    subject_key: diagram
+    element_kind: diagram
+    element: OWASP Juice Shop web shop (whole system in scope)
+    category: Nc
+    expected: applies
+    data_categories:
+      - pd:EmailAddress
+      - pd:IPAddress
+      - pd:PaymentCard
+      - pd:PhysicalAddress
+      - pd:Purchase
+    evidence:
+      - file_path: routes/login.ts
+        line: 34
+        note: login query by email and password hash
+      - file_path: routes/payment.ts
+        line: 21
+        note: payment cards read per user
+      - file_path: routes/saveLoginIp.ts
+        line: 32
+        note: last login IP stored
+      - file_path: routes/payment.ts
+        line: 26
+        note: card holder name and number
+    rationale: "A: The scope logs users in by email and password (login.ts 34), stores and returns addresses, payment cards, wallets, orders and reviews (address.ts 11, payment.ts 21, wallet.ts 12, order.ts 164-175, createProductReviews.ts 23-29) and records the login IP (saveLoginIp.ts 32). B: The scope processes emails, password hashes, cards, addresses, orders and IP addresses."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - juice-shop-diagram-nc
+        - juice-shop-diagram-nc
+  - id: juice-shop-customer-api-i-i
+    subject_key: flow:actor:customer->asset:api
+    element_kind: data_flow
+    element: Customer requests to shop routes (reviews, orders, wallet, profile image, login IP)
+    category: I
+    expected: applies
+    data_categories:
+      - pd:Communication
+      - pd:EmailAddress
+    evidence:
+      - file_path: routes/createProductReviews.ts
+        line: 26
+        note: author (email) from the request body
+      - file_path: routes/saveLoginIp.ts
+        line: 18
+        note: client IP header with the user's token (16)
+      - file_path: routes/profileImageUrlUpload.ts
+        line: 21
+        note: customer identified by the token cookie
+      - file_path: routes/order.ts
+        line: 39
+        note: customer email taken from the authenticated user
+    rationale: "A: Review requests carry the author email and message (createProductReviews.ts 25-26), and the login-IP request carries the client IP together with the user's token (saveLoginIp.ts 16-18). B: Requests carry the customer identity (token, author email) with orders, reviews, card and address ids; the user id is appended by appendUserId (lib/insecurity.ts line 178)."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - juice-shop-customer-api-i
+        - juice-shop-actor-customer-to-asset-api-i
+  - id: juice-shop-customer-api-dd-dd
+    subject_key: flow:actor:customer->asset:api
+    element_kind: data_flow
+    element: Customer requests to shop routes
+    category: Dd
+    expected: applies
+    data_categories:
+      - pd:Communication
+      - pd:EmailAddress
+    evidence:
+      - file_path: routes/createProductReviews.ts
+        line: 25
+        note: review message
+      - file_path: routes/order.ts
+        line: 167
+        note: addressId from the order request
+      - file_path: routes/profileImageUrlUpload.ts
+        line: 19
+        note: imageUrl from the client
+      - file_path: routes/wallet.ts
+        line: 23
+        note: paymentId and balance from the client
+    rationale: "A: Reviews, order details (address and payment ids), wallet top-ups and IPs cross from the browser to the server (createProductReviews.ts 25-26; order.ts 146, 166-167; wallet.ts 23, 27; saveLoginIp.ts 18). B: The customer browser sends personal data (author email, messages, ids) to the server."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - juice-shop-customer-api-dd
+        - juice-shop-actor-customer-to-asset-api-dd
+  - id: juice-shop-customer-auth-i-i
+    subject_key: flow:actor:customer->asset:auth_service
+    element_kind: data_flow
+    element: Login, password change and password reset requests
+    category: I
+    expected: applies
+    data_categories:
+      - pd:EmailAddress
+      - pd:Password
+    evidence:
+      - file_path: routes/login.ts
+        line: 34
+        note: req.body.email and req.body.password
+      - file_path: routes/resetPassword.ts
+        line: 18
+        note: email from the reset body
+      - file_path: routes/changePassword.ts
+        line: 14
+        note: current password from the query
+    rationale: "A: Login and password reset carry the user's email with a password or security answer (login.ts 34; resetPassword.ts 18-21); password change carries passwords and the bearer token (changePassword.ts 14-15, 27). B: The login and reset bodies carry the account email; the change-password request is tied to the user by the bearer token (change-password route, line 27)."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - juice-shop-customer-auth-i
+        - juice-shop-actor-customer-to-asset-auth-service-i
+  - id: juice-shop-customer-auth-dd-dd
+    subject_key: flow:actor:customer->asset:auth_service
+    element_kind: data_flow
+    element: Login, password change and password reset requests
+    category: Dd
+    expected: applies
+    data_categories:
+      - pd:EmailAddress
+      - pd:Password
+    evidence:
+      - file_path: routes/changePassword.ts
+        line: 15
+        note: new password in the query string
+      - file_path: routes/resetPassword.ts
+        line: 20
+        note: new password in the body
+      - file_path: routes/login.ts
+        line: 34
+        note: credentials sent in the body
+      - file_path: routes/changePassword.ts
+        line: 27
+        note: bearer token read from the header
+    rationale: "A: Credentials cross from the browser to the server (login.ts 34; changePassword.ts 14-15; resetPassword.ts 18-21). B: Credentials and tokens move from the browser to the server."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - juice-shop-customer-auth-dd
+        - juice-shop-actor-customer-to-asset-auth-service-dd
+  - id: juice-shop-api-customer-i-i
+    subject_key: flow:asset:api->actor:customer
+    element_kind: data_flow
+    element: Routes return user, address, card, order, review and export data
+    category: I
+    expected: applies
+    data_categories:
+      - pd:EmailAddress
+      - pd:IPAddress
+      - pd:Name
+    evidence:
+      - file_path: routes/currentUser.ts
+        line: 38
+        note: email in the current-user response
+      - file_path: routes/payment.ts
+        line: 26
+        note: card holder full name
+      - file_path: routes/dataExport.ts
+        line: 70
+        note: username in the export
+      - file_path: routes/address.ts
+        line: 12
+        note: addresses returned
+      - file_path: routes/dataExport.ts
+        line: 108
+        note: full data export sent back
+    rationale: "A: Responses include the user's email and last login IP (currentUser.ts 37-39, 55), card holder names (payment.ts 26, 35), addresses (address.ts 12), username and email in the data export (dataExport.ts 70-71, 108) and review authors (showProductReviews.ts 45). B: The responses return the customer own email, cardholder name, masked card, addresses and last login IP."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - juice-shop-api-customer-i
+        - juice-shop-asset-api-to-actor-customer-i
+  - id: juice-shop-api-customer-dd-dd
+    subject_key: flow:asset:api->actor:customer
+    element_kind: data_flow
+    element: Routes return user, address, card, order, review and export data
+    category: Dd
+    expected: applies
+    data_categories:
+      - pd:EmailAddress
+      - pd:PaymentCard
+      - pd:PhysicalAddress
+      - pd:Purchase
+    evidence:
+      - file_path: routes/address.ts
+        line: 12
+        note: addresses returned
+      - file_path: routes/payment.ts
+        line: 35
+        note: cards returned
+      - file_path: routes/dataExport.ts
+        line: 108
+        note: export returned
+      - file_path: routes/currentUser.ts
+        line: 55
+        note: res.json(response) with user fields
+    rationale: "A: Personal data moves from the server to the browser (address.ts 12; payment.ts 35; currentUser.ts 55; dataExport.ts 108; trackOrder.ts 24). B: Personal data goes from the server to the customer browser."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - juice-shop-api-customer-dd
+        - juice-shop-asset-api-to-actor-customer-dd
+  - id: juice-shop-api-db-l-l
+    subject_key: flow:asset:api->asset:database
+    element_kind: data_flow
+    element: Routes read and write addresses, cards, wallets, orders, reviews and users
+    category: L
+    expected: applies
+    data_categories:
+      - pd:EmailAddress
+      - pd:UID
+    evidence:
+      - file_path: routes/payment.ts
+        line: 21
+        note: UserId to the database
+      - file_path: routes/createProductReviews.ts
+        line: 26
+        note: author email to MarsDB
+      - file_path: routes/order.ts
+        line: 65
+        note: the same email is written into the order PDF in file storage
+    rationale: "A: User ids and emails sent here also reach file storage (profileImageUrlUpload.ts 29; order.ts 65) and the session map (login.ts 25). B: The customer email and user id reach the database and also the file storage (order PDF text, profile image named by user id) and the session map, so the records can be joined."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - juice-shop-api-db-l
+        - juice-shop-asset-api-to-asset-database-l
+  - id: juice-shop-api-db-i-i
+    subject_key: flow:asset:api->asset:database
+    element_kind: data_flow
+    element: Routes read and write addresses, cards, wallets, orders, reviews and users
+    category: I
+    expected: applies
+    data_categories:
+      - pd:EmailAddress
+      - pd:IPAddress
+      - pd:UID
+    evidence:
+      - file_path: routes/address.ts
+        line: 11
+        note: addresses by UserId
+      - file_path: routes/createProductReviews.ts
+        line: 26
+        note: author email inserted
+      - file_path: routes/dataExport.ts
+        line: 40
+        note: reviews looked up by author email
+      - file_path: routes/saveLoginIp.ts
+        line: 32
+        note: lastLoginIp written to the user
+      - file_path: routes/order.ts
+        line: 164
+        note: order inserted with payment id, address id and masked email
+      - file_path: routes/payment.ts
+        line: 21
+        note: cards read by UserId
+    rationale: "A: The routes query and write rows keyed by user id (address.ts 11; payment.ts 21; wallet.ts 12, 27), insert reviews with the author email (createProductReviews.ts 23-29), query orders and reviews by email (dataExport.ts 33, 40) and store the login IP on the user (saveLoginIp.ts 31-32). B: The handlers store the author email with reviews, the IP address on the user, orders and look up cards and addresses by UserId."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - juice-shop-api-db-i
+        - juice-shop-asset-api-to-asset-database-i
+  - id: juice-shop-api-db-dd-dd
+    subject_key: flow:asset:api->asset:database
+    element_kind: data_flow
+    element: Routes read and write addresses, cards, wallets, orders, reviews and users
+    category: Dd
+    expected: applies
+    data_categories:
+      - pd:IPAddress
+      - pd:PaymentCard
+      - pd:Purchase
+    evidence:
+      - file_path: routes/payment.ts
+        line: 21
+        note: cards read from SQLite
+      - file_path: routes/order.ts
+        line: 164
+        note: order inserted in MarsDB
+      - file_path: models/index.ts
+        line: 42
+        note: SQLite file data/juiceshop.sqlite
+      - file_path: models/index.ts
+        line: 34
+        note: Sequelize sqlite connection
+      - file_path: data/mongodb.ts
+        line: 9
+        note: MarsDB reviews collection
+    rationale: "A: Cards, addresses, wallet balances, orders, reviews and IPs move between the routes and SQLite / MarsDB (payment.ts 21; address.ts 11; wallet.ts 27; order.ts 164-175; createProductReviews.ts 23). Other reading - SQLite is embedded and MarsDB is an in-memory JS collection (mongodb.ts 9-10), both in the server process, which would make this not_applicable. B: Personal data is written from the server to its databases."
+    uncertain: true
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - juice-shop-api-db-dd
+        - juice-shop-asset-api-to-asset-database-dd
+  - id: juice-shop-api-storage-l-l
+    subject_key: flow:asset:api->asset:storage
+    element_kind: data_flow
+    element: Order PDF written to ftp/ and profile image saved under the user id
+    category: L
+    expected: applies
+    data_categories:
+      - pd:EmailAddress
+      - pd:UID
+    evidence:
+      - file_path: routes/order.ts
+        line: 65
+        note: email to file storage
+      - file_path: routes/profileImageUrlUpload.ts
+        line: 29
+        note: user id in the file name
+    rationale: "A: The email and user id written to files are also stored in the database (login.ts 34; profileImageUrlUpload.ts 32). B: Email and user id reach file storage and the database (review author, UserId lookups)."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - juice-shop-api-storage-l
+        - juice-shop-asset-api-to-asset-storage-l
+  - id: juice-shop-api-storage-i-i
+    subject_key: flow:asset:api->asset:storage
+    element_kind: data_flow
+    element: Order PDF written to ftp/ and profile image saved under the user id
+    category: I
+    expected: applies
+    data_categories:
+      - pd:EmailAddress
+      - pd:UID
+    evidence:
+      - file_path: routes/order.ts
+        line: 65
+        note: customer email in the PDF text
+      - file_path: routes/profileImageUrlUpload.ts
+        line: 29
+        note: upload path uses the user id
+    rationale: "A: The order PDF names the customer by email (order.ts 39, 65) and the profile image file is named by the user id (profileImageUrlUpload.ts 29). B: The PDF holds the customer email and order; the profile image file is named with the user id."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - juice-shop-api-storage-i
+        - juice-shop-asset-api-to-asset-storage-i
+  - id: juice-shop-api-storage-dd-dd
+    subject_key: flow:asset:api->asset:storage
+    element_kind: data_flow
+    element: Order PDF written to ftp/ and profile image saved under the user id
+    category: Dd
+    expected: applies
+    data_categories:
+      - pd:EmailAddress
+      - pd:Purchase
+    evidence:
+      - file_path: routes/order.ts
+        line: 45
+        note: PDF written to ftp/
+      - file_path: routes/profileImageUrlUpload.ts
+        line: 29
+        note: image written under frontend public uploads
+    rationale: "A: The customer email and order contents leave the server process to files on disk in ftp/ and the public uploads folder (order.ts 44-45, 65, 104; profileImageUrlUpload.ts 29-30). Other reading - local disk on the same host could be seen as not crossing a boundary. B: Personal data is written to files outside the request process memory (disk)."
+    uncertain: true
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - juice-shop-api-storage-dd
+        - juice-shop-asset-api-to-asset-storage-dd
+  - id: juice-shop-auth-customer-i-i
+    subject_key: flow:asset:auth_service->actor:customer
+    element_kind: data_flow
+    element: Login response and updated user returned after password change/reset
+    category: I
+    expected: applies
+    data_categories:
+      - dpx:PasswordVerifier
+      - pd:EmailAddress
+    evidence:
+      - file_path: routes/login.ts
+        line: 26
+        note: token and umail (user email) returned
+      - file_path: routes/resetPassword.ts
+        line: 46
+        note: updated user returned
+      - file_path: routes/changePassword.ts
+        line: 56
+        note: res.json({ user }) after a password change
+    rationale: "A: Login returns the token and the user's email (login.ts 26); password change and reset return the user record (changePassword.ts 56; resetPassword.ts 46). B: The login response carries the email and token; password change and reset return the whole user record."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - juice-shop-auth-customer-i
+        - juice-shop-asset-auth-service-to-actor-customer-i
+  - id: juice-shop-auth-customer-dd-dd
+    subject_key: flow:asset:auth_service->actor:customer
+    element_kind: data_flow
+    element: Login response and updated user returned after password change/reset
+    category: Dd
+    expected: applies
+    data_categories:
+      - pd:EmailAddress
+    evidence:
+      - file_path: routes/changePassword.ts
+        line: 56
+        note: user record returned to the browser
+      - file_path: routes/login.ts
+        line: 26
+        note: res.json authentication token
+    rationale: "A: The token, email and user record (including the password hash field) move from the server to the browser (login.ts 26; changePassword.ts 56; resetPassword.ts 46). B: Tokens and user data go from the server to the browser."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - juice-shop-auth-customer-dd
+        - juice-shop-asset-auth-service-to-actor-customer-dd
+  - id: juice-shop-auth-cache-l-l
+    subject_key: flow:asset:auth_service->asset:cache
+    element_kind: data_flow
+    element: Authenticated user stored in the token map at login
+    category: L
+    expected: applies
+    data_categories:
+      - pd:EmailAddress
+      - pd:UID
+    evidence:
+      - file_path: lib/insecurity.ts
+        line: 75
+        note: user id into the map
+      - file_path: routes/login.ts
+        line: 25
+        note: user record put in the map
+    rationale: "A: The user id and email put in the map are also stored in the database (login.ts 34; payment.ts 21). B: The user email and id are held in the session map and also in the database and file storage."
+    uncertain: true
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - juice-shop-auth-cache-l
+        - juice-shop-asset-auth-service-to-asset-cache-l
+  - id: juice-shop-auth-cache-i-i
+    subject_key: flow:asset:auth_service->asset:cache
+    element_kind: data_flow
+    element: Authenticated user stored in the token map at login
+    category: I
+    expected: applies
+    data_categories:
+      - pd:EmailAddress
+      - pd:UID
+    evidence:
+      - file_path: routes/login.ts
+        line: 25
+        note: authenticatedUsers.put(token, user record)
+      - file_path: lib/insecurity.ts
+        line: 191
+        note: decoded token user put into the map
+      - file_path: lib/insecurity.ts
+        line: 74
+        note: tokenMap[token] = user
+      - file_path: lib/insecurity.ts
+        line: 75
+        note: idMap[user.data.id] = token
+    rationale: "A: The full user record including id and email is stored under the token (login.ts 23-25; insecurity.ts 73-76, 191). B: The map ties a token to the whole user record (email, id)."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - juice-shop-auth-cache-i
+        - juice-shop-asset-auth-service-to-asset-cache-i
+  - id: juice-shop-auth-cache-dd-dd
+    subject_key: flow:asset:auth_service->asset:cache
+    element_kind: data_flow
+    element: Authenticated user stored in the token map at login
+    category: Dd
+    expected: not_applicable
+    data_categories: []
+    evidence:
+      - file_path: lib/insecurity.ts
+        line: 70
+        note: authenticatedUsers is a module-level object in the server process
+      - file_path: lib/insecurity.ts
+        line: 71
+        note: tokenMap is a plain in-process object
+      - file_path: lib/insecurity.ts
+        line: 74
+        note: put writes into that object
+    rationale: "A: The token map is a plain object in the same Node process (insecurity.ts 70-91), so both ends are modules in one server process. B: Both ends run in the same Node process (an object literal), so nothing crosses a trust boundary."
+    uncertain: true
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - juice-shop-auth-cache-dd
+        - juice-shop-asset-auth-service-to-asset-cache-dd
+  - id: juice-shop-auth-db-l-l
+    subject_key: flow:asset:auth_service->asset:database
+    element_kind: data_flow
+    element: Login query, password updates and security-answer lookup
+    category: L
+    expected: applies
+    data_categories:
+      - pd:EmailAddress
+      - pd:UID
+    evidence:
+      - file_path: routes/login.ts
+        line: 34
+        note: email to SQLite
+      - file_path: lib/insecurity.ts
+        line: 75
+        note: idMap keeps the user id for the token in the session map
+    rationale: "A: The email sent here also reaches the order PDF storage (order.ts 65) and the session map (login.ts 25); the user id also names the profile image file (profileImageUrlUpload.ts 29). B: The email and user id go to the database and are also kept in the session map and in file storage, so they act as join keys."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - juice-shop-auth-db-l
+        - juice-shop-asset-auth-service-to-asset-database-l
+  - id: juice-shop-auth-db-i-i
+    subject_key: flow:asset:auth_service->asset:database
+    element_kind: data_flow
+    element: Login query, password updates and security-answer lookup
+    category: I
+    expected: applies
+    data_categories:
+      - pd:EmailAddress
+      - pd:UID
+    evidence:
+      - file_path: routes/login.ts
+        line: 34
+        note: SELECT by email
+      - file_path: routes/resetPassword.ts
+        line: 38
+        note: security answer looked up by user email
+      - file_path: routes/login.ts
+        line: 21
+        note: basket found or created by UserId
+      - file_path: routes/changePassword.ts
+        line: 51
+        note: user.update password
+      - file_path: routes/resetPassword.ts
+        line: 35
+        note: security answer found through the user email
+    rationale: "A: The auth code queries users by email (login.ts 34; resetPassword.ts 35-40) and reads or writes rows by user id (login.ts 21; changePassword.ts 45, 51; resetPassword.ts 42-44). B: The queries are keyed by account email and user id and handle the password hash."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - juice-shop-auth-db-i
+        - juice-shop-asset-auth-service-to-asset-database-i
+  - id: juice-shop-auth-db-dd-dd
+    subject_key: flow:asset:auth_service->asset:database
+    element_kind: data_flow
+    element: Login query, password updates and security-answer lookup
+    category: Dd
+    expected: applies
+    data_categories:
+      - dpx:PasswordVerifier
+      - pd:EmailAddress
+    evidence:
+      - file_path: routes/login.ts
+        line: 34
+        note: email and password hash in the query
+      - file_path: routes/changePassword.ts
+        line: 51
+        note: new password written
+      - file_path: models/index.ts
+        line: 42
+        note: SQLite database file on disk
+      - file_path: routes/resetPassword.ts
+        line: 44
+        note: user.update({ password })
+    rationale: "A: Emails and passwords are written to and read from the SQLite database file (login.ts 34; changePassword.ts 51; resetPassword.ts 44; models/index.ts 35, 42). Other reading - SQLite is an embedded library in the server process, which would make this not_applicable. B: Credentials and email are sent from the server to its database."
+    uncertain: true
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - juice-shop-auth-db-dd
+        - juice-shop-asset-auth-service-to-asset-database-dd

@@ -1,0 +1,1323 @@
+version: linddun-labels/1
+scope_note: "Two-draft LINDDUN labels (DATAP-1070, tests/benchmark/linddun/README.md): drafts A (claude-opus-5.5) and B (claude-sonnet-5.5) read the scope files in full from the pinned code, without scanner output, following tests/benchmark/linddun/brief.md. Only rows where both drafts agree on subject key, category and expected value are labels; the rest are in the set's disagreements.yaml. Definite cases only, not exhaustive."
+scope_files:
+  - server/server_twilio.go
+  - server/server_firebase.go
+  - server/server_payments.go
+  - server/server_webpush.go
+  - server/smtp_server.go
+  - mail/sender.go
+  - server/server_account.go
+  - docker-compose.yml
+  - server/config.go
+labels:
+  - id: ntfy-customer-u-u
+    subject_key: actor:customer
+    element_kind: external_entity
+    element: ntfy user (publisher, subscriber, account holder)
+    category: U
+    expected: applies
+    data_categories:
+      - pd:Communication
+      - pd:EmailAddress
+      - pd:IPAddress
+      - pd:TelephoneNumber
+      - pd:Username
+    evidence:
+      - file_path: server/server_account.go
+        line: 48
+        note: username and password
+      - file_path: server/server_account.go
+        line: 719
+        note: email verification
+      - file_path: server/server_account.go
+        line: 644
+        note: phone verification
+      - file_path: server/server_account.go
+        line: 281
+        note: login IP
+      - file_path: server/server_webpush.go
+        line: 117
+        note: subscriber IP
+      - file_path: server/server_account.go
+        line: 37
+        note: sign-up with personal fields
+      - file_path: server/server_account.go
+        line: 652
+        note: phone number added
+      - file_path: server/smtp_server.go
+        line: 216
+        note: sender IP taken from the mail connection
+    rationale: "A: The user's account data, emails, phone numbers, IP and messages are processed. B: People submit usernames, emails, phone numbers and messages, and their IP is used for limits and logs."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - ntfy-customer-u
+        - ntfy-customer-u
+  - id: ntfy-database-l-l
+    subject_key: asset:database
+    element_kind: data_store
+    element: User, message cache and web push databases
+    category: L
+    expected: applies
+    data_categories:
+      - pd:EmailAddress
+      - pd:TelephoneNumber
+      - pd:UID
+      - pd:Username
+    evidence:
+      - file_path: server/server_account.go
+        line: 48
+        note: users
+      - file_path: server/server_account.go
+        line: 668
+        note: phone numbers
+      - file_path: server/server_webpush.go
+        line: 118
+        note: subscriptions with user id
+      - file_path: server/config.go
+        line: 139
+        note: DatabaseURL
+      - file_path: docker-compose.yml
+        line: 11
+        note: cache volume
+    rationale: "A: The stores hold user id, username, email and phone, which also reach Stripe, Twilio and the SMTP relay. B: User ids, phone numbers, emails and browser endpoints are stored and also reach Twilio, Stripe, SMTP and push services."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - ntfy-database-l
+        - ntfy-database-l
+  - id: ntfy-database-nr-nr
+    subject_key: asset:database
+    element_kind: data_store
+    element: User, message cache and web push databases
+    category: Nr
+    expected: applies
+    data_categories:
+      - pd:IPAddress
+      - pd:UID
+    evidence:
+      - file_path: server/server_account.go
+        line: 281
+        note: login token with IP
+      - file_path: server/server_account.go
+        line: 165
+        note: token last origin IP
+      - file_path: server/server_account.go
+        line: 170
+        note: token last access
+      - file_path: server/server_account.go
+        line: 245
+        note: user marked removed
+      - file_path: server/server_webpush.go
+        line: 118
+        note: subscription with user id and IP
+    rationale: "A: Tokens record the last access time and origin IP of each user's sessions. B: Tokens and push subscriptions are stored with the user id, IP and time."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - ntfy-database-nr
+        - ntfy-database-nr
+  - id: ntfy-service-nr-nr
+    subject_key: asset:service
+    element_kind: process
+    element: SMTP server and mail sender
+    category: Nr
+    expected: applies
+    data_categories:
+      - pd:EmailAddress
+    evidence:
+      - file_path: server/smtp_server.go
+        line: 107
+        note: log MAIL FROM
+      - file_path: server/smtp_server.go
+        line: 251
+        note: log SMTP username
+      - file_path: mail/sender.go
+        line: 66
+        note: log email_to
+    rationale: "A: Log lines record who sent or received each email. B: The SMTP receiver logs the sender address and username of each message. Other reading: debug logs are not an audit record."
+    uncertain: true
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - ntfy-service-nr
+        - ntfy-service-nr
+  - id: ntfy-diagram-nc-nc
+    subject_key: diagram
+    element_kind: diagram
+    element: ntfy server as a whole
+    category: Nc
+    expected: applies
+    data_categories:
+      - pd:Communication
+      - pd:EmailAddress
+      - pd:IPAddress
+      - pd:TelephoneNumber
+      - pd:Username
+    evidence:
+      - file_path: server/server_account.go
+        line: 48
+        note: user account created
+      - file_path: server/server_account.go
+        line: 668
+        note: phone number stored
+      - file_path: server/server_account.go
+        line: 825
+        note: email stored in magic link
+      - file_path: server/server_account.go
+        line: 281
+        note: token with client IP
+      - file_path: server/server_firebase.go
+        line: 254
+        note: message text to Firebase
+      - file_path: server/server_account.go
+        line: 37
+        note: sign-up with username and email
+      - file_path: server/server_twilio.go
+        line: 39
+        note: phone number in the call
+      - file_path: server/server_webpush.go
+        line: 117
+        note: subscriber IP stored
+    rationale: "A: Accounts with username, email and phone, client IPs on tokens, and published messages are processed. B: Accounts, emails, phone numbers, push subscriptions, tokens with origin IPs and notification messages are processed."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - ntfy-diagram-nc
+        - ntfy-system-nc
+  - id: ntfy-customer-api-i-i
+    subject_key: flow:actor:customer->asset:api
+    element_kind: data_flow
+    element: Account, login, phone, email, billing and web push requests
+    category: I
+    expected: applies
+    data_categories:
+      - pd:EmailAddress
+      - pd:TelephoneNumber
+      - pd:Username
+    evidence:
+      - file_path: server/server_account.go
+        line: 47
+        note: signup username
+      - file_path: server/server_account.go
+        line: 41
+        note: signup email
+      - file_path: server/server_account.go
+        line: 621
+        note: phone number request
+      - file_path: server/server_account.go
+        line: 695
+        note: email add request
+      - file_path: server/server_account.go
+        line: 847
+        note: reset identifier (username or email)
+      - file_path: server/server_webpush.go
+        line: 117
+        note: visitor IP
+      - file_path: server/server_account.go
+        line: 624
+        note: phone number in the request
+    rationale: "A: Requests carry the username, password, email, phone number and the client IP. B: Requests carry usernames, emails and phone numbers."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - ntfy-customer-api-i
+        - ntfy-customer-api-i
+  - id: ntfy-customer-api-dd-dd
+    subject_key: flow:actor:customer->asset:api
+    element_kind: data_flow
+    element: Account, login, phone, email, billing and web push requests
+    category: Dd
+    expected: applies
+    data_categories:
+      - pd:EmailAddress
+      - pd:Password
+      - pd:TelephoneNumber
+      - pd:Username
+    evidence:
+      - file_path: server/server_account.go
+        line: 37
+        note: signup JSON body
+      - file_path: server/server_account.go
+        line: 254
+        note: password change body
+      - file_path: server/server_account.go
+        line: 886
+        note: password reset body
+      - file_path: server/server_webpush.go
+        line: 95
+        note: web push subscription body
+      - file_path: server/server_account.go
+        line: 257
+        note: password in the request
+      - file_path: server/server_account.go
+        line: 695
+        note: email read from the client
+    rationale: "A: Personal data crosses from the user's client to the server. B: Clients send personal data and passwords to the server."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - ntfy-customer-api-dd
+        - ntfy-customer-api-dd
+  - id: ntfy-customer-smtp-i-i
+    subject_key: flow:actor:customer->asset:service
+    element_kind: data_flow
+    element: Inbound email to the SMTP server (email publishing)
+    category: I
+    expected: applies
+    data_categories:
+      - pd:Communication
+      - pd:EmailAddress
+      - pd:IPAddress
+    evidence:
+      - file_path: server/smtp_server.go
+        line: 107
+        note: MAIL FROM address
+      - file_path: server/smtp_server.go
+        line: 205
+        note: remote IP
+      - file_path: server/smtp_server.go
+        line: 251
+        note: AUTH PLAIN username
+      - file_path: server/smtp_server.go
+        line: 155
+        note: message data read
+      - file_path: server/smtp_server.go
+        line: 216
+        note: sender IP
+    rationale: "A: The sender's email address, IP, optional SMTP credentials and the message reach the SMTP server. B: Each message arrives with the sender address, sender IP and body."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - ntfy-customer-smtp-i
+        - ntfy-customer-service-i
+  - id: ntfy-customer-smtp-dd-dd
+    subject_key: flow:actor:customer->asset:service
+    element_kind: data_flow
+    element: Inbound email to the SMTP server (email publishing)
+    category: Dd
+    expected: applies
+    data_categories:
+      - pd:Communication
+      - pd:EmailAddress
+      - pd:IPAddress
+    evidence:
+      - file_path: server/smtp_server.go
+        line: 72
+        note: incoming mail session
+      - file_path: server/smtp_server.go
+        line: 155
+        note: message data
+      - file_path: server/config.go
+        line: 189
+        note: SMTPServerListen
+      - file_path: server/smtp_server.go
+        line: 152
+        note: message body received over SMTP
+    rationale: "A: Mail from external senders crosses into the server. B: Mail from outside reaches the server."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - ntfy-customer-smtp-dd
+        - ntfy-customer-service-dd
+  - id: ntfy-api-db-l-l
+    subject_key: flow:asset:api->asset:database
+    element_kind: data_flow
+    element: User, token, phone, email, billing and web push records
+    category: L
+    expected: applies
+    data_categories:
+      - pd:EmailAddress
+      - pd:TelephoneNumber
+      - pd:UID
+    evidence:
+      - file_path: server/server_account.go
+        line: 668
+        note: phone stored
+      - file_path: server/server_twilio.go
+        line: 40
+        note: same phone sent to Twilio
+      - file_path: server/server_payments.go
+        line: 230
+        note: user id also sent to Stripe
+      - file_path: server/server_account.go
+        line: 825
+        note: email stored
+      - file_path: server/server_account.go
+        line: 830
+        note: same email sent out
+    rationale: "A: User id, username, phone and email stored here also reach Stripe, Twilio and the SMTP relay. B: Phone numbers and emails reach the database and also Twilio and SMTP."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - ntfy-api-db-l
+        - ntfy-api-db-l
+  - id: ntfy-api-db-i-i
+    subject_key: flow:asset:api->asset:database
+    element_kind: data_flow
+    element: User, token, phone, email, billing and web push records
+    category: I
+    expected: applies
+    data_categories:
+      - pd:EmailAddress
+      - pd:IPAddress
+      - pd:TelephoneNumber
+      - pd:Username
+    evidence:
+      - file_path: server/server_account.go
+        line: 48
+        note: AddUser(username, password)
+      - file_path: server/server_account.go
+        line: 281
+        note: CreateToken with client IP
+      - file_path: server/server_account.go
+        line: 668
+        note: AddPhoneNumber
+      - file_path: server/server_account.go
+        line: 825
+        note: AddMagicLink with email
+      - file_path: server/server_webpush.go
+        line: 118
+        note: UpsertSubscription with user id and IP
+      - file_path: server/server_payments.go
+        line: 521
+        note: ChangeBilling
+    rationale: "A: Username, password, email, phone, client IP and user id are written to the user and web push databases. B: Rows hold usernames, phone numbers, emails and push subscriptions with user id and IP."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - ntfy-api-db-i
+        - ntfy-api-db-i
+  - id: ntfy-api-db-dd-dd
+    subject_key: flow:asset:api->asset:database
+    element_kind: data_flow
+    element: User, token, phone, email, billing and web push records
+    category: Dd
+    expected: applies
+    data_categories:
+      - pd:EmailAddress
+      - pd:TelephoneNumber
+      - pd:Username
+    evidence:
+      - file_path: server/config.go
+        line: 139
+        note: PostgreSQL DatabaseURL
+      - file_path: server/config.go
+        line: 140
+        note: read replicas
+      - file_path: server/config.go
+        line: 157
+        note: AuthFile (SQLite)
+      - file_path: server/server_account.go
+        line: 668
+        note: phone saved
+    rationale: "A: With PostgreSQL the data leaves the process. Other reading: the default SQLite files are in-process, which would make this not_applicable. B: The server writes personal data to its database."
+    uncertain: true
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - ntfy-api-db-dd
+        - ntfy-api-db-dd
+  - id: ntfy-api-mail-i-i
+    subject_key: flow:asset:api->asset:service
+    element_kind: data_flow
+    element: Server hands verification, reset and notification emails to the mail sender
+    category: I
+    expected: applies
+    data_categories:
+      - pd:EmailAddress
+    evidence:
+      - file_path: server/server_account.go
+        line: 830
+        note: SendEmailVerification(email, link)
+      - file_path: server/server_account.go
+        line: 856
+        note: SendPasswordReset(email, link)
+      - file_path: mail/sender.go
+        line: 38
+        note: SendNotification(to, m, senderIP)
+    rationale: "A: The recipient's email address (and for notifications the publisher's IP) is passed to the mail sender. B: The mailer gets the email address."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - ntfy-api-mail-i
+        - ntfy-api-service-i
+  - id: ntfy-api-mail-dd-dd
+    subject_key: flow:asset:api->asset:service
+    element_kind: data_flow
+    element: Server hands verification, reset and notification emails to the mail sender
+    category: Dd
+    expected: not_applicable
+    data_categories: []
+    evidence:
+      - file_path: server/server_account.go
+        line: 830
+        note: in-process call
+    rationale: "A: Mail sender is a package in the same binary. B: Both are modules of the same server process."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - ntfy-api-mail-dd
+        - ntfy-api-service-dd
+  - id: ntfy-stripe-flow-l-l
+    subject_key: flow:asset:api->third_party:stripe
+    element_kind: data_flow
+    element: Stripe checkout, customer update and subscription calls
+    category: L
+    expected: applies
+    data_categories:
+      - pd:UID
+      - pd:Username
+    evidence:
+      - file_path: server/server_payments.go
+        line: 230
+        note: user id
+      - file_path: server/server_payments.go
+        line: 231
+        note: username
+      - file_path: server/server_payments.go
+        line: 521
+        note: Stripe customer id stored locally
+    rationale: "A: User id and username are stored locally and in Stripe; the Stripe customer id is stored back in the user database. B: The user id is held in the local database and at Stripe."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - ntfy-stripe-flow-l
+        - ntfy-api-stripe-l
+  - id: ntfy-stripe-flow-i-i
+    subject_key: flow:asset:api->third_party:stripe
+    element_kind: data_flow
+    element: Stripe checkout, customer update and subscription calls
+    category: I
+    expected: applies
+    data_categories:
+      - pd:UID
+      - pd:Username
+    evidence:
+      - file_path: server/server_payments.go
+        line: 159
+        note: ClientReferenceID = user id
+      - file_path: server/server_payments.go
+        line: 230
+        note: user_id metadata
+      - file_path: server/server_payments.go
+        line: 231
+        note: user_name metadata
+      - file_path: server/server_payments.go
+        line: 359
+        note: Stripe customer id
+    rationale: "A: The ntfy user id and username are sent to Stripe as reference and metadata. B: The user id and username are sent to Stripe."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - ntfy-stripe-flow-i
+        - ntfy-api-stripe-i
+  - id: ntfy-stripe-flow-d-d
+    subject_key: flow:asset:api->third_party:stripe
+    element_kind: data_flow
+    element: Stripe checkout, customer update and subscription calls
+    category: D
+    expected: not_applicable
+    data_categories: []
+    evidence:
+      - file_path: server/server_payments.go
+        line: 157
+        note: checkout params
+    rationale: "A: No IP or device data is passed in the Stripe API calls. B: No IP, device id or user agent is sent."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - ntfy-stripe-flow-d
+        - ntfy-api-stripe-d
+  - id: ntfy-stripe-flow-dd-dd
+    subject_key: flow:asset:api->third_party:stripe
+    element_kind: data_flow
+    element: Stripe checkout, customer update and subscription calls
+    category: Dd
+    expected: applies
+    data_categories:
+      - pd:Transaction
+      - pd:UID
+      - pd:Username
+    evidence:
+      - file_path: server/server_payments.go
+        line: 173
+        note: NewCheckoutSession
+      - file_path: server/server_payments.go
+        line: 235
+        note: UpdateCustomer
+      - file_path: server/server_payments.go
+        line: 325
+        note: UpdateSubscription
+      - file_path: server/config.go
+        line: 228
+        note: StripeSecretKey
+    rationale: "A: Account identifiers and subscription changes go to Stripe. B: User identifiers and subscription requests go to the payment vendor."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - ntfy-stripe-flow-dd
+        - ntfy-api-stripe-dd
+  - id: ntfy-twilio-flow-l-l
+    subject_key: flow:asset:api->third_party:twilio
+    element_kind: data_flow
+    element: Twilio voice calls and phone verification
+    category: L
+    expected: applies
+    data_categories:
+      - pd:TelephoneNumber
+    evidence:
+      - file_path: server/server_twilio.go
+        line: 40
+        note: phone number
+      - file_path: server/server_twilio.go
+        line: 18
+        note: phone numbers read from user database
+      - file_path: server/server_twilio.go
+        line: 37
+        note: username
+      - file_path: server/server_account.go
+        line: 659
+        note: number sent
+    rationale: "A: The phone number and username sent to Twilio are also stored in the user database. B: The number also goes into the user database."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - ntfy-twilio-flow-l
+        - ntfy-api-twilio-l
+  - id: ntfy-twilio-flow-i-i
+    subject_key: flow:asset:api->third_party:twilio
+    element_kind: data_flow
+    element: Twilio voice calls and phone verification
+    category: I
+    expected: applies
+    data_categories:
+      - pd:TelephoneNumber
+    evidence:
+      - file_path: server/server_twilio.go
+        line: 40
+        note: Call(to, ...)
+      - file_path: server/server_twilio.go
+        line: 37
+        note: sender = username
+      - file_path: server/server_twilio.go
+        line: 46
+        note: Sender in call data
+      - file_path: server/server_account.go
+        line: 644
+        note: Verify(number, channel)
+      - file_path: server/server_account.go
+        line: 659
+        note: CheckVerify(number, code)
+    rationale: "A: The user's phone number, the publisher's username and the message are sent to Twilio. B: The number being verified is sent."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - ntfy-twilio-flow-i
+        - ntfy-api-twilio-i
+  - id: ntfy-twilio-flow-d-d
+    subject_key: flow:asset:api->third_party:twilio
+    element_kind: data_flow
+    element: Twilio voice calls and phone verification
+    category: D
+    expected: not_applicable
+    data_categories: []
+    evidence:
+      - file_path: server/server_twilio.go
+        line: 40
+        note: call data fields
+      - file_path: server/server_account.go
+        line: 644
+        note: number and channel only
+    rationale: "A: Server-to-server; no IP or device identifier of the user is included. B: No IP, device id or user agent is sent."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - ntfy-twilio-flow-d
+        - ntfy-api-twilio-d
+  - id: ntfy-twilio-flow-dd-dd
+    subject_key: flow:asset:api->third_party:twilio
+    element_kind: data_flow
+    element: Twilio voice calls and phone verification
+    category: Dd
+    expected: applies
+    data_categories:
+      - pd:TelephoneNumber
+    evidence:
+      - file_path: server/server_twilio.go
+        line: 40
+        note: s.twilio.Call
+      - file_path: server/config.go
+        line: 331
+        note: api.twilio.com
+      - file_path: server/config.go
+        line: 335
+        note: verify.twilio.com
+      - file_path: server/server_account.go
+        line: 644
+        note: number sent to a vendor
+    rationale: "A: Personal data goes to Twilio, an external provider. B: The phone number goes to Twilio."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - ntfy-twilio-flow-dd
+        - ntfy-api-twilio-dd
+  - id: ntfy-smtp-api-i-i
+    subject_key: flow:asset:service->asset:api
+    element_kind: data_flow
+    element: SMTP server publishes through the HTTP handler
+    category: I
+    expected: applies
+    data_categories:
+      - dpx:AccessToken
+      - pd:Communication
+      - pd:IPAddress
+    evidence:
+      - file_path: server/smtp_server.go
+        line: 216
+        note: RemoteAddr set
+      - file_path: server/smtp_server.go
+        line: 217
+        note: X-Forwarded-For with sender IP
+      - file_path: server/smtp_server.go
+        line: 222
+        note: Bearer token
+      - file_path: server/smtp_server.go
+        line: 224
+        note: Basic auth with username
+    rationale: "A: The fake request carries the sender IP, access token or username and password, and the message. B: The IP address travels with the message text, so it identifies the sender. Other reading: only an IP and a body."
+    uncertain: true
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - ntfy-smtp-api-i
+        - ntfy-service-api-i
+  - id: ntfy-smtp-api-dd-dd
+    subject_key: flow:asset:service->asset:api
+    element_kind: data_flow
+    element: SMTP server publishes through the HTTP handler
+    category: Dd
+    expected: not_applicable
+    data_categories: []
+    evidence:
+      - file_path: server/smtp_server.go
+        line: 227
+        note: in-process handler call with httptest recorder
+    rationale: "A: The handler is called in the same process. B: The handler is called directly in the same server process."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - ntfy-smtp-api-dd
+        - ntfy-service-api-dd
+  - id: ntfy-mail-flow-l-l
+    subject_key: flow:asset:service->third_party:email_provider
+    element_kind: data_flow
+    element: Outgoing email over SMTP
+    category: L
+    expected: applies
+    data_categories:
+      - pd:EmailAddress
+    evidence:
+      - file_path: mail/sender.go
+        line: 137
+        note: recipient email
+      - file_path: server/server_account.go
+        line: 825
+        note: same email stored in database
+    rationale: "A: The email address also stays in the user database (and the billing email comes from Stripe). B: The recipient email is also stored in the user database."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - ntfy-mail-flow-l
+        - ntfy-service-email-l
+  - id: ntfy-mail-flow-i-i
+    subject_key: flow:asset:service->third_party:email_provider
+    element_kind: data_flow
+    element: Outgoing email over SMTP
+    category: I
+    expected: applies
+    data_categories:
+      - pd:EmailAddress
+      - pd:IPAddress
+    evidence:
+      - file_path: mail/sender.go
+        line: 61
+        note: formatMail with senderIP and recipient
+      - file_path: mail/sender.go
+        line: 118
+        note: recipient placed in To header
+      - file_path: mail/sender.go
+        line: 137
+        note: smtp.SendMail to recipient
+      - file_path: mail/sender.go
+        line: 92
+        note: reset email to an address
+      - file_path: mail/sender.go
+        line: 106
+        note: To header
+    rationale: "A: Recipient address goes to the SMTP server; notification mails also carry the publisher's IP and message. B: Each mail is addressed to a person."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - ntfy-mail-flow-i
+        - ntfy-service-email-i
+  - id: ntfy-mail-flow-d-d
+    subject_key: flow:asset:service->third_party:email_provider
+    element_kind: data_flow
+    element: Outgoing email over SMTP
+    category: D
+    expected: applies
+    data_categories:
+      - pd:IPAddress
+    evidence:
+      - file_path: mail/sender.go
+        line: 60
+        note: SendNotification(..., senderIP)
+      - file_path: mail/sender.go
+        line: 61
+        note: senderIP passed into formatMail
+    rationale: "A: Notification emails include the IP address of the publisher in the body, so a network signal reaches the SMTP relay. B: The publisher IP address is put in the notification email and so reaches the SMTP server."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - ntfy-mail-flow-d
+        - ntfy-service-email-d
+  - id: ntfy-mail-flow-dd-dd
+    subject_key: flow:asset:service->third_party:email_provider
+    element_kind: data_flow
+    element: Outgoing email over SMTP
+    category: Dd
+    expected: applies
+    data_categories:
+      - pd:Communication
+      - pd:EmailAddress
+      - pd:IPAddress
+    evidence:
+      - file_path: mail/sender.go
+        line: 137
+        note: smtp.SendMail
+      - file_path: mail/sender.go
+        line: 28
+        note: SMTPAddr host:port
+      - file_path: server/config.go
+        line: 184
+        note: SMTPSenderAddr
+    rationale: "A: Email leaves the server to an operator-configured SMTP relay. B: Emails, message text and the sender IP go to the SMTP server."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - ntfy-mail-flow-dd
+        - ntfy-service-email-dd
+  - id: ntfy-stripe-cb-i-i
+    subject_key: flow:third_party:stripe->asset:api
+    element_kind: data_flow
+    element: Stripe checkout session, subscription lookups and webhooks
+    category: I
+    expected: applies
+    data_categories:
+      - pd:EmailAddress
+      - pd:UID
+    evidence:
+      - file_path: server/server_payments.go
+        line: 193
+        note: GetSession
+      - file_path: server/server_payments.go
+        line: 244
+        note: billing email from session
+      - file_path: server/server_payments.go
+        line: 210
+        note: user id from ClientReferenceID
+      - file_path: server/server_payments.go
+        line: 429
+        note: user found by Stripe customer
+      - file_path: server/server_payments.go
+        line: 410
+        note: Stripe customer id in the webhook
+    rationale: "A: Stripe returns the billing email and the user reference; webhooks carry the customer id. B: The checkout returns the billing email and the webhook carries the customer id."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - ntfy-stripe-cb-i
+        - ntfy-stripe-api-i
+  - id: ntfy-stripe-cb-dd-dd
+    subject_key: flow:third_party:stripe->asset:api
+    element_kind: data_flow
+    element: Stripe checkout session, subscription lookups and webhooks
+    category: Dd
+    expected: applies
+    data_categories:
+      - pd:EmailAddress
+      - pd:Transaction
+    evidence:
+      - file_path: server/server_payments.go
+        line: 386
+        note: ConstructWebhookEvent
+      - file_path: server/server_payments.go
+        line: 244
+        note: billing email
+      - file_path: server/server_payments.go
+        line: 238
+        note: subscription status applied
+    rationale: "A: Billing email and subscription state cross from Stripe into the server. B: Billing data comes from the vendor to the server."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - ntfy-stripe-cb-dd
+        - ntfy-stripe-api-dd
+  - id: ntfy-email-provider-l-l
+    subject_key: third_party:email_provider
+    element_kind: external_entity
+    element: SMTP relay
+    category: L
+    expected: applies
+    data_categories:
+      - pd:EmailAddress
+    evidence:
+      - file_path: mail/sender.go
+        line: 137
+        note: recipient email
+      - file_path: server/server_account.go
+        line: 825
+        note: email in database
+      - file_path: mail/sender.go
+        line: 81
+        note: verification mail to an address
+    rationale: "A: The relay receives email addresses that are also held in the database. B: The email address is also stored in the user database."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - ntfy-email-provider-l
+        - ntfy-email-provider-l
+  - id: ntfy-email-provider-u-u
+    subject_key: third_party:email_provider
+    element_kind: external_entity
+    element: SMTP relay
+    category: U
+    expected: applies
+    data_categories:
+      - pd:Communication
+      - pd:EmailAddress
+      - pd:IPAddress
+    evidence:
+      - file_path: mail/sender.go
+        line: 137
+        note: smtp.SendMail
+      - file_path: server/config.go
+        line: 184
+        note: SMTPSenderAddr
+      - file_path: mail/sender.go
+        line: 60
+        note: sender IP passed
+    rationale: "A: Recipient addresses, notification content and publisher IP reach the SMTP relay. B: The SMTP server gets recipient emails, message text and the publisher IP."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - ntfy-email-provider-u
+        - ntfy-email-provider-u
+  - id: ntfy-fcm-u-u
+    subject_key: third_party:firebase
+    element_kind: external_entity
+    element: Google Firebase Cloud Messaging
+    category: U
+    expected: applies
+    data_categories:
+      - pd:Communication
+    evidence:
+      - file_path: server/server_firebase.go
+        line: 254
+        note: message
+      - file_path: server/server_firebase.go
+        line: 134
+        note: client.Send
+    rationale: "A: User-published message content reaches Firebase. B: The notification title and message text go to Firebase for delivery to apps."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - ntfy-fcm-u
+        - ntfy-firebase-u
+  - id: ntfy-stripe-l-l
+    subject_key: third_party:stripe
+    element_kind: external_entity
+    element: Stripe
+    category: L
+    expected: applies
+    data_categories:
+      - pd:UID
+      - pd:Username
+    evidence:
+      - file_path: server/server_payments.go
+        line: 230
+        note: user id
+      - file_path: server/server_payments.go
+        line: 231
+        note: username
+      - file_path: server/server_payments.go
+        line: 514
+        note: Stripe customer id stored locally
+    rationale: "A: Stripe holds the ntfy user id and username, which are also the keys in the user database. B: The user id and the Stripe customer id are held on both sides, so the records can be joined."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - ntfy-stripe-l
+        - ntfy-stripe-l
+  - id: ntfy-stripe-u-u
+    subject_key: third_party:stripe
+    element_kind: external_entity
+    element: Stripe
+    category: U
+    expected: applies
+    data_categories:
+      - pd:Transaction
+      - pd:UID
+      - pd:Username
+    evidence:
+      - file_path: server/server_payments.go
+        line: 230
+        note: user id
+      - file_path: server/server_payments.go
+        line: 231
+        note: username
+      - file_path: server/server_payments.go
+        line: 173
+        note: checkout
+      - file_path: server/server_payments.go
+        line: 159
+        note: user id in the checkout
+    rationale: "A: User identifiers and subscription payments reach Stripe. B: Stripe gets the user id and username and returns the billing email and subscription."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - ntfy-stripe-u
+        - ntfy-stripe-u
+  - id: ntfy-twilio-l-l
+    subject_key: third_party:twilio
+    element_kind: external_entity
+    element: Twilio
+    category: L
+    expected: applies
+    data_categories:
+      - pd:TelephoneNumber
+    evidence:
+      - file_path: server/server_twilio.go
+        line: 40
+        note: phone number
+      - file_path: server/server_account.go
+        line: 668
+        note: phone stored locally
+    rationale: "A: Twilio receives the phone number, which is also a key in the user database. B: The phone number is stored in the database and sent to Twilio."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - ntfy-twilio-l
+        - ntfy-twilio-l
+  - id: ntfy-twilio-u-u
+    subject_key: third_party:twilio
+    element_kind: external_entity
+    element: Twilio
+    category: U
+    expected: applies
+    data_categories:
+      - pd:Communication
+      - pd:TelephoneNumber
+      - pd:Username
+    evidence:
+      - file_path: server/server_twilio.go
+        line: 40
+        note: Call
+      - file_path: server/server_account.go
+        line: 644
+        note: Verify
+    rationale: "A: Phone numbers, usernames and message text reach Twilio. B: Twilio gets the phone number, the message text and the sender name."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - ntfy-twilio-u
+        - ntfy-twilio-u
+  - id: ntfy-webpush-u-u
+    subject_key: third_party:web_push_service
+    element_kind: external_entity
+    element: Browser push services (FCM, Mozilla, Apple, WNS)
+    category: U
+    expected: applies
+    data_categories:
+      - pd:Communication
+    evidence:
+      - file_path: server/server_webpush.go
+        line: 254
+        note: SendNotification
+      - file_path: server/server_webpush.go
+        line: 61
+        note: allowed push hosts
+      - file_path: server/server_webpush.go
+        line: 248
+        note: per-browser endpoint
+    rationale: "A: Encrypted user messages and delivery timing per subscription reach the push services. B: The push service gets the message and the browser endpoint."
+    uncertain: true
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - ntfy-webpush-u
+        - ntfy-webpush-u

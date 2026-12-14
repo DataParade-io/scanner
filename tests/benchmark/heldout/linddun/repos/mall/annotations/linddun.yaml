@@ -1,0 +1,1133 @@
+version: linddun-labels/1
+scope_note: "Two-draft LINDDUN labels (DATAP-1070, tests/benchmark/linddun/README.md): drafts A (claude-opus-5.5) and B (claude-sonnet-5.5) read the scope files in full from the pinned code, without scanner output, following tests/benchmark/linddun/brief.md. Only rows where both drafts agree on subject key, category and expected value are labels; the rest are in the set's disagreements.yaml. Definite cases only, not exhaustive."
+scope_files:
+  - mall-portal/src/main/java/com/macro/mall/portal/service/impl/UmsMemberServiceImpl.java
+  - mall-portal/src/main/java/com/macro/mall/portal/service/impl/AlipayServiceImpl.java
+  - mall-portal/src/main/java/com/macro/mall/portal/service/impl/MemberReadHistoryServiceImpl.java
+  - mall-portal/src/main/java/com/macro/mall/portal/service/impl/UmsMemberReceiveAddressServiceImpl.java
+  - mall-portal/src/main/java/com/macro/mall/portal/service/impl/UmsMemberCacheServiceImpl.java
+  - mall-portal/src/main/java/com/macro/mall/portal/service/impl/MemberCollectionServiceImpl.java
+  - mall-portal/src/main/java/com/macro/mall/portal/service/impl/OmsPortalOrderServiceImpl.java
+  - mall-portal/src/main/java/com/macro/mall/portal/component/CancelOrderSender.java
+  - mall-portal/src/main/java/com/macro/mall/portal/controller/UmsMemberController.java
+  - mall-admin/src/main/java/com/macro/mall/service/impl/UmsAdminServiceImpl.java
+  - mall-admin/src/main/java/com/macro/mall/controller/MinioController.java
+  - mall-admin/src/main/java/com/macro/mall/service/impl/OssServiceImpl.java
+  - document/docker/docker-compose-env.yml
+  - mall-portal/src/main/resources/application.yml
+  - mall-portal/src/main/resources/application-dev.yml
+  - mall-admin/src/main/resources/application.yml
+  - mall-admin/src/main/resources/application-dev.yml
+labels:
+  - id: mall-admin-u-u
+    subject_key: actor:admin
+    element_kind: external_entity
+    element: Back-office administrator (mall-admin)
+    category: U
+    expected: applies
+    data_categories:
+      - pd:IPAddress
+      - pd:Username
+    evidence:
+      - file_path: mall-admin/src/main/java/com/macro/mall/service/impl/UmsAdminServiceImpl.java
+        line: 81
+        note: admin registration fields copied
+      - file_path: mall-admin/src/main/java/com/macro/mall/service/impl/UmsAdminServiceImpl.java
+        line: 92
+        note: admin password hashed
+      - file_path: mall-admin/src/main/java/com/macro/mall/service/impl/UmsAdminServiceImpl.java
+        line: 133
+        note: admin login IP recorded
+      - file_path: mall-admin/src/main/java/com/macro/mall/service/impl/UmsAdminServiceImpl.java
+        line: 79
+        note: admin accounts are created with personal fields
+    rationale: "A: Administrator accounts are registered and every admin login is logged with the admin id and request IP. B: The admin username is collected and each login is stored with the IP address."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - mall-admin-u
+        - mall-admin-u
+  - id: mall-customer-u-u
+    subject_key: actor:customer
+    element_kind: external_entity
+    element: Shop member
+    category: U
+    expected: applies
+    data_categories:
+      - pd:Name
+      - pd:PhysicalAddress
+      - pd:Purchase
+      - pd:TelephoneNumber
+      - pd:Username
+    evidence:
+      - file_path: mall-portal/src/main/java/com/macro/mall/portal/controller/UmsMemberController.java
+        line: 39
+        note: register with username
+      - file_path: mall-portal/src/main/java/com/macro/mall/portal/controller/UmsMemberController.java
+        line: 41
+        note: register with telephone
+      - file_path: mall-portal/src/main/java/com/macro/mall/portal/service/impl/UmsMemberReceiveAddressServiceImpl.java
+        line: 29
+        note: delivery address saved
+      - file_path: mall-portal/src/main/java/com/macro/mall/portal/service/impl/OmsPortalOrderServiceImpl.java
+        line: 224
+        note: order saved
+      - file_path: mall-portal/src/main/java/com/macro/mall/portal/service/impl/MemberReadHistoryServiceImpl.java
+        line: 57
+        note: browsing history saved
+      - file_path: mall-portal/src/main/java/com/macro/mall/portal/service/impl/OmsPortalOrderServiceImpl.java
+        line: 201
+        note: receiver name on the order
+      - file_path: mall-portal/src/main/java/com/macro/mall/portal/service/impl/MemberReadHistoryServiceImpl.java
+        line: 43
+        note: browsing history recorded
+    rationale: "A: The member's account data, delivery addresses, orders, favourites and product browsing history are processed. B: Members give username, phone, delivery addresses and their browsing, favourites and orders are stored."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - mall-customer-u
+        - mall-customer-u
+  - id: mall-auth-nr-nr
+    subject_key: asset:auth_service
+    element_kind: process
+    element: UmsMemberServiceImpl and UmsAdminServiceImpl
+    category: Nr
+    expected: applies
+    data_categories:
+      - pd:IPAddress
+      - pd:UID
+    evidence:
+      - file_path: mall-admin/src/main/java/com/macro/mall/service/impl/UmsAdminServiceImpl.java
+        line: 114
+        note: insertLoginLog on login
+      - file_path: mall-admin/src/main/java/com/macro/mall/service/impl/UmsAdminServiceImpl.java
+        line: 129
+        note: admin id
+      - file_path: mall-admin/src/main/java/com/macro/mall/service/impl/UmsAdminServiceImpl.java
+        line: 133
+        note: IP
+    rationale: "A: The admin service writes a login record tying each admin to a login with time and IP. B: Each successful admin login is logged with admin id, time and IP."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - mall-auth-nr
+        - mall-auth-nr
+  - id: mall-cache-l-l
+    subject_key: asset:cache
+    element_kind: data_store
+    element: Redis
+    category: L
+    expected: applies
+    data_categories:
+      - pd:TelephoneNumber
+      - pd:Username
+    evidence:
+      - file_path: mall-portal/src/main/java/com/macro/mall/portal/service/impl/UmsMemberCacheServiceImpl.java
+        line: 50
+        note: username key
+      - file_path: mall-portal/src/main/java/com/macro/mall/portal/service/impl/UmsMemberCacheServiceImpl.java
+        line: 57
+        note: telephone key
+      - file_path: mall-portal/src/main/resources/application.yml
+        line: 62
+        note: member key prefix
+      - file_path: mall-portal/src/main/resources/application.yml
+        line: 60
+        note: authCode key prefix
+      - file_path: mall-portal/src/main/java/com/macro/mall/portal/service/impl/UmsMemberCacheServiceImpl.java
+        line: 58
+        note: auth code keyed by phone
+    rationale: "A: Redis holds member records keyed by username and auth codes keyed by phone; both keys also live in MySQL. B: Redis keys carry username and phone number, which are also in MySQL."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - mall-cache-l
+        - mall-cache-l
+  - id: mall-database-l-l
+    subject_key: asset:database
+    element_kind: data_store
+    element: MySQL and MongoDB
+    category: L
+    expected: applies
+    data_categories:
+      - pd:TelephoneNumber
+      - pd:UID
+      - pd:Username
+    evidence:
+      - file_path: mall-portal/src/main/java/com/macro/mall/portal/service/impl/UmsMemberServiceImpl.java
+        line: 93
+        note: username
+      - file_path: mall-portal/src/main/java/com/macro/mall/portal/service/impl/UmsMemberServiceImpl.java
+        line: 94
+        note: phone
+      - file_path: mall-portal/src/main/java/com/macro/mall/portal/service/impl/OmsPortalOrderServiceImpl.java
+        line: 188
+        note: member id on order
+      - file_path: mall-portal/src/main/java/com/macro/mall/portal/service/impl/MemberReadHistoryServiceImpl.java
+        line: 42
+        note: member id on history
+      - file_path: document/docker/docker-compose-env.yml
+        line: 4
+        note: mysql
+      - file_path: document/docker/docker-compose-env.yml
+        line: 82
+        note: mongo
+    rationale: "A: Member id, username and phone are stored here and also appear in Redis keys; member id links MySQL and MongoDB records. B: Username, phone and member id are saved in MySQL and MongoDB and the same values also reach Redis."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - mall-database-l
+        - mall-database-l
+  - id: mall-database-nr-nr
+    subject_key: asset:database
+    element_kind: data_store
+    element: MySQL and MongoDB
+    category: Nr
+    expected: applies
+    data_categories:
+      - pd:IPAddress
+      - pd:Purchase
+      - pd:UID
+    evidence:
+      - file_path: mall-portal/src/main/java/com/macro/mall/portal/service/impl/OmsPortalOrderServiceImpl.java
+        line: 188
+        note: order member id
+      - file_path: mall-portal/src/main/java/com/macro/mall/portal/service/impl/OmsPortalOrderServiceImpl.java
+        line: 189
+        note: order create time
+      - file_path: mall-portal/src/main/java/com/macro/mall/portal/service/impl/MemberReadHistoryServiceImpl.java
+        line: 46
+        note: history create time
+      - file_path: mall-admin/src/main/java/com/macro/mall/service/impl/UmsAdminServiceImpl.java
+        line: 129
+        note: admin login log admin id
+      - file_path: mall-admin/src/main/java/com/macro/mall/service/impl/UmsAdminServiceImpl.java
+        line: 133
+        note: admin login log IP
+      - file_path: mall-admin/src/main/java/com/macro/mall/service/impl/UmsAdminServiceImpl.java
+        line: 134
+        note: login log table
+      - file_path: mall-portal/src/main/java/com/macro/mall/portal/service/impl/OmsPortalOrderServiceImpl.java
+        line: 224
+        note: order with member id
+    rationale: "A: Orders, browsing history and the admin login log tie a person (member or admin id) to an action and a time. B: Order rows, browsing history and the admin login log tie a person to an action and time."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - mall-database-nr
+        - mall-database-nr
+  - id: mall-mq-l-l
+    subject_key: asset:message_queue
+    element_kind: data_store
+    element: RabbitMQ
+    category: L
+    expected: not_applicable
+    data_categories: []
+    evidence:
+      - file_path: mall-portal/src/main/java/com/macro/mall/portal/component/CancelOrderSender.java
+        line: 25
+        note: orderId only
+      - file_path: mall-portal/src/main/resources/application.yml
+        line: 75
+        note: cancelOrder queue name
+    rationale: "A: The queue only holds order ids, which are not a join key in the brief's sense. B: The only payload is an order id, no person join key."
+    uncertain: true
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - mall-mq-l
+        - mall-queue-l
+  - id: mall-svc-nr-nr
+    subject_key: asset:service
+    element_kind: process
+    element: Portal order, address, history, collection and cache services
+    category: Nr
+    expected: applies
+    data_categories:
+      - pd:Purchase
+      - pd:UID
+    evidence:
+      - file_path: mall-portal/src/main/java/com/macro/mall/portal/service/impl/OmsPortalOrderServiceImpl.java
+        line: 188
+        note: member id
+      - file_path: mall-portal/src/main/java/com/macro/mall/portal/service/impl/OmsPortalOrderServiceImpl.java
+        line: 189
+        note: create time
+      - file_path: mall-portal/src/main/java/com/macro/mall/portal/service/impl/OmsPortalOrderServiceImpl.java
+        line: 512
+        note: coupon use time
+      - file_path: mall-portal/src/main/java/com/macro/mall/portal/service/impl/MemberReadHistoryServiceImpl.java
+        line: 46
+        note: history create time
+      - file_path: mall-portal/src/main/java/com/macro/mall/portal/service/impl/OmsPortalOrderServiceImpl.java
+        line: 190
+        note: order stamped with member username
+      - file_path: mall-portal/src/main/java/com/macro/mall/portal/service/impl/MemberReadHistoryServiceImpl.java
+        line: 42
+        note: history stamped with member id
+    rationale: "A: The order service records which member placed which order when, and when coupons were used. B: Orders, browsing history and favourites are stamped with the member id and time."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - mall-svc-nr
+        - mall-service-nr
+  - id: mall-storage-nr-nr
+    subject_key: asset:storage
+    element_kind: data_store
+    element: MinIO
+    category: Nr
+    expected: not_applicable
+    data_categories: []
+    evidence:
+      - file_path: mall-admin/src/main/java/com/macro/mall/controller/MinioController.java
+        line: 74
+        note: putObject of image
+    rationale: "A: MinIO holds uploaded images only; no record ties a person to an action. B: Uploaded files carry no uploader id or other person data in this code."
+    uncertain: true
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - mall-storage-nr
+        - mall-storage-nr
+  - id: mall-diagram-nc-nc
+    subject_key: diagram
+    element_kind: diagram
+    element: mall e-commerce system as a whole
+    category: Nc
+    expected: applies
+    data_categories:
+      - pd:IPAddress
+      - pd:PhysicalAddress
+      - pd:Purchase
+      - pd:TelephoneNumber
+      - pd:Username
+    evidence:
+      - file_path: mall-portal/src/main/java/com/macro/mall/portal/service/impl/UmsMemberServiceImpl.java
+        line: 93
+        note: member username stored
+      - file_path: mall-portal/src/main/java/com/macro/mall/portal/service/impl/UmsMemberServiceImpl.java
+        line: 94
+        note: member phone stored
+      - file_path: mall-portal/src/main/java/com/macro/mall/portal/service/impl/OmsPortalOrderServiceImpl.java
+        line: 201
+        note: receiver name on order
+      - file_path: mall-admin/src/main/java/com/macro/mall/service/impl/UmsAdminServiceImpl.java
+        line: 133
+        note: admin login IP logged
+      - file_path: mall-portal/src/main/java/com/macro/mall/portal/service/impl/OmsPortalOrderServiceImpl.java
+        line: 207
+        note: delivery address on the order
+    rationale: "A: Members register with username and phone, place orders with a delivery name, phone and address; admin logins are logged with IP. B: Members register with a phone number, save delivery addresses and place orders; admins are logged with an IP address."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - mall-diagram-nc
+        - mall-system-nc
+  - id: mall-customer-api-i-i
+    subject_key: flow:actor:customer->asset:api
+    element_kind: data_flow
+    element: Member register, login, auth-code and password requests to /sso
+    category: I
+    expected: applies
+    data_categories:
+      - pd:TelephoneNumber
+      - pd:Username
+    evidence:
+      - file_path: mall-portal/src/main/java/com/macro/mall/portal/controller/UmsMemberController.java
+        line: 39
+        note: username
+      - file_path: mall-portal/src/main/java/com/macro/mall/portal/controller/UmsMemberController.java
+        line: 41
+        note: telephone
+      - file_path: mall-portal/src/main/java/com/macro/mall/portal/controller/UmsMemberController.java
+        line: 50
+        note: login username
+      - file_path: mall-portal/src/main/java/com/macro/mall/portal/controller/UmsMemberController.java
+        line: 76
+        note: telephone for auth code
+      - file_path: mall-portal/src/main/java/com/macro/mall/portal/controller/UmsMemberController.java
+        line: 84
+        note: telephone for password change
+    rationale: "A: The member's username and phone number are sent in the request parameters. B: Requests carry the username and phone number."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - mall-customer-api-i
+        - mall-customer-api-i
+  - id: mall-customer-api-dd-dd
+    subject_key: flow:actor:customer->asset:api
+    element_kind: data_flow
+    element: Member register, login, auth-code and password requests to /sso
+    category: Dd
+    expected: applies
+    data_categories:
+      - pd:Password
+      - pd:TelephoneNumber
+      - pd:Username
+    evidence:
+      - file_path: mall-portal/src/main/java/com/macro/mall/portal/controller/UmsMemberController.java
+        line: 40
+        note: password
+      - file_path: mall-portal/src/main/java/com/macro/mall/portal/controller/UmsMemberController.java
+        line: 41
+        note: telephone
+      - file_path: mall-portal/src/main/java/com/macro/mall/portal/controller/UmsMemberController.java
+        line: 51
+        note: login password
+      - file_path: mall-portal/src/main/java/com/macro/mall/portal/controller/UmsMemberController.java
+        line: 76
+        note: phone number
+    rationale: "A: Personal data and passwords cross from the member's client into the backend. B: A client sends personal data and a password to the server."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - mall-customer-api-dd
+        - mall-customer-api-dd
+  - id: mall-api-auth-i-i
+    subject_key: flow:asset:api->asset:auth_service
+    element_kind: data_flow
+    element: Controller calls UmsMemberService register/login/updatePassword
+    category: I
+    expected: applies
+    data_categories:
+      - pd:TelephoneNumber
+      - pd:Username
+    evidence:
+      - file_path: mall-portal/src/main/java/com/macro/mall/portal/controller/UmsMemberController.java
+        line: 43
+        note: register(username, password, telephone, authCode)
+      - file_path: mall-portal/src/main/java/com/macro/mall/portal/controller/UmsMemberController.java
+        line: 52
+        note: login(username, password)
+      - file_path: mall-portal/src/main/java/com/macro/mall/portal/controller/UmsMemberController.java
+        line: 87
+        note: updatePassword(telephone, ...)
+    rationale: "A: Username and phone are passed to the member auth service. B: The controller passes username and phone to the service."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - mall-api-auth-i
+        - mall-api-auth-i
+  - id: mall-api-auth-dd-dd
+    subject_key: flow:asset:api->asset:auth_service
+    element_kind: data_flow
+    element: Controller calls UmsMemberService register/login/updatePassword
+    category: Dd
+    expected: not_applicable
+    data_categories: []
+    evidence:
+      - file_path: mall-portal/src/main/java/com/macro/mall/portal/controller/UmsMemberController.java
+        line: 43
+        note: in-process method call
+    rationale: "A: Controller and service are Spring beans in the same mall-portal process; no trust boundary is crossed. B: Controller and service run in the same Spring process."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - mall-api-auth-dd
+        - mall-api-auth-dd
+  - id: mall-minio-flow-i-i
+    subject_key: flow:asset:api->asset:storage
+    element_kind: data_flow
+    element: Admin file upload to MinIO
+    category: I
+    expected: not_applicable
+    data_categories: []
+    evidence:
+      - file_path: mall-admin/src/main/java/com/macro/mall/controller/MinioController.java
+        line: 64
+        note: original filename
+      - file_path: mall-admin/src/main/java/com/macro/mall/controller/MinioController.java
+        line: 74
+        note: putObject
+    rationale: "A: Uploads product images; no identifier of a person is attached. B: Uploads are product images with a date and file name."
+    uncertain: true
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - mall-minio-flow-i
+        - mall-storage-api-i
+  - id: mall-minio-flow-dd-dd
+    subject_key: flow:asset:api->asset:storage
+    element_kind: data_flow
+    element: Admin file upload to MinIO
+    category: Dd
+    expected: not_applicable
+    data_categories: []
+    evidence:
+      - file_path: mall-admin/src/main/java/com/macro/mall/controller/MinioController.java
+        line: 74
+        note: putObject
+      - file_path: mall-admin/src/main/resources/application-dev.yml
+        line: 24
+        note: MinIO endpoint
+      - file_path: document/docker/docker-compose-env.yml
+        line: 89
+        note: minio container
+    rationale: "A: Files are shop images, not personal data. Other reading: an admin could upload any file. B: No personal data is in the uploaded object or its name in this code."
+    uncertain: true
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - mall-minio-flow-dd
+        - mall-storage-api-dd
+  - id: mall-auth-db-l-l
+    subject_key: flow:asset:auth_service->asset:database
+    element_kind: data_flow
+    element: Member and admin account rows and admin login log written to MySQL
+    category: L
+    expected: applies
+    data_categories:
+      - pd:TelephoneNumber
+      - pd:Username
+    evidence:
+      - file_path: mall-portal/src/main/java/com/macro/mall/portal/service/impl/UmsMemberServiceImpl.java
+        line: 93
+        note: username
+      - file_path: mall-portal/src/main/java/com/macro/mall/portal/service/impl/UmsMemberServiceImpl.java
+        line: 94
+        note: phone
+      - file_path: mall-portal/src/main/java/com/macro/mall/portal/service/impl/UmsMemberCacheServiceImpl.java
+        line: 50
+        note: username also keys the Redis member cache
+      - file_path: mall-portal/src/main/java/com/macro/mall/portal/service/impl/UmsMemberCacheServiceImpl.java
+        line: 57
+        note: phone also keys the Redis auth code
+    rationale: "A: Username and phone stored in MySQL are also used as Redis keys, so the two stores can be joined. B: Username and phone go to MySQL and also to Redis."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - mall-auth-db-l
+        - mall-auth-db-l
+  - id: mall-auth-db-i-i
+    subject_key: flow:asset:auth_service->asset:database
+    element_kind: data_flow
+    element: Member and admin account rows and admin login log written to MySQL
+    category: I
+    expected: applies
+    data_categories:
+      - dpx:PasswordVerifier
+      - pd:IPAddress
+      - pd:TelephoneNumber
+      - pd:UID
+      - pd:Username
+    evidence:
+      - file_path: mall-portal/src/main/java/com/macro/mall/portal/service/impl/UmsMemberServiceImpl.java
+        line: 93
+        note: username
+      - file_path: mall-portal/src/main/java/com/macro/mall/portal/service/impl/UmsMemberServiceImpl.java
+        line: 94
+        note: phone
+      - file_path: mall-portal/src/main/java/com/macro/mall/portal/service/impl/UmsMemberServiceImpl.java
+        line: 105
+        note: member inserted
+      - file_path: mall-portal/src/main/java/com/macro/mall/portal/service/impl/UmsMemberServiceImpl.java
+        line: 86
+        note: lookup by phone
+      - file_path: mall-admin/src/main/java/com/macro/mall/service/impl/UmsAdminServiceImpl.java
+        line: 94
+        note: admin inserted
+      - file_path: mall-admin/src/main/java/com/macro/mall/service/impl/UmsAdminServiceImpl.java
+        line: 133
+        note: admin login IP
+      - file_path: mall-portal/src/main/java/com/macro/mall/portal/service/impl/UmsMemberServiceImpl.java
+        line: 95
+        note: password hash
+    rationale: "A: Member username and phone, admin accounts and the admin login log (admin id plus IP) are written to the database. B: Rows hold username, phone, password hash, and the admin login log holds admin id with IP."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - mall-auth-db-i
+        - mall-auth-db-i
+  - id: mall-auth-db-dd-dd
+    subject_key: flow:asset:auth_service->asset:database
+    element_kind: data_flow
+    element: Member and admin account rows and admin login log written to MySQL
+    category: Dd
+    expected: applies
+    data_categories:
+      - pd:TelephoneNumber
+      - pd:Username
+    evidence:
+      - file_path: mall-portal/src/main/java/com/macro/mall/portal/service/impl/UmsMemberServiceImpl.java
+        line: 95
+        note: password hash
+      - file_path: mall-portal/src/main/java/com/macro/mall/portal/service/impl/UmsMemberServiceImpl.java
+        line: 105
+        note: memberMapper.insert
+      - file_path: mall-admin/src/main/java/com/macro/mall/service/impl/UmsAdminServiceImpl.java
+        line: 134
+        note: loginLogMapper.insert
+      - file_path: mall-portal/src/main/resources/application-dev.yml
+        line: 6
+        note: MySQL JDBC URL
+      - file_path: document/docker/docker-compose-env.yml
+        line: 4
+        note: mysql container
+    rationale: "A: MySQL runs as a separate server (own container); personal data leaves the application process. B: Personal data is written to the database server."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - mall-auth-db-dd
+        - mall-auth-db-dd
+  - id: mall-svc-db-l-l
+    subject_key: flow:asset:service->asset:database
+    element_kind: data_flow
+    element: Orders, delivery addresses, browsing history and favourites written to MySQL and MongoDB
+    category: L
+    expected: applies
+    data_categories:
+      - pd:UID
+      - pd:Username
+    evidence:
+      - file_path: mall-portal/src/main/java/com/macro/mall/portal/service/impl/OmsPortalOrderServiceImpl.java
+        line: 188
+        note: member id on order
+      - file_path: mall-portal/src/main/java/com/macro/mall/portal/service/impl/OmsPortalOrderServiceImpl.java
+        line: 190
+        note: username on order
+      - file_path: mall-portal/src/main/java/com/macro/mall/portal/service/impl/MemberReadHistoryServiceImpl.java
+        line: 42
+        note: member id on browsing history
+      - file_path: mall-portal/src/main/java/com/macro/mall/portal/service/impl/MemberCollectionServiceImpl.java
+        line: 39
+        note: member id on favourite
+      - file_path: mall-portal/src/main/java/com/macro/mall/portal/service/impl/UmsMemberCacheServiceImpl.java
+        line: 50
+        note: username also in Redis key
+    rationale: "A: The member id joins orders, addresses (MySQL) with browsing history and favourites (MongoDB); the username is also a Redis key. B: Member id and username appear in MySQL and MongoDB, and the username also in Redis."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - mall-svc-db-l
+        - mall-service-db-l
+  - id: mall-svc-db-i-i
+    subject_key: flow:asset:service->asset:database
+    element_kind: data_flow
+    element: Orders, delivery addresses, browsing history and favourites written to MySQL and MongoDB
+    category: I
+    expected: applies
+    data_categories:
+      - pd:Name
+      - pd:PhysicalAddress
+      - pd:TelephoneNumber
+      - pd:UID
+      - pd:Username
+    evidence:
+      - file_path: mall-portal/src/main/java/com/macro/mall/portal/service/impl/OmsPortalOrderServiceImpl.java
+        line: 188
+        note: order member id
+      - file_path: mall-portal/src/main/java/com/macro/mall/portal/service/impl/OmsPortalOrderServiceImpl.java
+        line: 190
+        note: order member username
+      - file_path: mall-portal/src/main/java/com/macro/mall/portal/service/impl/OmsPortalOrderServiceImpl.java
+        line: 201
+        note: receiver name
+      - file_path: mall-portal/src/main/java/com/macro/mall/portal/service/impl/OmsPortalOrderServiceImpl.java
+        line: 202
+        note: receiver phone
+      - file_path: mall-portal/src/main/java/com/macro/mall/portal/service/impl/OmsPortalOrderServiceImpl.java
+        line: 207
+        note: receiver address
+      - file_path: mall-portal/src/main/java/com/macro/mall/portal/service/impl/MemberReadHistoryServiceImpl.java
+        line: 42
+        note: history member id
+      - file_path: mall-portal/src/main/java/com/macro/mall/portal/service/impl/MemberReadHistoryServiceImpl.java
+        line: 43
+        note: history member nickname
+      - file_path: mall-portal/src/main/java/com/macro/mall/portal/service/impl/UmsMemberReceiveAddressServiceImpl.java
+        line: 28
+        note: address linked to the member
+    rationale: "A: Orders carry the member id, username and delivery name, phone and address; history and favourites carry member id, nickname and icon. B: Order and address rows hold the receiver name, phone, address and member id."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - mall-svc-db-i
+        - mall-service-db-i
+  - id: mall-svc-db-dd-dd
+    subject_key: flow:asset:service->asset:database
+    element_kind: data_flow
+    element: Orders, delivery addresses, browsing history and favourites written to MySQL and MongoDB
+    category: Dd
+    expected: applies
+    data_categories:
+      - pd:Name
+      - pd:PhysicalAddress
+      - pd:Purchase
+      - pd:TelephoneNumber
+    evidence:
+      - file_path: mall-portal/src/main/java/com/macro/mall/portal/service/impl/OmsPortalOrderServiceImpl.java
+        line: 224
+        note: orderMapper.insert
+      - file_path: mall-portal/src/main/java/com/macro/mall/portal/service/impl/UmsMemberReceiveAddressServiceImpl.java
+        line: 29
+        note: addressMapper.insert
+      - file_path: mall-portal/src/main/java/com/macro/mall/portal/service/impl/MemberReadHistoryServiceImpl.java
+        line: 57
+        note: Mongo save of browsing history
+      - file_path: mall-portal/src/main/java/com/macro/mall/portal/service/impl/MemberCollectionServiceImpl.java
+        line: 54
+        note: Mongo save of favourite
+      - file_path: mall-portal/src/main/resources/application-dev.yml
+        line: 19
+        note: MongoDB config
+      - file_path: document/docker/docker-compose-env.yml
+        line: 82
+        note: mongo container
+    rationale: "A: MySQL and MongoDB run as separate servers; personal data leaves the process. B: Personal data is written to MySQL and MongoDB."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - mall-svc-db-dd
+        - mall-service-db-dd
+  - id: mall-svc-mq-i-i
+    subject_key: flow:asset:service->asset:message_queue
+    element_kind: data_flow
+    element: Delayed cancel-order message to RabbitMQ
+    category: I
+    expected: not_applicable
+    data_categories: []
+    evidence:
+      - file_path: mall-portal/src/main/java/com/macro/mall/portal/component/CancelOrderSender.java
+        line: 25
+        note: convertAndSend(..., orderId, ...)
+      - file_path: mall-portal/src/main/java/com/macro/mall/portal/service/impl/OmsPortalOrderServiceImpl.java
+        line: 333
+        note: sendMessage(orderId, delay)
+    rationale: "A: The message body is only the numeric order id; no direct identifier of the member is sent. B: The message holds an order id, which does not name a person."
+    uncertain: true
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - mall-svc-mq-i
+        - mall-service-queue-i
+  - id: mall-alipay-flow-l-l
+    subject_key: flow:asset:service->third_party:alipay
+    element_kind: data_flow
+    element: Alipay page/wap pay and trade query requests
+    category: L
+    expected: not_applicable
+    data_categories: []
+    evidence:
+      - file_path: mall-portal/src/main/java/com/macro/mall/portal/service/impl/AlipayServiceImpl.java
+        line: 57
+        note: out_trade_no
+      - file_path: mall-portal/src/main/java/com/macro/mall/portal/service/impl/AlipayServiceImpl.java
+        line: 114
+        note: out_trade_no in query
+    rationale: "A: No user id, username, email, phone or other join key is sent; only the order number. B: No user id, name or phone is sent. Other reading: the order number is a join key to the purchase."
+    uncertain: true
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - mall-alipay-flow-l
+        - mall-service-alipay-l
+  - id: mall-alipay-flow-i-i
+    subject_key: flow:asset:service->third_party:alipay
+    element_kind: data_flow
+    element: Alipay page/wap pay and trade query requests
+    category: I
+    expected: not_applicable
+    data_categories: []
+    evidence:
+      - file_path: mall-portal/src/main/java/com/macro/mall/portal/service/impl/AlipayServiceImpl.java
+        line: 57
+        note: out_trade_no
+      - file_path: mall-portal/src/main/java/com/macro/mall/portal/service/impl/AlipayServiceImpl.java
+        line: 65
+        note: total_amount
+      - file_path: mall-portal/src/main/java/com/macro/mall/portal/service/impl/AlipayServiceImpl.java
+        line: 67
+        note: subject
+      - file_path: mall-portal/src/main/java/com/macro/mall/portal/service/impl/AlipayServiceImpl.java
+        line: 114
+        note: query by order number
+    rationale: "A: The request carries the order number, amount and subject, but no name, username, member id or phone. Other reading: the order number lets Alipay's merchant record be tied back to the member. B: Order number, amount and subject do not name the buyer."
+    uncertain: true
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - mall-alipay-flow-i
+        - mall-service-alipay-i
+  - id: mall-alipay-flow-d-d
+    subject_key: flow:asset:service->third_party:alipay
+    element_kind: data_flow
+    element: Alipay page/wap pay and trade query requests
+    category: D
+    expected: not_applicable
+    data_categories: []
+    evidence:
+      - file_path: mall-portal/src/main/java/com/macro/mall/portal/service/impl/AlipayServiceImpl.java
+        line: 57
+        note: order fields only
+      - file_path: mall-portal/src/main/java/com/macro/mall/portal/service/impl/AlipayServiceImpl.java
+        line: 125
+        note: server-side SDK call with the biz content only
+    rationale: "A: Server-to-server request with order fields only; no device or network signal of the member is sent. B: No IP, device id or user agent is passed."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - mall-alipay-flow-d
+        - mall-service-alipay-d
+  - id: mall-alipay-flow-dd-dd
+    subject_key: flow:asset:service->third_party:alipay
+    element_kind: data_flow
+    element: Alipay page/wap pay and trade query requests
+    category: Dd
+    expected: applies
+    data_categories:
+      - pd:Purchase
+      - pd:Transaction
+    evidence:
+      - file_path: mall-portal/src/main/java/com/macro/mall/portal/service/impl/AlipayServiceImpl.java
+        line: 65
+        note: total_amount
+      - file_path: mall-portal/src/main/java/com/macro/mall/portal/service/impl/AlipayServiceImpl.java
+        line: 67
+        note: subject
+      - file_path: mall-portal/src/main/java/com/macro/mall/portal/service/impl/AlipayServiceImpl.java
+        line: 73
+        note: pageExecute
+      - file_path: mall-portal/src/main/java/com/macro/mall/portal/service/impl/AlipayServiceImpl.java
+        line: 125
+        note: alipayClient.execute
+      - file_path: mall-portal/src/main/resources/application-dev.yml
+        line: 46
+        note: Alipay gateway URL
+    rationale: "A: The member's purchase (order number, amount, subject) is sent to Alipay, an external payment provider. B: Purchase amount and order number go to the payment vendor."
+    uncertain: true
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - mall-alipay-flow-dd
+        - mall-service-alipay-dd
+  - id: mall-alipay-cb-i-i
+    subject_key: flow:third_party:alipay->asset:api
+    element_kind: data_flow
+    element: Alipay asynchronous payment notification
+    category: I
+    expected: not_applicable
+    data_categories: []
+    evidence:
+      - file_path: mall-portal/src/main/java/com/macro/mall/portal/service/impl/AlipayServiceImpl.java
+        line: 81
+        note: notify(params)
+      - file_path: mall-portal/src/main/java/com/macro/mall/portal/service/impl/AlipayServiceImpl.java
+        line: 92
+        note: trade_status
+      - file_path: mall-portal/src/main/java/com/macro/mall/portal/service/impl/AlipayServiceImpl.java
+        line: 96
+        note: out_trade_no
+    rationale: "A: The handler reads only trade status and order number. Other reading: Alipay notifications also carry buyer account fields, which arrive in the params map even though the code ignores them. B: Only the order number and trade status are read."
+    uncertain: true
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - mall-alipay-cb-i
+        - mall-alipay-api-i
+  - id: mall-alipay-cb-dd-dd
+    subject_key: flow:third_party:alipay->asset:api
+    element_kind: data_flow
+    element: Alipay asynchronous payment notification
+    category: Dd
+    expected: applies
+    data_categories:
+      - pd:Transaction
+    evidence:
+      - file_path: mall-portal/src/main/java/com/macro/mall/portal/service/impl/AlipayServiceImpl.java
+        line: 81
+        note: notify(params)
+      - file_path: mall-portal/src/main/java/com/macro/mall/portal/service/impl/AlipayServiceImpl.java
+        line: 92
+        note: trade_status
+      - file_path: mall-portal/src/main/java/com/macro/mall/portal/service/impl/AlipayServiceImpl.java
+        line: 97
+        note: order marked paid
+    rationale: "A: Payment status for the member's order crosses from Alipay into the system. The receiving controller is outside the scope. B: The vendor reports the payment outcome of an order. Other reading: no person data is read."
+    uncertain: true
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - mall-alipay-cb-dd
+        - mall-alipay-api-dd
+  - id: mall-oss-u-u
+    subject_key: third_party:alibaba_cloud
+    element_kind: external_entity
+    element: Aliyun OSS
+    category: U
+    expected: not_applicable
+    data_categories: []
+    evidence:
+      - file_path: mall-admin/src/main/java/com/macro/mall/service/impl/OssServiceImpl.java
+        line: 71
+        note: policy only
+      - file_path: mall-admin/src/main/resources/application.yml
+        line: 81
+        note: product image dir
+      - file_path: mall-admin/src/main/java/com/macro/mall/service/impl/OssServiceImpl.java
+        line: 63
+        note: callback carries file name, size, mime type and image size only
+    rationale: "A: No personal data reaches Aliyun OSS from the scope code; it stores product images. B: The signed upload policy and callback carry file metadata, no personal field."
+    uncertain: true
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - mall-oss-u
+        - mall-alibaba-cloud-u
+  - id: mall-alipay-l-l
+    subject_key: third_party:alipay
+    element_kind: external_entity
+    element: Alipay
+    category: L
+    expected: not_applicable
+    data_categories: []
+    evidence:
+      - file_path: mall-portal/src/main/java/com/macro/mall/portal/service/impl/AlipayServiceImpl.java
+        line: 57
+        note: out_trade_no
+    rationale: "A: Alipay receives no join key from the scope code. B: Only an order number, amount and subject are sent, no user id, name, phone or email."
+    uncertain: true
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - mall-alipay-l
+        - mall-alipay-l
+  - id: mall-alipay-u-u
+    subject_key: third_party:alipay
+    element_kind: external_entity
+    element: Alipay
+    category: U
+    expected: applies
+    data_categories:
+      - pd:Purchase
+      - pd:Transaction
+    evidence:
+      - file_path: mall-portal/src/main/java/com/macro/mall/portal/service/impl/AlipayServiceImpl.java
+        line: 65
+        note: total_amount
+      - file_path: mall-portal/src/main/java/com/macro/mall/portal/service/impl/AlipayServiceImpl.java
+        line: 67
+        note: subject
+      - file_path: mall-portal/src/main/resources/application-dev.yml
+        line: 46
+        note: Alipay gateway
+      - file_path: mall-portal/src/main/java/com/macro/mall/portal/service/impl/AlipayServiceImpl.java
+        line: 57
+        note: order number
+    rationale: "A: The member's purchase and payment data reach Alipay. B: The gateway gets the order number, amount and subject of a purchase. Other reading: no name or id of the buyer is sent by this code."
+    uncertain: true
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - mall-alipay-u
+        - mall-alipay-u

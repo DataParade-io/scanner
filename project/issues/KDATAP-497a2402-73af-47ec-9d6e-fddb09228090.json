@@ -1,0 +1,47 @@
+{
+  "id": "KDATAP-497a2402-73af-47ec-9d6e-fddb09228090",
+  "title": "LINDDUN label pass 1: labels, benchmark:linddun, CI wiring",
+  "description": "",
+  "type": "task",
+  "status": "in_progress",
+  "priority": 2,
+  "assignee": null,
+  "creator": null,
+  "parent": "KDATAP-b78b9ffc-e9e6-4ce6-ab1b-b7eb29e20f04",
+  "labels": [],
+  "dependencies": [],
+  "comments": [
+    {
+      "id": "22be7208-c21b-46d6-a74e-a0797fb1e0c5",
+      "author": "ubuntu",
+      "text": "Start. #241 (DATAP-575) LINDDUN code is NOT on develop: src/threats/linddun.ts and patterns/linddun.rules.yaml exist only on cursor/datap-575-linddun-applicability-28d1, whose merge base with develop is #220. Branch eval/linddun-labels-1 = #241 branch + merge of origin/develop 2d1669d2 (clean merge). PR will say Stacked on #241.",
+      "created_at": "2026-12-14T21:06:58.624143Z",
+      "comment_type": "default"
+    },
+    {
+      "id": "7fb6c66e-5199-4967-8422-fa0d800c71d3",
+      "author": "ubuntu",
+      "text": "Label design: linddun-labels/1, one label per (subject_key, category), expected applies | not_applicable. Keys: componentScannerIdentityKey for components, boundaryFlowKey convention for flows (vendor at a third-party end), 'diagram' for Nc. Category grid follows the #241 owner answers: L on flows into stores/vendors + stores + vendors; I, D, Dd on flows; U on actors and vendors; Nr on processes and stores; Nc on diagram. Brief in tests/benchmark/linddun/brief.md, scopes in tests/benchmark/linddun/scopes/ (main: chatwoot, directus, juice-shop, marketmenow, scanner-fixtures; dev: the 8 STRIDE dev packets). Two drafts launched: A claude-opus-5.5, B claude-sonnet-5.5, scanner-blind. LINDDUN scanner output not looked at before labels are merged.",
+      "created_at": "2026-12-14T21:08:55.129324Z",
+      "comment_type": "default"
+    },
+    {
+      "id": "4928c26d-1d7d-4bd2-b598-f158065766f7",
+      "author": "ubuntu",
+      "text": "Two-draft merge done (A claude-opus-5.5, B claude-sonnet-5.5): main 208 agreed labels over 5 packets, dev 292 over 8 packets; disagreements written to linddun/disagreements.yaml and heldout/linddun/disagreements.yaml with null decisions. --check-only passes for both sets. corpus-gold.digest recomputed. Committing labels before any LINDDUN benchmark run.",
+      "created_at": "2026-12-14T21:33:49.682268Z",
+      "comment_type": "default"
+    }
+  ],
+  "created_at": "2026-12-14T21:06:53.443304Z",
+  "updated_at": "2026-12-14T21:33:49.699971Z",
+  "closed_at": null,
+  "right_now_summary": null,
+  "right_now_updated_at": null,
+  "custom": {},
+  "agent": {
+    "platform": "cursor",
+    "model": "Claude Opus 5.5",
+    "name": "Cloud Agent"
+  }
+}

@@ -1,0 +1,1858 @@
+version: linddun-labels/1
+scope_note: "Two-draft LINDDUN labels (DATAP-1070, tests/benchmark/linddun/README.md): drafts A (claude-opus-5.5) and B (claude-sonnet-5.5) read the scope files in full from the pinned code, without scanner output, following tests/benchmark/linddun/brief.md. Only rows where both drafts agree on subject key, category and expected value are labels; the rest are in the set's disagreements.yaml. Definite cases only, not exhaustive."
+scope_files:
+  - raw-http-integrations/python/ad_conversions.py
+  - raw-http-integrations/python/http_helpers.py
+  - raw-http-integrations/python/lead_webhook.py
+  - raw-http-integrations/python/llm_router.py
+  - raw-http-integrations/python/measurement.py
+  - raw-http-integrations/python/notify_with_retries.py
+  - raw-http-integrations/python/outbound_unknown.py
+  - raw-http-integrations/python/storefront_mcp.py
+  - raw-http-integrations/python/support_desk.py
+  - raw-http-integrations/python/tracing.py
+labels:
+  - id: scanner-fixtures-customer-u-u
+    subject_key: actor:customer
+    element_kind: external_entity
+    element: End user / website visitor / buyer / lead
+    category: U
+    expected: applies
+    data_categories:
+      - pd:DeviceBased
+      - pd:EmailAddress
+      - pd:IPAddress
+      - pd:TelephoneNumber
+    evidence:
+      - file_path: raw-http-integrations/python/ad_conversions.py
+        line: 21
+        note: customer email, phone, IP and user agent processed
+      - file_path: raw-http-integrations/python/measurement.py
+        line: 15
+        note: customer client_id, user_id and order processed
+      - file_path: raw-http-integrations/python/storefront_mcp.py
+        line: 25
+        note: buyer email sent to the store
+      - file_path: raw-http-integrations/python/storefront_mcp.py
+        line: 15
+        note: buyer_email taken in
+      - file_path: raw-http-integrations/python/support_desk.py
+        line: 32
+        note: visitor email and nickname read from the support chat
+    rationale: "A: The code processes end users' contact details, device signals, purchases and messages and sends them to vendors. B: The code collects and forwards personal data about the person who signs up, buys or chats. The scope does not show the form itself, so the other reading is that the actor is not shown."
+    uncertain: true
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - scanner-fixtures-customer-u
+        - scanner-fixtures-customer-u
+  - id: scanner-fixtures-diagram-nc-nc
+    subject_key: diagram
+    element_kind: diagram
+    element: Whole fixture system (raw HTTP vendor integrations)
+    category: Nc
+    expected: applies
+    data_categories:
+      - pd:Communication
+      - pd:EmailAddress
+      - pd:IPAddress
+      - pd:TelephoneNumber
+    evidence:
+      - file_path: raw-http-integrations/python/ad_conversions.py
+        line: 21
+        note: report_signup(email, phone, client_ip, user_agent)
+      - file_path: raw-http-integrations/python/lead_webhook.py
+        line: 24
+        note: lead with name, email, phone posted
+      - file_path: raw-http-integrations/python/lead_webhook.py
+        line: 14
+        note: Lead holds full name, email and phone
+      - file_path: raw-http-integrations/python/support_desk.py
+        line: 32
+        note: visitor email and nickname read
+    rationale: "A: The scope sends emails, phones, names, user ids, IPs, user agents and messages to vendors, so Nc applies. B: Many of the scope files send emails, phone numbers, ids, IP addresses and chat messages to vendors."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - scanner-fixtures-diagram-nc
+        - scanner-fixtures-system-nc
+  - id: scanner-fixtures-flow-phoenix-l-l
+    subject_key: flow:asset:service->third_party:arize_phoenix
+    element_kind: data_flow
+    element: LLM traces (prompts and responses) exported to hosted Arize Phoenix
+    category: L
+    expected: not_applicable
+    data_categories: []
+    evidence:
+      - file_path: raw-http-integrations/python/tracing.py
+        line: 15
+        note: project_name only; no user id attached
+      - file_path: raw-http-integrations/python/tracing.py
+        line: 1
+        note: "docstring: prompts and responses are sent"
+    rationale: "A: No join key is attached to the traces. B: No join key is added, only the service name and an API key header (line 17)."
+    uncertain: true
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - scanner-fixtures-flow-phoenix-l
+        - scanner-fixtures-service-to-phoenix-l
+  - id: scanner-fixtures-flow-phoenix-i-i
+    subject_key: flow:asset:service->third_party:arize_phoenix
+    element_kind: data_flow
+    element: LLM traces (prompts and responses) exported to hosted Arize Phoenix
+    category: I
+    expected: not_applicable
+    data_categories:
+      - pd:Communication
+    evidence:
+      - file_path: raw-http-integrations/python/tracing.py
+        line: 19
+        note: OpenAIInstrumentor instruments OpenAI client calls
+      - file_path: raw-http-integrations/python/tracing.py
+        line: 1
+        note: "docstring: prompts and responses are sent"
+      - file_path: raw-http-integrations/python/tracing.py
+        line: 16
+        note: endpoint is the Phoenix collector
+    rationale: "A: Traces carry prompts and responses (user chat messages) but no identifier field is attached. Another reading is that free-text prompts may contain identifiers. B: The traces hold prompts and responses. No identifier is added in the code. The other reading is that the prompts can hold identifiers."
+    uncertain: true
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - scanner-fixtures-flow-phoenix-i
+        - scanner-fixtures-service-to-phoenix-i
+  - id: scanner-fixtures-flow-phoenix-d-d
+    subject_key: flow:asset:service->third_party:arize_phoenix
+    element_kind: data_flow
+    element: LLM traces (prompts and responses) exported to hosted Arize Phoenix
+    category: D
+    expected: not_applicable
+    data_categories: []
+    evidence:
+      - file_path: raw-http-integrations/python/tracing.py
+        line: 14
+        note: register(project_name, endpoint, headers)
+      - file_path: raw-http-integrations/python/tracing.py
+        line: 1
+        note: "docstring: prompts and responses are sent"
+    rationale: "A: No device or network signal of a person is sent. B: No device or network signal is added."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - scanner-fixtures-flow-phoenix-d
+        - scanner-fixtures-service-to-phoenix-d
+  - id: scanner-fixtures-flow-phoenix-dd-dd
+    subject_key: flow:asset:service->third_party:arize_phoenix
+    element_kind: data_flow
+    element: LLM traces (prompts and responses) exported to hosted Arize Phoenix
+    category: Dd
+    expected: applies
+    data_categories:
+      - pd:Communication
+    evidence:
+      - file_path: raw-http-integrations/python/tracing.py
+        line: 9
+        note: app.phoenix.arize.com/v1/traces
+      - file_path: raw-http-integrations/python/tracing.py
+        line: 19
+        note: instruments OpenAI calls so prompts and responses are exported
+      - file_path: raw-http-integrations/python/tracing.py
+        line: 1
+        note: "docstring: prompts and responses are sent"
+      - file_path: raw-http-integrations/python/tracing.py
+        line: 16
+        note: endpoint is the Phoenix collector
+    rationale: "A: Prompts (user messages, see llm_router) and responses are exported to a hosted vendor. B: Visitor prompts and model responses go to a hosted collector."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - scanner-fixtures-flow-phoenix-dd
+        - scanner-fixtures-service-to-phoenix-dd
+  - id: scanner-fixtures-flow-cerebras-l-l
+    subject_key: flow:asset:service->third_party:cerebras
+    element_kind: data_flow
+    element: Chat completion (user message and conversation) to Cerebras
+    category: L
+    expected: not_applicable
+    data_categories: []
+    evidence:
+      - file_path: raw-http-integrations/python/llm_router.py
+        line: 23
+        note: only message contents
+    rationale: "A: No join key field is sent, only message text and the model name. B: No join key is sent, only message text and a model name."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - scanner-fixtures-flow-cerebras-l
+        - scanner-fixtures-service-to-cerebras-l
+  - id: scanner-fixtures-flow-cerebras-i-i
+    subject_key: flow:asset:service->third_party:cerebras
+    element_kind: data_flow
+    element: Chat completion (user message and conversation) to Cerebras
+    category: I
+    expected: not_applicable
+    data_categories:
+      - pd:Communication
+    evidence:
+      - file_path: raw-http-integrations/python/llm_router.py
+        line: 23
+        note: messages = conversation + user message
+      - file_path: raw-http-integrations/python/llm_router.py
+        line: 8
+        note: base_url api.cerebras.ai
+      - file_path: raw-http-integrations/python/llm_router.py
+        line: 21
+        note: chat.completions.create
+    rationale: "A: The request carries the user's chat messages but no name, id, email or other direct identifier field. Another reading is that free-text messages written by a user may contain identifiers, so I would apply. B: The request carries a conversation and a user message. No name, id, email or other identifier is added in the code. The other reading is that the message text could hold identifiers."
+    uncertain: true
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - scanner-fixtures-flow-cerebras-i
+        - scanner-fixtures-service-to-cerebras-i
+  - id: scanner-fixtures-flow-cerebras-d-d
+    subject_key: flow:asset:service->third_party:cerebras
+    element_kind: data_flow
+    element: Chat completion (user message and conversation) to Cerebras
+    category: D
+    expected: not_applicable
+    data_categories: []
+    evidence:
+      - file_path: raw-http-integrations/python/llm_router.py
+        line: 21
+        note: chat.completions.create(model, messages)
+      - file_path: raw-http-integrations/python/llm_router.py
+        line: 23
+        note: conversation and user message sent as messages
+    rationale: "A: No device or network signal of a person is sent. B: No IP, device id, cookie or user agent is sent in the payload."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - scanner-fixtures-flow-cerebras-d
+        - scanner-fixtures-service-to-cerebras-d
+  - id: scanner-fixtures-flow-cerebras-dd-dd
+    subject_key: flow:asset:service->third_party:cerebras
+    element_kind: data_flow
+    element: Chat completion (user message and conversation) to Cerebras
+    category: Dd
+    expected: applies
+    data_categories:
+      - pd:Communication
+    evidence:
+      - file_path: raw-http-integrations/python/llm_router.py
+        line: 8
+        note: base_url api.cerebras.ai
+      - file_path: raw-http-integrations/python/llm_router.py
+        line: 23
+        note: user message and conversation
+      - file_path: raw-http-integrations/python/llm_router.py
+        line: 21
+        note: chat.completions.create
+    rationale: "A: Messages the user wrote move to a third-party model provider. B: A visitor message and the conversation history go to a model vendor."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - scanner-fixtures-flow-cerebras-dd
+        - scanner-fixtures-service-to-cerebras-dd
+  - id: scanner-fixtures-flow-crisp-d-d
+    subject_key: flow:asset:service->third_party:crisp
+    element_kind: data_flow
+    element: Operator reply and profile lookup in a Crisp conversation
+    category: D
+    expected: not_applicable
+    data_categories: []
+    evidence:
+      - file_path: raw-http-integrations/python/support_desk.py
+        line: 25
+        note: type, from, origin, content
+    rationale: "A: No device or network signal is sent. B: No device or network signal is sent, only the message and a Basic auth header."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - scanner-fixtures-flow-crisp-d
+        - scanner-fixtures-service-to-crisp-d
+  - id: scanner-fixtures-flow-crisp-dd-dd
+    subject_key: flow:asset:service->third_party:crisp
+    element_kind: data_flow
+    element: Operator reply and profile lookup in a Crisp conversation
+    category: Dd
+    expected: applies
+    data_categories:
+      - pd:Communication
+    evidence:
+      - file_path: raw-http-integrations/python/support_desk.py
+        line: 23
+        note: session.post reply message
+      - file_path: raw-http-integrations/python/support_desk.py
+        line: 21
+        note: reply(session_id, text)
+      - file_path: raw-http-integrations/python/support_desk.py
+        line: 24
+        note: conversation/{session_id}/message
+      - file_path: raw-http-integrations/python/support_desk.py
+        line: 25
+        note: message content
+    rationale: "A: A message to a website visitor moves to the third-party chat vendor. B: A message to a visitor goes to the chat vendor."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - scanner-fixtures-flow-crisp-dd
+        - scanner-fixtures-service-to-crisp-dd
+  - id: scanner-fixtures-flow-ga-l-l
+    subject_key: flow:asset:service->third_party:google_analytics
+    element_kind: data_flow
+    element: Measurement Protocol purchase event to Google Analytics
+    category: L
+    expected: applies
+    data_categories:
+      - pd:UID
+    evidence:
+      - file_path: raw-http-integrations/python/measurement.py
+        line: 18
+        note: user_id
+      - file_path: raw-http-integrations/python/outbound_unknown.py
+        line: 11
+        note: user_id also sent to the sync endpoint
+      - file_path: raw-http-integrations/python/measurement.py
+        line: 17
+        note: client_id
+    rationale: "A: The user id reaches GA and also the account-sync endpoint. B: The user_id also reaches the account sync endpoint (outbound_unknown line 11)."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - scanner-fixtures-flow-ga-l
+        - scanner-fixtures-service-to-ga-l
+  - id: scanner-fixtures-flow-ga-i-i
+    subject_key: flow:asset:service->third_party:google_analytics
+    element_kind: data_flow
+    element: Measurement Protocol purchase event to Google Analytics
+    category: I
+    expected: applies
+    data_categories:
+      - pd:Purchase
+      - pd:UID
+    evidence:
+      - file_path: raw-http-integrations/python/measurement.py
+        line: 18
+        note: user_id
+      - file_path: raw-http-integrations/python/measurement.py
+        line: 26
+        note: requests.post(COLLECT_ENDPOINT, ...)
+      - file_path: raw-http-integrations/python/measurement.py
+        line: 17
+        note: client_id
+      - file_path: raw-http-integrations/python/measurement.py
+        line: 22
+        note: transaction_id, value and currency of the purchase
+    rationale: "A: The event carries the user's id (18) with the GA client id (17) and the purchase (22). B: The payload has the application user_id next to the purchase."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - scanner-fixtures-flow-ga-i
+        - scanner-fixtures-service-to-ga-i
+  - id: scanner-fixtures-flow-ga-d-d
+    subject_key: flow:asset:service->third_party:google_analytics
+    element_kind: data_flow
+    element: Measurement Protocol purchase event to Google Analytics
+    category: D
+    expected: applies
+    data_categories:
+      - pd:DeviceBased
+    evidence:
+      - file_path: raw-http-integrations/python/measurement.py
+        line: 17
+        note: client_id (GA browser identifier)
+    rationale: "A: The GA client_id is the browser cookie identifier of the visitor. B: client_id is the Analytics browser or device identifier."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - scanner-fixtures-flow-ga-d
+        - scanner-fixtures-service-to-ga-d
+  - id: scanner-fixtures-flow-ga-dd-dd
+    subject_key: flow:asset:service->third_party:google_analytics
+    element_kind: data_flow
+    element: Measurement Protocol purchase event to Google Analytics
+    category: Dd
+    expected: applies
+    data_categories:
+      - pd:DeviceBased
+      - pd:Purchase
+      - pd:UID
+    evidence:
+      - file_path: raw-http-integrations/python/measurement.py
+        line: 22
+        note: transaction_id, value, currency
+      - file_path: raw-http-integrations/python/measurement.py
+        line: 17
+        note: client_id
+      - file_path: raw-http-integrations/python/measurement.py
+        line: 18
+        note: user_id
+      - file_path: raw-http-integrations/python/measurement.py
+        line: 26
+        note: POST to /mp/collect
+    rationale: "A: A person's id, browser id and purchase go to a third party. B: User id, client id and purchase details go to a vendor."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - scanner-fixtures-flow-ga-dd
+        - scanner-fixtures-service-to-ga-dd
+  - id: scanner-fixtures-flow-make-l-l
+    subject_key: flow:asset:service->third_party:make
+    element_kind: data_flow
+    element: New sales lead forwarded to a Make webhook scenario
+    category: L
+    expected: applies
+    data_categories:
+      - pd:EmailAddress
+      - pd:TelephoneNumber
+    evidence:
+      - file_path: raw-http-integrations/python/lead_webhook.py
+        line: 15
+        note: email
+      - file_path: raw-http-integrations/python/outbound_unknown.py
+        line: 11
+        note: email and name also sent to the sync endpoint
+      - file_path: raw-http-integrations/python/lead_webhook.py
+        line: 14
+        note: full_name
+      - file_path: raw-http-integrations/python/lead_webhook.py
+        line: 16
+        note: phone
+      - file_path: raw-http-integrations/python/lead_webhook.py
+        line: 24
+        note: whole lead sent as JSON
+    rationale: "A: Email, phone and name reach Make; emails and names also reach the account-sync endpoint, Shopify and (hashed) Meta. B: Email and phone also reach Meta, Shopify and the sync endpoint."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - scanner-fixtures-flow-make-l
+        - scanner-fixtures-service-to-make-l
+  - id: scanner-fixtures-flow-make-i-i
+    subject_key: flow:asset:service->third_party:make
+    element_kind: data_flow
+    element: New sales lead forwarded to a Make webhook scenario
+    category: I
+    expected: applies
+    data_categories:
+      - pd:EmailAddress
+      - pd:Name
+      - pd:TelephoneNumber
+    evidence:
+      - file_path: raw-http-integrations/python/lead_webhook.py
+        line: 14
+        note: full_name
+      - file_path: raw-http-integrations/python/lead_webhook.py
+        line: 24
+        note: json=asdict(lead)
+      - file_path: raw-http-integrations/python/lead_webhook.py
+        line: 15
+        note: email
+      - file_path: raw-http-integrations/python/lead_webhook.py
+        line: 16
+        note: phone
+      - file_path: raw-http-integrations/python/lead_webhook.py
+        line: 8
+        note: hook URL on hook.eu1.make.com
+    rationale: "A: The lead's full name, email and phone (14-16) are posted (24). B: The whole Lead (name, email, phone, company, message) is posted as JSON (line 24)."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - scanner-fixtures-flow-make-i
+        - scanner-fixtures-service-to-make-i
+  - id: scanner-fixtures-flow-make-d-d
+    subject_key: flow:asset:service->third_party:make
+    element_kind: data_flow
+    element: New sales lead forwarded to a Make webhook scenario
+    category: D
+    expected: not_applicable
+    data_categories: []
+    evidence:
+      - file_path: raw-http-integrations/python/lead_webhook.py
+        line: 13
+        note: Lead fields are name, email, phone, company, message
+      - file_path: raw-http-integrations/python/lead_webhook.py
+        line: 25
+        note: only an API key header is added
+      - file_path: raw-http-integrations/python/lead_webhook.py
+        line: 24
+        note: payload is the lead fields
+    rationale: "A: No IP, device id, user agent or cookie is sent. B: The lead holds name, email, phone, company and message. No IP, device id, cookie or user agent."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - scanner-fixtures-flow-make-d
+        - scanner-fixtures-service-to-make-d
+  - id: scanner-fixtures-flow-make-dd-dd
+    subject_key: flow:asset:service->third_party:make
+    element_kind: data_flow
+    element: New sales lead forwarded to a Make webhook scenario
+    category: Dd
+    expected: applies
+    data_categories:
+      - pd:Communication
+      - pd:EmailAddress
+      - pd:Name
+      - pd:TelephoneNumber
+    evidence:
+      - file_path: raw-http-integrations/python/lead_webhook.py
+        line: 22
+        note: requests.post(LEAD_HOOK_URL, ...)
+      - file_path: raw-http-integrations/python/lead_webhook.py
+        line: 14
+        note: full_name
+      - file_path: raw-http-integrations/python/lead_webhook.py
+        line: 15
+        note: email
+      - file_path: raw-http-integrations/python/lead_webhook.py
+        line: 16
+        note: phone
+      - file_path: raw-http-integrations/python/lead_webhook.py
+        line: 24
+        note: whole lead sent as JSON
+      - file_path: raw-http-integrations/python/lead_webhook.py
+        line: 8
+        note: hook URL on hook.eu1.make.com
+    rationale: "A: Lead contact details, company and message go to a third party. B: Personal data goes to a vendor."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - scanner-fixtures-flow-make-dd
+        - scanner-fixtures-service-to-make-dd
+  - id: scanner-fixtures-flow-meta-capi-l-l
+    subject_key: flow:asset:service->third_party:meta_conversions_api
+    element_kind: data_flow
+    element: Server-side CompleteRegistration event to the Meta Conversions API
+    category: L
+    expected: applies
+    data_categories:
+      - pd:EmailAddress
+      - pd:IPAddress
+      - pd:TelephoneNumber
+    evidence:
+      - file_path: raw-http-integrations/python/ad_conversions.py
+        line: 27
+        note: hashed email
+      - file_path: raw-http-integrations/python/lead_webhook.py
+        line: 15
+        note: email also sent to Make
+      - file_path: raw-http-integrations/python/ad_conversions.py
+        line: 28
+        note: sha256 of phone in ph
+      - file_path: raw-http-integrations/python/ad_conversions.py
+        line: 29
+        note: client_ip_address
+    rationale: "A: A normalised hash of the email keeps its value across systems; emails also reach Make, Shopify and the account-sync endpoint, and phones reach Make. B: Email and phone are join keys, used by Meta for matching. Email also reaches the automation hook (lead_webhook line 15), the storefront (storefront_mcp line 25) and the sync endpoint (outbound_unknown line 11). The values are hashed here and plain elsewhere, so the other reading is that they do not match."
+    uncertain: true
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - scanner-fixtures-flow-meta-capi-l
+        - scanner-fixtures-service-to-meta-l
+  - id: scanner-fixtures-flow-meta-capi-i-i
+    subject_key: flow:asset:service->third_party:meta_conversions_api
+    element_kind: data_flow
+    element: Server-side CompleteRegistration event to the Meta Conversions API
+    category: I
+    expected: applies
+    data_categories:
+      - pd:DeviceBased
+      - pd:EmailAddress
+      - pd:IPAddress
+      - pd:TelephoneNumber
+    evidence:
+      - file_path: raw-http-integrations/python/ad_conversions.py
+        line: 27
+        note: em hashed email
+      - file_path: raw-http-integrations/python/ad_conversions.py
+        line: 28
+        note: ph hashed phone
+      - file_path: raw-http-integrations/python/ad_conversions.py
+        line: 29
+        note: client_ip_address
+      - file_path: raw-http-integrations/python/ad_conversions.py
+        line: 34
+        note: POST to CONVERSIONS_URL
+      - file_path: raw-http-integrations/python/ad_conversions.py
+        line: 30
+        note: client_user_agent
+    rationale: "A: The event carries SHA-256 hashes of email and phone (made for matching to a Meta user) plus IP and user agent together with them. Another reading is that hashed identifiers are pseudonymous and do not directly identify. B: The event carries a hashed email and hashed phone together with the client IP address and user agent. The other reading is that hashed values are not direct identifiers."
+    uncertain: true
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - scanner-fixtures-flow-meta-capi-i
+        - scanner-fixtures-service-to-meta-i
+  - id: scanner-fixtures-flow-meta-capi-d-d
+    subject_key: flow:asset:service->third_party:meta_conversions_api
+    element_kind: data_flow
+    element: Server-side CompleteRegistration event to the Meta Conversions API
+    category: D
+    expected: applies
+    data_categories:
+      - pd:DeviceBased
+      - pd:IPAddress
+    evidence:
+      - file_path: raw-http-integrations/python/ad_conversions.py
+        line: 29
+        note: client_ip_address
+      - file_path: raw-http-integrations/python/ad_conversions.py
+        line: 30
+        note: client_user_agent
+    rationale: "A: The user's IP address and user agent are sent to Meta. B: IP address and user agent are sent to Meta so the vendor can tell a device used the site."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - scanner-fixtures-flow-meta-capi-d
+        - scanner-fixtures-service-to-meta-d
+  - id: scanner-fixtures-flow-meta-capi-dd-dd
+    subject_key: flow:asset:service->third_party:meta_conversions_api
+    element_kind: data_flow
+    element: Server-side CompleteRegistration event to the Meta Conversions API
+    category: Dd
+    expected: applies
+    data_categories:
+      - pd:DeviceBased
+      - pd:EmailAddress
+      - pd:IPAddress
+      - pd:TelephoneNumber
+    evidence:
+      - file_path: raw-http-integrations/python/ad_conversions.py
+        line: 34
+        note: client.post(CONVERSIONS_URL, json=...)
+      - file_path: raw-http-integrations/python/ad_conversions.py
+        line: 27
+        note: sha256 of email in em
+      - file_path: raw-http-integrations/python/ad_conversions.py
+        line: 28
+        note: sha256 of phone in ph
+      - file_path: raw-http-integrations/python/ad_conversions.py
+        line: 29
+        note: client_ip_address
+      - file_path: raw-http-integrations/python/ad_conversions.py
+        line: 30
+        note: client_user_agent
+    rationale: "A: Personal data moves to a third party. B: Personal data goes to a vendor."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - scanner-fixtures-flow-meta-capi-dd
+        - scanner-fixtures-service-to-meta-dd
+  - id: scanner-fixtures-flow-openrouter-l-l
+    subject_key: flow:asset:service->third_party:openrouter
+    element_kind: data_flow
+    element: Chat completion (user message and conversation) to OpenRouter
+    category: L
+    expected: not_applicable
+    data_categories: []
+    evidence:
+      - file_path: raw-http-integrations/python/llm_router.py
+        line: 23
+        note: only message contents
+    rationale: "A: No join key field is sent. B: No join key is sent, only message text and a model name."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - scanner-fixtures-flow-openrouter-l
+        - scanner-fixtures-service-to-openrouter-l
+  - id: scanner-fixtures-flow-openrouter-i-i
+    subject_key: flow:asset:service->third_party:openrouter
+    element_kind: data_flow
+    element: Chat completion (user message and conversation) to OpenRouter
+    category: I
+    expected: not_applicable
+    data_categories:
+      - pd:Communication
+    evidence:
+      - file_path: raw-http-integrations/python/llm_router.py
+        line: 23
+        note: messages = conversation + user message
+      - file_path: raw-http-integrations/python/llm_router.py
+        line: 13
+        note: base_url openrouter.ai
+      - file_path: raw-http-integrations/python/llm_router.py
+        line: 21
+        note: chat.completions.create
+    rationale: "A: Only chat messages and model name; no direct identifier field. Another reading is that free-text messages may contain identifiers. B: The request carries a conversation and a user message. No name, id, email or other identifier is added in the code. The other reading is that the message text could hold identifiers."
+    uncertain: true
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - scanner-fixtures-flow-openrouter-i
+        - scanner-fixtures-service-to-openrouter-i
+  - id: scanner-fixtures-flow-openrouter-d-d
+    subject_key: flow:asset:service->third_party:openrouter
+    element_kind: data_flow
+    element: Chat completion (user message and conversation) to OpenRouter
+    category: D
+    expected: not_applicable
+    data_categories: []
+    evidence:
+      - file_path: raw-http-integrations/python/llm_router.py
+        line: 21
+        note: chat.completions.create(model, messages)
+      - file_path: raw-http-integrations/python/llm_router.py
+        line: 23
+        note: conversation and user message sent as messages
+    rationale: "A: No device or network signal of a person is sent. B: No IP, device id, cookie or user agent is sent in the payload."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - scanner-fixtures-flow-openrouter-d
+        - scanner-fixtures-service-to-openrouter-d
+  - id: scanner-fixtures-flow-openrouter-dd-dd
+    subject_key: flow:asset:service->third_party:openrouter
+    element_kind: data_flow
+    element: Chat completion (user message and conversation) to OpenRouter
+    category: Dd
+    expected: applies
+    data_categories:
+      - pd:Communication
+    evidence:
+      - file_path: raw-http-integrations/python/llm_router.py
+        line: 13
+        note: base_url openrouter.ai
+      - file_path: raw-http-integrations/python/llm_router.py
+        line: 23
+        note: user message and conversation
+      - file_path: raw-http-integrations/python/llm_router.py
+        line: 21
+        note: chat.completions.create
+    rationale: "A: Messages the user wrote move to a third-party model router. B: A visitor message and the conversation history go to a model vendor."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - scanner-fixtures-flow-openrouter-dd
+        - scanner-fixtures-service-to-openrouter-dd
+  - id: scanner-fixtures-flow-shopify-l-l
+    subject_key: flow:asset:service->third_party:shopify
+    element_kind: data_flow
+    element: Storefront MCP calls (catalogue search, update cart with buyer email)
+    category: L
+    expected: applies
+    data_categories:
+      - pd:EmailAddress
+    evidence:
+      - file_path: raw-http-integrations/python/storefront_mcp.py
+        line: 25
+        note: buyer email
+    rationale: "A: The email reaches Shopify and also Make, the sync endpoint and (hashed) Meta. B: The email also reaches Meta, Make and the sync endpoint."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - scanner-fixtures-flow-shopify-l
+        - scanner-fixtures-service-to-shopify-l
+  - id: scanner-fixtures-flow-shopify-i-i
+    subject_key: flow:asset:service->third_party:shopify
+    element_kind: data_flow
+    element: Storefront MCP calls (catalogue search, update cart with buyer email)
+    category: I
+    expected: applies
+    data_categories:
+      - pd:EmailAddress
+      - pd:Purchase
+    evidence:
+      - file_path: raw-http-integrations/python/storefront_mcp.py
+        line: 25
+        note: buyer_identity email
+      - file_path: raw-http-integrations/python/storefront_mcp.py
+        line: 15
+        note: add_to_cart(query, quantity, buyer_email)
+    rationale: "A: The cart update carries the buyer's email with the items added. B: update_cart sends the buyer email with the items to add."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - scanner-fixtures-flow-shopify-i
+        - scanner-fixtures-service-to-shopify-i
+  - id: scanner-fixtures-flow-shopify-d-d
+    subject_key: flow:asset:service->third_party:shopify
+    element_kind: data_flow
+    element: Storefront MCP calls (catalogue search, update cart with buyer email)
+    category: D
+    expected: not_applicable
+    data_categories: []
+    evidence:
+      - file_path: raw-http-integrations/python/storefront_mcp.py
+        line: 24
+        note: variant id, quantity
+      - file_path: raw-http-integrations/python/storefront_mcp.py
+        line: 15
+        note: add_to_cart(query, quantity, buyer_email)
+      - file_path: raw-http-integrations/python/storefront_mcp.py
+        line: 25
+        note: buyer_identity email sent to update_cart
+    rationale: "A: No device or network signal is sent. B: Only a search query, quantity and buyer email are sent."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - scanner-fixtures-flow-shopify-d
+        - scanner-fixtures-service-to-shopify-d
+  - id: scanner-fixtures-flow-shopify-dd-dd
+    subject_key: flow:asset:service->third_party:shopify
+    element_kind: data_flow
+    element: Storefront MCP calls (catalogue search, update cart with buyer email)
+    category: Dd
+    expected: applies
+    data_categories:
+      - pd:EmailAddress
+      - pd:Purchase
+    evidence:
+      - file_path: raw-http-integrations/python/storefront_mcp.py
+        line: 21
+        note: session.call_tool("update_cart", ...)
+      - file_path: raw-http-integrations/python/storefront_mcp.py
+        line: 8
+        note: SHOP_DOMAIN myshopify.com
+      - file_path: raw-http-integrations/python/storefront_mcp.py
+        line: 15
+        note: add_to_cart(query, quantity, buyer_email)
+      - file_path: raw-http-integrations/python/storefront_mcp.py
+        line: 25
+        note: buyer_identity email sent to update_cart
+    rationale: "A: The buyer's email and cart contents go to the Shopify store. B: Buyer email and cart items go to the store vendor."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - scanner-fixtures-flow-shopify-dd
+        - scanner-fixtures-service-to-shopify-dd
+  - id: scanner-fixtures-flow-telegram-i-i
+    subject_key: flow:asset:service->third_party:telegram
+    element_kind: data_flow
+    element: Notification message to a customer's Telegram chat
+    category: I
+    expected: applies
+    data_categories:
+      - pd:Communication
+      - pd:UID
+    evidence:
+      - file_path: raw-http-integrations/python/notify_with_retries.py
+        line: 17
+        note: chat_id and text
+      - file_path: raw-http-integrations/python/notify_with_retries.py
+        line: 13
+        note: notify_customer(chat_id, text)
+      - file_path: raw-http-integrations/python/notify_with_retries.py
+        line: 16
+        note: sendMessage endpoint
+    rationale: "A: The chat_id is the customer's Telegram chat (account) id, sent with a message to them. B: The chat_id is the Telegram account of the customer (line 17)."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - scanner-fixtures-flow-telegram-i
+        - scanner-fixtures-service-to-telegram-i
+  - id: scanner-fixtures-flow-telegram-d-d
+    subject_key: flow:asset:service->third_party:telegram
+    element_kind: data_flow
+    element: Notification message to a customer's Telegram chat
+    category: D
+    expected: not_applicable
+    data_categories: []
+    evidence:
+      - file_path: raw-http-integrations/python/notify_with_retries.py
+        line: 17
+        note: only chat_id and text
+    rationale: "A: No device or network signal is sent. B: Only a chat id and the message text are sent."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - scanner-fixtures-flow-telegram-d
+        - scanner-fixtures-service-to-telegram-d
+  - id: scanner-fixtures-flow-telegram-dd-dd
+    subject_key: flow:asset:service->third_party:telegram
+    element_kind: data_flow
+    element: Notification message to a customer's Telegram chat
+    category: Dd
+    expected: applies
+    data_categories:
+      - pd:Communication
+      - pd:UID
+    evidence:
+      - file_path: raw-http-integrations/python/notify_with_retries.py
+        line: 15
+        note: client.post to api.telegram.org sendMessage
+      - file_path: raw-http-integrations/python/notify_with_retries.py
+        line: 13
+        note: notify_customer(chat_id, text)
+      - file_path: raw-http-integrations/python/notify_with_retries.py
+        line: 16
+        note: sendMessage endpoint
+      - file_path: raw-http-integrations/python/notify_with_retries.py
+        line: 17
+        note: chat_id and text in the body
+    rationale: "A: A message to a person and their chat id go to a third party. B: A message to a named customer goes to Telegram."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - scanner-fixtures-flow-telegram-dd
+        - scanner-fixtures-service-to-telegram-dd
+  - id: scanner-fixtures-flow-unknown-l-l
+    subject_key: flow:asset:service->third_party:unknown
+    element_kind: data_flow
+    element: Account changes pushed to an operator-configured sync endpoint
+    category: L
+    expected: applies
+    data_categories:
+      - pd:EmailAddress
+      - pd:Name
+      - pd:UID
+    evidence:
+      - file_path: raw-http-integrations/python/outbound_unknown.py
+        line: 11
+        note: id, email, name
+      - file_path: raw-http-integrations/python/outbound_unknown.py
+        line: 10
+        note: sync_account(user_id, email, display_name)
+    rationale: "A: User id, email and name also reach GA, Make and Shopify. The vendor key is a guess (no vendor in code). B: Email and user id also reach Meta, Make, Shopify and Google Analytics."
+    uncertain: true
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - scanner-fixtures-flow-unknown-l
+        - scanner-fixtures-service-to-unknown-l
+  - id: scanner-fixtures-flow-unknown-i-i
+    subject_key: flow:asset:service->third_party:unknown
+    element_kind: data_flow
+    element: Account changes pushed to an operator-configured sync endpoint
+    category: I
+    expected: applies
+    data_categories:
+      - pd:EmailAddress
+      - pd:Name
+      - pd:UID
+    evidence:
+      - file_path: raw-http-integrations/python/outbound_unknown.py
+        line: 11
+        note: post_json(ACCOUNT_SYNC_URL, {id, email, name})
+      - file_path: raw-http-integrations/python/outbound_unknown.py
+        line: 10
+        note: sync_account(user_id, email, display_name)
+    rationale: "A: The user's id, email and display name are posted. The destination comes from an environment variable (7) and names no vendor, so the vendor key is a guess. B: The body has user id, email and display name. The destination vendor is not named in code, so the key unknown is a placeholder."
+    uncertain: true
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - scanner-fixtures-flow-unknown-i
+        - scanner-fixtures-service-to-unknown-i
+  - id: scanner-fixtures-flow-unknown-d-d
+    subject_key: flow:asset:service->third_party:unknown
+    element_kind: data_flow
+    element: Account changes pushed to an operator-configured sync endpoint
+    category: D
+    expected: not_applicable
+    data_categories: []
+    evidence:
+      - file_path: raw-http-integrations/python/outbound_unknown.py
+        line: 11
+        note: only id, email, name
+    rationale: "A: No device or network signal is sent. B: Only id, email and name are sent."
+    uncertain: true
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - scanner-fixtures-flow-unknown-d
+        - scanner-fixtures-service-to-unknown-d
+  - id: scanner-fixtures-flow-unknown-dd-dd
+    subject_key: flow:asset:service->third_party:unknown
+    element_kind: data_flow
+    element: Account changes pushed to an operator-configured sync endpoint
+    category: Dd
+    expected: applies
+    data_categories:
+      - pd:EmailAddress
+      - pd:Name
+      - pd:UID
+    evidence:
+      - file_path: raw-http-integrations/python/outbound_unknown.py
+        line: 11
+        note: posted via http_helpers.post_json
+      - file_path: raw-http-integrations/python/http_helpers.py
+        line: 8
+        note: client.post(url, json=body)
+      - file_path: raw-http-integrations/python/outbound_unknown.py
+        line: 7
+        note: URL comes from the ACCOUNT_SYNC_URL environment variable
+      - file_path: raw-http-integrations/python/outbound_unknown.py
+        line: 10
+        note: sync_account(user_id, email, display_name)
+    rationale: "A: Personal data leaves the process to an external endpoint. Another reading is that the configured endpoint could be the operator's own service. B: Personal data goes to an external endpoint."
+    uncertain: true
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - scanner-fixtures-flow-unknown-dd
+        - scanner-fixtures-service-to-unknown-dd
+  - id: scanner-fixtures-flow-crisp-in-i-i
+    subject_key: flow:third_party:crisp->asset:service
+    element_kind: data_flow
+    element: Crisp conversation meta (visitor email, nickname) returned to the service
+    category: I
+    expected: applies
+    data_categories:
+      - pd:EmailAddress
+      - pd:Username
+    evidence:
+      - file_path: raw-http-integrations/python/support_desk.py
+        line: 32
+        note: email and nickname read from response
+      - file_path: raw-http-integrations/python/support_desk.py
+        line: 30
+        note: GET conversation meta
+    rationale: "A: The response carries the visitor's email and nickname. B: visitor_profile returns the visitor email and nickname."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - scanner-fixtures-flow-crisp-in-i
+        - scanner-fixtures-crisp-to-service-i
+  - id: scanner-fixtures-flow-crisp-in-dd-dd
+    subject_key: flow:third_party:crisp->asset:service
+    element_kind: data_flow
+    element: Crisp conversation meta (visitor email, nickname) returned to the service
+    category: Dd
+    expected: applies
+    data_categories:
+      - pd:EmailAddress
+      - pd:Username
+    evidence:
+      - file_path: raw-http-integrations/python/support_desk.py
+        line: 31
+        note: body = await response.json()
+      - file_path: raw-http-integrations/python/support_desk.py
+        line: 32
+        note: email and nickname returned
+    rationale: "A: The visitor's email and nickname cross from the vendor into the service. B: Visitor contact data crosses from the vendor into the process."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - scanner-fixtures-flow-crisp-in-dd
+        - scanner-fixtures-crisp-to-service-dd
+  - id: scanner-fixtures-phoenix-l-l
+    subject_key: third_party:arize_phoenix
+    element_kind: external_entity
+    element: Arize Phoenix hosted collector
+    category: L
+    expected: not_applicable
+    data_categories: []
+    evidence:
+      - file_path: raw-http-integrations/python/tracing.py
+        line: 14
+        note: no user id configured on traces
+      - file_path: raw-http-integrations/python/tracing.py
+        line: 1
+        note: "docstring: prompts and responses are sent"
+    rationale: "A: Receives no join key. B: It receives no join key."
+    uncertain: true
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - scanner-fixtures-phoenix-l
+        - scanner-fixtures-phoenix-l
+  - id: scanner-fixtures-phoenix-u-u
+    subject_key: third_party:arize_phoenix
+    element_kind: external_entity
+    element: Arize Phoenix hosted collector
+    category: U
+    expected: applies
+    data_categories:
+      - pd:Communication
+    evidence:
+      - file_path: raw-http-integrations/python/tracing.py
+        line: 1
+        note: traces include prompts and responses
+      - file_path: raw-http-integrations/python/tracing.py
+        line: 16
+        note: endpoint is the Phoenix collector
+      - file_path: raw-http-integrations/python/tracing.py
+        line: 19
+        note: OpenAI calls instrumented
+    rationale: "A: User prompts reach Phoenix inside the traces. B: Prompts and responses reach the vendor."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - scanner-fixtures-phoenix-u
+        - scanner-fixtures-phoenix-u
+  - id: scanner-fixtures-cerebras-l-l
+    subject_key: third_party:cerebras
+    element_kind: external_entity
+    element: Cerebras inference API
+    category: L
+    expected: not_applicable
+    data_categories: []
+    evidence:
+      - file_path: raw-http-integrations/python/llm_router.py
+        line: 23
+        note: only messages
+    rationale: "A: Receives no join key. B: It receives no join key, only message text."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - scanner-fixtures-cerebras-l
+        - scanner-fixtures-cerebras-l
+  - id: scanner-fixtures-cerebras-u-u
+    subject_key: third_party:cerebras
+    element_kind: external_entity
+    element: Cerebras inference API
+    category: U
+    expected: applies
+    data_categories:
+      - pd:Communication
+    evidence:
+      - file_path: raw-http-integrations/python/llm_router.py
+        line: 23
+        note: user messages
+      - file_path: raw-http-integrations/python/llm_router.py
+        line: 8
+        note: base_url api.cerebras.ai
+      - file_path: raw-http-integrations/python/llm_router.py
+        line: 21
+        note: chat.completions.create
+    rationale: "A: The user's chat messages reach Cerebras. B: User messages reach the vendor."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - scanner-fixtures-cerebras-u
+        - scanner-fixtures-cerebras-u
+  - id: scanner-fixtures-crisp-u-u
+    subject_key: third_party:crisp
+    element_kind: external_entity
+    element: Crisp chat API
+    category: U
+    expected: applies
+    data_categories:
+      - pd:Communication
+    evidence:
+      - file_path: raw-http-integrations/python/support_desk.py
+        line: 25
+        note: reply content
+      - file_path: raw-http-integrations/python/support_desk.py
+        line: 32
+        note: visitor email and nickname held by Crisp
+    rationale: "A: Messages to visitors reach Crisp, which also holds visitor emails and nicknames (32). B: Visitor chat messages and profile data pass through Crisp."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - scanner-fixtures-crisp-u
+        - scanner-fixtures-crisp-u
+  - id: scanner-fixtures-ga-l-l
+    subject_key: third_party:google_analytics
+    element_kind: external_entity
+    element: Google Analytics Measurement Protocol
+    category: L
+    expected: applies
+    data_categories:
+      - pd:UID
+    evidence:
+      - file_path: raw-http-integrations/python/measurement.py
+        line: 18
+        note: receives user_id
+      - file_path: raw-http-integrations/python/measurement.py
+        line: 17
+        note: client_id
+    rationale: "A: Receives the user id, which also reaches the account-sync endpoint. B: It receives a user id that also reaches another receiver."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - scanner-fixtures-ga-l
+        - scanner-fixtures-ga-l
+  - id: scanner-fixtures-ga-u-u
+    subject_key: third_party:google_analytics
+    element_kind: external_entity
+    element: Google Analytics Measurement Protocol
+    category: U
+    expected: applies
+    data_categories:
+      - pd:DeviceBased
+      - pd:Purchase
+      - pd:UID
+    evidence:
+      - file_path: raw-http-integrations/python/measurement.py
+        line: 16
+        note: payload with client_id and user_id
+      - file_path: raw-http-integrations/python/measurement.py
+        line: 17
+        note: client_id
+      - file_path: raw-http-integrations/python/measurement.py
+        line: 18
+        note: user_id
+      - file_path: raw-http-integrations/python/measurement.py
+        line: 22
+        note: transaction_id, value and currency of the purchase
+      - file_path: raw-http-integrations/python/measurement.py
+        line: 26
+        note: POST to /mp/collect
+    rationale: "A: The user's ids and purchase reach Google Analytics. B: Ids and purchase details reach Google Analytics."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - scanner-fixtures-ga-u
+        - scanner-fixtures-ga-u
+  - id: scanner-fixtures-make-l-l
+    subject_key: third_party:make
+    element_kind: external_entity
+    element: Make (automation webhook)
+    category: L
+    expected: applies
+    data_categories:
+      - pd:EmailAddress
+      - pd:TelephoneNumber
+    evidence:
+      - file_path: raw-http-integrations/python/lead_webhook.py
+        line: 24
+        note: receives the lead
+      - file_path: raw-http-integrations/python/lead_webhook.py
+        line: 14
+        note: full_name
+      - file_path: raw-http-integrations/python/lead_webhook.py
+        line: 15
+        note: email
+      - file_path: raw-http-integrations/python/lead_webhook.py
+        line: 16
+        note: phone
+    rationale: "A: Receives join keys (email, phone, name) that also reach other vendors. B: It receives email and phone, which also reach other receivers in scope."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - scanner-fixtures-make-l
+        - scanner-fixtures-make-l
+  - id: scanner-fixtures-make-u-u
+    subject_key: third_party:make
+    element_kind: external_entity
+    element: Make (automation webhook)
+    category: U
+    expected: applies
+    data_categories:
+      - pd:EmailAddress
+      - pd:Name
+      - pd:TelephoneNumber
+    evidence:
+      - file_path: raw-http-integrations/python/lead_webhook.py
+        line: 24
+        note: lead personal data
+      - file_path: raw-http-integrations/python/lead_webhook.py
+        line: 14
+        note: full_name
+      - file_path: raw-http-integrations/python/lead_webhook.py
+        line: 15
+        note: email
+      - file_path: raw-http-integrations/python/lead_webhook.py
+        line: 16
+        note: phone
+    rationale: "A: Lead personal data reaches Make. B: Lead contact details reach Make."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - scanner-fixtures-make-u
+        - scanner-fixtures-make-u
+  - id: scanner-fixtures-meta-capi-l-l
+    subject_key: third_party:meta_conversions_api
+    element_kind: external_entity
+    element: Meta Conversions API
+    category: L
+    expected: applies
+    data_categories:
+      - pd:EmailAddress
+      - pd:TelephoneNumber
+    evidence:
+      - file_path: raw-http-integrations/python/ad_conversions.py
+        line: 27
+        note: receives hashed email
+      - file_path: raw-http-integrations/python/ad_conversions.py
+        line: 28
+        note: sha256 of phone in ph
+      - file_path: raw-http-integrations/python/ad_conversions.py
+        line: 29
+        note: client_ip_address
+    rationale: "A: Receives email and phone hashes; the same kinds of key reach other vendors in scope. B: It receives email and phone keys that also reach other vendors in scope."
+    uncertain: true
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - scanner-fixtures-meta-capi-l
+        - scanner-fixtures-meta-l
+  - id: scanner-fixtures-meta-capi-u-u
+    subject_key: third_party:meta_conversions_api
+    element_kind: external_entity
+    element: Meta Conversions API
+    category: U
+    expected: applies
+    data_categories:
+      - pd:DeviceBased
+      - pd:EmailAddress
+      - pd:IPAddress
+      - pd:TelephoneNumber
+    evidence:
+      - file_path: raw-http-integrations/python/ad_conversions.py
+        line: 26
+        note: user_data block
+      - file_path: raw-http-integrations/python/ad_conversions.py
+        line: 27
+        note: sha256 of email in em
+      - file_path: raw-http-integrations/python/ad_conversions.py
+        line: 28
+        note: sha256 of phone in ph
+      - file_path: raw-http-integrations/python/ad_conversions.py
+        line: 29
+        note: client_ip_address
+      - file_path: raw-http-integrations/python/ad_conversions.py
+        line: 30
+        note: client_user_agent
+    rationale: "A: Personal data of the signing-up user reaches Meta. B: Hashed contact details, IP and user agent reach Meta. The host is graph.facebook.com with an events path, which the catalog names meta_conversions_api. The other reading is facebook_graph."
+    uncertain: true
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - scanner-fixtures-meta-capi-u
+        - scanner-fixtures-meta-u
+  - id: scanner-fixtures-openrouter-l-l
+    subject_key: third_party:openrouter
+    element_kind: external_entity
+    element: OpenRouter
+    category: L
+    expected: not_applicable
+    data_categories: []
+    evidence:
+      - file_path: raw-http-integrations/python/llm_router.py
+        line: 23
+        note: only messages
+    rationale: "A: Receives no join key. B: It receives no join key, only message text."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - scanner-fixtures-openrouter-l
+        - scanner-fixtures-openrouter-l
+  - id: scanner-fixtures-openrouter-u-u
+    subject_key: third_party:openrouter
+    element_kind: external_entity
+    element: OpenRouter
+    category: U
+    expected: applies
+    data_categories:
+      - pd:Communication
+    evidence:
+      - file_path: raw-http-integrations/python/llm_router.py
+        line: 23
+        note: user messages
+      - file_path: raw-http-integrations/python/llm_router.py
+        line: 13
+        note: base_url openrouter.ai
+      - file_path: raw-http-integrations/python/llm_router.py
+        line: 21
+        note: chat.completions.create
+    rationale: "A: The user's chat messages reach OpenRouter. B: User messages reach the vendor."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - scanner-fixtures-openrouter-u
+        - scanner-fixtures-openrouter-u
+  - id: scanner-fixtures-shopify-l-l
+    subject_key: third_party:shopify
+    element_kind: external_entity
+    element: Shopify Storefront MCP server
+    category: L
+    expected: applies
+    data_categories:
+      - pd:EmailAddress
+    evidence:
+      - file_path: raw-http-integrations/python/storefront_mcp.py
+        line: 25
+        note: receives buyer email
+    rationale: "A: Receives an email, which also reaches other vendors. B: It receives an email that also reaches other receivers."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - scanner-fixtures-shopify-l
+        - scanner-fixtures-shopify-l
+  - id: scanner-fixtures-shopify-u-u
+    subject_key: third_party:shopify
+    element_kind: external_entity
+    element: Shopify Storefront MCP server
+    category: U
+    expected: applies
+    data_categories:
+      - pd:EmailAddress
+      - pd:Purchase
+    evidence:
+      - file_path: raw-http-integrations/python/storefront_mcp.py
+        line: 25
+        note: buyer email
+      - file_path: raw-http-integrations/python/storefront_mcp.py
+        line: 15
+        note: add_to_cart(query, quantity, buyer_email)
+    rationale: "A: The buyer's email and cart reach Shopify. B: The buyer email and cart reach Shopify."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - scanner-fixtures-shopify-u
+        - scanner-fixtures-shopify-u
+  - id: scanner-fixtures-telegram-u-u
+    subject_key: third_party:telegram
+    element_kind: external_entity
+    element: Telegram Bot API
+    category: U
+    expected: applies
+    data_categories:
+      - pd:Communication
+      - pd:UID
+    evidence:
+      - file_path: raw-http-integrations/python/notify_with_retries.py
+        line: 17
+        note: chat_id and message text
+      - file_path: raw-http-integrations/python/notify_with_retries.py
+        line: 13
+        note: notify_customer(chat_id, text)
+      - file_path: raw-http-integrations/python/notify_with_retries.py
+        line: 16
+        note: sendMessage endpoint
+    rationale: "A: The customer's chat id and the message to them reach Telegram. B: The customer chat id and message reach Telegram."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - scanner-fixtures-telegram-u
+        - scanner-fixtures-telegram-u
+  - id: scanner-fixtures-unknown-l-l
+    subject_key: third_party:unknown
+    element_kind: external_entity
+    element: Operator-configured account sync endpoint
+    category: L
+    expected: applies
+    data_categories:
+      - pd:EmailAddress
+      - pd:UID
+    evidence:
+      - file_path: raw-http-integrations/python/outbound_unknown.py
+        line: 11
+        note: receives id, email, name
+      - file_path: raw-http-integrations/python/outbound_unknown.py
+        line: 10
+        note: sync_account(user_id, email, display_name)
+    rationale: "A: Receives join keys that also reach other vendors. The vendor key is a guess. B: It receives keys that also reach other receivers."
+    uncertain: true
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - scanner-fixtures-unknown-l
+        - scanner-fixtures-unknown-l
+  - id: scanner-fixtures-unknown-u-u
+    subject_key: third_party:unknown
+    element_kind: external_entity
+    element: Operator-configured account sync endpoint
+    category: U
+    expected: applies
+    data_categories:
+      - pd:EmailAddress
+      - pd:Name
+      - pd:UID
+    evidence:
+      - file_path: raw-http-integrations/python/outbound_unknown.py
+        line: 11
+        note: personal data posted
+      - file_path: raw-http-integrations/python/outbound_unknown.py
+        line: 7
+        note: URL comes from the ACCOUNT_SYNC_URL environment variable
+      - file_path: raw-http-integrations/python/outbound_unknown.py
+        line: 10
+        note: sync_account(user_id, email, display_name)
+    rationale: "A: User id, email and name reach this endpoint. The vendor key is a guess. B: Account data reaches it."
+    uncertain: true
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - scanner-fixtures-unknown-u
+        - scanner-fixtures-unknown-u

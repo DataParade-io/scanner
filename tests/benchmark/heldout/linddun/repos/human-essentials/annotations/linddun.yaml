@@ -1,0 +1,1174 @@
+version: linddun-labels/1
+scope_note: "Two-draft LINDDUN labels (DATAP-1070, tests/benchmark/linddun/README.md): drafts A (claude-opus-5.5) and B (claude-sonnet-5.5) read the scope files in full from the pinned code, without scanner output, following tests/benchmark/linddun/brief.md. Only rows where both drafts agree on subject key, category and expected value are labels; the rest are in the set's disagreements.yaml. Definite cases only, not exhaustive."
+scope_files:
+  - app/controllers/partners/children_controller.rb
+  - app/controllers/partners/families_controller.rb
+  - app/controllers/partners/authorized_family_members_controller.rb
+  - app/controllers/partners/family_requests_controller.rb
+  - app/controllers/partners/profiles_controller.rb
+  - app/services/partners/family_request_create_service.rb
+  - app/services/partners/request_create_service.rb
+  - app/services/exports/export_partners_csv_service.rb
+  - app/services/partner_create_service.rb
+  - app/services/partner_invite_service.rb
+  - app/services/user_invite_service.rb
+  - app/mailers/distribution_mailer.rb
+  - app/mailers/request_mailer.rb
+  - app/models/concerns/geocodable.rb
+  - config/database.yml
+  - config/storage.yml
+  - config/initializers/geocoder.rb
+  - config/initializers/bugsnag.rb
+  - config/initializers/recaptcha.rb
+labels:
+  - id: human-essentials-customer-u-u
+    subject_key: actor:customer
+    element_kind: external_entity
+    element: Partner agency user (and the families and children they record)
+    category: U
+    expected: applies
+    data_categories:
+      - pd:EmailAddress
+      - pd:Name
+      - pd:TelephoneNumber
+    evidence:
+      - file_path: app/controllers/partners/family_requests_controller.rb
+        line: 22
+        note: partner user id recorded on each request
+      - file_path: app/controllers/partners/profiles_controller.rb
+        line: 104
+        note: primary contact name
+      - file_path: app/controllers/partners/children_controller.rb
+        line: 81
+        note: child date_of_birth
+      - file_path: app/controllers/partners/profiles_controller.rb
+        line: 101
+        note: executive director name
+      - file_path: app/controllers/partners/profiles_controller.rb
+        line: 107
+        note: primary contact email
+      - file_path: app/controllers/partners/profiles_controller.rb
+        line: 57
+        note: agency address
+    rationale: "A: The code processes the partner user's id and contact details and the personal data of families and children they serve. The families and children are data subjects without their own actor key here. B: The profile form collects names, emails, phone numbers and addresses of agency contacts. The same partner users enter the family and child data below. Children and guardians are data subjects but not actors that use the system."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - human-essentials-customer-u
+        - human-essentials-customer-u
+  - id: human-essentials-config-l-l
+    subject_key: asset:config
+    element_kind: data_store
+    element: Rails config (database.yml, storage.yml, geocoder, bugsnag, recaptcha initializers)
+    category: L
+    expected: not_applicable
+    data_categories: []
+    evidence:
+      - file_path: config/storage.yml
+        line: 12
+        note: storage account name and keys from env
+      - file_path: config/database.yml
+        line: 7
+        note: database password from the environment
+      - file_path: config/initializers/recaptcha.rb
+        line: 5
+        note: reCAPTCHA secret key
+    rationale: "A: Config receives no join key. B: They receive no join key."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - human-essentials-config-l
+        - human-essentials-config-l
+  - id: human-essentials-config-nr-nr
+    subject_key: asset:config
+    element_kind: data_store
+    element: Rails config (database.yml, storage.yml, geocoder, bugsnag, recaptcha initializers)
+    category: Nr
+    expected: not_applicable
+    data_categories: []
+    evidence:
+      - file_path: config/database.yml
+        line: 4
+        note: DB host, user, password from env
+      - file_path: config/initializers/recaptcha.rb
+        line: 4
+        note: site and secret keys from env
+      - file_path: config/database.yml
+        line: 6
+        note: database user from the environment
+      - file_path: config/initializers/bugsnag.rb
+        line: 3
+        note: Bugsnag api key
+    rationale: "A: Config holds connection settings and keys; no personal data. B: The files hold connection settings and API keys, no data about a person."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - human-essentials-config-nr
+        - human-essentials-config-nr
+  - id: human-essentials-db-l-l
+    subject_key: asset:database
+    element_kind: data_store
+    element: PostgreSQL (partners, profiles, families, children, requests, users)
+    category: L
+    expected: applies
+    data_categories:
+      - pd:EmailAddress
+    evidence:
+      - file_path: app/controllers/partners/profiles_controller.rb
+        line: 103
+        note: executive director email stored
+      - file_path: app/mailers/distribution_mailer.rb
+        line: 38
+        note: partner and requester emails also sent to the mail provider
+      - file_path: config/database.yml
+        line: 2
+        note: adapter postgresql
+      - file_path: app/services/partners/request_create_service.rb
+        line: 38
+        note: partner_user_id on requests
+      - file_path: app/services/user_invite_service.rb
+        line: 41
+        note: invited user email saved
+    rationale: "A: The database stores emails, names and phones; emails and partner names also reach the email provider. B: It receives emails and user ids, and the emails also reach the mail server."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - human-essentials-db-l
+        - human-essentials-db-l
+  - id: human-essentials-db-nr-nr
+    subject_key: asset:database
+    element_kind: data_store
+    element: PostgreSQL (partners, profiles, families, children, requests, users)
+    category: Nr
+    expected: applies
+    data_categories:
+      - pd:UID
+    evidence:
+      - file_path: app/services/partners/request_create_service.rb
+        line: 38
+        note: partner_user_id saved on requests
+      - file_path: config/database.yml
+        line: 2
+        note: postgresql adapter
+      - file_path: app/services/partners/request_create_service.rb
+        line: 21
+        note: request persisted
+    rationale: "A: Requests are stored with the id of the partner user who made them. B: Each request is stored with the id of the partner user who made it."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - human-essentials-db-nr
+        - human-essentials-db-nr
+  - id: human-essentials-service-nr-nr
+    subject_key: asset:service
+    element_kind: process
+    element: Request, partner and invite services; distribution and request mailers
+    category: Nr
+    expected: applies
+    data_categories:
+      - pd:UID
+    evidence:
+      - file_path: app/services/partners/request_create_service.rb
+        line: 38
+        note: partner_user_id stamped on the Request
+      - file_path: app/services/partners/family_request_create_service.rb
+        line: 23
+        note: user_id passed through
+    rationale: "A: The request service stamps the requesting user's id on every request record it saves (38, 21). B: RequestCreateService stamps the requesting user id on the request it creates."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - human-essentials-service-nr
+        - human-essentials-service-nr
+  - id: human-essentials-diagram-nc-nc
+    subject_key: diagram
+    element_kind: diagram
+    element: Whole Human Essentials app (partner portal, requests, mailers)
+    category: Nc
+    expected: applies
+    data_categories:
+      - dpx:FirstName
+      - dpx:LastName
+      - pd:BirthDate
+      - pd:EmailAddress
+      - pd:MedicalHealth
+      - pd:TelephoneNumber
+    evidence:
+      - file_path: app/controllers/partners/children_controller.rb
+        line: 82
+        note: child first_name permitted
+      - file_path: app/controllers/partners/families_controller.rb
+        line: 84
+        note: guardian_phone permitted
+      - file_path: app/controllers/partners/children_controller.rb
+        line: 81
+        note: child date of birth
+      - file_path: app/services/user_invite_service.rb
+        line: 43
+        note: invited user name
+    rationale: "A: The partner portal stores children's and guardians' names, birth dates, health insurance, race, income and phone numbers, and mailers send to people's emails. B: The controllers take names, birth dates, health insurance, guardian phone numbers and contact emails of children, families and partner staff."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - human-essentials-diagram-nc
+        - human-essentials-system-nc
+  - id: human-essentials-flow-customer-api-i-i
+    subject_key: flow:actor:customer->asset:api
+    element_kind: data_flow
+    element: Partner user submits children, families, authorized members, family requests and profile
+    category: I
+    expected: applies
+    data_categories:
+      - dpx:FirstName
+      - dpx:LastName
+      - pd:BirthDate
+      - pd:EmailAddress
+      - pd:TelephoneNumber
+    evidence:
+      - file_path: app/controllers/partners/children_controller.rb
+        line: 82
+        note: first_name
+      - file_path: app/controllers/partners/families_controller.rb
+        line: 80
+        note: guardian_first_name
+      - file_path: app/controllers/partners/authorized_family_members_controller.rb
+        line: 53
+        note: first_name
+      - file_path: app/controllers/partners/profiles_controller.rb
+        line: 107
+        note: primary_contact_email
+      - file_path: app/controllers/partners/children_controller.rb
+        line: 85
+        note: child last name permitted
+      - file_path: app/controllers/partners/children_controller.rb
+        line: 81
+        note: child date of birth permitted
+      - file_path: app/controllers/partners/children_controller.rb
+        line: 84
+        note: child health insurance permitted
+      - file_path: app/controllers/partners/families_controller.rb
+        line: 84
+        note: guardian phone permitted
+      - file_path: app/controllers/partners/profiles_controller.rb
+        line: 103
+        note: executive director email
+    rationale: "A: The forms carry children's and guardians' names, birth dates, phones and contact emails. B: The permitted params include first and last names, birth dates, guardian phone numbers and contact emails."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - human-essentials-flow-customer-api-i
+        - human-essentials-customer-to-api-i
+  - id: human-essentials-flow-customer-api-dd-dd
+    subject_key: flow:actor:customer->asset:api
+    element_kind: data_flow
+    element: Partner user submits children, families, authorized members, family requests and profile
+    category: Dd
+    expected: applies
+    data_categories:
+      - dpx:FirstName
+      - dpx:LastName
+      - pd:BirthDate
+      - pd:MedicalHealth
+      - pd:TelephoneNumber
+    evidence:
+      - file_path: app/controllers/partners/children_controller.rb
+        line: 77
+        note: params.require(:partners_child).permit
+      - file_path: app/controllers/partners/families_controller.rb
+        line: 83
+        note: guardian_monthly_pay
+      - file_path: app/controllers/partners/children_controller.rb
+        line: 82
+        note: child first name permitted
+      - file_path: app/controllers/partners/children_controller.rb
+        line: 85
+        note: child last name permitted
+      - file_path: app/controllers/partners/children_controller.rb
+        line: 81
+        note: child date of birth permitted
+      - file_path: app/controllers/partners/children_controller.rb
+        line: 84
+        note: child health insurance permitted
+      - file_path: app/controllers/partners/families_controller.rb
+        line: 80
+        note: guardian first name permitted
+      - file_path: app/controllers/partners/families_controller.rb
+        line: 84
+        note: guardian phone permitted
+    rationale: "A: Personal data (including health insurance, race, income) crosses from the browser to the server. B: Personal data of children, guardians and staff crosses from the browser to the server."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - human-essentials-flow-customer-api-dd
+        - human-essentials-customer-to-api-dd
+  - id: human-essentials-flow-api-customer-i-i
+    subject_key: flow:asset:api->actor:customer
+    element_kind: data_flow
+    element: Children and families pages and CSV exports sent to the partner user
+    category: I
+    expected: applies
+    data_categories:
+      - dpx:FirstName
+      - dpx:LastName
+      - pd:BirthDate
+      - pd:TelephoneNumber
+    evidence:
+      - file_path: app/controllers/partners/children_controller.rb
+        line: 20
+        note: send_data children CSV
+      - file_path: app/controllers/partners/families_controller.rb
+        line: 22
+        note: send_data families CSV
+      - file_path: app/controllers/partners/children_controller.rb
+        line: 29
+        note: child shown
+      - file_path: app/controllers/partners/families_controller.rb
+        line: 28
+        note: family shown
+    rationale: "A: Children and families lists and CSVs carry names, birth dates and guardian phones. B: The listing, detail and CSV responses return the stored child and guardian records."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - human-essentials-flow-api-customer-i
+        - human-essentials-api-to-customer-i
+  - id: human-essentials-flow-api-customer-dd-dd
+    subject_key: flow:asset:api->actor:customer
+    element_kind: data_flow
+    element: Children and families pages and CSV exports sent to the partner user
+    category: Dd
+    expected: applies
+    data_categories:
+      - dpx:FirstName
+      - dpx:LastName
+      - pd:BirthDate
+    evidence:
+      - file_path: app/controllers/partners/children_controller.rb
+        line: 20
+        note: CSV download
+      - file_path: app/controllers/partners/families_controller.rb
+        line: 22
+        note: families CSV sent with send_data
+    rationale: "A: Personal data crosses from the server to the browser. B: Personal data goes from the server to the browser."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - human-essentials-flow-api-customer-dd
+        - human-essentials-api-to-customer-dd
+  - id: human-essentials-flow-api-db-l-l
+    subject_key: flow:asset:api->asset:database
+    element_kind: data_flow
+    element: Controllers save and query children, families, authorized members and profiles
+    category: L
+    expected: applies
+    data_categories:
+      - pd:EmailAddress
+      - pd:TelephoneNumber
+    evidence:
+      - file_path: app/controllers/partners/profiles_controller.rb
+        line: 21
+        note: profile with contact emails and phones updated
+      - file_path: app/controllers/partners/profiles_controller.rb
+        line: 110
+        note: pick up email saved in the profile
+      - file_path: app/mailers/distribution_mailer.rb
+        line: 31
+        note: the pick up emails are used as mail recipients
+      - file_path: app/controllers/partners/profiles_controller.rb
+        line: 103
+        note: executive director email
+    rationale: "A: Contact emails, names and phones reach the database; emails also reach the email provider. B: Contact emails saved in the profile also reach the mail server as recipients (distribution_mailer line 31), so both receivers hold the same join key."
+    uncertain: true
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - human-essentials-flow-api-db-l
+        - human-essentials-api-to-db-l
+  - id: human-essentials-flow-api-db-i-i
+    subject_key: flow:asset:api->asset:database
+    element_kind: data_flow
+    element: Controllers save and query children, families, authorized members and profiles
+    category: I
+    expected: applies
+    data_categories:
+      - dpx:FirstName
+      - dpx:LastName
+      - pd:BirthDate
+      - pd:EmailAddress
+      - pd:TelephoneNumber
+    evidence:
+      - file_path: app/controllers/partners/children_controller.rb
+        line: 57
+        note: child.save
+      - file_path: app/controllers/partners/families_controller.rb
+        line: 42
+        note: family.save
+      - file_path: app/controllers/partners/authorized_family_members_controller.rb
+        line: 20
+        note: member save
+      - file_path: app/controllers/partners/children_controller.rb
+        line: 55
+        note: child built from child_params
+      - file_path: app/controllers/partners/children_controller.rb
+        line: 67
+        note: child updated
+      - file_path: app/controllers/partners/families_controller.rb
+        line: 40
+        note: family built from family_params
+      - file_path: app/controllers/partners/authorized_family_members_controller.rb
+        line: 18
+        note: authorized member built
+      - file_path: app/controllers/partners/profiles_controller.rb
+        line: 21
+        note: profile update through PartnerProfileUpdateService
+    rationale: "A: Children, guardians and authorized members with names, birth dates and phones are written. B: The saved models hold the permitted params with names, birth dates, phones and emails."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - human-essentials-flow-api-db-i
+        - human-essentials-api-to-db-i
+  - id: human-essentials-flow-api-db-dd-dd
+    subject_key: flow:asset:api->asset:database
+    element_kind: data_flow
+    element: Controllers save and query children, families, authorized members and profiles
+    category: Dd
+    expected: applies
+    data_categories:
+      - dpx:FirstName
+      - dpx:LastName
+      - pd:BirthDate
+    evidence:
+      - file_path: app/controllers/partners/children_controller.rb
+        line: 67
+        note: child.update
+      - file_path: config/database.yml
+        line: 39
+        note: production DB host
+      - file_path: app/controllers/partners/children_controller.rb
+        line: 55
+        note: child built from child_params
+      - file_path: app/controllers/partners/families_controller.rb
+        line: 40
+        note: family built from family_params
+      - file_path: app/controllers/partners/authorized_family_members_controller.rb
+        line: 18
+        note: authorized member built
+    rationale: "A: Personal data moves from the app server to PostgreSQL. B: Personal data is written from the app to Postgres (database.yml line 2)."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - human-essentials-flow-api-db-dd
+        - human-essentials-api-to-db-dd
+  - id: human-essentials-flow-api-service-i-i
+    subject_key: flow:asset:api->asset:service
+    element_kind: data_flow
+    element: Family request controller hands the user id and children to the request service
+    category: I
+    expected: applies
+    data_categories:
+      - dpx:FirstName
+      - dpx:LastName
+      - pd:UID
+    evidence:
+      - file_path: app/controllers/partners/family_requests_controller.rb
+        line: 22
+        note: partner_user_id
+      - file_path: app/controllers/partners/family_requests_controller.rb
+        line: 74
+        note: children records
+      - file_path: app/controllers/partners/family_requests_controller.rb
+        line: 21
+        note: FamilyRequestCreateService.new
+    rationale: "A: The call carries the requesting user's id and the children records (whose names the service uses at family_request_create_service 89). B: The controller passes the user id and the child records to the services."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - human-essentials-flow-api-service-i
+        - human-essentials-api-to-service-i
+  - id: human-essentials-flow-api-service-dd-dd
+    subject_key: flow:asset:api->asset:service
+    element_kind: data_flow
+    element: Family request controller hands the user id and children to the request service
+    category: Dd
+    expected: not_applicable
+    data_categories: []
+    evidence:
+      - file_path: app/controllers/partners/family_requests_controller.rb
+        line: 21
+        note: in-process service object call
+    rationale: "A: Both ends are Ruby objects in the same Rails process. B: Both ends are modules in the same Rails process."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - human-essentials-flow-api-service-dd
+        - human-essentials-api-to-service-dd
+  - id: human-essentials-flow-db-api-i-i
+    subject_key: flow:asset:database->asset:api
+    element_kind: data_flow
+    element: Children and families loaded for lists, CSVs and family requests
+    category: I
+    expected: applies
+    data_categories:
+      - dpx:FirstName
+      - dpx:LastName
+      - pd:BirthDate
+    evidence:
+      - file_path: app/controllers/partners/children_controller.rb
+        line: 8
+        note: current_partner.children
+      - file_path: app/controllers/partners/family_requests_controller.rb
+        line: 65
+        note: children.* selected
+      - file_path: app/controllers/partners/families_controller.rb
+        line: 10
+        note: current_partner.families
+      - file_path: app/controllers/partners/authorized_family_members_controller.rb
+        line: 10
+        note: authorized family members found
+      - file_path: app/controllers/partners/profiles_controller.rb
+        line: 4
+        note: profile loaded
+    rationale: "A: Reads return children's and families' records. B: The controllers load child, family and profile records that hold names and birth dates."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - human-essentials-flow-db-api-i
+        - human-essentials-db-to-api-i
+  - id: human-essentials-flow-db-api-dd-dd
+    subject_key: flow:asset:database->asset:api
+    element_kind: data_flow
+    element: Children and families loaded for lists, CSVs and family requests
+    category: Dd
+    expected: applies
+    data_categories:
+      - dpx:FirstName
+      - dpx:LastName
+      - pd:BirthDate
+    evidence:
+      - file_path: app/controllers/partners/families_controller.rb
+        line: 10
+        note: current_partner.families
+      - file_path: app/controllers/partners/children_controller.rb
+        line: 8
+        note: current_partner.children
+    rationale: "A: Personal data crosses from PostgreSQL to the app server. B: Personal data comes from the database server into the app."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - human-essentials-flow-db-api-dd
+        - human-essentials-db-to-api-dd
+  - id: human-essentials-flow-db-service-i-i
+    subject_key: flow:asset:database->asset:service
+    element_kind: data_flow
+    element: Partner profiles and requester emails read by the export service and mailers
+    category: I
+    expected: applies
+    data_categories:
+      - pd:EmailAddress
+      - pd:Name
+      - pd:TelephoneNumber
+    evidence:
+      - file_path: app/services/exports/export_partners_csv_service.rb
+        line: 141
+        note: executive director name
+      - file_path: app/services/exports/export_partners_csv_service.rb
+        line: 147
+        note: primary contact email
+      - file_path: app/mailers/distribution_mailer.rb
+        line: 14
+        note: requester email loaded
+      - file_path: app/services/exports/export_partners_csv_service.rb
+        line: 28
+        note: partner name
+      - file_path: app/services/exports/export_partners_csv_service.rb
+        line: 29
+        note: partner email
+      - file_path: app/services/exports/export_partners_csv_service.rb
+        line: 30
+        note: partner phone
+      - file_path: app/mailers/request_mailer.rb
+        line: 19
+        note: partner and requester emails
+    rationale: "A: The export reads contact names, phones and emails (141-155) and mailers read requesters' emails. B: The export and mailers read partner names, emails and phone numbers and the requester email."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - human-essentials-flow-db-service-i
+        - human-essentials-db-to-service-i
+  - id: human-essentials-flow-db-service-dd-dd
+    subject_key: flow:asset:database->asset:service
+    element_kind: data_flow
+    element: Partner profiles and requester emails read by the export service and mailers
+    category: Dd
+    expected: applies
+    data_categories:
+      - pd:EmailAddress
+      - pd:Name
+      - pd:TelephoneNumber
+    evidence:
+      - file_path: app/services/exports/export_partners_csv_service.rb
+        line: 8
+        note: partners.includes(:profile)
+      - file_path: app/services/exports/export_partners_csv_service.rb
+        line: 29
+        note: partner email
+      - file_path: app/mailers/distribution_mailer.rb
+        line: 14
+        note: requester email
+    rationale: "A: Personal data crosses from PostgreSQL to the app. B: Personal data comes from the database server into the app."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - human-essentials-flow-db-service-dd
+        - human-essentials-db-to-service-dd
+  - id: human-essentials-flow-service-db-l-l
+    subject_key: flow:asset:service->asset:database
+    element_kind: data_flow
+    element: Services save requests, partners, profiles and invited users
+    category: L
+    expected: applies
+    data_categories:
+      - pd:EmailAddress
+    evidence:
+      - file_path: app/services/user_invite_service.rb
+        line: 43
+        note: user name
+      - file_path: app/services/user_invite_service.rb
+        line: 41
+        note: user email
+      - file_path: app/services/partners/request_create_service.rb
+        line: 38
+        note: partner_user_id on the request
+      - file_path: app/services/partner_create_service.rb
+        line: 14
+        note: partner built with its email in the attributes
+      - file_path: app/mailers/distribution_mailer.rb
+        line: 38
+        note: the partner email is a mail recipient
+    rationale: "A: Emails and names reach the database and also the email provider (invitation and role mails). B: The partner email stored here is also used as a mail recipient (distribution_mailer lines 29, 38)."
+    uncertain: true
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - human-essentials-flow-service-db-l
+        - human-essentials-service-to-db-l
+  - id: human-essentials-flow-service-db-i-i
+    subject_key: flow:asset:service->asset:database
+    element_kind: data_flow
+    element: Services save requests, partners, profiles and invited users
+    category: I
+    expected: applies
+    data_categories:
+      - pd:EmailAddress
+      - pd:Name
+      - pd:UID
+    evidence:
+      - file_path: app/services/partners/request_create_service.rb
+        line: 21
+        note: partner_request.save!
+      - file_path: app/services/partners/request_create_service.rb
+        line: 38
+        note: partner_user_id
+      - file_path: app/services/user_invite_service.rb
+        line: 41
+        note: User.invite!(email) with name, phone
+      - file_path: app/services/partners/request_create_service.rb
+        line: 90
+        note: item requests with children
+      - file_path: app/services/partner_create_service.rb
+        line: 18
+        note: partner.save!
+      - file_path: app/services/partner_create_service.rb
+        line: 20
+        note: Partners::Profile.create!
+      - file_path: app/services/partner_invite_service.rb
+        line: 10
+        note: partner status updated
+    rationale: "A: Services write requests with the user id, partners and profiles, and invited users with email, name and phone. B: Requests carry the id of the requesting user, and partners are saved with a name and email (partner_attrs)."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - human-essentials-flow-service-db-i
+        - human-essentials-service-to-db-i
+  - id: human-essentials-flow-service-db-dd-dd
+    subject_key: flow:asset:service->asset:database
+    element_kind: data_flow
+    element: Services save requests, partners, profiles and invited users
+    category: Dd
+    expected: applies
+    data_categories:
+      - pd:EmailAddress
+      - pd:UID
+    evidence:
+      - file_path: app/services/partner_create_service.rb
+        line: 18
+        note: partner.save!
+      - file_path: app/services/partners/request_create_service.rb
+        line: 21
+        note: partner_request.save!
+      - file_path: app/services/partners/request_create_service.rb
+        line: 38
+        note: partner_user_id stamped on the Request
+      - file_path: app/services/partners/request_create_service.rb
+        line: 90
+        note: item requests with children
+    rationale: "A: Personal data moves from the app to PostgreSQL. B: Personal data is written from the app to Postgres."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - human-essentials-flow-service-db-dd
+        - human-essentials-service-to-db-dd
+  - id: human-essentials-flow-service-email-l-l
+    subject_key: flow:asset:service->third_party:email_provider
+    element_kind: data_flow
+    element: Distribution, reminder, cancellation, invitation and role-added emails via SMTP
+    category: L
+    expected: applies
+    data_categories:
+      - pd:EmailAddress
+    evidence:
+      - file_path: app/mailers/distribution_mailer.rb
+        line: 50
+        note: reminder to requester and partner emails
+      - file_path: app/mailers/distribution_mailer.rb
+        line: 38
+        note: mail to the requester with cc to the partner and pick-up emails
+    rationale: "A: The same emails are stored in the database. B: The recipient email also sits in Postgres (partner and user tables), so both receivers hold the same join key."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - human-essentials-flow-service-email-l
+        - human-essentials-service-to-email-l
+  - id: human-essentials-flow-service-email-i-i
+    subject_key: flow:asset:service->third_party:email_provider
+    element_kind: data_flow
+    element: Distribution, reminder, cancellation, invitation and role-added emails via SMTP
+    category: I
+    expected: applies
+    data_categories:
+      - pd:EmailAddress
+      - pd:Name
+    evidence:
+      - file_path: app/mailers/distribution_mailer.rb
+        line: 38
+        note: "mail(to: requester_email, cc: partner and pick-up emails)"
+      - file_path: app/mailers/request_mailer.rb
+        line: 19
+        note: partner and requester emails
+      - file_path: app/services/user_invite_service.rb
+        line: 36
+        note: UserMailer.role_added deliver_later
+      - file_path: app/mailers/distribution_mailer.rb
+        line: 28
+        note: PDF attached, named with the partner name
+      - file_path: app/mailers/request_mailer.rb
+        line: 21
+        note: cancellation mail to partner and requester
+    rationale: "A: Mails are addressed to requesters', partners' and pick-up people's emails (distribution 14, 29-38; request 19-22), and invites go to the invitee's email. B: Mails are addressed to named people by email (distribution_mailer lines 14, 29-36, request_mailer line 19, user_invite_service line 36). The mail server is configured by the operator, so the vendor is email_provider."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - human-essentials-flow-service-email-i
+        - human-essentials-service-to-email-i
+  - id: human-essentials-flow-service-email-d-d
+    subject_key: flow:asset:service->third_party:email_provider
+    element_kind: data_flow
+    element: Distribution, reminder, cancellation, invitation and role-added emails via SMTP
+    category: D
+    expected: not_applicable
+    data_categories: []
+    evidence:
+      - file_path: app/mailers/distribution_mailer.rb
+        line: 38
+        note: recipients, subject, body and PDF only
+    rationale: "A: Mails carry addresses, names, items and a PDF; no IP, device id, user agent or cookie. B: The mails carry no IP, device id, cookie or user agent."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - human-essentials-flow-service-email-d
+        - human-essentials-service-to-email-d
+  - id: human-essentials-flow-service-email-dd-dd
+    subject_key: flow:asset:service->third_party:email_provider
+    element_kind: data_flow
+    element: Distribution, reminder, cancellation, invitation and role-added emails via SMTP
+    category: Dd
+    expected: applies
+    data_categories:
+      - pd:EmailAddress
+      - pd:Name
+    evidence:
+      - file_path: app/mailers/distribution_mailer.rb
+        line: 28
+        note: distribution PDF attached
+      - file_path: app/mailers/request_mailer.rb
+        line: 21
+        note: mail to recipients
+      - file_path: app/mailers/distribution_mailer.rb
+        line: 38
+        note: mail to the requester with cc to the partner and pick-up emails
+    rationale: "A: People's emails and messages about their requests go to an external mail server. B: Recipient emails and partner names go to a mail server."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - human-essentials-flow-service-email-dd
+        - human-essentials-service-to-email-dd
+  - id: human-essentials-flow-service-nominatim-l-l
+    subject_key: flow:asset:service->third_party:nominatim
+    element_kind: data_flow
+    element: Address geocoding on validation (Geocoder default lookup)
+    category: L
+    expected: not_applicable
+    data_categories: []
+    evidence:
+      - file_path: app/models/concerns/geocodable.rb
+        line: 7
+        note: geocode after validation with the address
+      - file_path: app/models/concerns/geocodable.rb
+        line: 6
+        note: geocoded_by :address
+    rationale: "A: A postal address is not in the join-key list; no id, name, email or phone is sent. B: Only an address is sent, not a join key such as an id or name."
+    uncertain: true
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - human-essentials-flow-service-nominatim-l
+        - human-essentials-service-to-geocoder-l
+  - id: human-essentials-flow-service-nominatim-i-i
+    subject_key: flow:asset:service->third_party:nominatim
+    element_kind: data_flow
+    element: Address geocoding on validation (Geocoder default lookup)
+    category: I
+    expected: not_applicable
+    data_categories: []
+    evidence:
+      - file_path: app/models/concerns/geocodable.rb
+        line: 6
+        note: geocoded_by :address
+      - file_path: config/initializers/geocoder.rb
+        line: 4
+        note: lookup left at default (nominatim)
+      - file_path: app/models/concerns/geocodable.rb
+        line: 7
+        note: geocode after validation when the address changed
+    rationale: "A: Only the address string is sent, which alone does not directly identify a person. The vendor key assumes Geocoder's default lookup since none is set. B: The concern sends an address string of a record (storage location, donation site, vendor, product drive participant, organisation). No person is named in the call. The other reading is that a participant address is a personal address."
+    uncertain: true
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - human-essentials-flow-service-nominatim-i
+        - human-essentials-service-to-geocoder-i
+  - id: human-essentials-flow-service-nominatim-d-d
+    subject_key: flow:asset:service->third_party:nominatim
+    element_kind: data_flow
+    element: Address geocoding on validation (Geocoder default lookup)
+    category: D
+    expected: not_applicable
+    data_categories: []
+    evidence:
+      - file_path: app/models/concerns/geocodable.rb
+        line: 7
+        note: server-side lookup of the address
+      - file_path: app/models/concerns/geocodable.rb
+        line: 6
+        note: geocoded_by :address
+    rationale: "A: No device or network signal of a person is sent. B: No IP, device id, cookie or user agent is added in the code."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - human-essentials-flow-service-nominatim-d
+        - human-essentials-service-to-geocoder-d
+  - id: human-essentials-email-l-l
+    subject_key: third_party:email_provider
+    element_kind: external_entity
+    element: Operator-configured SMTP server
+    category: L
+    expected: applies
+    data_categories:
+      - pd:EmailAddress
+    evidence:
+      - file_path: app/mailers/distribution_mailer.rb
+        line: 38
+        note: receives recipient emails
+      - file_path: app/mailers/distribution_mailer.rb
+        line: 29
+        note: partner email in the cc list
+      - file_path: app/mailers/request_mailer.rb
+        line: 19
+        note: recipients list
+    rationale: "A: Receives emails that are also stored in the database. B: It receives emails that also sit in the database."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - human-essentials-email-l
+        - human-essentials-email-l
+  - id: human-essentials-email-u-u
+    subject_key: third_party:email_provider
+    element_kind: external_entity
+    element: Operator-configured SMTP server
+    category: U
+    expected: applies
+    data_categories:
+      - pd:EmailAddress
+      - pd:Name
+    evidence:
+      - file_path: app/mailers/request_mailer.rb
+        line: 19
+        note: recipients
+      - file_path: app/mailers/distribution_mailer.rb
+        line: 38
+        note: mail to the requester
+      - file_path: app/mailers/request_mailer.rb
+        line: 21
+        note: mail to partner and requester
+      - file_path: app/services/user_invite_service.rb
+        line: 34
+        note: invitation
+    rationale: "A: Recipients' emails and messages reach the mail provider. B: Recipient emails and names reach the mail server."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - human-essentials-email-u
+        - human-essentials-email-u
+  - id: human-essentials-nominatim-l-l
+    subject_key: third_party:nominatim
+    element_kind: external_entity
+    element: Geocoding service (Geocoder default, Nominatim)
+    category: L
+    expected: not_applicable
+    data_categories: []
+    evidence:
+      - file_path: app/models/concerns/geocodable.rb
+        line: 6
+        note: only address
+    rationale: "A: Receives no join key. B: It receives no join key."
+    uncertain: true
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: null
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - human-essentials-nominatim-l
+        - human-essentials-geocoder-l
