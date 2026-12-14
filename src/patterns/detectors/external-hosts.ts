@@ -442,7 +442,14 @@ function hostHitsOf(path: string, language: string, content: string): FileHits {
       hits.push(...dynamicHostHits(path, language, lines, urlLines, pack));
       hits.push(...cdnLiteralHits(path, language, lines, urlLines, pack));
     }
-    if (defaultsOnly) hits.length = 0;
+    if (defaultsOnly) {
+      hits.length = 0;
+      // The one thing an installer default does that reaches a host: embed code with a script tag that the application renders into its pages.
+      for (const match of pack.matchLines({ path, lines }, { language, indexes: urlLines, filter: (rule) => rule.outcome.role === "embedded_script" })) {
+        if (match.outcome.role !== "embedded_script") continue;
+        hits.push({ line: match.evidence.startLine, role: "template_resource", ruleId: match.ruleId, confidence: CONFIDENCE.template_resource, url: match.outcome.url, path: match.outcome.path });
+      }
+    }
   }
   if (fileCache.size > 128) fileCache.clear();
   const result: FileHits = { content, hits, declared, makesRequests };
@@ -730,12 +737,14 @@ function ownServiceName(hit: HostHit): string | undefined {
   const pack = getRuleEngine().pack("external-hosts", "external_host");
   // A literal that a request call takes, or that sets the base address of a client. A default of a setting (`url: ENV.fetch('FRONTEND_URL', 'https://app.example.org')`) is the operator's own host.
   const isCall = hit.role === "request_call" || (hit.role === "endpoint_binding" && isClientConfigName(hit.name ?? "", pack));
-  const hostRule = pack.matchString(host, { filter: (rule) => rule.outcome.role === "own_service_host" && (rule.outcome.literal_call !== true || isCall) })[0];
+  const hostRule = pack.matchString(host, { filter: (rule) => rule.outcome.role === "own_service_host" && (rule.outcome.literal_call !== true || isCall) && (rule.outcome.provider_endpoint !== true || hit.role === "oembed_endpoint") })[0];
   if (!hostRule && !matchesRole(hit.path, "own_service_path")) return undefined;
   const label = (registrableDomainOf(host).split(".")[0] ?? "").split("-").join("_");
   if (!label) return undefined;
   const suffix = hostRule?.outcome.role === "own_service_host" ? hostRule.outcome.suffix : undefined;
-  return suffix ? `${label}_${suffix}` : label;
+  const tld = hostRule?.outcome.role === "own_service_host" && hostRule.outcome.tld_in_name === true ? (registrableDomainOf(host).split(".").pop() ?? "") : "";
+  const name = tld ? `${label}_${tld}` : label;
+  return suffix ? `${name}_${suffix}` : name;
 }
 
 /** The words of a name in lower case: `slackSettings.url` is slack, settings, url; `SLACK_WEBHOOK_URL` is slack, webhook, url. */
@@ -875,6 +884,8 @@ function vendorFileFindings(ctx: PatternContext, content: string, existing: read
   const own = hostHitsOf(ctx.file.path, ctx.language, content);
   if (!own.makesRequests()) return [];
   const lines = content.split("\n");
+  // A provider that calls its endpoint only when the operator sets one has another way by default: the vendor is a choice, not the provider.
+  if (pack.matchLines({ path: ctx.file.path, lines }, { language: ctx.language, filter: (candidate) => candidate.outcome.role === "optional_endpoint_guard" }).length > 0) return [];
   const call = pack.matchLines({ path: ctx.file.path, lines }, { language: ctx.language, filter: (candidate) => candidate.outcome.role === "request_shape" })[0];
   if (!call) return [];
   const base = (ctx.file.path.split("/").pop() ?? "").split(".")[0] ?? "";
