@@ -1,6 +1,10 @@
 version: stride-labels/1
-scope_note: 'Only the Rack::Attack throttling in config/initializers/rack_attack.rb, which applies to every request and to the sign-in routes.
-  Outbound vendor flows are left out: their URLs and TLS settings come from env vars, per-channel settings or SDKs.'
+scope_note: 'Rack::Attack throttling in config/initializers/rack_attack.rb, which applies to every request and to the sign-in routes. Label pass
+  1 (2026-12-14) added the vendors the scanner decided: the spoofing status of each vendor (external entity) and the status of the flow to it,
+  from every in-scope request site and inbound webhook. A vendor is left out when any in-scope interaction goes through an SDK with no endpoint
+  in code, or through a URL from an env var or a setting (Shopify Admin SDK, LINE, Firebase, OpenAI, OpenRouter, MaxMind, 360dialog outbound,
+  WhatsApp Cloud, Slack, Twilio, AWS). The help-center analytics tags are labeled from their literal https script URLs. github, goo, noshow and
+  siv have no in-scope interaction (Vue specs and fixtures, and documentation comments).'
 labels:
 - id: chatwoot-rack-attack-ip-throttle-D
   subject_key: asset:api
@@ -35,3 +39,1541 @@ labels:
   review_state: proposed
   proposed_by: claude-sonnet-5.5
   proposed_at: '2026-12-07'
+- id: chatwoot-rack-attack-ip-throttle-application-D
+  subject_key: asset:application
+  element_kind: process
+  element: Rails application (every request passes the Rack::Attack middleware)
+  category: D
+  expected_status: mitigated
+  control: Rack::Attack per-IP request throttle
+  evidence:
+  - file_path: config/initializers/rack_attack.rb
+    line: 128
+    note: throttle('req/ip', limit 3000 per minute by default)
+  - file_path: config/initializers/rack_attack.rb
+    line: 407
+    note: enabled in production unless ENABLE_RACK_ATTACK is false
+  rationale: The initializer throttles every request by IP. Rack::Attack is on in production by default (ENABLE_RACK_ATTACK defaults to true),
+    so floods from one client are rejected unless an operator turns the middleware off.
+  review_state: proposed
+  proposed_by: claude-opus-5.5
+  proposed_at: '2026-12-14'
+  review_method: blind_decision_labelling
+  adjudicated_in_run: 20261214T175208Z-stride-benchmark-e3bcb483.json
+  reviewed_by: claude-opus-5.5
+  reviewed_at: '2026-12-14'
+- id: chatwoot-amplitude-entity-S
+  subject_key: third_party:amplitude
+  element_kind: external_entity
+  element: Amplitude browser SDK loaded by the help-center portal
+  category: S
+  expected_status: mitigated
+  control: TLS server authentication (literal https endpoint)
+  evidence:
+  - file_path: app/views/layouts/_portal_analytics.html.erb
+    line: 46
+    note: script src https://cdn.amplitude.com
+  - file_path: app/views/layouts/_portal_analytics.html.erb
+    line: 47
+    note: amplitude.init
+  rationale: The portal layout loads Amplitude browser SDK only from a literal https URL, so the visitor's browser authenticates the vendor's
+    host through TLS. Nothing else in scope talks to the vendor; the requests the loaded script makes are the vendor's own code.
+  review_state: proposed
+  proposed_by: claude-opus-5.5
+  proposed_at: '2026-12-14'
+  review_method: blind_decision_labelling
+  adjudicated_in_run: 20261214T175208Z-stride-benchmark-e3bcb483.json
+  reviewed_by: claude-opus-5.5
+  reviewed_at: '2026-12-14'
+- id: chatwoot-amplitude-T
+  subject_key: flow:asset:application->third_party:amplitude
+  element_kind: data_flow
+  element: help-center portal page to Amplitude browser SDK
+  category: T
+  expected_status: mitigated
+  control: TLS (https endpoint)
+  evidence:
+  - file_path: app/views/layouts/_portal_analytics.html.erb
+    line: 46
+    note: script src https://cdn.amplitude.com
+  - file_path: app/views/layouts/_portal_analytics.html.erb
+    line: 47
+    note: amplitude.init
+  rationale: Every URL the portal layout names for Amplitude browser SDK has a literal https scheme, so the tag and the data it sends travel encrypted
+    and integrity protected.
+  review_state: proposed
+  proposed_by: claude-opus-5.5
+  proposed_at: '2026-12-14'
+  review_method: blind_decision_labelling
+  adjudicated_in_run: 20261214T175208Z-stride-benchmark-e3bcb483.json
+  reviewed_by: claude-opus-5.5
+  reviewed_at: '2026-12-14'
+- id: chatwoot-amplitude-I
+  subject_key: flow:asset:application->third_party:amplitude
+  element_kind: data_flow
+  element: help-center portal page to Amplitude browser SDK
+  category: I
+  expected_status: mitigated
+  control: TLS (https endpoint)
+  evidence:
+  - file_path: app/views/layouts/_portal_analytics.html.erb
+    line: 46
+    note: script src https://cdn.amplitude.com
+  - file_path: app/views/layouts/_portal_analytics.html.erb
+    line: 47
+    note: amplitude.init
+  rationale: Every URL the portal layout names for Amplitude browser SDK has a literal https scheme, so the tag and the data it sends travel encrypted
+    and integrity protected.
+  review_state: proposed
+  proposed_by: claude-opus-5.5
+  proposed_at: '2026-12-14'
+  review_method: blind_decision_labelling
+  adjudicated_in_run: 20261214T175208Z-stride-benchmark-e3bcb483.json
+  reviewed_by: claude-opus-5.5
+  reviewed_at: '2026-12-14'
+- id: chatwoot-facebook_pixel-entity-S
+  subject_key: third_party:facebook_pixel
+  element_kind: external_entity
+  element: Meta Pixel loaded by the help-center portal
+  category: S
+  expected_status: mitigated
+  control: TLS server authentication (literal https endpoint)
+  evidence:
+  - file_path: app/views/layouts/_portal_analytics.html.erb
+    line: 71
+    note: fbevents.js from https://connect.facebook.net
+  - file_path: app/views/layouts/_portal_analytics_noscript.html.erb
+    line: 10
+    note: noscript pixel https://www.facebook.com/tr
+  rationale: The portal layout loads Meta Pixel only from a literal https URL, so the visitor's browser authenticates the vendor's host through
+    TLS. Nothing else in scope talks to the vendor; the requests the loaded script makes are the vendor's own code.
+  review_state: proposed
+  proposed_by: claude-opus-5.5
+  proposed_at: '2026-12-14'
+  review_method: blind_decision_labelling
+  adjudicated_in_run: 20261214T175208Z-stride-benchmark-e3bcb483.json
+  reviewed_by: claude-opus-5.5
+  reviewed_at: '2026-12-14'
+- id: chatwoot-facebook_pixel-T
+  subject_key: flow:asset:application->third_party:facebook_pixel
+  element_kind: data_flow
+  element: help-center portal page to Meta Pixel
+  category: T
+  expected_status: mitigated
+  control: TLS (https endpoint)
+  evidence:
+  - file_path: app/views/layouts/_portal_analytics.html.erb
+    line: 71
+    note: fbevents.js from https://connect.facebook.net
+  - file_path: app/views/layouts/_portal_analytics_noscript.html.erb
+    line: 10
+    note: noscript pixel https://www.facebook.com/tr
+  rationale: Every URL the portal layout names for Meta Pixel has a literal https scheme, so the tag and the data it sends travel encrypted and
+    integrity protected.
+  review_state: proposed
+  proposed_by: claude-opus-5.5
+  proposed_at: '2026-12-14'
+  review_method: blind_decision_labelling
+  adjudicated_in_run: 20261214T175208Z-stride-benchmark-e3bcb483.json
+  reviewed_by: claude-opus-5.5
+  reviewed_at: '2026-12-14'
+- id: chatwoot-facebook_pixel-I
+  subject_key: flow:asset:application->third_party:facebook_pixel
+  element_kind: data_flow
+  element: help-center portal page to Meta Pixel
+  category: I
+  expected_status: mitigated
+  control: TLS (https endpoint)
+  evidence:
+  - file_path: app/views/layouts/_portal_analytics.html.erb
+    line: 71
+    note: fbevents.js from https://connect.facebook.net
+  - file_path: app/views/layouts/_portal_analytics_noscript.html.erb
+    line: 10
+    note: noscript pixel https://www.facebook.com/tr
+  rationale: Every URL the portal layout names for Meta Pixel has a literal https scheme, so the tag and the data it sends travel encrypted and
+    integrity protected.
+  review_state: proposed
+  proposed_by: claude-opus-5.5
+  proposed_at: '2026-12-14'
+  review_method: blind_decision_labelling
+  adjudicated_in_run: 20261214T175208Z-stride-benchmark-e3bcb483.json
+  reviewed_by: claude-opus-5.5
+  reviewed_at: '2026-12-14'
+- id: chatwoot-google_analytics-entity-S
+  subject_key: third_party:google_analytics
+  element_kind: external_entity
+  element: Google Analytics 4 (gtag) loaded by the help-center portal
+  category: S
+  expected_status: mitigated
+  control: TLS server authentication (literal https endpoint)
+  evidence:
+  - file_path: app/views/layouts/_portal_analytics.html.erb
+    line: 16
+    note: gtag script https://www.googletagmanager.com/gtag/js
+  rationale: The portal layout loads Google Analytics 4 (gtag) only from a literal https URL, so the visitor's browser authenticates the vendor's
+    host through TLS. Nothing else in scope talks to the vendor; the requests the loaded script makes are the vendor's own code.
+  review_state: proposed
+  proposed_by: claude-opus-5.5
+  proposed_at: '2026-12-14'
+  review_method: blind_decision_labelling
+  adjudicated_in_run: 20261214T175208Z-stride-benchmark-e3bcb483.json
+  reviewed_by: claude-opus-5.5
+  reviewed_at: '2026-12-14'
+- id: chatwoot-google_analytics-T
+  subject_key: flow:asset:application->third_party:google_analytics
+  element_kind: data_flow
+  element: help-center portal page to Google Analytics 4 (gtag)
+  category: T
+  expected_status: mitigated
+  control: TLS (https endpoint)
+  evidence:
+  - file_path: app/views/layouts/_portal_analytics.html.erb
+    line: 16
+    note: gtag script https://www.googletagmanager.com/gtag/js
+  rationale: Every URL the portal layout names for Google Analytics 4 (gtag) has a literal https scheme, so the tag and the data it sends travel
+    encrypted and integrity protected.
+  review_state: proposed
+  proposed_by: claude-opus-5.5
+  proposed_at: '2026-12-14'
+  review_method: blind_decision_labelling
+  adjudicated_in_run: 20261214T175208Z-stride-benchmark-e3bcb483.json
+  reviewed_by: claude-opus-5.5
+  reviewed_at: '2026-12-14'
+- id: chatwoot-google_analytics-I
+  subject_key: flow:asset:application->third_party:google_analytics
+  element_kind: data_flow
+  element: help-center portal page to Google Analytics 4 (gtag)
+  category: I
+  expected_status: mitigated
+  control: TLS (https endpoint)
+  evidence:
+  - file_path: app/views/layouts/_portal_analytics.html.erb
+    line: 16
+    note: gtag script https://www.googletagmanager.com/gtag/js
+  rationale: Every URL the portal layout names for Google Analytics 4 (gtag) has a literal https scheme, so the tag and the data it sends travel
+    encrypted and integrity protected.
+  review_state: proposed
+  proposed_by: claude-opus-5.5
+  proposed_at: '2026-12-14'
+  review_method: blind_decision_labelling
+  adjudicated_in_run: 20261214T175208Z-stride-benchmark-e3bcb483.json
+  reviewed_by: claude-opus-5.5
+  reviewed_at: '2026-12-14'
+- id: chatwoot-hotjar-entity-S
+  subject_key: third_party:hotjar
+  element_kind: external_entity
+  element: Hotjar loaded by the help-center portal
+  category: S
+  expected_status: mitigated
+  control: TLS server authentication (literal https endpoint)
+  evidence:
+  - file_path: app/views/layouts/_portal_analytics.html.erb
+    line: 35
+    note: script base https://static.hotjar.com
+  rationale: The portal layout loads Hotjar only from a literal https URL, so the visitor's browser authenticates the vendor's host through TLS.
+    Nothing else in scope talks to the vendor; the requests the loaded script makes are the vendor's own code.
+  review_state: proposed
+  proposed_by: claude-opus-5.5
+  proposed_at: '2026-12-14'
+  review_method: blind_decision_labelling
+  adjudicated_in_run: 20261214T175208Z-stride-benchmark-e3bcb483.json
+  reviewed_by: claude-opus-5.5
+  reviewed_at: '2026-12-14'
+- id: chatwoot-hotjar-T
+  subject_key: flow:asset:application->third_party:hotjar
+  element_kind: data_flow
+  element: help-center portal page to Hotjar
+  category: T
+  expected_status: mitigated
+  control: TLS (https endpoint)
+  evidence:
+  - file_path: app/views/layouts/_portal_analytics.html.erb
+    line: 35
+    note: script base https://static.hotjar.com
+  rationale: Every URL the portal layout names for Hotjar has a literal https scheme, so the tag and the data it sends travel encrypted and integrity
+    protected.
+  review_state: proposed
+  proposed_by: claude-opus-5.5
+  proposed_at: '2026-12-14'
+  review_method: blind_decision_labelling
+  adjudicated_in_run: 20261214T175208Z-stride-benchmark-e3bcb483.json
+  reviewed_by: claude-opus-5.5
+  reviewed_at: '2026-12-14'
+- id: chatwoot-hotjar-I
+  subject_key: flow:asset:application->third_party:hotjar
+  element_kind: data_flow
+  element: help-center portal page to Hotjar
+  category: I
+  expected_status: mitigated
+  control: TLS (https endpoint)
+  evidence:
+  - file_path: app/views/layouts/_portal_analytics.html.erb
+    line: 35
+    note: script base https://static.hotjar.com
+  rationale: Every URL the portal layout names for Hotjar has a literal https scheme, so the tag and the data it sends travel encrypted and integrity
+    protected.
+  review_state: proposed
+  proposed_by: claude-opus-5.5
+  proposed_at: '2026-12-14'
+  review_method: blind_decision_labelling
+  adjudicated_in_run: 20261214T175208Z-stride-benchmark-e3bcb483.json
+  reviewed_by: claude-opus-5.5
+  reviewed_at: '2026-12-14'
+- id: chatwoot-microsoft_clarity-entity-S
+  subject_key: third_party:microsoft_clarity
+  element_kind: external_entity
+  element: Microsoft Clarity loaded by the help-center portal
+  category: S
+  expected_status: mitigated
+  control: TLS server authentication (literal https endpoint)
+  evidence:
+  - file_path: app/views/layouts/_portal_analytics.html.erb
+    line: 55
+    note: script src https://www.clarity.ms/tag/
+  rationale: The portal layout loads Microsoft Clarity only from a literal https URL, so the visitor's browser authenticates the vendor's host
+    through TLS. Nothing else in scope talks to the vendor; the requests the loaded script makes are the vendor's own code.
+  review_state: proposed
+  proposed_by: claude-opus-5.5
+  proposed_at: '2026-12-14'
+  review_method: blind_decision_labelling
+  adjudicated_in_run: 20261214T175208Z-stride-benchmark-e3bcb483.json
+  reviewed_by: claude-opus-5.5
+  reviewed_at: '2026-12-14'
+- id: chatwoot-microsoft_clarity-T
+  subject_key: flow:asset:application->third_party:microsoft_clarity
+  element_kind: data_flow
+  element: help-center portal page to Microsoft Clarity
+  category: T
+  expected_status: mitigated
+  control: TLS (https endpoint)
+  evidence:
+  - file_path: app/views/layouts/_portal_analytics.html.erb
+    line: 55
+    note: script src https://www.clarity.ms/tag/
+  rationale: Every URL the portal layout names for Microsoft Clarity has a literal https scheme, so the tag and the data it sends travel encrypted
+    and integrity protected.
+  review_state: proposed
+  proposed_by: claude-opus-5.5
+  proposed_at: '2026-12-14'
+  review_method: blind_decision_labelling
+  adjudicated_in_run: 20261214T175208Z-stride-benchmark-e3bcb483.json
+  reviewed_by: claude-opus-5.5
+  reviewed_at: '2026-12-14'
+- id: chatwoot-microsoft_clarity-I
+  subject_key: flow:asset:application->third_party:microsoft_clarity
+  element_kind: data_flow
+  element: help-center portal page to Microsoft Clarity
+  category: I
+  expected_status: mitigated
+  control: TLS (https endpoint)
+  evidence:
+  - file_path: app/views/layouts/_portal_analytics.html.erb
+    line: 55
+    note: script src https://www.clarity.ms/tag/
+  rationale: Every URL the portal layout names for Microsoft Clarity has a literal https scheme, so the tag and the data it sends travel encrypted
+    and integrity protected.
+  review_state: proposed
+  proposed_by: claude-opus-5.5
+  proposed_at: '2026-12-14'
+  review_method: blind_decision_labelling
+  adjudicated_in_run: 20261214T175208Z-stride-benchmark-e3bcb483.json
+  reviewed_by: claude-opus-5.5
+  reviewed_at: '2026-12-14'
+- id: chatwoot-plausible-entity-S
+  subject_key: third_party:plausible
+  element_kind: external_entity
+  element: Plausible loaded by the help-center portal
+  category: S
+  expected_status: mitigated
+  control: TLS server authentication (literal https endpoint)
+  evidence:
+  - file_path: app/views/layouts/_portal_analytics.html.erb
+    line: 41
+    note: script src https://plausible.io/js/script.js
+  rationale: The portal layout loads Plausible only from a literal https URL, so the visitor's browser authenticates the vendor's host through
+    TLS. Nothing else in scope talks to the vendor; the requests the loaded script makes are the vendor's own code.
+  review_state: proposed
+  proposed_by: claude-opus-5.5
+  proposed_at: '2026-12-14'
+  review_method: blind_decision_labelling
+  adjudicated_in_run: 20261214T175208Z-stride-benchmark-e3bcb483.json
+  reviewed_by: claude-opus-5.5
+  reviewed_at: '2026-12-14'
+- id: chatwoot-plausible-T
+  subject_key: flow:asset:application->third_party:plausible
+  element_kind: data_flow
+  element: help-center portal page to Plausible
+  category: T
+  expected_status: mitigated
+  control: TLS (https endpoint)
+  evidence:
+  - file_path: app/views/layouts/_portal_analytics.html.erb
+    line: 41
+    note: script src https://plausible.io/js/script.js
+  rationale: Every URL the portal layout names for Plausible has a literal https scheme, so the tag and the data it sends travel encrypted and
+    integrity protected.
+  review_state: proposed
+  proposed_by: claude-opus-5.5
+  proposed_at: '2026-12-14'
+  review_method: blind_decision_labelling
+  adjudicated_in_run: 20261214T175208Z-stride-benchmark-e3bcb483.json
+  reviewed_by: claude-opus-5.5
+  reviewed_at: '2026-12-14'
+- id: chatwoot-plausible-I
+  subject_key: flow:asset:application->third_party:plausible
+  element_kind: data_flow
+  element: help-center portal page to Plausible
+  category: I
+  expected_status: mitigated
+  control: TLS (https endpoint)
+  evidence:
+  - file_path: app/views/layouts/_portal_analytics.html.erb
+    line: 41
+    note: script src https://plausible.io/js/script.js
+  rationale: Every URL the portal layout names for Plausible has a literal https scheme, so the tag and the data it sends travel encrypted and
+    integrity protected.
+  review_state: proposed
+  proposed_by: claude-opus-5.5
+  proposed_at: '2026-12-14'
+  review_method: blind_decision_labelling
+  adjudicated_in_run: 20261214T175208Z-stride-benchmark-e3bcb483.json
+  reviewed_by: claude-opus-5.5
+  reviewed_at: '2026-12-14'
+- id: chatwoot-chatwoot-entity-S
+  subject_key: third_party:chatwoot
+  element_kind: external_entity
+  element: Chatwoot hub (hub.2.chatwoot.com), the maintainers' service
+  category: S
+  expected_status: mitigated
+  control: TLS server authentication (literal https endpoint)
+  evidence:
+  - file_path: lib/chatwoot_hub.rb
+    line: 3
+    note: DEFAULT_BASE_URL literal https
+  - file_path: lib/chatwoot_hub.rb
+    line: 6
+    note: base_url returns the constant
+  - file_path: lib/chatwoot_hub.rb
+    line: 89
+    note: RestClient.post(ping_url)
+  rationale: Every hub request (ping, registration, push relay, events) is built from the literal https base_url, so TLS authenticates the hub.
+    Other chatwoot.com strings in scope are links, not requests.
+  review_state: proposed
+  proposed_by: claude-opus-5.5
+  proposed_at: '2026-12-14'
+  review_method: blind_decision_labelling
+  adjudicated_in_run: 20261214T175208Z-stride-benchmark-e3bcb483.json
+  reviewed_by: claude-opus-5.5
+  reviewed_at: '2026-12-14'
+- id: chatwoot-chatwoot-T
+  subject_key: flow:asset:application->third_party:chatwoot
+  element_kind: data_flow
+  element: app to the Chatwoot hub
+  category: T
+  expected_status: mitigated
+  control: TLS (https endpoint)
+  evidence:
+  - file_path: lib/chatwoot_hub.rb
+    line: 3
+    note: DEFAULT_BASE_URL literal https
+  - file_path: lib/chatwoot_hub.rb
+    line: 89
+    note: ping
+  - file_path: lib/chatwoot_hub.rb
+    line: 101
+    note: registration
+  - file_path: lib/chatwoot_hub.rb
+    line: 118
+    note: push relay
+  - file_path: lib/chatwoot_hub.rb
+    line: 125
+    note: events
+  rationale: All four hub calls post to URLs built from the literal https base_url, so the instance data is encrypted and integrity protected
+    in transit.
+  review_state: proposed
+  proposed_by: claude-opus-5.5
+  proposed_at: '2026-12-14'
+  review_method: blind_decision_labelling
+  adjudicated_in_run: 20261214T175208Z-stride-benchmark-e3bcb483.json
+  reviewed_by: claude-opus-5.5
+  reviewed_at: '2026-12-14'
+- id: chatwoot-chatwoot-I
+  subject_key: flow:asset:application->third_party:chatwoot
+  element_kind: data_flow
+  element: app to the Chatwoot hub
+  category: I
+  expected_status: mitigated
+  control: TLS (https endpoint)
+  evidence:
+  - file_path: lib/chatwoot_hub.rb
+    line: 3
+    note: DEFAULT_BASE_URL literal https
+  - file_path: lib/chatwoot_hub.rb
+    line: 89
+    note: ping
+  - file_path: lib/chatwoot_hub.rb
+    line: 101
+    note: registration
+  - file_path: lib/chatwoot_hub.rb
+    line: 118
+    note: push relay
+  - file_path: lib/chatwoot_hub.rb
+    line: 125
+    note: events
+  rationale: All four hub calls post to URLs built from the literal https base_url, so the instance data is encrypted and integrity protected
+    in transit.
+  review_state: proposed
+  proposed_by: claude-opus-5.5
+  proposed_at: '2026-12-14'
+  review_method: blind_decision_labelling
+  adjudicated_in_run: 20261214T175208Z-stride-benchmark-e3bcb483.json
+  reviewed_by: claude-opus-5.5
+  reviewed_at: '2026-12-14'
+- id: chatwoot-cloudflare-entity-S
+  subject_key: third_party:cloudflare
+  element_kind: external_entity
+  element: Cloudflare RealtimeKit API (api.cloudflare.com)
+  category: S
+  expected_status: mitigated
+  control: TLS server authentication (literal https endpoint)
+  evidence:
+  - file_path: lib/dyte.rb
+    line: 2
+    note: BASE_URL literal https
+  - file_path: lib/dyte.rb
+    line: 82
+    note: HTTParty.post to BASE_URL
+  - file_path: lib/dyte.rb
+    line: 91
+    note: HTTParty.get to BASE_URL
+  - file_path: lib/integrations/cloudflare/realtime_kit_credentials_validator.rb
+    line: 4
+    note: BASE_URL literal https
+  - file_path: lib/integrations/cloudflare/realtime_kit_credentials_validator.rb
+    line: 25
+    note: token verify
+  - file_path: lib/integrations/cloudflare/realtime_kit_credentials_validator.rb
+    line: 59
+    note: apps list
+  rationale: Both Cloudflare clients build every URL from a literal https BASE_URL, so TLS authenticates Cloudflare's server.
+  review_state: proposed
+  proposed_by: claude-opus-5.5
+  proposed_at: '2026-12-14'
+  review_method: blind_decision_labelling
+  adjudicated_in_run: 20261214T175208Z-stride-benchmark-e3bcb483.json
+  reviewed_by: claude-opus-5.5
+  reviewed_at: '2026-12-14'
+- id: chatwoot-cloudflare-T
+  subject_key: flow:asset:application->third_party:cloudflare
+  element_kind: data_flow
+  element: app to Cloudflare RealtimeKit API
+  category: T
+  expected_status: mitigated
+  control: TLS (https endpoint)
+  evidence:
+  - file_path: lib/dyte.rb
+    line: 2
+    note: BASE_URL literal https
+  - file_path: lib/dyte.rb
+    line: 82
+    note: HTTParty.post to BASE_URL
+  - file_path: lib/dyte.rb
+    line: 91
+    note: HTTParty.get to BASE_URL
+  - file_path: lib/integrations/cloudflare/realtime_kit_credentials_validator.rb
+    line: 4
+    note: BASE_URL literal https
+  - file_path: lib/integrations/cloudflare/realtime_kit_credentials_validator.rb
+    line: 25
+    note: token verify
+  - file_path: lib/integrations/cloudflare/realtime_kit_credentials_validator.rb
+    line: 59
+    note: apps list
+  rationale: Every request of the two Cloudflare clients uses a URL built from a literal https BASE_URL.
+  review_state: proposed
+  proposed_by: claude-opus-5.5
+  proposed_at: '2026-12-14'
+  review_method: blind_decision_labelling
+  adjudicated_in_run: 20261214T175208Z-stride-benchmark-e3bcb483.json
+  reviewed_by: claude-opus-5.5
+  reviewed_at: '2026-12-14'
+- id: chatwoot-cloudflare-I
+  subject_key: flow:asset:application->third_party:cloudflare
+  element_kind: data_flow
+  element: app to Cloudflare RealtimeKit API
+  category: I
+  expected_status: mitigated
+  control: TLS (https endpoint)
+  evidence:
+  - file_path: lib/dyte.rb
+    line: 2
+    note: BASE_URL literal https
+  - file_path: lib/dyte.rb
+    line: 82
+    note: HTTParty.post to BASE_URL
+  - file_path: lib/dyte.rb
+    line: 91
+    note: HTTParty.get to BASE_URL
+  - file_path: lib/integrations/cloudflare/realtime_kit_credentials_validator.rb
+    line: 4
+    note: BASE_URL literal https
+  - file_path: lib/integrations/cloudflare/realtime_kit_credentials_validator.rb
+    line: 25
+    note: token verify
+  - file_path: lib/integrations/cloudflare/realtime_kit_credentials_validator.rb
+    line: 59
+    note: apps list
+  rationale: Every request of the two Cloudflare clients uses a URL built from a literal https BASE_URL.
+  review_state: proposed
+  proposed_by: claude-opus-5.5
+  proposed_at: '2026-12-14'
+  review_method: blind_decision_labelling
+  adjudicated_in_run: 20261214T175208Z-stride-benchmark-e3bcb483.json
+  reviewed_by: claude-opus-5.5
+  reviewed_at: '2026-12-14'
+- id: chatwoot-freshdesk-entity-S
+  subject_key: third_party:freshdesk
+  element_kind: external_entity
+  element: Freshdesk API (<account>.freshdesk.com)
+  category: S
+  expected_status: mitigated
+  control: TLS server authentication (literal https endpoint)
+  evidence:
+  - file_path: app/services/data_imports/freshdesk/client.rb
+    line: 95
+    note: https://#{@domain}/api/v2 with a validated domain
+  - file_path: app/services/data_imports/freshdesk/client.rb
+    line: 99
+    note: 'timeout: 30'
+  rationale: The Freshdesk import client sends every request to a URL with a literal https scheme on the validated account domain, so TLS authenticates
+    the vendor's server.
+  review_state: proposed
+  proposed_by: claude-opus-5.5
+  proposed_at: '2026-12-14'
+  review_method: blind_decision_labelling
+  adjudicated_in_run: 20261214T175208Z-stride-benchmark-e3bcb483.json
+  reviewed_by: claude-opus-5.5
+  reviewed_at: '2026-12-14'
+- id: chatwoot-freshdesk-T
+  subject_key: flow:asset:application->third_party:freshdesk
+  element_kind: data_flow
+  element: app to Freshdesk API
+  category: T
+  expected_status: mitigated
+  control: TLS (https endpoint)
+  evidence:
+  - file_path: app/services/data_imports/freshdesk/client.rb
+    line: 95
+    note: https://#{@domain}/api/v2 with a validated domain
+  - file_path: app/services/data_imports/freshdesk/client.rb
+    line: 99
+    note: 'timeout: 30'
+  rationale: The only request site of the import client uses a literal https URL.
+  review_state: proposed
+  proposed_by: claude-opus-5.5
+  proposed_at: '2026-12-14'
+  review_method: blind_decision_labelling
+  adjudicated_in_run: 20261214T175208Z-stride-benchmark-e3bcb483.json
+  reviewed_by: claude-opus-5.5
+  reviewed_at: '2026-12-14'
+- id: chatwoot-freshdesk-I
+  subject_key: flow:asset:application->third_party:freshdesk
+  element_kind: data_flow
+  element: app to Freshdesk API
+  category: I
+  expected_status: mitigated
+  control: TLS (https endpoint)
+  evidence:
+  - file_path: app/services/data_imports/freshdesk/client.rb
+    line: 95
+    note: https://#{@domain}/api/v2 with a validated domain
+  - file_path: app/services/data_imports/freshdesk/client.rb
+    line: 99
+    note: 'timeout: 30'
+  rationale: The only request site of the import client uses a literal https URL.
+  review_state: proposed
+  proposed_by: claude-opus-5.5
+  proposed_at: '2026-12-14'
+  review_method: blind_decision_labelling
+  adjudicated_in_run: 20261214T175208Z-stride-benchmark-e3bcb483.json
+  reviewed_by: claude-opus-5.5
+  reviewed_at: '2026-12-14'
+- id: chatwoot-freshdesk-D
+  subject_key: flow:asset:application->third_party:freshdesk
+  element_kind: data_flow
+  element: app to Freshdesk API
+  category: D
+  expected_status: mitigated
+  control: explicit request timeout
+  evidence:
+  - file_path: app/services/data_imports/freshdesk/client.rb
+    line: 95
+    note: https://#{@domain}/api/v2 with a validated domain
+  - file_path: app/services/data_imports/freshdesk/client.rb
+    line: 99
+    note: 'timeout: 30'
+  rationale: 'The only request site of the import client sets timeout: 30.'
+  review_state: proposed
+  proposed_by: claude-opus-5.5
+  proposed_at: '2026-12-14'
+  review_method: blind_decision_labelling
+  adjudicated_in_run: 20261214T175208Z-stride-benchmark-e3bcb483.json
+  reviewed_by: claude-opus-5.5
+  reviewed_at: '2026-12-14'
+- id: chatwoot-intercom-entity-S
+  subject_key: third_party:intercom
+  element_kind: external_entity
+  element: Intercom API (api.intercom.io)
+  category: S
+  expected_status: mitigated
+  control: TLS server authentication (literal https endpoint)
+  evidence:
+  - file_path: app/services/data_imports/intercom/client.rb
+    line: 23
+    note: BASE_URL literal https
+  - file_path: app/services/data_imports/intercom/client.rb
+    line: 56
+    note: HTTParty.get to BASE_URL path
+  rationale: The Intercom import client sends every request to the literal https BASE_URL, so TLS authenticates the vendor's server.
+  review_state: proposed
+  proposed_by: claude-opus-5.5
+  proposed_at: '2026-12-14'
+  review_method: blind_decision_labelling
+  adjudicated_in_run: 20261214T175208Z-stride-benchmark-e3bcb483.json
+  reviewed_by: claude-opus-5.5
+  reviewed_at: '2026-12-14'
+- id: chatwoot-intercom-T
+  subject_key: flow:asset:application->third_party:intercom
+  element_kind: data_flow
+  element: app to Intercom API
+  category: T
+  expected_status: mitigated
+  control: TLS (https endpoint)
+  evidence:
+  - file_path: app/services/data_imports/intercom/client.rb
+    line: 23
+    note: BASE_URL literal https
+  - file_path: app/services/data_imports/intercom/client.rb
+    line: 56
+    note: HTTParty.get to BASE_URL path
+  rationale: The only request site of the import client uses the literal https BASE_URL.
+  review_state: proposed
+  proposed_by: claude-opus-5.5
+  proposed_at: '2026-12-14'
+  review_method: blind_decision_labelling
+  adjudicated_in_run: 20261214T175208Z-stride-benchmark-e3bcb483.json
+  reviewed_by: claude-opus-5.5
+  reviewed_at: '2026-12-14'
+- id: chatwoot-intercom-I
+  subject_key: flow:asset:application->third_party:intercom
+  element_kind: data_flow
+  element: app to Intercom API
+  category: I
+  expected_status: mitigated
+  control: TLS (https endpoint)
+  evidence:
+  - file_path: app/services/data_imports/intercom/client.rb
+    line: 23
+    note: BASE_URL literal https
+  - file_path: app/services/data_imports/intercom/client.rb
+    line: 56
+    note: HTTParty.get to BASE_URL path
+  rationale: The only request site of the import client uses the literal https BASE_URL.
+  review_state: proposed
+  proposed_by: claude-opus-5.5
+  proposed_at: '2026-12-14'
+  review_method: blind_decision_labelling
+  adjudicated_in_run: 20261214T175208Z-stride-benchmark-e3bcb483.json
+  reviewed_by: claude-opus-5.5
+  reviewed_at: '2026-12-14'
+- id: chatwoot-google_favicon-entity-S
+  subject_key: third_party:google_favicon
+  element_kind: external_entity
+  element: Google favicon service (www.google.com/s2/favicons)
+  category: S
+  expected_status: mitigated
+  control: TLS server authentication (literal https endpoint)
+  evidence:
+  - file_path: app/jobs/avatar/avatar_from_favicon_job.rb
+    line: 8
+    note: URL literal https
+  - file_path: app/jobs/avatar/avatar_from_url_job.rb
+    line: 39
+    note: SafeFetch.fetch(avatar_url)
+  rationale: The only in-scope request to Google favicon service is a SafeFetch of a URL with a literal https scheme, so TLS authenticates the
+    vendor's server.
+  review_state: proposed
+  proposed_by: claude-opus-5.5
+  proposed_at: '2026-12-14'
+  review_method: blind_decision_labelling
+  adjudicated_in_run: 20261214T175208Z-stride-benchmark-e3bcb483.json
+  reviewed_by: claude-opus-5.5
+  reviewed_at: '2026-12-14'
+- id: chatwoot-google_favicon-T
+  subject_key: flow:asset:application->third_party:google_favicon
+  element_kind: data_flow
+  element: app to Google favicon service
+  category: T
+  expected_status: mitigated
+  control: TLS (https endpoint)
+  evidence:
+  - file_path: app/jobs/avatar/avatar_from_favicon_job.rb
+    line: 8
+    note: URL literal https
+  - file_path: app/jobs/avatar/avatar_from_url_job.rb
+    line: 39
+    note: SafeFetch.fetch(avatar_url)
+  rationale: The avatar job fetches a URL with a literal https scheme.
+  review_state: proposed
+  proposed_by: claude-opus-5.5
+  proposed_at: '2026-12-14'
+  review_method: blind_decision_labelling
+  adjudicated_in_run: 20261214T175208Z-stride-benchmark-e3bcb483.json
+  reviewed_by: claude-opus-5.5
+  reviewed_at: '2026-12-14'
+- id: chatwoot-google_favicon-I
+  subject_key: flow:asset:application->third_party:google_favicon
+  element_kind: data_flow
+  element: app to Google favicon service
+  category: I
+  expected_status: mitigated
+  control: TLS (https endpoint)
+  evidence:
+  - file_path: app/jobs/avatar/avatar_from_favicon_job.rb
+    line: 8
+    note: URL literal https
+  - file_path: app/jobs/avatar/avatar_from_url_job.rb
+    line: 39
+    note: SafeFetch.fetch(avatar_url)
+  rationale: The avatar job fetches a URL with a literal https scheme.
+  review_state: proposed
+  proposed_by: claude-opus-5.5
+  proposed_at: '2026-12-14'
+  review_method: blind_decision_labelling
+  adjudicated_in_run: 20261214T175208Z-stride-benchmark-e3bcb483.json
+  reviewed_by: claude-opus-5.5
+  reviewed_at: '2026-12-14'
+- id: chatwoot-google_favicon-D
+  subject_key: flow:asset:application->third_party:google_favicon
+  element_kind: data_flow
+  element: app to Google favicon service
+  category: D
+  expected_status: mitigated
+  control: explicit request timeout
+  evidence:
+  - file_path: app/jobs/avatar/avatar_from_favicon_job.rb
+    line: 8
+    note: URL literal https
+  - file_path: app/jobs/avatar/avatar_from_url_job.rb
+    line: 39
+    note: SafeFetch.fetch(avatar_url)
+  - file_path: lib/safe_fetch.rb
+    line: 7
+    note: DEFAULT_OPEN_TIMEOUT = 2
+  - file_path: lib/safe_fetch.rb
+    line: 8
+    note: DEFAULT_READ_TIMEOUT = 20
+  - file_path: lib/safe_fetch/request_options.rb
+    line: 53
+    note: open_timeout and read_timeout passed to the HTTP client
+  rationale: SafeFetch sets an open timeout of 2 seconds and a read timeout of 20 seconds on every fetch.
+  review_state: proposed
+  proposed_by: claude-opus-5.5
+  proposed_at: '2026-12-14'
+  review_method: blind_decision_labelling
+  adjudicated_in_run: 20261214T175208Z-stride-benchmark-e3bcb483.json
+  reviewed_by: claude-opus-5.5
+  reviewed_at: '2026-12-14'
+- id: chatwoot-gravatar-entity-S
+  subject_key: third_party:gravatar
+  element_kind: external_entity
+  element: Gravatar (www.gravatar.com)
+  category: S
+  expected_status: mitigated
+  control: TLS server authentication (literal https endpoint)
+  evidence:
+  - file_path: app/jobs/avatar/avatar_from_gravatar_job.rb
+    line: 10
+    note: URL literal https
+  - file_path: app/jobs/avatar/avatar_from_url_job.rb
+    line: 39
+    note: SafeFetch.fetch(avatar_url)
+  rationale: The only in-scope request to Gravatar is a SafeFetch of a URL with a literal https scheme, so TLS authenticates the vendor's server.
+  review_state: proposed
+  proposed_by: claude-opus-5.5
+  proposed_at: '2026-12-14'
+  review_method: blind_decision_labelling
+  adjudicated_in_run: 20261214T175208Z-stride-benchmark-e3bcb483.json
+  reviewed_by: claude-opus-5.5
+  reviewed_at: '2026-12-14'
+- id: chatwoot-gravatar-T
+  subject_key: flow:asset:application->third_party:gravatar
+  element_kind: data_flow
+  element: app to Gravatar
+  category: T
+  expected_status: mitigated
+  control: TLS (https endpoint)
+  evidence:
+  - file_path: app/jobs/avatar/avatar_from_gravatar_job.rb
+    line: 10
+    note: URL literal https
+  - file_path: app/jobs/avatar/avatar_from_url_job.rb
+    line: 39
+    note: SafeFetch.fetch(avatar_url)
+  rationale: The avatar job fetches a URL with a literal https scheme.
+  review_state: proposed
+  proposed_by: claude-opus-5.5
+  proposed_at: '2026-12-14'
+  review_method: blind_decision_labelling
+  adjudicated_in_run: 20261214T175208Z-stride-benchmark-e3bcb483.json
+  reviewed_by: claude-opus-5.5
+  reviewed_at: '2026-12-14'
+- id: chatwoot-gravatar-I
+  subject_key: flow:asset:application->third_party:gravatar
+  element_kind: data_flow
+  element: app to Gravatar
+  category: I
+  expected_status: mitigated
+  control: TLS (https endpoint)
+  evidence:
+  - file_path: app/jobs/avatar/avatar_from_gravatar_job.rb
+    line: 10
+    note: URL literal https
+  - file_path: app/jobs/avatar/avatar_from_url_job.rb
+    line: 39
+    note: SafeFetch.fetch(avatar_url)
+  rationale: The avatar job fetches a URL with a literal https scheme.
+  review_state: proposed
+  proposed_by: claude-opus-5.5
+  proposed_at: '2026-12-14'
+  review_method: blind_decision_labelling
+  adjudicated_in_run: 20261214T175208Z-stride-benchmark-e3bcb483.json
+  reviewed_by: claude-opus-5.5
+  reviewed_at: '2026-12-14'
+- id: chatwoot-gravatar-D
+  subject_key: flow:asset:application->third_party:gravatar
+  element_kind: data_flow
+  element: app to Gravatar
+  category: D
+  expected_status: mitigated
+  control: explicit request timeout
+  evidence:
+  - file_path: app/jobs/avatar/avatar_from_gravatar_job.rb
+    line: 10
+    note: URL literal https
+  - file_path: app/jobs/avatar/avatar_from_url_job.rb
+    line: 39
+    note: SafeFetch.fetch(avatar_url)
+  - file_path: lib/safe_fetch.rb
+    line: 7
+    note: DEFAULT_OPEN_TIMEOUT = 2
+  - file_path: lib/safe_fetch.rb
+    line: 8
+    note: DEFAULT_READ_TIMEOUT = 20
+  - file_path: lib/safe_fetch/request_options.rb
+    line: 53
+    note: open_timeout and read_timeout passed to the HTTP client
+  rationale: SafeFetch sets an open timeout of 2 seconds and a read timeout of 20 seconds on every fetch.
+  review_state: proposed
+  proposed_by: claude-opus-5.5
+  proposed_at: '2026-12-14'
+  review_method: blind_decision_labelling
+  adjudicated_in_run: 20261214T175208Z-stride-benchmark-e3bcb483.json
+  reviewed_by: claude-opus-5.5
+  reviewed_at: '2026-12-14'
+- id: chatwoot-hcaptcha-entity-S
+  subject_key: third_party:hcaptcha
+  element_kind: external_entity
+  element: hCaptcha siteverify API (hcaptcha.com)
+  category: S
+  expected_status: mitigated
+  control: TLS server authentication (literal https endpoint)
+  evidence:
+  - file_path: lib/chatwoot_captcha.rb
+    line: 15
+    note: HTTParty.post literal https
+  rationale: The only in-scope request to hCaptcha posts to a literal https URL, so TLS authenticates the vendor's server. The browser widget
+    lives in the excluded frontend.
+  review_state: proposed
+  proposed_by: claude-opus-5.5
+  proposed_at: '2026-12-14'
+  review_method: blind_decision_labelling
+  adjudicated_in_run: 20261214T175208Z-stride-benchmark-e3bcb483.json
+  reviewed_by: claude-opus-5.5
+  reviewed_at: '2026-12-14'
+- id: chatwoot-hcaptcha-T
+  subject_key: flow:asset:application->third_party:hcaptcha
+  element_kind: data_flow
+  element: app to hCaptcha siteverify
+  category: T
+  expected_status: mitigated
+  control: TLS (https endpoint)
+  evidence:
+  - file_path: lib/chatwoot_captcha.rb
+    line: 15
+    note: HTTParty.post literal https
+  rationale: The only request site uses a literal https URL.
+  review_state: proposed
+  proposed_by: claude-opus-5.5
+  proposed_at: '2026-12-14'
+  review_method: blind_decision_labelling
+  adjudicated_in_run: 20261214T175208Z-stride-benchmark-e3bcb483.json
+  reviewed_by: claude-opus-5.5
+  reviewed_at: '2026-12-14'
+- id: chatwoot-hcaptcha-I
+  subject_key: flow:asset:application->third_party:hcaptcha
+  element_kind: data_flow
+  element: app to hCaptcha siteverify
+  category: I
+  expected_status: mitigated
+  control: TLS (https endpoint)
+  evidence:
+  - file_path: lib/chatwoot_captcha.rb
+    line: 15
+    note: HTTParty.post literal https
+  rationale: The only request site uses a literal https URL.
+  review_state: proposed
+  proposed_by: claude-opus-5.5
+  proposed_at: '2026-12-14'
+  review_method: blind_decision_labelling
+  adjudicated_in_run: 20261214T175208Z-stride-benchmark-e3bcb483.json
+  reviewed_by: claude-opus-5.5
+  reviewed_at: '2026-12-14'
+- id: chatwoot-instagram-entity-S
+  subject_key: third_party:instagram
+  element_kind: external_entity
+  element: Instagram Graph API and Instagram webhooks
+  category: S
+  expected_status: mitigated
+  control: TLS server authentication outbound; Meta signature check on inbound webhooks
+  evidence:
+  - file_path: app/models/channel/instagram.rb
+    line: 79
+    note: base_uri literal https://graph.instagram.com
+  - file_path: app/models/channel/instagram.rb
+    line: 47
+    note: subscribe via base_uri
+  - file_path: app/services/instagram/send_on_instagram_service.rb
+    line: 16
+    note: literal https graph.instagram.com
+  - file_path: app/controllers/concerns/instagram_concern.rb
+    line: 9
+    note: OAuth site literal https
+  - file_path: app/controllers/concerns/instagram_concern.rb
+    line: 29
+    note: token endpoint literal https
+  - file_path: app/controllers/webhooks/instagram_controller.rb
+    line: 4
+    note: before_action :verify_meta_signature!
+  - file_path: app/controllers/concerns/meta_token_verify_concern.rb
+    line: 36
+    note: X-Hub-Signature-256 compared with secure_compare
+  rationale: Every in-scope request to Instagram uses a literal https host (graph.instagram.com, api.instagram.com), and every inbound Instagram
+    webhook must carry a valid X-Hub-Signature-256 (the Instagram controller does not relax the check), so neither direction accepts an impostor.
+  review_state: proposed
+  proposed_by: claude-opus-5.5
+  proposed_at: '2026-12-14'
+  review_method: blind_decision_labelling
+  adjudicated_in_run: 20261214T175208Z-stride-benchmark-e3bcb483.json
+  reviewed_by: claude-opus-5.5
+  reviewed_at: '2026-12-14'
+- id: chatwoot-instagram-T
+  subject_key: flow:asset:application->third_party:instagram
+  element_kind: data_flow
+  element: app to Instagram Graph API
+  category: T
+  expected_status: mitigated
+  control: TLS (https endpoint)
+  evidence:
+  - file_path: app/models/channel/instagram.rb
+    line: 79
+    note: base_uri literal https://graph.instagram.com
+  - file_path: app/models/channel/instagram.rb
+    line: 47
+    note: subscribe via base_uri
+  - file_path: app/services/instagram/send_on_instagram_service.rb
+    line: 16
+    note: literal https graph.instagram.com
+  - file_path: app/controllers/concerns/instagram_concern.rb
+    line: 9
+    note: OAuth site literal https
+  - file_path: app/controllers/concerns/instagram_concern.rb
+    line: 29
+    note: token endpoint literal https
+  rationale: Every in-scope request to Instagram is built from a literal https host.
+  review_state: proposed
+  proposed_by: claude-opus-5.5
+  proposed_at: '2026-12-14'
+  review_method: blind_decision_labelling
+  adjudicated_in_run: 20261214T175208Z-stride-benchmark-e3bcb483.json
+  reviewed_by: claude-opus-5.5
+  reviewed_at: '2026-12-14'
+- id: chatwoot-instagram-I
+  subject_key: flow:asset:application->third_party:instagram
+  element_kind: data_flow
+  element: app to Instagram Graph API
+  category: I
+  expected_status: mitigated
+  control: TLS (https endpoint)
+  evidence:
+  - file_path: app/models/channel/instagram.rb
+    line: 79
+    note: base_uri literal https://graph.instagram.com
+  - file_path: app/models/channel/instagram.rb
+    line: 47
+    note: subscribe via base_uri
+  - file_path: app/services/instagram/send_on_instagram_service.rb
+    line: 16
+    note: literal https graph.instagram.com
+  - file_path: app/controllers/concerns/instagram_concern.rb
+    line: 9
+    note: OAuth site literal https
+  - file_path: app/controllers/concerns/instagram_concern.rb
+    line: 29
+    note: token endpoint literal https
+  rationale: Every in-scope request to Instagram is built from a literal https host.
+  review_state: proposed
+  proposed_by: claude-opus-5.5
+  proposed_at: '2026-12-14'
+  review_method: blind_decision_labelling
+  adjudicated_in_run: 20261214T175208Z-stride-benchmark-e3bcb483.json
+  reviewed_by: claude-opus-5.5
+  reviewed_at: '2026-12-14'
+- id: chatwoot-notion-entity-S
+  subject_key: third_party:notion
+  element_kind: external_entity
+  element: Notion OAuth API (api.notion.com)
+  category: S
+  expected_status: mitigated
+  control: TLS server authentication (literal https endpoint)
+  evidence:
+  - file_path: app/controllers/concerns/notion_concern.rb
+    line: 9
+    note: OAuth site literal https
+  - file_path: app/controllers/concerns/notion_concern.rb
+    line: 11
+    note: token_url literal https
+  rationale: The only Notion interaction in scope is the OAuth client, whose site, authorize and token URLs are literal https, so TLS authenticates
+    Notion when the code is exchanged.
+  review_state: proposed
+  proposed_by: claude-opus-5.5
+  proposed_at: '2026-12-14'
+  review_method: blind_decision_labelling
+  adjudicated_in_run: 20261214T175208Z-stride-benchmark-e3bcb483.json
+  reviewed_by: claude-opus-5.5
+  reviewed_at: '2026-12-14'
+- id: chatwoot-notion-T
+  subject_key: flow:asset:application->third_party:notion
+  element_kind: data_flow
+  element: app to Notion OAuth API
+  category: T
+  expected_status: mitigated
+  control: TLS (https endpoint)
+  evidence:
+  - file_path: app/controllers/concerns/notion_concern.rb
+    line: 9
+    note: OAuth site literal https
+  - file_path: app/controllers/concerns/notion_concern.rb
+    line: 11
+    note: token_url literal https
+  rationale: The OAuth client's URLs are literal https.
+  review_state: proposed
+  proposed_by: claude-opus-5.5
+  proposed_at: '2026-12-14'
+  review_method: blind_decision_labelling
+  adjudicated_in_run: 20261214T175208Z-stride-benchmark-e3bcb483.json
+  reviewed_by: claude-opus-5.5
+  reviewed_at: '2026-12-14'
+- id: chatwoot-notion-I
+  subject_key: flow:asset:application->third_party:notion
+  element_kind: data_flow
+  element: app to Notion OAuth API
+  category: I
+  expected_status: mitigated
+  control: TLS (https endpoint)
+  evidence:
+  - file_path: app/controllers/concerns/notion_concern.rb
+    line: 9
+    note: OAuth site literal https
+  - file_path: app/controllers/concerns/notion_concern.rb
+    line: 11
+    note: token_url literal https
+  rationale: The OAuth client's URLs are literal https.
+  review_state: proposed
+  proposed_by: claude-opus-5.5
+  proposed_at: '2026-12-14'
+  review_method: blind_decision_labelling
+  adjudicated_in_run: 20261214T175208Z-stride-benchmark-e3bcb483.json
+  reviewed_by: claude-opus-5.5
+  reviewed_at: '2026-12-14'
+- id: chatwoot-telegram-entity-S
+  subject_key: third_party:telegram
+  element_kind: external_entity
+  element: Telegram Bot API and Telegram webhooks
+  category: S
+  expected_status: mitigated
+  control: TLS server authentication outbound; secret bot token in the inbound webhook path
+  evidence:
+  - file_path: app/models/channel/telegram.rb
+    line: 35
+    note: telegram_api_url literal https
+  - file_path: app/models/channel/telegram.rb
+    line: 59
+    note: file URL literal https
+  - file_path: app/services/telegram/send_attachments_service.rb
+    line: 73
+    note: sendMediaGroup via telegram_api_url
+  - file_path: config/routes.rb
+    line: 702
+    note: webhooks/telegram/:bot_token
+  - file_path: app/jobs/webhooks/telegram_events_job.rb
+    line: 7
+    note: channel found by the secret bot token, else discarded
+  rationale: Outbound requests use the literal https Bot API URL. An inbound update is processed only when the URL carries the bot token of a
+    channel; the token is a secret that only Telegram and the operator hold, so a caller without it cannot pose as Telegram.
+  review_state: proposed
+  proposed_by: claude-opus-5.5
+  proposed_at: '2026-12-14'
+  review_method: blind_decision_labelling
+  adjudicated_in_run: 20261214T175208Z-stride-benchmark-e3bcb483.json
+  reviewed_by: claude-opus-5.5
+  reviewed_at: '2026-12-14'
+- id: chatwoot-telegram-T
+  subject_key: flow:asset:application->third_party:telegram
+  element_kind: data_flow
+  element: app to Telegram Bot API
+  category: T
+  expected_status: mitigated
+  control: TLS (https endpoint)
+  evidence:
+  - file_path: app/models/channel/telegram.rb
+    line: 35
+    note: telegram_api_url literal https
+  - file_path: app/models/channel/telegram.rb
+    line: 59
+    note: file URL literal https
+  - file_path: app/services/telegram/send_attachments_service.rb
+    line: 73
+    note: sendMediaGroup via telegram_api_url
+  rationale: Every outbound Telegram request is built from the literal https Bot API or file URL.
+  review_state: proposed
+  proposed_by: claude-opus-5.5
+  proposed_at: '2026-12-14'
+  review_method: blind_decision_labelling
+  adjudicated_in_run: 20261214T175208Z-stride-benchmark-e3bcb483.json
+  reviewed_by: claude-opus-5.5
+  reviewed_at: '2026-12-14'
+- id: chatwoot-telegram-I
+  subject_key: flow:asset:application->third_party:telegram
+  element_kind: data_flow
+  element: app to Telegram Bot API
+  category: I
+  expected_status: mitigated
+  control: TLS (https endpoint)
+  evidence:
+  - file_path: app/models/channel/telegram.rb
+    line: 35
+    note: telegram_api_url literal https
+  - file_path: app/models/channel/telegram.rb
+    line: 59
+    note: file URL literal https
+  - file_path: app/services/telegram/send_attachments_service.rb
+    line: 73
+    note: sendMediaGroup via telegram_api_url
+  rationale: Every outbound Telegram request is built from the literal https Bot API or file URL.
+  review_state: proposed
+  proposed_by: claude-opus-5.5
+  proposed_at: '2026-12-14'
+  review_method: blind_decision_labelling
+  adjudicated_in_run: 20261214T175208Z-stride-benchmark-e3bcb483.json
+  reviewed_by: claude-opus-5.5
+  reviewed_at: '2026-12-14'
+- id: chatwoot-tiktok-entity-S
+  subject_key: third_party:tiktok
+  element_kind: external_entity
+  element: TikTok Business API and TikTok webhooks
+  category: S
+  expected_status: mitigated
+  control: TLS server authentication outbound; HMAC signature and timestamp check on inbound webhooks
+  evidence:
+  - file_path: app/services/tiktok/client.rb
+    line: 119
+    note: api_base_url literal https
+  - file_path: app/services/tiktok/auth_client.rb
+    line: 11
+    note: OAuth site literal https
+  - file_path: app/services/tiktok/auth_client.rb
+    line: 146
+    note: api_base_url literal https
+  - file_path: app/controllers/webhooks/tiktok_controller.rb
+    line: 33
+    note: HMAC compared with secure_compare
+  - file_path: app/controllers/webhooks/tiktok_controller.rb
+    line: 39
+    note: rejects timestamps older than 5 seconds
+  rationale: Outbound requests use literal https TikTok hosts; media download URLs come back from that API over TLS. Inbound webhooks are accepted
+    only with a valid Tiktok-Signature HMAC and a fresh timestamp.
+  review_state: proposed
+  proposed_by: claude-opus-5.5
+  proposed_at: '2026-12-14'
+  review_method: blind_decision_labelling
+  adjudicated_in_run: 20261214T175208Z-stride-benchmark-e3bcb483.json
+  reviewed_by: claude-opus-5.5
+  reviewed_at: '2026-12-14'
+- id: chatwoot-tiktok-T
+  subject_key: flow:asset:application->third_party:tiktok
+  element_kind: data_flow
+  element: app to TikTok Business API
+  category: T
+  expected_status: mitigated
+  control: TLS (https endpoint)
+  evidence:
+  - file_path: app/services/tiktok/client.rb
+    line: 119
+    note: api_base_url literal https
+  - file_path: app/services/tiktok/auth_client.rb
+    line: 11
+    note: OAuth site literal https
+  - file_path: app/services/tiktok/auth_client.rb
+    line: 146
+    note: api_base_url literal https
+  rationale: Every outbound TikTok request is built from a literal https base URL.
+  review_state: proposed
+  proposed_by: claude-opus-5.5
+  proposed_at: '2026-12-14'
+  review_method: blind_decision_labelling
+  adjudicated_in_run: 20261214T175208Z-stride-benchmark-e3bcb483.json
+  reviewed_by: claude-opus-5.5
+  reviewed_at: '2026-12-14'
+- id: chatwoot-tiktok-I
+  subject_key: flow:asset:application->third_party:tiktok
+  element_kind: data_flow
+  element: app to TikTok Business API
+  category: I
+  expected_status: mitigated
+  control: TLS (https endpoint)
+  evidence:
+  - file_path: app/services/tiktok/client.rb
+    line: 119
+    note: api_base_url literal https
+  - file_path: app/services/tiktok/auth_client.rb
+    line: 11
+    note: OAuth site literal https
+  - file_path: app/services/tiktok/auth_client.rb
+    line: 146
+    note: api_base_url literal https
+  rationale: Every outbound TikTok request is built from a literal https base URL.
+  review_state: proposed
+  proposed_by: claude-opus-5.5
+  proposed_at: '2026-12-14'
+  review_method: blind_decision_labelling
+  adjudicated_in_run: 20261214T175208Z-stride-benchmark-e3bcb483.json
+  reviewed_by: claude-opus-5.5
+  reviewed_at: '2026-12-14'
+- id: chatwoot-bandwidth-entity-S
+  subject_key: third_party:bandwidth
+  element_kind: external_entity
+  element: Bandwidth messaging API and Bandwidth SMS webhooks
+  category: S
+  expected_status: open
+  control: Inbound SMS webhook accepted with no authentication
+  evidence:
+  - file_path: config/routes.rb
+    line: 703
+    note: webhooks/sms/:phone_number
+  - file_path: app/controllers/webhooks/sms_controller.rb
+    line: 3
+    note: payload enqueued with no check
+  - file_path: app/jobs/webhooks/sms_events_job.rb
+    line: 9
+    note: channel found by the public phone number
+  rationale: The SMS webhook enqueues any posted payload, and the job finds the channel by the recipient phone number, which is public. No signature,
+    token or credential is checked, so anyone can post messages that the app treats as coming from Bandwidth.
+  review_state: proposed
+  proposed_by: claude-opus-5.5
+  proposed_at: '2026-12-14'
+  review_method: blind_decision_labelling
+  adjudicated_in_run: 20261214T175208Z-stride-benchmark-e3bcb483.json
+  reviewed_by: claude-opus-5.5
+  reviewed_at: '2026-12-14'
+- id: chatwoot-bandwidth-T
+  subject_key: flow:asset:application->third_party:bandwidth
+  element_kind: data_flow
+  element: app to Bandwidth messaging API
+  category: T
+  expected_status: mitigated
+  control: TLS (https endpoint)
+  evidence:
+  - file_path: app/models/channel/sms.rb
+    line: 33
+    note: api_base_path literal https
+  - file_path: app/models/channel/sms.rb
+    line: 60
+    note: HTTParty.post to api_base_path
+  - file_path: app/models/channel/sms.rb
+    line: 92
+    note: HTTParty.post to api_base_path
+  - file_path: app/services/sms/incoming_message_service.rb
+    line: 134
+    note: credentials only to the https base scheme and host
+  rationale: Messages are posted to the literal https api_base_path, and media downloads send credentials only to that same https scheme and host.
+  review_state: proposed
+  proposed_by: claude-opus-5.5
+  proposed_at: '2026-12-14'
+  review_method: blind_decision_labelling
+  adjudicated_in_run: 20261214T175208Z-stride-benchmark-e3bcb483.json
+  reviewed_by: claude-opus-5.5
+  reviewed_at: '2026-12-14'
+- id: chatwoot-bandwidth-I
+  subject_key: flow:asset:application->third_party:bandwidth
+  element_kind: data_flow
+  element: app to Bandwidth messaging API
+  category: I
+  expected_status: mitigated
+  control: TLS (https endpoint)
+  evidence:
+  - file_path: app/models/channel/sms.rb
+    line: 33
+    note: api_base_path literal https
+  - file_path: app/models/channel/sms.rb
+    line: 60
+    note: HTTParty.post to api_base_path
+  - file_path: app/models/channel/sms.rb
+    line: 92
+    note: HTTParty.post to api_base_path
+  - file_path: app/services/sms/incoming_message_service.rb
+    line: 134
+    note: credentials only to the https base scheme and host
+  rationale: Messages are posted to the literal https api_base_path, and media downloads send credentials only to that same https scheme and host.
+  review_state: proposed
+  proposed_by: claude-opus-5.5
+  proposed_at: '2026-12-14'
+  review_method: blind_decision_labelling
+  adjudicated_in_run: 20261214T175208Z-stride-benchmark-e3bcb483.json
+  reviewed_by: claude-opus-5.5
+  reviewed_at: '2026-12-14'
+- id: chatwoot-360dialog-entity-S
+  subject_key: third_party:360dialog
+  element_kind: external_entity
+  element: 360dialog WhatsApp API and its webhooks
+  category: S
+  expected_status: open
+  control: Inbound webhook not verified for 360dialog channels
+  evidence:
+  - file_path: config/routes.rb
+    line: 705
+    note: webhooks/whatsapp/:phone_number
+  - file_path: app/controllers/webhooks/whatsapp_controller.rb
+    line: 4
+    note: before_action :verify_meta_signature!
+  - file_path: app/controllers/webhooks/whatsapp_controller.rb
+    line: 47
+    note: verification skipped unless the provider is whatsapp_cloud
+  - file_path: app/services/whatsapp/providers/whatsapp_360_dialog_service.rb
+    line: 39
+    note: webhook registered at the phone-number URL
+  rationale: For a 360dialog channel (provider default) meta_signature_verification_required? returns false, so the webhook processes any posted
+    payload addressed to the channel's public phone number. A caller can pose as 360dialog.
+  review_state: proposed
+  proposed_by: claude-opus-5.5
+  proposed_at: '2026-12-14'
+  review_method: blind_decision_labelling
+  adjudicated_in_run: 20261214T175208Z-stride-benchmark-e3bcb483.json
+  reviewed_by: claude-opus-5.5
+  reviewed_at: '2026-12-14'
+- id: chatwoot-microsoft-entity-S
+  subject_key: third_party:microsoft
+  element_kind: external_entity
+  element: Microsoft (login.microsoftonline.com, graph.microsoft.com, smtp.office365.com)
+  category: S
+  expected_status: open
+  control: SMTP STARTTLS with certificate verification turned off
+  evidence:
+  - file_path: app/mailers/conversation_reply_mailer_helper.rb
+    line: 44
+    note: smtp.office365.com for Microsoft channels
+  - file_path: app/mailers/conversation_reply_mailer_helper.rb
+    line: 56
+    note: 'openssl_verify_mode: ''none'''
+  rationale: Replies of a Microsoft OAuth email channel go to smtp.office365.com with STARTTLS but openssl_verify_mode 'none', so the app does
+    not check the server certificate and an impostor SMTP server would receive the OAuth access token and the mail.
+  review_state: proposed
+  proposed_by: claude-opus-5.5
+  proposed_at: '2026-12-14'
+  review_method: blind_decision_labelling
+  adjudicated_in_run: 20261214T175208Z-stride-benchmark-e3bcb483.json
+  reviewed_by: claude-opus-5.5
+  reviewed_at: '2026-12-14'
+- id: chatwoot-microsoft-T
+  subject_key: flow:asset:application->third_party:microsoft
+  element_kind: data_flow
+  element: app to Microsoft (OAuth, Graph, SMTP)
+  category: T
+  expected_status: open
+  control: TLS certificate verification turned off
+  evidence:
+  - file_path: app/mailers/conversation_reply_mailer_helper.rb
+    line: 44
+    note: smtp.office365.com for Microsoft channels
+  - file_path: app/mailers/conversation_reply_mailer_helper.rb
+    line: 56
+    note: 'openssl_verify_mode: ''none'''
+  rationale: The SMTP connection to smtp.office365.com uses STARTTLS without certificate verification, so an active attacker can read and change
+    the OAuth token and mail in transit. The OAuth and Graph requests use literal https, but one weak channel makes the flow open.
+  review_state: proposed
+  proposed_by: claude-opus-5.5
+  proposed_at: '2026-12-14'
+  review_method: blind_decision_labelling
+  adjudicated_in_run: 20261214T175208Z-stride-benchmark-e3bcb483.json
+  reviewed_by: claude-opus-5.5
+  reviewed_at: '2026-12-14'
+- id: chatwoot-microsoft-I
+  subject_key: flow:asset:application->third_party:microsoft
+  element_kind: data_flow
+  element: app to Microsoft (OAuth, Graph, SMTP)
+  category: I
+  expected_status: open
+  control: TLS certificate verification turned off
+  evidence:
+  - file_path: app/mailers/conversation_reply_mailer_helper.rb
+    line: 44
+    note: smtp.office365.com for Microsoft channels
+  - file_path: app/mailers/conversation_reply_mailer_helper.rb
+    line: 56
+    note: 'openssl_verify_mode: ''none'''
+  rationale: The SMTP connection to smtp.office365.com uses STARTTLS without certificate verification, so an active attacker can read and change
+    the OAuth token and mail in transit. The OAuth and Graph requests use literal https, but one weak channel makes the flow open.
+  review_state: proposed
+  proposed_by: claude-opus-5.5
+  proposed_at: '2026-12-14'
+  review_method: blind_decision_labelling
+  adjudicated_in_run: 20261214T175208Z-stride-benchmark-e3bcb483.json
+  reviewed_by: claude-opus-5.5
+  reviewed_at: '2026-12-14'
+- id: chatwoot-twitter-entity-S
+  subject_key: third_party:twitter
+  element_kind: external_entity
+  element: Twitter (X) Account Activity webhooks
+  category: S
+  expected_status: open
+  control: Inbound webhook events accepted with no signature check
+  evidence:
+  - file_path: config/routes.rb
+    line: 700
+    note: post webhooks/twitter
+  - file_path: app/controllers/api/v1/webhooks_controller.rb
+    line: 10
+    note: twitter_consumer.consume with no signature check
+  - file_path: lib/webhooks/twitter.rb
+    line: 13
+    note: events dispatched from the posted params
+  rationale: POST /webhooks/twitter hands the posted params to Webhooks::Twitter, which parses direct-message and tweet events. The x-twitter-webhooks-signature
+    header is never checked, so anyone can post events that the app treats as coming from Twitter.
+  review_state: proposed
+  proposed_by: claude-opus-5.5
+  proposed_at: '2026-12-14'
+  review_method: blind_decision_labelling
+  adjudicated_in_run: 20261214T175208Z-stride-benchmark-e3bcb483.json
+  reviewed_by: claude-opus-5.5
+  reviewed_at: '2026-12-14'
