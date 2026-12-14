@@ -1,0 +1,74 @@
+{
+  "id": "KDATAP-aca06ce6-75e1-4b84-a25e-780a4dfd8f1f",
+  "title": "Dev set candidates for flows, occurrences, boundaries and STRIDE (DATAP-1045)",
+  "description": "Jira DATAP-1045, lane H. Research only: propose 12-16 public, permissively licensed repositories (MIT, Apache-2.0, BSD) for a new development set covering data flows, occurrences, trust boundaries and STRIDE. Output: docs/dev-set-candidates.md in one PR to develop titled 'Dev set candidates: flows, occurrences, boundaries, STRIDE'.\n\nOut of scope: benchmark packets, clones under tests/benchmark, labels, scanner runs on candidates. The sealed test set (scanner-testset-sealed) is not opened; the owner checks every candidate against it before any is materialized.\n\nDefinition of done: the doc lists each candidate with URL, licence, stars, last commit, language and framework, size, layers exercised and why, excludes every repository in tests/benchmark/repos, heldout/third-party, heldout/components and stride-packets, and states the sealed-set check at the top. Full jest suite green; PR open.",
+  "type": "task",
+  "status": "in_progress",
+  "priority": 2,
+  "assignee": "claude-opus-5.5",
+  "creator": null,
+  "parent": "KDATAP-182788f4-5749-4d39-a333-bd0e1d002ffd",
+  "labels": [],
+  "dependencies": [],
+  "comments": [
+    {
+      "id": "b700f452-9076-43a3-bc72-f7bf808575c2",
+      "author": "ubuntu",
+      "text": "Log 1 (start). Read docs/eval-improvement-loop.md, AGENTS.md, CONTRIBUTING_AGENT.md, tests/benchmark/README.md, history/README.md, heldout/components/README.md, heldout/third-party/README.md and the curate-scanner-evaluation-corpus skill. Branch cursor/dev-set-candidates-da2d from origin/develop eee1081d.\n\nExcluded from candidates: the 34 real repositories in tests/benchmark/repos (plus scanner-fixtures), the 7 in heldout/third-party, the 7 in heldout/components, and juice-shop in stride-packets. Also excluded: forks or close siblings of those (gogs ~ gitea, solidus ~ spree, eShopOnWeb ~ eShop, spring-petclinic-microservices ~ spring-petclinic).\n\nDeliberately not looked at: which packets PR #208 replaced for overlapping the sealed set. Knowing that would leak sealed-set membership; the owner does the overlap check.\n\nTooling: kbs (Rust) needs rustc 1.88, the VM has 1.83, so the Python kanbus 0.42.0 is used. Materialized main, heldout and components-dev sets (all exit 0).",
+      "created_at": "2026-12-14T17:42:38.505639Z",
+      "comment_type": "default",
+      "agent": {
+        "platform": "cursor",
+        "model": "claude-opus-5.5",
+        "name": "Cursor cloud agent (lane H)"
+      }
+    },
+    {
+      "id": "2e7c250c-3213-4d32-abd4-be3310beb76f",
+      "author": "ubuntu",
+      "text": "Log 2 (research). Screened about 50 repositories by GitHub metadata (licence read from the LICENSE file where GitHub shows NOASSERTION), then shallow-cloned 27 into ~/projects (outside tests/benchmark) and read models, vendor calls, compose files and security controls. No scanner run on any candidate.\n\nRejected on licence: kimai (AGPL-3.0), pretalx (AGPL-3.0 plus extra terms), cachet (custom licence). Kept back: lobsters, once-campfire, linkedevents, open-humans, nestjs-boilerplate, authelia, modular-monolith-with-ddd, eladmin, hexpm (reserves); piggymetrics (last commit 2021), zulip and bagisto (too large).\n\nProposed 16: rubygems.org, human-essentials (Rails); healthchecks, Django-CRM (Django); hackathon-starter, NodeGoat (Express); hoppscotch backend (NestJS); boxyhq saas-starter-kit, nextjs/saas-starter (Next.js); ntfy, apache/answer (Go); SimplCommerce, fullstackhero dotnet-starter-kit (ASP.NET Core); BookStack, laravel.io (Laravel); macrozheng/mall (Spring Boot). Each cited with file and line evidence in docs/dev-set-candidates.md.\n\nDecision: the PR adds only the doc, as the lane asks. The board record for this task is committed on a separate branch, not in the PR.",
+      "created_at": "2026-12-14T17:44:58.903587Z",
+      "comment_type": "default",
+      "agent": {
+        "platform": "cursor",
+        "model": "claude-opus-5.5",
+        "name": "Cursor cloud agent (lane H)"
+      }
+    },
+    {
+      "id": "aa5e92a5-cb93-477e-929d-7cabc8ce94f2",
+      "author": "ubuntu",
+      "text": "Log 3 (scope change from Ryan, 2026-12-14 18:10 UTC). Research-only is lifted: build development sets for data flows, trust boundaries and STRIDE from docs/dev-set-candidates.md, one stacked PR per layer, labels and data only. Sealed-set sign-off not needed; still never open scanner-testset-sealed.\n\nPlan: 7 packets shared by the three sets (saas-starter, hackathon-starter, healthchecks, human-essentials, ntfy, BookStack, mall) plus NodeGoat for STRIDE only. Two-draft method (DATAP-918): draft A claude-opus-5.5, draft B claude-sonnet-5.5, 16 independent workers on this VM, each reading the pinned clone and writing to /tmp/drafts/<packet>/<A|B>; brief at /tmp/drafts/BRIEF.md. Merge keeps only agreeing rows (flows: same file, overlapping lines, same endpoints and flow type; categories intersected); everything else goes to heldout/<set>/disagreements.yaml for Ryan. Files with an open flow disagreement are left out of the exhaustive precision scope.\n\nTooling (tests/ only, no scanner change): developmentSetName for --root sets, flow mismatch file (--flow-mismatches), --root and --mismatches on the boundary and STRIDE runners, --layer on the label check.",
+      "created_at": "2026-12-14T18:26:58.831613Z",
+      "comment_type": "default",
+      "agent": {
+        "platform": "cursor",
+        "model": "claude-opus-5.5",
+        "name": "Cursor-cloud-agent-lane-H"
+      }
+    },
+    {
+      "id": "645fd48e-42d1-471d-a9e9-df317fc8e65a",
+      "author": "ubuntu",
+      "text": "Log 4. PRs: #219 candidates (merged), #243 data flows, #247 boundaries, #249 STRIDE (stacked). All labels from two independent drafts read from code; no scanner output before labels were committed; sealed set never opened. Audits (seed 20261214): flows 25/25, boundaries 22/25, STRIDE 19/25. Board records for this task are on branch cursor/board-dev-sets-da2d, not in the PRs. Tasks stay in progress until the PRs merge.",
+      "created_at": "2026-12-14T19:42:31.224643Z",
+      "comment_type": "default",
+      "agent": {
+        "platform": "cursor",
+        "model": "claude-opus-5.5",
+        "name": "Cursor-cloud-agent-lane-H"
+      }
+    }
+  ],
+  "created_at": "2026-12-14T17:42:18.235276Z",
+  "updated_at": "2026-12-14T19:42:31.242734Z",
+  "closed_at": null,
+  "right_now_summary": null,
+  "right_now_updated_at": null,
+  "custom": {},
+  "agent": {
+    "platform": "cursor",
+    "model": "claude-opus-5.5",
+    "name": "Cursor cloud agent (lane H)"
+  }
+}
