@@ -51,7 +51,7 @@ export type DataItemMismatchAction = (typeof DATA_ITEM_ACTIONS)[number];
  * pair existed and the one-to-one rule dropped it).
  * False positives: `no_gold_at_location` (no gold record overlaps any in-scope line of the finding),
  * `gold_concept_differs` (an accepted gold record of another concept overlaps one of its lines),
- * `negative_gold_at_location` (a negative record of the same concept overlaps one of its lines),
+ * `negative_gold_at_location` (a negative or rejected record overlaps one of its lines),
  * `ambiguous_assignment`.
  */
 export type DataItemMismatchCause =
@@ -345,11 +345,27 @@ export function buildDataItemMismatches(
             });
           }
         }
+        // Records the scorer does not load (rejected, proposed) still show what a reviewer decided at these lines.
+        for (const record of records.values()) {
+          if (goldById.has(record.id)) continue;
+          const evidence = [record.evidence, ...(record.evidence_locations ?? [])];
+          if (!evidence.some((g) => inScopeLocations.some((location) => linesOverlap(g, location)))) continue;
+          if (record.expected.status === "negative" || record.provenance.review_state === "rejected") negativeHere = true;
+          near.push({
+            side: "label",
+            reason: "same_location",
+            key: record.id,
+            concept: record.candidate?.kind === "data_item" ? record.candidate.proposed_concept_leaf : record.expected.labels[0] ?? record.subject.key,
+            review_state: record.provenance.review_state,
+            status: record.expected.status,
+            evidence: evidence.map(toLocation),
+          });
+        }
         near.sort((a, b) => (a.reason === b.reason ? a.key.localeCompare(b.key) : a.reason === "same_location" ? -1 : 1));
         let cause: DataItemMismatchCause = "no_gold_at_location";
         if (blocked) cause = "ambiguous_assignment";
-        else if (negativeHere) cause = "negative_gold_at_location";
         else if (otherConceptHere) cause = "gold_concept_differs";
+        else if (negativeHere) cause = "negative_gold_at_location";
         const layerFinding = layerFindingOf(finding);
         mismatches.push({
           id: `${result.repoKey}/${finding.identity.identityKey}/false_positive`,
