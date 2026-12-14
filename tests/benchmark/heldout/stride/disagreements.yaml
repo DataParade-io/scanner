@@ -2293,3 +2293,165 @@ disagreements:
     uncertain: true
   decision: null
   note: ''
+audit:
+  method: Seeded random sample of agreed labels (seed 20261214, mulberry32 Fisher-Yates over the label ids sorted, tests/benchmark/root-cause/seeded-sample.js),
+    each read against the pinned code by a third reader (claude-opus-5.5, fresh context) who saw neither draft nor any scanner
+    output.
+  seed: 20261214
+  pool: 135
+  sample_size: 25
+  counts:
+    ok: 19
+    wrong: 5
+    uncertain: 1
+  action: Labels the audit found wrong were set to review_state needs_adjudication (not counted) with the audit note appended
+    to the rationale; a person decides them.
+  demoted:
+  - mall/mall-asset-api-s
+  - bookstack/bookstack-asset-auth-service-i
+  - human-essentials/human-essentials-asset-api-i
+  - human-essentials/human-essentials-flow-actor-customer-asset-api-t
+  - nodegoat/nodegoat-asset-database-t
+  results:
+  - id: human-essentials/human-essentials-actor-customer-s
+    result: ok
+    note: app/controllers/application_controller.rb:7 runs before_action :authenticate_user! for every controller; Partners::BaseController
+      inherits it and no partner controller skips it (the only skips are static, account_requests, users/sessions and distributions#calendar,
+      none of them partner-user actions). config/initializers/devise.rb:218 sets timeout_in = 7.days. Partner users are identified
+      by Devise before any partner action runs.
+  - id: hackathon-starter/hackathon-starter-flow-asset-service-third-party-email-provider-t
+    result: ok
+    note: 'config/nodemailer.js:25-31: on the error ''self signed certificate in certificate chain'' the code sets transportConfig.tls.rejectUnauthorized
+      = false (line 28) and resends (29-31). A man in the middle that presents a self-signed chain triggers exactly this path,
+      so mail on the SMTP_HOST flow can be altered.'
+  - id: healthchecks/healthchecks-flow-asset-service-third-party-saas-service-i
+    result: ok
+    note: hc/integrations/sms/transport.py:17, call/transport.py:18 and whatsapp/transport.py:18 hard-code https://api.twilio.com/...
+      ; hc/lib/curl.py sets no option that disables peer verification. Twilio is saas_service in the classifier. The other
+      saas_service-like vendors on this key (GitHub github/transport.py:43, Trello trello/transport.py:10) are also https.
+      User-chosen webhook URLs have no vendor and are not saas_service.
+  - id: ntfy/ntfy-flow-third-party-payment-processor-asset-api-d
+    result: ok
+    note: server/server_payments.go:380 reads the Stripe webhook body with util.Peek(r.Body, jsonBodyBytesLimit), which allocates
+      and reads at most the limit (util/peek.go:28-29); line 383-384 returns errHTTPEntityTooLargeJSONBody when the limit
+      is reached, before signature verification or parsing.
+  - id: nodegoat/nodegoat-asset-api-i
+    result: ok
+    note: app/routes/allocations.js:16-18 takes userId from req.params (the session-based fix at 12-15 is commented out) and
+      line 23 queries that user's allocations; app/routes/index.js:63 guards /allocations/:userId only with isLoggedIn. Any
+      logged-in user reads another user's allocations and name.
+  - id: mall/mall-asset-api-s
+    result: wrong
+    note: The JWT chain is real (SecurityConfig.java:51-53, 62; JwtAuthenticationTokenFilter.java:47), but S on the controllers
+      is not definitely mitigated. The portal whitelist /sso/** (mall-portal application.yml:33) exposes GET /sso/getAuthCode,
+      which returns the verification code in the response body (UmsMemberController.java:76-78, UmsMemberServiceImpl.java:110-118),
+      and POST /sso/updatePassword, which resets any member's password given telephone and that code (UmsMemberServiceImpl.java:122-135).
+      Anyone can take over any member account and then hold a valid JWT. Status should be open (or the label dropped if this
+      weakness is filed under asset:auth_service). mall-admin also whitelists /admin/register (application.yml:46) and /druid/**
+      with default druid/druid credentials (application-prod.yml:13-14).
+  - id: healthchecks/healthchecks-flow-asset-service-asset-storage-t
+    result: ok
+    note: 'hc/lib/s3.py:41 passes secure=settings.S3_SECURE to the Minio client; hc/settings.py:349 defaults it to True. The
+      urllib3 PoolManager (s3.py:42) keeps certificate verification on. (Key choice asset:storage is defensible: the endpoint
+      is operator-configured S3-compatible storage, no vendor named in code.)'
+  - id: human-essentials/human-essentials-asset-api-r
+    result: ok
+    note: app/controllers/application_controller.rb:13 before_action :set_paper_trail_whodunnit; Partners::Child (app/models/partners/child.rb:24),
+      Family (family.rb:30), AuthorizedFamilyMember (17), Profile (81), ItemRequest, ChildItemRequest and Request (request.rb:21)
+      declare has_paper_trail, so changes made through the partner controllers are attributed to the acting user.
+  - id: healthchecks/healthchecks-flow-third-party-email-provider-asset-api-t
+    result: ok
+    note: 'hc/api/views.py:909 unsign_bounce_id(to_local, max_age=48h) (HMAC, hc/lib/signing.py:13-48) gates every write (lines
+      942-976); a bad or expired signature returns at 913. A bounce cannot be forged for a notification or report address
+      the sender has not seen. Caveat: only the address is signed, not the bounce body (status/diagnostic), so a holder of
+      a valid bounce address could still forge its content.'
+  - id: saas-starter/saas-starter-flow-asset-api-actor-customer-i
+    result: ok
+    note: app/api/user/route.ts:5 returns Response.json(user) where getUser selects the whole users row (lib/db/queries.ts:26-30),
+      including passwordHash (lib/db/schema.ts:15); app/layout.tsx:34 also embeds getUser() in the SWR fallback of every page.
+      app/(login)/actions.ts:67-71 and 82-86 return the submitted plaintext password in the action state. The recipient is
+      the account owner, but the hash and password leave the server with no need.
+  - id: bookstack/bookstack-asset-auth-service-i
+    result: wrong
+    note: The cited control does not balance timing. app/Access/LoginService.php:185 checks against a bcrypt hash of cost
+      04 ($2y$04$...), while real hashes use cost 12 (app/Config/hashing.php:24 BCRYPT_ROUNDS default 12), so the dummy check
+      is about 256 times faster than a real one. The 0-250 ms random sleep (190-191) adds noise but does not equalize the
+      means; any balancing comes from the framework, not from these lines. The element also covers registration, which discloses
+      existing emails when registration is enabled (app/Access/Controllers/RegisterController.php:76 'unique:users'; RegistrationService.php:85-87
+      error_user_exists_different_creds). I for the element is not definitely mitigated.
+  - id: nodegoat/nodegoat-asset-auth-service-i
+    result: ok
+    note: app/routes/session.js:85 renders invalidUserNameErrorMessage ('Invalid username', line 60) when the user does not
+      exist, and line 94 renders 'Invalid password' (line 61) when it does; the generic errorMessage fix is commented out
+      (87, 96). This reveals which usernames exist.
+  - id: healthchecks/healthchecks-flow-asset-service-third-party-email-provider-i
+    result: ok
+    note: 'hc/settings.py:328 "use_tls": envbool("EMAIL_USE_TLS", "True") in the MAILERS SMTP backend options (Django 6.1,
+      requirements.txt:2), used by hc/lib/emails.py send(). STARTTLS is on by default for mail content and SMTP credentials.'
+  - id: human-essentials/human-essentials-asset-api-i
+    result: wrong
+    note: 'Not every partner controller scopes lookups to current_partner. app/controllers/partners/distributions_controller.rb:16
+      does Distribution.find(params[:id]) in #print (route GET /partners/distributions/:id/print, config/routes.rb:50-52)
+      with no partner check; the PDF shows the other partner''s name, primary contact email and phone and delivery address
+      (app/pdfs/distribution_pdf.rb:36-71). authorize_user (application_controller.rb:76-82) only checks the user has some
+      partner role. Children (children_controller.rb:29) and families (families_controller.rb:28) are scoped, but I on the
+      partner controllers should be open.'
+  - id: mall/mall-asset-auth-service-r
+    result: ok
+    note: 'mall-admin UmsAdminServiceImpl.java:114 calls insertLoginLog after a successful login, which stores adminId (129),
+      createTime (130) and an IP (131-133) in ums_admin_login_log (134). Caveat: the IP comes from RequestUtil, which trusts
+      the client-supplied x-forwarded-for header first, so the IP field is spoofable; admin id and time are reliable. Member
+      logins in mall-portal are not logged.'
+  - id: human-essentials/human-essentials-flow-actor-customer-asset-api-t
+    result: wrong
+    note: 'Wrong element for the cited controls. protect_from_forgery (application_controller.rb:6) and strong params (children_controller.rb:77,
+      families_controller.rb:73) are request-validation controls on the receiving process, which the brief files as T on asset:api,
+      not T on the data flow. For the flow in transit the app does not enforce TLS: config/environments/production.rb:68 has
+      config.force_ssl commented out, with SSL left to Cloud66, so the code does not settle T for this flow.'
+  - id: mall/mall-asset-service-i
+    result: ok
+    note: mall-portal OmsPortalOrderServiceImpl.java:397 loads the order by primary key and 400 its items, with no memberId
+      comparison (unlike confirmReceiveOrder 340 and deleteOrder 411). OmsPortalOrderController.java:85-88 exposes it as GET
+      /order/detail/{orderId} and passes the id straight through, so any member can read other members' orders, including
+      receiver details.
+  - id: healthchecks/healthchecks-flow-asset-service-third-party-saas-service-t
+    result: ok
+    note: 'Same evidence as the I label: https://api.twilio.com endpoints at sms/transport.py:17, call/transport.py:18 and
+      whatsapp/transport.py:18, with no TLS verification disabled in hc/lib/curl.py. Other saas_service vendors on the key
+      (GitHub, Trello) are https as well.'
+  - id: mall/mall-asset-api-d
+    result: uncertain
+    note: 'mall-admin application.yml:9 max-file-size: 10MB is a real cap, but it raises Spring Boot''s 1MB default. It applies
+      only to multipart uploads in mall-admin. Nothing in the code bounds other request bodies or rate-limits any endpoint,
+      for example unauthenticated /sso/getAuthCode and the login endpoints. No concrete D weakness is shown either, so the
+      code does not settle D for the controllers of both apps.'
+  - id: nodegoat/nodegoat-asset-database-t
+    result: wrong
+    note: Wrong category. app/data/allocations-dao.js:78 does interpolate the raw threshold into $where, but the query is
+      a read-only allocationsCol.find (line 86), and $where JavaScript cannot write to the database, so the injection discloses
+      every user's allocations (I) or hangs the server (D, labelled separately); it does not modify stored data. app/data/user-dao.js:92
+      is a read-only findOne on login whose result is then password-checked with === (61, 75), so it shows no tampering either.
+  - id: healthchecks/healthchecks-asset-api-e
+    result: ok
+    note: hc/api/views.py:505 returns 403 when the check's project differs from the API key's project (same check at 524,
+      547, 571, 598, 620, 650, 672). hc/accounts/views.py:386 requires rw to create keys, 414 requires manager to invite,
+      473 requires owner to transfer (also 400, 440, 461).
+  - id: ntfy/ntfy-actor-admin-s
+    result: ok
+    note: server/server_auth.go:44 authenticates the Basic or Bearer credentials (after the auth rate limit at 41); server/server_middleware.go:127-128
+      rejects with errHTTPUnauthorized unless v.User().IsAdmin() (nil-safe, user/types.go:38-39). All /v1/users, access, tokens
+      and tiers admin routes are wrapped in ensureAdmin (server/server.go:785-819).
+  - id: human-essentials/human-essentials-asset-api-s
+    result: ok
+    note: app/controllers/application_controller.rb:7 authenticate_user! is inherited by Partners::BaseController, which adds
+      require_partner (partners/base_controller.rb:5). RequestsController replaces require_partner with require_partner_or_org_admin
+      for new/create/validate (requests_controller.rb:5-6) but never skips authentication.
+  - id: nodegoat/nodegoat-asset-database-d
+    result: ok
+    note: app/data/allocations-dao.js:78 interpolates the unvalidated threshold into a $where expression (the parseInt and
+      range-check fix at 70-75 is commented out); the comment at 67 even gives 0';while(true){}'. find at line 86 sets no
+      maxTimeMS, so the injected loop ties up MongoDB.
+  - id: healthchecks/healthchecks-flow-asset-service-asset-storage-d
+    result: ok
+    note: hc/lib/s3.py:42-44 builds the client with PoolManager(timeout=settings.S3_TIMEOUT, retries=Retry(total=1)); hc/settings.py:348
+      defaults S3_TIMEOUT to 60 seconds.

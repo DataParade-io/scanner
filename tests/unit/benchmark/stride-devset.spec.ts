@@ -68,11 +68,15 @@ describe("STRIDE development set (tests/benchmark/heldout/stride)", () => {
       expect(PERMISSIVE.has(manifest.license)).toBe(true);
     });
 
-    it("has accepted two-draft STRIDE labels whose category applies to the element kind", () => {
+    it("has two-draft STRIDE labels, accepted or held back by the audit, whose category applies to the element kind", () => {
       const labels = loadStrideLabels(repoDir)!;
       expect(labels.labels.length).toBeGreaterThan(0);
       for (const label of labels.labels) {
-        expect(label.review_state).toBe("accepted");
+        if (label.review_state === "needs_adjudication") {
+          expect(label.rationale).toContain("Audit (seed 20261214");
+        } else {
+          expect(label.review_state).toBe("accepted");
+        }
         expect(label.proposed_by).toMatch(/^two-draft agreement: /);
         expect(CATEGORIES_BY_KIND[label.element_kind]).toContain(label.category);
       }

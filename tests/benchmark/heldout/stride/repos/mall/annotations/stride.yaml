@@ -61,8 +61,15 @@ labels:
   rationale: 'Draft A: anyRequest() requires authentication (51-53) and the JWT filter (62) sets the principal only when validateToken
     passes (47-51). Whitelisted paths (/sso/**, /alipay/**, /minio/upload, /admin/register) are open by design; the unauthenticated
     MinIO upload is labelled as T on asset:storage. Draft B: anyRequest is authenticated and the JWT filter sets the authentication.
-    Other reading: the whitelists (portal /sso/** and /alipay/**, admin /minio/upload) bypass it.'
-  review_state: accepted
+    Other reading: the whitelists (portal /sso/** and /alipay/**, admin /minio/upload) bypass it. Audit (seed 20261214, claude-opus-5.5):
+    wrong. The JWT chain is real (SecurityConfig.java:51-53, 62; JwtAuthenticationTokenFilter.java:47), but S on the controllers
+    is not definitely mitigated. The portal whitelist /sso/** (mall-portal application.yml:33) exposes GET /sso/getAuthCode,
+    which returns the verification code in the response body (UmsMemberController.java:76-78, UmsMemberServiceImpl.java:110-118),
+    and POST /sso/updatePassword, which resets any member''s password given telephone and that code (UmsMemberServiceImpl.java:122-135).
+    Anyone can take over any member account and then hold a valid JWT. Status should be open (or the label dropped if this
+    weakness is filed under asset:auth_service). mall-admin also whitelists /admin/register (application.yml:46) and /druid/**
+    with default druid/druid credentials (application-prod.yml:13-14).'
+  review_state: needs_adjudication
   proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
   proposed_at: '2026-12-14'
 - id: mall-asset-api-t

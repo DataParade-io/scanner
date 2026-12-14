@@ -74,8 +74,13 @@ labels:
   rationale: 'Draft A: Children, families and authorized members are always found through current_partner (current_partner.children.find_by,
     current_partner.families.find), so a user cannot read another partner''s records by changing the id. Other reading: this
     is an authorization control (E) rather than I. Draft B: current_partner.children.find_by and current_partner.families.find
-    limit reads to the signed-in partner''s own records.'
-  review_state: accepted
+    limit reads to the signed-in partner''s own records. Audit (seed 20261214, claude-opus-5.5): wrong. Not every partner
+    controller scopes lookups to current_partner. app/controllers/partners/distributions_controller.rb:16 does Distribution.find(params[:id])
+    in #print (route GET /partners/distributions/:id/print, config/routes.rb:50-52) with no partner check; the PDF shows the
+    other partner''s name, primary contact email and phone and delivery address (app/pdfs/distribution_pdf.rb:36-71). authorize_user
+    (application_controller.rb:76-82) only checks the user has some partner role. Children (children_controller.rb:29) and
+    families (families_controller.rb:28) are scoped, but I on the partner controllers should be open.'
+  review_state: needs_adjudication
   proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
   proposed_at: '2026-12-14'
 - id: human-essentials-asset-api-r
@@ -235,7 +240,11 @@ labels:
   - file_path: app/controllers/partners/families_controller.rb
     line: 73
   rationale: 'Draft A: protect_from_forgery with: :exception rejects cross-site forged submissions of child, family, member
-    and profile forms. Draft B: params.require(...).permit(...) drops any field not listed.'
-  review_state: accepted
+    and profile forms. Draft B: params.require(...).permit(...) drops any field not listed. Audit (seed 20261214, claude-opus-5.5):
+    wrong. Wrong element for the cited controls. protect_from_forgery (application_controller.rb:6) and strong params (children_controller.rb:77,
+    families_controller.rb:73) are request-validation controls on the receiving process, which the brief files as T on asset:api,
+    not T on the data flow. For the flow in transit the app does not enforce TLS: config/environments/production.rb:68 has
+    config.force_ssl commented out, with SSL left to Cloud66, so the code does not settle T for this flow.'
+  review_state: needs_adjudication
   proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
   proposed_at: '2026-12-14'

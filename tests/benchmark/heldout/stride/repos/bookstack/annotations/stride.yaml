@@ -160,8 +160,14 @@ labels:
     line: 191
   rationale: 'Draft A: Hash::check against a fixed hash when no user was found balances timing, and failed attempts sleep
     0-250 ms; guest-account logins also fail like normal invalid logins (lines 173-177). Draft B: A failed login for an unknown
-    email still runs Hash::check and sleeps 0-250 ms.'
-  review_state: accepted
+    email still runs Hash::check and sleeps 0-250 ms. Audit (seed 20261214, claude-opus-5.5): wrong. The cited control does
+    not balance timing. app/Access/LoginService.php:185 checks against a bcrypt hash of cost 04 ($2y$04$...), while real hashes
+    use cost 12 (app/Config/hashing.php:24 BCRYPT_ROUNDS default 12), so the dummy check is about 256 times faster than a
+    real one. The 0-250 ms random sleep (190-191) adds noise but does not equalize the means; any balancing comes from the
+    framework, not from these lines. The element also covers registration, which discloses existing emails when registration
+    is enabled (app/Access/Controllers/RegisterController.php:76 ''unique:users''; RegistrationService.php:85-87 error_user_exists_different_creds).
+    I for the element is not definitely mitigated.'
+  review_state: needs_adjudication
   proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
   proposed_at: '2026-12-14'
 - id: bookstack-asset-auth-service-r
