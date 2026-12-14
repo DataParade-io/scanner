@@ -15,8 +15,8 @@ rules:
       any:
         - '\b(first[_-]?name|firstname|given[_-]?name|forename|f[_-]?name|fname)\b'
       flags: i
-    outcome: {concept: dpx:FirstName, category: profile_data, name_words: [first, name], aliases: [firstname]}
-    reason: A first, given or forename identifier names a person's first name.
+    outcome: {concept: dpx:FirstName, category: profile_data, name_words: [first, name], aliases: [firstname, first_name]}
+    reason: A first, given or forename identifier names a person's first name, and so does a name ending in it (getFirstName, billing_first_name).
     fixtures:
       positive:
         - code: 'user.first_name = form.first_name.data'
@@ -30,8 +30,8 @@ rules:
       any:
         - '\b(last[_-]?name|lastname|family[_-]?name|surname|l[_-]?name|lname)\b'
       flags: i
-    outcome: {concept: dpx:LastName, category: profile_data, name_words: [last, name], aliases: [lastname]}
-    reason: A last, family or surname identifier names a person's last name.
+    outcome: {concept: dpx:LastName, category: profile_data, name_words: [last, name], aliases: [lastname, last_name]}
+    reason: A last, family or surname identifier names a person's last name, and so does a name ending in it (getLastName).
     fixtures:
       positive:
         - code: 'const surname = req.body.surname;'
@@ -45,8 +45,8 @@ rules:
       any:
         - '\b(full[_-]?name|fullname|display[_-]?name|legal[_-]?name|person[_-]?name)\b'
       flags: i
-    outcome: {concept: dpx:FullName, category: profile_data, name_words: [full, name]}
-    reason: A full, display or legal name identifier names a person's whole name.
+    outcome: {concept: dpx:FullName, category: profile_data, name_words: [full, name], aliases: [full_name]}
+    reason: A full, display or legal name identifier names a person's whole name, and so does a name ending in it (get_full_name).
     fixtures:
       positive:
         - code: 'display_name = profile.display_name'
@@ -60,8 +60,8 @@ rules:
       any:
         - '\b(date[_-]?of[_-]?birth|dob|d\.o\.b|birth[_-]?date|birthdate|bday)\b'
       flags: i
-    outcome: {concept: pd:BirthDate, category: profile_data, name_words: [date, of, birth], aliases: [birthday, bday]}
-    reason: A date of birth or dob identifier holds a person's birth date.
+    outcome: {concept: pd:BirthDate, category: profile_data, name_words: [date, of, birth], aliases: [birthday, bday, birth_date, date_of_birth]}
+    reason: A date of birth or dob identifier holds a person's birth date, and so does a name ending in it (customer_date_of_birth).
     fixtures:
       positive:
         - code: 'birth_date DATE NOT NULL,'
@@ -75,8 +75,8 @@ rules:
       any:
         - '\b(phone|phone[_-]?number|telephone|tel|mobile|mobile[_-]?number|cell|msisdn)\b'
       flags: i
-    outcome: {concept: pd:TelephoneNumber, category: profile_data, name_words: [phone, number], aliases: [phone, mobile, tel, fax, new_phone]}
-    reason: A phone, mobile or msisdn identifier holds a person's telephone number.
+    outcome: {concept: pd:TelephoneNumber, category: profile_data, name_words: [phone, number], aliases: [phone, mobile, tel, fax, new_phone, telephone, phone_number]}
+    reason: A phone, mobile or msisdn identifier holds a person's telephone number, and so does a name ending in it (getTelephone, customer_phone_number).
     fixtures:
       positive:
         - code: 'phone_number VARCHAR(20),'
@@ -195,8 +195,8 @@ rules:
       any:
         - '\b(username|user[_-]?name|login|login[_-]?id)\b'
       flags: i
-    outcome: {concept: pd:Username, category: credentials, name_words: [username], aliases: [user_login, external_username, user_nicename]}
-    reason: A username or login identifier holds the name a person signs in with. A user id is the account key, not the name (pii-signals/user-id).
+    outcome: {concept: pd:Username, category: credentials, name_words: [username], aliases: [user_login, external_username, user_nicename, username]}
+    reason: A username or login identifier, or a name ending in username (getUsername), holds the name a person signs in with. A user id is the account key, not the name (pii-signals/user-id).
     fixtures:
       positive:
         - code: 'username = request.form[''username'']'

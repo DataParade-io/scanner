@@ -64,6 +64,15 @@ same hash of section, type, sub type, first file and name.
 - Rule packs: `routes` has `routes/go-chi-route-block-package-constant` (`route_kind: group_block_package`); `detector-signals` has
   `route_namespace_segment`, `py_django_as_view_class`, `py_class_declaration_name`, `py_class_declaration_bases`,
   `py_drf_api_view_base`, `php_class_declaration_name`, `php_class_declaration_bases` and `auth_extension_point_base`.
+## Occurrences round 3: getters and compound names that end in a personal-data word
+
+More occurrence and data-item findings where a name ends in a personal-data word: getters such as Java `getFirstName()`,
+`getLastName()`, `getTelephone()` and `getUsername()`, Python `get_full_name()`, and compound names such as
+`billing_first_name` or `customer_phone_number`. The line regexes missed them because `_` is a word character and a camel-case
+getter has no word boundary before the concept. Rule pack `pii-signals` has new `aliases` (a name ending in `_<alias>` matches):
+`first_name`, `last_name`, `full_name`, `birth_date`, `date_of_birth`, `telephone`, `phone_number` and `username`. Names that only
+start with the word (`first_name_label`) are unchanged, and phone names that end in another word (`phone_number_format`) are still
+left out.
 
 ## Occurrences round 2: messages and sign-in actions are not personal data
 

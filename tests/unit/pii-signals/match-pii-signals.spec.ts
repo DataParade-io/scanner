@@ -242,6 +242,28 @@ describe("matchPiiSignalsInFile", () => {
     ]);
   });
 
+  it.each([
+    ["Person.java", "return this.firstName + getLastName();", ["dpx:FirstName", "dpx:LastName"]],
+    ["Owner.java", "public String getFirstName() {", ["dpx:FirstName"]],
+    ["order.rb", "order.billing_first_name = params[:billing_first_name]", ["dpx:FirstName"]],
+    ["models.py", "name = customer.get_full_name()", ["dpx:FullName"]],
+    ["Owner.java", "owner.setTelephone(dto.getTelephone());", ["pd:TelephoneNumber"]],
+    ["checkout.ts", "const n = form.customer_phone_number;", ["pd:TelephoneNumber"]],
+    ["Account.java", "String name = account.getUsername();", ["pd:Username"]],
+    ["patient.rb", "patient.date_of_birth = record.patient_date_of_birth", ["pd:BirthDate"]],
+  ])("matches getters and compound names ending in the concept (%s: %s)", (filePath, content, expected) => {
+    const hits = matchPiiSignalsInFile({ filePath, content }, rules);
+    expect(hits.map((hit) => hit.id).sort()).toEqual([...expected].sort());
+  });
+
+  it.each([
+    ["form.ts", "const label = first_name_label;"],
+    ["Settings.java", "int max = phone_number_format.length();"],
+  ])("does not match a name that only starts with the concept (%s: %s)", (filePath, content) => {
+    const hits = matchPiiSignalsInFile({ filePath, content }, rules);
+    expect(hits.map((hit) => hit.id)).toEqual([]);
+  });
+
   it("matches Rails validates_presence_of :address via gated address alias", () => {
     const hits = matchPiiSignalsInFile(
       { filePath: "email_address.rb", content: "validates_presence_of :address" },
