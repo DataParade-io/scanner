@@ -1598,7 +1598,7 @@ vendors:
   sends_data: true
   route: sdk
   subprocessor: "yes"
-  data_categories: []
+  data_categories: [configuration]
   provenance:
     manifest: []
     imports:
@@ -1606,7 +1606,7 @@ vendors:
     call_sites:
     - {file_path: config/initializers/stripe.rb, line: 3}
   uncertain: true
-  rationale: config/initializers/stripe.rb requires the stripe gem and sets Stripe.api_key from STRIPE_SECRET_KEY, so the Stripe SDK is loaded and keyed for every installation that sets the key. The code that uses it (cloud billing, and the controller behind the inbound webhooks/stripe route at config/routes.rb:618) is in enterprise/, outside the scope, so what is sent is not visible and the record is uncertain. app/helpers/billing_helper.rb only reads fields of a Stripe subscription object. The earlier scope note said enterprise/ (Stripe) is outside the scope, but this initializer is inside it.
+  rationale: config/initializers/stripe.rb requires the stripe gem and sets Stripe.api_key from STRIPE_SECRET_KEY, so the Stripe SDK is loaded and keyed for every installation that sets the key. The code that uses it (cloud billing, and the controller behind the inbound webhooks/stripe route at config/routes.rb:618) is in enterprise/, outside the scope, so what is sent is not visible; the only category recorded is the configuration (the secret key) and the record is uncertain. app/helpers/billing_helper.rb only reads fields of a Stripe subscription object. The earlier scope note said enterprise/ (Stripe) is outside the scope, but this initializer is inside it.
   review_state: proposed
   proposed_by: claude-sonnet-5.5
   proposed_at: '2026-12-14'
