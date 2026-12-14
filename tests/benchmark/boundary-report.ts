@@ -12,7 +12,6 @@ import type { DetectedComponent } from "../../src/core/types/component";
 import type { DetectedDataFlow } from "../../src/core/types/data-flow";
 import { createDefaultScanConfiguration, scan } from "../../src/core/pipeline/orchestrator";
 import { componentScannerIdentityKey } from "../../src/eval/canonical/scanner/components";
-import { dataFlowScannerIdentityKey } from "../../src/eval/canonical/scanner/data-flows";
 import { loadBenchmarkManifest } from "./manifest";
 import {
   type BoundaryLabelsFile,
@@ -36,7 +35,7 @@ export interface BoundaryPacketRow {
 
 /** One scanner flow as the boundary scorer sees it, for mismatch files. */
 export interface PredictedFlowDetail {
-  /** The key the scorer matches labels on. */
+  /** The key the scorer matches labels on ({@link boundaryFlowKey}). */
   key: string;
   /** `componentScannerIdentityKey` of each end, the key convention of element labels. */
   source_key: string;
@@ -75,6 +74,24 @@ export interface BoundaryReport {
   totals: Omit<BoundaryScore, "outcomes">;
 }
 
+function flowEndKey(componentId: string, componentsById: Map<string, DetectedComponent>): string {
+  const component = componentsById.get(componentId);
+  return component ? componentScannerIdentityKey(component) : componentId;
+}
+
+/**
+ * The key a flow label is matched on: `flow:<source>-><target>` with the element key
+ * (`componentScannerIdentityKey`) at each end, the convention of the element labels. Not the
+ * data-flows key (`dataFlowScannerIdentityKey`), which names a third party by its subtype and the
+ * application hub as a service, so that two vendors of one kind share a key.
+ */
+export function boundaryFlowKey(
+  flow: Pick<DetectedDataFlow, "sourceComponentId" | "targetComponentId">,
+  componentsById: Map<string, DetectedComponent>,
+): string {
+  return `flow:${flowEndKey(flow.sourceComponentId, componentsById)}->${flowEndKey(flow.targetComponentId, componentsById)}`;
+}
+
 /** Innermost boundary kind per component key, and crossing per flow key, of a scan. */
 export function predictBoundaries(
   components: DetectedComponent[],
@@ -97,20 +114,16 @@ export function predictBoundaries(
   }
   const flows = new Map<string, boolean[]>();
   const flowDetail: PredictedFlowDetail[] = [];
-  const endKey = (id: string) => {
-    const component = componentsById.get(id);
-    return component ? componentScannerIdentityKey(component) : id;
-  };
   for (const f of dataFlows) {
-    const key = dataFlowScannerIdentityKey(f, componentsById);
+    const key = boundaryFlowKey(f, componentsById);
     const list = flows.get(key) ?? [];
     const bothEnds = boundaryOf.has(f.sourceComponentId) && boundaryOf.has(f.targetComponentId);
     if (bothEnds) list.push(crossing.has(f.id));
     flows.set(key, list);
     flowDetail.push({
       key,
-      source_key: endKey(f.sourceComponentId),
-      target_key: endKey(f.targetComponentId),
+      source_key: flowEndKey(f.sourceComponentId, componentsById),
+      target_key: flowEndKey(f.targetComponentId, componentsById),
       crosses: bothEnds ? crossing.has(f.id) : null,
       source_boundary: kindOfComponent(f.sourceComponentId),
       target_boundary: kindOfComponent(f.targetComponentId),
