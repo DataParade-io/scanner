@@ -10565,18 +10565,19 @@ annotations:
         start_line: 1949
         end_line: 1949
     expected:
-      status: positive
+      status: negative
       labels:
         - api
     rationale: "config/routes.rb declares 11 routes that answer with a redirect and have no controller (lines 229, 230, 635, 1374, 1414, 1415, 1439, 1440 and 3 more); they are one component, listed in evidence_locations."
     provenance:
       proposed_by: claude-sonnet-5.5
       proposed_at: '2026-12-14'
-      review_state: accepted
+      review_state: rejected
       reviewed_by: claude-sonnet-5.5
       reviewed_at: '2026-12-14'
       review_method: agent_review
       regroup_note: "Regrouped from 11 per-route records (owner decision 2026-12-14: one API component per controller or resource). The route lines are in evidence_locations."
+      adjudication_note: "The record groups the redirect routes of config/routes.rb, which have no controller. A redirect answers with a Location header and handles no data, so it is not an API component (decision of 2026-12-14)."
     canonical:
       entity_id: discourse::discourse-redirects-api
       identity_key: asset:api
