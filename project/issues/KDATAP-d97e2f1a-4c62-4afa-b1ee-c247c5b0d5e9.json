@@ -17,10 +17,17 @@
       "text": "Precision under the owner's definition (only fully labelled files count): in the 9 fully labelled packets, 7 of the 47 predictions were intra-component lineage flows on a third-party component (an Authorization header or a response read inside a vendor call becomes a Reddit, X, WhatsApp, Instagram or Airtable self-loop) and 2 were database self-loops at Python 'from marketmenow.models.x import Y' lines (the orm-model rule reads 'models.'; flow-structure/import-line only knew 'import x'). Fix: lineage never resolves to a third-party component; import-line also matches Python 'from X import Y'. Declarations and callbacks as flows (owner decision) are left for a later round: the lineage spec still expects a flow at a Django field declaration.",
       "created_at": "2026-12-14T18:55:58.312440Z",
       "comment_type": "default"
+    },
+    {
+      "id": "5cf36699-72e3-46b3-a7e4-885ad1db8fc4",
+      "author": "ubuntu",
+      "text": "Measured on 7e88e369 (committed, clean): data flows precision 17/47 -> 17/38 (44.7%), cap 38/38, recall unchanged 26/124. 9 false positives removed (vendor lineage self-loops x7, database self-loops at Python from-imports x2), none added, no miss changed. Other layers unchanged: occurrences, data items, components; components dev 201/495; third parties 194/208 and 107/108; boundaries 2/23; STRIDE 10/36. Full jest 277 suites pass.",
+      "created_at": "2026-12-14T20:02:36.007762Z",
+      "comment_type": "default"
     }
   ],
   "created_at": "2026-12-14T18:55:57.426106Z",
-  "updated_at": "2026-12-14T18:55:58.335174Z",
+  "updated_at": "2026-12-14T20:02:36.025403Z",
   "closed_at": null,
   "right_now_summary": null,
   "right_now_updated_at": null,
