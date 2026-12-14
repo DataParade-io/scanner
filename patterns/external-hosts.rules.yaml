@@ -42,6 +42,13 @@ fragments:
   # `{{x}}`, `{name}`, `%s`) or a concatenation (`'https://x.org/avatar/' . $hash`).
   dynamic_tail: '[^"''`]*?(?:\$\{|#\{|\{\{|%[sd]|\{[A-Za-z_]|["''`]\s*[.+]\s*[$@\w(])'
 
+  # A host that is only a placeholder (`${tenant}`, `#{domain}`, `{host}`, `%s`).
+  placeholder_host: '(?:\$\{[^}"''`]*\}|#\{[^}"''`]*\}|\{[A-Za-z_][^}"''`]*\}|%[sd])'
+  # The start of a request call, up to its first argument: a request verb, or a get/delete/head/options of an HTTP client object.
+  request_call_head: '(?:(?:\.|::|->|\b)(?:post|put|patch|request|fetch|download|urlopen|open_uri|urlretrieve|getForObject|getForEntity|postForObject|postForEntity|exchange|getAsync|postAsync|putAsync|patchAsync|deleteAsync|sendAsync|getStringAsync|getStreamAsync|getByteArrayAsync|getFromJsonAsync|postAsJsonAsync|postForm|newRequest|file_get_contents|curl_init|wp_(?:safe_)?remote_(?:get|post|request|head))|\b(?:requests|httpx|axios|got|ky|http|https|HTTParty|Faraday|RestClient|Typhoeus|session|client|http_client|httpClient|_httpClient|_client)\s*(?:\.|->|::)\s*(?:get|delete|head|options))\s*\(\s*'
+  # A name or a property path as an argument: `$url`, `settings.API_URL`, `this.config->endpoint`.
+  arg_expr: '([@$A-Za-z_][\w$@]*(?:(?:\.|->|::)[A-Za-z_][\w$]*)*)'
+
 rules:
   - id: external-hosts/request-call-url
     # Not for TypeScript, JavaScript and Python: their detectors read the receiver of the call (a
@@ -461,6 +468,23 @@ rules:
         - code: "$value = $settings->get('koel.services.lastfm.endpoint');"
         - code: 'return config($key);'
 
+  - id: external-hosts/config-read-property
+    languages: [typescript, javascript]
+    match:
+      any:
+        - '\b(?:config|nconf)\.get\(\s*["'']([\w.:-]+)["'']\s*\)\s*\??\.\s*(\w+)'
+    outcome: { role: config_read, key: '$1', property: '$2' }
+    reason: A property of a configuration object (`this.config.get('gravatar').url`) is the entry `gravatar.url` of the configuration file. The key and the property together name the entry.
+    fixtures:
+      positive:
+        - code: "    const gravatarUrl = this.config.get('gravatar').url;"
+          outcome: { role: config_read, key: gravatar, property: url }
+        - code: "    const endpoint = config.get('hostSettings:billing')?.url;"
+          outcome: { role: config_read, key: 'hostSettings:billing', property: url }
+      negative:
+        - code: "    const gravatar = this.config.get('gravatar');"
+        - code: "    const value = settings.get('gravatar').url;"
+
   - id: external-hosts/config-url-value
     languages: [any]
     match:
@@ -538,8 +562,9 @@ rules:
     match:
       any:
         - '\b(?:HTTParty|Faraday|RestClient|Net::HTTP|Typhoeus|Excon|HTTPClient)\b'
-        - '\b(?:HttpClient|HttpRequestMessage|RestSharp|SendAsync|GetAsync|PostAsync|GetStringAsync)\b'
+        - '\b(?:HttpClient|HttpRequestMessage|RestSharp|SendAsync|GetAsync|PostAsync|PutAsync|GetStringAsync|GetStreamAsync|GetByteArrayAsync|GetFromJsonAsync|PostAsJsonAsync)\b'
         - '\b(?:curl_init|curl_exec|file_get_contents|GuzzleHttp|SoapClient|wp_(?:safe_)?remote_\w+)\b'
+        - '\bRubyLLM\.(?:context|chat|configure)\b|\bOpenAI::Client\b|\bAnthropic::Client\b'
         - '\bOAuth2::Client\b|\b[A-Z]\w*(?:FromUrl|Download|Fetch|Import)\w*(?:Job|Worker)\b|\.perform_(?:later|async|now)\b[^\n]*\burl\b'
         - '\bhttp\.(?:Get|Head|Post|PostForm|NewRequest|NewRequestWithContext|Client|DefaultClient)\b'
         - '\b(?:RestTemplate|WebClient|OkHttp|HttpURLConnection|Retrofit|openConnection)\b'
@@ -559,6 +584,8 @@ rules:
         - code: '    Avatar::AvatarFromUrlJob.perform_later(avatarable, gravatar_url)'
           outcome: { role: request_shape }
         - code: '    oauth = ::OAuth2::Client.new(app_id, app_secret, {'
+          outcome: { role: request_shape }
+        - code: '      context = RubyLLM.context do |config|'
           outcome: { role: request_shape }
       negative:
         - code: 'class Mailer < ApplicationMailer'
@@ -863,8 +890,9 @@ rules:
     languages: [any]
     match:
       any:
-        - '(?:^|/)(?:node_modules|vendor|vendors|third[_-]?party|bower_components|dist|build|docs?|examples?|samples?|fixtures?|__mocks__|mocks?|testdata|e2e|cypress|playwright|stories|storybook|locales?|i18n|migrations?|spec|specs|test|tests|__tests__|install|installation|installer|seed|seeds|seeders?|setup|lib_npm|(?:wwwroot|public|static)/(?:lib|libs|plugins))/'
+        - '(?:^|/)(?:node_modules|vendor|vendors|third[_-]?party|bower_components|dist|build|docs?|examples?|samples?|fixtures?|__mocks__|mocks?|testdata|e2e|cypress|playwright|stories|storybook|locales?|i18n|migrations?|spec|specs|test|tests|__tests__|setup|lib_npm|(?:wwwroot|public|static)/(?:lib|libs|plugins))/'
         - '(?:^|/)wp-(?:includes|admin)/(?:js|build|css)/'
+        - '(?:^|/)(?:install|installation|installer|seed|seeds|seeders?)/(?![^\n]*\.(?:cshtml|razor|html?|erb|haml|slim|blade\.php|twig|liquid|hbs|handlebars|vue|svelte|jsx|tsx)$)'
       flags: i
     outcome: { role: non_source_path }
     reason: Vendored and generated code, documentation, examples, fixtures, tests, translations, migrations, installers and seed data do not call vendors for the application. Seed data and installers hold default settings.
@@ -880,8 +908,12 @@ rules:
           outcome: { role: non_source_path }
         - code: 'src/Presentation/Nop.Web/wwwroot/lib_npm/elfinder/js/elfinder.full.js'
           outcome: { role: non_source_path }
+        - code: 'db/seeds/settings.rb'
+          outcome: { role: non_source_path }
       negative:
         - code: 'src/wp-includes/update.php'
+        - code: 'src/Presentation/Nop.Web/Views/Install/Index.cshtml'
+        - code: 'app/views/install/welcome.html.erb'
         - code: 'app/services/whatsapp/facebook_api_client.rb'
 
   - id: external-hosts/non-source-files
@@ -1001,7 +1033,7 @@ rules:
     languages: [python, typescript, javascript, ruby, php]
     match:
       any:
-        - '^\s*(?:(?:export|default|abstract|final)\s+)*class\s+(\w+)'
+        - '^\s*(?:(?:export|default|abstract|final)\s+)*class\s+(?:\w+::)*(\w+)'
     outcome: { role: class_definition, name: '$1' }
     reason: A class definition starts the scope of the attributes and methods below it.
     fixtures:
@@ -1010,6 +1042,8 @@ rules:
           outcome: { role: class_definition, name: CheckerClient }
         - code: 'export default class ApiClient {'
           outcome: { role: class_definition, name: ApiClient }
+        - code: 'class Crm::Leadsquared::Api::BaseClient'
+          outcome: { role: class_definition, name: BaseClient }
       negative:
         - code: '    # class of service'
         - code: 'const klass = "class Foo"'
@@ -1064,6 +1098,7 @@ rules:
         - '`\$\{this\.(\w+)\}(\/[^`$]*)`'
         - '\bthis\.(\w+)\s*\+\s*["''`](\/[^"''`]*)["''`]'
         - '"#\{@(\w+)\}(\/[^"#]*)"'
+        - '\bURI\.join\(\s*@(\w+)\s*,\s*()'
         - '\$this->(\w+)\s*\.\s*["''](\/[^"'']*)["'']'
     outcome: { role: attribute_url_use, attribute: '$1', path: '$2' }
     reason: An attribute used as the start of a URL string (`self.host + "/v1/reports"`) is the base address of the requests that the line makes.
@@ -1073,11 +1108,14 @@ rules:
           outcome: { role: attribute_url_use, attribute: host, path: '/v1/reports' }
         - code: '        r = requests.get(f"{self.base_url}/items", headers=h)'
           outcome: { role: attribute_url_use, attribute: base_url, path: '/items' }
+        - code: '    full_url = URI.join(@base_uri, path).to_s'
+          outcome: { role: attribute_url_use, attribute: base_uri, path: '' }
         - code: '    const res = await fetch(`${this.baseUrl}/items`);'
           outcome: { role: attribute_url_use, attribute: baseUrl, path: '/items' }
       negative:
         - code: '        name = self.name + " x"'
         - code: '        path = self.root + os.sep'
+        - code: '    full_url = URI.join(base, path).to_s'
 
   - id: external-hosts/construction-call
     languages: [python]
@@ -1217,6 +1255,7 @@ rules:
         - '\bcreateGateway\s*\('
         - 'ai-gateway\.vercel\.sh'
         - '\bimport\s*\{[^}]*\bgateway\b[^}]*\}\s*from\s*["'']ai["'']'
+        - '\bgatewayOrder\s*:'
     outcome: { role: gateway_marker }
     reason: A file that imports the gateway of the AI SDK, calls it or names its host sends model ids to an AI gateway, which routes them to providers.
     fixtures:
@@ -1226,6 +1265,8 @@ rules:
         - code: '  return gateway.languageModel(modelId);'
           outcome: { role: gateway_marker }
         - code: '          `https://ai-gateway.vercel.sh/v1/models/${model.id}/endpoints`,'
+          outcome: { role: gateway_marker }
+        - code: '  gatewayOrder: ["fireworks", "bedrock"],'
           outcome: { role: gateway_marker }
       negative:
         - code: 'import { generateText } from "ai";'
@@ -1436,6 +1477,97 @@ rules:
       negative:
         - code: '  provider :developer'
 
+  - id: external-hosts/driver-path-site-settings
+    languages: [any]
+    match:
+      any: ['(?:^|\/)config\/(?:site_)?settings\.ya?ml$']
+    outcome: { role: driver_config_path, context: site_settings }
+    reason: The site settings file of an application (config/site_settings.yml) holds a switch for each sign-in provider that the code offers.
+    fixtures:
+      positive:
+        - code: 'config/site_settings.yml'
+          outcome: { role: driver_config_path, context: site_settings }
+      negative:
+        - code: 'config/database.yml'
+
+  - id: external-hosts/driver-site-setting-google-login
+    languages: [yaml]
+    match:
+      any: ['^\s*enable_google_(?:oauth2_)?logins?:\s*$']
+    outcome: { role: driver_selection, context: site_settings, service_name: google_auth }
+    reason: A site setting that switches on Sign in with Google means the application offers it and the visitor's Google account reaches the application.
+    fixtures:
+      positive:
+        - code: '  enable_google_oauth2_logins:'
+          outcome: { role: driver_selection, context: site_settings, service_name: google_auth }
+      negative:
+        - code: '  google_oauth2_client_secret:'
+
+  - id: external-hosts/driver-site-setting-github-login
+    languages: [yaml]
+    match:
+      any: ['^\s*enable_github_logins?:\s*$']
+    outcome: { role: driver_selection, context: site_settings, service_name: github_auth }
+    reason: A site setting that switches on Sign in with GitHub means the application offers it.
+    fixtures:
+      positive:
+        - code: '  enable_github_logins:'
+          outcome: { role: driver_selection, context: site_settings, service_name: github_auth }
+      negative:
+        - code: '  github_client_secret:'
+
+  - id: external-hosts/driver-site-setting-twitter-login
+    languages: [yaml]
+    match:
+      any: ['^\s*enable_twitter_logins?:\s*$']
+    outcome: { role: driver_selection, context: site_settings, service_name: twitter_auth }
+    reason: A site setting that switches on Sign in with Twitter means the application offers it.
+    fixtures:
+      positive:
+        - code: '  enable_twitter_logins:'
+          outcome: { role: driver_selection, context: site_settings, service_name: twitter_auth }
+      negative:
+        - code: '  twitter_consumer_secret:'
+
+  - id: external-hosts/driver-site-setting-facebook-login
+    languages: [yaml]
+    match:
+      any: ['^\s*enable_facebook_logins?:\s*$']
+    outcome: { role: driver_selection, context: site_settings, service_name: facebook_login }
+    reason: A site setting that switches on Sign in with Facebook means the application offers it.
+    fixtures:
+      positive:
+        - code: '  enable_facebook_logins:'
+          outcome: { role: driver_selection, context: site_settings, service_name: facebook_login }
+      negative:
+        - code: '  facebook_app_secret:'
+
+  - id: external-hosts/driver-site-setting-discord-login
+    languages: [yaml]
+    match:
+      any: ['^\s*enable_discord_logins?:\s*$']
+    outcome: { role: driver_selection, context: site_settings, service_name: discord_auth }
+    reason: A site setting that switches on Sign in with Discord means the application offers it.
+    fixtures:
+      positive:
+        - code: '  enable_discord_logins:'
+          outcome: { role: driver_selection, context: site_settings, service_name: discord_auth }
+      negative:
+        - code: '  discord_secret:'
+
+  - id: external-hosts/driver-site-setting-linkedin-login
+    languages: [yaml]
+    match:
+      any: ['^\s*enable_linkedin(?:_oidc)?_logins?:\s*$']
+    outcome: { role: driver_selection, context: site_settings, service_name: linkedin_auth }
+    reason: A site setting that switches on Sign in with LinkedIn means the application offers it.
+    fixtures:
+      positive:
+        - code: '  enable_linkedin_oidc_logins:'
+          outcome: { role: driver_selection, context: site_settings, service_name: linkedin_auth }
+      negative:
+        - code: '  linkedin_oidc_client_secret:'
+
   - id: external-hosts/driver-package-storage-gcs
     languages: [typescript, javascript]
     match:
@@ -1625,3 +1757,190 @@ rules:
       negative:
         - code: "$scripts->add( 'site-icon', '/wp-admin/js/site-icon.js', array( 'jquery' ), false, 1 );"
         - code: "$list->add( 'name', 'https://example.org/page' );"
+
+  - id: external-hosts/request-argument
+    languages: *source
+    match:
+      any:
+        - '{request_call_head}{arg_expr}\s*[,)]'
+      flags: i
+    outcome: { role: request_argument, expr: '$1' }
+    reason: A request call whose first argument is a name requests the address the name stands for, which is a literal URL that the file binds to the name, or the vendor that a word of the name (`slackSettings.url`, `SLACK_WEBHOOK_URL`) names.
+    fixtures:
+      positive:
+        - code: '            var stream = await httpClient.GetStreamAsync(_ecbSettings.EcbLink);'
+          outcome: { role: request_argument, expr: _ecbSettings.EcbLink }
+        - code: "\t$response = wp_remote_post( $url, $options );"
+          outcome: { role: request_argument, expr: $url }
+        - code: '            response = requests.post(settings.SLACK_WEBHOOK_URL, json=message, timeout=3)'
+          outcome: { role: request_argument, expr: settings.SLACK_WEBHOOK_URL }
+        - code: '      return this.request(slackSettings.url, {'
+          outcome: { role: request_argument, expr: slackSettings.url }
+      negative:
+        - code: '    response = HTTParty.post("https://hcaptcha.com/siteverify", body: params)'
+        - code: '    value = cache.get(slackKey)'
+        - code: '    const res = await fetch(buildUrl(id))'
+
+  - id: external-hosts/request-argument-next-line
+    languages: *source
+    match:
+      any:
+        - '^\s*{arg_expr}\s*,?\s*$'
+    requires:
+      near: { any: ['{request_call_head}$'], lines_before: 1, lines_after: 0, exclude_self: true }
+    outcome: { role: request_argument, expr: '$1' }
+    reason: The same call with the first argument on the line after the opening parenthesis.
+    fixtures:
+      positive:
+        - code: "            response = requests.post(\n                settings.SLACK_WEBHOOK_URL,\n                json=message,"
+          line: 2
+          outcome: { role: request_argument, expr: settings.SLACK_WEBHOOK_URL }
+      negative:
+        - code: "    values = compute(\n        settings.SLACK_WEBHOOK_URL,"
+        - code: "            response = requests.post(\n                json=message,"
+
+  - id: external-hosts/named-literal
+    languages: [ruby, php, csharp, go, java, kotlin, jvm, cpp]
+    match:
+      any:
+        - '(?:^|[^\w])[$@]?([A-Za-z_]\w*)["'']?\s*(?:=>|[:=])\s*{literal}'
+      flags: i
+    outcome: { role: named_literal, url: '$2', path: '$3', name: '$1' }
+    reason: A literal URL bound to a name of any kind (`EcbLink = "https://..."`, `$url = 'http://...'`). It is an address that the file calls only when the same file passes that name to a request call.
+    fixtures:
+      positive:
+        - code: '            EcbLink = "https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml"'
+          outcome: { role: named_literal, url: 'https://www.ecb.europa.eu', name: EcbLink }
+        - code: "\t$url      = 'http://api.wordpress.org/core/version-check/1.7/?' . http_build_query( $query, '', '&' );"
+          outcome: { role: named_literal, url: 'http://api.wordpress.org', name: url }
+      negative:
+        - code: '        if (mode == "https://example.org") {'
+        - code: '    $url = $base . "/x";'
+
+  - id: external-hosts/cdn-url-literal
+    languages: [typescript, javascript]
+    match:
+      any: ['{literal}']
+      flags: i
+    outcome: { role: url_literal, url: '$1', path: '$2' }
+    reason: A literal URL in a script or component file. When its host is a public CDN, the script, stylesheet or font that it names is loaded by the visitor's browser, whether a JSX tag, an object property or a call holds the URL.
+    fixtures:
+      positive:
+        - code: '        src="https://cdn.jsdelivr.net/pyodide/v0.23.4/pyodide.js"'
+          outcome: { role: url_literal, url: 'https://cdn.jsdelivr.net', path: '/pyodide/v0.23.4/pyodide.js' }
+        - code: '      indexURL: "https://cdn.jsdelivr.net/pyodide/v0.23.4/full/",'
+          outcome: { role: url_literal, url: 'https://cdn.jsdelivr.net', path: '/pyodide/v0.23.4/full/' }
+      negative:
+        - code: '        src={`https://${cdn}/x.js`}'
+        - code: '        src="/static/pyodide.js"'
+
+  - id: external-hosts/address-word
+    languages: [any]
+    match:
+      words: [url, uri, urls, endpoint, endpoints, webhook, webhooks, hook, host, hostname, link, address, domain, server, api, base, baseurl]
+      flags: i
+    outcome: { role: address_word }
+    reason: A word of a name that says the name holds an address. A request call takes the vendor of a setting name only when the name says it is an address (`slackSettings.url`, `SLACK_WEBHOOK`), not for a cache key that has a vendor word in it.
+    fixtures:
+      positive:
+        - code: 'webhook'
+          outcome: { role: address_word }
+        - code: 'URL'
+          outcome: { role: address_word }
+      negative:
+        - code: 'key'
+        - code: 'channel'
+
+  - id: external-hosts/ambiguous-vendor-word
+    languages: [any]
+    match:
+      words: [line, make, linear, polar, neon, duo, box, exa, mail, mock, test, sample, example, demo]
+      flags: i
+    outcome: { role: ambiguous_vendor_word }
+    reason: A word that is the name of a catalog vendor but an everyday word too. A setting name that holds it does not name the vendor.
+    fixtures:
+      positive:
+        - code: 'line'
+          outcome: { role: ambiguous_vendor_word }
+        - code: 'Box'
+          outcome: { role: ambiguous_vendor_word }
+      negative:
+        - code: 'slack'
+        - code: 'tinybird'
+
+  - id: external-hosts/dynamic-host-call
+    languages: *source
+    match:
+      any:
+        - '{request_call_head}[fFrR$@]?["''`]https?:\/\/{placeholder_host}(?:[\/?:"''`]|$)'
+      flags: i
+    outcome: { role: dynamic_host_call }
+    reason: A request call whose URL has a placeholder as its whole host (`HTTParty.get("https://#{@domain}/api/v2#{path}")`). The host is a setting or an argument; when the same file names one registered domain as a host suffix (`host_suffix`), that domain is the host.
+    fixtures:
+      positive:
+        - code: '        HTTParty.get("https://#{@domain}/api/v2#{path}",'
+          outcome: { role: dynamic_host_call }
+        - code: '    const r = await got.get(`https://${host}/v1/items`);'
+          outcome: { role: dynamic_host_call }
+      negative:
+        - code: '    HTTParty.get("https://api.example.org/api/v2#{path}")'
+        - code: '    window.open(`https://${host}/v1/items`)'
+
+  - id: external-hosts/dynamic-host-call-next-line
+    languages: *source
+    match:
+      any:
+        - '^\s*[fFrR$@]?["''`]https?:\/\/{placeholder_host}(?:[\/?:"''`]|$)'
+    requires:
+      near: { any: ['(?:^|[^\w$])[A-Za-z_$][\w$.:>-]*\(\s*$'], lines_before: 1, lines_after: 0, exclude_self: true }
+      not_near: { any: ['(?:^|[^\w$.])(?:window\.open|redirect\w*|link_to|\w*[lL]og\w*\.?\w*|puts|print|raise|throw|navigate|push|replace|assign|format|t|info|warn|error|debug|encodeURI|encodeURIComponent|escape|String|array|list)\(\s*$'], lines_before: 1, lines_after: 0, exclude_self: true }
+    outcome: { role: dynamic_host_call }
+    reason: The same call with the URL on the line after the opening parenthesis.
+    fixtures:
+      positive:
+        - code: "        HTTParty.get(\n          \"https://#{@domain}/api/v2#{path}\","
+          line: 2
+          outcome: { role: dynamic_host_call }
+      negative:
+        - code: "    window.open(\n      `https://${host}/v1/items`,"
+        - code: "    urls = [\n      \"https://#{@domain}/api/v2\","
+
+  - id: external-hosts/host-suffix
+    languages: *source
+    match:
+      any:
+        - '(?<![\w.-])\\?\.([a-z][a-z0-9-]{2,}\\?\.(?:com|net|io|org|co|app|dev|ai|cloud|eu|us))(?![\w-])'
+      flags: i
+    outcome: { role: host_suffix, host: '$1' }
+    reason: A fixed domain after the subdomain of an account (`"#{name}.freshdesk.com"`, a pattern `\.freshdesk\.com\z`) is the domain that a placeholder host of the file stands for.
+    fixtures:
+      positive:
+        - code: '  FRESHDESK_DOMAIN_REGEX = /\A[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.freshdesk\.com\z/i'
+          outcome: { role: host_suffix, host: 'freshdesk\.com' }
+        - code: '    candidate = "#{candidate}.freshdesk.com" unless candidate.include?(".")'
+          outcome: { role: host_suffix, host: freshdesk.com }
+      negative:
+        - code: '    url = "https://api.freshdesk.com/v2"'
+        - code: '    mail = user.example.com'
+
+  - id: external-hosts/endpoint-default-binding
+    languages: *source
+    match:
+      any:
+        - '(?:^|[^\w])([\w.@$]*(?:url|uri|endpoint|base|api|server|host)\w*)\s*(?::[^=]+)?(?<![=!<>])=(?!=)\s*[^=].*?(?:\|\||\?\?|\bor\b)\s*{literal}'
+      flags: i
+    outcome: { role: endpoint_binding, url: '$2', path: '$3', name: '$1' }
+    reason: >-
+      A name that says it is an endpoint or a base address, set from a setting with a literal URL as the default after `||`, `??` or `or` (`endpoint = Config.find_by(name: 'X')&.value.presence || 'https://api.openai.com/'`), holds that URL when the setting is empty.
+    fixtures:
+      positive:
+        - code: "    endpoint = InstallationConfig.find_by(name: 'CAPTAIN_OPEN_AI_ENDPOINT')&.value.presence || 'https://api.openai.com/'"
+          outcome: { role: endpoint_binding, url: 'https://api.openai.com', name: endpoint }
+        - code: '  const baseUrl = process.env.PAYMENTS_URL ?? "https://api.payments.example.org";'
+          outcome: { role: endpoint_binding, url: 'https://api.payments.example.org', name: baseUrl }
+        - code: '    api_host = os.environ.get("API_HOST") or "https://api.example.org"'
+          outcome: { role: endpoint_binding, url: 'https://api.example.org', name: api_host }
+      negative:
+        - code: "    endpoint = InstallationConfig.find_by(name: 'X')&.value.presence"
+        - code: "    title = params[:title] || 'https://example.org'"
+        - code: '    if (url == other || x == "https://example.org") {'

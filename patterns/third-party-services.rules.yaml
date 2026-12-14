@@ -412,7 +412,7 @@ rules:
 
   - id: third-party-services/aws-import
     languages: [any]
-    match: {any: ['@aws-sdk/', 'boto3', 'aws-sdk', 'awssdk', 'amazon\.', 'aws/', 'aws/aws-sdk-php', 'league/flysystem-aws-s3-v3', 'flysystem-aws-s3', '^ruby-const:Aws::']}
+    match: {any: ['@aws-sdk/', '@ai-sdk/amazon-bedrock', '@langchain/aws', '^langchain[-_]aws', 'boto3', 'aws-sdk', 'awssdk', 'amazon\.', 'aws/', 'aws/aws-sdk-php', 'league/flysystem-aws-s3-v3', 'flysystem-aws-s3', '^ruby-const:Aws::']}
     outcome: {role: 'import', service: 'aws', pattern_id: 'external_api_call', confidence: 0.85}
     reason: 'An import whose module specifier contains @aws-sdk/ or boto3 or aws-sdk or one of its other package names, or a use of a constant of the Aws module of the aws-sdk gems, uses aws.'
     fixtures:
@@ -1083,7 +1083,7 @@ rules:
 
   - id: third-party-services/azure-import
     languages: [any]
-    match: {any: ['^@azure/', '^azure[-_.]', '^microsoft\.azure\.', '^microsoft\.extensions\.azure', '^com\.(microsoft\.)?azure', '^microsoft/azure-', 'github\.com/azure/azure-sdk-for-go', '^@directus/storage-driver-azure$', '^league/flysystem-azure-blob-storage$', '^windowsazure\.'], flags: 'i'}
+    match: {any: ['^@azure/', '^@ai-sdk/azure$', '^azure[-_.]', '^microsoft\.azure\.', '^microsoft\.extensions\.azure', '^com\.(microsoft\.)?azure', '^microsoft/azure-', 'github\.com/azure/azure-sdk-for-go', '^@directus/storage-driver-azure$', '^league/flysystem-azure-blob-storage$', '^windowsazure\.'], flags: 'i'}
     outcome: {role: 'import', service: 'azure', pattern_id: 'external_api_call', confidence: 0.85}
     reason: 'An import or manifest entry for a Microsoft Azure SDK (@azure/ of npm, azure-* of PyPI and RubyGems, Azure.*, Microsoft.Azure.* and WindowsAzure.* of NuGet, com.azure, microsoft/azure-*, azure-sdk-for-go) or the Directus Azure storage driver uses azure.'
     fixtures:
@@ -1514,7 +1514,7 @@ rules:
 
   - id: third-party-services/facebook-login-import
     languages: [any]
-    match: {any: ['microsoft\.aspnetcore\.authentication\.facebook', 'passport-facebook', '^(next-auth|@auth/core)/providers/facebook$'], flags: 'i'}
+    match: {any: ['microsoft\.aspnetcore\.authentication\.facebook', 'passport-facebook', 'omniauth-facebook', '^(next-auth|@auth/core)/providers/facebook$'], flags: 'i'}
     outcome: {role: 'import', service: 'facebook_login', pattern_id: 'external_api_call', confidence: 0.85}
     reason: 'An import or manifest entry for Sign in with Facebook (Microsoft.AspNetCore.Authentication.Facebook of NuGet, passport-facebook of npm and the Facebook provider of Auth.js) uses facebook_login.'
     fixtures:
@@ -2686,7 +2686,7 @@ rules:
 
   - id: third-party-services/cohere-import
     languages: [any]
-    match: {any: ['^cohere$', '^cohere\.', 'cohere-ai', '@ai-sdk/cohere', '^com\.cohere(\.|$)'], flags: 'i'}
+    match: {any: ['^cohere$', '^cohere\.', 'cohere-ai', '@ai-sdk/cohere', '@langchain/cohere', '^langchain[-_]cohere', '^com\.cohere(\.|$)'], flags: 'i'}
     outcome: {role: 'import', service: 'cohere', pattern_id: 'external_api_call', confidence: 0.85}
     reason: 'An import or manifest entry for the official Cohere SDK (the cohere-ai package of npm, cohere of PyPI, cohere-go and com.cohere) uses cohere.'
     fixtures:
@@ -2707,7 +2707,7 @@ rules:
 
   - id: third-party-services/replicate-import
     languages: [any]
-    match: {any: ['^replicate$', '^replicate[./]', '^replicate-(ruby|python)', 'github\.com/replicate/'], flags: 'i'}
+    match: {any: ['^replicate$', '^@ai-sdk/replicate$', '^replicate[./]', '^replicate-(ruby|python)', 'github\.com/replicate/'], flags: 'i'}
     outcome: {role: 'import', service: 'replicate', pattern_id: 'external_api_call', confidence: 0.85}
     reason: 'An import or manifest entry for the official Replicate SDK (the replicate package of npm and PyPI and replicate-ruby) uses replicate.'
     fixtures:
@@ -2816,7 +2816,7 @@ rules:
 
   - id: third-party-services/xai-import
     languages: [any]
-    match: {any: ['@ai-sdk/xai', '^xai[-_]sdk', 'github\.com/xai-org/'], flags: 'i'}
+    match: {any: ['@ai-sdk/xai', '@langchain/xai', '^langchain[-_]xai', '^xai[-_]sdk', 'github\.com/xai-org/'], flags: 'i'}
     outcome: {role: 'import', service: 'xai', pattern_id: 'external_api_call', confidence: 0.85}
     reason: 'An import or manifest entry for the official xAI SDK (the xai-sdk package of PyPI and the @ai-sdk/xai provider) uses xai.'
     fixtures:
@@ -3897,7 +3897,7 @@ rules:
 
   - id: third-party-services/pirate-weather-import
     languages: [any]
-    match: {any: ['^pirate[-_]weather'], flags: 'i'}
+    match: {any: ['^pirate[-_]weather', '^ruby-const:ForecastIO(::|$)'], flags: 'i'}
     outcome: {role: 'import', service: 'pirate_weather', pattern_id: 'external_api_call', confidence: 0.85}
     reason: 'An import or manifest entry for a Pirate Weather client (the pirate_weather_forecast_ruby gem, pirate-weather of PyPI) uses pirate_weather.'
     fixtures:
@@ -3906,8 +3906,11 @@ rules:
           outcome: {role: 'import', service: 'pirate_weather'}
         - code: 'pirate-weather'
           outcome: {role: 'import', service: 'pirate_weather'}
+        - code: 'ruby-const:ForecastIO'
+          outcome: {role: 'import', service: 'pirate_weather'}
       negative:
         - code: 'pirate-ship'
+        - code: 'ruby-const:ForecastIOX'
 
   - id: third-party-services/npm-registry-import
     languages: [any]
@@ -4562,3 +4565,116 @@ rules:
           outcome: {role: 'url_host', service: 'bootstrapcdn'}
       negative:
         - code: 'https://example.org/bootstrapcdn'
+
+  - id: third-party-services/discord-auth-import
+    languages: [any]
+    match: {any: ['omniauth-discord', 'passport-discord', '^(next-auth|@auth/core)/providers/discord$'], flags: 'i'}
+    outcome: {role: 'import', service: 'discord_auth', pattern_id: 'external_api_call', confidence: 0.85}
+    reason: 'An import or manifest entry for the Discord sign-in strategy of OmniAuth or Passport (omniauth-discord, passport-discord) or the Discord provider of Auth.js uses discord_auth.'
+    fixtures:
+      positive:
+        - code: 'omniauth-discord'
+          outcome: {role: 'import', service: 'discord_auth'}
+        - code: 'passport-discord'
+          outcome: {role: 'import', service: 'discord_auth'}
+        - code: 'next-auth/providers/discord'
+          outcome: {role: 'import', service: 'discord_auth'}
+      negative:
+        - code: 'discord.js'
+        - code: 'left-pad'
+
+  - id: third-party-services/linkedin-auth-import
+    languages: [any]
+    match: {any: ['omniauth-linkedin', 'passport-linkedin', '^(next-auth|@auth/core)/providers/linkedin$'], flags: 'i'}
+    outcome: {role: 'import', service: 'linkedin_auth', pattern_id: 'external_api_call', confidence: 0.85}
+    reason: 'An import or manifest entry for the LinkedIn sign-in strategy of OmniAuth or Passport (omniauth-linkedin-oauth2, passport-linkedin-oauth2) or the LinkedIn provider of Auth.js uses linkedin_auth.'
+    fixtures:
+      positive:
+        - code: 'omniauth-linkedin-oauth2'
+          outcome: {role: 'import', service: 'linkedin_auth'}
+        - code: 'passport-linkedin-oauth2'
+          outcome: {role: 'import', service: 'linkedin_auth'}
+        - code: 'next-auth/providers/linkedin'
+          outcome: {role: 'import', service: 'linkedin_auth'}
+      negative:
+        - code: 'linkedin-api-client'
+        - code: 'left-pad'
+
+  - id: third-party-services/groq-import
+    languages: [any]
+    match: {any: ['^groq$', '^groq[-_]', '^groq/', '@ai-sdk/groq', '@langchain/groq', '^langchain[-_]groq'], flags: 'i'}
+    outcome: {role: 'import', service: 'groq', pattern_id: 'external_api_call', confidence: 0.85}
+    reason: 'An import or manifest entry for the official Groq SDK (groq-sdk of npm, groq of PyPI and RubyGems) or a Groq provider of an AI framework (@ai-sdk/groq, @langchain/groq, langchain-groq) uses groq.'
+    fixtures:
+      positive:
+        - code: 'groq-sdk'
+          outcome: {role: 'import', service: 'groq'}
+        - code: '@ai-sdk/groq'
+          outcome: {role: 'import', service: 'groq'}
+        - code: 'langchain_groq'
+          outcome: {role: 'import', service: 'groq'}
+      negative:
+        - code: 'groqd'
+        - code: 'left-pad'
+
+  - id: third-party-services/mistral-import
+    languages: [any]
+    match: {any: ['^@mistralai/', '^mistralai$', '^mistralai[./]', '^mistral[-_]ai', '@ai-sdk/mistral', '^langchain[-_]mistralai'], flags: 'i'}
+    outcome: {role: 'import', service: 'mistral', pattern_id: 'external_api_call', confidence: 0.85}
+    reason: 'An import or manifest entry for the official Mistral SDK (@mistralai/mistralai of npm, mistralai of PyPI) or a Mistral provider of an AI framework (@ai-sdk/mistral, @langchain/mistralai, langchain-mistralai) uses mistral.'
+    fixtures:
+      positive:
+        - code: '@mistralai/mistralai'
+          outcome: {role: 'import', service: 'mistral'}
+        - code: 'mistralai'
+          outcome: {role: 'import', service: 'mistral'}
+        - code: '@ai-sdk/mistral'
+          outcome: {role: 'import', service: 'mistral'}
+      negative:
+        - code: 'mistral-utils'
+        - code: 'left-pad'
+
+  - id: third-party-services/perplexity-import
+    languages: [any]
+    match: {any: ['@ai-sdk/perplexity', '^@perplexity-ai/', '^perplexityai$', '^perplexity-ai$'], flags: 'i'}
+    outcome: {role: 'import', service: 'perplexity', pattern_id: 'external_api_call', confidence: 0.85}
+    reason: 'An import or manifest entry for the official Perplexity SDK (@perplexity-ai/perplexity_ai of npm, perplexityai of PyPI) or the Perplexity provider of the AI SDK uses perplexity.'
+    fixtures:
+      positive:
+        - code: '@ai-sdk/perplexity'
+          outcome: {role: 'import', service: 'perplexity'}
+        - code: 'perplexityai'
+          outcome: {role: 'import', service: 'perplexity'}
+      negative:
+        - code: 'perplexity-metrics'
+        - code: 'left-pad'
+
+  - id: third-party-services/together-ai-import
+    languages: [any]
+    match: {any: ['@ai-sdk/togetherai', '^together$', '^together-ai$', '^together[./]', '^langchain[-_]together', '@langchain/community/llms/togetherai'], flags: 'i'}
+    outcome: {role: 'import', service: 'together_ai', pattern_id: 'external_api_call', confidence: 0.85}
+    reason: 'An import or manifest entry for the official Together AI SDK (together-ai of npm, together of PyPI) or the Together provider of an AI framework (@ai-sdk/togetherai, langchain-together) uses together_ai.'
+    fixtures:
+      positive:
+        - code: '@ai-sdk/togetherai'
+          outcome: {role: 'import', service: 'together_ai'}
+        - code: 'together'
+          outcome: {role: 'import', service: 'together_ai'}
+      negative:
+        - code: 'together-js'
+        - code: 'left-pad'
+
+  - id: third-party-services/cerebras-import
+    languages: [any]
+    match: {any: ['@ai-sdk/cerebras', '^@cerebras/', '^cerebras[-_]cloud[-_]sdk$'], flags: 'i'}
+    outcome: {role: 'import', service: 'cerebras', pattern_id: 'external_api_call', confidence: 0.85}
+    reason: 'An import or manifest entry for the official Cerebras Cloud SDK (@cerebras/cerebras_cloud_sdk of npm, cerebras-cloud-sdk of PyPI) or the Cerebras provider of the AI SDK uses cerebras.'
+    fixtures:
+      positive:
+        - code: '@cerebras/cerebras_cloud_sdk'
+          outcome: {role: 'import', service: 'cerebras'}
+        - code: '@ai-sdk/cerebras'
+          outcome: {role: 'import', service: 'cerebras'}
+      negative:
+        - code: 'cerebras-utils'
+        - code: 'left-pad'

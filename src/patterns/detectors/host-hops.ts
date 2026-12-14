@@ -165,17 +165,34 @@ function attributeClasses(path: string, language: string, lines: readonly string
   if (assignments.length === 0 || classes.length === 0 || constructors.length === 0) return [];
   const before = <T extends { evidence: { startLine: number } }>(items: T[], line: number): T | undefined =>
     [...items].reverse().find((item) => item.evidence.startLine <= line);
+  const indentOf = (text: string): number => text.length - text.trimStart().length;
+  /**
+   * The class that a line belongs to: the nearest class above it that has not closed. A class closes at a later line that is not
+   * indented deeper than the class line (`end`, `}`, a dedented statement), so a nested class (an error class) does not own the
+   * lines that follow it in the outer class.
+   */
+  const enclosing = (line: number): (typeof classes)[number] | undefined =>
+    [...classes].reverse().find((candidate) => {
+      const start = candidate.evidence.startLine;
+      if (start > line) return false;
+      const indent = indentOf(lines[start - 1] ?? "");
+      for (let at = start; at < line - 1; at += 1) {
+        const text = lines[at] ?? "";
+        if (text.trim() !== "" && indentOf(text) <= indent) return false;
+      }
+      return true;
+    });
   const facts = new Map<string, ClassFacts>();
   for (const use of uses) {
     if (use.outcome.role !== "attribute_url_use") continue;
-    const owner = before(classes, use.evidence.startLine);
+    const owner = enclosing(use.evidence.startLine);
     if (!owner || owner.outcome.role !== "class_definition") continue;
     const attribute = use.outcome.attribute;
     const assignment = assignments.find(
       (candidate) =>
         candidate.outcome.role === "attribute_assignment" &&
         candidate.outcome.attribute === attribute &&
-        before(classes, candidate.evidence.startLine) === owner,
+        enclosing(candidate.evidence.startLine) === owner,
     );
     if (!assignment || assignment.outcome.role !== "attribute_assignment") continue;
     const constructor = before(constructors, assignment.evidence.startLine);

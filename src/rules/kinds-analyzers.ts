@@ -30,7 +30,7 @@ const connectionHint = {
 const manifestPattern = {
   settings: z.strictObject({}),
   outcome: z.strictObject({
-    role: z.enum(["gradle_string_notation", "gradle_map_notation"]),
+    role: z.enum(["gradle_string_notation", "gradle_map_notation", "indirect_requirement"]),
   }),
 };
 

@@ -20,7 +20,7 @@ const FIXTURE_ROOT = path.join(
 );
 
 describe("Go manifest parsers", () => {
-  it("parses the module path and both require forms", () => {
+  it("parses the module path and both require forms, and leaves out the indirect requirements", () => {
     const content = [
       "module github.com/acme/gateway",
       "",
@@ -31,7 +31,12 @@ describe("Go manifest parsers", () => {
       "\tgithub.com/lib/pq v1.10.9",
       ")",
       "",
-      "require github.com/gin-gonic/gin v1.10.0 // indirect",
+      "require github.com/gin-gonic/gin v1.10.0",
+      "",
+      "require github.com/stripe/stripe-go/v76 v76.1.0 // indirect",
+      "require (",
+      "\tgithub.com/aws/aws-sdk-go v1.44.0 // indirect",
+      ")",
       "",
     ].join("\n");
 

@@ -304,12 +304,14 @@ rules:
 
   - id: third-party-routes/llm-model-prefix-together-ai
     languages: [any]
-    match: {words: ['together_ai']}
+    match: {words: ['together_ai', 'togetherai']}
     outcome: {role: 'llm_model_prefix', service_name: 'together_ai'}
     reason: 'A gateway model id that starts with together_ai/ is served by together_ai.'
     fixtures:
       positive:
         - code: 'together_ai'
+          outcome: {role: 'llm_model_prefix', service_name: 'together_ai'}
+        - code: 'togetherai'
           outcome: {role: 'llm_model_prefix', service_name: 'together_ai'}
       negative:
         - code: 'together_aix'
@@ -715,3 +717,18 @@ rules:
       negative:
         - code: '/api/public/users'
         - code: '/v1/traces'
+
+  - id: third-party-routes/llm-model-prefix-fireworks
+    languages: [any]
+    match: {words: ['fireworks', 'fireworks_ai', 'fireworks-ai']}
+    outcome: {role: 'llm_model_prefix', service_name: 'fireworks_ai'}
+    reason: 'A gateway model id that starts with fireworks/, or a provider order that lists fireworks, names the Fireworks AI inference service.'
+    fixtures:
+      positive:
+        - code: 'fireworks'
+          outcome: {role: 'llm_model_prefix', service_name: 'fireworks_ai'}
+        - code: 'fireworks_ai'
+          outcome: {role: 'llm_model_prefix', service_name: 'fireworks_ai'}
+      negative:
+        - code: 'fireworksx'
+        - code: 'unknown-provider'

@@ -209,6 +209,19 @@ const platformHost = {
  *   (`resolveBaseUrl`). A literal URL it returns counts without a request call in the same file.
  * - `mail_host`: a literal mail server host (`smtp.resend.com`). `host` holds it.
  * - `request_shape`: a line that makes a request. It says the file calls out; it names no host.
+ * - `request_argument`: a request call whose first argument is a name or a property path (`wp_remote_post( $url, $args )`,
+ *   `httpClient.GetStreamAsync(settings.EcbLink)`, `requests.post(settings.SLACK_WEBHOOK, json=m)`). `expr` holds the argument. The name
+ *   stands for the address in two ways: a literal URL that the same file binds to that name (`named_literal`) is the address that the call
+ *   requests, and a word of the name that is a known vendor (`slackSettings.url`, `SLACK_WEBHOOK_URL`) names that vendor.
+ * - `named_literal`: a line that binds a literal URL to any name (`EcbLink = "https://..."`, `$url = 'http://...'`). It counts only when the
+ *   same file passes that name to a request call (`request_argument`).
+ * - `url_literal`: any literal URL in a script or component file. It counts only when its host is a `public_cdn_host`: a script, stylesheet or
+ *   font that a component loads (`<script src="https://cdn.jsdelivr.net/...">`, an object property that holds the URL of a script).
+ * - `address_word` (text): a word that says a name holds an address (`url`, `endpoint`, `webhook`, `host`). A setting name names a vendor only with one.
+ * - `ambiguous_vendor_word` (text): a word that is also a catalog vendor but too common as a word to name it from a setting name (`line`, `make`, `box`).
+ * - `dynamic_host_call`: a request call whose URL has a placeholder as its whole host (`HTTParty.get("https://#{domain}/api/v2")`).
+ *   When the same file names exactly one registered domain as the suffix of a host (`host_suffix`), that domain is the host.
+ * - `host_suffix`: a host suffix literal (`.freshdesk.com` in a validation pattern or a string that builds the host); `host` holds the domain.
  * - `comment_line`, `non_call_line`: lines whose URLs are comments, documentation, licences or namespaces.
  * - `non_vendor_host`: a host (text) that names no vendor: schema, licence and documentation links, package registries.
  * - `public_cdn_host`: a host (text) of a public CDN that serves scripts, stylesheets and fonts to the visitor's browser
@@ -257,7 +270,7 @@ const externalHost = {
     z.strictObject({ role: z.literal("snippet_loader_marker") }),
     z.strictObject({ role: z.literal("snippet_loader_url"), url: z.string().min(1), path: z.string() }),
     z.strictObject({ role: z.literal("config_value_file") }),
-    z.strictObject({ role: z.literal("config_read"), key: z.string().min(1) }),
+    z.strictObject({ role: z.literal("config_read"), key: z.string().min(1), property: z.string().min(1).optional() }),
     z.strictObject({ role: z.literal("config_url_value"), url: z.string().min(1), path: z.string() }),
     z.strictObject({ role: z.literal("settings_read"), name: z.string().min(1) }),
     z.strictObject({ role: z.literal("settings_host_read"), name: z.string().min(1) }),
@@ -276,6 +289,13 @@ const externalHost = {
     z.strictObject({ role: z.literal("client_base_method") }),
     z.strictObject({ role: z.literal("mail_host"), host: z.string().min(1) }),
     z.strictObject({ role: z.literal("request_shape") }),
+    z.strictObject({ role: z.literal("request_argument"), expr: z.string().min(1) }),
+    z.strictObject({ role: z.literal("named_literal"), url: z.string().min(1), path: z.string(), name: z.string().min(1) }),
+    z.strictObject({ role: z.literal("ambiguous_vendor_word") }),
+    z.strictObject({ role: z.literal("address_word") }),
+    z.strictObject({ role: z.literal("url_literal"), url: z.string().min(1), path: z.string() }),
+    z.strictObject({ role: z.literal("dynamic_host_call") }),
+    z.strictObject({ role: z.literal("host_suffix"), host: z.string().min(1) }),
     z.strictObject({ role: z.literal("comment_line") }),
     z.strictObject({ role: z.literal("non_call_line") }),
     z.strictObject({ role: z.literal("non_vendor_host") }),

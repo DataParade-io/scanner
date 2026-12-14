@@ -44,3 +44,19 @@ rules:
       negative:
         - code: "testImplementation group: 'junit', name: 'junit'"
         - code: "implementation 'org.postgresql:postgresql:42.7.1'"
+
+  - id: manifest-patterns/go-indirect-requirement
+    languages: [any]
+    match:
+      any: ['\S\s+//\s*indirect\b']
+    outcome: { role: indirect_requirement }
+    reason: A go.mod requirement marked `// indirect` is a dependency of a dependency, which the module does not import itself, so the module does not declare it.
+    fixtures:
+      positive:
+        - code: "\tgithub.com/aws/aws-sdk-go v1.44.0 // indirect"
+          outcome: { role: indirect_requirement }
+        - code: 'require github.com/stripe/stripe-go/v76 v76.1.0 // indirect'
+          outcome: { role: indirect_requirement }
+      negative:
+        - code: "\tgithub.com/aws/aws-sdk-go v1.44.0"
+        - code: "\tgithub.com/aws/aws-sdk-go v1.44.0 // security fix"
