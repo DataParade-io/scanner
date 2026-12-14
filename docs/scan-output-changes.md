@@ -4,14 +4,6 @@ This page lists changes to the scan result that consumers can see. The newest ch
 first. Read it before you upgrade the scanner in a tool that stores or compares scan
 results.
 
-## Components round 5: Rails mailers and Noticed notifiers are services
-
-- A Ruby class that extends `ActionMailer::Base` or a Noticed base (`Noticed::Event`, `Noticed::Base`, `Noticed::Ephemeral`,
-  `Noticed::DeliveryMethod`), directly or through the application's own base class in another file (`ApplicationMailer`,
-  `BaseNotifier`), is one `asset:service` named by the class (`User Mailer`, `Followup Notifier`) and located at its declaration,
-  with `framework: rails` and `serviceBase`. Plain classes in `app/services` are not reported this way.
-- Rule pack `detector-signals` has `ruby_class_declaration_name`, `ruby_class_declaration_base` and `ruby_service_base`.
-
 ## Components round 4: datastores (Redis caches, Spring caches, C# global usings, .NET Aspire connections)
 
 - **Redis is a cache** in every language: a component whose `databaseType` is `redis` (TypeScript `redis`, Python `redis`,
