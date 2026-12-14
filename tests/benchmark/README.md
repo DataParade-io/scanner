@@ -247,6 +247,10 @@ Decided from the root-cause analysis in [analysis/2026-12-14-data-flows/](analys
 
 `heldout/boundaries/` holds boundary labels (`boundaries.yaml`) for the seven packets of the data-flows development set, made with the same two-draft method, and reported with `benchmark:boundaries-dev` (run record set `boundaries-dev`). `benchmark:boundaries-dev:mismatches` writes a `boundary-mismatches/1` file. Open disagreements are in `heldout/boundaries/disagreements.yaml`. See [`heldout/boundaries/README.md`](heldout/boundaries/README.md).
 
+## STRIDE development set
+
+`heldout/stride/` holds STRIDE labels (`stride.yaml`) for the seven packets of the data-flows development set and for OWASP NodeGoat (a known-answer example app, like `stride-packets/juice-shop`), made with the same two-draft method and reported with `benchmark:stride-dev` (run record set `stride-dev`). `benchmark:stride-dev:mismatches` writes a `stride-mismatches/1` file. Open disagreements are in `heldout/stride/disagreements.yaml`. See [`heldout/stride/README.md`](heldout/stride/README.md).
+
 ## Four-layer scorecard vector (opt-in)
 
 `benchmark:scorecard` emits the headline evaluation vector: `occurrences`, `data-items`, `components`, and `data-flows`. Raw hits are included only as a diagnostic sidecar and never participate in headline gates. Corpus and fixture `data-actions` remain diagnostic-only — scored by `benchmark:run` / `eval:data-actions`, excluded from `scorecard-vector/3` headlines, and not part of the `diagnostic.raw-hits` sidecar.

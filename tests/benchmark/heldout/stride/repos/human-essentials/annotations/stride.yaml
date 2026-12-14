@@ -1,0 +1,241 @@
+version: stride-labels/1
+scope_note: 'Two-draft labels (DATAP-918 method): two models labelled the STRIDE scope files independently from the code,
+  without scanner output; only labels where both drafts agreed are here, marked accepted. No person has reviewed them. Disagreements
+  are in heldout/stride/disagreements.yaml. Labels are definite cases, not exhaustive.'
+labels:
+- id: human-essentials-actor-customer-r
+  subject_key: actor:customer
+  element_kind: external_entity
+  element: Partner agency users
+  category: R
+  expected_status: mitigated
+  control: PaperTrail whodunnit attributes changes to the signed-in user
+  evidence:
+  - file_path: app/controllers/application_controller.rb
+    line: 13
+  rationale: 'Draft A: set_paper_trail_whodunnit records which user made each change to tracked records; requests also store
+    partner_user_id (request_create_service.rb 38). Draft B: set_paper_trail_whodunnit ties record versions to the user. Requests
+    also carry partner_user_id (request_create_service.rb:38).'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: human-essentials-actor-customer-s
+  subject_key: actor:customer
+  element_kind: external_entity
+  element: Partner agency users
+  category: S
+  expected_status: mitigated
+  control: Users must sign in through Devise before reaching any controller
+  evidence:
+  - file_path: app/controllers/application_controller.rb
+    line: 7
+  - file_path: config/initializers/devise.rb
+    line: 218
+  rationale: 'Draft A: before_action :authenticate_user! identifies the user on every request; the session role is then resolved
+    from current_user (57). Draft B: authenticate_user! guards all actions, and sessions time out after 7 days of inactivity.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: human-essentials-asset-api-e
+  subject_key: asset:api
+  element_kind: process
+  element: Rails partner controllers
+  category: E
+  expected_status: mitigated
+  control: Role check on every request and partner role required for partner controllers
+  evidence:
+  - file_path: app/controllers/application_controller.rb
+    line: 8
+  - file_path: app/controllers/partners/base_controller.rb
+    line: 5
+  - file_path: app/controllers/application_controller.rb
+    line: 76
+  - file_path: app/controllers/application_controller.rb
+    line: 82
+  rationale: 'Draft A: authorize_user (76-82) rejects users without a super admin, org or partner role for the current resource;
+    Partners::BaseController adds before_action :require_partner (14-21), and family requests also check verify_partner_is_active
+    and authorize_verified_partners. Draft B: Access is denied through verboten! unless the user holds a super admin, org
+    user, org admin or partner role.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: human-essentials-asset-api-i
+  subject_key: asset:api
+  element_kind: process
+  element: Rails partner controllers
+  category: I
+  expected_status: mitigated
+  control: Record lookups scoped to the current partner
+  evidence:
+  - file_path: app/controllers/partners/children_controller.rb
+    line: 29
+  - file_path: app/controllers/partners/families_controller.rb
+    line: 28
+  rationale: 'Draft A: Children, families and authorized members are always found through current_partner (current_partner.children.find_by,
+    current_partner.families.find), so a user cannot read another partner''s records by changing the id. Other reading: this
+    is an authorization control (E) rather than I. Draft B: current_partner.children.find_by and current_partner.families.find
+    limit reads to the signed-in partner''s own records.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: human-essentials-asset-api-r
+  subject_key: asset:api
+  element_kind: process
+  element: Rails partner controllers
+  category: R
+  expected_status: mitigated
+  control: PaperTrail records the acting user on every tracked change
+  evidence:
+  - file_path: app/controllers/application_controller.rb
+    line: 13
+  rationale: 'Draft A: before_action :set_paper_trail_whodunnit stores current_user as whodunnit; Partners::Child, Family,
+    AuthorizedFamilyMember, Profile and Request all declare has_paper_trail. Draft B: set_paper_trail_whodunnit runs before
+    each action so versions are attributed to the current user.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: human-essentials-asset-api-s
+  subject_key: asset:api
+  element_kind: process
+  element: Rails partner controllers
+  category: S
+  expected_status: mitigated
+  control: Devise authentication required on every controller action
+  evidence:
+  - file_path: app/controllers/application_controller.rb
+    line: 7
+  - file_path: app/controllers/partners/base_controller.rb
+    line: 5
+  rationale: 'Draft A: ApplicationController has before_action :authenticate_user!, inherited by Partners::BaseController
+    and every partner controller; none of the scoped controllers skips it. Draft B: Requests without a signed-in partner user
+    are rejected before any partner action runs.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: human-essentials-asset-api-t
+  subject_key: asset:api
+  element_kind: process
+  element: Rails partner controllers
+  category: T
+  expected_status: mitigated
+  control: CSRF protection on all non-GET requests
+  evidence:
+  - file_path: app/controllers/application_controller.rb
+    line: 6
+  rationale: 'Draft A: protect_from_forgery with: :exception raises on a missing or wrong authenticity token (handled at line
+    18); no scoped controller skips it. Strong parameters (for example children_controller.rb 77) also restrict the writable
+    attributes. Draft B: protect_from_forgery with exception. The Validatable concern handles the failure for the family request
+    validate action.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: human-essentials-asset-auth-service-e
+  subject_key: asset:auth_service
+  element_kind: process
+  element: Devise authentication
+  category: E
+  expected_status: mitigated
+  control: Users without any role are logged out by a Warden hook
+  evidence:
+  - file_path: config/initializers/devise.rb
+    line: 333
+  - file_path: config/initializers/devise.rb
+    line: 330
+  rationale: 'Draft A: Warden::Manager.after_set_user logs out and throws when user.roles.blank?, so an authenticated account
+    with no role cannot reach the app. Other reading: this is an authentication (S) control. Draft B: The Warden after_set_user
+    hook logs out a user whose roles are blank.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: human-essentials-asset-auth-service-s
+  subject_key: asset:auth_service
+  element_kind: process
+  element: Devise authentication
+  category: S
+  expected_status: mitigated
+  control: Passwords hashed with bcrypt (cost 11) and a minimum length of 8
+  evidence:
+  - file_path: config/initializers/devise.rb
+    line: 108
+  - file_path: config/initializers/devise.rb
+    line: 208
+  rationale: 'Draft A: config.stretches = 11 outside tests (bcrypt) and config.password_length = 8..128. Draft B: stretches
+    is 11 outside tests and password_length is 8 to 128.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: human-essentials-asset-config-i
+  subject_key: asset:config
+  element_kind: data_store
+  element: Environment configuration
+  category: I
+  expected_status: mitigated
+  control: Secrets read from environment variables, not stored in source
+  evidence:
+  - file_path: config/initializers/recaptcha.rb
+    line: 5
+  - file_path: config/initializers/devise.rb
+    line: 303
+  - file_path: config/database.yml
+    line: 7
+  rationale: 'Draft A: The reCAPTCHA secret key and the Google OAuth client secret come from ENV. Other reading: keeping secrets
+    out of source is not a control on the config store itself. Draft B: The database password and the reCAPTCHA secret key
+    come from ENV.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: human-essentials-asset-database-r
+  subject_key: asset:database
+  element_kind: data_store
+  element: PostgreSQL database
+  category: R
+  expected_status: mitigated
+  control: PaperTrail versions table records changes with the acting user
+  evidence:
+  - file_path: app/controllers/application_controller.rb
+    line: 13
+  rationale: 'Draft A: Changes to tracked models (children, families, members, profiles, requests, users) are written to versions
+    with whodunnit set per request. Other reading: this is R of the process only. Draft B: whodunnit is set for each request,
+    so version rows name the acting user.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: human-essentials-asset-service-t
+  subject_key: asset:service
+  element_kind: process
+  element: Family request creation service
+  category: T
+  expected_status: mitigated
+  control: Requested item ids validated against known, partner-visible items
+  evidence:
+  - file_path: app/services/partners/family_request_create_service.rb
+    line: 56
+  - file_path: app/services/partners/family_request_create_service.rb
+    line: 60
+  - file_path: app/services/partners/family_request_create_service.rb
+    line: 55
+  rationale: 'Draft A: valid? adds an error for an unknown item_id (56-58) and check_for_item_visibility rejects items not
+    visible to partners (78-103); RequestCreateService also enforces request limits (106-127). Draft B: valid? rejects any
+    item_id that does not exist and the request is only created when no errors are present (19).'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: human-essentials-flow-actor-customer-asset-api-t
+  subject_key: flow:actor:customer->asset:api
+  element_kind: data_flow
+  element: Partner users submit forms to the partner controllers
+  category: T
+  expected_status: mitigated
+  control: Authenticity token required on form submissions
+  evidence:
+  - file_path: app/controllers/application_controller.rb
+    line: 6
+  - file_path: app/controllers/partners/children_controller.rb
+    line: 77
+  - file_path: app/controllers/partners/families_controller.rb
+    line: 73
+  rationale: 'Draft A: protect_from_forgery with: :exception rejects cross-site forged submissions of child, family, member
+    and profile forms. Draft B: params.require(...).permit(...) drops any field not listed.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'

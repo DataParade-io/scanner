@@ -1,0 +1,367 @@
+version: stride-labels/1
+scope_note: 'Two-draft labels (DATAP-918 method): two models labelled the STRIDE scope files independently from the code,
+  without scanner output; only labels where both drafts agreed are here, marked accepted. No person has reviewed them. Disagreements
+  are in heldout/stride/disagreements.yaml. Labels are definite cases, not exhaustive.'
+labels:
+- id: bookstack-actor-customer-r
+  subject_key: actor:customer
+  element_kind: external_entity
+  element: End users
+  category: R
+  expected_status: mitigated
+  control: User actions logged with user id and IP
+  evidence:
+  - file_path: app/Activity/Tools/ActivityLogger.php
+    line: 54
+  - file_path: app/Access/LoginService.php
+    line: 52
+  - file_path: app/Activity/Tools/ActivityLogger.php
+    line: 55
+  rationale: 'Draft A: Every activity row stores the acting user''s id and request IP, so users cannot plausibly deny logged
+    actions. Draft B: Each activity row keeps who acted and from which IP.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: bookstack-asset-api-d
+  subject_key: asset:api
+  element_kind: process
+  element: Laravel HTTP controllers
+  category: D
+  expected_status: mitigated
+  control: Login throttling (5 attempts per minute per email+IP), post size validation and API request throttling
+  evidence:
+  - file_path: app/Access/Controllers/LoginController.php
+    line: 75
+  - file_path: app/Access/Controllers/ThrottlesLogins.php
+    line: 82
+  - file_path: app/Http/Kernel.php
+    line: 17
+  - file_path: app/Http/Kernel.php
+    line: 43
+  rationale: 'Draft A: hasTooManyLoginAttempts returns a 429 lockout; ValidatePostSize runs globally and ThrottleApiRequests
+    on the api group (line 43). Draft B: login() checks hasTooManyLoginAttempts, the trait caps attempts at 5, ValidatePostSize
+    is global and the api group has ThrottleApiRequests.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: bookstack-asset-api-e
+  subject_key: asset:api
+  element_kind: process
+  element: Laravel HTTP controllers
+  category: E
+  expected_status: mitigated
+  control: Permission middleware and guard restrictions on routes
+  evidence:
+  - file_path: app/Http/Kernel.php
+    line: 58
+  - file_path: app/Access/Controllers/RegisterController.php
+    line: 24
+  rationale: 'Draft A: The ''can'' alias maps to CheckUserHasPermission, and controllers restrict actions with ''guest'' and
+    ''guard'' middleware. The routes file that applies ''can'' is outside the scope, so the per-route application is not shown
+    here. Draft B: The can alias maps to CheckUserHasPermission, applied to protected routes.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: bookstack-asset-api-s
+  subject_key: asset:api
+  element_kind: process
+  element: Laravel HTTP controllers
+  category: S
+  expected_status: mitigated
+  control: Authenticate middleware redirects users without app access to /login (401 for AJAX)
+  evidence:
+  - file_path: app/Http/Middleware/Authenticate.php
+    line: 15
+  - file_path: app/Http/Kernel.php
+    line: 57
+  - file_path: app/Http/Middleware/Authenticate.php
+    line: 20
+  rationale: 'Draft A: The ''auth'' alias maps to Authenticate, which checks user()->hasAppAccess() before passing the request
+    on. Draft B: Routes using the auth alias call hasAppAccess and answer 401 for ajax requests or redirect to /login otherwise.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: bookstack-asset-api-t
+  subject_key: asset:api
+  element_kind: process
+  element: Laravel HTTP controllers
+  category: T
+  expected_status: mitigated
+  control: CSRF token verification on all web routes with no exemptions, plus request validation
+  evidence:
+  - file_path: app/Http/Kernel.php
+    line: 35
+  - file_path: app/Access/Controllers/RegisterController.php
+    line: 74
+  - file_path: app/Http/Middleware/PreventRequestForgery.php
+    line: 21
+  - file_path: app/Access/Controllers/RegisterController.php
+    line: 75
+  rationale: 'Draft A: PreventRequestForgery is in the web middleware group (its $except list is empty); registration input
+    is validated (name length, email format, unique, password rules) before use. Draft B: The web group includes PreventRequestForgery
+    with no excepted URIs, and the registration validator constrains name, email and password.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: bookstack-asset-auth-service-d
+  subject_key: asset:auth_service
+  element_kind: process
+  element: Login, registration and OIDC services
+  category: D
+  expected_status: mitigated
+  control: MFA verification rate limit per user (5/min) and per IP (60/min)
+  evidence:
+  - file_path: app/Access/Mfa/MfaVerificationLimiter.php
+    line: 18
+  - file_path: app/Access/Mfa/MfaVerificationLimiter.php
+    line: 49
+  - file_path: app/Access/Mfa/MfaVerificationLimiter.php
+    line: 19
+  rationale: 'Draft A: hasHitLimit checks RateLimiter counts for the user key and the request IP key, and throwException returns
+    429. Draft B: hasHitLimit checks both the user key and the request IP key against fixed limits.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: bookstack-asset-auth-service-e
+  subject_key: asset:auth_service
+  element_kind: process
+  element: Login, registration and OIDC services
+  category: E
+  expected_status: mitigated
+  control: Guest account login refused; registration restricted by setting, auth method and email domain
+  evidence:
+  - file_path: app/Access/LoginService.php
+    line: 40
+  - file_path: app/Access/RegistrationService.php
+    line: 44
+  - file_path: app/Access/RegistrationService.php
+    line: 141
+  - file_path: app/Access/RegistrationService.php
+    line: 98
+  rationale: 'Draft A: login() throws for the guest user; registrationAllowed() requires the standard auth method and the
+    registration-enabled setting; ensureEmailDomainAllowed blocks non-allowed domains. Draft B: login() throws for the guest
+    user and registerUser attaches the default role to new users.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: bookstack-asset-auth-service-i
+  subject_key: asset:auth_service
+  element_kind: process
+  element: Login, registration and OIDC services
+  category: I
+  expected_status: mitigated
+  control: Dummy hash check and random delay on failed logins to prevent user enumeration by timing
+  evidence:
+  - file_path: app/Access/LoginService.php
+    line: 185
+  - file_path: app/Access/LoginService.php
+    line: 190
+  - file_path: app/Access/LoginService.php
+    line: 191
+  rationale: 'Draft A: Hash::check against a fixed hash when no user was found balances timing, and failed attempts sleep
+    0-250 ms; guest-account logins also fail like normal invalid logins (lines 173-177). Draft B: A failed login for an unknown
+    email still runs Hash::check and sleeps 0-250 ms.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: bookstack-asset-auth-service-r
+  subject_key: asset:auth_service
+  element_kind: process
+  element: Login, registration and OIDC services
+  category: R
+  expected_status: mitigated
+  control: Login and registration recorded as activities
+  evidence:
+  - file_path: app/Access/LoginService.php
+    line: 52
+  - file_path: app/Access/RegistrationService.php
+    line: 105
+  - file_path: app/Access/Controllers/LoginController.php
+    line: 76
+  - file_path: app/Access/Controllers/LoginController.php
+    line: 92
+  rationale: 'Draft A: Activity::add(AUTH_LOGIN, method and user descriptor) and Activity::add(AUTH_REGISTER, ...) store who
+    logged in or registered (with user id and IP, ActivityLogger lines 54-55). Draft B: login() adds an AUTH_LOGIN activity
+    with the user descriptor and the controller logs each failed attempt.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: bookstack-asset-auth-service-s
+  subject_key: asset:auth_service
+  element_kind: process
+  element: Login, registration and OIDC services
+  category: S
+  expected_status: mitigated
+  control: Password check against stored hash plus MFA and email confirmation gating before login completes
+  evidence:
+  - file_path: app/Access/LoginService.php
+    line: 44
+  - file_path: app/Access/LoginService.php
+    line: 141
+  - file_path: app/Access/LoginService.php
+    line: 167
+  - file_path: app/Users/UserRepo.php
+    line: 83
+  rationale: 'Draft A: attempt() verifies credentials through the auth guard; login() stops the session if MFA verification
+    or email confirmation is still required. Draft B: attempt() uses the guard''s hash comparison and login() stops when MFA
+    or email confirmation is pending. Passwords are stored with Hash::make.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: bookstack-asset-auth-service-t
+  subject_key: asset:auth_service
+  element_kind: process
+  element: Login, registration and OIDC services
+  category: T
+  expected_status: mitigated
+  control: OIDC ID token and userinfo response validated; PKCE code bound to the session
+  evidence:
+  - file_path: app/Access/Oidc/OidcService.php
+    line: 203
+  - file_path: app/Access/Oidc/OidcService.php
+    line: 268
+  - file_path: app/Access/Oidc/OidcService.php
+    line: 80
+  rationale: 'Draft A: $idToken->validate($settings->clientId) and $response->validate(sub, clientId) reject tampered tokens;
+    the PKCE verifier stored at login (line 50) is set on the token exchange. Draft B: processAccessTokenCallback validates
+    the ID token and the userinfo response and throws on failure.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: bookstack-asset-database-i
+  subject_key: asset:database
+  element_kind: data_store
+  element: MySQL database
+  category: I
+  expected_status: mitigated
+  control: Passwords stored as hashes
+  evidence:
+  - file_path: app/Users/UserRepo.php
+    line: 83
+  - file_path: app/Users/UserRepo.php
+    line: 149
+  rationale: 'Draft A: Hash::make is applied to the password on create and update before save. (Email confirmation and invite
+    tokens are stored in clear by UserTokenService, which is outside the scope files.) Draft B: Both create and update call
+    Hash::make before assigning the password attribute.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: bookstack-asset-database-t
+  subject_key: asset:database
+  element_kind: data_store
+  element: MySQL database
+  category: T
+  expected_status: mitigated
+  control: Queries use the Eloquent/query builder with bound parameters
+  evidence:
+  - file_path: app/Users/UserRepo.php
+    line: 35
+  - file_path: app/Access/LoginService.php
+    line: 203
+  - file_path: app/Users/UserRepo.php
+    line: 222
+  rationale: 'Draft A: User input (email, ids) is passed as where() bindings, not concatenated into SQL, which prevents SQL
+    injection tampering. Draft B: User input such as email and ids goes through where() with bound values rather than string
+    concatenation.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: bookstack-asset-service-e
+  subject_key: asset:service
+  element_kind: process
+  element: UserRepo, ActivityLogger, UserAvatars, webhook job
+  category: E
+  expected_status: mitigated
+  control: Email, external id and roles only changed when the caller may manage users; last admin cannot be demoted or deleted
+  evidence:
+  - file_path: app/Users/UserRepo.php
+    line: 136
+  - file_path: app/Users/UserRepo.php
+    line: 144
+  - file_path: app/Users/UserRepo.php
+    line: 313
+  rationale: 'Draft A: updateWithoutActivity checks $manageUsersAllowed before changing email, external_auth_id and roles;
+    demotingLastAdmin and ensureDeletable prevent removing the only admin. Draft B: updateWithoutActivity only applies email,
+    external id and roles when manageUsersAllowed is true and setUserRoles refuses to remove the only admin.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: bookstack-asset-service-r
+  subject_key: asset:service
+  element_kind: process
+  element: UserRepo, ActivityLogger, UserAvatars, webhook job
+  category: R
+  expected_status: mitigated
+  control: Activity log rows record type, acting user id and IP; user create/update/delete logged
+  evidence:
+  - file_path: app/Activity/Tools/ActivityLogger.php
+    line: 54
+  - file_path: app/Activity/Tools/ActivityLogger.php
+    line: 55
+  - file_path: app/Users/UserRepo.php
+    line: 117
+  - file_path: app/Activity/Tools/ActivityLogger.php
+    line: 39
+  rationale: 'Draft A: newActivityForUser stores user_id and IP; UserRepo adds USER_CREATE, USER_UPDATE (line 178) and USER_DELETE
+    (line 209) activities. Draft B: newActivityForUser sets user_id and ip and add() saves the activity.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: bookstack-flow-asset-auth-service-third-party-auth-provider-d
+  subject_key: flow:asset:auth_service->third_party:auth_provider
+  element_kind: data_flow
+  element: OIDC discovery, token and userinfo calls
+  category: D
+  expected_status: mitigated
+  control: 5 second timeout on the HTTP client
+  evidence:
+  - file_path: app/Access/Oidc/OidcService.php
+    line: 143
+  - file_path: app/Http/HttpRequestService.php
+    line: 23
+  - file_path: app/Access/Oidc/OidcService.php
+    line: 115
+  rationale: 'Draft A: getProvider and discovery use $this->http->buildClient(5), which sets Guzzle''s timeout option. Draft
+    B: Both the OAuth provider client and the discovery client are built with buildClient(5).'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: bookstack-flow-asset-service-third-party-saas-service-d
+  subject_key: flow:asset:service->third_party:saas_service
+  element_kind: data_flow
+  element: Gravatar fetch and webhook POSTs
+  category: D
+  expected_status: mitigated
+  control: Request and connect timeouts on outbound calls; redirect limit on avatar fetch
+  evidence:
+  - file_path: app/Activity/DispatchWebhookJob.php
+    line: 59
+  - file_path: app/Activity/DispatchWebhookJob.php
+    line: 60
+  - file_path: app/Uploads/UserAvatars.php
+    line: 143
+  rationale: 'Draft A: Webhook client uses the webhook''s timeout plus connect_timeout 10; the avatar client uses a 5 second
+    timeout and stops after 3 redirects (line 151). Draft B: buildClient uses the webhook timeout and connect_timeout 10.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: bookstack-third-party-auth-provider-s
+  subject_key: third_party:auth_provider
+  element_kind: external_entity
+  element: OIDC identity provider
+  category: S
+  expected_status: mitigated
+  control: ID token signature and issuer checked against configured or discovered keys
+  evidence:
+  - file_path: app/Access/Oidc/OidcService.php
+    line: 180
+  - file_path: app/Access/Oidc/OidcService.php
+    line: 203
+  - file_path: app/Access/Oidc/OidcService.php
+    line: 268
+  rationale: 'Draft A: OidcIdToken is built with the issuer and keys and validated against the client id, so a forged IdP
+    response is rejected. Social (Socialite) providers rely on the library''s state check, not shown here. Draft B: The token
+    is built with the configured issuer and keys and validated with the client id before the user is trusted.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
