@@ -24,6 +24,8 @@ settings:
   # Languages whose detectors do not follow a URL constant from one file into another. A constant that one of their files
   # binds is used by a request file of the same language elsewhere in the repository (a Defaults class, a constants module).
   url_constant_languages: [csharp, java, kotlin, php, ruby, go, python, typescript, javascript]
+  # The languages of the code behind a view. A `src="@Defaults.ScriptUrl"` of a view is resolved with the URL constants of these languages.
+  template_constant_languages: [csharp, java, php, ruby]
   # The data categories (taxonomy ids) that the visitor's browser sends to a public CDN with every load. The page URL (Referer) goes
   # too, but the taxonomy has no concept for it.
   public_cdn_data_categories: [pd:IPAddress]
@@ -485,6 +487,23 @@ rules:
         - code: "    const gravatar = this.config.get('gravatar');"
         - code: "    const value = settings.get('gravatar').url;"
 
+  - id: external-hosts/config-vendor-section
+    languages: [typescript, javascript]
+    match:
+      any:
+        - '\b(?:config|nconf)\.get\(\s*["'']([A-Za-z][\w-]*):[\w.:-]+["'']'
+    outcome: { role: config_vendor_section, name: '$1' }
+    reason: A read of a key in a section of the configuration that is named after a vendor (`config.get('tinybird:tracker')`) reads the settings of that integration; the application is set up to send to the vendor. Only the vendors of the catalog count, and not the everyday words that are vendor names too.
+    fixtures:
+      positive:
+        - code: "  const statsConfig = config.get('tinybird:tracker');"
+          outcome: { role: config_vendor_section, name: tinybird }
+        - code: "const token = nconf.get('stripe:secret:key');"
+          outcome: { role: config_vendor_section, name: stripe }
+      negative:
+        - code: "  const statsConfig = config.get('tinybird');"
+        - code: "  const statsConfig = settings.get('tinybird:tracker');"
+
   - id: external-hosts/config-url-value
     languages: [any]
     match:
@@ -557,6 +576,41 @@ rules:
         - code: 'host: "smtp",'
         - code: 'name = "smtp"'
 
+  - id: external-hosts/mail-host-literal
+    languages: *source
+    match:
+      any:
+        - '(?:^|[\s(\[=,:>?])["'']((?:smtp|imap|pop3?)[A-Za-z0-9-]*(?:\.[A-Za-z0-9-]+){2,})["'']'
+      flags: i
+    outcome: { role: mail_host_literal, host: '$1' }
+    reason: A mail server host that stands alone as a string (`return 'smtp.gmail.com' if inbox.google?`) is the server that the code sends mail to or reads mail from. Only a host that the catalog names counts, because a lone string is not bound to a host setting.
+    fixtures:
+      positive:
+        - code: "    return 'smtp.gmail.com' if @inbox.channel.google?"
+          outcome: { role: mail_host_literal, host: smtp.gmail.com }
+        - code: '  servers = ["imap.gmail.com", 993]'
+          outcome: { role: mail_host_literal, host: imap.gmail.com }
+      negative:
+        - code: "    value = 'smtp'"
+        - code: "    note = 'use smtp.gmail.com for mail'"
+        - code: '    label = "smtp.gmail.com:587 (TLS)"'
+
+  - id: external-hosts/template-src-constant
+    languages: [template, csharp]
+    match:
+      any:
+        - '<(?:script|iframe)\b[^>]*?\bsrc\s*=\s*["'']@([A-Za-z_]\w*(?:\.[A-Za-z_]\w*)+)["'']'
+      flags: i
+    outcome: { role: template_constant, name: '$1' }
+    reason: A script or frame tag of a view whose src is a constant of the repository (`@PayPalCommerceDefaults.ApplePayScriptUrl`) loads the host that the constant holds, in the browser of every visitor who gets the page.
+    fixtures:
+      positive:
+        - code: '    <script asp-location="Auto" src="@PayPalCommerceDefaults.ApplePayScriptUrl"></script>'
+          outcome: { role: template_constant, name: PayPalCommerceDefaults.ApplePayScriptUrl }
+      negative:
+        - code: '    <script src="/js/app.js"></script>'
+        - code: '    <img src="@Defaults.LogoUrl">'
+
   - id: external-hosts/request-shape
     languages: *source
     match:
@@ -569,6 +623,7 @@ rules:
         - '\bhttp\.(?:Get|Head|Post|PostForm|NewRequest|NewRequestWithContext|Client|DefaultClient)\b'
         - '\b(?:RestTemplate|WebClient|OkHttp|HttpURLConnection|Retrofit|openConnection)\b'
         - '\b(?:requests|httpx|aiohttp|urllib)\b|\b(?:axios|fetch|got|ky)\s*[.(]|\bXMLHttpRequest\b|\bthis\.request\('
+        - '^\s*(?:(?:const|let|var)\s+\{?\s*(?:request|needle|superagent|phin|undici|got|ky)\s*\}?\s*=\s*require\(|import\s+\{?\s*(?:request|needle|superagent|phin|undici|got|ky)\s*\}?\s+from\s)'
     outcome: { role: request_shape }
     reason: A file with an HTTP client call makes requests, so a URL that a name in it binds is an address that it calls.
     fixtures:
@@ -578,6 +633,10 @@ rules:
         - code: '      const response = await this.request(indexNowUrl.toString(), {'
           outcome: { role: request_shape }
         - code: 'var response = await _httpClient.SendAsync(request);'
+          outcome: { role: request_shape }
+        - code: "const request = require('@tryghost/request');"
+          outcome: { role: request_shape }
+        - code: "import { request } from './http';"
           outcome: { role: request_shape }
         - code: "return new \\SoapClient(self::VAT_VALIDATION_WSDL_URL, ['trace' => $trace]);"
           outcome: { role: request_shape }
@@ -589,6 +648,7 @@ rules:
           outcome: { role: request_shape }
       negative:
         - code: 'class Mailer < ApplicationMailer'
+        - code: "const requestId = require('./id');"
 
   - id: external-hosts/dynamic-call-arg
     languages: *source
@@ -1800,7 +1860,7 @@ rules:
         - code: "            response = requests.post(\n                json=message,"
 
   - id: external-hosts/named-literal
-    languages: [ruby, php, csharp, go, java, kotlin, jvm, cpp]
+    languages: [ruby, php, csharp, go, java, kotlin, jvm, cpp, typescript, javascript]
     match:
       any:
         - '(?:^|[^\w])[$@]?([A-Za-z_]\w*)["'']?\s*(?:=>|[:=])\s*{literal}'
@@ -1813,6 +1873,8 @@ rules:
           outcome: { role: named_literal, url: 'https://www.ecb.europa.eu', name: EcbLink }
         - code: "\t$url      = 'http://api.wordpress.org/core/version-check/1.7/?' . http_build_query( $query, '', '&' );"
           outcome: { role: named_literal, url: 'http://api.wordpress.org', name: url }
+        - code: '  const zipUrl = `https://api.github.com/repos/${org}/${repo}/zipball`;'
+          outcome: { role: named_literal, url: 'https://api.github.com', name: zipUrl }
       negative:
         - code: '        if (mode == "https://example.org") {'
         - code: '    $url = $base . "/x";'

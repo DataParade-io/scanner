@@ -41,6 +41,8 @@ interface HostHit {
   path: string;
   /** The name an endpoint binding binds. */
   name?: string;
+  /** Reported only when the catalog names the host (no name derived from the domain). */
+  catalogOnly?: boolean;
   ruleId: string;
   confidence: number;
 }
@@ -351,7 +353,7 @@ function hostHitsOf(path: string, language: string, content: string): FileHits {
     const candidates = [
       ...pack.matchLines({ path, lines }, { language, indexes: urlLines, filter: (rule) => URL_ROLES.has(rule.outcome.role) || DYNAMIC_URL_ROLES.has(rule.outcome.role) }),
       ...(MAIL_PROTOCOLS.some((protocol) => content.includes(protocol))
-        ? pack.matchLines({ path, lines }, { language, filter: (rule) => rule.outcome.role === "mail_host" })
+        ? pack.matchLines({ path, lines }, { language, filter: (rule) => rule.outcome.role === "mail_host" || rule.outcome.role === "mail_host_literal" })
         : []),
     ];
     // Comments, documentation links, licences and namespaces are read only where a candidate is.
@@ -378,7 +380,8 @@ function hostHitsOf(path: string, language: string, content: string): FileHits {
         outcome.role !== "oembed_endpoint" &&
         outcome.role !== "dynamic_call_arg" &&
         outcome.role !== "dynamic_resource" &&
-        outcome.role !== "mail_host"
+        outcome.role !== "mail_host" &&
+        outcome.role !== "mail_host_literal"
       ) {
         continue;
       }
@@ -392,6 +395,10 @@ function hostHitsOf(path: string, language: string, content: string): FileHits {
         continue;
       }
       if (notCalls.has(match.evidence.startLine)) continue;
+      if (outcome.role === "mail_host_literal") {
+        hits.push({ line: match.evidence.startLine, role: "mail_host", ruleId: match.ruleId, confidence: CONFIDENCE.mail_host, url: `https://${outcome.host}`, path: "", catalogOnly: true });
+        continue;
+      }
       if (outcome.role === "mail_host") {
         hits.push({ line: match.evidence.startLine, role: "mail_host", ruleId: match.ruleId, confidence: CONFIDENCE.mail_host, url: `https://${outcome.host}`, path: "" });
         continue;
@@ -610,6 +617,28 @@ function settingsHostReadHits(path: string, language: string, content: string): 
   return uses;
 }
 
+/**
+ * A script or frame tag of a view whose `src` is a constant of the repository (`<script src="@PayPalCommerceDefaults.ApplePayScriptUrl">`)
+ * loads the host that the constant holds. The constants are the URL constants of the repository in the language of the code behind
+ * the view; a name counts only when every definition of it names one host.
+ */
+function templateConstantHits(path: string, language: string, content: string): HostHit[] {
+  if (!content.includes("src=")) return [];
+  const pack = getRuleEngine().pack("external-hosts", "external_host");
+  if (pack.matchString(path, { filter: (rule) => rule.outcome.role === "template_path" }).length === 0) return [];
+  if (pack.matchString(path, { filter: (rule) => rule.outcome.role === "email_template_path" }).length > 0) return [];
+  const lines = content.split("\n");
+  const hits: HostHit[] = [];
+  for (const match of pack.matchLines({ path, lines }, { language, filter: (rule) => rule.outcome.role === "template_constant" })) {
+    if (match.outcome.role !== "template_constant") continue;
+    const name = match.outcome.name.split(".").pop() ?? "";
+    const definition = pack.settings.template_constant_languages.map((codeBehind) => resolveUrlConstant(name, codeBehind)).find((found) => found !== undefined);
+    if (!definition) continue;
+    hits.push({ line: match.evidence.startLine, role: "template_resource", ruleId: match.ruleId, confidence: CONFIDENCE.template_resource, url: definition.url, path: definition.path, name });
+  }
+  return hits;
+}
+
 /** The URL constant of the repository that a name stands for in a language, when every definition of it names one host. */
 function resolveUrlConstant(name: string, language: string): { url: string; path: string; ruleId: string } | undefined {
   const definitions = urlConstants().get(`${language}\u0000${name}`);
@@ -782,6 +811,39 @@ function vendorWordFindings(ctx: PatternContext, content: string, existing: read
   return findings;
 }
 
+/**
+ * A read of a configuration key in a section named after a vendor (`config.get('tinybird:tracker')`) means the application is set up
+ * for that vendor. The file needs no request call: it reads the settings that the integration uses. Only vendors of the catalog count.
+ */
+function configSectionFindings(ctx: PatternContext, content: string, existing: readonly RawFinding[]): RawFinding[] {
+  if (!content.includes(".get(")) return [];
+  const lines = content.split("\n");
+  const vendors = catalogVendorNames();
+  const seen = new Set<string>();
+  const pack = getRuleEngine().pack("external-hosts", "external_host");
+  const findings: RawFinding[] = [];
+  for (const match of pack.matchLines({ path: ctx.file.path, lines }, { language: ctx.language, filter: (rule) => rule.outcome.role === "config_vendor_section" })) {
+    if (match.outcome.role !== "config_vendor_section") continue;
+    const line = match.evidence.startLine;
+    const word = match.outcome.name.toLowerCase();
+    if (word.length < MIN_VENDOR_WORD_LENGTH || !vendors.has(word) || matchesRole(word, "ambiguous_vendor_word")) continue;
+    if (coveredBy(existing, ctx.file.path, line)) continue;
+    if (pack.matchString(lines[line - 1] ?? "", { filter: (rule) => rule.outcome.role === "comment_line" }).length > 0) continue;
+    const key = `${word}:${line}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    findings.push({
+      pattern: "external_api_call",
+      name: word,
+      confidence: 0.6,
+      location: createLocationFromLine(ctx.file, line, lines[line - 1]?.trim()),
+      ...ruleIdField(match.ruleId),
+      properties: { serviceName: word, hostSource: "setting_name" },
+    });
+  }
+  return findings;
+}
+
 export function detectExternalHostLiterals(
   ctx: PatternContext,
   config: UnifiedPatternConfig,
@@ -795,7 +857,7 @@ export function detectExternalHostLiterals(
     ...detectGatewayModelProviders(ctx),
     ...detectConfigDrivers({ path: ctx.file.path, language: ctx.language, content }, ctx.file),
   ];
-  gateway.push(...vendorWordFindings(ctx, content, existing));
+  gateway.push(...vendorWordFindings(ctx, content, existing), ...configSectionFindings(ctx, content, existing));
   // A file with no URL and no read of a setting or a constant has nothing to report.
   const mentionsUrl = content.includes("http") || MAIL_PROTOCOLS.some((protocol) => content.includes(protocol));
   // A class that holds a host handed in by its constructor, and a line that constructs a client, need no URL of their own.
@@ -808,6 +870,7 @@ export function detectExternalHostLiterals(
     ...constantUseHits(ctx.file.path, ctx.language, content, own),
     ...configReadHits(ctx.file.path, ctx.language, content),
     ...settingsHostReadHits(ctx.file.path, ctx.language, content),
+    ...templateConstantHits(ctx.file.path, ctx.language, content),
     ...hopHits(ctx.file.path, ctx.language, content, own),
   ];
   if (hits.length === 0) return gateway;
@@ -822,6 +885,7 @@ export function detectExternalHostLiterals(
     if (isNonVendorHost(hit)) continue;
     const routed = router.route(`${hit.url}${hit.path}`, ctx.file.path.toLowerCase(), true);
     if (routed === "unknown") continue;
+    if (hit.catalogOnly && ("remote" in routed || ("derived" in routed && routed.derived))) continue;
     const location = createLocationFromLine(ctx.file, hit.line, lines[hit.line - 1]?.trim());
     // A public CDN (a script, a stylesheet or a font) is a vendor that the visitor's browser sends its address and page to.
     const cdn = matchesRole(hostOf(hit.url), "public_cdn_host") ? { cdn: true } : {};

@@ -16,7 +16,7 @@ const OPTIONS: Partial<Record<FileLanguage, StripCommentsOptions>> = {
   php: { hashComments: true },
   csharp: { verbatimStrings: true },
   cpp: { rawStrings: true },
-  ruby: { hashComments: true },
+  ruby: { hashComments: true, cStyleComments: false },
   rust: { nestedBlockComments: true },
   swift: { nestedBlockComments: true },
   prisma: {},

@@ -4,6 +4,28 @@ This page lists changes to the scan result that consumers can see. The newest ch
 first. Read it before you upgrade the scanner in a tool that stores or compares scan
 results.
 
+## Round 7: names a request takes in JavaScript, vendor sections of the configuration, lone mail hosts, and Ruby files with a heredoc
+
+Additive; nothing is removed or renamed, and no field is added. A consumer sees more findings of the kinds it already knows, and one
+Ruby fix that changes which files are read.
+
+- Ruby files are read as Ruby. The comment stripper no longer treats `//` and a slash with a star as comment starts in Ruby (it has
+  neither). A heredoc that says "the `text/*` parts" used to blank all code up to the next star and slash, so every Ruby detector
+  (hosts, imports, requests) missed what stood in that stretch. Ruby files with such text now give more findings, and none fewer.
+- A literal URL that a JavaScript or TypeScript file binds to a name (`const zipUrl = \`https://api.github.com/...\``) is reported as
+  `hostSource: "endpoint_binding"` when the file passes that name to a request function. A file that imports a request function
+  (`const request = require('@tryghost/request')`, `import { got } from ...`) counts as a file that makes requests.
+- A read of a configuration key in a section named after a catalog vendor (`config.get('tinybird:tracker')`) is reported with
+  `hostSource: "setting_name"` and confidence 0.6, like the vendor words of round 6. No request call is needed in the file.
+- A mail server host that stands alone as a string (`return 'smtp.gmail.com' if ...`) is reported when the catalog names the host. A mail
+  host that the catalog does not know is still not named after its domain.
+- A script or frame tag of a view whose `src` is a constant of the repository (`src="@PayPalCommerceDefaults.ApplePayScriptUrl"` in a
+  `.cshtml` view) is reported for the host that the constant holds, as `template_resource`. New rule setting
+  `template_constant_languages` in the `external-hosts` pack.
+- Four new service names, all `third_party` components: `tinybird` (`analytics`), `apple_pay` and `google_pay` (`payment_processor`), and
+  the existing `gmail` now also names the hosts `smtp.gmail.com`, `imap.gmail.com` and `pop.gmail.com`. The `DestinationRouter` result
+  has an optional `derived: true` for a name taken from the domain (internal; not in the scan result).
+
 ## Round 6: vendors named by a setting, a name that a request takes, and sign-in switches
 
 Additive; nothing is removed or renamed, and no field is added. A consumer sees more findings of the kinds it already knows.

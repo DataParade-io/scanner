@@ -139,6 +139,7 @@ export function parseRubySourceFile(file: FileInfo): RubySourceFileModel {
 
   const strippedContent = stripCommentsPreservingLayout(file.content, {
     hashComments: true,
+    cStyleComments: false,
   });
   const lines = strippedContent.split(/\r?\n/);
   const requires: RubyRequireEntry[] = [];
