@@ -12,7 +12,9 @@ vendors:
   provenance:
     manifest:
     - {file_path: package.json, line: 53, package: supabase}
-    imports: []
+    - {file_path: packages/core/realtime-js/package.json, line: 45, package: '@supabase/phoenix'}
+    imports:
+    - {file_path: packages/core/realtime-js/src/phoenix/socketAdapter.ts, line: 1, module: '@supabase/phoenix'}
     call_sites:
     - {file_path: packages/core/supabase-js/src/lib/fetch.ts, line: 113}
     - {file_path: packages/core/auth-js/src/lib/fetch.ts, line: 227}
@@ -23,14 +25,16 @@ vendors:
     - {file_path: packages/core/realtime-js/src/RealtimeClient.ts, line: 313}
     - {file_path: packages/core/realtime-js/src/RealtimeClient.ts, line: 485}
     - {file_path: packages/core/realtime-js/src/RealtimeChannel.ts, line: 1175}
+    - {file_path: packages/core/realtime-js/src/phoenix/socketAdapter.ts, line: 20}
   uncertain: false
   rationale: SupabaseClient builds auth, rest, storage, functions and realtime URLs from the project URL and every sub-client
     sends to it with fetch or a WebSocket, carrying the API key, user JWTs, sign-in credentials, user metadata, table rows,
-    uploaded files and broadcast messages. Supabase hosts the operator's database and auth, so it acts as a subprocessor. Pass 3 convention, the project's maintainers run the Supabase project API the SDK is written for and every deployment sends data to it, so it is a service separate from the operator's own. The record stays, marked own_service; the scanner treats the project's own domains as first-party and does not report it.
+    uploaded files and broadcast messages. Supabase hosts the operator's database and auth, so it acts as a subprocessor. Pass 3 convention, the project's maintainers run the Supabase project API the SDK is written for and every deployment sends data to it, so it is a service separate from the operator's own. The record stays, marked own_service; the scanner treats the project's own domains as first-party and does not report it. Pass 7 cites evidence at both ends. RealtimeClient.ts:313 calls socketAdapter.connect(), and socketAdapter.ts:20 opens the WebSocket (new Socket(endPoint, options), @supabase/phoenix, declared at realtime-js/package.json:45), so those lines are cited too.
   review_state: proposed
   proposed_by: claude-opus-5.5
   proposed_at: '2026-11-12'
   review_method: mismatch_adjudication
-  adjudicated_in_run: 20261213T205557Z-third-party-benchmark-9d0aca69.json
+  adjudicated_in_run: 20261214T083821Z-third-party-benchmark-fbbe11e7.json
+  prior_adjudicated_in_run: 20261213T205557Z-third-party-benchmark-9d0aca69.json
   reviewed_by: claude-sonnet-5.5
-  reviewed_at: '2026-12-13'
+  reviewed_at: '2026-12-14'

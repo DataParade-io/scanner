@@ -1,0 +1,1518 @@
+{
+  "schema": "third-party-mismatches/1",
+  "run_record": "20261214T083821Z-third-party-benchmark-fbbe11e7.json",
+  "eval": "third-party",
+  "set": "benchmark",
+  "generated_at": "2026-12-14T08:38:21.440Z",
+  "scanner_commit": "fbbe11e75121fcdaa3a1c97c1648a74b8e093be8",
+  "dirty": false,
+  "review_states": [
+    "accepted",
+    "proposed",
+    "needs_adjudication"
+  ],
+  "mismatches": [
+    {
+      "id": "auth0-express/third_party:auth0/miss",
+      "packet": "auth0-express",
+      "kind": "miss",
+      "vendor": "third_party:auth0",
+      "cause": "no_sdk_mapping",
+      "route": "sdk",
+      "uncertain": true,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [
+          {
+            "file_path": "package.json",
+            "line": 38
+          }
+        ],
+        "imports": [
+          {
+            "file_path": "lib/client.js",
+            "line": 2
+          }
+        ],
+        "call_sites": [
+          {
+            "file_path": "lib/client.js",
+            "line": 168
+          },
+          {
+            "file_path": "lib/context.js",
+            "line": 79
+          },
+          {
+            "file_path": "lib/context.js",
+            "line": 260
+          },
+          {
+            "file_path": "lib/context.js",
+            "line": 413
+          },
+          {
+            "file_path": "lib/context.js",
+            "line": 463
+          },
+          {
+            "file_path": "lib/context.js",
+            "line": 598
+          },
+          {
+            "file_path": "lib/context.js",
+            "line": 812
+          },
+          {
+            "file_path": "lib/context.js",
+            "line": 1055
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": "scanner_miss",
+      "note": "lib/client.js:168 openid-client discovery against an operator-set issuer; the vendor is implied only by the auth0 naming in the code. Label stays uncertain.",
+      "action": "scanner_fix",
+      "fix": "oidc_issuer_discovery",
+      "carried_from": "20261214T011912Z-third-party-benchmark-46aa31d2.json",
+      "reread": true
+    },
+    {
+      "id": "calcom/third_party:dub/miss",
+      "packet": "calcom",
+      "kind": "miss",
+      "vendor": "third_party:dub",
+      "cause": "no_sdk_mapping",
+      "route": "sdk",
+      "uncertain": false,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [
+          {
+            "file_path": "packages/features/auth/package.json",
+            "line": 17
+          }
+        ],
+        "imports": [
+          {
+            "file_path": "packages/features/auth/lib/dub.ts",
+            "line": 1
+          }
+        ],
+        "call_sites": [
+          {
+            "file_path": "packages/features/auth/lib/next-auth-options.ts",
+            "line": 1197
+          },
+          {
+            "file_path": "packages/features/auth/lib/dub.ts",
+            "line": 12
+          },
+          {
+            "file_path": "packages/features/url-shortener/providers/DubShortener.ts",
+            "line": 15
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": "scanner_miss",
+      "note": "dub.track.lead (next-auth-options.ts:1197) and dub.customers.list (dub.ts:12) call the Dub SDK; real data sent.",
+      "action": "scanner_fix",
+      "fix": "sdk_unmapped",
+      "carried_from": "20261214T011912Z-third-party-benchmark-46aa31d2.json",
+      "reread": true
+    },
+    {
+      "id": "calcom/third_party:stripe/false_positive",
+      "packet": "calcom",
+      "kind": "false_positive",
+      "vendor": "third_party:stripe",
+      "cause": "false_positive",
+      "route": null,
+      "uncertain": null,
+      "label_review_state": null,
+      "label_evidence": null,
+      "scanner_evidence": [
+        {
+          "file_path": "packages/features/package.json",
+          "line": 38
+        },
+        {
+          "file_path": "packages/features/package.json",
+          "line": 39
+        },
+        {
+          "file_path": "packages/features/tasker/tasks/sendAwaitingPaymentEmail.ts",
+          "line": 1
+        },
+        {
+          "file_path": "packages/features/users/lib/deleteUser.ts",
+          "line": 1
+        }
+      ],
+      "root_cause": "scope_mismatch",
+      "note": "deleteUser.ts:7 and sendAwaitingPaymentEmail.ts:1 call Stripe through @calcom/app-store wrappers, and features/package.json:38 declares stripe. The packet scope_note leaves Stripe out because the sending code is in app-store; the call is real but its code is out of scope. Label stays out.",
+      "action": "none",
+      "fix": "scope_not_label",
+      "carried_from": "20261214T011912Z-third-party-benchmark-46aa31d2.json",
+      "reread": true
+    },
+    {
+      "id": "chatwoot/third_party:gmail/miss",
+      "packet": "chatwoot",
+      "kind": "miss",
+      "vendor": "third_party:gmail",
+      "cause": "raw_http_missed",
+      "route": "raw_http",
+      "uncertain": false,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [
+          {
+            "file_path": "Gemfile",
+            "line": 49
+          }
+        ],
+        "imports": [],
+        "call_sites": [
+          {
+            "file_path": "app/controllers/concerns/google_concern.rb",
+            "line": 8
+          },
+          {
+            "file_path": "app/controllers/oauth_callback_controller.rb",
+            "line": 3
+          },
+          {
+            "file_path": "app/services/base_refresh_oauth_token_service.rb",
+            "line": 31
+          },
+          {
+            "file_path": "app/controllers/google/callbacks_controller.rb",
+            "line": 20
+          },
+          {
+            "file_path": "app/mailers/conversation_reply_mailer_helper.rb",
+            "line": 43
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": "scanner_miss",
+      "note": "google_concern.rb:8 OAuth2::Client with site https://oauth2.googleapis.com; oauth_callback_controller.rb:3 exchanges the code there.",
+      "action": "scanner_fix",
+      "fix": "oauth_client_host",
+      "carried_from": "20261214T011912Z-third-party-benchmark-46aa31d2.json",
+      "reread": true
+    },
+    {
+      "id": "chatwoot/third_party:stripe/false_positive",
+      "packet": "chatwoot",
+      "kind": "false_positive",
+      "vendor": "third_party:stripe",
+      "cause": "false_positive",
+      "route": null,
+      "uncertain": null,
+      "label_review_state": null,
+      "label_evidence": null,
+      "scanner_evidence": [
+        {
+          "file_path": "config/initializers/stripe.rb",
+          "line": 1
+        }
+      ],
+      "root_cause": "scope_mismatch",
+      "note": "config/initializers/stripe.rb:3 sets Stripe.api_key; the Stripe calls are in enterprise/, which the packet scope_note leaves out. Label stays out.",
+      "action": "none",
+      "fix": "scope_not_label",
+      "carried_from": "20261214T011912Z-third-party-benchmark-46aa31d2.json",
+      "reread": true
+    },
+    {
+      "id": "directus/third_party:directus/miss",
+      "packet": "directus",
+      "kind": "miss",
+      "vendor": "third_party:directus",
+      "cause": "no_sdk_mapping",
+      "route": "both",
+      "uncertain": false,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [
+          {
+            "file_path": "api/package.json",
+            "line": 84
+          },
+          {
+            "file_path": "api/package.json",
+            "line": 82
+          }
+        ],
+        "imports": [
+          {
+            "file_path": "api/src/license/manager.ts",
+            "line": 3
+          },
+          {
+            "file_path": "api/src/controllers/extensions.ts",
+            "line": 4
+          },
+          {
+            "file_path": "api/src/services/extensions.ts",
+            "line": 3
+          },
+          {
+            "file_path": "api/src/extensions/lib/get-extensions-settings.ts",
+            "line": 3
+          },
+          {
+            "file_path": "api/src/extensions/lib/installation/manager.ts",
+            "line": 8
+          }
+        ],
+        "call_sites": [
+          {
+            "file_path": "api/src/telemetry/lib/send-report.ts",
+            "line": 34
+          },
+          {
+            "file_path": "api/src/license/manager.ts",
+            "line": 282
+          },
+          {
+            "file_path": "api/src/license/manager.ts",
+            "line": 306
+          },
+          {
+            "file_path": "api/src/license/manager.ts",
+            "line": 347
+          },
+          {
+            "file_path": "api/src/license/manager.ts",
+            "line": 375
+          },
+          {
+            "file_path": "api/src/license/manager.ts",
+            "line": 445
+          },
+          {
+            "file_path": "api/src/license/manager.ts",
+            "line": 483
+          },
+          {
+            "file_path": "api/src/license/manager.ts",
+            "line": 503
+          },
+          {
+            "file_path": "api/src/license/manager.ts",
+            "line": 538
+          },
+          {
+            "file_path": "api/src/license/manager.ts",
+            "line": 582
+          },
+          {
+            "file_path": "api/src/controllers/extensions.ts",
+            "line": 111
+          },
+          {
+            "file_path": "api/src/controllers/extensions.ts",
+            "line": 142
+          },
+          {
+            "file_path": "api/src/controllers/extensions.ts",
+            "line": 173
+          },
+          {
+            "file_path": "api/src/services/extensions.ts",
+            "line": 50
+          },
+          {
+            "file_path": "api/src/extensions/lib/get-extensions-settings.ts",
+            "line": 86
+          },
+          {
+            "file_path": "api/src/extensions/lib/installation/manager.ts",
+            "line": 40
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": "scanner_miss",
+      "note": "send-report.ts:22-24 builds the report URL from env TELEMETRY_URL and COMPLIANCE_URL (:34 posts it); the default host is set outside this file, so the scanner sees no host. license/manager.ts:282 previews a key. Directus's own services, separate from the operator. Label kept (convention own_service, pass 3). Round 5 reports own services only where the host or path carries a marker word on the project's own domain; here the host comes from a setting.",
+      "action": "scanner_fix",
+      "fix": "own_service_host",
+      "carried_from": "20261214T011912Z-third-party-benchmark-46aa31d2.json",
+      "reread": true
+    },
+    {
+      "id": "discourse/third_party:aws/miss",
+      "packet": "discourse",
+      "kind": "miss",
+      "vendor": "third_party:aws",
+      "cause": "no_sdk_mapping",
+      "route": "sdk",
+      "uncertain": true,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [
+          {
+            "file_path": "Gemfile",
+            "line": 64
+          },
+          {
+            "file_path": "Gemfile",
+            "line": 66
+          },
+          {
+            "file_path": "Gemfile",
+            "line": 67
+          }
+        ],
+        "imports": [],
+        "call_sites": [
+          {
+            "file_path": "app/models/upload.rb",
+            "line": 596
+          },
+          {
+            "file_path": "app/models/upload.rb",
+            "line": 214
+          },
+          {
+            "file_path": "app/models/upload.rb",
+            "line": 506
+          },
+          {
+            "file_path": "app/models/optimized_image.rb",
+            "line": 155
+          },
+          {
+            "file_path": "app/models/optimized_video.rb",
+            "line": 49
+          },
+          {
+            "file_path": "app/models/site_setting.rb",
+            "line": 346
+          },
+          {
+            "file_path": "config/site_settings.yml",
+            "line": 2622
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": "uncertain",
+      "note": "upload.rb:596 and :214, :506 and optimized_image.rb:155 call Discourse.store, which a site setting points at the S3 store; the S3 store code (lib/file_store) is out of scope, and the Gemfile:64-68 entries only declare the aws-sdk gems. By the pass 4 test (is the code that talks to the vendor in scope) this is a config-selected vendor, like chatwoot google_cloud_storage. Label uncertain, right. Earlier passes called this scanner_miss storage_driver_by_config.",
+      "action": "none",
+      "fix": "config_selected_vendor",
+      "carried_from": "20261214T011912Z-third-party-benchmark-46aa31d2.json",
+      "reread": true
+    },
+    {
+      "id": "discourse/third_party:facebook_auth/miss",
+      "packet": "discourse",
+      "kind": "miss",
+      "vendor": "third_party:facebook_auth",
+      "cause": "no_sdk_mapping",
+      "route": "sdk",
+      "uncertain": true,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [
+          {
+            "file_path": "Gemfile",
+            "line": 83
+          }
+        ],
+        "imports": [],
+        "call_sites": [
+          {
+            "file_path": "config/site_settings.yml",
+            "line": 807
+          },
+          {
+            "file_path": "config/site_settings.yml",
+            "line": 815
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": "naming_mismatch",
+      "note": "The label cites config/site_settings.yml:807 and :815 (enable_facebook_logins, facebook_app_secret), the OmniAuth Facebook sign-in switch and secret; Gemfile:83 declares omniauth-facebook. Round 6 reports the same vendor under the catalog key facebook_login at site_settings.yml:807 (sign-in switch rule). One vendor, two keys, so the catalog key wins. The sending code is out of scope, so the label stays uncertain.",
+      "action": "label_fix",
+      "fix": "one_key_per_vendor",
+      "label_change": "vendor and subject_key renamed to facebook_login, alias third_party:facebook_auth added (convention one_key_per_vendor)",
+      "carried_from": "20261214T011912Z-third-party-benchmark-46aa31d2.json",
+      "reread": true
+    },
+    {
+      "id": "discourse/third_party:discourse_hub/miss",
+      "packet": "discourse",
+      "kind": "miss",
+      "vendor": "third_party:discourse_hub",
+      "cause": "raw_http_missed",
+      "route": "raw_http",
+      "uncertain": true,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [],
+        "imports": [],
+        "call_sites": [
+          {
+            "file_path": "config/site_settings.yml",
+            "line": 4522
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": "scanner_miss",
+      "note": "site_settings.yml:4522 names api.discourse.org as an auth redirect; no calling code is in scope. Owner direction: keep, uncertain flag checked (true). Also marked own_service (Discourse's hub). Round 5 does not report it: a settings file, not a request.",
+      "action": "scanner_fix",
+      "fix": "own_service_host",
+      "carried_from": "20261214T011912Z-third-party-benchmark-46aa31d2.json",
+      "reread": true
+    },
+    {
+      "id": "discourse/third_party:maxmind/miss",
+      "packet": "discourse",
+      "kind": "miss",
+      "vendor": "third_party:maxmind",
+      "cause": "raw_http_missed",
+      "route": "raw_http",
+      "uncertain": true,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [],
+        "imports": [],
+        "call_sites": [
+          {
+            "file_path": "config/discourse_defaults.conf",
+            "line": 313
+          },
+          {
+            "file_path": "config/discourse_defaults.conf",
+            "line": 314
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": "uncertain",
+      "note": "discourse_defaults.conf:313 account id and license key only; the download code is out of scope. Owner direction: keep, uncertain flag checked (true).",
+      "action": "none",
+      "fix": "config_only_vendor",
+      "carried_from": "20261214T011912Z-third-party-benchmark-46aa31d2.json",
+      "reread": true
+    },
+    {
+      "id": "discourse/third_party:facebook_login/false_positive",
+      "packet": "discourse",
+      "kind": "false_positive",
+      "vendor": "third_party:facebook_login",
+      "cause": "false_positive",
+      "route": null,
+      "uncertain": null,
+      "label_review_state": null,
+      "label_evidence": null,
+      "scanner_evidence": [
+        {
+          "file_path": "config/site_settings.yml",
+          "line": 807
+        }
+      ],
+      "root_cause": "naming_mismatch",
+      "note": "Scanner key facebook_login at config/site_settings.yml:807 is the vendor the facebook_auth label describes (same file and line as the label). Resolved by the rename of the label key; the same change fixes the miss.",
+      "action": "label_fix",
+      "fix": "one_key_per_vendor",
+      "label_change": "see discourse/third_party:facebook_auth/miss",
+      "reread": true
+    },
+    {
+      "id": "ghost/third_party:tinybird/miss",
+      "packet": "ghost",
+      "kind": "miss",
+      "vendor": "third_party:tinybird",
+      "cause": "raw_http_missed",
+      "route": "raw_http",
+      "uncertain": false,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [],
+        "imports": [],
+        "call_sites": [
+          {
+            "file_path": "ghost/core/core/frontend/helpers/ghost_head.js",
+            "line": 320
+          },
+          {
+            "file_path": "ghost/core/core/server/services/stats/utils/tinybird.js",
+            "line": 148
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": "scanner_miss",
+      "note": "ghost_head.js:320 script tag and tinybird.js:148 request.get use the host from config.",
+      "action": "scanner_fix",
+      "fix": "host_from_setting",
+      "carried_from": "20261214T011912Z-third-party-benchmark-46aa31d2.json",
+      "reread": true
+    },
+    {
+      "id": "ghost/third_party:jsdelivr/miss",
+      "packet": "ghost",
+      "kind": "miss",
+      "vendor": "third_party:jsdelivr",
+      "cause": "raw_http_missed",
+      "route": "raw_http",
+      "uncertain": true,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [],
+        "imports": [],
+        "call_sites": [
+          {
+            "file_path": "ghost/core/core/frontend/helpers/ghost_head.js",
+            "line": 162
+          },
+          {
+            "file_path": "ghost/core/core/frontend/helpers/ghost_head.js",
+            "line": 189
+          },
+          {
+            "file_path": "ghost/core/core/frontend/helpers/ghost_head.js",
+            "line": 229
+          },
+          {
+            "file_path": "ghost/core/core/frontend/helpers/ghost_head.js",
+            "line": 272
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": "scanner_miss",
+      "note": "Reread after round 4 (the scanner now reports CDN hosts it sees). ghost_head.js:162 and :189 write script tags whose src is the variable scriptUrl; the jsdelivr URLs are config defaults (defaults.json:317-338, cdn.jsdelivr.net/ghost/portal and others) read through settings. The scanner never sees the host next to the tag. Owner decision 2026-12-13: public CDNs count. Label kept (public_cdn, uncertain).",
+      "action": "scanner_fix",
+      "fix": "host_from_setting",
+      "carried_from": "20261214T011912Z-third-party-benchmark-46aa31d2.json",
+      "reread": true
+    },
+    {
+      "id": "ghost/third_party:github/miss",
+      "packet": "ghost",
+      "kind": "miss",
+      "vendor": "third_party:github",
+      "cause": "raw_http_missed",
+      "route": "raw_http",
+      "uncertain": false,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [],
+        "imports": [],
+        "call_sites": [
+          {
+            "file_path": "ghost/core/core/server/services/themes/installer.js",
+            "line": 48
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": "scanner_miss",
+      "note": "themes/installer.js:48 downloads zipUrl, a GitHub archive URL from the theme repo name.",
+      "action": "scanner_fix",
+      "fix": "host_from_variable",
+      "carried_from": "20261214T011912Z-third-party-benchmark-46aa31d2.json",
+      "reread": true
+    },
+    {
+      "id": "ghost/third_party:tempo/miss",
+      "packet": "ghost",
+      "kind": "miss",
+      "vendor": "third_party:tempo",
+      "cause": "no_sdk_mapping",
+      "route": "sdk",
+      "uncertain": true,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [
+          {
+            "file_path": "ghost/core/package.json",
+            "line": 222
+          }
+        ],
+        "imports": [
+          {
+            "file_path": "ghost/core/core/server/services/machine-payments/adapters/mpp-adapter.ts",
+            "line": 147
+          }
+        ],
+        "call_sites": [
+          {
+            "file_path": "ghost/core/core/server/services/machine-payments/adapters/mpp-adapter.ts",
+            "line": 184
+          },
+          {
+            "file_path": "ghost/core/core/server/services/machine-payments/adapters/mpp-adapter.ts",
+            "line": 227
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": "uncertain",
+      "note": "mpp-adapter.ts:184 tempo.charge via the mppx library; the vendor is named by the library, no URL in scope. Owner direction: keep, uncertain flag checked (true).",
+      "action": "none",
+      "fix": "config_only_vendor",
+      "carried_from": "20261214T011912Z-third-party-benchmark-46aa31d2.json",
+      "reread": true
+    },
+    {
+      "id": "nopcommerce/third_party:nopcommerce/miss",
+      "packet": "nopcommerce",
+      "kind": "miss",
+      "vendor": "third_party:nopcommerce",
+      "cause": "raw_http_missed",
+      "route": "raw_http",
+      "uncertain": false,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [],
+        "imports": [],
+        "call_sites": [
+          {
+            "file_path": "src/Libraries/Nop.Services/Common/NopHttpClient.cs",
+            "line": 71
+          },
+          {
+            "file_path": "src/Libraries/Nop.Services/Common/NopHttpClient.cs",
+            "line": 97
+          },
+          {
+            "file_path": "src/Libraries/Nop.Services/Common/NopHttpClient.cs",
+            "line": 125
+          },
+          {
+            "file_path": "src/Libraries/Nop.Services/Common/NopHttpClient.cs",
+            "line": 151
+          },
+          {
+            "file_path": "src/Libraries/Nop.Services/Common/NopHttpClient.cs",
+            "line": 173
+          },
+          {
+            "file_path": "src/Libraries/Nop.Services/Common/NopHttpClient.cs",
+            "line": 206
+          },
+          {
+            "file_path": "src/Libraries/Nop.Services/Common/NopHttpClient.cs",
+            "line": 224
+          },
+          {
+            "file_path": "src/Libraries/Nop.Services/Common/NopHttpClient.cs",
+            "line": 241
+          },
+          {
+            "file_path": "src/Libraries/Nop.Services/Common/NopHttpClient.cs",
+            "line": 258
+          },
+          {
+            "file_path": "src/Libraries/Nop.Services/Common/NopHttpClient.cs",
+            "line": 284
+          },
+          {
+            "file_path": "src/Plugins/Nop.Plugin.Payments.PayPalCommerce/Services/OnboardingHttpClient.cs",
+            "line": 46
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": "scanner_miss",
+      "note": "NopHttpClient.cs:44 sets BaseAddress https://www.nopcommerce.com/ and :62-97 send the store URL, version and the admin email. The vendor's own service, separate from the store operator. Label kept (convention own_service, pass 3). Round 5 needs a marker word in the host (hub., telemetry., updates.) or the path; www.nopcommerce.com has none, so it is still not reported.",
+      "action": "scanner_fix",
+      "fix": "own_service_host",
+      "carried_from": "20261214T011912Z-third-party-benchmark-46aa31d2.json",
+      "reread": true
+    },
+    {
+      "id": "nopcommerce/third_party:google_translate/miss",
+      "packet": "nopcommerce",
+      "kind": "miss",
+      "vendor": "third_party:google_translate",
+      "cause": "no_sdk_mapping",
+      "route": "sdk",
+      "uncertain": false,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [
+          {
+            "file_path": "src/Presentation/Nop.Web.Framework/Nop.Web.Framework.csproj",
+            "line": 18
+          }
+        ],
+        "imports": [],
+        "call_sites": [
+          {
+            "file_path": "src/Presentation/Nop.Web.Framework/Factories/TranslationModelFactory.cs",
+            "line": 196
+          },
+          {
+            "file_path": "src/Presentation/Nop.Web.Framework/Factories/TranslationModelFactory.cs",
+            "line": 231
+          },
+          {
+            "file_path": "src/Presentation/Nop.Web.Framework/Factories/TranslationModelFactory.cs",
+            "line": 232
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": "scanner_miss",
+      "note": "Checked against the code. Nop.Web.Framework.csproj:18 declares Google.Cloud.Translation.V2; TranslationModelFactory.cs:196 builds the client with the fully qualified Google.Cloud.Translation.V2.TranslationClient.CreateFromApiKey and :231-232 send the text with TranslateHtmlAsync and TranslateTextAsync. The label is right (no using directive, so the call is fully qualified, and the label cites the lines). The scanner has no mapping for the package or the namespace.",
+      "action": "scanner_fix",
+      "fix": "sdk_unmapped",
+      "carried_from": "20261214T011912Z-third-party-benchmark-46aa31d2.json",
+      "reread": true
+    },
+    {
+      "id": "nopcommerce/third_party:gmail/miss",
+      "packet": "nopcommerce",
+      "kind": "miss",
+      "vendor": "third_party:gmail",
+      "cause": "no_sdk_mapping",
+      "route": "sdk",
+      "uncertain": false,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [
+          {
+            "file_path": "src/Libraries/Nop.Services/Nop.Services.csproj",
+            "line": 17
+          }
+        ],
+        "imports": [
+          {
+            "file_path": "src/Libraries/Nop.Services/Messages/SmtpBuilder.cs",
+            "line": 3
+          },
+          {
+            "file_path": "src/Libraries/Nop.Services/Messages/SmtpBuilder.cs",
+            "line": 4
+          },
+          {
+            "file_path": "src/Libraries/Nop.Services/Messages/SmtpBuilder.cs",
+            "line": 5
+          }
+        ],
+        "call_sites": [
+          {
+            "file_path": "src/Libraries/Nop.Services/Messages/SmtpBuilder.cs",
+            "line": 74
+          },
+          {
+            "file_path": "src/Libraries/Nop.Services/Messages/SmtpBuilder.cs",
+            "line": 80
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": "scanner_miss",
+      "note": "SmtpBuilder.cs:3-4 import Google.Apis auth and :74-80 get a Google OAuth token for the Gmail SMTP login; a vendor SDK with no mapping.",
+      "action": "scanner_fix",
+      "fix": "sdk_unmapped",
+      "carried_from": "20261214T011912Z-third-party-benchmark-46aa31d2.json",
+      "reread": true
+    },
+    {
+      "id": "nopcommerce/third_party:microsoft_365/miss",
+      "packet": "nopcommerce",
+      "kind": "miss",
+      "vendor": "third_party:microsoft_365",
+      "cause": "no_sdk_mapping",
+      "route": "sdk",
+      "uncertain": false,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [],
+        "imports": [
+          {
+            "file_path": "src/Libraries/Nop.Services/Messages/SmtpBuilder.cs",
+            "line": 9
+          }
+        ],
+        "call_sites": [
+          {
+            "file_path": "src/Libraries/Nop.Services/Messages/SmtpBuilder.cs",
+            "line": 103
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": "scanner_miss",
+      "note": "SmtpBuilder.cs:9 imports MSAL and :103 AcquireTokenForClient gets a Microsoft token for the SMTP login; a vendor SDK with no mapping.",
+      "action": "scanner_fix",
+      "fix": "sdk_unmapped",
+      "carried_from": "20261214T011912Z-third-party-benchmark-46aa31d2.json",
+      "reread": true
+    },
+    {
+      "id": "nopcommerce/third_party:google_maps/miss",
+      "packet": "nopcommerce",
+      "kind": "miss",
+      "vendor": "third_party:google_maps",
+      "cause": "no_sdk_mapping",
+      "route": "sdk",
+      "uncertain": false,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [],
+        "imports": [],
+        "call_sites": [
+          {
+            "file_path": "src/Presentation/Nop.Web/Views/Checkout/_PickupPoints.cshtml",
+            "line": 109
+          },
+          {
+            "file_path": "src/Presentation/Nop.Web/Views/Checkout/_PickupPoints.cshtml",
+            "line": 158
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": "scanner_miss",
+      "note": "_PickupPoints.cshtml:109 script URL on maps.googleapis.com and geocoder calls at :158.",
+      "action": "scanner_fix",
+      "fix": "script_tag_in_template",
+      "carried_from": "20261214T011912Z-third-party-benchmark-46aa31d2.json",
+      "reread": true
+    },
+    {
+      "id": "nopcommerce/third_party:sharethis/miss",
+      "packet": "nopcommerce",
+      "kind": "miss",
+      "vendor": "third_party:sharethis",
+      "cause": "no_sdk_mapping",
+      "route": "sdk",
+      "uncertain": true,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [],
+        "imports": [],
+        "call_sites": [
+          {
+            "file_path": "src/Libraries/Nop.Services/Installation/InstallRequiredData.cs",
+            "line": 1475
+          },
+          {
+            "file_path": "src/Presentation/Nop.Web/Factories/ProductModelFactory.cs",
+            "line": 1592
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": "uncertain",
+      "note": "InstallRequiredData.cs:1475 default PageShareCode is a ShareThis script tag in an admin-editable setting. Label uncertain, right.",
+      "action": "none",
+      "fix": "script_tag_in_template",
+      "carried_from": "20261214T011912Z-third-party-benchmark-46aa31d2.json",
+      "reread": true
+    },
+    {
+      "id": "nopcommerce/third_party:apple_pay/miss",
+      "packet": "nopcommerce",
+      "kind": "miss",
+      "vendor": "third_party:apple_pay",
+      "cause": "no_sdk_mapping",
+      "route": "sdk",
+      "uncertain": false,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [],
+        "imports": [],
+        "call_sites": [
+          {
+            "file_path": "src/Plugins/Nop.Plugin.Payments.PayPalCommerce/Views/Public/_Buttons.cshtml",
+            "line": 25
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": "scanner_miss",
+      "note": "_Buttons.cshtml:25 loads the script from PayPalCommerceDefaults.ApplePayScriptUrl (PayPalCommerceDefaults.cs:48, applepay.cdn-apple.com); the view only names the constant. Pass 4 note mixed in the HMRC constant; corrected.",
+      "action": "scanner_fix",
+      "fix": "host_in_constant_other_file",
+      "carried_from": "20261214T011912Z-third-party-benchmark-46aa31d2.json",
+      "reread": true
+    },
+    {
+      "id": "nopcommerce/third_party:google_pay/miss",
+      "packet": "nopcommerce",
+      "kind": "miss",
+      "vendor": "third_party:google_pay",
+      "cause": "no_sdk_mapping",
+      "route": "sdk",
+      "uncertain": false,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [],
+        "imports": [],
+        "call_sites": [
+          {
+            "file_path": "src/Plugins/Nop.Plugin.Payments.PayPalCommerce/Views/Public/_Buttons.cshtml",
+            "line": 29
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": "scanner_miss",
+      "note": "_Buttons.cshtml:29 loads the script from PayPalCommerceDefaults.GooglePayScriptUrl (PayPalCommerceDefaults.cs:53, pay.google.com); the view only names the constant. Pass 4 note mixed in the HMRC constant; corrected.",
+      "action": "scanner_fix",
+      "fix": "host_in_constant_other_file",
+      "carried_from": "20261214T011912Z-third-party-benchmark-46aa31d2.json",
+      "reread": true
+    },
+    {
+      "id": "nopcommerce/third_party:cloudflare/miss",
+      "packet": "nopcommerce",
+      "kind": "miss",
+      "vendor": "third_party:cloudflare",
+      "cause": "raw_http_missed",
+      "route": "raw_http",
+      "uncertain": false,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [],
+        "imports": [],
+        "call_sites": [
+          {
+            "file_path": "src/Plugins/Nop.Plugin.Misc.CloudflareImages/Services/CloudflareImagesHttpClient.cs",
+            "line": 57
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": "scanner_miss",
+      "note": "CloudflareImagesHttpClient.cs:44 builds the URI with string.Format over CloudflareImagesDefaults.BaseApiUrl (CloudflareImagesDefaults.cs:21, api.cloudflare.com/client/v4/accounts/...) and :57 SendAsync. The host is a constant in a Defaults class, not set in the constructor as pass 4 wrote; the round-4 constructor mechanism does not apply.",
+      "action": "scanner_fix",
+      "fix": "host_in_constant_other_file",
+      "carried_from": "20261214T011912Z-third-party-benchmark-46aa31d2.json",
+      "reread": true
+    },
+    {
+      "id": "nopcommerce/third_party:jotform/miss",
+      "packet": "nopcommerce",
+      "kind": "miss",
+      "vendor": "third_party:jotform",
+      "cause": "no_sdk_mapping",
+      "route": "sdk",
+      "uncertain": true,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [],
+        "imports": [],
+        "call_sites": [
+          {
+            "file_path": "src/Plugins/Nop.Plugin.Widgets.Jotform/Components/WidgetJotformViewComponent.cs",
+            "line": 41
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": "uncertain",
+      "note": "WidgetJotformViewComponent.cs:41 outputs the admin-supplied embed code. Owner direction: keep, uncertain flag checked (true).",
+      "action": "none",
+      "fix": "config_only_vendor",
+      "carried_from": "20261214T011912Z-third-party-benchmark-46aa31d2.json",
+      "reread": true
+    },
+    {
+      "id": "spree/third_party:nominatim/miss",
+      "packet": "spree",
+      "kind": "miss",
+      "vendor": "third_party:nominatim",
+      "cause": "no_sdk_mapping",
+      "route": "sdk",
+      "uncertain": true,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [
+          {
+            "file_path": "spree/core/spree_core.gemspec",
+            "line": 43
+          }
+        ],
+        "imports": [
+          {
+            "file_path": "spree/core/lib/spree/core.rb",
+            "line": 31
+          }
+        ],
+        "call_sites": [
+          {
+            "file_path": "spree/core/app/jobs/spree/addresses/geocode_address_job.rb",
+            "line": 11
+          },
+          {
+            "file_path": "spree/core/app/models/spree/address.rb",
+            "line": 384
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": "uncertain",
+      "note": "geocode_address_job.rb:11 Geocoder.coordinates; the lookup service is Geocoder configuration. Label uncertain, right.",
+      "action": "none",
+      "fix": "framework_driver_config",
+      "carried_from": "20261214T011912Z-third-party-benchmark-46aa31d2.json",
+      "reread": true
+    },
+    {
+      "id": "supabase-js/third_party:supabase/miss",
+      "packet": "supabase-js",
+      "kind": "miss",
+      "vendor": "third_party:supabase",
+      "cause": "provenance_wrong",
+      "route": "raw_http",
+      "uncertain": false,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [
+          {
+            "file_path": "package.json",
+            "line": 53
+          }
+        ],
+        "imports": [],
+        "call_sites": [
+          {
+            "file_path": "packages/core/supabase-js/src/lib/fetch.ts",
+            "line": 113
+          },
+          {
+            "file_path": "packages/core/auth-js/src/lib/fetch.ts",
+            "line": 227
+          },
+          {
+            "file_path": "packages/core/postgrest-js/src/PostgrestBuilder.ts",
+            "line": 336
+          },
+          {
+            "file_path": "packages/core/storage-js/src/lib/common/fetch.ts",
+            "line": 158
+          },
+          {
+            "file_path": "packages/core/storage-js/src/packages/StorageAnalyticsClient.ts",
+            "line": 385
+          },
+          {
+            "file_path": "packages/core/functions-js/src/FunctionsClient.ts",
+            "line": 284
+          },
+          {
+            "file_path": "packages/core/realtime-js/src/RealtimeClient.ts",
+            "line": 313
+          },
+          {
+            "file_path": "packages/core/realtime-js/src/RealtimeClient.ts",
+            "line": 485
+          },
+          {
+            "file_path": "packages/core/realtime-js/src/RealtimeChannel.ts",
+            "line": 1175
+          }
+        ]
+      },
+      "scanner_evidence": [
+        {
+          "file_path": "packages/core/auth-js/example/react/package.json",
+          "line": 15
+        },
+        {
+          "file_path": "packages/core/realtime-js/example/package.json",
+          "line": 16
+        },
+        {
+          "file_path": "packages/core/realtime-js/package.json",
+          "line": 45
+        },
+        {
+          "file_path": "packages/core/realtime-js/src/phoenix/channelAdapter.ts",
+          "line": 1
+        },
+        {
+          "file_path": "packages/core/realtime-js/src/phoenix/presenceAdapter.ts",
+          "line": 1
+        },
+        {
+          "file_path": "packages/core/realtime-js/src/phoenix/socketAdapter.ts",
+          "line": 1
+        },
+        {
+          "file_path": "packages/core/supabase-js/package.json",
+          "line": 112
+        },
+        {
+          "file_path": "packages/core/supabase-js/package.json",
+          "line": 113
+        },
+        {
+          "file_path": "packages/core/supabase-js/package.json",
+          "line": 114
+        },
+        {
+          "file_path": "packages/core/supabase-js/package.json",
+          "line": 115
+        },
+        {
+          "file_path": "packages/core/supabase-js/package.json",
+          "line": 116
+        }
+      ],
+      "root_cause": "label_missing",
+      "note": "The label cited the callers only (RealtimeClient.ts:313 calls socketAdapter.connect()). The other end is packages/core/realtime-js/src/phoenix/socketAdapter.ts:20, where new Socket(endPoint, options) opens the WebSocket to Supabase Realtime through @supabase/phoenix (socketAdapter.ts:1; realtime-js/package.json:45). The scanner reports the vendor at these files. The send is real, so the evidence was missing, not wrong. The scanner also reports vendor lines in the example apps and workspace dependencies (auth-js/example/react/package.json:15, realtime-js/example/package.json:16, supabase-js/package.json:112-116); the scope note leaves example apps out and workspace links are not calls, so those are not cited.",
+      "action": "label_fix",
+      "fix": "evidence_both_ends",
+      "label_change": "added manifest realtime-js/package.json:45, import socketAdapter.ts:1 and call site socketAdapter.ts:20 (convention: evidence at both ends of a call path)",
+      "carried_from": "20261214T011912Z-third-party-benchmark-46aa31d2.json",
+      "reread": true
+    },
+    {
+      "id": "vgs-django/third_party:vgs/miss",
+      "packet": "vgs-django",
+      "kind": "miss",
+      "vendor": "third_party:vgs",
+      "cause": "raw_http_missed",
+      "route": "raw_http",
+      "uncertain": false,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [],
+        "imports": [],
+        "call_sites": [
+          {
+            "file_path": "app/views.py",
+            "line": 17
+          },
+          {
+            "file_path": "app/checker_client.py",
+            "line": 44
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": "scanner_miss",
+      "note": "views.py:17 sets HTTPS_PROXY to the VGS outbound route; requests in checker_client.py go through it.",
+      "action": "scanner_fix",
+      "fix": "host_from_setting",
+      "carried_from": "20261214T011912Z-third-party-benchmark-46aa31d2.json",
+      "reread": true
+    },
+    {
+      "id": "wordpress/third_party:wordpress_org/miss",
+      "packet": "wordpress",
+      "kind": "miss",
+      "vendor": "third_party:wordpress_org",
+      "cause": "raw_http_missed",
+      "route": "raw_http",
+      "uncertain": false,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [],
+        "imports": [],
+        "call_sites": [
+          {
+            "file_path": "src/wp-includes/update.php",
+            "line": 246
+          },
+          {
+            "file_path": "src/wp-includes/update.php",
+            "line": 258
+          },
+          {
+            "file_path": "src/wp-includes/update.php",
+            "line": 472
+          },
+          {
+            "file_path": "src/wp-includes/update.php",
+            "line": 484
+          },
+          {
+            "file_path": "src/wp-includes/update.php",
+            "line": 758
+          },
+          {
+            "file_path": "src/wp-includes/update.php",
+            "line": 770
+          },
+          {
+            "file_path": "src/wp-includes/rest-api/endpoints/class-wp-rest-pattern-directory-controller.php",
+            "line": 130
+          },
+          {
+            "file_path": "src/wp-includes/fonts.php",
+            "line": 269
+          },
+          {
+            "file_path": "src/wp-includes/fonts/class-wp-font-collection.php",
+            "line": 182
+          },
+          {
+            "file_path": "src/wp-includes/formatting.php",
+            "line": 6042
+          },
+          {
+            "file_path": "src/wp-includes/formatting.php",
+            "line": 6060
+          },
+          {
+            "file_path": "src/wp-includes/formatting.php",
+            "line": 6167
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": "naming_mismatch",
+      "note": "update.php:226, :464 and :750 build the api.wordpress.org version-check, plugin and theme update URLs, and :246, :258, :472, :484 post to them (the lines the label cites). The scanner reports the vendor under the key wordpress, derived from the host, in the same file. The key wordpress_org was the label's own; the scanner key wins. wordpress_tv and videopress stay separate vendors (own_service, not reported).",
+      "action": "label_fix",
+      "fix": "one_key_per_vendor",
+      "label_change": "vendor and subject_key renamed to wordpress, alias third_party:wordpress_org added; rationale updated",
+      "carried_from": "20261214T011912Z-third-party-benchmark-46aa31d2.json",
+      "reread": true
+    },
+    {
+      "id": "wordpress/third_party:wordpress_tv/miss",
+      "packet": "wordpress",
+      "kind": "miss",
+      "vendor": "third_party:wordpress_tv",
+      "cause": "raw_http_missed",
+      "route": "raw_http",
+      "uncertain": false,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [],
+        "imports": [],
+        "call_sites": [
+          {
+            "file_path": "src/wp-includes/class-wp-oembed.php",
+            "line": 69
+          },
+          {
+            "file_path": "src/wp-includes/class-wp-oembed.php",
+            "line": 634
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": "scanner_miss",
+      "note": "class-wp-oembed.php:69 maps wordpress.tv to https://wordpress.tv/oembed/ and :634 fetches it with the embedded URL. Run by the WordPress project, separate from the site operator. Label kept (convention own_service). The scanner does not know wordpress.tv as the project's own domain, and no marker word is in the host or path.",
+      "action": "scanner_fix",
+      "fix": "own_service_host",
+      "carried_from": "20261214T011912Z-third-party-benchmark-46aa31d2.json",
+      "reread": true
+    },
+    {
+      "id": "wordpress/third_party:videopress/miss",
+      "packet": "wordpress",
+      "kind": "miss",
+      "vendor": "third_party:videopress",
+      "cause": "raw_http_missed",
+      "route": "raw_http",
+      "uncertain": false,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [],
+        "imports": [],
+        "call_sites": [
+          {
+            "file_path": "src/wp-includes/class-wp-oembed.php",
+            "line": 92
+          },
+          {
+            "file_path": "src/wp-includes/class-wp-oembed.php",
+            "line": 634
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": "scanner_miss",
+      "note": "class-wp-oembed.php fetches the VideoPress oEmbed endpoint (Automattic service) with the embedded URL via wp_safe_remote_get at :634. Label kept (convention own_service). No marker word in the host or path and the domain is not the project's own.",
+      "action": "scanner_fix",
+      "fix": "own_service_host",
+      "carried_from": "20261214T011912Z-third-party-benchmark-46aa31d2.json",
+      "reread": true
+    },
+    {
+      "id": "wordpress/third_party:wordpress/false_positive",
+      "packet": "wordpress",
+      "kind": "false_positive",
+      "vendor": "third_party:wordpress",
+      "cause": "false_positive",
+      "route": null,
+      "uncertain": null,
+      "label_review_state": null,
+      "label_evidence": null,
+      "scanner_evidence": [
+        {
+          "file_path": "src/wp-includes/update.php",
+          "line": 226
+        },
+        {
+          "file_path": "src/wp-includes/update.php",
+          "line": 464
+        },
+        {
+          "file_path": "src/wp-includes/update.php",
+          "line": 750
+        }
+      ],
+      "root_cause": "naming_mismatch",
+      "note": "Scanner key wordpress at update.php:226, :464, :750 (api.wordpress.org update checks) is the wordpress_org label under the scanner's name. Resolved by the rename; the same change fixes the miss.",
+      "action": "label_fix",
+      "fix": "one_key_per_vendor",
+      "label_change": "see wordpress/third_party:wordpress_org/miss",
+      "reread": true
+    }
+  ],
+  "audit": {
+    "seed": 202612147,
+    "pool": 180,
+    "pool_note": "labels with sends_data true in real repositories (packets whose key starts with scanner-fixtures are left out) that are not a miss in the run, sorted by id, shuffled with mulberry32 and a Fisher-Yates walk from the last index down",
+    "sampled": 25,
+    "wrong": 0,
+    "results": {
+      "calcom/third_party:formbricks": {
+        "result": "ok",
+        "note": "formbricks.ts:1 imports FormbricksAPI; :26 response.create sends the feedback and :35 people.update sends the user email."
+      },
+      "calcom/third_party:google_auth": {
+        "result": "ok",
+        "note": "next-auth-options.ts:318 GoogleProvider({ with calendar scopes."
+      },
+      "calcom/third_party:upstash": {
+        "result": "ok",
+        "note": "RedisService.ts:1 imports @upstash/redis; :19 get, :23 del, :27 set against the Upstash REST client."
+      },
+      "chatwoot/third_party:360dialog": {
+        "result": "ok",
+        "note": "whatsapp_360_dialog_service.rb:14, :30, :35 HTTParty calls to the 360dialog base path."
+      },
+      "chatwoot/third_party:amplitude": {
+        "result": "ok",
+        "note": "_portal_analytics.html.erb:46 loads cdn.amplitude.com and :47 calls amplitude.init with the portal key; package.json:37 declares @amplitude/analytics-browser."
+      },
+      "chatwoot/third_party:aws": {
+        "result": "ok",
+        "note": "ses_suppression_service.rb:1 requires aws-sdk-sesv2; :13 get_suppressed_destination and :23 delete_suppressed_destination send the address; storage.yml:11 service S3."
+      },
+      "chatwoot/third_party:elastic_apm": {
+        "result": "ok",
+        "note": "application.rb:16 requires elastic-apm when ELASTIC_APM_SECRET_TOKEN is set; the APM server may be self-hosted, so uncertain is right."
+      },
+      "chatwoot/third_party:facebook_graph": {
+        "result": "ok",
+        "note": "message_builder.rb:150 and :10 Koala get_object calls; facebook_page.rb:51 Facebook::Messenger::Subscriptions.subscribe."
+      },
+      "chatwoot/third_party:line": {
+        "result": "ok",
+        "note": "line.rb:39 builds Line::Bot::Client; send_on_line_service.rb:9 push_message; incoming_message_service.rb:78 get_message_content."
+      },
+      "chatwoot/third_party:linear": {
+        "result": "ok",
+        "note": "linear.rb:86 HTTParty.post to the Linear GraphQL endpoint; callbacks_controller.rb:7 and :24 OAuth2 client for the token exchange."
+      },
+      "chatwoot/third_party:plausible": {
+        "result": "ok",
+        "note": "_portal_analytics.html.erb:41 script tag with src https://plausible.io/js/script.js and data-domain."
+      },
+      "directus/third_party:vercel": {
+        "result": "ok",
+        "note": "vercel.ts:113 axiosRequest to VercelDriver.API_URL; :318 POST /v13/deployments; :385 POST /v1/webhooks."
+      },
+      "ghost/third_party:sentry": {
+        "result": "ok",
+        "note": "sentry.js:104 requires @sentry/node and :128 Sentry.init; database-state-manager.js:74 captureException."
+      },
+      "marketmenow/third_party:facebook_graph": {
+        "result": "ok",
+        "note": "adapter.py:284 client.post; token_manager.py:30 and :48 client.get against graph.facebook.com for non-IGAA tokens."
+      },
+      "nopcommerce/third_party:ecb": {
+        "result": "ok",
+        "note": "EcbExchangeRateProvider.cs:70 GetStreamAsync of the EcbLink setting (default www.ecb.europa.eu daily rates)."
+      },
+      "nopcommerce/third_party:facebook_login": {
+        "result": "ok",
+        "note": "FacebookAuthenticationRegistrar.cs:21 AddFacebook; FacebookAuthenticationController.cs:122 Challenge and :128 AuthenticateAsync; csproj:61 declares Microsoft.AspNetCore.Authentication.Facebook."
+      },
+      "nopcommerce/third_party:google_hosted_libraries": {
+        "result": "ok",
+        "note": "_ProductDetails3dObject.cshtml:6 script tag with src on ajax.googleapis.com (model-viewer)."
+      },
+      "nopcommerce/third_party:twilio": {
+        "result": "ok",
+        "note": "TwilioService.cs:3 imports Twilio.Rest; :47 MessageResource.Create; TwilioHttpClient.cs:40 TwilioRestClient."
+      },
+      "omni-ai-automation/third_party:facebook_messenger": {
+        "result": "ok",
+        "note": "adapter.py:109 client.post of the reply to the page messages endpoint."
+      },
+      "orchard-core/third_party:azure": {
+        "result": "ok",
+        "note": "BlobFileStore.cs:4 imports Azure.Storage.Blobs; :470 DeleteIfExistsAsync, :499 DeleteAsync, :602 StartCopyFromUriAsync; csproj:18 declares Azure.Storage.Blobs."
+      },
+      "wordpress/third_party:crowdsignal": {
+        "result": "ok",
+        "note": "class-wp-oembed.php:70 provider map entry api.crowdsignal.com/oembed; :634 wp_safe_remote_get of the provider URL."
+      },
+      "wordpress/third_party:google_fonts": {
+        "result": "ok",
+        "note": "script-loader.php:1614 and :1693 build fonts.googleapis.com URLs; build/routes/font-list/content.js:12551 downloadFontFaceAssets fetches the font file URLs. Label is uncertain (public CDN), right."
+      },
+      "wordpress/third_party:soundcloud": {
+        "result": "ok",
+        "note": "class-wp-oembed.php:80 provider map entry soundcloud.com/oembed; :634 wp_safe_remote_get."
+      },
+      "wordpress/third_party:speakerdeck": {
+        "result": "ok",
+        "note": "class-wp-oembed.php:94 provider map entry speakerdeck.com/oembed; :634 wp_safe_remote_get."
+      },
+      "wordpress/third_party:vimeo": {
+        "result": "ok",
+        "note": "class-wp-oembed.php:62 provider map entry vimeo.com/api/oembed; :634 wp_safe_remote_get."
+      }
+    }
+  },
+  "decisions": [
+    {
+      "item": "discourse/third_party:facebook_auth",
+      "decision": "renamed to the catalog key facebook_login, alias third_party:facebook_auth",
+      "convention": "one_key_per_vendor",
+      "note": "Round 6 reports facebook_login at site_settings.yml:807, the same file and line the label cites. Resolves one miss and one false positive. No vendor added or removed."
+    },
+    {
+      "item": "wordpress/third_party:wordpress_org",
+      "decision": "renamed to the scanner key wordpress, alias third_party:wordpress_org",
+      "convention": "one_key_per_vendor",
+      "note": "The scanner derives wordpress from api.wordpress.org and reports it at update.php:226, :464, :750. Resolves one miss and one false positive. wordpress_tv and videopress stay separate."
+    },
+    {
+      "item": "supabase-js/third_party:supabase",
+      "decision": "cited the other end of the realtime call path (socketAdapter.ts:1, :20, realtime-js/package.json:45)",
+      "convention": "evidence_both_ends",
+      "note": "Resolves the provenance_wrong miss. Code read first; the example-app and workspace-link lines the scanner also reports are not cited."
+    },
+    {
+      "item": "huginn/third_party:openai",
+      "decision": "no label change, root cause moved to uncertain",
+      "note": "Sending code (OpenaiConcern) is out of scope; the default host is only help text. Label stays uncertain."
+    },
+    {
+      "item": "nopcommerce/third_party:google_translate",
+      "decision": "no label change",
+      "note": "Checked: TranslationModelFactory.cs:196, :231-232 send text through Google.Cloud.Translation.V2. Scanner miss (sdk_unmapped)."
+    },
+    {
+      "item": "discourse/third_party:aws, koel/third_party:algolia",
+      "decision": "no label change, root cause moved to uncertain",
+      "note": "Config-selected vendors with the sending code out of scope (pass 4 test). koel default Scout driver is tntsearch (config/scout.php:19)."
+    }
+  ]
+}
