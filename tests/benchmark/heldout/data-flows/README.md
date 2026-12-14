@@ -60,6 +60,27 @@ Each label is a `data_flows` record with a `flow_canonical` block: the identity 
 - **Database reads.** Draft A labelled every read of a record (index and show actions, lookups), draft B mostly writes and reads that return personal data. Most of the "only in A" rows in healthchecks, human-essentials and hackathon-starter are such reads.
 - **Vendors.** Six rows agree on the endpoint but name different vendors (for example a generic SMTP provider against a named one).
 
+## Baseline
+
+Run on 2026-12-14 on commit `a9e95dac` (develop `00bd56dd` plus the candidates doc and this set; no scanner change), from a clean work tree, after every label was committed. Nobody looked at scanner output for these packets before that. Record: [`history/runs/20261214T183541Z-scorecard-data-flows-dev-a9e95dac.json`](../../history/runs/20261214T183541Z-scorecard-data-flows-dev-a9e95dac.json); mismatch file with the same name in `history/mismatches/` (337 entries, nothing classified yet).
+
+| Gold | Matched | Recall | Predicted in fully labelled files | Precision | Scanner flows without a location |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 329 | 1 | 0.3% | 9 | 0.0% (0/9) | 184 |
+
+| Packet | Gold | Matched | False positives in scope |
+| --- | ---: | ---: | ---: |
+| saas-starter | 22 | 0 | 1 |
+| hackathon-starter | 22 | 0 | 3 |
+| healthchecks | 74 | 1 | 0 |
+| human-essentials | 32 | 0 | 0 |
+| ntfy | 64 | 0 | 0 |
+| bookstack | 50 | 0 | 3 |
+| mall | 65 | 0 | 2 |
+| **All** | **329** | **1** | **9** |
+
+Mechanical causes in the mismatch file (a reason to look, not a root cause): of the 328 misses, 284 have no scanner flow overlapping the labelled lines, 43 have one with another endpoint identity, and 1 has the same identity with another endpoint key. Of the 9 false positives, 5 are anchored on an import or on a file's first line (the Stripe import of `app/api/stripe/checkout/route.ts`, the Alipay and Aliyun OSS imports in mall, `require('mongoose')` in hackathon-starter's `app.js`, `<?php` of BookStack's `RegisterController.php`). The main set's data-flows recall on the same scanner is 5.5%; this set has no labels written against the scanner's flow model, so the gap is the overfitting signal the set exists to show.
+
 ## Run
 
 ```bash
