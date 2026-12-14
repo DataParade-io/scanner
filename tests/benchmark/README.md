@@ -235,6 +235,10 @@ Applied in components label pass 3 (2026-12-14, runs `20261214T182613Z-scorecard
 - **Entity-class actors in the development set** (casa `AllCasaAdmin` and the `User` STI subclasses) are rejected under the owner decision of 2026-12-14.
 - **A record that names no component** is rejected: one call (directus `emitter.emitFilter('auth.login')`), a property (drupal `$passwordChecker`), a field type or a constant block (pocketbase `EmailField`, `PasswordField`, collection type names), a serializer (yjdh `EmployeeSerializer`), a model with no logic over a log table (discourse `UserAuthTokenLog`) and an association line (discourse `has_many :scopes`). Records whose standing depends on an open owner question (Rails models with token or credential logic, authentication implemented in one handler function) are not changed.
 
+Applied in components label pass 4 (2026-12-14, runs `20261214T185400Z-scorecard-benchmark-f3673d4c.json` and `20261214T185542Z-scorecard-components-dev-f3673d4c.json`):
+
+- **The evidence of a record is the code it names.** A record anchored on a blank line, a doc comment, an import or a constructor of the class it names is moved to the declaration of that class, function or connection (directus `AuthenticationService`, `extract-token`, the Knex connection; exposed `DatabaseApi`; strapi `session` middleware and local strategy; wordpress `wpdb`, `WP_Object_Cache`, `WP_Session_Tokens`, `WP_REST_Users_Controller`). The candidates came from a scan of every accepted record for evidence lines that hold no code; each was read before the move. A third-party record that cites the import of the vendor SDK keeps it (third-party provenance). Records whose existence or type is an open owner question (discourse `site_settings`, strapi `session-manager`, the pterodactyl Wings actor) were not moved.
+
 ## Data-flow and occurrence conventions (owner decisions, 2026-12-14)
 
 Decided from the root-cause analysis in [analysis/2026-12-14-data-flows/](analysis/2026-12-14-data-flows/README.md). Labels and the scorer follow these; a change needs the owner.
