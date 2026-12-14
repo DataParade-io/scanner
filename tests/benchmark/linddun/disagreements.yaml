@@ -1507,3 +1507,88 @@ disagreements:
       uncertain: true
     decision: null
     note: ""
+audit:
+  method: "A third reader (fresh context, no draft and no scanner output) checked a seeded random sample of 25 agreed labels against the pinned code. Sample: tests/benchmark/root-cause/seeded-sample.js over the sorted label ids of the set."
+  auditor: claude-opus-5.5
+  seed: 20261214
+  sample_size: 25
+  counts:
+    right: 21
+    wrong: 0
+    uncertain: 4
+  verdicts:
+    - id: scanner-fixtures-flow-unknown-i-i
+      verdict: right
+      note: outbound_unknown.py:11 posts the user id, email and display name to the operator-configured ACCOUNT_SYNC_URL; email and name directly identify a person.
+    - id: directus-customer-api-dd-dd
+      verdict: right
+      note: The login route (auth/drivers/local.ts:56-63, 93) receives email and password from the client, and extract-token.ts:20-51 reads the person's access token from query, header or cookie; personal data crosses from browser to server.
+    - id: scanner-fixtures-flow-make-l-l
+      verdict: right
+      note: lead_webhook.py:14-16 and 24 send name, email and phone to Make; email also reaches other third parties in scope (outbound_unknown.py:11, storefront_mcp.py:25, hashed in ad_conversions.py:27), so the join-key condition holds.
+    - id: marketmenow-flow-service-instagram-dd-dd
+      verdict: right
+      note: Every Graph call carries the operator's Meta user access token as a query param (adapter.py:153, 284-287), plus the account id in the path (237, 266); an access token of a person is personal data sent to a third party.
+    - id: juice-shop-api-storage-i-i
+      verdict: right
+      note: order.ts:45 writes the order PDF to ftp/ and line 65 puts the customer email in it; profileImageUrlUpload.ts:29 writes a file named by the user id. Both identify a person.
+    - id: scanner-fixtures-flow-phoenix-l-l
+      verdict: right
+      note: tracing.py:14-19 registers the collector with only project_name, endpoint and API key; the instrumented traces carry prompt/response content (llm_router.py:23) but no user id, email or other join key.
+    - id: directus-service-mailgun-dd-dd
+      verdict: right
+      note: With EMAIL_TRANSPORT=mailgun (mailer.ts:58-68) the mails built in users.ts:443-453, 571-583 and 647-657 send recipient email and first/last name to Mailgun.
+    - id: juice-shop-api-db-i-i
+      verdict: right
+      note: createProductReviews.ts:23-26 inserts the author email, saveLoginIp.ts:31-32 writes lastLoginIp to the user row, and address.ts:11 and payment.ts:21 query by UserId; email and user id identify a person.
+    - id: chatwoot-telegram-u-u
+      verdict: right
+      note: "Personal data reaches Telegram: telegram.rb:162-169 sends the contact's chat_id and the reply text, and line 46 queries profile photos by the Telegram user_id."
+    - id: marketmenow-flow-reddit-service-i-i
+      verdict: right
+      note: reddit/client.py:47-50 fetches /api/me.json, which returns the account's username (read at line 55); listings at 69-71 and 211-212 return posts with their authors. Usernames identify a person.
+    - id: directus-auth-cache-dd-dd
+      verdict: right
+      note: authentication.ts:149 and 186 key the login limiter by user.id; with RATE_LIMITER_STORE=redis (rate-limiter.ts:19-20, 51) that user id goes to an external Redis. The default memory store is in-process, but one cross-boundary path is enough for applies.
+    - id: scanner-fixtures-flow-ga-dd-dd
+      verdict: right
+      note: measurement.py:16-26 posts client_id (a browser identifier), user_id and a purchase transaction to Google Analytics; personal data reaches a third party.
+    - id: scanner-fixtures-flow-crisp-d-d
+      verdict: uncertain
+      note: No IP or user agent is sent (support_desk.py:25), but both calls put the Crisp session_id in the URL path (support_desk.py:24, 30). That id identifies a visitor's chat session, which Crisp keeps in a browser cookie, so it could count as a 'cookie or browser identifier'. It is Crisp's own identifier, though, so it is unclear whether it counts.
+    - id: chatwoot-telegram-l-l
+      verdict: right
+      note: Telegram receives the contact's Telegram user id (telegram.rb:46) and chat id (164); the same user id is stored on the contact in the database (telegram/incoming_message_service.rb:104), so a join key reaches a second receiver.
+    - id: chatwoot-twilio-api-i-i
+      verdict: right
+      note: The Twilio webhook params carry the sender phone number From (incoming_message_service.rb:61, 86) and ProfileName (127); both identify a person.
+    - id: chatwoot-service-hcaptcha-i-i
+      verdict: right
+      note: chatwoot_captcha.rb:15-19 posts only the captcha response token and the server secret; no remoteip or other identifying data is sent.
+    - id: chatwoot-service-telegram-d-d
+      verdict: right
+      note: The outbound Telegram calls carry chat_id, text, markup and reply id (telegram.rb:162-169), a user_id (46) and a file_id (56); none of these is an IP address, device id, user agent or cookie.
+    - id: marketmenow-flow-service-fbgraph-l-l
+      verdict: uncertain
+      note: The configured account id goes to graph.facebook.com for EAA tokens and to graph.instagram.com for IGAA tokens (adapter.py:22-27, 141, 167), but only one host per configured token, never both. It is also an Instagram Business Account id, which may be the brand's account rather than a person's, so the join-key condition is doubtful.
+    - id: marketmenow-flow-service-instagram-l-l
+      verdict: uncertain
+      note: "The account id or app-scoped user id goes to Instagram (adapter.py:176-185, 266). The cited second receivers are weak: the Meta host is chosen by token type (141), and the LinkedIn person URN (api_client.py:145) is a different value that cannot join with it. Whether the business account id is personal data is also unclear."
+    - id: directus-mailtrap-u-u
+      verdict: right
+      note: With the mailtrap transport (mailer.ts:70-80), users.ts mails send recipient emails (445, 649) and first/last name (580-581) to Mailtrap; personal data reaches it.
+    - id: scanner-fixtures-flow-openrouter-d-d
+      verdict: right
+      note: llm_router.py:21-24 sends only model and messages through the SDK client; no IP address, user agent or device or cookie identifier.
+    - id: marketmenow-flow-service-fbgraph-i-i
+      verdict: uncertain
+      note: Graph Facebook receives the Instagram Business Account id (adapter.py:166-168) and the user's tokens (token_manager.py:30-37, 66-68); username comes back only on the response. A token is not an identifier under the brief, so I applies only if the business account id counts as a person's account id, which the code does not settle.
+    - id: juice-shop-api-db-dd-dd
+      verdict: right
+      note: Card rows, addresses and orders with personal data are read and written (payment.ts:21, order.ts:164-170). The brief counts server to database as a trust boundary even though SQLite is a local file (models/index.ts:34-42) and MarsDB runs in memory (data/mongodb.ts:9-10).
+    - id: chatwoot-service-telegram-i-i
+      verdict: right
+      note: telegram.rb:46 sends the contact's Telegram user_id and line 164 the chat_id of their private chat; both identify a person.
+    - id: scanner-fixtures-flow-telegram-i-i
+      verdict: right
+      note: notify_with_retries.py:13-18 sends a customer's Telegram chat_id with the message text to sendMessage; a private chat id identifies the person.

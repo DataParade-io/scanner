@@ -6600,3 +6600,88 @@ disagreements:
       uncertain: false
     decision: null
     note: ""
+audit:
+  method: "A third reader (fresh context, no draft and no scanner output) checked a seeded random sample of 25 agreed labels against the pinned code. Sample: tests/benchmark/root-cause/seeded-sample.js over the sorted label ids of the set."
+  auditor: claude-opus-5.5
+  seed: 20261214
+  sample_size: 25
+  counts:
+    right: 23
+    wrong: 0
+    uncertain: 2
+  verdicts:
+    - id: nodegoat-db-l-l
+      verdict: right
+      note: The database receives username, email and user id (user-dao.js:20-45), and allocations and contributions keyed by userId (allocations-dao.js:22-31, contributions-dao.js:21-28). The same user id goes into the express-session store (session.js:116, 235; server.js:78), an in-memory session store that counts as asset:cache.
+    - id: mall-auth-db-l-l
+      verdict: right
+      note: UmsMemberServiceImpl.java:93-94 and 105 store username and phone in the database; the same username and phone are used as keys in the Redis member cache and auth-code cache (UmsMemberCacheServiceImpl.java:50, 57).
+    - id: saas-starter-flow-api-customer-dd-dd
+      verdict: right
+      note: app/api/user/route.ts:5 returns the full user row, and app/api/team/route.ts:5 returns team members with name and email (queries.ts:108-121) to the browser; personal data crosses from server to client.
+    - id: human-essentials-email-u-u
+      verdict: right
+      note: request_mailer.rb:19-22 and distribution_mailer.rb:38, 50 mail partner and requester emails, and user_invite_service.rb:34 and 41 send invitations; personal data reaches the email provider.
+    - id: hackathon-starter-api-auth-dd-dd
+      verdict: right
+      note: controllers/user.js:101 calls passport.authenticate in-process; API and auth service are modules of the same Express process, so Dd does not apply.
+    - id: mall-auth-nr-nr
+      verdict: right
+      note: UmsAdminServiceImpl.java:114 and 125-134 write a login log row with the admin id and request IP on every admin login, which ties a person to an action.
+    - id: nodegoat-flow-auth-cache-i-i
+      verdict: right
+      note: session.js:116 and 235 store the user's id in the express-session store (server.js:78-102, default in-memory store); a person's user id identifies them.
+    - id: ntfy-api-mail-dd-dd
+      verdict: right
+      note: server_account.go:830 calls s.mailer.SendEmailVerification in-process; the API and the mail sender are modules in the same ntfy server process.
+    - id: ntfy-mail-flow-d-d
+      verdict: right
+      note: mail/sender.go:60-61 passes the publisher's senderIP into formatMail, which writes it into the body ({ip}, mail/format.go:94); the mail is sent to the configured SMTP server (sender.go:137), so a network signal reaches a third party.
+    - id: saas-starter-flow-auth-db-dd-dd
+      verdict: right
+      note: actions.ts:134 inserts the user (email, password hash) into Postgres reached over the network via POSTGRES_URL (lib/db/drizzle.ts:12); personal data crosses from server to database.
+    - id: saas-starter-flow-auth-db-i-i
+      verdict: right
+      note: actions.ts:128-134 inserts the email, line 63 queries by email, and line 184 builds a team name from the email; email directly identifies a person.
+    - id: hackathon-starter-recaptcha-flow-d-d
+      verdict: uncertain
+      note: "contact.js:9-18 sends only the browser-generated reCAPTCHA token and site key, with no IP or user agent. Whether that opaque one-time token counts as a 'browser identifier' under the brief is a judgement call: Google uses it to score the browser, but no stable device id is sent."
+    - id: mall-diagram-nc-nc
+      verdict: right
+      note: "The scope processes personal data: member username and phone (UmsMemberServiceImpl.java:93-94), receiver name, phone and address on orders (OmsPortalOrderServiceImpl.java:201-207), and admin login IP (UmsAdminServiceImpl.java:133)."
+    - id: hackathon-starter-email-flow-l-l
+      verdict: right
+      note: user.js:60-61 mails to the user's email through the SMTP host in config/nodemailer.js:8-20; the same email is stored in and looked up from MongoDB (user.js:46, 58), so the join key reaches another store.
+    - id: ntfy-stripe-cb-i-i
+      verdict: right
+      note: Stripe returns the ClientReferenceID user id (server_payments.go:193, 210) and the billing email (244); webhooks carry the customer id used to look up the user (410, 429). The user id and email identify a person.
+    - id: nodegoat-flow-admin-api-dd-dd
+      verdict: right
+      note: The admin's browser posts another user's userId and benefitStartDate to POST /benefits (index.js:56, benefits.js:30-35); the code distinguishes admins (session.js:117), and personal data crosses from browser to server.
+    - id: mall-alipay-cb-i-i
+      verdict: uncertain
+      note: The code reads only trade_status and out_trade_no (AlipayServiceImpl.java:92, 96), but notify() receives Alipay's whole notification params map (81, 86). Alipay's documented notify payload includes buyer_id and buyer_logon_id, which the code neither reads nor rules out.
+    - id: healthchecks-service-db-dd-dd
+      verdict: right
+      note: The smtpd command runs as its own process (smtpd.py:138-151), and check.ping at smtpd.py:91-98 saves a Ping with the sender's email address (ua), the peer IP and the mail body to the database.
+    - id: saas-starter-flow-api-stripe-d-d
+      verdict: right
+      note: stripe.ts:27-44 sends price, URLs, customer id and client_reference_id; checkout/route.ts:18 retrieves by session id. No IP, user agent or device identifier is sent.
+    - id: healthchecks-twilio-flow-d-d
+      verdict: right
+      note: sms/transport.py:62-73 sends To, Body, StatusCallback and From only; the call and WhatsApp transports to Twilio (call/transport.py:58-63, whatsapp/transport.py:82-89) likewise carry no device or network signal.
+    - id: human-essentials-service-nr-nr
+      verdict: right
+      note: request_create_service.rb:33-38 stamps partner_user_id on the Request the person creates, and family_request_create_service.rb:21-23 passes the user id through.
+    - id: hackathon-starter-google-auth-in-dd-dd
+      verdict: right
+      note: passport.js:452-468 fetches Google userinfo and maps the Google id, name, picture and verified email; personal data moves from a third party into the server.
+    - id: hackathon-starter-google-auth-in-i-i
+      verdict: right
+      note: passport.js:463-468 receives the Google account id (sub), name and verified email from userinfo (452); these identify the person.
+    - id: mall-auth-db-i-i
+      verdict: right
+      note: UmsMemberServiceImpl.java:86 queries by phone, and lines 93-94 and 105 insert username and phone; admin registration inserts the admin username (UmsAdminServiceImpl.java:86, 94). Username and phone identify a person.
+    - id: hackathon-starter-tumblr-in-i-i
+      verdict: right
+      note: passport.js:691 fetches Tumblr user/info, and 699-704 map the blog uuid, Tumblr user name, blog URL and avatar; the user name and uuid identify the person.
