@@ -114,10 +114,23 @@ describe("PII signal matching on long lines", () => {
     expect(hits).toEqual(["pd:EmailAddress"]);
   });
 
+  it("reads long unterminated messages and translation calls in linear time", () => {
+    const lines = [
+      `throw new Error('Email ${"word ".repeat(10_000)}`,
+      `__( '${"x ".repeat(25_000)}`,
+      `$this->t("Login ${"a".repeat(50_000)}`,
+      `${"login(".repeat(8_000)}`,
+    ];
+    for (const line of lines) {
+      expect(elapsedMs(() => ids("src/a.php", line))).toBeLessThan(1000);
+    }
+  });
+
   it("keeps the same hits on paths, prose and PII-like strings", () => {
     expect(ids("src/a.ts", "const email = req.body.email;")).toEqual(["pd:EmailAddress"]);
     expect(ids("src/a.ts", "throw new Error('Email not found.');")).toEqual([]);
-    expect(ids("src/a.ts", "throw new Error('Email address is required');")).toEqual(["pd:EmailAddress"]);
+    // A sentence-case message without a final . ! or ? is a message too (pii-text-blanking/sentence-message).
+    expect(ids("src/a.ts", "throw new Error('Email address is required');")).toEqual([]);
     expect(ids("src/a.ts", "const p = fetch('/api/users/email');")).toEqual([]);
     expect(ids("src/a.rb", 'logger.info "Logout failed for #{channel.email}."')).toEqual(["pd:EmailAddress"]);
     expect(ids("src/a.ts", "const msg = `Sent mail to ${user.email} today.`;")).toEqual(["pd:EmailAddress"]);

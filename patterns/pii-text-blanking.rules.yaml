@@ -52,6 +52,67 @@ rules:
         - code: 'SELECT email FROM users'
         - code: 'logger.warn("Logout failed for #{channel.email}.")'
 
+  # The first run of each string form excludes whitespace and the quote, so the \s is the first
+  # whitespace and the rest runs to the first closing quote: one way to match, no backtracking.
+  - id: pii-text-blanking/translated-message
+    languages: [any]
+    match:
+      any:
+        - '(\b(?:__|_[enx]|esc_(?:html|attr)_[_e]|t|gettext|trans)\(\s*)(?:''[^''\s]*\s[^''\n]*''|"[^"\s]*\s[^"\n]*")'
+      scope: span
+    outcome: { replacement: '$1""' }
+    reason: A string with a space passed to a translation call (__(), t(), gettext) is a message or label for a person, also when it starts with markup or lacks a final . ! or ?. Its placeholders (%s, :name) are not values. Keys without a space are left to the translation-key rule.
+    fixtures:
+      positive:
+        - code: "__( '<strong>Error:</strong> Unknown email address. Check again or try your username.' )"
+          outcome: { replacement: '__( ""' }
+        - code: "->setLabel(t('Initial email'))"
+          outcome: { replacement: 't(""' }
+        - code: "$message = $this->t('Too many failed login attempts from your IP address')"
+          outcome: { replacement: 't(""' }
+      negative:
+        - code: "__('Email')"
+        - code: "params.get('email address')"
+
+  # A message in sentence case: a capitalised word (not an ALL-CAPS SQL keyword), then at least two
+  # more words. The first two runs exclude whitespace, so the match is linear.
+  - id: pii-text-blanking/sentence-message
+    languages: [any]
+    match:
+      any:
+        - '([''"`])[A-Z][a-z]+(?:''[a-z]+)?\s[^''"`\s{}$]+\s[^''"`{}$\n]*\1'
+      scope: span
+    outcome: { replacement: '""' }
+    reason: A string of three or more words that starts with a capitalised word is a message (log line, exception text, mail subject), even without a final . ! or ?. A string that interpolates a value ({...}, $name) still holds it and keeps matching, as does SQL (upper-case keyword).
+    fixtures:
+      positive:
+        - code: "logger.error(error, 'Could not send email verification mail');"
+          outcome: { replacement: '""' }
+        - code: 'throw new NopException("Email cannot be null");'
+          outcome: { replacement: '""' }
+      negative:
+        - code: 'query("SELECT email FROM users WHERE id = ?")'
+        - code: "return f'Fee : {self.student.full_name()} {self.date}'"
+        - code: 'throw new InvalidOperationException($"Provider {login.LoginProvider} is already linked for {user.UserName}");'
+
+  - id: pii-text-blanking/login-action
+    languages: [any]
+    match:
+      any:
+        - '(\b(?:def|function|func|fn)\s+)login\b(?!=)|\blogin(?=\s*[(<])'
+      scope: span
+    outcome: { replacement: '$1act' }
+    reason: A login that names a function in its definition or a call (def login, function login(, async login(, provider.login(, func login<A>) is the sign-in action, not a username. The login attribute and its writer (user.login, :login, def login=) keep matching.
+    fixtures:
+      positive:
+        - code: 'override async login(user: User, payload: Record<string, any>): Promise<void> {'
+          outcome: { replacement: act }
+        - code: 'public function login(Request $request) {'
+          outcome: { replacement: 'function act' }
+      negative:
+        - code: 'validates_presence_of :login, :firstname, :lastname'
+        - code: 'def login=(arg)'
+
   - id: pii-text-blanking/email-class-reference
     languages: [any]
     match:
