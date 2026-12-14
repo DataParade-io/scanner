@@ -217,7 +217,7 @@ async function main(): Promise<void> {
     const git = readGitState();
     const now = new Date();
     const states = vector.reviewStates;
-    const { mismatches, totals } = buildComponentMismatches(results);
+    const { mismatches, matched, totals } = buildComponentMismatches(results);
     const fallbackName = runRecordFilename({
       recorded_at: now.toISOString(),
       eval: "scorecard",
@@ -236,6 +236,7 @@ async function main(): Promise<void> {
         review_states: [...states],
         totals,
         mismatches,
+        matched,
       },
       runRecordFile,
       fallbackName,

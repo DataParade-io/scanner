@@ -122,6 +122,20 @@ export interface ComponentMismatch {
   label_change?: string;
 }
 
+/** A gold record the scanner matched, with the scanner component it was paired with (the audit pool). */
+export interface ComponentMatch {
+  packet: string;
+  label: {
+    id: string;
+    subject_key: string;
+    labels: string[];
+    identity: ComponentIdentityView;
+    review_method: string | null;
+    evidence: ComponentLocation;
+  };
+  scanner: { key: string; labels: string[]; identity: ComponentIdentityView; evidence: ComponentLocation[] };
+}
+
 export interface ComponentMismatchAudit {
   seed: number;
   pool: number;
@@ -142,6 +156,8 @@ export interface ComponentMismatchFile {
   /** Components layer totals of the run, so the file can be checked against the scorecard. */
   totals: { gold: number; matched: number; predicted: number; predicted_matched: number; unread_gold: number };
   mismatches: ComponentMismatch[];
+  /** Every matched gold record with its scanner pair, in packet order. The pool for the audit of matched records. */
+  matched: ComponentMatch[];
   audit?: ComponentMismatchAudit;
 }
 
@@ -197,8 +213,9 @@ function missCause(
 export function buildComponentMismatches(
   results: BenchmarkRepoResult[],
   benchmarkRoot?: string,
-): { mismatches: ComponentMismatch[]; totals: ComponentMismatchFile["totals"] } {
+): { mismatches: ComponentMismatch[]; matched: ComponentMatch[]; totals: ComponentMismatchFile["totals"] } {
   const mismatches: ComponentMismatch[] = [];
+  const matched: ComponentMatch[] = [];
   const totals = { gold: 0, matched: 0, predicted: 0, predicted_matched: 0, unread_gold: 0 };
 
   for (const result of results) {
@@ -232,6 +249,28 @@ export function buildComponentMismatches(
         gold.classification.componentSubtype === finding.classification.componentSubtype &&
         (gold.optionalAssertion?.vendor === undefined || gold.optionalAssertion.vendor === finding.optionalAssertion?.vendor) &&
         evidenceLocationsOverlap(gold.evidenceLocations, finding.evidenceLocations);
+
+      const findingById = new Map(bucket.findings.map((finding) => [finding.id, finding]));
+      for (const pair of pairs) {
+        const gold = goldById.get(pair.expectationId);
+        const finding = findingById.get(pair.findingId);
+        const record = records.get(pair.expectationId);
+        const evalCase = caseById.get(pair.expectationId);
+        if (!gold || !finding || !record || !evalCase || !metaById.get(gold.id)?.isRecallEvaluable) continue;
+        const layerFinding = layerFindingOf(finding);
+        matched.push({
+          packet: result.repoKey,
+          label: {
+            id: gold.id,
+            subject_key: record.subject.key,
+            labels: record.expected.labels,
+            identity: identityView(record.subject.key, gold),
+            review_method: record.provenance.review_method ?? null,
+            evidence: { file_path: evalCase.evidence.file_path, start_line: evalCase.evidence.start_line, end_line: evalCase.evidence.end_line },
+          },
+          scanner: { key: layerFinding.key, labels: layerFinding.labels, identity: identityView(layerFinding.key, finding), evidence: locations(finding) },
+        });
+      }
 
       // Misses.
       for (const gold of evaluableGold) {
@@ -359,7 +398,7 @@ export function buildComponentMismatches(
     seen.set(mismatch.id, count);
     if (count > 1) mismatch.id = `${mismatch.id}#${count}`;
   }
-  return { mismatches, totals };
+  return { mismatches, matched, totals };
 }
 
 /** Problems in a (possibly filled-in) component mismatch file. */
