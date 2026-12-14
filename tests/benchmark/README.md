@@ -222,6 +222,10 @@ Decided in components pass 1 (2026-12-14, run `20261214T013120Z-scorecard-benchm
 - **Third-party records in `components.yaml` were not edited.** Third-party label changes are another change; those mismatches are classified only.
 - **Provenance of a record that was read and kept.** `review_method: agent_review` replaces `bulk_unread` (`prior_reviewed_by` stays), with `reviewed_by: claude-sonnet-5.5`, `reviewed_at: '2026-12-14'` and `adjudicated_in_run`. The bulk acceptance by the owner on 2026-12-13 stays in git history. Records that were only matched by a rule, or read and left `uncertain`, keep `bulk_unread`. The audit records carry `audit_seed`.
 
+## Components development set
+
+`heldout/components/` holds further packets with component labels only, scored with `benchmark:scorecard:components-dev`. It is a development set, not a sealed test set. See [`heldout/components/README.md`](heldout/components/README.md).
+
 ## Four-layer scorecard vector (opt-in)
 
 `benchmark:scorecard` emits the headline evaluation vector: `occurrences`, `data-items`, `components`, and `data-flows`. Raw hits are included only as a diagnostic sidecar and never participate in headline gates. Corpus and fixture `data-actions` remain diagnostic-only — scored by `benchmark:run` / `eval:data-actions`, excluded from `scorecard-vector/3` headlines, and not part of the `diagnostic.raw-hits` sidecar.

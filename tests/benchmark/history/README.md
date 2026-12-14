@@ -28,7 +28,7 @@ Path: `runs/<UTC yyyymmddThhmmssZ>-<eval>-<set>-<short sha>.json`, for example `
 | Field | Meaning |
 | --- | --- |
 | `eval` | `third-party`, `scorecard`, `boundaries` or `stride` |
-| `set` | `benchmark` (the normal corpus) or `heldout` (`--root tests/benchmark/heldout/third-party`) |
+| `set` | `benchmark` (the normal corpus), `heldout` (`--root tests/benchmark/heldout/third-party`) or `components-dev` (scorecard with `--root tests/benchmark/heldout/components`) |
 | `recorded_at` | When the run happened, ISO UTC |
 | `scanner_commit` | Full sha of the commit measured |
 | `dirty` | `run` records: the work tree differed from that commit, not counting `tests/benchmark/history/`. `reconstructed` records: always `false`, the numbers are tied to the named commit |

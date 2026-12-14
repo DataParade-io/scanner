@@ -153,7 +153,7 @@ export interface ComponentMismatchFile {
   schema: typeof COMPONENT_MISMATCH_SCHEMA;
   run_record: string | null;
   eval: "scorecard";
-  set: "benchmark";
+  set: "benchmark" | "components-dev";
   generated_at: string;
   scanner_commit: string;
   dirty: boolean;

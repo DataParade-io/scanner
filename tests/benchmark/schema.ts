@@ -228,6 +228,11 @@ export interface AnnotationRecord {
    * A scanner finding matches the record when it overlaps any of them.
    */
   evidence_locations?: AnnotationEvidence[];
+  /**
+   * Optional. True when the labeller made a judgement call (the code does not settle the label). It
+   * does not change scoring; reports can count the records separately.
+   */
+  uncertain?: boolean;
   rationale: string;
   expected: AnnotationExpected;
   provenance: AnnotationProvenance;
