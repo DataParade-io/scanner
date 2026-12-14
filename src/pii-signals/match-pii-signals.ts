@@ -83,6 +83,11 @@ export interface PiiSignalHit {
   /** The column is the catalog declaration the occurrence's own line is (KDATAP-fb8019). */
   columnDeclared?: boolean;
   /**
+   * A comment match whose line declares the field it names (patterns/declaration-comments.rules.yaml):
+   * the id of that rule. The match counts toward a data item; it stays a comment for occurrences.
+   */
+  declaredBy?: string;
+  /**
    * The column is a key written into a JSON record column (`Model.field.key`, KDATAP-fb8019):
    * a copy stored as its own data item, joined to nothing but the same record column.
    */
@@ -95,6 +100,11 @@ export interface MatchPiiSignalsFileInput {
 }
 
 export { piiSignalIdentity, rawHitIdentity, occurrenceIdentity, dataItemIdentity } from "../eval-layers/identities";
+
+/** Code matches, and comment matches on a line that declares the field: what a data item rolls up. */
+export function countsTowardDataItem(hit: PiiSignalHit): boolean {
+  return hit.location !== "comment" || hit.declaredBy !== undefined;
+}
 
 function ruleById(rules: PiiSignalRule[]): Map<string, PiiSignalRule> {
   return new Map(rules.map((rule) => [rule.id, rule]));

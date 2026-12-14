@@ -193,16 +193,20 @@ rules:
     languages: [any]
     match:
       any:
-        - '\b(username|user[_-]?name|login|login[_-]?id|userid|user[_-]?id)\b'
+        - '\b(username|user[_-]?name|login|login[_-]?id)\b'
       flags: i
     outcome: {concept: pd:Username, category: credentials, name_words: [username], aliases: [user_login, external_username, user_nicename]}
-    reason: A username, login or user id identifier holds the name a person signs in with.
+    reason: >-
+      A username or login identifier holds the name a person signs in with. A user id is the
+      internal key of the user record (a number or uuid), not a name the person chose or types in.
     fixtures:
       positive:
         - code: 'username = request.form[''username'']'
           outcome: {concept: pd:Username}
       negative:
         - code: 'display_color = prefs.color'
+        - code: 'orders = Order.objects.filter(user_id=self.pk)'
+        - code: 'validateUUID(params.userId)'
 
   - id: pii-signals/email-address
     languages: [any]

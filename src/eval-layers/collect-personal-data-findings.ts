@@ -1,5 +1,5 @@
 import type { PathEligibilityOutcome } from "../ingest/eligibility";
-import type { PiiSignalHit } from "../pii-signals/match-pii-signals";
+import { countsTowardDataItem, type PiiSignalHit } from "../pii-signals/match-pii-signals";
 import {
   dataItemIdentity,
   occurrenceIdentity,
@@ -137,7 +137,7 @@ export function projectPersonalDataFindings(
     case "occurrences":
       return codeHits(inventory.hits).map(hitToOccurrenceFinding);
     case "data-items":
-      return hitsToDataItemFindings(codeHits(inventory.hits));
+      return hitsToDataItemFindings(inventory.hits.filter(countsTowardDataItem));
   }
 }
 

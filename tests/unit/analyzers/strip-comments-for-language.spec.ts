@@ -83,6 +83,46 @@ describe("personal-data inventory tags comment matches", () => {
     expect(raw).toHaveLength(2);
   });
 
+  it("a comment that declares a field counts toward the data item, not toward occurrences", () => {
+    const content = [
+      "class User < ActiveRecord::Base",
+      "  validates :username, presence: true",
+      "end",
+      "",
+      "# == Schema Information",
+      "#",
+      "#  username                  :string(60)       not null",
+      "#  date_of_birth             :date",
+      "#  title                     :string           the email shown to staff",
+    ].join("\n");
+    const inventory = buildPersonalDataInventoryFromIngest([file("app/models/user.rb", "ruby", content)], []);
+    const dataItems = projectPersonalDataFindings(inventory, "data-items");
+    const lines = (key: string) => dataItems.find((f) => f.subjectKey === key)?.evidenceLocations.map((loc) => loc.startLine);
+    expect(lines("data_item:pd:Username")).toEqual([2, 7]);
+    expect(lines("data_item:pd:BirthDate")).toEqual([8]);
+    expect(lines("data_item:pd:EmailAddress")).toBeUndefined();
+    const occurrences = projectPersonalDataFindings(inventory, "occurrences");
+    expect(occurrences.some((f) => f.subjectKey.startsWith("occurrence:pd:BirthDate"))).toBe(false);
+  });
+
+  it("reads PHPDoc @property and @type tags as declarations, and not @param", () => {
+    const content = [
+      "<?php",
+      "/**",
+      " * @property string     $user_email",
+      " * @param string $first_name The first name.",
+      " *     @type string $user_pass  The plain-text password, sent by email.",
+      " */",
+      "class WP_User {}",
+    ].join("\n");
+    const inventory = buildPersonalDataInventoryFromIngest([file("src/class-wp-user.php", "php", content)], []);
+    const dataItems = projectPersonalDataFindings(inventory, "data-items");
+    const lines = (key: string) => dataItems.find((f) => f.subjectKey === key)?.evidenceLocations.map((loc) => loc.startLine);
+    expect(lines("data_item:pd:EmailAddress")).toEqual([3]);
+    expect(lines("data_item:pd:Password")).toEqual([5]);
+    expect(lines("data_item:dpx:FirstName")).toBeUndefined();
+  });
+
   it("attaches a multi-line comment block above the match", () => {
     const [hit] = emailHits("src/a.ts", "typescript", [
       "const x = 1;",

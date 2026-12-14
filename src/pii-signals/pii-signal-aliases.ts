@@ -193,6 +193,16 @@ function namesActionOrType(token: string, ruleId?: string): boolean {
 /** Last words that make a phone-word identifier name something other than a phone number. */
 const NOT_PHONE_LAST_WORD = wordList("pii-name-heuristics", "not_phone_last_word");
 
+/** Words before `address` that make it a network, mail or wallet address, not a place. */
+const NOT_PHYSICAL_ADDRESS_WORD = wordList("pii-name-heuristics", "not_physical_address_word");
+
+/** `ip_address`, `walletAddress`, `bind_address`: the word before `address` says what kind it is. */
+function namesNonPhysicalAddress(token: string): boolean {
+  const parts = splitCamelCaseParts(token);
+  const at = parts.lastIndexOf("address");
+  return at > 0 && NOT_PHYSICAL_ADDRESS_WORD.has(parts[at - 1]);
+}
+
 /** A single `mail`, or a `mail` compound naming an address (`mail_from`, `reply_to_mail`). */
 function MAIL_ADDRESS_COMPOUND(token: string): boolean {
   const parts = splitCamelCaseParts(token);
@@ -219,7 +229,7 @@ export function resolveAliasRuleIdsForToken(
     }
     if (
       CONTEXT_GATED_ADDRESS_TOKENS.has(key) &&
-      !isBareAddressFieldDeclaration(line, tokenStartIndex)
+      (!isBareAddressFieldDeclaration(line, tokenStartIndex) || namesNonPhysicalAddress(token))
     ) {
       continue;
     }

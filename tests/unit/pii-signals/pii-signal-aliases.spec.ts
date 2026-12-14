@@ -47,6 +47,16 @@ describe("pii-signal-aliases", () => {
     ).toEqual(["pd:PhysicalAddress"]);
   });
 
+  it.each([
+    ["ip_address", "validates :ip_address, presence: true", []],
+    ["wallet_address", "validates :wallet_address, presence: true", []],
+    ["email_address", "validates :email_address, presence: true", ["pd:EmailAddress"]],
+    ["delivery_address", "validates :delivery_address, presence: true", ["pd:PhysicalAddress"]],
+    ["address", "address: string;", ["pd:PhysicalAddress"]],
+  ])("an address word before address says what kind it is: %s", (token, line, expected) => {
+    expect(resolveAliasRuleIdsForToken(token, line, line.indexOf(token), "a.ts")).toEqual(expected);
+  });
+
   it("gates plain password outside password modules", () => {
     expect(isPlainPasswordFieldDeclaration("Plain string", "models/user.go")).toBe(
       false,
