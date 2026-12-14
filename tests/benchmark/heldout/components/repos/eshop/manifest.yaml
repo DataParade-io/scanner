@@ -1,0 +1,27 @@
+repository: dotnet/eShop
+commit: f75cb1d7f56b6a65dbe0eb578a3e8317a542d6bd
+license: MIT
+scope:
+  include:
+  - src/Identity.API/
+  - src/Ordering.API/
+  - src/Ordering.Domain/
+  - src/Ordering.Infrastructure/
+  - src/Basket.API/
+  - src/Webhooks.API/
+  exclude:
+  - path: '**/Migrations/'
+    reason: generated schema migrations, not labeled
+  - path: '**/wwwroot/'
+    reason: static assets, not labeled
+coverage:
+  layers:
+  - components
+  languages:
+  - csharp
+  domains:
+  - payments
+  - identity
+  - commerce
+selection_rationale: Components development set. ASP.NET Core reference shop with an identity server, buyers and addresses, orders and payment methods, baskets and customer webhooks.
+annotation_version: 1

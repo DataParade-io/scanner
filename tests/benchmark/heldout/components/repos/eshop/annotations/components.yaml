@@ -1,0 +1,937 @@
+annotations:
+- id: eshop-orders-api
+  layer: components
+  subject:
+    key: asset:api
+    name: Orders API
+  evidence:
+    file_path: src/Ordering.API/Apis/OrdersApi.cs
+    start_line: 8
+    end_line: 8
+  evidence_locations:
+  - file_path: src/Ordering.API/Apis/OrdersApi.cs
+    start_line: 8
+    end_line: 8
+  - file_path: src/Ordering.API/Apis/OrdersApi.cs
+    start_line: 10
+    end_line: 15
+  - file_path: src/Ordering.API/Program.cs
+    start_line: 21
+    end_line: 21
+  rationale: MapOrdersApiV1 maps the api/orders route group with cancel, ship, get, list, draft and create endpoints.
+  expected:
+    status: positive
+    labels:
+    - api
+  provenance:
+    proposed_by: claude-sonnet-5.5
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-14'
+    review_method: agent_review
+  canonical:
+    entity_id: eshop::eshop-orders-api
+    identity_key: asset:api
+    component_type: asset
+    component_subtype: api
+- id: eshop-webhooks-api
+  layer: components
+  subject:
+    key: asset:api
+    name: Webhooks API
+  evidence:
+    file_path: src/Webhooks.API/Apis/WebHooksApi.cs
+    start_line: 11
+    end_line: 11
+  evidence_locations:
+  - file_path: src/Webhooks.API/Apis/WebHooksApi.cs
+    start_line: 11
+    end_line: 11
+  - file_path: src/Webhooks.API/Apis/WebHooksApi.cs
+    start_line: 13
+    end_line: 13
+  - file_path: src/Webhooks.API/Apis/WebHooksApi.cs
+    start_line: 20
+    end_line: 20
+  - file_path: src/Webhooks.API/Apis/WebHooksApi.cs
+    start_line: 35
+    end_line: 35
+  - file_path: src/Webhooks.API/Apis/WebHooksApi.cs
+    start_line: 66
+    end_line: 66
+  - file_path: src/Webhooks.API/Program.cs
+    start_line: 20
+    end_line: 20
+  rationale: MapWebHooksApiV1 maps the /api/webhooks route group with list, get, subscribe and delete endpoints.
+  expected:
+    status: positive
+    labels:
+    - api
+  provenance:
+    proposed_by: claude-sonnet-5.5
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-14'
+    review_method: agent_review
+  canonical:
+    entity_id: eshop::eshop-webhooks-api
+    identity_key: asset:api
+    component_type: asset
+    component_subtype: api
+- id: eshop-basket-api
+  layer: components
+  subject:
+    key: asset:api
+    name: Basket API
+  evidence:
+    file_path: src/Basket.API/Grpc/BasketService.cs
+    start_line: 8
+    end_line: 8
+  evidence_locations:
+  - file_path: src/Basket.API/Grpc/BasketService.cs
+    start_line: 8
+    end_line: 8
+  - file_path: src/Basket.API/Program.cs
+    start_line: 12
+    end_line: 12
+  - file_path: src/Basket.API/Proto/basket.proto
+    start_line: 7
+    end_line: 11
+  rationale: BasketService is the gRPC service for GetBasket, UpdateBasket and DeleteBasket, mapped by MapGrpcService.
+  expected:
+    status: positive
+    labels:
+    - api
+  provenance:
+    proposed_by: claude-sonnet-5.5
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-14'
+    review_method: agent_review
+  canonical:
+    entity_id: eshop::eshop-basket-api
+    identity_key: asset:api
+    component_type: asset
+    component_subtype: api
+- id: eshop-account-api
+  layer: components
+  subject:
+    key: asset:api
+    name: Account API
+  evidence:
+    file_path: src/Identity.API/Quickstart/Account/AccountController.cs
+    start_line: 8
+    end_line: 8
+  evidence_locations:
+  - file_path: src/Identity.API/Quickstart/Account/AccountController.cs
+    start_line: 8
+    end_line: 8
+  - file_path: src/Identity.API/Program.cs
+    start_line: 55
+    end_line: 55
+  rationale: AccountController serves the login and logout pages on the default controller route.
+  expected:
+    status: positive
+    labels:
+    - api
+  provenance:
+    proposed_by: claude-sonnet-5.5
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-14'
+    review_method: agent_review
+  canonical:
+    entity_id: eshop::eshop-account-api
+    identity_key: asset:api
+    component_type: asset
+    component_subtype: api
+- id: eshop-external-login-api
+  layer: components
+  subject:
+    key: asset:api
+    name: External Login API
+  evidence:
+    file_path: src/Identity.API/Quickstart/Account/ExternalController.cs
+    start_line: 5
+    end_line: 5
+  evidence_locations:
+  - file_path: src/Identity.API/Quickstart/Account/ExternalController.cs
+    start_line: 5
+    end_line: 5
+  - file_path: src/Identity.API/Program.cs
+    start_line: 55
+    end_line: 55
+  rationale: ExternalController starts the challenge and handles the callback of an external authentication scheme.
+  expected:
+    status: positive
+    labels:
+    - api
+  provenance:
+    proposed_by: claude-sonnet-5.5
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-14'
+    review_method: agent_review
+  canonical:
+    entity_id: eshop::eshop-external-login-api
+    identity_key: asset:api
+    component_type: asset
+    component_subtype: api
+- id: eshop-consent-api
+  layer: components
+  subject:
+    key: asset:api
+    name: Consent API
+  evidence:
+    file_path: src/Identity.API/Quickstart/Consent/ConsentController.cs
+    start_line: 11
+    end_line: 11
+  evidence_locations:
+  - file_path: src/Identity.API/Quickstart/Consent/ConsentController.cs
+    start_line: 11
+    end_line: 11
+  - file_path: src/Identity.API/Program.cs
+    start_line: 55
+    end_line: 55
+  rationale: ConsentController shows and processes the OIDC consent page for signed-in users.
+  expected:
+    status: positive
+    labels:
+    - api
+  provenance:
+    proposed_by: claude-sonnet-5.5
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-14'
+    review_method: agent_review
+  canonical:
+    entity_id: eshop::eshop-consent-api
+    identity_key: asset:api
+    component_type: asset
+    component_subtype: api
+- id: eshop-device-api
+  layer: components
+  subject:
+    key: asset:api
+    name: Device Authorization API
+  evidence:
+    file_path: src/Identity.API/Quickstart/Device/DeviceController.cs
+    start_line: 8
+    end_line: 8
+  evidence_locations:
+  - file_path: src/Identity.API/Quickstart/Device/DeviceController.cs
+    start_line: 8
+    end_line: 8
+  - file_path: src/Identity.API/Program.cs
+    start_line: 55
+    end_line: 55
+  rationale: DeviceController handles the device flow user code capture and confirmation.
+  expected:
+    status: positive
+    labels:
+    - api
+  provenance:
+    proposed_by: claude-sonnet-5.5
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-14'
+    review_method: agent_review
+  canonical:
+    entity_id: eshop::eshop-device-api
+    identity_key: asset:api
+    component_type: asset
+    component_subtype: api
+- id: eshop-grants-api
+  layer: components
+  subject:
+    key: asset:api
+    name: Grants API
+  evidence:
+    file_path: src/Identity.API/Quickstart/Grants/GrantsController.cs
+    start_line: 11
+    end_line: 11
+  evidence_locations:
+  - file_path: src/Identity.API/Quickstart/Grants/GrantsController.cs
+    start_line: 11
+    end_line: 11
+  - file_path: src/Identity.API/Program.cs
+    start_line: 55
+    end_line: 55
+  rationale: GrantsController lists and revokes the persisted grants of the signed-in user.
+  expected:
+    status: positive
+    labels:
+    - api
+  provenance:
+    proposed_by: claude-sonnet-5.5
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-14'
+    review_method: agent_review
+  canonical:
+    entity_id: eshop::eshop-grants-api
+    identity_key: asset:api
+    component_type: asset
+    component_subtype: api
+- id: eshop-diagnostics-api
+  layer: components
+  subject:
+    key: asset:api
+    name: Diagnostics API
+  evidence:
+    file_path: src/Identity.API/Quickstart/Diagnostics/DiagnosticsController.cs
+    start_line: 9
+    end_line: 9
+  evidence_locations:
+  - file_path: src/Identity.API/Quickstart/Diagnostics/DiagnosticsController.cs
+    start_line: 9
+    end_line: 9
+  - file_path: src/Identity.API/Program.cs
+    start_line: 55
+    end_line: 55
+  rationale: DiagnosticsController shows the authentication claims of the signed-in user.
+  expected:
+    status: positive
+    labels:
+    - api
+  provenance:
+    proposed_by: claude-sonnet-5.5
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-14'
+    review_method: agent_review
+  canonical:
+    entity_id: eshop::eshop-diagnostics-api
+    identity_key: asset:api
+    component_type: asset
+    component_subtype: api
+- id: eshop-identityserver
+  layer: components
+  subject:
+    key: asset:auth_service
+    name: IdentityServer
+  evidence:
+    file_path: src/Identity.API/Program.cs
+    start_line: 18
+    end_line: 37
+  evidence_locations:
+  - file_path: src/Identity.API/Program.cs
+    start_line: 18
+    end_line: 37
+  - file_path: src/Identity.API/Configuration/Config.cs
+    start_line: 40
+    end_line: 40
+  rationale: AddIdentityServer configures Duende IdentityServer with in-memory resources, scopes and clients from Config.
+  expected:
+    status: positive
+    labels:
+    - auth_service
+  provenance:
+    proposed_by: claude-sonnet-5.5
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-14'
+    review_method: agent_review
+  canonical:
+    entity_id: eshop::eshop-identityserver
+    identity_key: asset:auth_service
+    component_type: asset
+    component_subtype: auth_service
+- id: eshop-aspnet-identity
+  layer: components
+  subject:
+    key: asset:auth_service
+    name: ASP.NET Core Identity
+  evidence:
+    file_path: src/Identity.API/Program.cs
+    start_line: 14
+    end_line: 16
+  rationale: AddIdentity registers the ASP.NET Core Identity user and role store on the EF Core context.
+  expected:
+    status: positive
+    labels:
+    - auth_service
+  provenance:
+    proposed_by: claude-sonnet-5.5
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-14'
+    review_method: agent_review
+  canonical:
+    entity_id: eshop::eshop-aspnet-identity
+    identity_key: asset:auth_service
+    component_type: asset
+    component_subtype: auth_service
+- id: eshop-password-login
+  layer: components
+  subject:
+    key: asset:auth_service
+    name: AccountController password login
+  evidence:
+    file_path: src/Identity.API/Quickstart/Account/AccountController.cs
+    start_line: 95
+    end_line: 95
+  rationale: PasswordSignInAsync checks the submitted username and password with lockout on failure.
+  expected:
+    status: positive
+    labels:
+    - auth_service
+  provenance:
+    proposed_by: claude-sonnet-5.5
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-14'
+    review_method: agent_review
+  canonical:
+    entity_id: eshop::eshop-password-login
+    identity_key: asset:auth_service
+    component_type: asset
+    component_subtype: auth_service
+- id: eshop-external-login
+  layer: components
+  subject:
+    key: asset:auth_service
+    name: ExternalController sign-in
+  evidence:
+    file_path: src/Identity.API/Quickstart/Account/ExternalController.cs
+    start_line: 64
+    end_line: 64
+  evidence_locations:
+  - file_path: src/Identity.API/Quickstart/Account/ExternalController.cs
+    start_line: 64
+    end_line: 64
+  - file_path: src/Identity.API/Quickstart/Account/ExternalController.cs
+    start_line: 110
+    end_line: 110
+  uncertain: true
+  rationale: "Judgement call: the callback signs in users from an external scheme, but no scheme is configured in scope. The alternative reading is to treat it only as an API."
+  expected:
+    status: positive
+    labels:
+    - auth_service
+  provenance:
+    proposed_by: claude-sonnet-5.5
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-14'
+    review_method: agent_review
+  canonical:
+    entity_id: eshop::eshop-external-login
+    identity_key: asset:auth_service
+    component_type: asset
+    component_subtype: auth_service
+- id: eshop-profile-service
+  layer: components
+  subject:
+    key: asset:auth_service
+    name: ProfileService
+  evidence:
+    file_path: src/Identity.API/Services/ProfileService.cs
+    start_line: 3
+    end_line: 3
+  uncertain: true
+  rationale: "Judgement call: ProfileService issues claims and active state for IdentityServer tokens. The alternative reading is an internal service."
+  expected:
+    status: positive
+    labels:
+    - auth_service
+  provenance:
+    proposed_by: claude-sonnet-5.5
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-14'
+    review_method: agent_review
+  canonical:
+    entity_id: eshop::eshop-profile-service
+    identity_key: asset:auth_service
+    component_type: asset
+    component_subtype: auth_service
+- id: eshop-ef-login-service
+  layer: components
+  subject:
+    key: asset:auth_service
+    name: EFLoginService
+  evidence:
+    file_path: src/Identity.API/Services/EFLoginService.cs
+    start_line: 3
+    end_line: 3
+  uncertain: true
+  rationale: "Judgement call: EFLoginService checks credentials and signs users in through the Identity managers. The alternative reading is that it duplicates AccountController login."
+  expected:
+    status: positive
+    labels:
+    - auth_service
+  provenance:
+    proposed_by: claude-sonnet-5.5
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-14'
+    review_method: agent_review
+  canonical:
+    entity_id: eshop::eshop-ef-login-service
+    identity_key: asset:auth_service
+    component_type: asset
+    component_subtype: auth_service
+- id: eshop-identity-database
+  layer: components
+  subject:
+    key: asset:database
+    name: Identity Postgres database
+  evidence:
+    file_path: src/Identity.API/Program.cs
+    start_line: 7
+    end_line: 7
+  rationale: AddNpgsqlDbContext connects ApplicationDbContext to the identitydb Postgres database.
+  expected:
+    status: positive
+    labels:
+    - database
+  provenance:
+    proposed_by: claude-sonnet-5.5
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-14'
+    review_method: agent_review
+  canonical:
+    entity_id: eshop::eshop-identity-database
+    identity_key: asset:database
+    component_type: asset
+    component_subtype: database
+- id: eshop-ordering-database
+  layer: components
+  subject:
+    key: asset:database
+    name: Ordering Postgres database
+  evidence:
+    file_path: src/Ordering.API/Extensions/Extensions.cs
+    start_line: 15
+    end_line: 18
+  evidence_locations:
+  - file_path: src/Ordering.API/Extensions/Extensions.cs
+    start_line: 15
+    end_line: 18
+  - file_path: src/Ordering.API/Extensions/Extensions.cs
+    start_line: 21
+    end_line: 21
+  rationale: AddDbContext with UseNpgsql connects OrderingContext to the orderingdb Postgres database.
+  expected:
+    status: positive
+    labels:
+    - database
+  provenance:
+    proposed_by: claude-sonnet-5.5
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-14'
+    review_method: agent_review
+  canonical:
+    entity_id: eshop::eshop-ordering-database
+    identity_key: asset:database
+    component_type: asset
+    component_subtype: database
+- id: eshop-webhooks-database
+  layer: components
+  subject:
+    key: asset:database
+    name: Webhooks Postgres database
+  evidence:
+    file_path: src/Webhooks.API/Extensions/Extensions.cs
+    start_line: 10
+    end_line: 10
+  rationale: AddNpgsqlDbContext connects WebhooksContext to the webhooksdb Postgres database.
+  expected:
+    status: positive
+    labels:
+    - database
+  provenance:
+    proposed_by: claude-sonnet-5.5
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-14'
+    review_method: agent_review
+  canonical:
+    entity_id: eshop::eshop-webhooks-database
+    identity_key: asset:database
+    component_type: asset
+    component_subtype: database
+- id: eshop-basket-redis
+  layer: components
+  subject:
+    key: asset:cache
+    name: Basket Redis
+  evidence:
+    file_path: src/Basket.API/Extensions/Extensions.cs
+    start_line: 14
+    end_line: 14
+  evidence_locations:
+  - file_path: src/Basket.API/Extensions/Extensions.cs
+    start_line: 14
+    end_line: 14
+  - file_path: src/Basket.API/Repositories/RedisBasketRepository.cs
+    start_line: 6
+    end_line: 8
+  rationale: AddRedisClient and RedisBasketRepository keep each basket as a Redis string keyed by user id.
+  expected:
+    status: positive
+    labels:
+    - cache
+  provenance:
+    proposed_by: claude-sonnet-5.5
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-14'
+    review_method: agent_review
+  canonical:
+    entity_id: eshop::eshop-basket-redis
+    identity_key: asset:cache
+    component_type: asset
+    component_subtype: cache
+- id: eshop-eventbus
+  layer: components
+  subject:
+    key: asset:message_queue
+    name: RabbitMQ event bus
+  evidence:
+    file_path: src/Ordering.API/Extensions/Extensions.cs
+    start_line: 30
+    end_line: 31
+  evidence_locations:
+  - file_path: src/Ordering.API/Extensions/Extensions.cs
+    start_line: 30
+    end_line: 31
+  - file_path: src/Basket.API/Extensions/Extensions.cs
+    start_line: 18
+    end_line: 20
+  - file_path: src/Webhooks.API/Extensions/Extensions.cs
+    start_line: 7
+    end_line: 8
+  rationale: AddRabbitMqEventBus connects Ordering, Basket and Webhooks to the eventbus RabbitMQ broker.
+  expected:
+    status: positive
+    labels:
+    - message_queue
+  provenance:
+    proposed_by: claude-sonnet-5.5
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-14'
+    review_method: agent_review
+  canonical:
+    entity_id: eshop::eshop-eventbus
+    identity_key: asset:message_queue
+    component_type: asset
+    component_subtype: message_queue
+- id: eshop-ordering-event-service
+  layer: components
+  subject:
+    key: asset:service
+    name: OrderingIntegrationEventService
+  evidence:
+    file_path: src/Ordering.API/Application/IntegrationEvents/OrderingIntegrationEventService.cs
+    start_line: 3
+    end_line: 3
+  rationale: OrderingIntegrationEventService publishes the logged integration events through the event bus.
+  expected:
+    status: positive
+    labels:
+    - service
+  provenance:
+    proposed_by: claude-sonnet-5.5
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-14'
+    review_method: agent_review
+  canonical:
+    entity_id: eshop::eshop-ordering-event-service
+    identity_key: asset:service
+    component_type: asset
+    component_subtype: service
+- id: eshop-payment-failed-handler
+  layer: components
+  subject:
+    key: asset:service
+    name: OrderPaymentFailedIntegrationEventHandler
+  evidence:
+    file_path: src/Ordering.API/Application/IntegrationEvents/EventHandling/OrderPaymentFailedIntegrationEventHandler.cs
+    start_line: 3
+    end_line: 3
+  rationale: The handler consumes OrderPaymentFailed from the event bus and sends CancelOrderCommand.
+  expected:
+    status: positive
+    labels:
+    - service
+  provenance:
+    proposed_by: claude-sonnet-5.5
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-14'
+    review_method: agent_review
+  canonical:
+    entity_id: eshop::eshop-payment-failed-handler
+    identity_key: asset:service
+    component_type: asset
+    component_subtype: service
+- id: eshop-payment-succeeded-handler
+  layer: components
+  subject:
+    key: asset:service
+    name: OrderPaymentSucceededIntegrationEventHandler
+  evidence:
+    file_path: src/Ordering.API/Application/IntegrationEvents/EventHandling/OrderPaymentSucceededIntegrationEventHandler.cs
+    start_line: 3
+    end_line: 3
+  rationale: The handler consumes OrderPaymentSucceeded from the event bus and sends SetPaidOrderStatusCommand.
+  expected:
+    status: positive
+    labels:
+    - service
+  provenance:
+    proposed_by: claude-sonnet-5.5
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-14'
+    review_method: agent_review
+  canonical:
+    entity_id: eshop::eshop-payment-succeeded-handler
+    identity_key: asset:service
+    component_type: asset
+    component_subtype: service
+- id: eshop-webhooks-sender
+  layer: components
+  subject:
+    key: asset:service
+    name: WebhooksSender
+  evidence:
+    file_path: src/Webhooks.API/Services/WebhooksSender.cs
+    start_line: 3
+    end_line: 3
+  evidence_locations:
+  - file_path: src/Webhooks.API/Services/WebhooksSender.cs
+    start_line: 3
+    end_line: 3
+  - file_path: src/Webhooks.API/Services/WebhooksSender.cs
+    start_line: 18
+    end_line: 18
+  rationale: WebhooksSender posts JSON to the destination URL of each customer subscription.
+  expected:
+    status: positive
+    labels:
+    - service
+  provenance:
+    proposed_by: claude-sonnet-5.5
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-14'
+    review_method: agent_review
+  canonical:
+    entity_id: eshop::eshop-webhooks-sender
+    identity_key: asset:service
+    component_type: asset
+    component_subtype: service
+- id: eshop-grace-period-handler
+  layer: components
+  subject:
+    key: asset:service
+    name: GracePeriodConfirmedIntegrationEventHandler
+  evidence:
+    file_path: src/Ordering.API/Application/IntegrationEvents/EventHandling/GracePeriodConfirmedIntegrationEventHandler.cs
+    start_line: 3
+    end_line: 3
+  rationale: The handler consumes GracePeriodConfirmed from the event bus and sends SetAwaitingValidationOrderStatusCommand.
+  expected:
+    status: positive
+    labels:
+    - service
+  provenance:
+    proposed_by: claude-sonnet-5.5
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-14'
+    review_method: agent_review
+  canonical:
+    entity_id: eshop::eshop-grace-period-handler
+    identity_key: asset:service
+    component_type: asset
+    component_subtype: service
+- id: eshop-stock-confirmed-handler
+  layer: components
+  subject:
+    key: asset:service
+    name: OrderStockConfirmedIntegrationEventHandler
+  evidence:
+    file_path: src/Ordering.API/Application/IntegrationEvents/EventHandling/OrderStockConfirmedIntegrationEventHandler.cs
+    start_line: 3
+    end_line: 3
+  rationale: The handler consumes OrderStockConfirmed from the event bus and sends SetStockConfirmedOrderStatusCommand.
+  expected:
+    status: positive
+    labels:
+    - service
+  provenance:
+    proposed_by: claude-sonnet-5.5
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-14'
+    review_method: agent_review
+  canonical:
+    entity_id: eshop::eshop-stock-confirmed-handler
+    identity_key: asset:service
+    component_type: asset
+    component_subtype: service
+- id: eshop-stock-rejected-handler
+  layer: components
+  subject:
+    key: asset:service
+    name: OrderStockRejectedIntegrationEventHandler
+  evidence:
+    file_path: src/Ordering.API/Application/IntegrationEvents/EventHandling/OrderStockRejectedIntegrationEventHandler.cs
+    start_line: 2
+    end_line: 2
+  rationale: The handler consumes OrderStockRejected from the event bus and sends SetStockRejectedOrderStatusCommand.
+  expected:
+    status: positive
+    labels:
+    - service
+  provenance:
+    proposed_by: claude-sonnet-5.5
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-14'
+    review_method: agent_review
+  canonical:
+    entity_id: eshop::eshop-stock-rejected-handler
+    identity_key: asset:service
+    component_type: asset
+    component_subtype: service
+- id: eshop-basket-order-started-handler
+  layer: components
+  subject:
+    key: asset:service
+    name: Basket OrderStartedIntegrationEventHandler
+  evidence:
+    file_path: src/Basket.API/IntegrationEvents/EventHandling/OrderStartedIntegrationEventHandler.cs
+    start_line: 6
+    end_line: 6
+  rationale: The handler consumes OrderStarted from the event bus and deletes the buyer basket from Redis.
+  expected:
+    status: positive
+    labels:
+    - service
+  provenance:
+    proposed_by: claude-sonnet-5.5
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-14'
+    review_method: agent_review
+  canonical:
+    entity_id: eshop::eshop-basket-order-started-handler
+    identity_key: asset:service
+    component_type: asset
+    component_subtype: service
+- id: eshop-webhooks-order-paid-handler
+  layer: components
+  subject:
+    key: asset:service
+    name: OrderStatusChangedToPaidIntegrationEventHandler
+  evidence:
+    file_path: src/Webhooks.API/IntegrationEvents/OrderStatusChangedToPaidIntegrationEventHandler.cs
+    start_line: 3
+    end_line: 3
+  rationale: The handler consumes OrderStatusChangedToPaid from the event bus and sends OrderPaid webhooks to subscribers.
+  expected:
+    status: positive
+    labels:
+    - service
+  provenance:
+    proposed_by: claude-sonnet-5.5
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-14'
+    review_method: agent_review
+  canonical:
+    entity_id: eshop::eshop-webhooks-order-paid-handler
+    identity_key: asset:service
+    component_type: asset
+    component_subtype: service
+- id: eshop-webhooks-order-shipped-handler
+  layer: components
+  subject:
+    key: asset:service
+    name: OrderStatusChangedToShippedIntegrationEventHandler
+  evidence:
+    file_path: src/Webhooks.API/IntegrationEvents/OrderStatusChangedToShippedIntegrationEventHandler.cs
+    start_line: 3
+    end_line: 3
+  rationale: The handler consumes OrderStatusChangedToShipped from the event bus and sends OrderShipped webhooks to subscribers.
+  expected:
+    status: positive
+    labels:
+    - service
+  provenance:
+    proposed_by: claude-sonnet-5.5
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-14'
+    review_method: agent_review
+  canonical:
+    entity_id: eshop::eshop-webhooks-order-shipped-handler
+    identity_key: asset:service
+    component_type: asset
+    component_subtype: service
+- id: eshop-webhooks-price-handler
+  layer: components
+  subject:
+    key: asset:service
+    name: ProductPriceChangedIntegrationEventHandler
+  evidence:
+    file_path: src/Webhooks.API/IntegrationEvents/ProductPriceChangedIntegrationEventHandler.cs
+    start_line: 3
+    end_line: 3
+  uncertain: true
+  rationale: "Judgement call: the handler subscribes to ProductPriceChanged but does nothing yet. The alternative reading is that it is not a component."
+  expected:
+    status: positive
+    labels:
+    - service
+  provenance:
+    proposed_by: claude-sonnet-5.5
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-14'
+    review_method: agent_review
+  canonical:
+    entity_id: eshop::eshop-webhooks-price-handler
+    identity_key: asset:service
+    component_type: asset
+    component_subtype: service

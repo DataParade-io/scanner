@@ -1,0 +1,31 @@
+repository: pterodactyl/panel
+commit: 21303c33a5202a54a65ca01fdd13bbae56174805
+license: MIT
+scope:
+  include:
+  - routes/
+  - app/Http/Controllers/
+  - app/Http/Middleware/
+  - app/Services/
+  - app/Models/
+  - app/Notifications/
+  - app/Extensions/
+  - config/
+  exclude:
+  - path: '**/tests/'
+    reason: tests, not labeled
+  - path: app/Services/Extensions/
+    reason: extension manager internals, not labeled
+  - path: config/ide-helper.php
+    reason: generated helper config, not labeled
+coverage:
+  layers:
+  - components
+  languages:
+  - php
+  domains:
+  - identity
+  - auth
+  - email
+selection_rationale: Components development set. Laravel game-server management panel with user accounts, two-factor authentication, API keys, SSH keys, activity logs, mail, and application, client and remote (daemon) APIs.
+annotation_version: 1

@@ -15,7 +15,7 @@ import {
   type RunBenchmarkOptions,
 } from "./run-benchmark";
 import { loadBenchmarkManifest } from "./manifest";
-import { resolveDefaultBenchmarkRoot } from "./paths";
+import { findPackageRoot, resolveDefaultBenchmarkRoot } from "./paths";
 import { collectGoldPopulation } from "./baseline";
 import {
   historyDisabled,
@@ -47,10 +47,10 @@ function scannerGitSha(): string {
 }
 
 /** The annotation files runBenchmarkRepo reads for each packet, plus its layer scopes. */
-function scorecardLabelFiles(repoKeys: string[]): string[] {
+function scorecardLabelFiles(repoKeys: string[], benchmarkRoot?: string): string[] {
   const files: string[] = [];
   for (const repoKey of repoKeys) {
-    const repoDir = path.join(getReposMetadataRoot(), repoKey);
+    const repoDir = path.join(getReposMetadataRoot(benchmarkRoot), repoKey);
     const layers = loadBenchmarkManifest(repoDir).coverage.layers;
     const names = [...layers.flatMap((layer) => [layer, layer.replace(/-/g, "_")]), "mentions", "third_parties"];
     files.push(path.join(repoDir, "layer-scopes.yaml"));
@@ -169,7 +169,19 @@ function isProvisionalRun(options: RunFourLayerScorecardOptions): boolean {
 
 async function main(): Promise<void> {
   const startedAtMs = Date.now();
-  const args = process.argv.slice(2);
+  const rawArgs = process.argv.slice(2);
+  // --root <dir> (relative to the package root) scores the packets of a separate benchmark root,
+  // for example tests/benchmark/heldout/components, with the same rules as the main corpus.
+  const rootFlag = rawArgs.indexOf("--root");
+  const rootArg = rootFlag >= 0 ? rawArgs[rootFlag + 1] : undefined;
+  if (rootFlag >= 0 && !rootArg) {
+    throw new Error("--root needs a directory");
+  }
+  const benchmarkRoot = rootArg ? path.resolve(findPackageRoot(__dirname), rootArg) : undefined;
+  const isSeparateRoot =
+    benchmarkRoot !== undefined && benchmarkRoot !== path.resolve(resolveDefaultBenchmarkRoot(__dirname));
+  const evalSet = isSeparateRoot ? "components-dev" : "benchmark";
+  const args = rawArgs.filter((_, index) => rootFlag < 0 || (index !== rootFlag && index !== rootFlag + 1));
   const { repoKeys, includeProposed, reviewStates, writeReportPath, concurrency } =
     parseCliArgs(args);
   if (args.includes("--mismatches") && repoKeys.length > 0) {
@@ -179,6 +191,7 @@ async function main(): Promise<void> {
   let results: BenchmarkRepoResult[] = [];
   const options: RunFourLayerScorecardOptions = {
     repoKeys: repoKeys.length > 0 ? repoKeys : undefined,
+    benchmarkRoot,
     includeProposed,
     reviewStates,
     writeReportPath,
@@ -204,9 +217,9 @@ async function main(): Promise<void> {
   if (!historyDisabled(args) && repoKeys.length === 0) {
     runRecordFile = recordEvalRun({
       eval: "scorecard",
-      set: "benchmark",
+      set: evalSet,
       metrics: scorecardMetrics(vector),
-      labelFiles: scorecardLabelFiles(vector.packets.map((packet) => packet.repoKey)),
+      labelFiles: scorecardLabelFiles(vector.packets.map((packet) => packet.repoKey), benchmarkRoot),
       packets: vector.packets.length,
       startedAtMs,
       note: isProvisionalRun(options) ? `review states: ${vector.reviewStates.join(", ")}` : undefined,
@@ -217,11 +230,11 @@ async function main(): Promise<void> {
     const git = readGitState();
     const now = new Date();
     const states = vector.reviewStates;
-    const { mismatches, matched, totals } = buildComponentMismatches(results);
+    const { mismatches, matched, totals } = buildComponentMismatches(results, benchmarkRoot);
     const fallbackName = runRecordFilename({
       recorded_at: now.toISOString(),
       eval: "scorecard",
-      set: "benchmark",
+      set: evalSet,
       scanner_commit: git.commit,
     });
     const target = writeComponentMismatchFile(
@@ -229,7 +242,7 @@ async function main(): Promise<void> {
         schema: COMPONENT_MISMATCH_SCHEMA,
         run_record: runRecordFile ? path.basename(runRecordFile) : null,
         eval: "scorecard",
-        set: "benchmark",
+        set: evalSet,
         generated_at: now.toISOString(),
         scanner_commit: git.commit,
         dirty: git.dirty,

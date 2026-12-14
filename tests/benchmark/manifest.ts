@@ -253,6 +253,16 @@ export function validateAnnotation(
           })(),
         }
       : {}),
+    ...(raw.uncertain !== undefined
+      ? {
+          uncertain: (() => {
+            if (typeof raw.uncertain !== "boolean") {
+              throw new Error(`Expected true or false for ${prefix}:uncertain`);
+            }
+            return raw.uncertain;
+          })(),
+        }
+      : {}),
     rationale: isNonEmptyString(raw.rationale, `${prefix}:rationale`),
     expected: {
       status: status as AnnotationRecord["expected"]["status"],
