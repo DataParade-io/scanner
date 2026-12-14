@@ -149,10 +149,13 @@ labels:
   review_state: proposed
   proposed_by: claude-opus-5.5
   proposed_at: '2026-12-14'
-  review_method: blind_decision_labelling
+  review_method: two_draft_agreement
   adjudicated_in_run: 20261214T175208Z-stride-benchmark-e3bcb483.json
-  reviewed_by: claude-opus-5.5
+  reviewed_by: claude-opus-5.5 (draft A), gemini-4-neon-high (draft B)
   reviewed_at: '2026-12-14'
+  review_note: 'Draft B (gemini-4-neon-high) also gave mitigated: All in-scope interactions with Facebook Graph are outbound requests to the hardcoded
+    https://graph.facebook.com/v21.0 endpoint using httpx.AsyncClient with default TLS certificate verification, authenticating the server; no
+    inbound webhooks exist in scope.'
 - id: marketmenow-instagram-entity-S
   subject_key: third_party:instagram
   element_kind: external_entity
@@ -175,10 +178,13 @@ labels:
   review_state: proposed
   proposed_by: claude-opus-5.5
   proposed_at: '2026-12-14'
-  review_method: blind_decision_labelling
+  review_method: two_draft_agreement
   adjudicated_in_run: 20261214T175208Z-stride-benchmark-e3bcb483.json
-  reviewed_by: claude-opus-5.5
+  reviewed_by: claude-opus-5.5 (draft A), gemini-4-neon-high (draft B)
   reviewed_at: '2026-12-14'
+  review_note: 'Draft B (gemini-4-neon-high) also gave mitigated: All in-scope interactions with Instagram are outbound requests to the hardcoded
+    https://graph.instagram.com/v21.0 endpoint via httpx.AsyncClient with default TLS certificate verification, authenticating the server; no
+    inbound webhooks exist in scope.'
 - id: marketmenow-linkedin-entity-S
   subject_key: third_party:linkedin
   element_kind: external_entity
@@ -198,10 +204,13 @@ labels:
   review_state: proposed
   proposed_by: claude-opus-5.5
   proposed_at: '2026-12-14'
-  review_method: blind_decision_labelling
+  review_method: two_draft_agreement
   adjudicated_in_run: 20261214T175208Z-stride-benchmark-e3bcb483.json
-  reviewed_by: claude-opus-5.5
+  reviewed_by: claude-opus-5.5 (draft A), gemini-4-neon-high (draft B)
   reviewed_at: '2026-12-14'
+  review_note: 'Draft B (gemini-4-neon-high) also gave mitigated: All in-scope interactions with LinkedIn are outbound requests through LinkedInAPIClient
+    against literal https://api.linkedin.com with default TLS certificate verification, authenticating the vendor server; no inbound webhooks
+    exist in scope.'
 - id: marketmenow-reddit-entity-S
   subject_key: third_party:reddit
   element_kind: external_entity
@@ -224,10 +233,13 @@ labels:
   review_state: proposed
   proposed_by: claude-opus-5.5
   proposed_at: '2026-12-14'
-  review_method: blind_decision_labelling
+  review_method: two_draft_agreement
   adjudicated_in_run: 20261214T175208Z-stride-benchmark-e3bcb483.json
-  reviewed_by: claude-opus-5.5
+  reviewed_by: claude-opus-5.5 (draft A), gemini-4-neon-high (draft B)
   reviewed_at: '2026-12-14'
+  review_note: 'Draft B (gemini-4-neon-high) also gave mitigated: All in-scope interactions with Reddit are outbound requests constructed from
+    literal https://www.reddit.com via httpx.AsyncClient with default TLS certificate verification, authenticating the vendor server; no inbound
+    webhooks exist in scope.'
 - id: marketmenow-instagram-T
   subject_key: flow:asset:application->third_party:instagram
   element_kind: data_flow
@@ -250,10 +262,13 @@ labels:
   review_state: proposed
   proposed_by: claude-opus-5.5
   proposed_at: '2026-12-14'
-  review_method: blind_decision_labelling
+  review_method: two_draft_agreement
   adjudicated_in_run: 20261214T175208Z-stride-benchmark-e3bcb483.json
-  reviewed_by: claude-opus-5.5
+  reviewed_by: claude-opus-5.5 (draft A), gemini-4-neon-high (draft B)
   reviewed_at: '2026-12-14'
+  review_note: 'Draft B (gemini-4-neon-high) also gave mitigated: Every in-scope request to Instagram uses literal https://graph.instagram.com/v21.0
+    (and the alternate branch is also literal https) through httpx.AsyncClient with default TLS verification, protecting data against tampering
+    in transit.'
 - id: marketmenow-instagram-I
   subject_key: flow:asset:application->third_party:instagram
   element_kind: data_flow
@@ -276,10 +291,13 @@ labels:
   review_state: proposed
   proposed_by: claude-opus-5.5
   proposed_at: '2026-12-14'
-  review_method: blind_decision_labelling
+  review_method: two_draft_agreement
   adjudicated_in_run: 20261214T175208Z-stride-benchmark-e3bcb483.json
-  reviewed_by: claude-opus-5.5
+  reviewed_by: claude-opus-5.5 (draft A), gemini-4-neon-high (draft B)
   reviewed_at: '2026-12-14'
+  review_note: 'Draft B (gemini-4-neon-high) also gave mitigated: Every in-scope request to Instagram uses literal https://graph.instagram.com/v21.0
+    (and the alternate branch is also literal https) through httpx.AsyncClient with default TLS verification, protecting data against disclosure
+    in transit.'
 - id: marketmenow-instagram-D
   subject_key: flow:asset:application->third_party:instagram
   element_kind: data_flow
@@ -298,10 +316,12 @@ labels:
   review_state: proposed
   proposed_by: claude-opus-5.5
   proposed_at: '2026-12-14'
-  review_method: blind_decision_labelling
+  review_method: two_draft_agreement
   adjudicated_in_run: 20261214T175208Z-stride-benchmark-e3bcb483.json
-  reviewed_by: claude-opus-5.5
+  reviewed_by: claude-opus-5.5 (draft A), gemini-4-neon-high (draft B)
   reviewed_at: '2026-12-14'
+  review_note: 'Draft B (gemini-4-neon-high) also gave mitigated: All in-scope requests to Instagram go through InstagramAdapter''s httpx.AsyncClient
+    configured with an explicit timeout=60.0 in both __init__ and set_access_token.'
 - id: marketmenow-facebook_graph-T
   subject_key: flow:asset:application->third_party:facebook_graph
   element_kind: data_flow
@@ -324,10 +344,12 @@ labels:
   review_state: proposed
   proposed_by: claude-opus-5.5
   proposed_at: '2026-12-14'
-  review_method: blind_decision_labelling
+  review_method: two_draft_agreement
   adjudicated_in_run: 20261214T175208Z-stride-benchmark-e3bcb483.json
-  reviewed_by: claude-opus-5.5
+  reviewed_by: claude-opus-5.5 (draft A), gemini-4-neon-high (draft B)
   reviewed_at: '2026-12-14'
+  review_note: 'Draft B (gemini-4-neon-high) also gave mitigated: Every in-scope request to Facebook Graph uses a literal https://graph.facebook.com/v21.0
+    base URL over httpx.AsyncClient with default TLS verification, protecting traffic against tampering in transit.'
 - id: marketmenow-facebook_graph-I
   subject_key: flow:asset:application->third_party:facebook_graph
   element_kind: data_flow
@@ -350,10 +372,12 @@ labels:
   review_state: proposed
   proposed_by: claude-opus-5.5
   proposed_at: '2026-12-14'
-  review_method: blind_decision_labelling
+  review_method: two_draft_agreement
   adjudicated_in_run: 20261214T175208Z-stride-benchmark-e3bcb483.json
-  reviewed_by: claude-opus-5.5
+  reviewed_by: claude-opus-5.5 (draft A), gemini-4-neon-high (draft B)
   reviewed_at: '2026-12-14'
+  review_note: 'Draft B (gemini-4-neon-high) also gave mitigated: Every in-scope request to Facebook Graph uses a literal https://graph.facebook.com/v21.0
+    base URL over httpx.AsyncClient with default TLS verification, protecting traffic against disclosure in transit.'
 - id: marketmenow-facebook_graph-D
   subject_key: flow:asset:application->third_party:facebook_graph
   element_kind: data_flow
@@ -373,7 +397,9 @@ labels:
   review_state: proposed
   proposed_by: claude-opus-5.5
   proposed_at: '2026-12-14'
-  review_method: blind_decision_labelling
+  review_method: two_draft_agreement
   adjudicated_in_run: 20261214T175208Z-stride-benchmark-e3bcb483.json
-  reviewed_by: claude-opus-5.5
+  reviewed_by: claude-opus-5.5 (draft A), gemini-4-neon-high (draft B)
   reviewed_at: '2026-12-14'
+  review_note: 'Draft B (gemini-4-neon-high) also gave mitigated: Every in-scope HTTP client communicating with graph.facebook.com configures
+    an explicit request timeout (60.0s in InstagramAdapter and 30.0s in TokenManager), preventing a hung peer from blocking callers indefinitely.'

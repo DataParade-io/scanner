@@ -17,10 +17,21 @@ labels:
   - file_path: config/initializers/rack_attack.rb
     line: 128
     note: throttle('req/ip', limit 3000 per minute)
-  rationale: The initializer throttles every request by IP with no environment condition around the call, so floods from one client are rejected.
+  - file_path: config/initializers/rack_attack.rb
+    line: 407
+    note: Rack::Attack enabled in production unless ENABLE_RACK_ATTACK is false
+  rationale: The initializer throttles every request by IP. Rack::Attack is on in production by default (ENABLE_RACK_ATTACK defaults to true),
+    so floods from one client are rejected unless an operator turns the middleware off.
   review_state: proposed
   proposed_by: claude-sonnet-5.5
   proposed_at: '2026-12-07'
+  review_method: audit_matched_sample
+  adjudicated_in_run: 20261214T175609Z-stride-benchmark-0dc399f5.json
+  reviewed_by: claude-opus-5.5
+  reviewed_at: '2026-12-14'
+  audit_seed: 20261214
+  review_note: 'Audit of label pass 1: the status is right; the rationale said there was no environment condition, but rack_attack.rb:407 enables
+    Rack::Attack only in production and lets ENABLE_RACK_ATTACK switch it off.'
 - id: chatwoot-rack-attack-login-throttle-S
   subject_key: asset:auth_service
   element_kind: process
@@ -58,10 +69,13 @@ labels:
   review_state: proposed
   proposed_by: claude-opus-5.5
   proposed_at: '2026-12-14'
-  review_method: blind_decision_labelling
+  review_method: two_draft_agreement
   adjudicated_in_run: 20261214T175208Z-stride-benchmark-e3bcb483.json
-  reviewed_by: claude-opus-5.5
+  reviewed_by: claude-opus-5.5 (draft A), gemini-4-neon-high (draft B)
   reviewed_at: '2026-12-14'
+  review_note: 'Draft B (gemini-4-neon-high) also gave mitigated: Rack::Attack configures a global per-IP request throttle on all routes (3000
+    requests per minute by default) alongside stricter endpoint throttles, and enables itself by default in production. This directly limits single-client
+    request floods against the Rails application.'
 - id: chatwoot-amplitude-entity-S
   subject_key: third_party:amplitude
   element_kind: external_entity
@@ -78,13 +92,16 @@ labels:
     note: amplitude.init
   rationale: The portal layout loads Amplitude browser SDK only from a literal https URL, so the visitor's browser authenticates the vendor's
     host through TLS. Nothing else in scope talks to the vendor; the requests the loaded script makes are the vendor's own code.
-  review_state: proposed
+  review_state: needs_adjudication
   proposed_by: claude-opus-5.5
   proposed_at: '2026-12-14'
   review_method: blind_decision_labelling
   adjudicated_in_run: 20261214T175208Z-stride-benchmark-e3bcb483.json
   reviewed_by: claude-opus-5.5
   reviewed_at: '2026-12-14'
+  review_note: 'Two drafts disagree; a person decides. Draft A (claude-opus-5.5) gave mitigated; draft B (gemini-4-neon-high) gave no_label (not_definite):
+    The only in-scope reference is a browser <script src="https://cdn.amplitude.com/libs/analytics-browser-2.45.5-min.js.gz"> tag (without SRI)
+    in app/views/layouts/_portal_analytics.html.erb:46, with no server-to-vendor requests or inbound webhooks.'
 - id: chatwoot-amplitude-T
   subject_key: flow:asset:application->third_party:amplitude
   element_kind: data_flow
@@ -101,13 +118,16 @@ labels:
     note: amplitude.init
   rationale: Every URL the portal layout names for Amplitude browser SDK has a literal https scheme, so the tag and the data it sends travel encrypted
     and integrity protected.
-  review_state: proposed
+  review_state: needs_adjudication
   proposed_by: claude-opus-5.5
   proposed_at: '2026-12-14'
   review_method: blind_decision_labelling
   adjudicated_in_run: 20261214T175208Z-stride-benchmark-e3bcb483.json
   reviewed_by: claude-opus-5.5
   reviewed_at: '2026-12-14'
+  review_note: 'Two drafts disagree; a person decides. Draft A (claude-opus-5.5) gave mitigated; draft B (gemini-4-neon-high) gave no_label (not_definite):
+    The only in-scope reference is a browser <script> tag rendered in app/views/layouts/_portal_analytics.html.erb:46-47; the Rails application
+    makes no server-side request to Amplitude, and the external browser SDK''s telemetry transport is outside the repository.'
 - id: chatwoot-amplitude-I
   subject_key: flow:asset:application->third_party:amplitude
   element_kind: data_flow
@@ -124,13 +144,16 @@ labels:
     note: amplitude.init
   rationale: Every URL the portal layout names for Amplitude browser SDK has a literal https scheme, so the tag and the data it sends travel encrypted
     and integrity protected.
-  review_state: proposed
+  review_state: needs_adjudication
   proposed_by: claude-opus-5.5
   proposed_at: '2026-12-14'
   review_method: blind_decision_labelling
   adjudicated_in_run: 20261214T175208Z-stride-benchmark-e3bcb483.json
   reviewed_by: claude-opus-5.5
   reviewed_at: '2026-12-14'
+  review_note: 'Two drafts disagree; a person decides. Draft A (claude-opus-5.5) gave mitigated; draft B (gemini-4-neon-high) gave no_label (not_definite):
+    The only in-scope reference is a browser <script> tag rendered in app/views/layouts/_portal_analytics.html.erb:46-47; the Rails application
+    makes no server-side request to Amplitude, and the external browser SDK''s telemetry transport is outside the repository.'
 - id: chatwoot-facebook_pixel-entity-S
   subject_key: third_party:facebook_pixel
   element_kind: external_entity
@@ -147,13 +170,16 @@ labels:
     note: noscript pixel https://www.facebook.com/tr
   rationale: The portal layout loads Meta Pixel only from a literal https URL, so the visitor's browser authenticates the vendor's host through
     TLS. Nothing else in scope talks to the vendor; the requests the loaded script makes are the vendor's own code.
-  review_state: proposed
+  review_state: needs_adjudication
   proposed_by: claude-opus-5.5
   proposed_at: '2026-12-14'
   review_method: blind_decision_labelling
   adjudicated_in_run: 20261214T175208Z-stride-benchmark-e3bcb483.json
   reviewed_by: claude-opus-5.5
   reviewed_at: '2026-12-14'
+  review_note: 'Two drafts disagree; a person decides. Draft A (claude-opus-5.5) gave mitigated; draft B (gemini-4-neon-high) gave no_label (not_definite):
+    The only in-scope references are browser-side script and noscript image tags in app/views/layouts/_portal_analytics.html.erb:71 and _portal_analytics_noscript.html.erb:10,
+    with no server-to-vendor API calls or inbound webhooks.'
 - id: chatwoot-facebook_pixel-T
   subject_key: flow:asset:application->third_party:facebook_pixel
   element_kind: data_flow
@@ -170,13 +196,16 @@ labels:
     note: noscript pixel https://www.facebook.com/tr
   rationale: Every URL the portal layout names for Meta Pixel has a literal https scheme, so the tag and the data it sends travel encrypted and
     integrity protected.
-  review_state: proposed
+  review_state: needs_adjudication
   proposed_by: claude-opus-5.5
   proposed_at: '2026-12-14'
   review_method: blind_decision_labelling
   adjudicated_in_run: 20261214T175208Z-stride-benchmark-e3bcb483.json
   reviewed_by: claude-opus-5.5
   reviewed_at: '2026-12-14'
+  review_note: 'Two drafts disagree; a person decides. Draft A (claude-opus-5.5) gave mitigated; draft B (gemini-4-neon-high) gave no_label (not_definite):
+    In-scope code only renders browser-side Meta Pixel tags in app/views/layouts/_portal_analytics.html.erb:71 and app/views/layouts/_portal_analytics_noscript.html.erb:10;
+    the Rails app makes no server-side HTTP calls to Meta Pixel, and fbevents.js executes outside the repository.'
 - id: chatwoot-facebook_pixel-I
   subject_key: flow:asset:application->third_party:facebook_pixel
   element_kind: data_flow
@@ -193,13 +222,16 @@ labels:
     note: noscript pixel https://www.facebook.com/tr
   rationale: Every URL the portal layout names for Meta Pixel has a literal https scheme, so the tag and the data it sends travel encrypted and
     integrity protected.
-  review_state: proposed
+  review_state: needs_adjudication
   proposed_by: claude-opus-5.5
   proposed_at: '2026-12-14'
   review_method: blind_decision_labelling
   adjudicated_in_run: 20261214T175208Z-stride-benchmark-e3bcb483.json
   reviewed_by: claude-opus-5.5
   reviewed_at: '2026-12-14'
+  review_note: 'Two drafts disagree; a person decides. Draft A (claude-opus-5.5) gave mitigated; draft B (gemini-4-neon-high) gave no_label (not_definite):
+    In-scope code only renders browser-side Meta Pixel tags in app/views/layouts/_portal_analytics.html.erb:71 and app/views/layouts/_portal_analytics_noscript.html.erb:10;
+    the Rails app makes no server-side HTTP calls to Meta Pixel, and fbevents.js executes outside the repository.'
 - id: chatwoot-google_analytics-entity-S
   subject_key: third_party:google_analytics
   element_kind: external_entity
@@ -213,13 +245,16 @@ labels:
     note: gtag script https://www.googletagmanager.com/gtag/js
   rationale: The portal layout loads Google Analytics 4 (gtag) only from a literal https URL, so the visitor's browser authenticates the vendor's
     host through TLS. Nothing else in scope talks to the vendor; the requests the loaded script makes are the vendor's own code.
-  review_state: proposed
+  review_state: needs_adjudication
   proposed_by: claude-opus-5.5
   proposed_at: '2026-12-14'
   review_method: blind_decision_labelling
   adjudicated_in_run: 20261214T175208Z-stride-benchmark-e3bcb483.json
   reviewed_by: claude-opus-5.5
   reviewed_at: '2026-12-14'
+  review_note: 'Two drafts disagree; a person decides. Draft A (claude-opus-5.5) gave mitigated; draft B (gemini-4-neon-high) gave no_label (not_definite):
+    The only in-scope reference is a browser <script async src="https://www.googletagmanager.com/gtag/js?id=..."> tag in app/views/layouts/_portal_analytics.html.erb:16,
+    with no server-side API calls or inbound webhooks.'
 - id: chatwoot-google_analytics-T
   subject_key: flow:asset:application->third_party:google_analytics
   element_kind: data_flow
@@ -233,13 +268,16 @@ labels:
     note: gtag script https://www.googletagmanager.com/gtag/js
   rationale: Every URL the portal layout names for Google Analytics 4 (gtag) has a literal https scheme, so the tag and the data it sends travel
     encrypted and integrity protected.
-  review_state: proposed
+  review_state: needs_adjudication
   proposed_by: claude-opus-5.5
   proposed_at: '2026-12-14'
   review_method: blind_decision_labelling
   adjudicated_in_run: 20261214T175208Z-stride-benchmark-e3bcb483.json
   reviewed_by: claude-opus-5.5
   reviewed_at: '2026-12-14'
+  review_note: 'Two drafts disagree; a person decides. Draft A (claude-opus-5.5) gave mitigated; draft B (gemini-4-neon-high) gave no_label (not_definite):
+    In-scope code only renders a browser <script async src="https://www.googletagmanager.com/gtag/js?id=..."> tag in app/views/layouts/_portal_analytics.html.erb:16;
+    the Rails application makes no server-side HTTP call to Google Analytics, and gtag.js executes outside the repository.'
 - id: chatwoot-google_analytics-I
   subject_key: flow:asset:application->third_party:google_analytics
   element_kind: data_flow
@@ -253,13 +291,16 @@ labels:
     note: gtag script https://www.googletagmanager.com/gtag/js
   rationale: Every URL the portal layout names for Google Analytics 4 (gtag) has a literal https scheme, so the tag and the data it sends travel
     encrypted and integrity protected.
-  review_state: proposed
+  review_state: needs_adjudication
   proposed_by: claude-opus-5.5
   proposed_at: '2026-12-14'
   review_method: blind_decision_labelling
   adjudicated_in_run: 20261214T175208Z-stride-benchmark-e3bcb483.json
   reviewed_by: claude-opus-5.5
   reviewed_at: '2026-12-14'
+  review_note: 'Two drafts disagree; a person decides. Draft A (claude-opus-5.5) gave mitigated; draft B (gemini-4-neon-high) gave no_label (not_definite):
+    In-scope code only renders a browser <script async src="https://www.googletagmanager.com/gtag/js?id=..."> tag in app/views/layouts/_portal_analytics.html.erb:16;
+    the Rails application makes no server-side HTTP call to Google Analytics, and gtag.js executes outside the repository.'
 - id: chatwoot-hotjar-entity-S
   subject_key: third_party:hotjar
   element_kind: external_entity
@@ -273,13 +314,16 @@ labels:
     note: script base https://static.hotjar.com
   rationale: The portal layout loads Hotjar only from a literal https URL, so the visitor's browser authenticates the vendor's host through TLS.
     Nothing else in scope talks to the vendor; the requests the loaded script makes are the vendor's own code.
-  review_state: proposed
+  review_state: needs_adjudication
   proposed_by: claude-opus-5.5
   proposed_at: '2026-12-14'
   review_method: blind_decision_labelling
   adjudicated_in_run: 20261214T175208Z-stride-benchmark-e3bcb483.json
   reviewed_by: claude-opus-5.5
   reviewed_at: '2026-12-14'
+  review_note: 'Two drafts disagree; a person decides. Draft A (claude-opus-5.5) gave mitigated; draft B (gemini-4-neon-high) gave no_label (not_definite):
+    The only in-scope reference is a browser <script> loader for https://static.hotjar.com/c/hotjar- in app/views/layouts/_portal_analytics.html.erb:35,
+    with no server-side API calls or inbound webhooks.'
 - id: chatwoot-hotjar-T
   subject_key: flow:asset:application->third_party:hotjar
   element_kind: data_flow
@@ -293,13 +337,16 @@ labels:
     note: script base https://static.hotjar.com
   rationale: Every URL the portal layout names for Hotjar has a literal https scheme, so the tag and the data it sends travel encrypted and integrity
     protected.
-  review_state: proposed
+  review_state: needs_adjudication
   proposed_by: claude-opus-5.5
   proposed_at: '2026-12-14'
   review_method: blind_decision_labelling
   adjudicated_in_run: 20261214T175208Z-stride-benchmark-e3bcb483.json
   reviewed_by: claude-opus-5.5
   reviewed_at: '2026-12-14'
+  review_note: 'Two drafts disagree; a person decides. Draft A (claude-opus-5.5) gave mitigated; draft B (gemini-4-neon-high) gave no_label (not_definite):
+    In-scope code only renders a browser <script> loader for https://static.hotjar.com/c/hotjar- in app/views/layouts/_portal_analytics.html.erb:35;
+    the Rails app makes no server-side request to Hotjar, and Hotjar''s browser script transport is outside the repository.'
 - id: chatwoot-hotjar-I
   subject_key: flow:asset:application->third_party:hotjar
   element_kind: data_flow
@@ -313,13 +360,16 @@ labels:
     note: script base https://static.hotjar.com
   rationale: Every URL the portal layout names for Hotjar has a literal https scheme, so the tag and the data it sends travel encrypted and integrity
     protected.
-  review_state: proposed
+  review_state: needs_adjudication
   proposed_by: claude-opus-5.5
   proposed_at: '2026-12-14'
   review_method: blind_decision_labelling
   adjudicated_in_run: 20261214T175208Z-stride-benchmark-e3bcb483.json
   reviewed_by: claude-opus-5.5
   reviewed_at: '2026-12-14'
+  review_note: 'Two drafts disagree; a person decides. Draft A (claude-opus-5.5) gave mitigated; draft B (gemini-4-neon-high) gave no_label (not_definite):
+    In-scope code only renders a browser <script> loader for https://static.hotjar.com/c/hotjar- in app/views/layouts/_portal_analytics.html.erb:35;
+    the Rails app makes no server-side request to Hotjar, and Hotjar''s browser script transport is outside the repository.'
 - id: chatwoot-microsoft_clarity-entity-S
   subject_key: third_party:microsoft_clarity
   element_kind: external_entity
@@ -333,13 +383,16 @@ labels:
     note: script src https://www.clarity.ms/tag/
   rationale: The portal layout loads Microsoft Clarity only from a literal https URL, so the visitor's browser authenticates the vendor's host
     through TLS. Nothing else in scope talks to the vendor; the requests the loaded script makes are the vendor's own code.
-  review_state: proposed
+  review_state: needs_adjudication
   proposed_by: claude-opus-5.5
   proposed_at: '2026-12-14'
   review_method: blind_decision_labelling
   adjudicated_in_run: 20261214T175208Z-stride-benchmark-e3bcb483.json
   reviewed_by: claude-opus-5.5
   reviewed_at: '2026-12-14'
+  review_note: 'Two drafts disagree; a person decides. Draft A (claude-opus-5.5) gave mitigated; draft B (gemini-4-neon-high) gave no_label (not_definite):
+    The only in-scope reference is a browser <script> loader for https://www.clarity.ms/tag/ in app/views/layouts/_portal_analytics.html.erb:55,
+    with no server-side API calls or inbound webhooks.'
 - id: chatwoot-microsoft_clarity-T
   subject_key: flow:asset:application->third_party:microsoft_clarity
   element_kind: data_flow
@@ -353,13 +406,16 @@ labels:
     note: script src https://www.clarity.ms/tag/
   rationale: Every URL the portal layout names for Microsoft Clarity has a literal https scheme, so the tag and the data it sends travel encrypted
     and integrity protected.
-  review_state: proposed
+  review_state: needs_adjudication
   proposed_by: claude-opus-5.5
   proposed_at: '2026-12-14'
   review_method: blind_decision_labelling
   adjudicated_in_run: 20261214T175208Z-stride-benchmark-e3bcb483.json
   reviewed_by: claude-opus-5.5
   reviewed_at: '2026-12-14'
+  review_note: 'Two drafts disagree; a person decides. Draft A (claude-opus-5.5) gave mitigated; draft B (gemini-4-neon-high) gave no_label (not_definite):
+    In-scope code only renders a browser <script> loader for https://www.clarity.ms/tag/ in app/views/layouts/_portal_analytics.html.erb:55; the
+    Rails app makes no server-side HTTP call to Microsoft Clarity, and Clarity''s browser script transport is outside the repository.'
 - id: chatwoot-microsoft_clarity-I
   subject_key: flow:asset:application->third_party:microsoft_clarity
   element_kind: data_flow
@@ -373,13 +429,16 @@ labels:
     note: script src https://www.clarity.ms/tag/
   rationale: Every URL the portal layout names for Microsoft Clarity has a literal https scheme, so the tag and the data it sends travel encrypted
     and integrity protected.
-  review_state: proposed
+  review_state: needs_adjudication
   proposed_by: claude-opus-5.5
   proposed_at: '2026-12-14'
   review_method: blind_decision_labelling
   adjudicated_in_run: 20261214T175208Z-stride-benchmark-e3bcb483.json
   reviewed_by: claude-opus-5.5
   reviewed_at: '2026-12-14'
+  review_note: 'Two drafts disagree; a person decides. Draft A (claude-opus-5.5) gave mitigated; draft B (gemini-4-neon-high) gave no_label (not_definite):
+    In-scope code only renders a browser <script> loader for https://www.clarity.ms/tag/ in app/views/layouts/_portal_analytics.html.erb:55; the
+    Rails app makes no server-side HTTP call to Microsoft Clarity, and Clarity''s browser script transport is outside the repository.'
 - id: chatwoot-plausible-entity-S
   subject_key: third_party:plausible
   element_kind: external_entity
@@ -393,13 +452,16 @@ labels:
     note: script src https://plausible.io/js/script.js
   rationale: The portal layout loads Plausible only from a literal https URL, so the visitor's browser authenticates the vendor's host through
     TLS. Nothing else in scope talks to the vendor; the requests the loaded script makes are the vendor's own code.
-  review_state: proposed
+  review_state: needs_adjudication
   proposed_by: claude-opus-5.5
   proposed_at: '2026-12-14'
   review_method: blind_decision_labelling
   adjudicated_in_run: 20261214T175208Z-stride-benchmark-e3bcb483.json
   reviewed_by: claude-opus-5.5
   reviewed_at: '2026-12-14'
+  review_note: 'Two drafts disagree; a person decides. Draft A (claude-opus-5.5) gave mitigated; draft B (gemini-4-neon-high) gave no_label (not_definite):
+    The only in-scope reference is a browser <script defer src="https://plausible.io/js/script.js"> tag in app/views/layouts/_portal_analytics.html.erb:41,
+    with no server-side API calls or inbound webhooks.'
 - id: chatwoot-plausible-T
   subject_key: flow:asset:application->third_party:plausible
   element_kind: data_flow
@@ -413,13 +475,16 @@ labels:
     note: script src https://plausible.io/js/script.js
   rationale: Every URL the portal layout names for Plausible has a literal https scheme, so the tag and the data it sends travel encrypted and
     integrity protected.
-  review_state: proposed
+  review_state: needs_adjudication
   proposed_by: claude-opus-5.5
   proposed_at: '2026-12-14'
   review_method: blind_decision_labelling
   adjudicated_in_run: 20261214T175208Z-stride-benchmark-e3bcb483.json
   reviewed_by: claude-opus-5.5
   reviewed_at: '2026-12-14'
+  review_note: 'Two drafts disagree; a person decides. Draft A (claude-opus-5.5) gave mitigated; draft B (gemini-4-neon-high) gave no_label (not_definite):
+    In-scope code only renders a browser <script defer src="https://plausible.io/js/script.js"> tag in app/views/layouts/_portal_analytics.html.erb:41;
+    the Rails app makes no server-side request to Plausible, and Plausible''s browser script transport is outside the repository.'
 - id: chatwoot-plausible-I
   subject_key: flow:asset:application->third_party:plausible
   element_kind: data_flow
@@ -433,13 +498,16 @@ labels:
     note: script src https://plausible.io/js/script.js
   rationale: Every URL the portal layout names for Plausible has a literal https scheme, so the tag and the data it sends travel encrypted and
     integrity protected.
-  review_state: proposed
+  review_state: needs_adjudication
   proposed_by: claude-opus-5.5
   proposed_at: '2026-12-14'
   review_method: blind_decision_labelling
   adjudicated_in_run: 20261214T175208Z-stride-benchmark-e3bcb483.json
   reviewed_by: claude-opus-5.5
   reviewed_at: '2026-12-14'
+  review_note: 'Two drafts disagree; a person decides. Draft A (claude-opus-5.5) gave mitigated; draft B (gemini-4-neon-high) gave no_label (not_definite):
+    In-scope code only renders a browser <script defer src="https://plausible.io/js/script.js"> tag in app/views/layouts/_portal_analytics.html.erb:41;
+    the Rails app makes no server-side request to Plausible, and Plausible''s browser script transport is outside the repository.'
 - id: chatwoot-chatwoot-entity-S
   subject_key: third_party:chatwoot
   element_kind: external_entity
@@ -462,10 +530,13 @@ labels:
   review_state: proposed
   proposed_by: claude-opus-5.5
   proposed_at: '2026-12-14'
-  review_method: blind_decision_labelling
+  review_method: two_draft_agreement
   adjudicated_in_run: 20261214T175208Z-stride-benchmark-e3bcb483.json
-  reviewed_by: claude-opus-5.5
+  reviewed_by: claude-opus-5.5 (draft A), gemini-4-neon-high (draft B)
   reviewed_at: '2026-12-14'
+  review_note: 'Draft B (gemini-4-neon-high) also gave mitigated: Chatwoot Hub interactions are strictly outbound RestClient.post calls to the
+    hardcoded https://hub.2.chatwoot.com URL with default TLS peer certificate verification and no inbound webhooks, preventing an attacker from
+    posing as Chatwoot Hub.'
 - id: chatwoot-chatwoot-T
   subject_key: flow:asset:application->third_party:chatwoot
   element_kind: data_flow
@@ -494,10 +565,12 @@ labels:
   review_state: proposed
   proposed_by: claude-opus-5.5
   proposed_at: '2026-12-14'
-  review_method: blind_decision_labelling
+  review_method: two_draft_agreement
   adjudicated_in_run: 20261214T175208Z-stride-benchmark-e3bcb483.json
-  reviewed_by: claude-opus-5.5
+  reviewed_by: claude-opus-5.5 (draft A), gemini-4-neon-high (draft B)
   reviewed_at: '2026-12-14'
+  review_note: 'Draft B (gemini-4-neon-high) also gave mitigated: All in-scope calls from the app to Chatwoot Hub post to URLs derived from the
+    hardcoded https://hub.2.chatwoot.com constant via RestClient with default TLS verification, protecting data against tampering in transit.'
 - id: chatwoot-chatwoot-I
   subject_key: flow:asset:application->third_party:chatwoot
   element_kind: data_flow
@@ -526,10 +599,12 @@ labels:
   review_state: proposed
   proposed_by: claude-opus-5.5
   proposed_at: '2026-12-14'
-  review_method: blind_decision_labelling
+  review_method: two_draft_agreement
   adjudicated_in_run: 20261214T175208Z-stride-benchmark-e3bcb483.json
-  reviewed_by: claude-opus-5.5
+  reviewed_by: claude-opus-5.5 (draft A), gemini-4-neon-high (draft B)
   reviewed_at: '2026-12-14'
+  review_note: 'Draft B (gemini-4-neon-high) also gave mitigated: All in-scope calls from the app to Chatwoot Hub post to URLs derived from the
+    hardcoded https://hub.2.chatwoot.com constant via RestClient with default TLS verification, protecting data against disclosure in transit.'
 - id: chatwoot-cloudflare-entity-S
   subject_key: third_party:cloudflare
   element_kind: external_entity
@@ -560,10 +635,13 @@ labels:
   review_state: proposed
   proposed_by: claude-opus-5.5
   proposed_at: '2026-12-14'
-  review_method: blind_decision_labelling
+  review_method: two_draft_agreement
   adjudicated_in_run: 20261214T175208Z-stride-benchmark-e3bcb483.json
-  reviewed_by: claude-opus-5.5
+  reviewed_by: claude-opus-5.5 (draft A), gemini-4-neon-high (draft B)
   reviewed_at: '2026-12-14'
+  review_note: 'Draft B (gemini-4-neon-high) also gave mitigated: All in-scope interactions with Cloudflare RealtimeKit are outbound HTTPS calls
+    to the hardcoded https://api.cloudflare.com/client/v4 endpoint with default TLS server verification and no inbound webhooks, authenticating
+    Cloudflare against spoofing.'
 - id: chatwoot-cloudflare-T
   subject_key: flow:asset:application->third_party:cloudflare
   element_kind: data_flow
@@ -594,10 +672,12 @@ labels:
   review_state: proposed
   proposed_by: claude-opus-5.5
   proposed_at: '2026-12-14'
-  review_method: blind_decision_labelling
+  review_method: two_draft_agreement
   adjudicated_in_run: 20261214T175208Z-stride-benchmark-e3bcb483.json
-  reviewed_by: claude-opus-5.5
+  reviewed_by: claude-opus-5.5 (draft A), gemini-4-neon-high (draft B)
   reviewed_at: '2026-12-14'
+  review_note: 'Draft B (gemini-4-neon-high) also gave mitigated: Every in-scope Cloudflare RealtimeKit call uses a hardcoded https://api.cloudflare.com/client/v4
+    base URL via HTTParty or Faraday with default TLS verification, protecting data against tampering in transit.'
 - id: chatwoot-cloudflare-I
   subject_key: flow:asset:application->third_party:cloudflare
   element_kind: data_flow
@@ -628,10 +708,12 @@ labels:
   review_state: proposed
   proposed_by: claude-opus-5.5
   proposed_at: '2026-12-14'
-  review_method: blind_decision_labelling
+  review_method: two_draft_agreement
   adjudicated_in_run: 20261214T175208Z-stride-benchmark-e3bcb483.json
-  reviewed_by: claude-opus-5.5
+  reviewed_by: claude-opus-5.5 (draft A), gemini-4-neon-high (draft B)
   reviewed_at: '2026-12-14'
+  review_note: 'Draft B (gemini-4-neon-high) also gave mitigated: Every in-scope Cloudflare RealtimeKit call uses a hardcoded https://api.cloudflare.com/client/v4
+    base URL via HTTParty or Faraday with default TLS verification, protecting data against disclosure in transit.'
 - id: chatwoot-freshdesk-entity-S
   subject_key: third_party:freshdesk
   element_kind: external_entity
@@ -651,10 +733,12 @@ labels:
   review_state: proposed
   proposed_by: claude-opus-5.5
   proposed_at: '2026-12-14'
-  review_method: blind_decision_labelling
+  review_method: two_draft_agreement
   adjudicated_in_run: 20261214T175208Z-stride-benchmark-e3bcb483.json
-  reviewed_by: claude-opus-5.5
+  reviewed_by: claude-opus-5.5 (draft A), gemini-4-neon-high (draft B)
   reviewed_at: '2026-12-14'
+  review_note: 'Draft B (gemini-4-neon-high) also gave mitigated: All in-scope Freshdesk interactions are outbound HTTPS requests to a hostname
+    strictly validated against FRESHDESK_DOMAIN_REGEX (*.freshdesk.com) using default TLS certificate verification, with no inbound webhooks.'
 - id: chatwoot-freshdesk-T
   subject_key: flow:asset:application->third_party:freshdesk
   element_kind: data_flow
@@ -673,10 +757,12 @@ labels:
   review_state: proposed
   proposed_by: claude-opus-5.5
   proposed_at: '2026-12-14'
-  review_method: blind_decision_labelling
+  review_method: two_draft_agreement
   adjudicated_in_run: 20261214T175208Z-stride-benchmark-e3bcb483.json
-  reviewed_by: claude-opus-5.5
+  reviewed_by: claude-opus-5.5 (draft A), gemini-4-neon-high (draft B)
   reviewed_at: '2026-12-14'
+  review_note: 'Draft B (gemini-4-neon-high) also gave mitigated: All Freshdesk requests go through DataImports::Freshdesk::Client#request using
+    a literal https:// scheme and a hostname strictly validated against FRESHDESK_DOMAIN_REGEX, protecting traffic against tampering in transit.'
 - id: chatwoot-freshdesk-I
   subject_key: flow:asset:application->third_party:freshdesk
   element_kind: data_flow
@@ -695,10 +781,13 @@ labels:
   review_state: proposed
   proposed_by: claude-opus-5.5
   proposed_at: '2026-12-14'
-  review_method: blind_decision_labelling
+  review_method: two_draft_agreement
   adjudicated_in_run: 20261214T175208Z-stride-benchmark-e3bcb483.json
-  reviewed_by: claude-opus-5.5
+  reviewed_by: claude-opus-5.5 (draft A), gemini-4-neon-high (draft B)
   reviewed_at: '2026-12-14'
+  review_note: 'Draft B (gemini-4-neon-high) also gave mitigated: All Freshdesk requests go through DataImports::Freshdesk::Client#request using
+    a literal https:// scheme and a hostname strictly validated against FRESHDESK_DOMAIN_REGEX, protecting credentials and imported records against
+    disclosure in transit.'
 - id: chatwoot-freshdesk-D
   subject_key: flow:asset:application->third_party:freshdesk
   element_kind: data_flow
@@ -717,10 +806,12 @@ labels:
   review_state: proposed
   proposed_by: claude-opus-5.5
   proposed_at: '2026-12-14'
-  review_method: blind_decision_labelling
+  review_method: two_draft_agreement
   adjudicated_in_run: 20261214T175208Z-stride-benchmark-e3bcb483.json
-  reviewed_by: claude-opus-5.5
+  reviewed_by: claude-opus-5.5 (draft A), gemini-4-neon-high (draft B)
   reviewed_at: '2026-12-14'
+  review_note: 'Draft B (gemini-4-neon-high) also gave mitigated: Every in-scope Freshdesk API request goes through DataImports::Freshdesk::Client#request,
+    which passes an explicit timeout: 30 to HTTParty.get so a slow or hung Freshdesk server cannot block the worker indefinitely.'
 - id: chatwoot-intercom-entity-S
   subject_key: third_party:intercom
   element_kind: external_entity
@@ -739,10 +830,12 @@ labels:
   review_state: proposed
   proposed_by: claude-opus-5.5
   proposed_at: '2026-12-14'
-  review_method: blind_decision_labelling
+  review_method: two_draft_agreement
   adjudicated_in_run: 20261214T175208Z-stride-benchmark-e3bcb483.json
-  reviewed_by: claude-opus-5.5
+  reviewed_by: claude-opus-5.5 (draft A), gemini-4-neon-high (draft B)
   reviewed_at: '2026-12-14'
+  review_note: 'Draft B (gemini-4-neon-high) also gave mitigated: All in-scope Intercom interactions are outbound HTTParty.get calls to the hardcoded
+    https://api.intercom.io endpoint with default TLS peer certificate verification and no inbound webhooks.'
 - id: chatwoot-intercom-T
   subject_key: flow:asset:application->third_party:intercom
   element_kind: data_flow
@@ -761,10 +854,12 @@ labels:
   review_state: proposed
   proposed_by: claude-opus-5.5
   proposed_at: '2026-12-14'
-  review_method: blind_decision_labelling
+  review_method: two_draft_agreement
   adjudicated_in_run: 20261214T175208Z-stride-benchmark-e3bcb483.json
-  reviewed_by: claude-opus-5.5
+  reviewed_by: claude-opus-5.5 (draft A), gemini-4-neon-high (draft B)
   reviewed_at: '2026-12-14'
+  review_note: 'Draft B (gemini-4-neon-high) also gave mitigated: All in-scope Intercom requests go through DataImports::Intercom::Client#get
+    targeting the hardcoded https://api.intercom.io constant with default TLS verification, protecting traffic against tampering in transit.'
 - id: chatwoot-intercom-I
   subject_key: flow:asset:application->third_party:intercom
   element_kind: data_flow
@@ -783,10 +878,13 @@ labels:
   review_state: proposed
   proposed_by: claude-opus-5.5
   proposed_at: '2026-12-14'
-  review_method: blind_decision_labelling
+  review_method: two_draft_agreement
   adjudicated_in_run: 20261214T175208Z-stride-benchmark-e3bcb483.json
-  reviewed_by: claude-opus-5.5
+  reviewed_by: claude-opus-5.5 (draft A), gemini-4-neon-high (draft B)
   reviewed_at: '2026-12-14'
+  review_note: 'Draft B (gemini-4-neon-high) also gave mitigated: All in-scope Intercom requests go through DataImports::Intercom::Client#get
+    targeting the hardcoded https://api.intercom.io constant with default TLS verification, protecting the bearer token and imported records against
+    disclosure in transit.'
 - id: chatwoot-google_favicon-entity-S
   subject_key: third_party:google_favicon
   element_kind: external_entity
@@ -806,10 +904,12 @@ labels:
   review_state: proposed
   proposed_by: claude-opus-5.5
   proposed_at: '2026-12-14'
-  review_method: blind_decision_labelling
+  review_method: two_draft_agreement
   adjudicated_in_run: 20261214T175208Z-stride-benchmark-e3bcb483.json
-  reviewed_by: claude-opus-5.5
+  reviewed_by: claude-opus-5.5 (draft A), gemini-4-neon-high (draft B)
   reviewed_at: '2026-12-14'
+  review_note: 'Draft B (gemini-4-neon-high) also gave mitigated: The only in-scope interaction is an outbound HTTPS GET to the hardcoded https://www.google.com/s2/favicons
+    URL via SafeFetch with default TLS peer certificate verification and no inbound webhooks.'
 - id: chatwoot-google_favicon-T
   subject_key: flow:asset:application->third_party:google_favicon
   element_kind: data_flow
@@ -828,10 +928,12 @@ labels:
   review_state: proposed
   proposed_by: claude-opus-5.5
   proposed_at: '2026-12-14'
-  review_method: blind_decision_labelling
+  review_method: two_draft_agreement
   adjudicated_in_run: 20261214T175208Z-stride-benchmark-e3bcb483.json
-  reviewed_by: claude-opus-5.5
+  reviewed_by: claude-opus-5.5 (draft A), gemini-4-neon-high (draft B)
   reviewed_at: '2026-12-14'
+  review_note: 'Draft B (gemini-4-neon-high) also gave mitigated: The only in-scope request to Google''s favicon service uses a hardcoded https://www.google.com/s2/favicons
+    URL fetched via SafeFetch with default TLS verification, protecting traffic against tampering in transit.'
 - id: chatwoot-google_favicon-I
   subject_key: flow:asset:application->third_party:google_favicon
   element_kind: data_flow
@@ -850,10 +952,12 @@ labels:
   review_state: proposed
   proposed_by: claude-opus-5.5
   proposed_at: '2026-12-14'
-  review_method: blind_decision_labelling
+  review_method: two_draft_agreement
   adjudicated_in_run: 20261214T175208Z-stride-benchmark-e3bcb483.json
-  reviewed_by: claude-opus-5.5
+  reviewed_by: claude-opus-5.5 (draft A), gemini-4-neon-high (draft B)
   reviewed_at: '2026-12-14'
+  review_note: 'Draft B (gemini-4-neon-high) also gave mitigated: The only in-scope request to Google''s favicon service uses a hardcoded https://www.google.com/s2/favicons
+    URL fetched via SafeFetch with default TLS verification, protecting traffic against disclosure in transit.'
 - id: chatwoot-google_favicon-D
   subject_key: flow:asset:application->third_party:google_favicon
   element_kind: data_flow
@@ -881,10 +985,12 @@ labels:
   review_state: proposed
   proposed_by: claude-opus-5.5
   proposed_at: '2026-12-14'
-  review_method: blind_decision_labelling
+  review_method: two_draft_agreement
   adjudicated_in_run: 20261214T175208Z-stride-benchmark-e3bcb483.json
-  reviewed_by: claude-opus-5.5
+  reviewed_by: claude-opus-5.5 (draft A), gemini-4-neon-high (draft B)
   reviewed_at: '2026-12-14'
+  review_note: 'Draft B (gemini-4-neon-high) also gave mitigated: Google favicon fetches run through Avatar::AvatarFromUrlJob and SafeFetch, which
+    explicitly sets open_timeout: 2 and read_timeout: 20 seconds on every request.'
 - id: chatwoot-gravatar-entity-S
   subject_key: third_party:gravatar
   element_kind: external_entity
@@ -903,10 +1009,12 @@ labels:
   review_state: proposed
   proposed_by: claude-opus-5.5
   proposed_at: '2026-12-14'
-  review_method: blind_decision_labelling
+  review_method: two_draft_agreement
   adjudicated_in_run: 20261214T175208Z-stride-benchmark-e3bcb483.json
-  reviewed_by: claude-opus-5.5
+  reviewed_by: claude-opus-5.5 (draft A), gemini-4-neon-high (draft B)
   reviewed_at: '2026-12-14'
+  review_note: 'Draft B (gemini-4-neon-high) also gave mitigated: The only in-scope interaction is an outbound HTTPS GET to the hardcoded https://www.gravatar.com/avatar/
+    URL via SafeFetch with default TLS peer certificate verification and no inbound webhooks.'
 - id: chatwoot-gravatar-T
   subject_key: flow:asset:application->third_party:gravatar
   element_kind: data_flow
@@ -925,10 +1033,12 @@ labels:
   review_state: proposed
   proposed_by: claude-opus-5.5
   proposed_at: '2026-12-14'
-  review_method: blind_decision_labelling
+  review_method: two_draft_agreement
   adjudicated_in_run: 20261214T175208Z-stride-benchmark-e3bcb483.json
-  reviewed_by: claude-opus-5.5
+  reviewed_by: claude-opus-5.5 (draft A), gemini-4-neon-high (draft B)
   reviewed_at: '2026-12-14'
+  review_note: 'Draft B (gemini-4-neon-high) also gave mitigated: The only in-scope request to Gravatar uses a hardcoded https://www.gravatar.com/avatar/
+    URL fetched via SafeFetch with default TLS verification, protecting traffic against tampering in transit.'
 - id: chatwoot-gravatar-I
   subject_key: flow:asset:application->third_party:gravatar
   element_kind: data_flow
@@ -947,10 +1057,12 @@ labels:
   review_state: proposed
   proposed_by: claude-opus-5.5
   proposed_at: '2026-12-14'
-  review_method: blind_decision_labelling
+  review_method: two_draft_agreement
   adjudicated_in_run: 20261214T175208Z-stride-benchmark-e3bcb483.json
-  reviewed_by: claude-opus-5.5
+  reviewed_by: claude-opus-5.5 (draft A), gemini-4-neon-high (draft B)
   reviewed_at: '2026-12-14'
+  review_note: 'Draft B (gemini-4-neon-high) also gave mitigated: The only in-scope request to Gravatar uses a hardcoded https://www.gravatar.com/avatar/
+    URL fetched via SafeFetch with default TLS verification, protecting traffic against disclosure in transit.'
 - id: chatwoot-gravatar-D
   subject_key: flow:asset:application->third_party:gravatar
   element_kind: data_flow
@@ -978,10 +1090,12 @@ labels:
   review_state: proposed
   proposed_by: claude-opus-5.5
   proposed_at: '2026-12-14'
-  review_method: blind_decision_labelling
+  review_method: two_draft_agreement
   adjudicated_in_run: 20261214T175208Z-stride-benchmark-e3bcb483.json
-  reviewed_by: claude-opus-5.5
+  reviewed_by: claude-opus-5.5 (draft A), gemini-4-neon-high (draft B)
   reviewed_at: '2026-12-14'
+  review_note: 'Draft B (gemini-4-neon-high) also gave mitigated: Gravatar fetches run through Avatar::AvatarFromUrlJob and SafeFetch, which explicitly
+    sets open_timeout: 2 and read_timeout: 20 seconds on every request.'
 - id: chatwoot-hcaptcha-entity-S
   subject_key: third_party:hcaptcha
   element_kind: external_entity
@@ -998,10 +1112,12 @@ labels:
   review_state: proposed
   proposed_by: claude-opus-5.5
   proposed_at: '2026-12-14'
-  review_method: blind_decision_labelling
+  review_method: two_draft_agreement
   adjudicated_in_run: 20261214T175208Z-stride-benchmark-e3bcb483.json
-  reviewed_by: claude-opus-5.5
+  reviewed_by: claude-opus-5.5 (draft A), gemini-4-neon-high (draft B)
   reviewed_at: '2026-12-14'
+  review_note: 'Draft B (gemini-4-neon-high) also gave mitigated: The only in-scope server interaction with hCaptcha is an outbound HTTParty.post
+    to the hardcoded https://hcaptcha.com/siteverify URL with default TLS certificate verification and no inbound webhooks.'
 - id: chatwoot-hcaptcha-T
   subject_key: flow:asset:application->third_party:hcaptcha
   element_kind: data_flow
@@ -1017,10 +1133,12 @@ labels:
   review_state: proposed
   proposed_by: claude-opus-5.5
   proposed_at: '2026-12-14'
-  review_method: blind_decision_labelling
+  review_method: two_draft_agreement
   adjudicated_in_run: 20261214T175208Z-stride-benchmark-e3bcb483.json
-  reviewed_by: claude-opus-5.5
+  reviewed_by: claude-opus-5.5 (draft A), gemini-4-neon-high (draft B)
   reviewed_at: '2026-12-14'
+  review_note: 'Draft B (gemini-4-neon-high) also gave mitigated: The only in-scope server request to hCaptcha posts to the hardcoded https://hcaptcha.com/siteverify
+    URL with default TLS verification, protecting the request and verification verdict against tampering in transit.'
 - id: chatwoot-hcaptcha-I
   subject_key: flow:asset:application->third_party:hcaptcha
   element_kind: data_flow
@@ -1036,10 +1154,12 @@ labels:
   review_state: proposed
   proposed_by: claude-opus-5.5
   proposed_at: '2026-12-14'
-  review_method: blind_decision_labelling
+  review_method: two_draft_agreement
   adjudicated_in_run: 20261214T175208Z-stride-benchmark-e3bcb483.json
-  reviewed_by: claude-opus-5.5
+  reviewed_by: claude-opus-5.5 (draft A), gemini-4-neon-high (draft B)
   reviewed_at: '2026-12-14'
+  review_note: 'Draft B (gemini-4-neon-high) also gave mitigated: The only in-scope server request to hCaptcha posts to the hardcoded https://hcaptcha.com/siteverify
+    URL with default TLS verification, protecting the secret key and token against disclosure in transit.'
 - id: chatwoot-instagram-entity-S
   subject_key: third_party:instagram
   element_kind: external_entity
@@ -1074,10 +1194,13 @@ labels:
   review_state: proposed
   proposed_by: claude-opus-5.5
   proposed_at: '2026-12-14'
-  review_method: blind_decision_labelling
+  review_method: two_draft_agreement
   adjudicated_in_run: 20261214T175208Z-stride-benchmark-e3bcb483.json
-  reviewed_by: claude-opus-5.5
+  reviewed_by: claude-opus-5.5 (draft A), gemini-4-neon-high (draft B)
   reviewed_at: '2026-12-14'
+  review_note: 'Draft B (gemini-4-neon-high) also gave mitigated: Inbound Instagram webhooks unconditionally verify the X-Hub-Signature-256 HMAC-SHA256
+    header with constant-time comparison, OAuth callbacks verify an HS256-signed JWT state token, and all Instagram API calls target hardcoded
+    https:// Instagram endpoints with default TLS verification.'
 - id: chatwoot-instagram-T
   subject_key: flow:asset:application->third_party:instagram
   element_kind: data_flow
@@ -1102,13 +1225,17 @@ labels:
     line: 29
     note: token endpoint literal https
   rationale: Every in-scope request to Instagram is built from a literal https host.
-  review_state: proposed
+  review_state: needs_adjudication
   proposed_by: claude-opus-5.5
   proposed_at: '2026-12-14'
   review_method: blind_decision_labelling
   adjudicated_in_run: 20261214T175208Z-stride-benchmark-e3bcb483.json
   reviewed_by: claude-opus-5.5
   reviewed_at: '2026-12-14'
+  review_note: 'Two drafts disagree; a person decides. Draft A (claude-opus-5.5) gave mitigated; draft B (gemini-4-neon-high) gave no_label (not_definite):
+    While all direct Instagram API calls use hardcoded https:// URLs (api.instagram.com and graph.instagram.com), incoming Instagram message and
+    story attachments are downloaded via Down.download(file_url) in app/builders/messages/messenger/message_builder.rb:32 using runtime webhook
+    URLs without enforcing an https:// scheme in code.'
 - id: chatwoot-instagram-I
   subject_key: flow:asset:application->third_party:instagram
   element_kind: data_flow
@@ -1133,13 +1260,17 @@ labels:
     line: 29
     note: token endpoint literal https
   rationale: Every in-scope request to Instagram is built from a literal https host.
-  review_state: proposed
+  review_state: needs_adjudication
   proposed_by: claude-opus-5.5
   proposed_at: '2026-12-14'
   review_method: blind_decision_labelling
   adjudicated_in_run: 20261214T175208Z-stride-benchmark-e3bcb483.json
   reviewed_by: claude-opus-5.5
   reviewed_at: '2026-12-14'
+  review_note: 'Two drafts disagree; a person decides. Draft A (claude-opus-5.5) gave mitigated; draft B (gemini-4-neon-high) gave no_label (not_definite):
+    While all direct Instagram API calls use hardcoded https:// URLs (api.instagram.com and graph.instagram.com), incoming Instagram message and
+    story attachments are downloaded via Down.download(file_url) in app/builders/messages/messenger/message_builder.rb:32 using runtime webhook
+    URLs without enforcing an https:// scheme in code.'
 - id: chatwoot-notion-entity-S
   subject_key: third_party:notion
   element_kind: external_entity
@@ -1159,10 +1290,12 @@ labels:
   review_state: proposed
   proposed_by: claude-opus-5.5
   proposed_at: '2026-12-14'
-  review_method: blind_decision_labelling
+  review_method: two_draft_agreement
   adjudicated_in_run: 20261214T175208Z-stride-benchmark-e3bcb483.json
-  reviewed_by: claude-opus-5.5
+  reviewed_by: claude-opus-5.5 (draft A), gemini-4-neon-high (draft B)
   reviewed_at: '2026-12-14'
+  review_note: 'Draft B (gemini-4-neon-high) also gave mitigated: Notion has no inbound webhooks; its OAuth callback verifies a signed GlobalID
+    state parameter and exchanges the code server-to-server against the hardcoded https://api.notion.com/v1/oauth/token URL with default TLS verification.'
 - id: chatwoot-notion-T
   subject_key: flow:asset:application->third_party:notion
   element_kind: data_flow
@@ -1181,10 +1314,12 @@ labels:
   review_state: proposed
   proposed_by: claude-opus-5.5
   proposed_at: '2026-12-14'
-  review_method: blind_decision_labelling
+  review_method: two_draft_agreement
   adjudicated_in_run: 20261214T175208Z-stride-benchmark-e3bcb483.json
-  reviewed_by: claude-opus-5.5
+  reviewed_by: claude-opus-5.5 (draft A), gemini-4-neon-high (draft B)
   reviewed_at: '2026-12-14'
+  review_note: 'Draft B (gemini-4-neon-high) also gave mitigated: The only in-scope outbound request to Notion exchanges the OAuth code against
+    the hardcoded https://api.notion.com/v1/oauth/token endpoint with default TLS verification, protecting traffic against tampering in transit.'
 - id: chatwoot-notion-I
   subject_key: flow:asset:application->third_party:notion
   element_kind: data_flow
@@ -1203,10 +1338,13 @@ labels:
   review_state: proposed
   proposed_by: claude-opus-5.5
   proposed_at: '2026-12-14'
-  review_method: blind_decision_labelling
+  review_method: two_draft_agreement
   adjudicated_in_run: 20261214T175208Z-stride-benchmark-e3bcb483.json
-  reviewed_by: claude-opus-5.5
+  reviewed_by: claude-opus-5.5 (draft A), gemini-4-neon-high (draft B)
   reviewed_at: '2026-12-14'
+  review_note: 'Draft B (gemini-4-neon-high) also gave mitigated: The only in-scope outbound request to Notion exchanges the OAuth code against
+    the hardcoded https://api.notion.com/v1/oauth/token endpoint with default TLS verification, protecting credentials and tokens against disclosure
+    in transit.'
 - id: chatwoot-telegram-entity-S
   subject_key: third_party:telegram
   element_kind: external_entity
@@ -1232,13 +1370,17 @@ labels:
     note: channel found by the secret bot token, else discarded
   rationale: Outbound requests use the literal https Bot API URL. An inbound update is processed only when the URL carries the bot token of a
     channel; the token is a secret that only Telegram and the operator hold, so a caller without it cannot pose as Telegram.
-  review_state: proposed
+  review_state: needs_adjudication
   proposed_by: claude-opus-5.5
   proposed_at: '2026-12-14'
   review_method: blind_decision_labelling
   adjudicated_in_run: 20261214T175208Z-stride-benchmark-e3bcb483.json
   reviewed_by: claude-opus-5.5
   reviewed_at: '2026-12-14'
+  review_note: 'Two drafts disagree; a person decides. Draft A (claude-opus-5.5) gave mitigated; draft B (gemini-4-neon-high) gave no_label (not_definite):
+    Outbound Telegram calls target hardcoded https://api.telegram.org URLs, and inbound webhooks embed the channel''s bot_token in the route path
+    (config/routes.rb:702, app/models/channel/telegram.rb:99, app/jobs/webhooks/telegram_events_job.rb:7); however, no X-Telegram-Bot-Api-Secret-Token
+    header or HMAC signature is checked and the registered webhook scheme depends on ENV[''FRONTEND_URL''], making...'
 - id: chatwoot-telegram-T
   subject_key: flow:asset:application->third_party:telegram
   element_kind: data_flow
@@ -1260,10 +1402,12 @@ labels:
   review_state: proposed
   proposed_by: claude-opus-5.5
   proposed_at: '2026-12-14'
-  review_method: blind_decision_labelling
+  review_method: two_draft_agreement
   adjudicated_in_run: 20261214T175208Z-stride-benchmark-e3bcb483.json
-  reviewed_by: claude-opus-5.5
+  reviewed_by: claude-opus-5.5 (draft A), gemini-4-neon-high (draft B)
   reviewed_at: '2026-12-14'
+  review_note: 'Draft B (gemini-4-neon-high) also gave mitigated: Every in-scope outbound request to Telegram (API calls, multipart uploads, and
+    file downloads) uses hardcoded https://api.telegram.org URLs with default TLS verification, protecting traffic against tampering in transit.'
 - id: chatwoot-telegram-I
   subject_key: flow:asset:application->third_party:telegram
   element_kind: data_flow
@@ -1285,10 +1429,13 @@ labels:
   review_state: proposed
   proposed_by: claude-opus-5.5
   proposed_at: '2026-12-14'
-  review_method: blind_decision_labelling
+  review_method: two_draft_agreement
   adjudicated_in_run: 20261214T175208Z-stride-benchmark-e3bcb483.json
-  reviewed_by: claude-opus-5.5
+  reviewed_by: claude-opus-5.5 (draft A), gemini-4-neon-high (draft B)
   reviewed_at: '2026-12-14'
+  review_note: 'Draft B (gemini-4-neon-high) also gave mitigated: Every in-scope outbound request to Telegram (API calls, multipart uploads, and
+    file downloads) uses hardcoded https://api.telegram.org URLs with default TLS verification, protecting bot tokens and messages against disclosure
+    in transit.'
 - id: chatwoot-tiktok-entity-S
   subject_key: third_party:tiktok
   element_kind: external_entity
@@ -1317,10 +1464,13 @@ labels:
   review_state: proposed
   proposed_by: claude-opus-5.5
   proposed_at: '2026-12-14'
-  review_method: blind_decision_labelling
+  review_method: two_draft_agreement
   adjudicated_in_run: 20261214T175208Z-stride-benchmark-e3bcb483.json
-  reviewed_by: claude-opus-5.5
+  reviewed_by: claude-opus-5.5 (draft A), gemini-4-neon-high (draft B)
   reviewed_at: '2026-12-14'
+  review_note: 'Draft B (gemini-4-neon-high) also gave mitigated: Inbound TikTok webhooks unconditionally verify the Tiktok-Signature HMAC-SHA256
+    header with constant-time comparison and a 5-second replay check, OAuth callbacks verify an HS256-signed JWT state token, and API requests
+    target hardcoded https:// TikTok endpoints.'
 - id: chatwoot-tiktok-T
   subject_key: flow:asset:application->third_party:tiktok
   element_kind: data_flow
@@ -1339,13 +1489,16 @@ labels:
     line: 146
     note: api_base_url literal https
   rationale: Every outbound TikTok request is built from a literal https base URL.
-  review_state: proposed
+  review_state: needs_adjudication
   proposed_by: claude-opus-5.5
   proposed_at: '2026-12-14'
   review_method: blind_decision_labelling
   adjudicated_in_run: 20261214T175208Z-stride-benchmark-e3bcb483.json
   reviewed_by: claude-opus-5.5
   reviewed_at: '2026-12-14'
+  review_note: 'Two drafts disagree; a person decides. Draft A (claude-opus-5.5) gave mitigated; draft B (gemini-4-neon-high) gave no_label (not_definite):
+    While direct TikTok API calls use hardcoded https://business-api.tiktok.com URLs, app/services/tiktok/messaging_helpers.rb:82-83 passes a
+    runtime download_url from the API response to Down.download with the access token header without enforcing an https:// scheme in code.'
 - id: chatwoot-tiktok-I
   subject_key: flow:asset:application->third_party:tiktok
   element_kind: data_flow
@@ -1364,13 +1517,16 @@ labels:
     line: 146
     note: api_base_url literal https
   rationale: Every outbound TikTok request is built from a literal https base URL.
-  review_state: proposed
+  review_state: needs_adjudication
   proposed_by: claude-opus-5.5
   proposed_at: '2026-12-14'
   review_method: blind_decision_labelling
   adjudicated_in_run: 20261214T175208Z-stride-benchmark-e3bcb483.json
   reviewed_by: claude-opus-5.5
   reviewed_at: '2026-12-14'
+  review_note: 'Two drafts disagree; a person decides. Draft A (claude-opus-5.5) gave mitigated; draft B (gemini-4-neon-high) gave no_label (not_definite):
+    While direct TikTok API calls use hardcoded https://business-api.tiktok.com URLs, app/services/tiktok/messaging_helpers.rb:82-83 passes a
+    runtime download_url from the API response to Down.download with the access token header without enforcing an https:// scheme in code.'
 - id: chatwoot-bandwidth-entity-S
   subject_key: third_party:bandwidth
   element_kind: external_entity
@@ -1393,10 +1549,13 @@ labels:
   review_state: proposed
   proposed_by: claude-opus-5.5
   proposed_at: '2026-12-14'
-  review_method: blind_decision_labelling
+  review_method: two_draft_agreement
   adjudicated_in_run: 20261214T175208Z-stride-benchmark-e3bcb483.json
-  reviewed_by: claude-opus-5.5
+  reviewed_by: claude-opus-5.5 (draft A), gemini-4-neon-high (draft B)
   reviewed_at: '2026-12-14'
+  review_note: 'Draft B (gemini-4-neon-high) also gave open: POST /webhooks/sms/:phone_number enqueues Webhooks::SmsEventsJob with no authentication
+    or signature verification, and the job looks up the channel solely by destination phone number. Anyone can send forged SMS events or delivery
+    statuses posing as Bandwidth.'
 - id: chatwoot-bandwidth-T
   subject_key: flow:asset:application->third_party:bandwidth
   element_kind: data_flow
@@ -1421,10 +1580,13 @@ labels:
   review_state: proposed
   proposed_by: claude-opus-5.5
   proposed_at: '2026-12-14'
-  review_method: blind_decision_labelling
+  review_method: two_draft_agreement
   adjudicated_in_run: 20261214T175208Z-stride-benchmark-e3bcb483.json
-  reviewed_by: claude-opus-5.5
+  reviewed_by: claude-opus-5.5 (draft A), gemini-4-neon-high (draft B)
   reviewed_at: '2026-12-14'
+  review_note: 'Draft B (gemini-4-neon-high) also gave mitigated: Every in-scope outbound request to Bandwidth uses the hardcoded https://messaging.bandwidth.com/api/v2
+    URL (and authenticated media downloads enforce the matching https scheme and host with max_redirects: 0), providing TLS integrity protection
+    in transit.'
 - id: chatwoot-bandwidth-I
   subject_key: flow:asset:application->third_party:bandwidth
   element_kind: data_flow
@@ -1449,10 +1611,13 @@ labels:
   review_state: proposed
   proposed_by: claude-opus-5.5
   proposed_at: '2026-12-14'
-  review_method: blind_decision_labelling
+  review_method: two_draft_agreement
   adjudicated_in_run: 20261214T175208Z-stride-benchmark-e3bcb483.json
-  reviewed_by: claude-opus-5.5
+  reviewed_by: claude-opus-5.5 (draft A), gemini-4-neon-high (draft B)
   reviewed_at: '2026-12-14'
+  review_note: 'Draft B (gemini-4-neon-high) also gave mitigated: Every in-scope outbound request to Bandwidth targets the hardcoded https://messaging.bandwidth.com/api/v2
+    endpoint with default TLS verification, and authenticated media downloads verify the URL matches the https scheme and host with redirects
+    disabled.'
 - id: chatwoot-360dialog-entity-S
   subject_key: third_party:360dialog
   element_kind: external_entity
@@ -1478,10 +1643,13 @@ labels:
   review_state: proposed
   proposed_by: claude-opus-5.5
   proposed_at: '2026-12-14'
-  review_method: blind_decision_labelling
+  review_method: two_draft_agreement
   adjudicated_in_run: 20261214T175208Z-stride-benchmark-e3bcb483.json
-  reviewed_by: claude-opus-5.5
+  reviewed_by: claude-opus-5.5 (draft A), gemini-4-neon-high (draft B)
   reviewed_at: '2026-12-14'
+  review_note: 'Draft B (gemini-4-neon-high) also gave open: Inbound 360dialog webhooks hit POST /webhooks/whatsapp/:phone_number, where meta_signature_verification_required?
+    explicitly returns false for non-whatsapp_cloud channels (including 360dialog''s default provider). Any caller who knows a channel''s phone
+    number can spoof inbound 360dialog messages.'
 - id: chatwoot-microsoft-entity-S
   subject_key: third_party:microsoft
   element_kind: external_entity
@@ -1501,10 +1669,13 @@ labels:
   review_state: proposed
   proposed_by: claude-opus-5.5
   proposed_at: '2026-12-14'
-  review_method: blind_decision_labelling
+  review_method: two_draft_agreement
   adjudicated_in_run: 20261214T175208Z-stride-benchmark-e3bcb483.json
-  reviewed_by: claude-opus-5.5
+  reviewed_by: claude-opus-5.5 (draft A), gemini-4-neon-high (draft B)
   reviewed_at: '2026-12-14'
+  review_note: 'Draft B (gemini-4-neon-high) also gave open: When sending email through Microsoft''s smtp.office365.com, ConversationReplyMailerHelper
+    unconditionally sets openssl_verify_mode: ''none'' and tls: false, allowing a network attacker to impersonate Microsoft''s SMTP server without
+    presenting a valid certificate.'
 - id: chatwoot-microsoft-T
   subject_key: flow:asset:application->third_party:microsoft
   element_kind: data_flow
@@ -1524,10 +1695,13 @@ labels:
   review_state: proposed
   proposed_by: claude-opus-5.5
   proposed_at: '2026-12-14'
-  review_method: blind_decision_labelling
+  review_method: two_draft_agreement
   adjudicated_in_run: 20261214T175208Z-stride-benchmark-e3bcb483.json
-  reviewed_by: claude-opus-5.5
+  reviewed_by: claude-opus-5.5 (draft A), gemini-4-neon-high (draft B)
   reviewed_at: '2026-12-14'
+  review_note: 'Draft B (gemini-4-neon-high) also gave open: Microsoft OAuth SMTP delivery to smtp.office365.com unconditionally disables TLS
+    certificate verification (openssl_verify_mode: ''none'') and uses opportunistic STARTTLS, allowing an active network attacker to tamper with
+    email traffic in transit.'
 - id: chatwoot-microsoft-I
   subject_key: flow:asset:application->third_party:microsoft
   element_kind: data_flow
@@ -1547,10 +1721,13 @@ labels:
   review_state: proposed
   proposed_by: claude-opus-5.5
   proposed_at: '2026-12-14'
-  review_method: blind_decision_labelling
+  review_method: two_draft_agreement
   adjudicated_in_run: 20261214T175208Z-stride-benchmark-e3bcb483.json
-  reviewed_by: claude-opus-5.5
+  reviewed_by: claude-opus-5.5 (draft A), gemini-4-neon-high (draft B)
   reviewed_at: '2026-12-14'
+  review_note: 'Draft B (gemini-4-neon-high) also gave open: Microsoft OAuth SMTP delivery to smtp.office365.com unconditionally sets openssl_verify_mode:
+    ''none'' and tls: false with opportunistic STARTTLS, leaving email content and XOAUTH2 access tokens exposed to man-in-the-middle disclosure
+    in transit.'
 - id: chatwoot-twitter-entity-S
   subject_key: third_party:twitter
   element_kind: external_entity
@@ -1573,7 +1750,10 @@ labels:
   review_state: proposed
   proposed_by: claude-opus-5.5
   proposed_at: '2026-12-14'
-  review_method: blind_decision_labelling
+  review_method: two_draft_agreement
   adjudicated_in_run: 20261214T175208Z-stride-benchmark-e3bcb483.json
-  reviewed_by: claude-opus-5.5
+  reviewed_by: claude-opus-5.5 (draft A), gemini-4-neon-high (draft B)
   reviewed_at: '2026-12-14'
+  review_note: 'Draft B (gemini-4-neon-high) also gave open: POST /webhooks/twitter skips authentication and directly consumes incoming DM and
+    tweet payloads via Webhooks::Twitter without verifying Twitter''s X-Twitter-Webhooks-Signature HMAC header, allowing anyone to spoof inbound
+    Twitter events.'

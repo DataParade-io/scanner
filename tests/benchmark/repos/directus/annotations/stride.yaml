@@ -47,10 +47,13 @@ labels:
   review_state: proposed
   proposed_by: claude-opus-5.5
   proposed_at: '2026-12-14'
-  review_method: blind_decision_labelling
+  review_method: two_draft_agreement
   adjudicated_in_run: 20261214T175208Z-stride-benchmark-e3bcb483.json
-  reviewed_by: claude-opus-5.5
+  reviewed_by: claude-opus-5.5 (draft A), gemini-4-neon-high (draft B)
   reviewed_at: '2026-12-14'
+  review_note: 'Draft B (gemini-4-neon-high) also gave mitigated: Both directions authenticate Vercel: all outbound requests target literal https://api.vercel.com
+    with standard TLS certificate validation, and inbound webhooks at /deployments/webhooks/vercel require a stored webhook secret and verify
+    the x-vercel-signature HMAC-SHA1 with timingSafeEqual before accepting events.'
 - id: directus-vercel-T
   subject_key: flow:asset:api->third_party:vercel
   element_kind: data_flow
@@ -73,10 +76,13 @@ labels:
   review_state: proposed
   proposed_by: claude-opus-5.5
   proposed_at: '2026-12-14'
-  review_method: blind_decision_labelling
+  review_method: two_draft_agreement
   adjudicated_in_run: 20261214T175208Z-stride-benchmark-e3bcb483.json
-  reviewed_by: claude-opus-5.5
+  reviewed_by: claude-opus-5.5 (draft A), gemini-4-neon-high (draft B)
   reviewed_at: '2026-12-14'
+  review_note: 'Draft B (gemini-4-neon-high) also gave mitigated: Every outbound request to Vercel goes through VercelDriver.request using the
+    literal https://api.vercel.com base URL and Directus''s axios client with a standard node:https Agent (api/src/request/index.ts:15), protecting
+    data against tampering in transit.'
 - id: directus-vercel-I
   subject_key: flow:asset:api->third_party:vercel
   element_kind: data_flow
@@ -99,7 +105,10 @@ labels:
   review_state: proposed
   proposed_by: claude-opus-5.5
   proposed_at: '2026-12-14'
-  review_method: blind_decision_labelling
+  review_method: two_draft_agreement
   adjudicated_in_run: 20261214T175208Z-stride-benchmark-e3bcb483.json
-  reviewed_by: claude-opus-5.5
+  reviewed_by: claude-opus-5.5 (draft A), gemini-4-neon-high (draft B)
   reviewed_at: '2026-12-14'
+  review_note: 'Draft B (gemini-4-neon-high) also gave mitigated: Every outbound request to Vercel goes through VercelDriver.request using the
+    literal https://api.vercel.com base URL and Directus''s axios client with a standard node:https Agent (api/src/request/index.ts:15), protecting
+    data against disclosure in transit.'
