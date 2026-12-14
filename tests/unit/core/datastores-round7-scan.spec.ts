@@ -31,4 +31,11 @@ describe("datastore configuration (components round 7)", () => {
     const clickhouse = stores.find((c) => c.properties.databaseType === "clickhouse");
     expect(clickhouse && lines(clickhouse)).toContain("clickhouse.js:3");
   });
+
+  it("Prisma: the datasource block names the database engine; a generator block is no database", async () => {
+    const stores = await storesOf("datastore-config");
+    const mysql = stores.find((c) => c.properties.databaseType === "mysql");
+    expect(mysql && lines(mysql)).toEqual(["schema.prisma:5"]);
+    expect(mysql?.sourceLocations[0]?.endLine).toBe(6);
+  });
 });

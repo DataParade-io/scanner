@@ -26,6 +26,7 @@ import { isRailsDatabaseYmlPath, normalizeRubyPath } from "./ruby/parser";
 import { detectCloudFormationResources, looksLikeCloudFormationTemplate } from "./cloudformation/detector";
 import { runWithOrganizationDomainsScope } from "../classifier/organization-domains-scan-scope";
 import { runWithPythonModuleIndex } from "../patterns/detectors/source-module-index";
+import { detectPrismaDatasource } from "../patterns/detectors/prisma-datasource";
 import { detectConfigDrivers } from "../patterns/detectors/config-drivers";
 import { organizationDomainsConfiguredOrDeclaredByRepository } from "../patterns/detectors/repo-declared-domains";
 
@@ -97,6 +98,11 @@ export function runAnalyzers(
     for (const file of files) {
       if (file.language === "terraform") {
         findings.push(...detectTerraformPatterns(file, tfConfig, tfOpts));
+        continue;
+      }
+
+      if (file.language === "prisma") {
+        findings.push(...detectPrismaDatasource(file));
         continue;
       }
 

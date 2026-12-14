@@ -13,6 +13,7 @@ settings:
     - { id: pg, language: typescript, pattern_id: database_connection, confidence: 0.9, database_type: postgres, imports: [pg] }
     - { id: mysql2, language: typescript, pattern_id: database_connection, confidence: 0.9, database_type: mysql, imports: [mysql2] }
     - { id: clickhouse_js, language: typescript, pattern_id: database_connection, confidence: 0.85, database_type: clickhouse, imports: ['@clickhouse/client', '@clickhouse/client-web'] }
+    - { id: prisma_datasource, language: typescript, pattern_id: database_connection, confidence: 0.9, database_type: sql, default_database_type: sql, drivers: { postgresql: postgres, postgres: postgres, mysql: mysql, sqlite: sqlite, sqlserver: mssql, mongodb: mongo, cockroachdb: cockroachdb } }
     - { id: prisma, language: typescript, pattern_id: database_connection, confidence: 0.9, database_type: unknown, imports: ['@prisma/client'] }
     - { id: mongoose, language: typescript, pattern_id: database_connection, confidence: 0.9, database_type: mongo, imports: [mongoose] }
     - { id: redis, language: typescript, pattern_id: database_connection, confidence: 0.9, database_type: redis, imports: [redis] }
@@ -198,6 +199,38 @@ rules:
       negative:
         - code: |
             const client = makeClient(url);
+
+  - id: db-clients/prisma-schema-datasource-block
+    languages: [typescript]
+    match:
+      any:
+        - '^\s*datasource\s+\w+\s*\{'
+    outcome: { entry: prisma_datasource, role: datasource_block }
+    reason: 'A datasource block of a Prisma schema declares the database of the project.'
+    fixtures:
+      positive:
+        - code: |
+            datasource db {
+          outcome: { entry: prisma_datasource, role: datasource_block }
+      negative:
+        - code: |
+            generator client {
+
+  - id: db-clients/prisma-schema-datasource-provider
+    languages: [typescript]
+    match:
+      any:
+        - '^\s*provider\s*=\s*"([A-Za-z]+)"'
+    outcome: { entry: prisma_datasource, role: datasource_provider }
+    reason: 'The provider of a Prisma datasource block names the database engine (postgresql, mysql, sqlite, sqlserver, mongodb, cockroachdb).'
+    fixtures:
+      positive:
+        - code: |
+            provider     = "postgresql"
+          outcome: { entry: prisma_datasource, role: datasource_provider }
+      negative:
+        - code: |
+            relationMode = "prisma"
 
   - id: db-clients/typescript-prisma-creation
     languages: [typescript]
