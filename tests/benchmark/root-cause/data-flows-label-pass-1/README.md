@@ -108,3 +108,11 @@ Not changed, needs a later pass:
 | wordpress | `wordpress-create-user-flow` | evidence moved | `src/wp-includes/user.php:3010-3011` | evidence moved from src/wp-includes/user.php:3000-3000 to src/wp-includes/user.php:3010-3011: the signature line 3000; the user data is assembled at 3010 and passed to wp_insert_user at 3011. |
 | wordpress | `wordpress-check-reset-key-flow` | evidence moved | `src/wp-includes/user.php:3193-3229` | evidence moved from src/wp-includes/user.php:3178-3178 to src/wp-includes/user.php:3193-3229: the signature line 3178; the user is looked up at 3193 and the reset key compared at 3229. |
 | wordpress | `wordpress-get-users-flow` | evidence moved | `src/wp-includes/user.php:878-880` | evidence moved from src/wp-includes/user.php:873-873 to src/wp-includes/user.php:878-880: the signature line 873; the query runs at 878 (new WP_User_Query) and returns at 880. |
+
+## Audit of matched flows
+
+The pool is the 11 gold flows the scanner matched before this pass (run `20261214T183046Z-scorecard-benchmark-feb92587.json`). It is smaller than 25, so all 11 were read (seed 20261214 recorded for the procedure). 9 are right. 2 are wrong under the owner decision on declarations and are rejected in this pass, so this pass also removed matched records, not only missed ones: `discourse-user-stat-create-flow` (`app/models/user.rb:181`, an `after_create` callback declaration) and `keycloak-credential-entity-persist` (`CredentialEntity.java:64-68`, `@Column` field declarations). Per-record notes are in the `audit` block of `history/mismatches/data-flows/20261214T185209Z-scorecard-benchmark-6d4be6e9.json`.
+
+## Effect on unread gold
+
+Rejecting the 29 unreviewed scopes also removes their "scope rescue": a gold record in a file that the data-flows layer did not process counted as read only because a scope listed the file. 10 accepted records are now unread, so they leave the recall denominator: the 8 regrouped Magento route flows (`app/code/Magento/Customer/etc/webapi.xml` is not processed by the data-flows layer), `hyperswitch-decrypted-to-encrypted` (Rust) and `vapor-session-id-to-authenticator` (Swift). Recall is reported both ways in the pull request. Decoupling recall eligibility from the precision scope is a scorer change for a later pass.
