@@ -113,6 +113,12 @@ settings:
     - { id: sqlite_net, language: csharp, pattern_id: database_connection, confidence: 0.9, database_type: sqlite, imports: [Microsoft.Data.Sqlite, System.Data.SQLite], call_names: [SqliteConnection, SQLiteConnection] }
     - { id: dapper, language: csharp, pattern_id: database_connection, confidence: 0.85, database_type: sql, imports: [Dapper], call_names: [QueryAsync, QueryFirstOrDefaultAsync, ExecuteAsync] }
     - { id: mongodb_driver, language: csharp, pattern_id: database_connection, confidence: 0.9, database_type: mongodb, imports: [MongoDB.Driver, MongoDB.Bson], call_names: [MongoClient] }
+    # .NET Aspire client integrations: builder.Add<Store>("connection") registers one named connection of the app host.
+    - { id: aspire_postgres, language: csharp, pattern_id: database_connection, confidence: 0.9, database_type: postgres, call_names: [AddNpgsqlDbContext, AddNpgsqlDataSource, AddKeyedNpgsqlDataSource], instance_by_call_argument: true }
+    - { id: aspire_sql_server, language: csharp, pattern_id: database_connection, confidence: 0.9, database_type: mssql, call_names: [AddSqlServerDbContext, AddSqlServerClient, AddKeyedSqlServerClient], instance_by_call_argument: true }
+    - { id: aspire_mysql, language: csharp, pattern_id: database_connection, confidence: 0.9, database_type: mysql, call_names: [AddMySqlDbContext, AddMySqlDataSource, AddKeyedMySqlDataSource], instance_by_call_argument: true }
+    - { id: aspire_mongodb, language: csharp, pattern_id: database_connection, confidence: 0.9, database_type: mongo, call_names: [AddMongoDBClient, AddKeyedMongoDBClient], instance_by_call_argument: true }
+    - { id: aspire_redis, language: csharp, pattern_id: database_connection, confidence: 0.9, database_type: redis, call_names: [AddRedisClient, AddKeyedRedisClient, AddRedisDistributedCache, AddRedisOutputCache], instance_by_call_argument: true }
     - { id: stackexchange_redis, language: csharp, pattern_id: database_connection, confidence: 0.9, database_type: redis, imports: [StackExchange.Redis], call_names: [ConnectionMultiplexer.Connect, ConnectionMultiplexer.ConnectAsync] }
     - { id: cosmos_db, language: csharp, pattern_id: database_connection, confidence: 0.9, database_type: cosmosdb, imports: [Microsoft.Azure.Cosmos], call_names: [CosmosClient] }
     - { id: cassandra_net, language: csharp, pattern_id: database_connection, confidence: 0.85, database_type: cassandra, imports: [Cassandra], call_names: [Cluster.Builder] }

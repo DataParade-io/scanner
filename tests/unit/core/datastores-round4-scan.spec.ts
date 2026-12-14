@@ -40,4 +40,13 @@ describe("datastores (components round 4)", () => {
     // BasketItem.cs uses nothing of Redis: the global using of GlobalUsings.cs:2 is not a location there.
     expect(lines(stores[0]!)).toEqual(["BasketStore.cs:5", "GlobalUsings.cs:2", "Shop.csproj:3"]);
   });
+
+  it(".NET Aspire: each named connection of one engine is its own store, located at its registration", async () => {
+    const stores = await storesOf("aspire");
+    expect(stores.map((c) => `${c.subType}:${c.name}`).sort()).toEqual(["cache:Redis", "database:Catalog", "database:Identity"]);
+    const byName = new Map(stores.map((c) => [c.name, c]));
+    expect(lines(byName.get("Catalog")!)).toEqual(["Program.cs:3"]);
+    expect(lines(byName.get("Identity")!)).toEqual(["Program.cs:4"]);
+    expect(byName.get("Catalog")!.properties.connectionName).toBe("catalogdb");
+  });
 });
