@@ -100,6 +100,16 @@ Conventions are the main set's (`tests/benchmark/README.md`, "Root-cause loop (d
 
 Judgement calls a reviewer should look at: eshop `ApplicationUser.Name` labelled `dpx:FirstName` because `LastName` sits beside it; casa Devise password; pontoon external usernames; pontoon `user.py` records anchored where the file reads the Django user's `first_name` and `email` (it declares no field).
 
+Data-items baseline, one run after every label was committed: record `history/runs/20261214T195350Z-scorecard-components-dev-bb653754.json` (scanner of data items round 2), mismatch file `history/mismatches/20261214T195350Z-scorecard-components-dev-bb653754.data-items.json` (12 mismatches, all read and classified). The same labels scored with the two earlier scanners (`--no-history`, labels copied onto those commits) show what each data-items round did on this set:
+
+| Scanner | Recall | Precision |
+| --- | --- | --- |
+| develop (eee1081d, the scanner before the data-items rounds) | 77.3% (34/44) | 72.0% (18/25) |
+| data items round 1 (f1198684) | 88.6% (39/44) | 75.0% (21/28) |
+| data items round 2 (bb653754, the record) | 88.6% (39/44) | 75.0% (21/28) |
+
+Round 1 (fields declared in comments) finds the 5 casa columns of the annotate block and turns casa's 2 false positives into matches, but the same block also brings `display_name` and `user_id` in as false positives. Round 2's mechanisms do not occur in these packets. Components are unchanged (40.6%, 75.0%).
+
 ## Run
 
 ```bash
