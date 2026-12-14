@@ -2,6 +2,7 @@ import fs from "fs";
 import path from "path";
 
 import { COMPONENT_MISMATCH_SCHEMA, validateComponentMismatchFile, type ComponentMismatch } from "./component-mismatches";
+import { DATA_ITEM_MISMATCH_SUFFIX } from "./data-item-mismatches";
 
 function mismatch(overrides: Partial<ComponentMismatch> = {}): ComponentMismatch {
   return {
@@ -58,7 +59,9 @@ describe("committed component mismatch files", () => {
   const dir = path.join(__dirname, "history/mismatches");
 
   it("are valid, name an existing run record, and add up to the run's totals", () => {
-    for (const name of fs.readdirSync(dir).filter((f) => f.endsWith(".json") && f.includes("-scorecard-"))) {
+    for (const name of fs
+      .readdirSync(dir)
+      .filter((f) => f.endsWith(".json") && f.includes("-scorecard-") && !f.endsWith(DATA_ITEM_MISMATCH_SUFFIX))) {
       const content = JSON.parse(fs.readFileSync(path.join(dir, name), "utf8"));
       expect(validateComponentMismatchFile(content)).toEqual([]);
       if (content.run_record) {

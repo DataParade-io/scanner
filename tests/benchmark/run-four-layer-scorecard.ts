@@ -30,6 +30,11 @@ import {
   COMPONENT_MISMATCH_SCHEMA,
   writeComponentMismatchFile,
 } from "./component-mismatches";
+import {
+  buildDataItemMismatches,
+  DATA_ITEM_MISMATCH_SCHEMA,
+  writeDataItemMismatchFile,
+} from "./data-item-mismatches";
 import type { BenchmarkRepoResult } from "./run-benchmark";
 
 export interface RunFourLayerScorecardOptions extends RunBenchmarkOptions {
@@ -256,6 +261,29 @@ async function main(): Promise<void> {
       path.join(path.dirname(historyRunsDir()), "mismatches"),
     );
     console.log(`Wrote ${target} (${mismatches.length} component mismatches)`);
+
+    const dataItems = buildDataItemMismatches(results, benchmarkRoot);
+    if (dataItems.totals.gold > 0 || dataItems.totals.predicted > 0) {
+      const dataItemTarget = writeDataItemMismatchFile(
+        {
+          schema: DATA_ITEM_MISMATCH_SCHEMA,
+          run_record: runRecordFile ? path.basename(runRecordFile) : null,
+          eval: "scorecard",
+          set: evalSet,
+          generated_at: now.toISOString(),
+          scanner_commit: git.commit,
+          dirty: git.dirty,
+          review_states: [...states],
+          totals: dataItems.totals,
+          mismatches: dataItems.mismatches,
+          matched: dataItems.matched,
+        },
+        runRecordFile,
+        fallbackName,
+        path.join(path.dirname(historyRunsDir()), "mismatches"),
+      );
+      console.log(`Wrote ${dataItemTarget} (${dataItems.mismatches.length} data-item mismatches)`);
+    }
   }
 
   if (writeReportPath) {
