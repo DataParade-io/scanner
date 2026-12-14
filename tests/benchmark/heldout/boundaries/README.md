@@ -26,6 +26,13 @@ They were made with the two-draft method ([`../two-draft/README.md`](../two-draf
 
 No element was labelled `worker`, `browser`, `system` or `other`: none of the scope files runs in a browser or as a separately deployed worker.
 
+## Audit
+
+A third reader (claude-opus-5.5, fresh context, no draft and no scanner output) read a seeded random sample of 25 of the 132 labels against the pinned code (seed 20261214, `tests/benchmark/root-cause/seeded-sample.js`): 22 right, 1 wrong, 2 uncertain (95% Wilson interval for the right share: 70% to 96%). No label was changed; the notes are in the `audit` block of [`disagreements.yaml`](disagreements.yaml).
+
+- Wrong: ntfy `flow:asset:service->asset:database` has the right key and crossing, but one of its three evidence lines (`server/server_account.go:825`, a magic-link write from an account handler) belongs to `flow:asset:api->asset:database`. Scoring uses the key, so the score is not affected.
+- Uncertain: healthchecks `asset:service` to `asset:storage` (the S3 client talks to any operator-configured S3-compatible endpoint, so `asset:storage` and a cloud vendor both fit; the crossing holds either way) and mall's RabbitMQ labelled `data_store` (the brief's model has no broker kind, so `data_store` against `other` is a convention to decide).
+
 ## Disagreements
 
 [`disagreements.yaml`](disagreements.yaml) lists 55 rows for a person: no row where both drafts labelled the same key and disagreed; 34 that only draft A wrote (12 elements, 22 flows), 20 that only draft B wrote (13 elements, 7 flows), and 1 invalid draft row (a flow key that named a vendor instead of a third-party subtype). Most one-sided element rows are the same vendor under two keys (hackathon-starter: `github` against `github_auth`, `linkedin` against `linkedin_auth`, `twitter` against `twitter_auth`). Nine one-sided flow rows are in-process flows that draft A labelled as not crossing (`asset:api` to `asset:auth_service` or `asset:service`) and draft B left out; deciding them would add the negatives this set lacks (only 3 of 62 agreed flows do not cross).
