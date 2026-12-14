@@ -18,10 +18,12 @@ annotations:
       proposed_by: composer-2.5-swarm
       proposed_at: 2026-08-30
       review_state: accepted
-      reviewed_by: ryan-porter
-      reviewed_at: '2026-12-13'
-      review_method: bulk_unread
+      reviewed_by: claude-sonnet-5.5
+      reviewed_at: '2026-12-14'
+      review_method: agent_review
       prior_reviewed_by: grok-4.6-refine
+      adjudicated_in_run: 20261214T013120Z-scorecard-benchmark-05bbf39e.json
+      audit_seed: 20261214
     canonical:
       entity_id: pocketbase::pocketbase-sqlite-database
       identity_key: asset:database
@@ -65,7 +67,7 @@ annotations:
       start_line: 46
       end_line: 72
     expected:
-      status: positive
+      status: negative
       labels:
         - auth_service
     rationale: NewAuthToken signs JWT auth tokens from record id and collection
@@ -73,11 +75,13 @@ annotations:
     provenance:
       proposed_by: composer-2.5-swarm
       proposed_at: 2026-08-30
-      review_state: accepted
-      reviewed_by: ryan-porter
-      reviewed_at: '2026-12-13'
-      review_method: bulk_unread
+      review_state: rejected
+      reviewed_by: claude-sonnet-5.5
+      reviewed_at: '2026-12-14'
+      review_method: mismatch_adjudication
       prior_reviewed_by: grok-4.6-refine
+      adjudicated_in_run: 20261214T013120Z-scorecard-benchmark-05bbf39e.json
+      adjudication_note: "Function- or method-level record. The evidence is one function, method or scope and the name is that callable; owner decision of 2026-12-14: a function or method is not a component."
     canonical:
       entity_id: pocketbase::pocketbase-jwt-auth-service
       identity_key: asset:auth_service
@@ -121,7 +125,7 @@ annotations:
       start_line: 75
       end_line: 77
     expected:
-      status: positive
+      status: negative
       labels:
         - customer
     rationale: Auth collection Record holds email and password for end-user accounts
@@ -129,11 +133,13 @@ annotations:
     provenance:
       proposed_by: composer-2.5-swarm
       proposed_at: 2026-08-30
-      review_state: accepted
-      reviewed_by: ryan-porter
-      reviewed_at: '2026-12-13'
-      review_method: bulk_unread
+      review_state: rejected
+      reviewed_by: claude-sonnet-5.5
+      reviewed_at: '2026-12-14'
+      review_method: mismatch_adjudication
       prior_reviewed_by: grok-4.6-refine
+      adjudicated_in_run: 20261214T013120Z-scorecard-benchmark-05bbf39e.json
+      adjudication_note: "Entity class record. The evidence is a data model (entity class, interface, type or schema) and an entity is not an actor; owner decision of 2026-12-14. The evidence is the Record auth model (ValidatePassword) and its name is Record."
     canonical:
       entity_id: pocketbase::pocketbase-customer-actor
       identity_key: actor:customer
@@ -479,18 +485,20 @@ annotations:
       start_line: 483
       end_line: 483
     expected:
-      status: positive
+      status: negative
       labels:
         - auth_service
     rationale: FindAuthRecordByToken validates JWTs and loads the associated auth record.
     provenance:
       proposed_by: composer-2.5-swarm
       proposed_at: 2026-08-30
-      review_state: accepted
-      reviewed_by: ryan-porter
-      reviewed_at: '2026-12-13'
-      review_method: bulk_unread
+      review_state: rejected
+      reviewed_by: claude-sonnet-5.5
+      reviewed_at: '2026-12-14'
+      review_method: mismatch_adjudication
       prior_reviewed_by: grok-4.6-refine
+      adjudicated_in_run: 20261214T013120Z-scorecard-benchmark-05bbf39e.json
+      adjudication_note: "Function- or method-level record. The evidence is one function, method or scope and the name is that callable; owner decision of 2026-12-14: a function or method is not a component."
     canonical:
       entity_id: pocketbase::pocketbase-find-auth-record-service
       identity_key: asset:auth_service

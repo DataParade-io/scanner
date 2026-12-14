@@ -30,6 +30,9 @@ export function evalCaseToAnnotationRecord(caseRecord: EvalCase): AnnotationReco
       start_line: caseRecord.evidence.start_line,
       end_line: caseRecord.evidence.end_line,
     },
+    ...(caseRecord.evidenceLocations !== undefined
+      ? { evidence_locations: caseRecord.evidenceLocations.map((location) => ({ ...location })) }
+      : {}),
     rationale: caseRecord.rationale,
     expected: {
       status: caseRecord.expected.status,

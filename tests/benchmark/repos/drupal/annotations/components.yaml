@@ -46,10 +46,11 @@ annotations:
       proposed_by: composer-2.5-swarm
       proposed_at: 2026-08-30
       review_state: accepted
-      reviewed_by: ryan-porter
-      reviewed_at: '2026-12-13'
-      review_method: bulk_unread
+      reviewed_by: claude-sonnet-5.5
+      reviewed_at: '2026-12-14'
+      review_method: agent_review
       prior_reviewed_by: grok-4.6-refine
+      adjudicated_in_run: 20261214T013120Z-scorecard-benchmark-05bbf39e.json
     canonical:
       entity_id: drupal::drupal-cookie-auth-provider
       identity_key: asset:auth_service
@@ -82,34 +83,6 @@ annotations:
       identity_key: asset:database
       component_type: asset
       component_subtype: database
-  - id: drupal-http-login-api
-    layer: components
-    subject:
-      key: asset:api
-      name: UserAuthenticationController
-    evidence:
-      file_path: core/modules/user/src/Controller/UserAuthenticationController.php
-      start_line: 192
-      end_line: 200
-    expected:
-      status: positive
-      labels:
-        - api
-    rationale: UserAuthenticationController exposes POST /user/login as a JSON HTTP
-      authentication endpoint.
-    provenance:
-      proposed_by: composer-2.5-swarm
-      proposed_at: 2026-08-30
-      review_state: accepted
-      reviewed_by: ryan-porter
-      reviewed_at: '2026-12-13'
-      review_method: bulk_unread
-      prior_reviewed_by: grok-4.6-refine
-    canonical:
-      entity_id: drupal::drupal-http-login-api
-      identity_key: asset:api
-      component_type: asset
-      component_subtype: api
   - id: drupal-login-form-api
     layer: components
     subject:
@@ -148,7 +121,7 @@ annotations:
       start_line: 81
       end_line: 81
     expected:
-      status: positive
+      status: negative
       labels:
         - customer
     rationale: The User entity represents site end-user accounts authenticated by
@@ -156,11 +129,13 @@ annotations:
     provenance:
       proposed_by: composer-2.5-swarm
       proposed_at: 2026-08-30
-      review_state: accepted
-      reviewed_by: ryan-porter
-      reviewed_at: '2026-12-13'
-      review_method: bulk_unread
+      review_state: rejected
+      reviewed_by: claude-sonnet-5.5
+      reviewed_at: '2026-12-14'
+      review_method: mismatch_adjudication
       prior_reviewed_by: grok-4.6-refine
+      adjudicated_in_run: 20261214T013120Z-scorecard-benchmark-05bbf39e.json
+      adjudication_note: "Entity class record. The evidence is a data model (entity class, interface, type or schema) and an entity is not an actor; owner decision of 2026-12-14."
     canonical:
       entity_id: drupal::drupal-user-actor
       identity_key: actor:customer
@@ -381,34 +356,6 @@ annotations:
       identity_key: asset:database
       component_type: asset
       component_subtype: database
-  - id: drupal-password-reset-api
-    layer: components
-    subject:
-      key: asset:api
-      name: resetPassword
-    evidence:
-      file_path: core/modules/user/src/Controller/UserAuthenticationController.php
-      start_line: 270
-      end_line: 278
-    expected:
-      status: positive
-      labels:
-        - api
-    rationale: UserAuthenticationController exposes POST /user/password for JSON
-      password reset requests.
-    provenance:
-      proposed_by: composer-2.5-swarm
-      proposed_at: 2026-08-30
-      review_state: accepted
-      reviewed_by: ryan-porter
-      reviewed_at: '2026-12-13'
-      review_method: bulk_unread
-      prior_reviewed_by: grok-4.6-refine
-    canonical:
-      entity_id: drupal::drupal-password-reset-api
-      identity_key: asset:api
-      component_type: asset
-      component_subtype: api
   - id: drupal-user-registration-api
     layer: components
     subject:
@@ -521,3 +468,37 @@ annotations:
       identity_key: asset:database
       component_type: asset
       component_subtype: database
+  - id: drupal-user-authentication-api
+    layer: components
+    subject:
+      key: asset:api
+      name: "User Authentication API"
+    evidence:
+      file_path: core/modules/user/src/Controller/UserAuthenticationController.php
+      start_line: 192
+      end_line: 200
+    evidence_locations:
+      - file_path: core/modules/user/src/Controller/UserAuthenticationController.php
+        start_line: 192
+        end_line: 200
+      - file_path: core/modules/user/src/Controller/UserAuthenticationController.php
+        start_line: 270
+        end_line: 278
+    expected:
+      status: positive
+      labels:
+        - api
+    rationale: "UserAuthenticationController serves the HTTP login and the password reset routes (#[Route] attributes at lines 192-200 and 270-278); one API component per controller."
+    provenance:
+      proposed_by: claude-sonnet-5.5
+      proposed_at: '2026-12-14'
+      review_state: accepted
+      reviewed_by: claude-sonnet-5.5
+      reviewed_at: '2026-12-14'
+      review_method: agent_review
+      regroup_note: "Regrouped from 2 per-route records (owner decision 2026-12-14: one API component per controller or resource). Both #[Route] attributes of the controller are in evidence_locations."
+    canonical:
+      entity_id: drupal::drupal-user-authentication-api
+      identity_key: asset:api
+      component_type: asset
+      component_subtype: api

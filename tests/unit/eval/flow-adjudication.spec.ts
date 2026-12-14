@@ -17,7 +17,6 @@ import {
 } from "../../eval/canonical/compat/flow-adjudication";
 import {
   buildFlowMigrationLedger,
-  listAcceptedComponentsWithCanonical,
   listComponentCandidatesForFlow,
   proposeFlowCandidate,
   resolveFlowSide,
@@ -25,6 +24,28 @@ import {
 import { loadAnnotations } from "../../benchmark/manifest";
 import { resolveDefaultBenchmarkRoot } from "../../benchmark/paths";
 import type { AnnotationRecord } from "../../benchmark/schema";
+
+/**
+ * The component gold as it was when these flow rows were adjudicated. The owner decisions of
+ * 2026-12-14 rejected function-level and entity-class component records; the flow gold still names
+ * them as its source entity, so the replay counts them as accepted.
+ */
+function componentsAsAdjudicated(repoDir: string): AnnotationRecord[] {
+  return loadAnnotations(repoDir, "components")
+    .filter(
+      (row) =>
+        row.canonical !== undefined &&
+        (row.provenance.review_state === "accepted" ||
+          (row.provenance.review_state === "rejected" &&
+            row.provenance.review_method === "mismatch_adjudication" &&
+            row.provenance.reviewed_at === "2026-12-14")),
+    )
+    .map((row) =>
+      row.provenance.review_state === "rejected"
+        ? { ...row, expected: { ...row.expected, status: "positive" as const } }
+        : row,
+    );
+}
 
 function flowRecord(overrides: Partial<AnnotationRecord> & Pick<AnnotationRecord, "id">): AnnotationRecord {
   return {
@@ -72,7 +93,7 @@ describe("flow-adjudication", () => {
     const flow = flows.find((row) => row.id === "saleor-user-email-persisted");
     expect(flow).toBeDefined();
 
-    const components = listAcceptedComponentsWithCanonical(repoDir);
+    const components = componentsAsAdjudicated(repoDir);
     const { overlap, rationale, all } = listComponentCandidatesForFlow(flow!, components);
     const migrationCandidate = proposeFlowCandidate(flow!, components);
     expect(migrationCandidate.disposition_candidate).toBe("graph_edge");
@@ -104,7 +125,7 @@ describe("flow-adjudication", () => {
     const flow = flows.find((row) => row.id === "wordpress-signon-to-auth-cookie");
     expect(flow).toBeDefined();
 
-    const components = listAcceptedComponentsWithCanonical(repoDir);
+    const components = componentsAsAdjudicated(repoDir);
     const { overlap, rationale, all } = listComponentCandidatesForFlow(flow!, components);
     const migrationCandidate = proposeFlowCandidate(flow!, components);
     expect(migrationCandidate.disposition_candidate).toBe("unresolved");

@@ -18,10 +18,12 @@ annotations:
       proposed_by: composer-2.5-swarm
       proposed_at: 2026-08-30
       review_state: accepted
-      reviewed_by: ryan-porter
-      reviewed_at: '2026-12-13'
-      review_method: bulk_unread
+      reviewed_by: claude-sonnet-5.5
+      reviewed_at: '2026-12-14'
+      review_method: agent_review
       prior_reviewed_by: grok-4.6-refine
+      adjudicated_in_run: 20261214T013120Z-scorecard-benchmark-05bbf39e.json
+      audit_seed: 20261214
     canonical:
       entity_id: magento::magento-account-management-auth-service
       identity_key: asset:auth_service
@@ -74,10 +76,11 @@ annotations:
       proposed_by: composer-2.5-swarm
       proposed_at: 2026-08-30
       review_state: accepted
-      reviewed_by: ryan-porter
-      reviewed_at: '2026-12-13'
-      review_method: bulk_unread
+      reviewed_by: claude-sonnet-5.5
+      reviewed_at: '2026-12-14'
+      review_method: agent_review
       prior_reviewed_by: grok-4.6-refine
+      adjudicated_in_run: 20261214T013120Z-scorecard-benchmark-05bbf39e.json
     canonical:
       entity_id: magento::magento-customer-entity-database
       identity_key: asset:database
@@ -139,34 +142,6 @@ annotations:
       identity_key: asset:api
       component_type: asset
       component_subtype: api
-  - id: magento-webapi-customers-api
-    layer: components
-    subject:
-      key: asset:api
-      name: CustomerWebapi
-    evidence:
-      file_path: app/code/Magento/Customer/etc/webapi.xml
-      start_line: 125
-      end_line: 129
-    expected:
-      status: positive
-      labels:
-        - api
-    rationale: webapi.xml declares REST routes such as POST /V1/customers for
-      account creation and management.
-    provenance:
-      proposed_by: composer-2.5-swarm
-      proposed_at: 2026-08-30
-      review_state: accepted
-      reviewed_by: ryan-porter
-      reviewed_at: '2026-12-13'
-      review_method: bulk_unread
-      prior_reviewed_by: grok-4.6-refine
-    canonical:
-      entity_id: magento::magento-webapi-customers-api
-      identity_key: asset:api
-      component_type: asset
-      component_subtype: api
   - id: magento-customer-actor
     layer: components
     subject:
@@ -177,7 +152,7 @@ annotations:
       start_line: 9
       end_line: 14
     expected:
-      status: positive
+      status: negative
       labels:
         - customer
     rationale: CustomerInterface models the storefront end-user account, not an
@@ -185,11 +160,13 @@ annotations:
     provenance:
       proposed_by: composer-2.5-swarm
       proposed_at: 2026-08-30
-      review_state: accepted
-      reviewed_by: ryan-porter
-      reviewed_at: '2026-12-13'
-      review_method: bulk_unread
+      review_state: rejected
+      reviewed_by: claude-sonnet-5.5
+      reviewed_at: '2026-12-14'
+      review_method: mismatch_adjudication
       prior_reviewed_by: grok-4.6-refine
+      adjudicated_in_run: 20261214T013120Z-scorecard-benchmark-05bbf39e.json
+      adjudication_note: "Entity class record. The evidence is a data model (entity class, interface, type or schema) and an entity is not an actor; owner decision of 2026-12-14."
     canonical:
       entity_id: magento::magento-customer-actor
       identity_key: actor:customer
@@ -272,1023 +249,6 @@ annotations:
       identity_key: asset:cache
       component_type: asset
       component_subtype: cache
-  - id: magento-webapi-v1-customergroups-id
-    layer: components
-    subject:
-      key: asset:api
-      name: /V1/customerGroups/:id
-    evidence:
-      file_path: app/code/Magento/Customer/etc/webapi.xml
-      start_line: 11
-      end_line: 11
-    expected:
-      status: positive
-      labels:
-        - api
-    rationale: Customer webapi.xml declares the /V1/customerGroups/:id REST route.
-    provenance:
-      proposed_by: grok-4.6-fill-to-200
-      proposed_at: 2026-08-30
-      review_state: accepted
-      reviewed_by: ryan-porter
-      reviewed_at: '2026-12-13'
-      review_method: bulk_unread
-      prior_reviewed_by: grok-4.6-refine
-    canonical:
-      entity_id: magento::magento-webapi-v1-customergroups-id
-      identity_key: asset:api
-      component_type: asset
-      component_subtype: api
-  - id: magento-webapi-v1-customergroups-default-storeid
-    layer: components
-    subject:
-      key: asset:api
-      name: /V1/customerGroups/default/:storeId
-    evidence:
-      file_path: app/code/Magento/Customer/etc/webapi.xml
-      start_line: 17
-      end_line: 17
-    expected:
-      status: positive
-      labels:
-        - api
-    rationale: Customer webapi.xml declares the /V1/customerGroups/default/:storeId
-      REST route.
-    provenance:
-      proposed_by: grok-4.6-fill-to-200
-      proposed_at: 2026-08-30
-      review_state: accepted
-      reviewed_by: ryan-porter
-      reviewed_at: '2026-12-13'
-      review_method: bulk_unread
-      prior_reviewed_by: grok-4.6-refine
-    canonical:
-      entity_id: magento::magento-webapi-v1-customergroups-default-storeid
-      identity_key: asset:api
-      component_type: asset
-      component_subtype: api
-  - id: magento-webapi-v1-customergroups-default
-    layer: components
-    subject:
-      key: asset:api
-      name: /V1/customerGroups/default
-    evidence:
-      file_path: app/code/Magento/Customer/etc/webapi.xml
-      start_line: 23
-      end_line: 23
-    expected:
-      status: positive
-      labels:
-        - api
-    rationale: Customer webapi.xml declares the /V1/customerGroups/default REST route.
-    provenance:
-      proposed_by: grok-4.6-fill-to-200
-      proposed_at: 2026-08-30
-      review_state: accepted
-      reviewed_by: ryan-porter
-      reviewed_at: '2026-12-13'
-      review_method: bulk_unread
-      prior_reviewed_by: grok-4.6-refine
-    canonical:
-      entity_id: magento::magento-webapi-v1-customergroups-default
-      identity_key: asset:api
-      component_type: asset
-      component_subtype: api
-  - id: magento-webapi-v1-customergroups-default-id
-    layer: components
-    subject:
-      key: asset:api
-      name: /V1/customerGroups/default/:id
-    evidence:
-      file_path: app/code/Magento/Customer/etc/webapi.xml
-      start_line: 29
-      end_line: 29
-    expected:
-      status: positive
-      labels:
-        - api
-    rationale: Customer webapi.xml declares the /V1/customerGroups/default/:id REST route.
-    provenance:
-      proposed_by: grok-4.6-fill-to-200
-      proposed_at: 2026-08-30
-      review_state: accepted
-      reviewed_by: ryan-porter
-      reviewed_at: '2026-12-13'
-      review_method: bulk_unread
-      prior_reviewed_by: grok-4.6-refine
-    canonical:
-      entity_id: magento::magento-webapi-v1-customergroups-default-id
-      identity_key: asset:api
-      component_type: asset
-      component_subtype: api
-  - id: magento-webapi-v1-customergroups-id-permissions
-    layer: components
-    subject:
-      key: asset:api
-      name: /V1/customerGroups/:id/permissions
-    evidence:
-      file_path: app/code/Magento/Customer/etc/webapi.xml
-      start_line: 35
-      end_line: 35
-    expected:
-      status: positive
-      labels:
-        - api
-    rationale: Customer webapi.xml declares the /V1/customerGroups/:id/permissions
-      REST route.
-    provenance:
-      proposed_by: grok-4.6-fill-to-200
-      proposed_at: 2026-08-30
-      review_state: accepted
-      reviewed_by: ryan-porter
-      reviewed_at: '2026-12-13'
-      review_method: bulk_unread
-      prior_reviewed_by: grok-4.6-refine
-    canonical:
-      entity_id: magento::magento-webapi-v1-customergroups-id-permissions
-      identity_key: asset:api
-      component_type: asset
-      component_subtype: api
-  - id: magento-webapi-v1-customergroups-search
-    layer: components
-    subject:
-      key: asset:api
-      name: /V1/customerGroups/search
-    evidence:
-      file_path: app/code/Magento/Customer/etc/webapi.xml
-      start_line: 41
-      end_line: 41
-    expected:
-      status: positive
-      labels:
-        - api
-    rationale: Customer webapi.xml declares the /V1/customerGroups/search REST route.
-    provenance:
-      proposed_by: grok-4.6-fill-to-200
-      proposed_at: 2026-08-30
-      review_state: accepted
-      reviewed_by: ryan-porter
-      reviewed_at: '2026-12-13'
-      review_method: bulk_unread
-      prior_reviewed_by: grok-4.6-refine
-    canonical:
-      entity_id: magento::magento-webapi-v1-customergroups-search
-      identity_key: asset:api
-      component_type: asset
-      component_subtype: api
-  - id: magento-webapi-v1-customergroups
-    layer: components
-    subject:
-      key: asset:api
-      name: /V1/customerGroups
-    evidence:
-      file_path: app/code/Magento/Customer/etc/webapi.xml
-      start_line: 47
-      end_line: 47
-    expected:
-      status: positive
-      labels:
-        - api
-    rationale: Customer webapi.xml declares the /V1/customerGroups REST route.
-    provenance:
-      proposed_by: grok-4.6-fill-to-200
-      proposed_at: 2026-08-30
-      review_state: accepted
-      reviewed_by: ryan-porter
-      reviewed_at: '2026-12-13'
-      review_method: bulk_unread
-      prior_reviewed_by: grok-4.6-refine
-    canonical:
-      entity_id: magento::magento-webapi-v1-customergroups
-      identity_key: asset:api
-      component_type: asset
-      component_subtype: api
-  - id: magento-webapi-v1-attributemetadata-customer-attribute-attributecode
-    layer: components
-    subject:
-      key: asset:api
-      name: /V1/attributeMetadata/customer/attribute/:attributeCode
-    evidence:
-      file_path: app/code/Magento/Customer/etc/webapi.xml
-      start_line: 67
-      end_line: 67
-    expected:
-      status: positive
-      labels:
-        - api
-    rationale: Customer webapi.xml declares the
-      /V1/attributeMetadata/customer/attribute/:attributeCode REST route.
-    provenance:
-      proposed_by: grok-4.6-fill-to-200
-      proposed_at: 2026-08-30
-      review_state: accepted
-      reviewed_by: ryan-porter
-      reviewed_at: '2026-12-13'
-      review_method: bulk_unread
-      prior_reviewed_by: grok-4.6-refine
-    canonical:
-      entity_id: magento::magento-webapi-v1-attributemetadata-customer-attribute-attributecode
-      identity_key: asset:api
-      component_type: asset
-      component_subtype: api
-  - id: magento-webapi-v1-attributemetadata-customer-form-formcode
-    layer: components
-    subject:
-      key: asset:api
-      name: /V1/attributeMetadata/customer/form/:formCode
-    evidence:
-      file_path: app/code/Magento/Customer/etc/webapi.xml
-      start_line: 73
-      end_line: 73
-    expected:
-      status: positive
-      labels:
-        - api
-    rationale: Customer webapi.xml declares the
-      /V1/attributeMetadata/customer/form/:formCode REST route.
-    provenance:
-      proposed_by: grok-4.6-fill-to-200
-      proposed_at: 2026-08-30
-      review_state: accepted
-      reviewed_by: ryan-porter
-      reviewed_at: '2026-12-13'
-      review_method: bulk_unread
-      prior_reviewed_by: grok-4.6-refine
-    canonical:
-      entity_id: magento::magento-webapi-v1-attributemetadata-customer-form-formcode
-      identity_key: asset:api
-      component_type: asset
-      component_subtype: api
-  - id: magento-webapi-v1-attributemetadata-customer
-    layer: components
-    subject:
-      key: asset:api
-      name: /V1/attributeMetadata/customer
-    evidence:
-      file_path: app/code/Magento/Customer/etc/webapi.xml
-      start_line: 79
-      end_line: 79
-    expected:
-      status: positive
-      labels:
-        - api
-    rationale: Customer webapi.xml declares the /V1/attributeMetadata/customer REST route.
-    provenance:
-      proposed_by: grok-4.6-fill-to-200
-      proposed_at: 2026-08-30
-      review_state: accepted
-      reviewed_by: ryan-porter
-      reviewed_at: '2026-12-13'
-      review_method: bulk_unread
-      prior_reviewed_by: grok-4.6-refine
-    canonical:
-      entity_id: magento::magento-webapi-v1-attributemetadata-customer
-      identity_key: asset:api
-      component_type: asset
-      component_subtype: api
-  - id: magento-webapi-v1-attributemetadata-customer-custom
-    layer: components
-    subject:
-      key: asset:api
-      name: /V1/attributeMetadata/customer/custom
-    evidence:
-      file_path: app/code/Magento/Customer/etc/webapi.xml
-      start_line: 85
-      end_line: 85
-    expected:
-      status: positive
-      labels:
-        - api
-    rationale: Customer webapi.xml declares the
-      /V1/attributeMetadata/customer/custom REST route.
-    provenance:
-      proposed_by: grok-4.6-fill-to-200
-      proposed_at: 2026-08-30
-      review_state: accepted
-      reviewed_by: ryan-porter
-      reviewed_at: '2026-12-13'
-      review_method: bulk_unread
-      prior_reviewed_by: grok-4.6-refine
-    canonical:
-      entity_id: magento::magento-webapi-v1-attributemetadata-customer-custom
-      identity_key: asset:api
-      component_type: asset
-      component_subtype: api
-  - id: magento-webapi-v1-attributemetadata-customeraddress-attribute-attributecode
-    layer: components
-    subject:
-      key: asset:api
-      name: /V1/attributeMetadata/customerAddress/attribute/:attributeCode
-    evidence:
-      file_path: app/code/Magento/Customer/etc/webapi.xml
-      start_line: 93
-      end_line: 93
-    expected:
-      status: positive
-      labels:
-        - api
-    rationale: Customer webapi.xml declares the
-      /V1/attributeMetadata/customerAddress/attribute/:attributeCode REST route.
-    provenance:
-      proposed_by: grok-4.6-fill-to-200
-      proposed_at: 2026-08-30
-      review_state: accepted
-      reviewed_by: ryan-porter
-      reviewed_at: '2026-12-13'
-      review_method: bulk_unread
-      prior_reviewed_by: grok-4.6-refine
-    canonical:
-      entity_id: magento::magento-webapi-v1-attributemetadata-customeraddress-attribute-attributecode
-      identity_key: asset:api
-      component_type: asset
-      component_subtype: api
-  - id: magento-webapi-v1-attributemetadata-customeraddress-form-formcode
-    layer: components
-    subject:
-      key: asset:api
-      name: /V1/attributeMetadata/customerAddress/form/:formCode
-    evidence:
-      file_path: app/code/Magento/Customer/etc/webapi.xml
-      start_line: 99
-      end_line: 99
-    expected:
-      status: positive
-      labels:
-        - api
-    rationale: Customer webapi.xml declares the
-      /V1/attributeMetadata/customerAddress/form/:formCode REST route.
-    provenance:
-      proposed_by: grok-4.6-fill-to-200
-      proposed_at: 2026-08-30
-      review_state: accepted
-      reviewed_by: ryan-porter
-      reviewed_at: '2026-12-13'
-      review_method: bulk_unread
-      prior_reviewed_by: grok-4.6-refine
-    canonical:
-      entity_id: magento::magento-webapi-v1-attributemetadata-customeraddress-form-formcode
-      identity_key: asset:api
-      component_type: asset
-      component_subtype: api
-  - id: magento-webapi-v1-attributemetadata-customeraddress
-    layer: components
-    subject:
-      key: asset:api
-      name: /V1/attributeMetadata/customerAddress
-    evidence:
-      file_path: app/code/Magento/Customer/etc/webapi.xml
-      start_line: 105
-      end_line: 105
-    expected:
-      status: positive
-      labels:
-        - api
-    rationale: Customer webapi.xml declares the
-      /V1/attributeMetadata/customerAddress REST route.
-    provenance:
-      proposed_by: grok-4.6-fill-to-200
-      proposed_at: 2026-08-30
-      review_state: accepted
-      reviewed_by: ryan-porter
-      reviewed_at: '2026-12-13'
-      review_method: bulk_unread
-      prior_reviewed_by: grok-4.6-refine
-    canonical:
-      entity_id: magento::magento-webapi-v1-attributemetadata-customeraddress
-      identity_key: asset:api
-      component_type: asset
-      component_subtype: api
-  - id: magento-webapi-v1-attributemetadata-customeraddress-custom
-    layer: components
-    subject:
-      key: asset:api
-      name: /V1/attributeMetadata/customerAddress/custom
-    evidence:
-      file_path: app/code/Magento/Customer/etc/webapi.xml
-      start_line: 111
-      end_line: 111
-    expected:
-      status: positive
-      labels:
-        - api
-    rationale: Customer webapi.xml declares the
-      /V1/attributeMetadata/customerAddress/custom REST route.
-    provenance:
-      proposed_by: grok-4.6-fill-to-200
-      proposed_at: 2026-08-30
-      review_state: accepted
-      reviewed_by: ryan-porter
-      reviewed_at: '2026-12-13'
-      review_method: bulk_unread
-      prior_reviewed_by: grok-4.6-refine
-    canonical:
-      entity_id: magento::magento-webapi-v1-attributemetadata-customeraddress-custom
-      identity_key: asset:api
-      component_type: asset
-      component_subtype: api
-  - id: magento-webapi-v1-customers-customerid
-    layer: components
-    subject:
-      key: asset:api
-      name: /V1/customers/:customerId
-    evidence:
-      file_path: app/code/Magento/Customer/etc/webapi.xml
-      start_line: 119
-      end_line: 119
-    expected:
-      status: positive
-      labels:
-        - api
-    rationale: Customer webapi.xml declares the /V1/customers/:customerId REST route.
-    provenance:
-      proposed_by: grok-4.6-fill-to-200
-      proposed_at: 2026-08-30
-      review_state: accepted
-      reviewed_by: ryan-porter
-      reviewed_at: '2026-12-13'
-      review_method: bulk_unread
-      prior_reviewed_by: grok-4.6-refine
-    canonical:
-      entity_id: magento::magento-webapi-v1-customers-customerid
-      identity_key: asset:api
-      component_type: asset
-      component_subtype: api
-  - id: magento-webapi-v1-customers
-    layer: components
-    subject:
-      key: asset:api
-      name: /V1/customers
-    evidence:
-      file_path: app/code/Magento/Customer/etc/webapi.xml
-      start_line: 125
-      end_line: 125
-    expected:
-      status: positive
-      labels:
-        - api
-    rationale: Customer webapi.xml declares the /V1/customers REST route.
-    provenance:
-      proposed_by: grok-4.6-fill-to-200
-      proposed_at: 2026-08-30
-      review_state: accepted
-      reviewed_by: ryan-porter
-      reviewed_at: '2026-12-13'
-      review_method: bulk_unread
-      prior_reviewed_by: grok-4.6-refine
-    canonical:
-      entity_id: magento::magento-webapi-v1-customers
-      identity_key: asset:api
-      component_type: asset
-      component_subtype: api
-  - id: magento-webapi-v1-customers-me
-    layer: components
-    subject:
-      key: asset:api
-      name: /V1/customers/me
-    evidence:
-      file_path: app/code/Magento/Customer/etc/webapi.xml
-      start_line: 137
-      end_line: 137
-    expected:
-      status: positive
-      labels:
-        - api
-    rationale: Customer webapi.xml declares the /V1/customers/me REST route.
-    provenance:
-      proposed_by: grok-4.6-fill-to-200
-      proposed_at: 2026-08-30
-      review_state: accepted
-      reviewed_by: ryan-porter
-      reviewed_at: '2026-12-13'
-      review_method: bulk_unread
-      prior_reviewed_by: grok-4.6-refine
-    canonical:
-      entity_id: magento::magento-webapi-v1-customers-me
-      identity_key: asset:api
-      component_type: asset
-      component_subtype: api
-  - id: magento-webapi-v1-customers-me-activate
-    layer: components
-    subject:
-      key: asset:api
-      name: /V1/customers/me/activate
-    evidence:
-      file_path: app/code/Magento/Customer/etc/webapi.xml
-      start_line: 158
-      end_line: 158
-    expected:
-      status: positive
-      labels:
-        - api
-    rationale: Customer webapi.xml declares the /V1/customers/me/activate REST route.
-    provenance:
-      proposed_by: grok-4.6-fill-to-200
-      proposed_at: 2026-08-30
-      review_state: accepted
-      reviewed_by: ryan-porter
-      reviewed_at: '2026-12-13'
-      review_method: bulk_unread
-      prior_reviewed_by: grok-4.6-refine
-    canonical:
-      entity_id: magento::magento-webapi-v1-customers-me-activate
-      identity_key: asset:api
-      component_type: asset
-      component_subtype: api
-  - id: magento-webapi-v1-customers-search
-    layer: components
-    subject:
-      key: asset:api
-      name: /V1/customers/search
-    evidence:
-      file_path: app/code/Magento/Customer/etc/webapi.xml
-      start_line: 167
-      end_line: 167
-    expected:
-      status: positive
-      labels:
-        - api
-    rationale: Customer webapi.xml declares the /V1/customers/search REST route.
-    provenance:
-      proposed_by: grok-4.6-fill-to-200
-      proposed_at: 2026-08-30
-      review_state: accepted
-      reviewed_by: ryan-porter
-      reviewed_at: '2026-12-13'
-      review_method: bulk_unread
-      prior_reviewed_by: grok-4.6-refine
-    canonical:
-      entity_id: magento::magento-webapi-v1-customers-search
-      identity_key: asset:api
-      component_type: asset
-      component_subtype: api
-  - id: magento-webapi-v1-customers-email-activate
-    layer: components
-    subject:
-      key: asset:api
-      name: /V1/customers/:email/activate
-    evidence:
-      file_path: app/code/Magento/Customer/etc/webapi.xml
-      start_line: 173
-      end_line: 173
-    expected:
-      status: positive
-      labels:
-        - api
-    rationale: Customer webapi.xml declares the /V1/customers/:email/activate REST route.
-    provenance:
-      proposed_by: grok-4.6-fill-to-200
-      proposed_at: 2026-08-30
-      review_state: accepted
-      reviewed_by: ryan-porter
-      reviewed_at: '2026-12-13'
-      review_method: bulk_unread
-      prior_reviewed_by: grok-4.6-refine
-    canonical:
-      entity_id: magento::magento-webapi-v1-customers-email-activate
-      identity_key: asset:api
-      component_type: asset
-      component_subtype: api
-  - id: magento-webapi-v1-customers-me-password
-    layer: components
-    subject:
-      key: asset:api
-      name: /V1/customers/me/password
-    evidence:
-      file_path: app/code/Magento/Customer/etc/webapi.xml
-      start_line: 179
-      end_line: 179
-    expected:
-      status: positive
-      labels:
-        - api
-    rationale: Customer webapi.xml declares the /V1/customers/me/password REST route.
-    provenance:
-      proposed_by: grok-4.6-fill-to-200
-      proposed_at: 2026-08-30
-      review_state: accepted
-      reviewed_by: ryan-porter
-      reviewed_at: '2026-12-13'
-      review_method: bulk_unread
-      prior_reviewed_by: grok-4.6-refine
-    canonical:
-      entity_id: magento::magento-webapi-v1-customers-me-password
-      identity_key: asset:api
-      component_type: asset
-      component_subtype: api
-  - id: magento-webapi-v1-customers-customerid-password-resetlinktoken-resetpasswordlinktoken
-    layer: components
-    subject:
-      key: asset:api
-      name: /V1/customers/:customerId/password/resetLinkToken/:resetPasswordLinkToken
-    evidence:
-      file_path: app/code/Magento/Customer/etc/webapi.xml
-      start_line: 188
-      end_line: 188
-    expected:
-      status: positive
-      labels:
-        - api
-    rationale: Customer webapi.xml declares the
-      /V1/customers/:customerId/password/resetLinkToken/:resetPasswordLinkToken
-      REST route.
-    provenance:
-      proposed_by: grok-4.6-fill-to-200
-      proposed_at: 2026-08-30
-      review_state: accepted
-      reviewed_by: ryan-porter
-      reviewed_at: '2026-12-13'
-      review_method: bulk_unread
-      prior_reviewed_by: grok-4.6-refine
-    canonical:
-      entity_id: magento::magento-webapi-v1-customers-customerid-password-resetlinktoken-resetpasswordlinktoken
-      identity_key: asset:api
-      component_type: asset
-      component_subtype: api
-  - id: magento-webapi-v1-customers-password
-    layer: components
-    subject:
-      key: asset:api
-      name: /V1/customers/password
-    evidence:
-      file_path: app/code/Magento/Customer/etc/webapi.xml
-      start_line: 194
-      end_line: 194
-    expected:
-      status: positive
-      labels:
-        - api
-    rationale: Customer webapi.xml declares the /V1/customers/password REST route.
-    provenance:
-      proposed_by: grok-4.6-fill-to-200
-      proposed_at: 2026-08-30
-      review_state: accepted
-      reviewed_by: ryan-porter
-      reviewed_at: '2026-12-13'
-      review_method: bulk_unread
-      prior_reviewed_by: grok-4.6-refine
-    canonical:
-      entity_id: magento::magento-webapi-v1-customers-password
-      identity_key: asset:api
-      component_type: asset
-      component_subtype: api
-  - id: magento-webapi-v1-customers-resetpassword
-    layer: components
-    subject:
-      key: asset:api
-      name: /V1/customers/resetPassword
-    evidence:
-      file_path: app/code/Magento/Customer/etc/webapi.xml
-      start_line: 200
-      end_line: 200
-    expected:
-      status: positive
-      labels:
-        - api
-    rationale: Customer webapi.xml declares the /V1/customers/resetPassword REST route.
-    provenance:
-      proposed_by: grok-4.6-fill-to-200
-      proposed_at: 2026-08-30
-      review_state: accepted
-      reviewed_by: ryan-porter
-      reviewed_at: '2026-12-13'
-      review_method: bulk_unread
-      prior_reviewed_by: grok-4.6-refine
-    canonical:
-      entity_id: magento::magento-webapi-v1-customers-resetpassword
-      identity_key: asset:api
-      component_type: asset
-      component_subtype: api
-  - id: magento-webapi-v1-customers-customerid-confirm
-    layer: components
-    subject:
-      key: asset:api
-      name: /V1/customers/:customerId/confirm
-    evidence:
-      file_path: app/code/Magento/Customer/etc/webapi.xml
-      start_line: 206
-      end_line: 206
-    expected:
-      status: positive
-      labels:
-        - api
-    rationale: Customer webapi.xml declares the /V1/customers/:customerId/confirm
-      REST route.
-    provenance:
-      proposed_by: grok-4.6-fill-to-200
-      proposed_at: 2026-08-30
-      review_state: accepted
-      reviewed_by: ryan-porter
-      reviewed_at: '2026-12-13'
-      review_method: bulk_unread
-      prior_reviewed_by: grok-4.6-refine
-    canonical:
-      entity_id: magento::magento-webapi-v1-customers-customerid-confirm
-      identity_key: asset:api
-      component_type: asset
-      component_subtype: api
-  - id: magento-webapi-v1-customers-confirm
-    layer: components
-    subject:
-      key: asset:api
-      name: /V1/customers/confirm
-    evidence:
-      file_path: app/code/Magento/Customer/etc/webapi.xml
-      start_line: 212
-      end_line: 212
-    expected:
-      status: positive
-      labels:
-        - api
-    rationale: Customer webapi.xml declares the /V1/customers/confirm REST route.
-    provenance:
-      proposed_by: grok-4.6-fill-to-200
-      proposed_at: 2026-08-30
-      review_state: accepted
-      reviewed_by: ryan-porter
-      reviewed_at: '2026-12-13'
-      review_method: bulk_unread
-      prior_reviewed_by: grok-4.6-refine
-    canonical:
-      entity_id: magento::magento-webapi-v1-customers-confirm
-      identity_key: asset:api
-      component_type: asset
-      component_subtype: api
-  - id: magento-webapi-v1-customers-validate
-    layer: components
-    subject:
-      key: asset:api
-      name: /V1/customers/validate
-    evidence:
-      file_path: app/code/Magento/Customer/etc/webapi.xml
-      start_line: 218
-      end_line: 218
-    expected:
-      status: positive
-      labels:
-        - api
-    rationale: Customer webapi.xml declares the /V1/customers/validate REST route.
-    provenance:
-      proposed_by: grok-4.6-fill-to-200
-      proposed_at: 2026-08-30
-      review_state: accepted
-      reviewed_by: ryan-porter
-      reviewed_at: '2026-12-13'
-      review_method: bulk_unread
-      prior_reviewed_by: grok-4.6-refine
-    canonical:
-      entity_id: magento::magento-webapi-v1-customers-validate
-      identity_key: asset:api
-      component_type: asset
-      component_subtype: api
-  - id: magento-webapi-v1-customers-customerid-permissions-readonly
-    layer: components
-    subject:
-      key: asset:api
-      name: /V1/customers/:customerId/permissions/readonly
-    evidence:
-      file_path: app/code/Magento/Customer/etc/webapi.xml
-      start_line: 224
-      end_line: 224
-    expected:
-      status: positive
-      labels:
-        - api
-    rationale: Customer webapi.xml declares the
-      /V1/customers/:customerId/permissions/readonly REST route.
-    provenance:
-      proposed_by: grok-4.6-fill-to-200
-      proposed_at: 2026-08-30
-      review_state: accepted
-      reviewed_by: ryan-porter
-      reviewed_at: '2026-12-13'
-      review_method: bulk_unread
-      prior_reviewed_by: grok-4.6-refine
-    canonical:
-      entity_id: magento::magento-webapi-v1-customers-customerid-permissions-readonly
-      identity_key: asset:api
-      component_type: asset
-      component_subtype: api
-  - id: magento-webapi-v1-customers-isemailavailable
-    layer: components
-    subject:
-      key: asset:api
-      name: /V1/customers/isEmailAvailable
-    evidence:
-      file_path: app/code/Magento/Customer/etc/webapi.xml
-      start_line: 236
-      end_line: 236
-    expected:
-      status: positive
-      labels:
-        - api
-    rationale: Customer webapi.xml declares the /V1/customers/isEmailAvailable REST route.
-    provenance:
-      proposed_by: grok-4.6-fill-to-200
-      proposed_at: 2026-08-30
-      review_state: accepted
-      reviewed_by: ryan-porter
-      reviewed_at: '2026-12-13'
-      review_method: bulk_unread
-      prior_reviewed_by: grok-4.6-refine
-    canonical:
-      entity_id: magento::magento-webapi-v1-customers-isemailavailable
-      identity_key: asset:api
-      component_type: asset
-      component_subtype: api
-  - id: magento-webapi-v1-customers-addresses-addressid
-    layer: components
-    subject:
-      key: asset:api
-      name: /V1/customers/addresses/:addressId
-    evidence:
-      file_path: app/code/Magento/Customer/etc/webapi.xml
-      start_line: 244
-      end_line: 244
-    expected:
-      status: positive
-      labels:
-        - api
-    rationale: Customer webapi.xml declares the /V1/customers/addresses/:addressId
-      REST route.
-    provenance:
-      proposed_by: grok-4.6-fill-to-200
-      proposed_at: 2026-08-30
-      review_state: accepted
-      reviewed_by: ryan-porter
-      reviewed_at: '2026-12-13'
-      review_method: bulk_unread
-      prior_reviewed_by: grok-4.6-refine
-    canonical:
-      entity_id: magento::magento-webapi-v1-customers-addresses-addressid
-      identity_key: asset:api
-      component_type: asset
-      component_subtype: api
-  - id: magento-webapi-v1-customers-me-billingaddress
-    layer: components
-    subject:
-      key: asset:api
-      name: /V1/customers/me/billingAddress
-    evidence:
-      file_path: app/code/Magento/Customer/etc/webapi.xml
-      start_line: 250
-      end_line: 250
-    expected:
-      status: positive
-      labels:
-        - api
-    rationale: Customer webapi.xml declares the /V1/customers/me/billingAddress REST
-      route.
-    provenance:
-      proposed_by: grok-4.6-fill-to-200
-      proposed_at: 2026-08-30
-      review_state: accepted
-      reviewed_by: ryan-porter
-      reviewed_at: '2026-12-13'
-      review_method: bulk_unread
-      prior_reviewed_by: grok-4.6-refine
-    canonical:
-      entity_id: magento::magento-webapi-v1-customers-me-billingaddress
-      identity_key: asset:api
-      component_type: asset
-      component_subtype: api
-  - id: magento-webapi-v1-customers-customerid-billingaddress
-    layer: components
-    subject:
-      key: asset:api
-      name: /V1/customers/:customerId/billingAddress
-    evidence:
-      file_path: app/code/Magento/Customer/etc/webapi.xml
-      start_line: 259
-      end_line: 259
-    expected:
-      status: positive
-      labels:
-        - api
-    rationale: Customer webapi.xml declares the
-      /V1/customers/:customerId/billingAddress REST route.
-    provenance:
-      proposed_by: grok-4.6-fill-to-200
-      proposed_at: 2026-08-30
-      review_state: accepted
-      reviewed_by: ryan-porter
-      reviewed_at: '2026-12-13'
-      review_method: bulk_unread
-      prior_reviewed_by: grok-4.6-refine
-    canonical:
-      entity_id: magento::magento-webapi-v1-customers-customerid-billingaddress
-      identity_key: asset:api
-      component_type: asset
-      component_subtype: api
-  - id: magento-webapi-v1-customers-me-shippingaddress
-    layer: components
-    subject:
-      key: asset:api
-      name: /V1/customers/me/shippingAddress
-    evidence:
-      file_path: app/code/Magento/Customer/etc/webapi.xml
-      start_line: 265
-      end_line: 265
-    expected:
-      status: positive
-      labels:
-        - api
-    rationale: Customer webapi.xml declares the /V1/customers/me/shippingAddress
-      REST route.
-    provenance:
-      proposed_by: grok-4.6-fill-to-200
-      proposed_at: 2026-08-30
-      review_state: accepted
-      reviewed_by: ryan-porter
-      reviewed_at: '2026-12-13'
-      review_method: bulk_unread
-      prior_reviewed_by: grok-4.6-refine
-    canonical:
-      entity_id: magento::magento-webapi-v1-customers-me-shippingaddress
-      identity_key: asset:api
-      component_type: asset
-      component_subtype: api
-  - id: magento-webapi-v1-customers-customerid-shippingaddress
-    layer: components
-    subject:
-      key: asset:api
-      name: /V1/customers/:customerId/shippingAddress
-    evidence:
-      file_path: app/code/Magento/Customer/etc/webapi.xml
-      start_line: 274
-      end_line: 274
-    expected:
-      status: positive
-      labels:
-        - api
-    rationale: Customer webapi.xml declares the
-      /V1/customers/:customerId/shippingAddress REST route.
-    provenance:
-      proposed_by: grok-4.6-fill-to-200
-      proposed_at: 2026-08-30
-      review_state: accepted
-      reviewed_by: ryan-porter
-      reviewed_at: '2026-12-13'
-      review_method: bulk_unread
-      prior_reviewed_by: grok-4.6-refine
-    canonical:
-      entity_id: magento::magento-webapi-v1-customers-customerid-shippingaddress
-      identity_key: asset:api
-      component_type: asset
-      component_subtype: api
-  - id: magento-webapi-v1-addresses-addressid
-    layer: components
-    subject:
-      key: asset:api
-      name: /V1/addresses/:addressId
-    evidence:
-      file_path: app/code/Magento/Customer/etc/webapi.xml
-      start_line: 280
-      end_line: 280
-    expected:
-      status: positive
-      labels:
-        - api
-    rationale: Customer webapi.xml declares the /V1/addresses/:addressId REST route.
-    provenance:
-      proposed_by: grok-4.6-fill-to-200
-      proposed_at: 2026-08-30
-      review_state: accepted
-      reviewed_by: ryan-porter
-      reviewed_at: '2026-12-13'
-      review_method: bulk_unread
-      prior_reviewed_by: grok-4.6-refine
-    canonical:
-      entity_id: magento::magento-webapi-v1-addresses-addressid
-      identity_key: asset:api
-      component_type: asset
-      component_subtype: api
-  - id: magento-webapi-v1-customers-activate
-    layer: components
-    subject:
-      key: asset:api
-      name: /V1/customers/activate
-    evidence:
-      file_path: app/code/Magento/Customer/etc/webapi.xml
-      start_line: 286
-      end_line: 286
-    expected:
-      status: positive
-      labels:
-        - api
-    rationale: Customer webapi.xml declares the /V1/customers/activate REST route.
-    provenance:
-      proposed_by: grok-4.6-fill-to-200
-      proposed_at: 2026-08-30
-      review_state: accepted
-      reviewed_by: ryan-porter
-      reviewed_at: '2026-12-13'
-      review_method: bulk_unread
-      prior_reviewed_by: grok-4.6-refine
-    canonical:
-      entity_id: magento::magento-webapi-v1-customers-activate
-      identity_key: asset:api
-      component_type: asset
-      component_subtype: api
   - id: magento-customer-repository-api
     layer: components
     subject:
@@ -1525,10 +485,12 @@ annotations:
       proposed_by: composer-2.5-swarm
       proposed_at: 2026-08-30
       review_state: accepted
-      reviewed_by: ryan-porter
-      reviewed_at: '2026-12-13'
-      review_method: bulk_unread
+      reviewed_by: claude-sonnet-5.5
+      reviewed_at: '2026-12-14'
+      review_method: agent_review
       prior_reviewed_by: grok-4.6-refine
+      adjudicated_in_run: 20261214T013120Z-scorecard-benchmark-05bbf39e.json
+      audit_seed: 20261214
     canonical:
       entity_id: magento::magento-create-post-api
       identity_key: asset:api
@@ -1579,10 +541,12 @@ annotations:
       proposed_by: composer-2.5-swarm
       proposed_at: 2026-08-30
       review_state: accepted
-      reviewed_by: ryan-porter
-      reviewed_at: '2026-12-13'
-      review_method: bulk_unread
+      reviewed_by: claude-sonnet-5.5
+      reviewed_at: '2026-12-14'
+      review_method: agent_review
       prior_reviewed_by: grok-4.6-refine
+      adjudicated_in_run: 20261214T013120Z-scorecard-benchmark-05bbf39e.json
+      audit_seed: 20261214
     canonical:
       entity_id: magento::magento-reset-password-post-api
       identity_key: asset:api
@@ -1633,10 +597,12 @@ annotations:
       proposed_by: composer-2.5-swarm
       proposed_at: 2026-08-30
       review_state: accepted
-      reviewed_by: ryan-porter
-      reviewed_at: '2026-12-13'
-      review_method: bulk_unread
+      reviewed_by: claude-sonnet-5.5
+      reviewed_at: '2026-12-14'
+      review_method: agent_review
       prior_reviewed_by: grok-4.6-refine
+      adjudicated_in_run: 20261214T013120Z-scorecard-benchmark-05bbf39e.json
+      audit_seed: 20261214
     canonical:
       entity_id: magento::magento-edit-post-api
       identity_key: asset:api
@@ -1660,95 +626,14 @@ annotations:
       proposed_by: composer-2.5-swarm
       proposed_at: 2026-08-30
       review_state: accepted
-      reviewed_by: ryan-porter
-      reviewed_at: '2026-12-13'
-      review_method: bulk_unread
+      reviewed_by: claude-sonnet-5.5
+      reviewed_at: '2026-12-14'
+      review_method: agent_review
       prior_reviewed_by: grok-4.6-refine
+      adjudicated_in_run: 20261214T013120Z-scorecard-benchmark-05bbf39e.json
+      audit_seed: 20261214
     canonical:
       entity_id: magento::magento-address-form-post-api
-      identity_key: asset:api
-      component_type: asset
-      component_subtype: api
-  - id: magento-webapi-customers-me
-    layer: components
-    subject:
-      key: asset:api
-      name: customers/me
-    evidence:
-      file_path: app/code/Magento/Customer/etc/webapi.xml
-      start_line: 149
-      end_line: 149
-    expected:
-      status: positive
-      labels:
-        - api
-    rationale: webapi.xml exposes GET /V1/customers/me for authenticated customer
-      profile reads.
-    provenance:
-      proposed_by: composer-2.5-swarm
-      proposed_at: 2026-08-30
-      review_state: accepted
-      reviewed_by: ryan-porter
-      reviewed_at: '2026-12-13'
-      review_method: bulk_unread
-      prior_reviewed_by: grok-4.6-refine
-    canonical:
-      entity_id: magento::magento-webapi-customers-me
-      identity_key: asset:api
-      component_type: asset
-      component_subtype: api
-  - id: magento-webapi-password-change
-    layer: components
-    subject:
-      key: asset:api
-      name: customers/me/password
-    evidence:
-      file_path: app/code/Magento/Customer/etc/webapi.xml
-      start_line: 179
-      end_line: 179
-    expected:
-      status: positive
-      labels:
-        - api
-    rationale: webapi.xml maps PUT /V1/customers/me/password to changePasswordById.
-    provenance:
-      proposed_by: composer-2.5-swarm
-      proposed_at: 2026-08-30
-      review_state: accepted
-      reviewed_by: ryan-porter
-      reviewed_at: '2026-12-13'
-      review_method: bulk_unread
-      prior_reviewed_by: grok-4.6-refine
-    canonical:
-      entity_id: magento::magento-webapi-password-change
-      identity_key: asset:api
-      component_type: asset
-      component_subtype: api
-  - id: magento-webapi-activate
-    layer: components
-    subject:
-      key: asset:api
-      name: customers/me/activate
-    evidence:
-      file_path: app/code/Magento/Customer/etc/webapi.xml
-      start_line: 158
-      end_line: 158
-    expected:
-      status: positive
-      labels:
-        - api
-    rationale: webapi.xml exposes customer self-activation via PUT
-      /V1/customers/me/activate.
-    provenance:
-      proposed_by: composer-2.5-swarm
-      proposed_at: 2026-08-30
-      review_state: accepted
-      reviewed_by: ryan-porter
-      reviewed_at: '2026-12-13'
-      review_method: bulk_unread
-      prior_reviewed_by: grok-4.6-refine
-    canonical:
-      entity_id: magento::magento-webapi-activate
       identity_key: asset:api
       component_type: asset
       component_subtype: api
@@ -1762,18 +647,20 @@ annotations:
       start_line: 854
       end_line: 854
     expected:
-      status: positive
+      status: negative
       labels:
         - auth_service
     rationale: createAccount registers new customers and optional passwords.
     provenance:
       proposed_by: composer-2.5-swarm
       proposed_at: 2026-08-30
-      review_state: accepted
-      reviewed_by: ryan-porter
-      reviewed_at: '2026-12-13'
-      review_method: bulk_unread
+      review_state: rejected
+      reviewed_by: claude-sonnet-5.5
+      reviewed_at: '2026-12-14'
+      review_method: mismatch_adjudication
       prior_reviewed_by: grok-4.6-refine
+      adjudicated_in_run: 20261214T013120Z-scorecard-benchmark-05bbf39e.json
+      adjudication_note: "Function- or method-level record. The evidence is one function, method or scope and the name is that callable; owner decision of 2026-12-14: a function or method is not a component."
     canonical:
       entity_id: magento::magento-create-account-service
       identity_key: asset:auth_service
@@ -1789,18 +676,20 @@ annotations:
       start_line: 1033
       end_line: 1033
     expected:
-      status: positive
+      status: negative
       labels:
         - auth_service
     rationale: changePassword validates the current password before storing a new hash.
     provenance:
       proposed_by: composer-2.5-swarm
       proposed_at: 2026-08-30
-      review_state: accepted
-      reviewed_by: ryan-porter
-      reviewed_at: '2026-12-13'
-      review_method: bulk_unread
+      review_state: rejected
+      reviewed_by: claude-sonnet-5.5
+      reviewed_at: '2026-12-14'
+      review_method: mismatch_adjudication
       prior_reviewed_by: grok-4.6-refine
+      adjudicated_in_run: 20261214T013120Z-scorecard-benchmark-05bbf39e.json
+      adjudication_note: "Function- or method-level record. The evidence is one function, method or scope and the name is that callable; owner decision of 2026-12-14: a function or method is not a component."
     canonical:
       entity_id: magento::magento-change-password-service
       identity_key: asset:auth_service
@@ -1816,18 +705,20 @@ annotations:
       start_line: 577
       end_line: 577
     expected:
-      status: positive
+      status: negative
       labels:
         - auth_service
     rationale: activate confirms customer accounts using email confirmation keys.
     provenance:
       proposed_by: composer-2.5-swarm
       proposed_at: 2026-08-30
-      review_state: accepted
-      reviewed_by: ryan-porter
-      reviewed_at: '2026-12-13'
-      review_method: bulk_unread
+      review_state: rejected
+      reviewed_by: claude-sonnet-5.5
+      reviewed_at: '2026-12-14'
+      review_method: mismatch_adjudication
       prior_reviewed_by: grok-4.6-refine
+      adjudicated_in_run: 20261214T013120Z-scorecard-benchmark-05bbf39e.json
+      adjudication_note: "Function- or method-level record. The evidence is one function, method or scope and the name is that callable; owner decision of 2026-12-14: a function or method is not a component."
     canonical:
       entity_id: magento::magento-activate-account-service
       identity_key: asset:auth_service
@@ -1843,18 +734,20 @@ annotations:
       start_line: 169
       end_line: 169
     expected:
-      status: positive
+      status: negative
       labels:
         - auth_service
     rationale: Authentication::authenticate verifies password hashes and lockout state.
     provenance:
       proposed_by: composer-2.5-swarm
       proposed_at: 2026-08-30
-      review_state: accepted
-      reviewed_by: ryan-porter
-      reviewed_at: '2026-12-13'
-      review_method: bulk_unread
+      review_state: rejected
+      reviewed_by: claude-sonnet-5.5
+      reviewed_at: '2026-12-14'
+      review_method: mismatch_adjudication
       prior_reviewed_by: grok-4.6-refine
+      adjudicated_in_run: 20261214T013120Z-scorecard-benchmark-05bbf39e.json
+      adjudication_note: "Function- or method-level record. The evidence is one function, method or scope and the name is that callable; owner decision of 2026-12-14: a function or method is not a component."
     canonical:
       entity_id: magento::magento-authenticate-method
       identity_key: asset:auth_service
@@ -1870,7 +763,7 @@ annotations:
       start_line: 91
       end_line: 91
     expected:
-      status: positive
+      status: negative
       labels:
         - auth_service
     rationale: processAuthenticationFailure increments failed login counters for
@@ -1878,11 +771,13 @@ annotations:
     provenance:
       proposed_by: composer-2.5-swarm
       proposed_at: 2026-08-30
-      review_state: accepted
-      reviewed_by: ryan-porter
-      reviewed_at: '2026-12-13'
-      review_method: bulk_unread
+      review_state: rejected
+      reviewed_by: claude-sonnet-5.5
+      reviewed_at: '2026-12-14'
+      review_method: mismatch_adjudication
       prior_reviewed_by: grok-4.6-refine
+      adjudicated_in_run: 20261214T013120Z-scorecard-benchmark-05bbf39e.json
+      adjudication_note: "Function- or method-level record. The evidence is one function, method or scope and the name is that callable; owner decision of 2026-12-14: a function or method is not a component."
     canonical:
       entity_id: magento::magento-auth-failure-handler
       identity_key: asset:auth_service
@@ -1898,18 +793,20 @@ annotations:
       start_line: 469
       end_line: 469
     expected:
-      status: positive
+      status: negative
       labels:
         - auth_service
     rationale: setCustomerDataAsLoggedIn stores authenticated customer data in session.
     provenance:
       proposed_by: composer-2.5-swarm
       proposed_at: 2026-08-30
-      review_state: accepted
-      reviewed_by: ryan-porter
-      reviewed_at: '2026-12-13'
-      review_method: bulk_unread
+      review_state: rejected
+      reviewed_by: claude-sonnet-5.5
+      reviewed_at: '2026-12-14'
+      review_method: mismatch_adjudication
       prior_reviewed_by: grok-4.6-refine
+      adjudicated_in_run: 20261214T013120Z-scorecard-benchmark-05bbf39e.json
+      adjudication_note: "Function- or method-level record. The evidence is one function, method or scope and the name is that callable; owner decision of 2026-12-14: a function or method is not a component."
     canonical:
       entity_id: magento::magento-session-set-logged-in
       identity_key: asset:auth_service
@@ -1925,18 +822,20 @@ annotations:
       start_line: 506
       end_line: 506
     expected:
-      status: positive
+      status: negative
       labels:
         - auth_service
     rationale: Session::logout clears customer authentication state from PHP session.
     provenance:
       proposed_by: composer-2.5-swarm
       proposed_at: 2026-08-30
-      review_state: accepted
-      reviewed_by: ryan-porter
-      reviewed_at: '2026-12-13'
-      review_method: bulk_unread
+      review_state: rejected
+      reviewed_by: claude-sonnet-5.5
+      reviewed_at: '2026-12-14'
+      review_method: mismatch_adjudication
       prior_reviewed_by: grok-4.6-refine
+      adjudicated_in_run: 20261214T013120Z-scorecard-benchmark-05bbf39e.json
+      adjudication_note: "Function- or method-level record. The evidence is one function, method or scope and the name is that callable; owner decision of 2026-12-14: a function or method is not a component."
     canonical:
       entity_id: magento::magento-session-logout
       identity_key: asset:auth_service
@@ -1980,18 +879,20 @@ annotations:
       start_line: 22
       end_line: 22
     expected:
-      status: positive
+      status: negative
       labels:
         - database
     rationale: CustomerInterface defines the email attribute for customer accounts.
     provenance:
       proposed_by: composer-2.5-swarm
       proposed_at: 2026-08-30
-      review_state: accepted
-      reviewed_by: ryan-porter
-      reviewed_at: '2026-12-13'
-      review_method: bulk_unread
+      review_state: rejected
+      reviewed_by: claude-sonnet-5.5
+      reviewed_at: '2026-12-14'
+      review_method: mismatch_adjudication
       prior_reviewed_by: grok-4.6-refine
+      adjudicated_in_run: 20261214T013120Z-scorecard-benchmark-05bbf39e.json
+      adjudication_note: "CustomerInterface.php:22 is the UPDATED_AT constant (EMAIL is line 25); a constant of an API interface is not a data store, so asset:database is not supported by the code. Same reading as CustomerInterface::PASSWORD."
     canonical:
       entity_id: magento::magento-customer-interface-email
       identity_key: asset:database
@@ -2007,18 +908,19 @@ annotations:
       start_line: 27
       end_line: 27
     expected:
-      status: positive
-      labels:
-        - database
+      status: negative
+      labels: []
     rationale: CustomerInterface defines the password attribute used during registration.
     provenance:
       proposed_by: composer-2.5-swarm
       proposed_at: 2026-08-30
-      review_state: accepted
-      reviewed_by: ryan-porter
-      reviewed_at: '2026-12-13'
-      review_method: bulk_unread
+      review_state: rejected
+      reviewed_by: claude-sonnet-5.5
+      reviewed_at: '2026-12-14'
+      review_method: mismatch_adjudication
       prior_reviewed_by: grok-4.6-refine
+      adjudicated_in_run: 20261214T013120Z-scorecard-benchmark-05bbf39e.json
+      adjudication_note: "CustomerInterface.php:27 is the GENDER constant, not a password attribute, and a constant of an API interface is not a data store; asset:database is not supported by the code."
     canonical:
       entity_id: magento::magento-customer-interface-password
       identity_key: asset:database
@@ -2062,7 +964,7 @@ annotations:
       start_line: 644
       end_line: 644
     expected:
-      status: positive
+      status: negative
       labels:
         - auth_service
     rationale: validateResetPasswordLinkToken checks rp_token values before password
@@ -2070,11 +972,13 @@ annotations:
     provenance:
       proposed_by: composer-2.5-swarm
       proposed_at: 2026-08-30
-      review_state: accepted
-      reviewed_by: ryan-porter
-      reviewed_at: '2026-12-13'
-      review_method: bulk_unread
+      review_state: rejected
+      reviewed_by: claude-sonnet-5.5
+      reviewed_at: '2026-12-14'
+      review_method: mismatch_adjudication
       prior_reviewed_by: grok-4.6-refine
+      adjudicated_in_run: 20261214T013120Z-scorecard-benchmark-05bbf39e.json
+      adjudication_note: "Function- or method-level record. The evidence is one function, method or scope and the name is that callable; owner decision of 2026-12-14: a function or method is not a component."
     canonical:
       entity_id: magento::magento-validate-reset-token
       identity_key: asset:auth_service
@@ -2090,7 +994,7 @@ annotations:
       start_line: 1557
       end_line: 1557
     expected:
-      status: positive
+      status: negative
       labels:
         - service
     rationale: sendPasswordResetConfirmationEmail dispatches password reset messages
@@ -2098,11 +1002,13 @@ annotations:
     provenance:
       proposed_by: composer-2.5-swarm
       proposed_at: 2026-08-30
-      review_state: accepted
-      reviewed_by: ryan-porter
-      reviewed_at: '2026-12-13'
-      review_method: bulk_unread
+      review_state: rejected
+      reviewed_by: claude-sonnet-5.5
+      reviewed_at: '2026-12-14'
+      review_method: mismatch_adjudication
       prior_reviewed_by: grok-4.6-refine
+      adjudicated_in_run: 20261214T013120Z-scorecard-benchmark-05bbf39e.json
+      adjudication_note: "Function- or method-level record. The evidence is one function, method or scope and the name is that callable; owner decision of 2026-12-14: a function or method is not a component."
     canonical:
       entity_id: magento::magento-send-reset-confirmation
       identity_key: asset:service
@@ -2118,18 +1024,20 @@ annotations:
       start_line: 79
       end_line: 79
     expected:
-      status: positive
+      status: negative
       labels:
         - service
     rationale: CustomerRegistry::retrieve loads customer entities by id from persistence.
     provenance:
       proposed_by: composer-2.5-swarm
       proposed_at: 2026-08-30
-      review_state: accepted
-      reviewed_by: ryan-porter
-      reviewed_at: '2026-12-13'
-      review_method: bulk_unread
+      review_state: rejected
+      reviewed_by: claude-sonnet-5.5
+      reviewed_at: '2026-12-14'
+      review_method: mismatch_adjudication
       prior_reviewed_by: grok-4.6-refine
+      adjudicated_in_run: 20261214T013120Z-scorecard-benchmark-05bbf39e.json
+      adjudication_note: "Function- or method-level record. The evidence is one function, method or scope and the name is that callable; owner decision of 2026-12-14: a function or method is not a component."
     canonical:
       entity_id: magento::magento-customer-registry-retrieve
       identity_key: asset:service
@@ -2145,18 +1053,20 @@ annotations:
       start_line: 106
       end_line: 106
     expected:
-      status: positive
+      status: negative
       labels:
         - service
     rationale: retrieveByEmail resolves customers by email and website for login.
     provenance:
       proposed_by: composer-2.5-swarm
       proposed_at: 2026-08-30
-      review_state: accepted
-      reviewed_by: ryan-porter
-      reviewed_at: '2026-12-13'
-      review_method: bulk_unread
+      review_state: rejected
+      reviewed_by: claude-sonnet-5.5
+      reviewed_at: '2026-12-14'
+      review_method: mismatch_adjudication
       prior_reviewed_by: grok-4.6-refine
+      adjudicated_in_run: 20261214T013120Z-scorecard-benchmark-05bbf39e.json
+      adjudication_note: "Function- or method-level record. The evidence is one function, method or scope and the name is that callable; owner decision of 2026-12-14: a function or method is not a component."
     canonical:
       entity_id: magento::magento-customer-registry-email
       identity_key: asset:service
@@ -2172,18 +1082,20 @@ annotations:
       start_line: 34
       end_line: 34
     expected:
-      status: positive
+      status: negative
       labels:
         - database
     rationale: Customer::getEmail returns the persisted email address for an account.
     provenance:
       proposed_by: composer-2.5-swarm
       proposed_at: 2026-08-30
-      review_state: accepted
-      reviewed_by: ryan-porter
-      reviewed_at: '2026-12-13'
-      review_method: bulk_unread
+      review_state: rejected
+      reviewed_by: claude-sonnet-5.5
+      reviewed_at: '2026-12-14'
+      review_method: mismatch_adjudication
       prior_reviewed_by: grok-4.6-refine
+      adjudicated_in_run: 20261214T013120Z-scorecard-benchmark-05bbf39e.json
+      adjudication_note: "Function- or method-level record. The evidence is one function, method or scope and the name is that callable; owner decision of 2026-12-14: a function or method is not a component."
     canonical:
       entity_id: magento::magento-customer-get-email
       identity_key: asset:database
@@ -2199,18 +1111,20 @@ annotations:
       start_line: 274
       end_line: 274
     expected:
-      status: positive
+      status: negative
       labels:
         - database
     rationale: Customer resource save validates and writes customer EAV data to SQL.
     provenance:
       proposed_by: composer-2.5-swarm
       proposed_at: 2026-08-30
-      review_state: accepted
-      reviewed_by: ryan-porter
-      reviewed_at: '2026-12-13'
-      review_method: bulk_unread
+      review_state: rejected
+      reviewed_by: claude-sonnet-5.5
+      reviewed_at: '2026-12-14'
+      review_method: mismatch_adjudication
       prior_reviewed_by: grok-4.6-refine
+      adjudicated_in_run: 20261214T013120Z-scorecard-benchmark-05bbf39e.json
+      adjudication_note: "Function- or method-level record. The evidence is one function, method or scope and the name is that callable; owner decision of 2026-12-14: a function or method is not a component."
     canonical:
       entity_id: magento::magento-resource-customer-save
       identity_key: asset:database
@@ -2293,3 +1207,353 @@ annotations:
       component_type: third_party
       component_subtype: auth_provider
       vendor: auth0
+  - id: magento-webapi-group-repository-api
+    layer: components
+    subject:
+      key: asset:api
+      name: "Group Repository API"
+    evidence:
+      file_path: app/code/Magento/Customer/etc/webapi.xml
+      start_line: 11
+      end_line: 11
+    evidence_locations:
+      - file_path: app/code/Magento/Customer/etc/webapi.xml
+        start_line: 11
+        end_line: 11
+      - file_path: app/code/Magento/Customer/etc/webapi.xml
+        start_line: 41
+        end_line: 41
+      - file_path: app/code/Magento/Customer/etc/webapi.xml
+        start_line: 47
+        end_line: 47
+      - file_path: app/code/Magento/Customer/etc/webapi.xml
+        start_line: 53
+        end_line: 53
+      - file_path: app/code/Magento/Customer/etc/webapi.xml
+        start_line: 59
+        end_line: 59
+    expected:
+      status: positive
+      labels:
+        - api
+    rationale: "GroupRepositoryInterface (Magento\\Customer\\Api\\GroupRepositoryInterface) is exposed through 5 routes of webapi.xml (lines 11, 41, 47, 53, 59); one API component per service class, all route lines are in evidence_locations."
+    provenance:
+      proposed_by: claude-sonnet-5.5
+      proposed_at: '2026-12-14'
+      review_state: accepted
+      reviewed_by: claude-sonnet-5.5
+      reviewed_at: '2026-12-14'
+      review_method: agent_review
+      regroup_note: "Regrouped from 3 per-route records (owner decision 2026-12-14: one API component per controller or resource). All <route> entries of the file were read, including routes that had no record."
+    canonical:
+      entity_id: magento::magento-webapi-group-repository-api
+      identity_key: asset:api
+      component_type: asset
+      component_subtype: api
+  - id: magento-webapi-group-management-api
+    layer: components
+    subject:
+      key: asset:api
+      name: "Group Management API"
+    evidence:
+      file_path: app/code/Magento/Customer/etc/webapi.xml
+      start_line: 17
+      end_line: 17
+    evidence_locations:
+      - file_path: app/code/Magento/Customer/etc/webapi.xml
+        start_line: 17
+        end_line: 17
+      - file_path: app/code/Magento/Customer/etc/webapi.xml
+        start_line: 23
+        end_line: 23
+      - file_path: app/code/Magento/Customer/etc/webapi.xml
+        start_line: 35
+        end_line: 35
+    expected:
+      status: positive
+      labels:
+        - api
+    rationale: "GroupManagementInterface (Magento\\Customer\\Api\\GroupManagementInterface) is exposed through 3 routes of webapi.xml (lines 17, 23, 35); one API component per service class, all route lines are in evidence_locations."
+    provenance:
+      proposed_by: claude-sonnet-5.5
+      proposed_at: '2026-12-14'
+      review_state: accepted
+      reviewed_by: claude-sonnet-5.5
+      reviewed_at: '2026-12-14'
+      review_method: agent_review
+      regroup_note: "Regrouped from 3 per-route records (owner decision 2026-12-14: one API component per controller or resource). All <route> entries of the file were read, including routes that had no record."
+    canonical:
+      entity_id: magento::magento-webapi-group-management-api
+      identity_key: asset:api
+      component_type: asset
+      component_subtype: api
+  - id: magento-webapi-customer-group-config-api
+    layer: components
+    subject:
+      key: asset:api
+      name: "Customer Group Config API"
+    evidence:
+      file_path: app/code/Magento/Customer/etc/webapi.xml
+      start_line: 29
+      end_line: 29
+    evidence_locations:
+      - file_path: app/code/Magento/Customer/etc/webapi.xml
+        start_line: 29
+        end_line: 29
+    expected:
+      status: positive
+      labels:
+        - api
+    rationale: "CustomerGroupConfigInterface (Magento\\Customer\\Api\\CustomerGroupConfigInterface) is exposed through 1 routes of webapi.xml (lines 29); one API component per service class, all route lines are in evidence_locations."
+    provenance:
+      proposed_by: claude-sonnet-5.5
+      proposed_at: '2026-12-14'
+      review_state: accepted
+      reviewed_by: claude-sonnet-5.5
+      reviewed_at: '2026-12-14'
+      review_method: agent_review
+      regroup_note: "Regrouped from 1 per-route records (owner decision 2026-12-14: one API component per controller or resource). All <route> entries of the file were read, including routes that had no record."
+    canonical:
+      entity_id: magento::magento-webapi-customer-group-config-api
+      identity_key: asset:api
+      component_type: asset
+      component_subtype: api
+  - id: magento-webapi-customer-metadata-api
+    layer: components
+    subject:
+      key: asset:api
+      name: "Customer Metadata API"
+    evidence:
+      file_path: app/code/Magento/Customer/etc/webapi.xml
+      start_line: 67
+      end_line: 67
+    evidence_locations:
+      - file_path: app/code/Magento/Customer/etc/webapi.xml
+        start_line: 67
+        end_line: 67
+      - file_path: app/code/Magento/Customer/etc/webapi.xml
+        start_line: 73
+        end_line: 73
+      - file_path: app/code/Magento/Customer/etc/webapi.xml
+        start_line: 79
+        end_line: 79
+      - file_path: app/code/Magento/Customer/etc/webapi.xml
+        start_line: 85
+        end_line: 85
+    expected:
+      status: positive
+      labels:
+        - api
+    rationale: "CustomerMetadataInterface (Magento\\Customer\\Api\\CustomerMetadataInterface) is exposed through 4 routes of webapi.xml (lines 67, 73, 79, 85); one API component per service class, all route lines are in evidence_locations."
+    provenance:
+      proposed_by: claude-sonnet-5.5
+      proposed_at: '2026-12-14'
+      review_state: accepted
+      reviewed_by: claude-sonnet-5.5
+      reviewed_at: '2026-12-14'
+      review_method: agent_review
+      regroup_note: "Regrouped from 4 per-route records (owner decision 2026-12-14: one API component per controller or resource). All <route> entries of the file were read, including routes that had no record."
+    canonical:
+      entity_id: magento::magento-webapi-customer-metadata-api
+      identity_key: asset:api
+      component_type: asset
+      component_subtype: api
+  - id: magento-webapi-address-metadata-api
+    layer: components
+    subject:
+      key: asset:api
+      name: "Address Metadata API"
+    evidence:
+      file_path: app/code/Magento/Customer/etc/webapi.xml
+      start_line: 93
+      end_line: 93
+    evidence_locations:
+      - file_path: app/code/Magento/Customer/etc/webapi.xml
+        start_line: 93
+        end_line: 93
+      - file_path: app/code/Magento/Customer/etc/webapi.xml
+        start_line: 99
+        end_line: 99
+      - file_path: app/code/Magento/Customer/etc/webapi.xml
+        start_line: 105
+        end_line: 105
+      - file_path: app/code/Magento/Customer/etc/webapi.xml
+        start_line: 111
+        end_line: 111
+    expected:
+      status: positive
+      labels:
+        - api
+    rationale: "AddressMetadataInterface (Magento\\Customer\\Api\\AddressMetadataInterface) is exposed through 4 routes of webapi.xml (lines 93, 99, 105, 111); one API component per service class, all route lines are in evidence_locations."
+    provenance:
+      proposed_by: claude-sonnet-5.5
+      proposed_at: '2026-12-14'
+      review_state: accepted
+      reviewed_by: claude-sonnet-5.5
+      reviewed_at: '2026-12-14'
+      review_method: agent_review
+      regroup_note: "Regrouped from 4 per-route records (owner decision 2026-12-14: one API component per controller or resource). All <route> entries of the file were read, including routes that had no record."
+    canonical:
+      entity_id: magento::magento-webapi-address-metadata-api
+      identity_key: asset:api
+      component_type: asset
+      component_subtype: api
+  - id: magento-webapi-customer-repository-api
+    layer: components
+    subject:
+      key: asset:api
+      name: "Customer Repository API"
+    evidence:
+      file_path: app/code/Magento/Customer/etc/webapi.xml
+      start_line: 119
+      end_line: 119
+    evidence_locations:
+      - file_path: app/code/Magento/Customer/etc/webapi.xml
+        start_line: 119
+        end_line: 119
+      - file_path: app/code/Magento/Customer/etc/webapi.xml
+        start_line: 131
+        end_line: 131
+      - file_path: app/code/Magento/Customer/etc/webapi.xml
+        start_line: 137
+        end_line: 137
+      - file_path: app/code/Magento/Customer/etc/webapi.xml
+        start_line: 149
+        end_line: 149
+      - file_path: app/code/Magento/Customer/etc/webapi.xml
+        start_line: 167
+        end_line: 167
+      - file_path: app/code/Magento/Customer/etc/webapi.xml
+        start_line: 230
+        end_line: 230
+    expected:
+      status: positive
+      labels:
+        - api
+    rationale: "CustomerRepositoryInterface (Magento\\Customer\\Api\\CustomerRepositoryInterface) is exposed through 6 routes of webapi.xml (lines 119, 131, 137, 149, 167, 230); one API component per service class, all route lines are in evidence_locations."
+    provenance:
+      proposed_by: claude-sonnet-5.5
+      proposed_at: '2026-12-14'
+      review_state: accepted
+      reviewed_by: claude-sonnet-5.5
+      reviewed_at: '2026-12-14'
+      review_method: agent_review
+      regroup_note: "Regrouped from 4 per-route records (owner decision 2026-12-14: one API component per controller or resource). All <route> entries of the file were read, including routes that had no record."
+    canonical:
+      entity_id: magento::magento-webapi-customer-repository-api
+      identity_key: asset:api
+      component_type: asset
+      component_subtype: api
+  - id: magento-webapi-account-management-api
+    layer: components
+    subject:
+      key: asset:api
+      name: "Account Management API"
+    evidence:
+      file_path: app/code/Magento/Customer/etc/webapi.xml
+      start_line: 125
+      end_line: 125
+    evidence_locations:
+      - file_path: app/code/Magento/Customer/etc/webapi.xml
+        start_line: 125
+        end_line: 125
+      - file_path: app/code/Magento/Customer/etc/webapi.xml
+        start_line: 158
+        end_line: 158
+      - file_path: app/code/Magento/Customer/etc/webapi.xml
+        start_line: 173
+        end_line: 173
+      - file_path: app/code/Magento/Customer/etc/webapi.xml
+        start_line: 179
+        end_line: 179
+      - file_path: app/code/Magento/Customer/etc/webapi.xml
+        start_line: 188
+        end_line: 188
+      - file_path: app/code/Magento/Customer/etc/webapi.xml
+        start_line: 194
+        end_line: 194
+      - file_path: app/code/Magento/Customer/etc/webapi.xml
+        start_line: 200
+        end_line: 200
+      - file_path: app/code/Magento/Customer/etc/webapi.xml
+        start_line: 206
+        end_line: 206
+      - file_path: app/code/Magento/Customer/etc/webapi.xml
+        start_line: 212
+        end_line: 212
+      - file_path: app/code/Magento/Customer/etc/webapi.xml
+        start_line: 218
+        end_line: 218
+      - file_path: app/code/Magento/Customer/etc/webapi.xml
+        start_line: 224
+        end_line: 224
+      - file_path: app/code/Magento/Customer/etc/webapi.xml
+        start_line: 236
+        end_line: 236
+      - file_path: app/code/Magento/Customer/etc/webapi.xml
+        start_line: 250
+        end_line: 250
+      - file_path: app/code/Magento/Customer/etc/webapi.xml
+        start_line: 259
+        end_line: 259
+      - file_path: app/code/Magento/Customer/etc/webapi.xml
+        start_line: 265
+        end_line: 265
+      - file_path: app/code/Magento/Customer/etc/webapi.xml
+        start_line: 274
+        end_line: 274
+      - file_path: app/code/Magento/Customer/etc/webapi.xml
+        start_line: 286
+        end_line: 286
+    expected:
+      status: positive
+      labels:
+        - api
+    rationale: "AccountManagementInterface (Magento\\Customer\\Api\\AccountManagementInterface) is exposed through 17 routes of webapi.xml (lines 125, 158, 173, 179, 188, 194, 200, 206 and 9 more); one API component per service class, all route lines are in evidence_locations."
+    provenance:
+      proposed_by: claude-sonnet-5.5
+      proposed_at: '2026-12-14'
+      review_state: accepted
+      reviewed_by: claude-sonnet-5.5
+      reviewed_at: '2026-12-14'
+      review_method: agent_review
+      regroup_note: "Regrouped from 20 per-route records (owner decision 2026-12-14: one API component per controller or resource). All <route> entries of the file were read, including routes that had no record."
+    canonical:
+      entity_id: magento::magento-webapi-account-management-api
+      identity_key: asset:api
+      component_type: asset
+      component_subtype: api
+  - id: magento-webapi-address-repository-api
+    layer: components
+    subject:
+      key: asset:api
+      name: "Address Repository API"
+    evidence:
+      file_path: app/code/Magento/Customer/etc/webapi.xml
+      start_line: 244
+      end_line: 244
+    evidence_locations:
+      - file_path: app/code/Magento/Customer/etc/webapi.xml
+        start_line: 244
+        end_line: 244
+      - file_path: app/code/Magento/Customer/etc/webapi.xml
+        start_line: 280
+        end_line: 280
+    expected:
+      status: positive
+      labels:
+        - api
+    rationale: "AddressRepositoryInterface (Magento\\Customer\\Api\\AddressRepositoryInterface) is exposed through 2 routes of webapi.xml (lines 244, 280); one API component per service class, all route lines are in evidence_locations."
+    provenance:
+      proposed_by: claude-sonnet-5.5
+      proposed_at: '2026-12-14'
+      review_state: accepted
+      reviewed_by: claude-sonnet-5.5
+      reviewed_at: '2026-12-14'
+      review_method: agent_review
+      regroup_note: "Regrouped from 2 per-route records (owner decision 2026-12-14: one API component per controller or resource). All <route> entries of the file were read, including routes that had no record."
+    canonical:
+      entity_id: magento::magento-webapi-address-repository-api
+      identity_key: asset:api
+      component_type: asset
+      component_subtype: api

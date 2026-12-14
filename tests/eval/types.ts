@@ -53,6 +53,8 @@ export interface EvalCase {
   layer: EvalLayer;
   subject: EvalSubject;
   evidence: EvalEvidence;
+  /** All locations of a multi-location component (see AnnotationRecord.evidence_locations). */
+  evidenceLocations?: EvalEvidence[];
   expected: EvalExpected;
   rationale: string;
   /**

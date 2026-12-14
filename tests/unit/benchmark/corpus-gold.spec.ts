@@ -103,7 +103,11 @@ describe("imported corpus gold", () => {
     // KDATAP-3ccf91: -1 accepted occurrence:pd:TelephoneNumber record (saleor-phone-pii-signal) superseded by the phone labeling packets.
     // Rails ActiveRecord models are no longer components (a89f3fea): -129 accepted components.
     // DATAP-818: +34 accepted third_party components and +34 accepted flows in the seven raw-HTTP packets.
-    expect(acceptedEvalCases).toBe(960);
+    // Components root-cause pass 1 (2026-12-14): -5 accepted components rejected after the code was read.
+    // Owner decisions of 2026-12-14: -90 function-level and entity-class components rejected, +77 routes labelled.
+    // Routes of redmine and discourse config/routes.rb all labelled (+1132 instead of +77), magento EMAIL and two orchard form models rejected (-3).
+    // API components regrouped to one per controller or resource (owner decision, 2026-12-14): 1994 -> 1019, minus the rejected discourse redirect group.
+    expect(acceptedEvalCases).toBe(1018);
   });
 
   it("emits canonical gold expectations from corpus annotations (KDATAP-521953)", () => {
