@@ -24,10 +24,17 @@
       "text": "Baseline on 916c76aa (clean): main components recall 65.6% (324/494), precision 89.0% (324/364), macro 42.4% (38) / 32.0% (32 real); components-dev recall 40.6% (201/495), precision 75.0% (201/268). Committed: (1) Go package imports for wrapper routers + block/group lines as API locations + multi-line chain start + pkg.Const blocks + /admin namespace segment (90adda85); (4) DRF view classes grouped by resource with class lines (1d8d1a39). Item 2 plan: one auth service per class that implements a framework authentication extension point (Spring UserDetailsService, Drupal AuthenticationProviderInterface, Duende IProfileService, allauth adapters, Django auth backends). Passport-only split moves nothing: only strapi uses passport-* and its gold anchors are file line 1 and export default. Item 3: no multi-database settings with distinct databases found in either set (saleor replica is the same DB); investigating umami/pterodactyl/eshop multi-store cases.",
       "created_at": "2026-12-14T18:03:14.616272035Z",
       "comment_type": "default"
+    },
+    {
+      "id": "b30d6c8e-606f-497a-bcc7-db54e52fb85a",
+      "author": "ubuntu",
+      "text": "Measured on committed tree 343b8ff2. Main components recall 65.6% -> 66.0% (326/494), precision 89.0% -> 89.1% (326/366), macro 42.4 -> 42.8 (38) / 32.0 -> 32.4 (32 real); +2 drupal auth providers, no match lost, no FP added. Components-dev recall 40.6% -> 46.5% (230/495), precision 75.0% -> 74.7% (230/308), macro 39.2 -> 45.7; +29 matches (supabase-auth 0 -> 18, pontoon +9 DRF/auth, eshop/jhipster auth classes), 0 lost, FP +12 -1 (nested chi blocks and pontoon search: label grouping differs, owner question). Third parties (main and dev), boundaries and STRIDE identical before and after. Full jest: 277 suites pass. Item 3 (multi-database settings): no distinct-database settings in either set; the instanceKey part moves to round 4 with Aspire connections. Root cause: 20 seeded sampled mismatches per set read plus 22 dev mismatches classified by group, in the mismatch files.",
+      "created_at": "2026-12-14T18:57:24.070817111Z",
+      "comment_type": "default"
     }
   ],
   "created_at": "2026-12-14T17:38:23.958688Z",
-  "updated_at": "2026-12-14T18:03:14.616677865Z",
+  "updated_at": "2026-12-14T18:57:24.071231080Z",
   "closed_at": null,
   "agent": {
     "platform": "cursor",
