@@ -109,7 +109,8 @@ describe("imported corpus gold", () => {
     // Owner decisions of 2026-12-14: -90 function-level and entity-class components rejected, +77 routes labelled.
     // Routes of redmine and discourse config/routes.rb all labelled (+1132 instead of +77), magento EMAIL and two orchard form models rejected (-3).
     // API components regrouped to one per controller or resource (owner decision, 2026-12-14): 1994 -> 1019, minus the rejected discourse redirect group.
-    expect(acceptedEvalCases).toBe(1018);
+    // Occurrences label pass 1 (2026-12-14): -10 comment-only occurrence records and -3 duplicate records rejected.
+    expect(acceptedEvalCases).toBe(1005);
   });
 
   it("emits canonical gold expectations from corpus annotations (KDATAP-521953)", () => {
@@ -313,7 +314,8 @@ describe("imported corpus gold", () => {
     expect(piiKeyViolations).toEqual([]);
     // KDATAP-1c4998: -6 accepted occurrence:pd:EmailAddress records superseded by the proposed email labeling packets.
     // KDATAP-3ccf91: -1 accepted occurrence:pd:TelephoneNumber record superseded by the phone labeling packets.
-    expect(acceptedOccurrences).toBe(64);
+    // Occurrences label pass 1 (2026-12-14): -10 comment-only records and -3 duplicates rejected.
+    expect(acceptedOccurrences).toBe(51);
     expect(adjudicationOccurrences).toBe(278);
   });
 

@@ -89,6 +89,8 @@ layer_scopes:
       review_state: accepted
   occurrences:
     exhaustive_scope_files:
+      - app/code/Magento/Customer/Model/ForgotPasswordToken/GetCustomerByToken.php
+    partial_scope_files:
       - app/code/Magento/Customer/Api/AccountManagementInterface.php
       - app/code/Magento/Customer/Api/Data/AddressInterface.php
       - app/code/Magento/Customer/Api/Data/CustomerInterface.php
@@ -97,16 +99,31 @@ layer_scopes:
       - app/code/Magento/Customer/Model/AccountManagement.php
       - app/code/Magento/Customer/Model/AccountManagement/Authenticate.php
       - app/code/Magento/Customer/Model/Authentication.php
-      - app/code/Magento/Customer/Model/ForgotPasswordToken/GetCustomerByToken.php
       - app/code/Magento/Customer/Model/ResourceModel/Customer.php
       - app/code/Magento/Customer/Model/Session.php
       - app/code/Magento/Customer/etc/webapi.xml
+    partial_scope_reasons:
+      app/code/Magento/Customer/Api/AccountManagementInterface.php: "88 pd:EmailAddress: activate($email, $confirmationKey)"
+      app/code/Magento/Customer/Api/Data/AddressInterface.php: "150 pd:TelephoneNumber: getTelephone()"
+      app/code/Magento/Customer/Api/Data/CustomerInterface.php: "185 pd:EmailAddress: getEmail()"
+      app/code/Magento/Customer/Controller/Account/LoginPost.php: "191 pd:Password: authenticate($login['username'], $login['password'])"
+      app/code/Magento/Customer/Controller/Ajax/Login.php: "191 pd:Password: $credentials['password'] passed to authenticate"
+      app/code/Magento/Customer/Model/AccountManagement.php: "550 pd:EmailAddress: resendConfirmation($email, ...)"
+      app/code/Magento/Customer/Model/AccountManagement/Authenticate.php: "83 pd:EmailAddress: execute(string $email, string $password)"
+      app/code/Magento/Customer/Model/Authentication.php: "169 pd:Password: authenticate($customerId, $password)"
+      app/code/Magento/Customer/Model/ResourceModel/Customer.php: "175 pd:EmailAddress: $bind = ['email' => $customer->getEmail()]"
+      app/code/Magento/Customer/Model/Session.php: "289 pd:EmailAddress: $customerModel->getEmail() passed to isConfirmationRequired"
+      app/code/Magento/Customer/etc/webapi.xml: "173 pd:EmailAddress: uncertain: route /V1/customers/:email/activate carries the email in the path"
     provenance:
       proposed_by: migration/KDATAP-f9bb0f
       proposed_at: 2026-08-31T00:00:00Z
-      reviewed_by: agent@example.com
-      reviewed_at: 2026-08-31T00:00:00Z
+      reviewed_by: claude-opus-5.5
+      reviewed_at: '2026-12-14'
       review_state: accepted
+      review_method: scope_census
+      prior_reviewed_by: agent@example.com
+      adjudicated_in_run: 20261214T182539Z-scorecard-benchmark-e83b797e.json
+      scope_note: Precision counts only fully labelled files (owner decision of 2026-12-14). Every occurrence scope file was read; a file that holds an occurrence or an uncertain case of a concept the occurrence layer reports (names, birth date, telephone, physical address, identity numbers, username, user id, email, password) with no accepted record moved to partial_scope_files, with one cited line in partial_scope_reasons. The files left in exhaustive_scope_files hold no such occurrence.
   data_actions:
     exhaustive_scope_files:
       - app/code/Magento/Customer/Controller/Account/CreatePost.php
