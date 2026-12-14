@@ -255,7 +255,7 @@ Boundary labels (`annotations/boundaries.yaml`, `boundary-labels/1`) give the in
 3. The root-cause table of each pass is in `root-cause/` (`root-cause/boundaries-*/README.md`).
 4. A changed label gets a `provenance` mapping (`review_method`, `adjudicated_in_run`, `reviewed_by`, `reviewed_at`, and `audit_seed` for the audit). The parser keeps it and the scorer ignores it.
 
-A label's `subject_key` uses the element key convention, `componentScannerIdentityKey`: `third_party:<vendor name>` for a vendor, `asset:<subtype>` or `actor:<subtype>` otherwise. A flow label is `flow:<source key>-><target key>` with the same convention at each end. The scorer still matches flow labels on the data-flows key (`dataFlowScannerIdentityKey`), which since 2026-12-07 names a third party by its subtype and the application hub as `service`; `root-cause/boundaries-1/README.md` shows what that does to the scores.
+A label's `subject_key` uses the element key convention, `componentScannerIdentityKey`: `third_party:<vendor name>` for a vendor, `asset:<subtype>` or `actor:<subtype>` otherwise. A flow label is `flow:<source key>-><target key>` with the same convention at each end, and the scorer keys scanner flows the same way (`boundaryFlowKey` in `boundary-report.ts`). It does not use the data-flows key (`dataFlowScannerIdentityKey`), which since 2026-12-07 names a third party by its subtype and the application hub as `service`: two vendors of one kind would share a key, and the label parser allows one label per key (`root-cause/boundaries-1/README.md`).
 
 ## Components development set
 
