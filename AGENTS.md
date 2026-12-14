@@ -53,6 +53,10 @@ Commands:
 
 A `rules:compare` before/after script is coming in a separate PR.
 
+## Improving the scanner with evaluations
+
+To improve detection, follow the loop in [docs/eval-improvement-loop.md](docs/eval-improvement-loop.md): measure, root-cause every mismatch, fix the scanner or the label, and measure again, one pull request per round. Never open the sealed test set.
+
 ## Shipping a scanner update
 
 The scanner is never published to npm on its own. It ships inside `@dataparade/cli`, which is built and released from the private monorepo `DataParade-io/dataparade` (folder `cli/`). Merging to `main` here (via the usual `develop` → `main` pull request) only makes a new scanner commit, and the release workflow tags a version and updates `CHANGELOG.md`. No user gets the change until a new CLI is released.

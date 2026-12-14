@@ -154,6 +154,8 @@ Each miss gets one cause: `no_sdk_mapping` (SDK route, not reported), `raw_http_
 
 ## Root-cause loop (third-party evaluation)
 
+The working method for agents (sets, honesty rules, commands, pull requests) is in [docs/eval-improvement-loop.md](../../docs/eval-improvement-loop.md).
+
 Rule: after every third-party run on the main benchmark or the development set, root-cause each mismatch. Scores improve in two ways: the scanner finds valid labels it missed, or incorrect labels get fixed. Label curation is iterative.
 
 1. Run with history and the mismatch file, on a clean tree: `pnpm run benchmark:third-parties:mismatches` and `pnpm run benchmark:third-parties:heldout:mismatches`. Each writes a run record to `history/runs/` and a mismatch file with the same name to `history/mismatches/`. The file lists every miss (gold vendor not found: `no_sdk_mapping`, `raw_http_missed`, `provenance_wrong`) and every false positive, with label and scanner evidence (file and line), and empty `root_cause`, `note` and `action` fields.
