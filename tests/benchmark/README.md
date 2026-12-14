@@ -235,6 +235,8 @@ Decided from the root-cause analysis in [analysis/2026-12-14-data-flows/](analys
 - **`user_id` and similar keys are a user identifier (`pd:UID`), not a username (`pd:Username`).**
 - **A code comment is not an occurrence.** The occurrence layer drops comments, as it does today; comment-only gold records are out of scope.
 
+How the scorer applies the precision rule: precision counts predictions in the files a layer's `exhaustive_scope_files` lists, and, for the listed subject keys only, in the files of its `concept_scopes`. A file that was read for a layer but is not fully labelled goes in `partial_scope_files` instead (`layer_scopes.<layer>.partial_scope_files`, a list of paths). It does not count for precision. Run records also carry the read-scope precision, which counts both lists as precision did before this decision, and the closed-world precision cap of each scope (`history/README.md`), so a change of scope can be reported under both definitions.
+
 ## Components development set
 
 `heldout/components/` holds further packets with component labels only, scored with `benchmark:scorecard:components-dev`. It is a development set, not a sealed test set. See [`heldout/components/README.md`](heldout/components/README.md).

@@ -68,6 +68,8 @@ third-party (vendor level, from `third-party-report/1` totals):
 scorecard (four layers, accepted labels; from the scorecard vector):
 
 - Per layer `occurrences`, `data_items`, `components`, `data_flows`: `<layer>_recall` and `<layer>_precision`, with `<layer>_gold` (the recall denominator, gold cases) and `<layer>_predicted` (the precision denominator, scanner findings). Layers that are not computable in a run are left out.
+- `<layer>_precision_cap`: the closed-world precision cap, the precision the run would have if every accepted gold record in the precision scope were matched (min(gold in scope, predicted) / predicted). Precision cannot exceed it; a cap far below 1 means the scope holds many more predictions than labels.
+- `<layer>_predicted_read_scope`, `<layer>_precision_read_scope`, `<layer>_precision_cap_read_scope`: the same counted over the read scope, the fully labelled files plus the layer's `partial_scope_files` (files read and not fully labelled). Since the owner decision of 2026-12-14 headline precision counts only fully labelled files; the read scope is the definition used before it, so runs on both sides of a scope change compare. Present when the read scope holds a prediction. Records before 2026-12-14 (occurrences measurement PR) have none of these keys.
 - Records before 2026-10-01 come from `scorecard-vector/2`, where the occurrences layer was named `mentions` (renamed in bd9f7ac3). It is stored as `occurrences_*`.
 - The packet set differs between runs (2 to 40 packets). The `note` of a reconstructed record gives the count; a run record does not. Compare series only for similar packet counts.
 

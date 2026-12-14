@@ -23,6 +23,7 @@ import {
   readGitState,
   recordEvalRun,
   runRecordFilename,
+  SCORECARD_LAYER_KEYS,
   scorecardMetrics,
 } from "./history/record-run";
 import {
@@ -36,6 +37,7 @@ import {
   occurrenceMismatchDir,
   writeOccurrenceMismatchFile,
 } from "./occurrence-mismatches";
+import { formatPrecisionScopes, precisionScopeMetrics, precisionScopes } from "./precision-scopes";
 import type { BenchmarkRepoResult } from "./run-benchmark";
 
 export interface RunFourLayerScorecardOptions extends RunBenchmarkOptions {
@@ -218,13 +220,15 @@ async function main(): Promise<void> {
   const vector = await runFourLayerScorecard(options);
 
   console.log(formatScorecardVectorMarkdown(vector));
+  const scopes = precisionScopes(results, benchmarkRoot);
+  console.log(formatPrecisionScopes(scopes));
 
   let runRecordFile: string | null = null;
   if (!historyDisabled(args) && repoKeys.length === 0) {
     runRecordFile = recordEvalRun({
       eval: "scorecard",
       set: evalSet,
-      metrics: scorecardMetrics(vector),
+      metrics: { ...scorecardMetrics(vector), ...precisionScopeMetrics(scopes, SCORECARD_LAYER_KEYS) },
       labelFiles: scorecardLabelFiles(vector.packets.map((packet) => packet.repoKey), benchmarkRoot),
       packets: vector.packets.length,
       startedAtMs,
