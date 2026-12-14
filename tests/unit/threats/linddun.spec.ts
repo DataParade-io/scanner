@@ -28,8 +28,8 @@ describe("LINDDUN rules", () => {
     const rules = loadLinddunRules();
     expect(rules.framework).toBe("linddun");
     expect(rules.version).toBe(1);
-    expect(rules.categories.map((c) => c.id)).toEqual(["L", "I", "Nr", "D", "Dd", "U", "Nc"]);
-    expect(rules.scannerTagged).toEqual(["L", "I", "D", "Dd"]);
+    expect(rules.categories.map((c) => c.id)).toEqual(["L", "I", "Nr", "D", "DD", "U", "Nc"]);
+    expect(rules.scannerTagged).toEqual(["L", "I", "D", "DD"]);
     expect(rules.interviewOnly).toEqual(["Nr", "U", "Nc"]);
     expect(rules.partial).toEqual(["D"]);
   });
@@ -46,7 +46,7 @@ describe("LINDDUN pass on the synthetic graph", () => {
 
   it("tags Identifying on a flow with a direct identifier, with status unknown, source scan and evidence", () => {
     const signup = byId(elements, "flow-signup")!;
-    expect(signup.elementType).toBe("dataFlow");
+    expect(signup.elementKind).toBe("dataFlow");
     expect(signup.frameworkElementKind).toBe("data_flow");
     const identifying = signup.threats.find((t) => t.category === "I")!;
     expect(identifying).toMatchObject({ framework: "linddun", category: "I", status: "unknown", source: "scan" });
@@ -82,21 +82,21 @@ describe("LINDDUN pass on the synthetic graph", () => {
   });
 
   it("tags Data disclosure on personal data sent to a third party", () => {
-    expect(threats(byId(elements, "flow-welcome-mail"))).toContain("Dd");
-    expect(threats(byId(elements, "flow-page-view"))).toContain("Dd");
-    expect(threats(byId(elements, "flow-save-order"))).not.toContain("Dd");
-    expect(threats(byId(elements, "flow-signup"))).not.toContain("Dd");
+    expect(threats(byId(elements, "flow-welcome-mail"))).toContain("DD");
+    expect(threats(byId(elements, "flow-page-view"))).toContain("DD");
+    expect(threats(byId(elements, "flow-save-order"))).not.toContain("DD");
+    expect(threats(byId(elements, "flow-signup"))).not.toContain("DD");
   });
 
   it("tags Data disclosure on personal data that crosses into a browser boundary, only when boundaries are given", () => {
-    expect(threats(byId(elements, "flow-profile"))).toEqual(["Dd"]);
+    expect(threats(byId(elements, "flow-profile"))).toEqual(["DD"]);
     const withoutBoundaries = linddunPass({ components: graph.components, dataFlows: graph.dataFlows });
     expect(threats(byId(withoutBoundaries, "flow-profile"))).toEqual([]);
-    expect(threats(byId(withoutBoundaries, "flow-welcome-mail"))).toContain("Dd");
+    expect(threats(byId(withoutBoundaries, "flow-welcome-mail"))).toContain("DD");
   });
 
   it("tags Detecting (partial) only from a device signal sent to a third party", () => {
-    expect(threats(byId(elements, "flow-page-view"))).toEqual(["D", "Dd"]);
+    expect(threats(byId(elements, "flow-page-view"))).toEqual(["D", "DD"]);
     expect(threats(byId(elements, "flow-welcome-mail"))).not.toContain("D");
     const internal = linddunPass({
       components: graph.components,
@@ -140,7 +140,7 @@ describe("LINDDUN pass on the synthetic graph", () => {
       "flow-signup",
       "flow-welcome-mail",
     ]);
-    expect(threats(byId(elements, "flow-welcome-mail"))).toEqual(["L", "I", "Dd"]);
+    expect(threats(byId(elements, "flow-welcome-mail"))).toEqual(["L", "I", "DD"]);
   });
 
   it("is deterministic: the same result for the input in another order", () => {

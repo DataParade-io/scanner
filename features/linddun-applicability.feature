@@ -29,26 +29,26 @@ Feature: LINDDUN applicability per DFD element
     And the synthetic flow "f2" from "api" to "mailer" carrying "pd:EmailAddress" at "src/mail.ts:4"
     When the LINDDUN pass runs
     Then "f1" has the LINDDUN threats "L, I"
-    And "f2" has the LINDDUN threats "L, I, Dd"
+    And "f2" has the LINDDUN threats "L, I, DD"
     And "orders-db" has the LINDDUN threats "L"
     And "mailer" has the LINDDUN threats "L"
 
   Scenario: Personal data to a third party is Data disclosure
     Given the synthetic flow "f1" from "api" to "mailer" carrying "pd:BirthDate" at "src/mail.ts:4"
     When the LINDDUN pass runs
-    Then "f1" has the LINDDUN threats "Dd"
+    Then "f1" has the LINDDUN threats "DD"
 
   Scenario: Personal data across a trust boundary is Data disclosure
     Given "web" is inside a "browser" boundary and "api" inside a "service" boundary
     And the synthetic flow "f1" from "api" to "web" carrying "pd:BirthDate" at "src/profile.ts:22"
     When the LINDDUN pass runs
-    Then "f1" has the LINDDUN threats "Dd"
+    Then "f1" has the LINDDUN threats "DD"
 
   Scenario: Detecting is tagged only from a device signal sent to a third party, and is partial
     Given the synthetic flow "f1" from "web" to "analytics" carrying "pd:IPAddress" at "web/track.ts:3"
     And the synthetic flow "f2" from "web" to "api" carrying "pd:IPAddress" at "web/api.ts:8"
     When the LINDDUN pass runs
-    Then "f1" has the LINDDUN threats "D, Dd"
+    Then "f1" has the LINDDUN threats "D, DD"
     And "f2" has the LINDDUN threats ""
     And the LINDDUN rules list "D" as partial
 
