@@ -190,7 +190,7 @@ labels:
       reviewed_at: '2026-12-14'
   - id: directus-service-database-flow-crosses
     type: flow_crossing
-    subject_key: flow:asset:api->asset:database
+    subject_key: flow:asset:service->asset:database
     element: UsersService to the SQL database
     expected_crossing: true
     evidence:
@@ -200,6 +200,14 @@ labels:
     review_state: proposed
     proposed_by: claude-sonnet-5.5-blind-relabel
     proposed_at: 2026-12-07
+    provenance:
+      review_method: owner_decision
+      decided_by: Ryan (owner)
+      decided_at: '2026-12-14'
+      rekey_note: source asset:api -> asset:service per Ryan's decision of Dec 14, 2026; the flow starts in UsersService (api/src/services/users.ts:40 class, :44 this.knex = options.knex || getDatabase()), the asset:service element of directus-users-service, not an API component
+      adjudicated_in_run: 20261214T185941Z-boundaries-benchmark-759cd5b3.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: '2026-12-14'
   - id: directus-auth-service-flow-stays-inside
     type: flow_crossing
     subject_key: flow:asset:auth_service->asset:service
