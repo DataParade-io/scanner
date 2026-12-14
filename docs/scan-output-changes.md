@@ -4,6 +4,23 @@ This page lists changes to the scan result that consumers can see. The newest ch
 first. Read it before you upgrade the scanner in a tool that stores or compares scan
 results.
 
+## LINDDUN applicability per element (library API; the scan result does not change)
+
+DATAP-575. A new export, `linddunPass({ components, dataFlows, boundaries? })`, works like the STRIDE functions: a
+consumer (the CLI) calls it on Facts or scan output. `ScanResult` gains no field. The table is `patterns/linddun.rules.yaml`
+(version 1, rule ids `linddun/v1/...`).
+
+- It returns one `LinddunElement` (`elementId`, `elementKind` `component` or `dataFlow`, `frameworkElementKind`) per element
+  that has personal data, with `threats` and `interviewGaps`.
+- A threat has the `ElementThreat` shape (`framework: "linddun"`, `category`, `status`, `ruleId`, `evidence`) plus
+  `source: "scan"` and `producedByRules`. `status` is always `unknown`. `evidence[].control` is the DPV data category whose
+  flow line made the category apply, not a control id.
+- Tagged categories: `L` (one join key reaches two or more data stores or third parties), `I` (a direct identifier on a
+  flow), `DD` (personal data to a third party, or into a browser or third-party boundary when `boundaries` is given) and `D`
+  (partial: a device signal such as an IP address to a third party). `loadLinddunRules().partial` lists `D`.
+- `U`, `Nc` and `Nr` are never threats. They are `interviewGaps` (`status: "unknown"`, `question`), on flows with personal
+  data (`Nc`), actors and third parties at their ends (`U`), and processes and data stores at their ends (`Nr`).
+
 ## Data items round 3: reversed name compounds
 
 - `name_first` and `name_last` (the reversed forms of `first_name` and `last_name`) are `dpx:FirstName` and `dpx:LastName`.

@@ -1,6 +1,6 @@
 /**
  * Pack kinds for the threat model (DATAP-1004 step 5): the STRIDE table, the code controls
- * that set STRIDE statuses, and the boundary rules. Kept apart from kinds.ts so the kind
+ * that set STRIDE statuses, the LINDDUN table (DATAP-575), and the boundary rules. Kept apart from kinds.ts so the kind
  * lists of different steps do not collide. kinds.ts spreads `threatModelKinds` into `ruleKinds`.
  */
 import { z } from "zod";
