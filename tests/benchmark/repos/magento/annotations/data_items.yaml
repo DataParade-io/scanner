@@ -751,3 +751,36 @@ annotations:
         - pd:Region
       candidate_confidence: high
       evidence_validation: verified
+  - id: magento-login-username-email
+    layer: data_items
+    subject:
+      key: data_item:username
+      name: username
+    evidence:
+      file_path: app/code/Magento/Customer/Controller/Account/LoginPost.php
+      start_line: 189
+      end_line: 190
+    expected:
+      status: positive
+      labels:
+        - pd:EmailAddress
+    rationale: login['username'] is the customer's sign-in field, which holds the customer's email address.
+    provenance:
+      proposed_by: claude-opus-5.5
+      proposed_at: '2026-12-14'
+      review_state: accepted
+      reviewed_by: claude-opus-5.5
+      reviewed_at: '2026-12-14'
+      review_method: mismatch_adjudication
+      adjudicated_in_run: 20261214T222528Z-scorecard-benchmark-48c4074a.json
+      adjudication_note: "Owner decision (Project Manager on Ryan's delegation, 2026-12-14) 5: an email address used as the login is pd:EmailAddress. LoginPost.php:189-190 passes login['username'] to authenticate(), which loads the customer by email; the password beside it is magento-login-password. Read because the run reported pd:Username in magento with no matching gold."
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:pd:EmailAddress
+      proposed_concept_leaf: pd:EmailAddress
+      proposed_ancestry:
+        - pd:Tracking
+        - pd:Contact
+        - pd:EmailAddress
+      candidate_confidence: high
+      evidence_validation: verified
