@@ -39,6 +39,10 @@ Each label is a `data_flows` record with a `flow_canonical` block: the identity 
 
 "Exhaustive files" are the scope files in the packet's `data_flows` layer scope: the files with no disputed row. Precision counts only scanner flows in those files. ntfy has none yet, so it adds to recall only.
 
+## Audit
+
+A third reader (claude-opus-5.5, fresh context, no draft and no scanner output) read a seeded random sample of 25 of the 329 labels against the pinned code (seed 20261214, the walk of `tests/benchmark/root-cause/seeded-sample.js` over the sorted label ids). All 25 were right. The sample and the reader's notes are in the `audit` block of [`disagreements.yaml`](disagreements.yaml). With 25 of 25, the 95% Wilson interval for the share of right labels is 87% to 100%.
+
 ## Disagreements
 
 [`disagreements.yaml`](disagreements.yaml) lists every row the drafts did not agree on, with both rows verbatim and an empty `decision` for a person.
