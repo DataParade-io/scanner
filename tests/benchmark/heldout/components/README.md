@@ -41,6 +41,8 @@ Provenance of every record as labelled: `review_state: accepted`, `reviewed_by: 
 | jhipster-sample-app | 9 | 4 | 3 | 1 | 2 | 0 | 19 | 3 | 65 |
 | **All** | **268** | **60** | **30** | **52** | **16** | **69** | **495** | **91** | **921** |
 
+The table counts the labels as written. Components label pass 3 rejected 23 casa `asset:service` records (mailers, notifiers, a delivery method and service objects, under the 2026-09-21 Ruby policy) and the 4 casa actors (entity classes); see `../../README.md`.
+
 "Other service" covers `asset:service`, `asset:config` and similar. By subtype (all packets): 268 api, 60 auth_service, 12 database, 10 cache, 5 message_queue, 3 storage, 49 service, 3 config; actors: 7 admin, 4 customer, 3 employee, 2 service_account; 69 third parties (28 auth_provider, 14 saas_service, 8 messaging, 8 email_provider, 4 monitoring, 4 cloud_provider, 2 analytics, 1 ai_provider). eShop and the JHipster sample call no vendor in scope, so they have no third-party records.
 
 ### How much of each scope was read

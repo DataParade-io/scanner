@@ -385,9 +385,8 @@ annotations:
       start_line: 114
       end_line: 114
     expected:
-      status: positive
-      labels:
-        - service
+      status: negative
+      labels: []
     rationale: AuthenticationService emits auth.login filters so extensions can
       observe credential checks.
     dfd3_attributes:
@@ -395,11 +394,13 @@ annotations:
     provenance:
       proposed_by: composer-2.5-swarm
       proposed_at: 2026-08-30
-      review_state: accepted
-      reviewed_by: ryan-porter
-      reviewed_at: '2026-12-13'
-      review_method: bulk_unread
+      review_state: rejected
+      reviewed_by: claude-opus-5.5
+      reviewed_at: '2026-12-14'
+      review_method: mismatch_adjudication
       prior_reviewed_by: grok-4.6-refine
+      adjudicated_in_run: 20261214T182613Z-scorecard-benchmark-9d52414e.json
+      adjudication_note: "api/src/services/authentication.ts:114 is one emitter.emitFilter('auth.login', ...) call inside AuthenticationService.login: a call, not a component (owner decision of 2026-12-14: a function or method is not a component)."
     canonical:
       entity_id: directus::directus-auth-emitter-filter
       identity_key: asset:service

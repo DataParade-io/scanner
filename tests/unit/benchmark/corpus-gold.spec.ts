@@ -108,7 +108,8 @@ describe("imported corpus gold", () => {
     // Routes of redmine and discourse config/routes.rb all labelled (+1132 instead of +77), magento EMAIL and two orchard form models rejected (-3).
     // API components regrouped to one per controller or resource (owner decision, 2026-12-14): 1994 -> 1019, minus the rejected discourse redirect group.
     // Components label pass 2 (2026-12-14): -16 duplicate component records rejected (1018 -> 1002).
-    expect(acceptedEvalCases).toBe(1002);
+    // Components label pass 3: -8 component records that name no component rejected (1002 -> 994).
+    expect(acceptedEvalCases).toBe(994);
   });
 
   it("emits canonical gold expectations from corpus annotations (KDATAP-521953)", () => {
