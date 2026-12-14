@@ -224,6 +224,15 @@ Decided in components pass 1 (2026-12-14, run `20261214T013120Z-scorecard-benchm
 - **Third-party records in `components.yaml` were not edited.** Third-party label changes are another change; those mismatches are classified only.
 - **Provenance of a record that was read and kept.** `review_method: agent_review` replaces `bulk_unread` (`prior_reviewed_by` stays), with `reviewed_by: claude-sonnet-5.5`, `reviewed_at: '2026-12-14'` and `adjudicated_in_run`. The bulk acceptance by the owner on 2026-12-13 stays in git history. Records that were only matched by a rule, or read and left `uncertain`, keep `bulk_unread`. The audit records carry `audit_seed`.
 
+## Root-cause loop (data items)
+
+`benchmark:scorecard:mismatches` also writes `history/mismatches/<run record name>.data-items.json`, schema `data-item-mismatches/1` (`data-item-mismatches.ts`). A scanner data item is one concept per packet (`data_item:pd:EmailAddress`) with every code line where the concept was seen; the scorer cuts it into one slice per line and pairs a gold record with a slice of the same concept in the same file on overlapping lines (any line of the file when the record lists several locations). The finding counts as matched for precision when any slice is paired. The file uses the scorer's assignment, so misses = gold - matched and false positives = in-scope predictions - matched, as in the scorecard.
+
+- A miss lists the gold record and, under `near`, the scanner lines at its location (`concept_differs`) or the scanner lines of the same concept elsewhere in the file (`same_concept_elsewhere_in_file`).
+- A false positive is a concept the scanner reports in the packet's data-items scope with no paired gold. It lists the finding's in-scope lines (`in_scope_evidence`, first 12, and `in_scope_total`) and every label record at those lines, rejected and unresolved ones included (`negative_gold_at_location` when a rejected record is there).
+- Classify each entry like the component file: `root_cause`, `action`, `note` (what the code shows, by file and line), optional `fix` (one tag per kind of scanner change) and `basis`. Set `wrong_category` to `label` or `scanner` when the data is there but one side names the wrong concept (an IP address read as `pd:PhysicalAddress`, a username labelled `pd:UID`). A false positive is a `label_missing` only when an in-scope line holds data of that concept; read every in-scope line, not the first.
+- Accepted data-item gold uses only the concepts of the closed concept map of the slice-2 adjudication (KDATAP-6b1c67), which are the scanner's concepts. Records of other concepts (`pd:UID`, `pd:Street`, `pd:PostalCode`, `pd:Name`, `pd:SecretText`, `dpx:AccessToken`) stay `needs_adjudication`. A scanner concept that is broader or narrower than such a record (`pd:PhysicalAddress` against `pd:PostalCode`) is a `naming_mismatch`; it waits for the owner.
+
 ## Components development set
 
 `heldout/components/` holds further packets with component labels only, scored with `benchmark:scorecard:components-dev`. It is a development set, not a sealed test set. See [`heldout/components/README.md`](heldout/components/README.md).
