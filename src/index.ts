@@ -169,15 +169,17 @@ export type {
   ThreatFlowInput,
   ThreatStatus,
 } from "./threats/stride";
-export { LINDDUN_SOURCE, linddunCategoryKey, linddunPass, loadLinddunRules } from "./threats/linddun";
+export { LINDDUN_SOURCE, LINDDUN_TRIAGE_STATUS, linddunCategoryKey, linddunPass, loadLinddunRules } from "./threats/linddun";
 export type {
   LinddunComponentInput,
   LinddunElement,
   LinddunFlowInput,
   LinddunGraphInput,
   LinddunInterviewGap,
+  LinddunPassResult,
   LinddunRules,
   LinddunThreat,
+  PropertyEvidence,
 } from "./threats/linddun";
 export {
   INSIDE_EVIDENCE_KINDS,

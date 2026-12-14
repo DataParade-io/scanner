@@ -146,7 +146,7 @@ const boundaryKind = {
  * LINDDUN applicability (patterns/linddun.rules.yaml, DATAP-575). `data_category` rules read the
  * DPV ancestry of one data category on a flow (`dpv:PersonalData pd:External pd:Identifying pd:Name`)
  * and say which LINDDUN category it can make apply. `interview_gap` rules read `<element kind>/<type>`
- * (`data_flow/`, `external_entity/actor`) and name a category the scanner cannot tag, with the question
+ * (`data_flow/`, `external_entity/actor`, or `diagram/` for the whole diagram) and name a category the scanner cannot tag, with the question
  * for the interview; `{element}` in the question is the element's name. `settings` holds the taxonomy and
  * which elements a category applies to; the loader in src/threats/linddun.ts checks every category id.
  */

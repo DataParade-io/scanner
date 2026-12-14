@@ -1,68 +1,88 @@
 /**
  * LINDDUN per element (DATAP-575): which LINDDUN privacy threat categories apply to a component
- * or flow, from the data categories on the flows. The table is patterns/linddun.rules.yaml. It
- * follows the STRIDE pass (stride.ts, DATAP-914): the records have the ElementThreat shape, the
- * element kinds are the STRIDE ones, and a record says a category applies, never that a threat is
- * present. Every status is "unknown": no rule sets "mitigated" or "open" yet. The categories code
- * cannot show are interview gaps, not threats.
+ * or flow, from the properties already on the diagram (the DPV data categories of the flows, the
+ * component types, the boundaries). The table is patterns/linddun.rules.yaml. It follows the STRIDE
+ * pass (stride.ts, DATAP-914) for the element kinds, the loader checks and rule provenance, and the
+ * ontology 0.9.0 LinddunThreat record (ThreatRecord pattern) for the output. A record says a category
+ * applies, never that a threat is present: every threat status is "unknown" and every triage status
+ * "proposed". The categories code cannot show are interview gaps, not threats.
  */
 import { boundaryCrossings, type BoundaryGraph } from "../boundaries/boundaries";
 import type { FlowRelationship } from "../core/types/data-flow";
-import type { SourceLocation } from "../core/types/file";
 import type { RuleProvenance } from "../core/types/provenance";
 import { isPersonalDataConcept, personalDataAncestry, PERSONAL_DATA_ROOT } from "../pii-signals/personal-data-taxonomy";
 import { getRuleEngine, type LoadedPack } from "../rules";
 import type { KindSettings } from "../rules/kinds";
 import { mergeRuleIds } from "../rules/provenance";
-import {
-  isStructuralFlowForStride,
-  loadStrideRules,
-  strideComponentKind,
-  type ElementThreat,
-  type StrideElementKind,
-  type ThreatEvidence,
-} from "./stride";
+import { isStructuralFlowForStride, loadStrideRules, strideComponentKind, type StrideElementKind, type ThreatStatus } from "./stride";
 
-/** The FactSource (ontology 0.9.0) of every record this pass writes. */
-export const LINDDUN_SOURCE = "scan" as const;
+/**
+ * The FactSource (ontology 0.9.0) of every record this pass writes: deduced by a rule from properties
+ * on the diagram, not read from code. The properties it read are the record's property evidence.
+ */
+export const LINDDUN_SOURCE = "derived" as const;
+/** The only triage status a rule sets (ontology ThreatTriageStatus). A person moves it on. */
+export const LINDDUN_TRIAGE_STATUS = "proposed" as const;
 
-const MAX_THREAT_EVIDENCE = 6;
+const MAX_PROPERTY_EVIDENCE = 6;
 
 /** The category ids whose conditions this file implements. The pack must tag each of them. */
 const LINKING = "L";
 const IDENTIFYING = "I";
 const DETECTING = "D";
-const DISCLOSURE = "DD";
+const DISCLOSURE = "Dd";
 
 /**
- * One LINDDUN category applied to one element. `evidence` is the flow lines whose data categories
- * made it apply; `control` holds the DPV category (`pd:EmailAddress`). `ruleId` is the first rule
- * that made it apply; `producedByRules` lists every one.
+ * One diagram property that made a category apply (ontology PropertyEvidence). The path names the
+ * element: `dataFlow[<id>].dataCategories`, `component[<id>].type`, `boundary[<id>].kind`.
  */
-export interface LinddunThreat extends ElementThreat {
-  status: "unknown";
-  evidence: ThreatEvidence[];
-  source: typeof LINDDUN_SOURCE;
-  producedByRules: string[];
+export interface PropertyEvidence {
+  propertyPath: string;
+  propertyValue: string;
 }
 
-/** A category the scanner does not tag, handed to the interview for one element with personal data. */
+/**
+ * One LINDDUN category on one element (ontology LinddunThreat). `ruleId` is the first rule that made
+ * it apply; `producedByRules` lists every one.
+ */
+export interface LinddunThreat extends RuleProvenance {
+  framework: string;
+  category: string;
+  status: Extract<ThreatStatus, "unknown">;
+  triageStatus: typeof LINDDUN_TRIAGE_STATUS;
+  source: typeof LINDDUN_SOURCE;
+  ruleId: string;
+  producedByRules: string[];
+  propertyEvidence: PropertyEvidence[];
+}
+
+/** A category the scanner does not tag, handed to the interview, for one element or the whole diagram. */
 export interface LinddunInterviewGap extends RuleProvenance {
   framework: string;
   category: string;
-  status: "unknown";
-  ruleId: string;
+  status: Extract<ThreatStatus, "unknown">;
   source: typeof LINDDUN_SOURCE;
-  question: string;
+  ruleId: string;
   producedByRules: string[];
+  question: string;
+  propertyEvidence: PropertyEvidence[];
 }
 
 export interface LinddunElement {
   elementId: string;
   elementKind: "component" | "dataFlow";
+  /** The DFD3 shape (ontology element_shape). */
   frameworkElementKind: StrideElementKind;
+  /** The categories of `threats`, in LINDDUN order (ontology linddun_categories). Gap categories are not listed. */
+  linddunCategories: string[];
   threats: LinddunThreat[];
   interviewGaps: LinddunInterviewGap[];
+}
+
+export interface LinddunPassResult {
+  elements: LinddunElement[];
+  /** Gaps about the whole diagram, not one element (ontology: no applies_to). */
+  diagramInterviewGaps: LinddunInterviewGap[];
 }
 
 export interface LinddunComponentInput {
@@ -72,17 +92,12 @@ export interface LinddunComponentInput {
   subType?: string;
 }
 
-/** A flow location; only the file and the first line are read. */
-type FlowLocation = Pick<SourceLocation, "filePath" | "startLine"> & Partial<Pick<SourceLocation, "endLine" | "code">>;
-
 export interface LinddunFlowInput {
   id: string;
   sourceComponentId: string;
   targetComponentId: string;
   dataCategories?: string[];
   relationship?: FlowRelationship;
-  sourceLocation?: FlowLocation;
-  sourceLocations?: FlowLocation[];
 }
 
 /** Facts or scan output. Without `boundaries`, no flow counts as crossing a trust boundary. */
@@ -181,29 +196,28 @@ function signalsOf(concept: string, rules: LinddunRules): Map<string, string[]> 
 
 interface Accumulated {
   ruleIds: string[];
-  evidence: ThreatEvidence[];
+  evidence: PropertyEvidence[];
 }
 
-function locationsOf(flow: LinddunFlowInput): FlowLocation[] {
-  if (flow.sourceLocations && flow.sourceLocations.length > 0) return flow.sourceLocations;
-  return flow.sourceLocation ? [flow.sourceLocation] : [];
+const categoriesPath = (flowId: string) => `dataFlow[${flowId}].dataCategories`;
+
+function categoryEvidence(flowId: string, concepts: readonly string[]): PropertyEvidence[] {
+  return concepts.map((concept) => ({ propertyPath: categoriesPath(flowId), propertyValue: concept }));
 }
 
-function evidenceOf(flow: LinddunFlowInput, concepts: readonly string[]): ThreatEvidence[] {
-  const out: ThreatEvidence[] = [];
-  for (const concept of concepts) {
-    for (const location of locationsOf(flow)) out.push({ control: concept, filePath: location.filePath, line: location.startLine });
+function appendEvidence(into: PropertyEvidence[], evidence: readonly PropertyEvidence[]): void {
+  for (const e of evidence) {
+    if (!into.some((x) => x.propertyPath === e.propertyPath && x.propertyValue === e.propertyValue)) into.push(e);
   }
-  return out;
 }
 
 /**
- * The LINDDUN pass over a scan's components and flows. A data flow is a flow between two different
+ * The LINDDUN pass over a diagram's components and flows. A data flow is a flow between two different
  * components that is not structural (the STRIDE rule). Only flows with DPV personal-data categories,
  * and the components at their ends, can get a record. Elements with neither threats nor gaps are left
  * out. Components come first, then flows, each by id; categories are in the pack's order.
  */
-export function linddunPass(graph: LinddunGraphInput, rules: LinddunRules = loadLinddunRules()): LinddunElement[] {
+export function linddunPass(graph: LinddunGraphInput, rules: LinddunRules = loadLinddunRules()): LinddunPassResult {
   const strideRules = loadStrideRules();
   const components = new Map(graph.components.map((c) => [c.id, c]));
   const kindOf = (c: LinddunComponentInput) => strideComponentKind({ type: c.type, subType: c.subType || undefined }, strideRules);
@@ -233,7 +247,7 @@ export function linddunPass(graph: LinddunGraphInput, rules: LinddunRules = load
     return found;
   };
 
-  const crossedInto = new Map<string, string>();
+  const crossedInto = new Map<string, { boundaryId: string; kind: string }>();
   if (graph.boundaries) {
     const kindOfBoundary = new Map(graph.boundaries.boundaries.map((b) => [b.id, b.kind]));
     const crossing = boundaryCrossings(
@@ -242,23 +256,22 @@ export function linddunPass(graph: LinddunGraphInput, rules: LinddunRules = load
     );
     for (const c of crossing) {
       const kind = kindOfBoundary.get(c.toBoundaryId);
-      if (kind) crossedInto.set(c.flowId, kind);
+      if (kind) crossedInto.set(c.flowId, { boundaryId: c.toBoundaryId, kind });
     }
   }
 
   const threats = new Map<string, Map<string, Accumulated>>();
-  const add = (elementKey: string, category: string, ruleIds: readonly string[], evidence: readonly ThreatEvidence[]) => {
+  const add = (elementKey: string, category: string, ruleIds: readonly string[], evidence: readonly PropertyEvidence[]) => {
     const byCategory = threats.get(elementKey) ?? new Map<string, Accumulated>();
     threats.set(elementKey, byCategory);
     const acc = byCategory.get(category) ?? { ruleIds: [], evidence: [] };
     byCategory.set(category, acc);
     for (const id of ruleIds) if (!acc.ruleIds.includes(id)) acc.ruleIds.push(id);
-    for (const e of evidence) {
-      if (!acc.evidence.some((x) => x.control === e.control && x.filePath === e.filePath && x.line === e.line)) acc.evidence.push(e);
-    }
+    appendEvidence(acc.evidence, evidence);
   };
   const flowKey = (id: string) => `dataFlow:${id}`;
   const componentKey = (id: string) => `component:${id}`;
+  const typeEvidence = (c: LinddunComponentInput): PropertyEvidence => ({ propertyPath: `component[${c.id}].type`, propertyValue: c.type });
 
   /** The concepts of a flow that make `category` apply, and the rules that matched them. */
   const matching = (concepts: readonly string[], category: string) => {
@@ -272,20 +285,26 @@ export function linddunPass(graph: LinddunGraphInput, rules: LinddunRules = load
     const target = components.get(flow.targetComponentId)!;
 
     const identifying = matching(concepts, IDENTIFYING);
-    if (identifying.concepts.length > 0) add(flowKey(flow.id), IDENTIFYING, identifying.ruleIds, evidenceOf(flow, identifying.concepts));
+    if (identifying.concepts.length > 0) add(flowKey(flow.id), IDENTIFYING, identifying.ruleIds, categoryEvidence(flow.id, identifying.concepts));
 
     if (rules.detecting.target_component_types.includes(target.type)) {
       const detecting = matching(concepts, DETECTING);
-      if (detecting.concepts.length > 0) add(flowKey(flow.id), DETECTING, detecting.ruleIds, evidenceOf(flow, detecting.concepts));
+      if (detecting.concepts.length > 0) {
+        add(flowKey(flow.id), DETECTING, detecting.ruleIds, [...categoryEvidence(flow.id, detecting.concepts), typeEvidence(target)]);
+      }
     }
 
     const crossed = crossedInto.get(flow.id);
-    const discloses =
-      rules.disclosure.target_component_types.includes(target.type) ||
-      (crossed !== undefined && (rules.disclosure.crossed_boundary_kinds as string[]).includes(crossed));
-    if (discloses) {
+    const toRecipient = rules.disclosure.target_component_types.includes(target.type);
+    const intoBoundary = crossed !== undefined && (rules.disclosure.crossed_boundary_kinds as string[]).includes(crossed.kind);
+    if (toRecipient || intoBoundary) {
       const disclosed = matching(concepts, DISCLOSURE);
-      if (disclosed.concepts.length > 0) add(flowKey(flow.id), DISCLOSURE, disclosed.ruleIds, evidenceOf(flow, disclosed.concepts));
+      if (disclosed.concepts.length > 0) {
+        const why = toRecipient
+          ? typeEvidence(target)
+          : { propertyPath: `boundary[${crossed!.boundaryId}].kind`, propertyValue: crossed!.kind };
+        add(flowKey(flow.id), DISCLOSURE, disclosed.ruleIds, [...categoryEvidence(flow.id, disclosed.concepts), why]);
+      }
     }
 
     const targetKind = kindOf(target);
@@ -306,8 +325,9 @@ export function linddunPass(graph: LinddunGraphInput, rules: LinddunRules = load
     const targets = new Set(linked.map((f) => f.flow.targetComponentId));
     if (targets.size < rules.linking.min_targets) continue;
     const ruleIds = signals(concept).get(LINKING)!;
+    // Every flow that carries the key is evidence on every element it links.
+    const evidence = linked.flatMap(({ flow }) => categoryEvidence(flow.id, [concept]));
     for (const { flow } of linked) {
-      const evidence = evidenceOf(flow, [concept]);
       add(flowKey(flow.id), LINKING, ruleIds, evidence);
       add(componentKey(flow.targetComponentId), LINKING, ruleIds, evidence);
     }
@@ -321,14 +341,15 @@ export function linddunPass(graph: LinddunGraphInput, rules: LinddunRules = load
         framework: rules.framework,
         category,
         status: "unknown" as const,
-        ruleId: acc.ruleIds[0]!,
-        evidence: acc.evidence.slice(0, MAX_THREAT_EVIDENCE),
+        triageStatus: LINDDUN_TRIAGE_STATUS,
         source: LINDDUN_SOURCE,
+        ruleId: acc.ruleIds[0]!,
         producedByRules: mergeRuleIds(acc.ruleIds)!,
+        propertyEvidence: acc.evidence.slice(0, MAX_PROPERTY_EVIDENCE),
       }))
       .sort(byOrder);
 
-  const gapsOf = (key: string, name: string): LinddunInterviewGap[] => {
+  const gapsOf = (key: string, name: string, evidence: readonly PropertyEvidence[]): LinddunInterviewGap[] => {
     const seen = new Set<string>();
     const gaps: LinddunInterviewGap[] = [];
     for (const match of rules.pack.matchString(key, { filter: (r) => r.outcome.role === "interview_gap" })) {
@@ -339,45 +360,58 @@ export function linddunPass(graph: LinddunGraphInput, rules: LinddunRules = load
         framework: rules.framework,
         category: outcome.category,
         status: "unknown",
-        ruleId: match.rule.id,
         source: LINDDUN_SOURCE,
-        question: outcome.question.replaceAll("{element}", name),
+        ruleId: match.rule.id,
         producedByRules: [match.rule.id],
+        question: outcome.question.replaceAll("{element}", name),
+        propertyEvidence: evidence.slice(0, MAX_PROPERTY_EVIDENCE),
       });
     }
     return gaps.sort(byOrder);
   };
 
-  const withPersonalData = new Set<string>();
-  for (const { flow } of flows) {
-    withPersonalData.add(flow.sourceComponentId);
-    withPersonalData.add(flow.targetComponentId);
+  // The personal data at each component: the categories of the flows at its ends.
+  const personalDataAt = new Map<string, PropertyEvidence[]>();
+  for (const { flow, concepts } of flows) {
+    for (const id of [flow.sourceComponentId, flow.targetComponentId]) {
+      const list = personalDataAt.get(id) ?? [];
+      appendEvidence(list, categoryEvidence(flow.id, concepts));
+      personalDataAt.set(id, list);
+    }
   }
 
-  const out: LinddunElement[] = [];
-  for (const id of [...withPersonalData].sort((a, b) => a.localeCompare(b))) {
+  const elementOf = (element: Omit<LinddunElement, "linddunCategories">): LinddunElement | undefined => {
+    if (element.threats.length === 0 && element.interviewGaps.length === 0) return undefined;
+    return { ...element, linddunCategories: element.threats.map((t) => t.category) };
+  };
+
+  const elements: LinddunElement[] = [];
+  for (const id of [...personalDataAt.keys()].sort((a, b) => a.localeCompare(b))) {
     const component = components.get(id)!;
     const kind = kindOf(component);
     if (!kind) continue;
-    const element: LinddunElement = {
+    const element = elementOf({
       elementId: id,
       elementKind: "component",
       frameworkElementKind: kind,
       threats: threatsOf(componentKey(id)),
-      interviewGaps: gapsOf(`${kind}/${component.type}`, component.name),
-    };
-    if (element.threats.length > 0 || element.interviewGaps.length > 0) out.push(element);
+      interviewGaps: gapsOf(`${kind}/${component.type}`, component.name, personalDataAt.get(id)!),
+    });
+    if (element) elements.push(element);
   }
-  for (const { flow } of flows) {
+  for (const { flow, concepts } of flows) {
     const name = `${components.get(flow.sourceComponentId)!.name} -> ${components.get(flow.targetComponentId)!.name}`;
-    const element: LinddunElement = {
+    const element = elementOf({
       elementId: flow.id,
       elementKind: "dataFlow",
       frameworkElementKind: "data_flow",
       threats: threatsOf(flowKey(flow.id)),
-      interviewGaps: gapsOf("data_flow/", name),
-    };
-    if (element.threats.length > 0 || element.interviewGaps.length > 0) out.push(element);
+      interviewGaps: gapsOf("data_flow/", name, categoryEvidence(flow.id, concepts)),
+    });
+    if (element) elements.push(element);
   }
-  return out;
+
+  const diagramEvidence = flows.flatMap(({ flow, concepts }) => categoryEvidence(flow.id, concepts));
+  const diagramInterviewGaps = flows.length > 0 ? gapsOf("diagram/", "the system", diagramEvidence) : [];
+  return { elements, diagramInterviewGaps };
 }

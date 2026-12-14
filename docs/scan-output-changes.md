@@ -8,18 +8,21 @@ results.
 
 DATAP-575. A new export, `linddunPass({ components, dataFlows, boundaries? })`, works like the STRIDE functions: a
 consumer (the CLI) calls it on Facts or scan output. `ScanResult` gains no field. The table is `patterns/linddun.rules.yaml`
-(version 1, rule ids `linddun/v1/...`).
+(version 1, rule ids `linddun/v1/...`). The records follow the ontology 0.9.0 `LinddunThreat` (DataParade-io/ontology PR #10).
 
-- It returns one `LinddunElement` (`elementId`, `elementKind` `component` or `dataFlow`, `frameworkElementKind`) per element
-  that has personal data, with `threats` and `interviewGaps`.
-- A threat has the `ElementThreat` shape (`framework: "linddun"`, `category`, `status`, `ruleId`, `evidence`) plus
-  `source: "scan"` and `producedByRules`. `status` is always `unknown`. `evidence[].control` is the DPV data category whose
-  flow line made the category apply, not a control id.
+- It returns `{ elements, diagramInterviewGaps }`. An element (`elementId`, `elementKind` `component` or `dataFlow`,
+  `frameworkElementKind`, the DFD3 shape) is listed when it has personal data and a threat or a gap. `linddunCategories`
+  lists the categories of its threats, in LINDDUN order.
+- A threat has `framework: "linddun"`, `category` (ontology `LinddunCategory`: `L I Nr D Dd U Nc`), `status` (always
+  `unknown`), `triageStatus` (always `proposed`), `source: "derived"` (a rule over properties already on the diagram),
+  `ruleId`, `producedByRules`, and `propertyEvidence` (`propertyPath`, `propertyValue`: `dataFlow[<id>].dataCategories`,
+  `component[<id>].type`, `boundary[<id>].kind`; at most six).
 - Tagged categories: `L` (one join key reaches two or more data stores or third parties), `I` (a direct identifier on a
-  flow), `DD` (personal data to a third party, or into a browser or third-party boundary when `boundaries` is given) and `D`
+  flow), `Dd` (personal data to a third party, or into a browser or third-party boundary when `boundaries` is given) and `D`
   (partial: a device signal such as an IP address to a third party). `loadLinddunRules().partial` lists `D`.
-- `U`, `Nc` and `Nr` are never threats. They are `interviewGaps` (`status: "unknown"`, `question`), on flows with personal
-  data (`Nc`), actors and third parties at their ends (`U`), and processes and data stores at their ends (`Nr`).
+- `U`, `Nc` and `Nr` are never threats. They are interview gaps (`status: "unknown"`, `source: "derived"`, `question`,
+  `propertyEvidence`): `U` on actors and third parties at the ends of a flow with personal data, `Nr` on processes and data
+  stores there, and `Nc` once for the whole diagram (`diagramInterviewGaps`).
 
 ## Data items round 3: reversed name compounds
 

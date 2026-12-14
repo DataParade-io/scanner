@@ -17,10 +17,24 @@
       "text": "Branch cursor/datap-575-linddun-applicability-28d1 pushed. Open design questions:\n1. Status and evidence: every LINDDUN threat is status unknown, but carries applicability evidence. Ontology Threat.control_evidence says empty when unknown. Either the LINDDUN record gets its own evidence slot, or the ontology loosens that note for LINDDUN.\n2. evidence[].control holds a DPV category for LINDDUN, not a control id. Rename (signal) in a shared ThreatEvidence, or keep the STRIDE field name?\n3. Category ids: DD (linddun.org) for data disclosure. The ontology LINDDUN enum must use the same ids.\n4. Interview gaps: the CLI kb brief has no LINDDUN slots. It needs InterviewSlot/SHAPE_FOR_SLOT entries (linddun_unawareness, linddun_non_compliance, linddun_non_repudiation) and a mapping from interviewGaps to questions. Gap granularity (per element vs. one per system) is open; per element can be many questions.\n5. Gap source is scan, like the threats. Is a gap a Fact at all, or only a brief question?\n6. Trust boundary for DD: only browser and third_party boundaries count; service to data_store crossings do not, else every DB write is disclosure. Actors are excluded.\n7. Join keys exclude names and IP addresses; identifying excludes postal address and account numbers. Product call.\n8. Self flows (intra-component lineage) are skipped as non-DFD flows.\n9. Not wired into ScanResult or threat-model.json; the CLI calls linddunPass like strideThreatsFor*.",
       "created_at": "2026-12-14T19:25:27.193477Z",
       "comment_type": "default"
+    },
+    {
+      "id": "38a5e36d-84bd-4da2-bf55-9df4fd5f48cd",
+      "author": "ubuntu",
+      "text": "Ontology PR #10 (DataParade-io/ontology, develop) answers questions 1-3 and part of 4-5: LinddunThreat = ThreatRecord mixin (applies_to optional for whole diagram, element_shape, threat_status, triage_status default proposed, source required), linddun_category codes L I Nr D Dd U Nc, property_evidence (property_path, property_value), source derived needs produced_by_rules and property_evidence. Elements carry linddun_categories. Rework: Dd, source derived, triageStatus proposed, propertyEvidence instead of code-line evidence, linddunCategories per element, Nc gap on the whole diagram.",
+      "created_at": "2026-12-14T19:26:33.968136Z",
+      "comment_type": "default"
+    },
+    {
+      "id": "e2022d9b-44e3-4df2-b003-5479b2bf4806",
+      "author": "ubuntu",
+      "text": "Questions 1-3 resolved by ontology PR #10 (property evidence, Dd, derived). Still open: kb brief slots for gaps; whether gaps should become LinddunThreat records (status unknown) instead of a separate type; boundary kinds that count for Dd; join-key and identifier lists; linddunCategories lists tagged categories only, not gap categories.",
+      "created_at": "2026-12-14T19:31:04.653581Z",
+      "comment_type": "default"
     }
   ],
   "created_at": "2026-12-14T19:04:55.845145Z",
-  "updated_at": "2026-12-14T19:25:27.211209Z",
+  "updated_at": "2026-12-14T19:31:04.671164Z",
   "closed_at": null,
   "right_now_summary": null,
   "right_now_updated_at": null,

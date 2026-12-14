@@ -9,6 +9,7 @@ import {
   type LinddunComponentInput,
   type LinddunElement,
   type LinddunFlowInput,
+  type LinddunPassResult,
 } from "../../src/threats/linddun";
 
 interface LinddunWorld {
@@ -16,7 +17,7 @@ interface LinddunWorld {
   flows: LinddunFlowInput[];
   boundaries: Boundary[];
   inside: InsideEdge[];
-  elements?: LinddunElement[];
+  result?: LinddunPassResult;
 }
 
 const list = (text: string) =>
@@ -36,7 +37,7 @@ function world(context: unknown): LinddunWorld {
 }
 
 function element(w: LinddunWorld, id: string): LinddunElement {
-  const found = w.elements!.find((e) => e.elementId === id);
+  const found = w.result!.elements.find((e) => e.elementId === id);
   assert.ok(found, `expected a LINDDUN element for ${id}`);
   return found;
 }
@@ -51,16 +52,9 @@ Given("the synthetic LINDDUN components:", function (table: DataTable) {
 });
 
 Given(
-  "the synthetic flow {string} from {string} to {string} carrying {string} at {string}",
-  function (id: string, source: string, target: string, categories: string, at: string) {
-    const [filePath, line] = at.split(":");
-    world(this).flows.push({
-      id,
-      sourceComponentId: source,
-      targetComponentId: target,
-      dataCategories: list(categories),
-      sourceLocation: { filePath: filePath!, startLine: Number(line), endLine: Number(line) },
-    });
+  "the synthetic flow {string} from {string} to {string} carrying {string}",
+  function (id: string, source: string, target: string, categories: string) {
+    world(this).flows.push({ id, sourceComponentId: source, targetComponentId: target, dataCategories: list(categories) });
   },
 );
 
@@ -81,7 +75,7 @@ Given(
 
 When("the LINDDUN pass runs", function () {
   const w = world(this);
-  w.elements = linddunPass({
+  w.result = linddunPass({
     components: w.components,
     dataFlows: w.flows,
     ...(w.inside.length > 0 ? { boundaries: { boundaries: w.boundaries, inside: w.inside } } : {}),
@@ -95,26 +89,37 @@ Then("{string} has the LINDDUN threats {string}", function (id: string, expected
   );
 });
 
+function threat(w: LinddunWorld, category: string, id: string) {
+  const found = element(w, id).threats.find((t) => t.category === category);
+  assert.ok(found, `expected ${category} on ${id}`);
+  return found;
+}
+
 Then(
-  "the LINDDUN threat {string} on {string} has status {string}, source {string} and evidence {string}",
-  function (category: string, id: string, status: string, source: string, evidence: string) {
-    const threat = element(world(this), id).threats.find((t) => t.category === category);
-    assert.ok(threat, `expected ${category} on ${id}`);
-    assert.strictEqual(threat.status, status);
-    assert.strictEqual(threat.source, source);
-    assert.deepStrictEqual(
-      threat.evidence.map((e) => `${e.control} at ${e.filePath}:${e.line}`),
-      [evidence],
-    );
+  "the LINDDUN threat {string} on {string} has status {string}, triage status {string} and source {string}",
+  function (category: string, id: string, status: string, triageStatus: string, source: string) {
+    const found = threat(world(this), category, id);
+    assert.strictEqual(found.status, status);
+    assert.strictEqual(found.triageStatus, triageStatus);
+    assert.strictEqual(found.source, source);
   },
 );
+
+Then("the LINDDUN threat {string} on {string} cites {string}", function (category: string, id: string, evidence: string) {
+  const cited = threat(world(this), category, id).propertyEvidence.map((e) => `${e.propertyPath} = ${e.propertyValue}`);
+  assert.ok(cited.includes(evidence), `expected ${evidence} in ${cited.join("; ")}`);
+});
+
+Then("{string} has no LINDDUN element", function (id: string) {
+  assert.strictEqual(world(this).result!.elements.find((e) => e.elementId === id), undefined);
+});
 
 Then("the LINDDUN rules list {string} as partial", function (category: string) {
   assert.ok(loadLinddunRules().partial.includes(category));
 });
 
 Then("no LINDDUN threat is {string}, {string} or {string}", function (a: string, b: string, c: string) {
-  for (const e of world(this).elements!) {
+  for (const e of world(this).result!.elements) {
     for (const t of e.threats) assert.ok(![a, b, c].includes(t.category), `${e.elementId} has threat ${t.category}`);
   }
 });
@@ -126,6 +131,13 @@ Then("{string} has the LINDDUN interview gaps {string}", function (id: string, e
   );
 });
 
-Then("the LINDDUN pass returns no elements", function () {
-  assert.deepStrictEqual(world(this).elements, []);
+Then("the whole diagram has the LINDDUN interview gaps {string}", function (expected: string) {
+  assert.deepStrictEqual(
+    world(this).result!.diagramInterviewGaps.map((g) => g.category),
+    list(expected),
+  );
+});
+
+Then("the LINDDUN pass returns nothing", function () {
+  assert.deepStrictEqual(world(this).result, { elements: [], diagramInterviewGaps: [] });
 });
