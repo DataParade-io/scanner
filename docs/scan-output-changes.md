@@ -4,6 +4,24 @@ This page lists changes to the scan result that consumers can see. The newest ch
 first. Read it before you upgrade the scanner in a tool that stores or compares scan
 results.
 
+## Components round 4: datastores (Redis caches, Spring caches, C# global usings, .NET Aspire connections)
+
+- **Redis is a cache** in every language: a component whose `databaseType` is `redis` (TypeScript `redis`, Python `redis`,
+  Go `go-redis`, Java Jedis, Lettuce and Spring Data Redis, PHP Predis, C# StackExchange.Redis, C++) is now `asset:cache`, as the
+  Ruby Redis clients already were. It used to be `asset:database`. A new `databaseType: cache` also maps to `asset:cache`.
+- **Spring caches**: a class annotated `@EnableCaching` is an `asset:cache` (`Spring Cache`, `databaseType: cache`), located at
+  the class with its annotation lines, and so is each JCache `createCache("name", ...)` call. JVM `db_client` entries may now
+  have `creation` regex rules (`db-clients/jvm-jcache-create-cache-creation`).
+- **C# global usings**: a `global using` still puts its namespace in scope for every file of the project, but its line is no
+  longer a location inside each of those files. Components that listed `File.cs:11` for every file of a project (the line of
+  `global using StackExchange.Redis;` in `GlobalUsings.cs`) now list `GlobalUsings.cs:11` and the real uses. A file whose only
+  evidence was a global using gets no database or auth finding. Imports carry the new optional `declaredIn`.
+- **.NET Aspire connections**: `builder.AddNpgsqlDbContext<T>("identitydb")`, `AddNpgsqlDataSource`, `AddSqlServerDbContext`,
+  `AddMySqlDataSource`, `AddMongoDBClient`, `AddRedisClient` and the keyed forms register a named connection. The call line is a
+  location of that store; the finding has `connectionName`, `instanceKey` and `instanceName`. When one project registers two or
+  more connections of one engine, each is its own component (named by the connection); with one, the engine stays one store.
+  New `db_client` setting `instance_by_call_argument` and signal `csharp_call_connection_name`.
+
 ## Components round 3: Go wrapper routers, DRF view classes, auth strategy classes
 
 More `asset:api` and `asset:auth_service` components, and more locations on API components. No field is renamed. Ids keep the
