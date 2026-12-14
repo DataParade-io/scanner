@@ -1,0 +1,28 @@
+{
+  "id": "KDATAP-78aa2f50-a6f0-44e1-b326-42c85832d742",
+  "title": "Data flows scanner round 4: declarations and callbacks are not flows",
+  "description": "",
+  "type": "task",
+  "status": "in_progress",
+  "priority": 2,
+  "assignee": null,
+  "creator": null,
+  "parent": "KDATAP-7599a172-cc43-4e9d-97ea-c59bf2ad0cb6",
+  "labels": [],
+  "dependencies": [],
+  "comments": [
+    {
+      "id": "8a92663d-1a95-4487-915c-61f47b8682c3",
+      "author": "ubuntu",
+      "text": "Owner decision 2026-12-14: an ORM or entity declaration is not a data flow. The lineage still emitted flows at ORM field declarations (Django, SQLAlchemy, JPA, TypeORM, Doctrine, Go struct tags), at Rails validations, scopes, attribute and callback declarations, and at ORM model class headers. New schema_declaration rules (flow-structure/rails-model-declaration, orm-field-declaration, orm-model-class-header) exclude those lines; the lineage already skips schema_declaration spans. Six lineage specs that pinned the old behaviour now assert no flow. Expected score effect: none (precision counts only the 9 fully labelled packets; rejected declaration gold is not loaded as negative cases); the effect is in the output.",
+      "created_at": "2026-12-14T19:45:11.946753Z",
+      "comment_type": "default"
+    }
+  ],
+  "created_at": "2026-12-14T19:45:10.666991Z",
+  "updated_at": "2026-12-14T19:45:11.964727Z",
+  "closed_at": null,
+  "right_now_summary": null,
+  "right_now_updated_at": null,
+  "custom": {}
+}

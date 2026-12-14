@@ -554,6 +554,87 @@ rules:
         - code: '    owner.belongs_to?(account)'
           language: ruby
 
+  - id: flow-structure/rails-model-declaration
+    languages: [ruby]
+    match:
+      any:
+        - '^\s*(?:validates?|validates_\w+_of|scope|normalizes|encrypts|serialize|enum|attr_readonly|has_secure_password|has_secure_token)\b(?!\s*(?:=|\?|!|\.))'
+        - '^\s*(?:before|after|around)_(?:validation|save|create|update|destroy|commit|create_commit|update_commit|destroy_commit|rollback|initialize|find|touch)\b(?!\s*(?:=|\.))'
+    outcome: { signal: schema_declaration }
+    reason: >-
+      A validation, scope, attribute or callback declaration on a Rails model describes the model; it moves
+      no data at its line (owner decision 2026-12-14: an ORM or entity declaration is not a data flow).
+    fixtures:
+      positive:
+        - code: '  validates :email, presence: true, uniqueness: true'
+          language: ruby
+          outcome: { signal: schema_declaration }
+        - code: '  scope :admins, -> { where(admin: true) }'
+          language: ruby
+          outcome: { signal: schema_declaration }
+        - code: '  after_create :send_welcome_email'
+          language: ruby
+          outcome: { signal: schema_declaration }
+        - code: '  normalizes :address, with: ->(value) { value.strip }'
+          language: ruby
+          outcome: { signal: schema_declaration }
+      negative:
+        - code: '    scope = params[:scope]'
+          language: ruby
+        - code: '    user.validate_password(raw)'
+          language: ruby
+        - code: '    after_create_hook.call(user)'
+          language: ruby
+
+  - id: flow-structure/orm-field-declaration
+    languages: [any]
+    match:
+      any:
+        - '^\s*\w+\s*(?::\s*[\w\[\]., |]+)?=\s*(?:models|db|sa|fields|orm)\.\w*(?:Field|Column|Key|Relationship|relationship)\w*\s*\('
+        - '^\s*\w+\s*(?::\s*[\w\[\]., |]+)?=\s*(?:Column|mapped_column)\s*\('
+        - '^\s*@(?:Column|Id|GeneratedValue|JoinColumn|ManyToOne|OneToMany|OneToOne|ManyToMany|Entity|Table|PrimaryGeneratedColumn|PrimaryColumn|CreateDateColumn|UpdateDateColumn)\b'
+        - '^\s*#\[(?:ORM\\)?(?:Column|Entity|Table|Id|GeneratedValue|ManyToOne|OneToMany|OneToOne|ManyToMany|JoinColumn)\b'
+        - '^\s*\w+\s+[\w.*\[\]]+\s+`[^`]*\b(?:xorm|gorm|bun):"'
+    outcome: { signal: schema_declaration }
+    reason: >-
+      An ORM field, column or entity declaration (Django and SQLAlchemy fields, JPA, TypeORM and Doctrine
+      annotations, Go struct tags of xorm, gorm and bun) says where data is stored; it moves no data
+      (owner decision 2026-12-14).
+    fixtures:
+      positive:
+        - code: '    email = models.EmailField(unique=True)'
+          outcome: { signal: schema_declaration }
+        - code: '    password_hash: Mapped[str] = mapped_column(String(128))'
+          outcome: { signal: schema_declaration }
+        - code: '    @Column(name="SECRET_DATA")'
+          outcome: { signal: schema_declaration }
+        - code: '    #[ORM\Column(type: "string")]'
+          outcome: { signal: schema_declaration }
+        - code: '	Token          string `xorm:"-"`'
+          outcome: { signal: schema_declaration }
+      negative:
+        - code: '    user = User.objects.get(email=email)'
+        - code: '    session.add(User(email=email))'
+        - code: '	token := tokens.New(user)'
+
+  - id: flow-structure/orm-model-class-header
+    languages: [python]
+    match:
+      any: ['^\s*class\s+\w+\s*\([^)]*\b(?:models\.Model|db\.Model|SQLModel|DeclarativeBase|AbstractUser|AbstractBaseUser)\b']
+    outcome: { signal: schema_declaration }
+    reason: The class line of an ORM model declares a table; it moves no data (owner decision 2026-12-14).
+    fixtures:
+      positive:
+        - code: 'class PiiData(models.Model):'
+          language: python
+          outcome: { signal: schema_declaration }
+        - code: 'class User(AbstractUser):'
+          language: python
+          outcome: { signal: schema_declaration }
+      negative:
+        - code: 'class UserSerializer(serializers.ModelSerializer):'
+          language: python
+
   # ---- Class and line shapes --------------------------------------------------------------
   - id: flow-structure/ruby-class-header
     languages: [any]
