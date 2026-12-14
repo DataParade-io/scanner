@@ -1,6 +1,8 @@
 import type { PatternContext } from "../engine";
 import { apiGroupOfFile, apiGroupOfName, firstResourceSegment, joinPaths, receiverBefore } from "./route-groups";
 import { regexRuleField, ruleIdField } from "../../rules/provenance";
+import { traceRules } from "../../rules/trace";
+import { instanceProperties } from "../../classifier/instance-group";
 import { detectorSignals } from "./detector-signals";
 import { CALL_SHAPES, callNamesRegex } from "../../rules/call-names";
 import type { UnifiedPatternConfig } from "../config";
@@ -89,6 +91,10 @@ export function detectCSharpDatabaseConnectionsFromConfig(
   const findings: RawFinding[] = [];
 
   for (const db of config.csharp.dbClients) {
+    if (db.instanceByCallArgument) {
+      findings.push(...connectionInstanceFindings(ctx, db, content));
+      continue;
+    }
     const hasUsing = hasUsingNamespace(ctx, db.usingNamespaces);
     const hasCall =
       db.callNames.length > 0 && callNameRegex(db.callNames).test(content);
@@ -516,6 +522,34 @@ export function detectCSharpRoutesFromConfig(
     }
   }
 
+  return findings;
+}
+
+/**
+ * One finding per call that registers a named connection (`builder.AddNpgsqlDbContext<IdentityDbContext>("identitydb")`):
+ * each connection name is a store of its own, and every call that names it is a location of that store.
+ */
+function connectionInstanceFindings(ctx: PatternContext, db: UnifiedPatternConfig["csharp"]["dbClients"][number], content: string): RawFinding[] {
+  if (db.callNames.length === 0) return [];
+  const findings: RawFinding[] = [];
+  for (const location of locationsForContentRegexes(ctx.file, content, [callNameRegex(db.callNames)])) {
+    const line = (content.split("\n")[location.startLine - 1] ?? "").trim();
+    const { value: connection, ruleIds } = traceRules(() => detectorSignals().value(line, "csharp_call_connection_name"));
+    if (!connection) continue;
+    findings.push({
+      pattern: db.patternId,
+      name: connection,
+      confidence: db.confidence,
+      location: { ...location, code: line },
+      ...ruleIdField(ruleIds),
+      properties: {
+        client: db.id,
+        databaseType: db.databaseType,
+        connectionName: connection,
+        ...instanceProperties({ key: `${db.databaseType}:${connection.toLowerCase()}`, name: connection }),
+      },
+    });
+  }
   return findings;
 }
 

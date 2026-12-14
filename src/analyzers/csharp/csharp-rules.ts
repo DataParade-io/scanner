@@ -26,6 +26,7 @@ export interface CSharpDbClientConfig {
   usingNamespaces: string[];
   callNames: string[];
   baseTypes: string[];
+  instanceByCallArgument: boolean;
   confidence: number;
 }
 
@@ -143,6 +144,7 @@ function build(): CSharpPatternConfig {
       usingNamespaces: entry.imports,
       callNames: entry.call_names,
       baseTypes: entry.base_types,
+      instanceByCallArgument: entry.instance_by_call_argument,
       confidence: entry.confidence,
     })),
     auth: {
