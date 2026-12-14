@@ -224,6 +224,17 @@ Decided in components pass 1 (2026-12-14, run `20261214T013120Z-scorecard-benchm
 - **Third-party records in `components.yaml` were not edited.** Third-party label changes are another change; those mismatches are classified only.
 - **Provenance of a record that was read and kept.** `review_method: agent_review` replaces `bulk_unread` (`prior_reviewed_by` stays), with `reviewed_by: claude-sonnet-5.5`, `reviewed_at: '2026-12-14'` and `adjudicated_in_run`. The bulk acceptance by the owner on 2026-12-13 stays in git history. Records that were only matched by a rule, or read and left `uncertain`, keep `bulk_unread`. The audit records carry `audit_seed`.
 
+## Data-flow and occurrence conventions (owner decisions, 2026-12-14)
+
+Decided from the root-cause analysis in [analysis/2026-12-14-data-flows/](analysis/2026-12-14-data-flows/README.md). Labels and the scorer follow these; a change needs the owner.
+
+- **An ORM or entity declaration is not a data flow.** A model, schema or column declaration says where data is stored. A flow is data that moves from one component to another.
+- **Route flows are grouped per controller or resource**, the same grain as API components: one flow per data path through an API, not one per route line.
+- **Internal hub flows are not scored.** The application's own routing to its APIs is structure, not data movement.
+- **Precision counts only predictions in fully labelled files.** A prediction in a file where not every flow has been labelled is not counted as a false positive. A scope that claims a file is exhaustive must label every flow in it.
+- **`user_id` and similar keys are a user identifier (`pd:UID`), not a username (`pd:Username`).**
+- **A code comment is not an occurrence.** The occurrence layer drops comments, as it does today; comment-only gold records are out of scope.
+
 ## Components development set
 
 `heldout/components/` holds further packets with component labels only, scored with `benchmark:scorecard:components-dev`. It is a development set, not a sealed test set. See [`heldout/components/README.md`](heldout/components/README.md).
