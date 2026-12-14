@@ -2278,19 +2278,20 @@ annotations:
       start_line: 3
       end_line: 3
     expected:
-      status: positive
-      labels:
-        - auth_service
+      status: negative
+      labels: []
     rationale: UserAuthTokenLog is an ActiveRecord model in the Discourse
       identity/session surface.
     provenance:
       proposed_by: grok-4.6-fill-to-200
       proposed_at: 2026-08-30
-      review_state: accepted
-      reviewed_by: ryan-porter
-      reviewed_at: '2026-12-13'
-      review_method: bulk_unread
+      review_state: rejected
+      reviewed_by: claude-opus-5.5
+      reviewed_at: '2026-12-14'
+      review_method: mismatch_adjudication
       prior_reviewed_by: grok-4.6-refine
+      adjudicated_in_run: 20261214T182613Z-scorecard-benchmark-9d52414e.json
+      adjudication_note: "app/models/user_auth_token_log.rb:3 is a two-line ActiveRecord model (belongs_to :user) over the user_auth_token_logs table; it has no authentication logic. Under the Ruby component taxonomy policy approved by the user on 2026-09-21 (tests/benchmark/corpus-changes/2026-09-21-ruby-component-taxonomy.yaml): Rails models, controllers, concerns, jobs, mailers, serializers and ordinary service classes are evidence within the application, not components, and not an authentication mechanism under any reading."
     canonical:
       entity_id: discourse::discourse-model-user-auth-token-log
       identity_key: asset:auth_service
@@ -3604,18 +3605,19 @@ annotations:
       start_line: 13
       end_line: 13
     expected:
-      status: positive
-      labels:
-        - auth_service
+      status: negative
+      labels: []
     rationale: UserApiKey declares scoped permissions for issued API keys.
     provenance:
       proposed_by: composer-2.5-swarm
       proposed_at: 2026-08-30
-      review_state: accepted
-      reviewed_by: ryan-porter
-      reviewed_at: '2026-12-13'
-      review_method: bulk_unread
+      review_state: rejected
+      reviewed_by: claude-opus-5.5
+      reviewed_at: '2026-12-14'
+      review_method: mismatch_adjudication
       prior_reviewed_by: grok-4.6-refine
+      adjudicated_in_run: 20261214T182613Z-scorecard-benchmark-9d52414e.json
+      adjudication_note: "app/models/user_api_key.rb:13 is a has_many :scopes association line of the UserApiKey model; UserApiKeyScope is a model of permission names. An association is not a component; the 2026-09-21 Ruby policy already rejected discourse-model-user-api-key and discourse-model-user-api-key-scope."
     canonical:
       entity_id: discourse::discourse-user-api-key-scopes
       identity_key: asset:auth_service

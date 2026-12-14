@@ -28,16 +28,17 @@ describe("component gold structured identity migration (KDATAP-8aed54)", () => {
   // Then API components regrouped to one per controller or resource: 1132 route records + 9 older discourse route records + 41 webapi.xml records +
   // 2 drupal records (1184 in all) became 209 records (1470 - 1184 + 209 = 495), owner decision of 2026-12-14; the discourse redirect group is rejected (494).
   // Components label pass 2 (2026-12-14): -16 duplicate records of one component rejected and merged into the survivor (478).
-  it("accounts for all 478 accepted component rows after Ruby taxonomy correction", () => {
-    expect(ledger.totalRows).toBe(478);
-    expect(ledger.buckets.mechanical).toBe(417);
+  // Components label pass 3: -8 records that name a call, a property, a constant, a field type, a serializer, a log model or an association (470).
+  it("accounts for all 470 accepted component rows after Ruby taxonomy correction", () => {
+    expect(ledger.totalRows).toBe(470);
+    expect(ledger.buckets.mechanical).toBe(409);
     expect(ledger.buckets.vendor).toBe(58);
     expect(ledger.buckets.actor_user_retarget).toBe(3);
     expect(
       ledger.buckets.mechanical +
         ledger.buckets.vendor +
         ledger.buckets.actor_user_retarget,
-    ).toBe(478);
+    ).toBe(470);
   });
 
   it("assigns distinct entityIds to rows that share an identityKey in one packet", () => {

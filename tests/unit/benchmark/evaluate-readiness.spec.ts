@@ -199,7 +199,7 @@ describe("evaluateBaselineReadiness dry run", () => {
     ).toBe(false);
     // The components layer was below the 450 floor (418 accepted) until the owner decisions of
     // 2026-12-14: every route of redmine and discourse config/routes.rb is labelled (+1132), 91 records
-    // rejected (functions, entity-class actors, a constant, two form models). 1470 accepted cleared the floor; after the regrouping to one API component per controller the count is 494, and after components label pass 2 merged duplicate records it is 478, which still clears it.
+    // rejected (functions, entity-class actors, a constant, two form models). 1470 accepted cleared the floor; after the regrouping to one API component per controller the count is 494, after components label pass 2 merged duplicate records it is 478, and after label pass 3 rejected records that name no component it is 470, which still clears it.
     expect(readiness.blockers).toEqual([]);
   });
 });
