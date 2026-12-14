@@ -16,7 +16,6 @@ import { createDefaultScanConfiguration, scan } from "../../src/core/pipeline/or
 import type { DetectedComponent } from "../../src/core/types/component";
 import type { DetectedDataFlow } from "../../src/core/types/data-flow";
 import { componentScannerIdentityKey } from "../../src/eval/canonical/scanner/components";
-import { dataFlowScannerIdentityKey } from "../../src/eval/canonical/scanner/data-flows";
 import { normalizeEvalPath } from "../../src/eval/path";
 import {
   type ElementThreat,
@@ -27,6 +26,7 @@ import {
 } from "../../src/threats/stride";
 import { loadBenchmarkManifest } from "./manifest";
 import { getBenchmarkRoot, getCacheRoot, getReposMetadataRoot, listBenchmarkRepoKeys } from "./run-benchmark";
+import { isInManifestScope } from "./third-party-labels";
 import type { ReviewState } from "./schema";
 import { validateMaterializedRepo } from "./validate-materialization";
 import {
@@ -47,23 +47,89 @@ export interface StridePacketRow {
   score: StrideScore;
 }
 
+/**
+ * Precision with the decisions that no label covers counted as unknown: all scanner decisions, the
+ * share of them that a counted label covers, and the precision of all decisions when every unknown
+ * decision is wrong (lower) or right (upper).
+ */
+export interface PrecisionWithUnknown {
+  decisions: number;
+  labelledDecisionShare: number | null;
+  precisionLower: number | null;
+  precisionUpper: number | null;
+}
+
 export interface StrideReport {
   version: string;
   reviewStates: ReviewState[];
   packets: StridePacketRow[];
-  totals: Omit<StrideScore, "outcomes" | "unlabeledDecisions"> & { unlabeledDecisions: number };
+  totals: Omit<StrideScore, "outcomes" | "unlabeledDecisions"> & { unlabeledDecisions: number } & PrecisionWithUnknown;
+}
+
+export function precisionWithUnknown(hits: number, decided: number, unlabeled: number): PrecisionWithUnknown {
+  const decisions = decided + unlabeled;
+  return {
+    decisions,
+    labelledDecisionShare: rate(decided, decisions),
+    precisionLower: rate(hits, decisions),
+    precisionUpper: rate(hits + unlabeled, decisions),
+  };
 }
 
 function threatEvidence(threat: ElementThreat) {
   return (threat.evidence ?? []).map((e) => ({ file_path: normalizeEvalPath(e.filePath), line: e.line }));
 }
 
-/** Every component and data flow of a scan with its STRIDE threats, keyed like the eval layers. */
+/**
+ * The key of a STRIDE flow element: the components at its two ends, keyed as the component layer keys
+ * them (`flow:asset:application->third_party:stripe`), which is the identity the label format defines.
+ * The data-flows layer names a third party by its subtype instead, which would fold the flows to every
+ * vendor of one subtype into a single element; a threat model draws one flow per pair of elements.
+ */
+export function strideFlowKey(flow: DetectedDataFlow, componentsById: Map<string, DetectedComponent>): string {
+  const end = (id: string) => {
+    const component = componentsById.get(id);
+    return component ? componentScannerIdentityKey(component) : id;
+  };
+  return `flow:${end(flow.sourceComponentId)}->${end(flow.targetComponentId)}`;
+}
+
+/**
+ * A flow between two processes of the same section of the scanned system: the application's own
+ * routing to its parts. Internal hub flows are structure, not data movement (owner decision,
+ * tests/benchmark/README.md, "Data-flow and occurrence conventions"), so they are not scored.
+ */
+export function isInternalHubFlow(flow: DetectedDataFlow, componentsById: Map<string, DetectedComponent>): boolean {
+  if (flow.targetScopeReason !== "same-section-id") return false;
+  const source = componentsById.get(flow.sourceComponentId);
+  const target = componentsById.get(flow.targetComponentId);
+  return source !== undefined && target !== undefined && strideComponentKind(source) === "process" && strideComponentKind(target) === "process";
+}
+
+function flowFiles(flow: DetectedDataFlow): string[] {
+  const locations = flow.sourceLocations?.length ? flow.sourceLocations : flow.sourceLocation ? [flow.sourceLocation] : [];
+  return locations.map((l) => normalizeEvalPath(l.filePath));
+}
+
+/**
+ * Every component and data flow of a scan with its STRIDE threats, keyed like the label format.
+ * With `inScope`, only components and flows with a location in scope are read, and a process or data
+ * store reads only the code evidence in scope, as the third-party report counts only predictions in
+ * the manifest scope.
+ */
 export function predictedStrideElements(
-  components: DetectedComponent[],
-  dataFlows: DetectedDataFlow[],
+  allComponents: DetectedComponent[],
+  allFlows: DetectedDataFlow[],
+  options: { inScope?: (filePath: string) => boolean } = {},
 ): PredictedStrideElement[] {
-  const componentsById = new Map(components.map((c) => [c.id, c]));
+  const inScope = options.inScope ?? (() => true);
+  const componentsById = new Map(allComponents.map((c) => [c.id, c]));
+  const components = allComponents
+    .filter((c) => !options.inScope || c.sourceLocations.some((l) => inScope(normalizeEvalPath(l.filePath))))
+    .map((c) => (c.controls ? { ...c, controls: c.controls.filter((e) => inScope(normalizeEvalPath(e.filePath))) } : c));
+  const dataFlows = allFlows.filter(
+    (f) => !isInternalHubFlow(f, componentsById) && (!options.inScope || flowFiles(f).some(inScope)),
+  );
   const out: PredictedStrideElement[] = [];
   for (const component of components) {
     const kind = strideComponentKind(component);
@@ -82,7 +148,7 @@ export function predictedStrideElements(
   for (const flow of dataFlows) {
     if (isStructuralFlowForStride(flow)) continue;
     out.push({
-      key: dataFlowScannerIdentityKey(flow, componentsById),
+      key: strideFlowKey(flow, componentsById),
       kind: "data_flow",
       threats: strideThreatsForFlow(flow).map((t) => ({ category: t.category, status: t.status, evidence: threatEvidence(t) })),
     });
@@ -148,11 +214,14 @@ export function checkStrideLabelsAgainstClone(labels: StrideLabelsFile, cloneRoo
   return problems;
 }
 
-/** Scan a materialized packet and return its STRIDE elements (also used to show labelers the scanner's keys). */
+/** Scan a materialized packet and return its STRIDE elements in the manifest scope (also used to show labelers the scanner's keys). */
 export async function scanStrideElements(repoKey: string, benchmarkRoot?: string): Promise<PredictedStrideElement[]> {
+  const manifest = loadBenchmarkManifest(stridePacketDir(repoKey, benchmarkRoot));
   const cloneRoot = strideCloneRoot(repoKey, benchmarkRoot);
   const { scanResult } = await scan(cloneRoot, createDefaultScanConfiguration({ enableAiInference: false }));
-  return predictedStrideElements(scanResult.components, scanResult.dataFlows);
+  return predictedStrideElements(scanResult.components, scanResult.dataFlows, {
+    inScope: (filePath) => isInManifestScope(filePath, manifest),
+  });
 }
 
 export async function runStridePacket(
@@ -185,6 +254,7 @@ export function buildStrideReport(rows: StridePacketRow[], reviewStates: ReviewS
   const labels = sum((s) => s.labels);
   const hits = sum((s) => s.hits);
   const decided = sum((s) => s.decided);
+  const unlabeledDecisions = sum((s) => s.unlabeledDecisions.length);
   return {
     version: STRIDE_REPORT_VERSION,
     reviewStates,
@@ -197,7 +267,8 @@ export function buildStrideReport(rows: StridePacketRow[], reviewStates: ReviewS
       precision: rate(hits, decided),
       missesByCause: Object.fromEntries(causes.map((c) => [c, sum((s) => s.missesByCause[c])])) as Record<StrideMissCause, number>,
       byCategory,
-      unlabeledDecisions: sum((s) => s.unlabeledDecisions.length),
+      unlabeledDecisions,
+      ...precisionWithUnknown(hits, decided, unlabeledDecisions),
     },
   };
 }
@@ -213,16 +284,26 @@ export function renderStrideReportMarkdown(report: StrideReport): string {
   out.push(
     `Version \`${report.version}\`. Review states counted: ${report.reviewStates.join(", ")}. ` +
       "A label is a hit when the scanner gives the element and category the labelled status. " +
-      "Recall is hits over labels; precision is hits over labels where the scanner decided a status. " +
-      "Labels are definite cases only, not exhaustive, so scanner decisions without a label are listed, not scored.",
+      "Recall is hits over labels. Precision (labelled) is hits over labels where the scanner decided a status. " +
+      "Labels are definite cases only, not exhaustive, so a scanner decision without a label is unknown: " +
+      "the precision of all decisions lies between the bounds, where every unknown decision is wrong or right. " +
+      "Only components and flows with a location in the manifest scope are read, and internal hub flows are not scored.",
   );
   out.push("");
-  out.push("| Packet | Labels | Hits | Recall | Decided | Precision | Element missing | Category not applied | Left unknown | Wrong status | Unlabeled decisions |");
-  out.push("| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |");
-  const row = (name: string, s: Omit<StrideScore, "outcomes" | "unlabeledDecisions">, unlabeled: number) =>
-    `| ${name} | ${s.labels} | ${s.hits} | ${pct(s.recall)} | ${s.decided} | ${pct(s.precision)} | ` +
-    `${s.missesByCause.element_missing} | ${s.missesByCause.category_not_applied} | ${s.missesByCause.left_unknown} | ` +
-    `${s.missesByCause.wrong_status} | ${unlabeled} |`;
+  out.push(
+    "| Packet | Labels | Hits | Recall | Decided | Precision (labelled) | Unlabeled decisions | Labelled share of decisions | Precision bounds | " +
+      "Element missing | Category not applied | Left unknown | Wrong status |",
+  );
+  out.push("| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |");
+  const row = (name: string, s: Omit<StrideScore, "outcomes" | "unlabeledDecisions">, unlabeled: number) => {
+    const p = precisionWithUnknown(s.hits, s.decided, unlabeled);
+    return (
+      `| ${name} | ${s.labels} | ${s.hits} | ${pct(s.recall)} | ${s.decided} | ${pct(s.precision)} | ${unlabeled} | ` +
+      `${pct(p.labelledDecisionShare)} | ${pct(p.precisionLower)} to ${pct(p.precisionUpper)} | ` +
+      `${s.missesByCause.element_missing} | ${s.missesByCause.category_not_applied} | ${s.missesByCause.left_unknown} | ` +
+      `${s.missesByCause.wrong_status} |`
+    );
+  };
   for (const packet of report.packets) out.push(row(packet.repoKey, packet.score, packet.score.unlabeledDecisions.length));
   out.push(row("**All**", report.totals, report.totals.unlabeledDecisions));
   out.push("");

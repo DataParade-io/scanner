@@ -1,5 +1,5 @@
 import { parseStrideLabels, type PredictedStrideElement, scoreStrideLabels } from "./stride-labels";
-import { predictedStrideElements } from "./stride-report";
+import { precisionWithUnknown, predictedStrideElements } from "./stride-report";
 
 function label(overrides: Record<string, unknown>) {
   return {
@@ -130,5 +130,58 @@ describe("predictedStrideElements", () => {
     expect(flow.threats.find((t) => t.category === "T")!.status).toBe("mitigated");
     const stripe = elements.find((e) => e.key === "third_party:stripe")!;
     expect(stripe.threats.find((t) => t.category === "S")!.status).toBe("mitigated");
+  });
+
+  const tls = (file: string) => [{ control: "tls", effect: "mitigates", filePath: file, line: 3 }];
+  const comp = (id: string, type: string, name: string, subType: string | undefined, file: string) => ({
+    id,
+    type,
+    subType,
+    name,
+    confidence: 1,
+    sourceLocations: [{ filePath: file, startLine: 1, endLine: 1 }],
+  });
+
+  it("keys a flow by its components, so flows to two vendors of one subtype stay two elements", () => {
+    const components = [
+      comp("a", "asset", "App", "application", "src/app.ts"),
+      comp("s", "third_party", "Stripe", "payment_processor", "src/pay.ts"),
+      comp("p", "third_party", "PayPal", "payment_processor", "src/pay.ts"),
+    ];
+    const flows = [
+      { id: "f1", sourceComponentId: "a", targetComponentId: "s", controls: tls("src/pay.ts"), sourceLocation: { filePath: "src/pay.ts", startLine: 3, endLine: 3 } },
+      { id: "f2", sourceComponentId: "a", targetComponentId: "p", sourceLocation: { filePath: "src/pay.ts", startLine: 9, endLine: 9 } },
+    ];
+    const keys = predictedStrideElements(components as never, flows as never)
+      .filter((e) => e.kind === "data_flow")
+      .map((e) => e.key);
+    expect(keys).toEqual(["flow:asset:application->third_party:stripe", "flow:asset:application->third_party:paypal"]);
+  });
+
+  it("does not score internal hub flows between two processes of one section", () => {
+    const components = [comp("a", "asset", "App", "application", "src/app.ts"), comp("u", "asset", "Auth", "auth_service", "src/auth.ts")];
+    const hub = { id: "h", sourceComponentId: "a", targetComponentId: "u", targetScope: "local", targetScopeReason: "same-section-id", controls: tls("src/auth.ts") };
+    const other = { ...hub, id: "o", targetScope: "cross_section_internal", targetScopeReason: "different-section-id" };
+    expect(predictedStrideElements(components as never, [hub] as never).filter((e) => e.kind === "data_flow")).toHaveLength(0);
+    expect(predictedStrideElements(components as never, [other] as never).filter((e) => e.kind === "data_flow")).toHaveLength(1);
+  });
+
+  it("reads only components, flows and code evidence in scope", () => {
+    const components = [
+      comp("a", "asset", "App", "application", "src/app.ts"),
+      comp("x", "third_party", "Example", "saas_service", "vendor/fixture.js"),
+      { ...comp("api", "asset", "API", "api", "src/api.ts"), controls: [{ control: "rate_limit", effect: "mitigates", filePath: "vendor/limit.ts", line: 1 }] },
+    ];
+    const flows = [{ id: "f", sourceComponentId: "a", targetComponentId: "x", controls: tls("vendor/fixture.js"), sourceLocation: { filePath: "vendor/fixture.js", startLine: 3, endLine: 3 } }];
+    const elements = predictedStrideElements(components as never, flows as never, { inScope: (file) => file.startsWith("src/") });
+    expect(elements.map((e) => e.key).sort()).toEqual(["asset:api", "asset:application"]);
+    expect(elements.find((e) => e.key === "asset:api")!.threats.find((t) => t.category === "D")!.status).toBe("unknown");
+  });
+});
+
+describe("precisionWithUnknown", () => {
+  it("bounds the precision of all decisions by counting unknown decisions as wrong or right", () => {
+    expect(precisionWithUnknown(40, 44, 56)).toEqual({ decisions: 100, labelledDecisionShare: 0.44, precisionLower: 0.4, precisionUpper: 0.96 });
+    expect(precisionWithUnknown(0, 0, 0)).toEqual({ decisions: 0, labelledDecisionShare: null, precisionLower: null, precisionUpper: null });
   });
 });
