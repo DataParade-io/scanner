@@ -210,17 +210,18 @@ vendors:
     imports: []
     call_sites:
     - {file_path: ghost/core/core/server/services/update-check/update-check-service.js, line: 151}
+    - {file_path: ghost/core/core/server/services/update-check/index.js, line: 23}
     - {file_path: ghost/core/core/server/services/explore-ping/explore-ping-service.ts, line: 171}
   uncertain: false
   rationale: The update check posts site stats (version, post and member totals, theme, database) to https://updates.ghost.org,
-    and in production the Explore ping posts the site URL, title and counts to https://explore.ghost.org/api/update. Pass 3 convention, the project's maintainers run Ghost's update check and Explore services and every deployment sends data to it, so it is a service separate from the operator's own. The record stays, marked own_service; the scanner treats the project's own domains as first-party and does not report it.
+    and in production the Explore ping posts the site URL, title and counts to https://explore.ghost.org/api/update. Pass 3 convention, the project's maintainers run Ghost's update check and Explore services and every deployment sends data to it, so it is a service separate from the operator's own. The record stays, marked own_service. update-check-service.js:151 sends the request; update-check/index.js:23 reads the URL (updateCheck:url, default https://updates.ghost.org in shared/config/defaults.json:19) and hands it to the service, and since round 5 the scanner reports the update check there, so both lines are cited (pass 6).
   review_state: proposed
   proposed_by: claude-opus-5.5
   proposed_at: '2026-11-12'
   review_method: mismatch_adjudication
-  adjudicated_in_run: 20261213T205557Z-third-party-benchmark-9d0aca69.json
+  adjudicated_in_run: 20261214T011912Z-third-party-benchmark-46aa31d2.json
   reviewed_by: claude-sonnet-5.5
-  reviewed_at: '2026-12-13'
+  reviewed_at: '2026-12-14'
 - vendor: jsdelivr
   subject_key: third_party:jsdelivr
   convention: public_cdn
