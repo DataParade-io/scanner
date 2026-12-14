@@ -27,14 +27,14 @@ Path: `runs/<UTC yyyymmddThhmmssZ>-<eval>-<set>-<short sha>.json`, for example `
 
 | Field | Meaning |
 | --- | --- |
-| `eval` | `third-party`, `scorecard`, `boundaries` or `stride` |
-| `set` | `benchmark` (the normal corpus), `heldout` (`--root tests/benchmark/heldout/third-party`), `components-dev` (scorecard with `--root tests/benchmark/heldout/components`), `data-flows-dev` (scorecard with `--root tests/benchmark/heldout/data-flows`), `boundaries-dev` (boundary report with `--root tests/benchmark/heldout/boundaries`) or `stride-dev` (STRIDE report with `--root tests/benchmark/heldout/stride`). A scorecard or label-report run on another `--root heldout/<name>` is recorded as `<name>-dev`, which must be listed in `EVAL_SETS` |
+| `eval` | `third-party`, `scorecard`, `boundaries`, `stride` or `linddun` |
+| `set` | `benchmark` (the normal corpus), `heldout` (`--root tests/benchmark/heldout/third-party`), `components-dev` (scorecard with `--root tests/benchmark/heldout/components`), `data-flows-dev` (scorecard with `--root tests/benchmark/heldout/data-flows`), `boundaries-dev` (boundary report with `--root tests/benchmark/heldout/boundaries`), `stride-dev` (STRIDE report with `--root tests/benchmark/heldout/stride`) or `linddun-dev` (LINDDUN report with `--root tests/benchmark/heldout/linddun`). A scorecard or label-report run on another `--root heldout/<name>` is recorded as `<name>-dev`, which must be listed in `EVAL_SETS` |
 | `recorded_at` | When the run happened, ISO UTC |
 | `scanner_commit` | Full sha of the commit measured |
 | `dirty` | `run` records: the work tree differed from that commit, not counting `tests/benchmark/history/`. `reconstructed` records: always `false`, the numbers are tied to the named commit |
 | `source` | `run` (written by the eval script) or `reconstructed` (backfilled from a report or log that already existed) |
 | `metrics` | Flat numbers only. Recall, precision and accuracy are fractions from 0 to 1, the rest are counts. A metric that cannot be computed is left out |
-| `labels_hash` | sha256 over the sorted relative paths and contents of the label files the run read (third-party: `third_parties.yaml`; boundaries and stride: `boundaries.yaml` or `stride.yaml`; scorecard: the layer annotation files, `third_parties.yaml` and `layer-scopes.yaml` of each packet). Two records with the same hash scored the same labels |
+| `labels_hash` | sha256 over the sorted relative paths and contents of the label files the run read (third-party: `third_parties.yaml`; boundaries, stride and linddun: `boundaries.yaml`, `stride.yaml` or `linddun.yaml`; scorecard: the layer annotation files, `third_parties.yaml` and `layer-scopes.yaml` of each packet). Two records with the same hash scored the same labels |
 | `rules_hash` | sha256 over every `patterns/**/*.yaml`. The same hash means the same rule files |
 | `packets` | Number of packets scored |
 | `duration_s` | Wall time of the run in seconds |
@@ -47,7 +47,7 @@ Reconstructed records that came from a printed table carry rates rounded to 0.1%
 
 ## When a record is written
 
-- `pnpm run benchmark:third-parties`, `benchmark:third-parties:heldout`, `benchmark:scorecard`, `benchmark:boundaries` and `benchmark:stride` write one at the end of a normal run, through `record-run.ts`.
+- `pnpm run benchmark:third-parties`, `benchmark:third-parties:heldout`, `benchmark:scorecard`, `benchmark:boundaries`, `benchmark:stride` and `benchmark:linddun` write one at the end of a normal run, through `record-run.ts`.
 - `--no-history` skips it.
 - Nothing is written for `--check-only`, `--elements`, or a run limited to named packets (a subset is not comparable with a full run).
 - `--accepted-only` runs, and scorecard runs with other review states, are written with a `note` that says so. Filter them out before you chart.
@@ -83,6 +83,13 @@ stride (labelled STRIDE statuses):
 - `labels`: labelled threats. `hits`: labels the scanner matched. `decided`: labels where the scanner chose a status. `recall`, `precision`: over those (`precision` is over labelled decisions only). `unlabeled_decisions`: scanner decisions with no label, whose correctness is unknown.
 - `decisions`: all scanner decisions (`decided` plus `unlabeled_decisions`). `labelled_decision_share`: `decided` over `decisions`. `precision_lower` and `precision_upper`: the precision of all decisions when every unlabelled decision is wrong or right. Records from before the STRIDE measurement fix (2026-12-14) have none of these keys, and they keyed flows by the data-flows identity and read the whole clone, so their numbers are not comparable with later records.
 
+linddun (LINDDUN applicability labels, `tests/benchmark/README.md` "LINDDUN labels"):
+
+- `labels`: counted labels. `positives`: `applies` labels. `hits`: `applies` labels the scanner applies. `negatives`: `not_applicable` labels. `false_positives`: `not_applicable` labels the scanner applies.
+- `recall` = hits / positives. `precision` = hits / (hits + false_positives). `negative_pass_rate` = (negatives - false_positives) / negatives.
+- Per category, with the lowercase code as prefix (`l_`, `i_`, `nr_`, `d_`, `dd_`, `u_`, `nc_`): `<c>_positives`, `<c>_hits`, `<c>_false_positives`, `<c>_recall`, `<c>_precision`. A category with no labels, or a rate with a zero denominator, is left out.
+- `unlabeled_decisions`: scanner categories on element and category pairs with no label (counted, not scored).
+
 ## Mismatch files
 
 `mismatches/<same name as the run record>.json` (third-party only) lists every mismatch of one run, written by `pnpm run benchmark:third-parties:mismatches` and `benchmark:third-parties:heldout:mismatches`. Schema `third-party-mismatches/1`: `run_record` (file name in `runs/`, or null with `--no-history`), `set`, `scanner_commit`, `dirty`, and `mismatches[]`. Each mismatch has `id`, `packet`, `kind` (`miss` or `false_positive`), `vendor`, `cause` (`no_sdk_mapping`, `raw_http_missed`, `provenance_wrong`, `false_positive`), `route`, `uncertain`, `label_evidence`, `scanner_evidence`, and the classification: `root_cause`, `note`, `action` (empty until someone has read the code), with optional `fix`, `label_change`, `carried_from` (the earlier mismatch file whose classification the entry carries over, same cause and evidence) and `reread` (a carried entry that was read again and corrected). After the root-cause pass the file also has an `audit` block (seed, pool, sample size, errors found, per-record results) and, since pass 4, a `decisions` block (judgment calls that are not one mismatch: conventions applied, renames, records kept or deleted, items flagged for the owner). The process is in `../README.md`, "Root-cause loop".
@@ -102,6 +109,8 @@ The boundaries development set writes the same `boundary-mismatches/1` file with
 `mismatches/<same name as the run record>.json` for the STRIDE label report is written by `pnpm run benchmark:stride-dev:mismatches` (`--mismatches`, which also works on the main set). Schema `stride-mismatches/1` (`tests/benchmark/stride-mismatches.ts`): `run_record`, `eval: "stride"`, `set`, `scanner_commit`, `dirty`, `review_states`, `totals` (`labels`, `hits`, `misses`, `unlabeled_decisions`, optional `decided`), `matched[]` (every matched label: the audit pool), `mismatches[]` with `id`, `packet`, `kind`, `cause`, `label_id`, `subject_key`, `category`, `expected`, `predicted`, `label_evidence`, `scanner_evidence` and the empty classification `root_cause`, `note`, `action` (a pass adds optional `fix` and `label_change`, and the file's `audit` and `decisions` blocks): one `kind: miss` entry per label the scanner did not hit (cause `element_missing`, `category_not_applied`, `left_unknown` or `wrong_status`), and one `kind: unlabeled_decision` entry (cause `no_label`) per scanner decision on an element and category that has no label. Unlabelled decisions are not counted wrong; they are candidates for a missing label.
 
 `stride-drafts/<pass>/` holds the two independent drafts of a STRIDE label pass (`draft-a.yaml`, `draft-b.yaml`: one verdict per row with evidence and reason) and `agreement.json`, the row-by-row comparison that decides which rows become labels and which go to a person.
+
+`mismatches/<same name as the run record>.json` for the LINDDUN label report is written by `pnpm run benchmark:linddun:mismatches` and `benchmark:linddun-dev:mismatches`. Schema `linddun-mismatches/1` (`tests/benchmark/linddun-mismatches.ts`): `run_record`, `eval: "linddun"`, `set`, `scanner_commit`, `dirty`, `review_states`, `totals` (`labels`, `hits`, `correct_abstains`, `misses`, `false_positives`, `unlabeled_decisions`), `matched[]` (labels the scanner got right, hits and correct abstentions: the audit pool) and `mismatches[]` with `id`, `packet`, `kind` (`miss`, `false_positive`, `unlabeled_decision`), `cause` (`element_missing`, `category_not_applied`, `wrong_applied` or `no_label`), `label_id`, `subject_key`, `category`, `expected`, `predicted` (`applies`, `not_applied` or null when the scanner has no element with the key) and the empty classification `root_cause`, `note`, `action`.
 
 ## Rebuild a series
 
