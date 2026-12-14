@@ -1,5 +1,5 @@
 version: third-party-labels/1
-scope_note: The scope is all of src/, so it covers the core libraries, Nop.Web and every bundled plugin. Static CDN assets (Google Fonts, ajax.googleapis.com model-viewer) and plain outbound links are not recorded; MaxMind GeoIP2 reads a local database file and sends nothing.
+scope_note: The scope is all of src/, so it covers the core libraries, Nop.Web and every bundled plugin. Public CDN loads in the views are recorded (pass 5, ajax.googleapis.com model-viewer on the product page, Google Fonts on the installer page); the commented-out Google Font link in the admin scripts (a `<!link` tag, which no browser loads) and the default CDN URL map inside the vendored elFinder library (used only when an editor plugin is configured) are not. Plain outbound links are not recorded; MaxMind GeoIP2 reads a local database file and sends nothing.
 vendors:
 - vendor: nopcommerce
   subject_key: third_party:nopcommerce
@@ -650,3 +650,47 @@ vendors:
   review_state: proposed
   proposed_by: claude-opus-5.5
   proposed_at: '2026-11-12'
+- vendor: google_hosted_libraries
+  subject_key: third_party:google_hosted_libraries
+  convention: public_cdn
+  component_subtype: saas_service
+  sends_data: true
+  route: raw_http
+  subprocessor: "unknown"
+  data_categories: [pd:IPAddress]
+  provenance:
+    manifest: []
+    imports: []
+    call_sites:
+    - {file_path: src/Presentation/Nop.Web/Views/Product/_ProductDetails3dObject.cshtml, line: 6}
+  uncertain: true
+  rationale: The storefront partial _ProductDetails3dObject.cshtml:6 loads the model-viewer script from ajax.googleapis.com; _ProductDetailsPictures.cshtml:32 renders it on a product page that has a 3D object, so the visitor's browser sends its IP address and the page URL to Google. Convention public_cdn (uncertain, the request comes from the browser, not from the server code). Added in pass 5 as label_missing because the scanner reported it and no label listed it.
+  review_state: proposed
+  proposed_by: claude-sonnet-5.5
+  proposed_at: '2026-12-14'
+  review_method: mismatch_adjudication
+  adjudicated_in_run: 20261214T000553Z-third-party-benchmark-a9c11728.json
+  reviewed_by: claude-sonnet-5.5
+  reviewed_at: '2026-12-14'
+- vendor: google_fonts
+  subject_key: third_party:google_fonts
+  convention: public_cdn
+  component_subtype: saas_service
+  sends_data: true
+  route: raw_http
+  subprocessor: "unknown"
+  data_categories: [pd:IPAddress]
+  provenance:
+    manifest: []
+    imports: []
+    call_sites:
+    - {file_path: src/Presentation/Nop.Web/Views/Install/Index.cshtml, line: 13}
+  uncertain: true
+  rationale: The installer page Views/Install/Index.cshtml:13 links a stylesheet from fonts.googleapis.com, so the browser of whoever runs the installer sends its IP address and the page URL to Google. Convention public_cdn (uncertain). Added in pass 5 from the CDN census that lifts the pass-4 note that CDN loads are not recorded; the scanner does not report it (a census-driven record, not a mismatch-driven one). The admin link in _AdminScripts.cshtml:10 is a `<!link` tag, which no browser loads, so it is not cited.
+  review_state: proposed
+  proposed_by: claude-sonnet-5.5
+  proposed_at: '2026-12-14'
+  review_method: cdn_census
+  adjudicated_in_run: 20261214T000553Z-third-party-benchmark-a9c11728.json
+  reviewed_by: claude-sonnet-5.5
+  reviewed_at: '2026-12-14'

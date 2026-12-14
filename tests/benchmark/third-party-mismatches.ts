@@ -52,6 +52,19 @@ export interface Mismatch {
   fix?: string;
   /** Optional: the label edit made for this mismatch, when the label side was at fault. */
   label_change?: string;
+  /** Optional: the mismatch file of the earlier pass whose classification this entry carries over unchanged (same cause, same evidence). */
+  carried_from?: string;
+  /** Optional: true when a carried entry was read again in this pass and its note or fix tag was corrected. */
+  reread?: boolean;
+}
+
+/** A judgment call of the pass that is not one mismatch: a convention applied, a rename, a record deleted or kept, a decision flagged for the owner. */
+export interface MismatchDecision {
+  /** What the decision is about (a record, a group of records or a convention). */
+  item: string;
+  decision: string;
+  convention?: string;
+  note: string;
 }
 
 /** Audit of a seeded random sample of matched records (true positives): the bias guard against fixing labels only where the scanner disagrees. */
@@ -77,6 +90,8 @@ export interface MismatchFile {
   mismatches: Mismatch[];
   /** Filled in by the root-cause pass. */
   audit?: MismatchAudit;
+  /** Filled in by the root-cause pass (since pass 4). */
+  decisions?: MismatchDecision[];
 }
 
 export function buildMismatches(rows: ThirdPartyPacketRow[]): Mismatch[] {

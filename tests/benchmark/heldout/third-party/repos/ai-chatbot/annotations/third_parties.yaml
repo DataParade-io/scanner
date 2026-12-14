@@ -1,5 +1,5 @@
 version: third-party-labels/1
-scope_note: 'In scope: app/, lib/, components/, hooks/, artifacts/ (tests excluded). Left out: Postgres (postgres/drizzle) and Redis (REDIS_URL, rate limit and resumable streams), which are self-hosted data stores; pyodide script from cdn.jsdelivr.net and logos from models.dev, which are static asset fetches with no app data sent; NextAuth Credentials login, which has no outside provider; instrumentation files (@vercel/otel, @ai-sdk/otel), which are outside scope. Model vendors and gateway hosts come from lib/ai/models.ts and are marked uncertain because the Vercel AI Gateway picks the route at runtime. No caps applied.'
+scope_note: 'In scope: app/, lib/, components/, hooks/, artifacts/ (tests excluded). Left out: Postgres (postgres/drizzle) and Redis (REDIS_URL, rate limit and resumable streams), which are self-hosted data stores; logos from models.dev, a static asset fetch with no app data sent (not a public script or font CDN); the pyodide script and package index on cdn.jsdelivr.net are recorded as the `jsdelivr` public CDN (pass 5); NextAuth Credentials login, which has no outside provider; instrumentation files (@vercel/otel, @ai-sdk/otel), which are outside scope. Model vendors and gateway hosts come from lib/ai/models.ts and are marked uncertain because the Vercel AI Gateway picks the route at runtime. No caps applied.'
 vendors:
 - vendor: vercel
   subject_key: third_party:vercel
@@ -210,8 +210,10 @@ vendors:
   review_state: proposed
   proposed_by: claude-sonnet-5.5
   proposed_at: '2026-12-12'
-- vendor: fireworks
-  subject_key: third_party:fireworks
+- vendor: fireworks_ai
+  subject_key: third_party:fireworks_ai
+  aliases:
+  - third_party:fireworks
   component_subtype: ai_provider
   sends_data: true
   route: sdk
@@ -240,6 +242,10 @@ vendors:
   review_state: proposed
   proposed_by: claude-sonnet-5.5
   proposed_at: '2026-12-12'
+  review_method: convention_rename
+  adjudicated_in_run: 20261214T000707Z-third-party-heldout-a9c11728.json
+  reviewed_by: claude-sonnet-5.5
+  reviewed_at: '2026-12-14'
 - vendor: groq
   subject_key: third_party:groq
   component_subtype: ai_provider
@@ -322,3 +328,26 @@ vendors:
   review_state: proposed
   proposed_by: claude-sonnet-5.5
   proposed_at: '2026-12-12'
+- vendor: jsdelivr
+  subject_key: third_party:jsdelivr
+  convention: public_cdn
+  component_subtype: saas_service
+  sends_data: true
+  route: raw_http
+  subprocessor: "unknown"
+  data_categories: [pd:IPAddress]
+  provenance:
+    manifest: []
+    imports: []
+    call_sites:
+    - {file_path: app/(chat)/layout.tsx, line: 16}
+    - {file_path: artifacts/code/client.tsx, line: 120}
+  uncertain: true
+  rationale: app/(chat)/layout.tsx:16 loads pyodide.js from cdn.jsdelivr.net in the chat layout and artifacts/code/client.tsx:120 points loadPyodide at the same CDN for its package index, so the visitor's browser sends its IP address and the page URL to jsDelivr. Convention public_cdn (uncertain). Added in pass 5 from the CDN census that lifts the packet's note that static CDN assets are not recorded; the scanner does not report it (census-driven).
+  review_state: proposed
+  proposed_by: claude-sonnet-5.5
+  proposed_at: '2026-12-14'
+  review_method: cdn_census
+  adjudicated_in_run: 20261214T000707Z-third-party-heldout-a9c11728.json
+  reviewed_by: claude-sonnet-5.5
+  reviewed_at: '2026-12-14'
