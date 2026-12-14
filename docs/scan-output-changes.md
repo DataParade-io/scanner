@@ -4,6 +4,13 @@ This page lists changes to the scan result that consumers can see. The newest ch
 first. Read it before you upgrade the scanner in a tool that stores or compares scan
 results.
 
+## Occurrences round 1: a user id is `pd:UID`, not `pd:Username`
+
+A `user_id`, `userId`, `user-id` or `userid` name now gives the personal-data type `pd:UID` (user identifier) instead of `pd:Username`
+(owner decision of 2026-12-14). It shows in occurrence and data-item findings, in the data categories of flows and in
+`thirdPartyDataFlow.dataShared`. `username`, `user_name`, `login` and `login_id` stay `pd:Username`. A line with both a username and a
+user id name now gives both types. Rule pack `pii-signals` has the new rule `pii-signals/user-id`.
+
 ## Components round 2: one API per router for more frameworks, one auth service per model
 
 The merged `API` component of a framework is replaced by one `asset:api` component per controller, router or resource, as round 1 did for
