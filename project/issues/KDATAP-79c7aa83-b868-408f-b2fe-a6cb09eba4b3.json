@@ -1,0 +1,33 @@
+{
+  "id": "KDATAP-79c7aa83-b868-408f-b2fe-a6cb09eba4b3",
+  "title": "Scanner round 8: components — YAML config templates (.yml.example) are ingested",
+  "description": "",
+  "type": "task",
+  "status": "in_progress",
+  "priority": 2,
+  "assignee": null,
+  "creator": null,
+  "parent": "KDATAP-b00a01a8-db3e-47dd-8130-7b4c6fe25ce6",
+  "labels": [],
+  "dependencies": [],
+  "comments": [
+    {
+      "id": "e59a705c-0246-4312-9d47-da93f5b079ee",
+      "author": "ubuntu",
+      "text": "Root cause: src/ingest/file-system.ts gives no language to config/database.yml.example, so the db-clients/ruby-database-yml-file-path rule (which names .example copies) never runs. Redmine main-set database miss (config/database.yml.example:5). Fix: a YAML file with a .example/.sample/.dist suffix is read as yaml.",
+      "created_at": "2026-12-14T21:30:11.160602452Z",
+      "comment_type": "default"
+    }
+  ],
+  "created_at": "2026-12-14T21:30:09.070704944Z",
+  "updated_at": "2026-12-14T21:30:11.160918349Z",
+  "closed_at": null,
+  "agent": {
+    "platform": "cursor",
+    "model": "Claude Opus 5.5",
+    "name": "Cloud Agent"
+  },
+  "right_now_summary": null,
+  "right_now_updated_at": null,
+  "custom": {}
+}
