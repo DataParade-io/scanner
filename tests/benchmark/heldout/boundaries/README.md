@@ -39,7 +39,9 @@ A third reader (claude-opus-5.5, fresh context, no draft and no scanner output) 
 
 ## Baseline
 
-Run on 2026-12-14 on commit `cfe8bc70` (the data-flows set's commits plus this set; no scanner change), from a clean work tree, after every label was committed. Record: [`history/runs/20261214T183858Z-boundaries-boundaries-dev-cfe8bc70.json`](../../history/runs/20261214T183858Z-boundaries-boundaries-dev-cfe8bc70.json); mismatch file with the same name in `history/mismatches/` (84 misses, nothing classified yet).
+Run on 2026-12-14 on commit `cfe8bc70` (the data-flows set's commits plus this set; no scanner change), from a clean work tree, after every label was committed. Record: [`history/runs/20261214T183858Z-boundaries-boundaries-dev-cfe8bc70.json`](../../history/runs/20261214T183858Z-boundaries-boundaries-dev-cfe8bc70.json).
+
+Re-run after merging `origin/develop` `39a78298` (Scanner round 9 and the boundaries root-cause pass #215, whose `--mismatches` format this set now uses), on `b07b90c5`: the same numbers. Record [`history/runs/20261214T193348Z-boundaries-boundaries-dev-b07b90c5.json`](../../history/runs/20261214T193348Z-boundaries-boundaries-dev-b07b90c5.json); its mismatch file (`boundary-mismatches/1`, 84 misses with the scanner elements near each, nothing classified yet) has the same name in `history/mismatches/`. The first run's mismatch file was written by an earlier format of this branch and was replaced by this one.
 
 | Set | Element labels | Boundary accuracy | Flow labels | Crossing accuracy | Crossing recall | Crossing precision |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
