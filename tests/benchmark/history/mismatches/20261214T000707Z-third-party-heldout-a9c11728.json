@@ -1,0 +1,971 @@
+{
+  "schema": "third-party-mismatches/1",
+  "run_record": "20261214T000707Z-third-party-heldout-a9c11728.json",
+  "eval": "third-party",
+  "set": "heldout",
+  "generated_at": "2026-12-14T00:07:07.500Z",
+  "scanner_commit": "a9c117289420110edca711e8e10487ea05ce5757",
+  "dirty": false,
+  "review_states": [
+    "accepted",
+    "proposed",
+    "needs_adjudication"
+  ],
+  "mismatches": [
+    {
+      "id": "ai-chatbot/third_party:fireworks/miss",
+      "packet": "ai-chatbot",
+      "kind": "miss",
+      "vendor": "third_party:fireworks",
+      "cause": "no_sdk_mapping",
+      "route": "sdk",
+      "uncertain": true,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [
+          {
+            "file_path": "package.json",
+            "line": 40
+          }
+        ],
+        "imports": [
+          {
+            "file_path": "lib/ai/providers.ts",
+            "line": 1
+          }
+        ],
+        "call_sites": [
+          {
+            "file_path": "app/(chat)/api/chat/route.ts",
+            "line": 269
+          },
+          {
+            "file_path": "lib/ai/generate-title.ts",
+            "line": 16
+          },
+          {
+            "file_path": "lib/ai/models.ts",
+            "line": 5
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": null,
+      "note": "",
+      "action": null
+    },
+    {
+      "id": "casdoor/third_party:azure/miss",
+      "packet": "casdoor",
+      "kind": "miss",
+      "vendor": "third_party:azure",
+      "cause": "raw_http_missed",
+      "route": "raw_http",
+      "uncertain": false,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [],
+        "imports": [],
+        "call_sites": [
+          {
+            "file_path": "email/azure_acs.go",
+            "line": 148
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": null,
+      "note": "",
+      "action": null
+    },
+    {
+      "id": "casdoor/third_party:altcha/false_positive",
+      "packet": "casdoor",
+      "kind": "false_positive",
+      "vendor": "third_party:altcha",
+      "cause": "false_positive",
+      "route": null,
+      "uncertain": null,
+      "label_review_state": null,
+      "label_evidence": null,
+      "scanner_evidence": [
+        {
+          "file_path": "captcha/altcha.go",
+          "line": 31
+        }
+      ],
+      "root_cause": null,
+      "note": "",
+      "action": null
+    },
+    {
+      "id": "dispatch/third_party:confluence/miss",
+      "packet": "dispatch",
+      "kind": "miss",
+      "vendor": "third_party:confluence",
+      "cause": "no_sdk_mapping",
+      "route": "both",
+      "uncertain": false,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [
+          {
+            "file_path": "pyproject.toml",
+            "line": 36
+          }
+        ],
+        "imports": [
+          {
+            "file_path": "src/dispatch/plugins/dispatch_atlassian_confluence/plugin.py",
+            "line": 7
+          },
+          {
+            "file_path": "src/dispatch/plugins/dispatch_atlassian_confluence/docs/plugin.py",
+            "line": 4
+          },
+          {
+            "file_path": "src/dispatch/plugins/dispatch_atlassian_confluence/plugin.py",
+            "line": 8
+          }
+        ],
+        "call_sites": [
+          {
+            "file_path": "src/dispatch/plugins/dispatch_atlassian_confluence/plugin.py",
+            "line": 70
+          },
+          {
+            "file_path": "src/dispatch/plugins/dispatch_atlassian_confluence/plugin.py",
+            "line": 102
+          },
+          {
+            "file_path": "src/dispatch/plugins/dispatch_atlassian_confluence/plugin.py",
+            "line": 99
+          },
+          {
+            "file_path": "src/dispatch/plugins/dispatch_atlassian_confluence/plugin.py",
+            "line": 135
+          },
+          {
+            "file_path": "src/dispatch/plugins/dispatch_atlassian_confluence/docs/plugin.py",
+            "line": 9
+          },
+          {
+            "file_path": "src/dispatch/plugins/dispatch_atlassian_confluence/docs/plugin.py",
+            "line": 17
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": null,
+      "note": "",
+      "action": null
+    },
+    {
+      "id": "huginn/third_party:openai/miss",
+      "packet": "huginn",
+      "kind": "miss",
+      "vendor": "third_party:openai",
+      "cause": "raw_http_missed",
+      "route": "raw_http",
+      "uncertain": true,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [],
+        "imports": [
+          {
+            "file_path": "app/models/agents/openai_image_generation_agent.rb",
+            "line": 3
+          },
+          {
+            "file_path": "app/models/agents/openai_llm_agent.rb",
+            "line": 3
+          },
+          {
+            "file_path": "app/models/agents/openai_speech_agent.rb",
+            "line": 3
+          },
+          {
+            "file_path": "app/models/agents/openai_video_generation_agent.rb",
+            "line": 3
+          }
+        ],
+        "call_sites": [
+          {
+            "file_path": "app/models/agents/openai_llm_agent.rb",
+            "line": 109
+          },
+          {
+            "file_path": "app/models/agents/openai_image_generation_agent.rb",
+            "line": 122
+          },
+          {
+            "file_path": "app/models/agents/openai_speech_agent.rb",
+            "line": 161
+          },
+          {
+            "file_path": "app/models/agents/openai_speech_agent.rb",
+            "line": 190
+          },
+          {
+            "file_path": "app/models/agents/openai_speech_agent.rb",
+            "line": 215
+          },
+          {
+            "file_path": "app/models/agents/openai_video_generation_agent.rb",
+            "line": 166
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": null,
+      "note": "",
+      "action": null
+    },
+    {
+      "id": "huginn/third_party:gmail/miss",
+      "packet": "huginn",
+      "kind": "miss",
+      "vendor": "third_party:gmail",
+      "cause": "raw_http_missed",
+      "route": "raw_http",
+      "uncertain": true,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [
+          {
+            "file_path": "Gemfile",
+            "line": 51
+          },
+          {
+            "file_path": "Gemfile",
+            "line": 52
+          }
+        ],
+        "imports": [
+          {
+            "file_path": "app/models/agents/imap_folder_agent.rb",
+            "line": 8
+          }
+        ],
+        "call_sites": [
+          {
+            "file_path": "app/models/agents/imap_folder_agent.rb",
+            "line": 360
+          },
+          {
+            "file_path": "app/models/service.rb",
+            "line": 60
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": null,
+      "note": "",
+      "action": null
+    },
+    {
+      "id": "huginn/third_party:pirate_weather/miss",
+      "packet": "huginn",
+      "kind": "miss",
+      "vendor": "third_party:pirate_weather",
+      "cause": "no_sdk_mapping",
+      "route": "sdk",
+      "uncertain": false,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [
+          {
+            "file_path": "Gemfile",
+            "line": 90
+          }
+        ],
+        "imports": [
+          {
+            "file_path": "app/models/agents/weather_agent.rb",
+            "line": 8
+          }
+        ],
+        "call_sites": [
+          {
+            "file_path": "app/models/agents/weather_agent.rb",
+            "line": 136
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": null,
+      "note": "",
+      "action": null
+    },
+    {
+      "id": "koel/third_party:koel/miss",
+      "packet": "koel",
+      "kind": "miss",
+      "vendor": "third_party:koel",
+      "cause": "raw_http_missed",
+      "route": "raw_http",
+      "uncertain": false,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [
+          {
+            "file_path": "composer.json",
+            "line": 34
+          }
+        ],
+        "imports": [
+          {
+            "file_path": "app/Http/Integrations/LemonSqueezy/LemonSqueezyConnector.php",
+            "line": 5
+          },
+          {
+            "file_path": "app/Http/Integrations/LemonSqueezy/Requests/ActivateLicenseRequest.php",
+            "line": 7
+          },
+          {
+            "file_path": "app/Http/Integrations/LemonSqueezy/Requests/DeactivateLicenseRequest.php",
+            "line": 8
+          },
+          {
+            "file_path": "app/Http/Integrations/LemonSqueezy/Requests/ValidateLicenseRequest.php",
+            "line": 8
+          }
+        ],
+        "call_sites": [
+          {
+            "file_path": "app/Services/License/LicenseService.php",
+            "line": 40
+          },
+          {
+            "file_path": "app/Services/License/LicenseService.php",
+            "line": 61
+          },
+          {
+            "file_path": "app/Services/License/LicenseService.php",
+            "line": 104
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": null,
+      "note": "",
+      "action": null
+    },
+    {
+      "id": "koel/third_party:openai/miss",
+      "packet": "koel",
+      "kind": "miss",
+      "vendor": "third_party:openai",
+      "cause": "no_sdk_mapping",
+      "route": "sdk",
+      "uncertain": true,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [
+          {
+            "file_path": "composer.json",
+            "line": 53
+          }
+        ],
+        "imports": [
+          {
+            "file_path": "app/Ai/Services/AiProviderRegistrar.php",
+            "line": 9
+          },
+          {
+            "file_path": "app/Values/AiSettings.php",
+            "line": 5
+          },
+          {
+            "file_path": "app/Ai/Agents/KoelAssistant.php",
+            "line": 18
+          },
+          {
+            "file_path": "app/Http/Controllers/API/AiController.php",
+            "line": 18
+          }
+        ],
+        "call_sites": [
+          {
+            "file_path": "app/Http/Controllers/API/AiController.php",
+            "line": 62
+          },
+          {
+            "file_path": "app/Ai/Services/AiProviderRegistrar.php",
+            "line": 35
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": null,
+      "note": "",
+      "action": null
+    },
+    {
+      "id": "koel/third_party:anthropic/miss",
+      "packet": "koel",
+      "kind": "miss",
+      "vendor": "third_party:anthropic",
+      "cause": "no_sdk_mapping",
+      "route": "sdk",
+      "uncertain": true,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [
+          {
+            "file_path": "composer.json",
+            "line": 53
+          }
+        ],
+        "imports": [
+          {
+            "file_path": "app/Ai/Services/AiProviderRegistrar.php",
+            "line": 9
+          },
+          {
+            "file_path": "app/Values/AiSettings.php",
+            "line": 5
+          },
+          {
+            "file_path": "app/Ai/Agents/KoelAssistant.php",
+            "line": 18
+          },
+          {
+            "file_path": "app/Http/Controllers/API/AiController.php",
+            "line": 18
+          }
+        ],
+        "call_sites": [
+          {
+            "file_path": "app/Http/Controllers/API/AiController.php",
+            "line": 62
+          },
+          {
+            "file_path": "app/Ai/Services/AiProviderRegistrar.php",
+            "line": 35
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": null,
+      "note": "",
+      "action": null
+    },
+    {
+      "id": "koel/third_party:google_gemini/miss",
+      "packet": "koel",
+      "kind": "miss",
+      "vendor": "third_party:google_gemini",
+      "cause": "no_sdk_mapping",
+      "route": "sdk",
+      "uncertain": true,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [
+          {
+            "file_path": "composer.json",
+            "line": 53
+          }
+        ],
+        "imports": [
+          {
+            "file_path": "app/Ai/Services/AiProviderRegistrar.php",
+            "line": 9
+          },
+          {
+            "file_path": "app/Values/AiSettings.php",
+            "line": 5
+          },
+          {
+            "file_path": "app/Ai/Agents/KoelAssistant.php",
+            "line": 18
+          },
+          {
+            "file_path": "app/Http/Controllers/API/AiController.php",
+            "line": 18
+          }
+        ],
+        "call_sites": [
+          {
+            "file_path": "app/Http/Controllers/API/AiController.php",
+            "line": 62
+          },
+          {
+            "file_path": "app/Ai/Services/AiProviderRegistrar.php",
+            "line": 35
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": null,
+      "note": "",
+      "action": null
+    },
+    {
+      "id": "koel/third_party:deepseek/miss",
+      "packet": "koel",
+      "kind": "miss",
+      "vendor": "third_party:deepseek",
+      "cause": "no_sdk_mapping",
+      "route": "sdk",
+      "uncertain": true,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [
+          {
+            "file_path": "composer.json",
+            "line": 53
+          }
+        ],
+        "imports": [
+          {
+            "file_path": "app/Ai/Services/AiProviderRegistrar.php",
+            "line": 9
+          },
+          {
+            "file_path": "app/Values/AiSettings.php",
+            "line": 5
+          },
+          {
+            "file_path": "app/Ai/Agents/KoelAssistant.php",
+            "line": 18
+          },
+          {
+            "file_path": "app/Http/Controllers/API/AiController.php",
+            "line": 18
+          }
+        ],
+        "call_sites": [
+          {
+            "file_path": "app/Http/Controllers/API/AiController.php",
+            "line": 62
+          },
+          {
+            "file_path": "app/Ai/Services/AiProviderRegistrar.php",
+            "line": 35
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": null,
+      "note": "",
+      "action": null
+    },
+    {
+      "id": "koel/third_party:groq/miss",
+      "packet": "koel",
+      "kind": "miss",
+      "vendor": "third_party:groq",
+      "cause": "no_sdk_mapping",
+      "route": "sdk",
+      "uncertain": true,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [
+          {
+            "file_path": "composer.json",
+            "line": 53
+          }
+        ],
+        "imports": [
+          {
+            "file_path": "app/Ai/Services/AiProviderRegistrar.php",
+            "line": 9
+          },
+          {
+            "file_path": "app/Values/AiSettings.php",
+            "line": 5
+          },
+          {
+            "file_path": "app/Ai/Agents/KoelAssistant.php",
+            "line": 18
+          },
+          {
+            "file_path": "app/Http/Controllers/API/AiController.php",
+            "line": 18
+          }
+        ],
+        "call_sites": [
+          {
+            "file_path": "app/Http/Controllers/API/AiController.php",
+            "line": 62
+          },
+          {
+            "file_path": "app/Ai/Services/AiProviderRegistrar.php",
+            "line": 35
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": null,
+      "note": "",
+      "action": null
+    },
+    {
+      "id": "koel/third_party:mistral/miss",
+      "packet": "koel",
+      "kind": "miss",
+      "vendor": "third_party:mistral",
+      "cause": "no_sdk_mapping",
+      "route": "sdk",
+      "uncertain": true,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [
+          {
+            "file_path": "composer.json",
+            "line": 53
+          }
+        ],
+        "imports": [
+          {
+            "file_path": "app/Ai/Services/AiProviderRegistrar.php",
+            "line": 9
+          },
+          {
+            "file_path": "app/Values/AiSettings.php",
+            "line": 5
+          },
+          {
+            "file_path": "app/Ai/Agents/KoelAssistant.php",
+            "line": 18
+          },
+          {
+            "file_path": "app/Http/Controllers/API/AiController.php",
+            "line": 18
+          }
+        ],
+        "call_sites": [
+          {
+            "file_path": "app/Http/Controllers/API/AiController.php",
+            "line": 62
+          },
+          {
+            "file_path": "app/Ai/Services/AiProviderRegistrar.php",
+            "line": 35
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": null,
+      "note": "",
+      "action": null
+    },
+    {
+      "id": "koel/third_party:openrouter/miss",
+      "packet": "koel",
+      "kind": "miss",
+      "vendor": "third_party:openrouter",
+      "cause": "no_sdk_mapping",
+      "route": "sdk",
+      "uncertain": true,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [
+          {
+            "file_path": "composer.json",
+            "line": 53
+          }
+        ],
+        "imports": [
+          {
+            "file_path": "app/Ai/Services/AiProviderRegistrar.php",
+            "line": 9
+          },
+          {
+            "file_path": "app/Values/AiSettings.php",
+            "line": 5
+          },
+          {
+            "file_path": "app/Ai/Agents/KoelAssistant.php",
+            "line": 18
+          },
+          {
+            "file_path": "app/Http/Controllers/API/AiController.php",
+            "line": 18
+          }
+        ],
+        "call_sites": [
+          {
+            "file_path": "app/Http/Controllers/API/AiController.php",
+            "line": 62
+          },
+          {
+            "file_path": "app/Ai/Services/AiProviderRegistrar.php",
+            "line": 35
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": null,
+      "note": "",
+      "action": null
+    },
+    {
+      "id": "koel/third_party:xai/miss",
+      "packet": "koel",
+      "kind": "miss",
+      "vendor": "third_party:xai",
+      "cause": "no_sdk_mapping",
+      "route": "sdk",
+      "uncertain": true,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [
+          {
+            "file_path": "composer.json",
+            "line": 53
+          }
+        ],
+        "imports": [
+          {
+            "file_path": "app/Ai/Services/AiProviderRegistrar.php",
+            "line": 9
+          },
+          {
+            "file_path": "app/Values/AiSettings.php",
+            "line": 5
+          },
+          {
+            "file_path": "app/Ai/Agents/KoelAssistant.php",
+            "line": 18
+          },
+          {
+            "file_path": "app/Http/Controllers/API/AiController.php",
+            "line": 18
+          }
+        ],
+        "call_sites": [
+          {
+            "file_path": "app/Http/Controllers/API/AiController.php",
+            "line": 62
+          },
+          {
+            "file_path": "app/Ai/Services/AiProviderRegistrar.php",
+            "line": 35
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": null,
+      "note": "",
+      "action": null
+    },
+    {
+      "id": "koel/third_party:google_auth/miss",
+      "packet": "koel",
+      "kind": "miss",
+      "vendor": "third_party:google_auth",
+      "cause": "no_sdk_mapping",
+      "route": "sdk",
+      "uncertain": false,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [
+          {
+            "file_path": "composer.json",
+            "line": 36
+          }
+        ],
+        "imports": [
+          {
+            "file_path": "app/Http/Controllers/SSO/GoogleCallbackController.php",
+            "line": 10
+          }
+        ],
+        "call_sites": [
+          {
+            "file_path": "app/Http/Controllers/SSO/GoogleCallbackController.php",
+            "line": 17
+          },
+          {
+            "file_path": "routes/web.base.php",
+            "line": 54
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": null,
+      "note": "",
+      "action": null
+    },
+    {
+      "id": "koel/third_party:algolia/miss",
+      "packet": "koel",
+      "kind": "miss",
+      "vendor": "third_party:algolia",
+      "cause": "no_sdk_mapping",
+      "route": "sdk",
+      "uncertain": true,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [
+          {
+            "file_path": "composer.json",
+            "line": 25
+          }
+        ],
+        "imports": [],
+        "call_sites": [
+          {
+            "file_path": "app/Repositories/SongRepository.php",
+            "line": 892
+          },
+          {
+            "file_path": "app/Console/Commands/DoctorCommand.php",
+            "line": 294
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": null,
+      "note": "",
+      "action": null
+    },
+    {
+      "id": "koel/third_party:pusher/miss",
+      "packet": "koel",
+      "kind": "miss",
+      "vendor": "third_party:pusher",
+      "cause": "no_sdk_mapping",
+      "route": "sdk",
+      "uncertain": true,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [
+          {
+            "file_path": "composer.json",
+            "line": 16
+          }
+        ],
+        "imports": [],
+        "call_sites": [
+          {
+            "file_path": "config/broadcasting.php",
+            "line": 49
+          },
+          {
+            "file_path": "app/Events/Event.php",
+            "line": 10
+          },
+          {
+            "file_path": "app/Responses/BroadcastableResponse.php",
+            "line": 16
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": null,
+      "note": "",
+      "action": null
+    },
+    {
+      "id": "readthedocs/third_party:slack/miss",
+      "packet": "readthedocs",
+      "kind": "miss",
+      "vendor": "third_party:slack",
+      "cause": "raw_http_missed",
+      "route": "raw_http",
+      "uncertain": false,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [],
+        "imports": [],
+        "call_sites": [
+          {
+            "file_path": "readthedocs/subscriptions/event_handlers.py",
+            "line": 292
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": null,
+      "note": "",
+      "action": null
+    },
+    {
+      "id": "readthedocs/third_party:elasticsearch/false_positive",
+      "packet": "readthedocs",
+      "kind": "false_positive",
+      "vendor": "third_party:elasticsearch",
+      "cause": "false_positive",
+      "route": null,
+      "uncertain": null,
+      "label_review_state": null,
+      "label_evidence": null,
+      "scanner_evidence": [
+        {
+          "file_path": "readthedocs/search/documents.py",
+          "line": 6
+        },
+        {
+          "file_path": "readthedocs/search/faceted_search.py",
+          "line": 4
+        },
+        {
+          "file_path": "readthedocs/search/faceted_search.py",
+          "line": 5
+        },
+        {
+          "file_path": "readthedocs/search/faceted_search.py",
+          "line": 6
+        },
+        {
+          "file_path": "readthedocs/search/faceted_search.py",
+          "line": 7
+        },
+        {
+          "file_path": "readthedocs/search/faceted_search.py",
+          "line": 8
+        },
+        {
+          "file_path": "readthedocs/search/faceted_search.py",
+          "line": 9
+        },
+        {
+          "file_path": "readthedocs/search/faceted_search.py",
+          "line": 10
+        },
+        {
+          "file_path": "readthedocs/search/faceted_search.py",
+          "line": 11
+        },
+        {
+          "file_path": "readthedocs/search/faceted_search.py",
+          "line": 12
+        },
+        {
+          "file_path": "readthedocs/search/faceted_search.py",
+          "line": 13
+        }
+      ],
+      "root_cause": null,
+      "note": "",
+      "action": null
+    },
+    {
+      "id": "taxonomy/third_party:shadcn/false_positive",
+      "packet": "taxonomy",
+      "kind": "false_positive",
+      "vendor": "third_party:shadcn",
+      "cause": "false_positive",
+      "route": null,
+      "uncertain": null,
+      "label_review_state": null,
+      "label_evidence": null,
+      "scanner_evidence": [
+        {
+          "file_path": "app/layout.tsx",
+          "line": 43
+        },
+        {
+          "file_path": "config/site.ts",
+          "line": 7
+        }
+      ],
+      "root_cause": null,
+      "note": "",
+      "action": null
+    }
+  ]
+}
