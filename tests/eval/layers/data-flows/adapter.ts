@@ -9,7 +9,7 @@ import type { DetectedComponent } from "../../../../src/core/types/component";
 import type { DetectedDataFlow } from "../../../../src/core/types/data-flow";
 import type { SourceLocation } from "../../../../src/core/types/file";
 import { dfd3FlowFacts } from "../../../../src/dfd3/dfd3";
-import { adaptDetectedDataFlow, dataFlowScannerIdentityKey } from "../../../../src/eval/canonical/scanner/data-flows";
+import { adaptDetectedDataFlow, dataFlowScannerIdentityKey, isInternalHubFlow } from "../../../../src/eval/canonical/scanner/data-flows";
 import {
   fixtureScanResultWithLedger,
   layerLedgerFromOutcomes,
@@ -108,7 +108,7 @@ export async function scanFixtureDataFlows(fixture: string): Promise<FixtureScan
 
   return fixtureScanResultWithLedger(
     fixture,
-    scanResult.dataFlows.map((flow) => toLayerFinding(flow, componentsById)),
+    scanResult.dataFlows.filter((flow) => !isInternalHubFlow(flow)).map((flow) => toLayerFinding(flow, componentsById)),
     layerLedger,
   );
 }
@@ -129,7 +129,9 @@ export async function scanCanonicalDataFlows(fixture: string): Promise<Canonical
 
   return {
     fixture,
-    findings: scanResult.dataFlows.map((flow) => adaptDetectedDataFlow(flow, componentsById)),
+    findings: scanResult.dataFlows
+      .filter((flow) => !isInternalHubFlow(flow))
+      .map((flow) => adaptDetectedDataFlow(flow, componentsById)),
     scannedFiles: layerLedger.outcomes
       .filter((outcome) => outcome.reason === "successfully_processed")
       .map((outcome) => outcome.path),

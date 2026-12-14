@@ -63,7 +63,7 @@ Scoring lives in `tests/eval/score.ts`. Headline metrics are computed per layer;
 | Raw hits (diagnostic) | Subject key **and** evidence span overlap **and** expected labels |
 | Data actions (diagnostic) | Subject key **and** evidence span overlap **and** expected verb label among asserted `dataActions` |
 
-A data flow matches when the identity key, the evidence, the `flow_canonical` endpoints, the flow type and the data categories (superset) all agree. The flow type `data_transfer` is generic: a gold flow with no `flow_type` loads as `data_transfer`, and any scanner flow type satisfies it. A gold `api_call` or `database_query` asks for that type. Assignment is a maximum one-to-one matching over those strict matches: a gold flow with several matching scanner flows is credited once, and a scanner flow that matches several gold flows is paired with one of them (`assignDataFlowsOneToOne`).
+A data flow matches when the identity key, the evidence, the `flow_canonical` endpoints, the flow type and the data categories (superset) all agree. The flow type `data_transfer` is generic: a gold flow with no `flow_type` loads as `data_transfer`, and any scanner flow type satisfies it. A gold `api_call` or `database_query` asks for that type. Assignment is a maximum one-to-one matching over those strict matches: a gold flow with several matching scanner flows is credited once, and a scanner flow that matches several gold flows is paired with one of them (`assignDataFlowsOneToOne`). Internal hub flows, the application routing to its own API (scanner `relationship: exposes`), are not scored: they are neither matched nor counted in precision (`isInternalHubFlow`; owner decision, `tests/benchmark/README.md`, "Data-flow and occurrence conventions").
 
 ## Case status
 

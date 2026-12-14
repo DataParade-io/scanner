@@ -91,6 +91,16 @@ function inferIntraLineageEndpointKey(flow: DetectedDataFlow): string | undefine
   return undefined;
 }
 
+/**
+ * An internal hub flow: the application routing to its own API (`relationship: exposes`, from
+ * the main application to a section API, a route declaration, or a hub link to an API). It is
+ * structure, not data that moves between components, so the data-flows layer does not score it
+ * (owner decision, tests/benchmark/README.md, "Data-flow and occurrence conventions").
+ */
+export function isInternalHubFlow(flow: Pick<DetectedDataFlow, "relationship">): boolean {
+  return flow.relationship === "exposes";
+}
+
 export function dataFlowScannerIdentityKey(
   flow: DetectedDataFlow,
   componentsById: Map<string, DetectedComponent>,

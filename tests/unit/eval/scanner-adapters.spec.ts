@@ -15,6 +15,7 @@ import {
   scannerFindingHasEntityId,
 } from "../../eval/canonical";
 import { graphStrictCorrectness } from "../../../src/eval/canonical/graph/match";
+import { isInternalHubFlow } from "../../../src/eval/canonical/scanner/data-flows";
 import { annotationToEvalCase } from "../../benchmark/to-eval-cases";
 import type { AnnotationRecord } from "../../benchmark/schema";
 import type { DetectedComponent } from "../../../src/core/types/component";
@@ -398,5 +399,14 @@ describe("scanner canonical adapters", () => {
         ),
     );
     expect(match).toBeDefined();
+  });
+});
+
+describe("internal hub flows (owner decision 2026-12-14)", () => {
+  it("names the application's routing to its API a hub flow, and nothing else", () => {
+    expect(isInternalHubFlow({ relationship: "exposes" })).toBe(true);
+    for (const relationship of ["invokes", "queries", "authenticates_via", "uses_in_process", "interacts", undefined] as const) {
+      expect(isInternalHubFlow({ relationship })).toBe(false);
+    }
   });
 });
