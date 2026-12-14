@@ -60,6 +60,7 @@ describe("pii-signal-aliases", () => {
 
   it.each([
     ["has_secure_password", "has_secure_password validations: false", ["pd:Password"]],
+    ["database_authenticatable", "devise :database_authenticatable, :recoverable, :confirmable", ["pd:Password"]],
     ["new_username", 'NewName string `json:"new_username" binding:"Required"`', ["pd:Username"]],
   ])("resolves the declaration alias %s", (token, line, expected) => {
     expect(resolveAliasRuleIdsForToken(token, line, line.indexOf(token), "a.rb")).toEqual(expected);

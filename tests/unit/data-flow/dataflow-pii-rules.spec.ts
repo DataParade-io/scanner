@@ -153,6 +153,7 @@ const LEGACY_ALIASES: Array<[string, string]> = [
 const ALIASES_ADDED_TO_THE_PACK: Array<[string, string]> = [
   ["new_username", "pd:Username"],
   ["has_secure_password", "pd:Password"],
+  ["database_authenticatable", "pd:Password"],
 ];
 
 describe("PII signal aliases from the pack", () => {

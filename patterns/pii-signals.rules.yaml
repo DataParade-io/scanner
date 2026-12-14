@@ -13,13 +13,15 @@ rules:
     languages: [any]
     match:
       any:
-        - '\b(first[_-]?name|firstname|given[_-]?name|forename|f[_-]?name|fname)\b'
+        - '\b(first[_-]?name|firstname|given[_-]?name|forename|f[_-]?name|fname|name[_-]first)\b'
       flags: i
     outcome: {concept: dpx:FirstName, category: profile_data, name_words: [first, name], aliases: [firstname, first_name]}
-    reason: A first, given or forename identifier names a person's first name, and so does a name ending in it (getFirstName, billing_first_name).
+    reason: A first, given or forename identifier names a person's first name, and so does a name ending in it (getFirstName, billing_first_name), also in the reversed form name_first.
     fixtures:
       positive:
         - code: 'user.first_name = form.first_name.data'
+          outcome: {concept: dpx:FirstName}
+        - code: "'name_first',"
           outcome: {concept: dpx:FirstName}
       negative:
         - code: 'user.nickname = form.nickname.data'
@@ -28,16 +30,19 @@ rules:
     languages: [any]
     match:
       any:
-        - '\b(last[_-]?name|lastname|family[_-]?name|surname|l[_-]?name|lname)\b'
+        - '\b(last[_-]?name|lastname|family[_-]?name|surname|l[_-]?name|lname|name[_-]last)\b'
       flags: i
     outcome: {concept: dpx:LastName, category: profile_data, name_words: [last, name], aliases: [lastname, last_name]}
-    reason: A last, family or surname identifier names a person's last name, and so does a name ending in it (getLastName).
+    reason: A last, family or surname identifier names a person's last name, and so does a name ending in it (getLastName), also in the reversed form name_last.
     fixtures:
       positive:
         - code: 'const surname = req.body.surname;'
           outcome: {concept: dpx:LastName}
+        - code: "'name_last',"
+          outcome: {concept: dpx:LastName}
       negative:
         - code: 'const company = req.body.company;'
+        - code: 'sort = name_last_modified'
 
   - id: pii-signals/full-name
     languages: [any]
@@ -289,10 +294,11 @@ rules:
       any:
         - '\b(password|passwd|pass|pwd|passphrase|secret)\b'
       flags: i
-    outcome: {concept: pd:Password, category: credentials, name_words: [password], aliases: [pass, passwd, user_pass, share_password, new_password, plain, getpassword, get_password, has_secure_password]}
+    outcome: {concept: pd:Password, category: credentials, name_words: [password], aliases: [pass, passwd, user_pass, share_password, new_password, plain, getpassword, get_password, has_secure_password, database_authenticatable]}
     reason: >-
       A password, passphrase or secret identifier holds a credential a person signs in with. A Rails
-      has_secure_password declaration gives the model a password attribute (stored as password_digest).
+      has_secure_password declaration, or the Devise database_authenticatable module, gives the model a
+      password attribute (stored as password_digest or encrypted_password).
     fixtures:
       positive:
         - code: 'password = form.password.data'
