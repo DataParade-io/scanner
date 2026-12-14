@@ -5,6 +5,7 @@ import { defaultServiceNameFromLiteralPublicUrl } from "../../classifier/externa
 import type { RawFinding } from "../../core/types/detection";
 import { regexRuleField, ruleIdField } from "../../rules/provenance";
 import type { SourceLocation } from "../../core/types/file";
+import { apiGroupDisplayName, apiGroupProperties } from "../../classifier/api-group";
 import {
   buildThirdPartyUrlHostPatterns,
   contentRegexHits,
@@ -505,6 +506,14 @@ function joinRouteSegments(
   return right;
 }
 
+/** The API group of a controller class: one component per class, keyed by file so equal names in two packages stay apart. */
+function controllerGroupProperties(filePath: string, controllerName: string): Record<string, unknown> {
+  return apiGroupProperties({
+    key: `${filePath.split("\\").join("/").toLowerCase()}::${controllerName.toLowerCase()}`,
+    name: apiGroupDisplayName(controllerName, ["Controller"]),
+  });
+}
+
 export function detectJvmRoutesFromConfig(
   ctx: PatternContext,
   config: UnifiedPatternConfig,
@@ -527,6 +536,8 @@ export function detectJvmRoutesFromConfig(
       // @Controller("/api") on a Micronaut controller.
       let routePrefix: string | undefined;
       let controllerName: string | undefined;
+      let controllerLocation: SourceLocation | undefined;
+      let routesOfController = 0;
 
       for (const type of types) {
         const typeAnnotations = annotationsOf(type.decorators);
@@ -540,6 +551,7 @@ export function detectJvmRoutesFromConfig(
         if (!isController) continue;
 
         controllerName = type.name;
+        controllerLocation = type.location;
         routePrefix = routeAnnotation?.firstStringArg;
         break;
       }
@@ -569,6 +581,7 @@ export function detectJvmRoutesFromConfig(
               ? (match.httpMethod ?? "ANY")
               : annotationRoute.method;
 
+          routesOfController += 1;
           findings.push({
             pattern: fw.patternId,
             name: httpMethod
@@ -583,9 +596,27 @@ export function detectJvmRoutesFromConfig(
               handler: method.name,
               handlerType: "controller_action",
               ...(controllerName ? { controller: controllerName } : {}),
+              ...(controllerName ? controllerGroupProperties(ctx.file.path, controllerName) : {}),
             },
           });
         }
+      }
+
+      // The controller class is the API; its declaration line anchors it next to its handler methods.
+      if (controllerName && controllerLocation && routesOfController > 0) {
+        findings.push({
+          pattern: fw.patternId,
+          name: controllerName,
+          confidence: fw.confidence,
+          location: controllerLocation,
+          properties: {
+            framework: fw.id,
+            httpMethods: [],
+            handlerType: "controller_class",
+            controller: controllerName,
+            ...controllerGroupProperties(ctx.file.path, controllerName),
+          },
+        });
       }
     }
 

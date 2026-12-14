@@ -40,6 +40,7 @@ import { detectDotnetPatternsFromManifests } from "../../analyzers/csharp/depend
 import { detectTypeScriptPatternsFromDependencyManifests } from "../../analyzers/typescript/dependency-manifests";
 import { detectRubyPatternsFromDependencyManifests } from "../../analyzers/ruby/dependency-manifests";
 import { detectPhpPatternsFromDependencyManifests } from "../../analyzers/php/dependency-manifests";
+import { detectXmlRouteConfigFiles } from "../../analyzers/xml/route-config-files";
 import {
   discoverServiceSections,
   tagFindingsWithServiceSections,
@@ -481,6 +482,22 @@ export async function runStructuralScanPhase(
       const message =
         err instanceof Error ? err.message : "Unknown error parsing manifests.";
       warn(`php-manifests: ${message}`);
+    }
+  }
+
+  // Route declarations in XML files (Magento etc/webapi.xml). The files are not ingested.
+  if (!config.languages || config.languages.includes("php")) {
+    try {
+      findings.push(
+        ...(await detectXmlRouteConfigFiles(scanRootDir, {
+          onWarning: warn,
+          excludePaths: config.excludePaths,
+        })),
+      );
+    } catch (err) {
+      const message =
+        err instanceof Error ? err.message : "Unknown error parsing route files.";
+      warn(`xml-routes: ${message}`);
     }
   }
 

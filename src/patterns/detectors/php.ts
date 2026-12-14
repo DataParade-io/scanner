@@ -2,6 +2,8 @@ import type { PatternContext } from "../engine";
 import { regexRuleField, ruleIdField } from "../../rules/provenance";
 import { normalizePhpCallee, phpCallNamesRegex } from "../../rules/call-names";
 import type { UnifiedPatternConfig } from "../config";
+import type { PhpRouteFrameworkConfig, PhpRouteRegex } from "../../analyzers/php/php-rules";
+import { apiGroupDisplayName, apiGroupProperties } from "../../classifier/api-group";
 import { defaultServiceNameFromLiteralPublicUrl } from "../../classifier/external-url-third-party";
 import type { RawFinding } from "../../core/types/detection";
 import type { SourceLocation } from "../../core/types/file";
@@ -398,6 +400,75 @@ export function detectPhpEnvAndConfigFromConfig(
   return findings;
 }
 
+/** The controller class that a route line names (`OrderController::class`), when the framework has a rule for it. */
+function controllerReferenceOf(
+  rules: PhpRouteRegex[],
+  text: string,
+): { controller: string; rule: PhpRouteRegex } | undefined {
+  for (const rule of rules) {
+    const controller = rule.pathGroup ? rule.regex.exec(text)?.[rule.pathGroup] : undefined;
+    if (controller) return { controller, rule };
+  }
+  return undefined;
+}
+
+/** A controller action class is one API: keyed by its file, named by its path under Controller/ (Account Login API). */
+function actionClassGroupProperties(
+  filePath: string,
+  className: string | undefined,
+  pathRule: PhpRouteRegex | undefined,
+): Record<string, unknown> {
+  const posixPath = filePath.split("\\").join("/");
+  const fromPath = pathRule?.pathGroup ? pathRule.regex.exec(posixPath)?.[pathRule.pathGroup] : undefined;
+  const name = apiGroupDisplayName(fromPath ?? className ?? posixPath);
+  return apiGroupProperties({ key: posixPath.toLowerCase(), name });
+}
+
+function groupPropertiesOf(controller: string | undefined): Record<string, unknown> {
+  if (!controller) return {};
+  return apiGroupProperties({ key: controller.toLowerCase(), name: apiGroupDisplayName(controller, ["Controller"]) });
+}
+
+/**
+ * A class that the rules name as a controller (a WordPress REST controller) is one API: its class
+ * line and the route registrations of its file are its locations.
+ */
+function detectPhpControllerClassRoutes(
+  ctx: PatternContext,
+  fw: PhpRouteFrameworkConfig,
+  lines: string[],
+): RawFinding[] {
+  const classRule = fw.routeRegexes.find((r) => r.routeKind === "controller_class");
+  if (!classRule?.pathGroup) return [];
+  const callRule = fw.routeRegexes.find((r) => r.routeKind === "route_call");
+
+  const findings: RawFinding[] = [];
+  let current: { name: string } | undefined;
+  for (let i = 0; i < lines.length; i += 1) {
+    const text = lines[i]!.trim();
+    if (!text) continue;
+    const declared = classRule.regex.exec(text)?.[classRule.pathGroup];
+    const isCall = !declared && current !== undefined && callRule?.regex.test(text) === true;
+    if (!declared && !isCall) continue;
+    if (declared) current = { name: declared };
+    const name = current!.name;
+    findings.push({
+      pattern: fw.patternId,
+      name,
+      confidence: fw.confidence,
+      ...regexRuleField(declared ? classRule.regex : callRule?.regex),
+      location: { filePath: ctx.file.path, startLine: i + 1, endLine: i + 1, code: text },
+      properties: {
+        framework: fw.id,
+        httpMethods: [],
+        routeKind: declared ? "controller_class" : "route_call",
+        ...apiGroupProperties({ key: name.toLowerCase(), name }),
+      },
+    });
+  }
+  return findings;
+}
+
 export function detectPhpRoutesFromConfig(
   ctx: PatternContext,
   config: UnifiedPatternConfig,
@@ -421,7 +492,13 @@ export function detectPhpRoutesFromConfig(
 
     const lines = fw.id === "symfony" ? rawLines : strippedLines;
 
+    // Controller classes and route calls of a framework that groups its routes by controller (WordPress REST).
+    findings.push(...detectPhpControllerClassRoutes(ctx, fw, lines));
+    const controllerReferences = fw.routeRegexes.filter((r) => r.routeKind === "controller_reference");
+    const controllerPath = fw.routeRegexes.find((r) => r.routeKind === "controller_path");
+
     for (const routeRegex of fw.routeRegexes) {
+      if (routeRegex.routeKind !== undefined && routeRegex.routeKind !== "controller_action_class") continue;
       for (let i = 0; i < lines.length; i += 1) {
         const text = lines[i].trim();
         if (!text) continue;
@@ -440,12 +517,13 @@ export function detectPhpRoutesFromConfig(
         const name = method
           ? `${method} ${routePath ?? ""}`.trim()
           : `${fw.id.toUpperCase()}_ROUTE ${routePath ?? ""}`.trim();
+        const controllerReference = controllerReferenceOf(controllerReferences, text);
 
         findings.push({
           pattern: fw.patternId,
           name,
           confidence: fw.confidence,
-          ...regexRuleField(routeRegex.regex),
+          ...regexRuleField(routeRegex.regex, controllerReference?.rule.regex),
           location: {
             filePath: ctx.file.path,
             startLine: i + 1,
@@ -456,6 +534,10 @@ export function detectPhpRoutesFromConfig(
             framework: fw.id,
             httpMethods: method ? [method] : [],
             ...(routePath ? { path: routePath } : {}),
+            ...groupPropertiesOf(controllerReference?.controller),
+            ...(routeRegex.routeKind === "controller_action_class"
+              ? actionClassGroupProperties(ctx.file.path, routePath, controllerPath)
+              : {}),
           },
         });
       }

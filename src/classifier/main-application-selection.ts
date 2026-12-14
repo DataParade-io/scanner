@@ -7,6 +7,7 @@ import {
   SERVER_FRAMEWORK_HINTS,
 } from "../patterns/frontend-frameworks";
 import { wordList } from "../rules/word-list";
+import { isApiGroupComponent } from "./api-group";
 
 export { PREFERRED_WEB_APP_FRAMEWORKS };
 
@@ -138,6 +139,8 @@ export function isExcludedFromMainApplicationHub(
 ): boolean {
   return (
     isSingleRouteApiAsset(component) ||
+    // One controller or resource is a part of the application, not the application (components round 1).
+    isApiGroupComponent(component) ||
     isOutboundExternalHttpApiAsset(component) ||
     isTerraformGraphResourceAsset(component) ||
     isTerraformUtilityInfrastructureAsset(component) ||

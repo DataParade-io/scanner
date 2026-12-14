@@ -36,6 +36,43 @@ and a few findings fewer (links that were read as calls).
 - Fewer findings: the `url` property of a site metadata object in TypeScript or JavaScript (an og image, a theme colour or a creator
   stands near it) is a link, not a call; the `altcha-lib` libraries (they work in the process of the application) no longer name `altcha`.
 
+## Components round 1: one API component per controller or resource
+
+Changes the shape of the result: a consumer that counts or names `asset` components of the sub type `api` sees many more of them,
+each smaller. No field is added or removed. Ids stay deterministic (see below).
+
+- The merged `asset:api` component ("API", "HTTP API") is split. Where the scanner can tell which controller, resource or service class a
+  route belongs to, all routes of that group are one component. Its `sourceLocations` are the route lines (or the class line and the
+  route registrations). Its name is the controller or class: `Issues API`, `Admin Site Settings API`, `Group Repository API`,
+  `WP_REST_Users_Controller`.
+- Rails (`config/routes.rb`): the route walker reads one statement at a time and keeps the `namespace`, `scope module:`, `controller`,
+  `resources`, `member` and `collection` blocks around it. A route belongs to the controller named by `to: "c#a"`, `"path" => "c#a"`,
+  `controller:`, `resources :name` or the block around it. A route in a namespace that names no controller belongs to the namespace.
+  The forms that were skipped are read now: `root`, symbol routes (`post :export`), `get(...)` calls, empty paths (`get "" => ...`),
+  routes that span lines, and `use_doorkeeper` (one component, `Doorkeeper API`). A redirect, a `proc`, a Rack app, a `mount` and a route that exists only under
+  `Rails.env.test?` or `development?` make no component. A route that names no controller does not become a per-line component any more.
+- Magento: `etc/webapi.xml` is read (it is not an ingested language, so it is read from the scan root like a manifest). One component per
+  `<service class>`, at the `<route>` lines. A controller action class (`implements Http<Verb>ActionInterface`) is one component named
+  after its path under `Controller/` (`Account Login API`); two classes with the same name in two directories are two components.
+- WordPress: a class that extends `WP_REST_*Controller` is one component, at the class line and its `register_rest_route` calls.
+- Laravel: a route line that names a controller class (`[OrderController::class, 'index']`, `'OrderController@index'`) belongs to that
+  controller. Closure routes stay in the merged API.
+- Spring, JAX-RS and Micronaut: one component per controller class, with the class declaration line and its handler methods as locations.
+  The finding of the class has `handlerType: "controller_class"`.
+- Not split yet: Express, NestJS, Django, Flask, FastAPI, Go, ASP.NET and the other route detectors. They still emit the merged API.
+- `properties.apiGroup` (new, on the component) is the group key; `apiGroupName` is used while classifying and is not kept. A component with
+  `apiGroup` is never the main application. The application is the hub: when only grouped API components exist in a section, the scanner
+  adds the application component it adds for any section without one, and the hub exposes each API with an `api_call` flow
+  (`relationship: "exposes"`). Components of the Rails route walker no longer carry `isSectionApiNode`.
+- Ids: the id of a component stays the hash of section, type, sub type, first source file and normalized name. Two groups whose names are equal
+  in the same file get the usual `#2` suffix, in a fixed order.
+- The rule packs have new rules for these forms (`patterns/routes.rules.yaml`: `routes/ruby-rails-*`, `routes/xml-magento-webapi-*`,
+  `routes/php-wordpress-rest-*`, `routes/php-laravel-route-controller`, `routes/php-magento-controller-path`). The outcome of a route rule
+  has an optional `group_name`. The route rules with `route_kind` set to `verb`, `resources` and the like no longer emit a finding each by themselves; the walker
+  reads them.
+- Size, API components before and after: discourse 5 to 141 (23 to 160 components, 377 to 507 flows); redmine 74 (one with 59 locations)
+  to 59; magento 36 to 63 (the webapi services and one per controller class); wordpress 1 to 47; spring-petclinic 2 to 6.
+
 ## Round 7: names a request takes in JavaScript, vendor sections of the configuration, lone mail hosts, and Ruby files with a heredoc
 
 Additive; nothing is removed or renamed, and no field is added. A consumer sees more findings of the kinds it already knows, and one

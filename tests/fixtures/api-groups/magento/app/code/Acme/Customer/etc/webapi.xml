@@ -1,0 +1,21 @@
+<?xml version="1.0"?>
+<routes xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+    <route url="/V1/customerGroups/:id" method="GET">
+        <service class="Acme\Customer\Api\GroupRepositoryInterface" method="getById"/>
+        <resources>
+            <resource ref="Acme_Customer::group"/>
+        </resources>
+    </route>
+    <route method="POST" url="/V1/customerGroups">
+        <service class="Acme\Customer\Api\GroupRepositoryInterface" method="save"/>
+        <resources>
+            <resource ref="Acme_Customer::group"/>
+        </resources>
+    </route>
+    <route url="/V1/customers/me" method="GET">
+        <service class="Acme\Customer\Api\AccountManagementInterface" method="getMe"/>
+        <resources>
+            <resource ref="self"/>
+        </resources>
+    </route>
+</routes>

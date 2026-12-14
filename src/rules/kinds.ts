@@ -159,6 +159,8 @@ function ruleOutcome<R extends [string, ...string[]]>(roles: R) {
     path_group: z.number().int().positive().optional(),
     default_method: z.string().min(1).optional(),
     route_kind: z.string().min(1).optional(),
+    /** Route regexes: the name of the API group that the statement alone declares (an engine such as Doorkeeper). */
+    group_name: z.string().min(1).optional(),
   });
 }
 

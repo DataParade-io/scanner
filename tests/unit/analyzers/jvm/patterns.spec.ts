@@ -33,7 +33,7 @@ describe("JVM analyzer - Spring routes", () => {
 
     const routes = detectJvmPatterns(
       makeJavaFile(content, "CustomersController.java"),
-    ).filter((f) => f.pattern === "express_route");
+    ).filter((f) => f.pattern === "express_route" && f.properties.handlerType !== "controller_class");
 
     expect(routes.map((r) => r.name).sort()).toEqual([
       "GET /api/customers/{id}",
@@ -61,7 +61,7 @@ describe("JVM analyzer - Spring routes", () => {
 
     const routes = detectJvmPatterns(
       makeJavaFile(content, "CustomersController.java"),
-    ).filter((f) => f.pattern === "express_route");
+    ).filter((f) => f.pattern === "express_route" && f.properties.handlerType !== "controller_class");
 
     expect(routes.map((r) => r.name)).toEqual(["DELETE /api/customers/{id}"]);
     expect(routes[0].properties.httpMethods).toEqual(["DELETE"]);
@@ -85,10 +85,42 @@ describe("JVM analyzer - Spring routes", () => {
 
     const routes = detectJvmPatterns(
       makeJavaFile(content, "CustomerResource.java"),
-    ).filter((f) => f.pattern === "express_route");
+    ).filter((f) => f.pattern === "express_route" && f.properties.handlerType !== "controller_class");
 
     expect(routes.map((r) => r.name)).toEqual(["GET /customers/{id}"]);
     expect(routes[0].properties.framework).toBe("jaxrs");
+  });
+
+  it("gives the routes and the declaration of one controller class the same API group", () => {
+    const content = [
+      "package com.acme;",
+      "",
+      "import org.springframework.web.bind.annotation.GetMapping;",
+      "import org.springframework.web.bind.annotation.RequestMapping;",
+      "import org.springframework.web.bind.annotation.RestController;",
+      "",
+      "@RestController",
+      '@RequestMapping("/api/customers")',
+      "public class CustomersController {",
+      '    @GetMapping("/{id}")',
+      "    public Customer byId(Long id) { return null; }",
+      "",
+      "    @GetMapping",
+      "    public Customer list() { return null; }",
+      "}",
+      "",
+    ].join("\n");
+
+    const routes = detectJvmPatterns(
+      makeJavaFile(content, "src/CustomersController.java"),
+    ).filter((f) => f.pattern === "express_route");
+
+    expect(routes).toHaveLength(3);
+    const groups = new Set(routes.map((r) => r.properties.apiGroup));
+    expect(groups).toEqual(new Set(["src/customerscontroller.java::customerscontroller"]));
+    expect(routes.every((r) => r.properties.apiGroupName === "Customers API")).toBe(true);
+    const anchor = routes.find((r) => r.properties.handlerType === "controller_class");
+    expect(anchor?.location.startLine).toBe(9);
   });
 
   it("detects Ktor routing DSL registrations", () => {

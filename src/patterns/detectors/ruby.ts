@@ -3,6 +3,7 @@ import type { UnifiedPatternConfig } from "../config";
 import type { RawFinding } from "../../core/types/detection";
 import type { RuleProvenance } from "../../core/types/provenance";
 import { regexRuleField } from "../../rules/provenance";
+import { detectRailsRouteGroups } from "./ruby-routes";
 
 function sourceOf(ctx: PatternContext): string {
   return ctx.strippedContent ?? ctx.file.content ?? "";
@@ -133,55 +134,8 @@ export function detectRubyRoutesFromConfig(
 
   for (const fw of config.ruby.routes.frameworks) {
     if (!pathMatches(normalizedPath, fw.filePathRegex)) continue;
-
-    for (const routeRegex of fw.routeRegexes) {
-      for (let i = 0; i < lines.length; i += 1) {
-        const text = lines[i].trim();
-        if (!text) continue;
-
-        const match = routeRegex.regex.exec(text);
-        if (!match) continue;
-
-        const rawMethod =
-          routeRegex.methodGroup != null
-            ? match[routeRegex.methodGroup]
-            : routeRegex.defaultMethod;
-        const method = rawMethod ? rawMethod.toUpperCase() : undefined;
-        const routePath =
-          routeRegex.pathGroup != null
-            ? match[routeRegex.pathGroup]
-            : undefined;
-        const displayPath =
-          routePath &&
-          routeRegex.routeKind &&
-          ["resources", "resource", "namespace"].includes(
-            routeRegex.routeKind,
-          ) &&
-          !routePath.startsWith("/")
-            ? `/${routePath}`
-            : routePath;
-
-        const name = method ? `${method} ${displayPath ?? ""}`.trim() : "API";
-
-        pushLineFinding(findings, ctx, {
-          pattern: fw.patternId,
-          name,
-          confidence: fw.confidence,
-          lineIndex: i,
-          lineText: text,
-          rules: regexRuleField(routeRegex.regex),
-          properties: {
-            framework: fw.id,
-            isSectionApiNode: true,
-            httpMethods: method ? [method] : [],
-            ...(displayPath ? { path: displayPath } : {}),
-            ...(routeRegex.routeKind
-              ? { routeKind: routeRegex.routeKind }
-              : {}),
-          },
-        });
-      }
-    }
+    // One finding per route statement, each with the controller it belongs to (components round 1).
+    findings.push(...detectRailsRouteGroups(ctx, fw, lines));
   }
 
   return findings;
