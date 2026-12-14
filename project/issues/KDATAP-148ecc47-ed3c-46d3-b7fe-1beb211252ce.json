@@ -1,0 +1,28 @@
+{
+  "id": "KDATAP-148ecc47-ed3c-46d3-b7fe-1beb211252ce",
+  "title": "Data flows scanner round 2: categories from third-party call payloads; user_id is pd:UID",
+  "description": "",
+  "type": "task",
+  "status": "in_progress",
+  "priority": 1,
+  "assignee": null,
+  "creator": null,
+  "parent": "KDATAP-7599a172-cc43-4e9d-97ea-c59bf2ad0cb6",
+  "labels": [],
+  "dependencies": [],
+  "comments": [
+    {
+      "id": "d716eb40-dd47-41a1-9f23-5c5bfa71e4ac",
+      "author": "ubuntu",
+      "text": "Round 3 of the #213 plan, no longer on hold (owner decisions merged in #214). (1) A flow whose evidence binds a client at module level or on self/this (writer = OpenAI(...), const crm = axios.create(...), self.http = httpx.Client(...)) also reads the request windows of the lines that use it. (2) New pack patterns/payload-category.rules.yaml, read only for flows into a third party (not inside one component, so no new lineage flows): chat messages and message endpoints are pd:Communication, a payload text/content field bound to a value is pd:Communication, compound email names (customer_email, buyerEmail) are pd:EmailAddress, visitor or client IP is pd:IPAddress, user agent is pd:DeviceBased. (3) pii-signals: user_id, userId, uid are pd:UID (new rule pii-signals/user-id); pii-signals/username keeps username, login and login_id (owner decision). Tested on new original fixtures (tests/fixtures/flow-payload-categories) and the open scanner-fixtures packets.",
+      "created_at": "2026-12-14T18:27:34.647309Z",
+      "comment_type": "default"
+    }
+  ],
+  "created_at": "2026-12-14T18:27:30.252161Z",
+  "updated_at": "2026-12-14T18:27:34.665385Z",
+  "closed_at": null,
+  "right_now_summary": null,
+  "right_now_updated_at": null,
+  "custom": {}
+}
