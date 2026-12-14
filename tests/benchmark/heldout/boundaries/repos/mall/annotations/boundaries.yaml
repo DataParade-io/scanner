@@ -1,0 +1,379 @@
+version: boundary-labels/1
+scope_note: 'Two-draft labels (DATAP-918 method): two models labelled the boundary scope files independently from the code,
+  without scanner output; only labels where both drafts agreed are here, marked accepted. No person has reviewed them. Disagreements
+  are in heldout/boundaries/disagreements.yaml. Labels are definite cases, not exhaustive.'
+labels:
+- id: mall-actor-admin-boundary
+  type: element_boundary
+  subject_key: actor:admin
+  element: Back-office administrators using mall-admin
+  expected_boundary_kind: external_actor
+  evidence:
+  - file_path: mall-admin/src/main/java/com/macro/mall/service/impl/UmsAdminServiceImpl.java
+    line: 99
+  - file_path: mall-admin/src/main/java/com/macro/mall/controller/MinioController.java
+    line: 44
+  - file_path: mall-admin/src/main/java/com/macro/mall/service/impl/UmsAdminServiceImpl.java
+    line: 104
+  - file_path: mall-admin/src/main/java/com/macro/mall/service/impl/UmsAdminServiceImpl.java
+    line: 269
+  rationale: 'Draft A: Separate admin accounts (UmsAdmin) with roles and resources; external users of the admin API. Draft
+    B: Admins log in and their authorities are built from role resource lists (269-270), so the code distinguishes them.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: mall-actor-customer-boundary
+  type: element_boundary
+  subject_key: actor:customer
+  element: Mall members using the portal API
+  expected_boundary_kind: external_actor
+  evidence:
+  - file_path: mall-portal/src/main/java/com/macro/mall/portal/controller/UmsMemberController.java
+    line: 39
+  - file_path: mall-portal/src/main/java/com/macro/mall/portal/controller/UmsMemberController.java
+    line: 50
+  rationale: 'Draft A: End users register, log in and place orders from outside the system. Draft B: Members register, log
+    in and reset passwords through the portal SSO endpoints.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: mall-asset-api-boundary
+  type: element_boundary
+  subject_key: asset:api
+  element: Spring MVC controllers of mall-portal and mall-admin
+  expected_boundary_kind: service
+  evidence:
+  - file_path: mall-portal/src/main/java/com/macro/mall/portal/controller/UmsMemberController.java
+    line: 27
+  - file_path: mall-admin/src/main/java/com/macro/mall/controller/MinioController.java
+    line: 28
+  - file_path: mall-portal/src/main/resources/application-dev.yml
+    line: 2
+  - file_path: mall-portal/src/main/java/com/macro/mall/portal/controller/UmsMemberController.java
+    line: 25
+  rationale: 'Draft A: Controllers run inside the Spring Boot server process (portal on port 8085), so their innermost boundary
+    is the service boundary. Draft B: @Controller classes run in the Spring Boot server process, which is the service boundary.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: mall-asset-auth-service-boundary
+  type: element_boundary
+  subject_key: asset:auth_service
+  element: Member and admin login, registration, password and JWT code
+  expected_boundary_kind: service
+  evidence:
+  - file_path: mall-portal/src/main/java/com/macro/mall/portal/service/impl/UmsMemberServiceImpl.java
+    line: 166
+  - file_path: mall-admin/src/main/java/com/macro/mall/service/impl/UmsAdminServiceImpl.java
+    line: 99
+  - file_path: mall-security/src/main/java/com/macro/mall/security/util/JwtTokenUtil.java
+    line: 142
+  - file_path: mall-portal/src/main/java/com/macro/mall/portal/service/impl/UmsMemberServiceImpl.java
+    line: 40
+  rationale: 'Draft A: Spring beans called in-process by the controllers, so they share the server''s service boundary. Draft
+    B: Auth service classes are Spring beans in the same server process as the controllers.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: mall-asset-cache-boundary
+  type: element_boundary
+  subject_key: asset:cache
+  element: Redis
+  expected_boundary_kind: data_store
+  evidence:
+  - file_path: document/docker/docker-compose-env.yml
+    line: 17
+  - file_path: mall-portal/src/main/resources/application-dev.yml
+    line: 24
+  - file_path: mall-portal/src/main/java/com/macro/mall/portal/service/impl/UmsMemberCacheServiceImpl.java
+    line: 51
+  rationale: 'Draft A: Separate Redis server used for member and admin caches, verification codes and the order number counter.
+    Draft B: Redis runs as its own container and is reached by host and port.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: mall-asset-config-boundary
+  type: element_boundary
+  subject_key: asset:config
+  element: Spring application.yml and application-dev.yml
+  expected_boundary_kind: data_store
+  evidence:
+  - file_path: mall-portal/src/main/resources/application.yml
+    line: 17
+  - file_path: mall-admin/src/main/resources/application.yml
+    line: 21
+  - file_path: mall-portal/src/main/java/com/macro/mall/portal/service/impl/UmsMemberServiceImpl.java
+    line: 52
+  - file_path: mall-admin/src/main/resources/application-dev.yml
+    line: 26
+  rationale: 'Draft A: Configuration files read through @Value (JWT secret, Redis keys, Alipay, OSS, MinIO credentials). Draft
+    B: Configuration comes from application YAML files and is injected with @Value.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: mall-asset-database-boundary
+  type: element_boundary
+  subject_key: asset:database
+  element: MySQL database mall (MyBatis mappers) and MongoDB mall-port (Spring Data repositories)
+  expected_boundary_kind: data_store
+  evidence:
+  - file_path: document/docker/docker-compose-env.yml
+    line: 4
+  - file_path: document/docker/docker-compose-env.yml
+    line: 82
+  - file_path: mall-portal/src/main/resources/application-dev.yml
+    line: 6
+  - file_path: mall-portal/src/main/resources/application-dev.yml
+    line: 20
+  rationale: 'Draft A: MySQL and MongoDB run as separate containers reached over JDBC and the Mongo driver; each is its own
+    data store boundary (both map to the asset:database key). Draft B: MySQL runs as its own container and is reached by JDBC
+    URL, so it is a separate data store boundary from the server process.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: mall-asset-message-queue-boundary
+  type: element_boundary
+  subject_key: asset:message_queue
+  element: RabbitMQ broker (order-cancel TTL queue)
+  expected_boundary_kind: data_store
+  evidence:
+  - file_path: document/docker/docker-compose-env.yml
+    line: 34
+  - file_path: mall-portal/src/main/resources/application-dev.yml
+    line: 30
+  - file_path: mall-portal/src/main/java/com/macro/mall/portal/component/CancelOrderSender.java
+    line: 25
+  rationale: 'Draft A: Separate broker process holding delayed messages; outside the application process. The kind list has
+    no broker entry, so data_store was chosen. Draft B: RabbitMQ is a separate container; the sender publishes through AmqpTemplate.
+    Not a listed boundary kind in the brief, labelled data_store as a broker.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: mall-asset-service-boundary
+  type: element_boundary
+  subject_key: asset:service
+  element: Order, address, history, favourites, cache, payment and message-sender services
+  expected_boundary_kind: service
+  evidence:
+  - file_path: mall-portal/src/main/java/com/macro/mall/portal/service/impl/OmsPortalOrderServiceImpl.java
+    line: 33
+  - file_path: mall-portal/src/main/java/com/macro/mall/portal/service/impl/AlipayServiceImpl.java
+    line: 34
+  - file_path: mall-portal/src/main/java/com/macro/mall/portal/component/CancelOrderSender.java
+    line: 18
+  - file_path: mall-portal/src/main/java/com/macro/mall/portal/service/impl/UmsMemberCacheServiceImpl.java
+    line: 17
+  rationale: 'Draft A: @Service and @Component beans in the same server process, so the service boundary. Draft B: Spring
+    @Service and @Component beans run in the server process.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: mall-asset-storage-boundary
+  type: element_boundary
+  subject_key: asset:storage
+  element: Self-hosted MinIO object storage
+  expected_boundary_kind: data_store
+  evidence:
+  - file_path: document/docker/docker-compose-env.yml
+    line: 89
+  - file_path: mall-admin/src/main/resources/application-dev.yml
+    line: 23
+  - file_path: mall-admin/src/main/java/com/macro/mall/controller/MinioController.java
+    line: 74
+  - file_path: mall-admin/src/main/resources/application-dev.yml
+    line: 24
+  rationale: 'Draft A: Operator-run MinIO container reached over HTTP; its own data store boundary. Draft B: MinIO runs as
+    its own container and is reached by an endpoint URL.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: mall-third-party-alibaba-cloud-boundary
+  type: element_boundary
+  subject_key: third_party:alibaba_cloud
+  element: Aliyun OSS object storage
+  expected_boundary_kind: third_party
+  evidence:
+  - file_path: mall-admin/src/main/resources/application.yml
+    line: 72
+  - file_path: mall-admin/src/main/java/com/macro/mall/service/impl/OssServiceImpl.java
+    line: 66
+  - file_path: mall-admin/src/main/java/com/macro/mall/service/impl/OssServiceImpl.java
+    line: 44
+  rationale: 'Draft A: Cloud vendor storage (aliyuncs.com endpoint); the service signs upload policies for it and receives
+    its upload callback. Draft B: The OSS client and endpoint oss-cn-shenzhen.aliyuncs.com are an external vendor.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: mall-third-party-alipay-boundary
+  type: element_boundary
+  subject_key: third_party:alipay
+  element: Alipay payment gateway
+  expected_boundary_kind: third_party
+  evidence:
+  - file_path: mall-portal/src/main/resources/application-dev.yml
+    line: 46
+  - file_path: mall-portal/src/main/java/com/macro/mall/portal/service/impl/AlipayServiceImpl.java
+    line: 125
+  - file_path: mall-portal/src/main/java/com/macro/mall/portal/service/impl/AlipayServiceImpl.java
+    line: 73
+  rationale: 'Draft A: External vendor reached through the Alipay SDK at the configured gateway URL, and sending signed notifications
+    back. Draft B: The client calls the Alipay gateway URL, an external vendor boundary.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: mall-actor-customer-asset-api-crossing
+  type: flow_crossing
+  subject_key: flow:actor:customer->asset:api
+  element: Members send credentials and profile data to the portal API
+  expected_crossing: true
+  evidence:
+  - file_path: mall-portal/src/main/java/com/macro/mall/portal/controller/UmsMemberController.java
+    line: 39
+  rationale: 'Draft A: External actor boundary to the service boundary. Draft B: External actor to server process.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: mall-asset-api-actor-customer-crossing
+  type: flow_crossing
+  subject_key: flow:asset:api->actor:customer
+  element: Portal API returns JWTs, member data and verification codes to members
+  expected_crossing: true
+  evidence:
+  - file_path: mall-portal/src/main/java/com/macro/mall/portal/controller/UmsMemberController.java
+    line: 59
+  - file_path: mall-portal/src/main/java/com/macro/mall/portal/controller/UmsMemberController.java
+    line: 57
+  rationale: 'Draft A: Service boundary to the external actor boundary. Draft B: Server process to external actor.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: mall-asset-api-asset-auth-service-crossing
+  type: flow_crossing
+  subject_key: flow:asset:api->asset:auth_service
+  element: Controller calls the member auth service
+  expected_crossing: false
+  evidence:
+  - file_path: mall-portal/src/main/java/com/macro/mall/portal/controller/UmsMemberController.java
+    line: 52
+  - file_path: mall-portal/src/main/java/com/macro/mall/portal/controller/UmsMemberController.java
+    line: 43
+  rationale: 'Draft A: In-process method call within the same server; both ends are in the service boundary. Draft B: Both
+    run in the same Spring Boot process, an in-process method call.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: mall-asset-api-asset-storage-crossing
+  type: flow_crossing
+  subject_key: flow:asset:api->asset:storage
+  element: Admin controller writes and deletes MinIO objects
+  expected_crossing: true
+  evidence:
+  - file_path: mall-admin/src/main/java/com/macro/mall/controller/MinioController.java
+    line: 74
+  rationale: 'Draft A: Service boundary to the MinIO storage boundary. Draft B: Server process to the MinIO store.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: mall-asset-auth-service-asset-database-crossing
+  type: flow_crossing
+  subject_key: flow:asset:auth_service->asset:database
+  element: Auth code reads and writes member and admin rows in MySQL
+  expected_crossing: true
+  evidence:
+  - file_path: mall-portal/src/main/java/com/macro/mall/portal/service/impl/UmsMemberServiceImpl.java
+    line: 105
+  rationale: 'Draft A: Service boundary to the database boundary over JDBC. Draft B: Server process to the MySQL data store.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: mall-asset-auth-service-asset-service-crossing
+  type: flow_crossing
+  subject_key: flow:asset:auth_service->asset:service
+  element: Member auth service calls the member cache service
+  expected_crossing: false
+  evidence:
+  - file_path: mall-portal/src/main/java/com/macro/mall/portal/service/impl/UmsMemberServiceImpl.java
+    line: 66
+  - file_path: mall-portal/src/main/java/com/macro/mall/portal/service/impl/UmsMemberServiceImpl.java
+    line: 117
+  rationale: 'Draft A: In-process call to UmsMemberCacheService in the same server. Draft B: In-process call to another Spring
+    bean.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: mall-asset-service-asset-cache-crossing
+  type: flow_crossing
+  subject_key: flow:asset:service->asset:cache
+  element: Services read and write Redis
+  expected_crossing: true
+  evidence:
+  - file_path: mall-portal/src/main/java/com/macro/mall/portal/service/impl/UmsMemberCacheServiceImpl.java
+    line: 51
+  rationale: 'Draft A: Service boundary to the Redis data store boundary. Draft B: Server process to the Redis data store.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: mall-asset-service-asset-database-crossing
+  type: flow_crossing
+  subject_key: flow:asset:service->asset:database
+  element: Services query MySQL and MongoDB
+  expected_crossing: true
+  evidence:
+  - file_path: mall-portal/src/main/java/com/macro/mall/portal/service/impl/OmsPortalOrderServiceImpl.java
+    line: 224
+  - file_path: mall-portal/src/main/java/com/macro/mall/portal/service/impl/MemberReadHistoryServiceImpl.java
+    line: 57
+  rationale: 'Draft A: Service boundary to the database boundaries. Draft B: Server process to the MySQL data store.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: mall-asset-service-asset-message-queue-crossing
+  type: flow_crossing
+  subject_key: flow:asset:service->asset:message_queue
+  element: Order-cancel message published to RabbitMQ
+  expected_crossing: true
+  evidence:
+  - file_path: mall-portal/src/main/java/com/macro/mall/portal/component/CancelOrderSender.java
+    line: 25
+  rationale: 'Draft A: Service boundary to the broker boundary. Draft B: Server process to the broker.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: mall-asset-service-third-party-payment-processor-crossing
+  type: flow_crossing
+  subject_key: flow:asset:service->third_party:payment_processor
+  element: Alipay SDK calls the payment gateway
+  expected_crossing: true
+  evidence:
+  - file_path: mall-portal/src/main/java/com/macro/mall/portal/service/impl/AlipayServiceImpl.java
+    line: 125
+  rationale: 'Draft A: Service boundary to the Alipay vendor boundary. Draft B: Server process to the external vendor.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: mall-third-party-cloud-provider-asset-api-crossing
+  type: flow_crossing
+  subject_key: flow:third_party:cloud_provider->asset:api
+  element: Aliyun OSS posts the upload callback
+  expected_crossing: true
+  evidence:
+  - file_path: mall-admin/src/main/java/com/macro/mall/service/impl/OssServiceImpl.java
+    line: 92
+  rationale: 'Draft A: Vendor boundary to the service boundary. Draft B: External vendor to server process.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: mall-third-party-payment-processor-asset-api-crossing
+  type: flow_crossing
+  subject_key: flow:third_party:payment_processor->asset:api
+  element: Alipay posts payment notifications to /alipay/notify
+  expected_crossing: true
+  evidence:
+  - file_path: mall-portal/src/main/java/com/macro/mall/portal/service/impl/AlipayServiceImpl.java
+    line: 86
+  - file_path: mall-portal/src/main/java/com/macro/mall/portal/service/impl/AlipayServiceImpl.java
+    line: 92
+  rationale: 'Draft A: Vendor boundary to the service boundary. Draft B: External vendor to server process.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'

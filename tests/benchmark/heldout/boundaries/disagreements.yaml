@@ -1,0 +1,1000 @@
+version: two-draft-disagreements/1
+set: boundaries-dev
+drafts:
+  A: claude-opus-5.5
+  B: claude-sonnet-5.5
+how_to_review: 'For each entry read the cited code at the packet''s pinned commit and set decision to a (draft A is right),
+  b (draft B is right), both (both rows are right and differ, for example two flows), neither, or edit (write the correct
+  row in note). kind: differs (both drafts have the row and disagree on the listed fields), only_in_a, only_in_b, invalid_row
+  (a draft row that broke the format or cited lines that do not exist; listed for completeness), categories_differ (data flows
+  only: the flow was merged with the categories both drafts gave; only_a and only_b list the others).'
+stats:
+  saas-starter:
+    elements:
+      agreed: 6
+      differs: 0
+      only_in_a: 0
+      only_in_b: 1
+    flows:
+      agreed: 9
+      differs: 0
+      only_in_a: 1
+      only_in_b: 4
+    invalid: 0
+  hackathon-starter:
+    elements:
+      agreed: 12
+      differs: 0
+      only_in_a: 7
+      only_in_b: 6
+    flows:
+      agreed: 7
+      differs: 0
+      only_in_a: 9
+      only_in_b: 1
+    invalid: 0
+  healthchecks:
+    elements:
+      agreed: 8
+      differs: 0
+      only_in_a: 1
+      only_in_b: 1
+    flows:
+      agreed: 11
+      differs: 0
+      only_in_a: 1
+      only_in_b: 0
+    invalid: 0
+  human-essentials:
+    elements:
+      agreed: 10
+      differs: 0
+      only_in_a: 1
+      only_in_b: 2
+    flows:
+      agreed: 5
+      differs: 0
+      only_in_a: 2
+      only_in_b: 0
+    invalid: 0
+  ntfy:
+    elements:
+      agreed: 10
+      differs: 0
+      only_in_a: 1
+      only_in_b: 3
+    flows:
+      agreed: 9
+      differs: 0
+      only_in_a: 3
+      only_in_b: 1
+    invalid: 0
+  bookstack:
+    elements:
+      agreed: 12
+      differs: 0
+      only_in_a: 2
+      only_in_b: 0
+    flows:
+      agreed: 9
+      differs: 0
+      only_in_a: 4
+      only_in_b: 0
+    invalid: 1
+  mall:
+    elements:
+      agreed: 12
+      differs: 0
+      only_in_a: 0
+      only_in_b: 0
+    flows:
+      agreed: 12
+      differs: 0
+      only_in_a: 2
+      only_in_b: 1
+    invalid: 0
+disagreements:
+- id: saas-starter/001
+  packet: saas-starter
+  kind: only_in_b
+  layer_part: element
+  draft_b:
+    id: saas-starter-service
+    subject_key: asset:service
+    element: Repository functions and Stripe wrapper modules
+    kind: service
+    evidence:
+    - file: lib/db/queries.ts
+      line: 7
+    - file: lib/payments/stripe.ts
+      line: 14
+    rationale: Plain modules called by handlers in the server process.
+  decision: null
+  note: ''
+- id: saas-starter/002
+  packet: saas-starter
+  kind: only_in_a
+  layer_part: flow
+  draft_a:
+    id: saas-starter-boundary-flow-api-auth
+    subject_key: flow:asset:api->asset:auth_service
+    element: Server actions call password hashing/comparison and setSession in-process
+    crosses: false
+    evidence:
+    - file: app/(login)/actions.ts
+      line: 76
+    - file: app/(login)/actions.ts
+      line: 90
+    rationale: Both run in the same Next.js server process (service boundary); an in-process function call.
+  decision: null
+  note: ''
+- id: saas-starter/003
+  packet: saas-starter
+  kind: only_in_b
+  layer_part: flow
+  draft_b:
+    id: saas-starter-f-auth-db
+    subject_key: flow:asset:auth_service->asset:database
+    element: Sign-in and sign-up query PostgreSQL
+    crosses: true
+    evidence:
+    - file: app/(login)/actions.ts
+      line: 55
+    - file: app/(login)/actions.ts
+      line: 134
+    rationale: Server process to database store.
+  decision: null
+  note: ''
+- id: saas-starter/004
+  packet: saas-starter
+  kind: only_in_b
+  layer_part: flow
+  draft_b:
+    id: saas-starter-f-config-svc
+    subject_key: flow:asset:config->asset:service
+    element: Secrets read from environment
+    crosses: true
+    evidence:
+    - file: lib/payments/stripe.ts
+      line: 10
+    - file: lib/db/drizzle.ts
+      line: 8
+    rationale: Config store is its own boundary.
+  decision: null
+  note: ''
+- id: saas-starter/005
+  packet: saas-starter
+  kind: only_in_b
+  layer_part: flow
+  draft_b:
+    id: saas-starter-f-svc-db
+    subject_key: flow:asset:service->asset:database
+    element: Repository functions query PostgreSQL
+    crosses: true
+    evidence:
+    - file: lib/db/queries.ts
+      line: 26
+    - file: lib/db/drizzle.ts
+      line: 12
+    rationale: Server process to database store.
+  decision: null
+  note: ''
+- id: saas-starter/006
+  packet: saas-starter
+  kind: only_in_b
+  layer_part: flow
+  draft_b:
+    id: saas-starter-f-svc-stripe
+    subject_key: flow:asset:service->third_party:payment_processor
+    element: Stripe wrapper calls the Stripe API
+    crosses: true
+    evidence:
+    - file: lib/payments/stripe.ts
+      line: 27
+    - file: lib/payments/stripe.ts
+      line: 110
+    rationale: Server to vendor boundary.
+  decision: null
+  note: ''
+- id: hackathon-starter/007
+  packet: hackathon-starter
+  kind: only_in_a
+  layer_part: element
+  draft_a:
+    id: hackathon-starter-el-microsoft
+    subject_key: third_party:azure_ad
+    element: Microsoft identity platform and Graph
+    kind: third_party
+    evidence:
+    - file: config/passport.js
+      line: 558
+    - file: config/passport.js
+      line: 573
+    rationale: login.microsoftonline.com OAuth endpoints (558-559) and Graph /me fetch (573).
+  decision: null
+  note: ''
+- id: hackathon-starter/008
+  packet: hackathon-starter
+  kind: only_in_b
+  layer_part: element
+  draft_b:
+    id: hackathon-starter-discord
+    subject_key: third_party:discord
+    element: Discord API
+    kind: third_party
+    evidence:
+    - file: config/passport.js
+      line: 831
+    rationale: Passport callback fetches discord.com/api/users/@me.
+  decision: null
+  note: ''
+- id: hackathon-starter/009
+  packet: hackathon-starter
+  kind: only_in_a
+  layer_part: element
+  draft_a:
+    id: hackathon-starter-el-discord
+    subject_key: third_party:discord_auth
+    element: Discord OAuth and API
+    kind: third_party
+    evidence:
+    - file: config/passport.js
+      line: 818
+    - file: config/passport.js
+      line: 831
+    rationale: Discord OAuth endpoints (818-819) and users/@me fetch (831).
+  decision: null
+  note: ''
+- id: hackathon-starter/010
+  packet: hackathon-starter
+  kind: only_in_b
+  layer_part: element
+  draft_b:
+    id: hackathon-starter-facebook
+    subject_key: third_party:facebook_graph
+    element: Facebook Graph API
+    kind: third_party
+    evidence:
+    - file: config/passport.js
+      line: 268
+    rationale: Passport callback fetches graph.facebook.com/me.
+  decision: null
+  note: ''
+- id: hackathon-starter/011
+  packet: hackathon-starter
+  kind: only_in_a
+  layer_part: element
+  draft_a:
+    id: hackathon-starter-el-facebook
+    subject_key: third_party:facebook_login
+    element: Facebook OAuth and Graph API
+    kind: third_party
+    evidence:
+    - file: config/passport.js
+      line: 248
+    - file: config/passport.js
+      line: 268
+    rationale: Facebook OAuth endpoints (248-249) and Graph /me profile fetch (268). Key could alternatively be facebook_graph
+      for the Graph host.
+  decision: null
+  note: ''
+- id: hackathon-starter/012
+  packet: hackathon-starter
+  kind: only_in_b
+  layer_part: element
+  draft_b:
+    id: hackathon-starter-github
+    subject_key: third_party:github
+    element: GitHub API
+    kind: third_party
+    evidence:
+    - file: config/passport.js
+      line: 330
+    rationale: Passport callback fetches api.github.com/user and /user/emails.
+  decision: null
+  note: ''
+- id: hackathon-starter/013
+  packet: hackathon-starter
+  kind: only_in_a
+  layer_part: element
+  draft_a:
+    id: hackathon-starter-el-github
+    subject_key: third_party:github_auth
+    element: GitHub OAuth and REST API
+    kind: third_party
+    evidence:
+    - file: config/passport.js
+      line: 313
+    - file: config/passport.js
+      line: 330
+    rationale: GitHub OAuth endpoints (313-314) and profile/emails fetch (330).
+  decision: null
+  note: ''
+- id: hackathon-starter/014
+  packet: hackathon-starter
+  kind: only_in_b
+  layer_part: element
+  draft_b:
+    id: hackathon-starter-linkedin
+    subject_key: third_party:linkedin
+    element: LinkedIn API
+    kind: third_party
+    evidence:
+    - file: config/passport.js
+      line: 518
+    rationale: Passport callback fetches api.linkedin.com/v2/userinfo.
+  decision: null
+  note: ''
+- id: hackathon-starter/015
+  packet: hackathon-starter
+  kind: only_in_a
+  layer_part: element
+  draft_a:
+    id: hackathon-starter-el-linkedin
+    subject_key: third_party:linkedin_auth
+    element: LinkedIn OAuth and OpenID userinfo
+    kind: third_party
+    evidence:
+    - file: config/passport.js
+      line: 505
+    - file: config/passport.js
+      line: 518
+    rationale: LinkedIn OAuth endpoints (505-506) and userinfo fetch (518).
+  decision: null
+  note: ''
+- id: hackathon-starter/016
+  packet: hackathon-starter
+  kind: only_in_b
+  layer_part: element
+  draft_b:
+    id: hackathon-starter-microsoft
+    subject_key: third_party:microsoft_graph
+    element: Microsoft Graph API
+    kind: third_party
+    evidence:
+    - file: config/passport.js
+      line: 573
+    rationale: Passport callback fetches graph.microsoft.com/v1.0/me.
+  decision: null
+  note: ''
+- id: hackathon-starter/017
+  packet: hackathon-starter
+  kind: only_in_a
+  layer_part: element
+  draft_a:
+    id: hackathon-starter-el-quickbooks
+    subject_key: third_party:quickbooks
+    element: Intuit QuickBooks OAuth
+    kind: third_party
+    evidence:
+    - file: config/passport.js
+      line: 790
+    - file: config/passport.js
+      line: 791
+    rationale: Intuit authorization and token endpoints (790-791) used by passport-oauth2 for the QuickBooks authorization
+      flow.
+  decision: null
+  note: ''
+- id: hackathon-starter/018
+  packet: hackathon-starter
+  kind: only_in_b
+  layer_part: element
+  draft_b:
+    id: hackathon-starter-twitter
+    subject_key: third_party:twitter
+    element: X (Twitter) API
+    kind: third_party
+    evidence:
+    - file: config/passport.js
+      line: 392
+    rationale: Passport callback fetches api.twitter.com verify_credentials.
+  decision: null
+  note: ''
+- id: hackathon-starter/019
+  packet: hackathon-starter
+  kind: only_in_a
+  layer_part: element
+  draft_a:
+    id: hackathon-starter-el-x
+    subject_key: third_party:twitter_auth
+    element: X (Twitter) OAuth 1.0a and API
+    kind: third_party
+    evidence:
+    - file: config/passport.js
+      line: 378
+    - file: config/passport.js
+      line: 392
+    rationale: X OAuth 1.0a endpoints (378-380) and verify_credentials fetch (390-394).
+  decision: null
+  note: ''
+- id: hackathon-starter/020
+  packet: hackathon-starter
+  kind: only_in_a
+  layer_part: flow
+  draft_a:
+    id: hackathon-starter-bf-api-auth
+    subject_key: flow:asset:api->asset:auth_service
+    element: Login handler hands credentials to Passport
+    crosses: false
+    evidence:
+    - file: controllers/user.js
+      line: 101
+    rationale: passport.authenticate('local') runs in the same Express process; no boundary between the handler and the auth
+      module.
+  decision: null
+  note: ''
+- id: hackathon-starter/021
+  packet: hackathon-starter
+  kind: only_in_a
+  layer_part: flow
+  draft_a:
+    id: hackathon-starter-bf-api-mailer
+    subject_key: flow:asset:api->asset:service
+    element: Contact handler calls the mail helper
+    crosses: false
+    evidence:
+    - file: controllers/contact.js
+      line: 108
+    rationale: A function call into config/nodemailer.js in the same Node process; same service boundary.
+  decision: null
+  note: ''
+- id: hackathon-starter/022
+  packet: hackathon-starter
+  kind: only_in_a
+  layer_part: flow
+  draft_a:
+    id: hackathon-starter-bf-api-idp-revoke
+    subject_key: flow:asset:api->third_party:auth_provider
+    element: Account deletion revokes OAuth tokens at providers
+    crosses: true
+    evidence:
+    - file: controllers/user.js
+      line: 402
+    rationale: Revocation requests leave the server for each linked provider.
+  decision: null
+  note: ''
+- id: hackathon-starter/023
+  packet: hackathon-starter
+  kind: only_in_a
+  layer_part: flow
+  draft_a:
+    id: hackathon-starter-bf-api-smtp
+    subject_key: flow:asset:api->third_party:email_provider
+    element: Contact message sent by SMTP
+    crosses: true
+    evidence:
+    - file: controllers/contact.js
+      line: 108
+    - file: config/nodemailer.js
+      line: 20
+    rationale: Mail leaves the server process to the operator's SMTP server.
+  decision: null
+  note: ''
+- id: hackathon-starter/024
+  packet: hackathon-starter
+  kind: only_in_a
+  layer_part: flow
+  draft_a:
+    id: hackathon-starter-bf-auth-idp
+    subject_key: flow:asset:auth_service->third_party:auth_provider
+    element: OAuth profile fetches and token refresh at sign-in providers
+    crosses: true
+    evidence:
+    - file: config/passport.js
+      line: 330
+    - file: config/passport.js
+      line: 959
+    rationale: Outbound HTTPS calls from the server to each provider's third-party boundary.
+  decision: null
+  note: ''
+- id: hackathon-starter/025
+  packet: hackathon-starter
+  kind: only_in_a
+  layer_part: flow
+  draft_a:
+    id: hackathon-starter-bf-auth-smtp
+    subject_key: flow:asset:auth_service->third_party:email_provider
+    element: Login links, verification, reset and 2FA codes sent by SMTP
+    crosses: true
+    evidence:
+    - file: controllers/user.js
+      line: 80
+    - file: controllers/user.js
+      line: 795
+    rationale: Mail leaves the server process to the SMTP third-party boundary.
+  decision: null
+  note: ''
+- id: hackathon-starter/026
+  packet: hackathon-starter
+  kind: only_in_b
+  layer_part: flow
+  draft_b:
+    id: hackathon-starter-f-auth-messaging
+    subject_key: flow:asset:auth_service->third_party:messaging
+    element: Discord profile fetched with the access token
+    crosses: true
+    evidence:
+    - file: config/passport.js
+      line: 831
+    rationale: Discord API is a third-party boundary.
+  decision: null
+  note: ''
+- id: hackathon-starter/027
+  packet: hackathon-starter
+  kind: only_in_a
+  layer_part: flow
+  draft_a:
+    id: hackathon-starter-bf-config-api
+    subject_key: flow:asset:config->asset:api
+    element: Server reads MONGODB_URI and SESSION_SECRET from the environment
+    crosses: true
+    evidence:
+    - file: app.js
+      line: 116
+    - file: app.js
+      line: 144
+    rationale: Configuration is its own data-store boundary in the model; values move into the server process.
+  decision: null
+  note: ''
+- id: hackathon-starter/028
+  packet: hackathon-starter
+  kind: only_in_a
+  layer_part: flow
+  draft_a:
+    id: hackathon-starter-bf-config-auth
+    subject_key: flow:asset:config->asset:auth_service
+    element: OAuth client ids and secrets read from the environment
+    crosses: true
+    evidence:
+    - file: config/passport.js
+      line: 250
+    rationale: Config boundary to the server process.
+  decision: null
+  note: ''
+- id: hackathon-starter/029
+  packet: hackathon-starter
+  kind: only_in_a
+  layer_part: flow
+  draft_a:
+    id: hackathon-starter-bf-config-mailer
+    subject_key: flow:asset:config->asset:service
+    element: SMTP host and credentials read from the environment
+    crosses: true
+    evidence:
+    - file: config/nodemailer.js
+      line: 12
+    rationale: Config boundary to the server process.
+  decision: null
+  note: ''
+- id: healthchecks/030
+  packet: healthchecks
+  kind: only_in_a
+  layer_part: element
+  draft_a:
+    id: healthchecks-b-service
+    subject_key: asset:service
+    element: Notification transports, mailer, S3 helper and the smtpd listener
+    kind: worker
+    evidence:
+    - file: hc/api/management/commands/smtpd.py
+      line: 127
+    - file: hc/api/management/commands/smtpd.py
+      line: 151
+    - file: hc/lib/emails.py
+      line: 15
+    rationale: smtpd is a separate long-running management command process; transports run from management commands and the
+      mailer sends on its own thread. Another reading puts the mailer in the web service boundary.
+  decision: null
+  note: ''
+- id: healthchecks/031
+  packet: healthchecks
+  kind: only_in_b
+  layer_part: element
+  draft_b:
+    id: healthchecks-webhook-target
+    subject_key: third_party:saas_service
+    element: User-configured webhook endpoint
+    kind: third_party
+    evidence:
+    - file: hc/integrations/webhook/transport.py
+      line: 96
+    rationale: The webhook transport sends requests to a URL set by the user (lines 73-96); the receiving service is external
+      and unnamed.
+  decision: null
+  note: ''
+- id: healthchecks/032
+  packet: healthchecks
+  kind: only_in_a
+  layer_part: flow
+  draft_a:
+    id: healthchecks-bf-customer-service
+    subject_key: flow:actor:customer->asset:service
+    element: Ping emails received by smtpd
+    crosses: true
+    evidence:
+    - file: hc/api/management/commands/smtpd.py
+      line: 121
+    rationale: External sender to the smtpd worker process.
+  decision: null
+  note: ''
+- id: human-essentials/033
+  packet: human-essentials
+  kind: only_in_b
+  layer_part: element
+  draft_b:
+    id: human-essentials-auth-service
+    subject_key: asset:auth_service
+    element: Devise authentication
+    kind: service
+    evidence:
+    - file: config/initializers/devise.rb
+      line: 3
+    - file: app/controllers/application_controller.rb
+      line: 7
+    rationale: Devise is configured in-process and runs as before_action filters in the same server.
+  decision: null
+  note: ''
+- id: human-essentials/034
+  packet: human-essentials
+  kind: only_in_b
+  layer_part: element
+  draft_b:
+    id: human-essentials-azure
+    subject_key: third_party:azure
+    element: Azure Blob storage container for Active Storage
+    kind: third_party
+    evidence:
+    - file: config/storage.yml
+      line: 10
+    - file: config/storage.yml
+      line: 11
+    rationale: The azure storage service uses the AzureStorage adapter with an account, key and container.
+  decision: null
+  note: ''
+- id: human-essentials/035
+  packet: human-essentials
+  kind: only_in_a
+  layer_part: element
+  draft_a:
+    id: human-essentials-el-geocoder
+    subject_key: third_party:nominatim
+    element: Geocoding service used by the geocoder gem (default lookup Nominatim)
+    kind: third_party
+    evidence:
+    - file: app/models/concerns/geocodable.rb
+      line: 7
+    - file: config/initializers/geocoder.rb
+      line: 1
+    rationale: after_validation :geocode sends addresses to the geocoder gem's lookup; the initializer sets no lookup, so
+      the gem default (Nominatim) is used. An external service outside the system; the vendor key is inferred from the gem
+      default.
+  decision: null
+  note: ''
+- id: human-essentials/036
+  packet: human-essentials
+  kind: only_in_a
+  layer_part: flow
+  draft_a:
+    id: human-essentials-bf-api-service
+    subject_key: flow:asset:api->asset:service
+    element: Controllers call service objects in the same process
+    crosses: false
+    evidence:
+    - file: app/controllers/partners/family_requests_controller.rb
+      line: 21
+    - file: app/controllers/partners/profiles_controller.rb
+      line: 21
+    rationale: FamilyRequestCreateService and PartnerProfileUpdateService are instantiated and called synchronously in the
+      same Rails process, so both ends share the service boundary.
+  decision: null
+  note: ''
+- id: human-essentials/037
+  packet: human-essentials
+  kind: only_in_a
+  layer_part: flow
+  draft_a:
+    id: human-essentials-bf-service-geocoder
+    subject_key: flow:asset:service->third_party:saas_service
+    element: Addresses sent to the geocoding service
+    crosses: true
+    evidence:
+    - file: app/models/concerns/geocodable.rb
+      line: 7
+    rationale: The geocode callback calls an external geocoding API over the network, crossing into a third-party boundary.
+  decision: null
+  note: ''
+- id: ntfy/038
+  packet: ntfy
+  kind: only_in_b
+  layer_part: element
+  draft_b:
+    id: ntfy-el-auth
+    subject_key: asset:auth_service
+    element: Authentication code (Basic/Bearer, tokens, login, password handling)
+    kind: service
+    evidence:
+    - file: server/server_auth.go
+      line: 24
+    - file: server/server_account.go
+      line: 278
+    rationale: maybeAuthenticate and handleAccountLogin run in the server process, so auth to api calls do not cross a boundary.
+  decision: null
+  note: ''
+- id: ntfy/039
+  packet: ntfy
+  kind: only_in_b
+  layer_part: element
+  draft_b:
+    id: ntfy-el-storage
+    subject_key: asset:storage
+    element: Attachment cache directory on local disk
+    kind: data_store
+    evidence:
+    - file: server/config.go
+      line: 167
+    - file: docker-compose.yml
+      line: 11
+    rationale: AttachmentCacheDir is a local directory; docker-compose mounts /var/cache/ntfy as a volume for it.
+  decision: null
+  note: ''
+- id: ntfy/040
+  packet: ntfy
+  kind: only_in_a
+  layer_part: element
+  draft_a:
+    id: ntfy-el-webpush-services
+    subject_key: third_party:messaging
+    element: Browser web push services (FCM, Mozilla autopush, Apple, Windows WNS)
+    kind: third_party
+    evidence:
+    - file: server/server_webpush.go
+      line: 61
+    - file: server/server_webpush.go
+      line: 254
+    rationale: Notifications are POSTed to the push-service endpoint registered by each browser; only allow-listed external
+      hosts; outside the system. No single vendor, so keyed by subtype.
+  decision: null
+  note: ''
+- id: ntfy/041
+  packet: ntfy
+  kind: only_in_b
+  layer_part: element
+  draft_b:
+    id: ntfy-el-webpush
+    subject_key: third_party:web_push_service
+    element: Browser push services (FCM, Mozilla, Apple, Windows) reached by endpoint URL
+    kind: third_party
+    evidence:
+    - file: server/server_webpush.go
+      line: 254
+    - file: server/server_webpush.go
+      line: 61
+    rationale: Each push is POSTed to the subscription endpoint on an allow-listed external host.
+  decision: null
+  note: ''
+- id: ntfy/042
+  packet: ntfy
+  kind: only_in_a
+  layer_part: flow
+  draft_a:
+    id: ntfy-bf-customer-service
+    subject_key: flow:actor:customer->asset:service
+    element: Users send email to the built-in SMTP server
+    crosses: true
+    evidence:
+    - file: server/smtp_server.go
+      line: 101
+    - file: server/smtp_server.go
+      line: 152
+    rationale: 'External actor (mail sender) to the SMTP receiver in the server process: crosses.'
+  decision: null
+  note: ''
+- id: ntfy/043
+  packet: ntfy
+  kind: only_in_a
+  layer_part: flow
+  draft_a:
+    id: ntfy-bf-api-service
+    subject_key: flow:asset:api->asset:service
+    element: Account handlers hand verification and reset links to the mailer
+    crosses: false
+    evidence:
+    - file: server/server_account.go
+      line: 830
+    - file: server/server_account.go
+      line: 856
+    rationale: 'Method call on s.mailer inside the same server process: same innermost (service) boundary, does not cross.'
+  decision: null
+  note: ''
+- id: ntfy/044
+  packet: ntfy
+  kind: only_in_a
+  layer_part: flow
+  draft_a:
+    id: ntfy-bf-service-api
+    subject_key: flow:asset:service->asset:api
+    element: SMTP receiver republishes mail through the HTTP publish handler
+    crosses: false
+    evidence:
+    - file: server/smtp_server.go
+      line: 227
+    rationale: 's.backend.handler is called in-process with an httptest recorder, no network hop: same service boundary, does
+      not cross.'
+  decision: null
+  note: ''
+- id: ntfy/045
+  packet: ntfy
+  kind: only_in_b
+  layer_part: flow
+  draft_b:
+    id: ntfy-fl-svc-stripe
+    subject_key: flow:asset:service->third_party:payment_processor
+    element: Price cache refresh calls Stripe
+    crosses: true
+    evidence:
+    - file: server/server_payments.go
+      line: 543
+    rationale: Stripe is a separate third-party boundary.
+  decision: null
+  note: ''
+- id: bookstack/046
+  packet: bookstack
+  kind: only_in_a
+  layer_part: element
+  draft_a:
+    id: bookstack-el-admin
+    subject_key: actor:admin
+    element: Administrators with user and role management permissions
+    kind: external_actor
+    evidence:
+    - file: app/Access/LoginService.php
+      line: 56
+    - file: app/Users/UserRepo.php
+      line: 292
+    rationale: The code distinguishes admins (users-manage and roles-manage permissions, the admin system role); they are
+      people outside the system in the shared external-actor boundary.
+  decision: null
+  note: ''
+- id: bookstack/047
+  packet: bookstack
+  kind: only_in_a
+  layer_part: element
+  draft_a:
+    id: bookstack-el-aws-s3
+    subject_key: third_party:aws
+    element: Amazon S3 (or S3-compatible) storage disk
+    kind: third_party
+    evidence:
+    - file: app/Config/filesystems.php
+      line: 54
+    - file: app/Config/filesystems.php
+      line: 55
+    rationale: The s3 disk is selectable through STORAGE_TYPE for images and attachments; cloud object storage is a third
+      party, outside the system.
+  decision: null
+  note: ''
+- id: bookstack/048
+  packet: bookstack
+  kind: invalid_row
+  layer_part: flow
+  problems:
+  - subject_key flow:asset:service->third_party:gravatar is not a flow key
+  draft: B
+  draft_b:
+    id: bookstack-flow-service-to-gravatar
+    subject_key: flow:asset:service->third_party:gravatar
+    element: Avatar fetch from Gravatar
+    crosses: true
+    evidence:
+    - file: app/Uploads/UserAvatars.php
+      line: 147
+    rationale: Gravatar is a third party outside the system.
+  decision: null
+  note: ''
+- id: bookstack/049
+  packet: bookstack
+  kind: only_in_a
+  layer_part: flow
+  draft_a:
+    id: bookstack-fl-api-auth
+    subject_key: flow:asset:api->asset:auth_service
+    element: Login controller hands credentials to LoginService
+    crosses: false
+    evidence:
+    - file: app/Access/Controllers/LoginController.php
+      line: 141
+    rationale: An in-process method call between classes of the same server process; both ends are in the service boundary.
+  decision: null
+  note: ''
+- id: bookstack/050
+  packet: bookstack
+  kind: only_in_a
+  layer_part: flow
+  draft_a:
+    id: bookstack-fl-api-cache
+    subject_key: flow:asset:api->asset:cache
+    element: Login throttle counters and flashed input written to cache/session
+    crosses: true
+    evidence:
+    - file: app/Access/Controllers/LoginController.php
+      line: 91
+    - file: app/Access/Controllers/LoginController.php
+      line: 40
+    rationale: Server code writes to the cache/session store, a separate data-store boundary.
+  decision: null
+  note: ''
+- id: bookstack/051
+  packet: bookstack
+  kind: only_in_a
+  layer_part: flow
+  draft_a:
+    id: bookstack-fl-auth-service
+    subject_key: flow:asset:auth_service->asset:service
+    element: RegistrationService creates users through UserRepo
+    crosses: false
+    evidence:
+    - file: app/Access/RegistrationService.php
+      line: 97
+    rationale: In-process call within the same server process.
+  decision: null
+  note: ''
+- id: bookstack/052
+  packet: bookstack
+  kind: only_in_a
+  layer_part: flow
+  draft_a:
+    id: bookstack-fl-config-auth
+    subject_key: flow:asset:config->asset:auth_service
+    element: OIDC settings and client secret read from config
+    crosses: true
+    evidence:
+    - file: app/Access/Oidc/OidcService.php
+      line: 100
+    rationale: Configuration is its own data-store boundary; reading it into the server crosses.
+  decision: null
+  note: ''
+- id: mall/053
+  packet: mall
+  kind: only_in_a
+  layer_part: flow
+  draft_a:
+    id: mall-bf-admin-api
+    subject_key: flow:actor:admin->asset:api
+    element: Administrators upload files to the admin API
+    crosses: true
+    evidence:
+    - file: mall-admin/src/main/java/com/macro/mall/controller/MinioController.java
+      line: 44
+    rationale: External actor boundary to the service boundary.
+  decision: null
+  note: ''
+- id: mall/054
+  packet: mall
+  kind: only_in_b
+  layer_part: flow
+  draft_b:
+    id: mall-bf-auth-cache
+    subject_key: flow:asset:auth_service->asset:cache
+    element: Admin read from cache
+    crosses: true
+    evidence:
+    - file: mall-admin/src/main/java/com/macro/mall/service/impl/UmsAdminServiceImpl.java
+      line: 63
+    rationale: Server process to the Redis data store through the cache service.
+  decision: null
+  note: ''
+- id: mall/055
+  packet: mall
+  kind: only_in_a
+  layer_part: flow
+  draft_a:
+    id: mall-bf-service-auth
+    subject_key: flow:asset:service->asset:auth_service
+    element: Services read the current member from the member auth service
+    crosses: false
+    evidence:
+    - file: mall-portal/src/main/java/com/macro/mall/portal/service/impl/MemberReadHistoryServiceImpl.java
+      line: 41
+    rationale: In-process call (getCurrentMember) in the same server process.
+  decision: null
+  note: ''
