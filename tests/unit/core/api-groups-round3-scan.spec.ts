@@ -80,3 +80,30 @@ describe("Django REST framework view classes (components round 3)", () => {
     expect(lines(byName(apis, "Pages API"))).toEqual(["urls.py:6", "urls.py:7"]);
   });
 });
+
+describe("one auth service per class that implements a framework authentication extension point (components round 3)", () => {
+  it("names each strategy class and locates it at its declaration, annotations included", async () => {
+    const services = (await scanFixture(fixturePath("instances", "auth-extension"))).components.filter(
+      (c) => c.type === "asset" && c.subType === "auth_service" && c.properties?.strategy === "framework_extension",
+    );
+    expect(services.map((c) => c.name).sort()).toEqual([
+      "Cookie",
+      "Domain User Details Service",
+      "Email Backend",
+      "Profile Service",
+      "Shop Social Adapter",
+    ]);
+    // Spring: the @Service annotation line starts the declaration.
+    expect(lines(byName(services, "Domain User Details Service"))).toEqual(["DomainUserDetailsService.java:7-8"]);
+    // Drupal, Duende IdentityServer, django-allauth and a Django authentication backend.
+    expect(lines(byName(services, "Cookie"))).toEqual(["Cookie.php:8"]);
+    expect(lines(byName(services, "Profile Service"))).toEqual(["ProfileService.cs:5"]);
+    expect(lines(byName(services, "Shop Social Adapter"))).toEqual(["adapter.py:5"]);
+    expect(lines(byName(services, "Email Backend"))).toEqual(["adapter.py:10"]);
+  });
+
+  it("leaves classes that implement other interfaces alone", async () => {
+    const components = (await scanFixture(fixturePath("instances", "auth-extension"))).components;
+    expect(components.some((c) => c.name.includes("Audit") || c.name === "Helper")).toBe(false);
+  });
+});

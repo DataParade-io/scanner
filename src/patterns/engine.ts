@@ -2,6 +2,7 @@ import type { FileInfo, SourceLocation } from "../core/types/file";
 import { signalsOf } from "../data-flow/rule-signals";
 import { detectorSignals } from "./detectors/detector-signals";
 import { detectExternalHostLiterals } from "./detectors/external-hosts";
+import { detectAuthExtensionClasses } from "./detectors/auth-extension-classes";
 import type { RawFinding } from "../core/types/detection";
 import { loadUnifiedPatternConfig, type UnifiedPatternConfig } from "./config";
 import {
@@ -403,6 +404,9 @@ export function matchPatterns(ctx: PatternContext): RawFinding[] {
     ...detectTypeScriptServerlessHandlersFromConfigAdapter(ctx, config),
   );
   findings.push(...detectTypeScriptExternalApisFromConfigAdapter(ctx, config));
+
+  // Classes that implement a framework's authentication extension point, one auth service each.
+  findings.push(...detectAuthExtensionClasses(ctx));
 
   // Host literals that reach a call no client detector above handled (DATAP-1031).
   findings.push(...detectExternalHostLiterals(ctx, config, findings));

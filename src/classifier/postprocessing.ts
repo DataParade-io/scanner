@@ -1,5 +1,6 @@
 import { API_GROUP_PROPERTY, isApiGroupComponent, wordsOfName } from "./api-group";
 import { instanceOfComponent } from "./instance-group";
+import { FRAMEWORK_EXTENSION_STRATEGY } from "../patterns/detectors/auth-extension-classes";
 import type {
   DetectedComponent,
   DetectedFromRef,
@@ -638,6 +639,11 @@ export function compactAuthServiceComponents(
 
     const framework = component.properties.framework;
     const strategy = component.properties.strategy;
+    // A class that implements a framework's authentication extension point is named by the class (components round 3).
+    const extensionInstance = strategy === FRAMEWORK_EXTENSION_STRATEGY ? instanceOfComponent(component) : undefined;
+    if (extensionInstance) {
+      return { ...component, name: wordsOfName(extensionInstance.name).join(" ") };
+    }
     if (framework !== "rails" || typeof strategy !== "string") {
       return component;
     }

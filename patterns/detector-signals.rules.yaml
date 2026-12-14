@@ -207,6 +207,53 @@ rules:
         - code: "TemplateView"
         - code: "ListView"
 
+  - id: detector-signals/php-class-declaration-name
+    languages: [php]
+    match:
+      any: ['^(?:(?:final|abstract|readonly)\s+)*class\s+([A-Za-z_][A-Za-z0-9_]*)']
+    outcome: { signal: php_class_declaration_name, value: '$1' }
+    reason: A PHP class declaration, with its modifiers. The value is the class name.
+    fixtures:
+      positive:
+        - { code: 'final readonly class LoginFinalizer {', outcome: { signal: php_class_declaration_name, value: LoginFinalizer } }
+      negative:
+        - { code: 'interface UserAuthenticationInterface {' }
+
+  - id: detector-signals/php-class-declaration-bases
+    languages: [php]
+    match:
+      any: ['^(?:(?:final|abstract|readonly)\s+)*class\s+[A-Za-z_][A-Za-z0-9_]*\s+((?:extends|implements)\s[^{]*)']
+    outcome: { signal: php_class_declaration_bases, value: '$1' }
+    reason: The extends and implements clauses of a PHP class declaration on one line. The value is the clauses as written.
+    fixtures:
+      positive:
+        - { code: 'class Cookie implements AuthenticationProviderInterface, EventSubscriberInterface {', outcome: { signal: php_class_declaration_bases, value: 'implements AuthenticationProviderInterface, EventSubscriberInterface ' } }
+      negative:
+        - { code: 'class Cookie {' }
+
+  # Spring Security: UserDetailsService, ReactiveUserDetailsService, AuthenticationProvider, AbstractUserDetailsAuthenticationProvider.
+  # ASP.NET Core: AuthenticationHandler. Duende IdentityServer: IProfileService, IResourceOwnerPasswordValidator, IExtensionGrantValidator.
+  # Drupal: AuthenticationProviderInterface, UserAuthenticationInterface. Symfony Security: AbstractAuthenticator,
+  # AbstractLoginFormAuthenticator, AuthenticatorInterface. Django: BaseBackend, ModelBackend, RemoteUserBackend.
+  # django-allauth: DefaultAccountAdapter, DefaultSocialAccountAdapter. Django REST framework: BaseAuthentication.
+  - id: detector-signals/auth-extension-point-base
+    languages: [any]
+    match:
+      words: ["UserDetailsService", "ReactiveUserDetailsService", "AuthenticationProvider", "AbstractUserDetailsAuthenticationProvider", "AuthenticationHandler", "IProfileService", "IResourceOwnerPasswordValidator", "IExtensionGrantValidator", "AuthenticationProviderInterface", "UserAuthenticationInterface", "AbstractAuthenticator", "AbstractLoginFormAuthenticator", "AuthenticatorInterface", "BaseBackend", "ModelBackend", "RemoteUserBackend", "DefaultAccountAdapter", "DefaultSocialAccountAdapter", "BaseAuthentication"]
+    outcome: { signal: auth_extension_point_base }
+    reason: "A base class or interface that a framework offers to plug in a way of signing users in (the frameworks are listed above the rule). A class that extends one is an authentication strategy of the application."
+    fixtures:
+      positive:
+        - code: "UserDetailsService"
+          outcome: { signal: auth_extension_point_base }
+        - code: "AuthenticationProviderInterface"
+          outcome: { signal: auth_extension_point_base }
+        - code: "DefaultSocialAccountAdapter"
+          outcome: { signal: auth_extension_point_base }
+      negative:
+        - code: "EventSubscriberInterface"
+        - code: "UserService"
+
   - id: detector-signals/py-drf-router-call
     languages: [python]
     match:
