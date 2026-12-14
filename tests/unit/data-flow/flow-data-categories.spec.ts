@@ -146,3 +146,53 @@ describe("flowDataCategories: names that are not data the flow sends (DATAP-962)
     expect(categories).not.toContain("pd:TelephoneNumber");
   });
 });
+
+describe("flowDataCategories: the payload of a call to a third party (DATAP-1040)", () => {
+  const chat = [
+    '"""Draft replies with a hosted model."""',
+    "from openai import OpenAI",
+    "",
+    'writer = OpenAI(base_url="https://api.mistral.ai/v1")',
+    "",
+    "",
+    "def draft_reply(ticket_body):",
+    "    completion = writer.chat.completions.create(",
+    '        model="mistral-small-latest",',
+    '        messages=[{"role": "user", "content": ticket_body}],',
+    "    )",
+    "    return completion.choices[0].message.content",
+  ];
+
+  it("reads the calls that use a client built at module level", () => {
+    const categories = flowDataCategories(flow([["drafts.py", lineOf(chat, "writer = OpenAI")]]), files({ "drafts.py": chat }), undefined, true);
+    expect(categories).toEqual(["pd:Communication"]);
+  });
+
+  it("reads the calls through a client built on the instance", () => {
+    const code = [
+      "class Notifier:",
+      "    def __init__(self, token):",
+      '        self.http = httpx.Client(base_url="https://api.telegram.org")',
+      "",
+      "    def page(self, channel, summary):",
+      '        self.http.post(f"/bot{TOKEN}/sendMessage", json={"chat_id": channel, "text": summary})',
+    ];
+    const categories = flowDataCategories(flow([["notify.py", lineOf(code, "self.http = ")]]), files({ "notify.py": code }), undefined, true);
+    expect(categories).toEqual(["pd:Communication"]);
+  });
+
+  it("reads the payload rules only for a flow into a third party", () => {
+    expect(flowDataCategories(flow([["drafts.py", lineOf(chat, "writer = OpenAI")]]), files({ "drafts.py": chat }))).toEqual([]);
+  });
+
+  it("gives a flow into a third party the categories of the payload rules", () => {
+    const thirdParty = flow([["drafts.py", lineOf(chat, "messages=")]]);
+    const service = flow([["drafts.py", lineOf(chat, "messages=")]], { id: "flow_2", targetComponentId: "cmp_service" });
+    annotateFlowDataCategories([thirdParty, service], [{ path: "drafts.py", content: chat.join("\n") } as never], [
+      { id: "cmp_vendor", type: "third_party" } as never,
+      { id: "cmp_service", type: "asset" } as never,
+    ]);
+    expect(thirdParty.dataCategories).toEqual(["pd:Communication"]);
+    expect(service.dataCategories).toEqual([]);
+  });
+});
