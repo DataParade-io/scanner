@@ -2,7 +2,23 @@ import type { DetectedDataFlow } from "../core/types/data-flow";
 import { ruleIdField } from "../rules/provenance";
 import type { SourceLocation } from "../core/types/file";
 
+/**
+ * `targetScopeReason` of a flow that stands for one data-access call. Each call is its own flow,
+ * anchored at the line of the call, so two calls to the same store stay two flows (owner
+ * delegation, 2026-12-15). Only calls on the very same line are one flow.
+ */
+export const DATA_ACCESS_CALL_REASON = "data-access-call";
+
 function makeKey(flow: DetectedDataFlow): string {
+  if (flow.targetScopeReason === DATA_ACCESS_CALL_REASON && flow.sourceLocation) {
+    return [
+      flow.sourceComponentId,
+      flow.targetComponentId,
+      flow.type,
+      flow.sourceLocation.filePath,
+      flow.sourceLocation.startLine,
+    ].join("\t");
+  }
   if (
     flow.sourceComponentId === flow.targetComponentId &&
     flow.sourceLocation

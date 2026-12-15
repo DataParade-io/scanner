@@ -861,6 +861,44 @@ describe("data-flow/intra-component-lineage", () => {
       expect(hit?.dataCategories).toContain("pd:EmailAddress");
     });
 
+    describe("one flow per data-access call (owner delegation, 2026-12-15)", () => {
+      const twoCalls: Array<{ name: string; path: string; language: FileInfo["language"]; lines: string[]; callLines: number[] }> = [
+        {
+          name: "Knex in JavaScript",
+          path: "src/users.js",
+          language: "javascript",
+          callLines: [3, 4],
+          lines: ["const knex = require('knex')(config);", "async function rename(email, name) {", "  const row = await knex('users').where({ email }).first();", "  return knex('users').where({ email }).update({ name });", "}"],
+        },
+        {
+          name: "Django ORM in Python",
+          path: "app/users.py",
+          language: "python",
+          callLines: [2, 3],
+          lines: ["def rename(email, name):", "    user = User.objects.get(email=email)", "    User.objects.filter(email=email).update(name=name)", "    return user"],
+        },
+        {
+          name: "Rails in Ruby",
+          path: "app/services/rename.rb",
+          language: "ruby",
+          callLines: [3, 4],
+          lines: ["class Rename", "  def call(email, name)", "    user = User.find_by(email: email)", "    User.where(email: email).update_all(name: name)", "    user", "  end", "end"],
+        },
+      ];
+
+      it.each(twoCalls)("$name: two calls in one function are two flows, each cited at its own line", ({ path: filePath, language, lines, callLines }) => {
+        const flows = flowsFor(filePath, language, lines).filter((flow) => flow.type === "database_query");
+        for (const line of callLines) {
+          const hit = flows.find((flow) => flow.sourceLocation?.startLine === line);
+          expect(hit).toBeDefined();
+          expect(hit?.sourceLocation?.endLine).toBe(line);
+          expect(hit?.sourceComponentId).toBe("app");
+          expect(hit?.targetComponentId).toBe("db");
+        }
+        expect(flows.map((flow) => flow.sourceLocation?.startLine).sort()).toEqual(callLines);
+      });
+    });
+
     it("a query-builder method without the library imported is not a database call", () => {
       const flows = flowsFor("src/users.js", "javascript", ["async function findUser(email) {", "  return people.where({ email }).first();", "}"]);
       expect(atLine(flows, 2)).toBeUndefined();

@@ -1,5 +1,5 @@
 import type { DetectedDataFlow } from "../../../src/core/types/data-flow";
-import { dedupeDataFlows } from "../../../src/data-flow/dedupe";
+import { DATA_ACCESS_CALL_REASON, dedupeDataFlows } from "../../../src/data-flow/dedupe";
 
 function makeFlow(
   overrides: Partial<DetectedDataFlow> &
@@ -23,6 +23,7 @@ function makeFlow(
     transformation: overrides.transformation,
     enrichmentConfidence: overrides.enrichmentConfidence,
     enrichmentNotes: overrides.enrichmentNotes,
+    targetScopeReason: overrides.targetScopeReason,
   };
 }
 
@@ -149,5 +150,34 @@ describe("data-flow/dedupe - DP-P0-CLI-302", () => {
       endLine: 7,
     });
   });
-});
 
+  it("keeps data-access calls apart by line, and merges calls on one line", () => {
+    const call = (id: string, startLine: number, filePath = "src/a.py") =>
+      makeFlow({
+        id,
+        sourceComponentId: "api",
+        targetComponentId: "db",
+        type: "database_query",
+        sourceLocation: { filePath, startLine, endLine: startLine },
+        targetScopeReason: DATA_ACCESS_CALL_REASON,
+      });
+    const result = dedupeDataFlows([call("f1", 3), call("f2", 4), call("f3", 4), call("f4", 3, "src/b.py")]);
+    expect(result.map((flow) => `${flow.sourceLocation?.filePath}:${flow.sourceLocation?.startLine}`).sort()).toEqual([
+      "src/a.py:3",
+      "src/a.py:4",
+      "src/b.py:3",
+    ]);
+  });
+
+  it("still merges other flows of one component pair", () => {
+    const flow = (id: string, startLine: number) =>
+      makeFlow({
+        id,
+        sourceComponentId: "web",
+        targetComponentId: "vendor",
+        type: "api_call",
+        sourceLocation: { filePath: "src/a.js", startLine, endLine: startLine },
+      });
+    expect(dedupeDataFlows([flow("f1", 3), flow("f2", 9)])).toHaveLength(1);
+  });
+});

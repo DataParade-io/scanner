@@ -5,6 +5,7 @@ import { loadPiiSignalRules } from "../pii-signals/pii-signal-rules";
 import { blankPythonPassStatements } from "../pii-signals/python-pass-statement";
 import { resolveComponentForEvidence } from "./component-evidence-resolution";
 import { resolveDataAccessEndpoints } from "./data-access-endpoints";
+import { DATA_ACCESS_CALL_REASON } from "./dedupe";
 import { normalizeProjectPath } from "./import-graph";
 import { frameworkLookup } from "./framework-detection";
 import { signalsOf } from "./rule-signals";
@@ -539,6 +540,9 @@ export function detectIntraComponentLineage(
       if (insidePersonalDataRouteBlock) {
         evidenceStartLine = enclosingRouteLine;
         evidenceEndLine = Math.max(spanLine, scope.endLine);
+      } else if (isDataAccessCall) {
+        // One call, one flow: the citation is the line that moves the data (owner delegation,
+        // 2026-12-15), not the function around it.
       } else if (!fileLevelFlow && !isClassScopeLine(lines[scope.startLine - 1] ?? "")) {
         evidenceEndLine = Math.max(spanLine, scope.endLine);
       }
@@ -576,7 +580,7 @@ export function detectIntraComponentLineage(
         continue;
       }
 
-      const dedupeAnchorLine = fileLevelFlow
+      const dedupeAnchorLine = fileLevelFlow || isDataAccessCall
         ? insidePersonalDataRouteBlock
           ? enclosingRouteLine
           : spanLine
@@ -599,7 +603,7 @@ export function detectIntraComponentLineage(
         dataCategories: categories,
         targetScope: "local" as const,
         targetScopeConfidence: "high" as const,
-        targetScopeReason: "intra-component-lineage",
+        targetScopeReason: flowType === "database_query" && isDataAccessCall ? DATA_ACCESS_CALL_REASON : "intra-component-lineage",
       };
 
       const existing = bestByKey.get(key);
