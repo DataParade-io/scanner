@@ -65,6 +65,7 @@ async function main(): Promise<void> {
     records: trace.records,
     falsePositives: trace.falsePositives,
     totals: trace.totals,
+    funnel: trace.funnel,
   });
   const markdown = formatBacktraceMarkdown(file);
   console.log(markdown);

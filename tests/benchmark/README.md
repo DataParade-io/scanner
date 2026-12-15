@@ -283,6 +283,19 @@ Boundary labels (`annotations/boundaries.yaml`, `boundary-labels/1`) give the in
 A label's `subject_key` uses the element key convention, `componentScannerIdentityKey`: `third_party:<vendor name>` for a vendor, `asset:<subtype>` or `actor:<subtype>` otherwise. A flow label is `flow:<source key>-><target key>` with the same convention at each end, and the scorer keys scanner flows the same way (`boundaryFlowKey` in `boundary-report.ts`). It does not use the data-flows key (`dataFlowScannerIdentityKey`), which since 2026-12-07 names a third party by its subtype and the application hub as `service`: two vendors of one kind would share a key, and the label parser allows one label per key (`root-cause/boundaries-1/README.md`).
 How the data-flow gold records these (data flows label pass 1, `root-cause/data-flows-label-pass-1/`): a declaration flow is `review_state: rejected` with `expected.status: negative` and the reason in `provenance.adjudication_note`. A route flow is one record per API component with the component's route lines in `evidence_locations`; the per-route records it replaced are `rejected` with `provenance.merged_into` and stay `positive`, so they are not negative checks. A second record of the same flow on the same lines is `rejected` with `provenance.duplicate_of`. A `data_flows` layer scope that does not label every flow in its files is `review_state: rejected` with a `scope_note`, so its predictions are not counted in precision.
 
+## Flow funnel (compass metrics; the strict match stays the headline)
+
+`pnpm run benchmark:flow-backtrace` (main set) and `benchmark:flow-backtrace:dev` (data-flows development set) write a `funnel` block into the trace JSON under `history/backtrace/` and a "Flow funnel" section into its Markdown, so the funnel is tracked over time with each run. The strict scorer match is all or nothing; the funnel shows how far the scanner got on each gold flow. Stages are cumulative (a flow counts at a stage only if it passed the earlier ones), each as a count and a share of all gold flows:
+
+1. source endpoint found (the trace's own endpoint test: a matched component, or a predicted component of the same type)
+2. destination endpoint found
+3. linked: some predicted flow between those two components exists in the packet, at any location
+4. located: that flow's evidence overlaps the gold flow's lines, or sits within the 5-line window
+5. right data: a located flow carries every gold category. Partial credit is reported next to it: the mean share of gold categories carried (over all gold flows, and over located flows)
+6. full match: the strict scorer match
+
+The precision side runs the predicted flows of fully labelled scopes (matched flows and in-scope false positives) through the counterpart stages: endpoints in gold (a gold flow has this source and target), located at gold, right data (carries every category of that gold flow), full match. It also reports category precision, the share of a predicted flow's categories that its gold flow has. Predicting more flows cannot raise a precision stage. The data step of the trace counts categories carried by the flow layer, because the scorer judges flows by their own categories (decided 2026-12-15). The logic is in `flow-funnel.ts`.
+
 ## Components development set
 
 `heldout/components/` holds further packets with component labels only, scored with `benchmark:scorecard:components-dev`. It is a development set, not a sealed test set. See [`heldout/components/README.md`](heldout/components/README.md).

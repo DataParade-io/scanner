@@ -22,6 +22,8 @@
  * endpoint, type, vendor or category comes from `attributeGraphMatch`, passed in as `stagesFor`.
  */
 
+import { goldFunnelFlags, type GoldFunnelFlags } from "./flow-funnel";
+
 export const FLOW_BACKTRACE_SCHEMA = "flow-backtrace/1";
 
 export const FIRST_BREAKS = [
@@ -230,6 +232,8 @@ export interface BacktraceRecord {
     link: LinkCheck;
     match: { matched: boolean; scanner_flow: null | { key: string; identity_key: string; flow_type: string; categories: string[]; locations: number } };
   };
+  /** Where the flow stands in the flow funnel (see `flow-funnel.ts`). */
+  funnel: GoldFunnelFlags;
   /** Matched flows only: things that make the match less solid than it looks. */
   suspicious: Array<{ code: SuspiciousCode; detail: string }>;
 }
@@ -583,6 +587,7 @@ export function traceFlow(gold: GoldFlowInput, input: PacketBacktraceInput): Bac
     first_break: matched ? null : firstBreak,
     also_failed: matched ? [] : alsoFailed,
     chain,
+    funnel: goldFunnelFlags(gold, input, source.status === "matched", sink.status === "matched", DATA_NEAR_LINES),
     suspicious: matched ? suspiciousOf(gold, pred, chain, input) : [],
   };
 }
