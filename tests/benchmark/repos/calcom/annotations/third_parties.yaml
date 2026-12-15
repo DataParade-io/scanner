@@ -1,6 +1,6 @@
 version: third-party-labels/1
 scope_note: packages/prisma, packages/features, packages/lib and apps/web/lib and server; vendors reached only through @calcom/app-store
-  wrappers (Stripe, Daily, Google and Office 365 calendar services, CRMs) or in other packages are out of scope, and generic
+  wrappers (Daily, Google and Office 365 calendar services, CRMs) or in other packages are out of scope (Stripe is recorded as uncertain, pass 8, because deleteUser.ts calls its customer wrapper), and generic
   webhooks, SMTP and the self-hosted Sink shortener are not vendor records.
 vendors:
 - vendor: sentry
@@ -803,3 +803,28 @@ vendors:
   review_state: proposed
   proposed_by: claude-opus-5.5
   proposed_at: '2026-11-12'
+- vendor: stripe
+  subject_key: third_party:stripe
+  component_subtype: payment_processor
+  sends_data: true
+  route: sdk
+  subprocessor: "yes"
+  data_categories: [pd:UID]
+  provenance:
+    manifest:
+    - {file_path: packages/features/package.json, line: 38, package: stripe}
+    - {file_path: packages/features/package.json, line: 39, package: stripe-event-types}
+    imports:
+    - {file_path: packages/features/users/lib/deleteUser.ts, line: 1, module: '@calcom/app-store/stripepayment/lib/customer'}
+    - {file_path: packages/features/tasker/tasks/sendAwaitingPaymentEmail.ts, line: 1, module: '@calcom/app-store/stripepayment/lib/client'}
+    call_sites:
+    - {file_path: packages/features/users/lib/deleteUser.ts, line: 7}
+  uncertain: true
+  rationale: deleteUser.ts:7 calls deleteStripeCustomer(user) when an account is deleted, so the user's Stripe customer (the stripeCustomerId in user metadata) is removed at Stripe, and packages/features/package.json declares the stripe SDK. The Stripe client itself is in @calcom/app-store/stripepayment, outside the packet scope, so the call is read from its name and arguments only, and the record is uncertain. sendAwaitingPaymentEmail.ts:1 imports createPaymentLink from the same wrapper; the code in scope only builds the link for the email, so it is not cited as a call. The earlier scope note left Stripe out as a whole; that was wrong, because in-scope code reaches it.
+  review_state: proposed
+  proposed_by: claude-sonnet-5.5
+  proposed_at: '2026-12-14'
+  review_method: mismatch_adjudication
+  adjudicated_in_run: 20261214T185717Z-third-party-benchmark-01216b72.json
+  reviewed_by: claude-sonnet-5.5
+  reviewed_at: '2026-12-14'
