@@ -32,7 +32,7 @@ The loop never ends. A layer is never finished; it only gets better or reaches t
 | **Development sets** | `tests/benchmark/heldout/<layer>/` | Run them, read them and root-cause them like the main set. Rules must still be general. They exist to catch overfitting: a change that lifts the main set but not the development set is overfit. |
 | **Sealed test set** | A separate private repository | **Never open it, clone it, read it or score against it.** Only an isolated agent, started by a person for that purpose, may touch it, and it reports totals only. It is scored at the end of a milestone, when a person decides. |
 
-Development sets exist today for third parties and components. Layers without one (data flows, occurrences, boundaries, STRIDE) can be overfit with no warning. Building a development set for a layer is good work in its own right (see "Building a new set").
+Development sets exist today for third parties, components, data flows, trust boundaries and STRIDE. Layers without one (data items, occurrences) can be overfit with no warning. Building a development set for a layer is good work in its own right (see "Building a new set").
 
 ## The development-set gate
 
@@ -67,8 +67,8 @@ Use pnpm 9: call `npx -y pnpm@9.15.9 <script>` directly. Don't put the command i
 | --- | --- | --- |
 | Third-party vendors | `benchmark:third-parties:mismatches` | `benchmark:third-parties:heldout:mismatches` |
 | Components, data items, occurrences, data flows | `benchmark:scorecard:mismatches` | `benchmark:scorecard:components-dev:mismatches` (components only) |
-| Trust boundaries | `benchmark:boundaries:mismatches` | none yet |
-| STRIDE threats | `benchmark:stride` | none yet |
+| Trust boundaries | `benchmark:boundaries:mismatches` | `benchmark:boundaries-dev:mismatches` |
+| STRIDE threats | `benchmark:stride` | `benchmark:stride-dev` (`benchmark:stride-dev:mismatches`) |
 
 The first run needs the clones: `benchmark:materialize`, `benchmark:materialize:heldout` and `benchmark:materialize:components-dev`. If another worktree already has them, copy them with `cp -cR`. Don't clone them again.
 
