@@ -123,8 +123,8 @@ const BREAK_MEANING: Record<FirstBreak, string> = {
   source_identity: "a predicted component for the source, with another identity",
   sink_missing: "no predicted component for the gold sink",
   sink_identity: "a predicted component for the sink, with another identity",
-  data_missing: "a gold category has no data item or occurrence at the flow's lines",
-  data_wrong_category: "the lines hold data items, but under other categories",
+  data_missing: "a gold category is named by no flow, data item or occurrence at the flow's lines",
+  data_wrong_category: "the lines hold data items or occurrences, but under other categories, and no flow there carries the category",
   link_missing: "endpoints and data are there, no predicted flow between them at the lines",
   link_wrong_direction: "the predicted flow runs from the gold sink to the gold source",
   link_wrong_categories: "a predicted flow with the right endpoints lacks a gold category",
@@ -195,7 +195,14 @@ export function formatBacktraceMarkdown(file: BacktraceFile, options: { topCompo
 
   lines.push("## Data categories that block flows");
   lines.push("");
-  lines.push(`Gold categories not found as a data item or occurrence at the flow's lines (overlapping them, or in the same file within ${DATA_NEAR_LINES} lines), over missed flows. \`First break\` counts flows where the data step is the first break; \`Elsewhere\` counts failures where the category does exist in the same file farther away.`);
+  lines.push(`Gold categories not named at the flow's lines (overlapping them, or in the same file within ${DATA_NEAR_LINES} lines) by a predicted flow, an occurrence or a data item, over missed flows. \`First break\` counts flows where the data step is the first break; \`Elsewhere\` counts failures where the category does exist in the same file farther away.`);
+  lines.push("");
+  const pairs = file.flows.flatMap((flow) => flow.chain.data.categories);
+  const namedBy = (layer: string) => pairs.filter((c) => c.named_by.includes(layer as (typeof c.named_by)[number])).length;
+  const flowOnly = pairs.filter((c) => c.named_by.length === 1 && c.named_by[0] === "flow").length;
+  lines.push(
+    `Of ${pairs.length} (gold flow, category) pairs, ${namedBy("flow")} are named by the flow layer, ${namedBy("occurrences")} by the occurrence layer and ${namedBy("data-items")} by the data-item layer (a pair can be named by several); ${flowOnly} are named by the flow layer alone.`,
+  );
   lines.push("");
   const nearOnly = file.flows.filter((flow) => flow.chain.data.categories.some((c) => c.near_only)).length;
   lines.push(`${nearOnly} of ${file.flows.length} gold flows pass the data step only through items near the lines, none overlapping them.`);
@@ -256,7 +263,7 @@ export function formatBacktraceMarkdown(file: BacktraceFile, options: { topCompo
   lines.push("## How to read this");
   lines.push("");
   lines.push("- Source and sink are tested first. With a gold component record for the endpoint (main set), the test is the component layer's own verdict on that record; `identity` means a predicted component sits at the record's lines with another identity. Without one (the data-flows development set), the test is a predicted component with the flow identity of the endpoint (vendor too, when the gold asserts one); `identity` means components exist in the flow's file with other identities, or the same identity with another vendor.");
-  lines.push("- Data is tested at the flow's evidence lines (overlapping, or in the same file within "+DATA_NEAR_LINES+" lines, because the evidence is often the statement that writes the data and the names sit just above it), against predicted occurrences and data items, by exact category or a more specific child. A wrong category needs an item on the very lines. When the data step fails but a predicted flow between the endpoints already carries every gold category, the data step is marked bypassed and the break moves on.");
+  lines.push("- Data is tested at the flow's evidence lines (overlapping, or in the same file within "+DATA_NEAR_LINES+" lines, because the evidence is often the statement that writes the data and the names sit just above it), against predicted occurrences, data items and the categories carried by predicted flows at those lines, by exact category or (for occurrences and data items) a more specific child. The data step counts categories carried by the flow layer, because the scorer judges flows by their own categories (decided 2026-12-15); each found category reports which layer named it. A wrong category needs an occurrence or data item on the very lines.");
   lines.push("- Link is tested at the flow's lines, with the scorer's own stage attribution for the pairs it finds. `link_wrong_type` is a separate break from the list in the task: it is the case of the right endpoints and categories with another flow type, which the scorer reports as the `semantic_classification` stage.");
   lines.push("- `out_of_scope` is a gold flow in a file the scanner never read (the layer ledger), which cannot be scored either way.");
   lines.push("");

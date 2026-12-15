@@ -2,6 +2,12 @@
  * Backward trace of the data-flows layer. For every accepted gold flow it records the chain of
  * links a scanner needs in order to match it, and blames a missed flow on the first link that failed:
  *
+ * Decision (lead, 2026-12-15): the data step counts categories carried by the flow layer, because the
+ * scorer judges flows by their own categories (decided 2026-12-15). A gold category is present when
+ * a predicted flow at the gold flow's location (same file, overlapping lines or within DATA_NEAR_LINES)
+ * carries it, as well as when an occurrence or data item does. Each found category reports which layer
+ * named it: `flow`, `occurrences` or `data-items`.
+ *
  *   1. source endpoint  is the gold source component matched by a predicted component?
  *   2. sink endpoint    the same test for the target
  *   3. data             is each gold category found as a data item or occurrence at the flow evidence?
@@ -106,7 +112,7 @@ export interface PredComponentInput {
 }
 
 export interface PredDataItemInput {
-  layer: "occurrences" | "data-items";
+  layer: "occurrences" | "data-items" | "flow";
   /** The concept the scanner gives the item (`pd:EmailAddress`). */
   category: string;
   /** Concepts above `category` in the taxonomy. */
@@ -139,6 +145,9 @@ export interface EndpointCheck {
   note: string;
 }
 
+export type DataLayer = "flow" | "occurrences" | "data-items";
+export const DATA_LAYERS: DataLayer[] = ["flow", "occurrences", "data-items"];
+
 export type CategoryStatus = "found" | "wrong_category" | "missing";
 
 /**
@@ -158,13 +167,13 @@ export interface CategoryCheck {
   other_at_location: Array<{ layer: string; category: string; location: Loc }>;
   /** The category is found in the evidence file, on other lines. */
   elsewhere_in_file: boolean;
+  /** Distinct layers that name the category at the flow's lines: `flow`, `occurrences`, `data-items`. */
+  named_by: DataLayer[];
 }
 
 export interface DataCheck {
   status: "not_applicable" | "all_found" | "wrong_category" | "missing";
   categories: CategoryCheck[];
-  /** The data step failed, but a predicted flow between the endpoints carries every gold category, so the data did not stop the flow. */
-  bypassed: boolean;
 }
 
 export type LinkStatus =
@@ -351,8 +360,22 @@ function nearLocation(from: Loc[], anchor: Loc[], window: number): Loc | null {
   );
 }
 
-export function checkData(gold: GoldFlowInput, items: PredDataItemInput[], window: number = DATA_NEAR_LINES): Omit<DataCheck, "bypassed"> {
+/**
+ * One item per (predicted flow, category) so the flow layer is tested like the other two layers. The scorer
+ * judges a predicted flow by the categories the flow carries, so these count as present data.
+ */
+export function flowLayerItems(flows: PredFlowInput[]): PredDataItemInput[] {
+  return flows.flatMap((flow) => flow.categories.map((category) => ({ layer: "flow" as const, category, ancestry: [], locations: flow.locations })));
+}
+
+export function checkData(
+  gold: GoldFlowInput,
+  dataItems: PredDataItemInput[],
+  window: number = DATA_NEAR_LINES,
+  flows: PredFlowInput[] = [],
+): DataCheck {
   if (gold.categories.length === 0) return { status: "not_applicable", categories: [] };
+  const items = [...flowLayerItems(flows), ...dataItems];
   const located = items
     .map((item) => {
       const exact = firstOverlap(item.locations, gold.locations);
@@ -362,8 +385,8 @@ export function checkData(gold: GoldFlowInput, items: PredDataItemInput[], windo
   const categories: CategoryCheck[] = gold.categories.map((category) => {
     const found = located.filter((entry) => itemHasCategory(entry.item, category));
     // A wrong category is a data item on the very lines under another category; a neighbour says nothing about these lines.
-    const other = located.filter((entry) => entry.exact !== null && !itemHasCategory(entry.item, category));
-    const elsewhere = items.some((item) => itemHasCategory(item, category) && sameFile(item.locations, gold.locations));
+    const other = located.filter((entry) => entry.item.layer !== "flow" && entry.exact !== null && !itemHasCategory(entry.item, category));
+    const elsewhere = dataItems.some((item) => itemHasCategory(item, category) && sameFile(item.locations, gold.locations));
     const view = (entry: (typeof located)[number]) => ({
       layer: entry.item.layer,
       category: entry.item.category,
@@ -378,6 +401,7 @@ export function checkData(gold: GoldFlowInput, items: PredDataItemInput[], windo
       found_by: found.sort((a, b) => Number(a.exact === null) - Number(b.exact === null)).slice(0, 3).map(view),
       other_at_location: status === "wrong_category" ? other.slice(0, 3).map((entry) => ({ layer: entry.item.layer, category: entry.item.category, location: plain(entry.exact!) })) : [],
       elsewhere_in_file: status !== "found" && elsewhere,
+      named_by: DATA_LAYERS.filter((layer) => found.some((entry) => entry.item.layer === layer)),
     };
   });
   const failed = categories.filter((c) => c.status !== "found");
@@ -509,8 +533,9 @@ function suspiciousOf(gold: GoldFlowInput, pred: PredFlowInput | undefined, reco
       out.push({ code: "broad_scanner_flow", detail: `the scanner flow has ${pred.locations.length} locations` });
     }
   }
-  if (record.data.status === "wrong_category" || record.data.status === "missing") {
-    const lacking = record.data.categories.filter((c) => c.status !== "found").map((c) => c.category);
+  // The flow's own categories are no evidence for the flow; this check asks only whether the data layers see them.
+  const lacking = record.data.categories.filter((c) => !c.named_by.some((layer) => layer !== "flow")).map((c) => c.category);
+  if (lacking.length > 0) {
     out.push({ code: "categories_not_evidenced_by_data", detail: `no data item or occurrence at the evidence for ${lacking.join(", ")}` });
   }
   for (const end of [record.source, record.sink]) {
@@ -527,19 +552,15 @@ export function traceFlow(gold: GoldFlowInput, input: PacketBacktraceInput): Bac
   const sink = checkEndpoint("sink", gold.target, gold.target_component, gold.locations, input.components, [gold.source.identity, gold.target.identity]);
   const endpointsOk = source.status === "matched" && sink.status === "matched";
   const link = checkLink(gold, input.predicted, input.stagesFor, matched, endpointsOk);
-  const dataBase = checkData(gold, input.dataItems);
-  const carriers = input.predicted.filter(
-    (p) => p.identity_key === gold.identity_key && locsOverlap(p.locations, gold.locations) && gold.categories.every((c) => p.categories.includes(c)),
-  );
-  const data: DataCheck = { ...dataBase, bypassed: (dataBase.status === "missing" || dataBase.status === "wrong_category") && carriers.length > 0 };
+  const data = checkData(gold, input.dataItems, DATA_NEAR_LINES, input.predicted);
   const pred = matched ? input.predicted.find((p) => p.id === gold.matched_pred_id) : undefined;
 
   const failures: FirstBreak[] = [];
   if (!matched) {
     if (source.status !== "matched") failures.push(source.status === "missing" ? "source_missing" : "source_identity");
     if (sink.status !== "matched") failures.push(sink.status === "missing" ? "sink_missing" : "sink_identity");
-    if (!data.bypassed && data.status === "missing") failures.push("data_missing");
-    if (!data.bypassed && data.status === "wrong_category") failures.push("data_wrong_category");
+    if (data.status === "missing") failures.push("data_missing");
+    if (data.status === "wrong_category") failures.push("data_wrong_category");
     // The endpoints decide whether the link is the next link; a missing endpoint already is the break.
     failures.push(linkBreak(link));
   }
