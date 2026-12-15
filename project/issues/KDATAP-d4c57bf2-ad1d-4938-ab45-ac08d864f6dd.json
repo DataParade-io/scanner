@@ -1,0 +1,49 @@
+{
+  "id": "KDATAP-d4c57bf2-ad1d-4938-ab45-ac08d864f6dd",
+  "title": "Data flows round 1: scorer only (assignment, generic flow type)",
+  "description": "",
+  "type": "task",
+  "status": "in_progress",
+  "priority": 1,
+  "assignee": null,
+  "creator": null,
+  "parent": "KDATAP-7599a172-cc43-4e9d-97ea-c59bf2ad0cb6",
+  "labels": [],
+  "dependencies": [],
+  "comments": [
+    {
+      "id": "5bb1f5b1-2f67-41e1-b02a-94f90a5bed65",
+      "author": "ubuntu",
+      "text": "Plan: (1) add a data-flows mismatch file to benchmark:scorecard:mismatches (tooling, schema flow-mismatches/1, history/mismatches/data-flows/); (2) measure on the committed tree; (3) root-cause every miss by reading the code and a seeded sample of false positives; (4) fix the scorer where it is wrong and labels where the code proves them wrong, with provenance; (5) audit 25 matched flows; (6) remeasure on the committed tree. Early finding: 158 of 172 accepted real-repo flow labels are intra_component_lineage self-loops promoted by a mechanical script (KDATAP-47e331, KDATAP-7e5b94), and the flow precision scope is the components file list copied by KDATAP-f9bb0f, never reviewed as exhaustive for flows.",
+      "created_at": "2026-12-14T17:40:23.810263Z",
+      "comment_type": "default"
+    },
+    {
+      "id": "bcc93f25-6f8b-4cf6-8e0c-c19bd9644eb7",
+      "author": "ubuntu",
+      "text": "Change of plan: PR #213 (eval/data-flows-analysis, tests/benchmark/analysis/2026-12-14-data-flows/) already classifies all 189 misses and samples the 889 false positives. This task no longer redoes that analysis; it does round 1 of its plan (section 4.2), scorer only: (a) assignDataFlowsOneToOne is a maximum one-to-one matching, so a gold flow with several strict candidates is credited once instead of blocked; (b) a gold generic data_transfer accepts any scanner flow type (api_call etc.). Kept from my earlier work: the data-flows mismatch file in benchmark:scorecard:mismatches (tooling only). Not done here (owner decisions in #213 section 4.1): third-party endpoint identity, route granularity, declarations, hub flows, precision definition. Branch stacks on #213.",
+      "created_at": "2026-12-14T17:45:51.510887Z",
+      "comment_type": "default"
+    },
+    {
+      "id": "ec0f0fbd-c4f9-41c9-9ccf-8ae8ba8e5568",
+      "author": "ubuntu",
+      "text": "Measured on committed trees, same scanner output (src and patterns as develop 00bd56dd). Old definitions (223c7562, run 20261214T182344Z): data flows recall 11/200 (5.5%), precision 11/900 (1.2%), precision cap 176/900 (19.6%). New (feb92587, run 20261214T183046Z): recall 11/200 (5.5%), precision 11/669 (1.6%), cap 176/669 (26.3%). Changes: maximum matching (+1, keycloak-credential-entity-persist had 5 candidates), generic data_transfer accepts any flow type (19 flows move from flow_type to data_categories as the failing stage, 0 gained), internal hub flows (relationship exposes) not scored (-231 predictions), webhook path rewrite removed (-1, discourse-sendgrid-webhook-flow matched only through it). Other layers identical (same scanner). PR opened on eval/data-flows-root-cause-1.",
+      "created_at": "2026-12-14T18:31:50.143002Z",
+      "comment_type": "default"
+    },
+    {
+      "id": "bc98e3c0-7efa-4128-a527-6cd15c4714ca",
+      "author": "ubuntu",
+      "text": "PR https://github.com/DataParade-io/scanner/pull/231 opened (base develop). Stack above it: #233 label pass, #244 scanner round 1, #251 scanner round 2, #252 scanner round 3.",
+      "created_at": "2026-12-14T20:02:56.510044Z",
+      "comment_type": "default"
+    }
+  ],
+  "created_at": "2026-12-14T17:40:20.115189Z",
+  "updated_at": "2026-12-14T20:02:56.538287Z",
+  "closed_at": null,
+  "right_now_summary": null,
+  "right_now_updated_at": null,
+  "custom": {}
+}

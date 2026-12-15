@@ -112,7 +112,8 @@ describe("imported corpus gold", () => {
     // Components label pass 2 (2026-12-14): -16 duplicate component records rejected (1018 -> 1002).
     // Components label pass 3: -8 component records that name no component rejected (1002 -> 994).
     // Occurrences label pass 1 (2026-12-14): -10 comment-only occurrence records and -3 duplicate records rejected (994 -> 981).
-    expect(acceptedEvalCases).toBe(981);
+    // Occurrences label pass 2 (2026-12-14): +21 census records, +5 needs_adjudication records accepted after reading (981 -> 1007).
+    expect(acceptedEvalCases).toBe(1007);
   });
 
   it("emits canonical gold expectations from corpus annotations (KDATAP-521953)", () => {
@@ -317,8 +318,9 @@ describe("imported corpus gold", () => {
     // KDATAP-1c4998: -6 accepted occurrence:pd:EmailAddress records superseded by the proposed email labeling packets.
     // KDATAP-3ccf91: -1 accepted occurrence:pd:TelephoneNumber record superseded by the phone labeling packets.
     // Occurrences label pass 1 (2026-12-14): -10 comment-only records and -3 duplicates rejected.
-    expect(acceptedOccurrences).toBe(51);
-    expect(adjudicationOccurrences).toBe(278);
+    // Occurrences label pass 2 (2026-12-14): +21 census records; 7 needs_adjudication records read, 5 accepted, 2 rejected (a duplicate and a confirmed negative).
+    expect(acceptedOccurrences).toBe(77);
+    expect(adjudicationOccurrences).toBe(271);
   });
 
   it("maps accepted corpus occurrence:pd:EmailAddress to concept leaf email_address (KDATAP-fafa9f)", () => {

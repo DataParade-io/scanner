@@ -32,9 +32,10 @@
       "match": "signal",
       "label": null,
       "near": [],
-      "root_cause": null,
-      "note": "",
-      "action": null
+      "root_cause": "scanner_false_positive",
+      "note": "src/OrchardCore/OrchardCore.OpenId.Core/YesSql/Models/OpenIdApplication.cs:44 public string DisplayName { get; set; } - not a person's dpx:FullName in this file (read in full by the scope census).",
+      "action": "scanner_fix",
+      "basis": "read"
     },
     {
       "id": "orchard-core/dpx:FullName#src/OrchardCore/OrchardCore.OpenId.Core/YesSql/Stores/OpenIdApplicationStore.cs:171/false_positive",
@@ -51,9 +52,10 @@
       "match": "signal",
       "label": null,
       "near": [],
-      "root_cause": null,
-      "note": "",
-      "action": null
+      "root_cause": "scanner_false_positive",
+      "note": "src/OrchardCore/OrchardCore.OpenId.Core/YesSql/Stores/OpenIdApplicationStore.cs:171 return ValueTask.FromResult(application.DisplayName); - not a person's dpx:FullName in this file (read in full by the scope census).",
+      "action": "scanner_fix",
+      "basis": "read"
     },
     {
       "id": "orchard-core/pd:Password#src/OrchardCore/OrchardCore.OpenId.Core/YesSql/Stores/OpenIdApplicationStore.cs:319/false_positive",
@@ -70,9 +72,10 @@
       "match": "signal",
       "label": null,
       "near": [],
-      "root_cause": null,
-      "note": "",
-      "action": null
+      "root_cause": "scanner_false_positive",
+      "note": "src/OrchardCore/OrchardCore.OpenId.Core/YesSql/Stores/OpenIdApplicationStore.cs:319 public virtual ValueTask SetClientSecretAsync(TApplication application, string secret, CancellationToken cancellationTok - not a person's pd:Password in this file (read in full by the scope census).",
+      "action": "scanner_fix",
+      "basis": "read"
     },
     {
       "id": "orchard-core/pd:Password#src/OrchardCore/OrchardCore.OpenId.Core/YesSql/Stores/OpenIdApplicationStore.cs:323/false_positive",
@@ -89,9 +92,10 @@
       "match": "signal",
       "label": null,
       "near": [],
-      "root_cause": null,
-      "note": "",
-      "action": null
+      "root_cause": "scanner_false_positive",
+      "note": "src/OrchardCore/OrchardCore.OpenId.Core/YesSql/Stores/OpenIdApplicationStore.cs:323 application.ClientSecret = secret; - not a person's pd:Password in this file (read in full by the scope census).",
+      "action": "scanner_fix",
+      "basis": "read"
     },
     {
       "id": "orchard-core/dpx:FullName#src/OrchardCore/OrchardCore.OpenId.Core/YesSql/Stores/OpenIdApplicationStore.cs:353/false_positive",
@@ -108,9 +112,10 @@
       "match": "signal",
       "label": null,
       "near": [],
-      "root_cause": null,
-      "note": "",
-      "action": null
+      "root_cause": "scanner_false_positive",
+      "note": "src/OrchardCore/OrchardCore.OpenId.Core/YesSql/Stores/OpenIdApplicationStore.cs:353 application.DisplayName = name; - not a person's dpx:FullName in this file (read in full by the scope census).",
+      "action": "scanner_fix",
+      "basis": "read"
     },
     {
       "id": "redmine/redmine-email-address-signal/miss",
@@ -155,9 +160,11 @@
           }
         }
       ],
-      "root_cause": null,
-      "note": "",
-      "action": null
+      "root_cause": "scanner_miss",
+      "note": "app/models/email_address.rb:32-33 validates :address of the EmailAddress model; address is the email column. The scanner reports pd:PhysicalAddress there. The label is right.",
+      "action": "scanner_fix",
+      "basis": "read",
+      "fix": "column_of_email_model"
     },
     {
       "id": "spree/dpx:FullName#spree/core/app/models/spree/payment.rb:395/false_positive",
@@ -174,9 +181,10 @@
       "match": "signal",
       "label": null,
       "near": [],
-      "root_cause": null,
-      "note": "",
-      "action": null
+      "root_cause": "scanner_false_positive",
+      "note": "spree/core/app/models/spree/payment.rb:395 source_class.respond_to?(:display_name) ? source_class.display_name : source_class.name.demodulize.split(/(?=[A-Z])/).jo - not a person's dpx:FullName in this file (read in full by the scope census).",
+      "action": "scanner_fix",
+      "basis": "read"
     },
     {
       "id": "spring-petclinic/pd:BirthDate#src/main/java/org/springframework/samples/petclinic/owner/Pet.java:48/false_positive",
@@ -206,9 +214,10 @@
           }
         }
       ],
-      "root_cause": null,
-      "note": "",
-      "action": null
+      "root_cause": "scanner_false_positive",
+      "note": "src/main/java/org/springframework/samples/petclinic/owner/Pet.java:48 @Column - not a person's pd:BirthDate in this file (read in full by the scope census).",
+      "action": "scanner_fix",
+      "basis": "read"
     },
     {
       "id": "spring-petclinic/pd:BirthDate#src/main/java/org/springframework/samples/petclinic/owner/Pet.java:61/false_positive",
@@ -225,9 +234,10 @@
       "match": "signal",
       "label": null,
       "near": [],
-      "root_cause": null,
-      "note": "",
-      "action": null
+      "root_cause": "scanner_false_positive",
+      "note": "src/main/java/org/springframework/samples/petclinic/owner/Pet.java:61 public void setBirthDate(LocalDate birthDate) { - not a person's pd:BirthDate in this file (read in full by the scope census).",
+      "action": "scanner_fix",
+      "basis": "read"
     },
     {
       "id": "spring-petclinic/pd:BirthDate#src/main/java/org/springframework/samples/petclinic/owner/Pet.java:62/false_positive",
@@ -244,9 +254,10 @@
       "match": "signal",
       "label": null,
       "near": [],
-      "root_cause": null,
-      "note": "",
-      "action": null
+      "root_cause": "scanner_false_positive",
+      "note": "src/main/java/org/springframework/samples/petclinic/owner/Pet.java:62 this.birthDate = birthDate; - not a person's pd:BirthDate in this file (read in full by the scope census).",
+      "action": "scanner_fix",
+      "basis": "read"
     },
     {
       "id": "spring-petclinic/pd:BirthDate#src/main/java/org/springframework/samples/petclinic/owner/Pet.java:66/false_positive",
@@ -263,9 +274,10 @@
       "match": "signal",
       "label": null,
       "near": [],
-      "root_cause": null,
-      "note": "",
-      "action": null
+      "root_cause": "scanner_false_positive",
+      "note": "src/main/java/org/springframework/samples/petclinic/owner/Pet.java:66 return this.birthDate; - not a person's pd:BirthDate in this file (read in full by the scope census).",
+      "action": "scanner_fix",
+      "basis": "read"
     },
     {
       "id": "strapi/dpx:FullName#packages/core/admin/server/src/content-types/api-token.ts:9/false_positive",
@@ -282,9 +294,10 @@
       "match": "signal",
       "label": null,
       "near": [],
-      "root_cause": null,
-      "note": "",
-      "action": null
+      "root_cause": "scanner_false_positive",
+      "note": "packages/core/admin/server/src/content-types/api-token.ts:9 displayName: 'Api Token', - not a person's dpx:FullName in this file (read in full by the scope census).",
+      "action": "scanner_fix",
+      "basis": "read"
     },
     {
       "id": "strapi/pd:Password#packages/core/admin/server/src/services/token.ts:8/false_positive",
@@ -301,9 +314,10 @@
       "match": "signal",
       "label": null,
       "near": [],
-      "root_cause": null,
-      "note": "",
-      "action": null
+      "root_cause": "scanner_false_positive",
+      "note": "packages/core/admin/server/src/services/token.ts:8 const { options, secret } = strapi.config.get<Core.Config.Admin['auth']>( - not a person's pd:Password in this file (read in full by the scope census).",
+      "action": "scanner_fix",
+      "basis": "read"
     },
     {
       "id": "strapi/pd:Password#packages/core/admin/server/src/services/token.ts:20/false_positive",
@@ -320,9 +334,10 @@
       "match": "signal",
       "label": null,
       "near": [],
-      "root_cause": null,
-      "note": "",
-      "action": null
+      "root_cause": "scanner_false_positive",
+      "note": "packages/core/admin/server/src/services/token.ts:20 secret, - not a person's pd:Password in this file (read in full by the scope census).",
+      "action": "scanner_fix",
+      "basis": "read"
     },
     {
       "id": "strapi/pd:Password#packages/core/admin/server/src/services/token.ts:45/false_positive",
@@ -339,9 +354,10 @@
       "match": "signal",
       "label": null,
       "near": [],
-      "root_cause": null,
-      "note": "",
-      "action": null
+      "root_cause": "scanner_false_positive",
+      "note": "packages/core/admin/server/src/services/token.ts:45 if (strapi.config.get('admin.serveAdminPanel') && !strapi.config.get('admin.auth.secret')) { - not a person's pd:Password in this file (read in full by the scope census).",
+      "action": "scanner_fix",
+      "basis": "read"
     },
     {
       "id": "strapi/pd:Password#packages/core/admin/server/src/services/token.ts:48/false_positive",
@@ -354,13 +370,14 @@
         "start_line": 48,
         "end_line": 48
       },
-      "line_text": "For security reasons, prefer storing the secret in an environment variable and read it in config/admin.js. See https://docs.strapi.io/developer-docs/latest/setup-deployment-guides/configurations/optional/environment.html#configuration-using…",
+      "line_text": "For security reasons, prefer storing the secret in an environment variable and read it in config/admin.js. See https://docs.strapi.io/developer-docs/latest/setup-deployment-guides/configurations/optional/environment.html#configuration-using\u2026",
       "match": "signal",
       "label": null,
       "near": [],
-      "root_cause": null,
-      "note": "",
-      "action": null
+      "root_cause": "scanner_false_positive",
+      "note": "packages/core/admin/server/src/services/token.ts:48 For security reasons, prefer storing the secret in an environment variable and read it in config/admin.js. See https://d - not a person's pd:Password in this file (read in full by the scope census).",
+      "action": "scanner_fix",
+      "basis": "read"
     },
     {
       "id": "supabase-js/pd:TelephoneNumber#packages/core/auth-js/src/lib/error-codes.ts:11/false_positive",
@@ -390,9 +407,10 @@
           }
         }
       ],
-      "root_cause": null,
-      "note": "",
-      "action": null
+      "root_cause": "scanner_false_positive",
+      "note": "packages/core/auth-js/src/lib/error-codes.ts:11 | 'phone_exists' - not a person's pd:TelephoneNumber in this file (read in full by the scope census).",
+      "action": "scanner_fix",
+      "basis": "read"
     },
     {
       "id": "supabase-js/pd:TelephoneNumber#packages/core/auth-js/src/lib/error-codes.ts:34/false_positive",
@@ -422,9 +440,10 @@
           }
         }
       ],
-      "root_cause": null,
-      "note": "",
-      "action": null
+      "root_cause": "scanner_false_positive",
+      "note": "packages/core/auth-js/src/lib/error-codes.ts:34 | 'phone_provider_disabled' - not a person's pd:TelephoneNumber in this file (read in full by the scope census).",
+      "action": "scanner_fix",
+      "basis": "read"
     },
     {
       "id": "supabase-js/pd:TelephoneNumber#packages/core/auth-js/src/lib/error-codes.ts:48/false_positive",
@@ -454,9 +473,10 @@
           }
         }
       ],
-      "root_cause": null,
-      "note": "",
-      "action": null
+      "root_cause": "scanner_false_positive",
+      "note": "packages/core/auth-js/src/lib/error-codes.ts:48 | 'phone_not_confirmed' - not a person's pd:TelephoneNumber in this file (read in full by the scope census).",
+      "action": "scanner_fix",
+      "basis": "read"
     },
     {
       "id": "supabase-js/pd:EmailAddress#packages/core/auth-js/src/lib/error-codes.ts:54/false_positive",
@@ -486,9 +506,10 @@
           }
         }
       ],
-      "root_cause": null,
-      "note": "",
-      "action": null
+      "root_cause": "scanner_false_positive",
+      "note": "packages/core/auth-js/src/lib/error-codes.ts:54 | 'saml_assertion_no_email' - not a person's pd:EmailAddress in this file (read in full by the scope census).",
+      "action": "scanner_fix",
+      "basis": "read"
     },
     {
       "id": "supabase-js/pd:TelephoneNumber#packages/core/auth-js/src/lib/error-codes.ts:81/false_positive",
@@ -518,9 +539,10 @@
           }
         }
       ],
-      "root_cause": null,
-      "note": "",
-      "action": null
+      "root_cause": "scanner_false_positive",
+      "note": "packages/core/auth-js/src/lib/error-codes.ts:81 | 'mfa_phone_enroll_not_enabled' - not a person's pd:TelephoneNumber in this file (read in full by the scope census).",
+      "action": "scanner_fix",
+      "basis": "read"
     },
     {
       "id": "supabase-js/pd:TelephoneNumber#packages/core/auth-js/src/lib/error-codes.ts:82/false_positive",
@@ -550,9 +572,10 @@
           }
         }
       ],
-      "root_cause": null,
-      "note": "",
-      "action": null
+      "root_cause": "scanner_false_positive",
+      "note": "packages/core/auth-js/src/lib/error-codes.ts:82 | 'mfa_phone_verify_not_enabled' - not a person's pd:TelephoneNumber in this file (read in full by the scope census).",
+      "action": "scanner_fix",
+      "basis": "read"
     }
   ],
   "matched": [
@@ -1806,5 +1829,125 @@
         "line_text": "\"birthday\","
       }
     }
-  ]
+  ],
+  "audit": {
+    "seed": 20261215,
+    "pool": 50,
+    "sampled": 25,
+    "wrong": 0,
+    "note": "Occurrences label pass 2. Pool: matched gold records of this run sorted by <packet>/<id>; tests/benchmark/root-cause/seeded-sample.js. 11 of the 25 were also in the pass 1 audit (seed 20261214). Every record was read in the pinned clone.",
+    "results": {
+      "spree/spree-order-email-pii-signal": {
+        "result": "ok",
+        "note": "Read: the line holds, declares, validates or reads the labelled concept."
+      },
+      "vapor/vapor-password-signal": {
+        "result": "ok",
+        "note": "Read again (also in the audit of label pass 1): the line holds, declares, validates or reads the labelled concept."
+      },
+      "drupal/drupal-init-email-signal": {
+        "result": "ok",
+        "note": "Read: the line holds, declares, validates or reads the labelled concept."
+      },
+      "magento/magento-telephone-signal": {
+        "result": "ok",
+        "note": "Read: the line holds, declares, validates or reads the labelled concept."
+      },
+      "wordpress/wordpress-comment-author-email-pii-signal": {
+        "result": "ok",
+        "note": "Read: the line holds, declares, validates or reads the labelled concept."
+      },
+      "nopcommerce/nopcommerce-customer-dob-pii-signal": {
+        "result": "ok",
+        "note": "Read: the line holds, declares, validates or reads the labelled concept."
+      },
+      "orchard-core/orchard-email-signal": {
+        "result": "ok",
+        "note": "Read: the line holds, declares, validates or reads the labelled concept."
+      },
+      "orchard-core/orchard-normalized-email-pii-signal": {
+        "result": "ok",
+        "note": "Read: the line holds, declares, validates or reads the labelled concept."
+      },
+      "discourse/discourse-totp-provisioning-signal": {
+        "result": "ok",
+        "note": "Read: the line holds, declares, validates or reads the labelled concept."
+      },
+      "directus/directus-email-signal": {
+        "result": "ok",
+        "note": "Read: the line holds, declares, validates or reads the labelled concept."
+      },
+      "magento/magento-address-fax-pii-signal": {
+        "result": "ok",
+        "note": "Read again (also in the audit of label pass 1): the line holds, declares, validates or reads the labelled concept."
+      },
+      "magento/magento-dob-signal": {
+        "result": "ok",
+        "note": "Read again (also in the audit of label pass 1): the line holds, declares, validates or reads the labelled concept."
+      },
+      "strapi/strapi-password-type-signal": {
+        "result": "ok",
+        "note": "Read: the line holds, declares, validates or reads the labelled concept."
+      },
+      "drupal/drupal-get-email-pii-signal": {
+        "result": "ok",
+        "note": "Read: the line holds, declares, validates or reads the labelled concept."
+      },
+      "discourse/discourse-invite-email-pii-signal": {
+        "result": "ok",
+        "note": "Read again (also in the audit of label pass 1): the line holds, declares, validates or reads the labelled concept."
+      },
+      "orchard-core/orchard-forgot-password-username-or-email-pii-signal": {
+        "result": "ok",
+        "note": "Read: the line holds, declares, validates or reads the labelled concept."
+      },
+      "magento/magento-email-signal": {
+        "result": "ok",
+        "note": "Read again (also in the audit of label pass 1): the line holds, declares, validates or reads the labelled concept."
+      },
+      "wordpress/wordpress-rest-email-signal": {
+        "result": "ok",
+        "note": "Read: the line holds, declares, validates or reads the labelled concept."
+      },
+      "pocketbase/pocketbase-token-claim-email-signal": {
+        "result": "ok",
+        "note": "Read again (also in the audit of label pass 1): the line holds, declares, validates or reads the labelled concept."
+      },
+      "wordpress/wordpress-rest-comment-author-email-schema-pii-signal": {
+        "result": "ok",
+        "note": "Read again (also in the audit of label pass 1): the line holds, declares, validates or reads the labelled concept."
+      },
+      "medusa-customer/medusa-invite-email-pii-signal": {
+        "result": "ok",
+        "note": "Read again (also in the audit of label pass 1): the line holds, declares, validates or reads the labelled concept."
+      },
+      "nopcommerce/nopcommerce-customer-phone-pii-signal": {
+        "result": "ok",
+        "note": "Read again (also in the audit of label pass 1): the line holds, declares, validates or reads the labelled concept."
+      },
+      "redmine/redmine-user-mail-accessor-pii-signal": {
+        "result": "ok",
+        "note": "Read again (also in the audit of label pass 1): the line holds, declares, validates or reads the labelled concept."
+      },
+      "medusa-customer/medusa-user-email-pii-signal": {
+        "result": "ok",
+        "note": "Read again (also in the audit of label pass 1): the line holds, declares, validates or reads the labelled concept."
+      },
+      "spree/spree-customer-email-signal": {
+        "result": "ok",
+        "note": "Read: the line holds, declares, validates or reads the labelled concept."
+      }
+    }
+  },
+  "read": {
+    "misses": {
+      "read": 1,
+      "scanner_miss": 1,
+      "note": "redmine EmailAddress#address (email_address.rb:32-33), as in the measurement baseline: the scanner reads address as a postal address."
+    },
+    "false_positives": {
+      "read": 21,
+      "note": "All 21 predictions in fully labelled files are scanner noise: 6 application secrets read as pd:Password (strapi admin JWT secret, orchard OAuth ClientSecret), 4 pet birthDate lines, 6 supabase error-code strings, 5 DisplayName or display_name of apps and classes."
+    }
+  }
 }
