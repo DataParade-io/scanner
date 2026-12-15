@@ -1,0 +1,1357 @@
+annotations:
+- id: human-essentials-children-inbound
+  layer: data_flows
+  subject:
+    key: flow:actor:customer->asset:api
+    name: Partner user submits child details (name, date of birth, health insurance, agency child id) to the children controller
+  evidence:
+    file_path: app/controllers/partners/children_controller.rb
+    start_line: 81
+    end_line: 85
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  uncertain: true
+  rationale: 'Draft A: child_params reads params[:partners_child] and permits agency_child_id (79), date_of_birth (81), first_name
+    (82), health_insurance (84), last_name (85); used by create (55) and update (67). Uncertain only about the evidence range:
+    the other reading cites the first use of child_params in create (55). Draft B: child_params permits date_of_birth (81),
+    first_name (82) and last_name (85) from params[:partners_child] (77). Gender, race and health_insurance are also permitted
+    (83, 84, 86) but have no category in the vocabulary.'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:human-essentials-children-inbound B:human-essentials-children-request-params
+  flow_canonical:
+    identity_key: flow:actor:customer->asset:api
+    disposition_candidate: graph_edge
+    source_entity_id: human-essentials::actor:customer
+    target_entity_id: human-essentials::asset:api
+    endpoints:
+      source:
+        component_type: actor
+        endpoint_key: customer
+        component_subtype: customer
+      target:
+        component_type: asset
+        endpoint_key: api
+        component_subtype: api
+    flow_type: api_call
+    data_categories:
+    - dpx:FirstName
+    - dpx:LastName
+    - pd:BirthDate
+- id: human-essentials-children-csv-export
+  layer: data_flows
+  subject:
+    key: flow:asset:api->actor:customer
+    name: Children list sent to the user as a CSV download
+  evidence:
+    file_path: app/controllers/partners/children_controller.rb
+    start_line: 20
+    end_line: 20
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: send_data Partners::Child.generate_csv(@children) with filename Children-<date>.csv; Partners::Child#csv_export_attributes
+    contains id, first_name, last_name, date_of_birth, health_insurance, agency_child_id and the guardian''s first and last
+    name. Draft B: send_data Partners::Child.generate_csv(@children) (20) returns the CSV. Child.csv_export_attributes (app/models/partners/child.rb)
+    includes first_name, last_name and date_of_birth.'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:human-essentials-children-csv-export B:human-essentials-children-csv-download
+  flow_canonical:
+    identity_key: flow:asset:api->actor:customer
+    disposition_candidate: graph_edge
+    source_entity_id: human-essentials::asset:api
+    target_entity_id: human-essentials::actor:customer
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: api
+        component_subtype: api
+      target:
+        component_type: actor
+        endpoint_key: customer
+        component_subtype: customer
+    flow_type: file_transfer
+    data_categories:
+    - dpx:FirstName
+    - dpx:LastName
+    - pd:BirthDate
+- id: human-essentials-children-active-toggle
+  layer: data_flows
+  subject:
+    key: flow:asset:api->asset:database
+    name: Toggles a child's active flag and saves it
+  evidence:
+    file_path: app/controllers/partners/children_controller.rb
+    start_line: 43
+    end_line: 45
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: current_partner.children.find(params[:child_id]) (43), child.active flipped (44), child.save (45).
+    Draft B: Lines 44-45 flip child.active and save it. Only a boolean is written.'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:human-essentials-children-active-toggle B:human-essentials-children-active-toggle-db
+  flow_canonical:
+    identity_key: flow:asset:api->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: human-essentials::asset:api
+    target_entity_id: human-essentials::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: api
+        component_subtype: api
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query
+- id: human-essentials-children-create-write
+  layer: data_flows
+  subject:
+    key: flow:asset:api->asset:database
+    name: Creates a child record from the submitted child params
+  evidence:
+    file_path: app/controllers/partners/children_controller.rb
+    start_line: 55
+    end_line: 57
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: family looked up by params[:family_id] (54), family.children.new(child_params) (55), child.save (57);
+    child_params permits first_name, last_name, date_of_birth, health_insurance, agency_child_id. Draft B: family.children.new(child_params)
+    (55) and child.save (57) insert the child row with the permitted name and date_of_birth fields.'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:human-essentials-children-create-write B:human-essentials-children-create-db
+  flow_canonical:
+    identity_key: flow:asset:api->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: human-essentials::asset:api
+    target_entity_id: human-essentials::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: api
+        component_subtype: api
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query
+    data_categories:
+    - dpx:FirstName
+    - dpx:LastName
+    - pd:BirthDate
+- id: human-essentials-children-update-write
+  layer: data_flows
+  subject:
+    key: flow:asset:api->asset:database
+    name: Updates a child record from the submitted child params
+  evidence:
+    file_path: app/controllers/partners/children_controller.rb
+    start_line: 65
+    end_line: 67
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: current_partner.children.find_by(id: params[:id]) (65) then child.update(child_params) (67). Draft
+    B: child.update(child_params) (67) writes the submitted child fields to the child found on line 65.'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:human-essentials-children-update-write B:human-essentials-children-update-db
+  flow_canonical:
+    identity_key: flow:asset:api->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: human-essentials::asset:api
+    target_entity_id: human-essentials::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: api
+        component_subtype: api
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query
+    data_categories:
+    - dpx:FirstName
+    - dpx:LastName
+    - pd:BirthDate
+- id: human-essentials-families-inbound
+  layer: data_flows
+  subject:
+    key: flow:actor:customer->asset:api
+    name: Partner user submits a family's guardian details to the families controller
+  evidence:
+    file_path: app/controllers/partners/families_controller.rb
+    start_line: 77
+    end_line: 85
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  uncertain: true
+  rationale: 'Draft A: family_params reads params[:partners_family] and permits guardian_county (77), guardian_employed and
+    guardian_employment_type (78-79), guardian_first_name (80), guardian_health_insurance (81), guardian_last_name (82), guardian_monthly_pay
+    (83), guardian_phone (84), guardian_zip_code (85); case_manager (74) is also a person''s name. Uncertain about the range:
+    the permit block runs 73-91 and the other reading may cite create (40) or the start of the block. Draft B: family_params
+    permits guardian_county (77), guardian_employment_type (79), guardian_first_name (80), guardian_last_name (82), guardian_monthly_pay
+    (83), guardian_phone (84) and guardian_zip_code (85). pd:Professional for the employment fields and pd:Region for the
+    county are judgement calls.'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:human-essentials-families-inbound B:human-essentials-families-request-params
+  flow_canonical:
+    identity_key: flow:actor:customer->asset:api
+    disposition_candidate: graph_edge
+    source_entity_id: human-essentials::actor:customer
+    target_entity_id: human-essentials::asset:api
+    endpoints:
+      source:
+        component_type: actor
+        endpoint_key: customer
+        component_subtype: customer
+      target:
+        component_type: asset
+        endpoint_key: api
+        component_subtype: api
+    flow_type: api_call
+    data_categories:
+    - dpx:FirstName
+    - dpx:LastName
+    - pd:PostalCode
+    - pd:Professional
+    - pd:Region
+    - pd:Salary
+    - pd:TelephoneNumber
+- id: human-essentials-families-csv-export
+  layer: data_flows
+  subject:
+    key: flow:asset:api->actor:customer
+    name: Families list sent to the user as a CSV download
+  evidence:
+    file_path: app/controllers/partners/families_controller.rb
+    start_line: 22
+    end_line: 22
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: send_data Partners::Family.generate_csv(@families); Partners::Family#csv_export_attributes contains
+    guardian first/last name, zip code, county, phone, case_manager, employment, monthly pay and health insurance. Draft B:
+    send_data Partners::Family.generate_csv(@families) (22). Family.csv_export_attributes (app/models/partners/family.rb)
+    lists guardian first and last name, zip code, county, phone, employment type and monthly pay.'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:human-essentials-families-csv-export B:human-essentials-families-csv-download
+  flow_canonical:
+    identity_key: flow:asset:api->actor:customer
+    disposition_candidate: graph_edge
+    source_entity_id: human-essentials::asset:api
+    target_entity_id: human-essentials::actor:customer
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: api
+        component_subtype: api
+      target:
+        component_type: actor
+        endpoint_key: customer
+        component_subtype: customer
+    flow_type: file_transfer
+    data_categories:
+    - dpx:FirstName
+    - dpx:LastName
+    - pd:PostalCode
+    - pd:Professional
+    - pd:Region
+    - pd:Salary
+    - pd:TelephoneNumber
+- id: human-essentials-families-create-write
+  layer: data_flows
+  subject:
+    key: flow:asset:api->asset:database
+    name: Creates a family record from the submitted guardian details
+  evidence:
+    file_path: app/controllers/partners/families_controller.rb
+    start_line: 40
+    end_line: 42
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: current_partner.families.new(family_params) (40) and @family.save (42). Draft B: current_partner.families.new(family_params)
+    (40) and @family.save (42) insert the guardian fields.'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:human-essentials-families-create-write B:human-essentials-families-create-db
+  flow_canonical:
+    identity_key: flow:asset:api->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: human-essentials::asset:api
+    target_entity_id: human-essentials::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: api
+        component_subtype: api
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query
+    data_categories:
+    - dpx:FirstName
+    - dpx:LastName
+    - pd:PostalCode
+    - pd:Professional
+    - pd:Region
+    - pd:Salary
+    - pd:TelephoneNumber
+- id: human-essentials-families-update-write
+  layer: data_flows
+  subject:
+    key: flow:asset:api->asset:database
+    name: Updates a family record from the submitted guardian details
+  evidence:
+    file_path: app/controllers/partners/families_controller.rb
+    start_line: 51
+    end_line: 53
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: current_partner.families.find(params[:id]) (51) then @family.update(family_params) (53). Draft B: @family.update(family_params)
+    (53) writes the guardian fields to the family found on line 51.'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:human-essentials-families-update-write B:human-essentials-families-update-db
+  flow_canonical:
+    identity_key: flow:asset:api->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: human-essentials::asset:api
+    target_entity_id: human-essentials::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: api
+        component_subtype: api
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query
+    data_categories:
+    - dpx:FirstName
+    - dpx:LastName
+    - pd:PostalCode
+    - pd:Professional
+    - pd:Region
+    - pd:Salary
+    - pd:TelephoneNumber
+- id: human-essentials-families-destroy
+  layer: data_flows
+  subject:
+    key: flow:asset:api->asset:database
+    name: Deletes a family by id
+  evidence:
+    file_path: app/controllers/partners/families_controller.rb
+    start_line: 62
+    end_line: 65
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  uncertain: true
+  rationale: 'Draft A: current_partner.families.find_by(id: params[:id]) (62) and family.destroy (65). Draft B: family.destroy
+    (65) deletes the record found on line 62. No personal data is written. Included as a real database operation; the other
+    reading is to leave deletes out.'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:human-essentials-families-destroy B:human-essentials-families-destroy-db
+  flow_canonical:
+    identity_key: flow:asset:api->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: human-essentials::asset:api
+    target_entity_id: human-essentials::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: api
+        component_subtype: api
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query
+- id: human-essentials-authorized-members-inbound
+  layer: data_flows
+  subject:
+    key: flow:actor:customer->asset:api
+    name: Partner user submits an authorized family member's name and date of birth
+  evidence:
+    file_path: app/controllers/partners/authorized_family_members_controller.rb
+    start_line: 52
+    end_line: 57
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: authorized_family_member_params reads params[:partners_authorized_family_member] and permits first_name
+    (53), last_name (54), date_of_birth (55), gender (56), comments (57). Draft B: authorized_family_member_params permits
+    first_name (53), last_name (54) and date_of_birth (55).'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:human-essentials-authorized-members-inbound B:human-essentials-authorized-family-members-request-params
+  flow_canonical:
+    identity_key: flow:actor:customer->asset:api
+    disposition_candidate: graph_edge
+    source_entity_id: human-essentials::actor:customer
+    target_entity_id: human-essentials::asset:api
+    endpoints:
+      source:
+        component_type: actor
+        endpoint_key: customer
+        component_subtype: customer
+      target:
+        component_type: asset
+        endpoint_key: api
+        component_subtype: api
+    flow_type: api_call
+    data_categories:
+    - dpx:FirstName
+    - dpx:LastName
+    - pd:BirthDate
+- id: human-essentials-authorized-members-create-write
+  layer: data_flows
+  subject:
+    key: flow:asset:api->asset:database
+    name: Creates an authorized family member record
+  evidence:
+    file_path: app/controllers/partners/authorized_family_members_controller.rb
+    start_line: 18
+    end_line: 20
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: family.authorized_family_members.new(authorized_family_member_params) (18) and @authorized_family_member.save
+    (20). Draft B: family.authorized_family_members.new(authorized_family_member_params) (18) and save (20).'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:human-essentials-authorized-members-create-write B:human-essentials-authorized-family-members-create-db
+  flow_canonical:
+    identity_key: flow:asset:api->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: human-essentials::asset:api
+    target_entity_id: human-essentials::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: api
+        component_subtype: api
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query
+    data_categories:
+    - dpx:FirstName
+    - dpx:LastName
+    - pd:BirthDate
+- id: human-essentials-authorized-members-update-write
+  layer: data_flows
+  subject:
+    key: flow:asset:api->asset:database
+    name: Updates an authorized family member record
+  evidence:
+    file_path: app/controllers/partners/authorized_family_members_controller.rb
+    start_line: 28
+    end_line: 30
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: find_by(id: params[:id]) (28) then update(authorized_family_member_params) (30). Draft B: update(authorized_family_member_params)
+    on line 30 for the record found on line 28.'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:human-essentials-authorized-members-update-write B:human-essentials-authorized-family-members-update-db
+  flow_canonical:
+    identity_key: flow:asset:api->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: human-essentials::asset:api
+    target_entity_id: human-essentials::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: api
+        component_subtype: api
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query
+    data_categories:
+    - dpx:FirstName
+    - dpx:LastName
+    - pd:BirthDate
+- id: human-essentials-authorized-members-destroy
+  layer: data_flows
+  subject:
+    key: flow:asset:api->asset:database
+    name: Deletes an authorized family member by id
+  evidence:
+    file_path: app/controllers/partners/authorized_family_members_controller.rb
+    start_line: 38
+    end_line: 40
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  uncertain: true
+  rationale: 'Draft A: find_by(id: params[:id]) (38) and destroy (40). Draft B: destroy on line 40 deletes the record found
+    on line 38. No personal data is written. The other reading is to leave deletes out.'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:human-essentials-authorized-members-destroy B:human-essentials-authorized-family-members-destroy-db
+  flow_canonical:
+    identity_key: flow:asset:api->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: human-essentials::asset:api
+    target_entity_id: human-essentials::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: api
+        component_subtype: api
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query
+- id: human-essentials-family-requests-inbound
+  layer: data_flows
+  subject:
+    key: flow:actor:customer->asset:api
+    name: Partner user submits the ids of the children to request items for
+  evidence:
+    file_path: app/controllers/partners/family_requests_controller.rb
+    start_line: 59
+    end_line: 59
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  uncertain: true
+  rationale: 'Draft A: build_family_requests_attributes reads params keys matching child-<id> and extracts the child ids (record
+    keys of persons, pd:UID); used by create (19) and validate (37). Other reading: child ids alone are not personal data,
+    so no inbound flow. Draft B: The handler reads the child-<id> keys from params (59). These are opaque record keys of children,
+    so pd:UID. The other reading is that no personal data is read here and the flow should be left out.'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:human-essentials-family-requests-inbound B:human-essentials-family-requests-child-ids
+  flow_canonical:
+    identity_key: flow:actor:customer->asset:api
+    disposition_candidate: graph_edge
+    source_entity_id: human-essentials::actor:customer
+    target_entity_id: human-essentials::asset:api
+    endpoints:
+      source:
+        component_type: actor
+        endpoint_key: customer
+        component_subtype: customer
+      target:
+        component_type: asset
+        endpoint_key: api
+        component_subtype: api
+    flow_type: api_call
+    data_categories:
+    - pd:UID
+- id: human-essentials-profiles-inbound
+  layer: data_flows
+  subject:
+    key: flow:actor:customer->asset:api
+    name: Partner user submits the agency profile including executive director, primary contact and pick-up person contact
+      details
+  evidence:
+    file_path: app/controllers/partners/profiles_controller.rb
+    start_line: 101
+    end_line: 110
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  uncertain: true
+  rationale: 'Draft A: profile_params reads params[:partner][:profile] and permits executive_director_name/phone/email (101-103),
+    primary_contact_name/phone/mobile/email (104-107), pick_up_name/phone/email (108-110). Other reading would start at the
+    agency address fields (57-61), which describe the agency rather than a person. Draft B: profile_params permits executive_director_name/phone/email
+    (101-103), primary_contact_name/phone/mobile/email (104-107) and pick_up_name/phone/email (108-110). The agency address
+    fields at 57-61 come earlier but describe an organisation, so they are not listed.'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:human-essentials-profiles-inbound B:human-essentials-profiles-request-params
+  flow_canonical:
+    identity_key: flow:actor:customer->asset:api
+    disposition_candidate: graph_edge
+    source_entity_id: human-essentials::actor:customer
+    target_entity_id: human-essentials::asset:api
+    endpoints:
+      source:
+        component_type: actor
+        endpoint_key: customer
+        component_subtype: customer
+      target:
+        component_type: asset
+        endpoint_key: api
+        component_subtype: api
+    flow_type: api_call
+    data_categories:
+    - pd:EmailAddress
+    - pd:Name
+    - pd:TelephoneNumber
+- id: human-essentials-request-service-save
+  layer: data_flows
+  subject:
+    key: flow:asset:service->asset:database
+    name: Saves the request with its item requests and child item requests in a transaction
+  evidence:
+    file_path: app/services/partners/request_create_service.rb
+    start_line: 20
+    end_line: 21
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: Request.transaction { @partner_request.save! }; the request carries partner_user_id (38) and item requests
+    with children (90) that become child item requests. Draft B: @partner_request.save! (21) persists the Request built at
+    33-38 with comments and partner_user_id, plus item requests that carry children (86-93).'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:human-essentials-request-service-save B:human-essentials-request-create-save-db
+  flow_canonical:
+    identity_key: flow:asset:service->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: human-essentials::asset:service
+    target_entity_id: human-essentials::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: service
+        component_subtype: service
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query
+    data_categories:
+    - pd:UID
+- id: human-essentials-export-partners-counties-read
+  layer: data_flows
+  subject:
+    key: flow:asset:service->asset:database
+    name: Aggregates served county names per partner
+  evidence:
+    file_path: app/services/exports/export_partners_csv_service.rb
+    start_line: 188
+    end_line: 190
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: partners.joins(profile: :counties).group(:id).pluck(STRING_AGG(counties.name ...)). Draft B: partners.joins(profile:
+    :counties).group(:id).pluck(STRING_AGG(counties.name...)) returns partner ids and county names. No personal data.'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:human-essentials-export-partners-counties-read B:human-essentials-export-partners-county-query
+  flow_canonical:
+    identity_key: flow:asset:service->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: human-essentials::asset:service
+    target_entity_id: human-essentials::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: service
+        component_subtype: service
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query
+- id: human-essentials-export-partners-diaper-read
+  layer: data_flows
+  subject:
+    key: flow:asset:service->asset:database
+    name: Finds partners with diaper distributions in the last 12 months
+  evidence:
+    file_path: app/services/exports/export_partners_csv_service.rb
+    start_line: 202
+    end_line: 202
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: partners.unscope(:order).joins(:distributions).merge(Distribution.in_last_12_months.with_diapers).distinct.ids.
+    Draft B: Joins distributions and returns partner ids only.'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:human-essentials-export-partners-diaper-read B:human-essentials-export-partners-diaper-query
+  flow_canonical:
+    identity_key: flow:asset:service->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: human-essentials::asset:service
+    target_entity_id: human-essentials::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: service
+        component_subtype: service
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query
+- id: human-essentials-export-partners-period-read
+  layer: data_flows
+  subject:
+    key: flow:asset:service->asset:database
+    name: Finds partners with period-supply distributions in the last 12 months
+  evidence:
+    file_path: app/services/exports/export_partners_csv_service.rb
+    start_line: 216
+    end_line: 216
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: partners.unscope(:order).joins(:distributions).merge(Distribution.in_last_12_months.with_period_supplies).distinct.ids.
+    Draft B: Joins distributions and returns partner ids only.'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:human-essentials-export-partners-period-read B:human-essentials-export-partners-period-supplies-query
+  flow_canonical:
+    identity_key: flow:asset:service->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: human-essentials::asset:service
+    target_entity_id: human-essentials::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: service
+        component_subtype: service
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query
+- id: human-essentials-partner-create-write
+  layer: data_flows
+  subject:
+    key: flow:asset:service->asset:database
+    name: Saves the new partner and creates its profile in one transaction
+  evidence:
+    file_path: app/services/partner_create_service.rb
+    start_line: 18
+    end_line: 26
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  uncertain: true
+  rationale: 'Draft A: @partner.save! (18) and Partners::Profile.create!(partner_id, name, request settings) (20-26). The
+    partner attributes come from the caller (partner_attrs) and are not visible here; the partner email is the agency contact
+    later used for the invite. Other reading: [pd:EmailAddress]. Draft B: @partner.save! (18) and Partners::Profile.create!
+    (20-26) within one transaction. The partner built from partner_attrs (14) carries the partner email.'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:human-essentials-partner-create-write B:human-essentials-partner-create-save-db
+  flow_canonical:
+    identity_key: flow:asset:service->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: human-essentials::asset:service
+    target_entity_id: human-essentials::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: service
+        component_subtype: service
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query
+- id: human-essentials-partner-invite-status-write
+  layer: data_flows
+  subject:
+    key: flow:asset:service->asset:database
+    name: Marks the partner as invited
+  evidence:
+    file_path: app/services/partner_invite_service.rb
+    start_line: 10
+    end_line: 10
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: partner.update!(status: ''invited''). Draft B: partner.update!(status: ''invited''). Only a status
+    value is written. The following call to UserInviteService (11-15) is in-process and is not labelled.'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:human-essentials-partner-invite-status-write B:human-essentials-partner-invite-status-db
+  flow_canonical:
+    identity_key: flow:asset:service->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: human-essentials::asset:service
+    target_entity_id: human-essentials::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: service
+        component_subtype: service
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query
+- id: human-essentials-user-invite-lookup
+  layer: data_flows
+  subject:
+    key: flow:asset:service->asset:database
+    name: Looks up the user by email and checks their existing roles
+  evidence:
+    file_path: app/services/user_invite_service.rb
+    start_line: 24
+    end_line: 24
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: User.find_by(email: email) (24) and user.has_role?(role, resource) (27). Draft B: User.find_by(email:
+    email) queries the users table by the invitee''s email.'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:human-essentials-user-invite-lookup B:human-essentials-user-invite-lookup-db
+  flow_canonical:
+    identity_key: flow:asset:service->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: human-essentials::asset:service
+    target_entity_id: human-essentials::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: service
+        component_subtype: service
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query
+    data_categories:
+    - pd:EmailAddress
+- id: human-essentials-user-invite-add-roles
+  layer: data_flows
+  subject:
+    key: flow:asset:service->asset:database
+    name: Adds roles to the user (called for existing and new users)
+  evidence:
+    file_path: app/services/user_invite_service.rb
+    start_line: 52
+    end_line: 52
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: user.add_role(role, resource) in add_roles, called from lines 32 and 45; rolify writes users_roles.
+    Draft B: add_roles calls user.add_role(role, resource) in a loop (52), saving role rows for the user. Called from lines
+    32 and 45; one row for the shared helper.'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:human-essentials-user-invite-add-roles B:human-essentials-user-invite-add-roles-db
+  flow_canonical:
+    identity_key: flow:asset:service->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: human-essentials::asset:service
+    target_entity_id: human-essentials::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: service
+        component_subtype: service
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query
+    data_categories:
+    - pd:UID
+- id: human-essentials-user-invite-reinvite-email
+  layer: data_flows
+  subject:
+    key: flow:asset:service->third_party:email_provider
+    name: Re-sends a Devise invitation email to an existing user
+  evidence:
+    file_path: app/services/user_invite_service.rb
+    start_line: 34
+    end_line: 34
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  uncertain: true
+  rationale: 'Draft A: user.invite! (devise_invitable) generates a new invitation token, saves it and delivers the invitation
+    instructions through CustomDeviseMailer to the user''s email over the operator''s SMTP server (production.rb delivery_method
+    :smtp). Draft B: user.invite! (34) generates an invitation token and emails the user an invitation link through the configured
+    mailer.'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:human-essentials-user-invite-reinvite-email B:human-essentials-user-invite-reinvite-email
+  flow_canonical:
+    identity_key: flow:asset:service->third_party:email_provider
+    disposition_candidate: graph_edge
+    source_entity_id: human-essentials::asset:service
+    target_entity_id: human-essentials::third_party:email_provider
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: service
+        component_subtype: service
+      target:
+        component_type: third_party
+        endpoint_key: email_provider
+        component_subtype: email_provider
+    flow_type: data_transfer
+    data_categories:
+    - dpx:AccessToken
+    - pd:EmailAddress
+- id: human-essentials-user-invite-new-user-db
+  layer: data_flows
+  subject:
+    key: flow:asset:service->asset:database
+    name: Creates the invited user with email, name and phone number
+  evidence:
+    file_path: app/services/user_invite_service.rb
+    start_line: 41
+    end_line: 46
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: User.invite!(email: email) with user1.name (43) and user1.phone_number (44) set in the block; devise_invitable
+    saves the user with an invitation token. Draft B: User.invite!(email: email) with a block setting name (43) and phone_number
+    (44) creates the user row.'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:human-essentials-user-invite-new-user-db B:human-essentials-user-invite-new-user-db
+  flow_canonical:
+    identity_key: flow:asset:service->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: human-essentials::asset:service
+    target_entity_id: human-essentials::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: service
+        component_subtype: service
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query
+    data_categories:
+    - pd:EmailAddress
+    - pd:Name
+    - pd:TelephoneNumber
+- id: human-essentials-user-invite-new-user-email
+  layer: data_flows
+  subject:
+    key: flow:asset:service->third_party:email_provider
+    name: Sends the Devise invitation email to the new user
+  evidence:
+    file_path: app/services/user_invite_service.rb
+    start_line: 41
+    end_line: 41
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  uncertain: true
+  rationale: 'Draft A: User.invite! delivers invitation instructions (with the invitation token link) via CustomDeviseMailer
+    over SMTP unless skip_invitation is set (46). Draft B: User.invite! generates an invitation token and emails the invitation
+    link unless skip_invitation is set (46).'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:human-essentials-user-invite-new-user-email B:human-essentials-user-invite-new-user-email
+  flow_canonical:
+    identity_key: flow:asset:service->third_party:email_provider
+    disposition_candidate: graph_edge
+    source_entity_id: human-essentials::asset:service
+    target_entity_id: human-essentials::third_party:email_provider
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: service
+        component_subtype: service
+      target:
+        component_type: third_party
+        endpoint_key: email_provider
+        component_subtype: email_provider
+    flow_type: data_transfer
+    data_categories:
+    - dpx:AccessToken
+    - pd:EmailAddress
+- id: human-essentials-distribution-mailer-send
+  layer: data_flows
+  subject:
+    key: flow:asset:service->third_party:email_provider
+    name: Sends the distribution email with PDF attachment to the requester, cc partner and pick-up emails
+  evidence:
+    file_path: app/mailers/distribution_mailer.rb
+    start_line: 38
+    end_line: 38
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: mail(to: requester_email, cc: cc, ...) with the interpolated email text including the distribution
+    comment (13, 18-23) and the distribution PDF attached (27-28); delivered over the operator-configured SMTP server. Draft
+    B: mail(to: requester_email, cc: cc, ...) (38) with recipients from 14 and 29-36 and the PDF attached at 28. Delivered
+    over operator-configured SMTP.'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:human-essentials-distribution-mailer-send B:human-essentials-distribution-mailer-partner-email
+  flow_canonical:
+    identity_key: flow:asset:service->third_party:email_provider
+    disposition_candidate: graph_edge
+    source_entity_id: human-essentials::asset:service
+    target_entity_id: human-essentials::third_party:email_provider
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: service
+        component_subtype: service
+      target:
+        component_type: third_party
+        endpoint_key: email_provider
+        component_subtype: email_provider
+    flow_type: data_transfer
+    data_categories:
+    - pd:EmailAddress
+- id: human-essentials-distribution-mailer-reminder-send
+  layer: data_flows
+  subject:
+    key: flow:asset:service->third_party:email_provider
+    name: Sends the distribution reminder email
+  evidence:
+    file_path: app/mailers/distribution_mailer.rb
+    start_line: 50
+    end_line: 50
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: mail(to: requester_email, cc: @partner.email, subject: ...). Draft B: mail(to: requester_email, cc:
+    @partner.email, ...) (50).'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:human-essentials-distribution-mailer-reminder-send B:human-essentials-distribution-mailer-reminder-email
+  flow_canonical:
+    identity_key: flow:asset:service->third_party:email_provider
+    disposition_candidate: graph_edge
+    source_entity_id: human-essentials::asset:service
+    target_entity_id: human-essentials::third_party:email_provider
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: service
+        component_subtype: service
+      target:
+        component_type: third_party
+        endpoint_key: email_provider
+        component_subtype: email_provider
+    flow_type: data_transfer
+    data_categories:
+    - pd:EmailAddress
+- id: human-essentials-request-mailer-send
+  layer: data_flows
+  subject:
+    key: flow:asset:service->third_party:email_provider
+    name: Sends the request-canceled email to the partner and requester
+  evidence:
+    file_path: app/mailers/request_mailer.rb
+    start_line: 21
+    end_line: 24
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'Draft A: mail(to: recipients, subject: ...) with the formatted item list; delivered over the operator-configured
+    SMTP server. Draft B: recipients are the partner email and the requester email (19), sent with mail (21-24).'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:human-essentials-request-mailer-send B:human-essentials-request-mailer-cancel-email
+  flow_canonical:
+    identity_key: flow:asset:service->third_party:email_provider
+    disposition_candidate: graph_edge
+    source_entity_id: human-essentials::asset:service
+    target_entity_id: human-essentials::third_party:email_provider
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: service
+        component_subtype: service
+      target:
+        component_type: third_party
+        endpoint_key: email_provider
+        component_subtype: email_provider
+    flow_type: data_transfer
+    data_categories:
+    - pd:EmailAddress
+- id: human-essentials-geocode-address
+  layer: data_flows
+  subject:
+    key: flow:asset:service->third_party:saas_service
+    name: Address sent to the geocoding service after validation; coordinates come back
+  evidence:
+    file_path: app/models/concerns/geocodable.rb
+    start_line: 7
+    end_line: 7
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  uncertain: true
+  rationale: 'Draft A: after_validation :geocode when the address changed (outside development), with geocoded_by :address
+    (6). config/initializers/geocoder.rb leaves lookup unset, so the geocoder gem uses its default street lookup (Nominatim).
+    Addresses belong to organizations, storage locations, donation sites, vendors and product drive participants, so whether
+    they are personal data is uncertain; the vendor key is inferred from the gem default. Draft B: after_validation :geocode
+    runs when obj.address is present and changed, outside development (7). The geocoder gem sends the address to a remote
+    lookup. config/initializers/geocoder.rb sets no lookup (all options commented out), so the gem default (Nominatim) applies;
+    no vendor is named in code, so this is a judgement call. The records are organisation, vendor and site addresses.'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:human-essentials-geocode-address B:human-essentials-geocodable-geocode
+  flow_canonical:
+    identity_key: flow:asset:service->third_party:saas_service
+    disposition_candidate: graph_edge
+    source_entity_id: human-essentials::asset:service
+    target_entity_id: human-essentials::third_party:saas_service
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: service
+        component_subtype: service
+      target:
+        component_type: third_party
+        endpoint_key: nominatim
+        component_subtype: saas_service
+        vendor: nominatim
+    flow_type: api_call
+    data_categories:
+    - pd:PhysicalAddress
+- id: human-essentials-profiles-update-counties-read
+  layer: data_flows
+  subject:
+    key: flow:asset:api->asset:database
+    name: Update loads counties
+  evidence:
+    file_path: app/controllers/partners/profiles_controller.rb
+    start_line: 20
+    end_line: 21
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  uncertain: true
+  rationale: 'Draft A: County.in_category_name_order. Draft B: PartnerProfileUpdateService.new(current_partner, partner_params,
+    profile_params).call (21). The service (app/services/partner_profile_update_service.rb:15,21) does partner.update and
+    profile.save!. The write is made in another file, so the other reading is to treat this as a controller to service call
+    and omit it.'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: two_draft_agreement
+    draft_ids: A:human-essentials-profiles-update-counties-read B:human-essentials-profiles-update-db
+  flow_canonical:
+    identity_key: flow:asset:api->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: human-essentials::asset:api
+    target_entity_id: human-essentials::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: api
+        component_subtype: api
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query

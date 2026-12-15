@@ -4,6 +4,13 @@ This page lists changes to the scan result that consumers can see. The newest ch
 first. Read it before you upgrade the scanner in a tool that stores or compares scan
 results.
 
+## Occurrences round 1: a user id is `pd:UID`, not `pd:Username`
+
+A `user_id`, `userId`, `user-id` or `userid` name now gives the personal-data type `pd:UID` (user identifier) instead of `pd:Username`
+(owner decision of 2026-12-14). It shows in occurrence and data-item findings, in the data categories of flows and in
+`thirdPartyDataFlow.dataShared`. `username`, `user_name`, `login` and `login_id` stay `pd:Username`. A line with both a username and a
+user id name now gives both types. Rule pack `pii-signals` has the new rule `pii-signals/user-id`.
+
 ## Components round 2: one API per router for more frameworks, one auth service per model
 
 The merged `API` component of a framework is replaced by one `asset:api` component per controller, router or resource, as round 1 did for
@@ -36,6 +43,20 @@ components that were never emitted before.
   `router_decorator`, `group_block`, `group_declaration`, `include_mount`, `path_open`), `detector-signals` has the word lists
   `route_role_word`, `route_empty_file_stem`, `route_container_directory`, `route_application_receiver`, `route_prefix_segment` and
   `route_generic_verb`, `auth-libraries` has `per_class_instance` and `class_scope` rules, `db-clients` has a Django model class rule.
+
+## Round 9: provider endpoints on the project's domain, script tags in installer defaults, optional endpoints
+
+Additive, and one finding fewer. No field is added or renamed.
+
+- A provider table of an embed handler that lists a site of the project's own domain under a top-level domain other than com, org or net
+  (`https://wordpress.tv/oembed/`) is reported as a service of the maintainers, named with the top-level domain (`wordpress_tv`), with
+  `ownService: true` (rule `external-hosts/own-service-host-provider-tld`).
+- A script tag with a literal `src` inside a setting default of an installer or a seed (`PageShareCode = "<script src=\"https://platform-api.sharethis.com/...\">"`)
+  is a load of that host by the visitor's browser, so it is reported (rule `external-hosts/embedded-script-default`, `hostSource: "template_resource"`).
+  Before, an installer file reported nothing.
+- A source file named after a vendor is no longer reported when it runs its request only under an operator-set endpoint
+  (`if captcha.endpoint != ""`, rule `external-hosts/optional-endpoint-guard`). The provider works without the vendor by default. Fewer
+  findings: the `altcha` finding of a captcha provider that also checks in process.
 
 ## Round 8: symbol-level imports, namespace-qualified C# types, vendor-named files, and fewer links read as calls
 

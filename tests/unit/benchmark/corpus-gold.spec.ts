@@ -6,6 +6,8 @@ import { loadAnnotations, loadBenchmarkManifest, loadConceptScopes, loadLayerSco
 import { listBenchmarkRepoKeys } from "../../benchmark/run-benchmark";
 import { loadCanonicalGoldFromAnnotation } from "../../eval/canonical";
 import { annotationsToEvalCases } from "../../benchmark/to-eval-cases";
+import { loadPartialScopeFiles } from "../../benchmark/precision-scopes";
+import type { EvalLayer } from "../../eval/types";
 
 const PATTERNS_ROOT = path.join(__dirname, "../../../patterns");
 const TAXONOMY_PATH = path.join(PATTERNS_ROOT, "component-taxonomy.yaml");
@@ -107,7 +109,10 @@ describe("imported corpus gold", () => {
     // Owner decisions of 2026-12-14: -90 function-level and entity-class components rejected, +77 routes labelled.
     // Routes of redmine and discourse config/routes.rb all labelled (+1132 instead of +77), magento EMAIL and two orchard form models rejected (-3).
     // API components regrouped to one per controller or resource (owner decision, 2026-12-14): 1994 -> 1019, minus the rejected discourse redirect group.
-    expect(acceptedEvalCases).toBe(1018);
+    // Components label pass 2 (2026-12-14): -16 duplicate component records rejected (1018 -> 1002).
+    // Components label pass 3: -8 component records that name no component rejected (1002 -> 994).
+    // Occurrences label pass 1 (2026-12-14): -10 comment-only occurrence records and -3 duplicate records rejected (994 -> 981).
+    expect(acceptedEvalCases).toBe(981);
   });
 
   it("emits canonical gold expectations from corpus annotations (KDATAP-521953)", () => {
@@ -172,7 +177,9 @@ describe("imported corpus gold", () => {
         if (scopes.has(canonical as typeof layer)) {
           const record = scopes.get(canonical as typeof layer)!;
           expect(record.provenance.review_state).toBe("accepted");
-          expect(record.exhaustive_scope_files.length).toBeGreaterThan(0);
+          // A scope with no fully labelled file lists the files it read as partial (owner decision, 2026-12-14).
+          const read = record.exhaustive_scope_files.length + loadPartialScopeFiles(repoDir, canonical as EvalLayer).length;
+          expect(read).toBeGreaterThan(0);
         }
       }
     }
@@ -309,7 +316,8 @@ describe("imported corpus gold", () => {
     expect(piiKeyViolations).toEqual([]);
     // KDATAP-1c4998: -6 accepted occurrence:pd:EmailAddress records superseded by the proposed email labeling packets.
     // KDATAP-3ccf91: -1 accepted occurrence:pd:TelephoneNumber record superseded by the phone labeling packets.
-    expect(acceptedOccurrences).toBe(64);
+    // Occurrences label pass 1 (2026-12-14): -10 comment-only records and -3 duplicates rejected.
+    expect(acceptedOccurrences).toBe(51);
     expect(adjudicationOccurrences).toBe(278);
   });
 

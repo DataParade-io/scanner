@@ -9,16 +9,20 @@ annotations:
       start_line: 24
       end_line: 25
     expected:
-      status: positive
+      status: negative
       labels:
         - pd:EmailAddress
     rationale: EmailField is declared for storing a single email string address on auth records.
     provenance:
       proposed_by: composer-2.5-swarm
       proposed_at: 2026-08-30
-      review_state: accepted
-      reviewed_by: grok-4.6-refine
-      reviewed_at: 2026-08-30
+      review_state: rejected
+      reviewed_by: claude-opus-5.5
+      reviewed_at: '2026-12-14'
+      review_method: mismatch_adjudication
+      prior_reviewed_by: grok-4.6-refine
+      adjudicated_in_run: 20261214T182539Z-scorecard-benchmark-e83b797e.json
+      adjudication_note: Comment line (Go doc comment above type EmailField, core/field_email.go:24-25). A code comment is not an occurrence, so comment-only gold is out of scope (owner decision of 2026-12-14, tests/benchmark/README.md).
   - id: pocketbase-field-name-email-signal
     layer: occurrences
     subject:

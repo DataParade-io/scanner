@@ -15,14 +15,17 @@ import {
   type RunBenchmarkOptions,
 } from "./run-benchmark";
 import { loadBenchmarkManifest } from "./manifest";
-import { findPackageRoot, resolveDefaultBenchmarkRoot } from "./paths";
+import { developmentSetName, findPackageRoot, resolveDefaultBenchmarkRoot } from "./paths";
 import { collectGoldPopulation } from "./baseline";
 import {
+  EVAL_SETS,
+  type EvalSet,
   historyDisabled,
   historyRunsDir,
   readGitState,
   recordEvalRun,
   runRecordFilename,
+  SCORECARD_LAYER_KEYS,
   scorecardMetrics,
 } from "./history/record-run";
 import {
@@ -30,6 +33,13 @@ import {
   COMPONENT_MISMATCH_SCHEMA,
   writeComponentMismatchFile,
 } from "./component-mismatches";
+import {
+  buildOccurrenceMismatches,
+  OCCURRENCE_MISMATCH_SCHEMA,
+  occurrenceMismatchDir,
+  writeOccurrenceMismatchFile,
+} from "./occurrence-mismatches";
+import { formatPrecisionScopes, precisionScopeMetrics, precisionScopes } from "./precision-scopes";
 import { buildFlowMismatches, FLOW_MISMATCH_SCHEMA, flowPrecisionCap, writeFlowMismatchFile } from "./flow-mismatches";
 import type { BenchmarkRepoResult } from "./run-benchmark";
 
@@ -179,13 +189,15 @@ async function main(): Promise<void> {
     throw new Error("--root needs a directory");
   }
   const benchmarkRoot = rootArg ? path.resolve(findPackageRoot(__dirname), rootArg) : undefined;
-  const isSeparateRoot =
-    benchmarkRoot !== undefined && benchmarkRoot !== path.resolve(resolveDefaultBenchmarkRoot(__dirname));
-  const evalSet = isSeparateRoot ? "components-dev" : "benchmark";
+  const setName = developmentSetName(benchmarkRoot, __dirname);
+  if (!(EVAL_SETS as readonly string[]).includes(setName)) {
+    throw new Error(`--root ${rootArg} names no known run-log set (${setName}); add it to EVAL_SETS in history/record-run.ts`);
+  }
+  const evalSet = setName as EvalSet;
   const args = rawArgs.filter((_, index) => rootFlag < 0 || (index !== rootFlag && index !== rootFlag + 1));
   const { repoKeys, includeProposed, reviewStates, writeReportPath, concurrency } =
     parseCliArgs(args);
-  if (args.includes("--mismatches") && repoKeys.length > 0) {
+  if ((args.includes("--mismatches") || args.includes("--flow-mismatches")) && repoKeys.length > 0) {
     throw new Error("--mismatches needs a full run: a subset of packets is not comparable with the scorecard");
   }
 
@@ -213,6 +225,8 @@ async function main(): Promise<void> {
   const vector = await runFourLayerScorecard(options);
 
   console.log(formatScorecardVectorMarkdown(vector));
+  const scopes = precisionScopes(results, benchmarkRoot);
+  console.log(formatPrecisionScopes(scopes));
 
   const flows = buildFlowMismatches(results, benchmarkRoot);
   const flowCap = flowPrecisionCap(flows.totals);
@@ -229,7 +243,7 @@ async function main(): Promise<void> {
     runRecordFile = recordEvalRun({
       eval: "scorecard",
       set: evalSet,
-      metrics: { ...scorecardMetrics(vector), data_flows_precision_cap: flowCap },
+      metrics: { ...scorecardMetrics(vector), ...precisionScopeMetrics(scopes, SCORECARD_LAYER_KEYS) },
       labelFiles: scorecardLabelFiles(vector.packets.map((packet) => packet.repoKey), benchmarkRoot),
       packets: vector.packets.length,
       startedAtMs,
@@ -268,27 +282,62 @@ async function main(): Promise<void> {
     );
     console.log(`Wrote ${target} (${mismatches.length} component mismatches)`);
 
-    if (flows.totals.gold > 0 || flows.totals.predicted > 0) {
-      const flowTarget = writeFlowMismatchFile(
+    const occurrences = buildOccurrenceMismatches(results, benchmarkRoot);
+    if (occurrences.totals.gold > 0 || occurrences.totals.predicted > 0) {
+      const occurrenceTarget = writeOccurrenceMismatchFile(
         {
-          schema: FLOW_MISMATCH_SCHEMA,
+          schema: OCCURRENCE_MISMATCH_SCHEMA,
           run_record: runRecordFile ? path.basename(runRecordFile) : null,
           eval: "scorecard",
+          layer: "occurrences",
           set: evalSet,
           generated_at: now.toISOString(),
           scanner_commit: git.commit,
           dirty: git.dirty,
           review_states: [...states],
-          totals: flows.totals,
-          mismatches: flows.mismatches,
-          matched: flows.matched,
+          totals: occurrences.totals,
+          mismatches: occurrences.mismatches,
+          matched: occurrences.matched,
         },
         runRecordFile,
         fallbackName,
-        path.join(path.dirname(historyRunsDir()), "mismatches"),
+        occurrenceMismatchDir(path.join(path.dirname(historyRunsDir()), "mismatches")),
       );
-      console.log(`Wrote ${flowTarget} (${flows.mismatches.length} data-flow mismatches)`);
+      console.log(`Wrote ${occurrenceTarget} (${occurrences.mismatches.length} occurrence mismatches)`);
     }
+  }
+
+  if (
+    args.includes("--flow-mismatches") ||
+    (args.includes("--mismatches") && (flows.totals.gold > 0 || flows.totals.predicted > 0))
+  ) {
+    const git = readGitState();
+    const now = new Date();
+    const fallbackName = runRecordFilename({
+      recorded_at: now.toISOString(),
+      eval: "scorecard",
+      set: evalSet,
+      scanner_commit: git.commit,
+    });
+    const target = writeFlowMismatchFile(
+      {
+        schema: FLOW_MISMATCH_SCHEMA,
+        run_record: runRecordFile ? path.basename(runRecordFile) : null,
+        eval: "scorecard",
+        set: evalSet,
+        generated_at: now.toISOString(),
+        scanner_commit: git.commit,
+        dirty: git.dirty,
+        review_states: [...vector.reviewStates],
+        totals: flows.totals,
+        mismatches: flows.mismatches,
+        matched: flows.matched,
+      },
+      runRecordFile,
+      fallbackName,
+      path.join(path.dirname(historyRunsDir()), "mismatches"),
+    );
+    console.log(`Wrote ${target} (${flows.mismatches.length} data-flow mismatches)`);
   }
 
   if (writeReportPath) {

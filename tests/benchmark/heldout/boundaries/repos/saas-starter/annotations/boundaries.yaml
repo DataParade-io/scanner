@@ -1,0 +1,250 @@
+version: boundary-labels/1
+scope_note: 'Two-draft labels (DATAP-918 method): two models labelled the boundary scope files independently from the code,
+  without scanner output; only labels where both drafts agreed are here, marked accepted. No person has reviewed them. Disagreements
+  are in heldout/boundaries/disagreements.yaml. Labels are definite cases, not exhaustive.'
+labels:
+- id: saas-starter-actor-customer-boundary
+  type: element_boundary
+  subject_key: actor:customer
+  element: End users of the web app (browser sending forms and the session cookie)
+  expected_boundary_kind: external_actor
+  evidence:
+  - file_path: app/(login)/actions.ts
+    line: 52
+  - file_path: middleware.ts
+    line: 9
+  - file_path: app/(login)/actions.ts
+    line: 47
+  - file_path: app/(login)/actions.ts
+    line: 103
+  rationale: 'Draft A: Users submit sign-in/sign-up and account forms to server actions and send the session cookie; they
+    sit in the shared external-actor boundary. Draft B: Users sign in and out, submit forms and carry a session cookie.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: saas-starter-asset-api-boundary
+  type: element_boundary
+  subject_key: asset:api
+  element: Next.js server actions and route handlers (server process)
+  expected_boundary_kind: service
+  evidence:
+  - file_path: app/(login)/actions.ts
+    line: 1
+  - file_path: app/api/stripe/webhook/route.ts
+    line: 7
+  - file_path: app/api/user/route.ts
+    line: 3
+  - file_path: package.json
+    line: 27
+  rationale: 'Draft A: ''use server'' actions and app/api route handlers run in the Next.js server process (next in package.json);
+    innermost boundary is the service boundary. Draft B: Route handlers and server actions run in the Next.js server process.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: saas-starter-asset-auth-service-boundary
+  type: element_boundary
+  subject_key: asset:auth_service
+  element: Session and password module (bcrypt, JWT session cookie, session-refresh middleware)
+  expected_boundary_kind: service
+  evidence:
+  - file_path: lib/auth/session.ts
+    line: 1
+  - file_path: lib/auth/session.ts
+    line: 46
+  - file_path: middleware.ts
+    line: 48
+  - file_path: lib/auth/session.ts
+    line: 9
+  rationale: 'Draft A: lib/auth/session.ts is imported by the server actions and handlers and runs in the same Node.js server
+    process; middleware.ts declares runtime ''nodejs'' (line 48). Same service boundary as the API. Draft B: Runs in the same
+    server process (node runtime, middleware.ts line 48).'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: saas-starter-asset-config-boundary
+  type: element_boundary
+  subject_key: asset:config
+  element: .env environment configuration (POSTGRES_URL, STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET, BASE_URL, AUTH_SECRET)
+  expected_boundary_kind: data_store
+  evidence:
+  - file_path: .env.example
+    line: 3
+  - file_path: lib/db/drizzle.ts
+    line: 6
+  - file_path: lib/db/setup.ts
+    line: 192
+  - file_path: lib/auth/session.ts
+    line: 6
+  rationale: 'Draft A: Secrets are written to a .env file by setup.ts (line 192) and read through dotenv/process.env; its
+    own data store boundary. Draft B: Configuration comes from a .env file loaded with dotenv (drizzle.ts line 6) and process.env.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: saas-starter-asset-database-boundary
+  type: element_boundary
+  subject_key: asset:database
+  element: PostgreSQL database
+  expected_boundary_kind: data_store
+  evidence:
+  - file_path: lib/db/drizzle.ts
+    line: 12
+  - file_path: package.json
+    line: 29
+  - file_path: lib/db/setup.ts
+    line: 117
+  - file_path: lib/db/schema.ts
+    line: 11
+  rationale: 'Draft A: postgres-js client on POSTGRES_URL (drizzle.ts line 12); setup.ts runs postgres:16.4-alpine in Docker
+    or asks for a remote URL. A separate data store boundary. Draft B: Postgres reached through postgres-js with POSTGRES_URL;
+    local setup runs a postgres:16.4-alpine container, a separate store from the server.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: saas-starter-third-party-stripe-boundary
+  type: element_boundary
+  subject_key: third_party:stripe
+  element: Stripe (checkout, billing portal, prices, products, webhooks)
+  expected_boundary_kind: third_party
+  evidence:
+  - file_path: lib/payments/stripe.ts
+    line: 10
+  - file_path: lib/payments/stripe.ts
+    line: 27
+  - file_path: app/api/stripe/webhook/route.ts
+    line: 14
+  - file_path: package.json
+    line: 34
+  rationale: 'Draft A: The stripe SDK client calls Stripe''s API and Stripe posts webhooks; an external vendor in its own
+    boundary. Draft B: Stripe SDK client calls the vendor API; vendor outside the system.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: saas-starter-actor-customer-asset-api-crossing
+  type: flow_crossing
+  subject_key: flow:actor:customer->asset:api
+  element: Users submit forms to server actions
+  expected_crossing: true
+  evidence:
+  - file_path: app/(login)/actions.ts
+    line: 53
+  rationale: 'Draft A: External actor boundary to the service boundary. Draft B: External actor boundary to the server.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: saas-starter-actor-customer-asset-auth-service-crossing
+  type: flow_crossing
+  subject_key: flow:actor:customer->asset:auth_service
+  element: Browser sends the session cookie, read by the middleware
+  expected_crossing: true
+  evidence:
+  - file_path: middleware.ts
+    line: 9
+  rationale: 'Draft A: External actor boundary to the service boundary. Draft B: External actor to server.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: saas-starter-asset-api-actor-customer-crossing
+  type: flow_crossing
+  subject_key: flow:asset:api->actor:customer
+  element: API returns user and team JSON and action state to the browser
+  expected_crossing: true
+  evidence:
+  - file_path: app/api/user/route.ts
+    line: 5
+  - file_path: app/api/team/route.ts
+    line: 5
+  rationale: 'Draft A: Service boundary to the external actor boundary. Draft B: Server to external actor.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: saas-starter-asset-api-asset-database-crossing
+  type: flow_crossing
+  subject_key: flow:asset:api->asset:database
+  element: Handlers and server actions query PostgreSQL through Drizzle
+  expected_crossing: true
+  evidence:
+  - file_path: lib/db/queries.ts
+    line: 40
+  - file_path: app/(login)/actions.ts
+    line: 134
+  - file_path: app/(login)/actions.ts
+    line: 353
+  - file_path: app/api/stripe/checkout/route.ts
+    line: 57
+  rationale: 'Draft A: Service boundary to the database''s own data store boundary. Draft B: Server process to database store.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: saas-starter-asset-api-third-party-payment-processor-crossing
+  type: flow_crossing
+  subject_key: flow:asset:api->third_party:payment_processor
+  element: Server calls the Stripe API (checkout, portal, prices, products, retrieve)
+  expected_crossing: true
+  evidence:
+  - file_path: lib/payments/stripe.ts
+    line: 27
+  - file_path: app/api/stripe/checkout/route.ts
+    line: 18
+  - file_path: app/api/stripe/checkout/route.ts
+    line: 36
+  rationale: 'Draft A: Service boundary to the Stripe third-party boundary. Draft B: Server to vendor boundary.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: saas-starter-asset-auth-service-actor-customer-crossing
+  type: flow_crossing
+  subject_key: flow:asset:auth_service->actor:customer
+  element: Session JWT cookie set in the user's browser
+  expected_crossing: true
+  evidence:
+  - file_path: lib/auth/session.ts
+    line: 53
+  - file_path: middleware.ts
+    line: 23
+  rationale: 'Draft A: Service boundary to the external actor boundary. Draft B: Server to external actor.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: saas-starter-asset-config-asset-api-crossing
+  type: flow_crossing
+  subject_key: flow:asset:config->asset:api
+  element: Server reads POSTGRES_URL, STRIPE_SECRET_KEY and STRIPE_WEBHOOK_SECRET from the environment
+  expected_crossing: true
+  evidence:
+  - file_path: lib/db/drizzle.ts
+    line: 12
+  - file_path: lib/payments/stripe.ts
+    line: 10
+  - file_path: app/api/stripe/webhook/route.ts
+    line: 5
+  rationale: 'Draft A: The config store has its own data store boundary, different from the service boundary. Draft B: Config
+    store is its own boundary.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: saas-starter-asset-config-asset-auth-service-crossing
+  type: flow_crossing
+  subject_key: flow:asset:config->asset:auth_service
+  element: Auth module reads AUTH_SECRET
+  expected_crossing: true
+  evidence:
+  - file_path: lib/auth/session.ts
+    line: 6
+  rationale: 'Draft A: Config data store boundary to the service boundary. Draft B: Config store is its own boundary.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'
+- id: saas-starter-third-party-payment-processor-asset-api-crossing
+  type: flow_crossing
+  subject_key: flow:third_party:payment_processor->asset:api
+  element: Stripe posts subscription events to /api/stripe/webhook
+  expected_crossing: true
+  evidence:
+  - file_path: app/api/stripe/webhook/route.ts
+    line: 8
+  - file_path: app/api/stripe/webhook/route.ts
+    line: 14
+  rationale: 'Draft A: Stripe third-party boundary to the service boundary. Draft B: Vendor to server boundary.'
+  review_state: accepted
+  proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+  proposed_at: '2026-12-14'

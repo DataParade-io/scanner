@@ -12,6 +12,7 @@ import {
   validateFlowMismatchFile,
   type FlowMismatch,
 } from "./flow-mismatches";
+import { developmentSetName, resolveDefaultBenchmarkRoot } from "./paths";
 import { annotationsToEvalCases } from "./to-eval-cases";
 import { loadAnnotations } from "./manifest";
 import type { BenchmarkRepoResult } from "./run-benchmark";
@@ -168,5 +169,16 @@ describe("committed data-flow mismatch files", () => {
       expect(falsePositives).toBe(content.totals.predicted - content.totals.predicted_matched);
       expect(content.matched).toHaveLength(content.totals.matched);
     }
+  });
+});
+
+describe("developmentSetName", () => {
+  const root = resolveDefaultBenchmarkRoot(__dirname);
+
+  it("names the main root benchmark and a heldout root <name>-dev", () => {
+    expect(developmentSetName(undefined, __dirname)).toBe("benchmark");
+    expect(developmentSetName(root, __dirname)).toBe("benchmark");
+    expect(developmentSetName(path.join(root, "heldout", "components"), __dirname)).toBe("components-dev");
+    expect(developmentSetName(path.join(root, "heldout", "data-flows"), __dirname)).toBe("data-flows-dev");
   });
 });

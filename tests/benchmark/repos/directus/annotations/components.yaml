@@ -149,8 +149,8 @@ annotations:
       name: AuthenticationService
     evidence:
       file_path: api/src/services/authentication.ts
-      start_line: 44
-      end_line: 44
+      start_line: 39
+      end_line: 39
     expected:
       status: positive
       labels:
@@ -161,10 +161,12 @@ annotations:
       proposed_by: composer-2.5-swarm
       proposed_at: 2026-08-30
       review_state: accepted
-      reviewed_by: ryan-porter
-      reviewed_at: '2026-12-13'
-      review_method: bulk_unread
+      reviewed_by: claude-opus-5.5
+      reviewed_at: '2026-12-14'
+      review_method: mismatch_adjudication
       prior_reviewed_by: grok-4.6-refine
+      adjudicated_in_run: 20261214T185400Z-scorecard-benchmark-f3673d4c.json
+      adjudication_note: "authentication.ts:44 is a blank line inside the class; the record names AuthenticationService, declared at line 39 (export class AuthenticationService). Anchor moved to the declaration."
     canonical:
       entity_id: directus::directus-authentication-service
       identity_key: asset:auth_service
@@ -234,8 +236,8 @@ annotations:
       name: extract-token middleware
     evidence:
       file_path: api/src/middleware/extract-token.ts
-      start_line: 9
-      end_line: 9
+      start_line: 14
+      end_line: 14
     expected:
       status: positive
       labels:
@@ -245,11 +247,12 @@ annotations:
       proposed_by: composer-2.5-swarm
       proposed_at: 2026-08-30
       review_state: accepted
-      reviewed_by: claude-sonnet-5.5
+      reviewed_by: claude-opus-5.5
       reviewed_at: '2026-12-14'
-      review_method: agent_review
+      review_method: mismatch_adjudication
       prior_reviewed_by: grok-4.6-refine
-      adjudicated_in_run: 20261214T013120Z-scorecard-benchmark-05bbf39e.json
+      adjudicated_in_run: 20261214T185400Z-scorecard-benchmark-f3673d4c.json
+      adjudication_note: "extract-token.ts:9 is a line of the doc comment; the middleware is declared at line 14 (const extractToken: RequestHandler). Anchor moved to the declaration."
     canonical:
       entity_id: directus::directus-extract-token-middleware
       identity_key: asset:auth_service
@@ -262,8 +265,8 @@ annotations:
       name: database
     evidence:
       file_path: api/src/database/index.ts
-      start_line: 1
-      end_line: 1
+      start_line: 172
+      end_line: 172
     expected:
       status: positive
       labels:
@@ -276,10 +279,12 @@ annotations:
       proposed_by: composer-2.5-swarm
       proposed_at: 2026-08-30
       review_state: accepted
-      reviewed_by: ryan-porter
-      reviewed_at: '2026-12-13'
-      review_method: bulk_unread
+      reviewed_by: claude-opus-5.5
+      reviewed_at: '2026-12-14'
+      review_method: mismatch_adjudication
       prior_reviewed_by: grok-4.6-refine
+      adjudicated_in_run: 20261214T185400Z-scorecard-benchmark-f3673d4c.json
+      adjudication_note: "database/index.ts:1 is an import of node:path; the Knex connection is created at line 172 (database = knex.default(knexConfig)) inside getDatabase. Anchor moved to the connection, as for the ghost knex record."
     canonical:
       entity_id: directus::directus-database-knex
       identity_key: asset:database
@@ -385,9 +390,8 @@ annotations:
       start_line: 114
       end_line: 114
     expected:
-      status: positive
-      labels:
-        - service
+      status: negative
+      labels: []
     rationale: AuthenticationService emits auth.login filters so extensions can
       observe credential checks.
     dfd3_attributes:
@@ -395,11 +399,13 @@ annotations:
     provenance:
       proposed_by: composer-2.5-swarm
       proposed_at: 2026-08-30
-      review_state: accepted
-      reviewed_by: ryan-porter
-      reviewed_at: '2026-12-13'
-      review_method: bulk_unread
+      review_state: rejected
+      reviewed_by: claude-opus-5.5
+      reviewed_at: '2026-12-14'
+      review_method: mismatch_adjudication
       prior_reviewed_by: grok-4.6-refine
+      adjudicated_in_run: 20261214T182613Z-scorecard-benchmark-9d52414e.json
+      adjudication_note: "api/src/services/authentication.ts:114 is one emitter.emitFilter('auth.login', ...) call inside AuthenticationService.login: a call, not a component (owner decision of 2026-12-14: a function or method is not a component)."
     canonical:
       entity_id: directus::directus-auth-emitter-filter
       identity_key: asset:service

@@ -1,13 +1,15 @@
 #!/usr/bin/env node
 /**
- * Checks the component labels of a benchmark root against the pinned clones, without running the scanner.
+ * Checks the labels of one layer of a benchmark root against the pinned clones, without running the scanner.
  *
  *   node dist/tests/benchmark/scripts/check-components-labels.js --root tests/benchmark/heldout/components [packet ...]
+ *   node dist/tests/benchmark/scripts/check-components-labels.js --root tests/benchmark/heldout/data-flows --layer data_flows
  *
- * For every record in annotations/components.yaml it checks that the cited file (evidence and every entry of
- * evidence_locations) exists in the clone, lies inside the manifest scope, and that the cited lines exist (1 <=
- * start <= end <= number of lines). It also checks that every exhaustive-scope file of layer-scopes.yaml exists.
- * Exit code 1 when any problem is found. Needs `benchmark:materialize:components-dev` first.
+ * `--layer` is `components` (default) or `data_flows`. For every record in annotations/<layer>.yaml it checks that
+ * the cited file (evidence and every entry of evidence_locations) exists in the clone, lies inside the manifest
+ * scope, and that the cited lines exist (1 <= start <= end <= number of lines). It also checks that every
+ * exhaustive-scope file of layer-scopes.yaml exists. Exit code 1 when any problem is found. Needs the root's
+ * `benchmark:materialize:*` script first.
  */
 import fs from "fs";
 import path from "path";
@@ -15,7 +17,9 @@ import path from "path";
 import { loadAnnotations, loadBenchmarkManifest, loadLayerScopes } from "../manifest";
 import { findPackageRoot } from "../paths";
 import { getReposMetadataRoot, resolveMaterializedRepoPath } from "../run-benchmark";
-import type { AnnotationEvidence } from "../schema";
+import type { AnnotationEvidence, BenchmarkLayer } from "../schema";
+
+const CHECKED_LAYERS: readonly BenchmarkLayer[] = ["components", "data_flows"];
 
 export function lineCount(file: string): number {
   const text = fs.readFileSync(file, "utf8");
@@ -49,13 +53,13 @@ export function checkEvidence(clone: string, evidence: AnnotationEvidence, inclu
   return problems;
 }
 
-export function checkPacket(benchmarkRoot: string, repoKey: string): string[] {
+export function checkPacket(benchmarkRoot: string, repoKey: string, layer: BenchmarkLayer = "components"): string[] {
   const repoDir = path.join(getReposMetadataRoot(benchmarkRoot), repoKey);
   const manifest = loadBenchmarkManifest(repoDir);
   const clone = resolveMaterializedRepoPath(repoKey, benchmarkRoot);
-  if (!fs.existsSync(clone)) return [`clone missing at ${clone} (run benchmark:materialize:components-dev)`];
+  if (!fs.existsSync(clone)) return [`clone missing at ${clone} (run the root's benchmark:materialize script)`];
   const problems: string[] = [];
-  for (const record of loadAnnotations(repoDir, "components")) {
+  for (const record of loadAnnotations(repoDir, layer)) {
     const places = record.evidence_locations ?? [record.evidence];
     for (const place of places) {
       for (const problem of checkEvidence(clone, place, manifest.scope.include)) {
@@ -63,8 +67,8 @@ export function checkPacket(benchmarkRoot: string, repoKey: string): string[] {
       }
     }
   }
-  const scope = loadLayerScopes(repoDir).get("components");
-  if (!scope) problems.push("layer-scopes.yaml has no components entry");
+  const scope = loadLayerScopes(repoDir).get(layer);
+  if (!scope) problems.push(`layer-scopes.yaml has no ${layer} entry`);
   for (const file of scope?.exhaustive_scope_files ?? []) {
     const abs = path.join(clone, file);
     if (!fs.existsSync(abs)) problems.push(`layer-scopes: ${file} does not exist in the pinned clone`);
@@ -79,7 +83,11 @@ function main(): void {
   const rootArg = rootFlag >= 0 ? rawArgs[rootFlag + 1] : undefined;
   if (!rootArg) throw new Error("--root <dir> is required");
   const benchmarkRoot = path.resolve(findPackageRoot(__dirname), rootArg);
-  const named = rawArgs.filter((_, index) => index !== rootFlag && index !== rootFlag + 1);
+  const layerFlag = rawArgs.indexOf("--layer");
+  const layer = (layerFlag >= 0 ? rawArgs[layerFlag + 1] : "components") as BenchmarkLayer;
+  if (!CHECKED_LAYERS.includes(layer)) throw new Error(`--layer must be one of ${CHECKED_LAYERS.join(", ")}`);
+  const flagArgs = new Set([rootFlag, rootFlag + 1, ...(layerFlag >= 0 ? [layerFlag, layerFlag + 1] : [])]);
+  const named = rawArgs.filter((_, index) => !flagArgs.has(index));
   const reposRoot = getReposMetadataRoot(benchmarkRoot);
   const keys =
     named.length > 0
@@ -91,8 +99,8 @@ function main(): void {
           .sort();
   let failed = false;
   for (const key of keys) {
-    const problems = checkPacket(benchmarkRoot, key);
-    const count = loadAnnotations(path.join(reposRoot, key), "components").length;
+    const problems = checkPacket(benchmarkRoot, key, layer);
+    const count = loadAnnotations(path.join(reposRoot, key), layer).length;
     console.log(`${key}: ${count} records, ${problems.length} problems`);
     for (const problem of problems) console.log(`  ${problem}`);
     if (problems.length > 0) failed = true;

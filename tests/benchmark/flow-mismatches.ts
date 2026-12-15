@@ -1,8 +1,9 @@
 /**
  * Mismatch file of one scorecard run, data-flows layer: every accepted gold flow the scanner did not
  * match (miss) and every in-scope scanner flow that matched no gold flow (false positive), with empty
- * fields for the root-cause classification. Written by `benchmark:scorecard:mismatches` next to the
- * components file, in `tests/benchmark/history/mismatches/data-flows/`, named like the run record.
+ * fields for the root-cause classification. Written by `benchmark:scorecard:mismatches` (and
+ * `--flow-mismatches`, as in `benchmark:scorecard:data-flows-dev:mismatches`) in
+ * `tests/benchmark/history/mismatches/data-flows/`, named like the run record.
  *
  * The lists come from the scorer's own assignment and scope rules, so the counts add up to the
  * scorecard's data-flows layer: misses = gold - matched, false positives = in-scope predictions -
@@ -23,7 +24,7 @@ import { loadAnnotations } from "./manifest";
 import type { AnnotationRecord } from "./schema";
 import { getReposMetadataRoot, type BenchmarkRepoResult } from "./run-benchmark";
 
-export const FLOW_MISMATCH_SCHEMA = "flow-mismatches/1";
+export const FLOW_MISMATCH_SCHEMA = "flow-mismatches/2";
 export const FLOW_ROOT_CAUSES = COMPONENT_ROOT_CAUSES;
 export const FLOW_ACTIONS = COMPONENT_ACTIONS;
 export type FlowRootCause = (typeof FLOW_ROOT_CAUSES)[number];
@@ -164,7 +165,7 @@ export interface FlowMismatchFile {
   schema: typeof FLOW_MISMATCH_SCHEMA;
   run_record: string | null;
   eval: "scorecard";
-  set: "benchmark" | "components-dev";
+  set: string;
   generated_at: string;
   scanner_commit: string;
   dirty: boolean;

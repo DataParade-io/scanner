@@ -1,0 +1,252 @@
+name: Benchmark PR numbers
+
+# Reruns every benchmark layer at the pull request's head commit and at its merge-base with the base
+# branch, then posts base, head and delta per layer as one sticky comment. The comment is the source
+# of truth for merge numbers (docs/eval-improvement-loop.md). Layers are discovered from package.json
+# (.github/scripts/benchmark-pr/lib.mjs), so new development-set scripts are picked up without
+# editing this file. The sealed test set is never run.
+
+on:
+  pull_request:
+    branches:
+      - develop
+      - main
+  workflow_dispatch:
+    inputs:
+      pr_number:
+        description: Pull request to measure and comment on (empty = the dispatched ref, summary only)
+        required: false
+        type: string
+      base_ref:
+        description: Base branch when no pull request is given
+        required: false
+        default: develop
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: benchmark-pr-${{ github.event.pull_request.number || inputs.pr_number || github.ref }}
+  cancel-in-progress: true
+
+env:
+  PNPM_VERSION: 9.15.9
+  NODE_VERSION: 20
+
+jobs:
+  resolve:
+    # Fork PRs get a read-only token and run untrusted code; skip them.
+    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      skip: ${{ steps.target.outputs.skip }}
+      pr: ${{ steps.target.outputs.pr }}
+      head_sha: ${{ steps.target.outputs.head_sha }}
+      base_ref: ${{ steps.target.outputs.base_ref }}
+      base_sha: ${{ steps.base.outputs.base_sha }}
+      layers: ${{ steps.layers.outputs.layers }}
+    steps:
+      - name: Resolve pull request
+        id: target
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT: ${{ github.event_name }}
+          PR_EVENT_NUMBER: ${{ github.event.pull_request.number }}
+          PR_EVENT_HEAD: ${{ github.event.pull_request.head.sha }}
+          PR_EVENT_BASE: ${{ github.event.pull_request.base.ref }}
+          INPUT_PR: ${{ inputs.pr_number }}
+          INPUT_BASE: ${{ inputs.base_ref }}
+        run: |
+          set -euo pipefail
+          skip=false
+          if [ "$EVENT" = "pull_request" ]; then
+            pr="$PR_EVENT_NUMBER"; head="$PR_EVENT_HEAD"; base="$PR_EVENT_BASE"
+          elif [ -n "$INPUT_PR" ]; then
+            json="$(gh api "repos/$GITHUB_REPOSITORY/pulls/$INPUT_PR")"
+            pr="$INPUT_PR"
+            head="$(jq -r .head.sha <<<"$json")"
+            base="$(jq -r .base.ref <<<"$json")"
+            if [ "$(jq -r .head.repo.full_name <<<"$json")" != "$GITHUB_REPOSITORY" ]; then
+              echo "::notice::Pull request $pr comes from a fork; skipping."
+              skip=true
+            fi
+          else
+            pr=""; head="$GITHUB_SHA"; base="${INPUT_BASE:-develop}"
+          fi
+          {
+            echo "skip=$skip"; echo "pr=$pr"; echo "head_sha=$head"; echo "base_ref=$base"
+          } >> "$GITHUB_OUTPUT"
+          echo "PR: ${pr:-none}  head: $head  base branch: $base"
+
+      - name: Checkout head
+        if: steps.target.outputs.skip != 'true'
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ steps.target.outputs.head_sha }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Merge-base
+        id: base
+        if: steps.target.outputs.skip != 'true'
+        env:
+          BASE_REF: ${{ steps.target.outputs.base_ref }}
+        run: |
+          set -euo pipefail
+          base_sha="$(git merge-base "origin/$BASE_REF" HEAD)"
+          echo "base_sha=$base_sha" >> "$GITHUB_OUTPUT"
+          echo "merge-base with $BASE_REF: $base_sha"
+
+      - name: Setup Node.js
+        if: steps.target.outputs.skip != 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - name: Test workflow helpers
+        if: steps.target.outputs.skip != 'true'
+        run: node --test .github/scripts/benchmark-pr/lib.test.mjs
+
+      - name: Discover benchmark layers
+        id: layers
+        if: steps.target.outputs.skip != 'true'
+        run: |
+          set -euo pipefail
+          layers="$(node .github/scripts/benchmark-pr/discover.mjs .)"
+          echo "layers=$layers" >> "$GITHUB_OUTPUT"
+          jq . <<<"$layers"
+
+  bench:
+    needs: resolve
+    if: needs.resolve.outputs.skip != 'true'
+    name: ${{ matrix.side }} ${{ matrix.layer.script }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        layer: ${{ fromJSON(needs.resolve.outputs.layers) }}
+        side: [base, head]
+    env:
+      ROOT: ${{ matrix.layer.root || 'tests/benchmark' }}
+      SHA: ${{ matrix.side == 'head' && needs.resolve.outputs.head_sha || needs.resolve.outputs.base_sha }}
+    steps:
+      - name: Checkout workflow scripts (head)
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.resolve.outputs.head_sha }}
+          path: tools
+          sparse-checkout: .github/scripts/benchmark-pr
+          persist-credentials: false
+
+      - name: Checkout ${{ matrix.side }} commit
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ env.SHA }}
+          path: work
+          persist-credentials: false
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: ${{ env.PNPM_VERSION }}
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+          cache-dependency-path: work/pnpm-lock.yaml
+
+      - name: Clone cache key
+        id: clones
+        run: echo "root_slug=$(tr -c 'a-zA-Z0-9\n' '-' <<<"$ROOT")" >> "$GITHUB_OUTPUT"
+
+      - name: Restore benchmark clones
+        uses: actions/cache@v4
+        with:
+          path: work/${{ env.ROOT }}/.cache/repos
+          key: bench-clones-v1-${{ steps.clones.outputs.root_slug }}-${{ hashFiles(format('work/{0}/repos/*/manifest.yaml', env.ROOT), format('work/{0}/stride-packets/*/manifest.yaml', env.ROOT)) }}
+          restore-keys: |
+            bench-clones-v1-${{ steps.clones.outputs.root_slug }}-
+
+      - name: Run ${{ matrix.layer.script }}
+        run: >-
+          node tools/.github/scripts/benchmark-pr/run-layer.mjs
+          --workdir work
+          --script "${{ matrix.layer.script }}"
+          --side "${{ matrix.side }}"
+          --sha "$SHA"
+          --out out
+
+      - name: Upload result
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: bench-${{ matrix.side }}-${{ matrix.layer.slug }}
+          path: out/
+          if-no-files-found: warn
+          retention-days: 14
+
+  comment:
+    needs: [resolve, bench]
+    if: ${{ !cancelled() && needs.resolve.result == 'success' && needs.resolve.outputs.skip != 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - name: Checkout workflow scripts (head)
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.resolve.outputs.head_sha }}
+          sparse-checkout: .github/scripts/benchmark-pr
+          persist-credentials: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - name: Download results
+        uses: actions/download-artifact@v4
+        with:
+          pattern: bench-*
+          path: results
+
+      - name: Render comment
+        id: render
+        env:
+          LAYERS: ${{ needs.resolve.outputs.layers }}
+          HEAD_SHA: ${{ needs.resolve.outputs.head_sha }}
+          BASE_SHA: ${{ needs.resolve.outputs.base_sha }}
+          BASE_REF: ${{ needs.resolve.outputs.base_ref }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          node .github/scripts/benchmark-pr/render.mjs --results results --layers "$LAYERS" \
+            --head "$HEAD_SHA" --base "$BASE_SHA" --base-ref "$BASE_REF" --run-url "$RUN_URL" \
+            --out comment.md | tee render.out
+          grep '^FAILED_HEAD=' render.out >> "$GITHUB_OUTPUT"
+          cat comment.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Post or update the PR comment
+        if: needs.resolve.outputs.pr != ''
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          PR: ${{ needs.resolve.outputs.pr }}
+        run: node .github/scripts/benchmark-pr/upsert-comment.mjs --repo "$GITHUB_REPOSITORY" --pr "$PR" --body comment.md
+
+      - name: Fail when the head lost numbers
+        if: steps.render.outputs.FAILED_HEAD != '0'
+        run: |
+          echo "::error::${{ steps.render.outputs.FAILED_HEAD }} benchmark layer(s) produced no numbers at the head commit; see the comment."
+          exit 1

@@ -48,15 +48,24 @@ describe("components development set (tests/benchmark/heldout/components)", () =
       expect(PERMISSIVE.has(manifest.license)).toBe(true);
     });
 
-    it("has accepted, agent-reviewed component labels with unique ids", () => {
+    it("has agent-reviewed component labels with unique ids", () => {
       const records = loadAnnotations(repoDir, "components");
       expect(records.length).toBeGreaterThan(0);
       expect(new Set(records.map((record) => record.id)).size).toBe(records.length);
       for (const record of records) {
-        expect(record.provenance.review_state).toBe("accepted");
-        expect(record.provenance.reviewed_by).toBe("claude-sonnet-5.5");
-        expect(record.provenance.review_method).toBe("agent_review");
-        expect(String(record.provenance.reviewed_at)).toContain("2026-12-14");
+        expect(["accepted", "rejected"]).toContain(record.provenance.review_state);
+        expect(String(record.provenance.reviewed_at)).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+        if (record.provenance.review_method === "agent_review") {
+          expect(record.provenance.reviewed_by).toBe("claude-sonnet-5.5");
+        } else {
+          // Changed by the root-cause loop: the labeller is kept and the reviewer is a model.
+          expect(["mismatch_adjudication", "audit_matched_sample"]).toContain(record.provenance.review_method);
+          expect(record.provenance.prior_reviewed_by).toBe("claude-sonnet-5.5");
+          expect(record.provenance.reviewed_by).toMatch(/^(claude|gpt|grok|gemini|composer)-/);
+        }
+        if (record.provenance.review_state === "rejected") {
+          expect(record.expected.status).toBe("negative");
+        }
         if (record.evidence_locations) {
           expect(record.evidence_locations[0]).toEqual(record.evidence);
         }
