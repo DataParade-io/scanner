@@ -32,7 +32,11 @@ function dataItemRecord(
 
 describe("data-item migration", () => {
   it("classifies source-token id rows as tier E without map match", () => {
-    const bucket = classifyDataItemRow(dataItemRecord({ id: "tier-e" }), "verified").bucket;
+    // A label no detector rule produces: pd:UID has its own rule since occurrences round 1.
+    const bucket = classifyDataItemRow(
+      dataItemRecord({ id: "tier-e", expected: { status: "positive", labels: ["pd:Identifying"] } }),
+      "verified",
+    ).bucket;
     expect(bucket).toBe("tier_e_never_auto_map");
     expect(lookupSuffixInConceptMap("id")).toBeUndefined();
   });
