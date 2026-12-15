@@ -511,14 +511,15 @@ vendors:
     - {file_path: src/wp-includes/class-wp-oembed.php, line: 634}
   uncertain: false
   rationale: WP_oEmbed registers VideoPress (WordPress.com) as a built-in oEmbed provider (https://public-api.wordpress.com) and
-    fetches it server side with wp_safe_remote_get, sending the public URL an author embedded in a post. The VideoPress endpoint also carries the site home URL in its for= parameter. Pass 3 convention, the project's maintainers run public-api.wordpress.com and every deployment sends data to it, so it is a service separate from the operator's own. The record stays, marked own_service; the scanner treats the project's own domains as first-party and does not report it.
+    fetches it server side with wp_safe_remote_get, sending the public URL an author embedded in a post. The VideoPress endpoint also carries the site home URL in its for= parameter. VideoPress is an Automattic service with its own vendor key, separate from wordpress (api.wordpress.org) and wordpress_tv, as the owner decided on 2026-12-14. Every deployment sends data to it, so it is a service separate from the operator's own, and the record stays, marked own_service. The endpoint host is public-api.wordpress.com, which the scanner names wordpress; the key stays videopress and the scanner side is a naming item for the next round.
   review_state: proposed
   proposed_by: claude-opus-5.5
   proposed_at: '2026-11-12'
   review_method: mismatch_adjudication
-  adjudicated_in_run: 20261213T205557Z-third-party-benchmark-9d0aca69.json
+  adjudicated_in_run: 20261214T185717Z-third-party-benchmark-01216b72.json
+  prior_adjudicated_in_run: 20261213T205557Z-third-party-benchmark-9d0aca69.json
   reviewed_by: claude-sonnet-5.5
-  reviewed_at: '2026-12-13'
+  reviewed_at: '2026-12-14'
 - vendor: reddit
   subject_key: third_party:reddit
   component_subtype: saas_service

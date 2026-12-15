@@ -1,5 +1,5 @@
 version: third-party-labels/1
-scope_note: The scope is the src/OrchardCore/ core libraries only. External-login, Azure email/SMS, SignalR and DataProtection vendor integrations live in src/OrchardCore.Modules/ and are out of scope.
+scope_note: 'The scope is the src/OrchardCore/ core libraries only. External-login, Azure email/SMS, SignalR and DataProtection vendor integrations live in src/OrchardCore.Modules/ and are out of scope. Pass 8 (2026-12-14) removed the elasticsearch record under the owner decision on self-hostable search clients: ElasticsearchClientFactory.cs:30 builds the client from an operator-set CloudId or node URLs and no Elastic Cloud endpoint is named in scope, so the client is not a third party.'
 vendors:
 - vendor: aws
   subject_key: third_party:aws
@@ -69,33 +69,6 @@ vendors:
   rationale: BlobFileStore writes media and tenant files to Azure Blob Storage or Data Lake, and Shells.Azure keeps tenant
     configuration there. Key Vault supplies configuration secrets, and the Azure AI Search clients upload indexed content
     documents and run search queries.
-  review_state: proposed
-  proposed_by: claude-opus-5.5
-  proposed_at: '2026-11-12'
-- vendor: elasticsearch
-  subject_key: third_party:elasticsearch
-  component_subtype: search
-  sends_data: true
-  route: sdk
-  subprocessor: "unknown"
-  data_categories: [document, search_query]
-  provenance:
-    manifest:
-    - {file_path: src/OrchardCore/OrchardCore.Elasticsearch.Core/OrchardCore.Elasticsearch.Core.csproj, line: 19, package: Elastic.Clients.Elasticsearch}
-    - {file_path: src/OrchardCore/OrchardCore.Search.Elasticsearch.Abstractions/OrchardCore.Search.Elasticsearch.Abstractions.csproj, line: 19, package: Elastic.Clients.Elasticsearch}
-    imports:
-    - {file_path: src/OrchardCore/OrchardCore.Elasticsearch.Core/Services/ElasticsearchClientFactory.cs, line: 2, module: Elastic.Clients.Elasticsearch}
-    - {file_path: src/OrchardCore/OrchardCore.Elasticsearch.Core/Services/ElasticsearchDocumentIndexManager.cs, line: 2, module: Elastic.Clients.Elasticsearch}
-    - {file_path: src/OrchardCore/OrchardCore.Elasticsearch.Core/Services/ElasticsearchIndexManager.cs, line: 3, module: Elastic.Clients.Elasticsearch}
-    call_sites:
-    - {file_path: src/OrchardCore/OrchardCore.Elasticsearch.Core/Services/ElasticsearchClientFactory.cs, line: 30}
-    - {file_path: src/OrchardCore/OrchardCore.Elasticsearch.Core/Services/ElasticsearchDocumentIndexManager.cs, line: 147}
-    - {file_path: src/OrchardCore/OrchardCore.Elasticsearch.Core/Services/ElasticsearchIndexManager.cs, line: 131}
-    - {file_path: src/OrchardCore/OrchardCore.Elasticsearch.Core/Services/ElasticsearchIndexManager.cs, line: 346}
-    - {file_path: src/OrchardCore/OrchardCore.Elasticsearch.Core/Providers/ElasticsearchContentPickerResultProvider.cs, line: 64}
-  uncertain: true
-  rationale: The Elastic client bulk-indexes content documents and runs searches. The cluster can be Elastic Cloud (CloudConnectionPool
-    with a CloudId) or a self-hosted node URL, so whether a vendor is reached depends on configuration.
   review_state: proposed
   proposed_by: claude-opus-5.5
   proposed_at: '2026-11-12'
