@@ -155,6 +155,118 @@ rules:
         - { code: 'view = UserList.as_view' }
         - { code: 'path("users/", user_list)' }
 
+  - id: detector-signals/py-django-as-view-class
+    languages: [python]
+    match:
+      any: ['([A-Za-z_][A-Za-z0-9_]*)\.as_view\s*\(']
+    outcome: { signal: py_django_as_view_class, value: '$1' }
+    reason: The class whose as_view() a Django route calls is the view class that serves the route. The value is the class name.
+    fixtures:
+      positive:
+        - { code: 'path("locales/", views.LocaleListView.as_view(), name="locale-list")', outcome: { signal: py_django_as_view_class, value: LocaleListView } }
+      negative:
+        - { code: 'path("users/", user_list)' }
+
+  - id: detector-signals/py-class-declaration-name
+    languages: [python]
+    match:
+      any: ['^class\s+([A-Za-z_][A-Za-z0-9_]*)\s*\(']
+    outcome: { signal: py_class_declaration_name, value: '$1' }
+    reason: A class statement with a base list. The value is the class name.
+    fixtures:
+      positive:
+        - { code: 'class LocaleListView(RequestFieldsMixin, generics.ListAPIView):', outcome: { signal: py_class_declaration_name, value: LocaleListView } }
+      negative:
+        - { code: 'class Meta:' }
+
+  - id: detector-signals/py-class-declaration-bases
+    languages: [python]
+    match:
+      any: ['^class\s+[A-Za-z_][A-Za-z0-9_]*\s*\(([^)]*)\)']
+    outcome: { signal: py_class_declaration_bases, value: '$1' }
+    reason: A class statement with a base list on one line. The value is the base list as written.
+    fixtures:
+      positive:
+        - { code: 'class LocaleListView(RequestFieldsMixin, generics.ListAPIView):', outcome: { signal: py_class_declaration_bases, value: 'RequestFieldsMixin, generics.ListAPIView' } }
+      negative:
+        - { code: 'class Meta:' }
+
+  - id: detector-signals/py-drf-api-view-base
+    languages: [python]
+    match:
+      words: ["APIView", "GenericAPIView", "CreateAPIView", "ListAPIView", "RetrieveAPIView", "UpdateAPIView", "DestroyAPIView", "ListCreateAPIView", "RetrieveUpdateAPIView", "RetrieveDestroyAPIView", "RetrieveUpdateDestroyAPIView", "ViewSet", "GenericViewSet", "ModelViewSet", "ReadOnlyModelViewSet"]
+    outcome: { signal: py_drf_api_view_base }
+    reason: "A Django REST framework view base class (rest_framework.views, generics, viewsets). A class that extends one is a REST endpoint of a resource, not a page of the app."
+    fixtures:
+      positive:
+        - code: "ListAPIView"
+          outcome: { signal: py_drf_api_view_base }
+        - code: "APIView"
+          outcome: { signal: py_drf_api_view_base }
+      negative:
+        - code: "TemplateView"
+        - code: "ListView"
+
+  - id: detector-signals/php-class-declaration-name
+    languages: [php]
+    match:
+      any: ['^(?:(?:final|abstract|readonly)\s+)*class\s+([A-Za-z_][A-Za-z0-9_]*)']
+    outcome: { signal: php_class_declaration_name, value: '$1' }
+    reason: A PHP class declaration, with its modifiers. The value is the class name.
+    fixtures:
+      positive:
+        - { code: 'final readonly class LoginFinalizer {', outcome: { signal: php_class_declaration_name, value: LoginFinalizer } }
+      negative:
+        - { code: 'interface UserAuthenticationInterface {' }
+
+  - id: detector-signals/php-class-declaration-bases
+    languages: [php]
+    match:
+      any: ['^(?:(?:final|abstract|readonly)\s+)*class\s+[A-Za-z_][A-Za-z0-9_]*\s+((?:extends|implements)\s[^{]*)']
+    outcome: { signal: php_class_declaration_bases, value: '$1' }
+    reason: The extends and implements clauses of a PHP class declaration on one line. The value is the clauses as written.
+    fixtures:
+      positive:
+        - { code: 'class Cookie implements AuthenticationProviderInterface, EventSubscriberInterface {', outcome: { signal: php_class_declaration_bases, value: 'implements AuthenticationProviderInterface, EventSubscriberInterface ' } }
+      negative:
+        - { code: 'class Cookie {' }
+
+  # Spring Security: UserDetailsService, ReactiveUserDetailsService, AuthenticationProvider, AbstractUserDetailsAuthenticationProvider.
+  # ASP.NET Core: AuthenticationHandler. Duende IdentityServer: IProfileService, IResourceOwnerPasswordValidator, IExtensionGrantValidator.
+  # Drupal: AuthenticationProviderInterface, UserAuthenticationInterface. Symfony Security: AbstractAuthenticator,
+  # AbstractLoginFormAuthenticator, AuthenticatorInterface. Django: BaseBackend, ModelBackend, RemoteUserBackend.
+  # django-allauth: DefaultAccountAdapter, DefaultSocialAccountAdapter. Django REST framework: BaseAuthentication.
+  - id: detector-signals/auth-extension-point-base
+    languages: [any]
+    match:
+      words: ["UserDetailsService", "ReactiveUserDetailsService", "AuthenticationProvider", "AbstractUserDetailsAuthenticationProvider", "AuthenticationHandler", "IProfileService", "IResourceOwnerPasswordValidator", "IExtensionGrantValidator", "AuthenticationProviderInterface", "UserAuthenticationInterface", "AbstractAuthenticator", "AbstractLoginFormAuthenticator", "AuthenticatorInterface", "BaseBackend", "ModelBackend", "RemoteUserBackend", "DefaultAccountAdapter", "DefaultSocialAccountAdapter", "BaseAuthentication"]
+    outcome: { signal: auth_extension_point_base }
+    reason: "A base class or interface that a framework offers to plug in a way of signing users in (the frameworks are listed above the rule). A class that extends one is an authentication strategy of the application."
+    fixtures:
+      positive:
+        - code: "UserDetailsService"
+          outcome: { signal: auth_extension_point_base }
+        - code: "AuthenticationProviderInterface"
+          outcome: { signal: auth_extension_point_base }
+        - code: "DefaultSocialAccountAdapter"
+          outcome: { signal: auth_extension_point_base }
+      negative:
+        - code: "EventSubscriberInterface"
+        - code: "UserService"
+
+  - id: detector-signals/csharp-call-connection-name
+    languages: [csharp]
+    match:
+      any: ['\b[A-Z][A-Za-z0-9_]*\s*(?:<[^>()]*>)?\s*\(\s*"([^"]+)"']
+    outcome: { signal: csharp_call_connection_name, value: '$1' }
+    reason: The first string argument of a registration call names its connection (builder.AddRedisClient("redis")). The value is the connection name.
+    fixtures:
+      positive:
+        - { code: 'builder.AddNpgsqlDbContext<ApplicationDbContext>("identitydb");', outcome: { signal: csharp_call_connection_name, value: identitydb } }
+        - { code: 'builder.AddRedisClient("redis");', outcome: { signal: csharp_call_connection_name, value: redis } }
+      negative:
+        - { code: 'builder.AddRedisClient(connectionName);' }
+
   - id: detector-signals/py-drf-router-call
     languages: [python]
     match:
@@ -560,6 +672,20 @@ rules:
       positive:
         - code: "api"
           outcome: { signal: route_prefix_segment }
+      negative:
+        - code: "users"
+        - code: "zzz-not-listed"
+
+  - id: detector-signals/route-namespace-segment
+    languages: [any]
+    match:
+      words: ["admin"]
+    outcome: { signal: route_namespace_segment }
+    reason: "A path segment that puts the resources under it in a namespace: /admin/users is the admin users resource, as a Rails namespace :admin makes Admin::UsersController. Alone (/admin, /admin/{id}) it is the resource."
+    fixtures:
+      positive:
+        - code: "admin"
+          outcome: { signal: route_namespace_segment }
       negative:
         - code: "users"
         - code: "zzz-not-listed"

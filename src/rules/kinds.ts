@@ -198,6 +198,11 @@ const dbClientEntry = z.strictObject({
   /** Python Django ORM: the file must also use `.objects.`. */
   uses_objects_attribute: z.boolean().default(false),
   component_sub_type: z.string().min(1).optional(),
+  /**
+   * C#: each call names its connection in its first string argument (`AddNpgsqlDbContext<T>("identitydb")`), and every
+   * connection is a store of its own. The name is the `csharp_call_connection_name` signal of the call line.
+   */
+  instance_by_call_argument: z.boolean().default(false),
   /** Connection strings and config files: the driver name in the text, and the database type it means. */
   drivers: z.record(z.string(), z.string()).optional(),
   default_database_type: z.string().min(1).optional(),
@@ -279,7 +284,7 @@ const routeKind = {
 
 const dbClientKind = {
   settings: z.strictObject({ entries: z.array(dbClientEntry).min(1) }),
-  outcome: ruleOutcome(["creation", "content", "file_path", "sql_keyword", "adapter", "database_name", "connection_string"]),
+  outcome: ruleOutcome(["creation", "content", "file_path", "sql_keyword", "adapter", "database_name", "connection_string", "datasource_block", "datasource_provider"]),
 };
 
 const authLibraryKind = {

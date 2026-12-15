@@ -136,9 +136,13 @@ layer_scopes:
     provenance:
       proposed_by: migration/KDATAP-f9bb0f
       proposed_at: 2026-08-31T00:00:00Z
-      reviewed_by: agent@example.com
-      reviewed_at: 2026-08-31T00:00:00Z
-      review_state: accepted
+      reviewed_by: claude-opus-5.5
+      reviewed_at: '2026-12-14'
+      review_state: rejected
+      prior_reviewed_by: agent@example.com
+      review_method: scope_review
+      adjudicated_in_run: 20261214T182344Z-scorecard-benchmark-223c7562.json
+      scope_note: 'Not a fully labelled scope for data flows. The file list was copied from the components scope by the KDATAP-f9bb0f migration and never reviewed for flows; the gold labels a few flows in these files, not every flow (analysis/2026-12-14-data-flows, section 2.2). Owner decision 2026-12-14: precision counts only predictions in fully labelled files.'
   data_items:
     exhaustive_scope_files:
       - src/wp-includes/cache.php
@@ -162,9 +166,10 @@ layer_scopes:
   occurrences:
     exhaustive_scope_files:
       - src/wp-includes/cache.php
+      - src/wp-includes/class-wp-object-cache.php
+    partial_scope_files:
       - src/wp-includes/class-wp-application-passwords.php
       - src/wp-includes/class-wp-comment.php
-      - src/wp-includes/class-wp-object-cache.php
       - src/wp-includes/class-wp-session-tokens.php
       - src/wp-includes/class-wp-user-meta-session-tokens.php
       - src/wp-includes/class-wp-user.php
@@ -173,12 +178,27 @@ layer_scopes:
       - src/wp-includes/rest-api/endpoints/class-wp-rest-comments-controller.php
       - src/wp-includes/rest-api/endpoints/class-wp-rest-users-controller.php
       - src/wp-includes/user.php
+    partial_scope_reasons:
+      src/wp-includes/class-wp-application-passwords.php: "89 pd:UID: create_new_application_password( $user_id, ... )"
+      src/wp-includes/class-wp-comment.php: "210 pd:UID: public $user_id"
+      src/wp-includes/class-wp-session-tokens.php: "34 pd:UID: $this->user_id = $user_id"
+      src/wp-includes/class-wp-user-meta-session-tokens.php: "27 pd:UID: get_user_meta( $this->user_id, ... )"
+      src/wp-includes/class-wp-user.php: "241 pd:EmailAddress: $db_field = 'user_email' for lookups by email"
+      src/wp-includes/class-wpdb.php: "579 pd:Password: protected $dbpassword (datasource credentials count, as in the jvm-manifests-basic fixture gold)"
+      src/wp-includes/pluggable.php: "1765 pd:EmailAddress: $emails[] = $author->user_email"
+      src/wp-includes/rest-api/endpoints/class-wp-rest-comments-controller.php: "708 pd:EmailAddress: comment_author_email = $user->user_email"
+      src/wp-includes/rest-api/endpoints/class-wp-rest-users-controller.php: "603 pd:EmailAddress: wpmu_validate_user_signup( $user->user_login, $user->user_email )"
+      src/wp-includes/user.php: "252 pd:EmailAddress: if ( empty( $email ) || empty( $password ) )"
     provenance:
       proposed_by: migration/KDATAP-f9bb0f
       proposed_at: 2026-08-31T00:00:00Z
-      reviewed_by: agent@example.com
-      reviewed_at: 2026-08-31T00:00:00Z
+      reviewed_by: claude-opus-5.5
+      reviewed_at: '2026-12-14'
       review_state: accepted
+      review_method: scope_census
+      prior_reviewed_by: agent@example.com
+      adjudicated_in_run: 20261214T182539Z-scorecard-benchmark-e83b797e.json
+      scope_note: Precision counts only fully labelled files (owner decision of 2026-12-14). Every occurrence scope file was read; a file that holds an occurrence or an uncertain case of a concept the occurrence layer reports (names, birth date, telephone, physical address, identity numbers, username, user id, email, password) with no accepted record moved to partial_scope_files, with one cited line in partial_scope_reasons. The files left in exhaustive_scope_files hold no such occurrence.
   data_actions:
     exhaustive_scope_files:
       - src/wp-includes/PHPMailer/PHPMailer.php

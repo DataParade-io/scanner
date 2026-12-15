@@ -15,6 +15,123 @@ results.
 - Rule packs: new pack `declaration-comments` (signal `declared_field_comment`);
   `pii-name-heuristics/not-physical-address-word` added.
 
+## Components round 9: knex.default(...) creates the Knex database
+
+- `knex.default(config)`, the same call as `knex(config)` through the ES module interop of a CommonJS default export, is now a
+  creation location of the Knex database component (rule `db-clients/typescript-knex-creation`).
+
+## Components round 7: where a framework configures its stores (Django settings, ClickHouse)
+
+- **Django settings**: a `DATABASES = {...}` assignment in a settings module is a location of the project's SQL database (it joins
+  the database component of the Django models), and a `CACHES = {...}` assignment is an `asset:cache` (`databaseType: cache`),
+  also inside an `if`/`else` of the settings module. New `db-clients` entries `django_settings_databases` and
+  `django_settings_caches`.
+- **ClickHouse (JavaScript and TypeScript)**: `createClient(...)` of `@clickhouse/client` is a ClickHouse database
+  (`databaseType: clickhouse`), entry `clickhouse_js`.
+- **Prisma schemas**: the `datasource` block of a `.prisma` file is a location of the project's database, with the engine from its
+  `provider` (`postgresql` is `postgres`, `sqlserver` is `mssql`, ...), entry `prisma_datasource`. `.prisma` files were ingested but
+  no detector read them. New `db_client` rule roles `datasource_block` and `datasource_provider`.
+- A Python `db_client` creation rule now gates on the same per-line reading that gives its locations, so a rule anchored at the
+  start of a line works.
+
+## Components round 6: Laravel controllers by namespace, Drupal REST resources
+
+- **Laravel**: a route line names its controller by short name (`StartupController::class`); the `use` import of the route file now
+  gives the class, so two controllers with one short name in two namespaces are two APIs. The group key is the fully qualified class
+  and the name carries the namespace under `Controllers` (`Client Servers Startup API`, `Admin Servers Startup API`). A controller
+  that the route file does not import keeps its short-name group (`Order API`).
+- **Drupal REST resources**: a class that extends `ResourceBase`, with its `#[RestResource(...)]` attribute, is one `asset:api`
+  (`User Registration Resource API`) located at the attribute and the class line. New route entry `drupal_rest`, gated on the
+  `Drupal\rest` imports. A controller action class without a captured name is now named by its file name rather than its path.
+
+## Components round 4: datastores (Redis caches, Spring caches, C# global usings, .NET Aspire connections)
+
+- **Redis is a cache** in every language: a component whose `databaseType` is `redis` (TypeScript `redis`, Python `redis`,
+  Go `go-redis`, Java Jedis, Lettuce and Spring Data Redis, PHP Predis, C# StackExchange.Redis, C++) is now `asset:cache`, as the
+  Ruby Redis clients already were. It used to be `asset:database`. A new `databaseType: cache` also maps to `asset:cache`.
+- **Spring caches**: a class annotated `@EnableCaching` is an `asset:cache` (`Spring Cache`, `databaseType: cache`), located at
+  the class with its annotation lines, and so is each JCache `createCache("name", ...)` call. JVM `db_client` entries may now
+  have `creation` regex rules (`db-clients/jvm-jcache-create-cache-creation`).
+- **C# global usings**: a `global using` still puts its namespace in scope for every file of the project, but its line is no
+  longer a location inside each of those files. Components that listed `File.cs:11` for every file of a project (the line of
+  `global using StackExchange.Redis;` in `GlobalUsings.cs`) now list `GlobalUsings.cs:11` and the real uses. A file whose only
+  evidence was a global using gets no database or auth finding. Imports carry the new optional `declaredIn`.
+- **.NET Aspire connections**: `builder.AddNpgsqlDbContext<T>("identitydb")`, `AddNpgsqlDataSource`, `AddSqlServerDbContext`,
+  `AddMySqlDataSource`, `AddMongoDBClient`, `AddRedisClient` and the keyed forms register a named connection. The call line is a
+  location of that store; the finding has `connectionName`, `instanceKey` and `instanceName`. When one project registers two or
+  more connections of one engine, each is its own component (named by the connection); with one, the engine stays one store.
+  New `db_client` setting `instance_by_call_argument` and signal `csharp_call_connection_name`.
+
+## Components round 3: Go wrapper routers, DRF view classes, auth strategy classes
+
+More `asset:api` and `asset:auth_service` components, and more locations on API components. No field is renamed. Ids keep the
+same hash of section, type, sub type, first file and name.
+
+- **Go routes through a wrapper type**: a Go file whose package (the `.go` files of its directory with the same package clause,
+  tests left out) imports a router framework in another file has its routes read. A project that wraps chi in its own
+  `type router struct{ chi chi.Router }` (in `router.go`) and registers routes on it in `api.go` now gets one API per resource, where
+  it got none. Finding contexts carry the new optional `packageImports`; only the Go route detector reads them.
+- **Go group lines**: the `r.Route("/users", ...)` block or `users := v1.Group("/users")` variable that names a resource is a location
+  of that resource's API (finding `handlerType: "route_group"`). A nested block under the same resource (`/{id}`) adds no location.
+  A route statement broken after a dot (`r.With(limit).` then `With(captcha).Post("/recover", h)`) starts on its first line. A block
+  mounted at a constant of another package (`r.Route(scim.BasePath, ...)`) is that package's resource (`Scim API`), where each
+  route inside used to be an API of its own.
+- **Namespace segment**: `/admin/users` is the `Admin Users API`, as a Rails `namespace :admin` makes `Admin::UsersController`;
+  `/admin` and `/admin/{id}` stay `Admin API`. This applies wherever a path names the resource (Go, ASP.NET minimal APIs,
+  Flask and FastAPI prefixes).
+- **Django REST framework view classes**: a Django route whose `as_view()` class extends a DRF view base (`APIView`, `generics.*`,
+  viewsets; followed through the classes of the views module) is grouped by its first path segment, as one viewset would be, and
+  the view class line is a location of the API (finding `handlerType: "drf_view_class"`, in the views file). A path that names no
+  resource is the API of its view class. Routes to plain Django views (functions, `TemplateView`) stay one API per urls file. The
+  `path(` call is read over several lines to find the view.
+- **Auth strategy classes**: a class that extends or implements a framework's authentication extension point (Spring Security
+  `UserDetailsService`, `AuthenticationProvider`; ASP.NET Core `AuthenticationHandler`; Duende IdentityServer `IProfileService`;
+  Drupal `AuthenticationProviderInterface`, `UserAuthenticationInterface`; Symfony authenticators; Django auth backends;
+  django-allauth adapters; DRF `BaseAuthentication`) is its own `asset:auth_service`, named by the class
+  (`Domain User Details Service`), located at its declaration with the annotation lines above it, with
+  `strategy: "framework_extension"` and `extensionPoint`. Java, Kotlin, C#, PHP and Python. Auth evidence inside such a class (a
+  bearer header read, a password check) joins its auth service instead of making a second one at the same place.
+- Rule packs: `routes` has `routes/go-chi-route-block-package-constant` (`route_kind: group_block_package`); `detector-signals` has
+  `route_namespace_segment`, `py_django_as_view_class`, `py_class_declaration_name`, `py_class_declaration_bases`,
+  `py_drf_api_view_base`, `php_class_declaration_name`, `php_class_declaration_bases` and `auth_extension_point_base`.
+## Occurrences round 4: a name that holds either of two values names both
+
+More username findings, and more occurrence and data-item findings in general, where a name joins two personal-data words with `or`:
+`UsernameOrEmail`, `username_or_email`, `email_or_phone_number`. Before, such a name gave only the concept its alias named
+(`usernameoremail` was an email alias), so the username was lost. Now each side of the `or` is read as a name of its own and gives its
+concept too. The joiner word is rule `pii-name-heuristics/alternative-joiner-word`.
+
+## Occurrences round 3: getters and compound names that end in a personal-data word
+
+More occurrence and data-item findings where a name ends in a personal-data word: getters such as Java `getFirstName()`,
+`getLastName()`, `getTelephone()` and `getUsername()`, Python `get_full_name()`, and compound names such as
+`billing_first_name` or `customer_phone_number`. The line regexes missed them because `_` is a word character and a camel-case
+getter has no word boundary before the concept. Rule pack `pii-signals` has new `aliases` (a name ending in `_<alias>` matches):
+`first_name`, `last_name`, `full_name`, `birth_date`, `date_of_birth` and `phone_number`, and the getters
+`get_telephone` and `get_username` (also without `_`). Names that only
+start with the word (`first_name_label`) are unchanged, and phone names that end in another word (`phone_number_format`) are still
+left out.
+
+## Occurrences round 2: messages and sign-in actions are not personal data
+
+Fewer occurrence and data-item findings, and fewer personal-data categories on flows, where the word only sits in text for a person or
+names an action. Rule pack `pii-text-blanking` has three new rules, applied before a line is read for personal data:
+
+- `pii-text-blanking/translated-message`: a string with a space passed to a translation call (`__()`, `_e()`, `esc_html__()`, `t()`,
+  `gettext()`, `trans()`), such as WordPress `__( '<strong>Error:</strong> Unknown email address.' )` or Drupal `t('Initial email')`.
+- `pii-text-blanking/sentence-message`: a string of three or more words that starts with a capitalised word (`'Could not send email
+  verification mail'`, `"Email cannot be null"`), also without a final `.`, `!` or `?`. A string that interpolates a value (`{...}`,
+  `${...}`, `#{...}`, `$name`) still counts.
+- `pii-text-blanking/login-action`: `login` as the name of a function in its definition or a call (`async login(`, `function login(`,
+  `def login`, `func login<A>`) is no username. `user.login`, `:login` and `def login=` still are.
+
+## Occurrences round 1: a user id is `pd:UID`, not `pd:Username`
+
+A `user_id`, `userId`, `user-id` or `userid` name now gives the personal-data type `pd:UID` (user identifier) instead of `pd:Username`
+(owner decision of 2026-12-14). It shows in occurrence and data-item findings, in the data categories of flows and in
+`thirdPartyDataFlow.dataShared`. `username`, `user_name`, `login` and `login_id` stay `pd:Username`. A line with both a username and a
+user id name now gives both types. Rule pack `pii-signals` has the new rule `pii-signals/user-id`.
+
 ## Components round 2: one API per router for more frameworks, one auth service per model
 
 The merged `API` component of a framework is replaced by one `asset:api` component per controller, router or resource, as round 1 did for

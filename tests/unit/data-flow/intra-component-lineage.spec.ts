@@ -60,11 +60,10 @@ describe("data-flow/intra-component-lineage", () => {
       expect(inferFlowTypeFromSpan(span, context)).toBe("data_transfer");
     });
 
-    it("accepts ORM model field declarations", () => {
+    it("does not accept an ORM model field declaration (owner decision 2026-12-14)", () => {
       const span = "    email = models.EmailField(unique=True)";
       const context = "class User(models.Model):\n" + span;
-      expect(hasIntraComponentTransformationEvidence(span, context)).toBe(true);
-      expect(inferFlowTypeFromSpan(span, context)).toBe("database_query");
+      expect(hasIntraComponentTransformationEvidence(span, context)).toBe(false);
     });
 
     it("accepts JWT signing spans", () => {
@@ -98,12 +97,17 @@ describe("data-flow/intra-component-lineage", () => {
       expect(hasIntraComponentTransformationEvidence(span, context)).toBe(true);
     });
 
-    it("accepts model callbacks and validations, and not association declarations", () => {
+    it("accepts neither model callbacks and validations nor association declarations (owner decision 2026-12-14)", () => {
       const context = "class User < ActiveRecord::Base\n";
-      for (const span of ["  validates :email, presence: true", "  after_create :send_welcome_email", "  has_secure_password"]) {
-        expect(hasIntraComponentTransformationEvidence(span, context + span)).toBe(true);
-      }
-      for (const span of ["  has_many :sessions", "  belongs_to :customer", "  has_one :user_password", "  has_and_belongs_to_many :emails"]) {
+      for (const span of [
+        "  validates :email, presence: true",
+        "  after_create :send_welcome_email",
+        "  has_secure_password",
+        "  has_many :sessions",
+        "  belongs_to :customer",
+        "  has_one :user_password",
+        "  has_and_belongs_to_many :emails",
+      ]) {
         expect(hasIntraComponentTransformationEvidence(span, context + span)).toBe(false);
       }
     });
@@ -170,6 +174,40 @@ describe("data-flow/intra-component-lineage", () => {
   });
 
   describe("detectIntraComponentLineage", () => {
+    it("never puts a step inside one component on a third party (DATAP-1040)", () => {
+      const file: FileInfo = {
+        path: "app/integrations/whatsapp/adapter.py",
+        name: "adapter.py",
+        language: "python",
+        size: 0,
+        content: [
+          "class WhatsAppAdapter:",
+          "    async def send_text(self, to: str, text: str) -> dict:",
+          "        body = {\"to\": to, \"text\": {\"body\": text}}",
+          "        async with httpx.AsyncClient(timeout=10) as client:",
+          "            resp = await client.post(",
+          "                self.url,",
+          "                json=body,",
+          "                headers={\"Authorization\": f\"Bearer {self.access_token}\"},",
+          "            )",
+          "        return resp.json()",
+        ].join("\n"),
+      };
+      const components = [
+        makeComponent({
+          id: "whatsapp",
+          name: "Whatsapp",
+          type: "third_party",
+          subType: "messaging",
+          sourceLocations: [{ filePath: "app/integrations/whatsapp/adapter.py", startLine: 5, endLine: 9 }],
+        }),
+      ];
+
+      const { flows } = detectIntraComponentLineage([file], components, 0);
+
+      expect(flows.filter((flow) => flow.sourceComponentId === "whatsapp")).toEqual([]);
+    });
+
     it("emits a self-loop flow for password bcrypt hashing", () => {
       const file = makeFile(
         "core/field_password.go",
@@ -200,7 +238,7 @@ describe("data-flow/intra-component-lineage", () => {
       expect(flows[0]?.confidence).toBe(0.75);
     });
 
-    it("emits a self-loop flow for ORM email field persistence", () => {
+    it("emits no flow at ORM field declarations (owner decision 2026-12-14)", () => {
       const file: FileInfo = {
         path: "saleor/account/models.py",
         name: "models.py",
@@ -227,11 +265,7 @@ describe("data-flow/intra-component-lineage", () => {
       ];
 
       const { flows } = detectIntraComponentLineage([file], components, 0);
-      expect(flows.length).toBeGreaterThanOrEqual(1);
-      expect(flows.every((flow) => flow.sourceComponentId === "customer_actor")).toBe(true);
-      expect(flows.every((flow) => flow.targetComponentId === "customer_actor")).toBe(true);
-      expect(flows[0]?.type).toBe("database_query");
-      expect(flows[0]?.dataCategories).toContain("pd:EmailAddress");
+      expect(flows).toEqual([]);
     });
 
     it("emits a self-loop flow for JWT signing with tokenKey", () => {
@@ -373,7 +407,7 @@ describe("data-flow/intra-component-lineage", () => {
       expect(flows[0]?.dataCategories).toContain("dpx:SessionToken");
     });
 
-    it("emits a self-loop flow for validates :email in model", () => {
+    it("emits no flow for validates :email in a model (owner decision 2026-12-14)", () => {
       const file = makeFile(
         "app/models/user_email.rb",
         [
@@ -393,9 +427,7 @@ describe("data-flow/intra-component-lineage", () => {
       ];
 
       const { flows } = detectIntraComponentLineage([file], components, 0);
-      expect(flows.length).toBeGreaterThanOrEqual(1);
-      expect(flows[0]?.sourceLocation?.startLine).toBe(2);
-      expect(flows[0]?.dataCategories).toContain("pd:EmailAddress");
+      expect(flows.find((flow) => flow.sourceLocation?.startLine === 2)).toBeUndefined();
     });
 
     it("scopes Ruby def bodies to matching end keyword", () => {
@@ -421,6 +453,13 @@ describe("data-flow/intra-component-lineage", () => {
           type: "asset",
           subType: "auth_service",
           sourceLocations: [{ filePath: "app/models/session.rb", startLine: 6, endLine: 6 }],
+        }),
+        makeComponent({
+          id: "db",
+          name: "Database",
+          type: "asset",
+          subType: "database",
+          sourceLocations: [{ filePath: "app/models/session.rb", startLine: 1, endLine: 10 }],
         }),
       ];
 
@@ -464,7 +503,7 @@ describe("data-flow/intra-component-lineage", () => {
       expect(ssoFlow?.dataCategories).toEqual(["dpx:SessionToken"]);
     });
 
-    it("emits a self-loop flow for after_create on User model", () => {
+    it("emits no flow for an after_create callback declaration (owner decision 2026-12-14)", () => {
       const file = makeFile(
         "app/models/user.rb",
         [
@@ -484,10 +523,7 @@ describe("data-flow/intra-component-lineage", () => {
       ];
 
       const { flows } = detectIntraComponentLineage([file], components, 0);
-      const statFlow = flows.find((flow) => flow.sourceLocation?.startLine === 2);
-      expect(statFlow).toBeDefined();
-      expect(statFlow?.sourceComponentId).toBe("user_actor");
-      expect(statFlow?.type).toBe("database_query");
+      expect(flows.find((flow) => flow.sourceLocation?.startLine === 2)).toBeUndefined();
     });
 
     it("skips belongs_to :category without personal-data association", () => {
@@ -766,6 +802,8 @@ describe("data-flow/intra-component-lineage", () => {
           subType: "database",
           sourceLocations: [{ filePath: path, startLine: 1, endLine: lines.length }],
         }),
+        // The component whose code makes the call. A database flow starts here, not at the store.
+        makeComponent({ id: "app", name: "Application", type: "asset", subType: "service" }),
       ];
       return detectIntraComponentLineage([makeFile(path, content, language)], components, 0).flows;
     }
@@ -841,7 +879,8 @@ describe("data-flow/intra-component-lineage", () => {
       expect(atLine(flows, 2)).toBeUndefined();
       expect(atLine(flows, 3)).toBeUndefined();
       expect(atLine(flows, 4)).toBeUndefined();
-      expect(atLine(flows, 5)).toBeDefined();
+      // A validation is a model declaration too (owner decision 2026-12-14).
+      expect(atLine(flows, 5)).toBeUndefined();
     });
   });
   describe("framework APIs run only under their framework (DATAP-1004 step 3)", () => {
@@ -855,6 +894,7 @@ describe("data-flow/intra-component-lineage", () => {
           subType: "service",
           sourceLocations: [{ filePath: path, startLine: 1, endLine: lines.length }],
         }),
+        makeComponent({ id: "db", name: "Database", type: "asset", subType: "database" }),
       ];
       const files = [makeFile(path, content, language)];
       if (manifest) files.push({ ...makeFile(manifest.path, manifest.content, "json"), name: manifest.path.split("/").pop()! });

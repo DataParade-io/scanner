@@ -9,16 +9,19 @@ annotations:
       start_line: 19
       end_line: 27
     expected:
-      status: positive
-      labels:
-        - data_flow
+      status: negative
+      labels: []
     rationale: AccessToken persists UID and TokenHash into the auth store; Token is omitted from xorm.
     provenance:
       proposed_by: composer-2.5-swarm
       proposed_at: 2026-08-30
-      review_state: accepted
-      reviewed_by: grok-4.6-refine
-      reviewed_at: 2026-08-30
+      review_state: rejected
+      reviewed_by: claude-opus-5.5
+      reviewed_at: '2026-12-14'
+      prior_reviewed_by: grok-4.6-refine
+      review_method: mismatch_adjudication
+      adjudicated_in_run: 20261214T182344Z-scorecard-benchmark-223c7562.json
+      adjudication_note: 'models/auth/access_token.go:19-27 is the AccessToken struct declaration with xorm tags (owner decision: an entity declaration is not a data flow).'
     candidate:
       kind: flow
       disposition_candidate: intra_component_lineage

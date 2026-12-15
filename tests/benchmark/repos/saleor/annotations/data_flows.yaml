@@ -9,16 +9,19 @@ annotations:
       start_line: 172
       end_line: 174
     expected:
-      status: positive
-      labels:
-        - data_flow
+      status: negative
+      labels: []
     rationale: User.email and name fields are Django model columns written to the account database.
     provenance:
       proposed_by: composer-2.5-swarm
       proposed_at: 2026-08-30
-      review_state: accepted
-      reviewed_by: grok-4.6-refine
-      reviewed_at: 2026-08-30
+      review_state: rejected
+      reviewed_by: claude-opus-5.5
+      reviewed_at: '2026-12-14'
+      prior_reviewed_by: grok-4.6-refine
+      review_method: mismatch_adjudication
+      adjudicated_in_run: 20261214T182344Z-scorecard-benchmark-223c7562.json
+      adjudication_note: saleor/account/models.py:172-174 are EmailField and CharField column declarations (owner decision).
     candidate:
       kind: flow
       disposition_candidate: intra_component_lineage

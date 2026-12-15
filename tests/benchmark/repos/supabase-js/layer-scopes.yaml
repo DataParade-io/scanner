@@ -70,9 +70,13 @@ layer_scopes:
     provenance:
       proposed_by: migration/KDATAP-f9bb0f
       proposed_at: 2026-08-31T00:00:00Z
-      reviewed_by: agent@example.com
-      reviewed_at: 2026-08-31T00:00:00Z
-      review_state: accepted
+      reviewed_by: claude-opus-5.5
+      reviewed_at: '2026-12-14'
+      review_state: rejected
+      prior_reviewed_by: agent@example.com
+      review_method: scope_review
+      adjudicated_in_run: 20261214T182344Z-scorecard-benchmark-223c7562.json
+      scope_note: 'Not a fully labelled scope for data flows. The file list was copied from the components scope by the KDATAP-f9bb0f migration and never reviewed for flows; the gold labels a few flows in these files, not every flow (analysis/2026-12-14-data-flows, section 2.2). Owner decision 2026-12-14: precision counts only predictions in fully labelled files.'
   data_items:
     exhaustive_scope_files:
       - packages/core/auth-js/src/AuthAdminApi.ts
@@ -114,8 +118,6 @@ layer_scopes:
     exhaustive_scope_files:
       - packages/core/auth-js/src/AuthAdminApi.ts
       - packages/core/auth-js/src/AuthClient.ts
-      - packages/core/auth-js/src/GoTrueAdminApi.ts
-      - packages/core/auth-js/src/GoTrueClient.ts
       - packages/core/auth-js/src/index.ts
       - packages/core/auth-js/src/lib/base64url.ts
       - packages/core/auth-js/src/lib/constants.ts
@@ -126,13 +128,7 @@ layer_scopes:
       - packages/core/auth-js/src/lib/local-storage.ts
       - packages/core/auth-js/src/lib/locks.ts
       - packages/core/auth-js/src/lib/polyfills.ts
-      - packages/core/auth-js/src/lib/types.ts
       - packages/core/auth-js/src/lib/version.ts
-      - packages/core/auth-js/src/lib/web3/ethereum.ts
-      - packages/core/auth-js/src/lib/web3/solana.ts
-      - packages/core/auth-js/src/lib/webauthn.dom.ts
-      - packages/core/auth-js/src/lib/webauthn.errors.ts
-      - packages/core/auth-js/src/lib/webauthn.ts
       - packages/core/supabase-js/src/SupabaseClient.ts
       - packages/core/supabase-js/src/cors.ts
       - packages/core/supabase-js/src/index.ts
@@ -141,12 +137,34 @@ layer_scopes:
       - packages/core/supabase-js/src/lib/fetch.ts
       - packages/core/supabase-js/src/lib/helpers.ts
       - packages/core/supabase-js/src/lib/types.ts
+    partial_scope_files:
+      - packages/core/auth-js/src/GoTrueAdminApi.ts
+      - packages/core/auth-js/src/GoTrueClient.ts
+      - packages/core/auth-js/src/lib/types.ts
+      - packages/core/auth-js/src/lib/web3/ethereum.ts
+      - packages/core/auth-js/src/lib/web3/solana.ts
+      - packages/core/auth-js/src/lib/webauthn.dom.ts
+      - packages/core/auth-js/src/lib/webauthn.errors.ts
+      - packages/core/auth-js/src/lib/webauthn.ts
+    partial_scope_reasons:
+      packages/core/auth-js/src/GoTrueAdminApi.ts: "233 pd:EmailAddress: inviteUserByEmail(email: string, ...)"
+      packages/core/auth-js/src/GoTrueClient.ts: "1030 pd:Password: const { email, password, options } = credentials"
+      packages/core/auth-js/src/lib/types.ts: "503 pd:EmailAddress: email?: string field of the user type"
+      packages/core/auth-js/src/lib/web3/ethereum.ts: "159 pd:UID: uncertain: the Ethereum account address that signs the user in"
+      packages/core/auth-js/src/lib/web3/solana.ts: "60 pd:UID: uncertain: the Solana account address that signs the user in"
+      packages/core/auth-js/src/lib/webauthn.dom.ts: "162 dpx:FullName: displayName of the WebAuthn user entity (a person's name)"
+      packages/core/auth-js/src/lib/webauthn.errors.ts: "227 pd:UID: checks the length of publicKey.user.id (the user handle)"
+      packages/core/auth-js/src/lib/webauthn.ts: "650 pd:EmailAddress: userData?.email as the fallback name"
     provenance:
       proposed_by: migration/KDATAP-f9bb0f
       proposed_at: 2026-08-31T00:00:00Z
-      reviewed_by: agent@example.com
-      reviewed_at: 2026-08-31T00:00:00Z
+      reviewed_by: claude-opus-5.5
+      reviewed_at: '2026-12-14'
       review_state: accepted
+      review_method: scope_census
+      prior_reviewed_by: agent@example.com
+      adjudicated_in_run: 20261214T182539Z-scorecard-benchmark-e83b797e.json
+      scope_note: Precision counts only fully labelled files (owner decision of 2026-12-14). Every occurrence scope file was read; a file that holds an occurrence or an uncertain case of a concept the occurrence layer reports (names, birth date, telephone, physical address, identity numbers, username, user id, email, password) with no accepted record moved to partial_scope_files, with one cited line in partial_scope_reasons. The files left in exhaustive_scope_files hold no such occurrence.
 concept_scopes:
   occurrences:
     - subject_keys:

@@ -228,17 +228,18 @@ describe("flow candidate loader integration", () => {
 
 describe("flow migration ledger accounting", () => {
   // DATAP-818: +44 flow rows in the nine raw-HTTP packets (436 -> 480).
-  it("accounts for all 480 corpus flow rows", () => {
+  // Data flows label pass 3: +26 rows (22 added flows, 4 records split per call site) (480 -> 506).
+  it("accounts for all 506 corpus flow rows", () => {
     const ledger = buildFlowMigrationLedger();
     expect(ledger.task).toBe(FLOW_MIGRATION_TASK);
-    expect(ledger.totalRows).toBe(480);
+    expect(ledger.totalRows).toBe(506);
     const bucketSum =
       ledger.buckets.graph_edge +
       ledger.buckets.intra_component_lineage +
       ledger.buckets.rejection +
       ledger.buckets.unresolved;
-    expect(bucketSum).toBe(480);
-    expect(ledger.entries).toHaveLength(480);
+    expect(bucketSum).toBe(506);
+    expect(ledger.entries).toHaveLength(506);
   });
 
   it("round-trips candidate endpoints through asserted flow endpoints", () => {

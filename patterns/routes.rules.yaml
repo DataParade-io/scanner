@@ -44,6 +44,7 @@ settings:
     # php
     - { id: laravel, language: php, pattern_id: express_route, confidence: 0.9 }
     - { id: symfony, language: php, pattern_id: express_route, confidence: 0.85 }
+    - { id: drupal_rest, language: php, pattern_id: express_route, confidence: 0.85, imports: ['Drupal\rest\Plugin\ResourceBase', 'Drupal\rest\Attribute\RestResource'] }
     - { id: slim, language: php, pattern_id: express_route, confidence: 0.9, imports: ['Slim\App', 'Slim\Routing'], packages: [slim/slim] }
     - { id: magento, language: php, pattern_id: express_route, confidence: 0.85 }
     - { id: wordpress_rest, language: php, pattern_id: express_route, confidence: 0.85 }
@@ -1122,6 +1123,24 @@ rules:
         - code: |
             r.Route(prefix, func(r chi.Router) {
 
+  - id: routes/go-chi-route-block-package-constant
+    languages: [go]
+    match:
+      any:
+        - '\.Route\(\s*([A-Za-z_]\w*)\.[A-Za-z_]\w*\s*,\s*func\b'
+    outcome: { entry: chi, role: route_pattern, route_kind: group_block_package }
+    reason: 'router.Route(scim.BasePath, func(r chi.Router) { ... }) mounts the block under a path constant that another package exports. The value is not in this file, so the routes inside are the resource of that package, not of their own first segment.'
+    fixtures:
+      positive:
+        - code: |
+            r.Route(scim.BasePath, func(r *router) {
+          outcome: { entry: chi, role: route_pattern }
+      negative:
+        - code: |
+            r.Route(prefix, func(r chi.Router) {
+        - code: |
+            r.Route("/users", func(r chi.Router) {
+
   - id: routes/go-gin-route-group
     languages: [go]
     match:
@@ -1237,6 +1256,38 @@ rules:
       negative:
         - code: |
             #[IsGranted('ROLE_USER')]
+
+  - id: routes/php-drupal-rest-resource-attribute
+    languages: [php]
+    match:
+      any:
+        - '^#\[RestResource\s*\('
+    outcome: { entry: drupal_rest, role: route_pattern, route_kind: controller_action_class }
+    reason: 'A #[RestResource(...)] attribute declares a Drupal REST resource plugin and its uri_paths: the resource class is one API.'
+    fixtures:
+      positive:
+        - code: |
+            #[RestResource(
+          outcome: { entry: drupal_rest, role: route_pattern }
+      negative:
+        - code: |
+            #[Route('/user/login')]
+
+  - id: routes/php-drupal-rest-resource-class
+    languages: [php]
+    match:
+      any:
+        - 'class\s+(\w+)\s+extends\s+ResourceBase\b'
+    outcome: { entry: drupal_rest, role: route_pattern, path_group: 1, route_kind: controller_action_class }
+    reason: 'A class that extends Drupal ResourceBase is a REST resource plugin: one API, with its attribute lines.'
+    fixtures:
+      positive:
+        - code: |
+            class UserRegistrationResource extends ResourceBase {
+          outcome: { entry: drupal_rest, role: route_pattern }
+      negative:
+        - code: |
+            class UserController extends ControllerBase {
 
   - id: routes/php-slim-route-verb
     languages: [php]

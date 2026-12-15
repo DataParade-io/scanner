@@ -43,7 +43,7 @@ export function collectCSharpGlobalUsingScopes(
     const root = path.posix.dirname(normalizePath(file.path));
     const list = byRoot.get(root) ?? [];
     for (const entry of globals) {
-      const imported = usingEntryToImport(entry);
+      const imported = { ...usingEntryToImport(entry), declaredIn: file.path };
       if (!list.some((imp) => imp.module === imported.module)) {
         list.push(imported);
       }

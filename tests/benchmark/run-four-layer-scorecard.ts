@@ -25,6 +25,7 @@ import {
   readGitState,
   recordEvalRun,
   runRecordFilename,
+  SCORECARD_LAYER_KEYS,
   scorecardMetrics,
 } from "./history/record-run";
 import {
@@ -37,7 +38,14 @@ import {
   DATA_ITEM_MISMATCH_SCHEMA,
   writeDataItemMismatchFile,
 } from "./data-item-mismatches";
-import { buildFlowMismatches, FLOW_MISMATCH_SCHEMA, writeFlowMismatchFile } from "./flow-mismatches";
+import {
+  buildOccurrenceMismatches,
+  OCCURRENCE_MISMATCH_SCHEMA,
+  occurrenceMismatchDir,
+  writeOccurrenceMismatchFile,
+} from "./occurrence-mismatches";
+import { formatPrecisionScopes, precisionScopeMetrics, precisionScopes } from "./precision-scopes";
+import { buildFlowMismatches, FLOW_MISMATCH_SCHEMA, flowPrecisionCap, writeFlowMismatchFile } from "./flow-mismatches";
 import type { BenchmarkRepoResult } from "./run-benchmark";
 
 export interface RunFourLayerScorecardOptions extends RunBenchmarkOptions {
@@ -222,13 +230,25 @@ async function main(): Promise<void> {
   const vector = await runFourLayerScorecard(options);
 
   console.log(formatScorecardVectorMarkdown(vector));
+  const scopes = precisionScopes(results, benchmarkRoot);
+  console.log(formatPrecisionScopes(scopes));
+
+  const flows = buildFlowMismatches(results, benchmarkRoot);
+  const flowCap = flowPrecisionCap(flows.totals);
+  if (flowCap !== null) {
+    console.log(
+      `\nData-flows precision cap: ${(flowCap * 100).toFixed(1)}% (${flows.totals.precision_cap_matches}/${flows.totals.predicted}). ` +
+        "The layer scope counts every flow in a scope file, and a gold flow pairs with one prediction, so even a scanner " +
+        "that matched every gold flow could not have a higher precision with this many predictions.",
+    );
+  }
 
   let runRecordFile: string | null = null;
   if (!historyDisabled(args) && repoKeys.length === 0) {
     runRecordFile = recordEvalRun({
       eval: "scorecard",
       set: evalSet,
-      metrics: scorecardMetrics(vector),
+      metrics: { ...scorecardMetrics(vector), ...precisionScopeMetrics(scopes, SCORECARD_LAYER_KEYS) },
       labelFiles: scorecardLabelFiles(vector.packets.map((packet) => packet.repoKey), benchmarkRoot),
       packets: vector.packets.length,
       startedAtMs,
@@ -267,6 +287,30 @@ async function main(): Promise<void> {
     );
     console.log(`Wrote ${target} (${mismatches.length} component mismatches)`);
 
+    const occurrences = buildOccurrenceMismatches(results, benchmarkRoot);
+    if (occurrences.totals.gold > 0 || occurrences.totals.predicted > 0) {
+      const occurrenceTarget = writeOccurrenceMismatchFile(
+        {
+          schema: OCCURRENCE_MISMATCH_SCHEMA,
+          run_record: runRecordFile ? path.basename(runRecordFile) : null,
+          eval: "scorecard",
+          layer: "occurrences",
+          set: evalSet,
+          generated_at: now.toISOString(),
+          scanner_commit: git.commit,
+          dirty: git.dirty,
+          review_states: [...states],
+          totals: occurrences.totals,
+          mismatches: occurrences.mismatches,
+          matched: occurrences.matched,
+        },
+        runRecordFile,
+        fallbackName,
+        occurrenceMismatchDir(path.join(path.dirname(historyRunsDir()), "mismatches")),
+      );
+      console.log(`Wrote ${occurrenceTarget} (${occurrences.mismatches.length} occurrence mismatches)`);
+    }
+
     const dataItems = buildDataItemMismatches(results, benchmarkRoot);
     if (dataItems.totals.gold > 0 || dataItems.totals.predicted > 0) {
       const dataItemTarget = writeDataItemMismatchFile(
@@ -291,10 +335,12 @@ async function main(): Promise<void> {
     }
   }
 
-  if (args.includes("--flow-mismatches")) {
+  if (
+    args.includes("--flow-mismatches") ||
+    (args.includes("--mismatches") && (flows.totals.gold > 0 || flows.totals.predicted > 0))
+  ) {
     const git = readGitState();
     const now = new Date();
-    const { mismatches, matched, totals } = buildFlowMismatches(results, benchmarkRoot);
     const fallbackName = runRecordFilename({
       recorded_at: now.toISOString(),
       eval: "scorecard",
@@ -311,15 +357,15 @@ async function main(): Promise<void> {
         scanner_commit: git.commit,
         dirty: git.dirty,
         review_states: [...vector.reviewStates],
-        totals,
-        mismatches,
-        matched,
+        totals: flows.totals,
+        mismatches: flows.mismatches,
+        matched: flows.matched,
       },
       runRecordFile,
       fallbackName,
       path.join(path.dirname(historyRunsDir()), "mismatches"),
     );
-    console.log(`Wrote ${target} (${mismatches.length} data-flow mismatches)`);
+    console.log(`Wrote ${target} (${flows.mismatches.length} data-flow mismatches)`);
   }
 
   if (writeReportPath) {

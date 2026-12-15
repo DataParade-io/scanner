@@ -26,6 +26,8 @@ export interface JvmDbClientConfig {
   packageCoordinates: string[];
   callNames: string[];
   annotationNames: string[];
+  /** `creation` rules: a line that creates or opens the store (`cacheManager.createCache("vets", ...)`). */
+  creationRegexes: RegExp[];
   confidence: number;
 }
 
@@ -174,7 +176,7 @@ function build(): JvmPatternConfig {
   return {
     dbClients: dbs
       .filter((d) => d.entry.id !== "jdbc_url")
-      .map(({ entry }) => ({
+      .map(({ entry, rules }) => ({
         id: entry.id,
         patternId: entry.pattern_id,
         databaseType: entry.database_type,
@@ -182,6 +184,7 @@ function build(): JvmPatternConfig {
         packageCoordinates: entry.packages,
         callNames: entry.call_names,
         annotationNames: entry.annotation_names,
+        creationRegexes: regexesFor(rules, "creation"),
         confidence: entry.confidence,
       })),
     jdbcUrl: jdbc && {

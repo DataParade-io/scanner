@@ -43,6 +43,7 @@ const LOCKED_ROWS: ReadonlyArray<{ ruleId: string; ancestry: readonly string[] }
     ancestry: ["pd:Financial", "pd:FinancialAccount", "pd:AccountIdentifier", "pd:FinancialAccountNumber"],
   },
   { ruleId: "pd:Username", ancestry: ["pd:External", "pd:Identifying", "pd:Username"] },
+  { ruleId: "pd:UID", ancestry: ["pd:External", "pd:Identifying", "pd:UID"] },
   { ruleId: "pd:EmailAddress", ancestry: ["pd:Tracking", "pd:Contact", "pd:EmailAddress"] },
   { ruleId: "pd:Password", ancestry: ["pd:Internal", "pd:Authenticating", "pd:Password"] },
 ];
@@ -84,8 +85,10 @@ describe("personal data concept map", () => {
 
   it("lists concepts no rule detects, for gold that labels a broader category", () => {
     const categories = categoryOnlyConcepts();
-    expect(categories).toEqual(expect.arrayContaining(["pd:Name", "pd:OfficialID", "pd:Street", "pd:UID"]));
+    expect(categories).toEqual(expect.arrayContaining(["pd:Name", "pd:OfficialID", "pd:Street"]));
     expect(categories).not.toContain("pd:EmailAddress");
+    // pii-signals/user-id detects pd:UID (owner decision of 2026-12-14).
+    expect(categories).not.toContain("pd:UID");
   });
 
   it("finds the rule for a field-name suffix by the rule's name words", () => {

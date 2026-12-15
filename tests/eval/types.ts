@@ -65,6 +65,18 @@ export interface EvalCase {
    */
   exhaustiveScopeFiles?: string[];
   /**
+   * Files a reviewer looked at for this layer that are not fully labelled, so they are not in
+   * `exhaustiveScopeFiles` and do not count for precision. A case whose evidence is in one of
+   * them still counts as read for recall, as it did before the scope was reviewed out.
+   */
+  recallScopeFiles?: string[];
+  /**
+   * Carries only `exhaustiveScopeFiles` for a fixture and layer that has a fully labelled scope but
+   * no gold, so predictions in those files still count for precision. It is not an expectation and
+   * is not counted as a case.
+   */
+  scopeOnly?: true;
+  /**
    * Concept-scoped closed worlds for this fixture and layer: in `files`, findings
    * whose subject key is in `subjectKeys` count toward precision (KDATAP-ec05ea).
    */
@@ -107,6 +119,15 @@ export interface LayerFinding {
   occurrenceAttributes?: OccurrenceAttributeValues;
   /** The DFD3 kind the scanner gives a component or data flow finding (DATAP-1001). */
   dfd3Kind?: Dfd3ElementKind;
+  /** Data flows only, for mismatch files: the scanner components at both ends and the rules behind the flow. Never scored. */
+  flowDisplay?: FlowFindingDisplay;
+}
+
+export interface FlowFindingDisplay {
+  source: { name: string; type: string; subType?: string };
+  target: { name: string; type: string; subType?: string };
+  relationship?: string;
+  rules?: string[];
 }
 
 export interface FixtureScanResult {

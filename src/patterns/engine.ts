@@ -2,6 +2,7 @@ import type { FileInfo, SourceLocation } from "../core/types/file";
 import { signalsOf } from "../data-flow/rule-signals";
 import { detectorSignals } from "./detectors/detector-signals";
 import { detectExternalHostLiterals } from "./detectors/external-hosts";
+import { detectAuthExtensionClasses, joinStrategyClassMembers } from "./detectors/auth-extension-classes";
 import type { RawFinding } from "../core/types/detection";
 import { loadUnifiedPatternConfig, type UnifiedPatternConfig } from "./config";
 import {
@@ -60,7 +61,7 @@ import {
   detectJvmRoutesFromConfig as detectJvmRoutesFromConfigAdapter,
   detectJvmServerlessHandlersFromConfig as detectJvmServerlessHandlersFromConfigAdapter,
 } from "./detectors/jvm";
-import { evidenceLineRange } from "./detectors/helpers";
+import { evidenceLineRange, isDeclaredElsewhere } from "./detectors/helpers";
 import { isRepoOwnModule } from "./detectors/source-module-index";
 import { ruleIdField } from "../rules/provenance";
 import {
@@ -92,6 +93,12 @@ export interface ImportLike {
   startLine?: number;
   /** 1-based inclusive end line; defaults to startLine when omitted. */
   endLine?: number;
+  /**
+   * The file that declares the import when it is not the scanned file: a C# `global using` applies to every file of
+   * its project but is written in one. Such an import tells a detector that the namespace is in scope; it is no
+   * evidence in the scanned file, so its lines are never a location there.
+   */
+  declaredIn?: string;
 }
 
 export interface PatternContext {
@@ -105,6 +112,12 @@ export interface PatternContext {
    */
   includeThirdPartyHttpLinePatterns?: boolean;
   imports?: ImportLike[];
+  /**
+   * Imports of the other files of the file's package (Go: the `.go` files of one directory with the
+   * same package clause). Only detectors that decide by the framework a package uses read them; the
+   * locations are in the other files.
+   */
+  packageImports?: ImportLike[];
   /**
    * Source with comments blanked out and line/column layout preserved.
    * Supplied by the C-family analyzers (C++, C#) so line-based rules do not
@@ -217,6 +230,7 @@ function detectThirdPartyServicesFromImportsWithConfig(
           return fragment !== undefined && !isFamilyFragmentOutrankedByProductFragment(imp, fragment);
         }) || svc.symbolPatterns.some((pattern) => importsSymbol(imp, pattern));
       if (!matches) continue;
+      if (isDeclaredElsewhere(imp, ctx.file.path)) continue;
 
       const { startLine, endLine } = evidenceLineRange(imp);
       const spanKey = `${startLine}:${endLine}`;
@@ -397,6 +411,11 @@ export function matchPatterns(ctx: PatternContext): RawFinding[] {
     ...detectTypeScriptServerlessHandlersFromConfigAdapter(ctx, config),
   );
   findings.push(...detectTypeScriptExternalApisFromConfigAdapter(ctx, config));
+
+  // Classes that implement a framework's authentication extension point, one auth service each.
+  const strategyClasses = detectAuthExtensionClasses(ctx);
+  joinStrategyClassMembers(ctx, strategyClasses, findings);
+  findings.push(...strategyClasses);
 
   // Host literals that reach a call no client detector above handled (DATAP-1031).
   findings.push(...detectExternalHostLiterals(ctx, config, findings));

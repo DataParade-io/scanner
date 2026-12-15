@@ -12,6 +12,7 @@ import { HEADLINE_LAYERS, type HeadlineLayer } from "../../eval/score";
 import { loadAnnotations, loadBenchmarkManifest, loadLayerScopes } from "../manifest";
 import { findPackageRoot } from "../paths";
 import { listBenchmarkRepoKeys } from "../run-benchmark";
+import { loadPartialScopeFiles } from "../precision-scopes";
 import type { ConversionKind } from "../../eval/canonical/compat/types";
 import { loadCanonicalGoldFromAnnotation } from "../../eval/canonical";
 import {
@@ -450,7 +451,10 @@ export function checkLayerScopeProvenance(benchmarkRoot: string): ReadinessBlock
         continue;
       }
 
-      if (scopeRecord.provenance.review_state !== "accepted") {
+      // A data_flows scope rejected in review records that the packet's flows are not all labelled, so
+      // its predictions stay out of precision (owner decision 2026-12-14). It is reviewed, not missing.
+      const reviewedOut = scopeKey === "data_flows" && scopeRecord.provenance.review_state === "rejected";
+      if (scopeRecord.provenance.review_state !== "accepted" && !reviewedOut) {
         blockers.push({
           code: "SCOPE_MISSING_OR_UNREVIEWED",
           message: `${repoKey}: layer-scopes.${scopeKey} review_state=${scopeRecord.provenance.review_state}`,
@@ -459,10 +463,12 @@ export function checkLayerScopeProvenance(benchmarkRoot: string): ReadinessBlock
         });
       }
 
-      if (scopeRecord.exhaustive_scope_files.length === 0) {
+      // A reviewed scope with no fully labelled file lists the files it read as partial_scope_files
+      // (precision counts only fully labelled files, owner decision of 2026-12-14).
+      if (scopeRecord.exhaustive_scope_files.length === 0 && loadPartialScopeFiles(repoDir, headlineLayer).length === 0) {
         blockers.push({
           code: "SCOPE_MISSING_OR_UNREVIEWED",
-          message: `${repoKey}: layer-scopes.${scopeKey} has empty exhaustive_scope_files`,
+          message: `${repoKey}: layer-scopes.${scopeKey} has empty exhaustive_scope_files and partial_scope_files`,
           layer: headlineLayer,
           repoKey,
         });

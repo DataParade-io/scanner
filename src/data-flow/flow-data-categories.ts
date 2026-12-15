@@ -40,6 +40,34 @@ function removedFieldLinesOf(lines: string[]): Set<number> {
   return removedFieldLines;
 }
 
+// A client bound to a name at module level (`writer = OpenAI(...)`, `const crm = axios.create(...)`)
+// or on the instance (`self.client = httpx.Client(...)`). The data goes out where the name is used.
+const MODULE_BINDING = /^(?:export\s+)?(?:(?:const|let|var)\s+)?([A-Za-z_$][\w$]*)\s*(?::[^=]+)?=\s*(?:await\s+)?(?:new\s+)?[\w$.]+\s*\(/;
+const MEMBER_BINDING = /^\s*(?:self|this)\.([A-Za-z_$][\w$]*)\s*(?::[^=]+)?=\s*(?:await\s+)?(?:new\s+)?[\w$.]+\s*\(/;
+
+/** Lines (0-based) that use the client a binding line creates, or none when the line binds no client. */
+function clientUseLines(lines: string[], index: number): number[] {
+  const line = lines[index]!;
+  const member = line.match(MEMBER_BINDING)?.[1];
+  const name = member ?? line.match(MODULE_BINDING)?.[1];
+  if (!name) return [];
+  const escaped = name.replace(/\$/g, "\\$");
+  const use = member ? new RegExp(`\\b(?:self|this)\\.${escaped}\\b`) : new RegExp(`\\b${escaped}\\b`);
+  const out: number[] = [];
+  for (let i = 0; i < lines.length; i += 1) {
+    if (i !== index && use.test(lines[i]!)) out.push(i);
+  }
+  return out;
+}
+
+/** The request window of a line, and of each line that uses the client the line binds. */
+function addCallWindows(read: Set<number>, lines: string[], index: number, windowRules: FlowAuthenticationRules): void {
+  for (const i of requestWindow(lines, index, windowRules)) read.add(i);
+  for (const use of clientUseLines(lines, index)) {
+    for (const i of requestWindow(lines, use, windowRules)) read.add(i);
+  }
+}
+
 /** Line indexes (0-based) of the code that sends data at one evidence location. */
 function sendingLines(lines: string[], location: SourceLocation, windowRules: FlowAuthenticationRules): Set<number> {
   const read = new Set<number>();
@@ -47,22 +75,34 @@ function sendingLines(lines: string[], location: SourceLocation, windowRules: Fl
   if (index < 0 || index >= lines.length) return read;
 
   if (!IMPORT_LINE.test(lines[index]!)) {
-    for (const i of requestWindow(lines, index, windowRules)) read.add(i);
+    addCallWindows(read, lines, index, windowRules);
     return read;
   }
   const uses = importedNames(lines[index]!).map((n) => new RegExp(`\\b${n.replace(/\$/g, "\\$")}\\b`));
   for (let i = 0; i < lines.length; i += 1) {
     if (i === index || IMPORT_LINE.test(lines[i]!) || !uses.some((u) => u.test(lines[i]!))) continue;
-    for (const j of requestWindow(lines, i, windowRules)) read.add(j);
+    addCallWindows(read, lines, i, windowRules);
   }
   return read;
 }
 
-/** Observed data categories for one flow, or undefined when the flow is not checked. */
+/** Categories that the payload of a call to a third party names (patterns/payload-category.rules.yaml). */
+function payloadCategories(line: string): string[] {
+  return getRuleEngine()
+    .pack("payload-category", "data_category")
+    .matchString(line)
+    .map((match) => match.outcome.category);
+}
+
+/**
+ * Observed data categories for one flow, or undefined when the flow is not checked. A flow into
+ * a third party (`toThirdParty`) also reads the payload rules.
+ */
 export function flowDataCategories(
   flow: DetectedDataFlow,
   linesByPath: ReadonlyMap<string, string[]>,
   windowRules: FlowAuthenticationRules = flowAuthenticationRules(),
+  toThirdParty = false,
 ): string[] | undefined {
   if (flow.sourceComponentId === flow.targetComponentId) return undefined;
   const locations = locationsOf(flow);
@@ -78,6 +118,7 @@ export function flowDataCategories(
       const line = lines[i]!;
       if (isCommentLine(line) || docstring?.[i] || removedFieldLines.has(i)) continue;
       for (const category of collectDataCategories(line, "")) categories.add(category);
+      if (toThirdParty) for (const category of payloadCategories(line)) categories.add(category);
     }
   }
   return [...categories].sort((a, b) => a.localeCompare(b));
@@ -85,17 +126,24 @@ export function flowDataCategories(
 
 /**
  * Sets `dataCategories` on each flow between two components. Intra-component flows keep
- * the categories lineage gave them. Mutates the flows.
+ * the categories lineage gave them. Flows into a third party in `components` also read the
+ * payload rules. Mutates the flows.
  */
-export function annotateFlowDataCategories(flows: DetectedDataFlow[], files: FileInfo[]): void {
+export function annotateFlowDataCategories(
+  flows: DetectedDataFlow[],
+  files: FileInfo[],
+  components: readonly DetectedComponent[] = [],
+): void {
   if (flows.length === 0) return;
   const windowRules = flowAuthenticationRules();
+  const thirdPartyIds = new Set(components.filter((component) => component.type === "third_party").map((component) => component.id));
   const linesByPath = new Map<string, string[]>();
   for (const file of files) {
     if (typeof file.content === "string") linesByPath.set(file.path, file.content.split(/\r?\n/));
   }
   for (const flow of flows) {
-    const { value: categories, ruleIds } = traceRules(() => flowDataCategories(flow, linesByPath, windowRules));
+    const toThirdParty = thirdPartyIds.has(flow.targetComponentId);
+    const { value: categories, ruleIds } = traceRules(() => flowDataCategories(flow, linesByPath, windowRules, toThirdParty));
     if (categories) {
       flow.dataCategories = categories;
       addRuleIds(flow, ruleIds);

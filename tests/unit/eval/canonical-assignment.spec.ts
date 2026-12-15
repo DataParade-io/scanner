@@ -423,3 +423,61 @@ describe("assignDataFlowsOneToOne duplicate-gold tie-break", () => {
     expect(result.ambiguous).toBe(true);
   });
 });
+
+describe("assignDataFlowsOneToOne with several candidates (DATAP-1040)", () => {
+  const flowEndpoints = {
+    source: { componentType: "asset", endpointKey: "service", componentSubtype: "service" },
+    target: { componentType: "asset", endpointKey: "database", componentSubtype: "database" },
+  };
+  const gold = (id: string, start: number, end: number) =>
+    withId(
+      buildAcceptedGoldExpectation({
+        layer: "data-flows",
+        identityKey: "flow:asset:service->asset:database",
+        conceptLeaf: "data_transfer",
+        evidenceLocations: [sampleEvidence("src/users.ts", start, end)],
+        flowEndpoints,
+      }),
+      id,
+    );
+  const finding = (id: string, start: number, end: number) =>
+    withId(
+      buildScannerFinding({
+        layer: "data-flows",
+        identityKey: "flow:asset:service->asset:database",
+        conceptLeaf: "database_query",
+        evidenceLocations: [sampleEvidence("src/users.ts", start, end)],
+        flowEndpoints,
+      }),
+      id,
+    );
+
+  it("credits a gold flow that has two candidate scanner flows with the one on the same lines", () => {
+    const result = assignDataFlowsOneToOne([gold("gold-save", 10, 12)], [finding("finding-wide", 8, 14), finding("finding-exact", 10, 12)]);
+
+    expect(result.pairs).toEqual([{ expectationId: "gold-save", findingId: "finding-exact" }]);
+    expect(result.unmatchedFindingIds).toEqual(["finding-wide"]);
+    expect(result.ambiguous).toBe(true);
+  });
+
+  it("credits both gold flows when one scanner flow covers both and another covers one of them", () => {
+    const result = assignDataFlowsOneToOne(
+      [gold("gold-insert", 10, 10), gold("gold-update", 20, 20)],
+      [finding("finding-both", 10, 20), finding("finding-insert", 10, 10)],
+    );
+
+    expect(result.pairs).toEqual([
+      { expectationId: "gold-insert", findingId: "finding-insert" },
+      { expectationId: "gold-update", findingId: "finding-both" },
+    ]);
+    expect(result.unmatchedExpectationIds).toEqual([]);
+    expect(result.unmatchedFindingIds).toEqual([]);
+  });
+
+  it("is not ambiguous when every gold flow has one candidate and every finding one gold flow", () => {
+    const result = assignDataFlowsOneToOne([gold("gold-save", 10, 12)], [finding("finding-exact", 10, 12)]);
+
+    expect(result.pairs).toEqual([{ expectationId: "gold-save", findingId: "finding-exact" }]);
+    expect(result.ambiguous).toBe(false);
+  });
+});

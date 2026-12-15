@@ -323,6 +323,20 @@ rules:
         - code: "isx"
         - code: "zzz-not-listed"
 
+  - id: pii-name-heuristics/alternative-joiner-word
+    languages: [any]
+    match:
+      words: ["or"]
+    outcome: { signal: alternative_joiner_word }
+    reason: "Word that joins two names of one field that holds either value (UsernameOrEmail, email_or_phone); each side names a concept."
+    fixtures:
+      positive:
+        - code: "or"
+          outcome: { signal: alternative_joiner_word }
+      negative:
+        - code: "order"
+        - code: "and"
+
   - id: pii-name-heuristics/not-phone-last-word
     languages: [any]
     match:

@@ -1,0 +1,40 @@
+{
+  "id": "KDATAP-408aba50-3d37-43fa-a67d-c7d00a53da90",
+  "title": "Occurrences lane (DATAP-1041): root-cause occurrence mismatches",
+  "description": "Improve the occurrences layer of the four-layer scorecard by the loop in docs/eval-improvement-loop.md (Jira DATAP-1041). Baseline on develop (run 20261214T163635Z-scorecard-benchmark-2789534a): recall 82.8% (53/64), precision 1.7% (3,025 predicted in the occurrence scope).\n\nPlan: add an occurrence mismatch file to benchmark:scorecard:mismatches, read a seeded random sample of the false positives, classify each as real occurrence with a missing label, scanner noise, or scope. Most real -> label pass; most noise -> scanner round on the largest mechanism. One PR per round, stacked.",
+  "type": "task",
+  "status": "in_progress",
+  "priority": 1,
+  "assignee": null,
+  "creator": null,
+  "parent": "KDATAP-182788f4-5749-4d39-a333-bd0e1d002ffd",
+  "labels": [],
+  "dependencies": [],
+  "comments": [
+    {
+      "id": "e57c115d-b8e4-4dff-9299-c6be456e85e0",
+      "author": "ubuntu",
+      "text": "Running log 2026-12-14 18:05 UTC. Baseline at the writer commit (before rebase, a7339b57, scanner identical to develop): occurrences recall 82.8% (53/64), precision 1.7% (51/3025); 2974 false positives, 2786 with no label of any kind on the line; 11 misses (10 comment-only gold, 1 concept_differs). PR #213 already did the false-positive root-cause sample (40 items: 55% real unlabelled, 33% noise, 12% uncertain), so it is cited, not redone. Owner decisions landed in #214 (user_id is pd:UID; a code comment is not an occurrence; precision counts only predictions in fully labelled files). Rebased on develop 00bd56dd. Plan, one stacked PR each: (1) measurement: occurrence mismatch file, closed-world precision cap and read-scope precision (old definition) in run records; (2) label pass: comment-only gold out of scope, occurrence scope claims only for fully labelled files; (3) scanner: user_id to pd:UID; (4) scanner: name, path, message and settings-key reads; (5) label census of files read in full.",
+      "created_at": "2026-12-14T18:03:02.822645411Z",
+      "comment_type": "default"
+    },
+    {
+      "id": "1f9693f8-a255-43b6-8bee-d2f62ca35445",
+      "author": "ubuntu",
+      "text": "Stack: #221 measurement, #226 label pass 1, #235 scanner round 1 (user_id -> pd:UID), #246 scanner round 2 (messages, login actions), label pass 2 (census). Remaining items need owner decisions (route parameters, user-model keys, datasource credentials, wallet addresses, bare secret) or belong to the data-items layer (pd:UID labels).",
+      "created_at": "2026-12-14T19:59:04.636945045Z",
+      "comment_type": "default"
+    }
+  ],
+  "created_at": "2026-12-14T17:39:44.234986Z",
+  "updated_at": "2026-12-14T19:59:04.637283461Z",
+  "closed_at": null,
+  "agent": {
+    "platform": "cursor",
+    "model": "claude-opus-5.5",
+    "name": "Cloud Agent"
+  },
+  "right_now_summary": null,
+  "right_now_updated_at": null,
+  "custom": {}
+}

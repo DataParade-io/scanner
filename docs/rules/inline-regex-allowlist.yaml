@@ -272,10 +272,12 @@ files:
       rules in data-flow-lines; what counts as a control is the flow-controls
       pack. Also the shared-client lines (member calls on self or this, the assignment to that member, and string literals dropped before brackets are counted).
   src/data-flow/flow-data-categories.ts:
-    count: 3
+    count: 8
     reason: parser
-    note: Word-boundary match of the names that an import line binds, and a line
-      split.
+    note: Word-boundary match of the names that an import line binds, a line
+      split, and the syntax of a client bound to a name at module level or on
+      self or this (the assignment, then word-boundary uses of that name).
+      What a payload names is the payload-category pack.
   src/data-flow/flow-interaction-description.ts:
     count: 1
     reason: utility
@@ -358,10 +360,6 @@ files:
     count: 1
     reason: eval-tooling
     note: Normalizes a vendor name for the evaluator. Not used by a scan.
-  src/eval/canonical/scanner/data-flows.ts:
-    count: 2
-    reason: eval-tooling
-    note: 'Evaluator identity keys: the e-mail vendor webhook paths in flow code. Not used by a scan.'
   src/eval/canonical/scanner/personal-data.ts:
     count: 1
     reason: eval-tooling

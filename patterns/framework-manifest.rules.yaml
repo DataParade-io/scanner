@@ -45,3 +45,29 @@ rules:
           outcome: { signal: framework, value: magento }
       negative:
         - code: 'symfony/console'
+
+  - id: framework-manifest/wordpress
+    languages: [any]
+    match:
+      any:
+        - '^@wordpress\/'
+        - '^wordpress\/'
+        - '^johnpbloch\/wordpress'
+        - '^roots\/wordpress'
+        - '^wpackagist-(?:plugin|theme)\/'
+    outcome: { signal: framework, value: wordpress }
+    reason: >-
+      WordPress core, plugins and themes name WordPress packages: the @wordpress npm scope (block editor
+      and build scripts), the wordpress Composer vendor, the core installers (johnpbloch, roots) and
+      wpackagist plugins and themes.
+    fixtures:
+      positive:
+        - code: '@wordpress/scripts'
+          outcome: { signal: framework, value: wordpress }
+        - code: 'johnpbloch/wordpress-core'
+          outcome: { signal: framework, value: wordpress }
+        - code: 'wpackagist-plugin/woocommerce'
+          outcome: { signal: framework, value: wordpress }
+      negative:
+        - code: 'wordpress-hash-node'
+        - code: 'symfony/console'

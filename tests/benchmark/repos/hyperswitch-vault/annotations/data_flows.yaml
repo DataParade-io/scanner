@@ -29,16 +29,20 @@ annotations:
       start_line: 202
       end_line: 204
     expected:
-      status: positive
+      status: negative
       labels:
         - data_flow
     rationale: SecretDataManager writes decrypted card bytes into Locker as Encryptable storage.
     provenance:
       proposed_by: composer-2.5-swarm
       proposed_at: 2026-08-30
-      review_state: accepted
-      reviewed_by: grok-4.6-refine
-      reviewed_at: 2026-08-30
+      review_state: rejected
+      reviewed_by: claude-sonnet-5.5
+      reviewed_at: '2026-12-15'
+      prior_reviewed_by: grok-4.6-refine
+      review_method: full_read
+      adjudicated_in_run: 20261215T095735Z-scorecard-benchmark-a5e97161.json
+      adjudication_note: set_decrypted_data is a setter wrapping bytes in Encryptable in memory; no Locker write at these lines (rationale not supported); function signature as evidence
     candidate:
       kind: flow
       disposition_candidate: intra_component_lineage

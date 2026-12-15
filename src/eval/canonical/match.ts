@@ -17,28 +17,17 @@ function normalizeConcept(token: string): string {
 }
 
 /**
- * Flow concept hierarchy for the data-flows layer: flow type -> its parent flow concept.
- *
- * `data_transfer` is the generic flow type (gold flows with no `flow_type` load as `data_transfer`).
- * A database query is a kind of data flow, so a predicted `database_query` flow satisfies a gold
- * flow with the generic `data_transfer` concept. The relation is one-directional: a gold
- * `database_query` asks for a specific flow type, so a predicted generic `data_transfer` does not
- * satisfy it (the scanner has not shown the flow is a database query). Same-type matches and every
- * other pair of different flow types stay misses. Applies to the data-flows layer only.
+ * `data_transfer` is the generic flow type: a gold flow with no `flow_type` loads as
+ * `data_transfer` and asserts only that data moves. Every flow type (`api_call`, `database_query`,
+ * `message_queue`, ...) is a kind of data transfer, so any predicted flow type satisfies it. The
+ * relation is one-directional: a gold `api_call` or `database_query` asks for that flow type, so a
+ * predicted generic `data_transfer` does not satisfy it, and two different specific flow types stay
+ * a miss. Applies to the data-flows layer only.
  */
-const FLOW_CONCEPT_PARENT: Readonly<Record<string, string>> = {
-  database_query: "data_transfer",
-};
+const GENERIC_FLOW_TYPE = "data_transfer";
 
 function isFlowSubtype(actualLeaf: string, expectedLeaf: string): boolean {
-  let current = FLOW_CONCEPT_PARENT[actualLeaf];
-  while (current !== undefined) {
-    if (current === expectedLeaf) {
-      return true;
-    }
-    current = FLOW_CONCEPT_PARENT[current];
-  }
-  return false;
+  return expectedLeaf === GENERIC_FLOW_TYPE && actualLeaf !== "" && actualLeaf !== expectedLeaf;
 }
 
 export function conceptCorrectness(

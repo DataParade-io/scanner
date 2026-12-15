@@ -1,0 +1,35 @@
+{
+  "id": "KDATAP-3b8110a2-735b-4d41-9c48-e87cfa301d55",
+  "title": "Data flows scorer pass 2: recall eligibility independent of the precision scope",
+  "description": "",
+  "type": "task",
+  "status": "in_progress",
+  "priority": 1,
+  "assignee": null,
+  "creator": null,
+  "parent": "KDATAP-7599a172-cc43-4e9d-97ea-c59bf2ad0cb6",
+  "labels": [],
+  "dependencies": [],
+  "comments": [
+    {
+      "id": "f537be3e-d9c6-438d-9e8e-6626fc4aa4ba",
+      "author": "ubuntu",
+      "text": "The label pass (#233) rejected 29 unreviewed data_flows scopes for precision (owner decision). As a side effect 10 gold flows in files the data-flows layer does not process (8 Magento webapi.xml route flows, one Rust, one Swift) became unread, because scope rescue read exhaustiveScopeFiles. This pass keeps the old recall eligibility: a reviewed-out data_flows scope gives recallScopeFiles, read only by the unread check, not by precision. No new definition of unread; the open question (should an unprocessed in-scope file count as a miss) stays with the owner.",
+      "created_at": "2026-12-14T19:33:38.559323Z",
+      "comment_type": "default"
+    },
+    {
+      "id": "bd3b9d1b-4369-4062-81e6-972b96e4baf9",
+      "author": "ubuntu",
+      "text": "Measured on adab5bd5 (committed, clean), same scanner output as #252: data flows gold 124 (10 unread) -> 134 (0 unread), recall 26/124 (21.0%) -> 26/134 (19.4%), precision 17/38 unchanged. Other layers unchanged. Full jest 278 suites pass.",
+      "created_at": "2026-12-14T20:28:46.006556Z",
+      "comment_type": "default"
+    }
+  ],
+  "created_at": "2026-12-14T19:33:37.559588Z",
+  "updated_at": "2026-12-14T20:28:46.023990Z",
+  "closed_at": null,
+  "right_now_summary": null,
+  "right_now_updated_at": null,
+  "custom": {}
+}

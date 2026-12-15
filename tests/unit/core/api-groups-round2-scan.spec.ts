@@ -100,7 +100,8 @@ describe("one API component per router or controller (components round 2)", () =
     const { apis } = await scanFixture(fixturePath("api-groups", "go"));
     expect(names(apis)).toEqual(["Health API", "Orders API", "Users API"]);
     // r.Route("/users", ...) and the nested r.Route("/{id}", ...) are the Users API; r.With(mw).Post is a route too.
-    expect(lines(byName(apis, "Users API"))).toEqual(["router.go:13", "router.go:14", "router.go:16"]);
+    // The r.Route("/users", ...) line names the resource and is a location of the API (round 3).
+    expect(lines(byName(apis, "Users API"))).toEqual(["router.go:12", "router.go:13", "router.go:14", "router.go:16"]);
     expect(lines(byName(apis, "Orders API"))).toEqual(["router.go:19"]);
   });
 

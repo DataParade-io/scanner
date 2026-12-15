@@ -108,11 +108,11 @@ function isProvisionalReviewStates(reviewStates: ReviewState[]): boolean {
 }
 
 function caseCountForLayer(evalCases: EvalCase[], layer: HeadlineLayer): number {
-  return evalCases.filter((caseRecord) => caseRecord.layer === layer).length;
+  return layerCases(evalCases, layer).length;
 }
 
 function layerCases(evalCases: EvalCase[], layer: HeadlineLayer): EvalCase[] {
-  return evalCases.filter((caseRecord) => caseRecord.layer === layer);
+  return evalCases.filter((caseRecord) => caseRecord.layer === layer && !caseRecord.scopeOnly);
 }
 
 function unreadCountsFromCaseResults(
@@ -268,7 +268,7 @@ export function buildScorecardLayerEntry(
       : buildLayerReportAccounting({
           layer,
           report,
-          cases: accountingInput.cases,
+          cases: accountingInput.cases.filter((caseRecord) => !caseRecord.scopeOnly),
           scanResult: accountingInput.scanResult,
           canonicalRecords: accountingInput.canonicalRecords,
           gate: resolved.gate,

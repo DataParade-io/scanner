@@ -4,6 +4,7 @@ import type { FileInfo } from "../core/types/file";
 import { loadPiiSignalRules } from "../pii-signals/pii-signal-rules";
 import { blankPythonPassStatements } from "../pii-signals/python-pass-statement";
 import { resolveComponentForEvidence } from "./component-evidence-resolution";
+import { resolveDataAccessEndpoints } from "./data-access-endpoints";
 import { normalizeProjectPath } from "./import-graph";
 import { frameworkLookup } from "./framework-detection";
 import { signalsOf } from "./rule-signals";
@@ -177,10 +178,6 @@ function spanAnchorsEvidence(span: string, contextSpan: string, queryCall: boole
 function coOccursInFunctionScope(span: string, scopeText: string, queryCall: boolean): boolean {
   if (!queryCall && !hasStrongTransformationOnSpan(span)) {
     return false;
-  }
-  // A call into the WordPress user API always handles credentials or identity.
-  if (hasStructureSignal(span, "wordpress_auth_call")) {
-    return true;
   }
   return hasPersonalDataReference(span, scopeText);
 }
@@ -376,11 +373,6 @@ function isBareScopeHeaderSpan(span: string, contextSpan: string): boolean {
   return !hasStructureSignal(span, "def_line", "call_or_arrow");
 }
 
-/** A call into the WordPress user API is its own flow; it does not share the slot of its function. */
-function isSpanAnchoredDedupeSpan(span: string): boolean {
-  return hasStructureSignal(span, "wordpress_auth_call");
-}
-
 function shouldPreferCandidateFlow(
   candidateSpan: string,
   candidateLine: number,
@@ -486,6 +478,7 @@ export function detectIntraComponentLineage(
       const insidePersonalDataRouteBlock =
         enclosingRouteLine !== undefined && spanLine > enclosingRouteLine;
       const queryCall = !insidePersonalDataRouteBlock && queryCalls.has(lineIndex);
+      const isDataAccessCall = queryCall && queryCalls.get(lineIndex) === "database_query";
 
       let flowSpan = span;
       let flowContextSpan = contextSpan;
@@ -525,7 +518,9 @@ export function detectIntraComponentLineage(
           if (!hasStrongTransformationOnSpan(span)) {
             continue;
           }
-        } else if (!coOccursInFunctionScope(span, scope.text, queryCall)) {
+        } else if (!isDataAccessCall && !coOccursInFunctionScope(span, scope.text, queryCall)) {
+          // A call that reads or writes a store moves data between two components whether or not
+          // a personal-data word is near (owner delegation, 2026-12-14). Any other step needs one.
           continue;
         }
       }
@@ -554,12 +549,30 @@ export function detectIntraComponentLineage(
         endLine: evidenceEndLine,
       };
 
-      const component = resolveComponentForEvidence(components, evidence, {
-        flowType,
-        span: flowSpan,
-        contextSpan: flowContextSpan,
-      });
-      if (!component) {
+      // A data-access flow runs from the component whose code makes the call to the store that the
+      // call reaches. Every other intra-component step stays inside the one component that owns it.
+      let sourceComponent: DetectedComponent | undefined;
+      let targetComponent: DetectedComponent | undefined;
+      if (flowType === "database_query") {
+        const endpoints = resolveDataAccessEndpoints(components, {
+          filePath: file.path,
+          line: spanLine,
+          scopeStartLine: scope.startLine,
+          scopeEndLine: scope.endLine,
+        });
+        sourceComponent = endpoints?.source;
+        targetComponent = endpoints?.target;
+      } else {
+        sourceComponent = resolveComponentForEvidence(components, evidence, {
+          flowType,
+          span: flowSpan,
+          contextSpan: flowContextSpan,
+        });
+        targetComponent = sourceComponent;
+      }
+      // Code in the repository runs in the application, never inside a vendor, so a step inside
+      // one component cannot be a step inside a third party.
+      if (!sourceComponent || !targetComponent || sourceComponent.type === "third_party" || targetComponent.type === "third_party") {
         continue;
       }
 
@@ -567,16 +580,14 @@ export function detectIntraComponentLineage(
         ? insidePersonalDataRouteBlock
           ? enclosingRouteLine
           : spanLine
-        : isSpanAnchoredDedupeSpan(span)
-          ? spanLine
-          : scope.startLine;
-      const key = dedupeKey(component.id, flowType, file.path, dedupeAnchorLine);
+        : scope.startLine;
+      const key = dedupeKey(`${sourceComponent.id}>${targetComponent.id}`, flowType, file.path, dedupeAnchorLine);
       const categories = collectDataCategories(flowSpan, flowContextSpan);
       const score = transformationScore(flowSpan, flowContextSpan, !insidePersonalDataRouteBlock && frameworkCalls.has(lineIndex));
       const candidate = {
         id: "",
-        sourceComponentId: component.id,
-        targetComponentId: component.id,
+        sourceComponentId: sourceComponent.id,
+        targetComponentId: targetComponent.id,
         type: flowType,
         confidence: INTRA_LINEAGE_CONFIDENCE,
         sourceLocation: {

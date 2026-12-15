@@ -1,5 +1,6 @@
 import { API_GROUP_PROPERTY, isApiGroupComponent, wordsOfName } from "./api-group";
 import { instanceOfComponent } from "./instance-group";
+import { FRAMEWORK_EXTENSION_STRATEGY } from "../patterns/detectors/auth-extension-classes";
 import type {
   DetectedComponent,
   DetectedFromRef,
@@ -144,7 +145,9 @@ function buildComponentDedupeKey(
   }
 
   if (component.type === "asset" && component.subType === "database") {
-    return `asset:database:${sectionId}:${getDatabaseCanonicalKey(component)}`;
+    // Two named connections of one engine are two stores (components round 3); mergeDatabaseAssetsByType joins a lone one back.
+    const instance = instanceOfComponent(component);
+    return `asset:database:${sectionId}:${getDatabaseCanonicalKey(component)}${instance ? `:instance:${instance.key.toLowerCase()}` : ""}`;
   }
 
   // One controller or router is its own API: it does not merge with a service of the same name
@@ -557,7 +560,24 @@ export function mergeDatabaseAssetsByType(
     a.localeCompare(b),
   );
 
+  // A section with two or more named connections of one engine keeps one store per connection; the findings that
+  // name no connection stay apart from them. With one connection or none, the engine is one store.
+  const groups: DetectedComponent[][] = [];
   for (const [, group] of byKeyEntries) {
+    const instanceKeys = new Set(group.map((c) => instanceOfComponent(c)?.key.toLowerCase()).filter((k): k is string => k !== undefined));
+    if (instanceKeys.size < 2) {
+      groups.push(group);
+      continue;
+    }
+    const byInstance = new Map<string, DetectedComponent[]>();
+    for (const c of group) {
+      const key = instanceOfComponent(c)?.key.toLowerCase() ?? "";
+      byInstance.set(key, [...(byInstance.get(key) ?? []), c]);
+    }
+    for (const key of [...byInstance.keys()].sort()) groups.push(byInstance.get(key)!);
+  }
+
+  for (const group of groups) {
     if (group.length === 1) {
       merged.push(group[0]);
       continue;
@@ -638,6 +658,12 @@ export function compactAuthServiceComponents(
 
     const framework = component.properties.framework;
     const strategy = component.properties.strategy;
+    // A class that implements a framework's authentication extension point is named by the class (components round 3).
+    const strategies = Array.isArray(strategy) ? strategy : [strategy];
+    const extensionInstance = strategies.includes(FRAMEWORK_EXTENSION_STRATEGY) ? instanceOfComponent(component) : undefined;
+    if (extensionInstance) {
+      return { ...component, name: wordsOfName(extensionInstance.name).join(" ") };
+    }
     if (framework !== "rails" || typeof strategy !== "string") {
       return component;
     }

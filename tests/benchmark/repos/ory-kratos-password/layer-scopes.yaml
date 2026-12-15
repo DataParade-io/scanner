@@ -14,9 +14,13 @@ layer_scopes:
     provenance:
       proposed_by: migration/KDATAP-f9bb0f
       proposed_at: 2026-08-31T00:00:00Z
-      reviewed_by: agent@example.com
-      reviewed_at: 2026-08-31T00:00:00Z
+      reviewed_by: claude-opus-5.5
+      reviewed_at: '2026-12-14'
       review_state: accepted
+      prior_reviewed_by: agent@example.com
+      review_method: full_file_review
+      adjudicated_in_run: 20261214T200947Z-scorecard-benchmark-4764e397.json
+      scope_note: 'Fully labelled for data flows with zero flows. Every line of every scope file was read: identity/credentials_password.go declares the CredentialsPassword struct and a boolean predicate over its own fields; no data movement. Owner decision 2026-12-14: an entity or column declaration is not a data flow, so any predicted flow here is a false positive.'
   data_items:
     exhaustive_scope_files:
       - identity/credentials_password.go
@@ -27,11 +31,18 @@ layer_scopes:
       reviewed_at: 2026-08-31T00:00:00Z
       review_state: accepted
   occurrences:
-    exhaustive_scope_files:
+    exhaustive_scope_files: []
+    partial_scope_files:
       - identity/credentials_password.go
+    partial_scope_reasons:
+      identity/credentials_password.go: "11 pd:Password: HashedPassword field"
     provenance:
       proposed_by: migration/KDATAP-f9bb0f
       proposed_at: 2026-08-31T00:00:00Z
-      reviewed_by: agent@example.com
-      reviewed_at: 2026-08-31T00:00:00Z
+      reviewed_by: claude-opus-5.5
+      reviewed_at: '2026-12-14'
       review_state: accepted
+      review_method: scope_census
+      prior_reviewed_by: agent@example.com
+      adjudicated_in_run: 20261214T182539Z-scorecard-benchmark-e83b797e.json
+      scope_note: Precision counts only fully labelled files (owner decision of 2026-12-14). Every occurrence scope file was read; a file that holds an occurrence or an uncertain case of a concept the occurrence layer reports (names, birth date, telephone, physical address, identity numbers, username, user id, email, password) with no accepted record moved to partial_scope_files, with one cited line in partial_scope_reasons. The files left in exhaustive_scope_files hold no such occurrence.

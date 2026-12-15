@@ -70,6 +70,22 @@ function acceptedLayerScopeFiles(
   return [...record.exhaustive_scope_files];
 }
 
+/**
+ * A data_flows scope rejected in review because its files are not fully labelled (owner decision
+ * 2026-12-14: precision counts only fully labelled files). Its files stay readable for recall.
+ */
+function reviewedOutScopeFiles(
+  layer: BenchmarkLayer,
+  layerScopes: Map<BenchmarkLayer, LayerScopeRecord> | undefined,
+): string[] | undefined {
+  const canonical = normalizeBenchmarkLayer(layer);
+  const record = layerScopes?.get(canonical);
+  if (canonical !== "data_flows" || !record || record.provenance.review_state !== "rejected") {
+    return undefined;
+  }
+  return record.exhaustive_scope_files.length > 0 ? [...record.exhaustive_scope_files] : undefined;
+}
+
 /** Concept scopes whose review state is included in this run (provisional runs include proposed). */
 function includedConceptScopes(
   layer: BenchmarkLayer,
@@ -95,6 +111,7 @@ export function annotationToEvalCase(
   }
 
   const scopeFiles = acceptedLayerScopeFiles(annotation.layer, options.layerScopes);
+  const recallScopeFiles = reviewedOutScopeFiles(annotation.layer, options.layerScopes);
   const conceptScopes = includedConceptScopes(annotation.layer, options.conceptScopes, allowedStates);
 
   return {
@@ -119,6 +136,7 @@ export function annotationToEvalCase(
     },
     rationale: annotation.rationale,
     ...(scopeFiles !== undefined ? { exhaustiveScopeFiles: scopeFiles } : {}),
+    ...(recallScopeFiles !== undefined ? { recallScopeFiles } : {}),
     ...(conceptScopes !== undefined ? { conceptScopes } : {}),
     ...(annotation.flow_canonical !== undefined
       ? { flow_canonical: annotation.flow_canonical }
@@ -133,6 +151,38 @@ export function annotationToEvalCase(
       ? { occurrenceAttributes: annotation.occurrence_attributes }
       : {}),
     ...(annotation.dfd3_attributes?.dfd3_kind !== undefined ? { dfd3Kind: annotation.dfd3_attributes.dfd3_kind } : {}),
+  };
+}
+
+/**
+ * A data_flows scope accepted as fully labelled whose files hold no flow (owner decision
+ * 2026-12-14: precision counts every prediction in fully labelled files). With no gold there is no
+ * case to carry the scope, so this case carries it alone.
+ */
+export function scopeOnlyEvalCase(
+  layer: BenchmarkLayer,
+  fixture: string,
+  cases: EvalCase[],
+  layerScopes: Map<BenchmarkLayer, LayerScopeRecord> | undefined,
+): EvalCase | null {
+  const evalLayer = toEvalLayer(layer);
+  if (normalizeBenchmarkLayer(layer) !== "data_flows" || cases.some((evalCase) => evalCase.layer === evalLayer)) {
+    return null;
+  }
+  const scopeFiles = acceptedLayerScopeFiles(layer, layerScopes);
+  if (scopeFiles === undefined) {
+    return null;
+  }
+  return {
+    id: `${fixture}::${layer}-scope`,
+    fixture,
+    layer: evalLayer,
+    subject: { key: `scope:${layer}` },
+    evidence: { file_path: scopeFiles[0]!, start_line: 1, end_line: 1 },
+    expected: { status: "negative", labels: [] },
+    rationale: "Fully labelled scope with no gold.",
+    exhaustiveScopeFiles: scopeFiles,
+    scopeOnly: true,
   };
 }
 

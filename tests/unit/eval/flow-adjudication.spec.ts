@@ -90,8 +90,15 @@ describe("flow-adjudication", () => {
     const root = resolveDefaultBenchmarkRoot();
     const repoDir = path.join(root, "repos", "saleor");
     const flows = loadAnnotations(repoDir, "data_flows");
-    const flow = flows.find((row) => row.id === "saleor-user-email-persisted");
-    expect(flow).toBeDefined();
+    const found = flows.find((row) => row.id === "saleor-user-email-persisted");
+    expect(found).toBeDefined();
+    // Data flows label pass 1 rejected this column declaration (owner decision 2026-12-14); the
+    // adjudication logic is tested on the record as it was before that pass.
+    const flow: typeof found = found && {
+      ...found,
+      expected: { status: "positive", labels: ["data_flow"] },
+      provenance: { ...found.provenance, review_state: "accepted" },
+    };
 
     const components = componentsAsAdjudicated(repoDir);
     const { overlap, rationale, all } = listComponentCandidatesForFlow(flow!, components);
@@ -179,17 +186,19 @@ describe("flow-adjudication", () => {
     }
   });
 
-  it("rejects all 17 negative flow rows", () => {
+  it("rejects every negative flow row", () => {
     const ledger = buildFlowMigrationLedger();
     const adjudication = buildFlowAdjudicationLedger();
     const negativeMigration = ledger.entries.filter((entry) => entry.dispositionCandidate === "rejection");
-    expect(negativeMigration).toHaveLength(17);
+    // 17 legacy negatives, plus 34 declaration and no-movement flows rejected in data flows label pass 1,
+    // plus 5 flows rejected in data flows label pass 3 (3 not flows, 2 duplicates).
+    expect(negativeMigration).toHaveLength(56);
 
     for (const negative of negativeMigration) {
       const adjudicated = adjudication.entries.find((entry) => entry.annotationId === negative.annotationId);
       expect(adjudicated?.disposition).toBe("reject");
     }
-    expect(adjudication.dispositions.reject).toBe(17);
+    expect(adjudication.dispositions.reject).toBe(56);
   });
 
   it("marks ambiguous same-subtype endpoint duplicates unresolved", () => {
@@ -254,14 +263,15 @@ describe("flow-adjudication", () => {
   });
 
   // DATAP-818: +44 flow rows in the nine raw-HTTP packets (436 -> 480).
-  it("accounts for all 480 corpus flow rows", () => {
+  // Data flows label pass 3: +26 rows (22 added flows, 4 records split per call site) (480 -> 506).
+  it("accounts for all 506 corpus flow rows", () => {
     const ledger = buildFlowAdjudicationLedger();
     expect(ledger.task).toBe(FLOW_ADJUDICATION_TASK);
-    expect(ledger.totalRows).toBe(480);
-    expect(ledger.entries).toHaveLength(480);
+    expect(ledger.totalRows).toBe(506);
+    expect(ledger.entries).toHaveLength(506);
     const sum =
       ledger.dispositions.accept + ledger.dispositions.reject + ledger.dispositions.unresolved;
-    expect(sum).toBe(480);
+    expect(sum).toBe(506);
   });
 
   it("never accepts negative components as flow carriers", () => {

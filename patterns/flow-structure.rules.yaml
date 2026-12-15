@@ -95,43 +95,6 @@ rules:
       negative:
         - code: 'const label = formatLabel(user.name);'
 
-  - id: flow-structure/wordpress-auth-api
-    languages: [any]
-    match:
-      any:
-        - 'wp_signon'
-        - '\bwp_authenticate\s*\('
-        - 'wp_set_auth_cookie'
-        - 'set_auth_cookie'
-        - 'wp_check_password'
-        - 'wp_hash_password'
-        - 'wp_set_password'
-      flags: i
-    outcome: { signal: crypto_auth }
-    reason: The WordPress user API signs a user in, sets the auth cookie or hashes and checks passwords.
-    fixtures:
-      positive:
-        - code: '$user = wp_signon($credentials, is_ssl());'
-          outcome: { signal: crypto_auth }
-        - code: '	wp_set_auth_cookie($user_id, $remember);'
-          outcome: { signal: crypto_auth }
-      negative:
-        - code: '$title = get_the_title($post_id);'
-
-  - id: flow-structure/wordpress-user-write-api
-    languages: [any]
-    match:
-      any: ['wp_insert_user', 'wp_hash_password']
-      flags: i
-    outcome: { signal: persistence }
-    reason: wp_insert_user writes a user record, and wp_hash_password prepares the stored hash.
-    fixtures:
-      positive:
-        - code: '$id = wp_insert_user($userdata);'
-          outcome: { signal: persistence }
-      negative:
-        - code: '$user = get_userdata($id);'
-
   - id: flow-structure/route-declaration
     languages: [any]
     match:
@@ -289,20 +252,6 @@ rules:
           outcome: { signal: lookup }
       negative:
         - code: '    user = users.first'
-
-  - id: flow-structure/wordpress-lookup-api
-    languages: [any]
-    match:
-      any: ['\bget_user_by\s*\(', '\bwp_get_users\s*\(', '\bget_users\s*\(', '\bcheck_password_reset_key\s*\(']
-      flags: i
-    outcome: { signal: lookup }
-    reason: The WordPress user API looks users up.
-    fixtures:
-      positive:
-        - code: '$user = get_user_by(''email'', $email);'
-          outcome: { signal: lookup }
-      negative:
-        - code: '$title = get_the_title();'
 
   - id: flow-structure/password-handling
     languages: [any]
@@ -496,6 +445,254 @@ rules:
         - code: '    user = users_by_email.get(email)'
           language: python
 
+  # ---- Data access call shapes (DATAP-1040, data flows round A) ----------------------------
+  - id: flow-structure/orm-query-mybatis
+    languages: [java]
+    match:
+      any:
+        - '\.(?:selectByPrimaryKey|selectByExample\w*|deleteByPrimaryKey|deleteByExample|countByExample|updateByPrimaryKey\w*|updateByExample\w*|insertSelective)\s*\('
+        - '\b\w+Mapper\.(?:insert|select|update|delete|count)\w*\s*\('
+    outcome: { signal: orm_query_call, value: database_query }
+    reason: A MyBatis mapper method (the generated CRUD API or a mapper insert, select, update or delete) reads or writes the database.
+    fixtures:
+      positive:
+        - code: '        UmsMember member = memberMapper.selectByPrimaryKey(id);'
+          language: java
+          outcome: { signal: orm_query_call, value: database_query }
+        - code: '        orderMapper.updateByPrimaryKeySelective(order);'
+          language: java
+          outcome: { signal: orm_query_call, value: database_query }
+        - code: '        accountMapper.insert(account);'
+          language: java
+          outcome: { signal: orm_query_call, value: database_query }
+      negative:
+        - code: '        String name = nameFormatter.format(id);'
+          language: java
+        - code: '        Mapper mapper = new ObjectMapper();'
+          language: java
+
+  - id: flow-structure/orm-query-spring-data
+    languages: [java, kotlin]
+    match:
+      any:
+        - '\b\w*[rR]epository\.(?:save|saveAll|saveAndFlush|findById|findAll|findAllById|deleteById|delete|deleteAll|deleteAllById|existsById|count|getById|getReferenceById|find\w*By\w*|get\w*By\w*|exists\w*By\w*|count\w*By\w*|delete\w*By\w*)\s*\('
+    requires:
+      file_has: ['org\.springframework\.data|\b\w+Repository\s+\w+\s*;']
+    outcome: { signal: orm_query_call, value: database_query }
+    reason: A Spring Data repository method saves, finds or deletes an entity in the database.
+    fixtures:
+      positive:
+        - code: |-
+            import org.springframework.data.mongodb.repository.MongoRepository;
+            private MemberRepository memberRepository;
+            memberRepository.findByMemberId(memberId);
+          language: java
+          line: 3
+          outcome: { signal: orm_query_call, value: database_query }
+        - code: |-
+            private OrderRepository orderRepository;
+            orderRepository.save(order);
+          language: java
+          line: 2
+          outcome: { signal: orm_query_call, value: database_query }
+      negative:
+        - code: |-
+            private OrderRepository orderRepository;
+            orderRepository.toString();
+          language: java
+        - code: '        cache.save(order);'
+          language: java
+
+  - id: flow-structure/orm-query-active-record-instance
+    languages: [ruby]
+    match:
+      any:
+        - '\.(?:save!?|destroy!?|update!|create!|update_attribute|update_columns?|toggle!|touch)(?!\w)'
+        - '\b[A-Z]\w*(?:::[A-Z]\w*)*\.(?:create|create!|upsert|upsert_all|insert_all|find_each|find_in_batches)\b'
+    outcome: { signal: orm_query_call, value: database_query }
+    reason: An ActiveRecord instance call with no parentheses or with a bang (save, save!, update!, create!, destroy) writes the record to the database.
+    fixtures:
+      positive:
+        - code: '    child.save'
+          language: ruby
+          outcome: { signal: orm_query_call, value: database_query }
+        - code: '    partner.update!(status: "invited")'
+          language: ruby
+          outcome: { signal: orm_query_call, value: database_query }
+        - code: '    @family.destroy'
+          language: ruby
+          outcome: { signal: orm_query_call, value: database_query }
+        - code: '    Partners::Profile.create!(partner: partner)'
+          language: ruby
+          outcome: { signal: orm_query_call, value: database_query }
+      negative:
+        - code: '    names = users.map(&:name)'
+          language: ruby
+        - code: '    saved_total = total.round'
+          language: ruby
+        - code: '    puts "created"'
+          language: ruby
+
+  - id: flow-structure/orm-query-django-shortcuts
+    languages: [python]
+    match:
+      any:
+        - '\b(?:get_object_or_404|get_list_or_404|aget_object_or_404)\s*\('
+        - '\.(?:save|delete|refresh_from_db)\s*\(\s*(?:\w+\s*=\s*[^,)]+\s*,?\s*)*\)'
+        - '\bconnection\.cursor\s*\('
+        - '\.objects\.(?:first|last|exists|order_by|select_related|prefetch_related|in_bulk|latest|earliest|raw|bulk_update|for_user)\b'
+    requires:
+      file_has: ['\bdjango\b']
+    outcome: { signal: orm_query_call, value: database_query }
+    reason: A Django shortcut, model instance save or delete, manager call or cursor reads or writes the database.
+    fixtures:
+      positive:
+        - code: |-
+            from django.shortcuts import get_object_or_404
+            check = get_object_or_404(Check, code=code)
+          language: python
+          line: 2
+          outcome: { signal: orm_query_call, value: database_query }
+        - code: |-
+            from django.db import models
+            profile.save()
+          language: python
+          line: 2
+          outcome: { signal: orm_query_call, value: database_query }
+        - code: |-
+            from django.db import connection
+            credential.delete()
+          language: python
+          line: 2
+          outcome: { signal: orm_query_call, value: database_query }
+      negative:
+        - code: |-
+            import requests
+            requests.delete(url)
+          language: python
+        - code: |-
+            from django.http import HttpResponse
+            image.save(path, "PNG")
+          language: python
+        - code: '    profile.save()'
+          language: python
+
+  - id: flow-structure/orm-query-mongoose
+    languages: [javascript, typescript]
+    match:
+      any:
+        - '\b[A-Z]\w*\.(?:find|findOne|findById|findOneAndUpdate|findByIdAndUpdate|findOneAndDelete|findByIdAndDelete|findByIdAndRemove|updateOne|updateMany|deleteOne|deleteMany|countDocuments|estimatedDocumentCount|insertMany|create|exists)\s*\('
+        - '\b(?:user|doc|document|account|profile|member|customer|model)\.save\s*\('
+    requires:
+      file_has: ['\bmongoose\b', '(?:require\(|from\s+)[\x22\x27][^\x22\x27]*\bmodels?/']
+    outcome: { signal: orm_query_call, value: database_query }
+    reason: A Mongoose model static, or a document save, reads or writes MongoDB. The file imports mongoose or a models module.
+    fixtures:
+      positive:
+        - code: |-
+            const mongoose = require('mongoose');
+            const user = await User.findById(id);
+          language: javascript
+          line: 2
+          outcome: { signal: orm_query_call, value: database_query }
+        - code: |-
+            const User = require('../models/User');
+            await User.deleteOne({ _id: userId });
+          language: javascript
+          line: 2
+          outcome: { signal: orm_query_call, value: database_query }
+        - code: |-
+            import Account from './models/Account';
+            await account.save();
+          language: typescript
+          line: 2
+          outcome: { signal: orm_query_call, value: database_query }
+      negative:
+        - code: |-
+            const _ = require('lodash');
+            const hit = Items.find(isReady);
+          language: javascript
+        - code: 'const user = await User.findById(id);'
+          language: javascript
+
+  - id: flow-structure/orm-query-drizzle
+    languages: [javascript, typescript]
+    match:
+      any:
+        - '\b(?:db|tx)\.(?:select|selectDistinct|insert|update|delete|execute|transaction)\s*\('
+        - '\b(?:db|tx)\.query\.\w+\.(?:findFirst|findMany)\s*\('
+        - '^\s*(?:(?:const|let)\s+[\w\x7b\x7d\[\], ]+=\s*)?(?:await\s+)?(?:return\s+)?(?:db|tx)\s*$'
+    requires:
+      file_has: ['drizzle']
+    outcome: { signal: orm_query_call, value: database_query }
+    reason: A Drizzle query builder call (db.select, db.insert, db.update, db.delete, db.query), also when the chain starts on the next line, reads or writes the database.
+    fixtures:
+      positive:
+        - code: |-
+            import { drizzle } from 'drizzle-orm/postgres-js';
+            const rows = await db.select().from(users).where(eq(users.id, id));
+          language: typescript
+          line: 2
+          outcome: { signal: orm_query_call, value: database_query }
+        - code: |-
+            import { db } from '@/lib/db/drizzle';
+            const existing = await db
+              .select()
+              .from(members);
+          language: typescript
+          line: 2
+          outcome: { signal: orm_query_call, value: database_query }
+        - code: |-
+            import { drizzle } from 'drizzle-orm';
+            await db.delete(teamMembers).where(eq(teamMembers.id, id));
+          language: typescript
+          line: 2
+          outcome: { signal: orm_query_call, value: database_query }
+      negative:
+        - code: |-
+            import { drizzle } from 'drizzle-orm';
+            const total = items.reduce((a, b) => a + b, 0);
+          language: typescript
+        - code: 'const rows = await db.select().from(users);'
+          language: typescript
+
+  - id: flow-structure/orm-query-go-sql
+    languages: [go]
+    match:
+      any:
+        - '\b(?:db|tx|conn|DB|Tx)\.(?:Query|QueryRow|QueryContext|QueryRowContext|Exec|ExecContext|Prepare|PrepareContext|QueryRowx|Queryx|NamedExec|NamedQuery|MustExec|Get|Select)\s*\('
+    requires:
+      file_has: ['\x22database/sql\x22|jmoiron/sqlx|jackc/pgx']
+    outcome: { signal: orm_query_call, value: database_query }
+    reason: A Go database/sql or sqlx call on a database handle or transaction (Query, QueryRow, Exec, Get, Select) reads or writes the database.
+    fixtures:
+      positive:
+        - code: |-
+            import "database/sql"
+            row := db.QueryRow("SELECT id FROM users WHERE email = ?", email)
+          language: go
+          line: 2
+          outcome: { signal: orm_query_call, value: database_query }
+        - code: |-
+            import "database/sql"
+            _, err := tx.Exec("UPDATE users SET name = ? WHERE id = ?", name, id)
+          language: go
+          line: 2
+          outcome: { signal: orm_query_call, value: database_query }
+        - code: |-
+            import "github.com/jmoiron/sqlx"
+            err := s.db.Get(&user, "SELECT * FROM users WHERE id = $1", id)
+          language: go
+          line: 2
+          outcome: { signal: orm_query_call, value: database_query }
+      negative:
+        - code: |-
+            import "net/http"
+            resp, err := client.Get(url)
+          language: go
+        - code: 'rows, err := db.Query("SELECT id FROM users")'
+          language: go
+
   # ---- Framework APIs. They apply only under the framework (manifest named in framework-manifest) ----
   - id: flow-structure/strapi-database-api
     languages: [javascript, typescript]
@@ -522,23 +719,34 @@ rules:
           language: typescript
           frameworks: []
 
-  - id: flow-structure/medusa-data-model
-    languages: [javascript, typescript]
-    frameworks: [medusa]
+  - id: flow-structure/wordpress-user-api
+    languages: [php]
+    frameworks: [wordpress]
     match:
-      any: ['\bmodel\.define\s*\(', '\bmodel\.(?:text|id|number|boolean|json|bigNumber|enum)\s*\(']
+      any:
+        - '\b(?:wp_(?:signon|authenticate|set_auth_cookie|generate_auth_cookie|check_password|hash_password|set_password|insert_user|create_user|get_users)|get_user_by|get_users|check_password_reset_key)\s*\('
+        - '\bWP_Application_Passwords::(?:hash_password|check_password)\s*\('
     outcome: { signal: framework_evidence }
-    reason: A Medusa data model declaration names the stored fields of a module.
+    reason: >-
+      The WordPress user API signs users in, sets the auth cookie, hashes and checks passwords, writes
+      users and looks them up; core, plugins and themes call it with credentials or identity.
     fixtures:
       positive:
-        - code: '  email: model.text(),'
-          language: typescript
-          frameworks: [medusa]
+        - code: '    $user = wp_signon( $credentials, is_ssl() );'
+          language: php
+          frameworks: [wordpress]
+          outcome: { signal: framework_evidence }
+        - code: '    $user = get_user_by( ''email'', $email );'
+          language: php
+          frameworks: [wordpress]
           outcome: { signal: framework_evidence }
       negative:
-        - code: '  email: model.text(),'
-          language: typescript
+        - code: '    $user = wp_signon( $credentials, is_ssl() );'
+          language: php
           frameworks: []
+        - code: '    $title = get_the_title( $post_id );'
+          language: php
+          frameworks: [wordpress]
 
   - id: flow-structure/magento-customer-api
     languages: [php]
@@ -548,7 +756,6 @@ rules:
         - '->setCustomerDataAsLoggedIn\s*\('
         - 'session->logout\s*\('
         - '->createAccount\s*\('
-        - 'createValidator\s*\(\s*[\x22\x27]customer[\x22\x27]'
     outcome: { signal: framework_evidence }
     reason: The Magento customer session and account management contracts sign customers in and out and create accounts.
     fixtures:
@@ -594,6 +801,102 @@ rules:
           language: ruby
         - code: '    owner.belongs_to?(account)'
           language: ruby
+
+  - id: flow-structure/rails-model-declaration
+    languages: [ruby]
+    frameworks: [rails]
+    match:
+      any:
+        - '^\s*(?:validates?|validates_\w+_of|scope|normalizes|encrypts|serialize|enum|attr_readonly|has_secure_password|has_secure_token)\b(?!\s*(?:=|\?|!|\.))'
+        - '^\s*(?:before|after|around)_(?:validation|save|create|update|destroy|commit|create_commit|update_commit|destroy_commit|rollback|initialize|find|touch)\b(?!\s*(?:=|\.))'
+    outcome: { signal: schema_declaration }
+    reason: >-
+      A validation, scope, attribute or callback declaration on a Rails model describes the model; it moves
+      no data at its line (owner decision 2026-12-14: an ORM or entity declaration is not a data flow).
+    fixtures:
+      positive:
+        - code: '  validates :email, presence: true, uniqueness: true'
+          language: ruby
+          frameworks: [rails]
+          outcome: { signal: schema_declaration }
+        - code: '  scope :admins, -> { where(admin: true) }'
+          language: ruby
+          frameworks: [rails]
+          outcome: { signal: schema_declaration }
+        - code: '  after_create :send_welcome_email'
+          language: ruby
+          frameworks: [rails]
+          outcome: { signal: schema_declaration }
+        - code: '  normalizes :address, with: ->(value) { value.strip }'
+          language: ruby
+          frameworks: [rails]
+          outcome: { signal: schema_declaration }
+      negative:
+        - code: '    scope = params[:scope]'
+          language: ruby
+          frameworks: [rails]
+        - code: '    user.validate_password(raw)'
+          language: ruby
+          frameworks: [rails]
+        - code: '    after_create_hook.call(user)'
+          language: ruby
+          frameworks: [rails]
+        # Plain Ruby, no Rails: enum and serialize are not model declarations there.
+        - code: '  enum :status, [:draft, :published]'
+          language: ruby
+          frameworks: []
+        - code: '  serialize :payload, JSON'
+          language: ruby
+          frameworks: []
+
+  - id: flow-structure/orm-field-declaration
+    languages: [any]
+    match:
+      any:
+        - '^\s*\w+\s*(?::\s*[\w\[\]., |]+)?=\s*(?:models|db|sa|fields|orm)\.\w*(?:Field|Column|Key|Relationship|relationship)\w*\s*\('
+        - '^\s*\w+\s*(?::\s*[\w\[\]., |]+)?=\s*(?:Column|mapped_column)\s*\('
+        - '^\s*@(?:Column|Id|GeneratedValue|JoinColumn|ManyToOne|OneToMany|OneToOne|ManyToMany|Entity|Table|PrimaryGeneratedColumn|PrimaryColumn|CreateDateColumn|UpdateDateColumn)\b'
+        - '^\s*#\[(?:ORM\\)?(?:Column|Entity|Table|Id|GeneratedValue|ManyToOne|OneToMany|OneToOne|ManyToMany|JoinColumn)\b'
+        - '^\s*\w+\s+[\w.*\[\]]+\s+`[^`]*\b(?:xorm|gorm|bun):"'
+    outcome: { signal: schema_declaration }
+    reason: >-
+      An ORM field, column or entity declaration (Django and SQLAlchemy fields, JPA, TypeORM and Doctrine
+      annotations, Go struct tags of xorm, gorm and bun) says where data is stored; it moves no data
+      (owner decision 2026-12-14).
+    fixtures:
+      positive:
+        - code: '    email = models.EmailField(unique=True)'
+          outcome: { signal: schema_declaration }
+        - code: '    password_hash: Mapped[str] = mapped_column(String(128))'
+          outcome: { signal: schema_declaration }
+        - code: '    @Column(name="SECRET_DATA")'
+          outcome: { signal: schema_declaration }
+        - code: '    #[ORM\Column(type: "string")]'
+          outcome: { signal: schema_declaration }
+        - code: '	Token          string `xorm:"-"`'
+          outcome: { signal: schema_declaration }
+      negative:
+        - code: '    user = User.objects.get(email=email)'
+        - code: '    session.add(User(email=email))'
+        - code: '	token := tokens.New(user)'
+
+  - id: flow-structure/orm-model-class-header
+    languages: [python]
+    match:
+      any: ['^\s*class\s+\w+\s*\([^)]*\b(?:models\.Model|db\.Model|SQLModel|DeclarativeBase|AbstractUser|AbstractBaseUser)\b']
+    outcome: { signal: schema_declaration }
+    reason: The class line of an ORM model declares a table; it moves no data (owner decision 2026-12-14).
+    fixtures:
+      positive:
+        - code: 'class PiiData(models.Model):'
+          language: python
+          outcome: { signal: schema_declaration }
+        - code: 'class User(AbstractUser):'
+          language: python
+          outcome: { signal: schema_declaration }
+      negative:
+        - code: 'class UserSerializer(serializers.ModelSerializer):'
+          language: python
 
   # ---- Class and line shapes --------------------------------------------------------------
   - id: flow-structure/ruby-class-header
@@ -642,15 +945,20 @@ rules:
   - id: flow-structure/import-line
     languages: [any]
     match:
-      any: ['^import\s']
+      any: ['^import\s', '^from\s+\.*[\w.]+\s+import\s']
     outcome: { signal: import_line }
     reason: An import line brings in a name and does not run data through code.
     fixtures:
       positive:
         - code: 'import { hash } from "bcrypt";'
           outcome: { signal: import_line }
+        - code: 'from app.models.content import ContentModality'
+          outcome: { signal: import_line }
+        - code: 'from .settings import settings'
+          outcome: { signal: import_line }
       negative:
         - code: 'const hash = require("bcrypt");'
+        - code: 'from_address = message.from_address'
 
   - id: flow-structure/barrel-export
     languages: [any]
@@ -747,24 +1055,6 @@ rules:
       negative:
         - code: '    if (!await argon2.hash(password)) throw new Error();'
 
-  - id: flow-structure/wordpress-auth-call
-    languages: [any]
-    match:
-      any:
-        - '\b(?:wp_(?:authenticate|check_password|hash_password|set_password|signon|create_user|set_auth_cookie|generate_auth_cookie|get_users)|get_user_by|check_password_reset_key)\s*\('
-        - '::hash_password\s*\('
-      flags: i
-    outcome: { signal: wordpress_auth_call }
-    reason: A call into the WordPress user API signs in, creates or checks a user and always handles credentials or identity.
-    fixtures:
-      positive:
-        - code: '	$user = wp_authenticate($login, $pass);'
-          outcome: { signal: wordpress_auth_call }
-        - code: '	$hash = PasswordHash::hash_password($pass);'
-          outcome: { signal: wordpress_auth_call }
-      negative:
-        - code: '	$title = get_the_title($post_id);'
-
   - id: flow-structure/score-authenticate
     languages: [any]
     priority: 300
@@ -786,11 +1076,9 @@ rules:
     match:
       any:
         - 'GenerateFromPassword'
-        - '\b(?:wp_(?:authenticate|check_password|hash_password|set_password|signon|create_user|set_auth_cookie|generate_auth_cookie|get_users)|get_user_by|check_password_reset_key)\s*\('
-        - '::hash_password\s*\('
       flags: i
     outcome: { signal: evidence_score, value: '200' }
-    reason: A password hash or a WordPress user call is better evidence than a plain save.
+    reason: A password hash is better evidence than a plain save.
     fixtures:
       positive:
         - code: '    hash, err := bcrypt.GenerateFromPassword(raw, cost)'

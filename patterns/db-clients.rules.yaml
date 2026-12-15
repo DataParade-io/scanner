@@ -12,6 +12,8 @@ settings:
     # typescript
     - { id: pg, language: typescript, pattern_id: database_connection, confidence: 0.9, database_type: postgres, imports: [pg] }
     - { id: mysql2, language: typescript, pattern_id: database_connection, confidence: 0.9, database_type: mysql, imports: [mysql2] }
+    - { id: clickhouse_js, language: typescript, pattern_id: database_connection, confidence: 0.85, database_type: clickhouse, imports: ['@clickhouse/client', '@clickhouse/client-web'] }
+    - { id: prisma_datasource, language: typescript, pattern_id: database_connection, confidence: 0.9, database_type: sql, default_database_type: sql, drivers: { postgresql: postgres, postgres: postgres, mysql: mysql, sqlite: sqlite, sqlserver: mssql, mongodb: mongo, cockroachdb: cockroachdb } }
     - { id: prisma, language: typescript, pattern_id: database_connection, confidence: 0.9, database_type: unknown, imports: ['@prisma/client'] }
     - { id: mongoose, language: typescript, pattern_id: database_connection, confidence: 0.9, database_type: mongo, imports: [mongoose] }
     - { id: redis, language: typescript, pattern_id: database_connection, confidence: 0.9, database_type: redis, imports: [redis] }
@@ -28,6 +30,8 @@ settings:
     - { id: psycopg2, language: python, pattern_id: database_connection, confidence: 0.9, database_type: postgres, imports: [psycopg2, psycopg] }
     - { id: sqlalchemy, language: python, pattern_id: database_connection, confidence: 0.9, database_type: sql, imports: [sqlalchemy] }
     - { id: django_orm, language: python, pattern_id: database_connection, confidence: 0.85, database_type: sql, imports: [django.db], uses_objects_attribute: true }
+    - { id: django_settings_databases, language: python, pattern_id: database_connection, confidence: 0.85, database_type: sql }
+    - { id: django_settings_caches, language: python, pattern_id: database_connection, confidence: 0.85, database_type: cache }
     - { id: django_model_class, language: python, pattern_id: database_connection, confidence: 0.85, database_type: sql, imports: [django.db] }
     - { id: pymysql, language: python, pattern_id: database_connection, confidence: 0.9, database_type: mysql, imports: [pymysql, aiomysql, MySQLdb] }
     - { id: motor, language: python, pattern_id: database_connection, confidence: 0.9, database_type: mongodb, imports: [motor.motor_asyncio, motor.motor_tornado, pymongo] }
@@ -58,6 +62,7 @@ settings:
     - { id: hibernate, language: jvm, pattern_id: database_connection, confidence: 0.85, database_type: sql, imports: [org.hibernate], packages: [org.hibernate, org.hibernate.orm], call_names: [Persistence.createEntityManagerFactory, sessionFactory.openSession] }
     - { id: spring_jdbc_template, language: jvm, pattern_id: database_connection, confidence: 0.85, database_type: sql, imports: [org.springframework.jdbc], packages: ['org.springframework.boot:spring-boot-starter-jdbc', 'org.springframework:spring-jdbc'], call_names: [JdbcTemplate, NamedParameterJdbcTemplate, JdbcClient.create] }
     - { id: jooq, language: jvm, pattern_id: database_connection, confidence: 0.85, database_type: sql, imports: [org.jooq], packages: ['org.jooq:jooq'], call_names: [DSL.using] }
+    - { id: spring_cache, language: jvm, pattern_id: database_connection, confidence: 0.85, database_type: cache, annotation_names: [EnableCaching] }
     - { id: mybatis, language: jvm, pattern_id: database_connection, confidence: 0.85, database_type: sql, imports: [org.apache.ibatis, org.mybatis], packages: [org.mybatis], annotation_names: [Mapper] }
     - { id: exposed, language: jvm, pattern_id: database_connection, confidence: 0.9, database_type: sql, imports: [org.jetbrains.exposed], packages: [org.jetbrains.exposed], call_names: [Database.connect] }
     - { id: r2dbc, language: jvm, pattern_id: database_connection, confidence: 0.85, database_type: sql, imports: [io.r2dbc, org.springframework.data.r2dbc], packages: [io.r2dbc, 'org.springframework.boot:spring-boot-starter-data-r2dbc'], call_names: [ConnectionFactories.get] }
@@ -112,6 +117,12 @@ settings:
     - { id: sqlite_net, language: csharp, pattern_id: database_connection, confidence: 0.9, database_type: sqlite, imports: [Microsoft.Data.Sqlite, System.Data.SQLite], call_names: [SqliteConnection, SQLiteConnection] }
     - { id: dapper, language: csharp, pattern_id: database_connection, confidence: 0.85, database_type: sql, imports: [Dapper], call_names: [QueryAsync, QueryFirstOrDefaultAsync, ExecuteAsync] }
     - { id: mongodb_driver, language: csharp, pattern_id: database_connection, confidence: 0.9, database_type: mongodb, imports: [MongoDB.Driver, MongoDB.Bson], call_names: [MongoClient] }
+    # .NET Aspire client integrations: builder.Add<Store>("connection") registers one named connection of the app host.
+    - { id: aspire_postgres, language: csharp, pattern_id: database_connection, confidence: 0.9, database_type: postgres, call_names: [AddNpgsqlDbContext, AddNpgsqlDataSource, AddKeyedNpgsqlDataSource], instance_by_call_argument: true }
+    - { id: aspire_sql_server, language: csharp, pattern_id: database_connection, confidence: 0.9, database_type: mssql, call_names: [AddSqlServerDbContext, AddSqlServerClient, AddKeyedSqlServerClient], instance_by_call_argument: true }
+    - { id: aspire_mysql, language: csharp, pattern_id: database_connection, confidence: 0.9, database_type: mysql, call_names: [AddMySqlDbContext, AddMySqlDataSource, AddKeyedMySqlDataSource], instance_by_call_argument: true }
+    - { id: aspire_mongodb, language: csharp, pattern_id: database_connection, confidence: 0.9, database_type: mongo, call_names: [AddMongoDBClient, AddKeyedMongoDBClient], instance_by_call_argument: true }
+    - { id: aspire_redis, language: csharp, pattern_id: database_connection, confidence: 0.9, database_type: redis, call_names: [AddRedisClient, AddKeyedRedisClient, AddRedisDistributedCache, AddRedisOutputCache], instance_by_call_argument: true }
     - { id: stackexchange_redis, language: csharp, pattern_id: database_connection, confidence: 0.9, database_type: redis, imports: [StackExchange.Redis], call_names: [ConnectionMultiplexer.Connect, ConnectionMultiplexer.ConnectAsync] }
     - { id: cosmos_db, language: csharp, pattern_id: database_connection, confidence: 0.9, database_type: cosmosdb, imports: [Microsoft.Azure.Cosmos], call_names: [CosmosClient] }
     - { id: cassandra_net, language: csharp, pattern_id: database_connection, confidence: 0.85, database_type: cassandra, imports: [Cassandra], call_names: [Cluster.Builder] }
@@ -172,6 +183,54 @@ rules:
       negative:
         - code: |
             const conn = createConnectionString(opts);
+
+  - id: db-clients/typescript-clickhouse-js-creation
+    languages: [typescript]
+    match:
+      any:
+        - '\bcreateClient\s*\('
+    outcome: { entry: clickhouse_js, role: creation }
+    reason: 'createClient of @clickhouse/client opens a ClickHouse connection (the entry requires the import, so the redis createClient is not read as ClickHouse).'
+    fixtures:
+      positive:
+        - code: |
+            const client = createClient({ url: process.env.CLICKHOUSE_URL });
+          outcome: { entry: clickhouse_js, role: creation }
+      negative:
+        - code: |
+            const client = makeClient(url);
+
+  - id: db-clients/prisma-schema-datasource-block
+    languages: [typescript]
+    match:
+      any:
+        - '^\s*datasource\s+\w+\s*\{'
+    outcome: { entry: prisma_datasource, role: datasource_block }
+    reason: 'A datasource block of a Prisma schema declares the database of the project.'
+    fixtures:
+      positive:
+        - code: |
+            datasource db {
+          outcome: { entry: prisma_datasource, role: datasource_block }
+      negative:
+        - code: |
+            generator client {
+
+  - id: db-clients/prisma-schema-datasource-provider
+    languages: [typescript]
+    match:
+      any:
+        - '^\s*provider\s*=\s*"([A-Za-z]+)"'
+    outcome: { entry: prisma_datasource, role: datasource_provider }
+    reason: 'The provider of a Prisma datasource block names the database engine (postgresql, mysql, sqlite, sqlserver, mongodb, cockroachdb).'
+    fixtures:
+      positive:
+        - code: |
+            provider     = "postgresql"
+          outcome: { entry: prisma_datasource, role: datasource_provider }
+      negative:
+        - code: |
+            relationMode = "prisma"
 
   - id: db-clients/typescript-prisma-creation
     languages: [typescript]
@@ -315,17 +374,23 @@ rules:
     languages: [typescript]
     match:
       any:
-        - '\bknex\s*\('
+        - '\bknex(?:\.default)?\s*\('
     outcome: { entry: knex, role: creation }
-    reason: 'knex(...) builds a Knex SQL query builder bound to a connection.'
+    # knex.default(...) is the same call through the ES module interop of a CommonJS default export.
+    reason: 'knex(...) or knex.default(...) builds a Knex SQL query builder bound to a connection.'
     fixtures:
       positive:
         - code: |
             const db = knex({ client: "pg", connection: url });
           outcome: { entry: knex, role: creation }
+        - code: |
+            database = knex.default(knexConfig);
+          outcome: { entry: knex, role: creation }
       negative:
         - code: |
             import knex from "knex";
+        - code: |
+            const client = knex.defaults.client;
 
   - id: db-clients/typescript-typeorm-creation
     languages: [typescript]
@@ -404,6 +469,57 @@ rules:
             import psycopg2
         - code: |
             cur = conn.cursor()
+
+  - id: db-clients/jvm-jcache-create-cache-creation
+    languages: [jvm]
+    match:
+      any:
+        - '\.createCache\(\s*"[^"]+"'
+    outcome: { entry: spring_cache, role: creation }
+    reason: 'A JCache CacheManager createCache("name", ...) call creates a named cache of the application (Spring Boot JCacheManagerCustomizer, Ehcache, Hazelcast).'
+    fixtures:
+      positive:
+        - code: |
+            return cm -> cm.createCache("vets", cacheConfiguration());
+          outcome: { entry: spring_cache, role: creation }
+      negative:
+        - code: |
+            Cache<Object, Object> cache = cacheManager.getCache(name);
+
+  - id: db-clients/python-django-settings-databases-creation
+    languages: [python]
+    match:
+      any:
+        - '^\s*DATABASES\s*='
+    outcome: { entry: django_settings_databases, role: creation }
+    reason: 'The DATABASES setting of a Django settings module declares the databases of the project: it is where the project configures its database.'
+    fixtures:
+      positive:
+        - code: |
+            DATABASES = {
+          outcome: { entry: django_settings_databases, role: creation }
+      negative:
+        - code: |
+            DATABASES["default"]["OPTIONS"] = {}
+
+  - id: db-clients/python-django-settings-caches-creation
+    languages: [python]
+    match:
+      any:
+        - '^\s*CACHES\s*='
+    outcome: { entry: django_settings_caches, role: creation }
+    reason: 'The CACHES setting of a Django settings module declares the cache backends of the project (Redis, Memcached, the database or local memory).'
+    fixtures:
+      positive:
+        - code: |
+            CACHES = {"default": env.cache()}
+          outcome: { entry: django_settings_caches, role: creation }
+        - code: |
+                CACHES = {
+          outcome: { entry: django_settings_caches, role: creation }
+      negative:
+        - code: |
+            CACHE_TTL = 60
 
   - id: db-clients/python-django-model-class-creation
     languages: [python]

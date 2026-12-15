@@ -1,0 +1,178 @@
+import type { DetectedComponent } from "../../../src/core/types/component";
+import type { FileInfo } from "../../../src/core/types/file";
+import { resolveDataAccessEndpoints } from "../../../src/data-flow/data-access-endpoints";
+import { detectIntraComponentLineage } from "../../../src/data-flow/intra-component-lineage";
+
+function component(
+  id: string,
+  subType: string,
+  locations: Array<[string, number, number]> = [],
+  type: DetectedComponent["type"] = "asset",
+): DetectedComponent {
+  return {
+    id,
+    name: id,
+    type,
+    subType,
+    confidence: 0.9,
+    detectedFrom: [],
+    sourceLocations: locations.map(([filePath, startLine, endLine]) => ({ filePath, startLine, endLine })),
+    properties: {},
+  };
+}
+
+function file(path: string, language: FileInfo["language"], lines: string[]): FileInfo {
+  const content = lines.join("\n");
+  return { path, name: path.split("/").pop() ?? path, content, language, size: content.length };
+}
+
+function flowsOf(files: FileInfo[], components: DetectedComponent[]) {
+  return detectIntraComponentLineage(files, components, 0).flows;
+}
+
+describe("data-flow/data-access-endpoints (DATAP-1040, data flows round C)", () => {
+  describe("a data-access call runs from the caller to the store", () => {
+    // The same shape in four languages. No line names a personal-data word: a call that reads or
+    // writes the store is a flow with or without one.
+    const cases: Array<{
+      name: string;
+      path: string;
+      language: FileInfo["language"];
+      lines: string[];
+      line: number;
+      callerSubType: string;
+    }> = [
+      {
+        name: "Python view with a Django manager call",
+        path: "shop/orders/views.py",
+        language: "python",
+        line: 3,
+        callerSubType: "api",
+        lines: ["from django.http import JsonResponse", "def list_orders(request):", "    rows = Order.objects.filter(status=request.GET['s'])", "    return JsonResponse(list(rows))"],
+      },
+      {
+        name: "Java service with a MyBatis mapper call",
+        path: "src/main/java/shop/service/impl/OrderServiceImpl.java",
+        language: "java",
+        line: 4,
+        callerSubType: "service",
+        lines: ["public class OrderServiceImpl {", "    public Order find(Long id) {", "        // load the order", "        return orderMapper.selectByPrimaryKey(id);", "    }", "}"],
+      },
+      {
+        name: "TypeScript route handler with a Prisma call",
+        path: "app/api/orders/route.ts",
+        language: "typescript",
+        line: 3,
+        callerSubType: "api",
+        lines: ["import { PrismaClient } from '@prisma/client';", "export async function GET() {", "  return prisma.order.findMany();", "}"],
+      },
+      {
+        name: "Ruby controller with an ActiveRecord call",
+        path: "app/controllers/orders_controller.rb",
+        language: "ruby",
+        line: 3,
+        callerSubType: "api",
+        lines: ["class OrdersController < ApplicationController", "  def index", "    @orders = Order.where(status: params[:status])", "  end", "end"],
+      },
+    ];
+
+    it.each(cases)("$name", ({ path, language, lines, line, callerSubType }) => {
+      const components = [
+        component("db", "database", [[path, 1, lines.length]]),
+        component("api", "api"),
+        component("svc", "service"),
+        component("auth", "auth_service"),
+      ];
+      const flow = flowsOf([file(path, language, lines)], components).find(
+        (candidate) => candidate.sourceLocation && candidate.sourceLocation.startLine <= line && candidate.sourceLocation.endLine >= line,
+      );
+      expect(flow?.type).toBe("database_query");
+      const caller = components.find((entry) => entry.subType === callerSubType);
+      expect(flow?.sourceComponentId).toBe(caller?.id);
+      expect(flow?.targetComponentId).toBe("db");
+      expect(flow?.sourceComponentId).not.toBe(flow?.targetComponentId);
+    });
+
+    it("a component with the store at both ends is not a database flow", () => {
+      const path = "src/orders.ts";
+      const lines = ["import { PrismaClient } from '@prisma/client';", "export async function list() {", "  return prisma.order.findMany();", "}"];
+      // Only a store is known. There is no caller, so there is no database flow.
+      const flows = flowsOf([file(path, "typescript", lines)], [component("db", "database", [[path, 1, lines.length]])]);
+      expect(flows.filter((flow) => flow.type === "database_query")).toEqual([]);
+    });
+
+    it("no database flow has the same component at both ends", () => {
+      const path = "app/models/order.rb";
+      const lines = ["class Order < ApplicationRecord", "  def self.open_for(email)", "    where(email: email).first", "  end", "end"];
+      const flows = flowsOf([file(path, "ruby", lines)], [component("db", "database", [[path, 1, lines.length]]), component("svc", "service")]);
+      for (const flow of flows.filter((entry) => entry.type === "database_query")) {
+        expect(flow.sourceComponentId).not.toBe(flow.targetComponentId);
+      }
+    });
+  });
+
+  describe("caller choice", () => {
+    const site = (filePath: string, line = 10) => ({ filePath, line, scopeStartLine: 8, scopeEndLine: 14 });
+
+    it("a caller component inside the enclosing function is the source", () => {
+      const path = "src/payments/charge.ts";
+      const components = [
+        component("db", "database", [[path, 1, 40]]),
+        component("api", "api"),
+        component("auth", "auth_service", [[path, 11, 11]]),
+      ];
+      expect(resolveDataAccessEndpoints(components, site(path))?.source.id).toBe("auth");
+    });
+
+    it("a caller component outside the enclosing function does not decide, the path does", () => {
+      const path = "shop/orders/views.py";
+      const components = [
+        component("db", "database", [[path, 1, 40]]),
+        component("api", "api", [["shop/orders/urls.py", 8, 8]]),
+        component("auth", "auth_service", [[path, 30, 30]]),
+      ];
+      expect(resolveDataAccessEndpoints(components, site(path))?.source.id).toBe("api");
+    });
+
+    it("a file in a services directory is called by a service, a login file by an auth service", () => {
+      const components = [
+        component("db", "database"),
+        component("api", "api"),
+        component("svc", "service"),
+        component("auth", "auth_service"),
+      ];
+      expect(resolveDataAccessEndpoints(components, site("app/services/export_service.rb"))?.source.id).toBe("svc");
+      expect(resolveDataAccessEndpoints(components, site("app/Access/LoginService.php"))?.source.id).toBe("auth");
+    });
+
+    it("of two components with the same role, the one nearest by directory is the caller", () => {
+      const components = [
+        component("db", "database"),
+        component("orders_api", "api", [["shop/orders/urls.py", 3, 3]]),
+        component("users_api", "api", [["shop/users/urls.py", 3, 3]]),
+      ];
+      expect(resolveDataAccessEndpoints(components, site("shop/users/views.py"))?.source.id).toBe("users_api");
+    });
+
+    it("an actor, a third party and a store are never the caller", () => {
+      const path = "shop/orders/views.py";
+      const components = [
+        component("db", "database", [[path, 10, 10]]),
+        component("customer", "customer", [[path, 10, 10]], "actor"),
+        component("stripe", "payment_processor", [[path, 10, 10]], "third_party"),
+      ];
+      expect(resolveDataAccessEndpoints(components, site(path))).toBeUndefined();
+    });
+  });
+
+  describe("store choice", () => {
+    it("the database nearest to the call is the target, a cache only when there is no database", () => {
+      const path = "src/orders.ts";
+      const base = { filePath: path, line: 10, scopeStartLine: 8, scopeEndLine: 14 };
+      const withBoth = [component("svc", "service"), component("db", "database", [["src/other.ts", 1, 1]]), component("cache", "cache", [[path, 10, 10]])];
+      expect(resolveDataAccessEndpoints(withBoth, base)?.target.id).toBe("db");
+      const cacheOnly = [component("svc", "service"), component("cache", "cache", [[path, 10, 10]])];
+      expect(resolveDataAccessEndpoints(cacheOnly, base)?.target.id).toBe("cache");
+    });
+  });
+});

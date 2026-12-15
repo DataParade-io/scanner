@@ -17,8 +17,12 @@ annotations:
       proposed_by: composer-2.5-swarm
       proposed_at: 2026-08-30
       review_state: accepted
-      reviewed_by: grok-4.6-refine
-      reviewed_at: 2026-08-30
+      reviewed_by: claude-sonnet-5.5
+      reviewed_at: '2026-12-15'
+      prior_reviewed_by: grok-4.6-refine
+      review_method: full_read
+      adjudicated_in_run: 20261215T095735Z-scorecard-benchmark-a5e97161.json
+      adjudication_note: the call passes login['username'] and login['password']; username is pd:Username by the 2026-12-15 convention
     candidate:
       kind: flow
       disposition_candidate: intra_component_lineage
@@ -29,6 +33,7 @@ annotations:
       proposed_data_categories:
         - pd:Password
         - dpx:SessionToken
+        - pd:Username
     flow_canonical:
       identity_key: flow:asset:api->asset:api
       disposition_candidate: intra_component_lineage
@@ -46,6 +51,7 @@ annotations:
       data_categories:
         - pd:Password
         - dpx:SessionToken
+        - pd:Username
   - id: magento-ajax-login-to-authenticate
     layer: data_flows
     subject:
@@ -170,11 +176,27 @@ annotations:
     layer: data_flows
     subject:
       key: flow:http->v1-customergroups-id
-      name: HTTP /V1/customerGroups/:id
+      name: Group Repository API route flow
     evidence:
       file_path: app/code/Magento/Customer/etc/webapi.xml
       start_line: 11
       end_line: 11
+    evidence_locations:
+      - file_path: app/code/Magento/Customer/etc/webapi.xml
+        start_line: 11
+        end_line: 11
+      - file_path: app/code/Magento/Customer/etc/webapi.xml
+        start_line: 41
+        end_line: 41
+      - file_path: app/code/Magento/Customer/etc/webapi.xml
+        start_line: 47
+        end_line: 47
+      - file_path: app/code/Magento/Customer/etc/webapi.xml
+        start_line: 53
+        end_line: 53
+      - file_path: app/code/Magento/Customer/etc/webapi.xml
+        start_line: 59
+        end_line: 59
     expected:
       status: positive
       labels:
@@ -184,8 +206,13 @@ annotations:
       proposed_by: grok-4.6-fill-to-200
       proposed_at: 2026-08-30
       review_state: accepted
-      reviewed_by: grok-4.6-refine
-      reviewed_at: 2026-08-30
+      reviewed_by: claude-sonnet-5.5
+      reviewed_at: '2026-12-15'
+      prior_reviewed_by: grok-4.6-refine, claude-opus-5.5
+      review_method: full_read
+      adjudicated_in_run: 20261215T095735Z-scorecard-benchmark-a5e97161.json
+      regroup_note: 'Route flows are grouped per controller or resource (owner decision, 2026-12-14). This record is the route flow of magento-webapi-group-repository-api and lists its route lines in evidence_locations, as the component does. Merged into it: magento-webapi-v1-customergroups-search-flow, magento-webapi-v1-customergroups-flow.'
+      adjudication_note: route group (regrouped by the 2026-12-14 owner decision)
     candidate:
       kind: flow
       disposition_candidate: intra_component_lineage
@@ -213,11 +240,21 @@ annotations:
     layer: data_flows
     subject:
       key: flow:http->v1-customergroups-default-storeid
-      name: HTTP /V1/customerGroups/default/:storeId
+      name: Group Management API route flow
     evidence:
       file_path: app/code/Magento/Customer/etc/webapi.xml
       start_line: 17
       end_line: 17
+    evidence_locations:
+      - file_path: app/code/Magento/Customer/etc/webapi.xml
+        start_line: 17
+        end_line: 17
+      - file_path: app/code/Magento/Customer/etc/webapi.xml
+        start_line: 23
+        end_line: 23
+      - file_path: app/code/Magento/Customer/etc/webapi.xml
+        start_line: 35
+        end_line: 35
     expected:
       status: positive
       labels:
@@ -227,8 +264,13 @@ annotations:
       proposed_by: grok-4.6-fill-to-200
       proposed_at: 2026-08-30
       review_state: accepted
-      reviewed_by: grok-4.6-refine
-      reviewed_at: 2026-08-30
+      reviewed_by: claude-sonnet-5.5
+      reviewed_at: '2026-12-15'
+      prior_reviewed_by: grok-4.6-refine, claude-opus-5.5
+      review_method: full_read
+      adjudicated_in_run: 20261215T095735Z-scorecard-benchmark-a5e97161.json
+      regroup_note: 'Route flows are grouped per controller or resource (owner decision, 2026-12-14). This record is the route flow of magento-webapi-group-management-api and lists its route lines in evidence_locations, as the component does. Merged into it: magento-webapi-v1-customergroups-default-flow, magento-webapi-v1-customergroups-id-permissions-flow.'
+      adjudication_note: route group
     candidate:
       kind: flow
       disposition_candidate: intra_component_lineage
@@ -267,9 +309,14 @@ annotations:
     provenance:
       proposed_by: grok-4.6-fill-to-200
       proposed_at: 2026-08-30
-      review_state: accepted
-      reviewed_by: grok-4.6-refine
-      reviewed_at: 2026-08-30
+      review_state: rejected
+      reviewed_by: claude-opus-5.5
+      reviewed_at: '2026-12-14'
+      prior_reviewed_by: grok-4.6-refine
+      review_method: mismatch_adjudication
+      adjudicated_in_run: 20261214T182344Z-scorecard-benchmark-223c7562.json
+      merged_into: magento-webapi-v1-customergroups-default-storeid-flow
+      adjudication_note: Route line app/code/Magento/Customer/etc/webapi.xml:23 belongs to magento-webapi-group-management-api; route flows are one per controller or resource (owner decision, 2026-12-14).
     candidate:
       kind: flow
       disposition_candidate: intra_component_lineage
@@ -295,11 +342,15 @@ annotations:
     layer: data_flows
     subject:
       key: flow:http->v1-customergroups-default-id
-      name: HTTP /V1/customerGroups/default/:id
+      name: Customer Group Config API route flow
     evidence:
       file_path: app/code/Magento/Customer/etc/webapi.xml
       start_line: 29
       end_line: 29
+    evidence_locations:
+      - file_path: app/code/Magento/Customer/etc/webapi.xml
+        start_line: 29
+        end_line: 29
     expected:
       status: positive
       labels:
@@ -309,8 +360,13 @@ annotations:
       proposed_by: grok-4.6-fill-to-200
       proposed_at: 2026-08-30
       review_state: accepted
-      reviewed_by: grok-4.6-refine
-      reviewed_at: 2026-08-30
+      reviewed_by: claude-sonnet-5.5
+      reviewed_at: '2026-12-15'
+      prior_reviewed_by: grok-4.6-refine, claude-opus-5.5
+      review_method: full_read
+      adjudicated_in_run: 20261215T095735Z-scorecard-benchmark-a5e97161.json
+      regroup_note: Route flows are grouped per controller or resource (owner decision, 2026-12-14). This record is the route flow of magento-webapi-customer-group-config-api and lists its route lines in evidence_locations, as the component does.
+      adjudication_note: route group
     candidate:
       kind: flow
       disposition_candidate: intra_component_lineage
@@ -349,9 +405,14 @@ annotations:
     provenance:
       proposed_by: grok-4.6-fill-to-200
       proposed_at: 2026-08-30
-      review_state: accepted
-      reviewed_by: grok-4.6-refine
-      reviewed_at: 2026-08-30
+      review_state: rejected
+      reviewed_by: claude-opus-5.5
+      reviewed_at: '2026-12-14'
+      prior_reviewed_by: grok-4.6-refine
+      review_method: mismatch_adjudication
+      adjudicated_in_run: 20261214T182344Z-scorecard-benchmark-223c7562.json
+      merged_into: magento-webapi-v1-customergroups-default-storeid-flow
+      adjudication_note: Route line app/code/Magento/Customer/etc/webapi.xml:35 belongs to magento-webapi-group-management-api; route flows are one per controller or resource (owner decision, 2026-12-14).
     candidate:
       kind: flow
       disposition_candidate: intra_component_lineage
@@ -390,9 +451,14 @@ annotations:
     provenance:
       proposed_by: grok-4.6-fill-to-200
       proposed_at: 2026-08-30
-      review_state: accepted
-      reviewed_by: grok-4.6-refine
-      reviewed_at: 2026-08-30
+      review_state: rejected
+      reviewed_by: claude-opus-5.5
+      reviewed_at: '2026-12-14'
+      prior_reviewed_by: grok-4.6-refine
+      review_method: mismatch_adjudication
+      adjudicated_in_run: 20261214T182344Z-scorecard-benchmark-223c7562.json
+      merged_into: magento-webapi-v1-customergroups-id-flow
+      adjudication_note: Route line app/code/Magento/Customer/etc/webapi.xml:41 belongs to magento-webapi-group-repository-api; route flows are one per controller or resource (owner decision, 2026-12-14).
     candidate:
       kind: flow
       disposition_candidate: intra_component_lineage
@@ -431,9 +497,14 @@ annotations:
     provenance:
       proposed_by: grok-4.6-fill-to-200
       proposed_at: 2026-08-30
-      review_state: accepted
-      reviewed_by: grok-4.6-refine
-      reviewed_at: 2026-08-30
+      review_state: rejected
+      reviewed_by: claude-opus-5.5
+      reviewed_at: '2026-12-14'
+      prior_reviewed_by: grok-4.6-refine
+      review_method: mismatch_adjudication
+      adjudicated_in_run: 20261214T182344Z-scorecard-benchmark-223c7562.json
+      merged_into: magento-webapi-v1-customergroups-id-flow
+      adjudication_note: Route line app/code/Magento/Customer/etc/webapi.xml:47 belongs to magento-webapi-group-repository-api; route flows are one per controller or resource (owner decision, 2026-12-14).
     candidate:
       kind: flow
       disposition_candidate: intra_component_lineage
@@ -459,11 +530,24 @@ annotations:
     layer: data_flows
     subject:
       key: flow:http->v1-attributemetadata-customer-attribute-attributecode
-      name: HTTP /V1/attributeMetadata/customer/attribute/:attributeCode
+      name: Customer Metadata API route flow
     evidence:
       file_path: app/code/Magento/Customer/etc/webapi.xml
       start_line: 67
       end_line: 67
+    evidence_locations:
+      - file_path: app/code/Magento/Customer/etc/webapi.xml
+        start_line: 67
+        end_line: 67
+      - file_path: app/code/Magento/Customer/etc/webapi.xml
+        start_line: 73
+        end_line: 73
+      - file_path: app/code/Magento/Customer/etc/webapi.xml
+        start_line: 79
+        end_line: 79
+      - file_path: app/code/Magento/Customer/etc/webapi.xml
+        start_line: 85
+        end_line: 85
     expected:
       status: positive
       labels:
@@ -473,8 +557,13 @@ annotations:
       proposed_by: grok-4.6-fill-to-200
       proposed_at: 2026-08-30
       review_state: accepted
-      reviewed_by: grok-4.6-refine
-      reviewed_at: 2026-08-30
+      reviewed_by: claude-sonnet-5.5
+      reviewed_at: '2026-12-15'
+      prior_reviewed_by: grok-4.6-refine, claude-opus-5.5
+      review_method: full_read
+      adjudicated_in_run: 20261215T095735Z-scorecard-benchmark-a5e97161.json
+      regroup_note: 'Route flows are grouped per controller or resource (owner decision, 2026-12-14). This record is the route flow of magento-webapi-customer-metadata-api and lists its route lines in evidence_locations, as the component does. Merged into it: magento-webapi-v1-attributemetadata-customer-form-formcode-flow, magento-webapi-v1-attributemetadata-customer-flow, magento-webapi-v1-attributemetadata-customer-custom-flow.'
+      adjudication_note: route group
     candidate:
       kind: flow
       disposition_candidate: intra_component_lineage
@@ -513,9 +602,14 @@ annotations:
     provenance:
       proposed_by: grok-4.6-fill-to-200
       proposed_at: 2026-08-30
-      review_state: accepted
-      reviewed_by: grok-4.6-refine
-      reviewed_at: 2026-08-30
+      review_state: rejected
+      reviewed_by: claude-opus-5.5
+      reviewed_at: '2026-12-14'
+      prior_reviewed_by: grok-4.6-refine
+      review_method: mismatch_adjudication
+      adjudicated_in_run: 20261214T182344Z-scorecard-benchmark-223c7562.json
+      merged_into: magento-webapi-v1-attributemetadata-customer-attribute-attributecode-flow
+      adjudication_note: Route line app/code/Magento/Customer/etc/webapi.xml:73 belongs to magento-webapi-customer-metadata-api; route flows are one per controller or resource (owner decision, 2026-12-14).
     candidate:
       kind: flow
       disposition_candidate: intra_component_lineage
@@ -554,9 +648,14 @@ annotations:
     provenance:
       proposed_by: grok-4.6-fill-to-200
       proposed_at: 2026-08-30
-      review_state: accepted
-      reviewed_by: grok-4.6-refine
-      reviewed_at: 2026-08-30
+      review_state: rejected
+      reviewed_by: claude-opus-5.5
+      reviewed_at: '2026-12-14'
+      prior_reviewed_by: grok-4.6-refine
+      review_method: mismatch_adjudication
+      adjudicated_in_run: 20261214T182344Z-scorecard-benchmark-223c7562.json
+      merged_into: magento-webapi-v1-attributemetadata-customer-attribute-attributecode-flow
+      adjudication_note: Route line app/code/Magento/Customer/etc/webapi.xml:79 belongs to magento-webapi-customer-metadata-api; route flows are one per controller or resource (owner decision, 2026-12-14).
     candidate:
       kind: flow
       disposition_candidate: intra_component_lineage
@@ -595,9 +694,14 @@ annotations:
     provenance:
       proposed_by: grok-4.6-fill-to-200
       proposed_at: 2026-08-30
-      review_state: accepted
-      reviewed_by: grok-4.6-refine
-      reviewed_at: 2026-08-30
+      review_state: rejected
+      reviewed_by: claude-opus-5.5
+      reviewed_at: '2026-12-14'
+      prior_reviewed_by: grok-4.6-refine
+      review_method: mismatch_adjudication
+      adjudicated_in_run: 20261214T182344Z-scorecard-benchmark-223c7562.json
+      merged_into: magento-webapi-v1-attributemetadata-customer-attribute-attributecode-flow
+      adjudication_note: Route line app/code/Magento/Customer/etc/webapi.xml:85 belongs to magento-webapi-customer-metadata-api; route flows are one per controller or resource (owner decision, 2026-12-14).
     candidate:
       kind: flow
       disposition_candidate: intra_component_lineage
@@ -623,11 +727,24 @@ annotations:
     layer: data_flows
     subject:
       key: flow:http->v1-attributemetadata-customeraddress-attribute-attributecode
-      name: HTTP /V1/attributeMetadata/customerAddress/attribute/:attributeCode
+      name: Address Metadata API route flow
     evidence:
       file_path: app/code/Magento/Customer/etc/webapi.xml
       start_line: 93
       end_line: 93
+    evidence_locations:
+      - file_path: app/code/Magento/Customer/etc/webapi.xml
+        start_line: 93
+        end_line: 93
+      - file_path: app/code/Magento/Customer/etc/webapi.xml
+        start_line: 99
+        end_line: 99
+      - file_path: app/code/Magento/Customer/etc/webapi.xml
+        start_line: 105
+        end_line: 105
+      - file_path: app/code/Magento/Customer/etc/webapi.xml
+        start_line: 111
+        end_line: 111
     expected:
       status: positive
       labels:
@@ -637,8 +754,13 @@ annotations:
       proposed_by: grok-4.6-fill-to-200
       proposed_at: 2026-08-30
       review_state: accepted
-      reviewed_by: grok-4.6-refine
-      reviewed_at: 2026-08-30
+      reviewed_by: claude-sonnet-5.5
+      reviewed_at: '2026-12-15'
+      prior_reviewed_by: grok-4.6-refine, claude-opus-5.5
+      review_method: full_read
+      adjudicated_in_run: 20261215T095735Z-scorecard-benchmark-a5e97161.json
+      regroup_note: 'Route flows are grouped per controller or resource (owner decision, 2026-12-14). This record is the route flow of magento-webapi-address-metadata-api and lists its route lines in evidence_locations, as the component does. Merged into it: magento-webapi-v1-attributemetadata-customeraddress-form-formcode-flow, magento-webapi-v1-attributemetadata-customeraddress-flow, magento-webapi-v1-attributemetadata-customeraddress-custom-flow.'
+      adjudication_note: route group
     candidate:
       kind: flow
       disposition_candidate: intra_component_lineage
@@ -681,9 +803,14 @@ annotations:
     provenance:
       proposed_by: grok-4.6-fill-to-200
       proposed_at: 2026-08-30
-      review_state: accepted
-      reviewed_by: grok-4.6-refine
-      reviewed_at: 2026-08-30
+      review_state: rejected
+      reviewed_by: claude-opus-5.5
+      reviewed_at: '2026-12-14'
+      prior_reviewed_by: grok-4.6-refine
+      review_method: mismatch_adjudication
+      adjudicated_in_run: 20261214T182344Z-scorecard-benchmark-223c7562.json
+      merged_into: magento-webapi-v1-attributemetadata-customeraddress-attribute-attributecode-flow
+      adjudication_note: Route line app/code/Magento/Customer/etc/webapi.xml:99 belongs to magento-webapi-address-metadata-api; route flows are one per controller or resource (owner decision, 2026-12-14).
     candidate:
       kind: flow
       disposition_candidate: intra_component_lineage
@@ -722,9 +849,14 @@ annotations:
     provenance:
       proposed_by: grok-4.6-fill-to-200
       proposed_at: 2026-08-30
-      review_state: accepted
-      reviewed_by: grok-4.6-refine
-      reviewed_at: 2026-08-30
+      review_state: rejected
+      reviewed_by: claude-opus-5.5
+      reviewed_at: '2026-12-14'
+      prior_reviewed_by: grok-4.6-refine
+      review_method: mismatch_adjudication
+      adjudicated_in_run: 20261214T182344Z-scorecard-benchmark-223c7562.json
+      merged_into: magento-webapi-v1-attributemetadata-customeraddress-attribute-attributecode-flow
+      adjudication_note: Route line app/code/Magento/Customer/etc/webapi.xml:105 belongs to magento-webapi-address-metadata-api; route flows are one per controller or resource (owner decision, 2026-12-14).
     candidate:
       kind: flow
       disposition_candidate: intra_component_lineage
@@ -763,9 +895,14 @@ annotations:
     provenance:
       proposed_by: grok-4.6-fill-to-200
       proposed_at: 2026-08-30
-      review_state: accepted
-      reviewed_by: grok-4.6-refine
-      reviewed_at: 2026-08-30
+      review_state: rejected
+      reviewed_by: claude-opus-5.5
+      reviewed_at: '2026-12-14'
+      prior_reviewed_by: grok-4.6-refine
+      review_method: mismatch_adjudication
+      adjudicated_in_run: 20261214T182344Z-scorecard-benchmark-223c7562.json
+      merged_into: magento-webapi-v1-attributemetadata-customeraddress-attribute-attributecode-flow
+      adjudication_note: Route line app/code/Magento/Customer/etc/webapi.xml:111 belongs to magento-webapi-address-metadata-api; route flows are one per controller or resource (owner decision, 2026-12-14).
     candidate:
       kind: flow
       disposition_candidate: intra_component_lineage
@@ -791,11 +928,30 @@ annotations:
     layer: data_flows
     subject:
       key: flow:http->v1-customers-customerid
-      name: HTTP /V1/customers/:customerId
+      name: Customer Repository API route flow
     evidence:
       file_path: app/code/Magento/Customer/etc/webapi.xml
       start_line: 119
       end_line: 119
+    evidence_locations:
+      - file_path: app/code/Magento/Customer/etc/webapi.xml
+        start_line: 119
+        end_line: 119
+      - file_path: app/code/Magento/Customer/etc/webapi.xml
+        start_line: 131
+        end_line: 131
+      - file_path: app/code/Magento/Customer/etc/webapi.xml
+        start_line: 137
+        end_line: 137
+      - file_path: app/code/Magento/Customer/etc/webapi.xml
+        start_line: 149
+        end_line: 149
+      - file_path: app/code/Magento/Customer/etc/webapi.xml
+        start_line: 167
+        end_line: 167
+      - file_path: app/code/Magento/Customer/etc/webapi.xml
+        start_line: 230
+        end_line: 230
     expected:
       status: positive
       labels:
@@ -805,8 +961,13 @@ annotations:
       proposed_by: grok-4.6-fill-to-200
       proposed_at: 2026-08-30
       review_state: accepted
-      reviewed_by: grok-4.6-refine
-      reviewed_at: 2026-08-30
+      reviewed_by: claude-sonnet-5.5
+      reviewed_at: '2026-12-15'
+      prior_reviewed_by: grok-4.6-refine, claude-opus-5.5
+      review_method: full_read
+      adjudicated_in_run: 20261215T095735Z-scorecard-benchmark-a5e97161.json
+      regroup_note: 'Route flows are grouped per controller or resource (owner decision, 2026-12-14). This record is the route flow of magento-webapi-customer-repository-api and lists its route lines in evidence_locations, as the component does. Merged into it: magento-webapi-put-self-flow, magento-webapi-v1-customers-me-flow, magento-webapi-get-self-flow, magento-webapi-v1-customers-search-flow.'
+      adjudication_note: route group
     candidate:
       kind: flow
       disposition_candidate: intra_component_lineage
@@ -865,9 +1026,14 @@ annotations:
     provenance:
       proposed_by: grok-4.6-fill-to-200
       proposed_at: 2026-08-30
-      review_state: accepted
-      reviewed_by: grok-4.6-refine
-      reviewed_at: 2026-08-30
+      review_state: rejected
+      reviewed_by: claude-opus-5.5
+      reviewed_at: '2026-12-14'
+      prior_reviewed_by: grok-4.6-refine
+      review_method: mismatch_adjudication
+      adjudicated_in_run: 20261214T182344Z-scorecard-benchmark-223c7562.json
+      merged_into: magento-webapi-v1-customers-customerid-flow
+      adjudication_note: Route line app/code/Magento/Customer/etc/webapi.xml:137 belongs to magento-webapi-customer-repository-api; route flows are one per controller or resource (owner decision, 2026-12-14).
     candidate:
       kind: flow
       disposition_candidate: intra_component_lineage
@@ -926,9 +1092,14 @@ annotations:
     provenance:
       proposed_by: grok-4.6-fill-to-200
       proposed_at: 2026-08-30
-      review_state: accepted
-      reviewed_by: grok-4.6-refine
-      reviewed_at: 2026-08-30
+      review_state: rejected
+      reviewed_by: claude-opus-5.5
+      reviewed_at: '2026-12-14'
+      prior_reviewed_by: grok-4.6-refine
+      review_method: mismatch_adjudication
+      adjudicated_in_run: 20261214T182344Z-scorecard-benchmark-223c7562.json
+      merged_into: magento-webapi-v1-customers-customerid-flow
+      adjudication_note: Route line app/code/Magento/Customer/etc/webapi.xml:167 belongs to magento-webapi-customer-repository-api; route flows are one per controller or resource (owner decision, 2026-12-14).
     candidate:
       kind: flow
       disposition_candidate: intra_component_lineage
@@ -954,22 +1125,79 @@ annotations:
     layer: data_flows
     subject:
       key: flow:http->v1-customers-email-activate
-      name: HTTP /V1/customers/:email/activate
+      name: Account Management API route flow
     evidence:
       file_path: app/code/Magento/Customer/etc/webapi.xml
-      start_line: 173
-      end_line: 173
+      start_line: 125
+      end_line: 125
+    evidence_locations:
+      - file_path: app/code/Magento/Customer/etc/webapi.xml
+        start_line: 125
+        end_line: 125
+      - file_path: app/code/Magento/Customer/etc/webapi.xml
+        start_line: 158
+        end_line: 158
+      - file_path: app/code/Magento/Customer/etc/webapi.xml
+        start_line: 173
+        end_line: 173
+      - file_path: app/code/Magento/Customer/etc/webapi.xml
+        start_line: 179
+        end_line: 179
+      - file_path: app/code/Magento/Customer/etc/webapi.xml
+        start_line: 188
+        end_line: 188
+      - file_path: app/code/Magento/Customer/etc/webapi.xml
+        start_line: 194
+        end_line: 194
+      - file_path: app/code/Magento/Customer/etc/webapi.xml
+        start_line: 200
+        end_line: 200
+      - file_path: app/code/Magento/Customer/etc/webapi.xml
+        start_line: 206
+        end_line: 206
+      - file_path: app/code/Magento/Customer/etc/webapi.xml
+        start_line: 212
+        end_line: 212
+      - file_path: app/code/Magento/Customer/etc/webapi.xml
+        start_line: 218
+        end_line: 218
+      - file_path: app/code/Magento/Customer/etc/webapi.xml
+        start_line: 224
+        end_line: 224
+      - file_path: app/code/Magento/Customer/etc/webapi.xml
+        start_line: 236
+        end_line: 236
+      - file_path: app/code/Magento/Customer/etc/webapi.xml
+        start_line: 250
+        end_line: 250
+      - file_path: app/code/Magento/Customer/etc/webapi.xml
+        start_line: 259
+        end_line: 259
+      - file_path: app/code/Magento/Customer/etc/webapi.xml
+        start_line: 265
+        end_line: 265
+      - file_path: app/code/Magento/Customer/etc/webapi.xml
+        start_line: 274
+        end_line: 274
+      - file_path: app/code/Magento/Customer/etc/webapi.xml
+        start_line: 286
+        end_line: 286
     expected:
       status: positive
       labels:
         - data_flow
-    rationale: Inbound REST traffic for /V1/customers/:email/activate is declared in Customer webapi.xml.
+    rationale: Inbound REST traffic for POST /V1/customers (AccountManagementInterface::createAccount) is declared in Customer webapi.xml.
     provenance:
       proposed_by: grok-4.6-fill-to-200
       proposed_at: 2026-08-30
       review_state: accepted
-      reviewed_by: grok-4.6-refine
-      reviewed_at: 2026-08-30
+      reviewed_by: claude-sonnet-5.5
+      reviewed_at: '2026-12-15'
+      prior_reviewed_by: grok-4.6-refine, claude-opus-5.5
+      review_method: full_read
+      adjudicated_in_run: 20261215T095735Z-scorecard-benchmark-a5e97161.json
+      regroup_note: 'Route flows are grouped per controller or resource (owner decision, 2026-12-14). This record is the route flow of magento-webapi-account-management-api and lists its route lines in evidence_locations, as the component does. Merged into it: magento-webapi-v1-customers-customerid-password-resetlinktoken-resetpasswordlinktoken-flow, magento-webapi-v1-customers-password-flow, magento-webapi-v1-customers-resetpassword-flow, magento-webapi-v1-customers-customerid-confirm-flow, magento-webapi-v1-customers-confirm-flow, magento-webapi-v1-customers-validate-flow, magento-webapi-v1-customers-customerid-permissions-readonly-flow, magento-webapi-v1-customers-isemailavailable-flow, magento-webapi-v1-customers-me-billingaddress-flow, magento-webapi-v1-customers-customerid-billingaddress-flow, magento-webapi-v1-customers-me-shippingaddress-flow, magento-webapi-v1-customers-customerid-shippingaddress-flow, magento-webapi-v1-customers-activate-flow.'
+      adjudication_note: the cited route is POST /V1/customers (createAccount), not /:email/activate; rationale text corrected
     candidate:
       kind: flow
       disposition_candidate: intra_component_lineage
@@ -1032,9 +1260,14 @@ annotations:
     provenance:
       proposed_by: grok-4.6-fill-to-200
       proposed_at: 2026-08-30
-      review_state: accepted
-      reviewed_by: grok-4.6-refine
-      reviewed_at: 2026-08-30
+      review_state: rejected
+      reviewed_by: claude-opus-5.5
+      reviewed_at: '2026-12-14'
+      prior_reviewed_by: grok-4.6-refine
+      review_method: mismatch_adjudication
+      adjudicated_in_run: 20261214T182344Z-scorecard-benchmark-223c7562.json
+      merged_into: magento-webapi-v1-customers-email-activate-flow
+      adjudication_note: Route line app/code/Magento/Customer/etc/webapi.xml:188 belongs to magento-webapi-account-management-api; route flows are one per controller or resource (owner decision, 2026-12-14).
     candidate:
       kind: flow
       disposition_candidate: intra_component_lineage
@@ -1077,9 +1310,14 @@ annotations:
     provenance:
       proposed_by: grok-4.6-fill-to-200
       proposed_at: 2026-08-30
-      review_state: accepted
-      reviewed_by: grok-4.6-refine
-      reviewed_at: 2026-08-30
+      review_state: rejected
+      reviewed_by: claude-opus-5.5
+      reviewed_at: '2026-12-14'
+      prior_reviewed_by: grok-4.6-refine
+      review_method: mismatch_adjudication
+      adjudicated_in_run: 20261214T182344Z-scorecard-benchmark-223c7562.json
+      merged_into: magento-webapi-v1-customers-email-activate-flow
+      adjudication_note: Route line app/code/Magento/Customer/etc/webapi.xml:194 belongs to magento-webapi-account-management-api; route flows are one per controller or resource (owner decision, 2026-12-14).
     candidate:
       kind: flow
       disposition_candidate: intra_component_lineage
@@ -1122,9 +1360,14 @@ annotations:
     provenance:
       proposed_by: grok-4.6-fill-to-200
       proposed_at: 2026-08-30
-      review_state: accepted
-      reviewed_by: grok-4.6-refine
-      reviewed_at: 2026-08-30
+      review_state: rejected
+      reviewed_by: claude-opus-5.5
+      reviewed_at: '2026-12-14'
+      prior_reviewed_by: grok-4.6-refine
+      review_method: mismatch_adjudication
+      adjudicated_in_run: 20261214T182344Z-scorecard-benchmark-223c7562.json
+      merged_into: magento-webapi-v1-customers-email-activate-flow
+      adjudication_note: Route line app/code/Magento/Customer/etc/webapi.xml:200 belongs to magento-webapi-account-management-api; route flows are one per controller or resource (owner decision, 2026-12-14).
     candidate:
       kind: flow
       disposition_candidate: intra_component_lineage
@@ -1163,9 +1406,14 @@ annotations:
     provenance:
       proposed_by: grok-4.6-fill-to-200
       proposed_at: 2026-08-30
-      review_state: accepted
-      reviewed_by: grok-4.6-refine
-      reviewed_at: 2026-08-30
+      review_state: rejected
+      reviewed_by: claude-opus-5.5
+      reviewed_at: '2026-12-14'
+      prior_reviewed_by: grok-4.6-refine
+      review_method: mismatch_adjudication
+      adjudicated_in_run: 20261214T182344Z-scorecard-benchmark-223c7562.json
+      merged_into: magento-webapi-v1-customers-email-activate-flow
+      adjudication_note: Route line app/code/Magento/Customer/etc/webapi.xml:206 belongs to magento-webapi-account-management-api; route flows are one per controller or resource (owner decision, 2026-12-14).
     candidate:
       kind: flow
       disposition_candidate: intra_component_lineage
@@ -1204,9 +1452,14 @@ annotations:
     provenance:
       proposed_by: grok-4.6-fill-to-200
       proposed_at: 2026-08-30
-      review_state: accepted
-      reviewed_by: grok-4.6-refine
-      reviewed_at: 2026-08-30
+      review_state: rejected
+      reviewed_by: claude-opus-5.5
+      reviewed_at: '2026-12-14'
+      prior_reviewed_by: grok-4.6-refine
+      review_method: mismatch_adjudication
+      adjudicated_in_run: 20261214T182344Z-scorecard-benchmark-223c7562.json
+      merged_into: magento-webapi-v1-customers-email-activate-flow
+      adjudication_note: Route line app/code/Magento/Customer/etc/webapi.xml:212 belongs to magento-webapi-account-management-api; route flows are one per controller or resource (owner decision, 2026-12-14).
     candidate:
       kind: flow
       disposition_candidate: intra_component_lineage
@@ -1245,9 +1498,14 @@ annotations:
     provenance:
       proposed_by: grok-4.6-fill-to-200
       proposed_at: 2026-08-30
-      review_state: accepted
-      reviewed_by: grok-4.6-refine
-      reviewed_at: 2026-08-30
+      review_state: rejected
+      reviewed_by: claude-opus-5.5
+      reviewed_at: '2026-12-14'
+      prior_reviewed_by: grok-4.6-refine
+      review_method: mismatch_adjudication
+      adjudicated_in_run: 20261214T182344Z-scorecard-benchmark-223c7562.json
+      merged_into: magento-webapi-v1-customers-email-activate-flow
+      adjudication_note: Route line app/code/Magento/Customer/etc/webapi.xml:218 belongs to magento-webapi-account-management-api; route flows are one per controller or resource (owner decision, 2026-12-14).
     candidate:
       kind: flow
       disposition_candidate: intra_component_lineage
@@ -1286,9 +1544,14 @@ annotations:
     provenance:
       proposed_by: grok-4.6-fill-to-200
       proposed_at: 2026-08-30
-      review_state: accepted
-      reviewed_by: grok-4.6-refine
-      reviewed_at: 2026-08-30
+      review_state: rejected
+      reviewed_by: claude-opus-5.5
+      reviewed_at: '2026-12-14'
+      prior_reviewed_by: grok-4.6-refine
+      review_method: mismatch_adjudication
+      adjudicated_in_run: 20261214T182344Z-scorecard-benchmark-223c7562.json
+      merged_into: magento-webapi-v1-customers-email-activate-flow
+      adjudication_note: Route line app/code/Magento/Customer/etc/webapi.xml:224 belongs to magento-webapi-account-management-api; route flows are one per controller or resource (owner decision, 2026-12-14).
     candidate:
       kind: flow
       disposition_candidate: intra_component_lineage
@@ -1327,9 +1590,14 @@ annotations:
     provenance:
       proposed_by: grok-4.6-fill-to-200
       proposed_at: 2026-08-30
-      review_state: accepted
-      reviewed_by: grok-4.6-refine
-      reviewed_at: 2026-08-30
+      review_state: rejected
+      reviewed_by: claude-opus-5.5
+      reviewed_at: '2026-12-14'
+      prior_reviewed_by: grok-4.6-refine
+      review_method: mismatch_adjudication
+      adjudicated_in_run: 20261214T182344Z-scorecard-benchmark-223c7562.json
+      merged_into: magento-webapi-v1-customers-email-activate-flow
+      adjudication_note: Route line app/code/Magento/Customer/etc/webapi.xml:236 belongs to magento-webapi-account-management-api; route flows are one per controller or resource (owner decision, 2026-12-14).
     candidate:
       kind: flow
       disposition_candidate: intra_component_lineage
@@ -1355,11 +1623,18 @@ annotations:
     layer: data_flows
     subject:
       key: flow:http->v1-customers-addresses-addressid
-      name: HTTP /V1/customers/addresses/:addressId
+      name: Address Repository API route flow
     evidence:
       file_path: app/code/Magento/Customer/etc/webapi.xml
       start_line: 244
       end_line: 244
+    evidence_locations:
+      - file_path: app/code/Magento/Customer/etc/webapi.xml
+        start_line: 244
+        end_line: 244
+      - file_path: app/code/Magento/Customer/etc/webapi.xml
+        start_line: 280
+        end_line: 280
     expected:
       status: positive
       labels:
@@ -1369,8 +1644,13 @@ annotations:
       proposed_by: grok-4.6-fill-to-200
       proposed_at: 2026-08-30
       review_state: accepted
-      reviewed_by: grok-4.6-refine
-      reviewed_at: 2026-08-30
+      reviewed_by: claude-sonnet-5.5
+      reviewed_at: '2026-12-15'
+      prior_reviewed_by: grok-4.6-refine, claude-opus-5.5
+      review_method: full_read
+      adjudicated_in_run: 20261215T095735Z-scorecard-benchmark-a5e97161.json
+      regroup_note: 'Route flows are grouped per controller or resource (owner decision, 2026-12-14). This record is the route flow of magento-webapi-address-repository-api and lists its route lines in evidence_locations, as the component does. Merged into it: magento-webapi-v1-addresses-addressid-flow.'
+      adjudication_note: route group
     candidate:
       kind: flow
       disposition_candidate: intra_component_lineage
@@ -1409,9 +1689,14 @@ annotations:
     provenance:
       proposed_by: grok-4.6-fill-to-200
       proposed_at: 2026-08-30
-      review_state: accepted
-      reviewed_by: grok-4.6-refine
-      reviewed_at: 2026-08-30
+      review_state: rejected
+      reviewed_by: claude-opus-5.5
+      reviewed_at: '2026-12-14'
+      prior_reviewed_by: grok-4.6-refine
+      review_method: mismatch_adjudication
+      adjudicated_in_run: 20261214T182344Z-scorecard-benchmark-223c7562.json
+      merged_into: magento-webapi-v1-customers-email-activate-flow
+      adjudication_note: Route line app/code/Magento/Customer/etc/webapi.xml:250 belongs to magento-webapi-account-management-api; route flows are one per controller or resource (owner decision, 2026-12-14).
     candidate:
       kind: flow
       disposition_candidate: intra_component_lineage
@@ -1450,9 +1735,14 @@ annotations:
     provenance:
       proposed_by: grok-4.6-fill-to-200
       proposed_at: 2026-08-30
-      review_state: accepted
-      reviewed_by: grok-4.6-refine
-      reviewed_at: 2026-08-30
+      review_state: rejected
+      reviewed_by: claude-opus-5.5
+      reviewed_at: '2026-12-14'
+      prior_reviewed_by: grok-4.6-refine
+      review_method: mismatch_adjudication
+      adjudicated_in_run: 20261214T182344Z-scorecard-benchmark-223c7562.json
+      merged_into: magento-webapi-v1-customers-email-activate-flow
+      adjudication_note: Route line app/code/Magento/Customer/etc/webapi.xml:259 belongs to magento-webapi-account-management-api; route flows are one per controller or resource (owner decision, 2026-12-14).
     candidate:
       kind: flow
       disposition_candidate: intra_component_lineage
@@ -1491,9 +1781,14 @@ annotations:
     provenance:
       proposed_by: grok-4.6-fill-to-200
       proposed_at: 2026-08-30
-      review_state: accepted
-      reviewed_by: grok-4.6-refine
-      reviewed_at: 2026-08-30
+      review_state: rejected
+      reviewed_by: claude-opus-5.5
+      reviewed_at: '2026-12-14'
+      prior_reviewed_by: grok-4.6-refine
+      review_method: mismatch_adjudication
+      adjudicated_in_run: 20261214T182344Z-scorecard-benchmark-223c7562.json
+      merged_into: magento-webapi-v1-customers-email-activate-flow
+      adjudication_note: Route line app/code/Magento/Customer/etc/webapi.xml:265 belongs to magento-webapi-account-management-api; route flows are one per controller or resource (owner decision, 2026-12-14).
     candidate:
       kind: flow
       disposition_candidate: intra_component_lineage
@@ -1532,9 +1827,14 @@ annotations:
     provenance:
       proposed_by: grok-4.6-fill-to-200
       proposed_at: 2026-08-30
-      review_state: accepted
-      reviewed_by: grok-4.6-refine
-      reviewed_at: 2026-08-30
+      review_state: rejected
+      reviewed_by: claude-opus-5.5
+      reviewed_at: '2026-12-14'
+      prior_reviewed_by: grok-4.6-refine
+      review_method: mismatch_adjudication
+      adjudicated_in_run: 20261214T182344Z-scorecard-benchmark-223c7562.json
+      merged_into: magento-webapi-v1-customers-email-activate-flow
+      adjudication_note: Route line app/code/Magento/Customer/etc/webapi.xml:274 belongs to magento-webapi-account-management-api; route flows are one per controller or resource (owner decision, 2026-12-14).
     candidate:
       kind: flow
       disposition_candidate: intra_component_lineage
@@ -1573,9 +1873,14 @@ annotations:
     provenance:
       proposed_by: grok-4.6-fill-to-200
       proposed_at: 2026-08-30
-      review_state: accepted
-      reviewed_by: grok-4.6-refine
-      reviewed_at: 2026-08-30
+      review_state: rejected
+      reviewed_by: claude-opus-5.5
+      reviewed_at: '2026-12-14'
+      prior_reviewed_by: grok-4.6-refine
+      review_method: mismatch_adjudication
+      adjudicated_in_run: 20261214T182344Z-scorecard-benchmark-223c7562.json
+      merged_into: magento-webapi-v1-customers-addresses-addressid-flow
+      adjudication_note: Route line app/code/Magento/Customer/etc/webapi.xml:280 belongs to magento-webapi-address-repository-api; route flows are one per controller or resource (owner decision, 2026-12-14).
     candidate:
       kind: flow
       disposition_candidate: intra_component_lineage
@@ -1614,9 +1919,14 @@ annotations:
     provenance:
       proposed_by: grok-4.6-fill-to-200
       proposed_at: 2026-08-30
-      review_state: accepted
-      reviewed_by: grok-4.6-refine
-      reviewed_at: 2026-08-30
+      review_state: rejected
+      reviewed_by: claude-opus-5.5
+      reviewed_at: '2026-12-14'
+      prior_reviewed_by: grok-4.6-refine
+      review_method: mismatch_adjudication
+      adjudicated_in_run: 20261214T182344Z-scorecard-benchmark-223c7562.json
+      merged_into: magento-webapi-v1-customers-email-activate-flow
+      adjudication_note: Route line app/code/Magento/Customer/etc/webapi.xml:286 belongs to magento-webapi-account-management-api; route flows are one per controller or resource (owner decision, 2026-12-14).
     candidate:
       kind: flow
       disposition_candidate: intra_component_lineage
@@ -1656,8 +1966,12 @@ annotations:
       proposed_by: composer-2.5-swarm
       proposed_at: 2026-08-30
       review_state: accepted
-      reviewed_by: grok-4.6-refine
-      reviewed_at: 2026-08-30
+      reviewed_by: claude-sonnet-5.5
+      reviewed_at: '2026-12-15'
+      prior_reviewed_by: grok-4.6-refine
+      review_method: full_read
+      adjudicated_in_run: 20261215T095735Z-scorecard-benchmark-a5e97161.json
+      adjudication_note: createAccount($customer, $password, ...) call at 398
     candidate:
       kind: flow
       disposition_candidate: intra_component_lineage
@@ -1741,8 +2055,12 @@ annotations:
       proposed_by: composer-2.5-swarm
       proposed_at: 2026-08-30
       review_state: accepted
-      reviewed_by: grok-4.6-refine
-      reviewed_at: 2026-08-30
+      reviewed_by: claude-sonnet-5.5
+      reviewed_at: '2026-12-15'
+      prior_reviewed_by: grok-4.6-refine
+      review_method: full_read
+      adjudicated_in_run: 20261215T095735Z-scorecard-benchmark-a5e97161.json
+      adjudication_note: session->logout() clears the customer session state at line 87
     candidate:
       kind: flow
       disposition_candidate: intra_component_lineage
@@ -1846,8 +2164,12 @@ annotations:
       proposed_by: composer-2.5-swarm
       proposed_at: 2026-08-30
       review_state: accepted
-      reviewed_by: grok-4.6-refine
-      reviewed_at: 2026-08-30
+      reviewed_by: claude-sonnet-5.5
+      reviewed_at: '2026-12-15'
+      prior_reviewed_by: grok-4.6-refine
+      review_method: full_read
+      adjudicated_in_run: 20261215T095735Z-scorecard-benchmark-a5e97161.json
+      adjudication_note: line 174 calls processAuthenticationFailure($customerId); it passes the customer id, not the password
     candidate:
       kind: flow
       disposition_candidate: intra_component_lineage
@@ -1856,7 +2178,7 @@ annotations:
       source_entity_id: magento::magento-auth-failure-handler
       target_entity_id: magento::magento-auth-failure-handler
       proposed_data_categories:
-        - pd:Password
+        - pd:UID
     flow_canonical:
       identity_key: flow:asset:auth_service->asset:auth_service
       disposition_candidate: intra_component_lineage
@@ -1872,7 +2194,7 @@ annotations:
           endpoint_key: auth_service
           component_subtype: auth_service
       data_categories:
-        - pd:Password
+        - pd:UID
   - id: magento-session-logout-flow
     layer: data_flows
     subject:
@@ -2011,8 +2333,12 @@ annotations:
       proposed_by: composer-2.5-swarm
       proposed_at: 2026-08-30
       review_state: accepted
-      reviewed_by: grok-4.6-refine
-      reviewed_at: 2026-08-30
+      reviewed_by: claude-sonnet-5.5
+      reviewed_at: '2026-12-15'
+      prior_reviewed_by: grok-4.6-refine
+      review_method: full_read
+      adjudicated_in_run: 20261215T095735Z-scorecard-benchmark-a5e97161.json
+      adjudication_note: delegates the customer to the reset email sender at 1308
     candidate:
       kind: flow
       disposition_candidate: intra_component_lineage
@@ -2124,16 +2450,19 @@ annotations:
       start_line: 274
       end_line: 274
     expected:
-      status: positive
-      labels:
-        - data_flow
+      status: negative
+      labels: []
     rationale: Customer resource save validates and persists EAV customer attributes.
     provenance:
       proposed_by: composer-2.5-swarm
       proposed_at: 2026-08-30
-      review_state: accepted
-      reviewed_by: grok-4.6-refine
-      reviewed_at: 2026-08-30
+      review_state: rejected
+      reviewed_by: claude-opus-5.5
+      reviewed_at: '2026-12-14'
+      prior_reviewed_by: grok-4.6-refine
+      review_method: mismatch_adjudication
+      adjudicated_in_run: 20261214T182344Z-scorecard-benchmark-223c7562.json
+      adjudication_note: app/code/Magento/Customer/Model/ResourceModel/Customer.php:274 creates a validator inside _validate(); the line validates in process. The save the rationale names is done by the parent EAV entity class, outside the file and the packet scope.
     candidate:
       kind: flow
       disposition_candidate: intra_component_lineage
@@ -2172,9 +2501,14 @@ annotations:
     provenance:
       proposed_by: composer-2.5-swarm
       proposed_at: 2026-08-30
-      review_state: accepted
-      reviewed_by: grok-4.6-refine
-      reviewed_at: 2026-08-30
+      review_state: rejected
+      reviewed_by: claude-opus-5.5
+      reviewed_at: '2026-12-14'
+      prior_reviewed_by: grok-4.6-refine
+      review_method: mismatch_adjudication
+      adjudicated_in_run: 20261214T182344Z-scorecard-benchmark-223c7562.json
+      merged_into: magento-webapi-v1-customers-customerid-flow
+      adjudication_note: Route line app/code/Magento/Customer/etc/webapi.xml:149 belongs to magento-webapi-customer-repository-api; route flows are one per controller or resource (owner decision, 2026-12-14).
     candidate:
       kind: flow
       disposition_candidate: intra_component_lineage
@@ -2213,9 +2547,14 @@ annotations:
     provenance:
       proposed_by: composer-2.5-swarm
       proposed_at: 2026-08-30
-      review_state: accepted
-      reviewed_by: grok-4.6-refine
-      reviewed_at: 2026-08-30
+      review_state: rejected
+      reviewed_by: claude-opus-5.5
+      reviewed_at: '2026-12-14'
+      prior_reviewed_by: grok-4.6-refine
+      review_method: mismatch_adjudication
+      adjudicated_in_run: 20261214T182344Z-scorecard-benchmark-223c7562.json
+      merged_into: magento-webapi-v1-customers-customerid-flow
+      adjudication_note: Route line app/code/Magento/Customer/etc/webapi.xml:137 belongs to magento-webapi-customer-repository-api; route flows are one per controller or resource (owner decision, 2026-12-14).
     candidate:
       kind: flow
       disposition_candidate: intra_component_lineage

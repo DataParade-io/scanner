@@ -1,0 +1,255 @@
+{
+  "schema": "third-party-mismatches/1",
+  "run_record": "20261214T185838Z-third-party-heldout-01216b72.json",
+  "eval": "third-party",
+  "set": "heldout",
+  "generated_at": "2026-12-14T18:58:38.944Z",
+  "scanner_commit": "01216b728b27302bb8dfe9ecb41450e23c7e816a",
+  "dirty": false,
+  "review_states": [
+    "accepted",
+    "proposed",
+    "needs_adjudication"
+  ],
+  "mismatches": [
+    {
+      "id": "koel/third_party:algolia/miss",
+      "packet": "koel",
+      "kind": "miss",
+      "vendor": "third_party:algolia",
+      "cause": "no_sdk_mapping",
+      "route": "sdk",
+      "uncertain": true,
+      "label_review_state": "proposed",
+      "label_evidence": {
+        "manifest": [
+          {
+            "file_path": "composer.json",
+            "line": 25
+          }
+        ],
+        "imports": [],
+        "call_sites": [
+          {
+            "file_path": "app/Repositories/SongRepository.php",
+            "line": 892
+          },
+          {
+            "file_path": "app/Console/Commands/DoctorCommand.php",
+            "line": 294
+          }
+        ]
+      },
+      "scanner_evidence": [],
+      "root_cause": "uncertain",
+      "note": "scout.php:19 default driver is tntsearch; :102 algolia config, SongRepository.php:892 and DoctorCommand.php:294 only test config(scout.driver) === algolia. Manifest and config only. Label stays uncertain.",
+      "action": "none",
+      "reread": true
+    },
+    {
+      "id": "readthedocs/third_party:elasticsearch/false_positive",
+      "packet": "readthedocs",
+      "kind": "false_positive",
+      "vendor": "third_party:elasticsearch",
+      "cause": "false_positive",
+      "route": null,
+      "uncertain": null,
+      "label_review_state": null,
+      "label_evidence": null,
+      "scanner_evidence": [
+        {
+          "file_path": "readthedocs/search/documents.py",
+          "line": 6
+        },
+        {
+          "file_path": "readthedocs/search/faceted_search.py",
+          "line": 4
+        },
+        {
+          "file_path": "readthedocs/search/faceted_search.py",
+          "line": 5
+        },
+        {
+          "file_path": "readthedocs/search/faceted_search.py",
+          "line": 6
+        },
+        {
+          "file_path": "readthedocs/search/faceted_search.py",
+          "line": 7
+        },
+        {
+          "file_path": "readthedocs/search/faceted_search.py",
+          "line": 8
+        },
+        {
+          "file_path": "readthedocs/search/faceted_search.py",
+          "line": 9
+        },
+        {
+          "file_path": "readthedocs/search/faceted_search.py",
+          "line": 10
+        },
+        {
+          "file_path": "readthedocs/search/faceted_search.py",
+          "line": 11
+        },
+        {
+          "file_path": "readthedocs/search/faceted_search.py",
+          "line": 12
+        },
+        {
+          "file_path": "readthedocs/search/faceted_search.py",
+          "line": 13
+        },
+        {
+          "file_path": "requirements/deploy.txt",
+          "line": 199
+        },
+        {
+          "file_path": "requirements/docker.txt",
+          "line": 205
+        },
+        {
+          "file_path": "requirements/pip.in",
+          "line": 61
+        },
+        {
+          "file_path": "requirements/pip.txt",
+          "line": 158
+        },
+        {
+          "file_path": "requirements/testing.txt",
+          "line": 210
+        }
+      ],
+      "root_cause": "scanner_false_positive",
+      "note": "settings/base.py:1013-1016 ELASTICSEARCH_DSL host is http://elastic:password@search:9200, the docker-internal cluster; documents.py and faceted_search.py use django_elasticsearch_dsl against it. A self-hostable search client with no vendor endpoint is not a third party (owner decision 2026-12-14). Label correct, no change.",
+      "action": "scanner_fix",
+      "fix": "self_hosted_search_client",
+      "reread": true
+    }
+  ],
+  "audit": {
+    "seed": 202612148,
+    "pool": 107,
+    "pool_note": "labels with sends_data true in real repositories (packets whose key starts with scanner-fixtures are left out) that are not a miss in the run, sorted by id, shuffled with mulberry32 and a Fisher-Yates walk from the last index down; pool built from the labels at the run commit, before this pass edited them",
+    "sampled": 25,
+    "wrong": 0,
+    "results": {
+      "casdoor/third_party:microsoft_graph": {
+        "result": "ok",
+        "note": "microsoft_graph.go:144 sends the mail request after :96 token fetch; microsoft365.go:84 token for SMTP."
+      },
+      "huginn/third_party:gmail": {
+        "result": "ok",
+        "note": "imap_folder_agent.rb:360 imap.authenticate XOAUTH2; service.rb:60 posts the refresh token to the OAuth endpoint; uncertain is right (IMAP host is user-set otherwise)."
+      },
+      "koel/third_party:musicbrainz": {
+        "result": "ok",
+        "note": "Saloon MusicBrainzConnector; GetMbidForArtist.php:26 sends the artist name."
+      },
+      "huginn/third_party:google_calendar": {
+        "result": "ok",
+        "note": "google_calendar.rb:27 insert_event and :45 list_events through google-apis-calendar_v3."
+      },
+      "casdoor/third_party:geetest": {
+        "result": "ok",
+        "note": "geetest.go:55 PostForm to the validate URL with captcha id and tokens."
+      },
+      "readthedocs/third_party:gitlab": {
+        "result": "ok",
+        "note": "gitlab.py:40 base_api_url https://gitlab.com; :126 and :335 session.get/post calls."
+      },
+      "koel/third_party:openai": {
+        "result": "ok",
+        "note": "AiController.php:62 agent->prompt with the admin-selected provider; uncertain (dynamic dispatch) is right."
+      },
+      "casdoor/third_party:airwallex": {
+        "result": "ok",
+        "note": "airwallex.go:161 and :192 client.Do against api.airwallex.com; :218 payment intent request."
+      },
+      "koel/third_party:ticketmaster": {
+        "result": "ok",
+        "note": "TicketmasterService.php:65 and :80 send the artist name and country code through Saloon."
+      },
+      "huginn/third_party:nextbus": {
+        "result": "ok",
+        "note": "public_transport_agent.rb:77 Typhoeus::Request.new against webservices.nextbus.com."
+      },
+      "taxonomy/third_party:vercel": {
+        "result": "ok",
+        "note": "components/analytics.tsx:3 imports @vercel/analytics/react and :6 renders it."
+      },
+      "huginn/third_party:stubhub": {
+        "result": "ok",
+        "note": "stubhub_agent.rb:78 http.get against www.stubhub.com."
+      },
+      "huginn/third_party:wit_ai": {
+        "result": "ok",
+        "note": "witai_agent.rb:58 HTTParty.get of the api.wit.ai query URL with the bearer token."
+      },
+      "huginn/third_party:twitter": {
+        "result": "ok",
+        "note": "twitter_publish_agent.rb:100 twitter.update; twitter_action_agent.rb:63-64 favorite and retweet."
+      },
+      "readthedocs/third_party:gravatar": {
+        "result": "ok",
+        "note": "organizations/models.py:283 get_gravatar_url(self.email); the browser fetches it, so uncertain is right."
+      },
+      "dispatch/third_party:openai": {
+        "result": "ok",
+        "note": "dispatch_openai/plugin.py:43 chat.completions.create and :68 parse."
+      },
+      "huginn/third_party:google_auth": {
+        "result": "ok",
+        "note": "google_calendar.rb:1 requires googleauth; :14 fetch_access_token!."
+      },
+      "taxonomy/third_party:github": {
+        "result": "ok",
+        "note": "lib/auth.ts:25 GitHubProvider; user-auth-form.tsx:106 signIn(\"github\"); marketing page fetches api.github.com."
+      },
+      "koel/third_party:github": {
+        "result": "ok",
+        "note": "ApplicationInformationService.php:22 GET api.github.com/repos/koel/koel/tags."
+      },
+      "readthedocs/third_party:github": {
+        "result": "ok",
+        "note": "github.py:64, :313, :373 session get, post, patch against api.github.com; clients.py:6 PyGithub Auth."
+      },
+      "koel/third_party:openrouter": {
+        "result": "ok",
+        "note": "AiController.php:62 agent->prompt with the admin-selected provider; uncertain (dynamic dispatch) is right."
+      },
+      "dispatch/third_party:aws": {
+        "result": "ok",
+        "note": "dispatch_aws/plugin.py:58-65 boto3 sqs client get_queue_url and receive_message; uncertain is right (configured queue)."
+      },
+      "casdoor/third_party:paddle": {
+        "result": "ok",
+        "note": "paddle.go:107 CreateTransaction through paddle-go-sdk."
+      },
+      "dispatch/third_party:google_workspace": {
+        "result": "ok",
+        "note": "common.py:39 googleapiclient.discovery.build with a service account; gmail/plugin.py:35 messages().send; calendar/plugin.py:37 executes the calendar call."
+      },
+      "koel/third_party:itunes": {
+        "result": "ok",
+        "note": "ITunesService.php:32 and :51 send the track search and the podcast lookup through the Saloon connector."
+      }
+    }
+  },
+  "decisions": [
+    {
+      "item": "koel/third_party:meilisearch",
+      "decision": "record removed (owner decision 2026-12-14)",
+      "convention": "self_hostable_search_client",
+      "note": "composer.json:30 declares meilisearch/meilisearch-php; config/scout.php has no meilisearch block (only algolia and tntsearch) and no code in scope uses it. Meilisearch is self-hostable and no hosted endpoint appears. The scanner still reports it as declared only (now an unlabelled declared-only finding)."
+    },
+    {
+      "item": "readthedocs/third_party:elasticsearch",
+      "decision": "no label change (no record)",
+      "convention": "self_hostable_search_client",
+      "note": "The label side was already right; the scanner false positive is the next-round item."
+    }
+  ]
+}

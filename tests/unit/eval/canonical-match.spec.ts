@@ -182,7 +182,7 @@ describe("canonical concept correctness", () => {
   });
 });
 
-describe("flow concept subtype matching (DATAP-819)", () => {
+describe("flow concept subtype matching (DATAP-819, DATAP-1040)", () => {
   const flowEvidence = [sampleEvidence("src/db.ts", 10, 12)];
   const flowGold = (conceptLeaf: string) =>
     withId(
@@ -215,11 +215,22 @@ describe("flow concept subtype matching (DATAP-819)", () => {
     );
   });
 
-  it("keeps same-type matches and unrelated flow types as before", () => {
+  it("matches every predicted flow type to a gold generic data_transfer", () => {
+    for (const flowType of ["api_call", "message_queue", "file_transfer", "webhook", "rpc", "data_transfer"]) {
+      expect(conceptCorrectness(flowGold("data_transfer"), flowFinding(flowType)).exactLeaf).toBe(true);
+    }
+  });
+
+  it("does not match a predicted flow with no flow type to a gold data_transfer", () => {
+    expect(conceptCorrectness(flowGold("data_transfer"), flowFinding("")).exactLeaf).toBe(false);
+  });
+
+  it("keeps same-type matches, and two different specific flow types stay a miss", () => {
     expect(conceptCorrectness(flowGold("database_query"), flowFinding("database_query")).exactLeaf).toBe(
       true,
     );
-    expect(conceptCorrectness(flowGold("data_transfer"), flowFinding("api_call")).exactLeaf).toBe(false);
+    expect(conceptCorrectness(flowGold("api_call"), flowFinding("database_query")).exactLeaf).toBe(false);
+    expect(conceptCorrectness(flowGold("database_query"), flowFinding("api_call")).exactLeaf).toBe(false);
   });
 
   it("does not apply the flow hierarchy to other layers", () => {
