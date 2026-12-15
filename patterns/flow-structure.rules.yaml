@@ -445,6 +445,254 @@ rules:
         - code: '    user = users_by_email.get(email)'
           language: python
 
+  # ---- Data access call shapes (DATAP-1040, data flows round A) ----------------------------
+  - id: flow-structure/orm-query-mybatis
+    languages: [java]
+    match:
+      any:
+        - '\.(?:selectByPrimaryKey|selectByExample\w*|deleteByPrimaryKey|deleteByExample|countByExample|updateByPrimaryKey\w*|updateByExample\w*|insertSelective)\s*\('
+        - '\b\w+Mapper\.(?:insert|select|update|delete|count)\w*\s*\('
+    outcome: { signal: orm_query_call, value: database_query }
+    reason: A MyBatis mapper method (the generated CRUD API or a mapper insert, select, update or delete) reads or writes the database.
+    fixtures:
+      positive:
+        - code: '        UmsMember member = memberMapper.selectByPrimaryKey(id);'
+          language: java
+          outcome: { signal: orm_query_call, value: database_query }
+        - code: '        orderMapper.updateByPrimaryKeySelective(order);'
+          language: java
+          outcome: { signal: orm_query_call, value: database_query }
+        - code: '        accountMapper.insert(account);'
+          language: java
+          outcome: { signal: orm_query_call, value: database_query }
+      negative:
+        - code: '        String name = nameFormatter.format(id);'
+          language: java
+        - code: '        Mapper mapper = new ObjectMapper();'
+          language: java
+
+  - id: flow-structure/orm-query-spring-data
+    languages: [java, kotlin]
+    match:
+      any:
+        - '\b\w*[rR]epository\.(?:save|saveAll|saveAndFlush|findById|findAll|findAllById|deleteById|delete|deleteAll|deleteAllById|existsById|count|getById|getReferenceById|find\w*By\w*|get\w*By\w*|exists\w*By\w*|count\w*By\w*|delete\w*By\w*)\s*\('
+    requires:
+      file_has: ['org\.springframework\.data|\b\w+Repository\s+\w+\s*;']
+    outcome: { signal: orm_query_call, value: database_query }
+    reason: A Spring Data repository method saves, finds or deletes an entity in the database.
+    fixtures:
+      positive:
+        - code: |-
+            import org.springframework.data.mongodb.repository.MongoRepository;
+            private MemberRepository memberRepository;
+            memberRepository.findByMemberId(memberId);
+          language: java
+          line: 3
+          outcome: { signal: orm_query_call, value: database_query }
+        - code: |-
+            private OrderRepository orderRepository;
+            orderRepository.save(order);
+          language: java
+          line: 2
+          outcome: { signal: orm_query_call, value: database_query }
+      negative:
+        - code: |-
+            private OrderRepository orderRepository;
+            orderRepository.toString();
+          language: java
+        - code: '        cache.save(order);'
+          language: java
+
+  - id: flow-structure/orm-query-active-record-instance
+    languages: [ruby]
+    match:
+      any:
+        - '\.(?:save!?|destroy!?|update!|create!|update_attribute|update_columns?|toggle!|touch)(?!\w)'
+        - '\b[A-Z]\w*(?:::[A-Z]\w*)*\.(?:create|create!|upsert|upsert_all|insert_all|find_each|find_in_batches)\b'
+    outcome: { signal: orm_query_call, value: database_query }
+    reason: An ActiveRecord instance call with no parentheses or with a bang (save, save!, update!, create!, destroy) writes the record to the database.
+    fixtures:
+      positive:
+        - code: '    child.save'
+          language: ruby
+          outcome: { signal: orm_query_call, value: database_query }
+        - code: '    partner.update!(status: "invited")'
+          language: ruby
+          outcome: { signal: orm_query_call, value: database_query }
+        - code: '    @family.destroy'
+          language: ruby
+          outcome: { signal: orm_query_call, value: database_query }
+        - code: '    Partners::Profile.create!(partner: partner)'
+          language: ruby
+          outcome: { signal: orm_query_call, value: database_query }
+      negative:
+        - code: '    names = users.map(&:name)'
+          language: ruby
+        - code: '    saved_total = total.round'
+          language: ruby
+        - code: '    puts "created"'
+          language: ruby
+
+  - id: flow-structure/orm-query-django-shortcuts
+    languages: [python]
+    match:
+      any:
+        - '\b(?:get_object_or_404|get_list_or_404|aget_object_or_404)\s*\('
+        - '\.(?:save|delete|refresh_from_db)\s*\(\s*(?:\w+\s*=\s*[^,)]+\s*,?\s*)*\)'
+        - '\bconnection\.cursor\s*\('
+        - '\.objects\.(?:first|last|exists|order_by|select_related|prefetch_related|in_bulk|latest|earliest|raw|bulk_update|for_user)\b'
+    requires:
+      file_has: ['\bdjango\b']
+    outcome: { signal: orm_query_call, value: database_query }
+    reason: A Django shortcut, model instance save or delete, manager call or cursor reads or writes the database.
+    fixtures:
+      positive:
+        - code: |-
+            from django.shortcuts import get_object_or_404
+            check = get_object_or_404(Check, code=code)
+          language: python
+          line: 2
+          outcome: { signal: orm_query_call, value: database_query }
+        - code: |-
+            from django.db import models
+            profile.save()
+          language: python
+          line: 2
+          outcome: { signal: orm_query_call, value: database_query }
+        - code: |-
+            from django.db import connection
+            credential.delete()
+          language: python
+          line: 2
+          outcome: { signal: orm_query_call, value: database_query }
+      negative:
+        - code: |-
+            import requests
+            requests.delete(url)
+          language: python
+        - code: |-
+            from django.http import HttpResponse
+            image.save(path, "PNG")
+          language: python
+        - code: '    profile.save()'
+          language: python
+
+  - id: flow-structure/orm-query-mongoose
+    languages: [javascript, typescript]
+    match:
+      any:
+        - '\b[A-Z]\w*\.(?:find|findOne|findById|findOneAndUpdate|findByIdAndUpdate|findOneAndDelete|findByIdAndDelete|findByIdAndRemove|updateOne|updateMany|deleteOne|deleteMany|countDocuments|estimatedDocumentCount|insertMany|create|exists)\s*\('
+        - '\b(?:user|doc|document|account|profile|member|customer|model)\.save\s*\('
+    requires:
+      file_has: ['\bmongoose\b', '(?:require\(|from\s+)[\x22\x27][^\x22\x27]*\bmodels?/']
+    outcome: { signal: orm_query_call, value: database_query }
+    reason: A Mongoose model static, or a document save, reads or writes MongoDB. The file imports mongoose or a models module.
+    fixtures:
+      positive:
+        - code: |-
+            const mongoose = require('mongoose');
+            const user = await User.findById(id);
+          language: javascript
+          line: 2
+          outcome: { signal: orm_query_call, value: database_query }
+        - code: |-
+            const User = require('../models/User');
+            await User.deleteOne({ _id: userId });
+          language: javascript
+          line: 2
+          outcome: { signal: orm_query_call, value: database_query }
+        - code: |-
+            import Account from './models/Account';
+            await account.save();
+          language: typescript
+          line: 2
+          outcome: { signal: orm_query_call, value: database_query }
+      negative:
+        - code: |-
+            const _ = require('lodash');
+            const hit = Items.find(isReady);
+          language: javascript
+        - code: 'const user = await User.findById(id);'
+          language: javascript
+
+  - id: flow-structure/orm-query-drizzle
+    languages: [javascript, typescript]
+    match:
+      any:
+        - '\b(?:db|tx)\.(?:select|selectDistinct|insert|update|delete|execute|transaction)\s*\('
+        - '\b(?:db|tx)\.query\.\w+\.(?:findFirst|findMany)\s*\('
+        - '^\s*(?:(?:const|let)\s+[\w\x7b\x7d\[\], ]+=\s*)?(?:await\s+)?(?:return\s+)?(?:db|tx)\s*$'
+    requires:
+      file_has: ['drizzle']
+    outcome: { signal: orm_query_call, value: database_query }
+    reason: A Drizzle query builder call (db.select, db.insert, db.update, db.delete, db.query), also when the chain starts on the next line, reads or writes the database.
+    fixtures:
+      positive:
+        - code: |-
+            import { drizzle } from 'drizzle-orm/postgres-js';
+            const rows = await db.select().from(users).where(eq(users.id, id));
+          language: typescript
+          line: 2
+          outcome: { signal: orm_query_call, value: database_query }
+        - code: |-
+            import { db } from '@/lib/db/drizzle';
+            const existing = await db
+              .select()
+              .from(members);
+          language: typescript
+          line: 2
+          outcome: { signal: orm_query_call, value: database_query }
+        - code: |-
+            import { drizzle } from 'drizzle-orm';
+            await db.delete(teamMembers).where(eq(teamMembers.id, id));
+          language: typescript
+          line: 2
+          outcome: { signal: orm_query_call, value: database_query }
+      negative:
+        - code: |-
+            import { drizzle } from 'drizzle-orm';
+            const total = items.reduce((a, b) => a + b, 0);
+          language: typescript
+        - code: 'const rows = await db.select().from(users);'
+          language: typescript
+
+  - id: flow-structure/orm-query-go-sql
+    languages: [go]
+    match:
+      any:
+        - '\b(?:db|tx|conn|DB|Tx)\.(?:Query|QueryRow|QueryContext|QueryRowContext|Exec|ExecContext|Prepare|PrepareContext|QueryRowx|Queryx|NamedExec|NamedQuery|MustExec|Get|Select)\s*\('
+    requires:
+      file_has: ['\x22database/sql\x22|jmoiron/sqlx|jackc/pgx']
+    outcome: { signal: orm_query_call, value: database_query }
+    reason: A Go database/sql or sqlx call on a database handle or transaction (Query, QueryRow, Exec, Get, Select) reads or writes the database.
+    fixtures:
+      positive:
+        - code: |-
+            import "database/sql"
+            row := db.QueryRow("SELECT id FROM users WHERE email = ?", email)
+          language: go
+          line: 2
+          outcome: { signal: orm_query_call, value: database_query }
+        - code: |-
+            import "database/sql"
+            _, err := tx.Exec("UPDATE users SET name = ? WHERE id = ?", name, id)
+          language: go
+          line: 2
+          outcome: { signal: orm_query_call, value: database_query }
+        - code: |-
+            import "github.com/jmoiron/sqlx"
+            err := s.db.Get(&user, "SELECT * FROM users WHERE id = $1", id)
+          language: go
+          line: 2
+          outcome: { signal: orm_query_call, value: database_query }
+      negative:
+        - code: |-
+            import "net/http"
+            resp, err := client.Get(url)
+          language: go
+        - code: 'rows, err := db.Query("SELECT id FROM users")'
+          language: go
+
   # ---- Framework APIs. They apply only under the framework (manifest named in framework-manifest) ----
   - id: flow-structure/strapi-database-api
     languages: [javascript, typescript]
