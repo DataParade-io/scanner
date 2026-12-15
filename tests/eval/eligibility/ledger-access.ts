@@ -73,7 +73,7 @@ export function evidenceEligibilityReason(
     return "successfully_processed";
   }
 
-  const scopeRescue = (caseRecord.exhaustiveScopeFiles ?? []).some(
+  const scopeRescue = [...(caseRecord.exhaustiveScopeFiles ?? []), ...(caseRecord.recallScopeFiles ?? [])].some(
     (filePath) =>
       isEvalPathContractValid(filePath) &&
       normalizeEvalPath(filePath) === evidencePath,

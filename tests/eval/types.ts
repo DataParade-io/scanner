@@ -65,6 +65,12 @@ export interface EvalCase {
    */
   exhaustiveScopeFiles?: string[];
   /**
+   * Files a reviewer looked at for this layer that are not fully labelled, so they are not in
+   * `exhaustiveScopeFiles` and do not count for precision. A case whose evidence is in one of
+   * them still counts as read for recall, as it did before the scope was reviewed out.
+   */
+  recallScopeFiles?: string[];
+  /**
    * Concept-scoped closed worlds for this fixture and layer: in `files`, findings
    * whose subject key is in `subjectKeys` count toward precision (KDATAP-ec05ea).
    */
