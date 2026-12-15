@@ -16,11 +16,11 @@ layer_scopes:
       proposed_at: 2026-08-31T00:00:00Z
       reviewed_by: claude-opus-5.5
       reviewed_at: '2026-12-14'
-      review_state: rejected
+      review_state: accepted
       prior_reviewed_by: agent@example.com
-      review_method: scope_review
-      adjudicated_in_run: 20261214T182344Z-scorecard-benchmark-223c7562.json
-      scope_note: 'Not a fully labelled scope for data flows. The file list was copied from the components scope by the KDATAP-f9bb0f migration and never reviewed for flows; the gold labels a few flows in these files, not every flow (analysis/2026-12-14-data-flows, section 2.2). Owner decision 2026-12-14: precision counts only predictions in fully labelled files.'
+      review_method: full_file_review
+      adjudicated_in_run: 20261214T200947Z-scorecard-benchmark-4764e397.json
+      scope_note: 'Fully labelled for data flows with zero flows. Every line of every scope file was read: students/models.py holds only Django model classes (Student, StudentFee, Guardian) with field declarations, __str__/display helpers and an upload-path helper; no query, request, write or call to another component. Owner decision 2026-12-14: an entity or column declaration is not a data flow, so any predicted flow here is a false positive.'
   data_items:
     exhaustive_scope_files:
       - students/models.py
