@@ -1,6 +1,6 @@
 /**
  * Pack kinds for the threat model (DATAP-1004 step 5): the STRIDE table, the code controls
- * that set STRIDE statuses, and the boundary rules. Kept apart from kinds.ts so the kind
+ * that set STRIDE statuses, the LINDDUN table (DATAP-575), and the boundary rules. Kept apart from kinds.ts so the kind
  * lists of different steps do not collide. kinds.ts spreads `threatModelKinds` into `ruleKinds`.
  */
 import { z } from "zod";
@@ -12,7 +12,7 @@ export const STRIDE_ELEMENT_KINDS = ["external_entity", "process", "data_store",
 /** The kinds a component can have. A data flow is never a component. */
 export const STRIDE_COMPONENT_KINDS = ["external_entity", "process", "data_store"] as const;
 /** Boundary kinds. `BoundaryKind` in src/boundaries/boundaries.ts is this list. */
-export const BOUNDARY_KINDS = ["system", "browser", "service", "worker", "data_store", "third_party", "external_actor", "other"] as const;
+export const BOUNDARY_KINDS = ["system", "browser", "service", "worker", "data_store", "third_party", "external_actor", "region", "other"] as const;
 
 const elementKind = z.enum(STRIDE_ELEMENT_KINDS);
 const nonEmpty = z.string().min(1);
@@ -142,8 +142,48 @@ const boundaryKind = {
   }),
 };
 
+/**
+ * LINDDUN applicability (patterns/linddun.rules.yaml, DATAP-575). `data_category` rules read the
+ * DPV ancestry of one data category on a flow (`dpv:PersonalData pd:External pd:Identifying pd:Name`)
+ * and say which LINDDUN category it can make apply; a `combined` rule applies only when the flow also
+ * carries a personal-data category that no combined rule of that LINDDUN category matches.
+ * `interview_gap` rules read `<element kind>/<type>` (`external_entity/actor`, or `diagram/` for the whole
+ * diagram) and name a category the scanner cannot evidence, with the question for the interview;
+ * `{element}` in the question is the element's name. `settings` holds the taxonomy and
+ * which elements a category applies to; the loader in src/threats/linddun.ts checks every category id.
+ */
+const linddunKind = {
+  settings: z.strictObject({
+    framework: nonEmpty,
+    categories: z.array(z.strictObject({ id: nonEmpty, name: nonEmpty })).min(1),
+    /** Categories the pass tags from code. */
+    scanner_tagged: z.array(nonEmpty).min(1),
+    /** Categories the pass cannot evidence; it emits them as unknown threats with an interview question. */
+    interview_only: z.array(nonEmpty),
+    /** Tagged categories that code shows only in part. */
+    partial: z.array(nonEmpty).default([]),
+    linking: z.strictObject({
+      /** How many distinct targets must receive the same join key. */
+      min_targets: z.number().int().min(2),
+      target_kinds: z.array(z.enum(STRIDE_COMPONENT_KINDS)),
+      target_component_types: z.array(nonEmpty),
+    }),
+    disclosure: z.strictObject({
+      target_component_types: z.array(nonEmpty),
+      /** A flow whose ends are in different innermost boundaries discloses, whatever the boundary kinds. */
+      any_boundary_crossing: z.boolean(),
+    }),
+    detecting: z.strictObject({ target_component_types: z.array(nonEmpty) }),
+  }),
+  outcome: z.discriminatedUnion("role", [
+    z.strictObject({ role: z.literal("data_category"), category: nonEmpty, combined: z.boolean().default(false) }),
+    z.strictObject({ role: z.literal("interview_gap"), category: nonEmpty, question: nonEmpty }),
+  ]),
+};
+
 export const threatModelKinds = {
   stride: strideKind,
+  linddun: linddunKind,
   stride_code_control: strideCodeControlKind,
   boundary: boundaryKind,
 } as const;

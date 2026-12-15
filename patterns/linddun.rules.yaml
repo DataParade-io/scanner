@@ -1,0 +1,227 @@
+# LINDDUN applicability per DFD element (DATAP-575).
+#
+# Which LINDDUN privacy threat categories apply to a diagram element, from code evidence only.
+# It follows the STRIDE table (stride.rules.yaml, DATAP-914): it says a category applies; it
+# never says a threat is present. Every threat has status "unknown": there are no LINDDUN control
+# rules yet, so nothing sets "mitigated" or "open". The records match the ontology 0.9.0 LinddunThreat (release v0.9.0, tag commit d7bbe33f8f4f6812eea35f66ddf89830ea39487a)
+# (DataParade-io/ontology PR #10): source "derived" (a rule over properties already on the diagram),
+# triage status "proposed", and property evidence (the flow data categories, component types and
+# boundaries that made the category apply). A category code cannot evidence is a threat record too,
+# with the interview question on it.
+#
+# Categories (linddun.org): L linking, I identifying, Nr non-repudiation, D detecting,
+# Dd data disclosure, U unawareness and unintervenability, Nc non-compliance. The codes are the
+# ontology LinddunCategory values.
+#
+# Tagged from code (scanner_tagged), on data flows with personal data (patterns/personal-data-taxonomy.yaml):
+#   L   one join key (a data category of a `linking` rule) reaches at least `linking.min_targets`
+#       distinct data stores or third parties. The flows and the targets get L. Names and email
+#       addresses are join keys and direct identifiers; IP addresses and device ids are join keys.
+#   I   the flow carries a direct identifier (an `identifying` rule), or a device signal together
+#       with other personal data (a `combined` rule).
+#   Dd  the flow carries personal data to a third party, or crosses any trust boundary, internal or
+#       cross-border (only when the caller passes the boundary graph). Personal data at rest in a
+#       data store is not tagged yet.
+#   D   partial: the flow carries a device signal (an IP address) to a third party, so the third
+#       party can see that a person used the system. Code does not show the other ways to detect a
+#       person: different responses for known and unknown accounts, timing, message sizes, side
+#       effects. No D does not mean the system is safe from detecting.
+#
+# Never evidenced (interview_only): Nr, U and Nc depend on notices, consent, purposes, retention and
+# logging policy, which code does not show. The `interview_gap` rules say which elements with
+# personal data get an unknown threat of that category and what to ask. These categories never go in
+# an element's linddunCategories. Nc is about the whole diagram, as most non-compliance threats are,
+# so it is one threat with no element when any flow carries personal data.
+#
+# Rule ids carry the version (linddun/v<version>/...). Bump it whenever a change here changes which
+# threats or gaps a scan reports.
+schema: rules/v1
+pack: linddun
+kind: linddun
+version: 1
+description: >-
+  LINDDUN per element. Which LINDDUN categories the data categories on a flow make apply (linking,
+  identifying, data disclosure, and a partial detecting), and which elements with personal data, or the
+  whole diagram, get an unknown threat with an interview question for the categories code cannot show
+  (unawareness, non-compliance, non-repudiation). It never says a threat is present; every status is unknown.
+
+settings:
+  framework: linddun
+
+  categories:
+    - id: L
+      name: Linking
+    - id: I
+      name: Identifying
+    - id: Nr
+      name: Non-repudiation
+    - id: D
+      name: Detecting
+    - id: Dd
+      name: Data disclosure
+    - id: U
+      name: Unawareness
+    - id: Nc
+      name: Non-compliance
+
+  scanner_tagged: [L, I, D, Dd]
+  interview_only: [Nr, U, Nc]
+  partial: [D]
+
+  linking:
+    min_targets: 2
+    target_kinds: [data_store]
+    target_component_types: [third_party]
+
+  disclosure:
+    target_component_types: [third_party]
+    any_boundary_crossing: true
+
+  detecting:
+    target_component_types: [third_party]
+
+rules:
+  # data_category rules read the DPV ancestry of one category, root first, separated by spaces:
+  # "dpv:PersonalData pd:Tracking pd:Contact pd:EmailAddress". A category can match several rules.
+  # Within a LINDDUN category the first matching rule is the threat's ruleId.
+  - id: linddun/v1/linking/join-key
+    languages: [any]
+    match: { any: ['(?:^| )pd:(?:UID|Username|Name|EmailAddress|TelephoneNumber|OfficialID|AccountIdentifier|PaymentCardNumber)(?: |$)'] }
+    outcome: { role: data_category, category: L }
+    reason: >-
+      A user id, username, name, email address, telephone number, official id or account or card number
+      keeps its value from one system to the next, so two systems that receive it can join their records on it.
+    fixtures:
+      positive:
+        - { code: 'dpv:PersonalData pd:Tracking pd:Contact pd:EmailAddress', outcome: { category: L } }
+        - { code: 'dpv:PersonalData pd:External pd:Identifying pd:OfficialID dpx:SocialSecurityNumber', outcome: { category: L } }
+        - { code: 'dpv:PersonalData pd:External pd:Identifying pd:Name dpx:FirstName', outcome: { category: L } }
+      negative:
+        - { code: 'dpv:PersonalData pd:External pd:PhysicalCharacteristic pd:Age pd:BirthDate' }
+
+  - id: linddun/v1/linking/device-key
+    languages: [any]
+    match: { any: ['(?:^| )pd:DeviceBased(?: |$)'] }
+    outcome: { role: data_category, category: L }
+    reason: >-
+      An IP address or device id stays the same across the systems a device talks to, so two systems that
+      receive it can join their records on it.
+    fixtures:
+      positive:
+        - { code: 'dpv:PersonalData pd:Tracking pd:DeviceBased pd:IPAddress', outcome: { category: L } }
+      negative:
+        - { code: 'dpv:PersonalData pd:Tracking pd:Location pd:PhysicalAddress' }
+
+  - id: linddun/v1/identifying/dpv-identifying
+    languages: [any]
+    match: { any: ['(?:^| )pd:Identifying(?: |$)'] }
+    outcome: { role: data_category, category: I }
+    reason: DPV files names, usernames, user ids and official ids under pd:Identifying, data that identifies a person directly.
+    fixtures:
+      positive:
+        - { code: 'dpv:PersonalData pd:External pd:Identifying pd:Name dpx:FirstName', outcome: { category: I } }
+      negative:
+        - { code: 'dpv:PersonalData pd:External pd:PhysicalCharacteristic pd:Age pd:BirthDate' }
+
+  - id: linddun/v1/identifying/contact-identifier
+    languages: [any]
+    match: { any: ['(?:^| )pd:(?:EmailAddress|TelephoneNumber)(?: |$)'] }
+    outcome: { role: data_category, category: I }
+    reason: >-
+      DPV files an email address and a telephone number under contact data, not under pd:Identifying, but
+      each one reaches a single person, so it identifies that person directly.
+    fixtures:
+      positive:
+        - { code: 'dpv:PersonalData pd:Tracking pd:Contact pd:TelephoneNumber', outcome: { category: I } }
+      negative:
+        - { code: 'dpv:PersonalData pd:Tracking pd:Location pd:PhysicalAddress' }
+
+  - id: linddun/v1/identifying/device-combined
+    languages: [any]
+    match: { any: ['(?:^| )pd:DeviceBased(?: |$)'] }
+    outcome: { role: data_category, category: I, combined: true }
+    reason: >-
+      An IP address or device id alone points to a device, not a person. Together with other personal data
+      on the same flow it singles out the person using the device.
+    fixtures:
+      positive:
+        - { code: 'dpv:PersonalData pd:Tracking pd:DeviceBased pd:IPAddress', outcome: { category: I, combined: true } }
+      negative:
+        - { code: 'dpv:PersonalData pd:External pd:PhysicalCharacteristic pd:Age pd:BirthDate' }
+
+  - id: linddun/v1/detecting/device-signal
+    languages: [any]
+    match: { any: ['(?:^| )pd:DeviceBased(?: |$)'] }
+    outcome: { role: data_category, category: D }
+    reason: >-
+      A device signal such as an IP address that reaches another party tells that party a person used the
+      system, even when no other data goes with it.
+    fixtures:
+      positive:
+        - { code: 'dpv:PersonalData pd:Tracking pd:DeviceBased pd:IPAddress', outcome: { category: D } }
+      negative:
+        - { code: 'dpv:PersonalData pd:Tracking pd:Contact pd:EmailAddress' }
+
+  - id: linddun/v1/disclosure/personal-data
+    languages: [any]
+    match: { any: ['^dpv:PersonalData(?: |$)'] }
+    outcome: { role: data_category, category: Dd }
+    reason: Any DPV personal-data category that leaves for a third party or crosses a trust boundary is disclosed to it.
+    fixtures:
+      positive:
+        - { code: 'dpv:PersonalData pd:External pd:PhysicalCharacteristic pd:Age pd:BirthDate', outcome: { category: Dd } }
+      negative:
+        - { code: 'dpx:NotAConcept' }
+
+  # interview_gap rules read "<element kind>/<component type>"; a data flow reads "data_flow/" and the
+  # whole diagram "diagram/". Only elements with personal data are read: a flow that carries a DPV
+  # category, and the components at its ends; the diagram is read when any flow does.
+  - id: linddun/v1/gap/non-compliance
+    languages: [any]
+    match: { any: ['^diagram/$'] }
+    outcome:
+      role: interview_gap
+      category: Nc
+      question: For the personal data the system processes, what is the purpose and the legal basis of each use, how long is it kept, and is the processing recorded?
+    reason: Purpose, legal basis, retention and records of processing are decisions that code does not show.
+    fixtures:
+      positive: [{ code: 'diagram/', outcome: { category: Nc } }]
+      negative: [{ code: 'data_flow/' }]
+
+  - id: linddun/v1/gap/unawareness-actor
+    languages: [any]
+    match: { any: ['^external_entity/actor$'] }
+    outcome:
+      role: interview_gap
+      category: U
+      question: Is {element} told what personal data the system collects about them and why, and can they see, correct or delete it?
+    reason: Notices, consent screens and data subject rights are product and legal decisions that code shows only in part.
+    fixtures:
+      positive: [{ code: 'external_entity/actor', outcome: { category: U } }]
+      negative: [{ code: 'external_entity/third_party' }]
+
+  - id: linddun/v1/gap/unawareness-third-party
+    languages: [any]
+    match: { any: ['^external_entity/third_party$'] }
+    outcome:
+      role: interview_gap
+      category: U
+      question: Are the people whose personal data reaches {element} told that it is shared, and can they object or opt out?
+    reason: Whether people are told about a vendor, and can object, is written in notices and contracts, not in code.
+    fixtures:
+      positive: [{ code: 'external_entity/third_party', outcome: { category: U } }]
+      negative: [{ code: 'external_entity/actor' }]
+
+  - id: linddun/v1/gap/non-repudiation
+    languages: [any]
+    match: { any: ['^(?:process|data_store)/'] }
+    outcome:
+      role: interview_gap
+      category: Nr
+      question: Does {element} keep logs, signatures or audit records that tie a person to an action, and might that person need to deny it?
+    reason: Whether a record that attributes an action to a person is wanted or a privacy harm depends on context code does not show.
+    fixtures:
+      positive:
+        - { code: 'process/asset', outcome: { category: Nr } }
+        - { code: 'data_store/asset', outcome: { category: Nr } }
+      negative: [{ code: 'data_flow/' }]

@@ -1,0 +1,61 @@
+{
+  "id": "KDATAP-850007de-71cc-43c6-8330-504fe33e39c9",
+  "title": "LINDDUN applicability pass per DFD element (DATAP-575)",
+  "description": "As a privacy reviewer, I want the scanner to tag the LINDDUN categories that code can show (Linking, Identifying, Data disclosure, partial Detecting) on DFD elements and hand Unawareness, Non-compliance and Non-repudiation to the interview as gaps, so that a LINDDUN model starts from code evidence and the interview asks only what code cannot show.\n\nTemplate: DATAP-914 STRIDE per element (src/threats/stride.ts, patterns/stride.rules.yaml).\n\nNot included: an eval lane, benchmark labels, quality claims (flow recall is about 5.5%), CLI threat-model.json and kb brief wiring (monorepo), ontology schema (parallel PR on DataParade-io/ontology develop, 0.9.0).\n\nDefinition of done: pack patterns/linddun.rules.yaml loads with fixtures; src/threats/linddun.ts exported; synthetic fixture specs green; catalog regenerated; PR into develop.",
+  "type": "epic",
+  "status": "in_progress",
+  "priority": 2,
+  "assignee": null,
+  "creator": null,
+  "parent": null,
+  "labels": [],
+  "dependencies": [],
+  "comments": [
+    {
+      "id": "141d8521-ad99-47da-b8e1-831d328c7144",
+      "author": "ubuntu",
+      "text": "Branch cursor/datap-575-linddun-applicability-28d1 pushed. Open design questions:\n1. Status and evidence: every LINDDUN threat is status unknown, but carries applicability evidence. Ontology Threat.control_evidence says empty when unknown. Either the LINDDUN record gets its own evidence slot, or the ontology loosens that note for LINDDUN.\n2. evidence[].control holds a DPV category for LINDDUN, not a control id. Rename (signal) in a shared ThreatEvidence, or keep the STRIDE field name?\n3. Category ids: DD (linddun.org) for data disclosure. The ontology LINDDUN enum must use the same ids.\n4. Interview gaps: the CLI kb brief has no LINDDUN slots. It needs InterviewSlot/SHAPE_FOR_SLOT entries (linddun_unawareness, linddun_non_compliance, linddun_non_repudiation) and a mapping from interviewGaps to questions. Gap granularity (per element vs. one per system) is open; per element can be many questions.\n5. Gap source is scan, like the threats. Is a gap a Fact at all, or only a brief question?\n6. Trust boundary for DD: only browser and third_party boundaries count; service to data_store crossings do not, else every DB write is disclosure. Actors are excluded.\n7. Join keys exclude names and IP addresses; identifying excludes postal address and account numbers. Product call.\n8. Self flows (intra-component lineage) are skipped as non-DFD flows.\n9. Not wired into ScanResult or threat-model.json; the CLI calls linddunPass like strideThreatsFor*.",
+      "created_at": "2026-12-14T19:25:27.193477Z",
+      "comment_type": "default"
+    },
+    {
+      "id": "38a5e36d-84bd-4da2-bf55-9df4fd5f48cd",
+      "author": "ubuntu",
+      "text": "Ontology PR #10 (DataParade-io/ontology, develop) answers questions 1-3 and part of 4-5: LinddunThreat = ThreatRecord mixin (applies_to optional for whole diagram, element_shape, threat_status, triage_status default proposed, source required), linddun_category codes L I Nr D Dd U Nc, property_evidence (property_path, property_value), source derived needs produced_by_rules and property_evidence. Elements carry linddun_categories. Rework: Dd, source derived, triageStatus proposed, propertyEvidence instead of code-line evidence, linddunCategories per element, Nc gap on the whole diagram.",
+      "created_at": "2026-12-14T19:26:33.968136Z",
+      "comment_type": "default"
+    },
+    {
+      "id": "e2022d9b-44e3-4df2-b003-5479b2bf4806",
+      "author": "ubuntu",
+      "text": "Questions 1-3 resolved by ontology PR #10 (property evidence, Dd, derived). Still open: kb brief slots for gaps; whether gaps should become LinddunThreat records (status unknown) instead of a separate type; boundary kinds that count for Dd; join-key and identifier lists; linddunCategories lists tagged categories only, not gap categories.",
+      "created_at": "2026-12-14T19:31:04.653581Z",
+      "comment_type": "default"
+    },
+    {
+      "id": "e4aa2e3a-91b1-49bc-a4e6-a91665744c5c",
+      "author": "ubuntu",
+      "text": "Ryan's answers on #241 (2026-12-14): (1) kb brief slots out of #241 (DATAP-1059, goals work). (2) Fold gaps into LinddunThreat records, status unknown, question on the record; no separate gap type; no invented ontology term. (3) linddunCategories = evidenced and applicable only. (4) Dd on every trust-boundary crossing, internal and cross-border; storage at rest later. (5) Both labels: names and emails are I and L; IPs and device ids are L, and I when combined. (6) dataFlow[<id>].dataCategories with <id> = DATAP-1053 stable key. Applying on the same branch.",
+      "created_at": "2026-12-14T19:34:37.468653Z",
+      "comment_type": "default"
+    },
+    {
+      "id": "9e2b6cd7-af8e-4142-93c6-7f23a95eed34",
+      "author": "ubuntu",
+      "text": "Applied Ryan's 6 answers in f86d0751 (pushed; PR #241 description updated). U/Nr/Nc are LinddunThreat records (status unknown, triage proposed, source derived) with interviewQuestion; LinddunInterviewGap and diagramInterviewGaps removed; result is { elements, diagramThreats }. linddunCategories = evidenced only. Dd on every boundary crossing (cites each crossed boundary); no at-rest tagging. Join keys add pd:Name and pd:DeviceBased; new rule identifying/device-combined (I only with other personal data). Property paths use optional input stableKey, else the element id. ONTOLOGY GAP: #10 head c4cafd5 LinddunThreat has no slot that can hold a question (label is rdfs:label). Proposed for the ontology agent: slot interview_question, range string, on LinddunThreat.slots, 'present only on U/Nc/Nr threats whose threat_status is unknown'. DATAP-1053 is To Do and covers code refs only; flows/components need a key there before stableKey carries it. Tests: linddun jest 22 pass; cucumber @linddun 9 scenarios/57 steps pass; rules+threats 5426 pass; full test 279 suites, 7723 pass, 2 skipped; lint 0 errors; build ok. kb brief slots out of scope (DATAP-1059).",
+      "created_at": "2026-12-14T19:41:05.332970Z",
+      "comment_type": "default"
+    }
+  ],
+  "created_at": "2026-12-14T19:04:55.845145Z",
+  "updated_at": "2026-12-14T19:41:05.350879Z",
+  "closed_at": null,
+  "right_now_summary": null,
+  "right_now_updated_at": null,
+  "custom": {},
+  "agent": {
+    "platform": "cursor",
+    "model": "Claude Opus 5.5",
+    "name": "Cloud Agent"
+  }
+}
