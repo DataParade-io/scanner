@@ -194,16 +194,20 @@ annotations:
       start_line: 27
       end_line: 27
     expected:
-      status: positive
+      status: negative
       labels:
         - pd:EmailAddress
     rationale: user_email is the email address field on the core user record.
     provenance:
       proposed_by: pii-signal-backport
       proposed_at: 2026-08-30
-      review_state: accepted
-      reviewed_by: grok-4.6-refine
-      reviewed_at: 2026-08-30
+      review_state: rejected
+      reviewed_by: claude-opus-5.5
+      reviewed_at: '2026-12-14'
+      review_method: mismatch_adjudication
+      prior_reviewed_by: grok-4.6-refine
+      adjudicated_in_run: 20261214T182539Z-scorecard-benchmark-e83b797e.json
+      adjudication_note: Comment line (PHP @property docblock, src/wp-includes/class-wp-user.php:27). A code comment is not an occurrence, so comment-only gold is out of scope (owner decision of 2026-12-14, tests/benchmark/README.md).
   - id: wordpress-user-pass-pii-signal
     layer: occurrences
     subject:
@@ -298,16 +302,21 @@ annotations:
       start_line: 1443
       end_line: 1448
     expected:
-      status: positive
+      status: negative
       labels:
         - pd:EmailAddress
     rationale: The REST schema email property is required, typed string, and format email for user creation.
     provenance:
       proposed_by: pii-signal-backport
       proposed_at: 2026-08-30
-      review_state: accepted
-      reviewed_by: grok-4.6-refine
-      reviewed_at: 2026-08-30
+      review_state: rejected
+      reviewed_by: claude-opus-5.5
+      reviewed_at: '2026-12-14'
+      review_method: audit_matched_sample
+      prior_reviewed_by: grok-4.6-refine
+      adjudicated_in_run: 20261214T182539Z-scorecard-benchmark-e83b797e.json
+      audit_seed: 20261214
+      adjudication_note: "Duplicate of wordpress-rest-email-signal: both records label the email property of the REST user schema, declared at src/wp-includes/rest-api/endpoints/class-wp-rest-users-controller.php:1443. One record per occurrence; the narrower record (1443-1447) stays."
   - id: wordpress-user-id-property-pii-signal
     layer: occurrences
     subject:
