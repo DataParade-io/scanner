@@ -202,3 +202,69 @@ annotations:
       candidate_confidence: high
       candidate_notes: "Tier B: expected.labels concept_leaf maps to rule_id; legacy subject.key preserved pending human acceptance."
       evidence_validation: verified
+  - id: supabase-js-credentials-password
+    layer: data_items
+    subject:
+      key: data_item:password
+      name: password
+    evidence:
+      file_path: packages/core/auth-js/src/lib/types.ts
+      start_line: 675
+      end_line: 677
+    expected:
+      status: positive
+      labels:
+        - pd:Password
+    rationale: PasswordCredentialsBase is the email or phone plus password a user signs up and signs in with; signUp and signInWithPassword post the password to the Supabase Auth API.
+    provenance:
+      proposed_by: claude-opus-5.5
+      proposed_at: '2026-12-14'
+      review_state: accepted
+      reviewed_by: claude-opus-5.5
+      reviewed_at: '2026-12-14'
+      review_method: mismatch_adjudication
+      adjudicated_in_run: 20261214T183134Z-scorecard-benchmark-476c59ca.json
+      adjudication_note: "label_missing. types.ts:675-677 declares password next to email or phone in the credentials type of SignUpWithPasswordCredentials and SignInWithPasswordCredentials (666, 679); GoTrueClient.ts:1030-1041 and 1232-1237 send it. Plaintext password = pd:Password. Read because the run reported pd:Password in supabase-js with no gold."
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:pd:Password
+      proposed_concept_leaf: pd:Password
+      proposed_ancestry:
+        - pd:Internal
+        - pd:Authenticating
+        - pd:Password
+      candidate_confidence: high
+      evidence_validation: verified
+  - id: supabase-js-user-attributes-password
+    layer: data_items
+    subject:
+      key: data_item:password
+      name: password
+    evidence:
+      file_path: packages/core/auth-js/src/lib/types.ts
+      start_line: 540
+      end_line: 543
+    expected:
+      status: positive
+      labels:
+        - pd:Password
+    rationale: UserAttributes.password is the new password a signed-in user sets through updateUser.
+    provenance:
+      proposed_by: claude-opus-5.5
+      proposed_at: '2026-12-14'
+      review_state: accepted
+      reviewed_by: claude-opus-5.5
+      reviewed_at: '2026-12-14'
+      review_method: mismatch_adjudication
+      adjudicated_in_run: 20261214T183134Z-scorecard-benchmark-476c59ca.json
+      adjudication_note: "label_missing. types.ts:540-543 documents password as 'The user's password' in UserAttributes, the type next to the email and phone attributes already labelled for User. Read because the run reported pd:Password in supabase-js with no gold."
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:pd:Password
+      proposed_concept_leaf: pd:Password
+      proposed_ancestry:
+        - pd:Internal
+        - pd:Authenticating
+        - pd:Password
+      candidate_confidence: high
+      evidence_validation: verified

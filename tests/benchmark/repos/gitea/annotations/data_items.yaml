@@ -519,12 +519,27 @@ annotations:
     expected:
       status: positive
       labels:
-        - pd:UID
+        - pd:Username
     rationale: The source explicitly calls this the new username for an account.
     provenance:
       proposed_by: corpus-curation-agent
       proposed_at: 2026-08-26
-      review_state: needs_adjudication
+      review_state: accepted
+      reviewed_by: claude-opus-5.5
+      reviewed_at: '2026-12-14'
+      review_method: agent_review
+      adjudicated_in_run: 20261214T183134Z-scorecard-benchmark-476c59ca.json
+      adjudication_note: "user.go:102-107 RenameUserOption.NewName (json new_username) is documented as 'New username for this user. This name cannot be in use yet by any other user.' The same data as the accepted gitea-username, so pd:Username, not pd:UID. Not driven by a mismatch: found by reading every unresolved pd:UID record whose rationale names a login or username."
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:pd:Username
+      proposed_concept_leaf: pd:Username
+      proposed_ancestry:
+        - pd:External
+        - pd:Identifying
+        - pd:Username
+      candidate_confidence: high
+      evidence_validation: verified
   - id: gitea-avatar-image
     layer: data_items
     subject:

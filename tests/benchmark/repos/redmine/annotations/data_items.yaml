@@ -11,14 +11,28 @@ annotations:
     expected:
       status: positive
       labels:
-        - pd:UID
+        - pd:Username
     rationale: login is validated as the unique sign-in identifier for each user account.
     provenance:
       proposed_by: composer-2.5-swarm
       proposed_at: 2026-08-30
-      review_state: needs_adjudication
-      reviewed_by: grok-4.6-refine
-      reviewed_at: 2026-08-30
+      review_state: accepted
+      reviewed_by: claude-opus-5.5
+      reviewed_at: '2026-12-14'
+      review_method: mismatch_adjudication
+      prior_reviewed_by: grok-4.6-refine
+      adjudicated_in_run: 20261214T183134Z-scorecard-benchmark-476c59ca.json
+      adjudication_note: "user.rb:126-129 validates login as present, unique (case-insensitive), of format [a-z0-9_-@.] and at most LOGIN_LENGTH_LIMIT long, and try_to_login(login, password) at 222 signs in with it. A name the person types to sign in is pd:Username, not pd:UID (the internal key is id)."
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:pd:Username
+      proposed_concept_leaf: pd:Username
+      proposed_ancestry:
+        - pd:External
+        - pd:Identifying
+        - pd:Username
+      candidate_confidence: high
+      evidence_validation: verified
   - id: redmine-user-firstname
     layer: data_items
     subject:

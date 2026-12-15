@@ -447,3 +447,69 @@ annotations:
       candidate_confidence: high
       candidate_notes: "Tier B: expected.labels concept_leaf maps to rule_id; legacy subject.key preserved pending human acceptance."
       evidence_validation: verified
+  - id: spree-customer-password
+    layer: data_items
+    subject:
+      key: data_item:password
+      name: password
+    evidence:
+      file_path: spree/core/app/models/spree/customer.rb
+      start_line: 13
+      end_line: 13
+    expected:
+      status: positive
+      labels:
+        - pd:Password
+    rationale: has_secure_password declares the plaintext password attribute of Customer, kept as a bcrypt password_digest; valid_password?(password) at 28-31 checks it.
+    provenance:
+      proposed_by: claude-opus-5.5
+      proposed_at: '2026-12-14'
+      review_state: accepted
+      reviewed_by: claude-opus-5.5
+      reviewed_at: '2026-12-14'
+      review_method: mismatch_adjudication
+      adjudicated_in_run: 20261214T183134Z-scorecard-benchmark-476c59ca.json
+      adjudication_note: "label_missing. customer.rb:13 has_secure_password validations: false gives Customer a password attribute (plaintext in, password_digest stored); authenticate(password) at 31 takes the plaintext. Anchored at the declaration, as redmine-plain-password is. Read because the run reported pd:Password in spree with no gold; the scanner reports it at 28-31, not at 13."
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:pd:Password
+      proposed_concept_leaf: pd:Password
+      proposed_ancestry:
+        - pd:Internal
+        - pd:Authenticating
+        - pd:Password
+      candidate_confidence: high
+      evidence_validation: verified
+  - id: spree-admin-user-password
+    layer: data_items
+    subject:
+      key: data_item:password
+      name: password
+    evidence:
+      file_path: spree/core/app/models/spree/admin_user.rb
+      start_line: 7
+      end_line: 7
+    expected:
+      status: positive
+      labels:
+        - pd:Password
+    rationale: has_secure_password declares the plaintext password attribute of AdminUser, kept as a bcrypt password_digest; valid_password?(password) at 20-23 checks it.
+    provenance:
+      proposed_by: claude-opus-5.5
+      proposed_at: '2026-12-14'
+      review_state: accepted
+      reviewed_by: claude-opus-5.5
+      reviewed_at: '2026-12-14'
+      review_method: mismatch_adjudication
+      adjudicated_in_run: 20261214T183134Z-scorecard-benchmark-476c59ca.json
+      adjudication_note: "label_missing. admin_user.rb:7 has_secure_password validations: false, the staff counterpart of spree-customer-password. Read because the run reported pd:Password in spree with no gold; the scanner reports it at 20-23, not at 7."
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:pd:Password
+      proposed_concept_leaf: pd:Password
+      proposed_ancestry:
+        - pd:Internal
+        - pd:Authenticating
+        - pd:Password
+      candidate_confidence: high
+      evidence_validation: verified

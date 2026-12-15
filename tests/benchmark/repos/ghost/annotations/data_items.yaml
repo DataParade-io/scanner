@@ -219,16 +219,19 @@ annotations:
       start_line: 273
       end_line: 273
     expected:
-      status: positive
-      labels:
-        - pd:Password
+      status: negative
+      labels: []
     rationale: users.password is the stored staff password hash column.
     provenance:
       proposed_by: grok-4.6-data-item-fill
       proposed_at: 2026-08-30
-      review_state: accepted
-      reviewed_by: grok-4.6-refine
-      reviewed_at: 2026-08-30
+      review_state: rejected
+      reviewed_by: claude-opus-5.5
+      reviewed_at: '2026-12-14'
+      review_method: agent_review
+      prior_reviewed_by: grok-4.6-refine
+      adjudicated_in_run: 20261214T183134Z-scorecard-benchmark-476c59ca.json
+      adjudication_note: "Duplicate of ghost-staff-password-item: the same column (schema.js:273, users.password), the same concept and the same line. One data item, one record. Found by a check for accepted records that share packet, concept and evidence; not driven by a mismatch."
     candidate:
       kind: data_item
       proposed_identity_key: data_item:pd:Password

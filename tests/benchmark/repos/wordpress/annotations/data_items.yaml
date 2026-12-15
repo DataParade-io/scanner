@@ -31,14 +31,28 @@ annotations:
     expected:
       status: positive
       labels:
-        - pd:UID
+        - pd:Username
     rationale: user_login is the account's login username on the WP_User object.
     provenance:
       proposed_by: composer-2.5-swarm
       proposed_at: 2026-08-30
-      review_state: needs_adjudication
-      reviewed_by: grok-4.6-refine
-      reviewed_at: 2026-08-30
+      review_state: accepted
+      reviewed_by: claude-opus-5.5
+      reviewed_at: '2026-12-14'
+      review_method: agent_review
+      prior_reviewed_by: grok-4.6-refine
+      adjudicated_in_run: 20261214T183134Z-scorecard-benchmark-476c59ca.json
+      adjudication_note: "class-wp-user.php:24 declares the magic property user_login, the name a user signs in with (the REST schema calls the same field username, wordpress-rest-username-schema). pd:Username, not pd:UID (the key is $ID). Not driven by a mismatch: found by reading every unresolved pd:UID record whose rationale names a login or username."
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:pd:Username
+      proposed_concept_leaf: pd:Username
+      proposed_ancestry:
+        - pd:External
+        - pd:Identifying
+        - pd:Username
+      candidate_confidence: high
+      evidence_validation: verified
   - id: wordpress-user-email
     layer: data_items
     subject:
