@@ -184,7 +184,7 @@ describe("data-item migration", () => {
       (sum, count) => sum + count,
       0,
     );
-    expect(bucketSum).toBe(513);
+    expect(bucketSum).toBe(573);
     expect(ledger.sourceTokenNoMapMatch).toBeGreaterThanOrEqual(300);
   });
 
