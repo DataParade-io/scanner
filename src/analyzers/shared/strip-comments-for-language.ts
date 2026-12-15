@@ -70,6 +70,22 @@ export function blankPythonDocstrings(source: string): string {
   return chars.join("");
 }
 
+/**
+ * Blank YAML lines that hold only a `#` comment, keeping the layout. A `#` that starts a line is a
+ * comment outside block scalars; a `#` after a value is left alone, since it may be part of it.
+ * Used for config templates, whose commented-out samples and prose are not configuration.
+ */
+export function blankYamlLineComments(source: string): string {
+  return source
+    .split("\n")
+    .map((line) => {
+      if (!line.trimStart().startsWith("#")) return line;
+      const cr = line.endsWith("\r") ? "\r" : "";
+      return " ".repeat(line.length - cr.length) + cr;
+    })
+    .join("\n");
+}
+
 /** Layout-preserving comment stripping for a file's language; unknown languages are unchanged. */
 export function stripCommentsForLanguage(source: string, language: FileLanguage | undefined): string {
   const options = language ? OPTIONS[language] : undefined;

@@ -160,3 +160,20 @@ rules:
       negative:
         - code: 'user.email'
         - code: 'x = email ?? y'
+
+  - id: pii-text-blanking/yaml-placeholder-value
+    languages: [yaml]
+    match:
+      any: ['^\s*[\w-]+:[ \t]*[''"]?your[ \t_].*$']
+      scope: span
+    outcome: { replacement: '' }
+    reason: A YAML setting whose value starts with "your" (password your api password, user_name your_email@example.com) is a placeholder for the reader to fill in, as config templates ship them; the line holds no value. A real value, an empty one and a key alone keep matching.
+    fixtures:
+      positive:
+        - code: 'password: your api password'
+          outcome: { replacement: '' }
+        - code: '  user_name: "your_email@gmail.com"'
+          outcome: { replacement: '' }
+      negative:
+        - code: 'password: ""'
+        - code: 'username: yourapp'

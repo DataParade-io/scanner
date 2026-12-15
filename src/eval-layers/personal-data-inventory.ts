@@ -1,8 +1,8 @@
 import { appendFileSync, readFileSync } from "node:fs";
 import type { FileInfo } from "../core/types/file";
-import { ingestFileSystemWithOutcomes } from "../ingest/file-system";
+import { ingestFileSystemWithOutcomes, isConfigTemplatePath } from "../ingest/file-system";
 import type { PathEligibilityOutcome } from "../ingest/eligibility";
-import { stripCommentsForLanguage } from "../analyzers/shared/strip-comments-for-language";
+import { blankYamlLineComments, stripCommentsForLanguage } from "../analyzers/shared/strip-comments-for-language";
 import { CommentLines } from "../pii-signals/comment-context";
 import { analyzeSource, initAnalysisEngine, isAnalysisEngineReady } from "../analyze/engine/engine";
 import { LANGUAGE_PACKS, packForFile } from "../analyze/languages";
@@ -351,7 +351,9 @@ function matchedHitsForFile(file: FileInfo): PiiSignalHit[] {
       ...(found.weak ? { weakName: true } : {}),
     };
   };
-  const stripped = stripCommentsForLanguage(file.content, file.language);
+  const stripped = isConfigTemplatePath(file.path)
+    ? blankYamlLineComments(file.content)
+    : stripCommentsForLanguage(file.content, file.language);
   const rawHits = matchPiiSignalsInFile({ filePath: file.path, content: file.content });
   if (stripped === file.content) {
     return rawHits.map((hit) => withGroup({ ...hit, location: "code" as const }));

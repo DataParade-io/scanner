@@ -10,6 +10,10 @@ results.
   `config/cdn.yml.sample`), now gets the language `yaml` and is ingested. Before, it had no language and no detector read it. The
   Rails `config/database.yml.example` now gives the project's database (the `database_yml` entry already named `.example` copies),
   and the YAML config detectors read these files like any other YAML file. Other files with these suffixes are unchanged.
+- In these templates a line that holds only a `#` comment is comment text, so the commented-out samples and the prose around
+  them give no occurrences (they keep `location: "comment"`). A YAML setting whose value starts with `your`
+  (`password: your api password`) is a placeholder and gives none either (`pii-text-blanking/yaml-placeholder-value`, all YAML
+  files). The uncommented settings of a template (`username: root`, `password: ""`) are occurrences, as datasource credentials are.
 
 ## Components round 7: where a framework configures its stores (Django settings, ClickHouse)
 

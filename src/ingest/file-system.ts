@@ -100,6 +100,12 @@ function isYamlConfigTemplate(base: string, ext: string): boolean {
   return inner === ".yml" || inner === ".yaml";
 }
 
+/** True for a YAML config template path (`config/database.yml.example`, `config/cdn.yml.sample`). */
+export function isConfigTemplatePath(filePath: string): boolean {
+  const base = path.basename(filePath).toLowerCase();
+  return isYamlConfigTemplate(base, path.extname(base));
+}
+
 export function getFileLanguage(filePath: string): FileLanguage | undefined {
   const ext = path.extname(filePath).toLowerCase();
   const base = path.basename(filePath).toLowerCase();

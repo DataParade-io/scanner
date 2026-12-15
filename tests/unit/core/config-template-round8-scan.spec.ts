@@ -1,7 +1,19 @@
 import path from "path";
 
 import { createDefaultScanConfiguration, scan } from "../../../src/core/pipeline/orchestrator";
+import type { FileInfo } from "../../../src/core/types/file";
+import { buildPersonalDataInventoryFromIngest } from "../../../src/eval-layers/personal-data-inventory";
 import { getFileLanguage } from "../../../src/ingest/file-system";
+
+function yamlFile(filePath: string, content: string): FileInfo {
+  return { path: filePath, name: path.basename(filePath), content, language: "yaml", size: content.length };
+}
+
+function codeHits(file: FileInfo): string[] {
+  return buildPersonalDataInventoryFromIngest([file], [])
+    .hits.filter((hit) => hit.location === "code")
+    .map((hit) => `${hit.id}:${hit.evidence.startLine}`);
+}
 
 /**
  * Components round 8: a YAML config shipped as a template is read as YAML.
@@ -23,5 +35,24 @@ describe("YAML config templates (components round 8)", () => {
     expect(databases.map((c) => c.sourceLocations.map((l) => `${path.basename(l.filePath)}:${l.startLine}`))).toEqual([
       ["database.yml.example:2"],
     ]);
+  });
+
+  it("a template's commented-out samples, comment prose and your-placeholders are not occurrences", () => {
+    const content = [
+      "production:",
+      "  username: root",
+      '  password: ""',
+      "# Requires users to re-enter their password for sensitive actions",
+      "#  password: 'postgres'",
+      "cdn:",
+      "  password: your api password",
+      "  login: your login",
+    ].join("\n");
+    expect(codeHits(yamlFile("config/database.yml.example", content))).toEqual(["pd:Username:2", "pd:Password:3"]);
+  });
+
+  it("a plain YAML file keeps its comment lines as before", () => {
+    const content = ["production:", "#  password: 'postgres'"].join("\n");
+    expect(codeHits(yamlFile("config/database.yml", content))).toEqual(["pd:Password:2"]);
   });
 });
