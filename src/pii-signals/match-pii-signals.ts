@@ -3,6 +3,7 @@ import type { CommentContext } from "./comment-context";
 import { loadPiiSignalRules } from "./pii-signal-rules";
 import { blankPythonPassStatements } from "./python-pass-statement";
 import { blankNonValueText } from "./text-blanking";
+import { getFileLanguage, isConfigTemplatePath } from "../ingest/file-system";
 import type { OccurrenceDeclaration } from "../analyze/occurrence-declaration";
 import {
   alternativeNameSides,
@@ -234,7 +235,14 @@ export function matchPiiSignalsInFile(
   const rulesById = ruleById(rules);
 
   // `email?` is a predicate only in Ruby; in TypeScript it is an optional field (`email?: string`).
-  const language = input.filePath.endsWith(".rb") ? "ruby" : undefined;
+  // A YAML config template (`database.yml.example`) has its own language for the blanking rules: its comments and blanks are not data.
+  const language = input.filePath.endsWith(".rb")
+    ? "ruby"
+    : isConfigTemplatePath(input.filePath)
+      ? "yaml-template"
+      : getFileLanguage(input.filePath) === "yaml"
+        ? "yaml"
+        : undefined;
   for (let lineIndex = 0; lineIndex < lines.length; lineIndex += 1) {
     // A translation key names a message, not a value: it is blanked before matching.
     const raw = lines[lineIndex] ?? "";

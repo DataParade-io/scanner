@@ -91,6 +91,21 @@ const TEMPLATE_EXTENSIONS: ReadonlySet<string> = new Set([
   ".svelte",
 ]);
 
+const CONFIG_TEMPLATE_SUFFIXES: ReadonlySet<string> = new Set([".example", ".sample", ".dist"]);
+
+/** A YAML config shipped as a template to copy (`config/database.yml.example`) is the app's configuration. */
+function isYamlConfigTemplate(base: string, ext: string): boolean {
+  if (!CONFIG_TEMPLATE_SUFFIXES.has(ext)) return false;
+  const inner = path.extname(base.slice(0, -ext.length));
+  return inner === ".yml" || inner === ".yaml";
+}
+
+/** True for a YAML config template path (`config/database.yml.example`, `config/cdn.yml.sample`). */
+export function isConfigTemplatePath(filePath: string): boolean {
+  const base = path.basename(filePath).toLowerCase();
+  return isYamlConfigTemplate(base, path.extname(base));
+}
+
 export function getFileLanguage(filePath: string): FileLanguage | undefined {
   const ext = path.extname(filePath).toLowerCase();
   const base = path.basename(filePath).toLowerCase();
@@ -173,7 +188,7 @@ export function getFileLanguage(filePath: string): FileLanguage | undefined {
     return "json";
   }
 
-  if (ext === ".yaml" || ext === ".yml") {
+  if (ext === ".yaml" || ext === ".yml" || isYamlConfigTemplate(base, ext)) {
     return "yaml";
   }
 

@@ -160,3 +160,62 @@ rules:
       negative:
         - code: 'user.email'
         - code: 'x = email ?? y'
+
+  - id: pii-text-blanking/yaml-placeholder-value
+    languages: [yaml, yaml-template]
+    match:
+      any: ['^\s*[\w-]+:[ \t]*[''"]?your[ \t_].*$']
+      scope: span
+    outcome: { replacement: '' }
+    reason: A YAML setting whose value starts with "your" (password your api password, user_name your_email@example.com) is a placeholder for the reader to fill in, as config templates ship them; the line holds no value. A real value, an empty one and a key alone keep matching.
+    fixtures:
+      positive:
+        - code: 'password: your api password'
+          outcome: { replacement: '' }
+        - code: '  user_name: "your_login_name"'
+          outcome: { replacement: '' }
+      negative:
+        - code: 'password: ""'
+        - code: 'username: yourapp'
+
+  # A config template is a YAML file shipped to be copied and filled in (config/database.yml.example,
+  # config/cdn.yml.sample, a .dist file). It still gives the app's components and config facts, but
+  # its comments and blank samples are not personal data. The language "yaml-template" is set for
+  # such a path by src/ingest/file-system.ts (CONFIG_TEMPLATE_SUFFIXES); plain YAML is not touched.
+  - id: pii-text-blanking/yaml-template-comment-line
+    languages: [yaml-template]
+    match:
+      any: ['^[ \t]*#.*$']
+      scope: span
+    outcome: { replacement: '' }
+    reason: In a YAML config template a line that holds only a comment is a commented-out sample or prose for the reader (# password sample, # Your secret key for the session), not configuration. A `#` after a value stays, since it can be part of the value.
+    fixtures:
+      positive:
+        - code: "#      password: 'password'"
+          language: yaml-template
+          outcome: { replacement: '' }
+        - code: '  # Your secret key for verifying cookie session data integrity'
+          language: yaml-template
+          outcome: { replacement: '' }
+      negative:
+        - code: "  password: 'abc#def'"
+          language: yaml-template
+
+  - id: pii-text-blanking/yaml-template-empty-value
+    languages: [yaml-template]
+    match:
+      any: ['^[ \t]*[\w-]+:[ \t]*(?:""|'''')[ \t]*$']
+      scope: span
+    outcome: { replacement: '' }
+    reason: A YAML config template ships a setting with an empty quoted value (password "") as a blank to fill in; the line holds no value. A value that is filled in, a key alone and the same line in a plain YAML file keep matching.
+    fixtures:
+      positive:
+        - code: '  password: ""'
+          language: yaml-template
+          outcome: { replacement: '' }
+        - code: "  password: ''"
+          language: yaml-template
+          outcome: { replacement: '' }
+      negative:
+        - code: '  password: "hunter2"'
+          language: yaml-template
