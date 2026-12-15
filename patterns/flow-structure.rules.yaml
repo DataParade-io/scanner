@@ -556,6 +556,7 @@ rules:
 
   - id: flow-structure/rails-model-declaration
     languages: [ruby]
+    frameworks: [rails]
     match:
       any:
         - '^\s*(?:validates?|validates_\w+_of|scope|normalizes|encrypts|serialize|enum|attr_readonly|has_secure_password|has_secure_token)\b(?!\s*(?:=|\?|!|\.))'
@@ -568,23 +569,37 @@ rules:
       positive:
         - code: '  validates :email, presence: true, uniqueness: true'
           language: ruby
+          frameworks: [rails]
           outcome: { signal: schema_declaration }
         - code: '  scope :admins, -> { where(admin: true) }'
           language: ruby
+          frameworks: [rails]
           outcome: { signal: schema_declaration }
         - code: '  after_create :send_welcome_email'
           language: ruby
+          frameworks: [rails]
           outcome: { signal: schema_declaration }
         - code: '  normalizes :address, with: ->(value) { value.strip }'
           language: ruby
+          frameworks: [rails]
           outcome: { signal: schema_declaration }
       negative:
         - code: '    scope = params[:scope]'
           language: ruby
+          frameworks: [rails]
         - code: '    user.validate_password(raw)'
           language: ruby
+          frameworks: [rails]
         - code: '    after_create_hook.call(user)'
           language: ruby
+          frameworks: [rails]
+        # Plain Ruby, no Rails: enum and serialize are not model declarations there.
+        - code: '  enum :status, [:draft, :published]'
+          language: ruby
+          frameworks: []
+        - code: '  serialize :payload, JSON'
+          language: ruby
+          frameworks: []
 
   - id: flow-structure/orm-field-declaration
     languages: [any]
