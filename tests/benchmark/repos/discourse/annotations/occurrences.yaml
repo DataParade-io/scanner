@@ -193,16 +193,20 @@ annotations:
       start_line: 2442
       end_line: 2442
     expected:
-      status: positive
+      status: negative
       labels:
         - pd:BirthDate
     rationale: date_of_birth is a date column on users for optional birth-date profile data.
     provenance:
       proposed_by: pii-signal-backport
       proposed_at: 2026-08-30
-      review_state: accepted
-      reviewed_by: grok-4.6-refine
-      reviewed_at: 2026-08-30
+      review_state: rejected
+      reviewed_by: claude-opus-5.5
+      reviewed_at: '2026-12-14'
+      review_method: mismatch_adjudication
+      prior_reviewed_by: grok-4.6-refine
+      adjudicated_in_run: 20261214T182539Z-scorecard-benchmark-e83b797e.json
+      adjudication_note: Comment line (Rails schema annotation comment, app/models/user.rb:2442). A code comment is not an occurrence, so comment-only gold is out of scope (owner decision of 2026-12-14, tests/benchmark/README.md).
   - id: discourse-user-email-pii-signal
     layer: occurrences
     subject:
@@ -213,16 +217,20 @@ annotations:
       start_line: 125
       end_line: 125
     expected:
-      status: positive
+      status: negative
       labels:
         - pd:EmailAddress
     rationale: user_emails.email is a required string column validated as an email address.
     provenance:
       proposed_by: pii-signal-backport
       proposed_at: 2026-08-30
-      review_state: accepted
-      reviewed_by: grok-4.6-refine
-      reviewed_at: 2026-08-30
+      review_state: rejected
+      reviewed_by: claude-opus-5.5
+      reviewed_at: '2026-12-14'
+      review_method: mismatch_adjudication
+      prior_reviewed_by: grok-4.6-refine
+      adjudicated_in_run: 20261214T182539Z-scorecard-benchmark-e83b797e.json
+      adjudication_note: Comment line (Rails schema annotation comment, app/models/user_email.rb:125). A code comment is not an occurrence, so comment-only gold is out of scope (owner decision of 2026-12-14, tests/benchmark/README.md).
   - id: discourse-password-hash-pii-signal
     layer: occurrences
     subject:
@@ -275,16 +283,20 @@ annotations:
       start_line: 20
       end_line: 20
     expected:
-      status: positive
+      status: negative
       labels:
         - pd:EmailAddress
     rationale: oauth2_user_infos.email stores the email returned by an external OAuth provider.
     provenance:
       proposed_by: pii-signal-backport
       proposed_at: 2026-08-30
-      review_state: accepted
-      reviewed_by: grok-4.6-refine
-      reviewed_at: 2026-08-30
+      review_state: rejected
+      reviewed_by: claude-opus-5.5
+      reviewed_at: '2026-12-14'
+      review_method: mismatch_adjudication
+      prior_reviewed_by: grok-4.6-refine
+      adjudicated_in_run: 20261214T182539Z-scorecard-benchmark-e83b797e.json
+      adjudication_note: Comment line (Rails schema annotation comment, app/models/oauth2_user_info.rb:20). A code comment is not an occurrence, so comment-only gold is out of scope (owner decision of 2026-12-14, tests/benchmark/README.md).
   - id: discourse-oauth2-uid-pii-signal
     layer: occurrences
     subject:
@@ -483,16 +495,20 @@ annotations:
       start_line: 109
       end_line: 109
     expected:
-      status: positive
+      status: negative
       labels:
         - pd:EmailAddress
     rationale: email_tokens.email is the mailbox being confirmed or reset.
     provenance:
       proposed_by: pii-signal-backport
       proposed_at: 2026-08-30
-      review_state: accepted
-      reviewed_by: grok-4.6-refine
-      reviewed_at: 2026-08-30
+      review_state: rejected
+      reviewed_by: claude-opus-5.5
+      reviewed_at: '2026-12-14'
+      review_method: mismatch_adjudication
+      prior_reviewed_by: grok-4.6-refine
+      adjudicated_in_run: 20261214T182539Z-scorecard-benchmark-e83b797e.json
+      adjudication_note: Comment line (Rails schema annotation comment, app/models/email_token.rb:109). A code comment is not an occurrence, so comment-only gold is out of scope (owner decision of 2026-12-14, tests/benchmark/README.md).
   - id: discourse-email-token-hash-pii-signal
     layer: occurrences
     subject:
@@ -587,16 +603,20 @@ annotations:
       start_line: 16
       end_line: 16
     expected:
-      status: positive
+      status: negative
       labels:
         - pd:EmailAddress
     rationale: SSO records store the identity-provider email.
     provenance:
       proposed_by: pii-signal-backport
       proposed_at: 2026-08-30
-      review_state: accepted
-      reviewed_by: grok-4.6-refine
-      reviewed_at: 2026-08-30
+      review_state: rejected
+      reviewed_by: claude-opus-5.5
+      reviewed_at: '2026-12-14'
+      review_method: mismatch_adjudication
+      prior_reviewed_by: grok-4.6-refine
+      adjudicated_in_run: 20261214T182539Z-scorecard-benchmark-e83b797e.json
+      adjudication_note: Comment line (Rails schema annotation comment, app/models/single_sign_on_record.rb:16). A code comment is not an occurrence, so comment-only gold is out of scope (owner decision of 2026-12-14, tests/benchmark/README.md).
   - id: discourse-sso-external-name-pii-signal
     layer: occurrences
     subject:
@@ -670,16 +690,20 @@ annotations:
       start_line: 82
       end_line: 82
     expected:
-      status: positive
+      status: negative
       labels:
         - pd:EmailAddress
     rationale: incoming_emails.from_address is the sender mailbox of inbound mail.
     provenance:
       proposed_by: pii-signal-backport
       proposed_at: 2026-08-30
-      review_state: accepted
-      reviewed_by: grok-4.6-refine
-      reviewed_at: 2026-08-30
+      review_state: rejected
+      reviewed_by: claude-opus-5.5
+      reviewed_at: '2026-12-14'
+      review_method: mismatch_adjudication
+      prior_reviewed_by: grok-4.6-refine
+      adjudicated_in_run: 20261214T182539Z-scorecard-benchmark-e83b797e.json
+      adjudication_note: Comment line (Rails schema annotation comment, app/models/incoming_email.rb:82). A code comment is not an occurrence, so comment-only gold is out of scope (owner decision of 2026-12-14, tests/benchmark/README.md).
   - id: discourse-email-change-new-email-pii-signal
     layer: occurrences
     subject:
@@ -690,16 +714,20 @@ annotations:
       start_line: 39
       end_line: 39
     expected:
-      status: positive
+      status: negative
       labels:
         - pd:EmailAddress
     rationale: email_change_requests.new_email is the mailbox being switched to.
     provenance:
       proposed_by: pii-signal-backport
       proposed_at: 2026-08-30
-      review_state: accepted
-      reviewed_by: grok-4.6-refine
-      reviewed_at: 2026-08-30
+      review_state: rejected
+      reviewed_by: claude-opus-5.5
+      reviewed_at: '2026-12-14'
+      review_method: mismatch_adjudication
+      prior_reviewed_by: grok-4.6-refine
+      adjudicated_in_run: 20261214T182539Z-scorecard-benchmark-e83b797e.json
+      adjudication_note: Comment line (Rails schema annotation comment, app/models/email_change_request.rb:39). A code comment is not an occurrence, so comment-only gold is out of scope (owner decision of 2026-12-14, tests/benchmark/README.md).
   - id: discourse-screened-email-pii-signal
     layer: occurrences
     subject:
@@ -710,16 +738,20 @@ annotations:
       start_line: 77
       end_line: 77
     expected:
-      status: positive
+      status: negative
       labels:
         - pd:EmailAddress
     rationale: screened_emails.email is a watched signup mailbox.
     provenance:
       proposed_by: pii-signal-backport
       proposed_at: 2026-08-30
-      review_state: accepted
-      reviewed_by: grok-4.6-refine
-      reviewed_at: 2026-08-30
+      review_state: rejected
+      reviewed_by: claude-opus-5.5
+      reviewed_at: '2026-12-14'
+      review_method: mismatch_adjudication
+      prior_reviewed_by: grok-4.6-refine
+      adjudicated_in_run: 20261214T182539Z-scorecard-benchmark-e83b797e.json
+      adjudication_note: Comment line (Rails schema annotation comment, app/models/screened_email.rb:77). A code comment is not an occurrence, so comment-only gold is out of scope (owner decision of 2026-12-14, tests/benchmark/README.md).
   - id: discourse-unsubscribe-key-pii-signal
     layer: occurrences
     subject:

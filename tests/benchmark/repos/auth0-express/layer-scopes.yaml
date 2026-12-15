@@ -88,14 +88,10 @@ layer_scopes:
       - lib/appSession.js
       - lib/client.js
       - lib/config.js
-      - lib/context.js
       - lib/cookies.js
       - lib/crypto.js
       - lib/debug.js
       - lib/errors.js
-      - lib/hooks/backchannelLogout/isLoggedOut.js
-      - lib/hooks/backchannelLogout/onLogIn.js
-      - lib/hooks/backchannelLogout/onLogoutToken.js
       - lib/hooks/getLoginState.js
       - lib/once.js
       - lib/tokenset.js
@@ -105,12 +101,26 @@ layer_scopes:
       - lib/utils/promisifyCompat.js
       - lib/utils/sessionExpiry.js
       - lib/weakCache.js
+    partial_scope_files:
+      - lib/context.js
+      - lib/hooks/backchannelLogout/isLoggedOut.js
+      - lib/hooks/backchannelLogout/onLogIn.js
+      - lib/hooks/backchannelLogout/onLogoutToken.js
+    partial_scope_reasons:
+      lib/context.js: "412 pd:UID: uncertain: const sub = claims?.sub (the OIDC subject identifier)"
+      lib/hooks/backchannelLogout/isLoggedOut.js: "12 pd:UID: uncertain: reads sub from the ID token claims"
+      lib/hooks/backchannelLogout/onLogIn.js: "13 pd:UID: uncertain: reads sub from the ID token claims"
+      lib/hooks/backchannelLogout/onLogoutToken.js: "29 pd:UID: uncertain: reads sub from the logout token"
     provenance:
       proposed_by: migration/KDATAP-f9bb0f
       proposed_at: 2026-08-31T00:00:00Z
-      reviewed_by: agent@example.com
-      reviewed_at: 2026-08-31T00:00:00Z
+      reviewed_by: claude-opus-5.5
+      reviewed_at: '2026-12-14'
       review_state: accepted
+      review_method: scope_census
+      prior_reviewed_by: agent@example.com
+      adjudicated_in_run: 20261214T182539Z-scorecard-benchmark-e83b797e.json
+      scope_note: Precision counts only fully labelled files (owner decision of 2026-12-14). Every occurrence scope file was read; a file that holds an occurrence or an uncertain case of a concept the occurrence layer reports (names, birth date, telephone, physical address, identity numbers, username, user id, email, password) with no accepted record moved to partial_scope_files, with one cited line in partial_scope_reasons. The files left in exhaustive_scope_files hold no such occurrence.
 
   data_actions:
     exhaustive_scope_files:
