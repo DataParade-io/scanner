@@ -188,6 +188,13 @@ describe("predictedStrideElements", () => {
     const keys = predictedStrideElements(components as never, flows as never, { inScope: (file) => file.startsWith("src/") }).map((e) => e.key);
     expect(keys).toEqual(expect.arrayContaining(["asset:database", "asset:service"]));
   });
+
+  it("keeps a component or flow with no location, since it cannot be out of scope", () => {
+    const components = [comp("a", "asset", "App", "application", "src/app.ts"), { ...comp("u", "actor", "Customer", "customer", "x"), sourceLocations: [] }];
+    const flows = [{ id: "in", sourceComponentId: "u", targetComponentId: "a" }];
+    const keys = predictedStrideElements(components as never, flows as never, { inScope: (file) => file.startsWith("src/") }).map((e) => e.key);
+    expect(keys).toEqual(expect.arrayContaining(["actor:customer", "flow:actor:customer->asset:application"]));
+  });
 });
 
 describe("precisionWithUnknown", () => {

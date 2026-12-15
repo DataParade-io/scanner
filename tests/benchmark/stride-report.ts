@@ -114,7 +114,8 @@ function flowFiles(flow: DetectedDataFlow): string[] {
 /**
  * Every component and data flow of a scan with its STRIDE threats, keyed like the label format.
  * With `inScope`, only flows with a location in scope are read, and only components that in-scope
- * code defines, reaches by such a flow or shows a code control on; a process or data store reads only
+ * code defines, reaches by such a flow or shows a code control on. A component or flow with no
+ * location at all (an inferred actor) cannot be out of scope and is kept. A process or data store reads only
  * the code evidence in scope. The third-party report counts predictions in the manifest scope the same way.
  */
 export function predictedStrideElements(
@@ -124,9 +125,11 @@ export function predictedStrideElements(
 ): PredictedStrideElement[] {
   const inScope = options.inScope ?? (() => true);
   const componentsById = new Map(allComponents.map((c) => [c.id, c]));
-  const dataFlows = allFlows.filter(
-    (f) => !isInternalHubFlow(f, componentsById) && (!options.inScope || flowFiles(f).some(inScope)),
-  );
+  const dataFlows = allFlows.filter((f) => {
+    if (isInternalHubFlow(f, componentsById)) return false;
+    const files = flowFiles(f);
+    return !options.inScope || files.length === 0 || files.some(inScope);
+  });
   const reached = new Set(dataFlows.flatMap((f) => [f.sourceComponentId, f.targetComponentId]));
   const components = allComponents
     .map((c) => (c.controls ? { ...c, controls: c.controls.filter((e) => inScope(normalizeEvalPath(e.filePath))) } : c))
@@ -135,6 +138,7 @@ export function predictedStrideElements(
         !options.inScope ||
         reached.has(c.id) ||
         (c.controls?.length ?? 0) > 0 ||
+        c.sourceLocations.length === 0 ||
         c.sourceLocations.some((l) => inScope(normalizeEvalPath(l.filePath))),
     );
   const out: PredictedStrideElement[] = [];
