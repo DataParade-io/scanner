@@ -1,0 +1,133 @@
+schema: rules/v1
+pack: payload-category
+kind: data_category
+version: 1
+description: >-
+  Personal-data types that the payload or the endpoint of a call to a third party names, read only
+  in the request window of a flow into a third-party component (src/data-flow/flow-data-categories.ts):
+  chat and message content, compound email names, and the network data of a visitor. The
+  data-category and pii-signals packs add to these. These rules are not read inside one component.
+rules:
+  - id: payload-category/chat-messages
+    languages: [any]
+    match:
+      any:
+        - '\bmessages\s*=(?!=)'
+        - '["'']messages["'']\s*:'
+        - '[{,]\s*messages\s*[,}]'
+        - '["'']role["'']\s*:\s*["''](?:user|system|assistant)["'']'
+    outcome: { category: 'pd:Communication' }
+    reason: A chat or completion request sends the messages of a conversation.
+    fixtures:
+      positive:
+        - code: '        messages=[{"role": "user", "content": ticket_body}],'
+          outcome: { category: 'pd:Communication' }
+        - code: '    body: JSON.stringify({ model: "small", messages, user: visitorId }),'
+          outcome: { category: 'pd:Communication' }
+        - code: '        json={"model": "sonar", "messages": history},'
+          outcome: { category: 'pd:Communication' }
+      negative:
+        - code: '    log.info("sent %d messages", len(outbox))'
+        - code: '    unread_messages = inbox.count()'
+
+  - id: payload-category/message-endpoint
+    languages: [any]
+    match:
+      any:
+        - '/messages?(?=["''`/?}]|$)'
+        - '/(?:chat/)?completions(?=["''`/?}]|$)'
+        - '\b(?:send|post)Message\b'
+        - '\bsend_message\s*\('
+    outcome: { category: 'pd:Communication' }
+    reason: The request goes to an endpoint that sends or completes a message, so its payload is message content.
+    fixtures:
+      positive:
+        - code: '        f"https://api.telegram.org/bot{TOKEN}/sendMessage",'
+          outcome: { category: 'pd:Communication' }
+        - code: "        url = f'{api}/website/{site_id}/conversation/{session_id}/message'"
+          outcome: { category: 'pd:Communication' }
+        - code: '    const upstream = await fetch("https://api.mistral.ai/v1/chat/completions", {'
+          outcome: { category: 'pd:Communication' }
+      negative:
+        - code: '        return {"found": False, "message": "lookup failed"}'
+        - code: '    response = requests.get(f"{base}/messages_count/{inbox_id}")'
+
+  - id: payload-category/message-text
+    languages: [any]
+    match:
+      any:
+        - '["'']?\b(?:text|content)["'']?\s*:\s*(?!["''{\[]|(?:str|string|String)\b)[\w`$]'
+        - '[(,]\s*(?:text|content)=(?!["''])\w'
+        - '^\s+(?:text|content)=(?!["''])\w'
+    outcome: { category: 'pd:Communication' }
+    reason: A payload field named text or content takes its value from the code, the message a person wrote or will read.
+    fixtures:
+      positive:
+        - code: '        json={"chat_id": channel, "text": summary},'
+          outcome: { category: 'pd:Communication' }
+        - code: '    body: JSON.stringify({ text: `Refund requested by ${customerEmail}` }),'
+          outcome: { category: 'pd:Communication' }
+        - code: '        content=reply_body,'
+          outcome: { category: 'pd:Communication' }
+      negative:
+        - code: '        json={"type": "text", "format": "markdown"},'
+        - code: '    headers={"Content-Type": "application/json"},'
+        - code: 'async def notify(channel: int, text: str) -> None:'
+
+  - id: payload-category/compound-email
+    languages: [any]
+    match:
+      any:
+        - '\b[A-Za-z0-9]+_email\b(?!\s*\()'
+        - '\b[a-z][A-Za-z0-9]*Email\b(?!\s*\()'
+    outcome: { category: 'pd:EmailAddress' }
+    reason: A name whose last word is email (customer_email, buyerEmail) holds an email address.
+    fixtures:
+      positive:
+        - code: '        "properties": {"contact": customer_email},'
+          outcome: { category: 'pd:EmailAddress' }
+        - code: '    body: JSON.stringify({ text: `Refund requested by ${customerEmail}` }),'
+          outcome: { category: 'pd:EmailAddress' }
+      negative:
+        - code: '    send_email(recipient_list)'
+        - code: '    is_email_valid = True'
+
+  - id: payload-category/ip-address
+    languages: [any]
+    match:
+      any:
+        - '\b(?:client|remote|user|visitor|customer)[_-]?ip(?:[_-]?address)?\b'
+        - '\bip[_-]?address\b'
+        - '\bremote[_-]?addr(?:ess)?\b'
+        - '\bx-(?:forwarded-for|real-ip)\b'
+      flags: i
+    outcome: { category: 'pd:IPAddress' }
+    reason: The code names the IP address of a visitor or a client.
+    fixtures:
+      positive:
+        - code: '            "context": {"ip": visitor_ip, "userAgent": browser_user_agent},'
+          outcome: { category: 'pd:IPAddress' }
+        - code: '            "client_ip_address": client_ip,'
+          outcome: { category: 'pd:IPAddress' }
+        - code: '    forwarded = request.headers.get("X-Forwarded-For")'
+          outcome: { category: 'pd:IPAddress' }
+      negative:
+        - code: '    zip_code = order.zip'
+        - code: '    gateway_ip_range = settings.ALLOWED_RANGE'
+
+  - id: payload-category/user-agent
+    languages: [any]
+    match:
+      any:
+        - '\b(?:\w+_)?user_?agent\b'
+      flags: i
+    outcome: { category: 'pd:DeviceBased' }
+    reason: A user agent string describes the browser and the device of a person.
+    fixtures:
+      positive:
+        - code: '            "client_user_agent": user_agent,'
+          outcome: { category: 'pd:DeviceBased' }
+        - code: '            "context": {"ip": visitor_ip, "userAgent": browser_user_agent},'
+          outcome: { category: 'pd:DeviceBased' }
+      negative:
+        - code: '    headers = {"User-Agent": "acme-sync/1.0"}'

@@ -206,7 +206,7 @@ export async function runDeterministicScanPhases(
   }
 
   try {
-    annotateFlowDataCategories(dataFlows, files);
+    annotateFlowDataCategories(dataFlows, files, components);
     addPublicCdnDataCategories(components, dataFlows);
     propagateFlowDataCategoriesToReceivingThirdParties(components, dataFlows);
   } catch (err) {
