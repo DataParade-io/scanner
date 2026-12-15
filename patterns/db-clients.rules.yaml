@@ -12,6 +12,8 @@ settings:
     # typescript
     - { id: pg, language: typescript, pattern_id: database_connection, confidence: 0.9, database_type: postgres, imports: [pg] }
     - { id: mysql2, language: typescript, pattern_id: database_connection, confidence: 0.9, database_type: mysql, imports: [mysql2] }
+    - { id: clickhouse_js, language: typescript, pattern_id: database_connection, confidence: 0.85, database_type: clickhouse, imports: ['@clickhouse/client', '@clickhouse/client-web'] }
+    - { id: prisma_datasource, language: typescript, pattern_id: database_connection, confidence: 0.9, database_type: sql, default_database_type: sql, drivers: { postgresql: postgres, postgres: postgres, mysql: mysql, sqlite: sqlite, sqlserver: mssql, mongodb: mongo, cockroachdb: cockroachdb } }
     - { id: prisma, language: typescript, pattern_id: database_connection, confidence: 0.9, database_type: unknown, imports: ['@prisma/client'] }
     - { id: mongoose, language: typescript, pattern_id: database_connection, confidence: 0.9, database_type: mongo, imports: [mongoose] }
     - { id: redis, language: typescript, pattern_id: database_connection, confidence: 0.9, database_type: redis, imports: [redis] }
@@ -28,6 +30,8 @@ settings:
     - { id: psycopg2, language: python, pattern_id: database_connection, confidence: 0.9, database_type: postgres, imports: [psycopg2, psycopg] }
     - { id: sqlalchemy, language: python, pattern_id: database_connection, confidence: 0.9, database_type: sql, imports: [sqlalchemy] }
     - { id: django_orm, language: python, pattern_id: database_connection, confidence: 0.85, database_type: sql, imports: [django.db], uses_objects_attribute: true }
+    - { id: django_settings_databases, language: python, pattern_id: database_connection, confidence: 0.85, database_type: sql }
+    - { id: django_settings_caches, language: python, pattern_id: database_connection, confidence: 0.85, database_type: cache }
     - { id: django_model_class, language: python, pattern_id: database_connection, confidence: 0.85, database_type: sql, imports: [django.db] }
     - { id: pymysql, language: python, pattern_id: database_connection, confidence: 0.9, database_type: mysql, imports: [pymysql, aiomysql, MySQLdb] }
     - { id: motor, language: python, pattern_id: database_connection, confidence: 0.9, database_type: mongodb, imports: [motor.motor_asyncio, motor.motor_tornado, pymongo] }
@@ -179,6 +183,54 @@ rules:
       negative:
         - code: |
             const conn = createConnectionString(opts);
+
+  - id: db-clients/typescript-clickhouse-js-creation
+    languages: [typescript]
+    match:
+      any:
+        - '\bcreateClient\s*\('
+    outcome: { entry: clickhouse_js, role: creation }
+    reason: 'createClient of @clickhouse/client opens a ClickHouse connection (the entry requires the import, so the redis createClient is not read as ClickHouse).'
+    fixtures:
+      positive:
+        - code: |
+            const client = createClient({ url: process.env.CLICKHOUSE_URL });
+          outcome: { entry: clickhouse_js, role: creation }
+      negative:
+        - code: |
+            const client = makeClient(url);
+
+  - id: db-clients/prisma-schema-datasource-block
+    languages: [typescript]
+    match:
+      any:
+        - '^\s*datasource\s+\w+\s*\{'
+    outcome: { entry: prisma_datasource, role: datasource_block }
+    reason: 'A datasource block of a Prisma schema declares the database of the project.'
+    fixtures:
+      positive:
+        - code: |
+            datasource db {
+          outcome: { entry: prisma_datasource, role: datasource_block }
+      negative:
+        - code: |
+            generator client {
+
+  - id: db-clients/prisma-schema-datasource-provider
+    languages: [typescript]
+    match:
+      any:
+        - '^\s*provider\s*=\s*"([A-Za-z]+)"'
+    outcome: { entry: prisma_datasource, role: datasource_provider }
+    reason: 'The provider of a Prisma datasource block names the database engine (postgresql, mysql, sqlite, sqlserver, mongodb, cockroachdb).'
+    fixtures:
+      positive:
+        - code: |
+            provider     = "postgresql"
+          outcome: { entry: prisma_datasource, role: datasource_provider }
+      negative:
+        - code: |
+            relationMode = "prisma"
 
   - id: db-clients/typescript-prisma-creation
     languages: [typescript]
@@ -427,6 +479,41 @@ rules:
       negative:
         - code: |
             Cache<Object, Object> cache = cacheManager.getCache(name);
+
+  - id: db-clients/python-django-settings-databases-creation
+    languages: [python]
+    match:
+      any:
+        - '^\s*DATABASES\s*='
+    outcome: { entry: django_settings_databases, role: creation }
+    reason: 'The DATABASES setting of a Django settings module declares the databases of the project: it is where the project configures its database.'
+    fixtures:
+      positive:
+        - code: |
+            DATABASES = {
+          outcome: { entry: django_settings_databases, role: creation }
+      negative:
+        - code: |
+            DATABASES["default"]["OPTIONS"] = {}
+
+  - id: db-clients/python-django-settings-caches-creation
+    languages: [python]
+    match:
+      any:
+        - '^\s*CACHES\s*='
+    outcome: { entry: django_settings_caches, role: creation }
+    reason: 'The CACHES setting of a Django settings module declares the cache backends of the project (Redis, Memcached, the database or local memory).'
+    fixtures:
+      positive:
+        - code: |
+            CACHES = {"default": env.cache()}
+          outcome: { entry: django_settings_caches, role: creation }
+        - code: |
+                CACHES = {
+          outcome: { entry: django_settings_caches, role: creation }
+      negative:
+        - code: |
+            CACHE_TTL = 60
 
   - id: db-clients/python-django-model-class-creation
     languages: [python]

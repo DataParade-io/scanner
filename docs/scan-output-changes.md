@@ -4,6 +4,20 @@ This page lists changes to the scan result that consumers can see. The newest ch
 first. Read it before you upgrade the scanner in a tool that stores or compares scan
 results.
 
+## Components round 7: where a framework configures its stores (Django settings, ClickHouse)
+
+- **Django settings**: a `DATABASES = {...}` assignment in a settings module is a location of the project's SQL database (it joins
+  the database component of the Django models), and a `CACHES = {...}` assignment is an `asset:cache` (`databaseType: cache`),
+  also inside an `if`/`else` of the settings module. New `db-clients` entries `django_settings_databases` and
+  `django_settings_caches`.
+- **ClickHouse (JavaScript and TypeScript)**: `createClient(...)` of `@clickhouse/client` is a ClickHouse database
+  (`databaseType: clickhouse`), entry `clickhouse_js`.
+- **Prisma schemas**: the `datasource` block of a `.prisma` file is a location of the project's database, with the engine from its
+  `provider` (`postgresql` is `postgres`, `sqlserver` is `mssql`, ...), entry `prisma_datasource`. `.prisma` files were ingested but
+  no detector read them. New `db_client` rule roles `datasource_block` and `datasource_provider`.
+- A Python `db_client` creation rule now gates on the same per-line reading that gives its locations, so a rule anchored at the
+  start of a line works.
+
 ## Components round 6: Laravel controllers by namespace, Drupal REST resources
 
 - **Laravel**: a route line names its controller by short name (`StartupController::class`); the `use` import of the route file now
