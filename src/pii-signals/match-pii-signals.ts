@@ -5,6 +5,7 @@ import { blankPythonPassStatements } from "./python-pass-statement";
 import { blankNonValueText } from "./text-blanking";
 import type { OccurrenceDeclaration } from "../analyze/occurrence-declaration";
 import {
+  alternativeNameSides,
   extractLineIdentifierTokens,
   resolveAliasRuleIdsForToken,
 } from "./pii-signal-aliases";
@@ -168,12 +169,15 @@ function matchAliasHitsOnLine(
   const lineMatched = new Set<string>(matchedRuleIds);
 
   for (const { token, startIndex } of extractLineIdentifierTokens(line)) {
-    for (const ruleId of resolveAliasRuleIdsForToken(
-      token,
-      line,
-      startIndex,
-      filePath,
-    )) {
+    const ruleIds = resolveAliasRuleIdsForToken(token, line, startIndex, filePath);
+    for (const side of alternativeNameSides(token)) {
+      for (const rule of rulesById.values()) {
+        if (rule.patterns.some((pattern) => pattern.test(side))) {
+          ruleIds.push(rule.id);
+        }
+      }
+    }
+    for (const ruleId of ruleIds) {
       if (lineMatched.has(ruleId)) {
         continue;
       }

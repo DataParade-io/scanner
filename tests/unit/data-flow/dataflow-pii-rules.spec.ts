@@ -97,7 +97,7 @@ describe("source-paths for interaction channels and PII entities", () => {
   });
 });
 
-/** PII_SIGNAL_ALIASES as it was before the aliases moved into patterns/pii-signals.rules.yaml. */
+/** PII_SIGNAL_ALIASES as it was before the aliases moved into patterns/pii-signals.rules.yaml, plus the aliases added since. */
 const LEGACY_ALIASES: Array<[string, string]> = [
   ["mail", "pd:EmailAddress"],
   ["user_email", "pd:EmailAddress"],
@@ -138,6 +138,16 @@ const LEGACY_ALIASES: Array<[string, string]> = [
   ["getpassword", "pd:Password"],
   ["get_password", "pd:Password"],
   ["address", "pd:PhysicalAddress"],
+  ["first_name", "dpx:FirstName"],
+  ["last_name", "dpx:LastName"],
+  ["full_name", "dpx:FullName"],
+  ["birth_date", "pd:BirthDate"],
+  ["date_of_birth", "pd:BirthDate"],
+  ["phone_number", "pd:TelephoneNumber"],
+  ["gettelephone", "pd:TelephoneNumber"],
+  ["get_telephone", "pd:TelephoneNumber"],
+  ["getusername", "pd:Username"],
+  ["get_username", "pd:Username"],
 ];
 
 describe("PII signal aliases from the pack", () => {
