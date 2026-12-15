@@ -23,6 +23,14 @@ const FILTER_SIGNALS: ReadonlySet<string> = new Set([
   "test_or_fixture_path",
   "removed_field_list_name",
   "auth_noise_word",
+  // flow-argument-objects: finds the object that a call passes; the categories come from the data-category rules.
+  "argument_name",
+  "assigned_name",
+  "field_assigned_name",
+  "receiver_name",
+  "typed_name",
+  "type_declaration",
+  "function_declaration",
 ]);
 
 /** Called by the engine on every match. A no-op when no trace is open or the rule only filters. */

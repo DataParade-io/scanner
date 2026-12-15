@@ -7,6 +7,7 @@ import { resolveComponentForEvidence } from "./component-evidence-resolution";
 import { resolveDataAccessEndpoints } from "./data-access-endpoints";
 import { DATA_ACCESS_CALL_REASON } from "./dedupe";
 import { normalizeProjectPath } from "./import-graph";
+import { argumentObjectText, typeIndexOf } from "./argument-object-categories";
 import { frameworkLookup } from "./framework-detection";
 import { signalsOf } from "./rule-signals";
 import {
@@ -142,6 +143,14 @@ export function collectDataCategories(spanWithPassStatements: string, contextSpa
   }
 
   return [...categories].sort((left, right) => left.localeCompare(right));
+}
+
+/** The categories of a flow's line, and those of the objects that its call passes (DATAP-1040). */
+export function withArgumentObjectCategories(categories: string[], objectText: string): string[] {
+  if (objectText === "") return categories;
+  const merged = new Set(categories);
+  for (const category of collectDataCategories(objectText, "")) merged.add(category);
+  return [...merged].sort((left, right) => left.localeCompare(right));
 }
 
 /**
@@ -447,6 +456,7 @@ export function detectIntraComponentLineage(
   >();
   let flowIndex = startIndex;
   const frameworksOf = frameworkLookup(files);
+  const types = typeIndexOf(files);
 
   for (const file of files) {
     if (isTestFile(file.path)) {
@@ -586,7 +596,10 @@ export function detectIntraComponentLineage(
           : spanLine
         : scope.startLine;
       const key = dedupeKey(`${sourceComponent.id}>${targetComponent.id}`, flowType, file.path, dedupeAnchorLine);
-      const categories = collectDataCategories(flowSpan, flowContextSpan);
+      const categories = withArgumentObjectCategories(
+        collectDataCategories(flowSpan, flowContextSpan),
+        fileLevelFlow ? "" : argumentObjectText(lines, lineIndex, file.language, types),
+      );
       const score = transformationScore(flowSpan, flowContextSpan, !insidePersonalDataRouteBlock && frameworkCalls.has(lineIndex));
       const candidate = {
         id: "",

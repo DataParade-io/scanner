@@ -26,7 +26,8 @@ import {
   type FlowAuthenticationRules,
 } from "./flow-authentication";
 import { docstringLines, importedNames } from "./flow-controls";
-import { collectDataCategories, isCommentLine } from "./intra-component-lineage";
+import { argumentObjectText, typeIndexOf, type TypeIndex } from "./argument-object-categories";
+import { collectDataCategories, isCommentLine, withArgumentObjectCategories } from "./intra-component-lineage";
 import { linesListingRemovedFields } from "./removed-field-lists";
 
 const removedFieldLinesByFileLines = new WeakMap<string[], Set<number>>();
@@ -69,21 +70,29 @@ function addCallWindows(read: Set<number>, lines: string[], index: number, windo
 }
 
 /** Line indexes (0-based) of the code that sends data at one evidence location. */
-function sendingLines(lines: string[], location: SourceLocation, windowRules: FlowAuthenticationRules): Set<number> {
+function sendingLines(lines: string[], location: SourceLocation, windowRules: FlowAuthenticationRules, calls: number[] = []): Set<number> {
   const read = new Set<number>();
   const index = location.startLine - 1;
   if (index < 0 || index >= lines.length) return read;
 
   if (!IMPORT_LINE.test(lines[index]!)) {
+    calls.push(index);
     addCallWindows(read, lines, index, windowRules);
     return read;
   }
   const uses = importedNames(lines[index]!).map((n) => new RegExp(`\\b${n.replace(/\$/g, "\\$")}\\b`));
   for (let i = 0; i < lines.length; i += 1) {
     if (i === index || IMPORT_LINE.test(lines[i]!) || !uses.some((u) => u.test(lines[i]!))) continue;
+    calls.push(i);
     addCallWindows(read, lines, i, windowRules);
   }
   return read;
+}
+
+/** The files of the repository, for the objects that a call passes: the language of each and the declared types. */
+export interface ObjectRepo {
+  types: TypeIndex;
+  languages: ReadonlyMap<string, string>;
 }
 
 /** Categories that the payload of a call to a third party names (patterns/payload-category.rules.yaml). */
@@ -103,6 +112,7 @@ export function flowDataCategories(
   linesByPath: ReadonlyMap<string, string[]>,
   windowRules: FlowAuthenticationRules = flowAuthenticationRules(),
   toThirdParty = false,
+  repo?: ObjectRepo,
 ): string[] | undefined {
   if (flow.sourceComponentId === flow.targetComponentId) return undefined;
   const locations = locationsOf(flow);
@@ -114,11 +124,18 @@ export function flowDataCategories(
     if (!lines) continue;
     const docstring = location.filePath.endsWith(".py") ? docstringLines(lines) : undefined;
     const removedFieldLines = removedFieldLinesOf(lines);
-    for (const i of sendingLines(lines, location, windowRules)) {
+    const calls: number[] = [];
+    for (const i of sendingLines(lines, location, windowRules, calls)) {
       const line = lines[i]!;
       if (isCommentLine(line) || docstring?.[i] || removedFieldLines.has(i)) continue;
       for (const category of collectDataCategories(line, "")) categories.add(category);
       if (toThirdParty) for (const category of payloadCategories(line)) categories.add(category);
+    }
+    // The objects that the calls pass: where they are built, or where their type is declared (DATAP-1040).
+    if (repo) {
+      const language = repo.languages.get(location.filePath) ?? "";
+      const objectText = calls.map((i) => argumentObjectText(lines, i, language, repo.types)).join("\n");
+      for (const category of withArgumentObjectCategories([], objectText)) categories.add(category);
     }
   }
   return [...categories].sort((a, b) => a.localeCompare(b));
@@ -138,12 +155,15 @@ export function annotateFlowDataCategories(
   const windowRules = flowAuthenticationRules();
   const thirdPartyIds = new Set(components.filter((component) => component.type === "third_party").map((component) => component.id));
   const linesByPath = new Map<string, string[]>();
+  const languages = new Map<string, string>();
   for (const file of files) {
     if (typeof file.content === "string") linesByPath.set(file.path, file.content.split(/\r?\n/));
+    languages.set(file.path, file.language);
   }
+  const repo: ObjectRepo = { types: typeIndexOf(files), languages };
   for (const flow of flows) {
     const toThirdParty = thirdPartyIds.has(flow.targetComponentId);
-    const { value: categories, ruleIds } = traceRules(() => flowDataCategories(flow, linesByPath, windowRules, toThirdParty));
+    const { value: categories, ruleIds } = traceRules(() => flowDataCategories(flow, linesByPath, windowRules, toThirdParty, repo));
     if (categories) {
       flow.dataCategories = categories;
       addRuleIds(flow, ruleIds);

@@ -41,17 +41,38 @@ rules:
 
   - id: data-category/access-token
     languages: [any]
+    # One shape for every casing: access_token, accessToken, getAccessToken, refresh_token, refreshToken,
+    # id_token, idToken, bearer_token, bearerToken, a bare `jwt`. The flag `i` makes `[_-]?` cover snake_case,
+    # camelCase and PascalCase. `id` needs a word boundary (`valid_token`, `uuid_token` are not ID tokens).
+    # A CSRF token, a page or cursor token and an idempotency key name a token that is not a credential.
     match:
-      any: ['\baccess_token\b', '\bid_token\b']
+      any: ['(?:access|refresh|bearer)[_-]?tokens?\b', '\bid[_-]?tokens?\b', '\bjwts?\b']
       flags: i
     outcome: { category: 'dpx:AccessToken' }
-    reason: The code names an OAuth access token or an ID token.
+    reason: The code names an access, refresh, ID or bearer token, or a JWT, in snake_case, camelCase or PascalCase.
     fixtures:
       positive:
         - code: '    headers["Authorization"] = "Bearer " + access_token'
           outcome: { category: 'dpx:AccessToken' }
+        - code: '    const { accessToken, refreshToken } = tokens;'
+          outcome: { category: 'dpx:AccessToken' }
+        - code: '    $token = $this->oidc->getAccessToken();'
+          outcome: { category: 'dpx:AccessToken' }
+        - code: '    session.id_token = payload.idToken'
+          outcome: { category: 'dpx:AccessToken' }
+        - code: '    req.headers.authorization = `Bearer ${bearerToken}`'
+          outcome: { category: 'dpx:AccessToken' }
+        - code: '    claims := jwt.Parse(raw, keyFunc)'
+          outcome: { category: 'dpx:AccessToken' }
+        - code: '    user.refresh_token = response.refresh_token'
+          outcome: { category: 'dpx:AccessToken' }
       negative:
         - code: '    headers["Accept"] = "application/json"'
+        - code: '    form = {"csrf_token": csrf_token}'
+        - code: '    const next = await list({ pageToken: res.nextPageToken })'
+        - code: '    cursor.continuation_token = page.next_token'
+        - code: '    paid_token = invoice.paid_token_count'
+        - code: '    idempotency_token = uuid4()'
 
   - id: data-category/session-token
     languages: [any]

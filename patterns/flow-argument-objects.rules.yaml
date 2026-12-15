@@ -1,0 +1,254 @@
+schema: rules/v1
+pack: flow-argument-objects
+kind: span_signal
+version: 1
+description: >-
+  How code builds, types and declares the object that a call passes on (a parameters object, a DTO, a struct,
+  a record, a hash of attributes). `src/data-flow/argument-object-categories.ts` finds the identifiers that a
+  flow's call passes, follows each one to the place where the object is built or to the declaration of its
+  type, and reads the data categories of the fields that it finds there. These rules only name the shapes of
+  that code. A `value` holds the captured names: one name, or two names separated by a space.
+rules:
+  - id: flow-argument-objects/argument-name
+    languages: [any]
+    match:
+      any:
+        - '^[ \t]*(?:&|\*{1,2}|\.\.\.|@|\$)?([A-Za-z_]\w*)\s*$'
+      scope: span
+      flags: m
+    outcome: { signal: argument_name, value: '$1' }
+    reason: >-
+      A call argument that is one bare name (`params`, `&u`, `**data`, `...rest`, `$credentials`) passes an object that the code built or received under that name.
+    fixtures:
+      positive:
+        - code: 'userDto'
+          outcome: { signal: argument_name, value: 'userDto' }
+        - code: ' &u'
+          outcome: { signal: argument_name, value: 'u' }
+        - code: '**data'
+          outcome: { signal: argument_name, value: 'data' }
+        - code: '$credentials'
+          outcome: { signal: argument_name, value: 'credentials' }
+      negative:
+        - code: 'user.email'
+        - code: '"literal"'
+        - code: 'build(params)'
+        - code: '42'
+
+  - id: flow-argument-objects/assigned-name
+    languages: [any]
+    match:
+      any:
+        - '^[ \t]*(?:(?:const|let|var|val|final|my|auto|static)\s+)*(?:[A-Za-z_][\w<>\[\],.?*&]*\s+)?\$?([A-Za-z_]\w*)\s*(?::=|=|<-)(?![=~>])'
+      scope: span
+      flags: m
+    outcome: { signal: assigned_name, value: '$1' }
+    reason: >-
+      A line that assigns to a name builds the object that the name holds, in `x = ...`, `const x = ...`, `x := ...`, `$x = ...` and `Type x = ...`.
+    fixtures:
+      positive:
+        - code: '  const params = { email, name }'
+          outcome: { signal: assigned_name, value: 'params' }
+        - code: '    u := &User{Email: email}'
+          outcome: { signal: assigned_name, value: 'u' }
+        - code: '    $credentials = $request->only(''email'', ''password'');'
+          outcome: { signal: assigned_name, value: 'credentials' }
+        - code: '    data = {"email": form.email}'
+          outcome: { signal: assigned_name, value: 'data' }
+        - code: '        UmsMember member = new UmsMember();'
+          outcome: { signal: assigned_name, value: 'member' }
+      negative:
+        - code: '    if (a == b) {'
+        - code: '    return user'
+        - code: '    foo(bar)'
+
+  - id: flow-argument-objects/field-assigned-name
+    languages: [any]
+    match:
+      any:
+        - '^[ \t]*\$?([A-Za-z_]\w*)(?:[ \t]*(?:\?\.|\.|->)[ \t]*\$?[A-Za-z_]\w*)+[ \t]*(?:=|\|\|=|\?\?=)(?![=~>])'
+        - '^[ \t]*\$?([A-Za-z_]\w*)[ \t]*\[[ \t]*[''":][^\]]*\][ \t]*(?:=|\|\|=)(?![=~>])'
+        - '^[ \t]*\$?([A-Za-z_]\w*)(?:[ \t]*(?:\?\.|\.|->)[ \t]*\$?[A-Za-z_]\w*)*[ \t]*(?:\?\.|\.|->)[ \t]*(?:set[A-Z_]\w*|push|append|add|extend|update|merge)[ \t]*\('
+      scope: span
+      flags: m
+    outcome: { signal: field_assigned_name, value: '$1' }
+    reason: >-
+      A line that sets a field of a name (`user.email = x`, `user.profile.location = x`, `$user->email = x`,
+      `data["email"] = x`, `member.setEmail(x)`, `user.tokens.push(x)`) writes into the object that the name holds.
+    fixtures:
+      positive:
+        - code: '    user.email = form.email.data'
+          outcome: { signal: field_assigned_name, value: 'user' }
+        - code: '    user.profile.location = providerProfile.location;'
+          outcome: { signal: field_assigned_name, value: 'user' }
+        - code: '    $user->name = $data[''name''];'
+          outcome: { signal: field_assigned_name, value: 'user' }
+        - code: '    data["email"] = form.email'
+          outcome: { signal: field_assigned_name, value: 'data' }
+        - code: '        member.setUsername(username);'
+          outcome: { signal: field_assigned_name, value: 'member' }
+        - code: '    user.tokens.push({ kind: ''github'', accessToken });'
+          outcome: { signal: field_assigned_name, value: 'user' }
+      negative:
+        - code: '    user.email == form.email'
+        - code: '    save(user)'
+        - code: '    x = y'
+
+  - id: flow-argument-objects/receiver-name
+    languages: [any]
+    match:
+      any:
+        - '^[ \t]*(?:(?:await|return|yield|let|const|var)[ \t]+)*(?:\$?[A-Za-z_]\w*[ \t]*(?::=|=)[ \t]*(?:await[ \t]+)?)?\$?([a-z_]\w*)(?:\?\.|\.|->)[A-Za-z_]\w*[ \t]*\('
+      scope: span
+      flags: m
+    outcome: { signal: receiver_name, value: '$1' }
+    reason: >-
+      The name before the method of a call (`user.save()`, `await member.update(...)`, `$user->save()`) is the object
+      that the call acts on.
+    fixtures:
+      positive:
+        - code: '    await user.save();'
+          outcome: { signal: receiver_name, value: 'user' }
+        - code: '    ok = member.update(attrs)'
+          outcome: { signal: receiver_name, value: 'member' }
+        - code: '    $user->save();'
+          outcome: { signal: receiver_name, value: 'user' }
+      negative:
+        - code: '    save(user)'
+        - code: '    User.create(attrs)'
+
+  - id: flow-argument-objects/typed-name-colon
+    languages: [any]
+    match:
+      any:
+        - '\b([a-z_]\w*)\??\s*:\s*\*?([A-Z]\w*)\b'
+      scope: span
+      flags: m
+    outcome: { signal: typed_name, value: '$1 $2' }
+    reason: >-
+      A name with its type after a colon (`dto: CreateUserDto`, `user: User`, `data: UserData`) says which type the object has.
+    fixtures:
+      positive:
+        - code: 'async create(dto: CreateUserDto) {'
+          outcome: { signal: typed_name, value: 'dto CreateUserDto' }
+        - code: 'def save(self, data: UserData) -> None:'
+          outcome: { signal: typed_name, value: 'data UserData' }
+      negative:
+        - code: 'const a = { email: form.email }'
+        - code: 'x ? y : z'
+
+  - id: flow-argument-objects/typed-name-type-first
+    languages: [any]
+    match:
+      any:
+        - '\b([A-Z]\w*)(?:<[^<>()]*>)?\s+\$?([a-z_]\w*)\s*(?=[=,);])'
+      scope: span
+      flags: m
+    outcome: { signal: typed_name, value: '$2 $1' }
+    reason: >-
+      A type followed by a name (`UmsMember member = ...`, `void save(UserDto dto)`, `public function store(StoreUserRequest $request)`) says which type the object has.
+    fixtures:
+      positive:
+        - code: '    UmsMember member = new UmsMember();'
+          outcome: { signal: typed_name, value: 'member UmsMember' }
+        - code: '    public int insert(UmsMemberReceiveAddress address) {'
+          outcome: { signal: typed_name, value: 'address UmsMemberReceiveAddress' }
+        - code: '    public function store(StoreUserRequest $request) {'
+          outcome: { signal: typed_name, value: 'request StoreUserRequest' }
+      negative:
+        - code: '    return value;'
+        - code: '    int count = 0;'
+
+  - id: flow-argument-objects/typed-name-go
+    languages: [go]
+    match:
+      any:
+        - '\b([a-z_]\w*)\s+\*?(?:\w+\.)?([A-Z]\w*)\s*(?=[,)=]|$)'
+        - '\bvar\s+([a-z_]\w*)\s+\*?(?:\w+\.)?([A-Z]\w*)\b'
+      scope: span
+      flags: m
+    outcome: { signal: typed_name, value: '$1 $2' }
+    reason: >-
+      A Go name followed by its type (`u *user.User`, `req CreateRequest`, `var u User`) says which struct the value has.
+    fixtures:
+      positive:
+        - code: 'func handleCreate(u *User, req CreateRequest) error {'
+          outcome: { signal: typed_name, value: 'u User' }
+        - code: '    var u User'
+          outcome: { signal: typed_name, value: 'u User' }
+      negative:
+        - code: '    return err'
+
+  - id: flow-argument-objects/constructed-name
+    languages: [any]
+    match:
+      any:
+        - '\b([A-Za-z_]\w*)\s*(?::=|=)\s*(?:&|new\s+|\\)?(?:\w+\.)?([A-Z]\w*)\s*(?:\(|\{|\.new\b|::new\b)'
+      scope: span
+      flags: m
+    outcome: { signal: typed_name, value: '$1 $2' }
+    reason: >-
+      A name assigned a new value of a type (`u := &User{...}`, `user = new User()`, `user = User(...)`, `user = User.new`, `$u = new \App\User`) has that type.
+    fixtures:
+      positive:
+        - code: '    u := &User{Email: email}'
+          outcome: { signal: typed_name, value: 'u User' }
+        - code: '    user = new User(name);'
+          outcome: { signal: typed_name, value: 'user User' }
+        - code: '    user = User(name=name)'
+          outcome: { signal: typed_name, value: 'user User' }
+        - code: '    user = User.new(name: name)'
+          outcome: { signal: typed_name, value: 'user User' }
+      negative:
+        - code: '    count = items.length'
+        - code: '    ok = check(value)'
+
+  - id: flow-argument-objects/type-declaration
+    languages: [any]
+    match:
+      any:
+        - '^[ \t]*(?:export[ \t]+|public[ \t]+|private[ \t]+|protected[ \t]+|internal[ \t]+|abstract[ \t]+|final[ \t]+|sealed[ \t]+|open[ \t]+|data[ \t]+|static[ \t]+|partial[ \t]+|readonly[ \t]+|case[ \t]+)*(?:class|interface|struct|record|type|trait)\s+([A-Z]\w*)'
+      scope: span
+      flags: m
+    outcome: { signal: type_declaration, value: '$1' }
+    reason: >-
+      A class, interface, struct, record or type declaration (`class UserDto`, `type User struct`, `interface CreateUserInput`, `data class Signup(...)`) declares the fields of an object type.
+    fixtures:
+      positive:
+        - code: 'export interface CreateUserInput {'
+          outcome: { signal: type_declaration, value: 'CreateUserInput' }
+        - code: 'type User struct {'
+          outcome: { signal: type_declaration, value: 'User' }
+        - code: 'public class UserDto {'
+          outcome: { signal: type_declaration, value: 'UserDto' }
+        - code: 'data class Signup(val email: String)'
+          outcome: { signal: type_declaration, value: 'Signup' }
+        - code: 'class SignupForm(BaseModel):'
+          outcome: { signal: type_declaration, value: 'SignupForm' }
+      negative:
+        - code: 'const klass = getClass()'
+        - code: '    return new User();'
+
+  - id: flow-argument-objects/function-declaration
+    languages: [any]
+    match:
+      any:
+        - '^[ \t]*(?:(?:public|private|protected|static|async|export|final)[ \t]+)*(?:def|function|func|fn)\s+(?:\([^)]*\)\s*)?(?:self\.)?([A-Za-z_]\w*)'
+      scope: span
+      flags: m
+    outcome: { signal: function_declaration, value: '$1' }
+    reason: >-
+      A function or method declaration (`def child_params`, `function credentials()`, `func buildInput()`) is where a bare name that no assignment builds may come from.
+    fixtures:
+      positive:
+        - code: '  def child_params'
+          outcome: { signal: function_declaration, value: 'child_params' }
+        - code: '    private function credentials(Request $request)'
+          outcome: { signal: function_declaration, value: 'credentials' }
+        - code: 'func buildInput(u *User) Input {'
+          outcome: { signal: function_declaration, value: 'buildInput' }
+        - code: 'func (s *Server) handleCreate(u *User) error {'
+          outcome: { signal: function_declaration, value: 'handleCreate' }
+      negative:
+        - code: '    result = define_things()'
+        - code: '    return build(input)'
