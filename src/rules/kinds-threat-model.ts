@@ -12,7 +12,7 @@ export const STRIDE_ELEMENT_KINDS = ["external_entity", "process", "data_store",
 /** The kinds a component can have. A data flow is never a component. */
 export const STRIDE_COMPONENT_KINDS = ["external_entity", "process", "data_store"] as const;
 /** Boundary kinds. `BoundaryKind` in src/boundaries/boundaries.ts is this list. */
-export const BOUNDARY_KINDS = ["system", "browser", "service", "worker", "data_store", "third_party", "external_actor", "other"] as const;
+export const BOUNDARY_KINDS = ["system", "browser", "service", "worker", "data_store", "third_party", "external_actor", "region", "other"] as const;
 
 const elementKind = z.enum(STRIDE_ELEMENT_KINDS);
 const nonEmpty = z.string().min(1);

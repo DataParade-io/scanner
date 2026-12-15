@@ -8,7 +8,7 @@ results.
 
 DATAP-575. A new export, `linddunPass({ components, dataFlows, boundaries? })`, works like the STRIDE functions: a
 consumer (the CLI) calls it on Facts or scan output. `ScanResult` gains no field. The table is `patterns/linddun.rules.yaml`
-(version 1, rule ids `linddun/v1/...`). The records follow the ontology 0.9.0 `LinddunThreat` (DataParade-io/ontology PR #10).
+(version 1, rule ids `linddun/v1/...`). The records follow the ontology 0.9.0 `LinddunThreat` (DataParade-io/ontology PR #10), pinned to release v0.9.0, tag commit `d7bbe33f8f4f6812eea35f66ddf89830ea39487a` (`ONTOLOGY_PIN` in `src/threats/linddun.ts`). The boundary kinds gain `region` for the ontology's region boundary (no rule places a component in one yet).
 
 - It returns `{ elements, diagramThreats }`. An element (`elementId`, `elementKey`, `elementKind` `component` or
   `dataFlow`, `frameworkElementKind`, the DFD3 shape) is listed when it has personal data and a threat.

@@ -17,6 +17,9 @@ import type { KindSettings } from "../rules/kinds";
 import { mergeRuleIds } from "../rules/provenance";
 import { isStructuralFlowForStride, loadStrideRules, strideComponentKind, type StrideElementKind, type ThreatStatus } from "./stride";
 
+/** The ontology release the LinddunThreat records follow: DataParade-io/ontology v0.9.0, tag commit below. */
+export const ONTOLOGY_PIN = { version: "v0.9.0", commit: "d7bbe33f8f4f6812eea35f66ddf89830ea39487a" } as const;
+
 /**
  * The FactSource (ontology 0.9.0) of every record this pass writes: deduced by a rule from properties
  * on the diagram, not read from code. The properties it read are the record's property evidence.
