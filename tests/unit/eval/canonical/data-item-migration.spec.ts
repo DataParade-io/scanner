@@ -176,15 +176,15 @@ describe("data-item migration", () => {
     ).toBe(true);
   });
 
-  it("ledger preserves 513 rows with bucket accounting", () => {
+  it("ledger preserves 573 rows with bucket accounting", () => {
     const ledger = buildDataItemMigrationLedger();
-    expect(ledger.totalRows).toBe(513);
-    expect(ledger.entries).toHaveLength(513);
+    expect(ledger.totalRows).toBe(573);
+    expect(ledger.entries).toHaveLength(573);
     const bucketSum = Object.values(ledger.buckets).reduce<number>(
       (sum, count) => sum + count,
       0,
     );
-    expect(bucketSum).toBe(513);
+    expect(bucketSum).toBe(573);
     expect(ledger.sourceTokenNoMapMatch).toBeGreaterThanOrEqual(300);
   });
 

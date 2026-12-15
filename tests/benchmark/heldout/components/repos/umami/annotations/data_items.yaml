@@ -682,3 +682,36 @@ annotations:
     - pd:UID
     candidate_confidence: high
     evidence_validation: verified
+- id: umami-website-created-by
+  layer: data_items
+  subject:
+    key: data_item:createdby
+    name: createdBy
+  evidence:
+    file_path: prisma/schema.prisma
+    start_line: 105
+    end_line: 105
+  expected:
+    status: positive
+    labels:
+    - pd:UID
+  rationale: website.created_by, the key of the user who created the website.
+  provenance:
+    proposed_by: claude-opus-5.5
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: agent_review
+    adjudicated_in_run: label-pass-3 (person keys at foreign-key declarations)
+    adjudication_note: "Decision (decided by the lead on the owner's delegation, 2026-12-14; the owner can reverse it) 1: a key that points to a person's record is pd:UID. Label pass 3 rule: a column holding a person's key is labelled once per table and column at its in-scope declaration (schema or annotate line, or, when the table is not declared in scope, the association line that names the column); a file that reads or writes such a column whose declaration is not in scope gets one record at its first use. schema.prisma:105 declares createdBy (created_by, uuid); 114 relates it to User.id."
+  candidate:
+    kind: data_item
+    proposed_identity_key: data_item:pd:UID
+    proposed_concept_leaf: pd:UID
+    proposed_ancestry:
+    - pd:External
+    - pd:Identifying
+    - pd:UID
+    candidate_confidence: high
+    evidence_validation: verified
