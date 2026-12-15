@@ -9,16 +9,21 @@ annotations:
       start_line: 27
       end_line: 29
     expected:
-      status: positive
+      status: negative
       labels:
         - pd:EmailAddress
     rationale: Customer.Email is a persisted account email also embedded in ClaimTypes.Email during sign-in.
     provenance:
       proposed_by: composer-2.5-swarm
       proposed_at: 2026-08-30
-      review_state: accepted
-      reviewed_by: grok-4.6-refine
-      reviewed_at: 2026-08-30
+      review_state: rejected
+      reviewed_by: claude-opus-5.5
+      reviewed_at: '2026-12-14'
+      review_method: audit_matched_sample
+      prior_reviewed_by: grok-4.6-refine
+      adjudicated_in_run: 20261214T182539Z-scorecard-benchmark-e83b797e.json
+      audit_seed: 20261214
+      adjudication_note: "Duplicate of nopcommerce-customer-email-pii-signal: both records label Customer.Email (src/Libraries/Nop.Core/Domain/Customers/Customer.cs:29; lines 26-28 are its doc comment). One record per occurrence."
   - id: nopcommerce-phone-signal
     layer: occurrences
     subject:
@@ -29,16 +34,21 @@ annotations:
       start_line: 92
       end_line: 94
     expected:
-      status: positive
+      status: negative
       labels:
         - pd:TelephoneNumber
     rationale: Customer.Phone is a stored phone number and is copied into ClaimTypes.MobilePhone on authentication.
     provenance:
       proposed_by: composer-2.5-swarm
       proposed_at: 2026-08-30
-      review_state: accepted
-      reviewed_by: grok-4.6-refine
-      reviewed_at: 2026-08-30
+      review_state: rejected
+      reviewed_by: claude-opus-5.5
+      reviewed_at: '2026-12-14'
+      review_method: audit_matched_sample
+      prior_reviewed_by: grok-4.6-refine
+      adjudicated_in_run: 20261214T182539Z-scorecard-benchmark-e83b797e.json
+      audit_seed: 20261214
+      adjudication_note: "Duplicate of nopcommerce-customer-phone-pii-signal: both records label Customer.Phone (src/Libraries/Nop.Core/Domain/Customers/Customer.cs:94; lines 91-93 are its doc comment). One record per occurrence."
   - id: nopcommerce-username-signal
     layer: occurrences
     subject:

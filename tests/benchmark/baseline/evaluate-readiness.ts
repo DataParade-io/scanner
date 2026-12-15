@@ -12,6 +12,7 @@ import { HEADLINE_LAYERS, type HeadlineLayer } from "../../eval/score";
 import { loadAnnotations, loadBenchmarkManifest, loadLayerScopes } from "../manifest";
 import { findPackageRoot } from "../paths";
 import { listBenchmarkRepoKeys } from "../run-benchmark";
+import { loadPartialScopeFiles } from "../precision-scopes";
 import type { ConversionKind } from "../../eval/canonical/compat/types";
 import { loadCanonicalGoldFromAnnotation } from "../../eval/canonical";
 import {
@@ -459,10 +460,12 @@ export function checkLayerScopeProvenance(benchmarkRoot: string): ReadinessBlock
         });
       }
 
-      if (scopeRecord.exhaustive_scope_files.length === 0) {
+      // A reviewed scope with no fully labelled file lists the files it read as partial_scope_files
+      // (precision counts only fully labelled files, owner decision of 2026-12-14).
+      if (scopeRecord.exhaustive_scope_files.length === 0 && loadPartialScopeFiles(repoDir, headlineLayer).length === 0) {
         blockers.push({
           code: "SCOPE_MISSING_OR_UNREVIEWED",
-          message: `${repoKey}: layer-scopes.${scopeKey} has empty exhaustive_scope_files`,
+          message: `${repoKey}: layer-scopes.${scopeKey} has empty exhaustive_scope_files and partial_scope_files`,
           layer: headlineLayer,
           repoKey,
         });
