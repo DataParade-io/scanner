@@ -4,6 +4,19 @@ This page lists changes to the scan result that consumers can see. The newest ch
 first. Read it before you upgrade the scanner in a tool that stores or compares scan
 results.
 
+## Components round 8: YAML config templates are read
+
+- A YAML file shipped as a template to copy, with a `.example`, `.sample` or `.dist` suffix (`config/database.yml.example`,
+  `config/cdn.yml.sample`), now gets the language `yaml` and is ingested. Before, it had no language and no detector read it. The
+  Rails `config/database.yml.example` now gives the project's database (the `database_yml` entry already named `.example` copies),
+  and the YAML config detectors read these files like any other YAML file. Other files with these suffixes are unchanged.
+- In these templates (language `yaml-template` for the text-blanking rules) three kinds of text are not personal data, so they give no
+  occurrences: a line that holds only a `#` comment (commented-out samples, prose), a setting with an empty quoted value
+  (`password: ""`), and, in every YAML file, a setting whose value starts with `your` (`password: your api password`). The rules
+  are `pii-text-blanking/yaml-template-comment-line`, `yaml-template-empty-value` and `yaml-placeholder-value`. A setting that
+  holds a value (`username: root`) is an occurrence, as datasource credentials are; plain YAML files keep their comments and
+  empty values as before.
+
 ## Data items round 2: Rails secure passwords, renamed usernames, email address models
 
 - A Rails `has_secure_password` line is a `pd:Password` occurrence and part of the data item: it declares the model's password
