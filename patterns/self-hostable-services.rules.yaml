@@ -1,0 +1,75 @@
+# Services that an operator usually runs on their own servers (DATAP-1046, owner decision 2026-12-14).
+#
+# A client of such a service is not a third party by itself: the server is the operator's own, so no outside vendor
+# receives the data. It becomes a third party only when the code points at a hosted vendor endpoint. The
+# classifier phase reads the two signals (src/classifier/self-hostable-services.ts).
+schema: rules/v1
+pack: self-hostable-services
+kind: span_signal
+version: 1
+description: >-
+  Self-hostable products (search servers and APM servers) and the hosts of their hosted editions. A client or agent of a self-hostable product is reported only when a finding of the scan names a host of the hosted edition.
+rules:
+  - id: self-hostable-services/product
+    languages: [any]
+    match:
+      words: ["elasticsearch", "opensearch", "meilisearch", "typesense", "solr", "elastic_apm"]
+    outcome: { signal: self_hostable_service }
+    reason: "These products run on the operator's own servers by default (Elasticsearch, OpenSearch, Meilisearch, Typesense, Solr, and the Elastic APM server that the Elastic APM agents report to), so a client of one is the operator's own service and not a third party."
+    fixtures:
+      positive:
+        - code: "elasticsearch"
+          outcome: { signal: self_hostable_service }
+        - code: "elastic_apm"
+          outcome: { signal: self_hostable_service }
+        - code: "typesense"
+          outcome: { signal: self_hostable_service }
+      negative:
+        - code: "algolia"
+        - code: "scout_apm"
+        - code: "elasticsearch_extra"
+
+  - id: self-hostable-services/hosted-endpoint-elastic
+    languages: [any]
+    match:
+      any: ['(?:^|\.)(?:elastic-cloud\.com|cloud\.es\.io|found\.io|bonsaisearch\.net)(?::\d+)?$']
+      flags: i
+    outcome: { signal: hosted_endpoint, values: [elasticsearch, opensearch, elastic_apm] }
+    reason: "A host on Elastic Cloud or Bonsai is the hosted edition of the Elastic stack (search and APM server), a vendor that receives the data, so the Elasticsearch and Elastic APM clients of that code are third parties."
+    fixtures:
+      positive:
+        - code: "my-deploy.es.us-east-1.aws.elastic-cloud.com"
+          outcome: { signal: hosted_endpoint, values: [elasticsearch, opensearch, elastic_apm] }
+        - code: "abc.apm.us-east-1.aws.cloud.es.io:443"
+          outcome: { signal: hosted_endpoint, values: [elasticsearch, opensearch, elastic_apm] }
+      negative:
+        - code: "elastic-cloud.com.example.org"
+        - code: "localhost:9200"
+
+  - id: self-hostable-services/hosted-endpoint-meilisearch
+    languages: [any]
+    match:
+      any: ['(?:^|\.)(?:meilisearch\.io|cloud\.meilisearch\.com)(?::\d+)?$']
+      flags: i
+    outcome: { signal: hosted_endpoint, values: [meilisearch] }
+    reason: "A host on Meilisearch Cloud is the hosted edition of Meilisearch, a vendor that receives the data."
+    fixtures:
+      positive:
+        - code: "ms-abc.sfo.meilisearch.io"
+          outcome: { signal: hosted_endpoint, values: [meilisearch] }
+      negative:
+        - code: "127.0.0.1:7700"
+
+  - id: self-hostable-services/hosted-endpoint-typesense
+    languages: [any]
+    match:
+      any: ['(?:^|\.)typesense\.net(?::\d+)?$']
+      flags: i
+    outcome: { signal: hosted_endpoint, values: [typesense] }
+    reason: "A host on typesense.net is Typesense Cloud, the hosted edition of Typesense, a vendor that receives the data."
+    fixtures:
+      positive:
+        - code: "abc123.a1.typesense.net"
+          outcome: { signal: hosted_endpoint, values: [typesense] }
+      negative:
+        - code: "localhost:8108"

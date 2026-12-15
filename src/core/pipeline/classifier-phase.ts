@@ -15,6 +15,7 @@ import {
   synthesizeSectionApiNodes,
 } from "../../classifier/classify";
 import { enhanceComponents } from "../../classifier/enhance";
+import { dropSelfHostedServices } from "../../classifier/self-hostable-services";
 import { enforceComponentTaxonomy } from "../../classifier/component-taxonomy";
 import { FRONTEND_FRAMEWORK_HINTS_SET } from "../../patterns/frontend-frameworks";
 
@@ -113,7 +114,7 @@ export function runClassifierPhase(
   sections: ServiceSection[],
   options: ClassifierPhaseOptions,
 ): DetectedComponent[] {
-  const classified = classifyRawFindings(findings, {
+  const classified = classifyRawFindings(dropSelfHostedServices(findings), {
     organizationDomains: options.organizationDomains,
   });
   const dedupedComponents = dedupeComponents(classified);

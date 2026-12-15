@@ -1,3 +1,4 @@
+import { detectMailOAuthPairs } from "./detectors/mail-oauth-pairs";
 import type { FileInfo, SourceLocation } from "../core/types/file";
 import { signalsOf } from "../data-flow/rule-signals";
 import { detectorSignals } from "./detectors/detector-signals";
@@ -345,6 +346,7 @@ export function matchPatterns(ctx: PatternContext): RawFinding[] {
       config,
     ),
   );
+  findings.push(...detectMailOAuthPairs(ctx));
   findings.push(...detectActorsFromConfig(ctx, config));
 
   findings.push(

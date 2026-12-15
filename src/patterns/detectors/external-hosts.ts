@@ -21,6 +21,7 @@ import { registrableDomainOf } from "../../classifier/external-url-third-party";
 import { loadThirdPartyDetectionConfig } from "../../config/third-party-detection-config";
 import { ruleIdField } from "../../rules/provenance";
 import { getRuleEngine } from "../../rules";
+import { signalsOf } from "../../data-flow/rule-signals";
 import type { UnifiedPatternConfig } from "../config";
 import type { PatternContext } from "../engine";
 import { createLocationFromLine } from "./helpers";
@@ -296,13 +297,17 @@ function dynamicHostHits(path: string, language: string, lines: readonly string[
 /**
  * A literal URL on a public CDN in a script or component file (a JSX `src="https://cdn.jsdelivr.net/..."`, a property that holds a
  * script URL) is a script, a stylesheet or a font that the visitor's browser loads. Comments and links are left out; a `<link>` tag is
- * a stylesheet or a preconnect and is not a link to a page.
+ * a stylesheet or a preconnect and is not a link to a page. The same holds for a literal on the host of a hosted edition of a
+ * self-hostable product (`self-hostable-services` pack), in any file that reads its settings.
  */
 function cdnLiteralHits(path: string, language: string, lines: readonly string[], urlLines: readonly number[], pack: HostPack): HostHit[] {
   const hits: HostHit[] = [];
   for (const match of pack.matchLines({ path, lines }, { language, indexes: urlLines, filter: (rule) => rule.outcome.role === "url_literal" })) {
     const outcome = match.outcome;
-    if (outcome.role !== "url_literal" || !matchesRole(hostOf(outcome.url), "public_cdn_host")) continue;
+    if (outcome.role !== "url_literal") continue;
+    const literalHost = hostOf(outcome.url);
+    // The host of a hosted edition of a self-hostable product (Elastic Cloud) is a vendor wherever the literal stands: no self-hosted server has that name.
+    if (!matchesRole(literalHost, "public_cdn_host") && !signalsOf("self-hostable-services").has(literalHost, "hosted_endpoint")) continue;
     const line = lines[match.evidence.startLine - 1] ?? "";
     if (pack.matchString(line, { filter: (rule) => rule.outcome.role === "comment_line" }).length > 0) continue;
     // A line that holds only the URL is an item of a list of links (the import rules read the module imported from a URL).
@@ -739,6 +744,7 @@ function ownServiceName(hit: HostHit): string | undefined {
   const isCall = hit.role === "request_call" || (hit.role === "endpoint_binding" && isClientConfigName(hit.name ?? "", pack));
   const hostRule = pack.matchString(host, { filter: (rule) => rule.outcome.role === "own_service_host" && (rule.outcome.literal_call !== true || isCall) && (rule.outcome.provider_endpoint !== true || hit.role === "oembed_endpoint") })[0];
   if (!hostRule && !matchesRole(hit.path, "own_service_path")) return undefined;
+  if (hostRule?.outcome.role === "own_service_host" && hostRule.outcome.service_name) return hostRule.outcome.service_name;
   const label = (registrableDomainOf(host).split(".")[0] ?? "").split("-").join("_");
   if (!label) return undefined;
   const suffix = hostRule?.outcome.role === "own_service_host" ? hostRule.outcome.suffix : undefined;
