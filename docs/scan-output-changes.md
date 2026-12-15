@@ -4,6 +4,17 @@ This page lists changes to the scan result that consumers can see. The newest ch
 first. Read it before you upgrade the scanner in a tool that stores or compares scan
 results.
 
+## Data items round 1: fields declared in comments, network addresses
+
+- A data item now also rolls up a comment match when the comment line declares the field it names: a `#  column  :type` line of the
+  schema block the Rails annotate gem writes into a model, and a PHPDoc `@property` or `@type` tag (`@property string $user_email`).
+  Only the declared name is matched; other words of the comment stay context. The occurrence keeps `location: "comment"`, and the
+  data item lists it in `occurrenceIds`; its `producedByRules` gains the `declaration-comments` rule. Occurrence findings are unchanged.
+- `pd:PhysicalAddress` no longer matches an `address` word that another word makes a network, mail or wallet address (`ip_address`,
+  `wallet_address`, `bind_address`, `email_address`). The words are the `not_physical_address_word` list in `pii-name-heuristics`.
+- Rule packs: new pack `declaration-comments` (signal `declared_field_comment`);
+  `pii-name-heuristics/not-physical-address-word` added.
+
 ## Components round 9: knex.default(...) creates the Knex database
 
 - `knex.default(config)`, the same call as `knex(config)` through the ES module interop of a CommonJS default export, is now a

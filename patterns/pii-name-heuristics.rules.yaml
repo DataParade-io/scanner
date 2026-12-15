@@ -353,6 +353,22 @@ rules:
         - code: "contactx"
         - code: "zzz-not-listed"
 
+  - id: pii-name-heuristics/not-physical-address-word
+    languages: [any]
+    match:
+      words: ["ip", "ips", "ipv4", "ipv6", "mac", "email", "emails", "mail", "web", "url", "uri", "wallet", "server", "remote", "bind", "listen", "host", "network", "socket", "memory", "contract", "smtp", "proxy", "gateway", "peer", "rpc", "multicast", "broadcast"]
+    outcome: { signal: not_physical_address_word }
+    reason: "Words before address that make it a network, mail, memory or wallet address, not a place (ip_address, walletAddress, bind_address)."
+    fixtures:
+      positive:
+        - code: "ip"
+          outcome: { signal: not_physical_address_word }
+        - code: "wallet"
+          outcome: { signal: not_physical_address_word }
+      negative:
+        - code: "billing"
+        - code: "street"
+
   - id: pii-name-heuristics/mail-address-word
     languages: [any]
     match:

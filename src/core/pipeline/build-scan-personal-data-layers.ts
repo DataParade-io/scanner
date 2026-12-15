@@ -3,6 +3,7 @@ import {
   occurrenceIdentity,
 } from "../../eval-layers/identities";
 import { piiRuleIdForConcept } from "../../pii-signals/pii-signal-rules";
+import { countsTowardDataItem } from "../../pii-signals/match-pii-signals";
 import { ruleIdField } from "../../rules/provenance";
 import type { PersonalDataInventory } from "../../eval-layers/personal-data-inventory";
 import type { ScanDataItem, ScanOccurrence } from "./orchestrator-result";
@@ -67,11 +68,12 @@ export function buildScanPersonalDataLayers(
 
   const dataItemsById = new Map<
     string,
-    { labels: Set<string>; occurrenceIds: Set<string>; groups: Map<string, Set<string>> }
+    { labels: Set<string>; occurrenceIds: Set<string>; groups: Map<string, Set<string>>; declaredBy: Set<string> }
   >();
 
-  // Data items roll up code matches; comment matches stay on the occurrence list as context.
-  for (const hit of inventory.hits.filter((candidate) => candidate.location !== "comment")) {
+  // Data items roll up code matches and comment matches on a line that declares the field; other
+  // comment matches stay on the occurrence list as context.
+  for (const hit of inventory.hits.filter(countsTowardDataItem)) {
     const id = dataItemIdentity(hit.id);
     const occurrenceId = occurrenceIdentity(
       hit.id,
@@ -80,13 +82,14 @@ export function buildScanPersonalDataLayers(
     );
     let entry = dataItemsById.get(id);
     if (!entry) {
-      entry = { labels: new Set(hit.labels), occurrenceIds: new Set(), groups: new Map() };
+      entry = { labels: new Set(hit.labels), occurrenceIds: new Set(), groups: new Map(), declaredBy: new Set() };
       dataItemsById.set(id, entry);
     } else {
       for (const label of hit.labels) {
         entry.labels.add(label);
       }
     }
+    if (hit.declaredBy) entry.declaredBy.add(hit.declaredBy);
     // Sets keep first-seen order, as the arrays with an `includes` check did, without the
     // quadratic scan.
     entry.occurrenceIds.add(occurrenceId);
@@ -104,7 +107,7 @@ export function buildScanPersonalDataLayers(
       id,
       occurrenceIds: [...entry.occurrenceIds],
       labels: [...entry.labels].sort((left, right) => left.localeCompare(right)),
-      ...ruleIdField(piiRuleIdForConcept(id.slice("data_item:".length))),
+      ...ruleIdField(piiRuleIdForConcept(id.slice("data_item:".length)), [...entry.declaredBy]),
       ...(entry.groups.size > 0
         ? {
             groups: [...entry.groups.entries()]

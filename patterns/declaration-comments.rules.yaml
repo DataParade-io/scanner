@@ -1,0 +1,53 @@
+schema: rules/v1
+pack: declaration-comments
+kind: span_signal
+version: 1
+description: >-
+  Comment lines that declare a field of a class or a table: the schema block that the Rails
+  annotate gem writes into a model file, and the PHPDoc tags that declare a class property or an
+  array key. The first capture group is the declared name. A personal-data word in that name
+  counts toward a data item, as if the field were declared in code; the rest of a comment stays
+  context. Occurrences still count code only.
+settings: {}
+rules:
+  - id: declaration-comments/rails-annotate-column
+    languages: [ruby]
+    match:
+      any:
+        - '^\s*#\s+([a-z_][a-z0-9_]*)\s+:(?:string|text|integer|bigint|smallint|boolean|date|datetime|time|timestamp|decimal|float|json|jsonb|inet|cidr|citext|uuid|binary|enum)\b'
+      scope: span
+    outcome: { signal: declared_field_comment, value: '$1' }
+    reason: >-
+      A `#  name  :type` line of the schema block the annotate gem writes into a Rails model
+      declares a column of the model's table; it is often the only place in the model file that
+      names the column.
+    fixtures:
+      positive:
+        - code: '#  date_of_birth             :date'
+          outcome: { signal: declared_field_comment, value: 'date_of_birth' }
+        - code: '#  username                  :string(60)       not null'
+          outcome: { signal: declared_field_comment, value: 'username' }
+      negative:
+        - code: '# Send the email to the username given in the form'
+        - code: 'validates :username, presence: true'
+
+  - id: declaration-comments/phpdoc-property-tag
+    languages: [php]
+    match:
+      any:
+        - '^\s*\*\s*@(?:property(?:-read|-write)?|type)\s+[^\s$]+\s+\$([A-Za-z_]\w*)'
+      scope: span
+    outcome: { signal: declared_field_comment, value: '$1' }
+    reason: >-
+      A PHPDoc `@property` tag declares a property of the class it documents (often a magic
+      property with no PHP declaration), and an `@type` tag in a hash notation block declares a
+      key of the array a function takes.
+    fixtures:
+      positive:
+        - code: ' * @property string     $user_email'
+          outcome: { signal: declared_field_comment, value: 'user_email' }
+        - code: ' *     @type string $user_pass            The plain-text user password for new users.'
+          outcome: { signal: declared_field_comment, value: 'user_pass' }
+      negative:
+        - code: ' * @param string $username The username to look up.'
+        - code: ' * @return string The user email.'

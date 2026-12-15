@@ -25,6 +25,7 @@ import {
   type ConceptFunctionIndex,
 } from "../analyze/call-links";
 import { signalTokenMatcher } from "../pii-signals/signal-token";
+import { conceptsDeclaredInComment } from "../pii-signals/declaration-comment";
 import { applyGroupLabels, assignDeclarationGroups, classEntity, declarationNodeId, identifierWords, qualify } from "../pii-signals/occurrence-group";
 import type { AnalyzedFile } from "../analyze/engine/analyzed-file";
 import {
@@ -362,9 +363,19 @@ function matchedHitsForFile(file: FileInfo): PiiSignalHit[] {
     ),
   );
   const comments = new CommentLines(file.content, stripped);
+  const declaredByLine = new Map<number, Map<string, string>>();
+  const declaredIn = (line: number): Map<string, string> => {
+    let declared = declaredByLine.get(line);
+    if (!declared) {
+      declared = conceptsDeclaredInComment(lines[line - 1] ?? "", file.path, file.language);
+      declaredByLine.set(line, declared);
+    }
+    return declared;
+  };
   return rawHits.map((hit) => {
     if (!codeKeys.has(`${hit.id}:${hit.evidence.endLine}`)) {
-      return { ...hit, location: "comment" as const };
+      const declaredBy = declaredIn(hit.evidence.endLine).get(hit.id);
+      return { ...hit, location: "comment" as const, ...(declaredBy ? { declaredBy } : {}) };
     }
     const commentContext = comments.context(hit.evidence.startLine, hit.evidence.endLine);
     return withGroup({ ...hit, location: "code" as const, ...(commentContext ? { commentContext } : {}) });

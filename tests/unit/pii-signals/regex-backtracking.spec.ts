@@ -148,10 +148,8 @@ describe("address and phone alias patterns", () => {
     expect(isBareAddressFieldDeclaration("validates_format_of :address, with: /x/", 21)).toBe(true);
     expect(isBareAddressFieldDeclaration("validates__ :address", 12)).toBe(true);
     expect(isBareAddressFieldDeclaration("validates_ :address", 11)).toBe(false);
-    expect(ids("app/models/user.rb", "validates :email_address, presence: true")).toEqual([
-      "pd:EmailAddress",
-      "pd:PhysicalAddress",
-    ]);
+    expect(ids("app/models/user.rb", "validates :delivery_address, presence: true")).toEqual(["pd:PhysicalAddress"]);
+    expect(ids("app/models/user.rb", "validates :email_address, presence: true")).toEqual(["pd:EmailAddress"]);
   });
 
   it("does not backtrack exponentially on a long validates_ name", () => {
