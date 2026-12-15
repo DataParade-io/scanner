@@ -70,10 +70,19 @@ describe("data-flows development set (tests/benchmark/heldout/data-flows)", () =
       expect(records.length).toBeGreaterThan(0);
       expect(new Set(records.map((record) => record.id)).size).toBe(records.length);
       for (const record of records) {
-        expect(record.provenance.review_state).toBe("accepted");
-        expect(record.provenance.review_method).toBe("two_draft_agreement");
-        expect(record.provenance.reviewed_by).toBe("claude-opus-5.5");
-        expect(String(record.provenance.reviewed_at)).toContain("2026-12-14");
+        // Data flows label pass 3 (2026-12-15) read the records in full: a record it changed or confirmed
+        // carries `full_read` (reviewer claude-sonnet-5.5, the two-draft reviewer kept in prior_reviewed_by),
+        // and a record the code showed to be no flow is rejected.
+        if (record.provenance.review_method === "full_read") {
+          expect(["accepted", "rejected"]).toContain(record.provenance.review_state);
+          expect(record.provenance.reviewed_by).toBe("claude-sonnet-5.5");
+          expect(String(record.provenance.reviewed_at)).toContain("2026-12-15");
+        } else {
+          expect(record.provenance.review_state).toBe("accepted");
+          expect(record.provenance.review_method).toBe("two_draft_agreement");
+          expect(record.provenance.reviewed_by).toBe("claude-opus-5.5");
+          expect(String(record.provenance.reviewed_at)).toContain("2026-12-14");
+        }
         const canonical = record.flow_canonical!;
         const { source, target } = canonical.endpoints;
         expect(canonical.identity_key).toBe(

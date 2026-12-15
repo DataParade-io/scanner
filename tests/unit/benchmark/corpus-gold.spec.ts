@@ -114,7 +114,8 @@ describe("imported corpus gold", () => {
     // Occurrences label pass 1 (2026-12-14): -10 comment-only occurrence records and -3 duplicate records rejected (994 -> 981).
     // Occurrences label pass 2 (2026-12-14): +21 census records, +5 needs_adjudication records accepted after reading (981 -> 1007).
     // Data flows label pass 1 (2026-12-14): -34 declaration and no-movement flows rejected, -3 duplicates, -29 route flows merged into one per controller or resource.
-    expect(acceptedEvalCases).toBe(941);
+    // Data flows label pass 3 (2026-12-15): -5 flow records rejected (3 not flows, 2 duplicates), +4 records split per call site, +22 flows added in the jarviscore and omni-ai-automation scopes (941 -> 962).
+    expect(acceptedEvalCases).toBe(962);
   });
 
   it("emits canonical gold expectations from corpus annotations (KDATAP-521953)", () => {
