@@ -1,0 +1,40 @@
+{
+  "id": "KDATAP-8bc9b170-f460-4505-8b3d-f98b323e57e8",
+  "title": "Scanner round 9: components — knex.default(...) creates the Knex database",
+  "description": "",
+  "type": "task",
+  "status": "in_progress",
+  "priority": 2,
+  "assignee": null,
+  "creator": null,
+  "parent": "KDATAP-b00a01a8-db3e-47dd-8130-7b4c6fe25ce6",
+  "labels": [],
+  "dependencies": [],
+  "comments": [
+    {
+      "id": "0208cfc9-fe68-4f79-b41d-3dadc7c35857",
+      "author": "ubuntu",
+      "text": "Root cause: db-clients/typescript-knex-creation matches knex( but not the ES module interop call knex.default(config) (directus api/src/database/index.ts:172, gold directus database). Fix: the rule also matches knex.default(.",
+      "created_at": "2026-12-14T22:22:25.507560548Z",
+      "comment_type": "default"
+    },
+    {
+      "id": "971c19ee-a0f7-4cf0-807b-0b2331ac8e6a",
+      "author": "ubuntu",
+      "text": "Main 337->338/470 (directus-database-knex), precision 91.3%->91.6% (one FP became the match). Dev unchanged. Third parties, boundaries, STRIDE unchanged.",
+      "created_at": "2026-12-14T23:23:57.562170059Z",
+      "comment_type": "default"
+    }
+  ],
+  "created_at": "2026-12-14T22:22:22.194143963Z",
+  "updated_at": "2026-12-14T23:23:57.562578511Z",
+  "closed_at": null,
+  "agent": {
+    "platform": "cursor",
+    "model": "Claude Opus 5.5",
+    "name": "Cloud Agent"
+  },
+  "right_now_summary": null,
+  "right_now_updated_at": null,
+  "custom": {}
+}

@@ -374,17 +374,23 @@ rules:
     languages: [typescript]
     match:
       any:
-        - '\bknex\s*\('
+        - '\bknex(?:\.default)?\s*\('
     outcome: { entry: knex, role: creation }
-    reason: 'knex(...) builds a Knex SQL query builder bound to a connection.'
+    # knex.default(...) is the same call through the ES module interop of a CommonJS default export.
+    reason: 'knex(...) or knex.default(...) builds a Knex SQL query builder bound to a connection.'
     fixtures:
       positive:
         - code: |
             const db = knex({ client: "pg", connection: url });
           outcome: { entry: knex, role: creation }
+        - code: |
+            database = knex.default(knexConfig);
+          outcome: { entry: knex, role: creation }
       negative:
         - code: |
             import knex from "knex";
+        - code: |
+            const client = knex.defaults.client;
 
   - id: db-clients/typescript-typeorm-creation
     languages: [typescript]

@@ -4,6 +4,11 @@ This page lists changes to the scan result that consumers can see. The newest ch
 first. Read it before you upgrade the scanner in a tool that stores or compares scan
 results.
 
+## Components round 9: knex.default(...) creates the Knex database
+
+- `knex.default(config)`, the same call as `knex(config)` through the ES module interop of a CommonJS default export, is now a
+  creation location of the Knex database component (rule `db-clients/typescript-knex-creation`).
+
 ## Components round 7: where a framework configures its stores (Django settings, ClickHouse)
 
 - **Django settings**: a `DATABASES = {...}` assignment in a settings module is a location of the project's SQL database (it joins
