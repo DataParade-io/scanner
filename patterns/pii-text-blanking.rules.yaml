@@ -113,6 +113,23 @@ rules:
         - code: 'validates_presence_of :login, :firstname, :lastname'
         - code: 'def login=(arg)'
 
+  - id: pii-text-blanking/name-prefix-list
+    languages: [any]
+    match:
+      any: ['\b[A-Za-z][A-Za-z0-9]*_(?:[/|][A-Za-z][A-Za-z0-9]*_)+(?![A-Za-z0-9_])']
+      scope: span
+    outcome: { replacement: '""' }
+    reason: Name prefixes joined by / or | (street_/mailing_/postal_) describe a family of names, as a comment or a pattern does; none of them is a field. A single name with a trailing underscore (a C++ member email_) is kept.
+    fixtures:
+      positive:
+        - code: '# the street_/mailing_/postal_ patterns must not fire'
+          outcome: { replacement: '""' }
+        - code: '// matches billing_|shipping_ prefixes'
+          outcome: { replacement: '""' }
+      negative:
+        - code: 'email_ = other.email_;'
+        - code: 'street = street_address / 2'
+
   - id: pii-text-blanking/email-class-reference
     languages: [any]
     match:

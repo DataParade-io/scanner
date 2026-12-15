@@ -58,6 +58,19 @@ describe("stripCommentsForLanguage", () => {
     const yaml = "url: https://example.com/#email # comment";
     expect(stripCommentsForLanguage(yaml, "yaml")).toBe(yaml);
   });
+
+  it("blanks Terraform hash, line and block comments but keeps strings", () => {
+    const source = [
+      "# the street_ pattern must not fire here",
+      'region = "us-east-1" // provider region',
+      "/* block */ url = \"https://example.com/#x\"",
+    ].join("\n");
+    const out = stripCommentsForLanguage(source, "terraform").split("\n");
+    expect(out).toHaveLength(3);
+    expect(out[0]!.trim()).toBe("");
+    expect(out[1]!.trimEnd()).toBe('region = "us-east-1"');
+    expect(out[2]!.trim()).toBe('url = "https://example.com/#x"');
+  });
 });
 
 describe("personal-data inventory tags comment matches", () => {
