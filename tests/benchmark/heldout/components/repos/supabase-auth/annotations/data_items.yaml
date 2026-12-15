@@ -1,0 +1,185 @@
+annotations:
+- id: supabase-auth-identity-provider-id
+  layer: data_items
+  subject:
+    key: data_item:ProviderID
+    name: ProviderID
+  evidence:
+    file_path: internal/models/identity.go
+    start_line: 20
+    end_line: 20
+  expected:
+    status: positive
+    labels:
+    - pd:UID
+  rationale: Identity.ProviderID is the user's subject id at the identity provider; pd:UID is outside the closed concept map.
+  provenance:
+    proposed_by: claude-opus-5.5
+    proposed_at: '2026-12-14'
+    review_state: needs_adjudication
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: agent_review
+- id: supabase-auth-identity-data
+  layer: data_items
+  subject:
+    key: data_item:IdentityData
+    name: IdentityData
+  evidence:
+    file_path: internal/models/identity.go
+    start_line: 22
+    end_line: 22
+  expected:
+    status: positive
+    labels:
+    - pd:Identifying
+  rationale: Identity.IdentityData holds the provider's claims (email, sub and others); contents not fixed.
+  provenance:
+    proposed_by: claude-opus-5.5
+    proposed_at: '2026-12-14'
+    review_state: needs_adjudication
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: agent_review
+- id: supabase-auth-identity-email
+  layer: data_items
+  subject:
+    key: data_item:Email
+    name: Email
+  evidence:
+    file_path: internal/models/identity.go
+    start_line: 27
+    end_line: 27
+  expected:
+    status: positive
+    labels:
+    - pd:EmailAddress
+  rationale: Identity.Email, the email of an identity (from identity_data, lowercased).
+  provenance:
+    proposed_by: claude-opus-5.5
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: agent_review
+  candidate:
+    kind: data_item
+    proposed_identity_key: data_item:pd:EmailAddress
+    proposed_concept_leaf: pd:EmailAddress
+    proposed_ancestry: &id001
+    - pd:Tracking
+    - pd:Contact
+    - pd:EmailAddress
+    candidate_confidence: high
+    evidence_validation: verified
+- id: supabase-auth-signup-email
+  layer: data_items
+  subject:
+    key: data_item:Email
+    name: Email
+  evidence:
+    file_path: internal/api/signup.go
+    start_line: 21
+    end_line: 21
+  expected:
+    status: positive
+    labels:
+    - pd:EmailAddress
+  rationale: SignupParams.Email of a new user.
+  provenance:
+    proposed_by: claude-opus-5.5
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: agent_review
+  candidate:
+    kind: data_item
+    proposed_identity_key: data_item:pd:EmailAddress
+    proposed_concept_leaf: pd:EmailAddress
+    proposed_ancestry: *id001
+    candidate_confidence: high
+    evidence_validation: verified
+- id: supabase-auth-signup-phone
+  layer: data_items
+  subject:
+    key: data_item:Phone
+    name: Phone
+  evidence:
+    file_path: internal/api/signup.go
+    start_line: 22
+    end_line: 22
+  expected:
+    status: positive
+    labels:
+    - pd:TelephoneNumber
+  rationale: SignupParams.Phone of a new user (validated, SMS or WhatsApp confirmation).
+  provenance:
+    proposed_by: claude-opus-5.5
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: agent_review
+  candidate:
+    kind: data_item
+    proposed_identity_key: data_item:pd:TelephoneNumber
+    proposed_concept_leaf: pd:TelephoneNumber
+    proposed_ancestry:
+    - pd:Tracking
+    - pd:Contact
+    - pd:TelephoneNumber
+    candidate_confidence: high
+    evidence_validation: verified
+- id: supabase-auth-signup-password
+  layer: data_items
+  subject:
+    key: data_item:Password
+    name: Password
+  evidence:
+    file_path: internal/api/signup.go
+    start_line: 23
+    end_line: 23
+  expected:
+    status: positive
+    labels:
+    - pd:Password
+  rationale: SignupParams.Password, the plaintext password checked for strength and hashed into the user.
+  provenance:
+    proposed_by: claude-opus-5.5
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: agent_review
+  candidate:
+    kind: data_item
+    proposed_identity_key: data_item:pd:Password
+    proposed_concept_leaf: pd:Password
+    proposed_ancestry:
+    - pd:Internal
+    - pd:Authenticating
+    - pd:Password
+    candidate_confidence: high
+    evidence_validation: verified
+- id: supabase-auth-signup-data
+  layer: data_items
+  subject:
+    key: data_item:Data
+    name: Data
+  evidence:
+    file_path: internal/api/signup.go
+    start_line: 24
+    end_line: 24
+  expected:
+    status: positive
+    labels:
+    - pd:Identifying
+  rationale: SignupParams.Data is free user metadata stored on the user; contents not fixed.
+  provenance:
+    proposed_by: claude-opus-5.5
+    proposed_at: '2026-12-14'
+    review_state: needs_adjudication
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: agent_review

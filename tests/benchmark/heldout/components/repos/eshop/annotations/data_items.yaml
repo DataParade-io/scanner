@@ -1,0 +1,449 @@
+annotations:
+- id: eshop-user-street
+  layer: data_items
+  subject:
+    key: data_item:Street
+    name: Street
+  evidence:
+    file_path: src/Identity.API/Models/ApplicationUser.cs
+    start_line: 6
+    end_line: 7
+  expected:
+    status: positive
+    labels:
+    - pd:Street
+  rationale: ApplicationUser.Street, required profile address part; pd:Street is outside the closed concept map.
+  provenance:
+    proposed_by: claude-opus-5.5
+    proposed_at: '2026-12-14'
+    review_state: needs_adjudication
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: agent_review
+- id: eshop-user-city
+  layer: data_items
+  subject:
+    key: data_item:City
+    name: City
+  evidence:
+    file_path: src/Identity.API/Models/ApplicationUser.cs
+    start_line: 8
+    end_line: 9
+  expected:
+    status: positive
+    labels:
+    - pd:City
+  rationale: ApplicationUser.City, address part outside the closed concept map.
+  provenance:
+    proposed_by: claude-opus-5.5
+    proposed_at: '2026-12-14'
+    review_state: needs_adjudication
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: agent_review
+- id: eshop-user-state
+  layer: data_items
+  subject:
+    key: data_item:State
+    name: State
+  evidence:
+    file_path: src/Identity.API/Models/ApplicationUser.cs
+    start_line: 10
+    end_line: 11
+  expected:
+    status: positive
+    labels:
+    - pd:Region
+  rationale: ApplicationUser.State, address part outside the closed concept map.
+  provenance:
+    proposed_by: claude-opus-5.5
+    proposed_at: '2026-12-14'
+    review_state: needs_adjudication
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: agent_review
+- id: eshop-user-zip-code
+  layer: data_items
+  subject:
+    key: data_item:ZipCode
+    name: ZipCode
+  evidence:
+    file_path: src/Identity.API/Models/ApplicationUser.cs
+    start_line: 14
+    end_line: 15
+  expected:
+    status: positive
+    labels:
+    - pd:PostalCode
+  rationale: ApplicationUser.ZipCode, address part outside the closed concept map.
+  provenance:
+    proposed_by: claude-opus-5.5
+    proposed_at: '2026-12-14'
+    review_state: needs_adjudication
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: agent_review
+- id: eshop-user-name
+  layer: data_items
+  subject:
+    key: data_item:Name
+    name: Name
+  evidence:
+    file_path: src/Identity.API/Models/ApplicationUser.cs
+    start_line: 16
+    end_line: 17
+  expected:
+    status: positive
+    labels:
+    - dpx:FirstName
+  rationale: 'ApplicationUser.Name next to LastName is the given name. Judgement call: Name could hold a whole name; LastName beside it makes it the first name.'
+  provenance:
+    proposed_by: claude-opus-5.5
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: agent_review
+  candidate:
+    kind: data_item
+    proposed_identity_key: data_item:dpx:FirstName
+    proposed_concept_leaf: dpx:FirstName
+    proposed_ancestry:
+    - pd:External
+    - pd:Identifying
+    - pd:Name
+    - dpx:FirstName
+    candidate_confidence: high
+    evidence_validation: verified
+- id: eshop-user-last-name
+  layer: data_items
+  subject:
+    key: data_item:LastName
+    name: LastName
+  evidence:
+    file_path: src/Identity.API/Models/ApplicationUser.cs
+    start_line: 18
+    end_line: 19
+  expected:
+    status: positive
+    labels:
+    - dpx:LastName
+  rationale: ApplicationUser.LastName, required.
+  provenance:
+    proposed_by: claude-opus-5.5
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: agent_review
+  candidate:
+    kind: data_item
+    proposed_identity_key: data_item:dpx:LastName
+    proposed_concept_leaf: dpx:LastName
+    proposed_ancestry:
+    - pd:External
+    - pd:Identifying
+    - pd:Name
+    - dpx:LastName
+    candidate_confidence: high
+    evidence_validation: verified
+- id: eshop-login-email
+  layer: data_items
+  subject:
+    key: data_item:Email
+    name: Email
+  evidence:
+    file_path: src/Identity.API/Models/AccountViewModels/LoginViewModel.cs
+    start_line: 5
+    end_line: 7
+  expected:
+    status: positive
+    labels:
+    - pd:EmailAddress
+  rationale: LoginViewModel.Email, [EmailAddress], the sign-in email.
+  provenance:
+    proposed_by: claude-opus-5.5
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: agent_review
+  candidate:
+    kind: data_item
+    proposed_identity_key: data_item:pd:EmailAddress
+    proposed_concept_leaf: pd:EmailAddress
+    proposed_ancestry: &id001
+    - pd:Tracking
+    - pd:Contact
+    - pd:EmailAddress
+    candidate_confidence: high
+    evidence_validation: verified
+- id: eshop-login-password
+  layer: data_items
+  subject:
+    key: data_item:Password
+    name: Password
+  evidence:
+    file_path: src/Identity.API/Models/AccountViewModels/LoginViewModel.cs
+    start_line: 9
+    end_line: 11
+  expected:
+    status: positive
+    labels:
+    - pd:Password
+  rationale: LoginViewModel.Password, [DataType(Password)], the plaintext sign-in password.
+  provenance:
+    proposed_by: claude-opus-5.5
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: agent_review
+  candidate:
+    kind: data_item
+    proposed_identity_key: data_item:pd:Password
+    proposed_concept_leaf: pd:Password
+    proposed_ancestry: &id002
+    - pd:Internal
+    - pd:Authenticating
+    - pd:Password
+    candidate_confidence: high
+    evidence_validation: verified
+- id: eshop-register-email
+  layer: data_items
+  subject:
+    key: data_item:Email
+    name: Email
+  evidence:
+    file_path: src/Identity.API/Models/AccountViewModels/RegisterViewModel.cs
+    start_line: 5
+    end_line: 8
+  expected:
+    status: positive
+    labels:
+    - pd:EmailAddress
+  rationale: RegisterViewModel.Email of a new account.
+  provenance:
+    proposed_by: claude-opus-5.5
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: agent_review
+  candidate:
+    kind: data_item
+    proposed_identity_key: data_item:pd:EmailAddress
+    proposed_concept_leaf: pd:EmailAddress
+    proposed_ancestry: *id001
+    candidate_confidence: high
+    evidence_validation: verified
+- id: eshop-register-password
+  layer: data_items
+  subject:
+    key: data_item:Password
+    name: Password
+  evidence:
+    file_path: src/Identity.API/Models/AccountViewModels/RegisterViewModel.cs
+    start_line: 10
+    end_line: 14
+  expected:
+    status: positive
+    labels:
+    - pd:Password
+  rationale: RegisterViewModel.Password, the new account's plaintext password.
+  provenance:
+    proposed_by: claude-opus-5.5
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: agent_review
+  candidate:
+    kind: data_item
+    proposed_identity_key: data_item:pd:Password
+    proposed_concept_leaf: pd:Password
+    proposed_ancestry: *id002
+    candidate_confidence: high
+    evidence_validation: verified
+- id: eshop-register-confirm-password
+  layer: data_items
+  subject:
+    key: data_item:ConfirmPassword
+    name: ConfirmPassword
+  evidence:
+    file_path: src/Identity.API/Models/AccountViewModels/RegisterViewModel.cs
+    start_line: 16
+    end_line: 19
+  expected:
+    status: positive
+    labels:
+    - pd:Password
+  rationale: RegisterViewModel.ConfirmPassword holds the password typed a second time.
+  provenance:
+    proposed_by: claude-opus-5.5
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: agent_review
+  candidate:
+    kind: data_item
+    proposed_identity_key: data_item:pd:Password
+    proposed_concept_leaf: pd:Password
+    proposed_ancestry: *id002
+    candidate_confidence: high
+    evidence_validation: verified
+- id: eshop-reset-email
+  layer: data_items
+  subject:
+    key: data_item:Email
+    name: Email
+  evidence:
+    file_path: src/Identity.API/Models/AccountViewModels/ResetPasswordViewModel.cs
+    start_line: 5
+    end_line: 7
+  expected:
+    status: positive
+    labels:
+    - pd:EmailAddress
+  rationale: ResetPasswordViewModel.Email of the account being reset.
+  provenance:
+    proposed_by: claude-opus-5.5
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: agent_review
+  candidate:
+    kind: data_item
+    proposed_identity_key: data_item:pd:EmailAddress
+    proposed_concept_leaf: pd:EmailAddress
+    proposed_ancestry: *id001
+    candidate_confidence: high
+    evidence_validation: verified
+- id: eshop-reset-password
+  layer: data_items
+  subject:
+    key: data_item:Password
+    name: Password
+  evidence:
+    file_path: src/Identity.API/Models/AccountViewModels/ResetPasswordViewModel.cs
+    start_line: 9
+    end_line: 12
+  expected:
+    status: positive
+    labels:
+    - pd:Password
+  rationale: ResetPasswordViewModel.Password, the new plaintext password.
+  provenance:
+    proposed_by: claude-opus-5.5
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: agent_review
+  candidate:
+    kind: data_item
+    proposed_identity_key: data_item:pd:Password
+    proposed_concept_leaf: pd:Password
+    proposed_ancestry: *id002
+    candidate_confidence: high
+    evidence_validation: verified
+- id: eshop-reset-confirm-password
+  layer: data_items
+  subject:
+    key: data_item:ConfirmPassword
+    name: ConfirmPassword
+  evidence:
+    file_path: src/Identity.API/Models/AccountViewModels/ResetPasswordViewModel.cs
+    start_line: 14
+    end_line: 17
+  expected:
+    status: positive
+    labels:
+    - pd:Password
+  rationale: ResetPasswordViewModel.ConfirmPassword, the new password typed a second time.
+  provenance:
+    proposed_by: claude-opus-5.5
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: agent_review
+  candidate:
+    kind: data_item
+    proposed_identity_key: data_item:pd:Password
+    proposed_concept_leaf: pd:Password
+    proposed_ancestry: *id002
+    candidate_confidence: high
+    evidence_validation: verified
+- id: eshop-reset-code
+  layer: data_items
+  subject:
+    key: data_item:Code
+    name: Code
+  evidence:
+    file_path: src/Identity.API/Models/AccountViewModels/ResetPasswordViewModel.cs
+    start_line: 19
+    end_line: 19
+  expected:
+    status: positive
+    labels:
+    - dpx:AccessToken
+  rationale: ResetPasswordViewModel.Code is the reset token; outside the closed concept map.
+  provenance:
+    proposed_by: claude-opus-5.5
+    proposed_at: '2026-12-14'
+    review_state: needs_adjudication
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: agent_review
+- id: eshop-forgot-email
+  layer: data_items
+  subject:
+    key: data_item:Email
+    name: Email
+  evidence:
+    file_path: src/Identity.API/Models/AccountViewModels/ForgotPasswordViewModel.cs
+    start_line: 5
+    end_line: 7
+  expected:
+    status: positive
+    labels:
+    - pd:EmailAddress
+  rationale: ForgotPasswordViewModel.Email, where the reset link goes.
+  provenance:
+    proposed_by: claude-opus-5.5
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: agent_review
+  candidate:
+    kind: data_item
+    proposed_identity_key: data_item:pd:EmailAddress
+    proposed_concept_leaf: pd:EmailAddress
+    proposed_ancestry: *id001
+    candidate_confidence: high
+    evidence_validation: verified
+- id: eshop-verify-code
+  layer: data_items
+  subject:
+    key: data_item:Code
+    name: Code
+  evidence:
+    file_path: src/Identity.API/Models/AccountViewModels/VerifyCodeViewModel.cs
+    start_line: 8
+    end_line: 9
+  expected:
+    status: positive
+    labels:
+    - pd:SecretText
+  rationale: VerifyCodeViewModel.Code is a two-factor code; outside the closed concept map.
+  provenance:
+    proposed_by: claude-opus-5.5
+    proposed_at: '2026-12-14'
+    review_state: needs_adjudication
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: agent_review

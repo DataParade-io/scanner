@@ -1,0 +1,424 @@
+annotations:
+- id: casa-user-devise-password
+  layer: data_items
+  subject:
+    key: data_item:password
+    name: password
+  evidence:
+    file_path: app/models/user.rb
+    start_line: 17
+    end_line: 17
+  expected:
+    status: positive
+    labels:
+    - pd:Password
+  rationale: devise :database_authenticatable gives User a password attribute (plaintext in, encrypted_password stored), as Rails has_secure_password does. Judgement call, same as spree-customer-password
+    in the main set.
+  provenance:
+    proposed_by: claude-opus-5.5
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: agent_review
+  candidate:
+    kind: data_item
+    proposed_identity_key: data_item:pd:Password
+    proposed_concept_leaf: pd:Password
+    proposed_ancestry:
+    - pd:Internal
+    - pd:Authenticating
+    - pd:Password
+    candidate_confidence: high
+    evidence_validation: verified
+- id: casa-user-current-sign-in-ip
+  layer: data_items
+  subject:
+    key: data_item:current_sign_in_ip
+    name: current_sign_in_ip
+  evidence:
+    file_path: app/models/user.rb
+    start_line: 204
+    end_line: 204
+  expected:
+    status: positive
+    labels:
+    - pd:IPAddress
+  rationale: Devise trackable current_sign_in_ip; outside the closed concept map.
+  provenance:
+    proposed_by: claude-opus-5.5
+    proposed_at: '2026-12-14'
+    review_state: needs_adjudication
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: agent_review
+- id: casa-user-date-of-birth
+  layer: data_items
+  subject:
+    key: data_item:date_of_birth
+    name: date_of_birth
+  evidence:
+    file_path: app/models/user.rb
+    start_line: 205
+    end_line: 205
+  expected:
+    status: positive
+    labels:
+    - pd:BirthDate
+  rationale: users.date_of_birth, annotate schema block.
+  provenance:
+    proposed_by: claude-opus-5.5
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: agent_review
+  candidate:
+    kind: data_item
+    proposed_identity_key: data_item:pd:BirthDate
+    proposed_concept_leaf: pd:BirthDate
+    proposed_ancestry:
+    - pd:External
+    - pd:PhysicalCharacteristic
+    - pd:Age
+    - pd:BirthDate
+    candidate_confidence: high
+    evidence_validation: verified
+- id: casa-user-display-name
+  layer: data_items
+  subject:
+    key: data_item:display_name
+    name: display_name
+  evidence:
+    file_path: app/models/user.rb
+    start_line: 206
+    end_line: 206
+  expected:
+    status: positive
+    labels:
+    - pd:Name
+  rationale: users.display_name, the volunteer or staff member's name; pd:Name or dpx:FullName is an open owner question.
+  provenance:
+    proposed_by: claude-opus-5.5
+    proposed_at: '2026-12-14'
+    review_state: needs_adjudication
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: agent_review
+- id: casa-user-email
+  layer: data_items
+  subject:
+    key: data_item:email
+    name: email
+  evidence:
+    file_path: app/models/user.rb
+    start_line: 207
+    end_line: 207
+  expected:
+    status: positive
+    labels:
+    - pd:EmailAddress
+  rationale: users.email, unique, Devise login.
+  provenance:
+    proposed_by: claude-opus-5.5
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: agent_review
+  candidate:
+    kind: data_item
+    proposed_identity_key: data_item:pd:EmailAddress
+    proposed_concept_leaf: pd:EmailAddress
+    proposed_ancestry: &id001
+    - pd:Tracking
+    - pd:Contact
+    - pd:EmailAddress
+    candidate_confidence: high
+    evidence_validation: verified
+- id: casa-user-encrypted-password
+  layer: data_items
+  subject:
+    key: data_item:encrypted_password
+    name: encrypted_password
+  evidence:
+    file_path: app/models/user.rb
+    start_line: 208
+    end_line: 208
+  expected:
+    status: positive
+    labels:
+    - dpx:PasswordVerifier
+  rationale: 'users.encrypted_password, the Devise hash: a stored verifier.'
+  provenance:
+    proposed_by: claude-opus-5.5
+    proposed_at: '2026-12-14'
+    review_state: needs_adjudication
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: agent_review
+- id: casa-user-last-sign-in-ip
+  layer: data_items
+  subject:
+    key: data_item:last_sign_in_ip
+    name: last_sign_in_ip
+  evidence:
+    file_path: app/models/user.rb
+    start_line: 217
+    end_line: 217
+  expected:
+    status: positive
+    labels:
+    - pd:IPAddress
+  rationale: Devise trackable last_sign_in_ip; outside the closed concept map.
+  provenance:
+    proposed_by: claude-opus-5.5
+    proposed_at: '2026-12-14'
+    review_state: needs_adjudication
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: agent_review
+- id: casa-user-old-emails
+  layer: data_items
+  subject:
+    key: data_item:old_emails
+    name: old_emails
+  evidence:
+    file_path: app/models/user.rb
+    start_line: 219
+    end_line: 219
+  expected:
+    status: positive
+    labels:
+    - pd:EmailAddress
+  rationale: users.old_emails, the earlier email addresses (record_previous_email at 162-166).
+  provenance:
+    proposed_by: claude-opus-5.5
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: agent_review
+  candidate:
+    kind: data_item
+    proposed_identity_key: data_item:pd:EmailAddress
+    proposed_concept_leaf: pd:EmailAddress
+    proposed_ancestry: *id001
+    candidate_confidence: high
+    evidence_validation: verified
+- id: casa-user-phone-number
+  layer: data_items
+  subject:
+    key: data_item:phone_number
+    name: phone_number
+  evidence:
+    file_path: app/models/user.rb
+    start_line: 220
+    end_line: 220
+  expected:
+    status: positive
+    labels:
+    - pd:TelephoneNumber
+  rationale: users.phone_number, normalized to +1 (188-191), used for SMS notifications.
+  provenance:
+    proposed_by: claude-opus-5.5
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: agent_review
+  candidate:
+    kind: data_item
+    proposed_identity_key: data_item:pd:TelephoneNumber
+    proposed_concept_leaf: pd:TelephoneNumber
+    proposed_ancestry:
+    - pd:Tracking
+    - pd:Contact
+    - pd:TelephoneNumber
+    candidate_confidence: high
+    evidence_validation: verified
+- id: casa-user-reset-password-token
+  layer: data_items
+  subject:
+    key: data_item:reset_password_token
+    name: reset_password_token
+  evidence:
+    file_path: app/models/user.rb
+    start_line: 225
+    end_line: 225
+  expected:
+    status: positive
+    labels:
+    - dpx:AccessToken
+  rationale: Devise reset_password_token (stored hashed); outside the closed concept map.
+  provenance:
+    proposed_by: claude-opus-5.5
+    proposed_at: '2026-12-14'
+    review_state: needs_adjudication
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: agent_review
+- id: casa-user-unconfirmed-email
+  layer: data_items
+  subject:
+    key: data_item:unconfirmed_email
+    name: unconfirmed_email
+  evidence:
+    file_path: app/models/user.rb
+    start_line: 228
+    end_line: 228
+  expected:
+    status: positive
+    labels:
+    - pd:EmailAddress
+  rationale: users.unconfirmed_email, Devise confirmable's pending address.
+  provenance:
+    proposed_by: claude-opus-5.5
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: agent_review
+  candidate:
+    kind: data_item
+    proposed_identity_key: data_item:pd:EmailAddress
+    proposed_concept_leaf: pd:EmailAddress
+    proposed_ancestry: *id001
+    candidate_confidence: high
+    evidence_validation: verified
+- id: casa-address-city
+  layer: data_items
+  subject:
+    key: data_item:city
+    name: city
+  evidence:
+    file_path: app/models/address.rb
+    start_line: 38
+    end_line: 38
+  expected:
+    status: positive
+    labels:
+    - pd:City
+  rationale: addresses.city of a user's mailing address; outside the closed concept map.
+  provenance:
+    proposed_by: claude-opus-5.5
+    proposed_at: '2026-12-14'
+    review_state: needs_adjudication
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: agent_review
+- id: casa-address-content
+  layer: data_items
+  subject:
+    key: data_item:content
+    name: content
+  evidence:
+    file_path: app/models/address.rb
+    start_line: 39
+    end_line: 39
+  expected:
+    status: positive
+    labels:
+    - pd:PhysicalAddress
+  rationale: addresses.content, the one-line mailing address composed from the parts (compose_content at 28-30).
+  provenance:
+    proposed_by: claude-opus-5.5
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: agent_review
+  candidate:
+    kind: data_item
+    proposed_identity_key: data_item:pd:PhysicalAddress
+    proposed_concept_leaf: pd:PhysicalAddress
+    proposed_ancestry:
+    - pd:Tracking
+    - pd:Location
+    - pd:PhysicalAddress
+    candidate_confidence: high
+    evidence_validation: verified
+- id: casa-address-line-1
+  layer: data_items
+  subject:
+    key: data_item:line_1
+    name: line_1
+  evidence:
+    file_path: app/models/address.rb
+    start_line: 40
+    end_line: 40
+  expected:
+    status: positive
+    labels:
+    - pd:Street
+  rationale: addresses.line_1, street line; outside the closed concept map.
+  provenance:
+    proposed_by: claude-opus-5.5
+    proposed_at: '2026-12-14'
+    review_state: needs_adjudication
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: agent_review
+- id: casa-address-line-2
+  layer: data_items
+  subject:
+    key: data_item:line_2
+    name: line_2
+  evidence:
+    file_path: app/models/address.rb
+    start_line: 41
+    end_line: 41
+  expected:
+    status: positive
+    labels:
+    - pd:Street
+  rationale: addresses.line_2, street line; outside the closed concept map.
+  provenance:
+    proposed_by: claude-opus-5.5
+    proposed_at: '2026-12-14'
+    review_state: needs_adjudication
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: agent_review
+- id: casa-address-state
+  layer: data_items
+  subject:
+    key: data_item:state
+    name: state
+  evidence:
+    file_path: app/models/address.rb
+    start_line: 42
+    end_line: 42
+  expected:
+    status: positive
+    labels:
+    - pd:Region
+  rationale: addresses.state; outside the closed concept map.
+  provenance:
+    proposed_by: claude-opus-5.5
+    proposed_at: '2026-12-14'
+    review_state: needs_adjudication
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: agent_review
+- id: casa-address-zip
+  layer: data_items
+  subject:
+    key: data_item:zip
+    name: zip
+  evidence:
+    file_path: app/models/address.rb
+    start_line: 43
+    end_line: 43
+  expected:
+    status: positive
+    labels:
+    - pd:PostalCode
+  rationale: addresses.zip; outside the closed concept map.
+  provenance:
+    proposed_by: claude-opus-5.5
+    proposed_at: '2026-12-14'
+    review_state: needs_adjudication
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: agent_review

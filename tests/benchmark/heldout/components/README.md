@@ -73,6 +73,45 @@ Scope gaps the labellers reported: Casa `app/policies`, `app/helpers` and `app/d
 - **Datastores.** One database per datastore, evidenced at the connection or configuration line, not per model. Supabase's is at its `DBConfiguration` because the connection code is outside the scope. Pterodactyl's game-server databases are operator-chosen at run time.
 - **Vendors without a call in scope.** Umami MaxMind (opens a local file) and the telemetry pixel (loaded by the browser); Pontoon Bugzilla (called in the browser).
 
+## Data items
+
+Added on 2026-12-14 for the data-items lane ([DATAP-1044](https://dataparade.atlassian.net/browse/DATAP-1044)), so that a data-items change can be checked on code the rules were not tuned on. `repos/<key>/annotations/data_items.yaml` has the format of `tests/benchmark/repos/*/annotations/data_items.yaml`; each manifest now lists the `data_items` layer and `layer-scopes.yaml` has a `data_items` scope.
+
+The labels were written by reading the code, by `claude-opus-5.5`, before the scanner produced data items for these packets: until this change their manifests declared the components layer only, so no data-item output existed. No human has reviewed them. Provenance of every record: `review_method: agent_review`, `reviewed_by: claude-opus-5.5`, `reviewed_at: '2026-12-14'`. The scope lists only the files read in full; a data item the scanner reports in another file of the packet is not scored.
+
+| Packet | Files read in full (the scope) | Accepted | Unresolved (`needs_adjudication`) |
+| --- | --- | ---: | ---: |
+| umami | `prisma/schema.prisma` | 1 | 5 |
+| jhipster-sample-app | `domain/User.java`, `web/rest/vm/LoginVM.java`, `ManagedUserVM.java`, `KeyAndPasswordVM.java` | 8 | 4 |
+| eshop | `Identity.API/Models/ApplicationUser.cs` and the 9 files of `AccountViewModels/` | 11 | 6 |
+| supabase-auth | `internal/models/identity.go`, `internal/api/signup.go` | 4 | 3 |
+| pterodactyl | `app/Models/User.php` | 5 | 2 |
+| casa | `app/models/user.rb`, `app/models/address.rb` | 7 | 10 |
+| pontoon | `pontoon/base/models/user.py`, `user_profile.py` | 8 | 2 |
+| **All** | 21 files | **44** | **32** |
+
+Conventions are the main set's (`tests/benchmark/README.md`, "Root-cause loop (data items)"):
+
+- Accepted records use only the closed concept map (the scanner's concepts). Personal data of other concepts (address parts, city and region of a visitor, user and provider ids, IP addresses, tokens, two-factor secrets, free-text bios and metadata) is recorded as `needs_adjudication`, so it does not count until the owner decides on those concepts.
+- A plaintext password is `pd:Password`, including a confirmation field and a password attribute declared by Devise `:database_authenticatable` (casa, judgement call, anchored like the main set's `has_secure_password`). A stored hash (`password_hash`, a 60-character bcrypt column, `encrypted_password`) is `dpx:PasswordVerifier`, unresolved, until the owner answers the stored-hash question (#237).
+- A sign-in name is `pd:Username`. A username at another service (pontoon `chat` and `github`) is `pd:Username` too (judgement call, as the main set's posthog GitHub login).
+- Display names are `pd:Name`, unresolved (open question). Derived names (pterodactyl `name()`, pontoon `display_name`) are not labelled.
+- Rails annotate schema lines are the declaration of a column (casa), as in the main set (discourse).
+
+Judgement calls a reviewer should look at: eshop `ApplicationUser.Name` labelled `dpx:FirstName` because `LastName` sits beside it; casa Devise password; pontoon external usernames; pontoon `user.py` records anchored where the file reads the Django user's `first_name` and `email` (it declares no field).
+
+Data-items baseline, one run after every label was committed: record `history/runs/20261214T195350Z-scorecard-components-dev-bb653754.json` (scanner of data items round 2), mismatch file `history/mismatches/20261214T195350Z-scorecard-components-dev-bb653754.data-items.json` (12 mismatches, all read and classified). The same labels scored with the two earlier scanners (`--no-history`, labels copied onto those commits) show what each data-items round did on this set:
+
+| Scanner | Recall | Precision |
+| --- | --- | --- |
+| develop (eee1081d, the scanner before the data-items rounds) | 77.3% (34/44) | 72.0% (18/25) |
+| data items round 1 (f1198684) | 88.6% (39/44) | 75.0% (21/28) |
+| data items round 2 (bb653754, the record) | 88.6% (39/44) | 75.0% (21/28) |
+
+Round 1 (fields declared in comments) finds the 5 casa columns of the annotate block and turns casa's 2 false positives into matches, but the same block also brings `display_name` and `user_id` in as false positives. Round 2's mechanisms do not occur in these packets. Components are unchanged (40.6%, 75.0%).
+
+**Used for tuning.** The data-items numbers of this set have been used for tuning since scanner round 3 (#261): its rules were written from this set's misses (reversed name compounds in pterodactyl), and later rounds read its misses and false positives too. The set no longer measures generalization to unseen code for the data-items layer. It still guards against a regression, and a new data-items development set is needed for an untouched check.
+
 ## Run
 
 ```bash
