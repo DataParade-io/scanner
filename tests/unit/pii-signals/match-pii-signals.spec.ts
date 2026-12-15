@@ -276,7 +276,7 @@ describe("matchPiiSignalsInFile", () => {
 
   it("matches Rails validates_presence_of :address via gated address alias", () => {
     const hits = matchPiiSignalsInFile(
-      { filePath: "email_address.rb", content: "validates_presence_of :address" },
+      { filePath: "app/models/customer_address.rb", content: "validates_presence_of :address" },
       rules,
     );
 
@@ -288,6 +288,15 @@ describe("matchPiiSignalsInFile", () => {
         }),
       }),
     ]);
+  });
+
+  it("matches the address field of an email address model as the email", () => {
+    const hits = matchPiiSignalsInFile(
+      { filePath: "app/models/email_address.rb", content: "validates_presence_of :address" },
+      rules,
+    );
+
+    expect(hits.map((hit) => hit.id)).toEqual(["pd:EmailAddress"]);
   });
 
   it("matches getter forms via camelCase token splitting", () => {

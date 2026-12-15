@@ -195,8 +195,8 @@ rules:
       any:
         - '\b(username|user[_-]?name|login|login[_-]?id)\b'
       flags: i
-    outcome: {concept: pd:Username, category: credentials, name_words: [username], aliases: [user_login, external_username, user_nicename, getusername, get_username]}
-    reason: A username or login identifier, or a username getter (getUsername), holds the name a person signs in with. A user id is the account key, not the name (pii-signals/user-id).
+    outcome: {concept: pd:Username, category: credentials, name_words: [username], aliases: [user_login, external_username, user_nicename, getusername, get_username, new_username]}
+    reason: A username or login identifier, or a username getter (getUsername), holds the name a person signs in with; new_username is the name a rename sets. A user id is the account key, not the name (pii-signals/user-id).
     fixtures:
       positive:
         - code: 'username = request.form[''username'']'
@@ -289,8 +289,10 @@ rules:
       any:
         - '\b(password|passwd|pass|pwd|passphrase|secret)\b'
       flags: i
-    outcome: {concept: pd:Password, category: credentials, name_words: [password], aliases: [pass, passwd, user_pass, share_password, new_password, plain, getpassword, get_password]}
-    reason: A password, passphrase or secret identifier holds a credential a person signs in with.
+    outcome: {concept: pd:Password, category: credentials, name_words: [password], aliases: [pass, passwd, user_pass, share_password, new_password, plain, getpassword, get_password, has_secure_password]}
+    reason: >-
+      A password, passphrase or secret identifier holds a credential a person signs in with. A Rails
+      has_secure_password declaration gives the model a password attribute (stored as password_digest).
     fixtures:
       positive:
         - code: 'password = form.password.data'

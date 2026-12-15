@@ -42,9 +42,27 @@ describe("pii-signal-aliases", () => {
         "address",
         "validates_presence_of :address",
         "validates_presence_of :".length,
-        "email_address.rb",
+        "app/models/customer_address.rb",
       ),
     ).toEqual(["pd:PhysicalAddress"]);
+  });
+
+  it("reads the address field of an email address model as the email", () => {
+    expect(
+      resolveAliasRuleIdsForToken(
+        "address",
+        "validates_presence_of :address",
+        "validates_presence_of :".length,
+        "app/models/email_address.rb",
+      ),
+    ).toEqual(["pd:EmailAddress"]);
+  });
+
+  it.each([
+    ["has_secure_password", "has_secure_password validations: false", ["pd:Password"]],
+    ["new_username", 'NewName string `json:"new_username" binding:"Required"`', ["pd:Username"]],
+  ])("resolves the declaration alias %s", (token, line, expected) => {
+    expect(resolveAliasRuleIdsForToken(token, line, line.indexOf(token), "a.rb")).toEqual(expected);
   });
 
   it.each([
