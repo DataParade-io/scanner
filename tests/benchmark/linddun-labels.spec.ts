@@ -88,7 +88,7 @@ describe("scoreLinddunLabels", () => {
     });
     expect(score).toMatchObject({ positives: 4, hits: 2, negatives: 2, falsePositives: 1, recall: 0.5, precision: 2 / 3, negativePassRate: 0.5 });
     expect(score.missesByCause).toEqual({ element_missing: 1, category_not_applied: 1, wrong_applied: 1 });
-    expect(score.byCategory.Dd).toEqual({ positives: 1, hits: 0, negatives: 1, falsePositives: 1 });
+    expect(score.byCategory.Dd).toEqual({ positives: 1, hits: 0, negatives: 1, falsePositives: 1, hitsEvidenced: 0, falsePositivesEvidenced: 1 });
   });
 
   it("lists the scanner categories on unlabelled pairs without scoring them", () => {
@@ -102,7 +102,7 @@ describe("scoreLinddunLabels", () => {
 
   it("builds per-category history metrics and a mismatch file whose totals add up", () => {
     const score = scoreLinddunLabels(labels, predicted, { reviewStates: ["accepted"] });
-    const report = buildLinddunReport([{ repoKey: "p", commit: "c", score }], ["accepted"]);
+    const report = buildLinddunReport([{ repoKey: "p", commit: "c", score, scoreWithUncertain: score }], ["accepted"]);
     const metrics = linddunMetrics(report);
     expect(metrics).toMatchObject({ labels: 6, hits: 2, recall: 0.5, unlabeled_decisions: 3, i_recall: 1, dd_precision: 0, l_false_positives: 0 });
     expect(metrics.dd_recall).toBe(0);
@@ -113,6 +113,29 @@ describe("scoreLinddunLabels", () => {
     expect(mismatches.map((m) => m.kind).sort()).toEqual(["false_positive", "miss", "miss", "unlabeled_decision", "unlabeled_decision", "unlabeled_decision"]);
     expect(validateLinddunMismatchFile({ schema: "linddun-mismatches/1", mismatches })).toEqual([]);
     expect(renderLinddunReportMarkdown(report)).toContain("| Dd | 1 | 0 | 0.0% | 1 | 1 | 0.0% | 0.0% |");
+  });
+});
+
+describe("uncertain labels and interview-question hits", () => {
+  const labels = file([
+    label({ id: "sure" }),
+    label({ id: "unsure", category: "D", uncertain: true }),
+    label({ id: "asked", subject_key: "actor:customer", element_kind: "external_entity", category: "U" }),
+  ]);
+  const predicted: PredictedLinddunElement[] = [
+    { key: flowKey, kind: "data_flow", categories: ["I", "D"] },
+    { key: "actor:customer", kind: "external_entity", categories: ["U"], interviewCategories: ["U"] },
+  ];
+
+  it("leaves uncertain labels out of the headline and counts them on request", () => {
+    expect(scoreLinddunLabels(labels, predicted, { reviewStates: ["accepted"] })).toMatchObject({ labels: 2, positives: 2, hits: 2 });
+    expect(scoreLinddunLabels(labels, predicted, { reviewStates: ["accepted"], includeUncertain: true })).toMatchObject({ labels: 3, positives: 3, hits: 3 });
+  });
+
+  it("keeps the evidenced hits apart from the hits that rest on an interview question", () => {
+    const score = scoreLinddunLabels(labels, predicted, { reviewStates: ["accepted"] });
+    expect(score).toMatchObject({ hits: 2, hitsEvidenced: 1, recall: 1, recallEvidenced: 0.5 });
+    expect(score.byCategory.U).toMatchObject({ hits: 1, hitsEvidenced: 0 });
   });
 });
 

@@ -3,8 +3,13 @@
  * `annotations/linddun.yaml`. Each label says that one LINDDUN category of one element (a component, a
  * flow, or the whole diagram) definitely `applies`, with the line where the personal data moves or is
  * recorded, or is definitely `not_applicable`, with the line that shows what the element carries.
- * Uncertain cases are left out, so the labels are not exhaustive: an unlabelled scanner decision is
- * reported, never counted wrong.
+ * Labels are definite cases only, so they are not exhaustive: an unlabelled scanner decision is
+ * reported, never counted wrong. A label with `uncertain: true` (a drafter was unsure) is left out of the
+ * headline numbers, as this header says: `scoreLinddunLabels` skips it unless `includeUncertain` is set,
+ * and the report prints the numbers with the uncertain labels as a second line. A category the scanner
+ * only asks about (an interview question, never evidenced from code) counts as applied, as the pass
+ * puts a threat on the element; the score keeps the evidenced share apart (`recallEvidenced`) so the
+ * interview-question hits can be taken out.
  *
  * The scanner's LINDDUN pass (src/threats/linddun.ts) says a category applies; every threat status is
  * unknown. So the decision scored here is "applies" (the category is on the element, evidenced or with
@@ -239,6 +244,8 @@ export interface PredictedLinddunElement {
   kind: LinddunLabelElementKind;
   /** Every category with a threat on the element: evidenced (linddunCategories) and with an interview question. */
   categories: string[];
+  /** The categories above that have only an interview question on this element (never evidenced from code). */
+  interviewCategories?: string[];
 }
 
 /**
@@ -272,6 +279,10 @@ export interface LinddunCategoryScore {
   negatives: number;
   /** `not_applicable` labels the scanner applies. */
   falsePositives: number;
+  /** `hits` where the category is evidenced from code, not only an interview question. */
+  hitsEvidenced: number;
+  /** `falsePositives` where the category is evidenced from code, not only an interview question. */
+  falsePositivesEvidenced: number;
 }
 
 export interface LinddunScore extends LinddunCategoryScore {
@@ -283,6 +294,10 @@ export interface LinddunScore extends LinddunCategoryScore {
   precision: number | null;
   /** (negatives - falsePositives) / negatives. */
   negativePassRate: number | null;
+  /** hitsEvidenced / positives: recall without the hits that rest on an interview question. */
+  recallEvidenced: number | null;
+  /** hitsEvidenced / (hitsEvidenced + falsePositivesEvidenced). */
+  precisionEvidenced: number | null;
   missesByCause: Record<LinddunMissCause, number>;
   byCategory: Record<string, LinddunCategoryScore>;
   outcomes: LinddunLabelOutcome[];
@@ -295,21 +310,30 @@ export function rate(numerator: number, denominator: number): number | null {
 }
 
 export function emptyCategoryScore(): LinddunCategoryScore {
-  return { positives: 0, hits: 0, negatives: 0, falsePositives: 0 };
+  return { positives: 0, hits: 0, negatives: 0, falsePositives: 0, hitsEvidenced: 0, falsePositivesEvidenced: 0 };
 }
 
 export function scoreLinddunLabels(
   labels: LinddunLabelsFile,
   predicted: PredictedLinddunElement[],
-  options: { reviewStates?: ReviewState[] } = {},
+  options: { reviewStates?: ReviewState[]; includeUncertain?: boolean } = {},
 ): LinddunScore {
   const reviewStates = options.reviewStates ?? ["proposed", "accepted"];
-  const counted = labels.labels.filter((label) => reviewStates.includes(label.review_state));
+  const counted = labels.labels.filter(
+    (label) => reviewStates.includes(label.review_state) && (options.includeUncertain === true || !label.uncertain),
+  );
   const categoriesByKey = new Map<string, Set<string>>();
+  const evidencedByKey = new Map<string, Set<string>>();
   for (const element of predicted) {
     const set = categoriesByKey.get(element.key) ?? new Set<string>();
-    for (const category of element.categories) set.add(category);
+    const evidenced = evidencedByKey.get(element.key) ?? new Set<string>();
+    const interviewOnly = new Set(element.interviewCategories ?? []);
+    for (const category of element.categories) {
+      set.add(category);
+      if (!interviewOnly.has(category)) evidenced.add(category);
+    }
     categoriesByKey.set(element.key, set);
+    evidencedByKey.set(element.key, evidenced);
   }
   const missesByCause: Record<LinddunMissCause, number> = { element_missing: 0, category_not_applied: 0, wrong_applied: 0 };
   const byCategory: Record<string, LinddunCategoryScore> = {};
@@ -323,6 +347,7 @@ export function scoreLinddunLabels(
       if (predictedApplies) {
         outcome = "hit";
         bucket.hits += 1;
+        if (evidencedByKey.get(label.subject_key)?.has(label.category)) bucket.hitsEvidenced += 1;
       } else {
         outcome = predictedApplies === null ? "element_missing" : "category_not_applied";
       }
@@ -331,6 +356,7 @@ export function scoreLinddunLabels(
       if (predictedApplies) {
         outcome = "wrong_applied";
         bucket.falsePositives += 1;
+        if (evidencedByKey.get(label.subject_key)?.has(label.category)) bucket.falsePositivesEvidenced += 1;
       } else {
         outcome = "correct_abstain";
       }
@@ -358,8 +384,14 @@ export function scoreLinddunLabels(
   const hits = sum((c) => c.hits);
   const negatives = sum((c) => c.negatives);
   const falsePositives = sum((c) => c.falsePositives);
+  const hitsEvidenced = sum((c) => c.hitsEvidenced);
+  const falsePositivesEvidenced = sum((c) => c.falsePositivesEvidenced);
   return {
     labels: counted.length,
+    hitsEvidenced,
+    falsePositivesEvidenced,
+    recallEvidenced: rate(hitsEvidenced, positives),
+    precisionEvidenced: rate(hitsEvidenced, hitsEvidenced + falsePositivesEvidenced),
     positives,
     hits,
     negatives,

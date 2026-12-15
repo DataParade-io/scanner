@@ -429,12 +429,17 @@ export function linddunMetrics(report: {
     falsePositives: number;
     recall: Rate;
     precision: Rate;
+    recallEvidenced?: Rate;
+    precisionEvidenced?: Rate;
     negativePassRate: Rate;
     unlabeledDecisions: number;
     byCategory: Record<string, { positives: number; hits: number; negatives: number; falsePositives: number }>;
   };
+  /** The same totals with the labels marked `uncertain: true` counted too (the headline leaves them out). */
+  totalsWithUncertain?: { labels: number; recall: Rate; precision: Rate; recallEvidenced?: Rate; precisionEvidenced?: Rate };
 }): Record<string, number> {
   const t = report.totals;
+  const u = report.totalsWithUncertain;
   const raw: Record<string, number | null> = {
     labels: t.labels,
     positives: t.positives,
@@ -445,6 +450,15 @@ export function linddunMetrics(report: {
     precision: t.precision,
     negative_pass_rate: t.negativePassRate,
     unlabeled_decisions: t.unlabeledDecisions,
+    ...(t.recallEvidenced !== undefined ? { recall_evidenced: t.recallEvidenced, precision_evidenced: t.precisionEvidenced ?? null } : {}),
+    ...(u
+      ? {
+          labels_with_uncertain: u.labels,
+          recall_with_uncertain: u.recall,
+          precision_with_uncertain: u.precision,
+          ...(u.recallEvidenced !== undefined ? { recall_evidenced_with_uncertain: u.recallEvidenced } : {}),
+        }
+      : {}),
   };
   for (const [category, c] of Object.entries(t.byCategory)) {
     const k = category.toLowerCase();
