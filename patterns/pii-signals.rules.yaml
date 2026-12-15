@@ -207,21 +207,63 @@ rules:
 
   - id: pii-signals/user-id
     languages: [any]
+    # Three shapes, all whole-identifier tests on a line (the flag `i` makes them match camelCase,
+    # snake_case, PascalCase and Go `UserID` alike):
+    #   1. user_id / userId / UserID (the earlier rule);
+    #   2. the same key under another person word, as a name or the end of a longer name:
+    #      memberId, owner_id, authorId, accountId, customerId, stripe_customer_id, MaybeUserID;
+    #   3. the id of an object with a person word as its name: user.id, user?.id, $user->id,
+    #      user.getId(), current_user&.id, request.user.id, Auth::user()->id, $user['id'], user[:id].
+    # The person words are user, member, owner, author, account, customer, profile, admin. A bare
+    # `id` and the ids of things (orderId, productId, postId) do not match: the person word must sit
+    # right before `id`. `(?<!re)` keeps `remember_id` out.
     match:
       any:
         - '\b(user[_-]?id|userid)\b'
+        - '(?<!re)(?:user|member|owner|author|account|customer)[_-]?ids?\b'
+        - '(?<!re)(?:user|member|owner|author|account|customer|profile|admin)(?:\s*\(\s*\))?(?:\s*(?:\?\.|&\.|\.|->)\s*(?:id\b|get_?id\s*\()|\s*\[\s*[''":]?id[''"]?\s*\])'
       flags: i
     outcome: {concept: pd:UID, category: identifiers, name_words: [user, id]}
-    reason: A user id identifier holds the key that identifies a user account, a user identifier and not a username (owner decision of 2026-12-14, tests/benchmark/README.md).
+    reason: A user id holds the key of a person's account, not a username (decision of 2026-12-14). It is the id of an object named for a person (user.id, member.getId()) or an id name that starts with a person word (memberId, owner_id, UserID). A vendor's customer id counts too (2026-12-15).
     fixtures:
       positive:
         - code: 'post.user_id = current_user.id'
           outcome: {concept: pd:UID}
         - code: 'const userId = String(user.id);'
           outcome: {concept: pd:UID}
+        - code: 'await db.delete(teamMembers).where(eq(teamMembers.userId, user.id));'
+          outcome: {concept: pd:UID}
+        - code: 'const owner = await store.get(memberId);'
+          outcome: {concept: pd:UID}
+        - code: 'if (req.user?.id !== authorId) return res.sendStatus(403);'
+          outcome: {concept: pd:UID}
+        - code: 'Project.objects.filter(owner_id=request.user.id)'
+          outcome: {concept: pd:UID}
+        - code: 'stripe_customer_id = customer.id'
+          outcome: {concept: pd:UID}
+        - code: 'Comment.where(account_id: current_user&.id).destroy_all'
+          outcome: {concept: pd:UID}
+        - code: 'owned = Book::where(''owned_by'', $fromUser->id)->get();'
+          outcome: {concept: pd:UID}
+        - code: 'return $this->repo->find($member[''id'']);'
+          outcome: {concept: pd:UID}
+        - code: 'repository.deleteByMemberIdAndProductId(member.getId(), productId);'
+          outcome: {concept: pd:UID}
+        - code: 'tokens, err := s.userManager.Tokens(UserID)'
+          outcome: {concept: pd:UID}
+        - code: 'tokens, err := s.manager.Tokens(session.MaybeUserID)'
+          outcome: {concept: pd:UID}
       negative:
         - code: 'username = request.form[''username'']'
         - code: 'user_identity = UserIdentity.find(id)'
+        - code: 'user = User.objects.get(username=username)'
+        - code: 'const order = await orders.get(orderId);'
+        - code: 'product = Product.find(params[:product_id])'
+        - code: 'return $post->id;'
+        - code: 'Order order = orderMapper.selectByPrimaryKey(order.getId());'
+        - code: 'row, err := db.Get(id, post.ID)'
+        - code: 'if remember_id: pass'
+        - code: 'const name = user.username;'
 
   - id: pii-signals/email-address
     languages: [any]
