@@ -1,0 +1,1418 @@
+version: linddun-labels/1
+scope_note: "Two-draft LINDDUN labels (DATAP-1070, tests/benchmark/linddun/README.md): drafts A (claude-opus-5.5) and B (claude-sonnet-5.5) read the scope files in full from the pinned code, without scanner output, following tests/benchmark/linddun/brief.md. Only rows where both drafts agree on subject key, category and expected value are labels; the rest are in the set's disagreements.yaml. Definite cases only, not exhaustive."
+scope_files:
+  - api/src/auth/auth.ts
+  - api/src/auth/drivers/local.ts
+  - api/src/database/index.ts
+  - api/src/middleware/authenticate.ts
+  - api/src/middleware/extract-token.ts
+  - api/src/services/authentication.ts
+  - api/src/services/users.ts
+  - api/src/types/auth.ts
+  - api/src/mailer.ts
+  - api/src/ai/providers/registry.ts
+  - api/src/server.ts
+labels:
+  - id: directus-customer-u-u
+    subject_key: actor:customer
+    element_kind: external_entity
+    element: Directus user (logs in, registers, resets password)
+    category: U
+    expected: applies
+    data_categories:
+      - pd:DeviceBased
+      - pd:EmailAddress
+      - pd:IPAddress
+      - pd:Password
+    evidence:
+      - file_path: api/src/auth/drivers/local.ts
+        line: 57
+        note: email required on login
+      - file_path: api/src/auth/drivers/local.ts
+        line: 73
+        note: user agent captured
+      - file_path: api/src/services/users.ts
+        line: 529
+        note: first_name stored on registration
+      - file_path: api/src/services/users.ts
+        line: 524
+        note: email and password stored on registration
+      - file_path: api/src/services/authentication.ts
+        line: 306
+        note: IP and user agent written to the activity log
+    rationale: "A: The user's email and password are collected at login (local.ts 56-58), their IP and user agent are recorded (local.ts 70-74; authentication.ts 295-296), and registration stores email, password and names (users.ts 522-531). B: The code collects email, name, password, IP and user agent from these users and writes activity about them."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213603Z-linddun-benchmark-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - directus-customer-u
+        - directus-actor-customer-u
+  - id: directus-auth-nr-nr
+    subject_key: asset:auth_service
+    element_kind: process
+    element: Authentication service, local auth driver and auth middleware
+    category: Nr
+    expected: applies
+    data_categories:
+      - pd:DeviceBased
+      - pd:IPAddress
+      - pd:UID
+    evidence:
+      - file_path: api/src/services/authentication.ts
+        line: 304
+        note: Action.LOGIN activity record
+      - file_path: api/src/services/authentication.ts
+        line: 305
+        note: user id on the activity
+      - file_path: api/src/services/authentication.ts
+        line: 577
+        note: Action.LOGOUT activity record
+      - file_path: api/src/services/authentication.ts
+        line: 303
+        note: activity record on login
+      - file_path: api/src/services/authentication.ts
+        line: 576
+        note: activity record on logout
+      - file_path: api/src/services/authentication.ts
+        line: 156
+        note: activity record when a user is suspended
+    rationale: "A: Login and logout write activity records with user id, IP, user agent and origin (authentication.ts 303-311, 576-584), and sessions are stored per user with IP and user agent (291-298). B: It writes an activity record with user, IP, user agent and time for login, logout and suspension, and sessions with the user id."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213603Z-linddun-benchmark-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - directus-auth-nr
+        - directus-asset-auth-service-nr
+  - id: directus-cache-l-l
+    subject_key: asset:cache
+    element_kind: data_store
+    element: Login-attempt rate limiter store (memory or Redis)
+    category: L
+    expected: applies
+    data_categories:
+      - pd:UID
+    evidence:
+      - file_path: api/src/services/authentication.ts
+        line: 149
+        note: limiter consumed with user.id as key
+      - file_path: api/src/services/authentication.ts
+        line: 37
+        note: rate limiter created
+    rationale: "A: The rate limiter store is keyed by the user id (authentication.ts 149, 186, 319); the same user id is stored in the database (authentication.ts 293). B: The store receives the user id as a key; the same id is in the database. The store type is not shown in scope."
+    uncertain: true
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213603Z-linddun-benchmark-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - directus-cache-l
+        - directus-asset-cache-l
+  - id: directus-cache-nr-nr
+    subject_key: asset:cache
+    element_kind: data_store
+    element: Login-attempt rate limiter store (memory or Redis)
+    category: Nr
+    expected: applies
+    data_categories:
+      - pd:UID
+    evidence:
+      - file_path: api/src/services/authentication.ts
+        line: 149
+        note: failed-attempt count kept per user id
+      - file_path: api/src/services/authentication.ts
+        line: 319
+        note: attempts reset on success
+    rationale: "A: The store counts each user's login attempts (authentication.ts 146-149) and the count leads to suspension (152), a short-lived record of the person's login attempts. Other reading - a counter is not an action record, so Nr could be left out. B: It counts login attempts per user id, a record tying a person to a login action. Other reading: counters only, not a record of an action."
+    uncertain: true
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213603Z-linddun-benchmark-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - directus-cache-nr
+        - directus-asset-cache-nr
+  - id: directus-database-l-l
+    subject_key: asset:database
+    element_kind: data_store
+    element: SQL database
+    category: L
+    expected: applies
+    data_categories:
+      - pd:EmailAddress
+      - pd:UID
+    evidence:
+      - file_path: api/src/services/users.ts
+        line: 524
+        note: email stored
+      - file_path: api/src/services/authentication.ts
+        line: 293
+        note: user id on session
+      - file_path: api/src/services/authentication.ts
+        line: 106
+        note: directus_users read with email and names
+      - file_path: api/src/services/authentication.ts
+        line: 291
+        note: directus_sessions with user id
+      - file_path: api/src/database/index.ts
+        line: 172
+        note: knex database
+    rationale: "A: The database receives user emails (users.ts 524, 541), which also go to the mail providers (users.ts 445, 573, 649), and user ids (authentication.ts 293), which also key the login rate limiter (149). B: The database receives the user id and email, which also reach the mail transport and the limiter store."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213603Z-linddun-benchmark-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - directus-database-l
+        - directus-asset-database-l
+  - id: directus-database-nr-nr
+    subject_key: asset:database
+    element_kind: data_store
+    element: SQL database through knex (pg, mysql, sqlite, mssql, oracle, cockroachdb)
+    category: Nr
+    expected: applies
+    data_categories:
+      - pd:DeviceBased
+      - pd:IPAddress
+      - pd:UID
+    evidence:
+      - file_path: api/src/services/authentication.ts
+        line: 291
+        note: insert into directus_sessions (user, ip, user_agent)
+      - file_path: api/src/services/authentication.ts
+        line: 314
+        note: last_access timestamp on the user
+      - file_path: api/src/database/index.ts
+        line: 172
+        note: knex database connection
+      - file_path: api/src/services/authentication.ts
+        line: 303
+        note: activity row with action login, user, ip, user_agent
+    rationale: "A: The database (database/index.ts 98-102, 172) stores per-user sessions with IP and user agent (authentication.ts 291-298), login/logout activity (via ActivityService, 303-311) and last_access time (314). B: directus_activity and directus_sessions record who logged in or out, from which IP and user agent, and when."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213603Z-linddun-benchmark-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - directus-database-nr
+        - directus-asset-database-nr
+  - id: directus-diagram-nc-nc
+    subject_key: diagram
+    element_kind: diagram
+    element: Directus API (auth, users, mail, database, AI providers in scope)
+    category: Nc
+    expected: applies
+    data_categories:
+      - pd:DeviceBased
+      - pd:EmailAddress
+      - pd:IPAddress
+      - pd:Password
+    evidence:
+      - file_path: api/src/services/authentication.ts
+        line: 295
+        note: session row stores the user's IP
+      - file_path: api/src/services/users.ts
+        line: 524
+        note: registration stores the email
+      - file_path: api/src/auth/drivers/local.ts
+        line: 58
+        note: login requires a password
+      - file_path: api/src/services/authentication.ts
+        line: 109
+        note: user names, email and password hash read
+      - file_path: api/src/auth/drivers/local.ts
+        line: 73
+        note: user agent captured
+    rationale: "A: The scope logs users in by email and password (local.ts 56-58, 25-29), stores sessions with IP and user agent (authentication.ts 291-298), registers users with email, password and names (users.ts 522-531) and mails them (users.ts 571-583). B: The scope processes emails, names, passwords, IP addresses and user agents."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213603Z-linddun-benchmark-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - directus-diagram-nc
+        - directus-diagram-nc
+  - id: directus-customer-api-i-i
+    subject_key: flow:actor:customer->asset:api
+    element_kind: data_flow
+    element: HTTP requests reaching the server
+    category: I
+    expected: applies
+    data_categories:
+      - pd:DeviceBased
+      - pd:IPAddress
+    evidence:
+      - file_path: api/src/server.ts
+        line: 82
+        note: request headers (cookie, authorization, user-agent)
+      - file_path: api/src/server.ts
+        line: 89
+        note: client IP
+      - file_path: api/src/auth/drivers/local.ts
+        line: 57
+        note: login body requires email
+      - file_path: api/src/auth/drivers/local.ts
+        line: 58
+        note: login body requires password
+      - file_path: api/src/services/users.ts
+        line: 524
+        note: registration email and password
+      - file_path: api/src/services/users.ts
+        line: 529
+        note: first_name and last_name on registration
+    rationale: "A: Each request brings the client IP and headers including user agent and authorization or session cookie (server.ts 82, 89), so the IP and user agent travel with a personal token. Other reading - without a token the IP alone would not identify. B: The request bodies carry the user email, password and (on registration) first and last name; the router also reads IP and user agent (login router lines 70-74)."
+    uncertain: true
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213603Z-linddun-benchmark-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - directus-customer-api-i
+        - directus-actor-customer-to-asset-api-i
+  - id: directus-customer-api-dd-dd
+    subject_key: flow:actor:customer->asset:api
+    element_kind: data_flow
+    element: HTTP requests reaching the server
+    category: Dd
+    expected: applies
+    data_categories:
+      - dpx:AccessToken
+      - pd:DeviceBased
+      - pd:EmailAddress
+      - pd:IPAddress
+      - pd:Password
+    evidence:
+      - file_path: api/src/server.ts
+        line: 89
+        note: client IP
+      - file_path: api/src/auth/drivers/local.ts
+        line: 63
+        note: router.post login endpoint
+      - file_path: api/src/middleware/extract-token.ts
+        line: 20
+        note: access_token query parameter
+      - file_path: api/src/middleware/extract-token.ts
+        line: 25
+        note: Authorization header bearer token
+      - file_path: api/src/middleware/extract-token.ts
+        line: 44
+        note: session cookie token
+    rationale: "A: Requests with IP, headers and tokens cross from the browser to the server (server.ts 42, 82, 89). B: Credentials and access tokens come from the user client to the server over HTTP."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: audit_sample
+      adjudicated_in_run: 20261214T213603Z-linddun-benchmark-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      audit_seed: 20261214
+      draft_ids:
+        - directus-customer-api-dd
+        - directus-actor-customer-to-asset-api-dd
+      note: "audit right: The login route (auth/drivers/local.ts:56-63, 93) receives email and password from the client, and extract-token.ts:20-51 reads the person's access token from query, header or cookie; personal data crosses from browser to server."
+  - id: directus-auth-cache-l-l
+    subject_key: flow:asset:auth_service->asset:cache
+    element_kind: data_flow
+    element: Login attempt counted in the rate limiter
+    category: L
+    expected: applies
+    data_categories:
+      - pd:UID
+    evidence:
+      - file_path: api/src/services/authentication.ts
+        line: 149
+        note: user id to the limiter store
+      - file_path: api/src/services/authentication.ts
+        line: 293
+        note: the same user id is stored on the session row
+    rationale: "A: The user id sent to the limiter store is also stored in the database (authentication.ts 293). B: The user id is a join key sent to the limiter store and to the database."
+    uncertain: true
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213603Z-linddun-benchmark-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - directus-auth-cache-l
+        - directus-asset-auth-service-to-asset-cache-l
+  - id: directus-auth-cache-i-i
+    subject_key: flow:asset:auth_service->asset:cache
+    element_kind: data_flow
+    element: Login attempt counted in the rate limiter
+    category: I
+    expected: applies
+    data_categories:
+      - pd:UID
+    evidence:
+      - file_path: api/src/services/authentication.ts
+        line: 149
+        note: consume(user.id)
+      - file_path: api/src/services/authentication.ts
+        line: 186
+        note: loginAttemptsLimiter.set(user.id, 0, 0)
+    rationale: "A: The rate limiter is called with the user's id as key (authentication.ts 149, 186, 319). B: The rate limiter key is the user id. Other reading: store is the in-memory limiter of the same process, so this is not a flow."
+    uncertain: true
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213603Z-linddun-benchmark-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - directus-auth-cache-i
+        - directus-asset-auth-service-to-asset-cache-i
+  - id: directus-auth-cache-dd-dd
+    subject_key: flow:asset:auth_service->asset:cache
+    element_kind: data_flow
+    element: Login attempt counted in the rate limiter
+    category: Dd
+    expected: applies
+    data_categories:
+      - pd:UID
+    evidence:
+      - file_path: api/src/services/authentication.ts
+        line: 37
+        note: createRateLimiter('RATE_LIMITER')
+      - file_path: api/src/services/authentication.ts
+        line: 149
+        note: consume(user.id)
+    rationale: "A: The limiter store can be Redis (RATE_LIMITER_STORE=redis in rate-limiter.ts), in which case the user id leaves the API process. Other reading - the default store is in-process memory, which would make this not_applicable. B: If RATE_LIMITER is Redis the user id crosses to another process; the scope does not show the store type, so the memory reading is Dd not_applicable."
+    uncertain: true
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: audit_sample
+      adjudicated_in_run: 20261214T213603Z-linddun-benchmark-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      audit_seed: 20261214
+      draft_ids:
+        - directus-auth-cache-dd
+        - directus-asset-auth-service-to-asset-cache-dd
+      note: "audit right: authentication.ts:149 and 186 key the login limiter by user.id; with RATE_LIMITER_STORE=redis (rate-limiter.ts:19-20, 51) that user id goes to an external Redis. The default memory store is in-process, but one cross-boundary path is enough for applies."
+  - id: directus-auth-db-l-l
+    subject_key: flow:asset:auth_service->asset:database
+    element_kind: data_flow
+    element: Auth looks up users and writes sessions and activity
+    category: L
+    expected: applies
+    data_categories:
+      - pd:EmailAddress
+      - pd:UID
+    evidence:
+      - file_path: api/src/auth/drivers/local.ts
+        line: 28
+        note: email sent to the database
+      - file_path: api/src/services/authentication.ts
+        line: 293
+        note: user id written
+      - file_path: api/src/services/users.ts
+        line: 445
+        note: the user email is also passed to the mail service
+    rationale: "A: The email reaching the database also reaches the mail providers (users.ts 445), and the user id written here also keys the rate limiter store (authentication.ts 149). B: The user id and email are stored in the database and also reach the rate limiter store (user id) and the mail transport (email), so those records can be joined."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213603Z-linddun-benchmark-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - directus-auth-db-l
+        - directus-asset-auth-service-to-asset-database-l
+  - id: directus-auth-db-i-i
+    subject_key: flow:asset:auth_service->asset:database
+    element_kind: data_flow
+    element: Auth looks up users and writes sessions and activity
+    category: I
+    expected: applies
+    data_categories:
+      - pd:DeviceBased
+      - pd:EmailAddress
+      - pd:IPAddress
+      - pd:UID
+    evidence:
+      - file_path: api/src/auth/drivers/local.ts
+        line: 28
+        note: lookup by email
+      - file_path: api/src/services/authentication.ts
+        line: 109
+        note: selects first_name, last_name, email, password
+      - file_path: api/src/services/authentication.ts
+        line: 293
+        note: user id on the session row
+      - file_path: api/src/services/authentication.ts
+        line: 106
+        note: select id, first_name, last_name, email, password from directus_users
+      - file_path: api/src/services/authentication.ts
+        line: 291
+        note: insert directus_sessions with user, ip, user_agent
+      - file_path: api/src/services/authentication.ts
+        line: 303
+        note: activity record with user, ip, user_agent
+    rationale: "A: The auth code queries directus_users by email (local.ts 25-29), reads names, email and password hash (authentication.ts 106-112), and inserts sessions with user id, IP and user agent (291-298). B: The queries read and write user identity (name, email, id) with session and activity rows that hold IP and user agent."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213603Z-linddun-benchmark-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - directus-auth-db-i
+        - directus-asset-auth-service-to-asset-database-i
+  - id: directus-auth-db-dd-dd
+    subject_key: flow:asset:auth_service->asset:database
+    element_kind: data_flow
+    element: Auth looks up users and writes sessions and activity
+    category: Dd
+    expected: applies
+    data_categories:
+      - dpx:PasswordVerifier
+      - pd:EmailAddress
+      - pd:IPAddress
+    evidence:
+      - file_path: api/src/services/authentication.ts
+        line: 292
+        note: refresh token stored
+      - file_path: api/src/services/authentication.ts
+        line: 296
+        note: user agent stored
+      - file_path: api/src/database/index.ts
+        line: 172
+        note: knex client built from DB_ config
+      - file_path: api/src/services/authentication.ts
+        line: 314
+        note: directus_users last_access update
+      - file_path: api/src/auth/drivers/local.ts
+        line: 25
+        note: select id from directus_users by email
+    rationale: "A: Email, password hash, session tokens, IP and user agent move between the API process and the database server (authentication.ts 106-112, 291-298; database/index.ts 98-102). B: Personal data moves from the server to a database reached through a network or file connection configured in DB_ env vars."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213603Z-linddun-benchmark-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - directus-auth-db-dd
+        - directus-asset-auth-service-to-asset-database-dd
+  - id: directus-service-aws-l-l
+    subject_key: flow:asset:service->third_party:aws
+    element_kind: data_flow
+    element: Mail via Amazon SES
+    category: L
+    expected: applies
+    data_categories:
+      - pd:EmailAddress
+    evidence:
+      - file_path: api/src/services/users.ts
+        line: 445
+        note: recipient email
+      - file_path: api/src/services/users.ts
+        line: 451
+        note: email in the template data
+      - file_path: api/src/services/users.ts
+        line: 432
+        note: the same email is saved as a user in the database
+      - file_path: api/src/mailer.ts
+        line: 27
+        note: SESv2Client from @aws-sdk/client-sesv2
+      - file_path: api/src/mailer.ts
+        line: 33
+        note: nodemailer SES transport
+    rationale: "A: The recipient email is also stored in the database (users.ts 524). B: The email address is a join key kept in directus_users and sent to the mail transport, so both can be joined to the person. Only used when EMAIL_TRANSPORT is ses."
+    uncertain: true
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213603Z-linddun-benchmark-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - directus-service-aws-l
+        - directus-asset-service-to-third-party-aws-l
+  - id: directus-service-aws-i-i
+    subject_key: flow:asset:service->third_party:aws
+    element_kind: data_flow
+    element: Mail via Amazon SES
+    category: I
+    expected: applies
+    data_categories:
+      - pd:EmailAddress
+    evidence:
+      - file_path: api/src/mailer.ts
+        line: 33
+        note: SES transport
+      - file_path: api/src/services/users.ts
+        line: 573
+        note: recipient email
+      - file_path: api/src/services/users.ts
+        line: 445
+        note: "to: the invited user email"
+      - file_path: api/src/services/users.ts
+        line: 649
+        note: "to: user.email on password reset"
+      - file_path: api/src/mailer.ts
+        line: 27
+        note: SESv2Client from @aws-sdk/client-sesv2
+    rationale: "A: With the ses transport the same mails addressed to the user's email go to SES (mailer.ts 26-35; users.ts 445, 573, 649). B: The mail is addressed to a named user email and may include first and last name (lines 445, 573, 580-581, 649). Only used when EMAIL_TRANSPORT is ses."
+    uncertain: true
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213603Z-linddun-benchmark-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - directus-service-aws-i
+        - directus-asset-service-to-third-party-aws-i
+  - id: directus-service-aws-d-d
+    subject_key: flow:asset:service->third_party:aws
+    element_kind: data_flow
+    element: Mail via Amazon SES
+    category: D
+    expected: not_applicable
+    data_categories: []
+    evidence:
+      - file_path: api/src/services/users.ts
+        line: 446
+        note: subject; template data follows (447-453)
+      - file_path: api/src/services/users.ts
+        line: 449
+        note: template data holds url and email only
+      - file_path: api/src/services/users.ts
+        line: 577
+        note: template data holds url, email and names
+      - file_path: api/src/mailer.ts
+        line: 27
+        note: SESv2Client from @aws-sdk/client-sesv2
+      - file_path: api/src/mailer.ts
+        line: 33
+        note: nodemailer SES transport
+    rationale: "A: The mail carries recipient, subject, link and name/email template data; no device or network signal (users.ts 443-454). B: The mail data holds urls, emails and names; no IP, device id or user agent is sent. Only used when EMAIL_TRANSPORT is ses."
+    uncertain: true
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213603Z-linddun-benchmark-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - directus-service-aws-d
+        - directus-asset-service-to-third-party-aws-d
+  - id: directus-service-aws-dd-dd
+    subject_key: flow:asset:service->third_party:aws
+    element_kind: data_flow
+    element: Mail via Amazon SES
+    category: Dd
+    expected: applies
+    data_categories:
+      - pd:EmailAddress
+    evidence:
+      - file_path: api/src/mailer.ts
+        line: 31
+        note: SESv2Client
+      - file_path: api/src/services/users.ts
+        line: 649
+        note: recipient email
+      - file_path: api/src/services/users.ts
+        line: 444
+        note: mailService.send with a user-invitation template
+      - file_path: api/src/services/users.ts
+        line: 580
+        note: first_name in the mail data
+      - file_path: api/src/services/users.ts
+        line: 655
+        note: email in the mail data
+      - file_path: api/src/mailer.ts
+        line: 27
+        note: SESv2Client from @aws-sdk/client-sesv2
+      - file_path: api/src/mailer.ts
+        line: 33
+        note: nodemailer SES transport
+    rationale: "A: Email addresses and names leave the system to Amazon SES (mailer.ts 26-35; users.ts 571-583, 647-658). B: Personal data leaves the server to the outside mail transport. Only used when EMAIL_TRANSPORT is ses."
+    uncertain: true
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213603Z-linddun-benchmark-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - directus-service-aws-dd
+        - directus-asset-service-to-third-party-aws-dd
+  - id: directus-service-email-provider-l-l
+    subject_key: flow:asset:service->third_party:email_provider
+    element_kind: data_flow
+    element: Invite, verification and password-reset mail via SMTP
+    category: L
+    expected: applies
+    data_categories:
+      - pd:EmailAddress
+    evidence:
+      - file_path: api/src/services/users.ts
+        line: 649
+        note: recipient email
+      - file_path: api/src/services/users.ts
+        line: 451
+        note: email in the template data
+      - file_path: api/src/services/users.ts
+        line: 432
+        note: the same email is saved as a user in the database
+      - file_path: api/src/mailer.ts
+        line: 21
+        note: sendmail transport
+      - file_path: api/src/mailer.ts
+        line: 48
+        note: smtp transport host from EMAIL_SMTP_HOST
+    rationale: "A: The recipient email is also stored in the database (users.ts 524). B: The email address is a join key kept in directus_users and sent to the mail transport, so both can be joined to the person. The host is set by the operator and no vendor is named in code."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213603Z-linddun-benchmark-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - directus-service-email-provider-l
+        - directus-asset-service-to-third-party-email-provider-l
+  - id: directus-service-email-provider-i-i
+    subject_key: flow:asset:service->third_party:email_provider
+    element_kind: data_flow
+    element: Invite, verification and password-reset mail via SMTP
+    category: I
+    expected: applies
+    data_categories:
+      - pd:EmailAddress
+    evidence:
+      - file_path: api/src/services/users.ts
+        line: 445
+        note: to is the user's email
+      - file_path: api/src/mailer.ts
+        line: 48
+        note: SMTP transport
+      - file_path: api/src/services/users.ts
+        line: 573
+        note: "to: verificationEmail"
+      - file_path: api/src/services/users.ts
+        line: 649
+        note: "to: user.email on password reset"
+      - file_path: api/src/mailer.ts
+        line: 21
+        note: sendmail transport
+    rationale: "A: Each mail is addressed to the user's email (users.ts 445, 573, 649) and may carry first and last name (580-581). B: The mail is addressed to a named user email and may include first and last name (lines 445, 573, 580-581, 649). The host is set by the operator and no vendor is named in code."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213603Z-linddun-benchmark-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - directus-service-email-provider-i
+        - directus-asset-service-to-third-party-email-provider-i
+  - id: directus-service-email-provider-d-d
+    subject_key: flow:asset:service->third_party:email_provider
+    element_kind: data_flow
+    element: Invite, verification and password-reset mail via SMTP
+    category: D
+    expected: not_applicable
+    data_categories: []
+    evidence:
+      - file_path: api/src/services/users.ts
+        line: 576
+        note: template data is url, email, first_name, last_name (577-581)
+      - file_path: api/src/services/users.ts
+        line: 449
+        note: template data holds url and email only
+      - file_path: api/src/services/users.ts
+        line: 577
+        note: template data holds url, email and names
+      - file_path: api/src/mailer.ts
+        line: 21
+        note: sendmail transport
+      - file_path: api/src/mailer.ts
+        line: 48
+        note: smtp transport host from EMAIL_SMTP_HOST
+    rationale: "A: The mail holds recipient, subject, a link and email/name template data (users.ts 443-454, 571-583, 647-658); no IP, user agent or device id. B: The mail data holds urls, emails and names; no IP, device id or user agent is sent. The host is set by the operator and no vendor is named in code."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213603Z-linddun-benchmark-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - directus-service-email-provider-d
+        - directus-asset-service-to-third-party-email-provider-d
+  - id: directus-service-email-provider-dd-dd
+    subject_key: flow:asset:service->third_party:email_provider
+    element_kind: data_flow
+    element: Invite, verification and password-reset mail via SMTP
+    category: Dd
+    expected: applies
+    data_categories:
+      - pd:EmailAddress
+    evidence:
+      - file_path: api/src/services/users.ts
+        line: 573
+        note: verification mail to the email
+      - file_path: api/src/mailer.ts
+        line: 51
+        note: external SMTP host
+      - file_path: api/src/services/users.ts
+        line: 444
+        note: mailService.send with a user-invitation template
+      - file_path: api/src/services/users.ts
+        line: 580
+        note: first_name in the mail data
+      - file_path: api/src/services/users.ts
+        line: 655
+        note: email in the mail data
+      - file_path: api/src/mailer.ts
+        line: 21
+        note: sendmail transport
+      - file_path: api/src/mailer.ts
+        line: 48
+        note: smtp transport host from EMAIL_SMTP_HOST
+    rationale: "A: Email addresses and names leave the system to the SMTP server (users.ts 571-583; mailer.ts 48-57). B: Personal data leaves the server to the outside mail transport. The host is set by the operator and no vendor is named in code."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213603Z-linddun-benchmark-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - directus-service-email-provider-dd
+        - directus-asset-service-to-third-party-email-provider-dd
+  - id: directus-service-mailgun-l-l
+    subject_key: flow:asset:service->third_party:mailgun
+    element_kind: data_flow
+    element: Mail via Mailgun
+    category: L
+    expected: applies
+    data_categories:
+      - pd:EmailAddress
+    evidence:
+      - file_path: api/src/services/users.ts
+        line: 573
+        note: recipient email
+      - file_path: api/src/services/users.ts
+        line: 451
+        note: email in the template data
+      - file_path: api/src/services/users.ts
+        line: 432
+        note: the same email is saved as a user in the database
+      - file_path: api/src/mailer.ts
+        line: 61
+        note: nodemailer transport with the mailgun transport
+      - file_path: api/src/mailer.ts
+        line: 67
+        note: host api.mailgun.net default
+    rationale: "A: The recipient email is also stored in the database (users.ts 524). B: The email address is a join key kept in directus_users and sent to the mail transport, so both can be joined to the person. Only used when EMAIL_TRANSPORT is mailgun."
+    uncertain: true
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213603Z-linddun-benchmark-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - directus-service-mailgun-l
+        - directus-asset-service-to-third-party-mailgun-l
+  - id: directus-service-mailgun-i-i
+    subject_key: flow:asset:service->third_party:mailgun
+    element_kind: data_flow
+    element: Mail via Mailgun
+    category: I
+    expected: applies
+    data_categories:
+      - pd:EmailAddress
+    evidence:
+      - file_path: api/src/mailer.ts
+        line: 61
+        note: Mailgun transport
+      - file_path: api/src/services/users.ts
+        line: 649
+        note: recipient email
+      - file_path: api/src/services/users.ts
+        line: 445
+        note: "to: the invited user email"
+      - file_path: api/src/services/users.ts
+        line: 573
+        note: "to: verificationEmail"
+      - file_path: api/src/mailer.ts
+        line: 67
+        note: host api.mailgun.net default
+    rationale: "A: With the mailgun transport the mails addressed to the user's email go to Mailgun (mailer.ts 58-69; users.ts 445, 573, 649). B: The mail is addressed to a named user email and may include first and last name (lines 445, 573, 580-581, 649). Only used when EMAIL_TRANSPORT is mailgun."
+    uncertain: true
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213603Z-linddun-benchmark-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - directus-service-mailgun-i
+        - directus-asset-service-to-third-party-mailgun-i
+  - id: directus-service-mailgun-d-d
+    subject_key: flow:asset:service->third_party:mailgun
+    element_kind: data_flow
+    element: Mail via Mailgun
+    category: D
+    expected: not_applicable
+    data_categories: []
+    evidence:
+      - file_path: api/src/services/users.ts
+        line: 652
+        note: password-reset template data (653-656)
+      - file_path: api/src/services/users.ts
+        line: 449
+        note: template data holds url and email only
+      - file_path: api/src/services/users.ts
+        line: 577
+        note: template data holds url, email and names
+      - file_path: api/src/mailer.ts
+        line: 61
+        note: nodemailer transport with the mailgun transport
+      - file_path: api/src/mailer.ts
+        line: 67
+        note: host api.mailgun.net default
+    rationale: "A: The mail carries recipient, subject, link and email template data; no device or network signal (users.ts 647-658). B: The mail data holds urls, emails and names; no IP, device id or user agent is sent. Only used when EMAIL_TRANSPORT is mailgun."
+    uncertain: true
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213603Z-linddun-benchmark-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - directus-service-mailgun-d
+        - directus-asset-service-to-third-party-mailgun-d
+  - id: directus-service-mailgun-dd-dd
+    subject_key: flow:asset:service->third_party:mailgun
+    element_kind: data_flow
+    element: Mail via Mailgun
+    category: Dd
+    expected: applies
+    data_categories:
+      - pd:EmailAddress
+    evidence:
+      - file_path: api/src/mailer.ts
+        line: 67
+        note: api.mailgun.net
+      - file_path: api/src/services/users.ts
+        line: 580
+        note: first_name in template data
+      - file_path: api/src/services/users.ts
+        line: 444
+        note: mailService.send with a user-invitation template
+      - file_path: api/src/services/users.ts
+        line: 655
+        note: email in the mail data
+      - file_path: api/src/mailer.ts
+        line: 61
+        note: nodemailer transport with the mailgun transport
+    rationale: "A: Email addresses and names leave the system to Mailgun (mailer.ts 58-69; users.ts 571-583). B: Personal data leaves the server to the outside mail transport. Only used when EMAIL_TRANSPORT is mailgun."
+    uncertain: true
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: audit_sample
+      adjudicated_in_run: 20261214T213603Z-linddun-benchmark-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      audit_seed: 20261214
+      draft_ids:
+        - directus-service-mailgun-dd
+        - directus-asset-service-to-third-party-mailgun-dd
+      note: "audit right: With EMAIL_TRANSPORT=mailgun (mailer.ts:58-68) the mails built in users.ts:443-453, 571-583 and 647-657 send recipient email and first/last name to Mailgun."
+  - id: directus-service-mailtrap-l-l
+    subject_key: flow:asset:service->third_party:mailtrap
+    element_kind: data_flow
+    element: Mail via Mailtrap
+    category: L
+    expected: applies
+    data_categories:
+      - pd:EmailAddress
+    evidence:
+      - file_path: api/src/services/users.ts
+        line: 649
+        note: recipient email
+      - file_path: api/src/services/users.ts
+        line: 451
+        note: email in the template data
+      - file_path: api/src/services/users.ts
+        line: 432
+        note: the same email is saved as a user in the database
+      - file_path: api/src/mailer.ts
+        line: 80
+        note: MailtrapTransport(mailtrapOptions)
+    rationale: "A: The recipient email is also stored in the database (users.ts 524). B: The email address is a join key kept in directus_users and sent to the mail transport, so both can be joined to the person. Only used when EMAIL_TRANSPORT is mailtrap."
+    uncertain: true
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213603Z-linddun-benchmark-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - directus-service-mailtrap-l
+        - directus-asset-service-to-third-party-mailtrap-l
+  - id: directus-service-mailtrap-i-i
+    subject_key: flow:asset:service->third_party:mailtrap
+    element_kind: data_flow
+    element: Mail via Mailtrap
+    category: I
+    expected: applies
+    data_categories:
+      - pd:EmailAddress
+    evidence:
+      - file_path: api/src/mailer.ts
+        line: 80
+        note: Mailtrap transport
+      - file_path: api/src/services/users.ts
+        line: 445
+        note: recipient email
+      - file_path: api/src/services/users.ts
+        line: 573
+        note: "to: verificationEmail"
+      - file_path: api/src/services/users.ts
+        line: 649
+        note: "to: user.email on password reset"
+    rationale: "A: With the mailtrap transport the mails addressed to the user's email go to Mailtrap (mailer.ts 70-80; users.ts 445, 573, 649). B: The mail is addressed to a named user email and may include first and last name (lines 445, 573, 580-581, 649). Only used when EMAIL_TRANSPORT is mailtrap."
+    uncertain: true
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213603Z-linddun-benchmark-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - directus-service-mailtrap-i
+        - directus-asset-service-to-third-party-mailtrap-i
+  - id: directus-service-mailtrap-d-d
+    subject_key: flow:asset:service->third_party:mailtrap
+    element_kind: data_flow
+    element: Mail via Mailtrap
+    category: D
+    expected: not_applicable
+    data_categories: []
+    evidence:
+      - file_path: api/src/services/users.ts
+        line: 447
+        note: invite template data (448-452)
+      - file_path: api/src/services/users.ts
+        line: 449
+        note: template data holds url and email only
+      - file_path: api/src/services/users.ts
+        line: 577
+        note: template data holds url, email and names
+      - file_path: api/src/mailer.ts
+        line: 80
+        note: MailtrapTransport(mailtrapOptions)
+    rationale: "A: The mail carries recipient, subject, link and email template data; no device or network signal (users.ts 443-454). B: The mail data holds urls, emails and names; no IP, device id or user agent is sent. Only used when EMAIL_TRANSPORT is mailtrap."
+    uncertain: true
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213603Z-linddun-benchmark-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - directus-service-mailtrap-d
+        - directus-asset-service-to-third-party-mailtrap-d
+  - id: directus-service-mailtrap-dd-dd
+    subject_key: flow:asset:service->third_party:mailtrap
+    element_kind: data_flow
+    element: Mail via Mailtrap
+    category: Dd
+    expected: applies
+    data_categories:
+      - pd:EmailAddress
+    evidence:
+      - file_path: api/src/mailer.ts
+        line: 80
+        note: Mailtrap transport
+      - file_path: api/src/services/users.ts
+        line: 573
+        note: recipient email
+      - file_path: api/src/services/users.ts
+        line: 444
+        note: mailService.send with a user-invitation template
+      - file_path: api/src/services/users.ts
+        line: 580
+        note: first_name in the mail data
+      - file_path: api/src/services/users.ts
+        line: 655
+        note: email in the mail data
+    rationale: "A: Email addresses and names leave the system to Mailtrap (mailer.ts 70-80; users.ts 571-583). B: Personal data leaves the server to the outside mail transport. Only used when EMAIL_TRANSPORT is mailtrap."
+    uncertain: true
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213603Z-linddun-benchmark-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - directus-service-mailtrap-dd
+        - directus-asset-service-to-third-party-mailtrap-dd
+  - id: directus-aws-l-l
+    subject_key: third_party:aws
+    element_kind: external_entity
+    element: Amazon SES (EMAIL_TRANSPORT=ses)
+    category: L
+    expected: applies
+    data_categories:
+      - pd:EmailAddress
+    evidence:
+      - file_path: api/src/mailer.ts
+        line: 33
+        note: SES transport
+      - file_path: api/src/services/users.ts
+        line: 649
+        note: recipient email
+      - file_path: api/src/services/users.ts
+        line: 445
+        note: "to: user email"
+    rationale: "A: SES receives the user's email address, which is also stored in directus_users (users.ts 524, 541). B: The mail vendor receives the user email, a join key that is also stored in the database."
+    uncertain: true
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213603Z-linddun-benchmark-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - directus-aws-l
+        - directus-third-party-aws-l
+  - id: directus-aws-u-u
+    subject_key: third_party:aws
+    element_kind: external_entity
+    element: Amazon SES (EMAIL_TRANSPORT=ses)
+    category: U
+    expected: applies
+    data_categories:
+      - pd:EmailAddress
+    evidence:
+      - file_path: api/src/mailer.ts
+        line: 27
+        note: "@aws-sdk/client-sesv2 SESv2Client and SendEmailCommand"
+      - file_path: api/src/services/users.ts
+        line: 445
+        note: invite mail addressed to the email
+      - file_path: api/src/mailer.ts
+        line: 33
+        note: SES transport
+      - file_path: api/src/services/users.ts
+        line: 580
+        note: first_name in the mail data
+    rationale: "A: With the ses transport (mailer.ts 26-35), the same invite, verification and reset mails with email and names go to Amazon SES (users.ts 443-454, 571-583, 647-658). B: Personal data (email, name) reaches the mail transport."
+    uncertain: true
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213603Z-linddun-benchmark-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - directus-aws-u
+        - directus-third-party-aws-u
+  - id: directus-email-provider-l-l
+    subject_key: third_party:email_provider
+    element_kind: external_entity
+    element: Operator-configured SMTP server
+    category: L
+    expected: applies
+    data_categories:
+      - pd:EmailAddress
+    evidence:
+      - file_path: api/src/services/users.ts
+        line: 649
+        note: user's email as recipient
+      - file_path: api/src/services/users.ts
+        line: 524
+        note: same email stored in directus_users
+      - file_path: api/src/services/users.ts
+        line: 445
+        note: "to: user email"
+      - file_path: api/src/mailer.ts
+        line: 48
+        note: smtp transport
+    rationale: "A: The SMTP server receives the user's email address (users.ts 445, 573, 649), which is also stored in the database (users.ts 524, 541), so both hold an email join key. B: The mail vendor receives the user email, a join key that is also stored in the database."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213603Z-linddun-benchmark-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - directus-email-provider-l
+        - directus-third-party-email-provider-l
+  - id: directus-email-provider-u-u
+    subject_key: third_party:email_provider
+    element_kind: external_entity
+    element: Operator-configured SMTP server
+    category: U
+    expected: applies
+    data_categories:
+      - pd:EmailAddress
+    evidence:
+      - file_path: api/src/mailer.ts
+        line: 51
+        note: SMTP host comes from EMAIL_SMTP_HOST
+      - file_path: api/src/services/users.ts
+        line: 573
+        note: verification mail addressed to the user's email
+      - file_path: api/src/services/users.ts
+        line: 580
+        note: first_name in the mail template data
+      - file_path: api/src/services/users.ts
+        line: 445
+        note: "to: user email"
+      - file_path: api/src/mailer.ts
+        line: 48
+        note: smtp transport
+    rationale: "A: When EMAIL_TRANSPORT is smtp (mailer.ts 36-57), invite, verification and password-reset mails carrying the user's email address and names go to the configured SMTP server (users.ts 443-454, 571-583, 647-658). B: Personal data (email, name) reaches the mail transport."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213603Z-linddun-benchmark-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - directus-email-provider-u
+        - directus-third-party-email-provider-u
+  - id: directus-mailgun-l-l
+    subject_key: third_party:mailgun
+    element_kind: external_entity
+    element: Mailgun (EMAIL_TRANSPORT=mailgun)
+    category: L
+    expected: applies
+    data_categories:
+      - pd:EmailAddress
+    evidence:
+      - file_path: api/src/mailer.ts
+        line: 61
+        note: Mailgun transport
+      - file_path: api/src/services/users.ts
+        line: 445
+        note: recipient email
+    rationale: "A: Mailgun receives the user's email address, which is also stored in directus_users (users.ts 524). B: The mail vendor receives the user email, a join key that is also stored in the database."
+    uncertain: true
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213603Z-linddun-benchmark-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - directus-mailgun-l
+        - directus-third-party-mailgun-l
+  - id: directus-mailgun-u-u
+    subject_key: third_party:mailgun
+    element_kind: external_entity
+    element: Mailgun (EMAIL_TRANSPORT=mailgun)
+    category: U
+    expected: applies
+    data_categories:
+      - pd:EmailAddress
+    evidence:
+      - file_path: api/src/mailer.ts
+        line: 59
+        note: nodemailer-mailgun-transport
+      - file_path: api/src/mailer.ts
+        line: 67
+        note: api.mailgun.net host
+      - file_path: api/src/services/users.ts
+        line: 573
+        note: verification mail to the email
+      - file_path: api/src/services/users.ts
+        line: 445
+        note: "to: user email"
+      - file_path: api/src/mailer.ts
+        line: 61
+        note: mailgun transport
+      - file_path: api/src/services/users.ts
+        line: 580
+        note: first_name in the mail data
+    rationale: "A: With the mailgun transport (mailer.ts 58-69), mails with the user's email and names go to Mailgun (users.ts 443-454, 571-583, 647-658). B: Personal data (email, name) reaches the mail transport."
+    uncertain: true
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213603Z-linddun-benchmark-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - directus-mailgun-u
+        - directus-third-party-mailgun-u
+  - id: directus-mailtrap-l-l
+    subject_key: third_party:mailtrap
+    element_kind: external_entity
+    element: Mailtrap (EMAIL_TRANSPORT=mailtrap)
+    category: L
+    expected: applies
+    data_categories:
+      - pd:EmailAddress
+    evidence:
+      - file_path: api/src/mailer.ts
+        line: 80
+        note: Mailtrap transport
+      - file_path: api/src/services/users.ts
+        line: 573
+        note: recipient email
+      - file_path: api/src/services/users.ts
+        line: 445
+        note: "to: user email"
+    rationale: "A: Mailtrap receives the user's email address, which is also stored in directus_users (users.ts 524). B: The mail vendor receives the user email, a join key that is also stored in the database."
+    uncertain: true
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213603Z-linddun-benchmark-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - directus-mailtrap-l
+        - directus-third-party-mailtrap-l
+  - id: directus-mailtrap-u-u
+    subject_key: third_party:mailtrap
+    element_kind: external_entity
+    element: Mailtrap (EMAIL_TRANSPORT=mailtrap)
+    category: U
+    expected: applies
+    data_categories:
+      - pd:EmailAddress
+    evidence:
+      - file_path: api/src/mailer.ts
+        line: 71
+        note: mailtrap transport required
+      - file_path: api/src/services/users.ts
+        line: 649
+        note: reset mail to the email
+      - file_path: api/src/services/users.ts
+        line: 445
+        note: "to: user email"
+      - file_path: api/src/mailer.ts
+        line: 80
+        note: mailtrap transport
+      - file_path: api/src/services/users.ts
+        line: 580
+        note: first_name in the mail data
+    rationale: "A: With the mailtrap transport (mailer.ts 70-80), mails with the user's email and names go to Mailtrap (users.ts 443-454, 571-583, 647-658). B: Personal data (email, name) reaches the mail transport."
+    uncertain: true
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: audit_sample
+      adjudicated_in_run: 20261214T213603Z-linddun-benchmark-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      audit_seed: 20261214
+      draft_ids:
+        - directus-mailtrap-u
+        - directus-third-party-mailtrap-u
+      note: "audit right: With the mailtrap transport (mailer.ts:70-80), users.ts mails send recipient emails (445, 649) and first/last name (580-581) to Mailtrap; personal data reaches it."

@@ -1,0 +1,61 @@
+{
+  "id": "KDATAP-497a2402-73af-47ec-9d6e-fddb09228090",
+  "title": "LINDDUN label pass 1: labels, benchmark:linddun, CI wiring",
+  "description": "",
+  "type": "task",
+  "status": "in_progress",
+  "priority": 2,
+  "assignee": null,
+  "creator": null,
+  "parent": "KDATAP-b78b9ffc-e9e6-4ce6-ab1b-b7eb29e20f04",
+  "labels": [],
+  "dependencies": [],
+  "comments": [
+    {
+      "id": "22be7208-c21b-46d6-a74e-a0797fb1e0c5",
+      "author": "ubuntu",
+      "text": "Start. #241 (DATAP-575) LINDDUN code is NOT on develop: src/threats/linddun.ts and patterns/linddun.rules.yaml exist only on cursor/datap-575-linddun-applicability-28d1, whose merge base with develop is #220. Branch eval/linddun-labels-1 = #241 branch + merge of origin/develop 2d1669d2 (clean merge). PR will say Stacked on #241.",
+      "created_at": "2026-12-14T21:06:58.624143Z",
+      "comment_type": "default"
+    },
+    {
+      "id": "7fb6c66e-5199-4967-8422-fa0d800c71d3",
+      "author": "ubuntu",
+      "text": "Label design: linddun-labels/1, one label per (subject_key, category), expected applies | not_applicable. Keys: componentScannerIdentityKey for components, boundaryFlowKey convention for flows (vendor at a third-party end), 'diagram' for Nc. Category grid follows the #241 owner answers: L on flows into stores/vendors + stores + vendors; I, D, Dd on flows; U on actors and vendors; Nr on processes and stores; Nc on diagram. Brief in tests/benchmark/linddun/brief.md, scopes in tests/benchmark/linddun/scopes/ (main: chatwoot, directus, juice-shop, marketmenow, scanner-fixtures; dev: the 8 STRIDE dev packets). Two drafts launched: A claude-opus-5.5, B claude-sonnet-5.5, scanner-blind. LINDDUN scanner output not looked at before labels are merged.",
+      "created_at": "2026-12-14T21:08:55.129324Z",
+      "comment_type": "default"
+    },
+    {
+      "id": "4928c26d-1d7d-4bd2-b598-f158065766f7",
+      "author": "ubuntu",
+      "text": "Two-draft merge done (A claude-opus-5.5, B claude-sonnet-5.5): main 208 agreed labels over 5 packets, dev 292 over 8 packets; disagreements written to linddun/disagreements.yaml and heldout/linddun/disagreements.yaml with null decisions. --check-only passes for both sets. corpus-gold.digest recomputed. Committing labels before any LINDDUN benchmark run.",
+      "created_at": "2026-12-14T21:33:49.682268Z",
+      "comment_type": "default"
+    },
+    {
+      "id": "45cfb933-9642-4b20-a307-24c9a01b2830",
+      "author": "ubuntu",
+      "text": "First committed-tree runs on 7a1da1dc: main recall 16.8% (29/173), precision 96.7%, 145 unlabelled; dev recall 14.3% (35/244), precision 100%, 79 unlabelled. Audit seed 20261214, 25 per set by a fresh claude-opus-5.5: main 21 right/0 wrong/4 uncertain, dev 23/0/2. adjudicated_in_run set to those run records.",
+      "created_at": "2026-12-14T21:41:42.766642Z",
+      "comment_type": "default"
+    },
+    {
+      "id": "c6c67bf7-f403-4a75-aefb-a01acfb00e23",
+      "author": "ubuntu",
+      "text": "Other layers (scorecard main/components-dev/data-flows-dev, third-parties main/heldout, boundaries main/dev, stride main/dev) run on develop 2d1669d2 and on this branch: output identical apart from the generated timestamp. Full jest 287 suites pass. Root cause: 140/144 main misses are element_missing, mostly key conventions (scanner hub asset:application vs labels asset:service/api; vendor keys) and upstream layers (no actor:customer, no personal data on DB flows, missing third parties). No LINDDUN-pass scanner round is well grounded without an owner decision; opening PR 1.",
+      "created_at": "2026-12-15T00:51:26.218751Z",
+      "comment_type": "default"
+    }
+  ],
+  "created_at": "2026-12-14T21:06:53.443304Z",
+  "updated_at": "2026-12-15T00:51:26.236380Z",
+  "closed_at": null,
+  "right_now_summary": null,
+  "right_now_updated_at": null,
+  "custom": {},
+  "agent": {
+    "platform": "cursor",
+    "model": "Claude Opus 5.5",
+    "name": "Cloud Agent"
+  }
+}

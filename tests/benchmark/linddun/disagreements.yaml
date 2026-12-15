@@ -1,0 +1,1594 @@
+version: two-draft-disagreements/1
+set: benchmark
+drafts:
+  A: claude-opus-5.5
+  B: claude-sonnet-5.5
+how_to_review: "For each entry read the cited code at the packet's pinned commit and set decision to a (draft A is right), b (draft B is right), neither, or edit (write the correct row in note). kind: differs (both drafts have the pair and disagree on expected), only_in_a, only_in_b, invalid_row (a draft row that broke the brief: reason says how)."
+stats:
+  chatwoot:
+    agreed: 39
+    differs: 0
+    only_in_a: 4
+    only_in_b: 9
+    invalid: 0
+    rows_a: 43
+    rows_b: 48
+  directus:
+    agreed: 39
+    differs: 3
+    only_in_a: 10
+    only_in_b: 11
+    invalid: 0
+    rows_a: 52
+    rows_b: 53
+  juice-shop:
+    agreed: 30
+    differs: 0
+    only_in_a: 3
+    only_in_b: 1
+    invalid: 0
+    rows_a: 33
+    rows_b: 31
+  marketmenow:
+    agreed: 41
+    differs: 1
+    only_in_a: 6
+    only_in_b: 6
+    invalid: 0
+    rows_a: 48
+    rows_b: 48
+  scanner-fixtures:
+    agreed: 59
+    differs: 1
+    only_in_a: 4
+    only_in_b: 0
+    invalid: 0
+    rows_a: 64
+    rows_b: 60
+disagreements:
+  - packet: chatwoot
+    kind: only_in_a
+    subject_key: asset:api
+    category: Nr
+    a:
+      id: chatwoot-api-nr
+      subject_key: asset:api
+      element_kind: process
+      element: Contacts API controller
+      category: Nr
+      expected: applies
+      data_categories:
+        - pd:UID
+        - pd:Name
+        - pd:EmailAddress
+        - pd:TelephoneNumber
+      evidence:
+        - file: app/controllers/api/v1/accounts/contacts_controller.rb
+          line: 48
+          note: export job queued with the acting user's id (Current.user.id)
+        - file: app/controllers/api/v1/accounts/contacts_controller.rb
+          line: 88
+          note: contact record created
+      rationale: The API handles contact personal data and ties the export action to the acting agent's user id (contacts_controller.rb 48). Other reading - the controller itself writes no audit or created_by stamp in scope (create at 87-88 only stamps the account), so Nr could be left out for this element.
+      uncertain: true
+    decision: null
+    note: ""
+  - packet: chatwoot
+    kind: only_in_b
+    subject_key: asset:auth_service
+    category: Nr
+    b:
+      id: chatwoot-asset-auth-service-nr
+      subject_key: asset:auth_service
+      element_kind: process
+      element: User session tracking
+      category: Nr
+      expected: applies
+      data_categories:
+        - pd:UID
+        - pd:IPAddress
+        - pd:DeviceBased
+      evidence:
+        - file: app/services/user_session_tracking_service.rb
+          line: 9
+          note: session per user and client id
+        - file: app/services/user_session_tracking_service.rb
+          line: 11
+          note: last_activity_at is set
+        - file: app/services/user_session_tracking_service.rb
+          line: 27
+          note: device info merged with ip address and user agent
+      rationale: "It keeps a login session history per user with IP, user agent and last activity time. Other reading: asset:service, not asset:auth_service."
+      uncertain: true
+    decision: null
+    note: ""
+  - packet: chatwoot
+    kind: only_in_a
+    subject_key: asset:cache
+    category: Nr
+    a:
+      id: chatwoot-cache-nr
+      subject_key: asset:cache
+      element_kind: data_store
+      element: Redis (presence store and Sidekiq backend)
+      category: Nr
+      expected: applies
+      data_categories:
+        - pd:UID
+      evidence:
+        - file: app/controllers/api/v1/accounts/contacts_controller.rb
+          line: 101
+          note: get_presence reads when the contact was last online
+      rationale: Redis keeps a presence record per contact id with a last-seen timestamp that the API reads (contacts_controller.rb 54, 101-103), tying a person to being active at a time. Other reading - presence is short-lived state, not an action record, so Nr could be left out.
+      uncertain: true
+    decision: null
+    note: ""
+  - packet: chatwoot
+    kind: only_in_b
+    subject_key: asset:config
+    category: L
+    b:
+      id: chatwoot-asset-config-l
+      subject_key: asset:config
+      element_kind: data_store
+      element: Database, Redis and compose configuration
+      category: L
+      expected: not_applicable
+      data_categories: []
+      evidence:
+        - file: config/database.yml
+          line: 19
+          note: database password from environment variable
+        - file: lib/redis/config.rb
+          line: 15
+          note: REDIS_PASSWORD
+        - file: docker-compose.production.yaml
+          line: 48
+          note: POSTGRES_PASSWORD placeholder
+      rationale: The config files hold service credentials and hosts for the system, not data about a person.
+      uncertain: false
+    decision: null
+    note: ""
+  - packet: chatwoot
+    kind: only_in_b
+    subject_key: asset:config
+    category: Nr
+    b:
+      id: chatwoot-asset-config-nr
+      subject_key: asset:config
+      element_kind: data_store
+      element: Database, Redis and compose configuration
+      category: Nr
+      expected: not_applicable
+      data_categories: []
+      evidence:
+        - file: config/database.yml
+          line: 17
+          note: database name from env
+        - file: lib/redis/config.rb
+          line: 14
+          note: redis url from env
+      rationale: The config files hold no personal data.
+      uncertain: false
+    decision: null
+    note: ""
+  - packet: chatwoot
+    kind: only_in_b
+    subject_key: flow:actor:customer->asset:auth_service
+    category: Dd
+    b:
+      id: chatwoot-actor-customer-to-asset-auth-service-dd
+      subject_key: flow:actor:customer->asset:auth_service
+      element_kind: data_flow
+      element: Request metadata (IP, user agent, mobile headers) of a signed-in user
+      category: Dd
+      expected: applies
+      data_categories:
+        - pd:IPAddress
+        - pd:DeviceBased
+      evidence:
+        - file: app/services/request_device_info.rb
+          line: 33
+          note: X-Chatwoot-Client-Name header read from the request
+        - file: app/services/request_device_info.rb
+          line: 50
+          note: Browser.new(@request.user_agent)
+      rationale: IP, user agent and device headers move from the user browser or app to the server.
+      uncertain: true
+    decision: null
+    note: ""
+  - packet: chatwoot
+    kind: only_in_b
+    subject_key: flow:actor:customer->asset:auth_service
+    category: I
+    b:
+      id: chatwoot-actor-customer-to-asset-auth-service-i
+      subject_key: flow:actor:customer->asset:auth_service
+      element_kind: data_flow
+      element: Request metadata (IP, user agent, mobile headers) of a signed-in user
+      category: I
+      expected: applies
+      data_categories:
+        - pd:IPAddress
+        - pd:DeviceBased
+        - pd:UID
+      evidence:
+        - file: app/services/user_session_tracking_service.rb
+          line: 28
+          note: "ip_address: @request.remote_ip"
+        - file: app/services/user_session_tracking_service.rb
+          line: 29
+          note: "user_agent: @request.user_agent"
+        - file: app/services/user_session_tracking_service.rb
+          line: 9
+          note: session is looked up for the user
+      rationale: The IP address and user agent are taken together with the signed-in user (line 9), which identifies a person.
+      uncertain: true
+    decision: null
+    note: ""
+  - packet: chatwoot
+    kind: only_in_b
+    subject_key: flow:asset:auth_service->asset:database
+    category: Dd
+    b:
+      id: chatwoot-asset-auth-service-to-asset-database-dd
+      subject_key: flow:asset:auth_service->asset:database
+      element_kind: data_flow
+      element: User session rows (client id, IP, user agent, device, last activity) written to the database
+      category: Dd
+      expected: applies
+      data_categories:
+        - pd:UID
+        - pd:IPAddress
+        - pd:DeviceBased
+      evidence:
+        - file: app/services/user_session_tracking_service.rb
+          line: 12
+          note: session.save!
+        - file: app/services/user_session_tracking_service.rb
+          line: 21
+          note: update_columns last_activity_at
+      rationale: Session records with IP and device details move from the server to the database.
+      uncertain: true
+    decision: null
+    note: ""
+  - packet: chatwoot
+    kind: only_in_b
+    subject_key: flow:asset:auth_service->asset:database
+    category: I
+    b:
+      id: chatwoot-asset-auth-service-to-asset-database-i
+      subject_key: flow:asset:auth_service->asset:database
+      element_kind: data_flow
+      element: User session rows (client id, IP, user agent, device, last activity) written to the database
+      category: I
+      expected: applies
+      data_categories:
+        - pd:UID
+        - pd:IPAddress
+        - pd:DeviceBased
+      evidence:
+        - file: app/services/user_session_tracking_service.rb
+          line: 9
+          note: "@user.user_sessions.find_or_initialize_by"
+        - file: app/services/user_session_tracking_service.rb
+          line: 12
+          note: session.save!
+        - file: app/services/user_session_tracking_service.rb
+          line: 26
+          note: session_attributes with ip and user agent
+      rationale: The session row belongs to a user and holds IP address and user agent.
+      uncertain: true
+    decision: null
+    note: ""
+  - packet: chatwoot
+    kind: only_in_a
+    subject_key: flow:asset:service->asset:cache
+    category: Dd
+    a:
+      id: chatwoot-service-cache-dd
+      subject_key: flow:asset:service->asset:cache
+      element_kind: data_flow
+      element: Services enqueue Sidekiq jobs (session IP lookup, contact avatar) in Redis
+      category: Dd
+      expected: applies
+      data_categories:
+        - pd:UID
+      evidence:
+        - file: app/services/user_session_tracking_service.rb
+          line: 13
+          note: job enqueued for another process
+        - file: docker-compose.production.yaml
+          line: 25
+          note: sidekiq runs as its own service and depends on redis (27-29)
+      rationale: The job crosses from the Rails process through the Redis container to the separate Sidekiq worker (docker-compose 25-34, 50-58). Other reading - the queue key could be asset:message_queue.
+      uncertain: true
+    decision: null
+    note: ""
+  - packet: chatwoot
+    kind: only_in_a
+    subject_key: flow:asset:service->asset:cache
+    category: I
+    a:
+      id: chatwoot-service-cache-i
+      subject_key: flow:asset:service->asset:cache
+      element_kind: data_flow
+      element: Services enqueue Sidekiq jobs (session IP lookup, contact avatar) in Redis
+      category: I
+      expected: applies
+      data_categories:
+        - pd:UID
+        - pd:IPAddress
+      evidence:
+        - file: app/services/user_session_tracking_service.rb
+          line: 13
+          note: UserSessionIpLookupJob enqueued with the user's session
+        - file: app/services/telegram/incoming_message_service.rb
+          line: 66
+          note: AvatarFromUrlJob enqueued with the contact
+      rationale: Jobs are pushed to the Sidekiq queue in Redis (docker-compose 25-34) referencing the user session record and the contact (user_session_tracking_service.rb 13; telegram incoming 66). Other reading - the job payload holds only record global ids, and Redis-as-queue could be keyed asset:message_queue.
+      uncertain: true
+    decision: null
+    note: ""
+  - packet: chatwoot
+    kind: only_in_b
+    subject_key: flow:third_party:telegram->asset:api
+    category: D
+    b:
+      id: chatwoot-third-party-telegram-to-asset-api-d
+      subject_key: flow:third_party:telegram->asset:api
+      element_kind: data_flow
+      element: Incoming Telegram webhook update posted by Telegram
+      category: D
+      expected: not_applicable
+      data_categories: []
+      evidence:
+        - file: app/services/telegram/incoming_message_service.rb
+          line: 99
+          note: additional_attributes holds username, language code and user id, no device signal
+      rationale: No IP, device id, user agent or cookie is read from the Telegram update in scope; the language code is not a device identifier.
+      uncertain: false
+    decision: null
+    note: ""
+  - packet: chatwoot
+    kind: only_in_b
+    subject_key: flow:third_party:twilio->asset:api
+    category: D
+    b:
+      id: chatwoot-third-party-twilio-to-asset-api-d
+      subject_key: flow:third_party:twilio->asset:api
+      element_kind: data_flow
+      element: Incoming SMS/WhatsApp webhook payload posted by Twilio
+      category: D
+      expected: not_applicable
+      data_categories: []
+      evidence:
+        - file: app/services/twilio/incoming_message_service.rb
+          line: 133
+          note: only zip, country and state from Twilio params
+        - file: app/services/twilio/incoming_message_service.rb
+          line: 126
+          note: contact_name inputs are profile name or phone
+      rationale: The payload fields read in scope are phone, name, body, zip/country/state and location; no IP, device id or user agent is read. Flow also goes into the system, not to a third party.
+      uncertain: false
+    decision: null
+    note: ""
+  - packet: directus
+    kind: only_in_a
+    subject_key: actor:admin
+    category: U
+    a:
+      id: directus-admin-u
+      subject_key: actor:admin
+      element_kind: external_entity
+      element: Directus administrator (admin_access users)
+      category: U
+      expected: applies
+      data_categories:
+        - pd:UID
+        - pd:EmailAddress
+        - pd:IPAddress
+        - pd:DeviceBased
+      evidence:
+        - file: api/src/types/auth.ts
+          line: 19
+          note: admin_access flag distinguishes admins
+        - file: api/src/services/authentication.ts
+          line: 240
+          note: admin_access written into the token next to the user id
+        - file: api/src/services/authentication.ts
+          line: 306
+          note: login activity stores IP for every user including admins
+      rationale: The code distinguishes admins (types/auth.ts 19; users.ts 313, 323) and processes their personal data like any user - email login, user id in the token, IP and user agent in sessions and activity (authentication.ts 237-240, 291-311). Other reading - admins could be folded into actor:customer.
+      uncertain: true
+    decision: null
+    note: ""
+  - packet: directus
+    kind: only_in_a
+    subject_key: asset:api
+    category: Nr
+    a:
+      id: directus-api-nr
+      subject_key: asset:api
+      element_kind: process
+      element: HTTP server (request/response handling)
+      category: Nr
+      expected: applies
+      data_categories:
+        - pd:IPAddress
+        - pd:UID
+      evidence:
+        - file: api/src/server.ts
+          line: 89
+          note: client IP in the per-request info
+        - file: api/src/server.ts
+          line: 96
+          note: request accountability (user) passed with the response event
+      rationale: Every response emits a 'response' action with the client IP, request headers and the user's accountability (server.ts 70-97) for hooks such as logging. Other reading - nothing is persisted in scope, so Nr could be left out.
+      uncertain: true
+    decision: null
+    note: ""
+  - packet: directus
+    kind: only_in_a
+    subject_key: asset:service
+    category: Nr
+    a:
+      id: directus-service-nr
+      subject_key: asset:service
+      element_kind: process
+      element: UsersService (user CRUD, invite, registration, password reset) and mailer
+      category: Nr
+      expected: applies
+      data_categories:
+        - pd:UID
+      evidence:
+        - file: api/src/services/users.ts
+          line: 395
+          note: comments carry user_updated stamps
+        - file: api/src/services/users.ts
+          line: 396
+          note: notifications carry sender stamps
+      rationale: UsersService handles records stamped with the acting user (comments user_updated, notifications sender, versions user_updated - users.ts 395-397) and creates and updates user rows through ItemsService (users.ts 234, 352). Other reading - the activity/revision writes happen in ItemsService outside scope; in scope the service only clears those stamps.
+      uncertain: true
+    decision: null
+    note: ""
+  - packet: directus
+    kind: only_in_a
+    subject_key: flow:actor:customer->asset:auth_service
+    category: Dd
+    a:
+      id: directus-customer-auth-dd
+      subject_key: flow:actor:customer->asset:auth_service
+      element_kind: data_flow
+      element: Login request and bearer/cookie tokens sent by the user
+      category: Dd
+      expected: applies
+      data_categories:
+        - pd:EmailAddress
+        - pd:Password
+        - dpx:AccessToken
+      evidence:
+        - file: api/src/auth/drivers/local.ts
+          line: 93
+          note: request body passed to login
+        - file: api/src/middleware/extract-token.ts
+          line: 21
+          note: token taken from the query string
+      rationale: Credentials and tokens cross from the user's browser or client to the server (local.ts 93; extract-token.ts 21, 39, 51).
+      uncertain: false
+    decision: null
+    note: ""
+  - packet: directus
+    kind: only_in_a
+    subject_key: flow:actor:customer->asset:auth_service
+    category: I
+    a:
+      id: directus-customer-auth-i
+      subject_key: flow:actor:customer->asset:auth_service
+      element_kind: data_flow
+      element: Login request and bearer/cookie tokens sent by the user
+      category: I
+      expected: applies
+      data_categories:
+        - pd:EmailAddress
+        - pd:Password
+        - pd:IPAddress
+        - pd:DeviceBased
+        - dpx:AccessToken
+      evidence:
+        - file: api/src/auth/drivers/local.ts
+          line: 57
+          note: email in the login body
+        - file: api/src/auth/drivers/local.ts
+          line: 70
+          note: client IP read
+        - file: api/src/middleware/extract-token.ts
+          line: 39
+          note: bearer token from the Authorization header
+      rationale: The login POST carries the email and password (local.ts 56-58, 93) with the IP and user agent (70-74); later requests carry the access token (extract-token.ts 20-21, 39, 51).
+      uncertain: false
+    decision: null
+    note: ""
+  - packet: directus
+    kind: only_in_b
+    subject_key: flow:asset:api->asset:auth_service
+    category: Dd
+    b:
+      id: directus-asset-api-to-asset-auth-service-dd
+      subject_key: flow:asset:api->asset:auth_service
+      element_kind: data_flow
+      element: Login payload and request accountability passed from the login router to the authentication service
+      category: Dd
+      expected: not_applicable
+      data_categories: []
+      evidence:
+        - file: api/src/auth/drivers/local.ts
+          line: 93
+          note: in-process call of authenticationService.login
+      rationale: "Both ends are modules in the same Node server process. Other reading: the login router is part of the API and the service is separate, which still shares the process."
+      uncertain: true
+    decision: null
+    note: ""
+  - packet: directus
+    kind: only_in_b
+    subject_key: flow:asset:api->asset:auth_service
+    category: I
+    b:
+      id: directus-asset-api-to-asset-auth-service-i
+      subject_key: flow:asset:api->asset:auth_service
+      element_kind: data_flow
+      element: Login payload and request accountability passed from the login router to the authentication service
+      category: I
+      expected: applies
+      data_categories:
+        - pd:EmailAddress
+        - pd:Password
+        - pd:IPAddress
+        - pd:DeviceBased
+      evidence:
+        - file: api/src/auth/drivers/local.ts
+          line: 79
+          note: new AuthenticationService with accountability
+        - file: api/src/auth/drivers/local.ts
+          line: 93
+          note: authenticationService.login(provider, req.body)
+        - file: api/src/auth/drivers/local.ts
+          line: 70
+          note: ip in accountability
+      rationale: req.body (email, password) and the request IP and user agent are handed to the authentication service.
+      uncertain: true
+    decision: null
+    note: ""
+  - packet: directus
+    kind: only_in_a
+    subject_key: flow:asset:auth_service->actor:customer
+    category: Dd
+    a:
+      id: directus-auth-customer-dd
+      subject_key: flow:asset:auth_service->actor:customer
+      element_kind: data_flow
+      element: Access and refresh tokens returned after login
+      category: Dd
+      expected: applies
+      data_categories:
+        - dpx:AccessToken
+        - dpx:SessionToken
+      evidence:
+        - file: api/src/auth/drivers/local.ts
+          line: 106
+          note: refresh token cookie
+      rationale: The person's tokens move from the server to the browser (local.ts 100-112).
+      uncertain: false
+    decision: null
+    note: ""
+  - packet: directus
+    kind: only_in_a
+    subject_key: flow:asset:auth_service->actor:customer
+    category: I
+    a:
+      id: directus-auth-customer-i
+      subject_key: flow:asset:auth_service->actor:customer
+      element_kind: data_flow
+      element: Access and refresh tokens returned after login
+      category: I
+      expected: applies
+      data_categories:
+        - dpx:AccessToken
+        - dpx:SessionToken
+        - pd:UID
+      evidence:
+        - file: api/src/services/authentication.ts
+          line: 237
+          note: user id placed in the JWT payload
+        - file: api/src/auth/drivers/local.ts
+          line: 102
+          note: access_token returned in JSON
+        - file: api/src/auth/drivers/local.ts
+          line: 111
+          note: session cookie set
+      rationale: The returned access token is a JWT whose payload holds the user id (authentication.ts 236-241, 285), sent back as JSON or cookies (local.ts 100-112), and login returns the id (authentication.ts 328).
+      uncertain: false
+    decision: null
+    note: ""
+  - packet: directus
+    kind: only_in_a
+    subject_key: flow:asset:service->asset:database
+    category: Dd
+    a:
+      id: directus-service-db-dd
+      subject_key: flow:asset:service->asset:database
+      element_kind: data_flow
+      element: UsersService reads and writes user rows
+      category: Dd
+      expected: applies
+      data_categories:
+        - pd:EmailAddress
+        - pd:Name
+        - pd:Password
+      evidence:
+        - file: api/src/services/users.ts
+          line: 525
+          note: password in the new user row
+        - file: api/src/services/users.ts
+          line: 699
+          note: new password written on reset
+      rationale: Email, names and passwords move from the API process to the database server (users.ts 522-531, 541, 699).
+      uncertain: false
+    decision: null
+    note: ""
+  - packet: directus
+    kind: only_in_a
+    subject_key: flow:asset:service->asset:database
+    category: I
+    a:
+      id: directus-service-db-i
+      subject_key: flow:asset:service->asset:database
+      element_kind: data_flow
+      element: UsersService reads and writes user rows
+      category: I
+      expected: applies
+      data_categories:
+        - pd:EmailAddress
+        - pd:Name
+      evidence:
+        - file: api/src/services/users.ts
+          line: 149
+          note: lookup by email
+        - file: api/src/services/users.ts
+          line: 524
+          note: email in the new user row
+        - file: api/src/services/users.ts
+          line: 529
+          note: first_name in the new user row
+      rationale: UsersService queries users by email (users.ts 66-69, 146-150) and creates users with email, password and names (522-531, 541; invites at 432).
+      uncertain: false
+    decision: null
+    note: ""
+  - packet: directus
+    kind: only_in_a
+    subject_key: flow:asset:service->asset:database
+    category: L
+    a:
+      id: directus-service-db-l
+      subject_key: flow:asset:service->asset:database
+      element_kind: data_flow
+      element: UsersService reads and writes user rows
+      category: L
+      expected: applies
+      data_categories:
+        - pd:EmailAddress
+      evidence:
+        - file: api/src/services/users.ts
+          line: 541
+          note: user with email created
+      rationale: The email written to the database also goes to the mail providers (users.ts 445, 573, 649).
+      uncertain: false
+    decision: null
+    note: ""
+  - packet: directus
+    kind: only_in_b
+    subject_key: flow:asset:service->third_party:anthropic
+    category: Dd
+    b:
+      id: directus-asset-service-to-third-party-anthropic-dd
+      subject_key: flow:asset:service->third_party:anthropic
+      element_kind: data_flow
+      element: AI provider client for anthropic
+      category: Dd
+      expected: not_applicable
+      data_categories: []
+      evidence:
+        - file: api/src/ai/providers/registry.ts
+          line: 60
+          note: createAnthropicWithFileSupport is created from an api key only
+      rationale: "Only configuration (api key, base url) is in scope for this vendor; the scope shows no personal data moving. Other reading: prompts sent later carry personal data."
+      uncertain: true
+    decision: null
+    note: ""
+  - packet: directus
+    kind: only_in_b
+    subject_key: flow:asset:service->third_party:anthropic
+    category: I
+    b:
+      id: directus-asset-service-to-third-party-anthropic-i
+      subject_key: flow:asset:service->third_party:anthropic
+      element_kind: data_flow
+      element: AI provider client for anthropic
+      category: I
+      expected: not_applicable
+      data_categories: []
+      evidence:
+        - file: api/src/ai/providers/registry.ts
+          line: 60
+          note: createAnthropicWithFileSupport is created from an api key only
+      rationale: "The registry only builds provider clients from api keys. No payload is shown in scope, so no personal data is seen on this flow. Other reading: user prompts carry personal data elsewhere."
+      uncertain: true
+    decision: null
+    note: ""
+  - packet: directus
+    kind: only_in_b
+    subject_key: flow:asset:service->third_party:google_ai
+    category: Dd
+    b:
+      id: directus-asset-service-to-third-party-google-ai-dd
+      subject_key: flow:asset:service->third_party:google_ai
+      element_kind: data_flow
+      element: AI provider client for google_ai
+      category: Dd
+      expected: not_applicable
+      data_categories: []
+      evidence:
+        - file: api/src/ai/providers/registry.ts
+          line: 63
+          note: createGoogleGenerativeAI is created from an api key only
+      rationale: "Only configuration (api key, base url) is in scope for this vendor; the scope shows no personal data moving. Other reading: prompts sent later carry personal data."
+      uncertain: true
+    decision: null
+    note: ""
+  - packet: directus
+    kind: only_in_b
+    subject_key: flow:asset:service->third_party:google_ai
+    category: I
+    b:
+      id: directus-asset-service-to-third-party-google-ai-i
+      subject_key: flow:asset:service->third_party:google_ai
+      element_kind: data_flow
+      element: AI provider client for google_ai
+      category: I
+      expected: not_applicable
+      data_categories: []
+      evidence:
+        - file: api/src/ai/providers/registry.ts
+          line: 63
+          note: createGoogleGenerativeAI is created from an api key only
+      rationale: "The registry only builds provider clients from api keys. No payload is shown in scope, so no personal data is seen on this flow. Other reading: user prompts carry personal data elsewhere."
+      uncertain: true
+    decision: null
+    note: ""
+  - packet: directus
+    kind: only_in_b
+    subject_key: flow:asset:service->third_party:openai
+    category: Dd
+    b:
+      id: directus-asset-service-to-third-party-openai-dd
+      subject_key: flow:asset:service->third_party:openai
+      element_kind: data_flow
+      element: AI provider client for openai
+      category: Dd
+      expected: not_applicable
+      data_categories: []
+      evidence:
+        - file: api/src/ai/providers/registry.ts
+          line: 57
+          note: createOpenAI is created from an api key only
+      rationale: "Only configuration (api key, base url) is in scope for this vendor; the scope shows no personal data moving. Other reading: prompts sent later carry personal data."
+      uncertain: true
+    decision: null
+    note: ""
+  - packet: directus
+    kind: only_in_b
+    subject_key: flow:asset:service->third_party:openai
+    category: I
+    b:
+      id: directus-asset-service-to-third-party-openai-i
+      subject_key: flow:asset:service->third_party:openai
+      element_kind: data_flow
+      element: AI provider client for openai
+      category: I
+      expected: not_applicable
+      data_categories: []
+      evidence:
+        - file: api/src/ai/providers/registry.ts
+          line: 57
+          note: createOpenAI is created from an api key only
+      rationale: "The registry only builds provider clients from api keys. No payload is shown in scope, so no personal data is seen on this flow. Other reading: user prompts carry personal data elsewhere."
+      uncertain: true
+    decision: null
+    note: ""
+  - packet: directus
+    kind: only_in_b
+    subject_key: third_party:anthropic
+    category: L
+    b:
+      id: directus-third-party-anthropic-l
+      subject_key: third_party:anthropic
+      element_kind: external_entity
+      element: anthropic
+      category: L
+      expected: not_applicable
+      data_categories: []
+      evidence:
+        - file: api/src/ai/providers/registry.ts
+          line: 60
+          note: createAnthropicWithFileSupport is created from an api key only
+      rationale: No join key is shown reaching the vendor in scope.
+      uncertain: true
+    decision: null
+    note: ""
+  - packet: directus
+    kind: differs
+    subject_key: third_party:anthropic
+    category: U
+    fields:
+      - expected
+    a:
+      id: directus-anthropic-u
+      subject_key: third_party:anthropic
+      element_kind: external_entity
+      element: Anthropic (AI assistant provider)
+      category: U
+      expected: applies
+      data_categories:
+        - pd:Communication
+      evidence:
+        - file: api/src/ai/providers/registry.ts
+          line: 60
+          note: Anthropic provider created
+      rationale: The registry builds an Anthropic client (registry.ts 26-31, 59-61); user-written prompts would reach it. The send is outside scope. Other reading - leave out because the scope shows only setup.
+      uncertain: true
+    b:
+      id: directus-third-party-anthropic-u
+      subject_key: third_party:anthropic
+      element_kind: external_entity
+      element: anthropic
+      category: U
+      expected: not_applicable
+      data_categories: []
+      evidence:
+        - file: api/src/ai/providers/registry.ts
+          line: 60
+          note: createAnthropicWithFileSupport is created from an api key only
+      rationale: The scope shows only the api key being passed to the SDK, no personal data reaching the vendor.
+      uncertain: true
+    decision: null
+    note: ""
+  - packet: directus
+    kind: only_in_b
+    subject_key: third_party:google_ai
+    category: L
+    b:
+      id: directus-third-party-google-ai-l
+      subject_key: third_party:google_ai
+      element_kind: external_entity
+      element: google_ai
+      category: L
+      expected: not_applicable
+      data_categories: []
+      evidence:
+        - file: api/src/ai/providers/registry.ts
+          line: 63
+          note: createGoogleGenerativeAI is created from an api key only
+      rationale: No join key is shown reaching the vendor in scope.
+      uncertain: true
+    decision: null
+    note: ""
+  - packet: directus
+    kind: differs
+    subject_key: third_party:google_ai
+    category: U
+    fields:
+      - expected
+    a:
+      id: directus-google-ai-u
+      subject_key: third_party:google_ai
+      element_kind: external_entity
+      element: Google Generative AI (AI assistant provider)
+      category: U
+      expected: applies
+      data_categories:
+        - pd:Communication
+      evidence:
+        - file: api/src/ai/providers/registry.ts
+          line: 63
+          note: createGoogleGenerativeAI
+      rationale: The registry builds a Google Generative AI client (registry.ts 33-38, 62-64); user-written prompts would reach it. The send is outside scope. Other reading - leave out because the scope shows only setup.
+      uncertain: true
+    b:
+      id: directus-third-party-google-ai-u
+      subject_key: third_party:google_ai
+      element_kind: external_entity
+      element: google_ai
+      category: U
+      expected: not_applicable
+      data_categories: []
+      evidence:
+        - file: api/src/ai/providers/registry.ts
+          line: 63
+          note: createGoogleGenerativeAI is created from an api key only
+      rationale: The scope shows only the api key being passed to the SDK, no personal data reaching the vendor.
+      uncertain: true
+    decision: null
+    note: ""
+  - packet: directus
+    kind: only_in_b
+    subject_key: third_party:openai
+    category: L
+    b:
+      id: directus-third-party-openai-l
+      subject_key: third_party:openai
+      element_kind: external_entity
+      element: openai
+      category: L
+      expected: not_applicable
+      data_categories: []
+      evidence:
+        - file: api/src/ai/providers/registry.ts
+          line: 57
+          note: createOpenAI is created from an api key only
+      rationale: No join key is shown reaching the vendor in scope.
+      uncertain: true
+    decision: null
+    note: ""
+  - packet: directus
+    kind: differs
+    subject_key: third_party:openai
+    category: U
+    fields:
+      - expected
+    a:
+      id: directus-openai-u
+      subject_key: third_party:openai
+      element_kind: external_entity
+      element: OpenAI (AI assistant provider)
+      category: U
+      expected: applies
+      data_categories:
+        - pd:Communication
+      evidence:
+        - file: api/src/ai/providers/registry.ts
+          line: 57
+          note: OpenAI provider created with the configured key
+      rationale: The registry builds an OpenAI client for the AI features (registry.ts 19-24, 56-58); prompts a user writes would reach it. The send itself is outside the scope files. Other reading - the scope shows only client setup, so the row could be left out.
+      uncertain: true
+    b:
+      id: directus-third-party-openai-u
+      subject_key: third_party:openai
+      element_kind: external_entity
+      element: openai
+      category: U
+      expected: not_applicable
+      data_categories: []
+      evidence:
+        - file: api/src/ai/providers/registry.ts
+          line: 57
+          note: createOpenAI is created from an api key only
+      rationale: The scope shows only the api key being passed to the SDK, no personal data reaching the vendor.
+      uncertain: true
+    decision: null
+    note: ""
+  - packet: juice-shop
+    kind: only_in_a
+    subject_key: actor:admin
+    category: U
+    a:
+      id: juice-shop-admin-u
+      subject_key: actor:admin
+      element_kind: external_entity
+      element: Shop administrator (admin role)
+      category: U
+      expected: applies
+      data_categories:
+        - pd:EmailAddress
+        - pd:Password
+        - pd:UID
+      evidence:
+        - file: lib/insecurity.ts
+          line: 146
+          note: admin role defined
+        - file: routes/login.ts
+          line: 34
+          note: same email/password login for every role
+      rationale: The code distinguishes an admin role (insecurity.ts 142-147) and admins log in through the same email/password query and token issue as other users (login.ts 34, 24-26). Other reading - nothing in scope treats admin data differently, so the row could be folded into actor:customer or left out.
+      uncertain: true
+    decision: null
+    note: ""
+  - packet: juice-shop
+    kind: only_in_a
+    subject_key: flow:asset:api->asset:cache
+    category: Dd
+    a:
+      id: juice-shop-api-cache-dd
+      subject_key: flow:asset:api->asset:cache
+      element_kind: data_flow
+      element: Routes look up the logged-in user in the token map
+      category: Dd
+      expected: not_applicable
+      data_categories: []
+      evidence:
+        - file: lib/insecurity.ts
+          line: 77
+          note: get reads the in-process tokenMap
+      rationale: The lookup reads a plain object in the same Node process (insecurity.ts 70-85).
+      uncertain: false
+    decision: null
+    note: ""
+  - packet: juice-shop
+    kind: only_in_a
+    subject_key: flow:asset:api->asset:cache
+    category: I
+    a:
+      id: juice-shop-api-cache-i
+      subject_key: flow:asset:api->asset:cache
+      element_kind: data_flow
+      element: Routes look up the logged-in user in the token map
+      category: I
+      expected: applies
+      data_categories:
+        - pd:UID
+        - pd:EmailAddress
+      evidence:
+        - file: routes/currentUser.ts
+          line: 18
+          note: user fetched by cookie token
+        - file: routes/dataExport.ts
+          line: 18
+          note: user fetched by bearer token
+      rationale: Routes look up the user by token and get back the user record with id and email (currentUser.ts 18; dataExport.ts 18-21; order.ts 38-39). Other reading - the routes send only a token, which alone does not identify, so I could be not_applicable.
+      uncertain: true
+    decision: null
+    note: ""
+  - packet: juice-shop
+    kind: only_in_b
+    subject_key: flow:asset:api->asset:storage
+    category: D
+    b:
+      id: juice-shop-asset-api-to-asset-storage-d
+      subject_key: flow:asset:api->asset:storage
+      element_kind: data_flow
+      element: Order confirmation PDFs and profile image files written to disk
+      category: D
+      expected: not_applicable
+      data_categories: []
+      evidence:
+        - file: routes/order.ts
+          line: 65
+          note: PDF holds email, order id and date
+        - file: routes/profileImageUrlUpload.ts
+          line: 29
+          note: file named by user id
+      rationale: No IP address, device id or user agent is written to storage.
+      uncertain: false
+    decision: null
+    note: ""
+  - packet: marketmenow
+    kind: only_in_a
+    subject_key: actor:customer
+    category: U
+    a:
+      id: marketmenow-customer-u
+      subject_key: actor:customer
+      element_kind: external_entity
+      element: Operator running the CLI (owner of the social accounts)
+      category: U
+      expected: applies
+      data_categories:
+        - dpx:AccessToken
+        - dpx:SessionToken
+        - pd:UID
+      evidence:
+        - file: src/adapters/linkedin/api_client.py
+          line: 23
+          note: author URN from the operator's settings
+        - file: src/adapters/reddit/client.py
+          line: 18
+          note: session_cookie of the operator
+        - file: src/adapters/instagram/adapter.py
+          line: 138
+          note: operator's access token and account id
+      rationale: The code processes the operator's tokens, session cookie and account ids. Scraped Facebook post authors are also processed but are not an actor of this system. Another reading is that a self-run CLI has no customer actor.
+      uncertain: true
+    decision: null
+    note: ""
+  - packet: marketmenow
+    kind: only_in_a
+    subject_key: flow:asset:service->third_party:facebook
+    category: D
+    a:
+      id: marketmenow-flow-service-facebook-d
+      subject_key: flow:asset:service->third_party:facebook
+      element_kind: data_flow
+      element: Browser posts a generated comment on a Facebook group post
+      category: D
+      expected: applies
+      data_categories:
+        - pd:DeviceBased
+      evidence:
+        - file: src/adapters/facebook/orchestrator.py
+          line: 221
+          note: comment posted through the FacebookBrowser (a browser session with cookies)
+      rationale: The comment is submitted by a real browser session on facebook.com, which carries the session cookies and browser user agent. Another reading is that the scope line shows only the URL and comment text, so no device signal is shown.
+      uncertain: true
+    decision: null
+    note: ""
+  - packet: marketmenow
+    kind: differs
+    subject_key: flow:asset:service->third_party:facebook
+    category: I
+    fields:
+      - expected
+    a:
+      id: marketmenow-flow-service-facebook-i
+      subject_key: flow:asset:service->third_party:facebook
+      element_kind: data_flow
+      element: Browser posts a generated comment on a Facebook group post
+      category: I
+      expected: applies
+      data_categories:
+        - pd:Communication
+        - pd:UID
+      evidence:
+        - file: src/adapters/facebook/orchestrator.py
+          line: 221
+          note: self._browser.comment_on_group_post(row.post_url, row.comment_text)
+      rationale: The comment is posted through the operator's logged-in Facebook browser session, so it is tied to the operator's account. Another reading is that only the post URL and comment text move, neither of which is a direct identifier.
+      uncertain: true
+    b:
+      id: marketmenow-service-to-facebook-i
+      subject_key: flow:asset:service->third_party:facebook
+      element_kind: data_flow
+      element: Comment posted in a Facebook group through the browser
+      category: I
+      expected: not_applicable
+      data_categories:
+        - pd:Communication
+      evidence:
+        - file: src/adapters/facebook/orchestrator.py
+          line: 221
+          note: comment_on_group_post(post_url, comment_text)
+      rationale: Only a post URL and comment text are passed in this file. The browser session login is outside the scope files.
+      uncertain: true
+    decision: null
+    note: ""
+  - packet: marketmenow
+    kind: only_in_b
+    subject_key: flow:asset:service->third_party:facebook
+    category: L
+    b:
+      id: marketmenow-service-to-facebook-l
+      subject_key: flow:asset:service->third_party:facebook
+      element_kind: data_flow
+      element: Comment posted in a Facebook group through the browser
+      category: L
+      expected: not_applicable
+      data_categories: []
+      evidence:
+        - file: src/adapters/facebook/orchestrator.py
+          line: 221
+          note: post URL and comment text only
+      rationale: No join key such as a user id or name is passed in the call.
+      uncertain: true
+    decision: null
+    note: ""
+  - packet: marketmenow
+    kind: only_in_a
+    subject_key: flow:asset:service->third_party:linkedin
+    category: L
+    a:
+      id: marketmenow-flow-service-linkedin-l
+      subject_key: flow:asset:service->third_party:linkedin
+      element_kind: data_flow
+      element: LinkedIn REST Posts and Images API calls
+      category: L
+      expected: applies
+      data_categories:
+        - pd:UID
+      evidence:
+        - file: src/adapters/linkedin/api_client.py
+          line: 145
+          note: author URN
+      rationale: The member URN reaches LinkedIn; account ids of the same kind reach Instagram and Facebook Graph.
+      uncertain: true
+    decision: null
+    note: ""
+  - packet: marketmenow
+    kind: only_in_a
+    subject_key: flow:asset:service->third_party:reddit
+    category: L
+    a:
+      id: marketmenow-flow-service-reddit-l
+      subject_key: flow:asset:service->third_party:reddit
+      element_kind: data_flow
+      element: Reddit JSON API calls with the reddit_session cookie (read, submit, comment)
+      category: L
+      expected: not_applicable
+      data_categories: []
+      evidence:
+        - file: src/adapters/reddit/client.py
+          line: 142
+          note: comment payload thing_id, text, uh
+      rationale: No user id, username, email or other join key is sent; only a session cookie and modhash meaningful only to Reddit. Another reading counts the session cookie as an account key.
+      uncertain: true
+    decision: null
+    note: ""
+  - packet: marketmenow
+    kind: only_in_b
+    subject_key: flow:third_party:facebook_graph->asset:service
+    category: Dd
+    b:
+      id: marketmenow-facebook_graph-to-service-dd
+      subject_key: flow:third_party:facebook_graph->asset:service
+      element_kind: data_flow
+      element: Account lookup response from facebook_graph
+      category: Dd
+      expected: applies
+      data_categories:
+        - pd:UID
+        - pd:Username
+      evidence:
+        - file: src/adapters/instagram/adapter.py
+          line: 168
+          note: fields id,username requested
+        - file: src/adapters/instagram/adapter.py
+          line: 176
+          note: /me response data
+      rationale: The username and account id cross from the vendor into the process.
+      uncertain: true
+    decision: null
+    note: ""
+  - packet: marketmenow
+    kind: only_in_b
+    subject_key: flow:third_party:facebook_graph->asset:service
+    category: I
+    b:
+      id: marketmenow-facebook_graph-to-service-i
+      subject_key: flow:third_party:facebook_graph->asset:service
+      element_kind: data_flow
+      element: Account lookup response from facebook_graph
+      category: I
+      expected: applies
+      data_categories:
+        - pd:UID
+        - pd:Username
+      evidence:
+        - file: src/adapters/instagram/adapter.py
+          line: 168
+          note: fields id,username requested
+        - file: src/adapters/instagram/adapter.py
+          line: 176
+          note: /me requested with id, username, user_id
+        - file: src/adapters/instagram/adapter.py
+          line: 180
+          note: username and id logged
+      rationale: authenticate and resolve_user_id read the account id and username back from the response and log them (lines 180-184).
+      uncertain: true
+    decision: null
+    note: ""
+  - packet: marketmenow
+    kind: only_in_b
+    subject_key: flow:third_party:linkedin->asset:service
+    category: Dd
+    b:
+      id: marketmenow-linkedin-to-service-dd
+      subject_key: flow:third_party:linkedin->asset:service
+      element_kind: data_flow
+      element: Post id and upload URL returned by LinkedIn
+      category: Dd
+      expected: not_applicable
+      data_categories: []
+      evidence:
+        - file: src/adapters/linkedin/api_client.py
+          line: 161
+          note: only the x-restli-id post id is read
+      rationale: No personal data in the values read back.
+      uncertain: false
+    decision: null
+    note: ""
+  - packet: marketmenow
+    kind: only_in_b
+    subject_key: flow:third_party:linkedin->asset:service
+    category: I
+    b:
+      id: marketmenow-linkedin-to-service-i
+      subject_key: flow:third_party:linkedin->asset:service
+      element_kind: data_flow
+      element: Post id and upload URL returned by LinkedIn
+      category: I
+      expected: not_applicable
+      data_categories: []
+      evidence:
+        - file: src/adapters/linkedin/api_client.py
+          line: 161
+          note: only the x-restli-id post id is read
+        - file: src/adapters/linkedin/api_client.py
+          line: 51
+          note: upload URL and image URN read
+      rationale: The responses read are a post id, an upload URL and an image URN, with no data about a person.
+      uncertain: false
+    decision: null
+    note: ""
+  - packet: marketmenow
+    kind: only_in_b
+    subject_key: third_party:facebook
+    category: L
+    b:
+      id: marketmenow-facebook-l
+      subject_key: third_party:facebook
+      element_kind: external_entity
+      element: Facebook (driven through a browser)
+      category: L
+      expected: not_applicable
+      data_categories: []
+      evidence:
+        - file: src/adapters/facebook/orchestrator.py
+          line: 221
+          note: only post_url and comment_text sent
+      rationale: It receives no join key in the scope files.
+      uncertain: true
+    decision: null
+    note: ""
+  - packet: marketmenow
+    kind: only_in_a
+    subject_key: third_party:linkedin
+    category: L
+    a:
+      id: marketmenow-linkedin-l
+      subject_key: third_party:linkedin
+      element_kind: external_entity
+      element: LinkedIn REST API
+      category: L
+      expected: applies
+      data_categories:
+        - pd:UID
+      evidence:
+        - file: src/adapters/linkedin/api_client.py
+          line: 145
+          note: receives author URN
+      rationale: Receives the member URN, a user id kind that also reaches Instagram and Facebook Graph.
+      uncertain: true
+    decision: null
+    note: ""
+  - packet: marketmenow
+    kind: only_in_a
+    subject_key: third_party:reddit
+    category: L
+    a:
+      id: marketmenow-reddit-l
+      subject_key: third_party:reddit
+      element_kind: external_entity
+      element: Reddit JSON API
+      category: L
+      expected: not_applicable
+      data_categories: []
+      evidence:
+        - file: src/adapters/reddit/client.py
+          line: 121
+          note: submit payload has no join key
+      rationale: Reddit receives no user id, username, email or other join key, only its own session cookie and modhash. Another reading counts the cookie as a join key.
+      uncertain: true
+    decision: null
+    note: ""
+  - packet: scanner-fixtures
+    kind: differs
+    subject_key: flow:asset:service->third_party:crisp
+    category: I
+    fields:
+      - expected
+    a:
+      id: scanner-fixtures-flow-crisp-i
+      subject_key: flow:asset:service->third_party:crisp
+      element_kind: data_flow
+      element: Operator reply and profile lookup in a Crisp conversation
+      category: I
+      expected: applies
+      data_categories:
+        - pd:UID
+        - pd:Communication
+      evidence:
+        - file: raw-http-integrations/python/support_desk.py
+          line: 24
+          note: conversation/{session_id}/message
+        - file: raw-http-integrations/python/support_desk.py
+          line: 25
+          note: content text
+      rationale: The visitor's conversation session id selects the person the reply goes to. Another reading is that a chat session id is not a user or account id, so I would be not_applicable.
+      uncertain: true
+    b:
+      id: scanner-fixtures-service-to-crisp-i
+      subject_key: flow:asset:service->third_party:crisp
+      element_kind: data_flow
+      element: Operator reply sent to a visitor through Crisp
+      category: I
+      expected: not_applicable
+      data_categories:
+        - pd:Communication
+      evidence:
+        - file: raw-http-integrations/python/support_desk.py
+          line: 21
+          note: reply(session_id, text)
+        - file: raw-http-integrations/python/support_desk.py
+          line: 24
+          note: conversation/{session_id}/message
+        - file: raw-http-integrations/python/support_desk.py
+          line: 25
+          note: message content
+      rationale: The request names a chat session id and message text. A session id is a conversation key, not a name or an email. The other reading is that the session id singles out a visitor.
+      uncertain: true
+    decision: null
+    note: ""
+  - packet: scanner-fixtures
+    kind: only_in_a
+    subject_key: flow:asset:service->third_party:crisp
+    category: L
+    a:
+      id: scanner-fixtures-flow-crisp-l
+      subject_key: flow:asset:service->third_party:crisp
+      element_kind: data_flow
+      element: Operator reply and profile lookup in a Crisp conversation
+      category: L
+      expected: not_applicable
+      data_categories: []
+      evidence:
+        - file: raw-http-integrations/python/support_desk.py
+          line: 24
+          note: only session id and text sent
+      rationale: Only a Crisp session id (meaningful only at Crisp) and message text are sent; no join key. Another reading counts the session id as an account key.
+      uncertain: true
+    decision: null
+    note: ""
+  - packet: scanner-fixtures
+    kind: only_in_a
+    subject_key: flow:asset:service->third_party:telegram
+    category: L
+    a:
+      id: scanner-fixtures-flow-telegram-l
+      subject_key: flow:asset:service->third_party:telegram
+      element_kind: data_flow
+      element: Notification message to a customer's Telegram chat
+      category: L
+      expected: applies
+      data_categories:
+        - pd:UID
+      evidence:
+        - file: raw-http-integrations/python/notify_with_retries.py
+          line: 17
+          note: chat_id
+      rationale: The chat_id is a person's account id; user ids also reach GA and the sync endpoint. Another reading is that a Telegram chat id has meaning only inside Telegram, so it is not the same kind of join key as the app's user id.
+      uncertain: true
+    decision: null
+    note: ""
+  - packet: scanner-fixtures
+    kind: only_in_a
+    subject_key: third_party:crisp
+    category: L
+    a:
+      id: scanner-fixtures-crisp-l
+      subject_key: third_party:crisp
+      element_kind: external_entity
+      element: Crisp chat API
+      category: L
+      expected: not_applicable
+      data_categories: []
+      evidence:
+        - file: raw-http-integrations/python/support_desk.py
+          line: 24
+          note: receives only session id and text
+      rationale: The service sends Crisp no join key; see the flow row for the other reading.
+      uncertain: true
+    decision: null
+    note: ""
+  - packet: scanner-fixtures
+    kind: only_in_a
+    subject_key: third_party:telegram
+    category: L
+    a:
+      id: scanner-fixtures-telegram-l
+      subject_key: third_party:telegram
+      element_kind: external_entity
+      element: Telegram Bot API
+      category: L
+      expected: applies
+      data_categories:
+        - pd:UID
+      evidence:
+        - file: raw-http-integrations/python/notify_with_retries.py
+          line: 17
+          note: receives chat_id
+      rationale: Receives the customer's chat id; see the flow row for the other reading.
+      uncertain: true
+    decision: null
+    note: ""
+audit:
+  method: "A third reader (fresh context, no draft and no scanner output) checked a seeded random sample of 25 agreed labels against the pinned code. Sample: tests/benchmark/root-cause/seeded-sample.js over the sorted label ids of the set."
+  auditor: claude-opus-5.5
+  seed: 20261214
+  sample_size: 25
+  counts:
+    right: 21
+    wrong: 0
+    uncertain: 4
+  verdicts:
+    - id: scanner-fixtures-flow-unknown-i-i
+      verdict: right
+      note: outbound_unknown.py:11 posts the user id, email and display name to the operator-configured ACCOUNT_SYNC_URL; email and name directly identify a person.
+    - id: directus-customer-api-dd-dd
+      verdict: right
+      note: The login route (auth/drivers/local.ts:56-63, 93) receives email and password from the client, and extract-token.ts:20-51 reads the person's access token from query, header or cookie; personal data crosses from browser to server.
+    - id: scanner-fixtures-flow-make-l-l
+      verdict: right
+      note: lead_webhook.py:14-16 and 24 send name, email and phone to Make; email also reaches other third parties in scope (outbound_unknown.py:11, storefront_mcp.py:25, hashed in ad_conversions.py:27), so the join-key condition holds.
+    - id: marketmenow-flow-service-instagram-dd-dd
+      verdict: right
+      note: Every Graph call carries the operator's Meta user access token as a query param (adapter.py:153, 284-287), plus the account id in the path (237, 266); an access token of a person is personal data sent to a third party.
+    - id: juice-shop-api-storage-i-i
+      verdict: right
+      note: order.ts:45 writes the order PDF to ftp/ and line 65 puts the customer email in it; profileImageUrlUpload.ts:29 writes a file named by the user id. Both identify a person.
+    - id: scanner-fixtures-flow-phoenix-l-l
+      verdict: right
+      note: tracing.py:14-19 registers the collector with only project_name, endpoint and API key; the instrumented traces carry prompt/response content (llm_router.py:23) but no user id, email or other join key.
+    - id: directus-service-mailgun-dd-dd
+      verdict: right
+      note: With EMAIL_TRANSPORT=mailgun (mailer.ts:58-68) the mails built in users.ts:443-453, 571-583 and 647-657 send recipient email and first/last name to Mailgun.
+    - id: juice-shop-api-db-i-i
+      verdict: right
+      note: createProductReviews.ts:23-26 inserts the author email, saveLoginIp.ts:31-32 writes lastLoginIp to the user row, and address.ts:11 and payment.ts:21 query by UserId; email and user id identify a person.
+    - id: chatwoot-telegram-u-u
+      verdict: right
+      note: "Personal data reaches Telegram: telegram.rb:162-169 sends the contact's chat_id and the reply text, and line 46 queries profile photos by the Telegram user_id."
+    - id: marketmenow-flow-reddit-service-i-i
+      verdict: right
+      note: reddit/client.py:47-50 fetches /api/me.json, which returns the account's username (read at line 55); listings at 69-71 and 211-212 return posts with their authors. Usernames identify a person.
+    - id: directus-auth-cache-dd-dd
+      verdict: right
+      note: authentication.ts:149 and 186 key the login limiter by user.id; with RATE_LIMITER_STORE=redis (rate-limiter.ts:19-20, 51) that user id goes to an external Redis. The default memory store is in-process, but one cross-boundary path is enough for applies.
+    - id: scanner-fixtures-flow-ga-dd-dd
+      verdict: right
+      note: measurement.py:16-26 posts client_id (a browser identifier), user_id and a purchase transaction to Google Analytics; personal data reaches a third party.
+    - id: scanner-fixtures-flow-crisp-d-d
+      verdict: uncertain
+      note: No IP or user agent is sent (support_desk.py:25), but both calls put the Crisp session_id in the URL path (support_desk.py:24, 30). That id identifies a visitor's chat session, which Crisp keeps in a browser cookie, so it could count as a 'cookie or browser identifier'. It is Crisp's own identifier, though, so it is unclear whether it counts.
+    - id: chatwoot-telegram-l-l
+      verdict: right
+      note: Telegram receives the contact's Telegram user id (telegram.rb:46) and chat id (164); the same user id is stored on the contact in the database (telegram/incoming_message_service.rb:104), so a join key reaches a second receiver.
+    - id: chatwoot-twilio-api-i-i
+      verdict: right
+      note: The Twilio webhook params carry the sender phone number From (incoming_message_service.rb:61, 86) and ProfileName (127); both identify a person.
+    - id: chatwoot-service-hcaptcha-i-i
+      verdict: right
+      note: chatwoot_captcha.rb:15-19 posts only the captcha response token and the server secret; no remoteip or other identifying data is sent.
+    - id: chatwoot-service-telegram-d-d
+      verdict: right
+      note: The outbound Telegram calls carry chat_id, text, markup and reply id (telegram.rb:162-169), a user_id (46) and a file_id (56); none of these is an IP address, device id, user agent or cookie.
+    - id: marketmenow-flow-service-fbgraph-l-l
+      verdict: uncertain
+      note: The configured account id goes to graph.facebook.com for EAA tokens and to graph.instagram.com for IGAA tokens (adapter.py:22-27, 141, 167), but only one host per configured token, never both. It is also an Instagram Business Account id, which may be the brand's account rather than a person's, so the join-key condition is doubtful.
+    - id: marketmenow-flow-service-instagram-l-l
+      verdict: uncertain
+      note: "The account id or app-scoped user id goes to Instagram (adapter.py:176-185, 266). The cited second receivers are weak: the Meta host is chosen by token type (141), and the LinkedIn person URN (api_client.py:145) is a different value that cannot join with it. Whether the business account id is personal data is also unclear."
+    - id: directus-mailtrap-u-u
+      verdict: right
+      note: With the mailtrap transport (mailer.ts:70-80), users.ts mails send recipient emails (445, 649) and first/last name (580-581) to Mailtrap; personal data reaches it.
+    - id: scanner-fixtures-flow-openrouter-d-d
+      verdict: right
+      note: llm_router.py:21-24 sends only model and messages through the SDK client; no IP address, user agent or device or cookie identifier.
+    - id: marketmenow-flow-service-fbgraph-i-i
+      verdict: uncertain
+      note: Graph Facebook receives the Instagram Business Account id (adapter.py:166-168) and the user's tokens (token_manager.py:30-37, 66-68); username comes back only on the response. A token is not an identifier under the brief, so I applies only if the business account id counts as a person's account id, which the code does not settle.
+    - id: juice-shop-api-db-dd-dd
+      verdict: right
+      note: Card rows, addresses and orders with personal data are read and written (payment.ts:21, order.ts:164-170). The brief counts server to database as a trust boundary even though SQLite is a local file (models/index.ts:34-42) and MarsDB runs in memory (data/mongodb.ts:9-10).
+    - id: chatwoot-service-telegram-i-i
+      verdict: right
+      note: telegram.rb:46 sends the contact's Telegram user_id and line 164 the chat_id of their private chat; both identify a person.
+    - id: scanner-fixtures-flow-telegram-i-i
+      verdict: right
+      note: notify_with_retries.py:13-18 sends a customer's Telegram chat_id with the message text to sendMessage; a private chat id identifies the person.

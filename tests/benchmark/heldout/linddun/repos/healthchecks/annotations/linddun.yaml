@@ -1,0 +1,1156 @@
+version: linddun-labels/1
+scope_note: "Two-draft LINDDUN labels (DATAP-1070, tests/benchmark/linddun/README.md): drafts A (claude-opus-5.5) and B (claude-sonnet-5.5) read the scope files in full from the pinned code, without scanner output, following tests/benchmark/linddun/brief.md. Only rows where both drafts agree on subject key, category and expected value are labels; the rest are in the set's disagreements.yaml. Definite cases only, not exhaustive."
+scope_files:
+  - hc/integrations/sms/transport.py
+  - hc/integrations/call/transport.py
+  - hc/integrations/whatsapp/transport.py
+  - hc/integrations/email/transport.py
+  - hc/integrations/webhook/transport.py
+  - hc/lib/emails.py
+  - hc/lib/s3.py
+  - hc/api/management/commands/smtpd.py
+  - hc/accounts/views.py
+  - hc/api/views.py
+  - docker/docker-compose.yml
+  - hc/settings.py
+labels:
+  - id: healthchecks-customer-u-u
+    subject_key: actor:customer
+    element_kind: external_entity
+    element: Account holder and team member
+    category: U
+    expected: applies
+    data_categories:
+      - pd:DeviceBased
+      - pd:EmailAddress
+      - pd:IPAddress
+      - pd:TelephoneNumber
+    evidence:
+      - file_path: hc/accounts/views.py
+        line: 225
+        note: signup email
+      - file_path: hc/accounts/views.py
+        line: 585
+        note: password set
+      - file_path: hc/accounts/views.py
+        line: 419
+        note: invited team member email
+      - file_path: hc/integrations/sms/transport.py
+        line: 63
+        note: user's phone number used for SMS
+      - file_path: hc/api/views.py
+        line: 227
+        note: user agent of the pinger collected
+      - file_path: hc/api/views.py
+        line: 255
+        note: IP address and user agent stored with the ping
+    rationale: "A: Signup, login, password, team-invite and 2FA views collect the person's email, password and credentials; alerts go to their email and phone. B: Sign-up takes an email, pings record IP and user agent, and the person may add a phone number or team member emails."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213651Z-linddun-linddun-dev-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - healthchecks-customer-u
+        - healthchecks-customer-u
+  - id: healthchecks-api-nr-nr
+    subject_key: asset:api
+    element_kind: process
+    element: Django views (accounts and api)
+    category: Nr
+    expected: applies
+    data_categories:
+      - pd:IPAddress
+    evidence:
+      - file_path: hc/accounts/views.py
+        line: 353
+        note: Project(owner=request.user)
+      - file_path: hc/accounts/views.py
+        line: 770
+        note: TOTP enable time recorded
+      - file_path: hc/api/views.py
+        line: 255
+        note: ping recorded with IP
+    rationale: "A: Views stamp the acting user on records they create and record when 2FA was enabled. B: Each ping is logged with the caller IP, user agent and time. The other reading: the pinger is a machine, not a person."
+    uncertain: true
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213651Z-linddun-linddun-dev-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - healthchecks-api-nr
+        - healthchecks-api-nr
+  - id: healthchecks-database-l-l
+    subject_key: asset:database
+    element_kind: data_store
+    element: Django database (SQLite, PostgreSQL or MySQL)
+    category: L
+    expected: applies
+    data_categories:
+      - pd:EmailAddress
+      - pd:IPAddress
+    evidence:
+      - file_path: hc/accounts/views.py
+        line: 78
+        note: user email
+      - file_path: hc/settings.py
+        line: 224
+        note: PostgreSQL
+      - file_path: docker/docker-compose.yml
+        line: 6
+        note: postgres:16
+      - file_path: hc/accounts/views.py
+        line: 95
+        note: channel email saved
+    rationale: "A: The database receives email addresses and user ids that also reach the SMTP server. B: Emails and phone numbers are saved and also sent to SMTP and Twilio."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213651Z-linddun-linddun-dev-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - healthchecks-database-l
+        - healthchecks-database-l
+  - id: healthchecks-database-nr-nr
+    subject_key: asset:database
+    element_kind: data_store
+    element: Django database (SQLite, PostgreSQL or MySQL)
+    category: Nr
+    expected: applies
+    data_categories:
+      - pd:DeviceBased
+      - pd:IPAddress
+    evidence:
+      - file_path: hc/accounts/views.py
+        line: 353
+        note: project owner stamped
+      - file_path: hc/accounts/views.py
+        line: 741
+        note: credential tied to user
+      - file_path: hc/accounts/views.py
+        line: 489
+        note: transfer request date on membership
+      - file_path: hc/api/views.py
+        line: 255
+        note: ping log with IP and user agent
+      - file_path: hc/settings.py
+        line: 198
+        note: all hc.* logs written to the database
+    rationale: "A: Records carry owner and user stamps and a ping log with source IP and user agent per check. B: Ping and log rows record who did what and when."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213651Z-linddun-linddun-dev-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - healthchecks-database-nr
+        - healthchecks-database-nr
+  - id: healthchecks-service-nr-nr
+    subject_key: asset:service
+    element_kind: process
+    element: smtpd ping listener, transports, mail helper
+    category: Nr
+    expected: applies
+    data_categories:
+      - pd:EmailAddress
+      - pd:IPAddress
+    evidence:
+      - file_path: hc/api/management/commands/smtpd.py
+        line: 95
+        note: sender address recorded
+      - file_path: hc/api/management/commands/smtpd.py
+        line: 92
+        note: peer IP recorded
+    rationale: "A: The smtpd listener records who sent each email ping and from which IP. B: The SMTP listener records the sender email address and peer IP on each ping."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213651Z-linddun-linddun-dev-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - healthchecks-service-nr
+        - healthchecks-service-nr
+  - id: healthchecks-diagram-nc-nc
+    subject_key: diagram
+    element_kind: diagram
+    element: Healthchecks system as a whole
+    category: Nc
+    expected: applies
+    data_categories:
+      - pd:DeviceBased
+      - pd:EmailAddress
+      - pd:IPAddress
+      - pd:TelephoneNumber
+    evidence:
+      - file_path: hc/accounts/views.py
+        line: 78
+        note: user created with email
+      - file_path: hc/integrations/sms/transport.py
+        line: 63
+        note: SMS to phone number
+      - file_path: hc/api/views.py
+        line: 215
+        note: pinger IP read
+    rationale: "A: The scope creates accounts by email, sends SMS and calls to phone numbers, and records the IP and user agent of each ping. B: The system stores user emails, notification phone numbers, and the IP address and user agent of every ping."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213651Z-linddun-linddun-dev-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - healthchecks-diagram-nc
+        - healthchecks-system-nc
+  - id: healthchecks-customer-api-i-i
+    subject_key: flow:actor:customer->asset:api
+    element_kind: data_flow
+    element: Browser form posts and ping HTTP requests to the Django views
+    category: I
+    expected: applies
+    data_categories:
+      - pd:EmailAddress
+    evidence:
+      - file_path: hc/accounts/views.py
+        line: 225
+        note: signup email
+      - file_path: hc/accounts/views.py
+        line: 173
+        note: magic-link login form with email
+      - file_path: hc/accounts/views.py
+        line: 419
+        note: invite email
+      - file_path: hc/api/views.py
+        line: 215
+        note: ping source IP
+      - file_path: hc/api/views.py
+        line: 227
+        note: ping user agent
+      - file_path: hc/accounts/views.py
+        line: 479
+        note: new owner email
+    rationale: "A: Account forms carry the person's email (and password); ping requests carry IP and user agent. B: Invitation and transfer forms carry the email of another person. The ping path on its own carries IP and user agent only."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213651Z-linddun-linddun-dev-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - healthchecks-customer-api-i
+        - healthchecks-customer-api-i
+  - id: healthchecks-customer-api-dd-dd
+    subject_key: flow:actor:customer->asset:api
+    element_kind: data_flow
+    element: Browser form posts and ping HTTP requests to the Django views
+    category: Dd
+    expected: applies
+    data_categories:
+      - pd:EmailAddress
+      - pd:IPAddress
+    evidence:
+      - file_path: hc/accounts/views.py
+        line: 167
+        note: password login form
+      - file_path: hc/accounts/views.py
+        line: 617
+        note: new email address
+      - file_path: hc/api/views.py
+        line: 228
+        note: ping body
+      - file_path: hc/api/views.py
+        line: 215
+        note: IP address read
+      - file_path: hc/api/views.py
+        line: 227
+        note: user agent read
+    rationale: "A: Personal data crosses from the user's browser or client to the server. B: IP, user agent and emails move from the client to the server."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213651Z-linddun-linddun-dev-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - healthchecks-customer-api-dd
+        - healthchecks-customer-api-dd
+  - id: healthchecks-customer-smtpd-i-i
+    subject_key: flow:actor:customer->asset:service
+    element_kind: data_flow
+    element: Email pings delivered to the smtpd listener
+    category: I
+    expected: applies
+    data_categories:
+      - pd:EmailAddress
+      - pd:IPAddress
+    evidence:
+      - file_path: hc/api/management/commands/smtpd.py
+        line: 121
+        note: peer IP, mailfrom and data processed
+      - file_path: hc/api/management/commands/smtpd.py
+        line: 95
+        note: mailfrom
+      - file_path: hc/api/management/commands/smtpd.py
+        line: 117
+        note: receives peer address and sender
+    rationale: "A: Each email ping carries the sender address and the sending peer IP. Uncertain because the sender may be a system address rather than a person. B: Each message arrives with the sender email address (mailfrom) and peer IP."
+    uncertain: true
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213651Z-linddun-linddun-dev-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - healthchecks-customer-smtpd-i
+        - healthchecks-customer-service-i
+  - id: healthchecks-customer-smtpd-dd-dd
+    subject_key: flow:actor:customer->asset:service
+    element_kind: data_flow
+    element: Email pings delivered to the smtpd listener
+    category: Dd
+    expected: applies
+    data_categories:
+      - pd:Communication
+      - pd:EmailAddress
+    evidence:
+      - file_path: hc/api/management/commands/smtpd.py
+        line: 121
+        note: message received from external peer
+      - file_path: hc/api/management/commands/smtpd.py
+        line: 151
+        note: listens on a network port
+    rationale: "A: Email content and addresses cross from an external mail client to the server. Uncertain for the same reason as the I row. B: Mail from outside reaches the server over SMTP."
+    uncertain: true
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213651Z-linddun-linddun-dev-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - healthchecks-customer-smtpd-dd
+        - healthchecks-customer-service-dd
+  - id: healthchecks-api-db-l-l
+    subject_key: flow:asset:api->asset:database
+    element_kind: data_flow
+    element: Views write users, channels, credentials, sessions and pings
+    category: L
+    expected: applies
+    data_categories:
+      - pd:EmailAddress
+    evidence:
+      - file_path: hc/accounts/views.py
+        line: 78
+        note: email stored
+      - file_path: hc/accounts/views.py
+        line: 95
+        note: email channel stored
+      - file_path: hc/accounts/views.py
+        line: 430
+        note: invitee email saved
+    rationale: "A: The email is a join key that also reaches the SMTP server (hc/lib/emails.py). B: Invitee emails reach the database and also the SMTP provider."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213651Z-linddun-linddun-dev-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - healthchecks-api-db-l
+        - healthchecks-api-db-l
+  - id: healthchecks-api-db-i-i
+    subject_key: flow:asset:api->asset:database
+    element_kind: data_flow
+    element: Views write users, channels, credentials, sessions and pings
+    category: I
+    expected: applies
+    data_categories:
+      - pd:DeviceBased
+      - pd:EmailAddress
+      - pd:IPAddress
+    evidence:
+      - file_path: hc/accounts/views.py
+        line: 78
+        note: User with username and email
+      - file_path: hc/accounts/views.py
+        line: 95
+        note: email channel value
+      - file_path: hc/accounts/views.py
+        line: 134
+        note: user id and email stored in session
+      - file_path: hc/accounts/views.py
+        line: 276
+        note: changed email saved
+      - file_path: hc/api/views.py
+        line: 255
+        note: ping saved with IP and user agent
+      - file_path: hc/accounts/views.py
+        line: 430
+        note: invited member user row
+    rationale: "A: Views store the user's email and generated username, email channels, session data with user id and email, and pings with source IP and user agent. B: Rows carry invitee emails and ping IP with user agent."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213651Z-linddun-linddun-dev-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - healthchecks-api-db-i
+        - healthchecks-api-db-i
+  - id: healthchecks-api-db-dd-dd
+    subject_key: flow:asset:api->asset:database
+    element_kind: data_flow
+    element: Views write users, channels, credentials, sessions and pings
+    category: Dd
+    expected: applies
+    data_categories:
+      - pd:EmailAddress
+      - pd:IPAddress
+    evidence:
+      - file_path: hc/accounts/views.py
+        line: 80
+        note: user saved
+      - file_path: hc/accounts/views.py
+        line: 586
+        note: password hash saved
+      - file_path: hc/settings.py
+        line: 224
+        note: PostgreSQL engine
+      - file_path: docker/docker-compose.yml
+        line: 6
+        note: postgres service
+      - file_path: hc/api/views.py
+        line: 255
+        note: ping stored
+    rationale: "A: Personal data moves from the web process to the database server (Postgres in docker-compose). B: Personal data is written to the database."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213651Z-linddun-linddun-dev-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - healthchecks-api-db-dd
+        - healthchecks-api-db-dd
+  - id: healthchecks-service-db-l-l
+    subject_key: flow:asset:service->asset:database
+    element_kind: data_flow
+    element: SMTP ping listener and transports read and write the database
+    category: L
+    expected: applies
+    data_categories:
+      - pd:EmailAddress
+    evidence:
+      - file_path: hc/api/management/commands/smtpd.py
+        line: 95
+        note: sender email stored
+    rationale: "A: Email addresses stored here also reach the SMTP server. B: The sender email is a join key that also appears in user and channel rows and SMTP."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213651Z-linddun-linddun-dev-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - healthchecks-service-db-l
+        - healthchecks-service-db-l
+  - id: healthchecks-service-db-i-i
+    subject_key: flow:asset:service->asset:database
+    element_kind: data_flow
+    element: SMTP ping listener and transports read and write the database
+    category: I
+    expected: applies
+    data_categories:
+      - pd:EmailAddress
+      - pd:IPAddress
+    evidence:
+      - file_path: hc/api/management/commands/smtpd.py
+        line: 92
+        note: remote address
+      - file_path: hc/api/management/commands/smtpd.py
+        line: 95
+        note: sender address in user agent field
+      - file_path: hc/integrations/email/transport.py
+        line: 82
+        note: profile looked up by email
+    rationale: "A: The smtpd command stores each email ping with the peer IP and the sender's address; the email transport queries profiles by email. B: The sender email and peer IP are stored with each email ping."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213651Z-linddun-linddun-dev-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - healthchecks-service-db-i
+        - healthchecks-service-db-i
+  - id: healthchecks-service-db-dd-dd
+    subject_key: flow:asset:service->asset:database
+    element_kind: data_flow
+    element: SMTP ping listener and transports read and write the database
+    category: Dd
+    expected: applies
+    data_categories:
+      - pd:EmailAddress
+      - pd:IPAddress
+    evidence:
+      - file_path: hc/api/management/commands/smtpd.py
+        line: 91
+        note: check.ping saves a Ping row
+      - file_path: hc/api/management/commands/smtpd.py
+        line: 138
+        note: separate management command process
+    rationale: "A: The smtpd command runs as its own process and writes personal data to the database server. B: The smtpd worker writes personal data to the database."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: audit_sample
+      adjudicated_in_run: 20261214T213651Z-linddun-linddun-dev-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      audit_seed: 20261214
+      draft_ids:
+        - healthchecks-service-db-dd
+        - healthchecks-service-db-dd
+      note: "audit right: The smtpd command runs as its own process (smtpd.py:138-151), and check.ping at smtpd.py:91-98 saves a Ping with the sender's email address (ua), the peer IP and the mail body to the database."
+  - id: healthchecks-storage-flow-i-i
+    subject_key: flow:asset:service->asset:storage
+    element_kind: data_flow
+    element: Large ping bodies uploaded to S3-compatible object storage
+    category: I
+    expected: applies
+    data_categories:
+      - pd:Communication
+      - pd:EmailAddress
+    evidence:
+      - file_path: hc/lib/s3.py
+        line: 109
+        note: put_object with ping body
+      - file_path: hc/api/management/commands/smtpd.py
+        line: 96
+        note: email ping body is the raw message
+    rationale: "A: For email pings the stored body is the raw message, including sender and recipient addresses. Uncertain because HTTP ping bodies usually carry job output; the other reading is not_applicable. B: An email ping body holds sender and recipient addresses. Other reading: the code in s3.py sees opaque bytes."
+    uncertain: true
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213651Z-linddun-linddun-dev-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - healthchecks-storage-flow-i
+        - healthchecks-service-storage-i
+  - id: healthchecks-storage-flow-dd-dd
+    subject_key: flow:asset:service->asset:storage
+    element_kind: data_flow
+    element: Large ping bodies uploaded to S3-compatible object storage
+    category: Dd
+    expected: applies
+    data_categories:
+      - pd:Communication
+    evidence:
+      - file_path: hc/lib/s3.py
+        line: 109
+        note: put_object
+      - file_path: hc/lib/s3.py
+        line: 37
+        note: S3_ENDPOINT
+    rationale: "A: Ping bodies leave the server for object storage. Uncertain on content (as the I row) and on the key - the endpoint is configurable, the other reading is third_party:aws. B: Bodies of pings leave the app to the S3 endpoint. Other reading: bodies may hold no personal data."
+    uncertain: true
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213651Z-linddun-linddun-dev-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - healthchecks-storage-flow-dd
+        - healthchecks-service-storage-dd
+  - id: healthchecks-email-flow-l-l
+    subject_key: flow:asset:service->third_party:email_provider
+    element_kind: data_flow
+    element: Login links, alerts and reports sent over SMTP
+    category: L
+    expected: applies
+    data_categories:
+      - pd:EmailAddress
+    evidence:
+      - file_path: hc/integrations/email/transport.py
+        line: 111
+        note: channel email
+    rationale: "A: The email address is also stored in the database. B: The recipient email is also saved in the database."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213651Z-linddun-linddun-dev-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - healthchecks-email-flow-l
+        - healthchecks-service-email-l
+  - id: healthchecks-email-flow-i-i
+    subject_key: flow:asset:service->third_party:email_provider
+    element_kind: data_flow
+    element: Login links, alerts and reports sent over SMTP
+    category: I
+    expected: applies
+    data_categories:
+      - pd:EmailAddress
+    evidence:
+      - file_path: hc/integrations/email/transport.py
+        line: 111
+        note: alert mail to channel email
+      - file_path: hc/lib/emails.py
+        line: 66
+        note: message with recipient list
+      - file_path: hc/lib/emails.py
+        line: 89
+        note: login mail
+    rationale: "A: Every mail is addressed to a person's email address. B: Each mail is addressed to a person."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213651Z-linddun-linddun-dev-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - healthchecks-email-flow-i
+        - healthchecks-service-email-i
+  - id: healthchecks-email-flow-dd-dd
+    subject_key: flow:asset:service->third_party:email_provider
+    element_kind: data_flow
+    element: Login links, alerts and reports sent over SMTP
+    category: Dd
+    expected: applies
+    data_categories:
+      - pd:EmailAddress
+    evidence:
+      - file_path: hc/lib/emails.py
+        line: 25
+        note: message.send()
+      - file_path: hc/settings.py
+        line: 326
+        note: EMAIL_HOST
+    rationale: "A: Email addresses and login-link tokens go to the operator-configured SMTP server. B: Emails, login links and reports go to the SMTP server."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213651Z-linddun-linddun-dev-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - healthchecks-email-flow-dd
+        - healthchecks-service-email-dd
+  - id: healthchecks-twilio-flow-l-l
+    subject_key: flow:asset:service->third_party:twilio
+    element_kind: data_flow
+    element: SMS, voice call and WhatsApp alerts sent through the Twilio API
+    category: L
+    expected: applies
+    data_categories:
+      - pd:TelephoneNumber
+    evidence:
+      - file_path: hc/integrations/sms/transport.py
+        line: 63
+        note: phone number read from channel
+      - file_path: hc/integrations/whatsapp/transport.py
+        line: 83
+        note: phone number
+    rationale: "A: The phone number is read from the channel stored in the database, so Twilio and the database hold the same number. Uncertain because the write of the number to the database is outside scope. B: The phone number is a join key also held in the database."
+    uncertain: true
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213651Z-linddun-linddun-dev-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - healthchecks-twilio-flow-l
+        - healthchecks-service-twilio-l
+  - id: healthchecks-twilio-flow-i-i
+    subject_key: flow:asset:service->third_party:twilio
+    element_kind: data_flow
+    element: SMS, voice call and WhatsApp alerts sent through the Twilio API
+    category: I
+    expected: applies
+    data_categories:
+      - pd:TelephoneNumber
+    evidence:
+      - file_path: hc/integrations/sms/transport.py
+        line: 63
+        note: "To: phone number"
+      - file_path: hc/integrations/call/transport.py
+        line: 60
+        note: "To: phone number"
+      - file_path: hc/integrations/whatsapp/transport.py
+        line: 83
+        note: "To: whatsapp phone number"
+    rationale: "A: Every request names the recipient's telephone number. B: Each request names the recipient phone number."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213651Z-linddun-linddun-dev-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - healthchecks-twilio-flow-i
+        - healthchecks-service-twilio-i
+  - id: healthchecks-twilio-flow-d-d
+    subject_key: flow:asset:service->third_party:twilio
+    element_kind: data_flow
+    element: SMS, voice call and WhatsApp alerts sent through the Twilio API
+    category: D
+    expected: not_applicable
+    data_categories: []
+    evidence:
+      - file_path: hc/integrations/sms/transport.py
+        line: 64
+        note: message body
+      - file_path: hc/integrations/sms/transport.py
+        line: 65
+        note: status callback URL
+      - file_path: hc/integrations/sms/transport.py
+        line: 66
+        note: request carries phone, text and callback only
+    rationale: "A: The requests carry phone number, message text and a callback URL, no IP, device id or user agent of the person. B: No IP, device id or user agent is sent."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: audit_sample
+      adjudicated_in_run: 20261214T213651Z-linddun-linddun-dev-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      audit_seed: 20261214
+      draft_ids:
+        - healthchecks-twilio-flow-d
+        - healthchecks-service-twilio-d
+      note: "audit right: sms/transport.py:62-73 sends To, Body, StatusCallback and From only; the call and WhatsApp transports to Twilio (call/transport.py:58-63, whatsapp/transport.py:82-89) likewise carry no device or network signal."
+  - id: healthchecks-twilio-flow-dd-dd
+    subject_key: flow:asset:service->third_party:twilio
+    element_kind: data_flow
+    element: SMS, voice call and WhatsApp alerts sent through the Twilio API
+    category: Dd
+    expected: applies
+    data_categories:
+      - pd:Communication
+      - pd:TelephoneNumber
+    evidence:
+      - file_path: hc/integrations/sms/transport.py
+        line: 75
+        note: POST to Twilio
+      - file_path: hc/integrations/call/transport.py
+        line: 65
+        note: POST to Twilio
+      - file_path: hc/integrations/whatsapp/transport.py
+        line: 91
+        note: POST to Twilio
+    rationale: "A: Phone numbers and alert messages go to a third party. B: Phone numbers and message text are sent to a vendor."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213651Z-linddun-linddun-dev-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - healthchecks-twilio-flow-dd
+        - healthchecks-service-twilio-dd
+  - id: healthchecks-webhook-flow-i-i
+    subject_key: flow:asset:service->third_party:webhook_endpoint
+    element_kind: data_flow
+    element: Webhook alert sent to a user-configured URL
+    category: I
+    expected: not_applicable
+    data_categories: []
+    evidence:
+      - file_path: hc/integrations/webhook/transport.py
+        line: 33
+        note: check name
+      - file_path: hc/integrations/webhook/transport.py
+        line: 36
+        note: check JSON
+      - file_path: hc/integrations/webhook/transport.py
+        line: 96
+        note: HTTP request
+      - file_path: hc/integrations/webhook/transport.py
+        line: 29
+        note: check variables only
+    rationale: "A: The template variables are check metadata (code, status, name, slug, tags). Uncertain because $BODY can include an email ping body containing the sender address. B: The variables describe a check (code, name, tags, status). Other reading: a ping body in $BODY can hold personal text."
+    uncertain: true
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213651Z-linddun-linddun-dev-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - healthchecks-webhook-flow-i
+        - healthchecks-service-webhook-i
+  - id: healthchecks-webhook-flow-dd-dd
+    subject_key: flow:asset:service->third_party:webhook_endpoint
+    element_kind: data_flow
+    element: Webhook alert sent to a user-configured URL
+    category: Dd
+    expected: not_applicable
+    data_categories: []
+    evidence:
+      - file_path: hc/integrations/webhook/transport.py
+        line: 36
+        note: check JSON
+      - file_path: hc/integrations/webhook/transport.py
+        line: 43
+        note: optional ping body
+      - file_path: hc/integrations/webhook/transport.py
+        line: 96
+        note: request to the configured URL
+    rationale: "A: The payload carries check data, not data about a person. Uncertain for the same reason as the I row. B: No personal data is in the template variables. Other reading: $BODY."
+    uncertain: true
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213651Z-linddun-linddun-dev-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - healthchecks-webhook-flow-dd
+        - healthchecks-service-webhook-dd
+  - id: healthchecks-bounce-i-i
+    subject_key: flow:third_party:email_provider->asset:api
+    element_kind: data_flow
+    element: Bounce messages posted back to the bounces endpoint
+    category: I
+    expected: applies
+    data_categories:
+      - pd:UID
+    evidence:
+      - file_path: hc/api/views.py
+        line: 906
+        note: To local part read
+      - file_path: hc/api/views.py
+        line: 909
+        note: signed bounce id unpacked
+      - file_path: hc/api/views.py
+        line: 968
+        note: profile found by username
+      - file_path: hc/api/views.py
+        line: 965
+        note: signed bounce id carries the account username
+      - file_path: hc/api/views.py
+        line: 905
+        note: bounce message parsed
+    rationale: "A: Report bounces carry the user's username in the signed bounce id, which identifies the account. B: Reports for the account use the username in the signed id. Other reading: the id is opaque."
+    uncertain: true
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213651Z-linddun-linddun-dev-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - healthchecks-bounce-i
+        - healthchecks-bounce-in-i
+  - id: healthchecks-bounce-dd-dd
+    subject_key: flow:third_party:email_provider->asset:api
+    element_kind: data_flow
+    element: Bounce messages posted back to the bounces endpoint
+    category: Dd
+    expected: applies
+    data_categories:
+      - pd:UID
+    evidence:
+      - file_path: hc/api/views.py
+        line: 904
+        note: bounces view
+      - file_path: hc/api/views.py
+        line: 905
+        note: bounce message from the mail system
+    rationale: "A: A user identifier crosses from the mail system to the server. B: A message from the mail system crosses into the server."
+    uncertain: true
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213651Z-linddun-linddun-dev-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - healthchecks-bounce-dd
+        - healthchecks-bounce-in-dd
+  - id: healthchecks-twilio-cb-i-i
+    subject_key: flow:third_party:twilio->asset:api
+    element_kind: data_flow
+    element: Twilio delivery status callback
+    category: I
+    expected: not_applicable
+    data_categories: []
+    evidence:
+      - file_path: hc/api/views.py
+        line: 857
+        note: MessageStatus
+      - file_path: hc/api/views.py
+        line: 862
+        note: CallStatus
+    rationale: "A: The callback is read only for the delivery status and the notification code in the URL. B: The callback is matched by a notification code and carries a delivery status."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213651Z-linddun-linddun-dev-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - healthchecks-twilio-cb-i
+        - healthchecks-twilio-api-i
+  - id: healthchecks-twilio-cb-dd-dd
+    subject_key: flow:third_party:twilio->asset:api
+    element_kind: data_flow
+    element: Twilio delivery status callback
+    category: Dd
+    expected: not_applicable
+    data_categories: []
+    evidence:
+      - file_path: hc/api/views.py
+        line: 857
+        note: MessageStatus
+      - file_path: hc/api/views.py
+        line: 867
+        note: error stored on notification
+    rationale: "A: No personal data is read from the callback; only a delivery status is stored. B: No personal data is read from the callback."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213651Z-linddun-linddun-dev-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - healthchecks-twilio-cb-dd
+        - healthchecks-twilio-api-dd
+  - id: healthchecks-email-provider-l-l
+    subject_key: third_party:email_provider
+    element_kind: external_entity
+    element: Operator-configured SMTP server
+    category: L
+    expected: applies
+    data_categories:
+      - pd:EmailAddress
+    evidence:
+      - file_path: hc/settings.py
+        line: 326
+        note: EMAIL_HOST
+      - file_path: hc/integrations/email/transport.py
+        line: 111
+        note: alert mail
+    rationale: "A: Receives email addresses also held in the database. B: Recipient emails also exist in the user and channel tables."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213651Z-linddun-linddun-dev-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - healthchecks-email-provider-l
+        - healthchecks-email-provider-l
+  - id: healthchecks-email-provider-u-u
+    subject_key: third_party:email_provider
+    element_kind: external_entity
+    element: Operator-configured SMTP server
+    category: U
+    expected: applies
+    data_categories:
+      - pd:EmailAddress
+    evidence:
+      - file_path: hc/settings.py
+        line: 326
+        note: EMAIL_HOST
+      - file_path: hc/lib/emails.py
+        line: 66
+        note: mail to recipients
+    rationale: "A: Personal data (addresses, login tokens) reaches the SMTP server. B: Alerts, login links and reports to users go through the SMTP server."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213651Z-linddun-linddun-dev-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - healthchecks-email-provider-u
+        - healthchecks-email-provider-u
+  - id: healthchecks-twilio-l-l
+    subject_key: third_party:twilio
+    element_kind: external_entity
+    element: Twilio
+    category: L
+    expected: applies
+    data_categories:
+      - pd:TelephoneNumber
+    evidence:
+      - file_path: hc/integrations/sms/transport.py
+        line: 63
+        note: phone number
+      - file_path: hc/integrations/whatsapp/transport.py
+        line: 83
+        note: phone number to WhatsApp via Twilio
+    rationale: "A: Twilio receives phone numbers also held in the database. Uncertain as the flow row. B: The phone number also sits in the channel record in the database."
+    uncertain: true
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213651Z-linddun-linddun-dev-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - healthchecks-twilio-l
+        - healthchecks-twilio-l
+  - id: healthchecks-twilio-u-u
+    subject_key: third_party:twilio
+    element_kind: external_entity
+    element: Twilio
+    category: U
+    expected: applies
+    data_categories:
+      - pd:Communication
+      - pd:TelephoneNumber
+    evidence:
+      - file_path: hc/integrations/sms/transport.py
+        line: 63
+        note: phone number
+      - file_path: hc/settings.py
+        line: 430
+        note: TWILIO_ACCOUNT
+      - file_path: hc/integrations/call/transport.py
+        line: 60
+        note: phone number in call
+    rationale: "A: Recipients' phone numbers and alert texts reach Twilio. WhatsApp messages also go through the Twilio API (whatsapp/transport.py 83), so they share this key. B: Twilio receives the recipient phone number and the message text."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213651Z-linddun-linddun-dev-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - healthchecks-twilio-u
+        - healthchecks-twilio-u
+  - id: healthchecks-webhook-u-u
+    subject_key: third_party:webhook_endpoint
+    element_kind: external_entity
+    element: User-configured webhook receiver
+    category: U
+    expected: not_applicable
+    data_categories: []
+    evidence:
+      - file_path: hc/integrations/webhook/transport.py
+        line: 36
+        note: check JSON
+      - file_path: hc/integrations/webhook/transport.py
+        line: 29
+        note: payload vars are check code, status, name and tags
+      - file_path: hc/integrations/webhook/transport.py
+        line: 33
+        note: check name
+    rationale: "A: No personal fields are placed in the webhook. Uncertain because a ping body forwarded with $BODY may contain personal data. B: The variables are check code, name, tags and status, which describe a monitored job. Other reading: a ping body or a check name could include personal text."
+    uncertain: true
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213651Z-linddun-linddun-dev-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - healthchecks-webhook-u
+        - healthchecks-webhook-endpoint-u

@@ -1,0 +1,1058 @@
+version: linddun-labels/1
+scope_note: "Two-draft LINDDUN labels (DATAP-1070, tests/benchmark/linddun/README.md): drafts A (claude-opus-5.5) and B (claude-sonnet-5.5) read the scope files in full from the pinned code, without scanner output, following tests/benchmark/linddun/brief.md. Only rows where both drafts agree on subject key, category and expected value are labels; the rest are in the set's disagreements.yaml. Definite cases only, not exhaustive."
+scope_files:
+  - lib/db/queries.ts
+  - app/(login)/actions.ts
+  - lib/payments/stripe.ts
+  - lib/payments/actions.ts
+  - app/api/stripe/checkout/route.ts
+  - app/api/stripe/webhook/route.ts
+  - app/api/user/route.ts
+  - app/api/team/route.ts
+  - lib/auth/session.ts
+  - lib/auth/middleware.ts
+  - middleware.ts
+  - lib/db/drizzle.ts
+  - lib/db/setup.ts
+  - .env.example
+  - package.json
+  - lib/db/schema.ts
+labels:
+  - id: saas-starter-customer-u-u
+    subject_key: actor:customer
+    element_kind: external_entity
+    element: Signed-up user / team member
+    category: U
+    expected: applies
+    data_categories:
+      - pd:EmailAddress
+      - pd:Name
+      - pd:Password
+      - pd:UID
+    evidence:
+      - file_path: app/(login)/actions.ts
+        line: 110
+        note: email and password from sign-up form
+      - file_path: app/(login)/actions.ts
+        line: 349
+        note: name and email from account form
+      - file_path: app/(login)/actions.ts
+        line: 44
+        note: activity log written about the user
+      - file_path: app/(login)/actions.ts
+        line: 53
+        note: email and password from the sign-in form
+      - file_path: app/(login)/actions.ts
+        line: 402
+        note: invitee email and role
+    rationale: "A: The code collects the user's email, password and name and writes an activity log about them. B: Sign-up, sign-in, account and invite forms collect emails, names and passwords, and the app writes an activity log about them."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213651Z-linddun-linddun-dev-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - saas-starter-customer-u
+        - saas-starter-customer-u
+  - id: saas-starter-api-nr-nr
+    subject_key: asset:api
+    element_kind: process
+    element: Account and team server actions, /api/user, /api/team, Stripe checkout and webhook routes
+    category: Nr
+    expected: applies
+    data_categories:
+      - pd:UID
+    evidence:
+      - file_path: app/(login)/actions.ts
+        line: 354
+        note: logActivity UPDATE_ACCOUNT
+      - file_path: app/(login)/actions.ts
+        line: 444
+        note: invitation stamped with invitedBy user id
+      - file_path: app/(login)/actions.ts
+        line: 448
+        note: logActivity INVITE_TEAM_MEMBER
+    rationale: "A: Account and team actions log the acting user id (354, 384-388, 448-452) and stamp invitations with the inviter (444). B: Account updates, invites and member removals write an activity log row and an invitedBy stamp."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213651Z-linddun-linddun-dev-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - saas-starter-api-nr
+        - saas-starter-api-nr
+  - id: saas-starter-auth-nr-nr
+    subject_key: asset:auth_service
+    element_kind: process
+    element: Sign-in, sign-up, sign-out, password and account deletion actions; JWT session
+    category: Nr
+    expected: applies
+    data_categories:
+      - pd:UID
+    evidence:
+      - file_path: app/(login)/actions.ts
+        line: 91
+        note: logActivity SIGN_IN with user id
+      - file_path: app/(login)/actions.ts
+        line: 211
+        note: logActivity SIGN_UP
+      - file_path: app/(login)/actions.ts
+        line: 282
+        note: logActivity UPDATE_PASSWORD
+    rationale: "A: Every auth action writes an activity log row tying the user id to the action (logActivity 29-45). B: Sign-in, sign-up and password changes write an activity log row for the user."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213651Z-linddun-linddun-dev-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - saas-starter-auth-nr
+        - saas-starter-auth-nr
+  - id: saas-starter-config-l-l
+    subject_key: asset:config
+    element_kind: data_store
+    element: .env (POSTGRES_URL, Stripe keys, BASE_URL, AUTH_SECRET)
+    category: L
+    expected: not_applicable
+    data_categories: []
+    evidence:
+      - file_path: lib/db/setup.ts
+        line: 192
+        note: .env written with secrets only
+      - file_path: .env.example
+        line: 6
+        note: base URL
+      - file_path: .env.example
+        line: 5
+        note: webhook secret
+    rationale: "A: The config receives no join key. B: It receives no join key."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213651Z-linddun-linddun-dev-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - saas-starter-config-l
+        - saas-starter-config-l
+  - id: saas-starter-config-nr-nr
+    subject_key: asset:config
+    element_kind: data_store
+    element: .env (POSTGRES_URL, Stripe keys, BASE_URL, AUTH_SECRET)
+    category: Nr
+    expected: not_applicable
+    data_categories: []
+    evidence:
+      - file_path: .env.example
+        line: 3
+        note: POSTGRES_URL
+      - file_path: .env.example
+        line: 7
+        note: AUTH_SECRET
+      - file_path: .env.example
+        line: 4
+        note: Stripe secret key
+    rationale: "A: The config holds connection strings and secrets only. B: The configuration holds connection strings and secrets, no data about a person."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213651Z-linddun-linddun-dev-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - saas-starter-config-nr
+        - saas-starter-config-nr
+  - id: saas-starter-db-l-l
+    subject_key: asset:database
+    element_kind: data_store
+    element: Postgres (users, teams, team_members, activity_logs, invitations)
+    category: L
+    expected: applies
+    data_categories:
+      - pd:EmailAddress
+      - pd:UID
+    evidence:
+      - file_path: lib/db/schema.ts
+        line: 12
+        note: users.id
+      - file_path: lib/payments/stripe.ts
+        line: 39
+        note: same user id sent to Stripe as client_reference_id
+      - file_path: lib/db/schema.ts
+        line: 36
+        note: team_members.user_id
+      - file_path: lib/db/schema.ts
+        line: 51
+        note: activity_logs.user_id
+    rationale: "A: The database stores user ids and emails; the user id also reaches Stripe, and the Stripe customer id is stored back on teams (schema 27). B: It receives the user id and email, and the user id also reaches Stripe."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213651Z-linddun-linddun-dev-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - saas-starter-db-l
+        - saas-starter-db-l
+  - id: saas-starter-db-nr-nr
+    subject_key: asset:database
+    element_kind: data_store
+    element: Postgres (users, teams, team_members, activity_logs, invitations)
+    category: Nr
+    expected: applies
+    data_categories:
+      - pd:IPAddress
+      - pd:UID
+    evidence:
+      - file_path: lib/db/schema.ts
+        line: 46
+        note: activity_logs table
+      - file_path: lib/db/schema.ts
+        line: 51
+        note: user_id on activity log
+      - file_path: lib/db/schema.ts
+        line: 64
+        note: invited_by on invitations
+      - file_path: lib/db/schema.ts
+        line: 43
+        note: team_members.joined_at
+    rationale: "A: The database keeps an activity log of user id, action, timestamp and IP column (46-55), and invitations record who invited whom (64). B: activity_logs ties a user id to an action with a time. invitations records who invited whom."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213651Z-linddun-linddun-dev-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - saas-starter-db-nr
+        - saas-starter-db-nr
+  - id: saas-starter-diagram-nc-nc
+    subject_key: diagram
+    element_kind: diagram
+    element: Whole Next.js SaaS starter
+    category: Nc
+    expected: applies
+    data_categories:
+      - dpx:PasswordVerifier
+      - pd:EmailAddress
+      - pd:Name
+      - pd:UID
+    evidence:
+      - file_path: app/(login)/actions.ts
+        line: 134
+        note: user inserted with email and password hash
+      - file_path: lib/payments/stripe.ts
+        line: 39
+        note: user id sent to Stripe
+      - file_path: app/(login)/actions.ts
+        line: 129
+        note: sign-up stores the email
+      - file_path: app/(login)/actions.ts
+        line: 130
+        note: sign-up stores the password hash
+      - file_path: lib/db/schema.ts
+        line: 54
+        note: activity log has an ip_address column
+    rationale: "A: The app stores users' emails, names, password hashes and activity, and sends user ids to Stripe. B: The app stores emails, names, password hashes, activity logs and billing links to Stripe."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213651Z-linddun-linddun-dev-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - saas-starter-diagram-nc
+        - saas-starter-system-nc
+  - id: saas-starter-flow-customer-api-i-i
+    subject_key: flow:actor:customer->asset:api
+    element_kind: data_flow
+    element: Account update, team invite and remove, checkout and API requests
+    category: I
+    expected: applies
+    data_categories:
+      - pd:EmailAddress
+      - pd:Name
+    evidence:
+      - file_path: app/(login)/actions.ts
+        line: 349
+        note: name and email from account form
+      - file_path: app/(login)/actions.ts
+        line: 402
+        note: invitee email and role
+      - file_path: app/(login)/actions.ts
+        line: 368
+        note: memberId
+      - file_path: lib/payments/actions.ts
+        line: 8
+        note: priceId from the checkout form
+    rationale: "A: The forms carry the user's name and email and invitees' emails. B: Account and invite forms carry names and email addresses."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213651Z-linddun-linddun-dev-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - saas-starter-flow-customer-api-i
+        - saas-starter-customer-to-api-i
+  - id: saas-starter-flow-customer-api-dd-dd
+    subject_key: flow:actor:customer->asset:api
+    element_kind: data_flow
+    element: Account update, team invite and remove, checkout and API requests
+    category: Dd
+    expected: applies
+    data_categories:
+      - pd:EmailAddress
+      - pd:Name
+    evidence:
+      - file_path: lib/auth/middleware.ts
+        line: 47
+        note: form data parsed on the server
+      - file_path: app/(login)/actions.ts
+        line: 346
+        note: updateAccount server action
+      - file_path: app/(login)/actions.ts
+        line: 399
+        note: inviteTeamMember server action
+    rationale: "A: Personal data crosses from the browser to the server. B: Names and emails cross from the browser to the server."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213651Z-linddun-linddun-dev-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - saas-starter-flow-customer-api-dd
+        - saas-starter-customer-to-api-dd
+  - id: saas-starter-flow-customer-auth-i-i
+    subject_key: flow:actor:customer->asset:auth_service
+    element_kind: data_flow
+    element: Sign-in, sign-up, password change and account deletion forms
+    category: I
+    expected: applies
+    data_categories:
+      - dpx:SessionToken
+      - pd:EmailAddress
+      - pd:Password
+    evidence:
+      - file_path: app/(login)/actions.ts
+        line: 53
+        note: email and password from sign-in form
+      - file_path: app/(login)/actions.ts
+        line: 110
+        note: email, password, inviteId from sign-up form
+      - file_path: app/(login)/actions.ts
+        line: 240
+        note: current and new password
+      - file_path: middleware.ts
+        line: 9
+        note: session cookie read from the request
+    rationale: "A: The forms carry the user's email with the password. B: The forms carry the email address, and the session cookie carries the user id (session.ts line 49)."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213651Z-linddun-linddun-dev-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - saas-starter-flow-customer-auth-i
+        - saas-starter-customer-to-auth-i
+  - id: saas-starter-flow-customer-auth-dd-dd
+    subject_key: flow:actor:customer->asset:auth_service
+    element_kind: data_flow
+    element: Sign-in, sign-up, password change and account deletion forms
+    category: Dd
+    expected: applies
+    data_categories:
+      - pd:EmailAddress
+      - pd:Password
+    evidence:
+      - file_path: lib/auth/middleware.ts
+        line: 22
+        note: form data parsed on the server
+      - file_path: app/(login)/actions.ts
+        line: 240
+        note: current and new password from the form
+      - file_path: app/(login)/actions.ts
+        line: 52
+        note: signIn server action
+      - file_path: app/(login)/actions.ts
+        line: 109
+        note: signUp server action
+    rationale: "A: Credentials cross from the browser to the server. B: Credentials cross from the browser to the server."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213651Z-linddun-linddun-dev-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - saas-starter-flow-customer-auth-dd
+        - saas-starter-customer-to-auth-dd
+  - id: saas-starter-flow-api-customer-i-i
+    subject_key: flow:asset:api->actor:customer
+    element_kind: data_flow
+    element: /api/user and /api/team JSON responses
+    category: I
+    expected: applies
+    data_categories:
+      - dpx:PasswordVerifier
+      - pd:EmailAddress
+      - pd:Name
+      - pd:UID
+    evidence:
+      - file_path: app/api/user/route.ts
+        line: 5
+        note: Response.json(user) full user row
+      - file_path: app/api/team/route.ts
+        line: 5
+        note: Response.json(team) with members
+      - file_path: lib/db/queries.ts
+        line: 36
+        note: getUser returns the full row
+      - file_path: lib/db/queries.ts
+        line: 118
+        note: member name and email selected
+    rationale: "A: The user endpoint returns the full user row (including password hash); the team endpoint returns members' ids, names and emails (queries 116-120). B: The user endpoint returns the whole user row (select with no column list, which includes the password hash and email). The team endpoint returns member ids, names and emails."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213651Z-linddun-linddun-dev-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - saas-starter-flow-api-customer-i
+        - saas-starter-api-to-customer-i
+  - id: saas-starter-flow-api-customer-dd-dd
+    subject_key: flow:asset:api->actor:customer
+    element_kind: data_flow
+    element: /api/user and /api/team JSON responses
+    category: Dd
+    expected: applies
+    data_categories:
+      - dpx:PasswordVerifier
+      - pd:EmailAddress
+      - pd:Name
+    evidence:
+      - file_path: app/api/user/route.ts
+        line: 5
+        note: user row returned
+      - file_path: app/api/team/route.ts
+        line: 5
+        note: team members returned as JSON
+    rationale: "A: Personal data crosses from the server to the browser. B: Personal data goes from the server to the browser."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: audit_sample
+      adjudicated_in_run: 20261214T213651Z-linddun-linddun-dev-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      audit_seed: 20261214
+      draft_ids:
+        - saas-starter-flow-api-customer-dd
+        - saas-starter-api-to-customer-dd
+      note: "audit right: app/api/user/route.ts:5 returns the full user row, and app/api/team/route.ts:5 returns team members with name and email (queries.ts:108-121) to the browser; personal data crosses from server to client."
+  - id: saas-starter-flow-api-db-l-l
+    subject_key: flow:asset:api->asset:database
+    element_kind: data_flow
+    element: Account update, invitations, team membership, activity log and Stripe subscription writes
+    category: L
+    expected: applies
+    data_categories:
+      - pd:UID
+    evidence:
+      - file_path: app/api/stripe/checkout/route.ts
+        line: 82
+        note: Stripe customer id stored on team
+      - file_path: app/(login)/actions.ts
+        line: 444
+        note: invitedBy user id
+      - file_path: app/api/stripe/checkout/route.ts
+        line: 72
+        note: user id used to look up the team
+      - file_path: lib/payments/stripe.ts
+        line: 39
+        note: user id also sent to Stripe
+    rationale: "A: User ids and Stripe customer ids reach the database; the same keys are held by Stripe. B: The user id also reaches Stripe."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213651Z-linddun-linddun-dev-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - saas-starter-flow-api-db-l
+        - saas-starter-api-to-db-l
+  - id: saas-starter-flow-api-db-i-i
+    subject_key: flow:asset:api->asset:database
+    element_kind: data_flow
+    element: Account update, invitations, team membership, activity log and Stripe subscription writes
+    category: I
+    expected: applies
+    data_categories:
+      - pd:EmailAddress
+      - pd:Name
+      - pd:UID
+    evidence:
+      - file_path: app/(login)/actions.ts
+        line: 353
+        note: update users set name, email
+      - file_path: app/(login)/actions.ts
+        line: 440
+        note: insert invitation with email and invitedBy
+      - file_path: app/(login)/actions.ts
+        line: 317
+        note: account soft delete
+      - file_path: app/api/stripe/checkout/route.ts
+        line: 79
+        note: team Stripe ids updated
+    rationale: "A: The API writes the user's name and email, invitee emails and user ids. B: The actions write names, emails and the id of the inviting user."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213651Z-linddun-linddun-dev-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - saas-starter-flow-api-db-i
+        - saas-starter-api-to-db-i
+  - id: saas-starter-flow-api-db-dd-dd
+    subject_key: flow:asset:api->asset:database
+    element_kind: data_flow
+    element: Account update, invitations, team membership, activity log and Stripe subscription writes
+    category: Dd
+    expected: applies
+    data_categories:
+      - pd:EmailAddress
+      - pd:Name
+    evidence:
+      - file_path: app/(login)/actions.ts
+        line: 353
+        note: db.update(users)
+      - file_path: app/(login)/actions.ts
+        line: 440
+        note: invitation insert
+    rationale: "A: Personal data moves from the server to Postgres. B: Personal data is written from the server to Postgres."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213651Z-linddun-linddun-dev-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - saas-starter-flow-api-db-dd
+        - saas-starter-api-to-db-dd
+  - id: saas-starter-flow-api-stripe-d-d
+    subject_key: flow:asset:api->third_party:stripe
+    element_kind: data_flow
+    element: Stripe checkout session, billing portal and subscription calls
+    category: D
+    expected: not_applicable
+    data_categories: []
+    evidence:
+      - file_path: lib/payments/stripe.ts
+        line: 27
+        note: checkout params are price, URLs, customer, client_reference_id
+      - file_path: app/api/stripe/checkout/route.ts
+        line: 18
+        note: session id only
+    rationale: "A: No IP, user agent or device id of the user is sent. B: No device or network signal is sent."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: audit_sample
+      adjudicated_in_run: 20261214T213651Z-linddun-linddun-dev-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      audit_seed: 20261214
+      draft_ids:
+        - saas-starter-flow-api-stripe-d
+        - saas-starter-api-to-stripe-d
+      note: "audit right: stripe.ts:27-44 sends price, URLs, customer id and client_reference_id; checkout/route.ts:18 retrieves by session id. No IP, user agent or device identifier is sent."
+  - id: saas-starter-flow-auth-customer-i-i
+    subject_key: flow:asset:auth_service->actor:customer
+    element_kind: data_flow
+    element: Session cookie and action results returned to the browser
+    category: I
+    expected: applies
+    data_categories:
+      - dpx:SessionToken
+      - pd:EmailAddress
+      - pd:UID
+    evidence:
+      - file_path: lib/auth/session.ts
+        line: 49
+        note: session payload holds the user id
+      - file_path: lib/auth/session.ts
+        line: 53
+        note: session cookie set
+      - file_path: app/(login)/actions.ts
+        line: 69
+        note: email echoed back on failed sign-in
+      - file_path: app/(login)/actions.ts
+        line: 67
+        note: sign-in error returns the email and password
+    rationale: "A: The signed session cookie carries the user id (48-53), and failed actions echo the email and password (68-71). B: Error results echo the submitted email and password and the app sets a cookie with the user id."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213651Z-linddun-linddun-dev-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - saas-starter-flow-auth-customer-i
+        - saas-starter-auth-to-customer-i
+  - id: saas-starter-flow-auth-customer-dd-dd
+    subject_key: flow:asset:auth_service->actor:customer
+    element_kind: data_flow
+    element: Session cookie and action results returned to the browser
+    category: Dd
+    expected: applies
+    data_categories:
+      - dpx:SessionToken
+      - pd:EmailAddress
+    evidence:
+      - file_path: lib/auth/session.ts
+        line: 53
+        note: cookies().set('session', ...)
+      - file_path: middleware.ts
+        line: 23
+        note: session cookie refreshed on GET
+      - file_path: app/(login)/actions.ts
+        line: 67
+        note: error object returned with the email
+    rationale: "A: Session token and echoed credentials cross from the server to the browser. B: Personal data goes from the server to the browser."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213651Z-linddun-linddun-dev-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - saas-starter-flow-auth-customer-dd
+        - saas-starter-auth-to-customer-dd
+  - id: saas-starter-flow-auth-db-l-l
+    subject_key: flow:asset:auth_service->asset:database
+    element_kind: data_flow
+    element: User insert, lookup by email, password update, soft delete and activity log writes
+    category: L
+    expected: applies
+    data_categories:
+      - pd:EmailAddress
+      - pd:UID
+    evidence:
+      - file_path: app/(login)/actions.ts
+        line: 40
+        note: userId in activity log
+      - file_path: lib/payments/stripe.ts
+        line: 39
+        note: user id also sent to Stripe
+      - file_path: app/(login)/actions.ts
+        line: 204
+        note: userId in the team member row
+    rationale: "A: User ids reach the database and also Stripe. B: The user id is stored in several tables and also reaches Stripe as client_reference_id."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213651Z-linddun-linddun-dev-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - saas-starter-flow-auth-db-l
+        - saas-starter-auth-to-db-l
+  - id: saas-starter-flow-auth-db-i-i
+    subject_key: flow:asset:auth_service->asset:database
+    element_kind: data_flow
+    element: User insert, lookup by email, password update, soft delete and activity log writes
+    category: I
+    expected: applies
+    data_categories:
+      - dpx:PasswordVerifier
+      - pd:EmailAddress
+      - pd:UID
+    evidence:
+      - file_path: app/(login)/actions.ts
+        line: 134
+        note: insert users with email and passwordHash
+      - file_path: app/(login)/actions.ts
+        line: 63
+        note: where users.email = email
+      - file_path: app/(login)/actions.ts
+        line: 44
+        note: insert activity log with userId
+      - file_path: app/(login)/actions.ts
+        line: 184
+        note: team name built from the email
+      - file_path: app/(login)/actions.ts
+        line: 278
+        note: password hash update
+    rationale: "A: The auth actions write and query users by email and write user-id activity rows. B: Sign-up writes the email and password hash, and the email is also put into the team name (line 184)."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: audit_sample
+      adjudicated_in_run: 20261214T213651Z-linddun-linddun-dev-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      audit_seed: 20261214
+      draft_ids:
+        - saas-starter-flow-auth-db-i
+        - saas-starter-auth-to-db-i
+      note: "audit right: actions.ts:128-134 inserts the email, line 63 queries by email, and line 184 builds a team name from the email; email directly identifies a person."
+  - id: saas-starter-flow-auth-db-dd-dd
+    subject_key: flow:asset:auth_service->asset:database
+    element_kind: data_flow
+    element: User insert, lookup by email, password update, soft delete and activity log writes
+    category: Dd
+    expected: applies
+    data_categories:
+      - dpx:PasswordVerifier
+      - pd:EmailAddress
+    evidence:
+      - file_path: app/(login)/actions.ts
+        line: 134
+        note: db.insert(users)
+      - file_path: lib/db/drizzle.ts
+        line: 12
+        note: postgres(POSTGRES_URL)
+    rationale: "A: Personal data moves from the server to Postgres. B: Personal data is written from the server to a Postgres server."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: audit_sample
+      adjudicated_in_run: 20261214T213651Z-linddun-linddun-dev-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      audit_seed: 20261214
+      draft_ids:
+        - saas-starter-flow-auth-db-dd
+        - saas-starter-auth-to-db-dd
+      note: "audit right: actions.ts:134 inserts the user (email, password hash) into Postgres reached over the network via POSTGRES_URL (lib/db/drizzle.ts:12); personal data crosses from server to database."
+  - id: saas-starter-flow-db-api-i-i
+    subject_key: flow:asset:database->asset:api
+    element_kind: data_flow
+    element: Team members, activity logs and user rows read by the API
+    category: I
+    expected: applies
+    data_categories:
+      - pd:EmailAddress
+      - pd:UID
+    evidence:
+      - file_path: lib/db/queries.ts
+        line: 118
+        note: member name
+      - file_path: lib/db/queries.ts
+        line: 119
+        note: member email
+      - file_path: lib/db/queries.ts
+        line: 92
+        note: activity log ipAddress with userName
+      - file_path: app/api/stripe/checkout/route.ts
+        line: 57
+        note: user row selected by id
+      - file_path: app/(login)/actions.ts
+        line: 409
+        note: user lookup by email for invitations
+      - file_path: app/(login)/actions.ts
+        line: 423
+        note: invitation lookup by email
+    rationale: "A: Reads return team members' names and emails and activity logs with IP and user name. B: The reads return user rows with the email and ids."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213651Z-linddun-linddun-dev-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - saas-starter-flow-db-api-i
+        - saas-starter-db-to-api-i
+  - id: saas-starter-flow-db-api-dd-dd
+    subject_key: flow:asset:database->asset:api
+    element_kind: data_flow
+    element: Team members, activity logs and user rows read by the API
+    category: Dd
+    expected: applies
+    data_categories:
+      - pd:EmailAddress
+    evidence:
+      - file_path: lib/db/queries.ts
+        line: 108
+        note: teamMembers.findFirst with users
+      - file_path: app/api/stripe/checkout/route.ts
+        line: 57
+        note: user row selected by id
+    rationale: "A: Personal data crosses from Postgres to the server. B: Personal data comes from the database server into the app."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213651Z-linddun-linddun-dev-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - saas-starter-flow-db-api-dd
+        - saas-starter-db-to-api-dd
+  - id: saas-starter-flow-db-auth-i-i
+    subject_key: flow:asset:database->asset:auth_service
+    element_kind: data_flow
+    element: User rows (with password hash) read for sign-in and session
+    category: I
+    expected: applies
+    data_categories:
+      - dpx:PasswordVerifier
+      - pd:EmailAddress
+      - pd:UID
+    evidence:
+      - file_path: app/(login)/actions.ts
+        line: 74
+        note: foundUser from the users select
+      - file_path: lib/db/queries.ts
+        line: 26
+        note: getUser selects the full user row
+      - file_path: app/(login)/actions.ts
+        line: 55
+        note: select of user and team by email
+      - file_path: app/(login)/actions.ts
+        line: 112
+        note: existing user lookup by email
+      - file_path: app/(login)/actions.ts
+        line: 150
+        note: invitation lookup by email
+    rationale: "A: The database returns full user rows, including email, name and password hash. B: Sign-in and sign-up read the user row by email together with the password hash."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213651Z-linddun-linddun-dev-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - saas-starter-flow-db-auth-i
+        - saas-starter-db-to-auth-i
+  - id: saas-starter-flow-db-auth-dd-dd
+    subject_key: flow:asset:database->asset:auth_service
+    element_kind: data_flow
+    element: User rows (with password hash) read for sign-in and session
+    category: Dd
+    expected: applies
+    data_categories:
+      - dpx:PasswordVerifier
+      - pd:EmailAddress
+    evidence:
+      - file_path: app/(login)/actions.ts
+        line: 78
+        note: foundUser.passwordHash compared
+      - file_path: app/(login)/actions.ts
+        line: 55
+        note: select of user and team by email
+    rationale: "A: Personal data crosses from Postgres to the server. B: Personal data comes from the database server into the app."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213651Z-linddun-linddun-dev-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - saas-starter-flow-db-auth-dd
+        - saas-starter-db-to-auth-dd
+  - id: saas-starter-flow-stripe-api-i-i
+    subject_key: flow:third_party:stripe->asset:api
+    element_kind: data_flow
+    element: Stripe webhook events and checkout session retrieval
+    category: I
+    expected: applies
+    data_categories:
+      - pd:UID
+    evidence:
+      - file_path: app/api/stripe/checkout/route.ts
+        line: 19
+        note: retrieve session with customer expanded
+      - file_path: app/api/stripe/checkout/route.ts
+        line: 52
+        note: client_reference_id (user id) read back
+      - file_path: app/api/stripe/webhook/route.ts
+        line: 26
+        note: subscription event object
+      - file_path: app/api/stripe/checkout/route.ts
+        line: 26
+        note: Stripe customer id read
+    rationale: "A: Stripe returns the checkout session with the expanded customer object and the user id, and posts subscription events naming the customer. B: The checkout return reads the user id back and the webhook carries the Stripe customer id."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213651Z-linddun-linddun-dev-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - saas-starter-flow-stripe-api-i
+        - saas-starter-stripe-to-api-i
+  - id: saas-starter-flow-stripe-api-dd-dd
+    subject_key: flow:third_party:stripe->asset:api
+    element_kind: data_flow
+    element: Stripe webhook events and checkout session retrieval
+    category: Dd
+    expected: applies
+    data_categories:
+      - pd:UID
+    evidence:
+      - file_path: app/api/stripe/webhook/route.ts
+        line: 14
+        note: constructEvent on posted payload
+      - file_path: app/api/stripe/webhook/route.ts
+        line: 8
+        note: webhook payload read
+      - file_path: app/api/stripe/checkout/route.ts
+        line: 18
+        note: checkout session retrieved
+    rationale: "A: Customer and subscription data cross from Stripe into the server. B: Subscription and customer data comes from Stripe into the app."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213651Z-linddun-linddun-dev-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - saas-starter-flow-stripe-api-dd
+        - saas-starter-stripe-to-api-dd
+  - id: saas-starter-stripe-l-l
+    subject_key: third_party:stripe
+    element_kind: external_entity
+    element: Stripe
+    category: L
+    expected: applies
+    data_categories:
+      - pd:UID
+    evidence:
+      - file_path: lib/payments/stripe.ts
+        line: 39
+        note: receives user id
+    rationale: "A: Stripe receives the user id that also keys the users table. B: It receives the user id, which is also stored in Postgres."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213651Z-linddun-linddun-dev-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - saas-starter-stripe-l
+        - saas-starter-stripe-l
+  - id: saas-starter-stripe-u-u
+    subject_key: third_party:stripe
+    element_kind: external_entity
+    element: Stripe
+    category: U
+    expected: applies
+    data_categories:
+      - pd:Purchase
+      - pd:UID
+    evidence:
+      - file_path: lib/payments/stripe.ts
+        line: 39
+        note: user id
+      - file_path: lib/payments/stripe.ts
+        line: 28
+        note: card payment method requested
+      - file_path: lib/payments/stripe.ts
+        line: 35
+        note: subscription mode
+    rationale: "A: The user's id and subscription purchase reach Stripe. B: Stripe receives the user id and the subscription purchase."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213651Z-linddun-linddun-dev-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - saas-starter-stripe-u
+        - saas-starter-stripe-u

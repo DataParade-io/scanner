@@ -367,6 +367,64 @@ Conventions of STRIDE label pass 1 (2026-12-14; questions for the owner, who can
 
 `heldout/stride/` holds STRIDE labels (`stride.yaml`) for the seven packets of the data-flows development set and for OWASP NodeGoat (a known-answer example app, like `stride-packets/juice-shop`), made with the same two-draft method and reported with `benchmark:stride-dev` (run record set `stride-dev`). `benchmark:stride-dev:mismatches` writes a `stride-mismatches/1` file. Open disagreements are in `heldout/stride/disagreements.yaml`. See [`heldout/stride/README.md`](heldout/stride/README.md).
 
+## LINDDUN labels (`linddun.yaml`, DATAP-1070)
+
+`annotations/linddun.yaml` (format `linddun-labels/1`, `tests/benchmark/linddun-labels.ts`) holds LINDDUN applicability labels for the packets that have STRIDE labels: the main-set packets chatwoot, directus, marketmenow and scanner-fixtures in `repos/`, `stride-packets/juice-shop`, and the development set in `heldout/linddun/` (the eight STRIDE development packets). The scanner's LINDDUN pass (`src/threats/linddun.ts`, DATAP-575) says which LINDDUN categories apply to a diagram element; every threat status is `unknown`. So a label says whether one category of one element applies, not whether a threat is open or mitigated.
+
+```yaml
+version: linddun-labels/1
+scope_note: How the labels were made and what is left out.
+scope_files: [app/services/twilio/send_on_twilio_service.rb, ...]   # the files read in full; evidence cites only these
+labels:
+  - id: chatwoot-twilio-send-dd
+    subject_key: flow:asset:service->third_party:twilio   # component key, flow key or `diagram`
+    element_kind: data_flow             # external_entity | process | data_store | data_flow | diagram
+    element: SMS reply sent through Twilio
+    category: Dd                        # L | I | Nr | D | Dd | U | Nc (ontology LinddunCategory codes)
+    expected: applies                   # applies | not_applicable
+    data_categories: [pd:TelephoneNumber, pd:Communication]   # the personal data the label relies on
+    evidence:
+      - { file_path: app/services/twilio/send_on_twilio_service.rb, line: 42, note: messages.create }
+    rationale: What the code shows.
+    uncertain: false                    # true when either draft was unsure
+    review_state: accepted              # only proposed and accepted count; needs_adjudication is held back
+    proposed_by: 'two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5'
+    proposed_at: '2026-12-14'
+    provenance:
+      review_method: two_draft_agreement   # or audit_sample, mismatch_adjudication
+      adjudicated_in_run: 20261214T...-linddun-benchmark-<sha>.json   # the run record the label was checked in; null = labelled before any run
+      reviewed_by: claude-opus-5.5         # a model name; never a person who did not read the label
+      reviewed_at: '2026-12-14'
+      draft_ids: [<draft A row id>, <draft B row id>]
+      audit_seed: 20261214                 # labels checked by the seeded audit
+```
+
+**Keys.** A component is keyed like the boundary labels (`componentScannerIdentityKey`): `asset:<subtype>`, `actor:<subtype>`, `third_party:<vendor>`. A flow is `flow:<source key>-><target key>` with those keys at each end, so a third-party end names the vendor (`boundaryFlowKey`, not the data-flows key). The whole diagram is `diagram`. All code paths with the same key are one element: a category applies to the key when it applies to one of them in scope.
+
+**Categories per element kind** follow the owner answers on #241: `L` on flows into a data store or third party, on data stores and on third parties; `I`, `D` and `Dd` on flows; `Nr` on processes and data stores; `U` on actors and third parties; `Nc` once per packet on `diagram`. The parser rejects a category on another element kind. Personal data at rest (I or Dd on a data store) is not labelled until the owner decides that later pass. The definition of each category that the labellers applied is in [`linddun/brief.md`](linddun/brief.md); in short, `I` is a direct identifier (or a device signal with other personal data) on the flow, `L` is a join key that reaches two or more data stores or third parties, `D` is a device or network signal sent to a third party, `Dd` is personal data sent to a third party or across a trust boundary, `U` is an actor or vendor whose personal data the code processes, `Nr` is an element that keeps a record tying a person to an action, and `Nc` is any personal data at all.
+
+**Scoring** (`benchmark:linddun`, `tests/benchmark/linddun-report.ts`). The report scans each packet, runs `linddunPass` over the scan's components and flows with the inferred boundary graph, and keys every element as above. The scanner *applies* a category to a key when any element with that key has a threat of that category: evidenced (`linddunCategories`) or with an interview question (`U`, `Nr`, `Nc`). Per label:
+
+| Label | Scanner applies | Outcome |
+| --- | --- | --- |
+| `applies` | yes | `hit` |
+| `applies` | no element with the key | `element_missing` |
+| `applies` | element, no such category | `category_not_applied` |
+| `not_applicable` | yes | `wrong_applied` (a false positive) |
+| `not_applicable` | no | `correct_abstain` |
+
+Recall is hits over `applies` labels. Precision is hits over hits plus wrongly applied labels: of the labelled pairs the scanner applies, the share that should apply. The negative pass rate is the share of `not_applicable` labels the scanner leaves out. All three are reported overall and per category. The labels are definite cases only, so a scanner category on a pair without a label is an **unlabelled decision**: counted and listed (unknown), never scored.
+
+```bash
+npx -y pnpm@9.15.9 run benchmark:linddun -- --check-only      # every scope file, cited file and line exists in the clone
+npx -y pnpm@9.15.9 run benchmark:linddun                      # main set; writes a run record (eval linddun, set benchmark)
+npx -y pnpm@9.15.9 run benchmark:linddun:mismatches           # also writes a linddun-mismatches/1 file
+npx -y pnpm@9.15.9 run benchmark:materialize:linddun-dev      # clones the development set into heldout/linddun/.cache/
+npx -y pnpm@9.15.9 run benchmark:linddun-dev:mismatches       # development set (set linddun-dev)
+```
+
+`--elements <packet>` prints the scanner's element keys and kinds without categories. The CI `Benchmark PR numbers` workflow runs `benchmark:linddun:mismatches` and `benchmark:linddun-dev:mismatches` at the head and the merge-base, like the STRIDE scripts. How the labels were made (two drafts, merge, audit) is in [`linddun/README.md`](linddun/README.md).
+
 ## Four-layer scorecard vector (opt-in)
 
 `benchmark:scorecard` emits the headline evaluation vector: `occurrences`, `data-items`, `components`, and `data-flows`. Raw hits are included only as a diagnostic sidecar and never participate in headline gates. Corpus and fixture `data-actions` remain diagnostic-only — scored by `benchmark:run` / `eval:data-actions`, excluded from `scorecard-vector/3` headlines, and not part of the `diagnostic.raw-hits` sidecar.

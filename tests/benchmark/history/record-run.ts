@@ -10,8 +10,8 @@ import path from "path";
 import { resolveDefaultBenchmarkRoot } from "../paths";
 
 export const RUN_RECORD_SCHEMA = "eval-run/1";
-export const EVAL_NAMES = ["third-party", "scorecard", "boundaries", "stride"] as const;
-export const EVAL_SETS = ["benchmark", "heldout", "components-dev", "data-flows-dev", "boundaries-dev", "stride-dev"] as const;
+export const EVAL_NAMES = ["third-party", "scorecard", "boundaries", "stride", "linddun"] as const;
+export const EVAL_SETS = ["benchmark", "heldout", "components-dev", "data-flows-dev", "boundaries-dev", "stride-dev", "linddun-dev"] as const;
 export const RECORD_SOURCES = ["run", "reconstructed"] as const;
 
 export type EvalName = (typeof EVAL_NAMES)[number];
@@ -417,4 +417,56 @@ export function strideMetrics(report: {
     precision_lower: t.precisionLower,
     precision_upper: t.precisionUpper,
   });
+}
+
+/** Overall and per-category LINDDUN metrics; category keys are the lowercase codes (`l_recall`, `dd_precision`). */
+export function linddunMetrics(report: {
+  totals: {
+    labels: number;
+    positives: number;
+    hits: number;
+    negatives: number;
+    falsePositives: number;
+    recall: Rate;
+    precision: Rate;
+    recallEvidenced?: Rate;
+    precisionEvidenced?: Rate;
+    negativePassRate: Rate;
+    unlabeledDecisions: number;
+    byCategory: Record<string, { positives: number; hits: number; negatives: number; falsePositives: number }>;
+  };
+  /** The same totals with the labels marked `uncertain: true` counted too (the headline leaves them out). */
+  totalsWithUncertain?: { labels: number; recall: Rate; precision: Rate; recallEvidenced?: Rate; precisionEvidenced?: Rate };
+}): Record<string, number> {
+  const t = report.totals;
+  const u = report.totalsWithUncertain;
+  const raw: Record<string, number | null> = {
+    labels: t.labels,
+    positives: t.positives,
+    hits: t.hits,
+    negatives: t.negatives,
+    false_positives: t.falsePositives,
+    recall: t.recall,
+    precision: t.precision,
+    negative_pass_rate: t.negativePassRate,
+    unlabeled_decisions: t.unlabeledDecisions,
+    ...(t.recallEvidenced !== undefined ? { recall_evidenced: t.recallEvidenced, precision_evidenced: t.precisionEvidenced ?? null } : {}),
+    ...(u
+      ? {
+          labels_with_uncertain: u.labels,
+          recall_with_uncertain: u.recall,
+          precision_with_uncertain: u.precision,
+          ...(u.recallEvidenced !== undefined ? { recall_evidenced_with_uncertain: u.recallEvidenced } : {}),
+        }
+      : {}),
+  };
+  for (const [category, c] of Object.entries(t.byCategory)) {
+    const k = category.toLowerCase();
+    raw[`${k}_positives`] = c.positives;
+    raw[`${k}_hits`] = c.hits;
+    raw[`${k}_false_positives`] = c.falsePositives;
+    raw[`${k}_recall`] = c.positives === 0 ? null : c.hits / c.positives;
+    raw[`${k}_precision`] = c.hits + c.falsePositives === 0 ? null : c.hits / (c.hits + c.falsePositives);
+  }
+  return flatMetrics(raw);
 }

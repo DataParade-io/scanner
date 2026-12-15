@@ -1,0 +1,1297 @@
+version: linddun-labels/1
+scope_note: "Two-draft LINDDUN labels (DATAP-1070, tests/benchmark/linddun/README.md): drafts A (claude-opus-5.5) and B (claude-sonnet-5.5) read the scope files in full from the pinned code, without scanner output, following tests/benchmark/linddun/brief.md. Only rows where both drafts agree on subject key, category and expected value are labels; the rest are in the set's disagreements.yaml. Definite cases only, not exhaustive."
+scope_files:
+  - lib/chatwoot_captcha.rb
+  - app/models/channel/twilio_sms.rb
+  - app/models/channel/telegram.rb
+  - app/services/twilio/send_on_twilio_service.rb
+  - app/services/twilio/incoming_message_service.rb
+  - app/services/telegram/send_on_telegram_service.rb
+  - app/services/telegram/incoming_message_service.rb
+  - app/services/ip_lookup_service.rb
+  - app/services/request_device_info.rb
+  - app/services/user_session_tracking_service.rb
+  - app/controllers/api/v1/accounts/contacts_controller.rb
+  - config/database.yml
+  - lib/redis/config.rb
+  - docker-compose.production.yaml
+labels:
+  - id: chatwoot-customer-u-u
+    subject_key: actor:customer
+    element_kind: external_entity
+    element: End user (contact writing over SMS/WhatsApp/Telegram, and app user whose session is tracked)
+    category: U
+    expected: applies
+    data_categories:
+      - pd:IPAddress
+      - pd:TelephoneNumber
+      - pd:Username
+    evidence:
+      - file_path: app/services/twilio/incoming_message_service.rb
+        line: 121
+        note: contact phone_number stored from the inbound message
+      - file_path: app/services/telegram/incoming_message_service.rb
+        line: 94
+        note: contact name built from Telegram first and last name
+      - file_path: app/services/user_session_tracking_service.rb
+        line: 29
+        note: user agent of the signed-in user stored
+      - file_path: app/controllers/api/v1/accounts/contacts_controller.rb
+        line: 174
+        note: name, email, phone_number permitted on contact create/update
+      - file_path: app/services/user_session_tracking_service.rb
+        line: 28
+        note: IP address of the user recorded
+    rationale: "A: The code collects and stores personal data about people who use the app or write to it - names, phone numbers, Telegram usernames, message text and location (twilio incoming 120-121, 185-186; telegram incoming 94-105, 175-176) and the IP address and user agent of signed-in users (user_session_tracking_service.rb 28-29). B: The code collects the phone, name, Telegram username and request IP of these people."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213603Z-linddun-benchmark-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - chatwoot-customer-u
+        - chatwoot-actor-customer-u
+  - id: chatwoot-cache-l-l
+    subject_key: asset:cache
+    element_kind: data_store
+    element: Redis (presence store and Sidekiq backend)
+    category: L
+    expected: applies
+    data_categories:
+      - pd:UID
+    evidence:
+      - file_path: app/controllers/api/v1/accounts/contacts_controller.rb
+        line: 102
+        note: presence looked up in Redis by contact id
+      - file_path: lib/redis/config.rb
+        line: 14
+        note: Redis connection URL
+      - file_path: docker-compose.production.yaml
+        line: 50
+        note: redis service
+    rationale: "A: Redis (redis/config.rb 14, docker-compose 50-51) is queried and written with contact ids for online presence (contacts_controller.rb 54, 101-102) and receives queued jobs referencing the contact and user (contacts_controller.rb 48, 215); the same contact ids are stored in Postgres (twilio incoming 99), so the two stores share a user-id join key. B: Redis holds contact ids for the presence tracker (contacts controller lines 54, 101); the id also lives in the database. The scope shows Redis config only, not the writes."
+    uncertain: true
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213603Z-linddun-benchmark-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - chatwoot-cache-l
+        - chatwoot-asset-cache-l
+  - id: chatwoot-database-l-l
+    subject_key: asset:database
+    element_kind: data_store
+    element: PostgreSQL database
+    category: L
+    expected: applies
+    data_categories:
+      - pd:EmailAddress
+      - pd:TelephoneNumber
+      - pd:UID
+    evidence:
+      - file_path: app/services/twilio/incoming_message_service.rb
+        line: 121
+        note: contact phone number stored
+      - file_path: app/services/telegram/incoming_message_service.rb
+        line: 104
+        note: Telegram user id stored
+      - file_path: app/services/user_session_tracking_service.rb
+        line: 28
+        note: IP address stored
+      - file_path: app/controllers/api/v1/accounts/contacts_controller.rb
+        line: 174
+        note: phone_number and email saved
+      - file_path: config/database.yml
+        line: 2
+        note: "adapter: postgresql"
+    rationale: "A: The database receives phone numbers and Telegram user ids (incoming services 121 and 104) which also reach Twilio and Telegram (send_on_twilio_service.rb 80, telegram.rb 46), and contact ids that also reach Redis (contacts_controller.rb 102). B: The database receives phone, email and Telegram id join keys, which also reach Twilio and Telegram."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213603Z-linddun-benchmark-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - chatwoot-database-l
+        - chatwoot-asset-database-l
+  - id: chatwoot-database-nr-nr
+    subject_key: asset:database
+    element_kind: data_store
+    element: PostgreSQL database
+    category: Nr
+    expected: applies
+    data_categories:
+      - pd:Communication
+      - pd:IPAddress
+      - pd:UID
+    evidence:
+      - file_path: app/services/user_session_tracking_service.rb
+        line: 12
+        note: user session row (user, IP, user agent, last activity) saved
+      - file_path: app/services/twilio/incoming_message_service.rb
+        line: 24
+        note: message with sender saved
+      - file_path: config/database.yml
+        line: 2
+        note: postgresql adapter
+      - file_path: app/services/twilio/incoming_message_service.rb
+        line: 18
+        note: "message sender: @contact"
+      - file_path: app/services/telegram/incoming_message_service.rb
+        line: 29
+        note: "message sender: message_sender"
+      - file_path: app/services/user_session_tracking_service.rb
+        line: 11
+        note: last_activity_at on a user session
+    rationale: "A: Postgres (database.yml 2) stores user session history tied to the user (user_session_tracking_service.rb 9-12) and messages stamped with their sender contact (twilio incoming 18, 24; telegram incoming 29, 35). B: Messages are stored with their sender and sessions with the user and last activity time."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213603Z-linddun-benchmark-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - chatwoot-database-nr
+        - chatwoot-asset-database-nr
+  - id: chatwoot-service-nr-nr
+    subject_key: asset:service
+    element_kind: process
+    element: Messaging and session-tracking services (Twilio/Telegram services, UserSessionTrackingService)
+    category: Nr
+    expected: applies
+    data_categories:
+      - pd:Communication
+      - pd:UID
+    evidence:
+      - file_path: app/services/user_session_tracking_service.rb
+        line: 9
+        note: per-user session row found or created by client id
+      - file_path: app/services/user_session_tracking_service.rb
+        line: 11
+        note: last_activity_at timestamp recorded
+      - file_path: app/services/twilio/incoming_message_service.rb
+        line: 18
+        note: message sender set to the contact
+      - file_path: app/services/telegram/incoming_message_service.rb
+        line: 29
+        note: message sender set to the contact
+      - file_path: app/services/twilio/send_on_twilio_service.rb
+        line: 38
+        note: message.update!(source_id:) from the vendor message sid
+    rationale: "A: UserSessionTrackingService keeps a session history per user with IP, user agent and last activity time (user_session_tracking_service.rb 9-12, 28-29), and the inbound message services stamp each message with its sender contact (twilio incoming 18, telegram incoming 29). B: The services stamp each message with its sender and the vendor message id."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213603Z-linddun-benchmark-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - chatwoot-service-nr
+        - chatwoot-asset-service-nr
+  - id: chatwoot-diagram-nc-nc
+    subject_key: diagram
+    element_kind: diagram
+    element: Chatwoot customer messaging platform (whole system in scope)
+    category: Nc
+    expected: applies
+    data_categories:
+      - pd:Communication
+      - pd:EmailAddress
+      - pd:IPAddress
+      - pd:Name
+      - pd:TelephoneNumber
+    evidence:
+      - file_path: app/controllers/api/v1/accounts/contacts_controller.rb
+        line: 174
+        note: contact name, email and phone_number accepted from the request
+      - file_path: app/services/user_session_tracking_service.rb
+        line: 28
+        note: user IP address recorded on a session row
+      - file_path: app/services/twilio/incoming_message_service.rb
+        line: 121
+        note: sender phone number saved on the contact
+    rationale: "A: The scope processes contact names, emails and phone numbers (contacts_controller.rb 174), messages and phone numbers arriving from Twilio (incoming_message_service.rb 82, 121), and agent IP addresses and user agents (user_session_tracking_service.rb 28-29). B: The scope processes phone numbers, names, emails, IP addresses and messages."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213603Z-linddun-benchmark-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - chatwoot-diagram-nc
+        - chatwoot-diagram-nc
+  - id: chatwoot-customer-api-i-i
+    subject_key: flow:actor:customer->asset:api
+    element_kind: data_flow
+    element: Contact create/update/search request to the contacts API
+    category: I
+    expected: applies
+    data_categories:
+      - pd:EmailAddress
+      - pd:Name
+      - pd:TelephoneNumber
+    evidence:
+      - file_path: app/controllers/api/v1/accounts/contacts_controller.rb
+        line: 174
+        note: permits name, identifier, email, phone_number
+      - file_path: app/controllers/api/v1/accounts/contacts_controller.rb
+        line: 29
+        note: search string matched against name/email/phone
+    rationale: "A: The request carries a contact's name, email and phone number (contacts_controller.rb 174) or a search term matched against them (27-30). B: The API request body carries the contact name, email and phone number. The caller is an app user (agent); other reading: actor:employee."
+    uncertain: true
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213603Z-linddun-benchmark-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - chatwoot-customer-api-i
+        - chatwoot-actor-customer-to-asset-api-i
+  - id: chatwoot-customer-api-dd-dd
+    subject_key: flow:actor:customer->asset:api
+    element_kind: data_flow
+    element: Contact create/update/search request to the contacts API
+    category: Dd
+    expected: applies
+    data_categories:
+      - pd:EmailAddress
+      - pd:Name
+      - pd:TelephoneNumber
+    evidence:
+      - file_path: app/controllers/api/v1/accounts/contacts_controller.rb
+        line: 174
+        note: personal fields arrive from the client
+      - file_path: app/controllers/api/v1/accounts/contacts_controller.rb
+        line: 86
+        note: create action reads contact params
+      - file_path: app/controllers/api/v1/accounts/contacts_controller.rb
+        line: 94
+        note: update action reads contact params
+    rationale: "A: Personal data crosses from the user's browser or client to the server (contacts_controller.rb 174, 87, 95). B: The client sends personal data across the network to the server."
+    uncertain: true
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213603Z-linddun-benchmark-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - chatwoot-customer-api-dd
+        - chatwoot-actor-customer-to-asset-api-dd
+  - id: chatwoot-api-cache-l-l
+    subject_key: flow:asset:api->asset:cache
+    element_kind: data_flow
+    element: Contacts API presence lookups and job enqueues to Redis
+    category: L
+    expected: applies
+    data_categories:
+      - pd:UID
+    evidence:
+      - file_path: app/controllers/api/v1/accounts/contacts_controller.rb
+        line: 102
+        note: contact id to Redis
+      - file_path: app/controllers/api/v1/accounts/contacts_controller.rb
+        line: 55
+        note: contact ids used to find contacts
+      - file_path: app/controllers/api/v1/accounts/contacts_controller.rb
+        line: 88
+        note: the contact id exists as the database record id
+    rationale: "A: Contact ids reach Redis (102) and are also stored in Postgres (twilio incoming 99, telegram incoming 73). B: The contact id is a join key that reaches the cache and the database, so the two can be joined."
+    uncertain: true
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213603Z-linddun-benchmark-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - chatwoot-api-cache-l
+        - chatwoot-asset-api-to-asset-cache-l
+  - id: chatwoot-api-cache-i-i
+    subject_key: flow:asset:api->asset:cache
+    element_kind: data_flow
+    element: Contacts API presence lookups and job enqueues to Redis
+    category: I
+    expected: applies
+    data_categories:
+      - pd:UID
+    evidence:
+      - file_path: app/controllers/api/v1/accounts/contacts_controller.rb
+        line: 102
+        note: contact id sent to the presence lookup
+      - file_path: app/controllers/api/v1/accounts/contacts_controller.rb
+        line: 48
+        note: export job enqueued with user id
+      - file_path: app/controllers/api/v1/accounts/contacts_controller.rb
+        line: 54
+        note: OnlineStatusTracker.get_available_contact_ids
+      - file_path: app/controllers/api/v1/accounts/contacts_controller.rb
+        line: 101
+        note: OnlineStatusTracker.get_presence for a Contact id
+    rationale: "A: The API sends a contact id to Redis for presence (101-102) and enqueues jobs carrying the user id and contact reference (48, 215). B: Contact ids (a person id) are read from the presence tracker; the tracker is backed by Redis per lib/redis/config.rb. Other reading: this is an in-process helper call, not a flow."
+    uncertain: true
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213603Z-linddun-benchmark-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - chatwoot-api-cache-i
+        - chatwoot-asset-api-to-asset-cache-i
+  - id: chatwoot-api-cache-dd-dd
+    subject_key: flow:asset:api->asset:cache
+    element_kind: data_flow
+    element: Contacts API presence lookups and job enqueues to Redis
+    category: Dd
+    expected: applies
+    data_categories:
+      - pd:UID
+    evidence:
+      - file_path: app/controllers/api/v1/accounts/contacts_controller.rb
+        line: 102
+        note: contact id to Redis
+      - file_path: docker-compose.production.yaml
+        line: 50
+        note: Redis runs as a separate container
+      - file_path: lib/redis/config.rb
+        line: 14
+        note: REDIS_URL base config
+    rationale: "A: Contact and user ids cross from the Rails server to the Redis container (docker-compose 50-58, redis/config.rb 14). B: Redis is a separate process from the Rails server, so contact ids cross a trust boundary."
+    uncertain: true
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213603Z-linddun-benchmark-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - chatwoot-api-cache-dd
+        - chatwoot-asset-api-to-asset-cache-dd
+  - id: chatwoot-api-db-l-l
+    subject_key: flow:asset:api->asset:database
+    element_kind: data_flow
+    element: Contacts API reads and writes contact rows
+    category: L
+    expected: applies
+    data_categories:
+      - pd:EmailAddress
+      - pd:TelephoneNumber
+    evidence:
+      - file_path: app/controllers/api/v1/accounts/contacts_controller.rb
+        line: 88
+        note: contact with phone_number saved
+      - file_path: app/controllers/api/v1/accounts/contacts_controller.rb
+        line: 174
+        note: phone_number and email accepted and saved
+      - file_path: app/services/twilio/send_on_twilio_service.rb
+        line: 80
+        note: the contact phone number is sent to Twilio
+    rationale: "A: The flow stores a contact's phone number (174, 88), and phone numbers also reach Twilio (send_on_twilio_service.rb 80); contact ids also reach Redis (contacts_controller.rb 102). B: The contact phone number is saved by the database and also sent to Twilio (a different receiver), so it is a join key across the two."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213603Z-linddun-benchmark-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - chatwoot-api-db-l
+        - chatwoot-asset-api-to-asset-database-l
+  - id: chatwoot-api-db-i-i
+    subject_key: flow:asset:api->asset:database
+    element_kind: data_flow
+    element: Contacts API reads and writes contact rows
+    category: I
+    expected: applies
+    data_categories:
+      - pd:EmailAddress
+      - pd:Name
+      - pd:TelephoneNumber
+    evidence:
+      - file_path: app/controllers/api/v1/accounts/contacts_controller.rb
+        line: 28
+        note: SQL search on name, email, phone_number
+      - file_path: app/controllers/api/v1/accounts/contacts_controller.rb
+        line: 88
+        note: contact saved with permitted name/email/phone
+      - file_path: app/controllers/api/v1/accounts/contacts_controller.rb
+        line: 174
+        note: permitted params name, identifier, email, phone_number
+    rationale: "A: The controller queries contacts by name, email and phone (27-30) and saves contacts with those fields (87-88, 95-96). B: The controller writes and reads contacts with name, email and phone number."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213603Z-linddun-benchmark-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - chatwoot-api-db-i
+        - chatwoot-asset-api-to-asset-database-i
+  - id: chatwoot-api-db-dd-dd
+    subject_key: flow:asset:api->asset:database
+    element_kind: data_flow
+    element: Contacts API reads and writes contact rows
+    category: Dd
+    expected: applies
+    data_categories:
+      - pd:EmailAddress
+      - pd:Name
+      - pd:TelephoneNumber
+    evidence:
+      - file_path: app/controllers/api/v1/accounts/contacts_controller.rb
+        line: 88
+        note: save! to Postgres
+      - file_path: docker-compose.production.yaml
+        line: 37
+        note: Postgres runs as a separate container
+      - file_path: app/controllers/api/v1/accounts/contacts_controller.rb
+        line: 87
+        note: Current.account.contacts.new(permitted_params...)
+      - file_path: app/controllers/api/v1/accounts/contacts_controller.rb
+        line: 96
+        note: "@contact.save!"
+    rationale: "A: Contact personal data moves from the Rails server to Postgres, which runs as its own service (docker-compose 37-43, database.yml 4). B: Contact personal data is saved from the web server to the database."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213603Z-linddun-benchmark-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - chatwoot-api-db-dd
+        - chatwoot-asset-api-to-asset-database-dd
+  - id: chatwoot-service-db-l-l
+    subject_key: flow:asset:service->asset:database
+    element_kind: data_flow
+    element: Services save contacts, messages and user sessions
+    category: L
+    expected: applies
+    data_categories:
+      - pd:TelephoneNumber
+      - pd:UID
+    evidence:
+      - file_path: app/services/twilio/incoming_message_service.rb
+        line: 121
+        note: phone number stored
+      - file_path: app/services/telegram/incoming_message_service.rb
+        line: 104
+        note: Telegram user id stored
+    rationale: "A: Phone numbers and Telegram user ids written here also reach Twilio and Telegram (send_on_twilio_service.rb 80, telegram.rb 46). B: Phone number and Telegram user id are join keys saved here and also sent to Twilio and Telegram (twilio send line 80, telegram send line 164)."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213603Z-linddun-benchmark-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - chatwoot-service-db-l
+        - chatwoot-asset-service-to-asset-database-l
+  - id: chatwoot-service-db-i-i
+    subject_key: flow:asset:service->asset:database
+    element_kind: data_flow
+    element: Services save contacts, messages and user sessions
+    category: I
+    expected: applies
+    data_categories:
+      - pd:Name
+      - pd:TelephoneNumber
+      - pd:UID
+      - pd:Username
+    evidence:
+      - file_path: app/services/twilio/incoming_message_service.rb
+        line: 120
+        note: contact name
+      - file_path: app/services/twilio/incoming_message_service.rb
+        line: 121
+        note: contact phone number
+      - file_path: app/services/telegram/incoming_message_service.rb
+        line: 102
+        note: Telegram username
+      - file_path: app/services/user_session_tracking_service.rb
+        line: 12
+        note: session row for the user with IP and user agent saved
+      - file_path: app/services/twilio/incoming_message_service.rb
+        line: 24
+        note: "@message.save! with the incoming message"
+      - file_path: app/services/twilio/incoming_message_service.rb
+        line: 197
+        note: "@contact.update!(name: ProfileName)"
+      - file_path: app/services/telegram/incoming_message_service.rb
+        line: 35
+        note: "@message.save!"
+    rationale: "A: The services write contact names and phone numbers (twilio incoming 119-122), Telegram names, usernames and user ids (telegram incoming 94-105), and per-user session rows carrying IP and user agent (user_session_tracking_service.rb 9-12, 28-29). B: The services save contacts (name, phone, telegram username and id) and the messages they sent (twilio incoming lines 13-24, 120-121; telegram incoming lines 25-35, 94-105)."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213603Z-linddun-benchmark-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - chatwoot-service-db-i
+        - chatwoot-asset-service-to-asset-database-i
+  - id: chatwoot-service-db-dd-dd
+    subject_key: flow:asset:service->asset:database
+    element_kind: data_flow
+    element: Services save contacts, messages and user sessions
+    category: Dd
+    expected: applies
+    data_categories:
+      - pd:Communication
+      - pd:TelephoneNumber
+    evidence:
+      - file_path: app/services/twilio/incoming_message_service.rb
+        line: 24
+        note: message saved
+      - file_path: app/services/user_session_tracking_service.rb
+        line: 12
+        note: session saved
+      - file_path: docker-compose.production.yaml
+        line: 37
+        note: Postgres is a separate container
+      - file_path: app/services/twilio/incoming_message_service.rb
+        line: 115
+        note: Conversation.create!
+      - file_path: app/services/telegram/incoming_message_service.rb
+        line: 89
+        note: Conversation.create!
+    rationale: "A: Message content, location, phone numbers and session IP/user agent move from the Rails or Sidekiq process to the Postgres container (twilio incoming 13-24, 185-186; user_session_tracking_service.rb 12; docker-compose 37). B: Personal data is persisted from the server process to the PostgreSQL service, which is a separate process (docker-compose line 37)."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213603Z-linddun-benchmark-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - chatwoot-service-db-dd
+        - chatwoot-asset-service-to-asset-database-dd
+  - id: chatwoot-service-hcaptcha-l-l
+    subject_key: flow:asset:service->third_party:hcaptcha
+    element_kind: data_flow
+    element: hCaptcha siteverify call
+    category: L
+    expected: not_applicable
+    data_categories: []
+    evidence:
+      - file_path: lib/chatwoot_captcha.rb
+        line: 15
+        note: POST with response and secret only
+      - file_path: lib/chatwoot_captcha.rb
+        line: 17
+        note: body holds the client response token and the server secret
+    rationale: "A: No join key is sent to hCaptcha (chatwoot_captcha.rb 15-19). B: No join key (id, email, phone, IP) is sent."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213603Z-linddun-benchmark-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - chatwoot-service-hcaptcha-l
+        - chatwoot-asset-service-to-third-party-hcaptcha-l
+  - id: chatwoot-service-hcaptcha-i-i
+    subject_key: flow:asset:service->third_party:hcaptcha
+    element_kind: data_flow
+    element: hCaptcha siteverify call
+    category: I
+    expected: not_applicable
+    data_categories: []
+    evidence:
+      - file_path: lib/chatwoot_captcha.rb
+        line: 17
+        note: response token
+      - file_path: lib/chatwoot_captcha.rb
+        line: 18
+        note: server secret
+      - file_path: lib/chatwoot_captcha.rb
+        line: 15
+        note: HTTParty.post to hcaptcha.com/siteverify
+    rationale: "A: The body holds only the captcha response token and the server secret (chatwoot_captcha.rb 15-19); nothing that identifies a person. B: The body is the browser captcha response token and the operator secret; no name, email, id or phone. Other reading: the token is a browser identifier."
+    uncertain: true
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: audit_sample
+      adjudicated_in_run: 20261214T213603Z-linddun-benchmark-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      audit_seed: 20261214
+      draft_ids:
+        - chatwoot-service-hcaptcha-i
+        - chatwoot-asset-service-to-third-party-hcaptcha-i
+      note: "audit right: chatwoot_captcha.rb:15-19 posts only the captcha response token and the server secret; no remoteip or other identifying data is sent."
+  - id: chatwoot-service-hcaptcha-d-d
+    subject_key: flow:asset:service->third_party:hcaptcha
+    element_kind: data_flow
+    element: hCaptcha siteverify call
+    category: D
+    expected: not_applicable
+    data_categories: []
+    evidence:
+      - file_path: lib/chatwoot_captcha.rb
+        line: 17
+        note: client response token only; no remoteip parameter
+      - file_path: lib/chatwoot_captcha.rb
+        line: 15
+        note: HTTParty.post to hcaptcha.com/siteverify
+    rationale: "A: The server does not forward the user's IP (no remoteip field) or user agent (chatwoot_captcha.rb 15-19). Other reading - the response token was issued to the user's browser by hCaptcha and could count as a browser identifier, which would make this applies. B: No IP, device id or user agent is sent in the body. Other reading: the captcha response is a browser signal."
+    uncertain: true
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213603Z-linddun-benchmark-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - chatwoot-service-hcaptcha-d
+        - chatwoot-asset-service-to-third-party-hcaptcha-d
+  - id: chatwoot-service-hcaptcha-dd-dd
+    subject_key: flow:asset:service->third_party:hcaptcha
+    element_kind: data_flow
+    element: hCaptcha siteverify call
+    category: Dd
+    expected: not_applicable
+    data_categories: []
+    evidence:
+      - file_path: lib/chatwoot_captcha.rb
+        line: 16
+        note: body is response + secret
+      - file_path: lib/chatwoot_captcha.rb
+        line: 15
+        note: HTTParty.post to hcaptcha.com/siteverify
+      - file_path: lib/chatwoot_captcha.rb
+        line: 17
+        note: body holds the client response token and the server secret
+    rationale: "A: No personal data goes to hCaptcha from the server (chatwoot_captcha.rb 15-19). B: The flow leaves the server but carries only a captcha token and a server secret, not data about an identified person. Other reading: the token is a browser (device) identifier, so Dd applies."
+    uncertain: true
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213603Z-linddun-benchmark-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - chatwoot-service-hcaptcha-dd
+        - chatwoot-asset-service-to-third-party-hcaptcha-dd
+  - id: chatwoot-service-telegram-l-l
+    subject_key: flow:asset:service->third_party:telegram
+    element_kind: data_flow
+    element: Telegram sendMessage and profile-photo lookup
+    category: L
+    expected: applies
+    data_categories:
+      - pd:UID
+    evidence:
+      - file_path: app/models/channel/telegram.rb
+        line: 46
+        note: Telegram user id to Telegram
+      - file_path: app/services/telegram/incoming_message_service.rb
+        line: 104
+        note: social_telegram_user_id stored on the contact
+    rationale: "A: The Telegram user id sent here is also stored in Postgres as social_telegram_user_id and contact_inbox source_id (telegram incoming 42, 104). B: The Telegram user id is a join key. It is sent to Telegram and saved to the database with the contact (line 104), so the two receivers can join records."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213603Z-linddun-benchmark-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - chatwoot-service-telegram-l
+        - chatwoot-asset-service-to-third-party-telegram-l
+  - id: chatwoot-service-telegram-i-i
+    subject_key: flow:asset:service->third_party:telegram
+    element_kind: data_flow
+    element: Telegram sendMessage and profile-photo lookup
+    category: I
+    expected: applies
+    data_categories:
+      - pd:UID
+    evidence:
+      - file_path: app/models/channel/telegram.rb
+        line: 46
+        note: user_id of the contact
+      - file_path: app/models/channel/telegram.rb
+        line: 164
+        note: chat_id of the contact's private chat
+    rationale: "A: Requests to Telegram carry the contact's Telegram user id (telegram.rb 46) and private chat id (telegram.rb 164, 72). B: chat_id and the Telegram user_id single out the person the bot talks to (lines 46, 164, 72)."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: audit_sample
+      adjudicated_in_run: 20261214T213603Z-linddun-benchmark-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      audit_seed: 20261214
+      draft_ids:
+        - chatwoot-service-telegram-i
+        - chatwoot-asset-service-to-third-party-telegram-i
+      note: "audit right: telegram.rb:46 sends the contact's Telegram user_id and line 164 the chat_id of their private chat; both identify a person."
+  - id: chatwoot-service-telegram-d-d
+    subject_key: flow:asset:service->third_party:telegram
+    element_kind: data_flow
+    element: Telegram sendMessage and profile-photo lookup
+    category: D
+    expected: not_applicable
+    data_categories: []
+    evidence:
+      - file_path: app/models/channel/telegram.rb
+        line: 163
+        note: body holds chat_id, text, reply_markup, parse_mode, reply_to_message_id (163-169)
+      - file_path: app/models/channel/telegram.rb
+        line: 162
+        note: sendMessage body is chat_id, text, reply markup, parse mode
+      - file_path: app/models/channel/telegram.rb
+        line: 56
+        note: getFile query carries only a file id
+    rationale: "A: The requests carry chat id, text, markup, reply id, user id and file id (telegram.rb 46, 56, 163-169); no IP, device id, user agent or cookie of the person. B: The requests carry chat id, text and file ids; no IP, device id or user agent is sent."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: audit_sample
+      adjudicated_in_run: 20261214T213603Z-linddun-benchmark-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      audit_seed: 20261214
+      draft_ids:
+        - chatwoot-service-telegram-d
+        - chatwoot-asset-service-to-third-party-telegram-d
+      note: "audit right: The outbound Telegram calls carry chat_id, text, markup and reply id (telegram.rb:162-169), a user_id (46) and a file_id (56); none of these is an IP address, device id, user agent or cookie."
+  - id: chatwoot-service-telegram-dd-dd
+    subject_key: flow:asset:service->third_party:telegram
+    element_kind: data_flow
+    element: Telegram sendMessage and profile-photo lookup
+    category: Dd
+    expected: applies
+    data_categories:
+      - pd:Communication
+      - pd:UID
+    evidence:
+      - file_path: app/models/channel/telegram.rb
+        line: 165
+        note: reply text
+      - file_path: app/models/channel/telegram.rb
+        line: 164
+        note: chat id
+      - file_path: app/models/channel/telegram.rb
+        line: 162
+        note: HTTParty.post to the sendMessage endpoint
+    rationale: "A: The agent's reply to the contact and the contact's chat id are sent to Telegram (telegram.rb 162-169). B: Message text and the recipient chat id go from the server to the third party api.telegram.org (line 35)."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213603Z-linddun-benchmark-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - chatwoot-service-telegram-dd
+        - chatwoot-asset-service-to-third-party-telegram-dd
+  - id: chatwoot-service-twilio-l-l
+    subject_key: flow:asset:service->third_party:twilio
+    element_kind: data_flow
+    element: SMS/WhatsApp reply sent through Twilio
+    category: L
+    expected: applies
+    data_categories:
+      - pd:TelephoneNumber
+    evidence:
+      - file_path: app/services/twilio/send_on_twilio_service.rb
+        line: 80
+        note: phone number to Twilio
+      - file_path: app/services/twilio/incoming_message_service.rb
+        line: 121
+        note: the same phone number is saved on the contact in the database
+    rationale: "A: The phone number sent to Twilio is also stored in Postgres (incoming_message_service.rb 121), so Twilio and the database can join on it. B: The phone number is a join key. It goes to Twilio here and is stored in the database in the incoming service (line 121, line 86), so both receivers can join records about the person."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213603Z-linddun-benchmark-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - chatwoot-service-twilio-l
+        - chatwoot-asset-service-to-third-party-twilio-l
+  - id: chatwoot-service-twilio-i-i
+    subject_key: flow:asset:service->third_party:twilio
+    element_kind: data_flow
+    element: SMS/WhatsApp reply sent through Twilio
+    category: I
+    expected: applies
+    data_categories:
+      - pd:TelephoneNumber
+    evidence:
+      - file_path: app/services/twilio/send_on_twilio_service.rb
+        line: 80
+        note: to is the contact phone number
+      - file_path: app/services/twilio/send_on_twilio_service.rb
+        line: 4
+        note: CSAT template to phone_number
+      - file_path: app/models/channel/twilio_sms.rb
+        line: 64
+        note: "send_message merges to: and body:"
+    rationale: "A: Every message sent to Twilio names the recipient phone number (send_on_twilio_service.rb 4, 50, 80; twilio_sms.rb 64). B: The Twilio call is addressed to the contact phone number (to:) with the message body, so the flow names the recipient."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213603Z-linddun-benchmark-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - chatwoot-service-twilio-i
+        - chatwoot-asset-service-to-third-party-twilio-i
+  - id: chatwoot-service-twilio-d-d
+    subject_key: flow:asset:service->third_party:twilio
+    element_kind: data_flow
+    element: SMS/WhatsApp reply sent through Twilio
+    category: D
+    expected: not_applicable
+    data_categories: []
+    evidence:
+      - file_path: app/services/twilio/send_on_twilio_service.rb
+        line: 79
+        note: body, to and media_url only (79-81)
+      - file_path: app/models/channel/twilio_sms.rb
+        line: 64
+        note: params are to, body and from
+      - file_path: app/models/channel/twilio_sms.rb
+        line: 66
+        note: status_callback is a server URL
+    rationale: "A: The send parameters are body, recipient number, media URLs, sender number and status callback (send_on_twilio_service.rb 78-82; twilio_sms.rb 64-66); no IP, device id, user agent or cookie. B: The outgoing Twilio params are phone, body, media and a callback URL; no IP, device id or user agent is sent."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213603Z-linddun-benchmark-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - chatwoot-service-twilio-d
+        - chatwoot-asset-service-to-third-party-twilio-d
+  - id: chatwoot-service-twilio-dd-dd
+    subject_key: flow:asset:service->third_party:twilio
+    element_kind: data_flow
+    element: SMS/WhatsApp reply sent through Twilio
+    category: Dd
+    expected: applies
+    data_categories:
+      - pd:Communication
+      - pd:TelephoneNumber
+    evidence:
+      - file_path: app/models/channel/twilio_sms.rb
+        line: 67
+        note: messages.create with to and body
+      - file_path: app/services/twilio/send_on_twilio_service.rb
+        line: 79
+        note: body is the outgoing message content
+    rationale: "A: The contact's phone number and the message text go to Twilio (twilio_sms.rb 63-67; send_on_twilio_service.rb 78-82). B: The server sends recipient phone number and message text to Twilio, a third party."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213603Z-linddun-benchmark-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - chatwoot-service-twilio-dd
+        - chatwoot-asset-service-to-third-party-twilio-dd
+  - id: chatwoot-telegram-api-i-i
+    subject_key: flow:third_party:telegram->asset:api
+    element_kind: data_flow
+    element: Telegram webhook update with an inbound message
+    category: I
+    expected: applies
+    data_categories:
+      - pd:UID
+      - pd:Username
+    evidence:
+      - file_path: app/services/telegram/incoming_message_service.rb
+        line: 94
+        note: first and last name from the update
+      - file_path: app/services/telegram/incoming_message_service.rb
+        line: 102
+        note: username
+      - file_path: app/services/telegram/incoming_message_service.rb
+        line: 104
+        note: Telegram user id
+    rationale: "A: The update carries the sender's first and last name, username and user id (incoming_message_service.rb 94, 102-105). Other reading - the subject could be keyed to asset:service, which processes the params after the webhook job. B: The update carries first and last name, username and the Telegram user id of the sender (lines 42, 94, 102-105)."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213603Z-linddun-benchmark-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - chatwoot-telegram-api-i
+        - chatwoot-third-party-telegram-to-asset-api-i
+  - id: chatwoot-telegram-api-dd-dd
+    subject_key: flow:third_party:telegram->asset:api
+    element_kind: data_flow
+    element: Telegram webhook update with an inbound message
+    category: Dd
+    expected: applies
+    data_categories:
+      - pd:Communication
+      - pd:Location
+      - pd:TelephoneNumber
+      - pd:Username
+    evidence:
+      - file_path: app/services/telegram/incoming_message_service.rb
+        line: 25
+        note: message content
+      - file_path: app/services/telegram/incoming_message_service.rb
+        line: 175
+        note: location latitude
+      - file_path: app/services/telegram/incoming_message_service.rb
+        line: 186
+        note: shared contact card phone number
+      - file_path: app/services/telegram/incoming_message_service.rb
+        line: 171
+        note: location attachment with latitude and longitude
+    rationale: "A: Names, usernames, message text, location and shared contact cards arrive from Telegram across the network (incoming_message_service.rb 25, 94-105, 175-176, 186-189). B: Personal data moves from Telegram to the server: names, message text, shared location and shared contact cards."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213603Z-linddun-benchmark-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - chatwoot-telegram-api-dd
+        - chatwoot-third-party-telegram-to-asset-api-dd
+  - id: chatwoot-twilio-api-i-i
+    subject_key: flow:third_party:twilio->asset:api
+    element_kind: data_flow
+    element: Twilio inbound message webhook
+    category: I
+    expected: applies
+    data_categories:
+      - pd:Name
+      - pd:TelephoneNumber
+    evidence:
+      - file_path: app/services/twilio/incoming_message_service.rb
+        line: 61
+        note: From phone number from the webhook params
+      - file_path: app/services/twilio/incoming_message_service.rb
+        line: 127
+        note: ProfileName from the webhook params
+      - file_path: app/services/twilio/incoming_message_service.rb
+        line: 82
+        note: message body is params[:Body]
+    rationale: "A: The webhook payload carries the sender's phone number and profile name (incoming_message_service.rb 61, 127). Other reading - the subject could be keyed to asset:service since the params are handled by a background service after the webhook controller enqueues them. B: The Twilio webhook params carry the sender phone number (From) and profile name and the message text, which identify the person who wrote (lines 61, 121, 127)."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: audit_sample
+      adjudicated_in_run: 20261214T213603Z-linddun-benchmark-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      audit_seed: 20261214
+      draft_ids:
+        - chatwoot-twilio-api-i
+        - chatwoot-third-party-twilio-to-asset-api-i
+      note: "audit right: The Twilio webhook params carry the sender phone number From (incoming_message_service.rb:61, 86) and ProfileName (127); both identify a person."
+  - id: chatwoot-twilio-api-dd-dd
+    subject_key: flow:third_party:twilio->asset:api
+    element_kind: data_flow
+    element: Twilio inbound message webhook
+    category: Dd
+    expected: applies
+    data_categories:
+      - pd:Communication
+      - pd:Location
+      - pd:TelephoneNumber
+    evidence:
+      - file_path: app/services/twilio/incoming_message_service.rb
+        line: 82
+        note: message Body
+      - file_path: app/services/twilio/incoming_message_service.rb
+        line: 185
+        note: Latitude from params
+      - file_path: app/services/twilio/incoming_message_service.rb
+        line: 133
+        note: FromZip
+      - file_path: app/services/twilio/incoming_message_service.rb
+        line: 19
+        note: "source_id: params[:SmsSid] on a message the vendor sent"
+    rationale: "A: Message text, phone number, profile name, location and zip/country/state arrive from Twilio across the network (incoming_message_service.rb 61, 82, 127, 133-135, 185-186). B: Personal data (phone, message text, location) moves from a vendor outside the system into the server."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213603Z-linddun-benchmark-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - chatwoot-twilio-api-dd
+        - chatwoot-third-party-twilio-to-asset-api-dd
+  - id: chatwoot-hcaptcha-l-l
+    subject_key: third_party:hcaptcha
+    element_kind: external_entity
+    element: hCaptcha siteverify
+    category: L
+    expected: not_applicable
+    data_categories: []
+    evidence:
+      - file_path: lib/chatwoot_captcha.rb
+        line: 15
+        note: POST body holds only response token and secret (lines 16-19)
+      - file_path: lib/chatwoot_captcha.rb
+        line: 17
+        note: response token and secret only
+    rationale: "A: No join key (user id, email, IP, phone) is sent to hCaptcha; the body is the one-time response token and the server key (chatwoot_captcha.rb 15-19). B: No join key is sent."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213603Z-linddun-benchmark-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - chatwoot-hcaptcha-l
+        - chatwoot-third-party-hcaptcha-l
+  - id: chatwoot-hcaptcha-u-u
+    subject_key: third_party:hcaptcha
+    element_kind: external_entity
+    element: hCaptcha siteverify
+    category: U
+    expected: not_applicable
+    data_categories: []
+    evidence:
+      - file_path: lib/chatwoot_captcha.rb
+        line: 17
+        note: only the client response token is sent
+      - file_path: lib/chatwoot_captcha.rb
+        line: 18
+        note: and the server secret
+    rationale: "A: The server posts only the captcha response token and the server secret to hcaptcha.com (chatwoot_captcha.rb 15-19); no name, email, IP or other personal field. Other reading - the browser widget talks to hCaptcha directly and the token is tied to that browser challenge, which would make it applies; that browser leg is not in scope. B: Only a captcha token and the operator secret reach hCaptcha; no personal field. Other reading: the token is a browser identifier, so U applies."
+    uncertain: true
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213603Z-linddun-benchmark-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - chatwoot-hcaptcha-u
+        - chatwoot-third-party-hcaptcha-u
+  - id: chatwoot-telegram-l-l
+    subject_key: third_party:telegram
+    element_kind: external_entity
+    element: Telegram Bot API
+    category: L
+    expected: applies
+    data_categories:
+      - pd:UID
+    evidence:
+      - file_path: app/models/channel/telegram.rb
+        line: 46
+        note: Telegram user_id sent to Telegram
+      - file_path: app/services/telegram/incoming_message_service.rb
+        line: 104
+        note: same Telegram user id stored as social_telegram_user_id on the contact
+      - file_path: app/models/channel/telegram.rb
+        line: 164
+        note: chat_id
+    rationale: "A: The contact's Telegram user id goes to Telegram (telegram.rb 46, incoming_message_service.rb 65) and is also stored in the database as the contact_inbox source_id and social_telegram_user_id (incoming_message_service.rb 42, 104), so two receivers share the same account-id join key. B: Telegram receives the chat and user id, also stored in the database (telegram incoming line 104)."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: audit_sample
+      adjudicated_in_run: 20261214T213603Z-linddun-benchmark-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      audit_seed: 20261214
+      draft_ids:
+        - chatwoot-telegram-l
+        - chatwoot-third-party-telegram-l
+      note: "audit right: Telegram receives the contact's Telegram user id (telegram.rb:46) and chat id (164); the same user id is stored on the contact in the database (telegram/incoming_message_service.rb:104), so a join key reaches a second receiver."
+  - id: chatwoot-telegram-u-u
+    subject_key: third_party:telegram
+    element_kind: external_entity
+    element: Telegram Bot API
+    category: U
+    expected: applies
+    data_categories:
+      - pd:Communication
+      - pd:UID
+    evidence:
+      - file_path: app/models/channel/telegram.rb
+        line: 164
+        note: chat_id of the contact's private chat sent with sendMessage
+      - file_path: app/models/channel/telegram.rb
+        line: 165
+        note: reply text sent
+      - file_path: app/models/channel/telegram.rb
+        line: 46
+        note: getUserProfilePhotos queried with the Telegram user_id
+    rationale: "A: Replies are posted to Telegram with the contact's chat id and the message text (telegram.rb 162-169), and the contact's Telegram user id is sent to fetch the profile photo (telegram.rb 46). B: Message text and the recipient id reach Telegram."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: audit_sample
+      adjudicated_in_run: 20261214T213603Z-linddun-benchmark-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      audit_seed: 20261214
+      draft_ids:
+        - chatwoot-telegram-u
+        - chatwoot-third-party-telegram-u
+      note: "audit right: Personal data reaches Telegram: telegram.rb:162-169 sends the contact's chat_id and the reply text, and line 46 queries profile photos by the Telegram user_id."
+  - id: chatwoot-twilio-l-l
+    subject_key: third_party:twilio
+    element_kind: external_entity
+    element: Twilio (SMS and WhatsApp messaging)
+    category: L
+    expected: applies
+    data_categories:
+      - pd:TelephoneNumber
+    evidence:
+      - file_path: app/services/twilio/send_on_twilio_service.rb
+        line: 80
+        note: contact phone number sent to Twilio
+      - file_path: app/services/twilio/incoming_message_service.rb
+        line: 121
+        note: the same phone number stored on the contact in the database
+      - file_path: app/models/channel/twilio_sms.rb
+        line: 67
+        note: messages.create
+    rationale: "A: Twilio receives the contact's phone number (send_on_twilio_service.rb 50, 80), and the same phone number is saved in the Postgres contact record (incoming_message_service.rb 121, contacts_controller.rb 174), so both receivers hold a phone-number join key. B: Twilio receives the phone number, a join key that is also stored in the database."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213603Z-linddun-benchmark-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - chatwoot-twilio-l
+        - chatwoot-third-party-twilio-l
+  - id: chatwoot-twilio-u-u
+    subject_key: third_party:twilio
+    element_kind: external_entity
+    element: Twilio (SMS and WhatsApp messaging)
+    category: U
+    expected: applies
+    data_categories:
+      - pd:Communication
+      - pd:TelephoneNumber
+    evidence:
+      - file_path: app/services/twilio/send_on_twilio_service.rb
+        line: 80
+        note: to is the contact's phone number (contact_inbox.source_id)
+      - file_path: app/models/channel/twilio_sms.rb
+        line: 67
+        note: client.messages.create sends the message to Twilio
+      - file_path: app/models/channel/twilio_sms.rb
+        line: 64
+        note: to and body sent
+      - file_path: app/services/twilio/send_on_twilio_service.rb
+        line: 79
+        note: message body
+    rationale: "A: Outgoing replies carry the recipient phone number and the message body to Twilio (send_on_twilio_service.rb 79-80; twilio_sms.rb 64-67), and CSAT templates are sent to a phone number (send_on_twilio_service.rb 4, 14). B: Personal data (phone number and message text) reaches Twilio."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213603Z-linddun-benchmark-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - chatwoot-twilio-u
+        - chatwoot-third-party-twilio-u

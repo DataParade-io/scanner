@@ -1,0 +1,866 @@
+version: linddun-labels/1
+scope_note: "Two-draft LINDDUN labels (DATAP-1070, tests/benchmark/linddun/README.md): drafts A (claude-opus-5.5) and B (claude-sonnet-5.5) read the scope files in full from the pinned code, without scanner output, following tests/benchmark/linddun/brief.md. Only rows where both drafts agree on subject key, category and expected value are labels; the rest are in the set's disagreements.yaml. Definite cases only, not exhaustive."
+scope_files:
+  - server.js
+  - config/config.js
+  - config/env/all.js
+  - config/env/development.js
+  - app/routes/index.js
+  - app/routes/session.js
+  - app/routes/profile.js
+  - app/routes/benefits.js
+  - app/routes/allocations.js
+  - app/routes/contributions.js
+  - app/routes/memos.js
+  - app/routes/research.js
+  - app/data/user-dao.js
+  - app/data/profile-dao.js
+  - app/data/allocations-dao.js
+  - app/data/benefits-dao.js
+  - app/data/contributions-dao.js
+  - app/data/memos-dao.js
+labels:
+  - id: nodegoat-admin-u-u
+    subject_key: actor:admin
+    element_kind: external_entity
+    element: Admin user (isAdmin) managing benefits
+    category: U
+    expected: applies
+    data_categories:
+      - pd:Password
+      - pd:UID
+      - pd:Username
+    evidence:
+      - file_path: app/routes/session.js
+        line: 117
+        note: admins log in through the same form and are redirected by isAdmin
+      - file_path: app/routes/session.js
+        line: 116
+        note: admin's user id stored in session
+      - file_path: app/routes/index.js
+        line: 27
+        note: isAdmin middleware
+      - file_path: app/routes/session.js
+        line: 25
+        note: isAdminUserMiddleware checks user.isAdmin
+    rationale: "A: The admin's username, password and user id are processed at login like any user's. B: An admin logs in with the same username and password form, and the code distinguishes admin accounts (user.isAdmin). The other reading is that the admin is a normal user of the same flows."
+    uncertain: true
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213651Z-linddun-linddun-dev-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - nodegoat-admin-u
+        - nodegoat-admin-u
+  - id: nodegoat-customer-u-u
+    subject_key: actor:customer
+    element_kind: external_entity
+    element: Employee user of the retirement app
+    category: U
+    expected: applies
+    data_categories:
+      - dpx:SocialSecurityNumber
+      - pd:BankAccount
+      - pd:BirthDate
+      - pd:EmailAddress
+      - pd:Password
+      - pd:PhysicalAddress
+      - pd:Username
+    evidence:
+      - file_path: app/routes/session.js
+        line: 192
+        note: signup email
+      - file_path: app/routes/profile.js
+        line: 45
+        note: profile ssn
+      - file_path: app/routes/session.js
+        line: 191
+        note: signup form fields
+      - file_path: app/routes/profile.js
+        line: 42
+        note: profile form with ssn, dob, address, bank account
+      - file_path: app/routes/contributions.js
+        line: 32
+        note: contribution percentages submitted
+    rationale: "A: Sign-up (191-198) and the profile form (42-50) collect the user's personal data, which is stored. B: Signup, login and profile forms collect personal and financial data from the user."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213651Z-linddun-linddun-dev-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - nodegoat-customer-u
+        - nodegoat-customer-u
+  - id: nodegoat-auth-nr-nr
+    subject_key: asset:auth_service
+    element_kind: process
+    element: Session handler (login, sign-up, logout, session check)
+    category: Nr
+    expected: applies
+    data_categories:
+      - pd:UID
+      - pd:Username
+    evidence:
+      - file_path: app/routes/session.js
+        line: 64
+        note: logs failed login attempt with the username
+      - file_path: app/routes/session.js
+        line: 116
+        note: req.session.userId = user._id on login
+    rationale: "A: The handler logs login attempts with the username (64) and records the logged-in user id in the session (116, 235). B: A failed login logs the username to the console and a successful login records the user id in the session."
+    uncertain: true
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213651Z-linddun-linddun-dev-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - nodegoat-auth-nr
+        - nodegoat-auth-nr
+  - id: nodegoat-cache-l-l
+    subject_key: asset:cache
+    element_kind: data_store
+    element: express-session default in-memory session store
+    category: L
+    expected: applies
+    data_categories:
+      - pd:UID
+    evidence:
+      - file_path: server.js
+        line: 78
+        note: session middleware without a store (default MemoryStore)
+      - file_path: app/routes/session.js
+        line: 116
+        note: user id written to the session
+    rationale: "A: The session store receives the user id, which is also the _id in MongoDB. Another reading does not count the default in-process MemoryStore as a component. B: It receives the user id, which also reaches MongoDB."
+    uncertain: true
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213651Z-linddun-linddun-dev-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - nodegoat-cache-l
+        - nodegoat-cache-l
+  - id: nodegoat-cache-nr-nr
+    subject_key: asset:cache
+    element_kind: data_store
+    element: express-session default in-memory session store
+    category: Nr
+    expected: applies
+    data_categories:
+      - pd:UID
+    evidence:
+      - file_path: app/routes/session.js
+        line: 235
+        note: session bound to the new user id at sign-up
+      - file_path: app/routes/session.js
+        line: 116
+        note: session ties a visitor to a user id
+      - file_path: server.js
+        line: 78
+        note: session middleware
+    rationale: "A: The session store ties a session id to the logged-in user id. Another reading is that a live session is not a history, so Nr would be left out. B: The session record ties the browser session to a user id. The other reading is that there is no separate store component."
+    uncertain: true
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213651Z-linddun-linddun-dev-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - nodegoat-cache-nr
+        - nodegoat-cache-nr
+  - id: nodegoat-config-l-l
+    subject_key: asset:config
+    element_kind: data_store
+    element: Application config (config/env/*.js)
+    category: L
+    expected: not_applicable
+    data_categories: []
+    evidence:
+      - file_path: config/env/all.js
+        line: 5
+        note: exported keys are port, db, secrets, hostName, scripts
+      - file_path: config/config.js
+        line: 10
+        note: merged config
+    rationale: "A: Config receives no join key. B: It receives no join key."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213651Z-linddun-linddun-dev-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - nodegoat-config-l
+        - nodegoat-config-l
+  - id: nodegoat-config-nr-nr
+    subject_key: asset:config
+    element_kind: data_store
+    element: Application config (config/env/*.js)
+    category: Nr
+    expected: not_applicable
+    data_categories: []
+    evidence:
+      - file_path: config/env/all.js
+        line: 8
+        note: cookieSecret, crypto key, db URI, port
+      - file_path: config/env/development.js
+        line: 3
+        note: ZAP host and port
+      - file_path: config/env/all.js
+        line: 2
+        note: port
+      - file_path: config/env/all.js
+        line: 3
+        note: database URI
+    rationale: "A: Config holds port, DB URI, secrets and test-tool settings; no personal data. B: The config holds ports, a database URI, secrets and test tool settings, no data about a person."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213651Z-linddun-linddun-dev-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - nodegoat-config-nr
+        - nodegoat-config-nr
+  - id: nodegoat-db-l-l
+    subject_key: asset:database
+    element_kind: data_store
+    element: MongoDB (users, allocations, contributions, memos, counters)
+    category: L
+    expected: applies
+    data_categories:
+      - pd:UID
+      - pd:Username
+    evidence:
+      - file_path: app/data/user-dao.js
+        line: 45
+        note: users insert with username and email
+      - file_path: app/routes/session.js
+        line: 116
+        note: same user id also stored in the session store
+      - file_path: app/data/allocations-dao.js
+        line: 22
+        note: allocations with userId
+      - file_path: app/data/contributions-dao.js
+        line: 21
+        note: contributions with userId
+    rationale: "A: The database receives user ids, usernames, emails, SSN and bank accounts; the user id also reaches the session store. Another reading treats the in-process session store as not a separate store, leaving the database as the only receiver. B: It receives user ids that also reach the session store."
+    uncertain: true
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: audit_sample
+      adjudicated_in_run: 20261214T213651Z-linddun-linddun-dev-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      audit_seed: 20261214
+      draft_ids:
+        - nodegoat-db-l
+        - nodegoat-db-l
+      note: "audit right: The database receives username, email and user id (user-dao.js:20-45), and allocations and contributions keyed by userId (allocations-dao.js:22-31, contributions-dao.js:21-28). The same user id goes into the express-session store (session.js:116, 235; server.js:78), an in-memory session store that counts as asset:cache."
+  - id: nodegoat-db-nr-nr
+    subject_key: asset:database
+    element_kind: data_store
+    element: MongoDB (users, allocations, contributions, memos, counters)
+    category: Nr
+    expected: applies
+    data_categories:
+      - pd:UID
+    evidence:
+      - file_path: app/data/contributions-dao.js
+        line: 22
+        note: contributions document stamped with userId
+      - file_path: app/data/allocations-dao.js
+        line: 23
+        note: allocations document stamped with userId
+      - file_path: app/data/memos-dao.js
+        line: 20
+        note: memo stored with a timestamp
+      - file_path: app/data/contributions-dao.js
+        line: 21
+        note: contributions document stamped with the user id
+      - file_path: app/data/allocations-dao.js
+        line: 22
+        note: allocations document stamped with the user id
+      - file_path: app/data/memos-dao.js
+        line: 18
+        note: memo stamped with a timestamp
+    rationale: "A: Contribution and allocation records carry the user id of the person they belong to (contributions changed by the user via POST); memos carry a timestamp (without an author). B: Contributions and allocations are saved with the id of the user who changed them. Memos carry only a timestamp, not an author."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213651Z-linddun-linddun-dev-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - nodegoat-db-nr
+        - nodegoat-db-nr
+  - id: nodegoat-diagram-nc-nc
+    subject_key: diagram
+    element_kind: diagram
+    element: Whole NodeGoat retirement-benefits app
+    category: Nc
+    expected: applies
+    data_categories:
+      - dpx:SocialSecurityNumber
+      - pd:BankAccount
+      - pd:BirthDate
+      - pd:EmailAddress
+      - pd:Password
+      - pd:Username
+    evidence:
+      - file_path: app/routes/profile.js
+        line: 45
+        note: ssn read from the profile form
+      - file_path: app/data/user-dao.js
+        line: 45
+        note: user document inserted with username, names, password, email
+      - file_path: app/routes/session.js
+        line: 191
+        note: signup takes email, userName, firstName, lastName, password
+      - file_path: app/routes/profile.js
+        line: 42
+        note: profile update takes ssn, dob, address, bank account and routing
+      - file_path: app/data/user-dao.js
+        line: 20
+        note: user document stores name and password
+    rationale: "A: The app collects and stores names, credentials, email, SSN, birth date, address and bank details. B: The app collects, stores and shows names, passwords, an SSN, birth date, address and bank details."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213651Z-linddun-linddun-dev-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - nodegoat-diagram-nc
+        - nodegoat-system-nc
+  - id: nodegoat-flow-admin-api-i-i
+    subject_key: flow:actor:admin->asset:api
+    element_kind: data_flow
+    element: Admin updates an employee's benefit start date
+    category: I
+    expected: applies
+    data_categories:
+      - pd:UID
+    evidence:
+      - file_path: app/routes/benefits.js
+        line: 31
+        note: userId from req.body
+      - file_path: app/routes/benefits.js
+        line: 32
+        note: benefitStartDate from the body
+    rationale: "A: The request names the employee's user id with the new benefit start date. B: The admin names the user by id when changing a benefit start date."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213651Z-linddun-linddun-dev-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - nodegoat-flow-admin-api-i
+        - nodegoat-admin-to-api-i
+  - id: nodegoat-flow-admin-api-dd-dd
+    subject_key: flow:actor:admin->asset:api
+    element_kind: data_flow
+    element: Admin updates an employee's benefit start date
+    category: Dd
+    expected: applies
+    data_categories:
+      - pd:UID
+    evidence:
+      - file_path: app/routes/benefits.js
+        line: 35
+        note: benefitsDAO.updateBenefits(userId, benefitStartDate)
+      - file_path: app/routes/benefits.js
+        line: 30
+        note: req.body destructured
+      - file_path: app/routes/index.js
+        line: 56
+        note: POST /benefits route
+    rationale: "A: An employee's id and benefit data cross from the admin's browser to the server. B: A user id and date move from the admin browser to the server."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: audit_sample
+      adjudicated_in_run: 20261214T213651Z-linddun-linddun-dev-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      audit_seed: 20261214
+      draft_ids:
+        - nodegoat-flow-admin-api-dd
+        - nodegoat-admin-to-api-dd
+      note: "audit right: The admin's browser posts another user's userId and benefitStartDate to POST /benefits (index.js:56, benefits.js:30-35); the code distinguishes admins (session.js:117), and personal data crosses from browser to server."
+  - id: nodegoat-flow-customer-api-i-i
+    subject_key: flow:actor:customer->asset:api
+    element_kind: data_flow
+    element: Profile, contributions, memo and allocation requests from the user
+    category: I
+    expected: applies
+    data_categories:
+      - dpx:SocialSecurityNumber
+      - pd:BankAccount
+      - pd:BirthDate
+      - pd:PhysicalAddress
+      - pd:UID
+    evidence:
+      - file_path: app/routes/profile.js
+        line: 43
+        note: firstName
+      - file_path: app/routes/profile.js
+        line: 45
+        note: ssn
+      - file_path: app/routes/allocations.js
+        line: 18
+        note: userId from URL params
+      - file_path: app/routes/profile.js
+        line: 48
+        note: bankAcc from the body
+      - file_path: app/routes/allocations.js
+        line: 16
+        note: userId taken from the URL path
+      - file_path: app/routes/contributions.js
+        line: 13
+        note: userId taken from the session
+    rationale: "A: The profile form carries names, SSN, birth date, address and bank details (42-50); allocations take a user id in the URL. B: Profile updates carry name, SSN, birth date, address and bank account. Allocations take a user id from the path."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213651Z-linddun-linddun-dev-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - nodegoat-flow-customer-api-i
+        - nodegoat-customer-to-api-i
+  - id: nodegoat-flow-customer-api-dd-dd
+    subject_key: flow:actor:customer->asset:api
+    element_kind: data_flow
+    element: Profile, contributions, memo and allocation requests from the user
+    category: Dd
+    expected: applies
+    data_categories:
+      - dpx:SocialSecurityNumber
+      - pd:BankAccount
+      - pd:BirthDate
+    evidence:
+      - file_path: app/routes/profile.js
+        line: 50
+        note: profile fields from req.body
+      - file_path: app/routes/memos.js
+        line: 13
+        note: req.body.memo
+      - file_path: app/routes/profile.js
+        line: 42
+        note: profile form fields in req.body
+      - file_path: server.js
+        line: 71
+        note: body parser reads POST bodies
+      - file_path: server.js
+        line: 145
+        note: plain http server
+    rationale: "A: Personal data crosses from the browser to the server. B: Personal data crosses from the browser to the server, over plain HTTP."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213651Z-linddun-linddun-dev-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - nodegoat-flow-customer-api-dd
+        - nodegoat-customer-to-api-dd
+  - id: nodegoat-flow-customer-auth-i-i
+    subject_key: flow:actor:customer->asset:auth_service
+    element_kind: data_flow
+    element: Login and sign-up forms submitted by the user
+    category: I
+    expected: applies
+    data_categories:
+      - pd:EmailAddress
+      - pd:Password
+      - pd:Username
+    evidence:
+      - file_path: app/routes/session.js
+        line: 55
+        note: userName from login body
+      - file_path: app/routes/session.js
+        line: 192
+        note: email from signup body
+      - file_path: app/routes/session.js
+        line: 191
+        note: "signup body: email, userName, firstName, lastName, password"
+      - file_path: app/routes/index.js
+        line: 34
+        note: POST /login route
+      - file_path: app/routes/index.js
+        line: 38
+        note: POST /signup route
+    rationale: "A: The forms carry username and password (54-57) and email, username, first and last name, password (191-198). B: Login and signup bodies carry the username, names and email."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213651Z-linddun-linddun-dev-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - nodegoat-flow-customer-auth-i
+        - nodegoat-customer-to-auth-i
+  - id: nodegoat-flow-customer-auth-dd-dd
+    subject_key: flow:actor:customer->asset:auth_service
+    element_kind: data_flow
+    element: Login and sign-up forms submitted by the user
+    category: Dd
+    expected: applies
+    data_categories:
+      - pd:EmailAddress
+      - pd:Password
+      - pd:Username
+    evidence:
+      - file_path: app/routes/session.js
+        line: 198
+        note: signup fields from req.body
+      - file_path: server.js
+        line: 145
+        note: served over plain HTTP
+      - file_path: app/routes/session.js
+        line: 54
+        note: login body
+      - file_path: app/routes/session.js
+        line: 191
+        note: signup body
+    rationale: "A: Credentials and contact details cross from the browser to the server. B: Credentials and contact details cross from the browser to the server."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213651Z-linddun-linddun-dev-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - nodegoat-flow-customer-auth-dd
+        - nodegoat-customer-to-auth-dd
+  - id: nodegoat-flow-api-admin-i-i
+    subject_key: flow:asset:api->actor:admin
+    element_kind: data_flow
+    element: Benefits page listing all non-admin users
+    category: I
+    expected: applies
+    data_categories:
+      - pd:Username
+    evidence:
+      - file_path: app/routes/benefits.js
+        line: 19
+        note: render benefits with all users
+      - file_path: app/routes/benefits.js
+        line: 15
+        note: getAllNonAdminUsers
+      - file_path: app/data/benefits-dao.js
+        line: 16
+        note: find of non-admin users
+    rationale: "A: The page renders the full documents of all non-admin users (15-20). B: The page lists the full user documents of every non-admin user."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213651Z-linddun-linddun-dev-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - nodegoat-flow-api-admin-i
+        - nodegoat-api-to-admin-i
+  - id: nodegoat-flow-api-admin-dd-dd
+    subject_key: flow:asset:api->actor:admin
+    element_kind: data_flow
+    element: Benefits page listing all non-admin users
+    category: Dd
+    expected: applies
+    data_categories:
+      - pd:Username
+    evidence:
+      - file_path: app/routes/benefits.js
+        line: 20
+        note: users passed to the template
+      - file_path: app/routes/benefits.js
+        line: 19
+        note: users rendered in the benefits view
+    rationale: "A: Other users' personal data crosses from the server to the admin's browser. B: Whole user documents are sent to the browser. The profile fields (ssn, bank account) are on the same document (profile-dao lines 52-66)."
+    uncertain: true
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213651Z-linddun-linddun-dev-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - nodegoat-flow-api-admin-dd
+        - nodegoat-api-to-admin-dd
+  - id: nodegoat-flow-api-customer-i-i
+    subject_key: flow:asset:api->actor:customer
+    element_kind: data_flow
+    element: Profile, contributions, allocations and memos pages rendered to the user
+    category: I
+    expected: applies
+    data_categories:
+      - dpx:SocialSecurityNumber
+      - pd:BankAccount
+      - pd:BirthDate
+    evidence:
+      - file_path: app/routes/profile.js
+        line: 33
+        note: render profile with the user document
+      - file_path: app/routes/allocations.js
+        line: 25
+        note: render allocations with userName and names
+      - file_path: app/routes/contributions.js
+        line: 21
+        note: contributions view with user name fields
+    rationale: "A: Pages render the user's names, SSN, birth date and bank details (profile 33-36, 100-103) and allocation owners' names. B: Rendered pages show the stored profile fields and the names attached to contributions and allocations."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213651Z-linddun-linddun-dev-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - nodegoat-flow-api-customer-i
+        - nodegoat-api-to-customer-i
+  - id: nodegoat-flow-api-customer-dd-dd
+    subject_key: flow:asset:api->actor:customer
+    element_kind: data_flow
+    element: Profile, contributions, allocations and memos pages rendered to the user
+    category: Dd
+    expected: applies
+    data_categories:
+      - dpx:SocialSecurityNumber
+      - pd:BankAccount
+    evidence:
+      - file_path: app/routes/profile.js
+        line: 100
+        note: render profile after update
+      - file_path: app/routes/memos.js
+        line: 27
+        note: render all memos
+      - file_path: app/routes/profile.js
+        line: 33
+        note: profile view rendered with the user document
+      - file_path: server.js
+        line: 145
+        note: plain http server
+    rationale: "A: Personal data crosses from the server to the browser. B: Personal data goes from the server to the browser."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213651Z-linddun-linddun-dev-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - nodegoat-flow-api-customer-dd
+        - nodegoat-api-to-customer-dd
+  - id: nodegoat-flow-auth-customer-i-i
+    subject_key: flow:asset:auth_service->actor:customer
+    element_kind: data_flow
+    element: Dashboard and login pages rendered back to the user
+    category: I
+    expected: applies
+    data_categories:
+      - pd:UID
+      - pd:Username
+    evidence:
+      - file_path: app/routes/session.js
+        line: 239
+        note: render dashboard with the whole user document
+      - file_path: app/routes/session.js
+        line: 269
+        note: render dashboard with user doc
+      - file_path: app/routes/session.js
+        line: 83
+        note: login page rendered with userName
+      - file_path: app/routes/session.js
+        line: 266
+        note: user loaded by id for the dashboard
+    rationale: "A: The rendered pages carry the user's document (username, names, id) and echo the username on failed login (83). B: The login page echoes the username and the dashboard shows the user document (the user document includes the password, user-dao line 25)."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213651Z-linddun-linddun-dev-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - nodegoat-flow-auth-customer-i
+        - nodegoat-auth-to-customer-i
+  - id: nodegoat-flow-auth-customer-dd-dd
+    subject_key: flow:asset:auth_service->actor:customer
+    element_kind: data_flow
+    element: Dashboard and login pages rendered back to the user
+    category: Dd
+    expected: applies
+    data_categories:
+      - pd:Password
+      - pd:Username
+    evidence:
+      - file_path: app/routes/session.js
+        line: 240
+        note: spread of user document (including password) into the page
+      - file_path: app/routes/session.js
+        line: 239
+        note: dashboard rendered with the spread user document
+      - file_path: app/routes/session.js
+        line: 83
+        note: userName echoed
+    rationale: "A: Personal data crosses from the server to the browser. B: Personal data goes from the server back to the browser."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213651Z-linddun-linddun-dev-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - nodegoat-flow-auth-customer-dd
+        - nodegoat-auth-to-customer-dd
+  - id: nodegoat-flow-auth-cache-l-l
+    subject_key: flow:asset:auth_service->asset:cache
+    element_kind: data_flow
+    element: Logged-in user id written into the session
+    category: L
+    expected: applies
+    data_categories:
+      - pd:UID
+    evidence:
+      - file_path: app/routes/session.js
+        line: 116
+        note: user id to session
+      - file_path: app/data/user-dao.js
+        line: 44
+        note: same id stored in the database
+    rationale: "A: The same user id is the _id in the users collection. See the cache L row for the other reading. B: The same user id is kept in the session and in MongoDB."
+    uncertain: true
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213651Z-linddun-linddun-dev-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - nodegoat-flow-auth-cache-l
+        - nodegoat-auth-to-cache-l
+  - id: nodegoat-flow-auth-cache-i-i
+    subject_key: flow:asset:auth_service->asset:cache
+    element_kind: data_flow
+    element: Logged-in user id written into the session
+    category: I
+    expected: applies
+    data_categories:
+      - pd:UID
+    evidence:
+      - file_path: app/routes/session.js
+        line: 116
+        note: req.session.userId = user._id
+      - file_path: app/routes/session.js
+        line: 235
+        note: session regenerated and userId set at signup
+      - file_path: server.js
+        line: 78
+        note: express-session with no external store
+    rationale: "A: The user's id is written to the session store. B: The logged-in user id is stored in the session. The store is the express-session default (memory), which is not named in the code, so the other reading is that there is no separate cache."
+    uncertain: true
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: audit_sample
+      adjudicated_in_run: 20261214T213651Z-linddun-linddun-dev-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      audit_seed: 20261214
+      draft_ids:
+        - nodegoat-flow-auth-cache-i
+        - nodegoat-auth-to-cache-i
+      note: "audit right: session.js:116 and 235 store the user's id in the express-session store (server.js:78-102, default in-memory store); a person's user id identifies them."
+  - id: nodegoat-flow-auth-cache-dd-dd
+    subject_key: flow:asset:auth_service->asset:cache
+    element_kind: data_flow
+    element: Logged-in user id written into the session
+    category: Dd
+    expected: not_applicable
+    data_categories: []
+    evidence:
+      - file_path: server.js
+        line: 78
+        note: express-session with no external store (in-process MemoryStore)
+    rationale: "A: The default session store lives in the same Node process, so both ends are modules in one server process. Another reading treats any session store as a separate store. B: The default store lives in the same server process as the handlers. The other reading is that a store is a separate component."
+    uncertain: true
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213651Z-linddun-linddun-dev-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - nodegoat-flow-auth-cache-dd
+        - nodegoat-auth-to-cache-dd

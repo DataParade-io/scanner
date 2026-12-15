@@ -1,5 +1,6 @@
 // Synthetic-data tests for the benchmark PR helpers: node --test .github/scripts/benchmark-pr/
 import assert from "node:assert/strict";
+import fs from "node:fs";
 import test from "node:test";
 
 import { COMMENT_MARKER, discoverLayers, formatDelta, renderComment } from "./lib.mjs";
@@ -34,6 +35,19 @@ test("discovers eval scripts, prefers :mismatches, picks up dev sets, skips the 
   assert.equal(layers.find((l) => l.script === "benchmark:boundaries:dev").root, "tests/benchmark/heldout/boundaries");
   assert.equal(layers.find((l) => l.script === "benchmark:boundaries").root, null);
   assert.equal(layers.find((l) => l.script === "benchmark:scorecard:mismatches").slug, "scorecard-mismatches");
+});
+
+test("the repository's package.json runs the LINDDUN layers on the main and development sets", () => {
+  const pkg = JSON.parse(fs.readFileSync(new URL("../../../package.json", import.meta.url), "utf8"));
+  const layers = discoverLayers(pkg.scripts);
+  const linddun = layers.filter((l) => l.script.startsWith("benchmark:linddun"));
+  assert.deepEqual(
+    linddun.map((l) => [l.script, l.root]),
+    [
+      ["benchmark:linddun-dev:mismatches", "tests/benchmark/heldout/linddun"],
+      ["benchmark:linddun:mismatches", null],
+    ],
+  );
 });
 
 test("formats deltas in percentage points for rates and signed counts otherwise", () => {

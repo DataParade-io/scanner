@@ -1,0 +1,1407 @@
+version: linddun-labels/1
+scope_note: "Two-draft LINDDUN labels (DATAP-1070, tests/benchmark/linddun/README.md): drafts A (claude-opus-5.5) and B (claude-sonnet-5.5) read the scope files in full from the pinned code, without scanner output, following tests/benchmark/linddun/brief.md. Only rows where both drafts agree on subject key, category and expected value are labels; the rest are in the set's disagreements.yaml. Definite cases only, not exhaustive."
+scope_files:
+  - app/Access/LoginService.php
+  - app/Access/RegistrationService.php
+  - app/Access/SocialAuthService.php
+  - app/Access/EmailConfirmationService.php
+  - app/Access/UserInviteService.php
+  - app/Access/Controllers/LoginController.php
+  - app/Access/Controllers/RegisterController.php
+  - app/Access/Oidc/OidcService.php
+  - app/Activity/Tools/ActivityLogger.php
+  - app/Activity/DispatchWebhookJob.php
+  - app/Users/UserRepo.php
+  - app/Uploads/UserAvatars.php
+  - app/Http/HttpRequestService.php
+  - docker-compose.yml
+  - app/Config/database.php
+  - app/Config/filesystems.php
+  - app/Config/mail.php
+labels:
+  - id: bookstack-customer-u-u
+    subject_key: actor:customer
+    element_kind: external_entity
+    element: End user who registers and logs in
+    category: U
+    expected: applies
+    data_categories:
+      - pd:EmailAddress
+      - pd:IPAddress
+      - pd:Name
+      - pd:Password
+    evidence:
+      - file_path: app/Access/Controllers/RegisterController.php
+        line: 75
+        note: name field on registration
+      - file_path: app/Access/Controllers/RegisterController.php
+        line: 76
+        note: email field on registration
+      - file_path: app/Access/Controllers/LoginController.php
+        line: 121
+        note: username, email, password taken from login request
+      - file_path: app/Activity/Tools/ActivityLogger.php
+        line: 55
+        note: user's IP recorded with each activity
+    rationale: "A: The registration and login forms collect the user's name, email and password, and every activity records the user's id and IP. B: The user submits name, email and password, and every action is logged with their user id and IP address."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213651Z-linddun-linddun-dev-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - bookstack-customer-u
+        - bookstack-customer-u
+  - id: bookstack-api-nr-nr
+    subject_key: asset:api
+    element_kind: process
+    element: LoginController and RegisterController
+    category: Nr
+    expected: applies
+    data_categories:
+      - pd:EmailAddress
+      - pd:Username
+    evidence:
+      - file_path: app/Access/Controllers/LoginController.php
+        line: 92
+        note: logFailedLogin(username)
+      - file_path: app/Access/Controllers/LoginController.php
+        line: 76
+        note: failed login logged on lockout
+      - file_path: app/Access/Controllers/LoginController.php
+        line: 85
+        note: failed login logged with the submitted username
+    rationale: "A: The login controller records failed login attempts with the submitted username or email. B: The login controller records each failed attempt with the username in the failed-login log. The other reading: the controller keeps no record itself; the logger does."
+    uncertain: true
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213651Z-linddun-linddun-dev-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - bookstack-api-nr
+        - bookstack-api-nr
+  - id: bookstack-auth-nr-nr
+    subject_key: asset:auth_service
+    element_kind: process
+    element: LoginService, RegistrationService, SocialAuthService, OidcService
+    category: Nr
+    expected: applies
+    data_categories:
+      - pd:UID
+    evidence:
+      - file_path: app/Access/LoginService.php
+        line: 52
+        note: AUTH_LOGIN activity with method and user descriptor
+      - file_path: app/Access/RegistrationService.php
+        line: 105
+        note: AUTH_REGISTER activity
+    rationale: "A: Each login and registration is recorded as an activity tied to the user. B: Every login and registration is written to the activity log tied to the user."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213651Z-linddun-linddun-dev-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - bookstack-auth-nr
+        - bookstack-auth-service-nr
+  - id: bookstack-database-l-l
+    subject_key: asset:database
+    element_kind: data_store
+    element: MySQL database
+    category: L
+    expected: applies
+    data_categories:
+      - pd:EmailAddress
+      - pd:UID
+    evidence:
+      - file_path: app/Users/UserRepo.php
+        line: 82
+        note: email stored
+      - file_path: app/Activity/Tools/ActivityLogger.php
+        line: 55
+        note: IP stored
+      - file_path: docker-compose.yml
+        line: 9
+        note: mysql service
+      - file_path: app/Access/SocialAuthService.php
+        line: 128
+        note: social account id saved against the user
+    rationale: "A: The database receives email, user id and IP, join keys that also reach other receivers. B: It receives user ids and emails that also reach the SMTP provider and Gravatar."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213651Z-linddun-linddun-dev-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - bookstack-database-l
+        - bookstack-database-l
+  - id: bookstack-database-nr-nr
+    subject_key: asset:database
+    element_kind: data_store
+    element: MySQL database
+    category: Nr
+    expected: applies
+    data_categories:
+      - pd:IPAddress
+      - pd:UID
+    evidence:
+      - file_path: app/Activity/Tools/ActivityLogger.php
+        line: 53
+        note: activity type
+      - file_path: app/Activity/Tools/ActivityLogger.php
+        line: 54
+        note: user_id
+      - file_path: app/Users/UserRepo.php
+        line: 229
+        note: created_by and updated_by columns on comments etc.
+      - file_path: app/Uploads/UserAvatars.php
+        line: 128
+        note: created_by stamped on image
+      - file_path: app/Activity/Tools/ActivityLogger.php
+        line: 39
+        note: activity saved
+    rationale: "A: The activities table ties a user id and IP to an action type; content tables carry created_by and updated_by stamps. B: The activities table keeps user id, IP and the action, and created_by is stamped on avatar images."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213651Z-linddun-linddun-dev-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - bookstack-database-nr
+        - bookstack-database-nr
+  - id: bookstack-service-nr-nr
+    subject_key: asset:service
+    element_kind: process
+    element: ActivityLogger, UserRepo and other service classes
+    category: Nr
+    expected: applies
+    data_categories:
+      - pd:IPAddress
+      - pd:UID
+    evidence:
+      - file_path: app/Activity/Tools/ActivityLogger.php
+        line: 52
+        note: builds activity with type, user_id and ip
+      - file_path: app/Activity/Tools/ActivityLogger.php
+        line: 113
+        note: failed login written to log with username
+      - file_path: app/Users/UserRepo.php
+        line: 117
+        note: USER_CREATE activity recorded
+      - file_path: app/Activity/Tools/ActivityLogger.php
+        line: 54
+        note: activity gets the current user id
+      - file_path: app/Activity/Tools/ActivityLogger.php
+        line: 55
+        note: and the IP address
+    rationale: "A: ActivityLogger keeps an audit log tying a user and IP to each action and logs failed logins with the username. B: ActivityLogger stamps each activity with user id and IP."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213651Z-linddun-linddun-dev-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - bookstack-service-nr
+        - bookstack-service-nr
+  - id: bookstack-diagram-nc-nc
+    subject_key: diagram
+    element_kind: diagram
+    element: BookStack system as a whole
+    category: Nc
+    expected: applies
+    data_categories:
+      - pd:EmailAddress
+      - pd:IPAddress
+      - pd:Name
+    evidence:
+      - file_path: app/Users/UserRepo.php
+        line: 81
+        note: user name stored
+      - file_path: app/Users/UserRepo.php
+        line: 82
+        note: user email stored
+      - file_path: app/Activity/Tools/ActivityLogger.php
+        line: 55
+        note: request IP stored on activity
+      - file_path: app/Access/Controllers/RegisterController.php
+        line: 75
+        note: registration form validates name
+      - file_path: app/Access/Controllers/RegisterController.php
+        line: 76
+        note: registration form validates email
+      - file_path: app/Users/UserRepo.php
+        line: 83
+        note: password hash stored for the user
+    rationale: "A: The scope registers users with name, email and password (UserRepo 81-83) and records activity with user id and IP (ActivityLogger 54-55), so personal data is processed. B: Registration, login, user repository and activity logger all process names, emails, password hashes and IP addresses."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213651Z-linddun-linddun-dev-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - bookstack-diagram-nc
+        - bookstack-system-nc
+  - id: bookstack-customer-api-i-i
+    subject_key: flow:actor:customer->asset:api
+    element_kind: data_flow
+    element: Login and registration form submissions to the controllers
+    category: I
+    expected: applies
+    data_categories:
+      - pd:EmailAddress
+      - pd:Name
+    evidence:
+      - file_path: app/Access/Controllers/RegisterController.php
+        line: 51
+        note: registration request data validated
+      - file_path: app/Access/Controllers/RegisterController.php
+        line: 76
+        note: email field
+      - file_path: app/Access/Controllers/LoginController.php
+        line: 72
+        note: username or email read from login request
+      - file_path: app/Access/Controllers/RegisterController.php
+        line: 75
+        note: name field
+    rationale: "A: Registration posts name, email and password (RegisterController 74-77); login posts email or username and password (LoginController 72, 121). Email and name directly identify the person. B: The form carries a name and an email address."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213651Z-linddun-linddun-dev-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - bookstack-customer-api-i
+        - bookstack-customer-api-i
+  - id: bookstack-customer-api-dd-dd
+    subject_key: flow:actor:customer->asset:api
+    element_kind: data_flow
+    element: Login and registration form submissions to the controllers
+    category: Dd
+    expected: applies
+    data_categories:
+      - pd:EmailAddress
+      - pd:Name
+      - pd:Password
+    evidence:
+      - file_path: app/Access/Controllers/RegisterController.php
+        line: 51
+        note: registration request data
+      - file_path: app/Access/Controllers/LoginController.php
+        line: 121
+        note: credentials from request
+      - file_path: app/Access/Controllers/RegisterController.php
+        line: 77
+        note: password in the form
+    rationale: "A: Personal data crosses from the user's browser to the server. B: Personal data and a password move from the browser to the server."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213651Z-linddun-linddun-dev-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - bookstack-customer-api-dd
+        - bookstack-customer-api-dd
+  - id: bookstack-api-auth-i-i
+    subject_key: flow:asset:api->asset:auth_service
+    element_kind: data_flow
+    element: Controllers pass credentials and registration data to LoginService and RegistrationService
+    category: I
+    expected: applies
+    data_categories:
+      - pd:EmailAddress
+      - pd:Name
+    evidence:
+      - file_path: app/Access/Controllers/LoginController.php
+        line: 141
+        note: loginService->attempt with request credentials
+      - file_path: app/Access/Controllers/RegisterController.php
+        line: 54
+        note: registrationService->registerUser(userData)
+    rationale: "A: The credentials (email, password) and registration data (name, email, password) are passed to the auth services. B: Registration data and email/password credentials are handed over."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213651Z-linddun-linddun-dev-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - bookstack-api-auth-i
+        - bookstack-api-auth-i
+  - id: bookstack-api-auth-dd-dd
+    subject_key: flow:asset:api->asset:auth_service
+    element_kind: data_flow
+    element: Controllers pass credentials and registration data to LoginService and RegistrationService
+    category: Dd
+    expected: not_applicable
+    data_categories: []
+    evidence:
+      - file_path: app/Access/Controllers/LoginController.php
+        line: 141
+        note: in-process method call
+      - file_path: app/Access/Controllers/RegisterController.php
+        line: 54
+        note: in-process method call
+    rationale: "A: Both ends are PHP classes in the same Laravel process (constructor-injected services), so no trust boundary is crossed. B: Both ends are classes in the same PHP process."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213651Z-linddun-linddun-dev-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - bookstack-api-auth-dd
+        - bookstack-api-auth-dd
+  - id: bookstack-auth-db-l-l
+    subject_key: flow:asset:auth_service->asset:database
+    element_kind: data_flow
+    element: Auth services query users and save social accounts and confirmation tokens
+    category: L
+    expected: applies
+    data_categories:
+      - pd:EmailAddress
+      - pd:UID
+    evidence:
+      - file_path: app/Access/LoginService.php
+        line: 203
+        note: email as lookup key
+      - file_path: app/Access/SocialAuthService.php
+        line: 172
+        note: provider user id stored as driver_id
+      - file_path: app/Access/SocialAuthService.php
+        line: 65
+        note: email used as a key
+      - file_path: app/Access/RegistrationService.php
+        line: 85
+        note: email lookup
+    rationale: "A: Email reaches the database here and also reaches the email provider (EmailConfirmationService 31) and Gravatar (UserAvatars 106-111), so records can be joined. B: User id and email go to the database and the same email goes to SMTP and Gravatar."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213651Z-linddun-linddun-dev-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - bookstack-auth-db-l
+        - bookstack-auth-db-l
+  - id: bookstack-auth-db-i-i
+    subject_key: flow:asset:auth_service->asset:database
+    element_kind: data_flow
+    element: Auth services query users and save social accounts and confirmation tokens
+    category: I
+    expected: applies
+    data_categories:
+      - pd:UID
+    evidence:
+      - file_path: app/Access/LoginService.php
+        line: 203
+        note: users queried by email
+      - file_path: app/Access/LoginService.php
+        line: 88
+        note: users queried by id
+      - file_path: app/Access/SocialAuthService.php
+        line: 65
+        note: users queried by social email
+      - file_path: app/Access/SocialAuthService.php
+        line: 128
+        note: social account with provider user id saved to user
+    rationale: "A: The auth services query the users table by email and id and save social accounts (driver_id, avatar) linked to the user (SocialAuthService 170-174, 128). B: Rows carry the user id and the social account id of the person."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213651Z-linddun-linddun-dev-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - bookstack-auth-db-i
+        - bookstack-auth-db-i
+  - id: bookstack-auth-db-dd-dd
+    subject_key: flow:asset:auth_service->asset:database
+    element_kind: data_flow
+    element: Auth services query users and save social accounts and confirmation tokens
+    category: Dd
+    expected: applies
+    data_categories:
+      - pd:EmailAddress
+      - pd:UID
+    evidence:
+      - file_path: app/Access/LoginService.php
+        line: 203
+        note: email sent in query
+      - file_path: app/Access/RegistrationService.php
+        line: 102
+        note: social account saved
+      - file_path: app/Access/EmailConfirmationService.php
+        line: 29
+        note: confirmation token created for user in email_confirmations table
+      - file_path: app/Access/SocialAuthService.php
+        line: 65
+        note: email queried
+    rationale: "A: Personal data moves from the app server to the MySQL server (docker-compose db service). B: The server writes and queries person data in the database."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213651Z-linddun-linddun-dev-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - bookstack-auth-db-dd
+        - bookstack-auth-db-dd
+  - id: bookstack-auth-service-i-i
+    subject_key: flow:asset:auth_service->asset:service
+    element_kind: data_flow
+    element: RegistrationService hands user data to UserRepo; OidcService hands avatar URL to UserAvatars
+    category: I
+    expected: applies
+    data_categories:
+      - pd:EmailAddress
+      - pd:Name
+    evidence:
+      - file_path: app/Access/RegistrationService.php
+        line: 97
+        note: userRepo->createWithoutActivity(userData)
+      - file_path: app/Access/Oidc/OidcService.php
+        line: 232
+        note: userAvatars->assignToUserFromUrl(user, picture)
+      - file_path: app/Access/RegistrationService.php
+        line: 105
+        note: activity for the user
+    rationale: "A: The user data array with name, email and password (RegistrationService 59-62) is passed to UserRepo. B: Name, email and password go to UserRepo."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213651Z-linddun-linddun-dev-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - bookstack-auth-service-i
+        - bookstack-auth-service-i
+  - id: bookstack-auth-service-dd-dd
+    subject_key: flow:asset:auth_service->asset:service
+    element_kind: data_flow
+    element: RegistrationService hands user data to UserRepo; OidcService hands avatar URL to UserAvatars
+    category: Dd
+    expected: not_applicable
+    data_categories: []
+    evidence:
+      - file_path: app/Access/RegistrationService.php
+        line: 97
+        note: in-process method call
+    rationale: "A: Both ends are classes in the same PHP process. B: Same server process."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213651Z-linddun-linddun-dev-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - bookstack-auth-service-dd
+        - bookstack-auth-service-dd
+  - id: bookstack-email-flow-l-l
+    subject_key: flow:asset:auth_service->third_party:email_provider
+    element_kind: data_flow
+    element: Confirmation and invitation emails sent over SMTP
+    category: L
+    expected: applies
+    data_categories:
+      - pd:EmailAddress
+    evidence:
+      - file_path: app/Access/EmailConfirmationService.php
+        line: 31
+        note: mail to user email
+    rationale: "A: The email address also reaches the database and Gravatar. B: Email address reaches SMTP, the database and Gravatar (as a hash)."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213651Z-linddun-linddun-dev-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - bookstack-email-flow-l
+        - bookstack-auth-email-l
+  - id: bookstack-email-flow-i-i
+    subject_key: flow:asset:auth_service->third_party:email_provider
+    element_kind: data_flow
+    element: Confirmation and invitation emails sent over SMTP
+    category: I
+    expected: applies
+    data_categories:
+      - pd:EmailAddress
+    evidence:
+      - file_path: app/Access/EmailConfirmationService.php
+        line: 31
+        note: user->notify(ConfirmEmailNotification(token))
+      - file_path: app/Access/UserInviteService.php
+        line: 24
+        note: user->notify(UserInviteNotification(token))
+    rationale: "A: Mail notifications are addressed to the user's email address. B: The mail is addressed to the user email."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213651Z-linddun-linddun-dev-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - bookstack-email-flow-i
+        - bookstack-auth-email-i
+  - id: bookstack-email-flow-d-d
+    subject_key: flow:asset:auth_service->third_party:email_provider
+    element_kind: data_flow
+    element: Confirmation and invitation emails sent over SMTP
+    category: D
+    expected: not_applicable
+    data_categories: []
+    evidence:
+      - file_path: app/Access/EmailConfirmationService.php
+        line: 31
+        note: notification carries a token and the address only
+      - file_path: app/Access/UserInviteService.php
+        line: 24
+        note: invite carries a token only
+    rationale: "A: The mail carries the address and a token, no device or network signal. B: The mail carries an address and a one-time token, no IP, device id or user agent."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213651Z-linddun-linddun-dev-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - bookstack-email-flow-d
+        - bookstack-auth-email-d
+  - id: bookstack-email-flow-dd-dd
+    subject_key: flow:asset:auth_service->third_party:email_provider
+    element_kind: data_flow
+    element: Confirmation and invitation emails sent over SMTP
+    category: Dd
+    expected: applies
+    data_categories:
+      - pd:EmailAddress
+    evidence:
+      - file_path: app/Access/EmailConfirmationService.php
+        line: 31
+        note: confirmation mail
+      - file_path: app/Config/mail.php
+        line: 36
+        note: SMTP host from MAIL_HOST
+    rationale: "A: The email address and a confirmation or invite token go to the operator-configured SMTP server. Uncertain on the key only - mail.php 36 defaults MAIL_HOST to smtp.mailgun.org, so the other reading is third_party:mailgun. B: Email address and token leave the server for the SMTP host."
+    uncertain: true
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213651Z-linddun-linddun-dev-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - bookstack-email-flow-dd
+        - bookstack-auth-email-dd
+  - id: bookstack-oidc-out-i-i
+    subject_key: flow:asset:auth_service->third_party:oidc_provider
+    element_kind: data_flow
+    element: Token exchange and userinfo requests to the OIDC provider
+    category: I
+    expected: not_applicable
+    data_categories: []
+    evidence:
+      - file_path: app/Access/Oidc/OidcService.php
+        line: 85
+        note: authorization code sent
+      - file_path: app/Access/Oidc/OidcService.php
+        line: 260
+        note: access token sent to userinfo endpoint
+      - file_path: app/Access/Oidc/OidcService.php
+        line: 84
+        note: one-time code sent
+    rationale: "A: The server sends only an authorization code and the user's access token, not a name, email or id. Uncertain because the access token resolves to the person at the provider; the other reading is applies. B: A one-time code and a bearer token do not name the person. Other reading: an access token identifies the person to the IdP."
+    uncertain: true
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213651Z-linddun-linddun-dev-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - bookstack-oidc-out-i
+        - bookstack-oidc-out-i
+  - id: bookstack-oidc-out-d-d
+    subject_key: flow:asset:auth_service->third_party:oidc_provider
+    element_kind: data_flow
+    element: Token exchange and userinfo requests to the OIDC provider
+    category: D
+    expected: not_applicable
+    data_categories: []
+    evidence:
+      - file_path: app/Access/Oidc/OidcService.php
+        line: 143
+        note: server-side HTTP client
+      - file_path: app/Access/Oidc/OidcService.php
+        line: 84
+        note: code only
+    rationale: "A: Server-side calls carry no device or network signal of the user. B: No IP, device id or user agent is sent by this code."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213651Z-linddun-linddun-dev-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - bookstack-oidc-out-d
+        - bookstack-oidc-out-d
+  - id: bookstack-oidc-out-dd-dd
+    subject_key: flow:asset:auth_service->third_party:oidc_provider
+    element_kind: data_flow
+    element: Token exchange and userinfo requests to the OIDC provider
+    category: Dd
+    expected: applies
+    data_categories:
+      - dpx:AccessToken
+    evidence:
+      - file_path: app/Access/Oidc/OidcService.php
+        line: 260
+        note: user's access token sent to userinfo endpoint
+      - file_path: app/Access/Oidc/OidcService.php
+        line: 317
+        note: id token passed in the logout URL
+    rationale: "A: The user's access token is sent to the third-party provider. B: Access and id tokens of the person go to a vendor."
+    uncertain: true
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213651Z-linddun-linddun-dev-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - bookstack-oidc-out-dd
+        - bookstack-oidc-out-dd
+  - id: bookstack-service-db-l-l
+    subject_key: flow:asset:service->asset:database
+    element_kind: data_flow
+    element: UserRepo saves users; ActivityLogger saves activity rows
+    category: L
+    expected: applies
+    data_categories:
+      - pd:EmailAddress
+      - pd:UID
+    evidence:
+      - file_path: app/Users/UserRepo.php
+        line: 82
+        note: email stored
+      - file_path: app/Activity/Tools/ActivityLogger.php
+        line: 54
+        note: user id stored
+    rationale: "A: Email also reaches the email provider and Gravatar; user id also reaches the webhook endpoint (DispatchWebhookJob 40, 44). B: Email and user id join key reach the database and also other receivers (SMTP, Gravatar, webhook)."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213651Z-linddun-linddun-dev-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - bookstack-service-db-l
+        - bookstack-service-db-l
+  - id: bookstack-service-db-i-i
+    subject_key: flow:asset:service->asset:database
+    element_kind: data_flow
+    element: UserRepo saves users; ActivityLogger saves activity rows
+    category: I
+    expected: applies
+    data_categories:
+      - dpx:PasswordVerifier
+      - pd:EmailAddress
+      - pd:IPAddress
+      - pd:Name
+      - pd:UID
+    evidence:
+      - file_path: app/Users/UserRepo.php
+        line: 82
+        note: email set on user
+      - file_path: app/Users/UserRepo.php
+        line: 88
+        note: user saved
+      - file_path: app/Activity/Tools/ActivityLogger.php
+        line: 54
+        note: user_id on activity
+      - file_path: app/Activity/Tools/ActivityLogger.php
+        line: 39
+        note: activity saved
+      - file_path: app/Users/UserRepo.php
+        line: 81
+        note: name saved
+      - file_path: app/Users/UserRepo.php
+        line: 83
+        note: password hash saved
+    rationale: "A: UserRepo writes name, email, password hash and external auth id (81-88); ActivityLogger writes user_id and IP (52-56). B: User rows and activity rows carry name, email, user id and IP."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213651Z-linddun-linddun-dev-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - bookstack-service-db-i
+        - bookstack-service-db-i
+  - id: bookstack-service-db-dd-dd
+    subject_key: flow:asset:service->asset:database
+    element_kind: data_flow
+    element: UserRepo saves users; ActivityLogger saves activity rows
+    category: Dd
+    expected: applies
+    data_categories:
+      - pd:EmailAddress
+      - pd:IPAddress
+      - pd:Name
+    evidence:
+      - file_path: app/Users/UserRepo.php
+        line: 88
+        note: user saved
+      - file_path: app/Activity/Tools/ActivityLogger.php
+        line: 39
+        note: activity saved
+    rationale: "A: Personal data moves from the app server to the MySQL server. B: The server saves personal data to the database."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213651Z-linddun-linddun-dev-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - bookstack-service-db-dd
+        - bookstack-service-db-dd
+  - id: bookstack-gravatar-flow-l-l
+    subject_key: flow:asset:service->third_party:gravatar
+    element_kind: data_flow
+    element: UserAvatars fetches an avatar from Gravatar using the email hash
+    category: L
+    expected: applies
+    data_categories:
+      - pd:EmailAddress
+    evidence:
+      - file_path: app/Uploads/UserAvatars.php
+        line: 109
+        note: email hash
+    rationale: "A: The email (hashed) is a stable join key; the email also reaches the database and the email provider. B: The hash is a stable key; the email reaches the database and SMTP."
+    uncertain: true
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213651Z-linddun-linddun-dev-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - bookstack-gravatar-flow-l
+        - bookstack-avatar-gravatar-l
+  - id: bookstack-gravatar-flow-i-i
+    subject_key: flow:asset:service->third_party:gravatar
+    element_kind: data_flow
+    element: UserAvatars fetches an avatar from Gravatar using the email hash
+    category: I
+    expected: applies
+    data_categories:
+      - pd:EmailAddress
+    evidence:
+      - file_path: app/Uploads/UserAvatars.php
+        line: 109
+        note: md5 of email placed in URL
+      - file_path: app/Uploads/UserAvatars.php
+        line: 111
+        note: urlencoded email placeholder
+      - file_path: app/Uploads/UserAvatars.php
+        line: 190
+        note: default Gravatar URL
+    rationale: "A: The request URL carries the md5 of the user's email (or the email itself if the URL uses the email placeholder), which Gravatar maps to a person. B: The URL holds a hash of the email (or the email if the template uses it). Other reading: a hash alone is not directly identifying."
+    uncertain: true
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213651Z-linddun-linddun-dev-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - bookstack-gravatar-flow-i
+        - bookstack-avatar-gravatar-i
+  - id: bookstack-gravatar-flow-d-d
+    subject_key: flow:asset:service->third_party:gravatar
+    element_kind: data_flow
+    element: UserAvatars fetches an avatar from Gravatar using the email hash
+    category: D
+    expected: not_applicable
+    data_categories: []
+    evidence:
+      - file_path: app/Uploads/UserAvatars.php
+        line: 147
+        note: server-side GET request
+    rationale: "A: The request is made by the server with a Guzzle client; it carries no device or network signal of the person. B: The request is made by the server and forwards no IP or user agent of the person."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213651Z-linddun-linddun-dev-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - bookstack-gravatar-flow-d
+        - bookstack-avatar-gravatar-d
+  - id: bookstack-gravatar-flow-dd-dd
+    subject_key: flow:asset:service->third_party:gravatar
+    element_kind: data_flow
+    element: UserAvatars fetches an avatar from Gravatar using the email hash
+    category: Dd
+    expected: applies
+    data_categories:
+      - pd:EmailAddress
+    evidence:
+      - file_path: app/Uploads/UserAvatars.php
+        line: 115
+        note: avatar URL with email hash fetched
+      - file_path: app/Uploads/UserAvatars.php
+        line: 147
+        note: GET to the external avatar URL
+    rationale: "A: A derivative of the user's email is sent to a third party. B: An email-derived value goes to an outside vendor."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213651Z-linddun-linddun-dev-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - bookstack-gravatar-flow-dd
+        - bookstack-avatar-gravatar-dd
+  - id: bookstack-webhook-flow-l-l
+    subject_key: flow:asset:service->third_party:webhook_endpoint
+    element_kind: data_flow
+    element: Activity webhook POSTed to an operator-configured endpoint
+    category: L
+    expected: applies
+    data_categories:
+      - pd:Name
+      - pd:UID
+    evidence:
+      - file_path: app/Activity/DispatchWebhookJob.php
+        line: 44
+        note: initiator id and name in payload
+      - file_path: app/Activity/DispatchWebhookJob.php
+        line: 64
+        note: initiator sent
+    rationale: "A: The user id and name also reach the database (ActivityLogger 54, UserRepo 81). B: The user id/name reaches the endpoint and the database."
+    uncertain: true
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213651Z-linddun-linddun-dev-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - bookstack-webhook-flow-l
+        - bookstack-service-webhook-l
+  - id: bookstack-webhook-flow-i-i
+    subject_key: flow:asset:service->third_party:webhook_endpoint
+    element_kind: data_flow
+    element: Activity webhook POSTed to an operator-configured endpoint
+    category: I
+    expected: applies
+    data_categories:
+      - pd:Name
+      - pd:UID
+    evidence:
+      - file_path: app/Activity/DispatchWebhookJob.php
+        line: 40
+        note: initiator is current user
+      - file_path: app/Activity/DispatchWebhookJob.php
+        line: 44
+        note: webhook data formatted with initiator
+      - file_path: app/Activity/DispatchWebhookJob.php
+        line: 64
+        note: POST to webhook endpoint
+    rationale: "A: The default webhook payload includes the initiating user's attributes (id, name, slug). B: The payload names the user who triggered the event."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213651Z-linddun-linddun-dev-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - bookstack-webhook-flow-i
+        - bookstack-service-webhook-i
+  - id: bookstack-webhook-flow-d-d
+    subject_key: flow:asset:service->third_party:webhook_endpoint
+    element_kind: data_flow
+    element: Activity webhook POSTed to an operator-configured endpoint
+    category: D
+    expected: not_applicable
+    data_categories: []
+    evidence:
+      - file_path: app/Activity/DispatchWebhookJob.php
+        line: 44
+        note: payload built from event, webhook, detail and initiator
+      - file_path: app/Activity/DispatchWebhookJob.php
+        line: 64
+        note: JSON request with a JSON content-type header only
+    rationale: "A: The payload has no IP, device id or user agent. B: No IP, device id or user agent is added by this code; the payload is the event and user attributes."
+    uncertain: true
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213651Z-linddun-linddun-dev-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - bookstack-webhook-flow-d
+        - bookstack-service-webhook-d
+  - id: bookstack-webhook-flow-dd-dd
+    subject_key: flow:asset:service->third_party:webhook_endpoint
+    element_kind: data_flow
+    element: Activity webhook POSTed to an operator-configured endpoint
+    category: Dd
+    expected: applies
+    data_categories:
+      - pd:Name
+      - pd:UID
+    evidence:
+      - file_path: app/Activity/DispatchWebhookJob.php
+        line: 64
+        note: POST to external endpoint
+    rationale: "A: Personal data about the acting user goes to an external endpoint. B: Personal data is posted to a URL outside the server."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213651Z-linddun-linddun-dev-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - bookstack-webhook-flow-dd
+        - bookstack-service-webhook-dd
+  - id: bookstack-google-in-i-i
+    subject_key: flow:third_party:google_auth->asset:auth_service
+    element_kind: data_flow
+    element: Social login user details returned via Socialite
+    category: I
+    expected: applies
+    data_categories:
+      - pd:EmailAddress
+      - pd:UID
+    evidence:
+      - file_path: app/Access/SocialAuthService.php
+        line: 97
+        note: socialite driver user() fetch
+      - file_path: app/Access/SocialAuthService.php
+        line: 65
+        note: social user email
+      - file_path: app/Access/SocialAuthService.php
+        line: 172
+        note: social user id
+    rationale: "A: The social provider returns the user's id, email and avatar. Uncertain on the key - the driver is configurable; Google is the only provider named in scope (lines 13, 193), the other reading is a generic social provider key. B: Provider returns email, id and avatar."
+    uncertain: true
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213651Z-linddun-linddun-dev-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - bookstack-google-in-i
+        - bookstack-google-auth-in-i
+  - id: bookstack-google-in-dd-dd
+    subject_key: flow:third_party:google_auth->asset:auth_service
+    element_kind: data_flow
+    element: Social login user details returned via Socialite
+    category: Dd
+    expected: applies
+    data_categories:
+      - pd:EmailAddress
+      - pd:UID
+    evidence:
+      - file_path: app/Access/SocialAuthService.php
+        line: 97
+        note: socialite driver user() fetch
+    rationale: "A: Personal data crosses from the external provider to the server. Uncertain on the vendor key as in the I row. B: Person data crosses from a vendor to the server."
+    uncertain: true
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213651Z-linddun-linddun-dev-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - bookstack-google-in-dd
+        - bookstack-google-auth-in-dd
+  - id: bookstack-oidc-in-i-i
+    subject_key: flow:third_party:oidc_provider->asset:auth_service
+    element_kind: data_flow
+    element: ID token and userinfo claims returned by the OIDC provider
+    category: I
+    expected: applies
+    data_categories:
+      - pd:EmailAddress
+      - pd:Name
+      - pd:UID
+    evidence:
+      - file_path: app/Access/Oidc/OidcService.php
+        line: 179
+        note: ID token received
+      - file_path: app/Access/Oidc/OidcService.php
+        line: 209
+        note: email claim required
+      - file_path: app/Access/Oidc/OidcService.php
+        line: 223
+        note: name, email, externalId used to find or register user
+      - file_path: app/Access/Oidc/OidcService.php
+        line: 208
+        note: details from the token
+      - file_path: app/Access/Oidc/OidcService.php
+        line: 222
+        note: name, email and external id used
+    rationale: "A: The provider returns claims with the user's name, email and subject id. B: Claims carry name, email and external id."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213651Z-linddun-linddun-dev-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - bookstack-oidc-in-i
+        - bookstack-oidc-in-i
+  - id: bookstack-oidc-in-dd-dd
+    subject_key: flow:third_party:oidc_provider->asset:auth_service
+    element_kind: data_flow
+    element: ID token and userinfo claims returned by the OIDC provider
+    category: Dd
+    expected: applies
+    data_categories:
+      - pd:EmailAddress
+      - pd:Name
+      - pd:UID
+    evidence:
+      - file_path: app/Access/Oidc/OidcService.php
+        line: 84
+        note: token exchange response
+      - file_path: app/Access/Oidc/OidcService.php
+        line: 260
+        note: userinfo response
+    rationale: "A: Personal data crosses from the external identity provider to the server. B: Personal data comes from a vendor to the server."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213651Z-linddun-linddun-dev-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - bookstack-oidc-in-dd
+        - bookstack-oidc-in-dd
+  - id: bookstack-email-provider-l-l
+    subject_key: third_party:email_provider
+    element_kind: external_entity
+    element: Operator-configured SMTP server
+    category: L
+    expected: applies
+    data_categories:
+      - pd:EmailAddress
+    evidence:
+      - file_path: app/Access/EmailConfirmationService.php
+        line: 31
+        note: mail to user email
+      - file_path: app/Access/UserInviteService.php
+        line: 24
+        note: invite notification sent to the user
+    rationale: "A: Receives users' email addresses, which also reach the database and Gravatar. B: It receives the user email address, which is also stored in the database and hashed to Gravatar, so records can be joined."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213651Z-linddun-linddun-dev-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - bookstack-email-provider-l
+        - bookstack-email-provider-l
+  - id: bookstack-email-provider-u-u
+    subject_key: third_party:email_provider
+    element_kind: external_entity
+    element: Operator-configured SMTP server
+    category: U
+    expected: applies
+    data_categories:
+      - pd:EmailAddress
+    evidence:
+      - file_path: app/Access/UserInviteService.php
+        line: 24
+        note: invitation mail
+      - file_path: app/Config/mail.php
+        line: 36
+        note: MAIL_HOST
+      - file_path: app/Access/EmailConfirmationService.php
+        line: 31
+        note: confirmation mail sent to the user
+    rationale: "A: Personal data (email address, tokens) reaches the SMTP server. B: Confirmation and invitation mails are delivered through the operator configured SMTP host, so the recipient email reaches it."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213651Z-linddun-linddun-dev-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - bookstack-email-provider-u
+        - bookstack-email-provider-u
+  - id: bookstack-gravatar-l-l
+    subject_key: third_party:gravatar
+    element_kind: external_entity
+    element: Gravatar
+    category: L
+    expected: applies
+    data_categories:
+      - pd:EmailAddress
+    evidence:
+      - file_path: app/Uploads/UserAvatars.php
+        line: 109
+        note: email hash sent
+      - file_path: app/Uploads/UserAvatars.php
+        line: 111
+        note: raw email can also be sent when the URL uses ${email}
+    rationale: "A: Gravatar receives the email hash, a join key also held by other receivers. B: The email-derived hash is a stable key that Gravatar can join to its own records; the email itself also reaches the database."
+    uncertain: true
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213651Z-linddun-linddun-dev-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - bookstack-gravatar-l
+        - bookstack-gravatar-l
+  - id: bookstack-gravatar-u-u
+    subject_key: third_party:gravatar
+    element_kind: external_entity
+    element: Gravatar
+    category: U
+    expected: applies
+    data_categories:
+      - pd:EmailAddress
+    evidence:
+      - file_path: app/Uploads/UserAvatars.php
+        line: 190
+        note: Gravatar is the default avatar URL
+      - file_path: app/Uploads/UserAvatars.php
+        line: 109
+        note: md5 of the user email goes into the avatar URL
+    rationale: "A: Personal data (email hash) reaches Gravatar by default when users are created (UserRepo 98). B: By default each new user gets an avatar fetched from Gravatar using a hash of their email."
+    uncertain: true
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213651Z-linddun-linddun-dev-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - bookstack-gravatar-u
+        - bookstack-gravatar-u
+  - id: bookstack-oidc-u-u
+    subject_key: third_party:oidc_provider
+    element_kind: external_entity
+    element: Operator-configured OpenID Connect provider
+    category: U
+    expected: applies
+    data_categories:
+      - dpx:AccessToken
+    evidence:
+      - file_path: app/Access/Oidc/OidcService.php
+        line: 260
+        note: access token sent
+      - file_path: app/Access/Oidc/OidcService.php
+        line: 317
+        note: ID token passed as id_token_hint on logout
+      - file_path: app/Access/Oidc/OidcService.php
+        line: 84
+        note: authorization code exchanged for a token
+    rationale: "A: The user's tokens reach the provider and the provider supplies the user's identity. B: The IdP receives the user authorization code and access token while they sign in, and the end session redirect carries the id token (line 315)."
+    uncertain: true
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213651Z-linddun-linddun-dev-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - bookstack-oidc-u
+        - bookstack-oidc-provider-u
+  - id: bookstack-webhook-l-l
+    subject_key: third_party:webhook_endpoint
+    element_kind: external_entity
+    element: Operator-configured webhook receiver
+    category: L
+    expected: applies
+    data_categories:
+      - pd:Name
+      - pd:UID
+    evidence:
+      - file_path: app/Activity/DispatchWebhookJob.php
+        line: 64
+        note: POST with initiator data
+      - file_path: app/Activity/DispatchWebhookJob.php
+        line: 44
+        note: payload includes the initiator user
+    rationale: "A: Receives the user id and name, join keys also held in the database. B: The initiating user (id, name) is sent to the endpoint and also written to the activity table."
+    uncertain: true
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213651Z-linddun-linddun-dev-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - bookstack-webhook-l
+        - bookstack-webhook-endpoint-l
+  - id: bookstack-webhook-u-u
+    subject_key: third_party:webhook_endpoint
+    element_kind: external_entity
+    element: Operator-configured webhook receiver
+    category: U
+    expected: applies
+    data_categories:
+      - pd:Name
+      - pd:UID
+    evidence:
+      - file_path: app/Activity/DispatchWebhookJob.php
+        line: 44
+        note: initiator data in payload
+      - file_path: app/Activity/DispatchWebhookJob.php
+        line: 64
+        note: POST of webhookData to the endpoint
+      - file_path: app/Activity/DispatchWebhookJob.php
+        line: 40
+        note: initiating user captured in the job
+    rationale: "A: Personal data about the acting user reaches the webhook receiver. B: The payload carries the initiating user and the event detail to a URL chosen by an admin."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213651Z-linddun-linddun-dev-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - bookstack-webhook-u
+        - bookstack-webhook-endpoint-u

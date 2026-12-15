@@ -1,0 +1,1675 @@
+version: linddun-labels/1
+scope_note: "Two-draft LINDDUN labels (DATAP-1070, tests/benchmark/linddun/README.md): drafts A (claude-opus-5.5) and B (claude-sonnet-5.5) read the scope files in full from the pinned code, without scanner output, following tests/benchmark/linddun/brief.md. Only rows where both drafts agree on subject key, category and expected value are labels; the rest are in the set's disagreements.yaml. Definite cases only, not exhaustive."
+scope_files:
+  - app.js
+  - controllers/user.js
+  - controllers/contact.js
+  - controllers/webauthn.js
+  - config/nodemailer.js
+  - config/passport.js
+  - .env.example
+  - models/User.js
+  - models/Session.js
+labels:
+  - id: hackathon-starter-customer-u-u
+    subject_key: actor:customer
+    element_kind: external_entity
+    element: End user of the web app
+    category: U
+    expected: applies
+    data_categories:
+      - pd:EmailAddress
+      - pd:Location
+      - pd:Name
+      - pd:Password
+    evidence:
+      - file_path: controllers/user.js
+        line: 275
+        note: email from signup form
+      - file_path: controllers/user.js
+        line: 335
+        note: profile name from form
+      - file_path: controllers/user.js
+        line: 337
+        note: profile location from form
+      - file_path: controllers/contact.js
+        line: 95
+        note: contact message text
+      - file_path: controllers/user.js
+        line: 57
+        note: request IP hashed and stored
+    rationale: "A: Signup, profile, login and contact forms collect the user's email, password, name, gender, location and messages; the IP is hashed and stored with login tokens. B: Users submit email, password, name, gender, location and website, and visitors submit name and email in the contact form."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213651Z-linddun-linddun-dev-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - hackathon-starter-customer-u
+        - hackathon-starter-customer-u
+  - id: hackathon-starter-api-nr-nr
+    subject_key: asset:api
+    element_kind: process
+    element: Express route handlers (user, contact, webauthn controllers)
+    category: Nr
+    expected: applies
+    data_categories:
+      - pd:IPAddress
+      - pd:UID
+    evidence:
+      - file_path: controllers/webauthn.js
+        line: 93
+        note: credential lastUsedAt set on login
+      - file_path: controllers/user.js
+        line: 57
+        note: IP hash recorded with login token
+    rationale: "A: Handlers stamp when a passkey was used and bind tokens to the requesting IP hash. B: Handlers stamp a hashed client IP and use times on the user record. The other reading: no audit log is kept."
+    uncertain: true
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213651Z-linddun-linddun-dev-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - hackathon-starter-api-nr
+        - hackathon-starter-api-nr
+  - id: hackathon-starter-auth-nr-nr
+    subject_key: asset:auth_service
+    element_kind: process
+    element: Passport strategies and session serialization
+    category: Nr
+    expected: applies
+    data_categories:
+      - pd:UID
+    evidence:
+      - file_path: config/passport.js
+        line: 14
+        note: user id written to session
+      - file_path: app.js
+        line: 154
+        note: passport session
+      - file_path: config/passport.js
+        line: 88
+        note: provider account id recorded on the user
+      - file_path: config/passport.js
+        line: 201
+        note: provider tokens stored per user
+    rationale: "A: Passport records the logged-in user id in the persistent session, a session history tied to the person. Uncertain: the other reading is that a session is not an action record. B: Which provider accounts and tokens a user signed in with are recorded on the user. The other reading: not a log of actions."
+    uncertain: true
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213651Z-linddun-linddun-dev-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - hackathon-starter-auth-nr
+        - hackathon-starter-auth-nr
+  - id: hackathon-starter-database-l-l
+    subject_key: asset:database
+    element_kind: data_store
+    element: MongoDB (users and sessions collections)
+    category: L
+    expected: applies
+    data_categories:
+      - pd:EmailAddress
+      - pd:UID
+    evidence:
+      - file_path: models/User.js
+        line: 7
+        note: email field
+      - file_path: models/User.js
+        line: 52
+        note: steam account id field
+      - file_path: .env.example
+        line: 10
+        note: MONGODB_URI
+      - file_path: models/User.js
+        line: 45
+        note: provider account ids stored
+    rationale: "A: MongoDB receives email and provider account ids, join keys also held by other receivers. B: Email and provider account ids are stored and also reach SMTP, Gravatar and the OAuth vendors."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213651Z-linddun-linddun-dev-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - hackathon-starter-database-l
+        - hackathon-starter-database-l
+  - id: hackathon-starter-database-nr-nr
+    subject_key: asset:database
+    element_kind: data_store
+    element: MongoDB (users and sessions collections)
+    category: Nr
+    expected: applies
+    data_categories:
+      - pd:UID
+    evidence:
+      - file_path: models/User.js
+        line: 41
+        note: lastUsedAt on WebAuthn credential
+      - file_path: models/User.js
+        line: 73
+        note: timestamps on user
+      - file_path: models/Session.js
+        line: 28
+        note: sessions hold the user id
+      - file_path: models/Session.js
+        line: 6
+        note: session records with expiry
+      - file_path: models/User.js
+        line: 21
+        note: IP hash tied to the login token
+    rationale: "A: The store keeps per-user session records and when each passkey was last used, tying the person to logins. B: Sessions, login IP hashes and passkey use times are stored against the user. The other reading: not an audit log."
+    uncertain: true
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213651Z-linddun-linddun-dev-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - hackathon-starter-database-nr
+        - hackathon-starter-database-nr
+  - id: hackathon-starter-diagram-nc-nc
+    subject_key: diagram
+    element_kind: diagram
+    element: Hackathon Starter system as a whole
+    category: Nc
+    expected: applies
+    data_categories:
+      - pd:EmailAddress
+      - pd:Name
+    evidence:
+      - file_path: models/User.js
+        line: 7
+        note: email on user schema
+      - file_path: controllers/user.js
+        line: 275
+        note: email saved at signup
+      - file_path: controllers/user.js
+        line: 57
+        note: hashed IP stored
+      - file_path: models/User.js
+        line: 60
+        note: profile name
+      - file_path: config/passport.js
+        line: 89
+        note: profile built from provider data
+    rationale: "A: The app creates accounts with email and password, stores profile name, gender and location, and hashes request IPs onto tokens. B: Sign-up, login, profile, OAuth sign-in and the contact form all store or send personal data."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213651Z-linddun-linddun-dev-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - hackathon-starter-diagram-nc
+        - hackathon-starter-system-nc
+  - id: hackathon-starter-customer-api-i-i
+    subject_key: flow:actor:customer->asset:api
+    element_kind: data_flow
+    element: Form posts from the browser to the Express route handlers
+    category: I
+    expected: applies
+    data_categories:
+      - pd:EmailAddress
+      - pd:Name
+    evidence:
+      - file_path: controllers/user.js
+        line: 41
+        note: email from login request
+      - file_path: controllers/user.js
+        line: 275
+        note: email from signup request
+      - file_path: controllers/user.js
+        line: 335
+        note: name from profile request
+      - file_path: controllers/contact.js
+        line: 83
+        note: name from contact form
+      - file_path: controllers/contact.js
+        line: 84
+        note: email from contact form
+      - file_path: controllers/webauthn.js
+        line: 27
+        note: email and WebAuthn data from request
+      - file_path: controllers/user.js
+        line: 35
+        note: email from the form
+    rationale: "A: Requests carry email, name, password, WebAuthn credentials and, on the contact form, the sender's name and email. B: Forms carry email addresses and names."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213651Z-linddun-linddun-dev-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - hackathon-starter-customer-api-i
+        - hackathon-starter-customer-api-i
+  - id: hackathon-starter-customer-api-dd-dd
+    subject_key: flow:actor:customer->asset:api
+    element_kind: data_flow
+    element: Form posts from the browser to the Express route handlers
+    category: Dd
+    expected: applies
+    data_categories:
+      - pd:EmailAddress
+      - pd:Name
+      - pd:Password
+    evidence:
+      - file_path: app.js
+        line: 253
+        note: POST /login
+      - file_path: app.js
+        line: 269
+        note: POST /signup
+      - file_path: app.js
+        line: 271
+        note: POST /contact
+      - file_path: controllers/user.js
+        line: 385
+        note: new password from request
+      - file_path: controllers/user.js
+        line: 249
+        note: sign-up password
+      - file_path: controllers/user.js
+        line: 336
+        note: gender from the form
+    rationale: "A: Personal data crosses from the user's browser to the server. B: Personal data and passwords travel from the browser to the server."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213651Z-linddun-linddun-dev-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - hackathon-starter-customer-api-dd
+        - hackathon-starter-customer-api-dd
+  - id: hackathon-starter-pixel-flow-d-d
+    subject_key: flow:actor:customer->third_party:facebook_pixel
+    element_kind: data_flow
+    element: Browser loads the Facebook Pixel when FACEBOOK_PIXEL_ID is set
+    category: D
+    expected: applies
+    data_categories:
+      - pd:DeviceBased
+      - pd:Tracking
+    evidence:
+      - file_path: app.js
+        line: 246
+        note: FACEBOOK_PIXEL_ID passed to layout
+    rationale: "A: app.js exposes the Pixel id to layout.pug; the pixel sends IP, cookies and user agent to Meta. Uncertain because the tag is outside scope. B: The pixel script sends browser and cookie data to the vendor. The script is in a view outside the scope."
+    uncertain: true
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213651Z-linddun-linddun-dev-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - hackathon-starter-pixel-flow-d
+        - hackathon-starter-customer-fbpixel-d
+  - id: hackathon-starter-ga-flow-d-d
+    subject_key: flow:actor:customer->third_party:google_analytics
+    element_kind: data_flow
+    element: Browser loads Google Analytics when GOOGLE_ANALYTICS_ID is set
+    category: D
+    expected: applies
+    data_categories:
+      - pd:DeviceBased
+      - pd:Tracking
+    evidence:
+      - file_path: app.js
+        line: 245
+        note: GOOGLE_ANALYTICS_ID passed to layout
+    rationale: "A: app.js exposes the Analytics id to layout.pug for tracking; the tag sends IP, cookies and user agent to Google. Uncertain because the tag itself is in a template outside scope. B: The layout loads the analytics script for visitors, which sends cookie and device data. The script is in a view outside the scope."
+    uncertain: true
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213651Z-linddun-linddun-dev-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - hackathon-starter-ga-flow-d
+        - hackathon-starter-customer-ga-d
+  - id: hackathon-starter-api-auth-i-i
+    subject_key: flow:asset:api->asset:auth_service
+    element_kind: data_flow
+    element: Login handler passes credentials to the Passport local strategy
+    category: I
+    expected: applies
+    data_categories:
+      - pd:EmailAddress
+      - pd:Password
+    evidence:
+      - file_path: controllers/user.js
+        line: 101
+        note: passport.authenticate('local')
+      - file_path: config/passport.js
+        line: 30
+        note: strategy looks up the email
+      - file_path: config/passport.js
+        line: 29
+        note: email is the username
+    rationale: "A: The login handler hands the submitted email and password to the Passport strategy. B: The email and password go to the local strategy."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213651Z-linddun-linddun-dev-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - hackathon-starter-api-auth-i
+        - hackathon-starter-api-auth-i
+  - id: hackathon-starter-api-auth-dd-dd
+    subject_key: flow:asset:api->asset:auth_service
+    element_kind: data_flow
+    element: Login handler passes credentials to the Passport local strategy
+    category: Dd
+    expected: not_applicable
+    data_categories: []
+    evidence:
+      - file_path: controllers/user.js
+        line: 101
+        note: in-process call to passport
+    rationale: "A: Both ends run in the same Node.js process. B: Both are modules of the same Node process."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: audit_sample
+      adjudicated_in_run: 20261214T213651Z-linddun-linddun-dev-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      audit_seed: 20261214
+      draft_ids:
+        - hackathon-starter-api-auth-dd
+        - hackathon-starter-api-auth-dd
+      note: "audit right: controllers/user.js:101 calls passport.authenticate in-process; API and auth service are modules of the same Express process, so Dd does not apply."
+  - id: hackathon-starter-api-db-l-l
+    subject_key: flow:asset:api->asset:database
+    element_kind: data_flow
+    element: Route handlers read and write users and sessions in MongoDB
+    category: L
+    expected: applies
+    data_categories:
+      - pd:EmailAddress
+      - pd:UID
+    evidence:
+      - file_path: controllers/user.js
+        line: 275
+        note: email stored
+      - file_path: controllers/user.js
+        line: 770
+        note: user id used as key in sessions
+      - file_path: controllers/user.js
+        line: 334
+        note: email saved
+      - file_path: controllers/user.js
+        line: 61
+        note: same email also mailed
+    rationale: "A: The email is a join key that also reaches the SMTP server (nodemailer) and Gravatar (email hash). B: The same email reaches the database, the SMTP provider and (hashed) Gravatar."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213651Z-linddun-linddun-dev-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - hackathon-starter-api-db-l
+        - hackathon-starter-api-db-l
+  - id: hackathon-starter-api-db-i-i
+    subject_key: flow:asset:api->asset:database
+    element_kind: data_flow
+    element: Route handlers read and write users and sessions in MongoDB
+    category: I
+    expected: applies
+    data_categories:
+      - pd:EmailAddress
+      - pd:Location
+      - pd:Name
+    evidence:
+      - file_path: controllers/user.js
+        line: 46
+        note: user found by email
+      - file_path: controllers/user.js
+        line: 279
+        note: new user saved
+      - file_path: controllers/user.js
+        line: 335
+        note: profile name set before save
+      - file_path: controllers/user.js
+        line: 770
+        note: sessions removed by user id
+      - file_path: controllers/webauthn.js
+        line: 62
+        note: user found by WebAuthn credential id
+      - file_path: controllers/user.js
+        line: 334
+        note: email saved
+      - file_path: controllers/user.js
+        line: 58
+        note: user saved
+      - file_path: app.js
+        line: 150
+        note: sessions stored in MongoDB
+    rationale: "A: Handlers query users by email and credential id, save email, profile name, gender and location, and delete sessions by user id. B: User documents carry email, name, gender, location and password hash."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213651Z-linddun-linddun-dev-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - hackathon-starter-api-db-i
+        - hackathon-starter-api-db-i
+  - id: hackathon-starter-api-db-dd-dd
+    subject_key: flow:asset:api->asset:database
+    element_kind: data_flow
+    element: Route handlers read and write users and sessions in MongoDB
+    category: Dd
+    expected: applies
+    data_categories:
+      - pd:EmailAddress
+      - pd:Name
+    evidence:
+      - file_path: controllers/user.js
+        line: 352
+        note: profile saved
+      - file_path: controllers/user.js
+        line: 57
+        note: hashed IP stored on login token
+      - file_path: app.js
+        line: 116
+        note: MongoDB connection from MONGODB_URI
+      - file_path: controllers/user.js
+        line: 58
+        note: personal data written
+    rationale: "A: Personal data moves from the app server to the MongoDB server. B: Personal data is written to MongoDB over a connection."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213651Z-linddun-linddun-dev-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - hackathon-starter-api-db-dd
+        - hackathon-starter-api-db-dd
+  - id: hackathon-starter-api-service-i-i
+    subject_key: flow:asset:api->asset:service
+    element_kind: data_flow
+    element: Route handlers hand mail options to the nodemailer helper
+    category: I
+    expected: applies
+    data_categories:
+      - pd:EmailAddress
+    evidence:
+      - file_path: controllers/user.js
+        line: 61
+        note: "to: user email"
+      - file_path: controllers/user.js
+        line: 80
+        note: sendMail call
+      - file_path: controllers/contact.js
+        line: 93
+        note: "from: sender name and email"
+      - file_path: controllers/contact.js
+        line: 108
+        note: sendMail call
+      - file_path: config/nodemailer.js
+        line: 6
+        note: helper receives mailOptions
+    rationale: "A: Mail options carry the recipient's email, and for the contact form the sender's name, email and message. B: The mail options carry the recipient email."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213651Z-linddun-linddun-dev-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - hackathon-starter-api-service-i
+        - hackathon-starter-api-service-i
+  - id: hackathon-starter-api-service-dd-dd
+    subject_key: flow:asset:api->asset:service
+    element_kind: data_flow
+    element: Route handlers hand mail options to the nodemailer helper
+    category: Dd
+    expected: not_applicable
+    data_categories: []
+    evidence:
+      - file_path: controllers/user.js
+        line: 80
+        note: in-process call to nodemailerConfig.sendMail
+      - file_path: config/nodemailer.js
+        line: 6
+        note: plain function call
+    rationale: "A: Both ends run in the same Node.js process. B: Same server process."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213651Z-linddun-linddun-dev-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - hackathon-starter-api-service-dd
+        - hackathon-starter-api-service-dd
+  - id: hackathon-starter-recaptcha-flow-i-i
+    subject_key: flow:asset:api->third_party:google_recaptcha
+    element_kind: data_flow
+    element: Contact form reCAPTCHA token verified with reCAPTCHA Enterprise
+    category: I
+    expected: not_applicable
+    data_categories: []
+    evidence:
+      - file_path: controllers/contact.js
+        line: 11
+        note: token
+      - file_path: controllers/contact.js
+        line: 15
+        note: POST to assessments API
+      - file_path: controllers/contact.js
+        line: 18
+        note: body is token and site key only
+    rationale: "A: The request carries only the reCAPTCHA token and site key, no name, email or id. B: The request holds a token and a site key, with no name, email or id."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213651Z-linddun-linddun-dev-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - hackathon-starter-recaptcha-flow-i
+        - hackathon-starter-api-recaptcha-i
+  - id: hackathon-starter-recaptcha-flow-d-d
+    subject_key: flow:asset:api->third_party:google_recaptcha
+    element_kind: data_flow
+    element: Contact form reCAPTCHA token verified with reCAPTCHA Enterprise
+    category: D
+    expected: applies
+    data_categories:
+      - pd:DeviceBased
+    evidence:
+      - file_path: controllers/contact.js
+        line: 11
+        note: browser-generated reCAPTCHA token
+      - file_path: controllers/contact.js
+        line: 8
+        note: recaptchaenterprise.googleapis.com
+      - file_path: controllers/contact.js
+        line: 23
+        note: vendor scores the risk
+    rationale: "A: The reCAPTCHA response token is produced in the user's browser from browser signals and lets Google recognise that browser session. Uncertain: the other reading is that an opaque token is not a device signal. B: The token carries the browser signals the vendor needs to score risk. Other reading: the code sends no IP or user agent itself."
+    uncertain: true
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: audit_sample
+      adjudicated_in_run: 20261214T213651Z-linddun-linddun-dev-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      audit_seed: 20261214
+      draft_ids:
+        - hackathon-starter-recaptcha-flow-d
+        - hackathon-starter-api-recaptcha-d
+      note: "audit uncertain: contact.js:9-18 sends only the browser-generated reCAPTCHA token and site key, with no IP or user agent. Whether that opaque one-time token counts as a 'browser identifier' under the brief is a judgement call: Google uses it to score the browser, but no stable device id is sent."
+  - id: hackathon-starter-recaptcha-flow-dd-dd
+    subject_key: flow:asset:api->third_party:google_recaptcha
+    element_kind: data_flow
+    element: Contact form reCAPTCHA token verified with reCAPTCHA Enterprise
+    category: Dd
+    expected: applies
+    data_categories:
+      - pd:DeviceBased
+    evidence:
+      - file_path: controllers/contact.js
+        line: 15
+        note: token sent to Google
+      - file_path: controllers/contact.js
+        line: 8
+        note: sent to Google
+    rationale: "A: A browser-derived token goes to a third party. Uncertain as the D row. B: The browser token is sent to a vendor. Other reading: a one-time token is not personal data."
+    uncertain: true
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213651Z-linddun-linddun-dev-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - hackathon-starter-recaptcha-flow-dd
+        - hackathon-starter-api-recaptcha-dd
+  - id: hackathon-starter-auth-db-l-l
+    subject_key: flow:asset:auth_service->asset:database
+    element_kind: data_flow
+    element: Passport strategies read and write users and the session store
+    category: L
+    expected: applies
+    data_categories:
+      - pd:EmailAddress
+      - pd:UID
+    evidence:
+      - file_path: config/passport.js
+        line: 133
+        note: email stored
+      - file_path: config/passport.js
+        line: 134
+        note: provider account id stored
+      - file_path: config/passport.js
+        line: 88
+        note: provider account id stored
+      - file_path: config/passport.js
+        line: 127
+        note: lookup by email
+    rationale: "A: Email also reaches the SMTP server and Gravatar; the Steam id stored here also goes to Steam (passport.js 746). B: Email and provider ids are stored; the same ids also go to the vendors and the email to SMTP."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213651Z-linddun-linddun-dev-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - hackathon-starter-auth-db-l
+        - hackathon-starter-auth-db-l
+  - id: hackathon-starter-auth-db-i-i
+    subject_key: flow:asset:auth_service->asset:database
+    element_kind: data_flow
+    element: Passport strategies read and write users and the session store
+    category: I
+    expected: applies
+    data_categories:
+      - pd:EmailAddress
+      - pd:Location
+      - pd:Name
+      - pd:UID
+    evidence:
+      - file_path: config/passport.js
+        line: 30
+        note: user found by email
+      - file_path: config/passport.js
+        line: 112
+        note: user found by provider id
+      - file_path: config/passport.js
+        line: 133
+        note: email set on new user
+      - file_path: config/passport.js
+        line: 134
+        note: provider account id stored
+      - file_path: config/passport.js
+        line: 141
+        note: provider name stored
+      - file_path: config/passport.js
+        line: 14
+        note: user id serialized into session
+      - file_path: config/passport.js
+        line: 108
+        note: saved
+    rationale: "A: Strategies store email, provider account ids, name, gender, location and tokens; serializeUser writes the user id into the Mongo-backed session. B: Provider profile data (id, name, email, location) and tokens are saved on the user."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213651Z-linddun-linddun-dev-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - hackathon-starter-auth-db-i
+        - hackathon-starter-auth-db-i
+  - id: hackathon-starter-auth-db-dd-dd
+    subject_key: flow:asset:auth_service->asset:database
+    element_kind: data_flow
+    element: Passport strategies read and write users and the session store
+    category: Dd
+    expected: applies
+    data_categories:
+      - dpx:AccessToken
+      - pd:EmailAddress
+    evidence:
+      - file_path: config/passport.js
+        line: 153
+        note: new OAuth user saved
+      - file_path: config/passport.js
+        line: 236
+        note: OAuth tokens saved
+      - file_path: app.js
+        line: 150
+        note: session store is MongoDB
+      - file_path: config/passport.js
+        line: 108
+        note: user written to MongoDB
+    rationale: "A: Personal data and OAuth tokens move from the app server to MongoDB. B: Personal data and tokens are saved to the database."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213651Z-linddun-linddun-dev-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - hackathon-starter-auth-db-dd
+        - hackathon-starter-auth-db-dd
+  - id: hackathon-starter-google-auth-out-dd-dd
+    subject_key: flow:asset:auth_service->third_party:google_auth
+    element_kind: data_flow
+    element: Passport strategy calls the Google profile API with the user's token
+    category: Dd
+    expected: applies
+    data_categories:
+      - dpx:AccessToken
+    evidence:
+      - file_path: config/passport.js
+        line: 453
+        note: Bearer access token
+      - file_path: config/passport.js
+        line: 452
+        note: request to the vendor
+    rationale: "A: The user's OAuth access token is sent to Google. B: The user token (or Steam id) goes to Google, an outside vendor."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213651Z-linddun-linddun-dev-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - hackathon-starter-google-auth-out-dd
+        - hackathon-starter-google-auth-out-dd
+  - id: hackathon-starter-steam-out-l-l
+    subject_key: flow:asset:auth_service->third_party:steam
+    element_kind: data_flow
+    element: Player summary request carrying the Steam id
+    category: L
+    expected: applies
+    data_categories:
+      - pd:UID
+    evidence:
+      - file_path: config/passport.js
+        line: 746
+        note: steamids in URL
+    rationale: "A: The Steam id is also stored in MongoDB as user.steam (passport.js 134, models/User.js 52). B: The Steam id reaches Steam and is also saved in the database."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213651Z-linddun-linddun-dev-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - hackathon-starter-steam-out-l
+        - hackathon-starter-steam-out-l
+  - id: hackathon-starter-steam-out-i-i
+    subject_key: flow:asset:auth_service->third_party:steam
+    element_kind: data_flow
+    element: Player summary request carrying the Steam id
+    category: I
+    expected: applies
+    data_categories:
+      - pd:UID
+    evidence:
+      - file_path: config/passport.js
+        line: 746
+        note: steamids query parameter
+    rationale: "A: The request URL carries the person's Steam account id. B: The Steam account id of the person is put in the request URL."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213651Z-linddun-linddun-dev-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - hackathon-starter-steam-out-i
+        - hackathon-starter-steam-out-i
+  - id: hackathon-starter-steam-out-d-d
+    subject_key: flow:asset:auth_service->third_party:steam
+    element_kind: data_flow
+    element: Player summary request carrying the Steam id
+    category: D
+    expected: not_applicable
+    data_categories: []
+    evidence:
+      - file_path: config/passport.js
+        line: 751
+        note: server-side fetch
+      - file_path: config/passport.js
+        line: 746
+        note: request to the vendor
+    rationale: "A: The server-side request carries no device or network signal of the user. B: The server sends no client IP, device id or user agent."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213651Z-linddun-linddun-dev-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - hackathon-starter-steam-out-d
+        - hackathon-starter-steam-out-d
+  - id: hackathon-starter-steam-out-dd-dd
+    subject_key: flow:asset:auth_service->third_party:steam
+    element_kind: data_flow
+    element: Player summary request carrying the Steam id
+    category: Dd
+    expected: applies
+    data_categories:
+      - pd:UID
+    evidence:
+      - file_path: config/passport.js
+        line: 746
+        note: steamids in URL
+      - file_path: config/passport.js
+        line: 751
+        note: fetch
+    rationale: "A: A person's account id is sent to a third party. B: The user token (or Steam id) goes to Steam, an outside vendor."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213651Z-linddun-linddun-dev-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - hackathon-starter-steam-out-dd
+        - hackathon-starter-steam-out-dd
+  - id: hackathon-starter-tumblr-out-dd-dd
+    subject_key: flow:asset:auth_service->third_party:tumblr
+    element_kind: data_flow
+    element: Passport strategy calls the Tumblr profile API with the user's token
+    category: Dd
+    expected: applies
+    data_categories:
+      - dpx:AccessToken
+    evidence:
+      - file_path: config/passport.js
+        line: 691
+        note: OAuth 1.0a header with token
+      - file_path: config/passport.js
+        line: 690
+        note: request to the vendor
+    rationale: "A: The user's OAuth access token is sent to Tumblr. B: The user token (or Steam id) goes to Tumblr, an outside vendor."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213651Z-linddun-linddun-dev-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - hackathon-starter-tumblr-out-dd
+        - hackathon-starter-tumblr-out-dd
+  - id: hackathon-starter-twitch-out-dd-dd
+    subject_key: flow:asset:auth_service->third_party:twitch
+    element_kind: data_flow
+    element: Passport strategy calls the Twitch profile API with the user's token
+    category: Dd
+    expected: applies
+    data_categories:
+      - dpx:AccessToken
+    evidence:
+      - file_path: config/passport.js
+        line: 626
+        note: Bearer access token
+      - file_path: config/passport.js
+        line: 624
+        note: request to the vendor
+    rationale: "A: The user's OAuth access token is sent to Twitch. B: The user token (or Steam id) goes to Twitch, an outside vendor."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213651Z-linddun-linddun-dev-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - hackathon-starter-twitch-out-dd
+        - hackathon-starter-twitch-out-dd
+  - id: hackathon-starter-email-flow-l-l
+    subject_key: flow:asset:service->third_party:email_provider
+    element_kind: data_flow
+    element: Mail sent through the operator-configured SMTP server
+    category: L
+    expected: applies
+    data_categories:
+      - pd:EmailAddress
+    evidence:
+      - file_path: controllers/user.js
+        line: 61
+        note: "to: user email"
+      - file_path: config/nodemailer.js
+        line: 20
+        note: recipient email sent
+    rationale: "A: The email address also reaches MongoDB and, hashed, Gravatar. B: The recipient email is also stored in MongoDB and hashed to Gravatar."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: audit_sample
+      adjudicated_in_run: 20261214T213651Z-linddun-linddun-dev-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      audit_seed: 20261214
+      draft_ids:
+        - hackathon-starter-email-flow-l
+        - hackathon-starter-service-email-l
+      note: "audit right: user.js:60-61 mails to the user's email through the SMTP host in config/nodemailer.js:8-20; the same email is stored in and looked up from MongoDB (user.js:46, 58), so the join key reaches another store."
+  - id: hackathon-starter-email-flow-i-i
+    subject_key: flow:asset:service->third_party:email_provider
+    element_kind: data_flow
+    element: Mail sent through the operator-configured SMTP server
+    category: I
+    expected: applies
+    data_categories:
+      - pd:EmailAddress
+      - pd:Name
+    evidence:
+      - file_path: config/nodemailer.js
+        line: 20
+        note: sendMail with mail options
+      - file_path: controllers/user.js
+        line: 790
+        note: 2FA code mail to user email
+      - file_path: controllers/contact.js
+        line: 93
+        note: contact mail from name and email
+    rationale: "A: Mails are addressed to the user's email; contact mails carry the sender's name and email. B: Mails are addressed to or from named people."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213651Z-linddun-linddun-dev-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - hackathon-starter-email-flow-i
+        - hackathon-starter-service-email-i
+  - id: hackathon-starter-email-flow-d-d
+    subject_key: flow:asset:service->third_party:email_provider
+    element_kind: data_flow
+    element: Mail sent through the operator-configured SMTP server
+    category: D
+    expected: not_applicable
+    data_categories: []
+    evidence:
+      - file_path: config/nodemailer.js
+        line: 20
+        note: mail options only
+      - file_path: controllers/contact.js
+        line: 95
+        note: message text
+    rationale: "A: Mail options carry addresses, names, tokens and message text, no IP, device id or user agent. B: Mail carries addresses, links and codes, no IP, device id or user agent."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213651Z-linddun-linddun-dev-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - hackathon-starter-email-flow-d
+        - hackathon-starter-service-email-d
+  - id: hackathon-starter-email-flow-dd-dd
+    subject_key: flow:asset:service->third_party:email_provider
+    element_kind: data_flow
+    element: Mail sent through the operator-configured SMTP server
+    category: Dd
+    expected: applies
+    data_categories:
+      - dpx:AccessToken
+      - pd:Communication
+      - pd:EmailAddress
+    evidence:
+      - file_path: config/nodemailer.js
+        line: 8
+        note: SMTP_HOST
+      - file_path: config/nodemailer.js
+        line: 20
+        note: sendMail
+      - file_path: controllers/contact.js
+        line: 95
+        note: contact message text
+      - file_path: config/nodemailer.js
+        line: 12
+        note: SMTP authenticated send
+    rationale: "A: Emails, names, login links and messages go to an external SMTP server. B: Emails, messages and one-time links go to the SMTP server."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213651Z-linddun-linddun-dev-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - hackathon-starter-email-flow-dd
+        - hackathon-starter-service-email-dd
+  - id: hackathon-starter-google-auth-in-i-i
+    subject_key: flow:third_party:google_auth->asset:auth_service
+    element_kind: data_flow
+    element: Google profile returned to the Passport strategy
+    category: I
+    expected: applies
+    data_categories:
+      - pd:EmailAddress
+      - pd:Name
+      - pd:UID
+    evidence:
+      - file_path: config/passport.js
+        line: 452
+        note: GET userinfo
+      - file_path: config/passport.js
+        line: 467
+        note: verified email
+      - file_path: config/passport.js
+        line: 464
+        note: "profile mapped: id, name, email and picture"
+    rationale: "A: The Google profile response carries the person's account id and name or username (and email where provided), used to find or create the user. B: The profile holds id, name, email and picture."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: audit_sample
+      adjudicated_in_run: 20261214T213651Z-linddun-linddun-dev-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      audit_seed: 20261214
+      draft_ids:
+        - hackathon-starter-google-auth-in-i
+        - hackathon-starter-google-auth-in-i
+      note: "audit right: passport.js:463-468 receives the Google account id (sub), name and verified email from userinfo (452); these identify the person."
+  - id: hackathon-starter-google-auth-in-dd-dd
+    subject_key: flow:third_party:google_auth->asset:auth_service
+    element_kind: data_flow
+    element: Google profile returned to the Passport strategy
+    category: Dd
+    expected: applies
+    data_categories:
+      - pd:EmailAddress
+      - pd:Name
+      - pd:UID
+    evidence:
+      - file_path: config/passport.js
+        line: 452
+        note: GET userinfo
+      - file_path: config/passport.js
+        line: 464
+        note: "profile mapped: id, name, email and picture"
+    rationale: "A: Personal data crosses from Google to the server. B: Personal data moves from Google to the server."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: audit_sample
+      adjudicated_in_run: 20261214T213651Z-linddun-linddun-dev-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      audit_seed: 20261214
+      draft_ids:
+        - hackathon-starter-google-auth-in-dd
+        - hackathon-starter-google-auth-in-dd
+      note: "audit right: passport.js:452-468 fetches Google userinfo and maps the Google id, name, picture and verified email; personal data moves from a third party into the server."
+  - id: hackathon-starter-steam-in-i-i
+    subject_key: flow:third_party:steam->asset:auth_service
+    element_kind: data_flow
+    element: Steam player summary returned to the Passport strategy
+    category: I
+    expected: applies
+    data_categories:
+      - pd:UID
+      - pd:Username
+    evidence:
+      - file_path: config/passport.js
+        line: 751
+        note: fetch player summary
+      - file_path: config/passport.js
+        line: 762
+        note: steam id
+      - file_path: config/passport.js
+        line: 763
+        note: persona name
+    rationale: "A: The Steam response carries the person's Steam id and persona name. B: The profile holds steam id, persona name and avatar."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213651Z-linddun-linddun-dev-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - hackathon-starter-steam-in-i
+        - hackathon-starter-steam-in-i
+  - id: hackathon-starter-steam-in-dd-dd
+    subject_key: flow:third_party:steam->asset:auth_service
+    element_kind: data_flow
+    element: Steam player summary returned to the Passport strategy
+    category: Dd
+    expected: applies
+    data_categories:
+      - pd:UID
+      - pd:Username
+    evidence:
+      - file_path: config/passport.js
+        line: 751
+        note: fetch player summary
+      - file_path: config/passport.js
+        line: 762
+        note: "profile mapped: steam id, persona name and avatar"
+    rationale: "A: Personal data crosses from Steam to the server. B: Personal data moves from Steam to the server."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213651Z-linddun-linddun-dev-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - hackathon-starter-steam-in-dd
+        - hackathon-starter-steam-in-dd
+  - id: hackathon-starter-tumblr-in-i-i
+    subject_key: flow:third_party:tumblr->asset:auth_service
+    element_kind: data_flow
+    element: Tumblr profile returned to the Passport strategy
+    category: I
+    expected: applies
+    data_categories:
+      - pd:UID
+      - pd:Username
+    evidence:
+      - file_path: config/passport.js
+        line: 691
+        note: GET user/info
+      - file_path: config/passport.js
+        line: 701
+        note: tumblr user name
+      - file_path: config/passport.js
+        line: 700
+        note: "profile mapped: blog uuid, user name, blog url and avatar"
+    rationale: "A: The Tumblr profile response carries the person's account id and name or username (and email where provided), used to find or create the user. B: The profile holds blog uuid, user name, blog url and avatar."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: audit_sample
+      adjudicated_in_run: 20261214T213651Z-linddun-linddun-dev-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      audit_seed: 20261214
+      draft_ids:
+        - hackathon-starter-tumblr-in-i
+        - hackathon-starter-tumblr-in-i
+      note: "audit right: passport.js:691 fetches Tumblr user/info, and 699-704 map the blog uuid, Tumblr user name, blog URL and avatar; the user name and uuid identify the person."
+  - id: hackathon-starter-tumblr-in-dd-dd
+    subject_key: flow:third_party:tumblr->asset:auth_service
+    element_kind: data_flow
+    element: Tumblr profile returned to the Passport strategy
+    category: Dd
+    expected: applies
+    data_categories:
+      - pd:UID
+      - pd:Username
+    evidence:
+      - file_path: config/passport.js
+        line: 691
+        note: GET user/info
+      - file_path: config/passport.js
+        line: 700
+        note: "profile mapped: blog uuid, user name, blog url and avatar"
+    rationale: "A: Personal data crosses from Tumblr to the server. B: Personal data moves from Tumblr to the server."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213651Z-linddun-linddun-dev-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - hackathon-starter-tumblr-in-dd
+        - hackathon-starter-tumblr-in-dd
+  - id: hackathon-starter-twitch-in-i-i
+    subject_key: flow:third_party:twitch->asset:auth_service
+    element_kind: data_flow
+    element: Twitch profile returned to the Passport strategy
+    category: I
+    expected: applies
+    data_categories:
+      - pd:EmailAddress
+      - pd:Name
+      - pd:UID
+    evidence:
+      - file_path: config/passport.js
+        line: 624
+        note: GET helix/users
+      - file_path: config/passport.js
+        line: 640
+        note: display name
+      - file_path: config/passport.js
+        line: 641
+        note: email
+      - file_path: config/passport.js
+        line: 639
+        note: "profile mapped: id, display name, email and picture"
+    rationale: "A: The Twitch profile response carries the person's account id and name or username (and email where provided), used to find or create the user. B: The profile holds id, display name, email and picture."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213651Z-linddun-linddun-dev-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - hackathon-starter-twitch-in-i
+        - hackathon-starter-twitch-in-i
+  - id: hackathon-starter-twitch-in-dd-dd
+    subject_key: flow:third_party:twitch->asset:auth_service
+    element_kind: data_flow
+    element: Twitch profile returned to the Passport strategy
+    category: Dd
+    expected: applies
+    data_categories:
+      - pd:EmailAddress
+      - pd:Name
+      - pd:UID
+    evidence:
+      - file_path: config/passport.js
+        line: 624
+        note: GET helix/users
+      - file_path: config/passport.js
+        line: 639
+        note: "profile mapped: id, display name, email and picture"
+    rationale: "A: Personal data crosses from Twitch to the server. B: Personal data moves from Twitch to the server."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213651Z-linddun-linddun-dev-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - hackathon-starter-twitch-in-dd
+        - hackathon-starter-twitch-in-dd
+  - id: hackathon-starter-email-provider-l-l
+    subject_key: third_party:email_provider
+    element_kind: external_entity
+    element: Operator-configured SMTP server
+    category: L
+    expected: applies
+    data_categories:
+      - pd:EmailAddress
+    evidence:
+      - file_path: config/nodemailer.js
+        line: 8
+        note: SMTP_HOST
+      - file_path: controllers/user.js
+        line: 728
+        note: reset mail to user email
+      - file_path: controllers/user.js
+        line: 61
+        note: mail addressed to the user
+    rationale: "A: Receives users' email addresses, also held in MongoDB. B: It receives user email addresses, which are also stored in MongoDB and hashed to Gravatar."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213651Z-linddun-linddun-dev-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - hackathon-starter-email-provider-l
+        - hackathon-starter-email-provider-l
+  - id: hackathon-starter-email-provider-u-u
+    subject_key: third_party:email_provider
+    element_kind: external_entity
+    element: Operator-configured SMTP server
+    category: U
+    expected: applies
+    data_categories:
+      - pd:Communication
+      - pd:EmailAddress
+    evidence:
+      - file_path: config/nodemailer.js
+        line: 8
+        note: SMTP_HOST
+      - file_path: .env.example
+        line: 18
+        note: SMTP_HOST placeholder
+      - file_path: controllers/contact.js
+        line: 93
+        note: contact sender name and email
+    rationale: "A: Personal data (addresses, names, messages) reaches the SMTP server. B: All mail (login links, reset links, 2FA codes, contact messages) passes through this SMTP server with recipient emails and sender names."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213651Z-linddun-linddun-dev-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - hackathon-starter-email-provider-u
+        - hackathon-starter-email-provider-u
+  - id: hackathon-starter-pixel-u-u
+    subject_key: third_party:facebook_pixel
+    element_kind: external_entity
+    element: Facebook Pixel
+    category: U
+    expected: applies
+    data_categories:
+      - pd:Tracking
+    evidence:
+      - file_path: app.js
+        line: 246
+        note: FACEBOOK_PIXEL_ID
+      - file_path: .env.example
+        line: 35
+        note: optional for customer tracking
+      - file_path: .env.example
+        line: 34
+        note: "comment: customer tracking"
+    rationale: "A: Tracking data about visitors reaches Meta when configured. Uncertain because the tag is outside scope. B: When a pixel id is configured visitors are tracked (the view is not in scope)."
+    uncertain: true
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213651Z-linddun-linddun-dev-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - hackathon-starter-pixel-u
+        - hackathon-starter-fbpixel-u
+  - id: hackathon-starter-ga-u-u
+    subject_key: third_party:google_analytics
+    element_kind: external_entity
+    element: Google Analytics
+    category: U
+    expected: applies
+    data_categories:
+      - pd:Tracking
+    evidence:
+      - file_path: app.js
+        line: 245
+        note: GOOGLE_ANALYTICS_ID
+      - file_path: .env.example
+        line: 45
+        note: optional for customer tracking
+      - file_path: .env.example
+        line: 44
+        note: "comment: customer tracking"
+    rationale: "A: Tracking data about visitors reaches Google Analytics when configured. Uncertain because the tag is outside scope. B: When an id is configured the layout loads analytics for visitors (the view is not in scope)."
+    uncertain: true
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213651Z-linddun-linddun-dev-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - hackathon-starter-ga-u
+        - hackathon-starter-ga-u
+  - id: hackathon-starter-google-auth-u-u
+    subject_key: third_party:google_auth
+    element_kind: external_entity
+    element: Google OAuth sign-in
+    category: U
+    expected: applies
+    data_categories:
+      - dpx:AccessToken
+    evidence:
+      - file_path: config/passport.js
+        line: 453
+        note: Bearer access token
+      - file_path: config/passport.js
+        line: 452
+        note: call to the Google profile API
+    rationale: "A: The person's Google access token reaches Google and Google supplies their profile. Uncertain on the vendor key only; the other reading is third_party:google_identity. B: The Google API is called with the access token (or the Steam id) of the user."
+    uncertain: true
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213651Z-linddun-linddun-dev-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - hackathon-starter-google-auth-u
+        - hackathon-starter-google-auth-u
+  - id: hackathon-starter-recaptcha-u-u
+    subject_key: third_party:google_recaptcha
+    element_kind: external_entity
+    element: Google reCAPTCHA Enterprise
+    category: U
+    expected: applies
+    data_categories:
+      - pd:DeviceBased
+    evidence:
+      - file_path: controllers/contact.js
+        line: 15
+        note: token sent to Google
+      - file_path: .env.example
+        line: 53
+        note: GOOGLE_RECAPTCHA_SITE_KEY
+      - file_path: controllers/contact.js
+        line: 8
+        note: assessment call
+      - file_path: controllers/contact.js
+        line: 11
+        note: client token sent
+    rationale: "A: A browser-derived token of the contact-form user reaches Google. Uncertain as the D row. B: The browser generated reCAPTCHA token is sent to Google. Other reading: a one-time token is not personal data."
+    uncertain: true
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213651Z-linddun-linddun-dev-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - hackathon-starter-recaptcha-u
+        - hackathon-starter-recaptcha-u
+  - id: hackathon-starter-steam-l-l
+    subject_key: third_party:steam
+    element_kind: external_entity
+    element: Steam
+    category: L
+    expected: applies
+    data_categories:
+      - pd:UID
+    evidence:
+      - file_path: config/passport.js
+        line: 746
+        note: steamids in URL
+    rationale: "A: Steam receives the Steam id, which MongoDB also stores. B: The Steam id is sent and the same id is stored in MongoDB as the user steam field."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213651Z-linddun-linddun-dev-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - hackathon-starter-steam-l
+        - hackathon-starter-steam-l
+  - id: hackathon-starter-steam-u-u
+    subject_key: third_party:steam
+    element_kind: external_entity
+    element: Steam
+    category: U
+    expected: applies
+    data_categories:
+      - pd:UID
+    evidence:
+      - file_path: config/passport.js
+        line: 746
+        note: steamids in URL
+    rationale: "A: The person's Steam id reaches Steam. B: The Steam API is called with the access token (or the Steam id) of the user."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213651Z-linddun-linddun-dev-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - hackathon-starter-steam-u
+        - hackathon-starter-steam-u
+  - id: hackathon-starter-tumblr-u-u
+    subject_key: third_party:tumblr
+    element_kind: external_entity
+    element: Tumblr OAuth sign-in
+    category: U
+    expected: applies
+    data_categories:
+      - dpx:AccessToken
+    evidence:
+      - file_path: config/passport.js
+        line: 691
+        note: OAuth 1.0a header with token
+      - file_path: config/passport.js
+        line: 690
+        note: call to the Tumblr profile API
+    rationale: "A: The person's Tumblr access token reaches Tumblr and Tumblr supplies their profile. B: The Tumblr API is called with the access token (or the Steam id) of the user."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213651Z-linddun-linddun-dev-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - hackathon-starter-tumblr-u
+        - hackathon-starter-tumblr-u
+  - id: hackathon-starter-twitch-u-u
+    subject_key: third_party:twitch
+    element_kind: external_entity
+    element: Twitch OAuth sign-in
+    category: U
+    expected: applies
+    data_categories:
+      - dpx:AccessToken
+    evidence:
+      - file_path: config/passport.js
+        line: 626
+        note: Bearer access token
+      - file_path: config/passport.js
+        line: 624
+        note: call to the Twitch profile API
+    rationale: "A: The person's Twitch access token reaches Twitch and Twitch supplies their profile. B: The Twitch API is called with the access token (or the Steam id) of the user."
+    uncertain: false
+    review_state: accepted
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: 2026-12-14
+    provenance:
+      review_method: two_draft_agreement
+      adjudicated_in_run: 20261214T213651Z-linddun-linddun-dev-7a1da1dc.json
+      reviewed_by: claude-opus-5.5
+      reviewed_at: 2026-12-14
+      draft_ids:
+        - hackathon-starter-twitch-u
+        - hackathon-starter-twitch-u
