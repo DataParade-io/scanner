@@ -17,8 +17,12 @@ annotations:
       proposed_by: composer-2.5-swarm
       proposed_at: 2026-08-30
       review_state: accepted
-      reviewed_by: grok-4.6-refine
-      reviewed_at: 2026-08-30
+      reviewed_by: claude-sonnet-5.5
+      reviewed_at: '2026-12-15'
+      prior_reviewed_by: grok-4.6-refine
+      review_method: full_read
+      adjudicated_in_run: 20261215T095735Z-scorecard-benchmark-a5e97161.json
+      adjudication_note: bcrypt.GenerateFromPassword of PasswordFieldValue.Plain at 298
     candidate:
       kind: flow
       disposition_candidate: intra_component_lineage
@@ -62,8 +66,12 @@ annotations:
       proposed_by: composer-2.5-swarm
       proposed_at: 2026-08-30
       review_state: accepted
-      reviewed_by: grok-4.6-refine
-      reviewed_at: 2026-08-30
+      reviewed_by: claude-sonnet-5.5
+      reviewed_at: '2026-12-15'
+      prior_reviewed_by: grok-4.6-refine
+      review_method: full_read
+      adjudicated_in_run: 20261215T095735Z-scorecard-benchmark-a5e97161.json
+      adjudication_note: DriverValue returns fp.Hash for the column at 153
     candidate:
       kind: flow
       disposition_candidate: intra_component_lineage
@@ -107,12 +115,13 @@ annotations:
       proposed_by: composer-2.5-swarm
       proposed_at: 2026-08-30
       review_state: accepted
-      reviewed_by: claude-opus-5.5
-      reviewed_at: '2026-12-14'
-      prior_reviewed_by: grok-4.6-refine
-      review_method: label_audit
-      adjudicated_in_run: 20261214T211110Z-scorecard-benchmark-49a97c09.json
-      adjudication_note: 'core/record_tokens.go:86-94 signs JWT claims holding the record id, collection id and m.Email(); the signing key (line 81) is m.TokenKey() plus the collection secret, a random per-record key, not the password. pd:Password removed from flow_canonical.data_categories.'
+      reviewed_by: claude-sonnet-5.5
+      reviewed_at: '2026-12-15'
+      prior_reviewed_by: grok-4.6-refine, claude-opus-5.5
+      review_method: full_read
+      adjudicated_in_run: 20261215T095735Z-scorecard-benchmark-a5e97161.json
+      adjudication_note: 'm.Email() embedded in JWT claims at 91'
+      prior_adjudication_note: core/record_tokens.go:86-94 signs JWT claims holding the record id, collection id and m.Email(); the signing key (line 81) is m.TokenKey() plus the collection secret, a random per-record key, not the password. pd:Password removed from flow_canonical.data_categories.
     candidate:
       kind: flow
       disposition_candidate: intra_component_lineage
@@ -157,8 +166,12 @@ annotations:
       proposed_by: composer-2.5-swarm
       proposed_at: 2026-08-30
       review_state: accepted
-      reviewed_by: grok-4.6-refine
-      reviewed_at: 2026-08-30
+      reviewed_by: claude-sonnet-5.5
+      reviewed_at: '2026-12-15'
+      prior_reviewed_by: grok-4.6-refine
+      review_method: full_read
+      adjudicated_in_run: 20261215T095735Z-scorecard-benchmark-a5e97161.json
+      adjudication_note: NewJWT(claims, key, duration) at 72
     candidate:
       kind: flow
       disposition_candidate: intra_component_lineage
@@ -238,8 +251,12 @@ annotations:
       proposed_by: composer-2.5-swarm
       proposed_at: 2026-08-30
       review_state: accepted
-      reviewed_by: grok-4.6-refine
-      reviewed_at: 2026-08-30
+      reviewed_by: claude-sonnet-5.5
+      reviewed_at: '2026-12-15'
+      prior_reviewed_by: grok-4.6-refine
+      review_method: full_read
+      adjudicated_in_run: 20261215T095735Z-scorecard-benchmark-a5e97161.json
+      adjudication_note: pv.Validate(password) at 84
     candidate:
       kind: flow
       disposition_candidate: intra_component_lineage
@@ -352,7 +369,7 @@ annotations:
     evidence:
       file_path: core/record_query.go
       start_line: 506
-      end_line: 509
+      end_line: 506
     expected:
       status: positive
       labels:
@@ -362,20 +379,24 @@ annotations:
       proposed_by: composer-2.5-swarm
       proposed_at: 2026-08-30
       review_state: accepted
-      reviewed_by: grok-4.6-refine
-      reviewed_at: 2026-08-30
+      reviewed_by: claude-sonnet-5.5
+      reviewed_at: '2026-12-15'
+      prior_reviewed_by: grok-4.6-refine
+      review_method: full_read
+      adjudicated_in_run: 20261215T095735Z-scorecard-benchmark-a5e97161.json
+      adjudication_note: app.FindRecordById(collectionId, id) at 506 is a database query for the record named by the token id claim; target is the database, and the id is pd:UID
     candidate:
       kind: flow
       disposition_candidate: intra_component_lineage
       candidate_confidence: medium
       candidate_notes: Accepted intra-component lineage on pocketbase-find-auth-record-service (intra_single_component).
-      source_entity_id: pocketbase::pocketbase-find-auth-record-service
-      target_entity_id: pocketbase::pocketbase-find-auth-record-service
+      source_entity_id: pocketbase::pocketbase-record-auth-service
+      target_entity_id: pocketbase::pocketbase-sqlite-database
     flow_canonical:
-      identity_key: flow:asset:auth_service->asset:auth_service
+      identity_key: flow:asset:auth_service->asset:database
       disposition_candidate: intra_component_lineage
-      source_entity_id: pocketbase::pocketbase-find-auth-record-service
-      target_entity_id: pocketbase::pocketbase-find-auth-record-service
+      source_entity_id: pocketbase::pocketbase-record-auth-service
+      target_entity_id: pocketbase::pocketbase-sqlite-database
       endpoints:
         source:
           component_type: asset
@@ -383,8 +404,11 @@ annotations:
           component_subtype: auth_service
         target:
           component_type: asset
-          endpoint_key: auth_service
-          component_subtype: auth_service
+          endpoint_key: database
+          component_subtype: database
+      flow_type: database_query
+      data_categories:
+        - pd:UID
   - id: pocketbase-jwt-signature-verify
     layer: data_flows
     subject:
@@ -475,16 +499,20 @@ annotations:
       start_line: 126
       end_line: 134
     expected:
-      status: positive
+      status: negative
       labels:
         - data_flow
     rationale: ExternalAuth validation restricts provider values to registered auth.Providers keys.
     provenance:
       proposed_by: composer-2.5-swarm
       proposed_at: 2026-08-30
-      review_state: accepted
-      reviewed_by: grok-4.6-refine
-      reviewed_at: 2026-08-30
+      review_state: rejected
+      reviewed_by: claude-sonnet-5.5
+      reviewed_at: '2026-12-15'
+      prior_reviewed_by: grok-4.6-refine
+      review_method: full_read
+      adjudicated_in_run: 20261215T095735Z-scorecard-benchmark-a5e97161.json
+      adjudication_note: a validation rule that checks the provider string against the registered provider names; no data moves between components
     candidate:
       kind: flow
       disposition_candidate: intra_component_lineage

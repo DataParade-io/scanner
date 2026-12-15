@@ -56,7 +56,7 @@ annotations:
       name: PII to Checkr candidates API
     evidence:
       file_path: app/checker_client.py
-      start_line: 38
+      start_line: 44
       end_line: 48
     expected:
       status: positive
@@ -67,8 +67,12 @@ annotations:
       proposed_by: composer-2.5-swarm
       proposed_at: 2026-08-30
       review_state: accepted
-      reviewed_by: grok-4.6-refine
-      reviewed_at: 2026-08-30
+      reviewed_by: claude-sonnet-5.5
+      reviewed_at: '2026-12-15'
+      prior_reviewed_by: grok-4.6-refine
+      review_method: full_read
+      adjudicated_in_run: 20261215T095735Z-scorecard-benchmark-a5e97161.json
+      adjudication_note: the code runs in the app's own checker client and posts to Checkr (requests.post at 44); source is the service, not a third party
     candidate:
       kind: flow
       disposition_candidate: intra_component_lineage
@@ -82,16 +86,15 @@ annotations:
         - dpx:SocialSecurityNumber
         - pd:TelephoneNumber
     flow_canonical:
-      identity_key: flow:third_party:saas_service->third_party:saas_service
+      identity_key: flow:asset:service->third_party:saas_service
       disposition_candidate: intra_component_lineage
       source_entity_id: vgs-django::vgs-django-third-party-checkr
       target_entity_id: vgs-django::vgs-django-third-party-checkr
       endpoints:
         source:
-          component_type: third_party
-          endpoint_key: saas_service
-          component_subtype: saas_service
-          vendor: checkr
+          component_type: asset
+          endpoint_key: service
+          component_subtype: service
         target:
           component_type: third_party
           endpoint_key: saas_service

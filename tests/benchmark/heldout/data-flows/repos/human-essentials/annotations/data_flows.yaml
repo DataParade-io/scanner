@@ -22,10 +22,13 @@ annotations:
     proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
     proposed_at: '2026-12-14'
     review_state: accepted
-    reviewed_by: claude-opus-5.5
-    reviewed_at: '2026-12-14'
-    review_method: two_draft_agreement
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-15'
+    review_method: full_read
     draft_ids: A:human-essentials-children-inbound B:human-essentials-children-request-params
+    prior_reviewed_by: claude-opus-5.5
+    adjudicated_in_run: 20261215T095815Z-scorecard-data-flows-dev-a5e97161.json
+    adjudication_note: child_params permits the child fields read from the request at 81-85 (inbound request flow of the controller)
   flow_canonical:
     identity_key: flow:actor:customer->asset:api
     disposition_candidate: graph_edge
@@ -97,7 +100,7 @@ annotations:
   evidence:
     file_path: app/controllers/partners/children_controller.rb
     start_line: 43
-    end_line: 45
+    end_line: 43
   expected:
     status: positive
     labels:
@@ -108,10 +111,55 @@ annotations:
     proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
     proposed_at: '2026-12-14'
     review_state: accepted
-    reviewed_by: claude-opus-5.5
-    reviewed_at: '2026-12-14'
-    review_method: two_draft_agreement
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-15'
+    review_method: full_read
     draft_ids: A:human-essentials-children-active-toggle B:human-essentials-children-active-toggle-db
+    prior_reviewed_by: claude-opus-5.5
+    adjudicated_in_run: 20261215T095815Z-scorecard-data-flows-dev-a5e97161.json
+    adjudication_note: "two calls: current_partner.children.find(params[:child_id]) at 43 (read) and child.save at 45 (write)"
+  flow_canonical:
+    identity_key: flow:asset:api->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: human-essentials::asset:api
+    target_entity_id: human-essentials::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: api
+        component_subtype: api
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query
+- id: human-essentials-children-active-toggle-l45
+  layer: data_flows
+  subject:
+    key: flow:asset:api->asset:database
+    name: Toggles a child's active flag and saves it (l45)
+  evidence:
+    file_path: app/controllers/partners/children_controller.rb
+    start_line: 45
+    end_line: 45
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'child.save stores the flipped active flag.'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-15'
+    review_method: full_read
+    draft_ids: A:human-essentials-children-active-toggle B:human-essentials-children-active-toggle-db
+    prior_reviewed_by: claude-opus-5.5
+    adjudicated_in_run: 20261215T095815Z-scorecard-data-flows-dev-a5e97161.json
+    adjudication_note: "Split from human-essentials-children-active-toggle (one flow per data-access call site): two calls:
+      current_partner.children.find(params[:child_id]) at 43 (read) and child.save at 45 (write)"
+    split_from: human-essentials-children-active-toggle
   flow_canonical:
     identity_key: flow:asset:api->asset:database
     disposition_candidate: graph_edge
@@ -134,7 +182,7 @@ annotations:
     name: Creates a child record from the submitted child params
   evidence:
     file_path: app/controllers/partners/children_controller.rb
-    start_line: 55
+    start_line: 57
     end_line: 57
   expected:
     status: positive
@@ -147,10 +195,14 @@ annotations:
     proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
     proposed_at: '2026-12-14'
     review_state: accepted
-    reviewed_by: claude-opus-5.5
-    reviewed_at: '2026-12-14'
-    review_method: two_draft_agreement
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-15'
+    review_method: full_read
     draft_ids: A:human-essentials-children-create-write B:human-essentials-children-create-db
+    prior_reviewed_by: claude-opus-5.5
+    adjudicated_in_run: 20261215T095815Z-scorecard-data-flows-dev-a5e97161.json
+    adjudication_note: child.save at 57 is the write that carries the names and the date of birth (55 only builds the object); the family lookup
+      find_by! at 54 is its own call
   flow_canonical:
     identity_key: flow:asset:api->asset:database
     disposition_candidate: graph_edge
@@ -170,6 +222,48 @@ annotations:
     - dpx:FirstName
     - dpx:LastName
     - pd:BirthDate
+- id: human-essentials-children-create-write-l54
+  layer: data_flows
+  subject:
+    key: flow:asset:api->asset:database
+    name: Creates a child record from the submitted child params (l54)
+  evidence:
+    file_path: app/controllers/partners/children_controller.rb
+    start_line: 54
+    end_line: 54
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'current_partner.families.find_by!(id: params[:family_id]) loads the family of the new child.'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-15'
+    review_method: full_read
+    draft_ids: A:human-essentials-children-create-write B:human-essentials-children-create-db
+    prior_reviewed_by: claude-opus-5.5
+    adjudicated_in_run: 20261215T095815Z-scorecard-data-flows-dev-a5e97161.json
+    adjudication_note: "Split from human-essentials-children-create-write (one flow per data-access call site): child.save at 57 is the write that
+      carries the names and the date of birth (55 only builds the object); the family lookup find_by! at 54 is its own call"
+    split_from: human-essentials-children-create-write
+  flow_canonical:
+    identity_key: flow:asset:api->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: human-essentials::asset:api
+    target_entity_id: human-essentials::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: api
+        component_subtype: api
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query
 - id: human-essentials-children-update-write
   layer: data_flows
   subject:
@@ -177,7 +271,7 @@ annotations:
     name: Updates a child record from the submitted child params
   evidence:
     file_path: app/controllers/partners/children_controller.rb
-    start_line: 65
+    start_line: 67
     end_line: 67
   expected:
     status: positive
@@ -189,10 +283,14 @@ annotations:
     proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
     proposed_at: '2026-12-14'
     review_state: accepted
-    reviewed_by: claude-opus-5.5
-    reviewed_at: '2026-12-14'
-    review_method: two_draft_agreement
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-15'
+    review_method: full_read
     draft_ids: A:human-essentials-children-update-write B:human-essentials-children-update-db
+    prior_reviewed_by: claude-opus-5.5
+    adjudicated_in_run: 20261215T095815Z-scorecard-data-flows-dev-a5e97161.json
+    adjudication_note: "two calls: current_partner.children.find_by(id: params[:id]) at 65 and child.update(child_params) at 67, the write with the
+      names and date of birth"
   flow_canonical:
     identity_key: flow:asset:api->asset:database
     disposition_candidate: graph_edge
@@ -212,6 +310,49 @@ annotations:
     - dpx:FirstName
     - dpx:LastName
     - pd:BirthDate
+- id: human-essentials-children-update-write-l65
+  layer: data_flows
+  subject:
+    key: flow:asset:api->asset:database
+    name: Updates a child record from the submitted child params (l65)
+  evidence:
+    file_path: app/controllers/partners/children_controller.rb
+    start_line: 65
+    end_line: 65
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: 'current_partner.children.find_by(id: params[:id]) loads the child to update.'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-15'
+    review_method: full_read
+    draft_ids: A:human-essentials-children-update-write B:human-essentials-children-update-db
+    prior_reviewed_by: claude-opus-5.5
+    adjudicated_in_run: 20261215T095815Z-scorecard-data-flows-dev-a5e97161.json
+    adjudication_note: "Split from human-essentials-children-update-write (one flow per data-access call site): two calls:
+      current_partner.children.find_by(id: params[:id]) at 65 and child.update(child_params) at 67, the write with the names and date
+      of birth"
+    split_from: human-essentials-children-update-write
+  flow_canonical:
+    identity_key: flow:asset:api->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: human-essentials::asset:api
+    target_entity_id: human-essentials::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: api
+        component_subtype: api
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query
 - id: human-essentials-families-inbound
   layer: data_flows
   subject:
@@ -412,7 +553,7 @@ annotations:
   evidence:
     file_path: app/controllers/partners/families_controller.rb
     start_line: 62
-    end_line: 65
+    end_line: 62
   expected:
     status: positive
     labels:
@@ -425,10 +566,56 @@ annotations:
     proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
     proposed_at: '2026-12-14'
     review_state: accepted
-    reviewed_by: claude-opus-5.5
-    reviewed_at: '2026-12-14'
-    review_method: two_draft_agreement
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-15'
+    review_method: full_read
     draft_ids: A:human-essentials-families-destroy B:human-essentials-families-destroy-db
+    prior_reviewed_by: claude-opus-5.5
+    adjudicated_in_run: 20261215T095815Z-scorecard-data-flows-dev-a5e97161.json
+    adjudication_note: "two calls: current_partner.families.find_by(id: params[:id]) at 62 (read) and family.destroy at 65 (delete)"
+  flow_canonical:
+    identity_key: flow:asset:api->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: human-essentials::asset:api
+    target_entity_id: human-essentials::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: api
+        component_subtype: api
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query
+- id: human-essentials-families-destroy-l65
+  layer: data_flows
+  subject:
+    key: flow:asset:api->asset:database
+    name: Deletes a family by id (l65)
+  evidence:
+    file_path: app/controllers/partners/families_controller.rb
+    start_line: 65
+    end_line: 65
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  uncertain: true
+  rationale: 'family.destroy deletes the family record.'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-15'
+    review_method: full_read
+    draft_ids: A:human-essentials-families-destroy B:human-essentials-families-destroy-db
+    prior_reviewed_by: claude-opus-5.5
+    adjudicated_in_run: 20261215T095815Z-scorecard-data-flows-dev-a5e97161.json
+    adjudication_note: "Split from human-essentials-families-destroy (one flow per data-access call site): two calls:
+      current_partner.families.find_by(id: params[:id]) at 62 (read) and family.destroy at 65 (delete)"
+    split_from: human-essentials-families-destroy
   flow_canonical:
     identity_key: flow:asset:api->asset:database
     disposition_candidate: graph_edge
@@ -677,10 +864,13 @@ annotations:
     proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
     proposed_at: '2026-12-14'
     review_state: accepted
-    reviewed_by: claude-opus-5.5
-    reviewed_at: '2026-12-14'
-    review_method: two_draft_agreement
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-15'
+    review_method: full_read
     draft_ids: A:human-essentials-profiles-inbound B:human-essentials-profiles-request-params
+    prior_reviewed_by: claude-opus-5.5
+    adjudicated_in_run: 20261215T095815Z-scorecard-data-flows-dev-a5e97161.json
+    adjudication_note: profile_params permits the contact fields read from the request at 101-110 (inbound request flow of the controller)
   flow_canonical:
     identity_key: flow:actor:customer->asset:api
     disposition_candidate: graph_edge
@@ -707,7 +897,7 @@ annotations:
     name: Saves the request with its item requests and child item requests in a transaction
   evidence:
     file_path: app/services/partners/request_create_service.rb
-    start_line: 20
+    start_line: 21
     end_line: 21
   expected:
     status: positive
@@ -720,10 +910,13 @@ annotations:
     proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
     proposed_at: '2026-12-14'
     review_state: accepted
-    reviewed_by: claude-opus-5.5
-    reviewed_at: '2026-12-14'
-    review_method: two_draft_agreement
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-15'
+    review_method: full_read
     draft_ids: A:human-essentials-request-service-save B:human-essentials-request-create-save-db
+    prior_reviewed_by: claude-opus-5.5
+    adjudicated_in_run: 20261215T095815Z-scorecard-data-flows-dev-a5e97161.json
+    adjudication_note: "@partner_request.save! at 21 is the write; 20 only opens the transaction"
   flow_canonical:
     identity_key: flow:asset:service->asset:database
     disposition_candidate: graph_edge
@@ -798,10 +991,13 @@ annotations:
     proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
     proposed_at: '2026-12-14'
     review_state: accepted
-    reviewed_by: claude-opus-5.5
-    reviewed_at: '2026-12-14'
-    review_method: two_draft_agreement
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-15'
+    review_method: full_read
     draft_ids: A:human-essentials-export-partners-diaper-read B:human-essentials-export-partners-diaper-query
+    prior_reviewed_by: claude-opus-5.5
+    adjudicated_in_run: 20261215T095815Z-scorecard-data-flows-dev-a5e97161.json
+    adjudication_note: partners...joins(:distributions)...ids query at 202
   flow_canonical:
     identity_key: flow:asset:service->asset:database
     disposition_candidate: graph_edge
@@ -863,7 +1059,7 @@ annotations:
   evidence:
     file_path: app/services/partner_create_service.rb
     start_line: 18
-    end_line: 26
+    end_line: 18
   expected:
     status: positive
     labels:
@@ -877,10 +1073,56 @@ annotations:
     proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
     proposed_at: '2026-12-14'
     review_state: accepted
-    reviewed_by: claude-opus-5.5
-    reviewed_at: '2026-12-14'
-    review_method: two_draft_agreement
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-15'
+    review_method: full_read
     draft_ids: A:human-essentials-partner-create-write B:human-essentials-partner-create-save-db
+    prior_reviewed_by: claude-opus-5.5
+    adjudicated_in_run: 20261215T095815Z-scorecard-data-flows-dev-a5e97161.json
+    adjudication_note: "two writes: @partner.save! at 18 and Partners::Profile.create!(...) at 20-26"
+  flow_canonical:
+    identity_key: flow:asset:service->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: human-essentials::asset:service
+    target_entity_id: human-essentials::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: service
+        component_subtype: service
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query
+- id: human-essentials-partner-create-write-l20
+  layer: data_flows
+  subject:
+    key: flow:asset:service->asset:database
+    name: Saves the new partner and creates its profile in one transaction (l20)
+  evidence:
+    file_path: app/services/partner_create_service.rb
+    start_line: 20
+    end_line: 26
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  uncertain: true
+  rationale: 'Partners::Profile.create! writes the partner profile with the request settings.'
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-15'
+    review_method: full_read
+    draft_ids: A:human-essentials-partner-create-write B:human-essentials-partner-create-save-db
+    prior_reviewed_by: claude-opus-5.5
+    adjudicated_in_run: 20261215T095815Z-scorecard-data-flows-dev-a5e97161.json
+    adjudication_note: "Split from human-essentials-partner-create-write (one flow per data-access call site): two writes: @partner.save! at 18 and
+      Partners::Profile.create!(...) at 20-26"
+    split_from: human-essentials-partner-create-write
   flow_canonical:
     identity_key: flow:asset:service->asset:database
     disposition_candidate: graph_edge
@@ -915,10 +1157,13 @@ annotations:
     proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
     proposed_at: '2026-12-14'
     review_state: accepted
-    reviewed_by: claude-opus-5.5
-    reviewed_at: '2026-12-14'
-    review_method: two_draft_agreement
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-15'
+    review_method: full_read
     draft_ids: A:human-essentials-partner-invite-status-write B:human-essentials-partner-invite-status-db
+    prior_reviewed_by: claude-opus-5.5
+    adjudicated_in_run: 20261215T095815Z-scorecard-data-flows-dev-a5e97161.json
+    adjudication_note: "partner.update!(status: 'invited') at 10"
   flow_canonical:
     identity_key: flow:asset:service->asset:database
     disposition_candidate: graph_edge
@@ -953,10 +1198,13 @@ annotations:
     proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
     proposed_at: '2026-12-14'
     review_state: accepted
-    reviewed_by: claude-opus-5.5
-    reviewed_at: '2026-12-14'
-    review_method: two_draft_agreement
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-15'
+    review_method: full_read
     draft_ids: A:human-essentials-user-invite-lookup B:human-essentials-user-invite-lookup-db
+    prior_reviewed_by: claude-opus-5.5
+    adjudicated_in_run: 20261215T095815Z-scorecard-data-flows-dev-a5e97161.json
+    adjudication_note: "User.find_by(email: email) at 24"
   flow_canonical:
     identity_key: flow:asset:service->asset:database
     disposition_candidate: graph_edge
@@ -1166,10 +1414,13 @@ annotations:
     proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
     proposed_at: '2026-12-14'
     review_state: accepted
-    reviewed_by: claude-opus-5.5
-    reviewed_at: '2026-12-14'
-    review_method: two_draft_agreement
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-15'
+    review_method: full_read
     draft_ids: A:human-essentials-distribution-mailer-send B:human-essentials-distribution-mailer-partner-email
+    prior_reviewed_by: claude-opus-5.5
+    adjudicated_in_run: 20261215T095815Z-scorecard-data-flows-dev-a5e97161.json
+    adjudication_note: "mail(to: requester_email, ...) at 38"
   flow_canonical:
     identity_key: flow:asset:service->third_party:email_provider
     disposition_candidate: graph_edge

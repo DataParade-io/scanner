@@ -17,8 +17,12 @@ annotations:
       proposed_by: composer-2.5-swarm
       proposed_at: 2026-08-30
       review_state: accepted
-      reviewed_by: grok-4.6-refine
-      reviewed_at: 2026-08-30
+      reviewed_by: claude-sonnet-5.5
+      reviewed_at: '2026-12-15'
+      prior_reviewed_by: grok-4.6-refine
+      review_method: full_read
+      adjudicated_in_run: 20261215T095735Z-scorecard-benchmark-a5e97161.json
+      adjudication_note: _sendEmailWithMagicLink with normalizedEmail at 1105
     candidate:
       kind: flow
       disposition_candidate: intra_component_lineage
@@ -62,8 +66,12 @@ annotations:
       proposed_by: composer-2.5-swarm
       proposed_at: 2026-08-30
       review_state: accepted
-      reviewed_by: grok-4.6-refine
-      reviewed_at: 2026-08-30
+      reviewed_by: claude-sonnet-5.5
+      reviewed_at: '2026-12-15'
+      prior_reviewed_by: grok-4.6-refine
+      review_method: full_read
+      adjudicated_in_run: 20261215T095735Z-scorecard-benchmark-a5e97161.json
+      adjudication_note: getByToken calls this.get which runs _Member.findOne on the member store; that is database_query not api_call
     candidate:
       kind: flow
       disposition_candidate: intra_component_lineage
@@ -71,7 +79,7 @@ annotations:
       candidate_notes: Accepted intra-component lineage on ghost-member-repository-service (intra_single_component).
       source_entity_id: ghost::ghost-member-repository-service
       target_entity_id: ghost::ghost-member-repository-service
-      proposed_flow_type: api_call
+      proposed_flow_type: database_query
       proposed_data_categories:
         - pd:EmailAddress
     flow_canonical:
@@ -88,7 +96,7 @@ annotations:
           component_type: asset
           endpoint_key: service
           component_subtype: service
-      flow_type: api_call
+      flow_type: database_query
       data_categories:
         - pd:EmailAddress
   - id: ghost-member-create-to-database
@@ -129,8 +137,12 @@ annotations:
       proposed_by: composer-2.5-swarm
       proposed_at: 2026-08-30
       review_state: accepted
-      reviewed_by: grok-4.6-refine
-      reviewed_at: 2026-08-30
+      reviewed_by: claude-sonnet-5.5
+      reviewed_at: '2026-12-15'
+      prior_reviewed_by: grok-4.6-refine
+      review_method: full_read
+      adjudicated_in_run: 20261215T095735Z-scorecard-benchmark-a5e97161.json
+      adjudication_note: the call sends the new email through _sendEmailWithMagicLink; it is not a database query
     candidate:
       kind: flow
       disposition_candidate: intra_component_lineage
@@ -138,7 +150,6 @@ annotations:
       candidate_notes: Accepted intra-component lineage on ghost-member-controller-api (intra_single_component).
       source_entity_id: ghost::ghost-member-controller-api
       target_entity_id: ghost::ghost-member-controller-api
-      proposed_flow_type: database_query
       proposed_data_categories:
         - pd:EmailAddress
     flow_canonical:
@@ -155,7 +166,6 @@ annotations:
           component_type: asset
           endpoint_key: api
           component_subtype: api
-      flow_type: database_query
       data_categories:
         - pd:EmailAddress
   - id: ghost-not-auth0-login-flow
@@ -244,7 +254,7 @@ annotations:
       name: Email to Stripe checkout
     evidence:
       file_path: ghost/core/core/server/services/members/members-api/services/payments-service.js
-      start_line: 143
+      start_line: 147
       end_line: 147
     expected:
       status: positive
@@ -255,8 +265,12 @@ annotations:
       proposed_by: composer-2.5-swarm
       proposed_at: 2026-08-30
       review_state: accepted
-      reviewed_by: grok-4.6-refine
-      reviewed_at: 2026-08-30
+      reviewed_by: claude-sonnet-5.5
+      reviewed_at: '2026-12-15'
+      prior_reviewed_by: grok-4.6-refine
+      review_method: full_read
+      adjudicated_in_run: 20261215T095735Z-scorecard-benchmark-a5e97161.json
+      adjudication_note: the data leaves at the createCheckoutSession call on line 147; also adds the Stripe customer id (pd:UID) passed as customer and drops dpx:SessionToken (a Stripe checkout session is not an authentication session)
     candidate:
       kind: flow
       disposition_candidate: intra_component_lineage
@@ -266,7 +280,7 @@ annotations:
       target_entity_id: ghost::ghost-payments-service
       proposed_data_categories:
         - pd:EmailAddress
-        - dpx:SessionToken
+        - pd:UID
     flow_canonical:
       identity_key: flow:asset:service->asset:service
       disposition_candidate: intra_component_lineage
@@ -283,7 +297,7 @@ annotations:
           component_subtype: service
       data_categories:
         - pd:EmailAddress
-        - dpx:SessionToken
+        - pd:UID
   - id: ghost-staff-setup-credentials
     layer: data_flows
     subject:
@@ -342,8 +356,12 @@ annotations:
       proposed_by: composer-2.5-swarm
       proposed_at: 2026-08-30
       review_state: accepted
-      reviewed_by: grok-4.6-refine
-      reviewed_at: 2026-08-30
+      reviewed_by: claude-sonnet-5.5
+      reviewed_at: '2026-12-15'
+      prior_reviewed_by: grok-4.6-refine
+      review_method: full_read
+      adjudicated_in_run: 20261215T095735Z-scorecard-benchmark-a5e97161.json
+      adjudication_note: createCustomer receives email and name; name was missing
     candidate:
       kind: flow
       disposition_candidate: intra_component_lineage
@@ -354,6 +372,7 @@ annotations:
       proposed_flow_type: api_call
       proposed_data_categories:
         - pd:EmailAddress
+        - pd:Name
     flow_canonical:
       identity_key: flow:asset:service->asset:service
       disposition_candidate: intra_component_lineage
@@ -371,6 +390,7 @@ annotations:
       flow_type: api_call
       data_categories:
         - pd:EmailAddress
+        - pd:Name
   - id: ghost-jwt-member-request-property
     layer: data_flows
     subject:
@@ -391,8 +411,12 @@ annotations:
       proposed_by: composer-2.5-swarm
       proposed_at: 2026-08-30
       review_state: accepted
-      reviewed_by: grok-4.6-refine
-      reviewed_at: 2026-08-30
+      reviewed_by: claude-sonnet-5.5
+      reviewed_at: '2026-12-15'
+      prior_reviewed_by: grok-4.6-refine
+      review_method: full_read
+      adjudicated_in_run: 20261215T095735Z-scorecard-benchmark-a5e97161.json
+      adjudication_note: jwt({...}) builds in-process express middleware that attaches the decoded payload to req.member; it is not an api_call
     candidate:
       kind: flow
       disposition_candidate: intra_component_lineage
@@ -400,7 +424,6 @@ annotations:
       candidate_notes: Entity picker resolved ghost-members-auth-service from span content; negative decoys excluded.
       source_entity_id: ghost::ghost-members-auth-service
       target_entity_id: ghost::ghost-members-auth-service
-      proposed_flow_type: api_call
     flow_canonical:
       identity_key: flow:asset:auth_service->asset:auth_service
       disposition_candidate: intra_component_lineage
@@ -415,7 +438,6 @@ annotations:
           component_type: asset
           endpoint_key: auth_service
           component_subtype: auth_service
-      flow_type: api_call
   - id: ghost-auth-middleware-unauthorized-wrap
     layer: data_flows
     subject:
@@ -466,16 +488,21 @@ annotations:
       start_line: 147
       end_line: 149
     expected:
-      status: positive
+      status: negative
       labels:
         - data_flow
     rationale: createCheckoutSessionForTier returns the Stripe checkout session URL for the selected price.
     provenance:
       proposed_by: composer-2.5-swarm
       proposed_at: 2026-08-30
-      review_state: accepted
-      reviewed_by: grok-4.6-refine
-      reviewed_at: 2026-08-30
+      review_state: rejected
+      reviewed_by: claude-sonnet-5.5
+      reviewed_at: '2026-12-15'
+      prior_reviewed_by: grok-4.6-refine
+      review_method: full_read
+      adjudicated_in_run: 20261215T095735Z-scorecard-benchmark-a5e97161.json
+      adjudication_note: same createCheckoutSession call at line 147 as ghost-checkout-email-to-stripe; one call site is one flow
+      duplicate_of: ghost-checkout-email-to-stripe
     candidate:
       kind: flow
       disposition_candidate: intra_component_lineage
