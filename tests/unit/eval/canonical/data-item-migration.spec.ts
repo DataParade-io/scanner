@@ -41,6 +41,10 @@ describe("data-item migration", () => {
     expect(lookupSuffixInConceptMap("id")).toBeUndefined();
   });
 
+  it("classifies an id row labelled pd:UID as label-guided, since a rule detects pd:UID", () => {
+    expect(classifyDataItemRow(dataItemRecord({ id: "uid-label" }), "verified").bucket).toBe("tier_b_label_guided");
+  });
+
   it("classifies label-guided mail row as tier B", () => {
     const bucket = classifyDataItemRow(
       dataItemRecord({

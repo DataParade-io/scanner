@@ -224,12 +224,12 @@ rules:
     # right before `id`. `(?<!re)` keeps `remember_id` out.
     match:
       any:
-        - '\b(user[_-]?id|userid)\b'
+        - '\b(user[_-]?id|userid|distinct[_-]?id)\b'
         - '(?<!re)(?:user|member|owner|author|account|customer)[_-]?ids?\b'
         - '(?<!re)(?:user|member|owner|author|account|customer|profile|admin)(?:\s*\(\s*\))?(?:\s*(?:\?\.|&\.|\.|->)\s*(?:id\b|get_?id\s*\()|\s*\[\s*[''":]?id[''"]?\s*\])'
       flags: i
     outcome: {concept: pd:UID, category: identifiers, name_words: [user, id]}
-    reason: A user id holds the key of a person's account, not a username (decision of 2026-12-14). It is the id of an object named for a person (user.id, member.getId()) or an id name that starts with a person word (memberId, owner_id, UserID). A vendor's customer id counts too (2026-12-15).
+    reason: A user id holds the key of a person's account, not a username (decision of 2026-12-14). It is the id of an object named for a person (user.id, member.getId()) or an id name that starts with a person word (memberId, owner_id); so are a vendor's customer id and a distinct id.
     fixtures:
       positive:
         - code: 'post.user_id = current_user.id'
@@ -258,6 +258,16 @@ rules:
           outcome: {concept: pd:UID}
         - code: 'tokens, err := s.manager.Tokens(session.MaybeUserID)'
           outcome: {concept: pd:UID}
+        - code: 'orders = Order.objects.filter(user_id=self.pk)'
+          outcome: {concept: pd:UID}
+        - code: 'validateUUID(params.userId)'
+          outcome: {concept: pd:UID}
+        - code: 'member_id: { type: ''string'', maxlength: 24, nullable: false }'
+          outcome: {concept: pd:UID}
+        - code: 'public int CustomerId { get; set; }'
+          outcome: {concept: pd:UID}
+        - code: 'distinct_id = models.CharField(max_length=200, unique=True)'
+          outcome: {concept: pd:UID}
       negative:
         - code: 'username = request.form[''username'']'
         - code: 'user_identity = UserIdentity.find(id)'
@@ -269,6 +279,8 @@ rules:
         - code: 'row, err := db.Get(id, post.ID)'
         - code: 'if remember_id: pass'
         - code: 'const name = user.username;'
+        - code: 'order_id = models.ForeignKey(Order, on_delete=models.CASCADE)'
+        - code: 'customer_identifier_type = settings.TYPE'
 
   - id: pii-signals/email-address
     languages: [any]
