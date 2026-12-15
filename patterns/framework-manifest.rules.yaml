@@ -71,3 +71,21 @@ rules:
       negative:
         - code: 'wordpress-hash-node'
         - code: 'symfony/console'
+
+  - id: framework-manifest/laravel
+    languages: [any]
+    match:
+      any:
+        - '^laravel\/framework$'
+        - '^illuminate\/database$'
+    outcome: { signal: framework, value: laravel }
+    reason: A Composer package that requires laravel/framework, or illuminate/database on its own, runs on the Eloquent ORM and the Laravel query builder.
+    fixtures:
+      positive:
+        - code: 'laravel/framework'
+          outcome: { signal: framework, value: laravel }
+        - code: 'illuminate/database'
+          outcome: { signal: framework, value: laravel }
+      negative:
+        - code: 'laravel/sanctum'
+        - code: 'symfony/console'
