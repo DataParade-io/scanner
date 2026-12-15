@@ -1,6 +1,8 @@
 import type { PatternContext } from "../engine";
 import { apiGroupOfFile, apiGroupOfName, firstResourceSegment, joinPaths, receiverBefore } from "./route-groups";
 import { regexRuleField, ruleIdField } from "../../rules/provenance";
+import { traceRules } from "../../rules/trace";
+import { instanceProperties } from "../../classifier/instance-group";
 import { detectorSignals } from "./detector-signals";
 import { CALL_SHAPES, callNamesRegex } from "../../rules/call-names";
 import type { UnifiedPatternConfig } from "../config";
@@ -62,8 +64,11 @@ function usingLocations(
   );
 }
 
+/** True when the namespace is in scope, by a `using` of the file or a `global using` of its project. */
 function hasUsingNamespace(ctx: PatternContext, namespaces: string[]): boolean {
-  return usingLocations(ctx, namespaces).length > 0;
+  return (ctx.imports ?? []).some((imp) =>
+    namespaces.some((want) => imp.module === want || imp.module.startsWith(`${want}.`)),
+  );
 }
 
 function callNameRegex(callNames: string[]): RegExp {
@@ -86,6 +91,10 @@ export function detectCSharpDatabaseConnectionsFromConfig(
   const findings: RawFinding[] = [];
 
   for (const db of config.csharp.dbClients) {
+    if (db.instanceByCallArgument) {
+      findings.push(...connectionInstanceFindings(ctx, db, content));
+      continue;
+    }
     const hasUsing = hasUsingNamespace(ctx, db.usingNamespaces);
     const hasCall =
       db.callNames.length > 0 && callNameRegex(db.callNames).test(content);
@@ -123,14 +132,14 @@ export function detectCSharpDatabaseConnectionsFromConfig(
       )
       .map((type) => type.location);
 
-    for (const location of spansOrFileStart(
-      ctx.file,
-      dedupeLocations([
-        ...usingLocations(ctx, db.usingNamespaces),
-        ...callLocations,
-        ...typeLocations,
-      ]),
-    )) {
+    const dbLocations = dedupeLocations([
+      ...usingLocations(ctx, db.usingNamespaces),
+      ...callLocations,
+      ...typeLocations,
+    ]);
+    // A file whose only evidence is a global using of its project: the file that declares it holds the finding.
+    if (dbLocations.length === 0) continue;
+    for (const location of spansOrFileStart(ctx.file, dbLocations)) {
       findings.push({
         pattern: db.patternId,
         name: provider ?? db.id,
@@ -174,13 +183,9 @@ export function detectCSharpAuthFromConfig(
           ])
         : [];
 
-    for (const location of spansOrFileStart(
-      ctx.file,
-      dedupeLocations([
-        ...usingLocations(ctx, lib.usingNamespaces),
-        ...callLocations,
-      ]),
-    )) {
+    const authLocations = dedupeLocations([...usingLocations(ctx, lib.usingNamespaces), ...callLocations]);
+    if (authLocations.length === 0) continue;
+    for (const location of spansOrFileStart(ctx.file, authLocations)) {
       findings.push({
         pattern: lib.patternId,
         name: lib.id,
@@ -517,6 +522,34 @@ export function detectCSharpRoutesFromConfig(
     }
   }
 
+  return findings;
+}
+
+/**
+ * One finding per call that registers a named connection (`builder.AddNpgsqlDbContext<IdentityDbContext>("identitydb")`):
+ * each connection name is a store of its own, and every call that names it is a location of that store.
+ */
+function connectionInstanceFindings(ctx: PatternContext, db: UnifiedPatternConfig["csharp"]["dbClients"][number], content: string): RawFinding[] {
+  if (db.callNames.length === 0) return [];
+  const findings: RawFinding[] = [];
+  for (const location of locationsForContentRegexes(ctx.file, content, [callNameRegex(db.callNames)])) {
+    const line = (content.split("\n")[location.startLine - 1] ?? "").trim();
+    const { value: connection, ruleIds } = traceRules(() => detectorSignals().value(line, "csharp_call_connection_name"));
+    if (!connection) continue;
+    findings.push({
+      pattern: db.patternId,
+      name: connection,
+      confidence: db.confidence,
+      location: { ...location, code: line },
+      ...ruleIdField(ruleIds),
+      properties: {
+        client: db.id,
+        databaseType: db.databaseType,
+        connectionName: connection,
+        ...instanceProperties({ key: `${db.databaseType}:${connection.toLowerCase()}`, name: connection }),
+      },
+    });
+  }
   return findings;
 }
 

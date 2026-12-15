@@ -254,6 +254,19 @@ rules:
         - code: "EventSubscriberInterface"
         - code: "UserService"
 
+  - id: detector-signals/csharp-call-connection-name
+    languages: [csharp]
+    match:
+      any: ['\b[A-Z][A-Za-z0-9_]*\s*(?:<[^>()]*>)?\s*\(\s*"([^"]+)"']
+    outcome: { signal: csharp_call_connection_name, value: '$1' }
+    reason: The first string argument of a registration call names its connection (builder.AddRedisClient("redis")). The value is the connection name.
+    fixtures:
+      positive:
+        - { code: 'builder.AddNpgsqlDbContext<ApplicationDbContext>("identitydb");', outcome: { signal: csharp_call_connection_name, value: identitydb } }
+        - { code: 'builder.AddRedisClient("redis");', outcome: { signal: csharp_call_connection_name, value: redis } }
+      negative:
+        - { code: 'builder.AddRedisClient(connectionName);' }
+
   - id: detector-signals/py-drf-router-call
     languages: [python]
     match:
