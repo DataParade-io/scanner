@@ -1,0 +1,2193 @@
+drafter: gemini-4-neon-high
+rows:
+- row_key: asset:application
+  category: D
+  verdict: mitigated
+  evidence:
+  - file_path: config/initializers/rack_attack.rb
+    line: 128
+    note: Global per-IP Rack::Attack throttle('req/ip', limit 3000/min by default) across all requests
+  - file_path: config/initializers/rack_attack.rb
+    line: 407
+    note: Rack::Attack enabled by default in production (ENABLE_RACK_ATTACK defaults to true)
+  reason: Rack::Attack configures a global per-IP request throttle on all routes (3000 requests per minute by default) alongside stricter endpoint
+    throttles, and enables itself by default in production. This directly limits single-client request floods against the Rails application.
+  packet: chatwoot
+- row_key: flow:asset:application->asset:auth_service
+  category: I
+  verdict: no_label
+  no_label_reason: not_an_element
+  evidence: []
+  reason: Chatwoot has no separate authentication service in scope; authentication runs in-process inside the Rails monolith via Devise, DeviseTokenAuth,
+    and Warden (config/routes.rb:3, config/initializers/devise.rb, config/initializers/devise_token_auth.rb), while SAML lives in excluded enterprise/
+    and Google OAuth is third_party:google_auth.
+  packet: chatwoot
+- row_key: flow:asset:application->asset:auth_service
+  category: T
+  verdict: no_label
+  no_label_reason: not_an_element
+  evidence: []
+  reason: Chatwoot has no separate authentication service in scope; authentication runs in-process inside the Rails monolith via Devise, DeviseTokenAuth,
+    and Warden (config/routes.rb:3, config/initializers/devise.rb, config/initializers/devise_token_auth.rb), so there is no network data flow
+    from asset:application to an auth_service.
+  packet: chatwoot
+- row_key: flow:asset:application->third_party:360dialog
+  category: D
+  verdict: no_label
+  no_label_reason: not_definite
+  evidence: []
+  reason: Outbound 360dialog requests use HTTParty (app/services/whatsapp/providers/whatsapp_360_dialog_service.rb:14,30,35,61,83,116) and Down.download
+    (app/services/whatsapp/incoming_message_service_helpers.rb:3) without explicit timeout arguments; Ruby's Net::HTTP and Down apply finite library
+    defaults rather than hanging indefinitely, so neither an explicit mitigation nor an indefinite hang is shown in code.
+  packet: chatwoot
+- row_key: flow:asset:application->third_party:360dialog
+  category: I
+  verdict: no_label
+  no_label_reason: not_definite
+  evidence: []
+  reason: The 360dialog base URL is read from ENV.fetch('360DIALOG_BASE_URL', 'https://waba.360dialog.io/v1') in app/services/whatsapp/providers/whatsapp_360_dialog_service.rb:57,
+    so the transport scheme can be overridden at runtime via environment configuration.
+  packet: chatwoot
+- row_key: flow:asset:application->third_party:360dialog
+  category: T
+  verdict: no_label
+  no_label_reason: not_definite
+  evidence: []
+  reason: The 360dialog base URL is read from ENV.fetch('360DIALOG_BASE_URL', 'https://waba.360dialog.io/v1') in app/services/whatsapp/providers/whatsapp_360_dialog_service.rb:57,
+    so TLS integrity protection depends on runtime environment configuration rather than being fixed in code.
+  packet: chatwoot
+- row_key: flow:asset:application->third_party:amplitude
+  category: I
+  verdict: no_label
+  no_label_reason: not_definite
+  evidence: []
+  reason: The only in-scope reference is a browser <script> tag rendered in app/views/layouts/_portal_analytics.html.erb:46-47; the Rails application
+    makes no server-side request to Amplitude, and the external browser SDK's telemetry transport is outside the repository.
+  packet: chatwoot
+- row_key: flow:asset:application->third_party:amplitude
+  category: T
+  verdict: no_label
+  no_label_reason: not_definite
+  evidence: []
+  reason: The only in-scope reference is a browser <script> tag rendered in app/views/layouts/_portal_analytics.html.erb:46-47; the Rails application
+    makes no server-side request to Amplitude, and the external browser SDK's telemetry transport is outside the repository.
+  packet: chatwoot
+- row_key: flow:asset:application->third_party:aws
+  category: I
+  verdict: no_label
+  no_label_reason: not_definite
+  evidence: []
+  reason: AWS calls go through SDK gems (Aws::SESV2::Client, Aws::STS::Client, Aws::CloudWatch::Client, ActiveStorage S3, Searchkick) in app/services/email/ses_suppression_service.rb,
+    config/initializers/sidekiq.rb, config/initializers/searchkick.rb, and config/storage.yml, where endpoints and TLS settings live in external
+    gems or env vars.
+  packet: chatwoot
+- row_key: flow:asset:application->third_party:aws
+  category: T
+  verdict: no_label
+  no_label_reason: not_definite
+  evidence: []
+  reason: AWS calls go through SDK gems (Aws::SESV2::Client, Aws::STS::Client, Aws::CloudWatch::Client, ActiveStorage S3, Searchkick) in app/services/email/ses_suppression_service.rb,
+    config/initializers/sidekiq.rb, config/initializers/searchkick.rb, and config/storage.yml, where endpoints and TLS settings live in external
+    gems or env vars.
+  packet: chatwoot
+- row_key: flow:asset:application->third_party:bandwidth
+  category: D
+  verdict: no_label
+  no_label_reason: not_definite
+  evidence: []
+  reason: Bandwidth requests use HTTParty.post (app/models/channel/sms.rb:60,92) and Down.download (app/services/sms/incoming_message_service.rb:101)
+    with no explicit timeout option, relying on Ruby Net::HTTP and Down library defaults rather than an explicit timeout in code.
+  packet: chatwoot
+- row_key: flow:asset:application->third_party:bandwidth
+  category: I
+  verdict: mitigated
+  evidence:
+  - file_path: app/models/channel/sms.rb
+    line: 33
+    note: Hardcoded https://messaging.bandwidth.com/api/v2 base URL
+  - file_path: app/models/channel/sms.rb
+    line: 60
+    note: HTTParty.post to api_base_path with default TLS verification
+  - file_path: app/services/sms/incoming_message_service.rb
+    line: 101
+    note: Down.download only after provider_hosted? enforces matching https scheme and host
+  - file_path: app/services/sms/incoming_message_service.rb
+    line: 134
+    note: provider_hosted? requires uri.scheme == provider_uri.scheme (https)
+  reason: Every in-scope outbound request to Bandwidth targets the hardcoded https://messaging.bandwidth.com/api/v2 endpoint with default TLS
+    verification, and authenticated media downloads verify the URL matches the https scheme and host with redirects disabled.
+  packet: chatwoot
+- row_key: flow:asset:application->third_party:bandwidth
+  category: T
+  verdict: mitigated
+  evidence:
+  - file_path: app/models/channel/sms.rb
+    line: 33
+    note: Hardcoded https://messaging.bandwidth.com/api/v2 base URL
+  - file_path: app/models/channel/sms.rb
+    line: 60
+    note: HTTParty.post to api_base_path with default TLS verification
+  - file_path: app/services/sms/incoming_message_service.rb
+    line: 101
+    note: Down.download only after provider_hosted? enforces matching https scheme and host
+  - file_path: app/services/sms/incoming_message_service.rb
+    line: 134
+    note: provider_hosted? requires uri.scheme == provider_uri.scheme (https)
+  reason: 'Every in-scope outbound request to Bandwidth uses the hardcoded https://messaging.bandwidth.com/api/v2 URL (and authenticated media
+    downloads enforce the matching https scheme and host with max_redirects: 0), providing TLS integrity protection in transit.'
+  packet: chatwoot
+- row_key: flow:asset:application->third_party:chatwoot
+  category: D
+  verdict: no_label
+  no_label_reason: not_definite
+  evidence: []
+  reason: All four RestClient.post calls in lib/chatwoot_hub.rb:89,101,118,125 omit explicit timeout options, relying on RestClient's built-in
+    default timeouts rather than an explicit control in code.
+  packet: chatwoot
+- row_key: flow:asset:application->third_party:chatwoot
+  category: I
+  verdict: mitigated
+  evidence:
+  - file_path: lib/chatwoot_hub.rb
+    line: 3
+    note: DEFAULT_BASE_URL hardcoded to https://hub.2.chatwoot.com
+  - file_path: lib/chatwoot_hub.rb
+    line: 89
+    note: RestClient.post to ping_url built from DEFAULT_BASE_URL
+  - file_path: lib/chatwoot_hub.rb
+    line: 101
+    note: RestClient.post to registration_url built from DEFAULT_BASE_URL
+  - file_path: lib/chatwoot_hub.rb
+    line: 118
+    note: RestClient.post to push_notification_url built from DEFAULT_BASE_URL
+  - file_path: lib/chatwoot_hub.rb
+    line: 125
+    note: RestClient.post to events_url built from DEFAULT_BASE_URL
+  reason: All in-scope calls from the app to Chatwoot Hub post to URLs derived from the hardcoded https://hub.2.chatwoot.com constant via RestClient
+    with default TLS verification, protecting data against disclosure in transit.
+  packet: chatwoot
+- row_key: flow:asset:application->third_party:chatwoot
+  category: T
+  verdict: mitigated
+  evidence:
+  - file_path: lib/chatwoot_hub.rb
+    line: 3
+    note: DEFAULT_BASE_URL hardcoded to https://hub.2.chatwoot.com
+  - file_path: lib/chatwoot_hub.rb
+    line: 89
+    note: RestClient.post to ping_url built from DEFAULT_BASE_URL
+  - file_path: lib/chatwoot_hub.rb
+    line: 101
+    note: RestClient.post to registration_url built from DEFAULT_BASE_URL
+  - file_path: lib/chatwoot_hub.rb
+    line: 118
+    note: RestClient.post to push_notification_url built from DEFAULT_BASE_URL
+  - file_path: lib/chatwoot_hub.rb
+    line: 125
+    note: RestClient.post to events_url built from DEFAULT_BASE_URL
+  reason: All in-scope calls from the app to Chatwoot Hub post to URLs derived from the hardcoded https://hub.2.chatwoot.com constant via RestClient
+    with default TLS verification, protecting data against tampering in transit.
+  packet: chatwoot
+- row_key: flow:asset:application->third_party:cloudflare
+  category: I
+  verdict: mitigated
+  evidence:
+  - file_path: lib/dyte.rb
+    line: 2
+    note: BASE_URL hardcoded to https://api.cloudflare.com/client/v4
+  - file_path: lib/dyte.rb
+    line: 81
+    note: HTTParty.post to BASE_URL
+  - file_path: lib/dyte.rb
+    line: 90
+    note: HTTParty.get to BASE_URL
+  - file_path: lib/integrations/cloudflare/realtime_kit_credentials_validator.rb
+    line: 4
+    note: BASE_URL hardcoded to https://api.cloudflare.com/client/v4
+  - file_path: lib/integrations/cloudflare/realtime_kit_credentials_validator.rb
+    line: 25
+    note: Faraday GET to BASE_URL
+  reason: Every in-scope Cloudflare RealtimeKit call uses a hardcoded https://api.cloudflare.com/client/v4 base URL via HTTParty or Faraday with
+    default TLS verification, protecting data against disclosure in transit.
+  packet: chatwoot
+- row_key: flow:asset:application->third_party:cloudflare
+  category: T
+  verdict: mitigated
+  evidence:
+  - file_path: lib/dyte.rb
+    line: 2
+    note: BASE_URL hardcoded to https://api.cloudflare.com/client/v4
+  - file_path: lib/dyte.rb
+    line: 81
+    note: HTTParty.post to BASE_URL
+  - file_path: lib/dyte.rb
+    line: 90
+    note: HTTParty.get to BASE_URL
+  - file_path: lib/integrations/cloudflare/realtime_kit_credentials_validator.rb
+    line: 4
+    note: BASE_URL hardcoded to https://api.cloudflare.com/client/v4
+  - file_path: lib/integrations/cloudflare/realtime_kit_credentials_validator.rb
+    line: 25
+    note: Faraday GET to BASE_URL
+  reason: Every in-scope Cloudflare RealtimeKit call uses a hardcoded https://api.cloudflare.com/client/v4 base URL via HTTParty or Faraday with
+    default TLS verification, protecting data against tampering in transit.
+  packet: chatwoot
+- row_key: flow:asset:application->third_party:facebook_graph
+  category: D
+  verdict: no_label
+  no_label_reason: not_definite
+  evidence: []
+  reason: Facebook Graph calls use the koala and facebook-messenger SDK gems (app/services/facebook/send_on_facebook_service.rb:37, app/services/facebook/page_details_service.rb:5,
+    app/models/channel/facebook_page.rb:51) and HTTParty without explicit timeout settings (app/services/instagram/messenger/send_on_instagram_service.rb:16),
+    so timeout behavior is left to library defaults.
+  packet: chatwoot
+- row_key: flow:asset:application->third_party:facebook_graph
+  category: I
+  verdict: no_label
+  no_label_reason: not_definite
+  evidence: []
+  reason: Most Facebook Graph API calls go through the external koala and facebook-messenger gems (app/models/channel/facebook_page.rb:51, app/services/facebook/send_on_facebook_service.rb:37,
+    app/controllers/api/v1/accounts/callbacks_controller.rb:28), so the endpoint scheme and TLS settings are not wholly visible in repo code.
+  packet: chatwoot
+- row_key: flow:asset:application->third_party:facebook_graph
+  category: T
+  verdict: no_label
+  no_label_reason: not_definite
+  evidence: []
+  reason: Most Facebook Graph API calls go through the external koala and facebook-messenger gems (app/models/channel/facebook_page.rb:51, app/services/facebook/send_on_facebook_service.rb:37,
+    app/controllers/api/v1/accounts/callbacks_controller.rb:28), so transport integrity settings are not wholly visible in repo code.
+  packet: chatwoot
+- row_key: flow:asset:application->third_party:facebook_pixel
+  category: I
+  verdict: no_label
+  no_label_reason: not_definite
+  evidence: []
+  reason: In-scope code only renders browser-side Meta Pixel tags in app/views/layouts/_portal_analytics.html.erb:71 and app/views/layouts/_portal_analytics_noscript.html.erb:10;
+    the Rails app makes no server-side HTTP calls to Meta Pixel, and fbevents.js executes outside the repository.
+  packet: chatwoot
+- row_key: flow:asset:application->third_party:facebook_pixel
+  category: T
+  verdict: no_label
+  no_label_reason: not_definite
+  evidence: []
+  reason: In-scope code only renders browser-side Meta Pixel tags in app/views/layouts/_portal_analytics.html.erb:71 and app/views/layouts/_portal_analytics_noscript.html.erb:10;
+    the Rails app makes no server-side HTTP calls to Meta Pixel, and fbevents.js executes outside the repository.
+  packet: chatwoot
+- row_key: flow:asset:application->third_party:firebase
+  category: D
+  verdict: no_label
+  no_label_reason: not_definite
+  evidence: []
+  reason: Firebase Cloud Messaging calls use FCM.new and fcm.send_v1 (app/services/notification/fcm_service.rb:11, app/services/notification/push_notification_service.rb:98,
+    app/services/notification/push_test_service.rb:67) with no explicit timeout configured in repo code (the 5s timeouts in those files apply
+    only to WebPush browser notifications).
+  packet: chatwoot
+- row_key: flow:asset:application->third_party:firebase
+  category: I
+  verdict: no_label
+  no_label_reason: not_definite
+  evidence: []
+  reason: FCM requests are issued through the external fcm and googleauth gems (app/services/notification/fcm_service.rb:11,26), so the transport
+    URL and TLS settings are defined inside external gems rather than repo code.
+  packet: chatwoot
+- row_key: flow:asset:application->third_party:firebase
+  category: T
+  verdict: no_label
+  no_label_reason: not_definite
+  evidence: []
+  reason: FCM requests are issued through the external fcm and googleauth gems (app/services/notification/fcm_service.rb:11,26), so the transport
+    URL and TLS settings are defined inside external gems rather than repo code.
+  packet: chatwoot
+- row_key: flow:asset:application->third_party:freshdesk
+  category: D
+  verdict: mitigated
+  evidence:
+  - file_path: app/services/data_imports/freshdesk/client.rb
+    line: 94
+    note: Single HTTParty.get helper used by all Freshdesk API methods
+  - file_path: app/services/data_imports/freshdesk/client.rb
+    line: 99
+    note: 'Explicit timeout: 30 on Freshdesk API requests'
+  reason: 'Every in-scope Freshdesk API request goes through DataImports::Freshdesk::Client#request, which passes an explicit timeout: 30 to HTTParty.get
+    so a slow or hung Freshdesk server cannot block the worker indefinitely.'
+  packet: chatwoot
+- row_key: flow:asset:application->third_party:freshdesk
+  category: I
+  verdict: mitigated
+  evidence:
+  - file_path: app/services/data_imports/freshdesk/client.rb
+    line: 30
+    note: FRESHDESK_DOMAIN_REGEX restricts @domain to a *.freshdesk.com hostname
+  - file_path: app/services/data_imports/freshdesk/client.rb
+    line: 95
+    note: Hardcoded https:// scheme in HTTParty.get URL
+  reason: All Freshdesk requests go through DataImports::Freshdesk::Client#request using a literal https:// scheme and a hostname strictly validated
+    against FRESHDESK_DOMAIN_REGEX, protecting credentials and imported records against disclosure in transit.
+  packet: chatwoot
+- row_key: flow:asset:application->third_party:freshdesk
+  category: T
+  verdict: mitigated
+  evidence:
+  - file_path: app/services/data_imports/freshdesk/client.rb
+    line: 30
+    note: FRESHDESK_DOMAIN_REGEX restricts @domain to a *.freshdesk.com hostname
+  - file_path: app/services/data_imports/freshdesk/client.rb
+    line: 95
+    note: Hardcoded https:// scheme in HTTParty.get URL
+  reason: All Freshdesk requests go through DataImports::Freshdesk::Client#request using a literal https:// scheme and a hostname strictly validated
+    against FRESHDESK_DOMAIN_REGEX, protecting traffic against tampering in transit.
+  packet: chatwoot
+- row_key: flow:asset:application->third_party:github
+  category: D
+  verdict: no_label
+  no_label_reason: no_in_scope_code
+  evidence: []
+  reason: No in-scope code makes server-side requests to GitHub; in-scope references are comments, a portal footer link (app/views/public/api/v1/portals/documentation_layout/_footer.html.erb:11),
+    and a browser Gist embed template (config/markdown_embeds.yml:154).
+  packet: chatwoot
+- row_key: flow:asset:application->third_party:github
+  category: I
+  verdict: no_label
+  no_label_reason: no_in_scope_code
+  evidence: []
+  reason: No in-scope code makes server-side requests to GitHub; in-scope references are comments, a portal footer link (app/views/public/api/v1/portals/documentation_layout/_footer.html.erb:11),
+    and a browser Gist embed template (config/markdown_embeds.yml:154).
+  packet: chatwoot
+- row_key: flow:asset:application->third_party:github
+  category: T
+  verdict: no_label
+  no_label_reason: no_in_scope_code
+  evidence: []
+  reason: No in-scope code makes server-side requests to GitHub; in-scope references are comments, a portal footer link (app/views/public/api/v1/portals/documentation_layout/_footer.html.erb:11),
+    and a browser Gist embed template (config/markdown_embeds.yml:154).
+  packet: chatwoot
+- row_key: flow:asset:application->third_party:goo
+  category: D
+  verdict: no_label
+  no_label_reason: not_an_element
+  evidence: []
+  reason: goo is not a real third-party service integrated by Chatwoot; it comes only from a static https://maps.app.goo.gl/... URL inside excluded
+    app/javascript/ WhatsApp template preview fixtures.
+  packet: chatwoot
+- row_key: flow:asset:application->third_party:goo
+  category: I
+  verdict: no_label
+  no_label_reason: not_an_element
+  evidence: []
+  reason: goo is not a real third-party service integrated by Chatwoot; it comes only from a static https://maps.app.goo.gl/... URL inside excluded
+    app/javascript/ WhatsApp template preview fixtures.
+  packet: chatwoot
+- row_key: flow:asset:application->third_party:goo
+  category: T
+  verdict: no_label
+  no_label_reason: not_an_element
+  evidence: []
+  reason: goo is not a real third-party service integrated by Chatwoot; it comes only from a static https://maps.app.goo.gl/... URL inside excluded
+    app/javascript/ WhatsApp template preview fixtures.
+  packet: chatwoot
+- row_key: flow:asset:application->third_party:google_analytics
+  category: I
+  verdict: no_label
+  no_label_reason: not_definite
+  evidence: []
+  reason: In-scope code only renders a browser <script async src="https://www.googletagmanager.com/gtag/js?id=..."> tag in app/views/layouts/_portal_analytics.html.erb:16;
+    the Rails application makes no server-side HTTP call to Google Analytics, and gtag.js executes outside the repository.
+  packet: chatwoot
+- row_key: flow:asset:application->third_party:google_analytics
+  category: T
+  verdict: no_label
+  no_label_reason: not_definite
+  evidence: []
+  reason: In-scope code only renders a browser <script async src="https://www.googletagmanager.com/gtag/js?id=..."> tag in app/views/layouts/_portal_analytics.html.erb:16;
+    the Rails application makes no server-side HTTP call to Google Analytics, and gtag.js executes outside the repository.
+  packet: chatwoot
+- row_key: flow:asset:application->third_party:google_auth
+  category: D
+  verdict: no_label
+  no_label_reason: not_definite
+  evidence: []
+  reason: Google sign-in is configured via the omniauth-google-oauth2 middleware gem in config/initializers/omniauth.rb:6 with no timeout option
+    set in repo code.
+  packet: chatwoot
+- row_key: flow:asset:application->third_party:google_auth
+  category: I
+  verdict: no_label
+  no_label_reason: not_definite
+  evidence: []
+  reason: Google sign-in is handled by the external omniauth-google-oauth2 gem registered in config/initializers/omniauth.rb:6, so the token-exchange
+    URLs and TLS settings live inside the gem rather than repo code.
+  packet: chatwoot
+- row_key: flow:asset:application->third_party:google_auth
+  category: T
+  verdict: no_label
+  no_label_reason: not_definite
+  evidence: []
+  reason: Google sign-in is handled by the external omniauth-google-oauth2 gem registered in config/initializers/omniauth.rb:6, so the token-exchange
+    URLs and TLS settings live inside the gem rather than repo code.
+  packet: chatwoot
+- row_key: flow:asset:application->third_party:google_dialogflow
+  category: I
+  verdict: no_label
+  no_label_reason: not_definite
+  evidence: []
+  reason: Dialogflow requests use the google-cloud-dialogflow-v2 gRPC SDK (lib/integrations/dialogflow/processor_service.rb:110-133) with only
+    a hostname configured, so transport encryption settings live inside the external gem.
+  packet: chatwoot
+- row_key: flow:asset:application->third_party:google_dialogflow
+  category: T
+  verdict: no_label
+  no_label_reason: not_definite
+  evidence: []
+  reason: Dialogflow requests use the google-cloud-dialogflow-v2 gRPC SDK (lib/integrations/dialogflow/processor_service.rb:110-133) with only
+    a hostname configured, so transport integrity settings live inside the external gem.
+  packet: chatwoot
+- row_key: flow:asset:application->third_party:google_favicon
+  category: D
+  verdict: mitigated
+  evidence:
+  - file_path: app/jobs/avatar/avatar_from_favicon_job.rb
+    line: 9
+    note: Delegates favicon download to Avatar::AvatarFromUrlJob
+  - file_path: app/jobs/avatar/avatar_from_url_job.rb
+    line: 39
+    note: Fetches avatar_url via SafeFetch.fetch
+  - file_path: lib/safe_fetch.rb
+    line: 7
+    note: DEFAULT_OPEN_TIMEOUT = 2 and DEFAULT_READ_TIMEOUT = 20
+  - file_path: lib/safe_fetch/request_options.rb
+    line: 53
+    note: 'Passes http_options: { open_timeout:, read_timeout: } to SsrfFilter'
+  reason: 'Google favicon fetches run through Avatar::AvatarFromUrlJob and SafeFetch, which explicitly sets open_timeout: 2 and read_timeout:
+    20 seconds on every request.'
+  packet: chatwoot
+- row_key: flow:asset:application->third_party:google_favicon
+  category: I
+  verdict: mitigated
+  evidence:
+  - file_path: app/jobs/avatar/avatar_from_favicon_job.rb
+    line: 8
+    note: Hardcoded https://www.google.com/s2/favicons URL
+  - file_path: app/jobs/avatar/avatar_from_url_job.rb
+    line: 39
+    note: Fetches favicon URL via SafeFetch.fetch with default TLS verification
+  reason: The only in-scope request to Google's favicon service uses a hardcoded https://www.google.com/s2/favicons URL fetched via SafeFetch
+    with default TLS verification, protecting traffic against disclosure in transit.
+  packet: chatwoot
+- row_key: flow:asset:application->third_party:google_favicon
+  category: T
+  verdict: mitigated
+  evidence:
+  - file_path: app/jobs/avatar/avatar_from_favicon_job.rb
+    line: 8
+    note: Hardcoded https://www.google.com/s2/favicons URL
+  - file_path: app/jobs/avatar/avatar_from_url_job.rb
+    line: 39
+    note: Fetches favicon URL via SafeFetch.fetch with default TLS verification
+  reason: The only in-scope request to Google's favicon service uses a hardcoded https://www.google.com/s2/favicons URL fetched via SafeFetch
+    with default TLS verification, protecting traffic against tampering in transit.
+  packet: chatwoot
+- row_key: flow:asset:application->third_party:google_translate
+  category: I
+  verdict: no_label
+  no_label_reason: not_definite
+  evidence: []
+  reason: Google Translate requests use the external google-cloud-translate-v3 SDK (lib/integrations/google_translate/processor_service.rb:12,72
+    and detect_language_service.rb:10,37), so endpoints and TLS settings are inside the gem rather than repo code.
+  packet: chatwoot
+- row_key: flow:asset:application->third_party:google_translate
+  category: T
+  verdict: no_label
+  no_label_reason: not_definite
+  evidence: []
+  reason: Google Translate requests use the external google-cloud-translate-v3 SDK (lib/integrations/google_translate/processor_service.rb:12,72
+    and detect_language_service.rb:10,37), so endpoints and TLS settings are inside the gem rather than repo code.
+  packet: chatwoot
+- row_key: flow:asset:application->third_party:gravatar
+  category: D
+  verdict: mitigated
+  evidence:
+  - file_path: app/jobs/avatar/avatar_from_gravatar_job.rb
+    line: 11
+    note: Delegates Gravatar download to Avatar::AvatarFromUrlJob
+  - file_path: app/jobs/avatar/avatar_from_url_job.rb
+    line: 39
+    note: Fetches avatar_url via SafeFetch.fetch
+  - file_path: lib/safe_fetch.rb
+    line: 7
+    note: DEFAULT_OPEN_TIMEOUT = 2 and DEFAULT_READ_TIMEOUT = 20
+  - file_path: lib/safe_fetch/request_options.rb
+    line: 53
+    note: 'Passes http_options: { open_timeout:, read_timeout: } to SsrfFilter'
+  reason: 'Gravatar fetches run through Avatar::AvatarFromUrlJob and SafeFetch, which explicitly sets open_timeout: 2 and read_timeout: 20 seconds
+    on every request.'
+  packet: chatwoot
+- row_key: flow:asset:application->third_party:gravatar
+  category: I
+  verdict: mitigated
+  evidence:
+  - file_path: app/jobs/avatar/avatar_from_gravatar_job.rb
+    line: 10
+    note: Hardcoded https://www.gravatar.com/avatar/ URL
+  - file_path: app/jobs/avatar/avatar_from_url_job.rb
+    line: 39
+    note: Fetches Gravatar URL via SafeFetch.fetch with default TLS verification
+  reason: The only in-scope request to Gravatar uses a hardcoded https://www.gravatar.com/avatar/ URL fetched via SafeFetch with default TLS verification,
+    protecting traffic against disclosure in transit.
+  packet: chatwoot
+- row_key: flow:asset:application->third_party:gravatar
+  category: T
+  verdict: mitigated
+  evidence:
+  - file_path: app/jobs/avatar/avatar_from_gravatar_job.rb
+    line: 10
+    note: Hardcoded https://www.gravatar.com/avatar/ URL
+  - file_path: app/jobs/avatar/avatar_from_url_job.rb
+    line: 39
+    note: Fetches Gravatar URL via SafeFetch.fetch with default TLS verification
+  reason: The only in-scope request to Gravatar uses a hardcoded https://www.gravatar.com/avatar/ URL fetched via SafeFetch with default TLS verification,
+    protecting traffic against tampering in transit.
+  packet: chatwoot
+- row_key: flow:asset:application->third_party:hcaptcha
+  category: D
+  verdict: no_label
+  no_label_reason: not_definite
+  evidence: []
+  reason: ChatwootCaptcha#validate_client_response? calls HTTParty.post('https://hcaptcha.com/siteverify', ...) in lib/chatwoot_captcha.rb:15
+    without an explicit timeout option, relying on Ruby Net::HTTP's library defaults.
+  packet: chatwoot
+- row_key: flow:asset:application->third_party:hcaptcha
+  category: I
+  verdict: mitigated
+  evidence:
+  - file_path: lib/chatwoot_captcha.rb
+    line: 15
+    note: HTTParty.post to hardcoded https://hcaptcha.com/siteverify
+  reason: The only in-scope server request to hCaptcha posts to the hardcoded https://hcaptcha.com/siteverify URL with default TLS verification,
+    protecting the secret key and token against disclosure in transit.
+  packet: chatwoot
+- row_key: flow:asset:application->third_party:hcaptcha
+  category: T
+  verdict: mitigated
+  evidence:
+  - file_path: lib/chatwoot_captcha.rb
+    line: 15
+    note: HTTParty.post to hardcoded https://hcaptcha.com/siteverify
+  reason: The only in-scope server request to hCaptcha posts to the hardcoded https://hcaptcha.com/siteverify URL with default TLS verification,
+    protecting the request and verification verdict against tampering in transit.
+  packet: chatwoot
+- row_key: flow:asset:application->third_party:hotjar
+  category: D
+  verdict: no_label
+  no_label_reason: not_definite
+  evidence: []
+  reason: In-scope code only renders an asynchronous browser <script> loader (r.async=1) in app/views/layouts/_portal_analytics.html.erb:32-35;
+    the Rails application makes no server-side HTTP call to Hotjar.
+  packet: chatwoot
+- row_key: flow:asset:application->third_party:hotjar
+  category: I
+  verdict: no_label
+  no_label_reason: not_definite
+  evidence: []
+  reason: In-scope code only renders a browser <script> loader for https://static.hotjar.com/c/hotjar- in app/views/layouts/_portal_analytics.html.erb:35;
+    the Rails app makes no server-side request to Hotjar, and Hotjar's browser script transport is outside the repository.
+  packet: chatwoot
+- row_key: flow:asset:application->third_party:hotjar
+  category: T
+  verdict: no_label
+  no_label_reason: not_definite
+  evidence: []
+  reason: In-scope code only renders a browser <script> loader for https://static.hotjar.com/c/hotjar- in app/views/layouts/_portal_analytics.html.erb:35;
+    the Rails app makes no server-side request to Hotjar, and Hotjar's browser script transport is outside the repository.
+  packet: chatwoot
+- row_key: flow:asset:application->third_party:instagram
+  category: D
+  verdict: no_label
+  no_label_reason: not_definite
+  evidence: []
+  reason: Instagram API and media calls use HTTParty, OAuth2::Client, and Down.download (app/models/channel/instagram.rb, app/controllers/concerns/instagram_concern.rb,
+    app/services/instagram/*, app/builders/messages/messenger/message_builder.rb:32) with no explicit timeout options configured in code.
+  packet: chatwoot
+- row_key: flow:asset:application->third_party:instagram
+  category: I
+  verdict: no_label
+  no_label_reason: not_definite
+  evidence: []
+  reason: While all direct Instagram API calls use hardcoded https:// URLs (api.instagram.com and graph.instagram.com), incoming Instagram message
+    and story attachments are downloaded via Down.download(file_url) in app/builders/messages/messenger/message_builder.rb:32 using runtime webhook
+    URLs without enforcing an https:// scheme in code.
+  packet: chatwoot
+- row_key: flow:asset:application->third_party:instagram
+  category: T
+  verdict: no_label
+  no_label_reason: not_definite
+  evidence: []
+  reason: While all direct Instagram API calls use hardcoded https:// URLs (api.instagram.com and graph.instagram.com), incoming Instagram message
+    and story attachments are downloaded via Down.download(file_url) in app/builders/messages/messenger/message_builder.rb:32 using runtime webhook
+    URLs without enforcing an https:// scheme in code.
+  packet: chatwoot
+- row_key: flow:asset:application->third_party:intercom
+  category: I
+  verdict: mitigated
+  evidence:
+  - file_path: app/services/data_imports/intercom/client.rb
+    line: 23
+    note: BASE_URL hardcoded to https://api.intercom.io
+  - file_path: app/services/data_imports/intercom/client.rb
+    line: 56
+    note: HTTParty.get to BASE_URL with default TLS verification
+  reason: All in-scope Intercom requests go through DataImports::Intercom::Client#get targeting the hardcoded https://api.intercom.io constant
+    with default TLS verification, protecting the bearer token and imported records against disclosure in transit.
+  packet: chatwoot
+- row_key: flow:asset:application->third_party:intercom
+  category: T
+  verdict: mitigated
+  evidence:
+  - file_path: app/services/data_imports/intercom/client.rb
+    line: 23
+    note: BASE_URL hardcoded to https://api.intercom.io
+  - file_path: app/services/data_imports/intercom/client.rb
+    line: 56
+    note: HTTParty.get to BASE_URL with default TLS verification
+  reason: All in-scope Intercom requests go through DataImports::Intercom::Client#get targeting the hardcoded https://api.intercom.io constant
+    with default TLS verification, protecting traffic against tampering in transit.
+  packet: chatwoot
+- row_key: flow:asset:application->third_party:leadsquared
+  category: D
+  verdict: no_label
+  no_label_reason: not_definite
+  evidence: []
+  reason: Crm::Leadsquared::Api::BaseClient invokes HTTParty get/post (app/services/crm/leadsquared/api/base_client.rb:28,42) without explicit
+    timeout settings, relying on Ruby Net::HTTP defaults.
+  packet: chatwoot
+- row_key: flow:asset:application->third_party:leadsquared
+  category: I
+  verdict: no_label
+  no_label_reason: not_definite
+  evidence: []
+  reason: Runtime LeadSquared API calls read @endpoint_url from hook.settings['endpoint_url'] (app/services/crm/leadsquared/processor_service.rb:10),
+    which is an unconstrained string field in config/integration/apps.yml:280, so an https:// scheme is not enforced across all calls in code.
+  packet: chatwoot
+- row_key: flow:asset:application->third_party:leadsquared
+  category: T
+  verdict: no_label
+  no_label_reason: not_definite
+  evidence: []
+  reason: Runtime LeadSquared API calls read @endpoint_url from hook.settings['endpoint_url'] (app/services/crm/leadsquared/processor_service.rb:10),
+    which is an unconstrained string field in config/integration/apps.yml:280, so an https:// scheme is not enforced across all calls in code.
+  packet: chatwoot
+- row_key: flow:asset:application->third_party:line
+  category: I
+  verdict: no_label
+  no_label_reason: not_definite
+  evidence: []
+  reason: Outbound LINE API requests go through the external line-bot-api gem (app/models/channel/line.rb:39), so production endpoint URLs and
+    TLS behavior live inside the gem (while line 44 disables SSL verification only in Rails.env.development?).
+  packet: chatwoot
+- row_key: flow:asset:application->third_party:line
+  category: T
+  verdict: no_label
+  no_label_reason: not_definite
+  evidence: []
+  reason: Outbound LINE API requests go through the external line-bot-api gem (app/models/channel/line.rb:39), so production endpoint URLs and
+    TLS behavior live inside the gem (while line 44 disables SSL verification only in Rails.env.development?).
+  packet: chatwoot
+- row_key: flow:asset:application->third_party:maxmind
+  category: D
+  verdict: no_label
+  no_label_reason: not_definite
+  evidence: []
+  reason: Geocoder::SetupService downloads the GeoLite2 database via Down.download in app/services/geocoder/setup_service.rb:21 with no explicit
+    timeout option, relying on Down's library defaults.
+  packet: chatwoot
+- row_key: flow:asset:application->third_party:maxmind
+  category: I
+  verdict: no_label
+  no_label_reason: not_definite
+  evidence: []
+  reason: The MaxMind download URL comes from ENV.fetch('IP_LOOKUP_BASE_URL', 'https://download.maxmind.com/app/geoip_download') in app/services/geocoder/setup_service.rb:20,
+    so the transport scheme can be overridden via environment variable.
+  packet: chatwoot
+- row_key: flow:asset:application->third_party:maxmind
+  category: T
+  verdict: no_label
+  no_label_reason: not_definite
+  evidence: []
+  reason: The MaxMind download URL comes from ENV.fetch('IP_LOOKUP_BASE_URL', 'https://download.maxmind.com/app/geoip_download') in app/services/geocoder/setup_service.rb:20,
+    so TLS integrity protection can be overridden via environment variable.
+  packet: chatwoot
+- row_key: flow:asset:application->third_party:microsoft
+  category: D
+  verdict: no_label
+  no_label_reason: not_definite
+  evidence: []
+  reason: Microsoft SMTP delivery sets explicit open/read timeouts (app/mailers/conversation_reply_mailer_helper.rb:57,82-86), but Microsoft OAuth
+    token calls (app/controllers/concerns/microsoft_concern.rb:8, lib/microsoft_graph_auth.rb:38) and IMAP connections (app/services/imap/base_fetch_email_service.rb:140)
+    set no explicit timeouts, so the control does not cover the whole flow.
+  packet: chatwoot
+- row_key: flow:asset:application->third_party:microsoft
+  category: I
+  verdict: open
+  evidence:
+  - file_path: app/mailers/conversation_reply_mailer_helper.rb
+    line: 44
+    note: Selects smtp.office365.com for Microsoft email channels
+  - file_path: app/mailers/conversation_reply_mailer_helper.rb
+    line: 54
+    note: 'Sets tls: false with opportunistic enable_starttls_auto: true'
+  - file_path: app/mailers/conversation_reply_mailer_helper.rb
+    line: 56
+    note: 'Unconditionally sets openssl_verify_mode: ''none'' for Microsoft OAuth SMTP'
+  reason: 'Microsoft OAuth SMTP delivery to smtp.office365.com unconditionally sets openssl_verify_mode: ''none'' and tls: false with opportunistic
+    STARTTLS, leaving email content and XOAUTH2 access tokens exposed to man-in-the-middle disclosure in transit.'
+  packet: chatwoot
+- row_key: flow:asset:application->third_party:microsoft
+  category: T
+  verdict: open
+  evidence:
+  - file_path: app/mailers/conversation_reply_mailer_helper.rb
+    line: 44
+    note: Selects smtp.office365.com for Microsoft email channels
+  - file_path: app/mailers/conversation_reply_mailer_helper.rb
+    line: 54
+    note: 'Sets tls: false with opportunistic enable_starttls_auto: true'
+  - file_path: app/mailers/conversation_reply_mailer_helper.rb
+    line: 56
+    note: 'Unconditionally sets openssl_verify_mode: ''none'' for Microsoft OAuth SMTP'
+  reason: 'Microsoft OAuth SMTP delivery to smtp.office365.com unconditionally disables TLS certificate verification (openssl_verify_mode: ''none'')
+    and uses opportunistic STARTTLS, allowing an active network attacker to tamper with email traffic in transit.'
+  packet: chatwoot
+- row_key: flow:asset:application->third_party:microsoft_clarity
+  category: I
+  verdict: no_label
+  no_label_reason: not_definite
+  evidence: []
+  reason: In-scope code only renders a browser <script> loader for https://www.clarity.ms/tag/ in app/views/layouts/_portal_analytics.html.erb:55;
+    the Rails app makes no server-side HTTP call to Microsoft Clarity, and Clarity's browser script transport is outside the repository.
+  packet: chatwoot
+- row_key: flow:asset:application->third_party:microsoft_clarity
+  category: T
+  verdict: no_label
+  no_label_reason: not_definite
+  evidence: []
+  reason: In-scope code only renders a browser <script> loader for https://www.clarity.ms/tag/ in app/views/layouts/_portal_analytics.html.erb:55;
+    the Rails app makes no server-side HTTP call to Microsoft Clarity, and Clarity's browser script transport is outside the repository.
+  packet: chatwoot
+- row_key: flow:asset:application->third_party:noshow
+  category: D
+  verdict: no_label
+  no_label_reason: not_an_element
+  evidence: []
+  reason: noshow is not a real third-party service; https://noshow.com appears only as a dummy test URL in excluded app/javascript/ campaign test
+    fixtures.
+  packet: chatwoot
+- row_key: flow:asset:application->third_party:noshow
+  category: I
+  verdict: no_label
+  no_label_reason: not_an_element
+  evidence: []
+  reason: noshow is not a real third-party service; https://noshow.com appears only as a dummy test URL in excluded app/javascript/ campaign test
+    fixtures.
+  packet: chatwoot
+- row_key: flow:asset:application->third_party:noshow
+  category: T
+  verdict: no_label
+  no_label_reason: not_an_element
+  evidence: []
+  reason: noshow is not a real third-party service; https://noshow.com appears only as a dummy test URL in excluded app/javascript/ campaign test
+    fixtures.
+  packet: chatwoot
+- row_key: flow:asset:application->third_party:notion
+  category: D
+  verdict: no_label
+  no_label_reason: not_definite
+  evidence: []
+  reason: Notion's OAuth2::Client (app/controllers/concerns/notion_concern.rb:8, invoked via app/controllers/oauth_callback_controller.rb:3) does
+    not configure explicit request timeouts, relying on Faraday/Net::HTTP defaults.
+  packet: chatwoot
+- row_key: flow:asset:application->third_party:notion
+  category: I
+  verdict: mitigated
+  evidence:
+  - file_path: app/controllers/concerns/notion_concern.rb
+    line: 9
+    note: Hardcoded https://api.notion.com site URL
+  - file_path: app/controllers/concerns/notion_concern.rb
+    line: 11
+    note: Hardcoded https://api.notion.com/v1/oauth/token URL
+  - file_path: app/controllers/oauth_callback_controller.rb
+    line: 3
+    note: Server-side OAuth2 token exchange using notion_client
+  reason: The only in-scope outbound request to Notion exchanges the OAuth code against the hardcoded https://api.notion.com/v1/oauth/token endpoint
+    with default TLS verification, protecting credentials and tokens against disclosure in transit.
+  packet: chatwoot
+- row_key: flow:asset:application->third_party:notion
+  category: T
+  verdict: mitigated
+  evidence:
+  - file_path: app/controllers/concerns/notion_concern.rb
+    line: 9
+    note: Hardcoded https://api.notion.com site URL
+  - file_path: app/controllers/concerns/notion_concern.rb
+    line: 11
+    note: Hardcoded https://api.notion.com/v1/oauth/token URL
+  - file_path: app/controllers/oauth_callback_controller.rb
+    line: 3
+    note: Server-side OAuth2 token exchange using notion_client
+  reason: The only in-scope outbound request to Notion exchanges the OAuth code against the hardcoded https://api.notion.com/v1/oauth/token endpoint
+    with default TLS verification, protecting traffic against tampering in transit.
+  packet: chatwoot
+- row_key: flow:asset:application->third_party:openai
+  category: I
+  verdict: no_label
+  no_label_reason: not_definite
+  evidence: []
+  reason: The OpenAI base URL is configurable via InstallationConfig CAPTAIN_OPEN_AI_ENDPOINT (lib/integrations/llm_base_service.rb:87, lib/captain/base_task_service.rb:35,
+    lib/integrations/openai/key_validator.rb:23) and calls go through the ruby_llm and agents SDKs, so TLS is not unconditionally guaranteed by
+    code.
+  packet: chatwoot
+- row_key: flow:asset:application->third_party:openai
+  category: T
+  verdict: no_label
+  no_label_reason: not_definite
+  evidence: []
+  reason: The OpenAI base URL is configurable via InstallationConfig CAPTAIN_OPEN_AI_ENDPOINT (lib/integrations/llm_base_service.rb:87, lib/captain/base_task_service.rb:35,
+    lib/integrations/openai/key_validator.rb:23) and calls go through the ruby_llm and agents SDKs, so TLS is not unconditionally guaranteed by
+    code.
+  packet: chatwoot
+- row_key: flow:asset:application->third_party:openrouter
+  category: I
+  verdict: no_label
+  no_label_reason: not_definite
+  evidence: []
+  reason: Captain::JevClient reads the base URL from GlobalConfigService.load('CAPTAIN_OPENROUTER_DECISION_MODEL_ENDPOINT', nil) in app/services/captain/jev_client.rb:32
+    before falling back to https://openrouter.ai/api, so the scheme is runtime-configurable.
+  packet: chatwoot
+- row_key: flow:asset:application->third_party:openrouter
+  category: T
+  verdict: no_label
+  no_label_reason: not_definite
+  evidence: []
+  reason: Captain::JevClient reads the base URL from GlobalConfigService.load('CAPTAIN_OPENROUTER_DECISION_MODEL_ENDPOINT', nil) in app/services/captain/jev_client.rb:32
+    before falling back to https://openrouter.ai/api, so the scheme is runtime-configurable.
+  packet: chatwoot
+- row_key: flow:asset:application->third_party:plausible
+  category: D
+  verdict: no_label
+  no_label_reason: not_definite
+  evidence: []
+  reason: In-scope code only renders a deferred browser <script defer src="https://plausible.io/js/script.js"> tag in app/views/layouts/_portal_analytics.html.erb:41;
+    the Rails application makes no server-side HTTP call to Plausible.
+  packet: chatwoot
+- row_key: flow:asset:application->third_party:plausible
+  category: I
+  verdict: no_label
+  no_label_reason: not_definite
+  evidence: []
+  reason: In-scope code only renders a browser <script defer src="https://plausible.io/js/script.js"> tag in app/views/layouts/_portal_analytics.html.erb:41;
+    the Rails app makes no server-side request to Plausible, and Plausible's browser script transport is outside the repository.
+  packet: chatwoot
+- row_key: flow:asset:application->third_party:plausible
+  category: T
+  verdict: no_label
+  no_label_reason: not_definite
+  evidence: []
+  reason: In-scope code only renders a browser <script defer src="https://plausible.io/js/script.js"> tag in app/views/layouts/_portal_analytics.html.erb:41;
+    the Rails app makes no server-side request to Plausible, and Plausible's browser script transport is outside the repository.
+  packet: chatwoot
+- row_key: flow:asset:application->third_party:sentry
+  category: D
+  verdict: no_label
+  no_label_reason: not_definite
+  evidence: []
+  reason: config/initializers/sentry.rb:2 initializes the sentry-ruby SDK without explicit transport timeout options, leaving timeout behavior
+    to the external gem's defaults.
+  packet: chatwoot
+- row_key: flow:asset:application->third_party:sentry
+  category: I
+  verdict: no_label
+  no_label_reason: not_definite
+  evidence: []
+  reason: Sentry's destination URL comes entirely from ENV['SENTRY_DSN'] in config/initializers/sentry.rb:3 and transport is handled by the external
+    sentry-ruby gem, so TLS protection is not fixed in repo code.
+  packet: chatwoot
+- row_key: flow:asset:application->third_party:sentry
+  category: T
+  verdict: no_label
+  no_label_reason: not_definite
+  evidence: []
+  reason: Sentry's destination URL comes entirely from ENV['SENTRY_DSN'] in config/initializers/sentry.rb:3 and transport is handled by the external
+    sentry-ruby gem, so TLS protection is not fixed in repo code.
+  packet: chatwoot
+- row_key: flow:asset:application->third_party:shopify
+  category: D
+  verdict: no_label
+  no_label_reason: not_definite
+  evidence: []
+  reason: 'Shopify::PartnerClient sets timeout: 5 (app/services/shopify/partner_client.rb:3,91), but OAuth token exchange (app/controllers/shopify/callbacks_controller.rb:45)
+    and Admin REST/GraphQL SDK calls (shopify_controller.rb:84,94, shop_identity.rb:36) set no explicit timeouts, so the control does not cover
+    the whole flow.'
+  packet: chatwoot
+- row_key: flow:asset:application->third_party:shopify
+  category: I
+  verdict: no_label
+  no_label_reason: not_definite
+  evidence: []
+  reason: While OAuth and Partner API calls use hardcoded https:// URLs, Shopify Admin REST and GraphQL calls go through the external shopify_api
+    gem (app/controllers/api/v1/accounts/integrations/shopify_controller.rb:113, app/services/shopify/shop_identity.rb:46), whose transport implementation
+    is outside the repository.
+  packet: chatwoot
+- row_key: flow:asset:application->third_party:shopify
+  category: T
+  verdict: no_label
+  no_label_reason: not_definite
+  evidence: []
+  reason: While OAuth and Partner API calls use hardcoded https:// URLs, Shopify Admin REST and GraphQL calls go through the external shopify_api
+    gem (app/controllers/api/v1/accounts/integrations/shopify_controller.rb:113, app/services/shopify/shop_identity.rb:46), whose transport implementation
+    is outside the repository.
+  packet: chatwoot
+- row_key: flow:asset:application->third_party:siv
+  category: D
+  verdict: no_label
+  no_label_reason: not_an_element
+  evidence: []
+  reason: siv is not a real third-party service; https://siv.com appears only as a placeholder example URL in excluded app/javascript/dashboard/components-next/Campaigns/EmptyState/CampaignEmptyStateContent.js.
+  packet: chatwoot
+- row_key: flow:asset:application->third_party:siv
+  category: I
+  verdict: no_label
+  no_label_reason: not_an_element
+  evidence: []
+  reason: siv is not a real third-party service; https://siv.com appears only as a placeholder example URL in excluded app/javascript/dashboard/components-next/Campaigns/EmptyState/CampaignEmptyStateContent.js.
+  packet: chatwoot
+- row_key: flow:asset:application->third_party:siv
+  category: T
+  verdict: no_label
+  no_label_reason: not_an_element
+  evidence: []
+  reason: siv is not a real third-party service; https://siv.com appears only as a placeholder example URL in excluded app/javascript/dashboard/components-next/Campaigns/EmptyState/CampaignEmptyStateContent.js.
+  packet: chatwoot
+- row_key: flow:asset:application->third_party:slack
+  category: I
+  verdict: no_label
+  no_label_reason: not_definite
+  evidence: []
+  reason: All outbound Slack requests go through Slack::Web::Client from the external slack-ruby-client gem (lib/integrations/slack/send_on_slack_service.rb:201,
+    channel_builder.rb:23, hook_builder.rb:33, app/jobs/slack_unfurl_job.rb:40), so endpoint URLs and TLS settings live outside the repository.
+  packet: chatwoot
+- row_key: flow:asset:application->third_party:slack
+  category: T
+  verdict: no_label
+  no_label_reason: not_definite
+  evidence: []
+  reason: All outbound Slack requests go through Slack::Web::Client from the external slack-ruby-client gem (lib/integrations/slack/send_on_slack_service.rb:201,
+    channel_builder.rb:23, hook_builder.rb:33, app/jobs/slack_unfurl_job.rb:40), so endpoint URLs and TLS settings live outside the repository.
+  packet: chatwoot
+- row_key: flow:asset:application->third_party:telegram
+  category: I
+  verdict: mitigated
+  evidence:
+  - file_path: app/models/channel/telegram.rb
+    line: 35
+    note: telegram_api_url hardcoded to https://api.telegram.org/bot#{bot_token}
+  - file_path: app/models/channel/telegram.rb
+    line: 59
+    note: File download URL hardcoded to https://api.telegram.org/file/bot#{bot_token}/...
+  - file_path: app/services/telegram/send_attachments_service.rb
+    line: 123
+    note: Faraday upload posts to channel.telegram_api_url
+  - file_path: app/services/telegram/incoming_message_service.rb
+    line: 153
+    note: Down.download fetches the hardcoded https://api.telegram.org/file/bot... path
+  reason: Every in-scope outbound request to Telegram (API calls, multipart uploads, and file downloads) uses hardcoded https://api.telegram.org
+    URLs with default TLS verification, protecting bot tokens and messages against disclosure in transit.
+  packet: chatwoot
+- row_key: flow:asset:application->third_party:telegram
+  category: T
+  verdict: mitigated
+  evidence:
+  - file_path: app/models/channel/telegram.rb
+    line: 35
+    note: telegram_api_url hardcoded to https://api.telegram.org/bot#{bot_token}
+  - file_path: app/models/channel/telegram.rb
+    line: 59
+    note: File download URL hardcoded to https://api.telegram.org/file/bot#{bot_token}/...
+  - file_path: app/services/telegram/send_attachments_service.rb
+    line: 123
+    note: Faraday upload posts to channel.telegram_api_url
+  - file_path: app/services/telegram/incoming_message_service.rb
+    line: 153
+    note: Down.download fetches the hardcoded https://api.telegram.org/file/bot... path
+  reason: Every in-scope outbound request to Telegram (API calls, multipart uploads, and file downloads) uses hardcoded https://api.telegram.org
+    URLs with default TLS verification, protecting traffic against tampering in transit.
+  packet: chatwoot
+- row_key: flow:asset:application->third_party:tiktok
+  category: D
+  verdict: no_label
+  no_label_reason: not_definite
+  evidence: []
+  reason: TikTok requests use HTTParty, Faraday.new, and Down.download (app/services/tiktok/auth_client.rb, app/services/tiktok/client.rb:113,
+    app/services/tiktok/messaging_helpers.rb:83) with no explicit timeout options configured in code.
+  packet: chatwoot
+- row_key: flow:asset:application->third_party:tiktok
+  category: I
+  verdict: no_label
+  no_label_reason: not_definite
+  evidence: []
+  reason: While direct TikTok API calls use hardcoded https://business-api.tiktok.com URLs, app/services/tiktok/messaging_helpers.rb:82-83 passes
+    a runtime download_url from the API response to Down.download with the access token header without enforcing an https:// scheme in code.
+  packet: chatwoot
+- row_key: flow:asset:application->third_party:tiktok
+  category: T
+  verdict: no_label
+  no_label_reason: not_definite
+  evidence: []
+  reason: While direct TikTok API calls use hardcoded https://business-api.tiktok.com URLs, app/services/tiktok/messaging_helpers.rb:82-83 passes
+    a runtime download_url from the API response to Down.download with the access token header without enforcing an https:// scheme in code.
+  packet: chatwoot
+- row_key: flow:asset:application->third_party:twilio
+  category: D
+  verdict: no_label
+  no_label_reason: not_definite
+  evidence: []
+  reason: Twilio::MediaDownloadService uses SafeFetch (explicit 2s/20s timeouts), but Twilio::REST::Client (app/models/channel/twilio_sms.rb:72,74)
+    and Twilio::CsatTemplateApiClient HTTParty calls (app/services/twilio/csat_template_api_client.rb:7,20,28,35,42) set no explicit timeouts,
+    so the control does not cover the whole flow.
+  packet: chatwoot
+- row_key: flow:asset:application->third_party:twilio
+  category: I
+  verdict: no_label
+  no_label_reason: not_definite
+  evidence: []
+  reason: Primary Twilio API calls go through the external twilio-ruby SDK (app/models/channel/twilio_sms.rb:72,74), and submit_for_approval posts
+    to a dynamic approval_url parameter (app/services/twilio/csat_template_api_client.rb:20), so TLS is not guaranteed across all interactions
+    in repo code.
+  packet: chatwoot
+- row_key: flow:asset:application->third_party:twilio
+  category: T
+  verdict: no_label
+  no_label_reason: not_definite
+  evidence: []
+  reason: Primary Twilio API calls go through the external twilio-ruby SDK (app/models/channel/twilio_sms.rb:72,74), and submit_for_approval posts
+    to a dynamic approval_url parameter (app/services/twilio/csat_template_api_client.rb:20), so TLS is not guaranteed across all interactions
+    in repo code.
+  packet: chatwoot
+- row_key: flow:asset:application->third_party:twitter
+  category: D
+  verdict: no_label
+  no_label_reason: not_definite
+  evidence: []
+  reason: Twitter API calls use Twitty::Facade (app/models/channel/twitter_profile.rb:49, app/controllers/concerns/twitter_concern.rb:15) and
+    OAuth::Consumer (app/services/twitter/direct_message_parser_service.rb:97) with no explicit timeout options configured in code.
+  packet: chatwoot
+- row_key: flow:asset:application->third_party:twitter
+  category: I
+  verdict: no_label
+  no_label_reason: not_definite
+  evidence: []
+  reason: Twitter calls go through the external twitty gem, and app/services/twitter/direct_message_parser_service.rb:106 calls api_client.get(media['media_url'],
+    []) using an unvalidated runtime media_url from the webhook payload without enforcing https://.
+  packet: chatwoot
+- row_key: flow:asset:application->third_party:twitter
+  category: T
+  verdict: no_label
+  no_label_reason: not_definite
+  evidence: []
+  reason: Twitter calls go through the external twitty gem, and app/services/twitter/direct_message_parser_service.rb:106 calls api_client.get(media['media_url'],
+    []) using an unvalidated runtime media_url from the webhook payload without enforcing https://.
+  packet: chatwoot
+- row_key: flow:asset:application->third_party:whatsapp
+  category: I
+  verdict: no_label
+  no_label_reason: not_definite
+  evidence: []
+  reason: WhatsApp Cloud API services read the base URL from ENV.fetch('WHATSAPP_CLOUD_BASE_URL', 'https://graph.facebook.com') (e.g., app/services/whatsapp/providers/whatsapp_cloud_service.rb:116,
+    csat_template_service.rb:137, media_upload_service.rb:62), and media downloads fetch a runtime URL from the API response without checking
+    the scheme (incoming_message_whatsapp_cloud_service.rb:22).
+  packet: chatwoot
+- row_key: flow:asset:application->third_party:whatsapp
+  category: T
+  verdict: no_label
+  no_label_reason: not_definite
+  evidence: []
+  reason: WhatsApp Cloud API services read the base URL from ENV.fetch('WHATSAPP_CLOUD_BASE_URL', 'https://graph.facebook.com') (e.g., app/services/whatsapp/providers/whatsapp_cloud_service.rb:116,
+    csat_template_service.rb:137, media_upload_service.rb:62), and media downloads fetch a runtime URL from the API response without checking
+    the scheme (incoming_message_whatsapp_cloud_service.rb:22).
+  packet: chatwoot
+- row_key: third_party:360dialog
+  category: S
+  verdict: open
+  evidence:
+  - file_path: app/controllers/webhooks/whatsapp_controller.rb
+    line: 47
+    note: meta_signature_verification_required? returns false whenever provider != 'whatsapp_cloud'
+  - file_path: app/models/channel/whatsapp.rb
+    line: 34
+    note: 360dialog uses provider 'default' rather than 'whatsapp_cloud'
+  reason: Inbound 360dialog webhooks hit POST /webhooks/whatsapp/:phone_number, where meta_signature_verification_required? explicitly returns
+    false for non-whatsapp_cloud channels (including 360dialog's default provider). Any caller who knows a channel's phone number can spoof inbound
+    360dialog messages.
+  packet: chatwoot
+- row_key: third_party:amplitude
+  category: S
+  verdict: no_label
+  no_label_reason: not_definite
+  evidence: []
+  reason: The only in-scope reference is a browser <script src="https://cdn.amplitude.com/libs/analytics-browser-2.45.5-min.js.gz"> tag (without
+    SRI) in app/views/layouts/_portal_analytics.html.erb:46, with no server-to-vendor requests or inbound webhooks.
+  packet: chatwoot
+- row_key: third_party:bandwidth
+  category: S
+  verdict: open
+  evidence:
+  - file_path: app/controllers/webhooks/sms_controller.rb
+    line: 2
+    note: process_payload accepts POST without any signature, token, or origin verification
+  - file_path: app/jobs/webhooks/sms_events_job.rb
+    line: 9
+    note: Looks up Channel::Sms solely by the payload's params[:to] phone number
+  reason: POST /webhooks/sms/:phone_number enqueues Webhooks::SmsEventsJob with no authentication or signature verification, and the job looks
+    up the channel solely by destination phone number. Anyone can send forged SMS events or delivery statuses posing as Bandwidth.
+  packet: chatwoot
+- row_key: third_party:chatwoot
+  category: S
+  verdict: mitigated
+  evidence:
+  - file_path: lib/chatwoot_hub.rb
+    line: 3
+    note: Hardcoded https://hub.2.chatwoot.com base URL
+  - file_path: lib/chatwoot_hub.rb
+    line: 89
+    note: RestClient.post to ping_url with default TLS server certificate verification
+  - file_path: lib/chatwoot_hub.rb
+    line: 101
+    note: RestClient.post to registration_url with default TLS verification
+  - file_path: lib/chatwoot_hub.rb
+    line: 118
+    note: RestClient.post to push_notification_url with default TLS verification
+  - file_path: lib/chatwoot_hub.rb
+    line: 125
+    note: RestClient.post to events_url with default TLS verification
+  reason: Chatwoot Hub interactions are strictly outbound RestClient.post calls to the hardcoded https://hub.2.chatwoot.com URL with default TLS
+    peer certificate verification and no inbound webhooks, preventing an attacker from posing as Chatwoot Hub.
+  packet: chatwoot
+- row_key: third_party:cloudflare
+  category: S
+  verdict: mitigated
+  evidence:
+  - file_path: lib/dyte.rb
+    line: 2
+    note: Hardcoded https://api.cloudflare.com/client/v4 base URL
+  - file_path: lib/dyte.rb
+    line: 81
+    note: HTTParty.post to BASE_URL with default TLS verification
+  - file_path: lib/integrations/cloudflare/realtime_kit_credentials_validator.rb
+    line: 4
+    note: Hardcoded https://api.cloudflare.com/client/v4 base URL
+  - file_path: lib/integrations/cloudflare/realtime_kit_credentials_validator.rb
+    line: 25
+    note: Faraday GET to BASE_URL with default TLS verification
+  reason: All in-scope interactions with Cloudflare RealtimeKit are outbound HTTPS calls to the hardcoded https://api.cloudflare.com/client/v4
+    endpoint with default TLS server verification and no inbound webhooks, authenticating Cloudflare against spoofing.
+  packet: chatwoot
+- row_key: third_party:facebook_pixel
+  category: S
+  verdict: no_label
+  no_label_reason: not_definite
+  evidence: []
+  reason: The only in-scope references are browser-side script and noscript image tags in app/views/layouts/_portal_analytics.html.erb:71 and
+    _portal_analytics_noscript.html.erb:10, with no server-to-vendor API calls or inbound webhooks.
+  packet: chatwoot
+- row_key: third_party:firebase
+  category: S
+  verdict: no_label
+  no_label_reason: not_definite
+  evidence: []
+  reason: Firebase Cloud Messaging interactions are outbound calls delegated to the external fcm and googleauth gems (app/services/notification/fcm_service.rb:11,26),
+    so server URL and TLS verification are not visible in repo code.
+  packet: chatwoot
+- row_key: third_party:freshdesk
+  category: S
+  verdict: mitigated
+  evidence:
+  - file_path: app/services/data_imports/freshdesk/client.rb
+    line: 30
+    note: FRESHDESK_DOMAIN_REGEX restricts target host to *.freshdesk.com
+  - file_path: app/services/data_imports/freshdesk/client.rb
+    line: 95
+    note: HTTParty.get to hardcoded https:// scheme with default TLS verification
+  reason: All in-scope Freshdesk interactions are outbound HTTPS requests to a hostname strictly validated against FRESHDESK_DOMAIN_REGEX (*.freshdesk.com)
+    using default TLS certificate verification, with no inbound webhooks.
+  packet: chatwoot
+- row_key: third_party:github
+  category: S
+  verdict: no_label
+  no_label_reason: no_in_scope_code
+  evidence: []
+  reason: No in-scope code communicates with GitHub APIs or accepts GitHub webhooks; references are limited to comments, a portal footer link
+    (_footer.html.erb:11), and a client-side Gist embed template (config/markdown_embeds.yml:154).
+  packet: chatwoot
+- row_key: third_party:goo
+  category: S
+  verdict: no_label
+  no_label_reason: not_an_element
+  evidence: []
+  reason: goo is not a real third-party vendor; it appears only in a static https://maps.app.goo.gl/... URL inside excluded app/javascript/ template
+    fixtures.
+  packet: chatwoot
+- row_key: third_party:google_analytics
+  category: S
+  verdict: no_label
+  no_label_reason: not_definite
+  evidence: []
+  reason: The only in-scope reference is a browser <script async src="https://www.googletagmanager.com/gtag/js?id=..."> tag in app/views/layouts/_portal_analytics.html.erb:16,
+    with no server-side API calls or inbound webhooks.
+  packet: chatwoot
+- row_key: third_party:google_favicon
+  category: S
+  verdict: mitigated
+  evidence:
+  - file_path: app/jobs/avatar/avatar_from_favicon_job.rb
+    line: 8
+    note: Hardcoded https://www.google.com/s2/favicons URL
+  - file_path: app/jobs/avatar/avatar_from_url_job.rb
+    line: 39
+    note: Fetched via SafeFetch.fetch with default TLS verification
+  reason: The only in-scope interaction is an outbound HTTPS GET to the hardcoded https://www.google.com/s2/favicons URL via SafeFetch with default
+    TLS peer certificate verification and no inbound webhooks.
+  packet: chatwoot
+- row_key: third_party:gravatar
+  category: S
+  verdict: mitigated
+  evidence:
+  - file_path: app/jobs/avatar/avatar_from_gravatar_job.rb
+    line: 10
+    note: Hardcoded https://www.gravatar.com/avatar/ URL
+  - file_path: app/jobs/avatar/avatar_from_url_job.rb
+    line: 39
+    note: Fetched via SafeFetch.fetch with default TLS verification
+  reason: The only in-scope interaction is an outbound HTTPS GET to the hardcoded https://www.gravatar.com/avatar/ URL via SafeFetch with default
+    TLS peer certificate verification and no inbound webhooks.
+  packet: chatwoot
+- row_key: third_party:hcaptcha
+  category: S
+  verdict: mitigated
+  evidence:
+  - file_path: lib/chatwoot_captcha.rb
+    line: 15
+    note: HTTParty.post to hardcoded https://hcaptcha.com/siteverify with default TLS verification
+  reason: The only in-scope server interaction with hCaptcha is an outbound HTTParty.post to the hardcoded https://hcaptcha.com/siteverify URL
+    with default TLS certificate verification and no inbound webhooks.
+  packet: chatwoot
+- row_key: third_party:hotjar
+  category: S
+  verdict: no_label
+  no_label_reason: not_definite
+  evidence: []
+  reason: The only in-scope reference is a browser <script> loader for https://static.hotjar.com/c/hotjar- in app/views/layouts/_portal_analytics.html.erb:35,
+    with no server-side API calls or inbound webhooks.
+  packet: chatwoot
+- row_key: third_party:instagram
+  category: S
+  verdict: mitigated
+  evidence:
+  - file_path: app/controllers/webhooks/instagram_controller.rb
+    line: 4
+    note: before_action :verify_meta_signature! on inbound webhook events
+  - file_path: app/controllers/concerns/meta_token_verify_concern.rb
+    line: 36
+    note: Verifies X-Hub-Signature-256 HMAC-SHA256 using ActiveSupport::SecurityUtils.secure_compare
+  - file_path: app/controllers/instagram/callbacks_controller.rb
+    line: 161
+    note: Verifies HS256-signed JWT state parameter on OAuth callback
+  - file_path: app/controllers/concerns/instagram_concern.rb
+    line: 9
+    note: Hardcoded https://api.instagram.com and https://graph.instagram.com endpoints
+  reason: Inbound Instagram webhooks unconditionally verify the X-Hub-Signature-256 HMAC-SHA256 header with constant-time comparison, OAuth callbacks
+    verify an HS256-signed JWT state token, and all Instagram API calls target hardcoded https:// Instagram endpoints with default TLS verification.
+  packet: chatwoot
+- row_key: third_party:intercom
+  category: S
+  verdict: mitigated
+  evidence:
+  - file_path: app/services/data_imports/intercom/client.rb
+    line: 23
+    note: Hardcoded https://api.intercom.io BASE_URL
+  - file_path: app/services/data_imports/intercom/client.rb
+    line: 56
+    note: HTTParty.get to BASE_URL with default TLS verification
+  reason: All in-scope Intercom interactions are outbound HTTParty.get calls to the hardcoded https://api.intercom.io endpoint with default TLS
+    peer certificate verification and no inbound webhooks.
+  packet: chatwoot
+- row_key: third_party:line
+  category: S
+  verdict: mitigated
+  evidence:
+  - file_path: app/controllers/webhooks/line_controller.rb
+    line: 3
+    note: Forwards x-line-signature header and raw_post body to LineEventsJob
+  - file_path: app/jobs/webhooks/line_events_job.rb
+    line: 8
+    note: Rejects webhook event unless valid_post_body?(post_body, signature) succeeds
+  - file_path: app/jobs/webhooks/line_events_job.rb
+    line: 28
+    note: Computes Base64 HMAC-SHA256 over raw post body with channel's line_channel_secret
+  reason: Inbound LINE webhooks unconditionally verify the x-line-signature HMAC-SHA256 digest against the channel's line_channel_secret before
+    processing any message, while outbound calls use Line::Bot::Client (SSL verification is disabled only when Rails.env.development? in app/models/channel/line.rb:44).
+  packet: chatwoot
+- row_key: third_party:maxmind
+  category: S
+  verdict: no_label
+  no_label_reason: not_definite
+  evidence: []
+  reason: Geocoder::SetupService reads the download URL from ENV.fetch('IP_LOOKUP_BASE_URL', 'https://download.maxmind.com/app/geoip_download')
+    in app/services/geocoder/setup_service.rb:20, so the host and TLS scheme are not fixed in code.
+  packet: chatwoot
+- row_key: third_party:microsoft
+  category: S
+  verdict: open
+  evidence:
+  - file_path: app/mailers/conversation_reply_mailer_helper.rb
+    line: 44
+    note: Selects smtp.office365.com for Microsoft email channels
+  - file_path: app/mailers/conversation_reply_mailer_helper.rb
+    line: 54
+    note: 'Sets tls: false with opportunistic enable_starttls_auto: true'
+  - file_path: app/mailers/conversation_reply_mailer_helper.rb
+    line: 56
+    note: 'Unconditionally sets openssl_verify_mode: ''none'''
+  reason: 'When sending email through Microsoft''s smtp.office365.com, ConversationReplyMailerHelper unconditionally sets openssl_verify_mode:
+    ''none'' and tls: false, allowing a network attacker to impersonate Microsoft''s SMTP server without presenting a valid certificate.'
+  packet: chatwoot
+- row_key: third_party:microsoft_clarity
+  category: S
+  verdict: no_label
+  no_label_reason: not_definite
+  evidence: []
+  reason: The only in-scope reference is a browser <script> loader for https://www.clarity.ms/tag/ in app/views/layouts/_portal_analytics.html.erb:55,
+    with no server-side API calls or inbound webhooks.
+  packet: chatwoot
+- row_key: third_party:noshow
+  category: S
+  verdict: no_label
+  no_label_reason: not_an_element
+  evidence: []
+  reason: noshow is not a real third-party vendor; https://noshow.com appears only as a dummy test URL in excluded app/javascript/ campaign fixtures.
+  packet: chatwoot
+- row_key: third_party:notion
+  category: S
+  verdict: mitigated
+  evidence:
+  - file_path: app/controllers/concerns/notion_concern.rb
+    line: 9
+    note: Hardcoded https://api.notion.com OAuth endpoints
+  - file_path: app/controllers/oauth_callback_controller.rb
+    line: 3
+    note: Exchanges authorization code server-to-server over HTTPS
+  - file_path: app/controllers/oauth_callback_controller.rb
+    line: 100
+    note: Verifies signed OAuth state parameter via GlobalID::Locator.locate_signed
+  reason: Notion has no inbound webhooks; its OAuth callback verifies a signed GlobalID state parameter and exchanges the code server-to-server
+    against the hardcoded https://api.notion.com/v1/oauth/token URL with default TLS verification.
+  packet: chatwoot
+- row_key: third_party:openai
+  category: S
+  verdict: no_label
+  no_label_reason: not_definite
+  evidence: []
+  reason: The OpenAI base URL is configurable via InstallationConfig CAPTAIN_OPEN_AI_ENDPOINT (lib/integrations/llm_base_service.rb:87, lib/captain/base_task_service.rb:35,
+    lib/integrations/openai/key_validator.rb:23) and requests go through the ruby_llm and agents SDKs, so server authentication is not fixed in
+    repo code.
+  packet: chatwoot
+- row_key: third_party:openrouter
+  category: S
+  verdict: no_label
+  no_label_reason: not_definite
+  evidence: []
+  reason: Captain::JevClient allows overriding the OpenRouter base URL via GlobalConfigService CAPTAIN_OPENROUTER_DECISION_MODEL_ENDPOINT (app/services/captain/jev_client.rb:32),
+    so the destination host and TLS scheme are not fixed in repo code.
+  packet: chatwoot
+- row_key: third_party:plausible
+  category: S
+  verdict: no_label
+  no_label_reason: not_definite
+  evidence: []
+  reason: The only in-scope reference is a browser <script defer src="https://plausible.io/js/script.js"> tag in app/views/layouts/_portal_analytics.html.erb:41,
+    with no server-side API calls or inbound webhooks.
+  packet: chatwoot
+- row_key: third_party:shopify
+  category: S
+  verdict: mitigated
+  evidence:
+  - file_path: app/controllers/webhooks/shopify_controller.rb
+    line: 7
+    note: before_action :verify_hmac! on all inbound Shopify webhooks
+  - file_path: app/controllers/webhooks/shopify_controller.rb
+    line: 46
+    note: Verifies X-Shopify-Hmac-SHA256 using ActiveSupport::SecurityUtils.secure_compare
+  - file_path: app/controllers/shopify/callbacks_controller.rb
+    line: 20
+    note: Requires valid_hmac? and valid_shop_domain? on OAuth callback
+  - file_path: app/controllers/shopify/callbacks_controller.rb
+    line: 145
+    note: Verifies OAuth callback HMAC-SHA256 with ActiveSupport::SecurityUtils.secure_compare
+  - file_path: app/services/shopify/partner_client.rb
+    line: 96
+    note: Hardcoded https://partners.shopify.com endpoint
+  reason: Inbound Shopify webhooks and OAuth callbacks unconditionally verify HMAC-SHA256 signatures using constant-time comparison (with callbacks
+    also validating the *.myshopify.com/.io domain and signed JWT state), and outbound calls connect over HTTPS to Shopify endpoints.
+  packet: chatwoot
+- row_key: third_party:siv
+  category: S
+  verdict: no_label
+  no_label_reason: not_an_element
+  evidence: []
+  reason: siv is not a real third-party vendor; https://siv.com appears only as a placeholder URL in excluded app/javascript/dashboard/components-next/Campaigns/EmptyState/CampaignEmptyStateContent.js.
+  packet: chatwoot
+- row_key: third_party:telegram
+  category: S
+  verdict: no_label
+  no_label_reason: not_definite
+  evidence: []
+  reason: Outbound Telegram calls target hardcoded https://api.telegram.org URLs, and inbound webhooks embed the channel's bot_token in the route
+    path (config/routes.rb:702, app/models/channel/telegram.rb:99, app/jobs/webhooks/telegram_events_job.rb:7); however, no X-Telegram-Bot-Api-Secret-Token
+    header or HMAC signature is checked and the registered webhook scheme depends on ENV['FRONTEND_URL'], making the inbound anti-spoofing control
+    not definite.
+  packet: chatwoot
+- row_key: third_party:tiktok
+  category: S
+  verdict: mitigated
+  evidence:
+  - file_path: app/controllers/webhooks/tiktok_controller.rb
+    line: 2
+    note: before_action :verify_signature! on inbound TikTok webhooks
+  - file_path: app/controllers/webhooks/tiktok_controller.rb
+    line: 33
+    note: Verifies Tiktok-Signature HMAC-SHA256 via ActiveSupport::SecurityUtils.secure_compare with 5s timestamp window
+  - file_path: app/controllers/tiktok/callbacks_controller.rb
+    line: 139
+    note: Verifies HS256-signed JWT state parameter on OAuth callback
+  - file_path: app/services/tiktok/auth_client.rb
+    line: 146
+    note: Hardcoded https://business-api.tiktok.com/open_api base URL
+  reason: Inbound TikTok webhooks unconditionally verify the Tiktok-Signature HMAC-SHA256 header with constant-time comparison and a 5-second
+    replay check, OAuth callbacks verify an HS256-signed JWT state token, and API requests target hardcoded https:// TikTok endpoints.
+  packet: chatwoot
+- row_key: third_party:twitter
+  category: S
+  verdict: open
+  evidence:
+  - file_path: app/controllers/api/v1/webhooks_controller.rb
+    line: 2
+    note: Skips authenticate_user! for webhook endpoints
+  - file_path: app/controllers/api/v1/webhooks_controller.rb
+    line: 9
+    note: twitter_events processes incoming params via Webhooks::Twitter without verifying X-Twitter-Webhooks-Signature
+  reason: POST /webhooks/twitter skips authentication and directly consumes incoming DM and tweet payloads via Webhooks::Twitter without verifying
+    Twitter's X-Twitter-Webhooks-Signature HMAC header, allowing anyone to spoof inbound Twitter events.
+  packet: chatwoot
+- packet: directus
+  row_key: flow:asset:api->third_party:anthropic
+  category: I
+  verdict: no_label
+  no_label_reason: not_definite
+  evidence: []
+  reason: File uploads use a literal https URL in api/src/ai/files/adapters/anthropic.ts:10, but chat and object generation delegate to @ai-sdk/anthropic
+    via createAnthropic in api/src/ai/providers/registry.ts:60 and api/src/ai/providers/anthropic-file-support.ts:38 where the target URL and
+    TLS behavior are not visible in api/src. Because TLS cannot be confirmed across every in-scope interaction from the repository code alone,
+    the flow is not definite.
+- packet: directus
+  row_key: flow:asset:api->third_party:anthropic
+  category: T
+  verdict: no_label
+  no_label_reason: not_definite
+  evidence: []
+  reason: File uploads use a literal https URL in api/src/ai/files/adapters/anthropic.ts:10, but chat and object generation delegate to @ai-sdk/anthropic
+    via createAnthropic in api/src/ai/providers/registry.ts:60 and api/src/ai/providers/anthropic-file-support.ts:38 where the target URL and
+    TLS behavior are not visible in api/src. Because integrity protection in transit cannot be confirmed across every in-scope interaction from
+    the repository code alone, the flow is not definite.
+- packet: directus
+  row_key: flow:asset:api->third_party:aws
+  category: I
+  verdict: no_label
+  no_label_reason: not_definite
+  evidence: []
+  reason: SES email sending in api/src/mailer.ts:27-35 passes environment-configured options from getConfigFromEnv('EMAIL_SES_') into SESv2Client,
+    and S3 storage in api/src/storage/get-storage-driver.ts:5,19 loads @directus/storage-driver-s3 (outside api/) with env-supplied options from
+    api/src/storage/register-locations.ts:19-21. Neither interaction fixes an https URL in scope, and custom endpoints can be configured at runtime.
+- packet: directus
+  row_key: flow:asset:api->third_party:aws
+  category: T
+  verdict: no_label
+  no_label_reason: not_definite
+  evidence: []
+  reason: SES email sending in api/src/mailer.ts:27-35 passes environment-configured options from getConfigFromEnv('EMAIL_SES_') into SESv2Client,
+    and S3 storage in api/src/storage/get-storage-driver.ts:5,19 loads @directus/storage-driver-s3 (outside api/) with env-supplied options from
+    api/src/storage/register-locations.ts:19-21. Neither interaction guarantees TLS in transit across all configurations in the in-scope code.
+- packet: directus
+  row_key: flow:asset:api->third_party:azure
+  category: I
+  verdict: no_label
+  no_label_reason: not_definite
+  evidence: []
+  reason: api/src/storage/get-storage-driver.ts:8,19 dynamically imports @directus/storage-driver-azure (whose implementation lives outside the
+    api/ scope) and api/src/storage/register-locations.ts:19-21 forwards env-configured STORAGE_* options to it. No URL scheme or TLS configuration
+    is visible in api/.
+- packet: directus
+  row_key: flow:asset:api->third_party:azure
+  category: T
+  verdict: no_label
+  no_label_reason: not_definite
+  evidence: []
+  reason: api/src/storage/get-storage-driver.ts:8,19 dynamically imports @directus/storage-driver-azure (whose implementation lives outside the
+    api/ scope) and api/src/storage/register-locations.ts:19-21 forwards env-configured STORAGE_* options to it. No URL scheme or TLS configuration
+    is visible in api/.
+- packet: directus
+  row_key: flow:asset:api->third_party:google_ai
+  category: I
+  verdict: no_label
+  no_label_reason: not_definite
+  evidence: []
+  reason: While api/src/ai/files/adapters/google.ts:6 initiates uploads at a literal https URL, line 45 sends file bytes to the unvalidated X-Goog-Upload-URL
+    response header, and chat/object calls go through createGoogleGenerativeAI from @ai-sdk/google in api/src/ai/providers/registry.ts:63 where
+    no URL scheme or TLS setting is visible in api/src. The in-scope code therefore does not settle encryption in transit for the whole flow.
+- packet: directus
+  row_key: flow:asset:api->third_party:google_ai
+  category: T
+  verdict: no_label
+  no_label_reason: not_definite
+  evidence: []
+  reason: While api/src/ai/files/adapters/google.ts:6 initiates uploads at a literal https URL, line 45 sends file bytes to the unvalidated X-Goog-Upload-URL
+    response header, and chat/object calls go through createGoogleGenerativeAI from @ai-sdk/google in api/src/ai/providers/registry.ts:63 where
+    no URL scheme or TLS setting is visible in api/src. The in-scope code therefore does not settle integrity in transit for the whole flow.
+- packet: directus
+  row_key: flow:asset:api->third_party:openai
+  category: I
+  verdict: no_label
+  no_label_reason: not_definite
+  evidence: []
+  reason: File uploads use a literal https URL in api/src/ai/files/adapters/openai.ts:11, but chat and object generation go through createOpenAI
+    from @ai-sdk/openai in api/src/ai/providers/registry.ts:57 where the endpoint URL and TLS settings are not visible in api/src. Because TLS
+    is not confirmed in code for every in-scope interaction on this flow, the status is not definite.
+- packet: directus
+  row_key: flow:asset:api->third_party:openai
+  category: T
+  verdict: no_label
+  no_label_reason: not_definite
+  evidence: []
+  reason: File uploads use a literal https URL in api/src/ai/files/adapters/openai.ts:11, but chat and object generation go through createOpenAI
+    from @ai-sdk/openai in api/src/ai/providers/registry.ts:57 where the endpoint URL and TLS settings are not visible in api/src. Because TLS
+    is not confirmed in code for every in-scope interaction on this flow, the status is not definite.
+- packet: directus
+  row_key: flow:asset:api->third_party:vercel
+  category: I
+  verdict: mitigated
+  evidence:
+  - file_path: api/src/deployment/drivers/vercel.ts
+    line: 101
+    note: hardcoded https://api.vercel.com base URL
+  - file_path: api/src/deployment/drivers/vercel.ts
+    line: 113
+    note: all VercelDriver API calls pass API_URL to axiosRequest
+  - file_path: api/src/deployment/deployment.ts
+    line: 60
+    note: axios.request sends to the https URL via standard httpsAgent
+  reason: Every outbound request to Vercel goes through VercelDriver.request using the literal https://api.vercel.com base URL and Directus's
+    axios client with a standard node:https Agent (api/src/request/index.ts:15), protecting data against disclosure in transit.
+- packet: directus
+  row_key: flow:asset:api->third_party:vercel
+  category: T
+  verdict: mitigated
+  evidence:
+  - file_path: api/src/deployment/drivers/vercel.ts
+    line: 101
+    note: hardcoded https://api.vercel.com base URL
+  - file_path: api/src/deployment/drivers/vercel.ts
+    line: 113
+    note: all VercelDriver API calls pass API_URL to axiosRequest
+  - file_path: api/src/deployment/deployment.ts
+    line: 60
+    note: axios.request sends to the https URL via standard httpsAgent
+  reason: Every outbound request to Vercel goes through VercelDriver.request using the literal https://api.vercel.com base URL and Directus's
+    axios client with a standard node:https Agent (api/src/request/index.ts:15), protecting data against tampering in transit.
+- packet: directus
+  row_key: third_party:google_ai
+  category: S
+  verdict: no_label
+  no_label_reason: not_definite
+  evidence: []
+  reason: There are no inbound webhooks from Google AI in scope, and outbound file uploads start at literal https://generativelanguage.googleapis.com
+    in api/src/ai/files/adapters/google.ts:6, but the second upload step uses an unvalidated X-Goog-Upload-URL header (lines 39, 45) and chat/object
+    calls delegate to @ai-sdk/google in api/src/ai/providers/registry.ts:63 without a visible URL or TLS check in api/src.
+- packet: directus
+  row_key: third_party:vercel
+  category: S
+  verdict: mitigated
+  evidence:
+  - file_path: api/src/deployment/drivers/vercel.ts
+    line: 101
+    note: hardcoded https://api.vercel.com base URL authenticates Vercel via TLS on outbound requests
+  - file_path: api/src/deployment/drivers/vercel.ts
+    line: 419
+    note: computes expected HMAC-SHA1 over rawBody with webhookSecret
+  - file_path: api/src/deployment/drivers/vercel.ts
+    line: 421
+    note: verifies x-vercel-signature using timingSafeEqual
+  - file_path: api/src/controllers/deployment-webhooks.ts
+    line: 65
+    note: webhook endpoint requires stored secret and rejects unverified requests with 401
+  reason: 'Both directions authenticate Vercel: all outbound requests target literal https://api.vercel.com with standard TLS certificate validation,
+    and inbound webhooks at /deployments/webhooks/vercel require a stored webhook secret and verify the x-vercel-signature HMAC-SHA1 with timingSafeEqual
+    before accepting events.'
+- packet: juice-shop
+  row_key: flow:asset:api->asset:api
+  category: D
+  verdict: no_label
+  no_label_reason: not_an_element
+  evidence: []
+  reason: Juice Shop is a single Express API process with no architectural API-to-itself communication flow; internal calls between routes and
+    lib are in-process, and outbound HTTP calls target external or user-supplied URLs. In addition, this example_app packet limits STRIDE labels
+    to documented single-handler challenges and excludes flows.
+- packet: marketmenow
+  row_key: flow:asset:application->third_party:elevenlabs
+  category: D
+  verdict: no_label
+  no_label_reason: outside_scope
+  evidence: []
+  reason: ElevenLabs integration lives only in files outside the five manifest-scoped files (such as src/adapters/instagram/reels/tts_backends/elevenlabs.py),
+    so there is no in-scope code for this flow.
+- packet: marketmenow
+  row_key: flow:asset:application->third_party:elevenlabs
+  category: I
+  verdict: no_label
+  no_label_reason: outside_scope
+  evidence: []
+  reason: ElevenLabs integration lives only in files outside the five manifest-scoped files (such as src/adapters/instagram/reels/tts_backends/elevenlabs.py),
+    so there is no in-scope code for this flow.
+- packet: marketmenow
+  row_key: flow:asset:application->third_party:elevenlabs
+  category: T
+  verdict: no_label
+  no_label_reason: outside_scope
+  evidence: []
+  reason: ElevenLabs integration lives only in files outside the five manifest-scoped files (such as src/adapters/instagram/reels/tts_backends/elevenlabs.py),
+    so there is no in-scope code for this flow.
+- packet: marketmenow
+  row_key: flow:asset:application->third_party:facebook_graph
+  category: D
+  verdict: mitigated
+  evidence:
+  - file_path: src/adapters/instagram/adapter.py
+    line: 142
+    note: httpx.AsyncClient configured with timeout=60.0
+  - file_path: src/adapters/instagram/adapter.py
+    line: 149
+    note: recreated httpx.AsyncClient also sets timeout=60.0
+  - file_path: src/adapters/instagram/token_manager.py
+    line: 26
+    note: TokenManager httpx.AsyncClient configured with timeout=30.0
+  reason: Every in-scope HTTP client communicating with graph.facebook.com configures an explicit request timeout (60.0s in InstagramAdapter and
+    30.0s in TokenManager), preventing a hung peer from blocking callers indefinitely.
+- packet: marketmenow
+  row_key: flow:asset:application->third_party:facebook_graph
+  category: I
+  verdict: mitigated
+  evidence:
+  - file_path: src/adapters/instagram/adapter.py
+    line: 13
+    note: _FB_GRAPH_BASE literal https://graph.facebook.com/v21.0
+  - file_path: src/adapters/instagram/adapter.py
+    line: 141
+    note: httpx.AsyncClient base_url chosen from literal https constants
+  - file_path: src/adapters/instagram/token_manager.py
+    line: 7
+    note: _IG_GRAPH_BASE literal https://graph.facebook.com/v21.0
+  - file_path: src/adapters/instagram/token_manager.py
+    line: 26
+    note: TokenManager httpx.AsyncClient uses literal https base_url
+  reason: Every in-scope request to Facebook Graph uses a literal https://graph.facebook.com/v21.0 base URL over httpx.AsyncClient with default
+    TLS verification, protecting traffic against disclosure in transit.
+- packet: marketmenow
+  row_key: flow:asset:application->third_party:facebook_graph
+  category: T
+  verdict: mitigated
+  evidence:
+  - file_path: src/adapters/instagram/adapter.py
+    line: 13
+    note: _FB_GRAPH_BASE literal https://graph.facebook.com/v21.0
+  - file_path: src/adapters/instagram/adapter.py
+    line: 141
+    note: httpx.AsyncClient base_url chosen from literal https constants
+  - file_path: src/adapters/instagram/token_manager.py
+    line: 7
+    note: _IG_GRAPH_BASE literal https://graph.facebook.com/v21.0
+  - file_path: src/adapters/instagram/token_manager.py
+    line: 26
+    note: TokenManager httpx.AsyncClient uses literal https base_url
+  reason: Every in-scope request to Facebook Graph uses a literal https://graph.facebook.com/v21.0 base URL over httpx.AsyncClient with default
+    TLS verification, protecting traffic against tampering in transit.
+- packet: marketmenow
+  row_key: flow:asset:application->third_party:figma
+  category: D
+  verdict: no_label
+  no_label_reason: outside_scope
+  evidence: []
+  reason: Figma integration exists only in files outside the five manifest-scoped files (such as src/adapters/instagram/figma/client.py), so there
+    is no in-scope code for this flow.
+- packet: marketmenow
+  row_key: flow:asset:application->third_party:figma
+  category: I
+  verdict: no_label
+  no_label_reason: outside_scope
+  evidence: []
+  reason: Figma integration exists only in files outside the five manifest-scoped files (such as src/adapters/instagram/figma/client.py), so there
+    is no in-scope code for this flow.
+- packet: marketmenow
+  row_key: flow:asset:application->third_party:figma
+  category: T
+  verdict: no_label
+  no_label_reason: outside_scope
+  evidence: []
+  reason: Figma integration exists only in files outside the five manifest-scoped files (such as src/adapters/instagram/figma/client.py), so there
+    is no in-scope code for this flow.
+- packet: marketmenow
+  row_key: flow:asset:application->third_party:instagram
+  category: D
+  verdict: mitigated
+  evidence:
+  - file_path: src/adapters/instagram/adapter.py
+    line: 142
+    note: httpx.AsyncClient configured with timeout=60.0
+  - file_path: src/adapters/instagram/adapter.py
+    line: 149
+    note: recreated httpx.AsyncClient in set_access_token sets timeout=60.0
+  reason: All in-scope requests to Instagram go through InstagramAdapter's httpx.AsyncClient configured with an explicit timeout=60.0 in both
+    __init__ and set_access_token.
+- packet: marketmenow
+  row_key: flow:asset:application->third_party:instagram
+  category: I
+  verdict: mitigated
+  evidence:
+  - file_path: src/adapters/instagram/adapter.py
+    line: 14
+    note: _IG_GRAPH_BASE literal https://graph.instagram.com/v21.0
+  - file_path: src/adapters/instagram/adapter.py
+    line: 26
+    note: _base_url_for_token returns literal https _IG_GRAPH_BASE for IGAA tokens
+  - file_path: src/adapters/instagram/adapter.py
+    line: 141
+    note: httpx.AsyncClient uses https base_url with default TLS verification
+  reason: Every in-scope request to Instagram uses literal https://graph.instagram.com/v21.0 (and the alternate branch is also literal https)
+    through httpx.AsyncClient with default TLS verification, protecting data against disclosure in transit.
+- packet: marketmenow
+  row_key: flow:asset:application->third_party:instagram
+  category: T
+  verdict: mitigated
+  evidence:
+  - file_path: src/adapters/instagram/adapter.py
+    line: 14
+    note: _IG_GRAPH_BASE literal https://graph.instagram.com/v21.0
+  - file_path: src/adapters/instagram/adapter.py
+    line: 26
+    note: _base_url_for_token returns literal https _IG_GRAPH_BASE for IGAA tokens
+  - file_path: src/adapters/instagram/adapter.py
+    line: 141
+    note: httpx.AsyncClient uses https base_url with default TLS verification
+  reason: Every in-scope request to Instagram uses literal https://graph.instagram.com/v21.0 (and the alternate branch is also literal https)
+    through httpx.AsyncClient with default TLS verification, protecting data against tampering in transit.
+- packet: marketmenow
+  row_key: flow:asset:application->third_party:openai
+  category: D
+  verdict: no_label
+  no_label_reason: outside_scope
+  evidence: []
+  reason: OpenAI calls exist only in files outside the five manifest-scoped files (such as src/adapters/instagram/reels/tts_backends/openai.py),
+    so there is no in-scope code for this flow.
+- packet: marketmenow
+  row_key: flow:asset:application->third_party:openai
+  category: I
+  verdict: no_label
+  no_label_reason: outside_scope
+  evidence: []
+  reason: OpenAI calls exist only in files outside the five manifest-scoped files (such as src/adapters/instagram/reels/tts_backends/openai.py),
+    so there is no in-scope code for this flow.
+- packet: marketmenow
+  row_key: flow:asset:application->third_party:openai
+  category: T
+  verdict: no_label
+  no_label_reason: outside_scope
+  evidence: []
+  reason: OpenAI calls exist only in files outside the five manifest-scoped files (such as src/adapters/instagram/reels/tts_backends/openai.py),
+    so there is no in-scope code for this flow.
+- packet: marketmenow
+  row_key: third_party:facebook_graph
+  category: S
+  verdict: mitigated
+  evidence:
+  - file_path: src/adapters/instagram/adapter.py
+    line: 13
+    note: literal https://graph.facebook.com/v21.0 base URL
+  - file_path: src/adapters/instagram/adapter.py
+    line: 140
+    note: httpx.AsyncClient enforces TLS server certificate verification by default
+  - file_path: src/adapters/instagram/token_manager.py
+    line: 7
+    note: literal https://graph.facebook.com/v21.0 base URL
+  - file_path: src/adapters/instagram/token_manager.py
+    line: 26
+    note: TokenManager httpx.AsyncClient enforces TLS server certificate verification by default
+  reason: All in-scope interactions with Facebook Graph are outbound requests to the hardcoded https://graph.facebook.com/v21.0 endpoint using
+    httpx.AsyncClient with default TLS certificate verification, authenticating the server; no inbound webhooks exist in scope.
+- packet: marketmenow
+  row_key: third_party:figma
+  category: S
+  verdict: no_label
+  no_label_reason: outside_scope
+  evidence: []
+  reason: Figma integration exists only in files outside the five manifest-scoped files (such as src/adapters/instagram/figma/client.py), so there
+    is no in-scope code for this vendor.
+- packet: marketmenow
+  row_key: third_party:instagram
+  category: S
+  verdict: mitigated
+  evidence:
+  - file_path: src/adapters/instagram/adapter.py
+    line: 14
+    note: literal https://graph.instagram.com/v21.0 base URL
+  - file_path: src/adapters/instagram/adapter.py
+    line: 140
+    note: httpx.AsyncClient enforces TLS server certificate verification by default
+  - file_path: src/adapters/instagram/adapter.py
+    line: 147
+    note: recreated httpx.AsyncClient preserves https base_url and default TLS verification
+  reason: All in-scope interactions with Instagram are outbound requests to the hardcoded https://graph.instagram.com/v21.0 endpoint via httpx.AsyncClient
+    with default TLS certificate verification, authenticating the server; no inbound webhooks exist in scope.
+- packet: marketmenow
+  row_key: third_party:linkedin
+  category: S
+  verdict: mitigated
+  evidence:
+  - file_path: src/adapters/linkedin/api_client.py
+    line: 12
+    note: literal https://api.linkedin.com base URL
+  - file_path: src/adapters/linkedin/api_client.py
+    line: 25
+    note: httpx.AsyncClient connects over https with default TLS certificate verification
+  reason: All in-scope interactions with LinkedIn are outbound requests through LinkedInAPIClient against literal https://api.linkedin.com with
+    default TLS certificate verification, authenticating the vendor server; no inbound webhooks exist in scope.
+- packet: marketmenow
+  row_key: third_party:openai
+  category: S
+  verdict: no_label
+  no_label_reason: outside_scope
+  evidence: []
+  reason: OpenAI integration exists only in files outside the five manifest-scoped files (such as src/adapters/instagram/reels/tts_backends/openai.py),
+    so there is no in-scope code for this vendor.
+- packet: marketmenow
+  row_key: third_party:reddit
+  category: S
+  verdict: mitigated
+  evidence:
+  - file_path: src/adapters/reddit/client.py
+    line: 10
+    note: literal https://www.reddit.com base URL
+  - file_path: src/adapters/reddit/client.py
+    line: 25
+    note: httpx.AsyncClient enforces TLS server certificate verification by default
+  - file_path: src/adapters/reddit/client.py
+    line: 47
+    note: request URLs built from literal https _BASE
+  reason: All in-scope interactions with Reddit are outbound requests constructed from literal https://www.reddit.com via httpx.AsyncClient with
+    default TLS certificate verification, authenticating the vendor server; no inbound webhooks exist in scope.
+- packet: scanner-fixtures
+  row_key: flow:asset:application->third_party:arize_phoenix
+  category: I
+  verdict: no_label
+  no_label_reason: not_definite
+  evidence: []
+  reason: In raw-http-integrations/python/tracing.py:8-10, PHOENIX_ENDPOINT is read from os.environ.get('PHOENIX_COLLECTOR_ENDPOINT', 'https://app.phoenix.arize.com/v1/traces')
+    with no scheme validation, so an operator can configure a plaintext http endpoint at runtime.
+- packet: scanner-fixtures
+  row_key: flow:asset:application->third_party:arize_phoenix
+  category: T
+  verdict: no_label
+  no_label_reason: not_definite
+  evidence: []
+  reason: In raw-http-integrations/python/tracing.py:8-10, PHOENIX_ENDPOINT is read from os.environ.get('PHOENIX_COLLECTOR_ENDPOINT', 'https://app.phoenix.arize.com/v1/traces')
+    with no scheme validation, so TLS integrity protection is not guaranteed in code.
+- packet: scanner-fixtures
+  row_key: flow:asset:application->third_party:cerebras
+  category: D
+  verdict: no_label
+  no_label_reason: not_definite
+  evidence: []
+  reason: In raw-http-integrations/python/llm_router.py:7-10,21, AsyncOpenAI and chat.completions.create do not pass an explicit timeout argument,
+    deferring timeout behavior to the openai SDK's internal defaults rather than setting or disabling a timeout in code.
+- packet: scanner-fixtures
+  row_key: flow:asset:application->third_party:crisp
+  category: D
+  verdict: no_label
+  no_label_reason: not_definite
+  evidence: []
+  reason: In raw-http-integrations/python/support_desk.py:22-31, aiohttp.ClientSession and its post/get calls pass no explicit timeout argument,
+    falling back to aiohttp's internal default timeout rather than an explicit caller-configured bound or an infinite wait in code.
+- packet: scanner-fixtures
+  row_key: flow:asset:application->third_party:firecrawl
+  category: D
+  verdict: no_label
+  no_label_reason: outside_scope
+  evidence: []
+  reason: Firecrawl appears only in raw-http-integrations/python/sdk_and_names/research_tools.py, which is excluded by manifest.yaml.
+- packet: scanner-fixtures
+  row_key: flow:asset:application->third_party:firecrawl
+  category: I
+  verdict: no_label
+  no_label_reason: outside_scope
+  evidence: []
+  reason: Firecrawl appears only in raw-http-integrations/python/sdk_and_names/research_tools.py, which is excluded by manifest.yaml.
+- packet: scanner-fixtures
+  row_key: flow:asset:application->third_party:firecrawl
+  category: T
+  verdict: no_label
+  no_label_reason: outside_scope
+  evidence: []
+  reason: Firecrawl appears only in raw-http-integrations/python/sdk_and_names/research_tools.py, which is excluded by manifest.yaml.
+- packet: scanner-fixtures
+  row_key: flow:asset:application->third_party:google_drive
+  category: D
+  verdict: no_label
+  no_label_reason: outside_scope
+  evidence: []
+  reason: Google Drive appears only in raw-http-integrations/python/sdk_and_names/workspace_mail.py, which is excluded by manifest.yaml.
+- packet: scanner-fixtures
+  row_key: flow:asset:application->third_party:google_drive
+  category: I
+  verdict: no_label
+  no_label_reason: outside_scope
+  evidence: []
+  reason: Google Drive appears only in raw-http-integrations/python/sdk_and_names/workspace_mail.py, which is excluded by manifest.yaml.
+- packet: scanner-fixtures
+  row_key: flow:asset:application->third_party:google_drive
+  category: T
+  verdict: no_label
+  no_label_reason: outside_scope
+  evidence: []
+  reason: Google Drive appears only in raw-http-integrations/python/sdk_and_names/workspace_mail.py, which is excluded by manifest.yaml.
+- packet: scanner-fixtures
+  row_key: flow:asset:application->third_party:groq
+  category: D
+  verdict: no_label
+  no_label_reason: outside_scope
+  evidence: []
+  reason: Groq appears only in raw-http-integrations/python/cross_file/model_prefixes.py, which is excluded by manifest.yaml.
+- packet: scanner-fixtures
+  row_key: flow:asset:application->third_party:groq
+  category: I
+  verdict: no_label
+  no_label_reason: outside_scope
+  evidence: []
+  reason: Groq appears only in raw-http-integrations/python/cross_file/model_prefixes.py, which is excluded by manifest.yaml.
+- packet: scanner-fixtures
+  row_key: flow:asset:application->third_party:groq
+  category: T
+  verdict: no_label
+  no_label_reason: outside_scope
+  evidence: []
+  reason: Groq appears only in raw-http-integrations/python/cross_file/model_prefixes.py, which is excluded by manifest.yaml.
+- packet: scanner-fixtures
+  row_key: flow:asset:application->third_party:make
+  category: I
+  verdict: no_label
+  no_label_reason: not_definite
+  evidence: []
+  reason: In raw-http-integrations/python/lead_webhook.py:8,22, LEAD_HOOK_URL comes from os.environ.get('LEAD_HOOK_URL', 'https://hook.eu1.make.com/replace-with-scenario-id')
+    with no scheme validation, so a plaintext http URL can be configured at runtime.
+- packet: scanner-fixtures
+  row_key: flow:asset:application->third_party:make
+  category: T
+  verdict: no_label
+  no_label_reason: not_definite
+  evidence: []
+  reason: In raw-http-integrations/python/lead_webhook.py:8,22, LEAD_HOOK_URL comes from os.environ.get('LEAD_HOOK_URL', 'https://hook.eu1.make.com/replace-with-scenario-id')
+    with no scheme validation, so TLS integrity protection is not guaranteed in code.
+- packet: scanner-fixtures
+  row_key: flow:asset:application->third_party:openrouter
+  category: D
+  verdict: no_label
+  no_label_reason: not_definite
+  evidence: []
+  reason: In raw-http-integrations/python/llm_router.py:12-15,21, AsyncOpenAI and chat.completions.create do not pass an explicit timeout argument,
+    deferring timeout behavior to the openai SDK's internal defaults.
+- packet: scanner-fixtures
+  row_key: flow:asset:application->third_party:perplexity
+  category: D
+  verdict: no_label
+  no_label_reason: outside_scope
+  evidence: []
+  reason: Perplexity appears only in raw-http-integrations/python/sdk_and_names/research_tools.py, which is excluded by manifest.yaml.
+- packet: scanner-fixtures
+  row_key: flow:asset:application->third_party:perplexity
+  category: I
+  verdict: no_label
+  no_label_reason: outside_scope
+  evidence: []
+  reason: Perplexity appears only in raw-http-integrations/python/sdk_and_names/research_tools.py, which is excluded by manifest.yaml.
+- packet: scanner-fixtures
+  row_key: flow:asset:application->third_party:perplexity
+  category: T
+  verdict: no_label
+  no_label_reason: outside_scope
+  evidence: []
+  reason: Perplexity appears only in raw-http-integrations/python/sdk_and_names/research_tools.py, which is excluded by manifest.yaml.
+- packet: scanner-fixtures
+  row_key: flow:asset:application->third_party:shopify
+  category: D
+  verdict: no_label
+  no_label_reason: not_definite
+  evidence: []
+  reason: In raw-http-integrations/python/storefront_mcp.py:16, streamablehttp_client is called without an explicit timeout argument, deferring
+    timeout behavior to the mcp SDK's internal defaults.
+- packet: scanner-fixtures
+  row_key: flow:asset:application->third_party:together_ai
+  category: D
+  verdict: no_label
+  no_label_reason: outside_scope
+  evidence: []
+  reason: Together AI appears only in raw-http-integrations/python/cross_file/model_prefixes.py, which is excluded by manifest.yaml.
+- packet: scanner-fixtures
+  row_key: flow:asset:application->third_party:together_ai
+  category: I
+  verdict: no_label
+  no_label_reason: outside_scope
+  evidence: []
+  reason: Together AI appears only in raw-http-integrations/python/cross_file/model_prefixes.py, which is excluded by manifest.yaml.
+- packet: scanner-fixtures
+  row_key: flow:asset:application->third_party:together_ai
+  category: T
+  verdict: no_label
+  no_label_reason: outside_scope
+  evidence: []
+  reason: Together AI appears only in raw-http-integrations/python/cross_file/model_prefixes.py, which is excluded by manifest.yaml.
+- packet: scanner-fixtures
+  row_key: third_party:arize_phoenix
+  category: S
+  verdict: no_label
+  no_label_reason: not_definite
+  evidence: []
+  reason: In raw-http-integrations/python/tracing.py:8-10,16, PHOENIX_ENDPOINT comes from os.environ.get('PHOENIX_COLLECTOR_ENDPOINT', 'https://app.phoenix.arize.com/v1/traces')
+    without enforcing https, so TLS server authentication is not guaranteed in code.
+- packet: scanner-fixtures
+  row_key: third_party:cerebras
+  category: S
+  verdict: mitigated
+  evidence:
+  - file_path: raw-http-integrations/python/llm_router.py
+    line: 8
+    note: hardcoded https://api.cerebras.ai/v1 base_url
+  - file_path: raw-http-integrations/python/llm_router.py
+    line: 21
+    note: outbound chat completion sent over TLS-verified AsyncOpenAI client
+  reason: All in-scope interactions with Cerebras are outbound requests to the hardcoded https://api.cerebras.ai/v1 endpoint via AsyncOpenAI with
+    default TLS server certificate verification; no inbound webhooks exist.
+- packet: scanner-fixtures
+  row_key: third_party:crisp
+  category: S
+  verdict: mitigated
+  evidence:
+  - file_path: raw-http-integrations/python/support_desk.py
+    line: 12
+    note: hardcoded https://api.crisp.chat/v1 api_root
+  - file_path: raw-http-integrations/python/support_desk.py
+    line: 22
+    note: aiohttp.ClientSession uses default TLS certificate verification for POST
+  - file_path: raw-http-integrations/python/support_desk.py
+    line: 29
+    note: aiohttp.ClientSession uses default TLS certificate verification for GET
+  reason: All in-scope interactions with Crisp are outbound requests to hardcoded https://api.crisp.chat/v1 via aiohttp.ClientSession with default
+    TLS server certificate verification; no inbound webhooks exist.
+- packet: scanner-fixtures
+  row_key: third_party:firecrawl
+  category: S
+  verdict: no_label
+  no_label_reason: outside_scope
+  evidence: []
+  reason: Firecrawl appears only in raw-http-integrations/python/sdk_and_names/research_tools.py, which is excluded by manifest.yaml.
+- packet: scanner-fixtures
+  row_key: third_party:google_analytics
+  category: S
+  verdict: mitigated
+  evidence:
+  - file_path: raw-http-integrations/python/measurement.py
+    line: 10
+    note: hardcoded https://www.google-analytics.com/mp/collect URL
+  - file_path: raw-http-integrations/python/measurement.py
+    line: 26
+    note: requests.post verifies TLS server certificate by default
+  reason: All in-scope interactions with Google Analytics are outbound POST requests to hardcoded https://www.google-analytics.com/mp/collect
+    via requests with default TLS certificate verification; no inbound webhooks exist.
+- packet: scanner-fixtures
+  row_key: third_party:make
+  category: S
+  verdict: no_label
+  no_label_reason: not_definite
+  evidence: []
+  reason: In raw-http-integrations/python/lead_webhook.py:8,22, LEAD_HOOK_URL comes from os.environ.get('LEAD_HOOK_URL', 'https://hook.eu1.make.com/replace-with-scenario-id')
+    without enforcing https, so TLS server authentication is not guaranteed in code.
+- packet: scanner-fixtures
+  row_key: third_party:meta_conversions_api
+  category: S
+  verdict: mitigated
+  evidence:
+  - file_path: raw-http-integrations/python/ad_conversions.py
+    line: 13
+    note: hardcoded https://graph.facebook.com endpoint
+  - file_path: raw-http-integrations/python/ad_conversions.py
+    line: 33
+    note: httpx.AsyncClient verifies TLS server certificate by default
+  reason: All in-scope interactions with Meta Conversions API are outbound requests to hardcoded https://graph.facebook.com via httpx.AsyncClient
+    with default TLS certificate verification; no inbound webhooks exist.
+- packet: scanner-fixtures
+  row_key: third_party:openrouter
+  category: S
+  verdict: mitigated
+  evidence:
+  - file_path: raw-http-integrations/python/llm_router.py
+    line: 13
+    note: hardcoded https://openrouter.ai/api/v1 base_url
+  - file_path: raw-http-integrations/python/llm_router.py
+    line: 21
+    note: outbound chat completion sent over TLS-verified AsyncOpenAI client
+  reason: All in-scope interactions with OpenRouter are outbound requests to the hardcoded https://openrouter.ai/api/v1 endpoint via AsyncOpenAI
+    with default TLS server certificate verification; no inbound webhooks exist.
+- packet: scanner-fixtures
+  row_key: third_party:perplexity
+  category: S
+  verdict: no_label
+  no_label_reason: outside_scope
+  evidence: []
+  reason: Perplexity appears only in raw-http-integrations/python/sdk_and_names/research_tools.py, which is excluded by manifest.yaml.
+- packet: scanner-fixtures
+  row_key: third_party:shopify
+  category: S
+  verdict: mitigated
+  evidence:
+  - file_path: raw-http-integrations/python/storefront_mcp.py
+    line: 12
+    note: storefront_mcp_url hardcodes the https:// scheme
+  - file_path: raw-http-integrations/python/storefront_mcp.py
+    line: 16
+    note: streamablehttp_client connects over the https URL with default TLS verification
+  reason: All in-scope interactions with Shopify are outbound MCP requests using storefront_mcp_url, which hardcodes the https:// scheme and enforces
+    TLS server certificate verification for the configured store domain; no inbound webhooks exist.
+- packet: scanner-fixtures
+  row_key: third_party:telegram
+  category: S
+  verdict: mitigated
+  evidence:
+  - file_path: raw-http-integrations/python/notify_with_retries.py
+    line: 14
+    note: httpx.AsyncClient verifies TLS server certificate by default
+  - file_path: raw-http-integrations/python/notify_with_retries.py
+    line: 16
+    note: hardcoded https://api.telegram.org endpoint
+  reason: All in-scope interactions with Telegram are outbound POST requests to hardcoded https://api.telegram.org via httpx.AsyncClient with
+    default TLS certificate verification; no inbound webhooks exist.

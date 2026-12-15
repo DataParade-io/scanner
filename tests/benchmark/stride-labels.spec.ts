@@ -44,6 +44,21 @@ describe("parseStrideLabels", () => {
     expect(() => file([label({ element_kind: "process" })])).toThrow(/data_flow label needs a flow: key/);
   });
 
+  it("reads review provenance and rejects an unknown review method or one without a reviewer", () => {
+    const provenance = {
+      review_method: "blind_decision_labelling",
+      adjudicated_in_run: "20261214T000000Z-stride-benchmark-00000000.json",
+      reviewed_by: "test-model",
+      reviewed_at: "2026-12-14",
+      audit_seed: 7,
+      review_note: "read in full",
+    };
+    expect(file([label(provenance)]).labels[0]).toMatchObject(provenance);
+    expect(() => file([label({ ...provenance, review_method: "guess" })])).toThrow(/review_method/);
+    expect(() => file([label({ review_method: "agent_review" })])).toThrow(/needs reviewed_by and reviewed_at/);
+    expect(() => file([label({ ...provenance, audit_seed: "7" })])).toThrow(/audit_seed/);
+  });
+
   it("requires a public source on every label of an example app", () => {
     expect(() => file([label({})], { example_app: true })).toThrow(/public source/);
     const ok = file([label({ public_source: { title: "SQL injection", url: "https://example.org" } })], { example_app: true });
@@ -76,7 +91,10 @@ describe("scoreStrideLabels", () => {
     expect(score.recall).toBeCloseTo(1 / 5);
     expect(score.precision).toBeCloseTo(1 / 2);
     expect(score.outcomes.find((o) => o.id === "hit")!.evidence_file_match).toBe(true);
-    expect(score.unlabeledDecisions).toEqual([{ key: "third_party:stripe", category: "S", status: "mitigated" }]);
+    expect(score.unlabeledDecisions).toEqual([
+      { key: "third_party:stripe", category: "S", status: "mitigated", evidence: [{ file_path: "src/pay.ts", line: 3 }] },
+    ]);
+    expect(score.outcomes.find((o) => o.id === "unknown")!.scanner_evidence).toBeUndefined();
   });
 
   it("combines elements that share a key: open wins over mitigated", () => {

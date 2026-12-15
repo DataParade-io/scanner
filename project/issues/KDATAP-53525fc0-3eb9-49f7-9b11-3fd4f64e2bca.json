@@ -1,0 +1,52 @@
+{
+  "id": "KDATAP-53525fc0-3eb9-49f7-9b11-3fd4f64e2bca",
+  "title": "STRIDE label pass 1: label the unlabelled scanner decisions (DATAP-1043)",
+  "description": "Lane E (STRIDE, Jira DATAP-1043). benchmark:stride on develop eee1081d: recall 27.8% (10/36), precision 100%, 91 scanner decisions with no label. Label each unlabelled decision (element key + category) by reading the code of the five STRIDE packets (chatwoot, directus, marketmenow, scanner-fixtures, juice-shop) before looking at the scanner's status. Definite cases get open/mitigated with file and line; record provenance (review_method, adjudicated_in_run, reviewed_by, reviewed_at). Audit a seeded sample of matched labels. Report recall/precision on the original 36 and on the full set, and the unlabelled count (target 0). Label pass only: no src/ or patterns/ changes.",
+  "type": "task",
+  "status": "in_progress",
+  "priority": 1,
+  "assignee": null,
+  "creator": null,
+  "parent": "KDATAP-182788f4-5749-4d39-a333-bd0e1d002ffd",
+  "labels": [],
+  "dependencies": [],
+  "comments": [
+    {
+      "id": "5688c9a1-a812-49ee-8144-85787b51c264",
+      "author": "ubuntu",
+      "text": "Measure: baseline run 20261214T175208Z-stride-benchmark-e3bcb483 (clean): 36 labels, 10 hits, recall 27.8%, precision 100%, 91 unlabeled decisions. 24 of 26 misses are element_missing because the scorer's flow identity became type:subtype for third parties in 61be84ff (DFD3 flow identity), while stride.yaml flow keys name the vendor (identity_model, scorer fix for a later PR). Tooling: --mismatches, --decisions, review provenance fields (commit e3bcb483). Blind labels: 83 labels committed from code reading with only decision keys known; conventions: literal https visible in code = TLS; SDK default endpoints and env/setting URLs = no label (as the original labeller); browser tag script URLs count; unverified inbound webhooks = S open (bandwidth, 360dialog, twitter); SMTP verify none = microsoft S/T/I open. Next: open the mismatch file, root-cause, audit.",
+      "created_at": "2026-12-14T17:54:14.569293Z",
+      "comment_type": "default"
+    },
+    {
+      "id": "7626ab2e-f214-4a41-b225-a585869262e0",
+      "author": "ubuntu",
+      "text": "Owner update (2026-12-14 18:00): label the 91 decisions with the two-draft method (DATAP-918/998): two independent AI drafts, agreed rows become labels, disagreements go to a person (needs_adjudication), precision reported with unlabelled decisions as unknown. Scanner tuning on STRIDE held until a STRIDE dev set exists (DATAP-1045); label passes and measurement fixes allowed. Also follow #214 conventions (internal hub flows not scored; precision only where fully labelled). Plan: draft A = my blind labels (b6aed913, 212-row table incl. no-label verdicts); draft B = two gemini-4-neon-high workers on an isolated snapshot at e1d82aba (no draft A, no src/patterns/reports/history, no git), rows expanded from grouped flow decisions to per-component flows (212 rows). Rebased on develop 00bd56dd.",
+      "created_at": "2026-12-14T18:11:30.718129Z",
+      "comment_type": "default"
+    },
+    {
+      "id": "35ccb6d4-2afa-40cc-896e-bc79ed3dd6fd",
+      "author": "ubuntu",
+      "text": "Two-draft pass: draft A claude-opus-5.5, draft B gemini-4-neon-high (independent snapshot without src/patterns/reports/history). Agreement 187/212 rows (54 mitigated, 6 open, 127 no_label). 25 disagreements: 23 draft-A labels marked needs_adjudication (browser analytics tags x18, instagram/tiktok T+I, telegram S), 2 draft-B-only mitigated (line S, shopify S) listed for a person, not added. Drafts and agreement table in tests/benchmark/history/stride-drafts/20261214-label-pass-1/. Corpus-gold digest recomputed.",
+      "created_at": "2026-12-14T18:16:51.699656Z",
+      "comment_type": "default",
+      "agent": {
+        "platform": "cursor",
+        "model": "claude-opus-5.5",
+        "name": "Cloud Agent"
+      }
+    }
+  ],
+  "created_at": "2026-12-14T17:37:43.273511Z",
+  "updated_at": "2026-12-14T18:16:54.023147Z",
+  "closed_at": null,
+  "right_now_summary": null,
+  "right_now_updated_at": null,
+  "custom": {},
+  "agent": {
+    "platform": "cursor",
+    "model": "claude-opus-5.5",
+    "name": "Cloud Agent"
+  }
+}

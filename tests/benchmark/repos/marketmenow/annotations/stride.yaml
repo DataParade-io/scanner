@@ -1,6 +1,8 @@
 version: stride-labels/1
-scope_note: Only the LinkedIn and Reddit clients, each with one literal https base URL and an explicit timeout. Instagram and Facebook Graph flows
-  are left out because the base URL is chosen at runtime from the token between two https hosts that map to different vendors.
+scope_note: 'The five manifest files. Label pass 1 (2026-12-14) added Instagram and Facebook Graph flows: the Instagram adapter chooses its base
+  URL at runtime between two https hosts that map to different vendors, but both are literal https with the same timeout, so the status holds
+  whichever vendor the call reaches. Each vendor''s spoofing status (external entity) is labeled when every in-scope request to it uses a literal
+  https URL. Figma, OpenAI and ElevenLabs are reached only from files outside the manifest scope.'
 labels:
 - id: marketmenow-linkedin-T
   subject_key: flow:asset:application->third_party:linkedin
@@ -122,3 +124,282 @@ labels:
   review_state: proposed
   proposed_by: claude-sonnet-5.5
   proposed_at: '2026-12-07'
+- id: marketmenow-facebook_graph-entity-S
+  subject_key: third_party:facebook_graph
+  element_kind: external_entity
+  element: Facebook Graph API (graph.facebook.com)
+  category: S
+  expected_status: mitigated
+  control: TLS server authentication (literal https endpoint)
+  evidence:
+  - file_path: src/adapters/instagram/token_manager.py
+    line: 7
+    note: base literal https://graph.facebook.com
+  - file_path: src/adapters/instagram/token_manager.py
+    line: 26
+    note: httpx client base_url
+  - file_path: src/adapters/instagram/adapter.py
+    line: 13
+    note: _FB_GRAPH_BASE literal https
+  - file_path: src/adapters/instagram/adapter.py
+    line: 141
+    note: client base_url chosen by token
+  rationale: Every in-scope request to graph.facebook.com goes through an httpx client whose base_url is a literal https constant (token manager,
+    and the Instagram adapter for EAA tokens), so the TLS certificate check authenticates the vendor's server.
+  review_state: proposed
+  proposed_by: claude-opus-5.5
+  proposed_at: '2026-12-14'
+  review_method: two_draft_agreement
+  adjudicated_in_run: 20261214T175208Z-stride-benchmark-e3bcb483.json
+  reviewed_by: claude-opus-5.5 (draft A), gemini-4-neon-high (draft B)
+  reviewed_at: '2026-12-14'
+  review_note: 'Draft B (gemini-4-neon-high) also gave mitigated: All in-scope interactions with Facebook Graph are outbound requests to the hardcoded
+    https://graph.facebook.com/v21.0 endpoint using httpx.AsyncClient with default TLS certificate verification, authenticating the server; no
+    inbound webhooks exist in scope.'
+- id: marketmenow-instagram-entity-S
+  subject_key: third_party:instagram
+  element_kind: external_entity
+  element: Instagram Graph API (graph.instagram.com)
+  category: S
+  expected_status: mitigated
+  control: TLS server authentication (literal https endpoint)
+  evidence:
+  - file_path: src/adapters/instagram/adapter.py
+    line: 14
+    note: _IG_GRAPH_BASE literal https
+  - file_path: src/adapters/instagram/adapter.py
+    line: 13
+    note: _FB_GRAPH_BASE literal https
+  - file_path: src/adapters/instagram/adapter.py
+    line: 141
+    note: client base_url chosen by token
+  rationale: The Instagram adapter picks one of two literal https base URLs from the token prefix; either way the TLS certificate check authenticates
+    the Meta host it reaches. No request from Instagram to the app is handled in scope.
+  review_state: proposed
+  proposed_by: claude-opus-5.5
+  proposed_at: '2026-12-14'
+  review_method: two_draft_agreement
+  adjudicated_in_run: 20261214T175208Z-stride-benchmark-e3bcb483.json
+  reviewed_by: claude-opus-5.5 (draft A), gemini-4-neon-high (draft B)
+  reviewed_at: '2026-12-14'
+  review_note: 'Draft B (gemini-4-neon-high) also gave mitigated: All in-scope interactions with Instagram are outbound requests to the hardcoded
+    https://graph.instagram.com/v21.0 endpoint via httpx.AsyncClient with default TLS certificate verification, authenticating the server; no
+    inbound webhooks exist in scope.'
+- id: marketmenow-linkedin-entity-S
+  subject_key: third_party:linkedin
+  element_kind: external_entity
+  element: LinkedIn REST API (api.linkedin.com)
+  category: S
+  expected_status: mitigated
+  control: TLS server authentication (literal https endpoint)
+  evidence:
+  - file_path: src/adapters/linkedin/api_client.py
+    line: 12
+    note: _BASE_URL literal https
+  - file_path: src/adapters/linkedin/api_client.py
+    line: 26
+    note: httpx client base_url=_BASE_URL
+  rationale: The LinkedIn client is built on a literal https base URL, so the TLS certificate check authenticates the vendor's server. The image
+    upload URL is returned by LinkedIn over that TLS channel.
+  review_state: proposed
+  proposed_by: claude-opus-5.5
+  proposed_at: '2026-12-14'
+  review_method: two_draft_agreement
+  adjudicated_in_run: 20261214T175208Z-stride-benchmark-e3bcb483.json
+  reviewed_by: claude-opus-5.5 (draft A), gemini-4-neon-high (draft B)
+  reviewed_at: '2026-12-14'
+  review_note: 'Draft B (gemini-4-neon-high) also gave mitigated: All in-scope interactions with LinkedIn are outbound requests through LinkedInAPIClient
+    against literal https://api.linkedin.com with default TLS certificate verification, authenticating the vendor server; no inbound webhooks
+    exist in scope.'
+- id: marketmenow-reddit-entity-S
+  subject_key: third_party:reddit
+  element_kind: external_entity
+  element: Reddit JSON API (www.reddit.com)
+  category: S
+  expected_status: mitigated
+  control: TLS server authentication (literal https endpoint)
+  evidence:
+  - file_path: src/adapters/reddit/client.py
+    line: 10
+    note: _BASE literal https
+  - file_path: src/adapters/reddit/client.py
+    line: 47
+    note: request URL built from _BASE
+  - file_path: src/adapters/reddit/client.py
+    line: 120
+    note: submit URL built from _BASE
+  rationale: Every Reddit request URL is built from the literal https _BASE constant, so the TLS certificate check authenticates the vendor's
+    server.
+  review_state: proposed
+  proposed_by: claude-opus-5.5
+  proposed_at: '2026-12-14'
+  review_method: two_draft_agreement
+  adjudicated_in_run: 20261214T175208Z-stride-benchmark-e3bcb483.json
+  reviewed_by: claude-opus-5.5 (draft A), gemini-4-neon-high (draft B)
+  reviewed_at: '2026-12-14'
+  review_note: 'Draft B (gemini-4-neon-high) also gave mitigated: All in-scope interactions with Reddit are outbound requests constructed from
+    literal https://www.reddit.com via httpx.AsyncClient with default TLS certificate verification, authenticating the vendor server; no inbound
+    webhooks exist in scope.'
+- id: marketmenow-instagram-T
+  subject_key: flow:asset:application->third_party:instagram
+  element_kind: data_flow
+  element: app to Instagram Graph API
+  category: T
+  expected_status: mitigated
+  control: TLS (https endpoint)
+  evidence:
+  - file_path: src/adapters/instagram/adapter.py
+    line: 13
+    note: _FB_GRAPH_BASE literal https
+  - file_path: src/adapters/instagram/adapter.py
+    line: 14
+    note: _IG_GRAPH_BASE literal https
+  - file_path: src/adapters/instagram/adapter.py
+    line: 141
+    note: client base_url
+  rationale: The adapter's client uses one of two literal https base URLs (graph.instagram.com or graph.facebook.com, chosen by the token prefix),
+    so every request is encrypted and integrity protected whichever host the token selects.
+  review_state: proposed
+  proposed_by: claude-opus-5.5
+  proposed_at: '2026-12-14'
+  review_method: two_draft_agreement
+  adjudicated_in_run: 20261214T175208Z-stride-benchmark-e3bcb483.json
+  reviewed_by: claude-opus-5.5 (draft A), gemini-4-neon-high (draft B)
+  reviewed_at: '2026-12-14'
+  review_note: 'Draft B (gemini-4-neon-high) also gave mitigated: Every in-scope request to Instagram uses literal https://graph.instagram.com/v21.0
+    (and the alternate branch is also literal https) through httpx.AsyncClient with default TLS verification, protecting data against tampering
+    in transit.'
+- id: marketmenow-instagram-I
+  subject_key: flow:asset:application->third_party:instagram
+  element_kind: data_flow
+  element: app to Instagram Graph API
+  category: I
+  expected_status: mitigated
+  control: TLS (https endpoint)
+  evidence:
+  - file_path: src/adapters/instagram/adapter.py
+    line: 13
+    note: _FB_GRAPH_BASE literal https
+  - file_path: src/adapters/instagram/adapter.py
+    line: 14
+    note: _IG_GRAPH_BASE literal https
+  - file_path: src/adapters/instagram/adapter.py
+    line: 141
+    note: client base_url
+  rationale: The adapter's client uses one of two literal https base URLs (graph.instagram.com or graph.facebook.com, chosen by the token prefix),
+    so every request is encrypted and integrity protected whichever host the token selects.
+  review_state: proposed
+  proposed_by: claude-opus-5.5
+  proposed_at: '2026-12-14'
+  review_method: two_draft_agreement
+  adjudicated_in_run: 20261214T175208Z-stride-benchmark-e3bcb483.json
+  reviewed_by: claude-opus-5.5 (draft A), gemini-4-neon-high (draft B)
+  reviewed_at: '2026-12-14'
+  review_note: 'Draft B (gemini-4-neon-high) also gave mitigated: Every in-scope request to Instagram uses literal https://graph.instagram.com/v21.0
+    (and the alternate branch is also literal https) through httpx.AsyncClient with default TLS verification, protecting data against disclosure
+    in transit.'
+- id: marketmenow-instagram-D
+  subject_key: flow:asset:application->third_party:instagram
+  element_kind: data_flow
+  element: app to Instagram Graph API
+  category: D
+  expected_status: mitigated
+  control: explicit request timeout
+  evidence:
+  - file_path: src/adapters/instagram/adapter.py
+    line: 142
+    note: timeout=60.0
+  - file_path: src/adapters/instagram/adapter.py
+    line: 149
+    note: timeout=60.0 when the token is replaced
+  rationale: Both places that build the adapter's httpx client set timeout=60.0, so a hung vendor cannot block the caller indefinitely.
+  review_state: proposed
+  proposed_by: claude-opus-5.5
+  proposed_at: '2026-12-14'
+  review_method: two_draft_agreement
+  adjudicated_in_run: 20261214T175208Z-stride-benchmark-e3bcb483.json
+  reviewed_by: claude-opus-5.5 (draft A), gemini-4-neon-high (draft B)
+  reviewed_at: '2026-12-14'
+  review_note: 'Draft B (gemini-4-neon-high) also gave mitigated: All in-scope requests to Instagram go through InstagramAdapter''s httpx.AsyncClient
+    configured with an explicit timeout=60.0 in both __init__ and set_access_token.'
+- id: marketmenow-facebook_graph-T
+  subject_key: flow:asset:application->third_party:facebook_graph
+  element_kind: data_flow
+  element: app to Facebook Graph API
+  category: T
+  expected_status: mitigated
+  control: TLS (https endpoint)
+  evidence:
+  - file_path: src/adapters/instagram/token_manager.py
+    line: 7
+    note: base literal https://graph.facebook.com
+  - file_path: src/adapters/instagram/token_manager.py
+    line: 26
+    note: httpx client base_url
+  - file_path: src/adapters/instagram/adapter.py
+    line: 13
+    note: _FB_GRAPH_BASE literal https
+  rationale: The token manager's client and the Instagram adapter (for EAA tokens) both reach graph.facebook.com through a literal https base
+    URL, so every request is encrypted and integrity protected.
+  review_state: proposed
+  proposed_by: claude-opus-5.5
+  proposed_at: '2026-12-14'
+  review_method: two_draft_agreement
+  adjudicated_in_run: 20261214T175208Z-stride-benchmark-e3bcb483.json
+  reviewed_by: claude-opus-5.5 (draft A), gemini-4-neon-high (draft B)
+  reviewed_at: '2026-12-14'
+  review_note: 'Draft B (gemini-4-neon-high) also gave mitigated: Every in-scope request to Facebook Graph uses a literal https://graph.facebook.com/v21.0
+    base URL over httpx.AsyncClient with default TLS verification, protecting traffic against tampering in transit.'
+- id: marketmenow-facebook_graph-I
+  subject_key: flow:asset:application->third_party:facebook_graph
+  element_kind: data_flow
+  element: app to Facebook Graph API
+  category: I
+  expected_status: mitigated
+  control: TLS (https endpoint)
+  evidence:
+  - file_path: src/adapters/instagram/token_manager.py
+    line: 7
+    note: base literal https://graph.facebook.com
+  - file_path: src/adapters/instagram/token_manager.py
+    line: 26
+    note: httpx client base_url
+  - file_path: src/adapters/instagram/adapter.py
+    line: 13
+    note: _FB_GRAPH_BASE literal https
+  rationale: The token manager's client and the Instagram adapter (for EAA tokens) both reach graph.facebook.com through a literal https base
+    URL, so every request is encrypted and integrity protected.
+  review_state: proposed
+  proposed_by: claude-opus-5.5
+  proposed_at: '2026-12-14'
+  review_method: two_draft_agreement
+  adjudicated_in_run: 20261214T175208Z-stride-benchmark-e3bcb483.json
+  reviewed_by: claude-opus-5.5 (draft A), gemini-4-neon-high (draft B)
+  reviewed_at: '2026-12-14'
+  review_note: 'Draft B (gemini-4-neon-high) also gave mitigated: Every in-scope request to Facebook Graph uses a literal https://graph.facebook.com/v21.0
+    base URL over httpx.AsyncClient with default TLS verification, protecting traffic against disclosure in transit.'
+- id: marketmenow-facebook_graph-D
+  subject_key: flow:asset:application->third_party:facebook_graph
+  element_kind: data_flow
+  element: app to Facebook Graph API
+  category: D
+  expected_status: mitigated
+  control: explicit request timeout
+  evidence:
+  - file_path: src/adapters/instagram/token_manager.py
+    line: 26
+    note: timeout=30.0
+  - file_path: src/adapters/instagram/adapter.py
+    line: 142
+    note: timeout=60.0
+  rationale: The token manager's client sets timeout=30.0 and the adapter's client timeout=60.0, so no request to graph.facebook.com can hang
+    indefinitely.
+  review_state: proposed
+  proposed_by: claude-opus-5.5
+  proposed_at: '2026-12-14'
+  review_method: two_draft_agreement
+  adjudicated_in_run: 20261214T175208Z-stride-benchmark-e3bcb483.json
+  reviewed_by: claude-opus-5.5 (draft A), gemini-4-neon-high (draft B)
+  reviewed_at: '2026-12-14'
+  review_note: 'Draft B (gemini-4-neon-high) also gave mitigated: Every in-scope HTTP client communicating with graph.facebook.com configures
+    an explicit request timeout (60.0s in InstagramAdapter and 30.0s in TokenManager), preventing a hung peer from blocking callers indefinitely.'

@@ -1,6 +1,9 @@
 version: stride-labels/1
-scope_note: Top-level raw-http-integrations/python files (the excluded sub-folders are scored separately). Labeled only flows whose URL scheme
-  is a literal https and flows with an explicit timeout; left out flows whose URL comes from an env var or a helper without a destination.
+scope_note: Top-level raw-http-integrations/python files (the excluded sub-folders are scored separately as other packets; the STRIDE scan still
+  reads them, and decisions on elements found only there are out of this scope). Labeled only flows whose URL scheme is a literal https and flows
+  with an explicit timeout; left out flows whose URL comes from an env var or a helper without a destination. Label pass 1 (2026-12-14) added
+  the spoofing status of each vendor (external entity) whose every in-scope request uses a literal https URL; make (URL from LEAD_HOOK_URL) and
+  arize_phoenix (endpoint from PHOENIX_COLLECTOR_ENDPOINT) have none.
 labels:
 - id: scanner-fixtures-meta_conversions_api-T
   subject_key: flow:asset:application->third_party:meta_conversions_api
@@ -340,3 +343,182 @@ labels:
   review_state: proposed
   proposed_by: claude-sonnet-5.5
   proposed_at: '2026-12-07'
+- id: scanner-fixtures-meta_conversions_api-entity-S
+  subject_key: third_party:meta_conversions_api
+  element_kind: external_entity
+  element: Meta Conversions API (graph.facebook.com)
+  category: S
+  expected_status: mitigated
+  control: TLS server authentication (literal https endpoint)
+  evidence:
+  - file_path: raw-http-integrations/python/ad_conversions.py
+    line: 13
+    note: https URL literal
+  - file_path: raw-http-integrations/python/ad_conversions.py
+    line: 34
+    note: httpx post to CONVERSIONS_URL
+  rationale: The only request in scope to Meta Conversions API goes to a URL with a literal https scheme, so the TLS certificate check authenticates
+    the vendor's server. No request from the vendor to the app is handled in scope.
+  review_state: proposed
+  proposed_by: claude-opus-5.5
+  proposed_at: '2026-12-14'
+  review_method: two_draft_agreement
+  adjudicated_in_run: 20261214T175208Z-stride-benchmark-e3bcb483.json
+  reviewed_by: claude-opus-5.5 (draft A), gemini-4-neon-high (draft B)
+  reviewed_at: '2026-12-14'
+  review_note: 'Draft B (gemini-4-neon-high) also gave mitigated: All in-scope interactions with Meta Conversions API are outbound requests to
+    hardcoded https://graph.facebook.com via httpx.AsyncClient with default TLS certificate verification; no inbound webhooks exist.'
+- id: scanner-fixtures-google_analytics-entity-S
+  subject_key: third_party:google_analytics
+  element_kind: external_entity
+  element: Google Analytics Measurement Protocol (www.google-analytics.com)
+  category: S
+  expected_status: mitigated
+  control: TLS server authentication (literal https endpoint)
+  evidence:
+  - file_path: raw-http-integrations/python/measurement.py
+    line: 10
+    note: https URL literal
+  - file_path: raw-http-integrations/python/measurement.py
+    line: 26
+    note: requests.post to COLLECT_ENDPOINT
+  rationale: The only request in scope to Google Analytics goes to a URL with a literal https scheme, so the TLS certificate check authenticates
+    the vendor's server. No request from the vendor to the app is handled in scope.
+  review_state: proposed
+  proposed_by: claude-opus-5.5
+  proposed_at: '2026-12-14'
+  review_method: two_draft_agreement
+  adjudicated_in_run: 20261214T175208Z-stride-benchmark-e3bcb483.json
+  reviewed_by: claude-opus-5.5 (draft A), gemini-4-neon-high (draft B)
+  reviewed_at: '2026-12-14'
+  review_note: 'Draft B (gemini-4-neon-high) also gave mitigated: All in-scope interactions with Google Analytics are outbound POST requests to
+    hardcoded https://www.google-analytics.com/mp/collect via requests with default TLS certificate verification; no inbound webhooks exist.'
+- id: scanner-fixtures-telegram-entity-S
+  subject_key: third_party:telegram
+  element_kind: external_entity
+  element: Telegram Bot API (api.telegram.org)
+  category: S
+  expected_status: mitigated
+  control: TLS server authentication (literal https endpoint)
+  evidence:
+  - file_path: raw-http-integrations/python/notify_with_retries.py
+    line: 16
+    note: https URL literal
+  - file_path: raw-http-integrations/python/notify_with_retries.py
+    line: 15
+    note: client.post
+  rationale: The only request in scope to Telegram goes to a URL with a literal https scheme, so the TLS certificate check authenticates the vendor's
+    server. No request from Telegram to the app is handled in scope.
+  review_state: proposed
+  proposed_by: claude-opus-5.5
+  proposed_at: '2026-12-14'
+  review_method: two_draft_agreement
+  adjudicated_in_run: 20261214T175208Z-stride-benchmark-e3bcb483.json
+  reviewed_by: claude-opus-5.5 (draft A), gemini-4-neon-high (draft B)
+  reviewed_at: '2026-12-14'
+  review_note: 'Draft B (gemini-4-neon-high) also gave mitigated: All in-scope interactions with Telegram are outbound POST requests to hardcoded
+    https://api.telegram.org via httpx.AsyncClient with default TLS certificate verification; no inbound webhooks exist.'
+- id: scanner-fixtures-crisp-entity-S
+  subject_key: third_party:crisp
+  element_kind: external_entity
+  element: Crisp REST API (api.crisp.chat)
+  category: S
+  expected_status: mitigated
+  control: TLS server authentication (literal https endpoint)
+  evidence:
+  - file_path: raw-http-integrations/python/support_desk.py
+    line: 12
+    note: api_root literal https
+  - file_path: raw-http-integrations/python/support_desk.py
+    line: 23
+    note: post to self._url(...)
+  - file_path: raw-http-integrations/python/support_desk.py
+    line: 30
+    note: get to self._url(...)
+  rationale: Both requests in scope to Crisp are built by _url from the literal https api_root, so the TLS certificate check authenticates the
+    vendor's server. No request from Crisp to the app is handled in scope.
+  review_state: proposed
+  proposed_by: claude-opus-5.5
+  proposed_at: '2026-12-14'
+  review_method: two_draft_agreement
+  adjudicated_in_run: 20261214T175208Z-stride-benchmark-e3bcb483.json
+  reviewed_by: claude-opus-5.5 (draft A), gemini-4-neon-high (draft B)
+  reviewed_at: '2026-12-14'
+  review_note: 'Draft B (gemini-4-neon-high) also gave mitigated: All in-scope interactions with Crisp are outbound requests to hardcoded https://api.crisp.chat/v1
+    via aiohttp.ClientSession with default TLS server certificate verification; no inbound webhooks exist.'
+- id: scanner-fixtures-cerebras-entity-S
+  subject_key: third_party:cerebras
+  element_kind: external_entity
+  element: Cerebras inference API (api.cerebras.ai)
+  category: S
+  expected_status: mitigated
+  control: TLS server authentication (literal https endpoint)
+  evidence:
+  - file_path: raw-http-integrations/python/llm_router.py
+    line: 8
+    note: base_url literal https
+  - file_path: raw-http-integrations/python/llm_router.py
+    line: 21
+    note: chat.completions.create
+  rationale: The OpenAI client for Cerebras is built with a literal https base_url, which takes precedence over any environment setting, so the
+    TLS certificate check authenticates the vendor's server.
+  review_state: proposed
+  proposed_by: claude-opus-5.5
+  proposed_at: '2026-12-14'
+  review_method: two_draft_agreement
+  adjudicated_in_run: 20261214T175208Z-stride-benchmark-e3bcb483.json
+  reviewed_by: claude-opus-5.5 (draft A), gemini-4-neon-high (draft B)
+  reviewed_at: '2026-12-14'
+  review_note: 'Draft B (gemini-4-neon-high) also gave mitigated: All in-scope interactions with Cerebras are outbound requests to the hardcoded
+    https://api.cerebras.ai/v1 endpoint via AsyncOpenAI with default TLS server certificate verification; no inbound webhooks exist.'
+- id: scanner-fixtures-openrouter-entity-S
+  subject_key: third_party:openrouter
+  element_kind: external_entity
+  element: OpenRouter API (openrouter.ai)
+  category: S
+  expected_status: mitigated
+  control: TLS server authentication (literal https endpoint)
+  evidence:
+  - file_path: raw-http-integrations/python/llm_router.py
+    line: 13
+    note: base_url literal https
+  - file_path: raw-http-integrations/python/llm_router.py
+    line: 21
+    note: chat.completions.create
+  rationale: The OpenAI client for OpenRouter is built with a literal https base_url, so the TLS certificate check authenticates the vendor's
+    server.
+  review_state: proposed
+  proposed_by: claude-opus-5.5
+  proposed_at: '2026-12-14'
+  review_method: two_draft_agreement
+  adjudicated_in_run: 20261214T175208Z-stride-benchmark-e3bcb483.json
+  reviewed_by: claude-opus-5.5 (draft A), gemini-4-neon-high (draft B)
+  reviewed_at: '2026-12-14'
+  review_note: 'Draft B (gemini-4-neon-high) also gave mitigated: All in-scope interactions with OpenRouter are outbound requests to the hardcoded
+    https://openrouter.ai/api/v1 endpoint via AsyncOpenAI with default TLS server certificate verification; no inbound webhooks exist.'
+- id: scanner-fixtures-shopify-entity-S
+  subject_key: third_party:shopify
+  element_kind: external_entity
+  element: Shopify Storefront MCP server (https://{shop}/api/mcp)
+  category: S
+  expected_status: mitigated
+  control: TLS server authentication (literal https endpoint)
+  evidence:
+  - file_path: raw-http-integrations/python/storefront_mcp.py
+    line: 12
+    note: https scheme literal, shop is only the host
+  - file_path: raw-http-integrations/python/storefront_mcp.py
+    line: 16
+    note: streamablehttp_client(storefront_mcp_url(...))
+  rationale: The MCP URL has a literal https scheme; the environment only chooses the shop host. The TLS certificate check authenticates whichever
+    store host is configured.
+  review_state: proposed
+  proposed_by: claude-opus-5.5
+  proposed_at: '2026-12-14'
+  review_method: two_draft_agreement
+  adjudicated_in_run: 20261214T175208Z-stride-benchmark-e3bcb483.json
+  reviewed_by: claude-opus-5.5 (draft A), gemini-4-neon-high (draft B)
+  reviewed_at: '2026-12-14'
+  review_note: 'Draft B (gemini-4-neon-high) also gave mitigated: All in-scope interactions with Shopify are outbound MCP requests using storefront_mcp_url,
+    which hardcodes the https:// scheme and enforces TLS server certificate verification for the configured store domain; no inbound webhooks
+    exist.'
