@@ -601,15 +601,20 @@ rules:
   - id: flow-structure/import-line
     languages: [any]
     match:
-      any: ['^import\s']
+      any: ['^import\s', '^from\s+\.*[\w.]+\s+import\s']
     outcome: { signal: import_line }
     reason: An import line brings in a name and does not run data through code.
     fixtures:
       positive:
         - code: 'import { hash } from "bcrypt";'
           outcome: { signal: import_line }
+        - code: 'from app.models.content import ContentModality'
+          outcome: { signal: import_line }
+        - code: 'from .settings import settings'
+          outcome: { signal: import_line }
       negative:
         - code: 'const hash = require("bcrypt");'
+        - code: 'from_address = message.from_address'
 
   - id: flow-structure/barrel-export
     languages: [any]

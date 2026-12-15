@@ -170,6 +170,40 @@ describe("data-flow/intra-component-lineage", () => {
   });
 
   describe("detectIntraComponentLineage", () => {
+    it("never puts a step inside one component on a third party (DATAP-1040)", () => {
+      const file: FileInfo = {
+        path: "app/integrations/whatsapp/adapter.py",
+        name: "adapter.py",
+        language: "python",
+        size: 0,
+        content: [
+          "class WhatsAppAdapter:",
+          "    async def send_text(self, to: str, text: str) -> dict:",
+          "        body = {\"to\": to, \"text\": {\"body\": text}}",
+          "        async with httpx.AsyncClient(timeout=10) as client:",
+          "            resp = await client.post(",
+          "                self.url,",
+          "                json=body,",
+          "                headers={\"Authorization\": f\"Bearer {self.access_token}\"},",
+          "            )",
+          "        return resp.json()",
+        ].join("\n"),
+      };
+      const components = [
+        makeComponent({
+          id: "whatsapp",
+          name: "Whatsapp",
+          type: "third_party",
+          subType: "messaging",
+          sourceLocations: [{ filePath: "app/integrations/whatsapp/adapter.py", startLine: 5, endLine: 9 }],
+        }),
+      ];
+
+      const { flows } = detectIntraComponentLineage([file], components, 0);
+
+      expect(flows.filter((flow) => flow.sourceComponentId === "whatsapp")).toEqual([]);
+    });
+
     it("emits a self-loop flow for password bcrypt hashing", () => {
       const file = makeFile(
         "core/field_password.go",

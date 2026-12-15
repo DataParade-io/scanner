@@ -769,7 +769,7 @@ File `patterns/flow-structure.rules.yaml`, kind `span_signal`, version 1.
 | `flow-structure/ruby-class-header` | any | signal=ruby_class_header | A class or module line opens a type and is a header, not a statement. | 1/1 |
 | `flow-structure/ruby-personal-data-model-class` | any | signal=ruby_personal_data_model_class | A model class named for credentials or users stores personal data. | 1/2 |
 | `flow-structure/active-record-class` | any | signal=active_record_class | A class that extends ApplicationRecord is an ActiveRecord model. | 1/1 |
-| `flow-structure/import-line` | any | signal=import_line | An import line brings in a name and does not run data through code. | 1/1 |
+| `flow-structure/import-line` | any | signal=import_line | An import line brings in a name and does not run data through code. | 3/2 |
 | `flow-structure/barrel-export` | any | signal=barrel_export | A barrel export re-exports a module. It is not skipped like a plain import. | 1/1 |
 | `flow-structure/string-literal-line` | any | signal=string_literal_line | A line that holds only a quoted string is data in a list, not a statement. | 1/1 |
 | `flow-structure/ruby-def-line` | any | signal=def_line | A def line starts a Python or Ruby function. | 1/1 |
