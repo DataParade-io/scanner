@@ -1,5 +1,6 @@
 import { traceFlow, type GoldFlowInput, type Loc, type PacketBacktraceInput, type PredComponentInput, type PredFlowInput } from "./flow-backtrace";
 import { buildFunnel, predictedFunnelFlags } from "./flow-funnel";
+import { funnelRows } from "./scripts/flow-funnel-csv";
 
 const at = (line: number, path = "app/users.ts"): Loc => ({ file_path: path, start_line: line, end_line: line });
 const spec = (identity: string) => ({ identity, endpoint_key: identity.split(":")[1] ?? null, vendor: null });
@@ -151,5 +152,16 @@ describe("buildFunnel", () => {
     expect(funnel.gold.stages[0]!.share).toBeNull();
     expect(funnel.gold.category_recall_all).toBeNull();
     expect(funnel.predicted.category_precision_all).toBeNull();
+  });
+});
+
+describe("funnelRows", () => {
+  it("writes one row per stage with the commit label and set", () => {
+    const funnel = buildFunnel([], []);
+    const file = { scanner_commit: "0123456789abcdef", set: "data-flows-dev", generated_at: "2026-12-15T00:00:00.000Z", funnel } as unknown as Parameters<typeof funnelRows>[0];
+    const rows = funnelRows(file, { "01234567": "round X" });
+    expect(rows.length).toBe(6 + 2 + 4 + 2);
+    expect(rows[0]).toEqual(["2026-12-15T00:00:00.000Z", "01234567", "round X", "dev", "gold", "source_found", "0", "0", ""]);
+    expect(funnelRows({ ...file, set: "benchmark" } as never, {})[0]!.slice(1, 4)).toEqual(["01234567", "01234567", "main"]);
   });
 });
