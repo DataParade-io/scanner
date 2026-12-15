@@ -34,6 +34,14 @@ The loop never ends. A layer is never finished; it only gets better or reaches t
 
 Development sets exist today for third parties and components. Layers without one (data flows, occurrences, boundaries, STRIDE) can be overfit with no warning. Building a development set for a layer is good work in its own right (see "Building a new set").
 
+## The development-set gate
+
+A round or pass on a layer that has a development set merges only if the development set improves, or holds with a stated reason why the change generalises. A gain on the main set alone is overfitting and is rejected, not merged with a note. Report the development-set numbers first and the main-set numbers second, labelled "tuned on".
+
+For each new rule, say how it describes a framework, library or vendor in general. A rule that fires only on the repositories it was written from is removed. The goal is a scanner that finds data flows in code nobody has labelled, not a higher number on a set we can see.
+
+For data flows, work backward: start from each labelled flow and find the first link the scanner missed (source, sink, data, or the flow link). Choose work by how many labelled flows it unblocks, on the development set first.
+
 ## Rules that keep the numbers honest
 
 - **Rules, not code.** Every heuristic is a rule in `patterns/*.rules.yaml`, with positive and negative fixtures (AGENTS.md). `src/` gets only general mechanisms that rules drive.
