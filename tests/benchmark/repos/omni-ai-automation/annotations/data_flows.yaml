@@ -237,3 +237,132 @@ annotations:
     data_categories:
     - pd:Communication
     - dpx:AccessToken
+- id: omni-ai-automation-flow-service-to-instagram-media-publish
+  layer: data_flows
+  subject:
+    key: flow:asset:service->third_party:instagram
+    name: backend service to Instagram media publish
+  evidence:
+    file_path: backend/app/integrations/instagram/adapter.py
+    start_line: 184
+    end_line: 187
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: publish_post publishes the created media container with a second client.post to media_publish,
+    sending the creation id and the Bearer access token.
+  provenance:
+    proposed_by: claude-sonnet-5.5
+    proposed_at: '2026-12-15'
+    review_state: accepted
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-15'
+    review_method: full_read
+    adjudicated_in_run: 20261215T095735Z-scorecard-benchmark-a5e97161.json
+    adjudication_note: "Added by the full read of the fully labelled scope: this call site sends data to the
+      vendor and had no flow record (one flow per data-access call site)."
+  flow_canonical:
+    identity_key: flow:asset:service->third_party:saas_service
+    disposition_candidate: graph_edge
+    source_entity_id: omni-ai-automation::omni-ai-automation-backend-service
+    target_entity_id: omni-ai-automation::omni-ai-automation-instagram-content-publishing
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: service
+        component_subtype: service
+      target:
+        component_type: third_party
+        endpoint_key: saas_service
+        component_subtype: saas_service
+        vendor: instagram
+    data_categories:
+    - dpx:AccessToken
+- id: omni-ai-automation-flow-service-to-x-mentions
+  layer: data_flows
+  subject:
+    key: flow:asset:service->third_party:x
+    name: backend service to X mentions
+  evidence:
+    file_path: backend/app/integrations/x/adapter.py
+    start_line: 163
+    end_line: 166
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: poll mentions sends the user id with the Bearer token to the X mentions endpoint and reads
+    back tweets with author names and usernames.
+  provenance:
+    proposed_by: claude-sonnet-5.5
+    proposed_at: '2026-12-15'
+    review_state: accepted
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-15'
+    review_method: full_read
+    adjudicated_in_run: 20261215T095735Z-scorecard-benchmark-a5e97161.json
+    adjudication_note: "Added by the full read of the fully labelled scope: this call site sends data to the
+      vendor and had no flow record (one flow per data-access call site)."
+  flow_canonical:
+    identity_key: flow:asset:service->third_party:saas_service
+    disposition_candidate: graph_edge
+    source_entity_id: omni-ai-automation::omni-ai-automation-backend-service
+    target_entity_id: omni-ai-automation::omni-ai-automation-x-api
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: service
+        component_subtype: service
+      target:
+        component_type: third_party
+        endpoint_key: saas_service
+        component_subtype: saas_service
+        vendor: x
+    data_categories:
+    - pd:UID
+    - pd:Username
+    - pd:Communication
+    - dpx:AccessToken
+- id: omni-ai-automation-flow-service-to-whatsapp-media
+  layer: data_flows
+  subject:
+    key: flow:asset:service->third_party:whatsapp
+    name: backend service to WhatsApp media lookup
+  evidence:
+    file_path: backend/app/integrations/whatsapp/adapter.py
+    start_line: 257
+    end_line: 260
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: resolve_media_url sends the media id with the Bearer access token to the WhatsApp Cloud API
+    and reads back a download URL.
+  provenance:
+    proposed_by: claude-sonnet-5.5
+    proposed_at: '2026-12-15'
+    review_state: accepted
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-15'
+    review_method: full_read
+    adjudicated_in_run: 20261215T095735Z-scorecard-benchmark-a5e97161.json
+    adjudication_note: "Added by the full read of the fully labelled scope: this call site sends data to the
+      vendor and had no flow record (one flow per data-access call site)."
+  flow_canonical:
+    identity_key: flow:asset:service->third_party:messaging
+    disposition_candidate: graph_edge
+    source_entity_id: omni-ai-automation::omni-ai-automation-backend-service
+    target_entity_id: omni-ai-automation::omni-ai-automation-whatsapp-cloud-api
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: service
+        component_subtype: service
+      target:
+        component_type: third_party
+        endpoint_key: messaging
+        component_subtype: messaging
+        vendor: whatsapp
+    data_categories:
+    - dpx:AccessToken

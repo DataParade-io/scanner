@@ -6,7 +6,7 @@ annotations:
       name: Login to check_password
     evidence:
       file_path: app/models/user.rb
-      start_line: 231
+      start_line: 241
       end_line: 241
     expected:
       status: positive
@@ -17,8 +17,12 @@ annotations:
       proposed_by: composer-2.5-swarm
       proposed_at: 2026-08-30
       review_state: accepted
-      reviewed_by: grok-4.6-refine
-      reviewed_at: 2026-08-30
+      reviewed_by: claude-sonnet-5.5
+      reviewed_at: '2026-12-15'
+      prior_reviewed_by: grok-4.6-refine
+      review_method: full_read
+      adjudicated_in_run: 20261215T095735Z-scorecard-benchmark-a5e97161.json
+      adjudication_note: the cited range covers find_by_login (238, already labelled in redmine-login-to-find-by-login) and check_password? at 241; this record is the password check at 241
     candidate:
       kind: flow
       disposition_candidate: intra_component_lineage
@@ -91,7 +95,7 @@ annotations:
       name: AuthSource to User
     evidence:
       file_path: app/models/user.rb
-      start_line: 245
+      start_line: 250
       end_line: 250
     expected:
       status: positive
@@ -102,8 +106,12 @@ annotations:
       proposed_by: composer-2.5-swarm
       proposed_at: 2026-08-30
       review_state: accepted
-      reviewed_by: grok-4.6-refine
-      reviewed_at: 2026-08-30
+      reviewed_by: claude-sonnet-5.5
+      reviewed_at: '2026-12-15'
+      prior_reviewed_by: grok-4.6-refine
+      review_method: full_read
+      adjudicated_in_run: 20261215T095735Z-scorecard-benchmark-a5e97161.json
+      adjudication_note: the write is user.save at 250 after user.login = login; the record carries no password, it carries the login (pd:Username)
     candidate:
       kind: flow
       disposition_candidate: intra_component_lineage
@@ -112,7 +120,7 @@ annotations:
       source_entity_id: redmine::redmine-auth-source-service
       target_entity_id: redmine::redmine-auth-source-service
       proposed_data_categories:
-        - pd:Password
+        - pd:Username
     flow_canonical:
       identity_key: flow:asset:auth_service->asset:auth_service
       disposition_candidate: intra_component_lineage
@@ -128,7 +136,7 @@ annotations:
           endpoint_key: auth_service
           component_subtype: auth_service
       data_categories:
-        - pd:Password
+        - pd:Username
   - id: redmine-session-token-create
     layer: data_flows
     subject:
@@ -136,8 +144,8 @@ annotations:
       name: User to session token
     evidence:
       file_path: app/models/user.rb
-      start_line: 465
-      end_line: 467
+      start_line: 466
+      end_line: 466
     expected:
       status: positive
       labels:
@@ -147,8 +155,12 @@ annotations:
       proposed_by: composer-2.5-swarm
       proposed_at: 2026-08-30
       review_state: accepted
-      reviewed_by: grok-4.6-refine
-      reviewed_at: 2026-08-30
+      reviewed_by: claude-sonnet-5.5
+      reviewed_at: '2026-12-15'
+      prior_reviewed_by: grok-4.6-refine
+      review_method: full_read
+      adjudicated_in_run: 20261215T095735Z-scorecard-benchmark-a5e97161.json
+      adjudication_note: "Token.create!(user_id: id, action: 'session') at 466 writes the session token with the user id"
     candidate:
       kind: flow
       disposition_candidate: intra_component_lineage
@@ -158,6 +170,7 @@ annotations:
       target_entity_id: redmine::redmine-token-auth-service
       proposed_data_categories:
         - dpx:SessionToken
+        - pd:UID
     flow_canonical:
       identity_key: flow:asset:auth_service->asset:auth_service
       disposition_candidate: intra_component_lineage
@@ -174,6 +187,7 @@ annotations:
           component_subtype: auth_service
       data_categories:
         - dpx:SessionToken
+        - pd:UID
   - id: redmine-email-change-destroys-recovery-tokens
     layer: data_flows
     subject:
@@ -181,8 +195,8 @@ annotations:
       name: EmailAddress to destroy_tokens
     evidence:
       file_path: app/models/email_address.rb
-      start_line: 144
-      end_line: 148
+      start_line: 147
+      end_line: 147
     expected:
       status: positive
       labels:
@@ -192,8 +206,12 @@ annotations:
       proposed_by: composer-2.5-swarm
       proposed_at: 2026-08-30
       review_state: accepted
-      reviewed_by: grok-4.6-refine
-      reviewed_at: 2026-08-30
+      reviewed_by: claude-sonnet-5.5
+      reviewed_at: '2026-12-15'
+      prior_reviewed_by: grok-4.6-refine
+      review_method: full_read
+      adjudicated_in_run: 20261215T095735Z-scorecard-benchmark-a5e97161.json
+      adjudication_note: "Token.where(user_id: user_id, action: recovery).delete_all at 147 moves only the user id; no password, email or address"
     candidate:
       kind: flow
       disposition_candidate: intra_component_lineage
@@ -202,9 +220,7 @@ annotations:
       source_entity_id: redmine::redmine-token-auth-service
       target_entity_id: redmine::redmine-token-auth-service
       proposed_data_categories:
-        - pd:Password
-        - pd:EmailAddress
-        - pd:PhysicalAddress
+        - pd:UID
     flow_canonical:
       identity_key: flow:asset:auth_service->asset:auth_service
       disposition_candidate: intra_component_lineage
@@ -220,9 +236,7 @@ annotations:
           endpoint_key: auth_service
           component_subtype: auth_service
       data_categories:
-        - pd:Password
-        - pd:EmailAddress
-        - pd:PhysicalAddress
+        - pd:UID
   - id: redmine-external-auth-to-check-password
     layer: data_flows
     subject:
@@ -280,8 +294,12 @@ annotations:
       proposed_by: composer-2.5-swarm
       proposed_at: 2026-08-30
       review_state: accepted
-      reviewed_by: grok-4.6-refine
-      reviewed_at: 2026-08-30
+      reviewed_by: claude-sonnet-5.5
+      reviewed_at: '2026-12-15'
+      prior_reviewed_by: grok-4.6-refine
+      review_method: full_read
+      adjudicated_in_run: 20261215T095735Z-scorecard-benchmark-a5e97161.json
+      adjudication_note: find_by_login(login) looks up by login (pd:Username); the password is not passed to it
     candidate:
       kind: flow
       disposition_candidate: intra_component_lineage
@@ -290,7 +308,7 @@ annotations:
       source_entity_id: redmine::redmine-user-auth-service
       target_entity_id: redmine::redmine-user-auth-service
       proposed_data_categories:
-        - pd:Password
+        - pd:Username
     flow_canonical:
       identity_key: flow:asset:auth_service->asset:auth_service
       disposition_candidate: intra_component_lineage
@@ -306,7 +324,7 @@ annotations:
           endpoint_key: auth_service
           component_subtype: auth_service
       data_categories:
-        - pd:Password
+        - pd:Username
   - id: redmine-autologin-key-to-user
     layer: data_flows
     subject:
@@ -314,8 +332,8 @@ annotations:
       name: Autologin key to user
     evidence:
       file_path: app/models/user.rb
-      start_line: 261
-      end_line: 266
+      start_line: 262
+      end_line: 262
     expected:
       status: positive
       labels:
@@ -325,8 +343,12 @@ annotations:
       proposed_by: composer-2.5-swarm
       proposed_at: 2026-08-30
       review_state: accepted
-      reviewed_by: grok-4.6-refine
-      reviewed_at: 2026-08-30
+      reviewed_by: claude-sonnet-5.5
+      reviewed_at: '2026-12-15'
+      prior_reviewed_by: grok-4.6-refine
+      review_method: full_read
+      adjudicated_in_run: 20261215T095735Z-scorecard-benchmark-a5e97161.json
+      adjudication_note: Token.find_active_user('autologin', key, ...) at 262 takes the autologin key (a session token)
     candidate:
       kind: flow
       disposition_candidate: intra_component_lineage
@@ -350,6 +372,8 @@ annotations:
           endpoint_key: auth_service
           component_subtype: auth_service
       flow_type: database_query
+      data_categories:
+        - dpx:SessionToken
   - id: redmine-api-key-token-create
     layer: data_flows
     subject:
@@ -357,8 +381,8 @@ annotations:
       name: User to API token
     evidence:
       file_path: app/models/user.rb
-      start_line: 457
-      end_line: 461
+      start_line: 459
+      end_line: 459
     expected:
       status: positive
       labels:
@@ -368,8 +392,12 @@ annotations:
       proposed_by: composer-2.5-swarm
       proposed_at: 2026-08-30
       review_state: accepted
-      reviewed_by: grok-4.6-refine
-      reviewed_at: 2026-08-30
+      reviewed_by: claude-sonnet-5.5
+      reviewed_at: '2026-12-15'
+      prior_reviewed_by: grok-4.6-refine
+      review_method: full_read
+      adjudicated_in_run: 20261215T095735Z-scorecard-benchmark-a5e97161.json
+      adjudication_note: the write is create_api_token at 459; line 457 is the method signature
     candidate:
       kind: flow
       disposition_candidate: intra_component_lineage
@@ -413,8 +441,12 @@ annotations:
       proposed_by: composer-2.5-swarm
       proposed_at: 2026-08-30
       review_state: accepted
-      reviewed_by: grok-4.6-refine
-      reviewed_at: 2026-08-30
+      reviewed_by: claude-sonnet-5.5
+      reviewed_at: '2026-12-15'
+      prior_reviewed_by: grok-4.6-refine
+      review_method: full_read
+      adjudicated_in_run: 20261215T095735Z-scorecard-benchmark-a5e97161.json
+      adjudication_note: initialize_ldap_con(dn, password).bind at 218
     candidate:
       kind: flow
       disposition_candidate: intra_component_lineage
@@ -449,8 +481,8 @@ annotations:
       name: Login to LDAP search
     evidence:
       file_path: app/models/auth_source_ldap.rb
-      start_line: 231
-      end_line: 234
+      start_line: 232
+      end_line: 232
     expected:
       status: positive
       labels:
@@ -460,8 +492,12 @@ annotations:
       proposed_by: composer-2.5-swarm
       proposed_at: 2026-08-30
       review_state: accepted
-      reviewed_by: grok-4.6-refine
-      reviewed_at: 2026-08-30
+      reviewed_by: claude-sonnet-5.5
+      reviewed_at: '2026-12-15'
+      prior_reviewed_by: grok-4.6-refine
+      review_method: full_read
+      adjudicated_in_run: 20261215T095735Z-scorecard-benchmark-a5e97161.json
+      adjudication_note: the search filter at 231-232 carries the login attribute (pd:Username); the only password at 228 is the service account's, not a person's
     candidate:
       kind: flow
       disposition_candidate: intra_component_lineage
@@ -470,7 +506,7 @@ annotations:
       source_entity_id: redmine::redmine-ldap-auth-provider
       target_entity_id: redmine::redmine-ldap-auth-provider
       proposed_data_categories:
-        - pd:Password
+        - pd:Username
     flow_canonical:
       identity_key: flow:third_party:auth_provider->third_party:auth_provider
       disposition_candidate: intra_component_lineage
@@ -488,7 +524,7 @@ annotations:
           component_subtype: auth_provider
           vendor: ldap
       data_categories:
-        - pd:Password
+        - pd:Username
   - id: redmine-token-find-active-user
     layer: data_flows
     subject:
@@ -496,8 +532,8 @@ annotations:
       name: Token to active user
     evidence:
       file_path: app/models/token.rb
-      start_line: 96
-      end_line: 104
+      start_line: 97
+      end_line: 97
     expected:
       status: positive
       labels:
@@ -507,8 +543,12 @@ annotations:
       proposed_by: composer-2.5-swarm
       proposed_at: 2026-08-30
       review_state: accepted
-      reviewed_by: grok-4.6-refine
-      reviewed_at: 2026-08-30
+      reviewed_by: claude-sonnet-5.5
+      reviewed_at: '2026-12-15'
+      prior_reviewed_by: grok-4.6-refine
+      review_method: full_read
+      adjudicated_in_run: 20261215T095735Z-scorecard-benchmark-a5e97161.json
+      adjudication_note: find_token(action, key, validity_days) at 97 takes the token key (session token)
     candidate:
       kind: flow
       disposition_candidate: intra_component_lineage
@@ -532,6 +572,8 @@ annotations:
           endpoint_key: auth_service
           component_subtype: auth_service
       flow_type: database_query
+      data_categories:
+        - dpx:SessionToken
   - id: redmine-salt-password-hash
     layer: data_flows
     subject:
@@ -678,8 +720,12 @@ annotations:
       proposed_by: composer-2.5-swarm
       proposed_at: 2026-08-30
       review_state: accepted
-      reviewed_by: grok-4.6-refine
-      reviewed_at: 2026-08-30
+      reviewed_by: claude-sonnet-5.5
+      reviewed_at: '2026-12-15'
+      prior_reviewed_by: grok-4.6-refine
+      review_method: full_read
+      adjudicated_in_run: 20261215T095735Z-scorecard-benchmark-a5e97161.json
+      adjudication_note: AuthSource.authenticate(login, password) at 245
     candidate:
       kind: flow
       disposition_candidate: intra_component_lineage

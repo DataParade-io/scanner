@@ -89,16 +89,20 @@ annotations:
       start_line: 5
       end_line: 7
     expected:
-      status: positive
+      status: negative
       labels:
         - data_flow
     rationale: session_store binds server session state to the _forum_session browser cookie key.
     provenance:
       proposed_by: composer-2.5-swarm
       proposed_at: 2026-08-30
-      review_state: accepted
-      reviewed_by: grok-4.6-refine
-      reviewed_at: 2026-08-30
+      review_state: rejected
+      reviewed_by: claude-sonnet-5.5
+      reviewed_at: '2026-12-15'
+      prior_reviewed_by: grok-4.6-refine
+      review_method: full_read
+      adjudicated_in_run: 20261215T095735Z-scorecard-benchmark-a5e97161.json
+      adjudication_note: session_store(...) configures where session state is stored (a storage declaration); no data moves at the cited lines
     candidate:
       kind: flow
       disposition_candidate: intra_component_lineage
@@ -371,12 +375,13 @@ annotations:
       proposed_by: grok-4.6-fill-to-200
       proposed_at: 2026-08-30
       review_state: accepted
-      reviewed_by: claude-opus-5.5
-      reviewed_at: '2026-12-14'
-      prior_reviewed_by: grok-4.6-refine
-      review_method: mismatch_adjudication
-      adjudicated_in_run: 20261214T182344Z-scorecard-benchmark-223c7562.json
+      reviewed_by: claude-sonnet-5.5
+      reviewed_at: '2026-12-15'
+      prior_reviewed_by: grok-4.6-refine, claude-opus-5.5
+      review_method: full_read
+      adjudicated_in_run: 20261215T095735Z-scorecard-benchmark-a5e97161.json
       regroup_note: Route flows are grouped per controller or resource (owner decision, 2026-12-14). This record is the route flow of discourse-admin-users-api and lists its route lines in evidence_locations, as the component does.
+      adjudication_note: route group for Admin::UsersController (route flows are grouped per controller)
     candidate:
       kind: flow
       disposition_candidate: intra_component_lineage
@@ -405,8 +410,8 @@ annotations:
       name: Webhooks API route flow
     evidence:
       file_path: config/routes.rb
-      start_line: 31
-      end_line: 31
+      start_line: 32
+      end_line: 32
     evidence_locations:
       - file_path: config/routes.rb
         start_line: 31
@@ -444,12 +449,13 @@ annotations:
       proposed_by: grok-4.6-fill-to-200
       proposed_at: 2026-08-30
       review_state: accepted
-      reviewed_by: claude-opus-5.5
-      reviewed_at: '2026-12-14'
-      prior_reviewed_by: grok-4.6-refine
-      review_method: mismatch_adjudication
-      adjudicated_in_run: 20261214T182344Z-scorecard-benchmark-223c7562.json
+      reviewed_by: claude-sonnet-5.5
+      reviewed_at: '2026-12-15'
+      prior_reviewed_by: grok-4.6-refine, claude-opus-5.5
+      review_method: full_read
+      adjudicated_in_run: 20261215T095735Z-scorecard-benchmark-a5e97161.json
       regroup_note: 'Route flows are grouped per controller or resource (owner decision, 2026-12-14). This record is the route flow of discourse-webhooks-api and lists its route lines in evidence_locations, as the component does. Merged into it: discourse-sendgrid-webhook-flow.'
+      adjudication_note: rationale names the mailgun route, which is line 32; line 31 is the aws route
     candidate:
       kind: flow
       disposition_candidate: intra_component_lineage
@@ -735,12 +741,13 @@ annotations:
       proposed_by: composer-2.5-swarm
       proposed_at: 2026-08-30
       review_state: accepted
-      reviewed_by: claude-opus-5.5
-      reviewed_at: '2026-12-14'
-      prior_reviewed_by: grok-4.6-refine
-      review_method: mismatch_adjudication
-      adjudicated_in_run: 20261214T182344Z-scorecard-benchmark-223c7562.json
+      reviewed_by: claude-sonnet-5.5
+      reviewed_at: '2026-12-15'
+      prior_reviewed_by: grok-4.6-refine, claude-opus-5.5
+      review_method: full_read
+      adjudicated_in_run: 20261215T095735Z-scorecard-benchmark-a5e97161.json
       label_change: 'evidence moved from app/models/user_auth_token.rb:145-145 to app/models/user_auth_token.rb:148-150: the signature line 145; the token is hashed at 148 and matched against auth_token at 150.'
+      adjudication_note: hash_token at 148 and the auth_token query at 150
     candidate:
       kind: flow
       disposition_candidate: intra_component_lineage
@@ -952,8 +959,12 @@ annotations:
       proposed_by: composer-2.5-swarm
       proposed_at: 2026-08-30
       review_state: accepted
-      reviewed_by: grok-4.6-refine
-      reviewed_at: 2026-08-30
+      reviewed_by: claude-sonnet-5.5
+      reviewed_at: '2026-12-15'
+      prior_reviewed_by: grok-4.6-refine
+      review_method: full_read
+      adjudicated_in_run: 20261215T095735Z-scorecard-benchmark-a5e97161.json
+      adjudication_note: self.key_hash = ApiKey.hash_key(key) at line 26
     candidate:
       kind: flow
       disposition_candidate: intra_component_lineage
@@ -1091,12 +1102,13 @@ annotations:
       proposed_by: composer-2.5-swarm
       proposed_at: 2026-08-30
       review_state: accepted
-      reviewed_by: claude-opus-5.5
-      reviewed_at: '2026-12-14'
-      prior_reviewed_by: grok-4.6-refine
-      review_method: mismatch_adjudication
-      adjudicated_in_run: 20261214T182344Z-scorecard-benchmark-223c7562.json
+      reviewed_by: claude-sonnet-5.5
+      reviewed_at: '2026-12-15'
+      prior_reviewed_by: grok-4.6-refine, claude-opus-5.5
+      review_method: full_read
+      adjudicated_in_run: 20261215T095735Z-scorecard-benchmark-a5e97161.json
       regroup_note: Route flows are grouped per controller or resource (owner decision, 2026-12-14). This record is the route flow of discourse-session-api and lists its route lines in evidence_locations, as the component does.
+      adjudication_note: route group for SessionController
     candidate:
       kind: flow
       disposition_candidate: intra_component_lineage
@@ -1392,8 +1404,12 @@ annotations:
       proposed_by: composer-2.5-swarm
       proposed_at: 2026-08-30
       review_state: accepted
-      reviewed_by: grok-4.6-refine
-      reviewed_at: 2026-08-30
+      reviewed_by: claude-sonnet-5.5
+      reviewed_at: '2026-12-15'
+      prior_reviewed_by: grok-4.6-refine
+      review_method: full_read
+      adjudicated_in_run: 20261215T095735Z-scorecard-benchmark-a5e97161.json
+      adjudication_note: password_validator validates @raw_password at line 48
     candidate:
       kind: flow
       disposition_candidate: intra_component_lineage

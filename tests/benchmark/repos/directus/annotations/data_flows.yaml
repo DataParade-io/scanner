@@ -109,8 +109,12 @@ annotations:
       proposed_by: composer-2.5-swarm
       proposed_at: 2026-08-30
       review_state: accepted
-      reviewed_by: grok-4.6-refine
-      reviewed_at: 2026-08-30
+      reviewed_by: claude-sonnet-5.5
+      reviewed_at: '2026-12-15'
+      prior_reviewed_by: grok-4.6-refine
+      review_method: full_read
+      adjudicated_in_run: 20261215T095735Z-scorecard-benchmark-a5e97161.json
+      adjudication_note: argon2.verify of the login password against the stored hash at the cited line (rationale says bcrypt, code says argon2; flow is right)
     candidate:
       kind: flow
       disposition_candidate: intra_component_lineage
@@ -216,8 +220,12 @@ annotations:
       proposed_by: composer-2.5-swarm
       proposed_at: 2026-08-30
       review_state: accepted
-      reviewed_by: grok-4.6-refine
-      reviewed_at: 2026-08-30
+      reviewed_by: claude-sonnet-5.5
+      reviewed_at: '2026-12-15'
+      prior_reviewed_by: grok-4.6-refine
+      review_method: full_read
+      adjudicated_in_run: 20261215T095735Z-scorecard-benchmark-a5e97161.json
+      adjudication_note: knex select from directus_users by lowercased email at lines 25-29
     candidate:
       kind: flow
       disposition_candidate: intra_component_lineage
@@ -281,8 +289,12 @@ annotations:
       proposed_by: composer-2.5-swarm
       proposed_at: 2026-08-30
       review_state: accepted
-      reviewed_by: grok-4.6-refine
-      reviewed_at: 2026-08-30
+      reviewed_by: claude-sonnet-5.5
+      reviewed_at: '2026-12-15'
+      prior_reviewed_by: grok-4.6-refine
+      review_method: full_read
+      adjudicated_in_run: 20261215T095735Z-scorecard-benchmark-a5e97161.json
+      adjudication_note: emitter.emitFilter('auth.login', payload, ...) is an in-process event filter, not a database query
     candidate:
       kind: flow
       disposition_candidate: intra_component_lineage
@@ -290,7 +302,6 @@ annotations:
       candidate_notes: Entity picker resolved directus-auth-emitter-filter from span content; negative decoys excluded.
       source_entity_id: directus::directus-auth-emitter-filter
       target_entity_id: directus::directus-auth-emitter-filter
-      proposed_flow_type: database_query
       proposed_data_categories:
         - pd:Password
         - pd:EmailAddress
@@ -308,7 +319,6 @@ annotations:
           component_type: asset
           endpoint_key: service
           component_subtype: service
-      flow_type: database_query
       data_categories:
         - pd:Password
         - pd:EmailAddress
@@ -339,8 +349,8 @@ annotations:
       name: Authorization header to token
     evidence:
       file_path: api/src/middleware/extract-token.ts
-      start_line: 9
-      end_line: 20
+      start_line: 14
+      end_line: 52
     expected:
       status: positive
       labels:
@@ -352,8 +362,12 @@ annotations:
       proposed_by: composer-2.5-swarm
       proposed_at: 2026-08-30
       review_state: accepted
-      reviewed_by: grok-4.6-refine
-      reviewed_at: 2026-08-30
+      reviewed_by: claude-sonnet-5.5
+      reviewed_at: '2026-12-15'
+      prior_reviewed_by: grok-4.6-refine
+      review_method: full_read
+      adjudicated_in_run: 20261215T095735Z-scorecard-benchmark-a5e97161.json
+      adjudication_note: line 9 is a doc comment; the token reads from query, header and cookie are in the function body
     candidate:
       kind: flow
       disposition_candidate: intra_component_lineage

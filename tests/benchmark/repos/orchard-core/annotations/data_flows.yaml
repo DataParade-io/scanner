@@ -37,8 +37,12 @@ annotations:
       proposed_by: composer-2.5-swarm
       proposed_at: 2026-08-30
       review_state: accepted
-      reviewed_by: grok-4.6-refine
-      reviewed_at: 2026-08-30
+      reviewed_by: claude-sonnet-5.5
+      reviewed_at: '2026-12-15'
+      prior_reviewed_by: grok-4.6-refine
+      review_method: full_read
+      adjudicated_in_run: 20261215T095735Z-scorecard-benchmark-a5e97161.json
+      adjudication_note: UserStore is the user database component; session.SaveAsync(user) at 112
     candidate:
       kind: flow
       disposition_candidate: intra_component_lineage
@@ -67,7 +71,7 @@ annotations:
       name: Reset token to password hash
     evidence:
       file_path: src/OrchardCore/OrchardCore.Users.Core/Services/UserService.cs
-      start_line: 250
+      start_line: 257
       end_line: 257
     expected:
       status: positive
@@ -78,29 +82,84 @@ annotations:
       proposed_by: composer-2.5-swarm
       proposed_at: 2026-08-30
       review_state: accepted
-      reviewed_by: grok-4.6-refine
-      reviewed_at: 2026-08-30
+      reviewed_by: claude-sonnet-5.5
+      reviewed_at: '2026-12-15'
+      prior_reviewed_by: grok-4.6-refine
+      review_method: full_read
+      adjudicated_in_run: 20261215T095735Z-scorecard-benchmark-a5e97161.json
+      adjudication_note: "UserService is the auth service (accepted component), not a customer actor. Two call sites: GetUserAsync(usernameOrEmail) at 250 and UserManager.ResetPasswordAsync(user, token, newPassword) at 257 which writes the new password hash"
     candidate:
       kind: flow
       disposition_candidate: intra_component_lineage
       candidate_confidence: medium
       candidate_notes: Entity picker resolved orchard-user-actor from span content; negative decoys excluded.
-      source_entity_id: orchard-core::orchard-user-actor
-      target_entity_id: orchard-core::orchard-user-actor
+      source_entity_id: orchard-core::orchard-identity-auth-service
+      target_entity_id: orchard-core::orchard-identity-auth-service
     flow_canonical:
-      identity_key: flow:actor:customer->actor:customer
+      identity_key: flow:asset:auth_service->asset:auth_service
       disposition_candidate: intra_component_lineage
-      source_entity_id: orchard-core::orchard-user-actor
-      target_entity_id: orchard-core::orchard-user-actor
+      source_entity_id: orchard-core::orchard-identity-auth-service
+      target_entity_id: orchard-core::orchard-identity-auth-service
       endpoints:
         source:
-          component_type: actor
-          endpoint_key: customer
-          component_subtype: customer
+          component_type: asset
+          endpoint_key: auth_service
+          component_subtype: auth_service
         target:
-          component_type: actor
-          endpoint_key: customer
-          component_subtype: customer
+          component_type: asset
+          endpoint_key: auth_service
+          component_subtype: auth_service
+      data_categories:
+        - pd:Password
+  - id: orchard-reset-password-flow-user-lookup
+    layer: data_flows
+    subject:
+      key: flow:reset-token->password-hash
+      name: Reset token to password hash (user-lookup)
+    evidence:
+      file_path: src/OrchardCore/OrchardCore.Users.Core/Services/UserService.cs
+      start_line: 250
+      end_line: 250
+    expected:
+      status: positive
+      labels:
+        - data_flow
+    rationale: ResetPasswordAsync resolves the user through GetUserAsync(usernameOrEmail).
+    provenance:
+      proposed_by: composer-2.5-swarm
+      proposed_at: 2026-08-30
+      review_state: accepted
+      reviewed_by: claude-sonnet-5.5
+      reviewed_at: '2026-12-15'
+      prior_reviewed_by: grok-4.6-refine
+      review_method: full_read
+      adjudicated_in_run: 20261215T095735Z-scorecard-benchmark-a5e97161.json
+      adjudication_note: "Split from orchard-reset-password-flow (one flow per data-access call site): UserService is the auth service (accepted component), not a customer actor. Two call sites: GetUserAsync(usernameOrEmail) at 250 and UserManager.ResetPasswordAsync(user, token, newPassword) at 257 which writes the new password hash"
+      split_from: orchard-reset-password-flow
+    candidate:
+      kind: flow
+      disposition_candidate: intra_component_lineage
+      candidate_confidence: medium
+      candidate_notes: Entity picker resolved orchard-user-actor from span content; negative decoys excluded.
+      source_entity_id: orchard-core::orchard-identity-auth-service
+      target_entity_id: orchard-core::orchard-identity-auth-service
+    flow_canonical:
+      identity_key: flow:asset:auth_service->asset:auth_service
+      disposition_candidate: intra_component_lineage
+      source_entity_id: orchard-core::orchard-identity-auth-service
+      target_entity_id: orchard-core::orchard-identity-auth-service
+      endpoints:
+        source:
+          component_type: asset
+          endpoint_key: auth_service
+          component_subtype: auth_service
+        target:
+          component_type: asset
+          endpoint_key: auth_service
+          component_subtype: auth_service
+      data_categories:
+        - pd:Username
+        - pd:EmailAddress
   - id: orchard-ticket-to-cache
     layer: data_flows
     subject:
@@ -128,8 +187,8 @@ annotations:
       name: OpenId token to YesSql
     evidence:
       file_path: src/OrchardCore/OrchardCore.OpenId.Core/YesSql/Stores/OpenIdTokenStore.cs
-      start_line: 41
-      end_line: 48
+      start_line: 47
+      end_line: 47
     expected:
       status: positive
       labels:
@@ -139,8 +198,12 @@ annotations:
       proposed_by: composer-2.5-swarm
       proposed_at: 2026-08-30
       review_state: accepted
-      reviewed_by: grok-4.6-refine
-      reviewed_at: 2026-08-30
+      reviewed_by: claude-sonnet-5.5
+      reviewed_at: '2026-12-15'
+      prior_reviewed_by: grok-4.6-refine
+      review_method: full_read
+      adjudicated_in_run: 20261215T095735Z-scorecard-benchmark-a5e97161.json
+      adjudication_note: the write is session.SaveAsync(token) at line 47; line 41 is the method signature
     candidate:
       kind: flow
       disposition_candidate: intra_component_lineage

@@ -77,35 +77,39 @@ annotations:
       proposed_by: composer-2.5-swarm
       proposed_at: 2026-08-30
       review_state: accepted
-      reviewed_by: grok-4.6-refine
-      reviewed_at: 2026-08-30
+      reviewed_by: claude-sonnet-5.5
+      reviewed_at: '2026-12-15'
+      prior_reviewed_by: grok-4.6-refine
+      review_method: full_read
+      adjudicated_in_run: 20261215T095735Z-scorecard-benchmark-a5e97161.json
+      adjudication_note: the cited lines run SQL against users_field_data via $this->connection->query; that is database_query not api_call. The session value read is the uid, a user id, not a session token. The caller is the cookie auth provider, so the source is auth_service and the target the database
     candidate:
       kind: flow
       disposition_candidate: intra_component_lineage
       candidate_confidence: high
       candidate_notes: Accepted intra-component lineage on drupal-users-database (intra_overlap_same_entity).
-      source_entity_id: drupal::drupal-users-database
+      source_entity_id: drupal::drupal-cookie-auth-provider
       target_entity_id: drupal::drupal-users-database
-      proposed_flow_type: api_call
+      proposed_flow_type: database_query
       proposed_data_categories:
-        - dpx:SessionToken
+        - pd:UID
     flow_canonical:
-      identity_key: flow:asset:database->asset:database
+      identity_key: flow:asset:auth_service->asset:database
       disposition_candidate: intra_component_lineage
-      source_entity_id: drupal::drupal-users-database
+      source_entity_id: drupal::drupal-cookie-auth-provider
       target_entity_id: drupal::drupal-users-database
       endpoints:
         source:
           component_type: asset
-          endpoint_key: database
-          component_subtype: database
+          endpoint_key: auth_service
+          component_subtype: auth_service
         target:
           component_type: asset
           endpoint_key: database
           component_subtype: database
-      flow_type: api_call
+      flow_type: database_query
       data_categories:
-        - dpx:SessionToken
+        - pd:UID
   - id: drupal-finalizer-uid-to-session
     layer: data_flows
     subject:
@@ -264,8 +268,12 @@ annotations:
       proposed_by: composer-2.5-swarm
       proposed_at: 2026-08-30
       review_state: accepted
-      reviewed_by: grok-4.6-refine
-      reviewed_at: 2026-08-30
+      reviewed_by: claude-sonnet-5.5
+      reviewed_at: '2026-12-15'
+      prior_reviewed_by: grok-4.6-refine
+      review_method: full_read
+      adjudicated_in_run: 20261215T095735Z-scorecard-benchmark-a5e97161.json
+      adjudication_note: sendPasswordReset($account) call at line 312
     candidate:
       kind: flow
       disposition_candidate: intra_component_lineage

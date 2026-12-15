@@ -17,8 +17,12 @@ annotations:
       proposed_by: composer-2.5-swarm
       proposed_at: 2026-08-30
       review_state: accepted
-      reviewed_by: grok-4.6-refine
-      reviewed_at: 2026-08-30
+      reviewed_by: claude-sonnet-5.5
+      reviewed_at: '2026-12-15'
+      prior_reviewed_by: grok-4.6-refine
+      review_method: full_read
+      adjudicated_in_run: 20261215T095735Z-scorecard-benchmark-a5e97161.json
+      adjudication_note: the call at 14-15 passes email and password to checkCredentials; no session token is created or passed here
     candidate:
       kind: flow
       disposition_candidate: intra_component_lineage
@@ -29,7 +33,6 @@ annotations:
       proposed_data_categories:
         - pd:Password
         - pd:EmailAddress
-        - dpx:SessionToken
     flow_canonical:
       identity_key: flow:asset:auth_service->asset:auth_service
       disposition_candidate: intra_component_lineage
@@ -47,7 +50,6 @@ annotations:
       data_categories:
         - pd:Password
         - pd:EmailAddress
-        - dpx:SessionToken
   - id: strapi-credentials-to-db-query
     layer: data_flows
     subject:
@@ -146,8 +148,12 @@ annotations:
       proposed_by: composer-2.5-swarm
       proposed_at: 2026-08-30
       review_state: accepted
-      reviewed_by: grok-4.6-refine
-      reviewed_at: 2026-08-30
+      reviewed_by: claude-sonnet-5.5
+      reviewed_at: '2026-12-15'
+      prior_reviewed_by: grok-4.6-refine
+      review_method: full_read
+      adjudicated_in_run: 20261215T095735Z-scorecard-benchmark-a5e97161.json
+      adjudication_note: bcrypt.hash(password, 10) at 72
     candidate:
       kind: flow
       disposition_candidate: intra_component_lineage
@@ -191,8 +197,12 @@ annotations:
       proposed_by: composer-2.5-swarm
       proposed_at: 2026-08-30
       review_state: accepted
-      reviewed_by: grok-4.6-refine
-      reviewed_at: 2026-08-30
+      reviewed_by: claude-sonnet-5.5
+      reviewed_at: '2026-12-15'
+      prior_reviewed_by: grok-4.6-refine
+      review_method: full_read
+      adjudicated_in_run: 20261215T095735Z-scorecard-benchmark-a5e97161.json
+      adjudication_note: validatePassword(password, user.password) at 94
     candidate:
       kind: flow
       disposition_candidate: intra_component_lineage
@@ -330,33 +340,38 @@ annotations:
       proposed_by: composer-2.5-swarm
       proposed_at: 2026-08-30
       review_state: accepted
-      reviewed_by: grok-4.6-refine
-      reviewed_at: 2026-08-30
+      reviewed_by: claude-sonnet-5.5
+      reviewed_at: '2026-12-15'
+      prior_reviewed_by: grok-4.6-refine
+      review_method: full_read
+      adjudicated_in_run: 20261215T095735Z-scorecard-benchmark-a5e97161.json
+      adjudication_note: auth.ts is the auth service (strapi-auth-service); strapi.db.query('admin::user').findOne at 112 is a database query. Source auth_service, target database, type database_query
     candidate:
       kind: flow
       disposition_candidate: intra_component_lineage
       candidate_confidence: medium
       candidate_notes: Accepted intra-component lineage on strapi-forgot-password-service (intra_single_component).
-      source_entity_id: strapi::strapi-forgot-password-service
-      target_entity_id: strapi::strapi-forgot-password-service
+      source_entity_id: strapi::strapi-auth-service
+      target_entity_id: strapi::strapi-admin-users-database
       proposed_data_categories:
         - pd:EmailAddress
     flow_canonical:
-      identity_key: flow:asset:service->asset:service
+      identity_key: flow:asset:auth_service->asset:database
       disposition_candidate: intra_component_lineage
-      source_entity_id: strapi::strapi-forgot-password-service
-      target_entity_id: strapi::strapi-forgot-password-service
+      source_entity_id: strapi::strapi-auth-service
+      target_entity_id: strapi::strapi-admin-users-database
       endpoints:
         source:
           component_type: asset
-          endpoint_key: service
-          component_subtype: service
+          endpoint_key: auth_service
+          component_subtype: auth_service
         target:
           component_type: asset
-          endpoint_key: service
-          component_subtype: service
+          endpoint_key: database
+          component_subtype: database
       data_categories:
         - pd:EmailAddress
+      flow_type: database_query
   - id: strapi-reset-email-send
     layer: data_flows
     subject:
@@ -375,36 +390,38 @@ annotations:
       proposed_by: composer-2.5-swarm
       proposed_at: 2026-08-30
       review_state: accepted
-      reviewed_by: grok-4.6-refine
-      reviewed_at: 2026-08-30
+      reviewed_by: claude-sonnet-5.5
+      reviewed_at: '2026-12-15'
+      prior_reviewed_by: grok-4.6-refine
+      review_method: full_read
+      adjudicated_in_run: 20261215T095735Z-scorecard-benchmark-a5e97161.json
+      adjudication_note: auth.ts is the auth service; the call at 126 is an in-process call to the email plugin service, not an api_call
     candidate:
       kind: flow
       disposition_candidate: intra_component_lineage
       candidate_confidence: medium
       candidate_notes: Accepted intra-component lineage on strapi-forgot-password-service (intra_single_component).
-      source_entity_id: strapi::strapi-forgot-password-service
+      source_entity_id: strapi::strapi-auth-service
       target_entity_id: strapi::strapi-forgot-password-service
-      proposed_flow_type: api_call
       proposed_data_categories:
         - pd:EmailAddress
         - pd:Username
         - dpx:FirstName
         - dpx:LastName
     flow_canonical:
-      identity_key: flow:asset:service->asset:service
+      identity_key: flow:asset:auth_service->asset:service
       disposition_candidate: intra_component_lineage
-      source_entity_id: strapi::strapi-forgot-password-service
+      source_entity_id: strapi::strapi-auth-service
       target_entity_id: strapi::strapi-forgot-password-service
       endpoints:
         source:
           component_type: asset
-          endpoint_key: service
-          component_subtype: service
+          endpoint_key: auth_service
+          component_subtype: auth_service
         target:
           component_type: asset
           endpoint_key: service
           component_subtype: service
-      flow_type: api_call
       data_categories:
         - pd:EmailAddress
         - pd:Username
@@ -417,7 +434,7 @@ annotations:
       name: Random bytes to refresh token
     evidence:
       file_path: packages/core/admin/server/src/services/token.ts
-      start_line: 40
+      start_line: 41
       end_line: 41
     expected:
       status: positive
@@ -428,8 +445,12 @@ annotations:
       proposed_by: composer-2.5-swarm
       proposed_at: 2026-08-30
       review_state: accepted
-      reviewed_by: grok-4.6-refine
-      reviewed_at: 2026-08-30
+      reviewed_by: claude-sonnet-5.5
+      reviewed_at: '2026-12-15'
+      prior_reviewed_by: grok-4.6-refine
+      review_method: full_read
+      adjudicated_in_run: 20261215T095735Z-scorecard-benchmark-a5e97161.json
+      adjudication_note: crypto.randomBytes(20).toString('hex') at 41 is in-process token creation, not an api_call; the token is the admin session refresh token (dpx:SessionToken)
     candidate:
       kind: flow
       disposition_candidate: intra_component_lineage
@@ -437,7 +458,6 @@ annotations:
       candidate_notes: Accepted intra-component lineage on strapi-token-service (intra_single_component).
       source_entity_id: strapi::strapi-token-service
       target_entity_id: strapi::strapi-token-service
-      proposed_flow_type: api_call
     flow_canonical:
       identity_key: flow:asset:auth_service->asset:auth_service
       disposition_candidate: intra_component_lineage
@@ -452,7 +472,8 @@ annotations:
           component_type: asset
           endpoint_key: auth_service
           component_subtype: auth_service
-      flow_type: api_call
+      data_categories:
+        - dpx:SessionToken
   - id: strapi-check-credentials-email-query
     layer: data_flows
     subject:

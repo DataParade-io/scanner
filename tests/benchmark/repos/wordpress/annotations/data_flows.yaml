@@ -7,7 +7,7 @@ annotations:
     evidence:
       file_path: src/wp-includes/user.php
       start_line: 109
-      end_line: 115
+      end_line: 109
     expected:
       status: positive
       labels:
@@ -17,8 +17,12 @@ annotations:
       proposed_by: composer-2.5-swarm
       proposed_at: 2026-08-30
       review_state: accepted
-      reviewed_by: grok-4.6-refine
-      reviewed_at: 2026-08-30
+      reviewed_by: claude-sonnet-5.5
+      reviewed_at: '2026-12-15'
+      prior_reviewed_by: grok-4.6-refine
+      review_method: full_read
+      adjudicated_in_run: 20261215T095735Z-scorecard-benchmark-a5e97161.json
+      adjudication_note: "two call sites: wp_authenticate(user_login, user_pass) at 109 and wp_set_auth_cookie($user->ID, ...) at 115. Neither is a database query"
     candidate:
       kind: flow
       disposition_candidate: intra_component_lineage
@@ -26,9 +30,9 @@ annotations:
       candidate_notes: Entity picker resolved wordpress-auth-cookie-service from span content; negative decoys excluded.
       source_entity_id: wordpress::wordpress-auth-cookie-service
       target_entity_id: wordpress::wordpress-auth-cookie-service
-      proposed_flow_type: database_query
       proposed_data_categories:
         - pd:Password
+        - pd:Username
     flow_canonical:
       identity_key: flow:asset:auth_service->asset:auth_service
       disposition_candidate: intra_component_lineage
@@ -43,9 +47,61 @@ annotations:
           component_type: asset
           endpoint_key: auth_service
           component_subtype: auth_service
-      flow_type: database_query
       data_categories:
         - pd:Password
+        - pd:Username
+  - id: wordpress-signon-to-auth-cookie-set-cookie
+    layer: data_flows
+    subject:
+      key: flow:credentials->auth-cookie
+      name: Credentials to auth cookie (set-cookie)
+    evidence:
+      file_path: src/wp-includes/user.php
+      start_line: 115
+      end_line: 115
+    expected:
+      status: positive
+      labels:
+        - data_flow
+    rationale: wp_signon sets the auth cookie for the authenticated user id with wp_set_auth_cookie.
+    provenance:
+      proposed_by: composer-2.5-swarm
+      proposed_at: 2026-08-30
+      review_state: accepted
+      reviewed_by: claude-sonnet-5.5
+      reviewed_at: '2026-12-15'
+      prior_reviewed_by: grok-4.6-refine
+      review_method: full_read
+      adjudicated_in_run: 20261215T095735Z-scorecard-benchmark-a5e97161.json
+      adjudication_note: "Split from wordpress-signon-to-auth-cookie (one flow per data-access call site): two call sites: wp_authenticate(user_login, user_pass) at 109 and wp_set_auth_cookie($user->ID, ...) at 115. Neither is a database query"
+      split_from: wordpress-signon-to-auth-cookie
+    candidate:
+      kind: flow
+      disposition_candidate: intra_component_lineage
+      candidate_confidence: medium
+      candidate_notes: Entity picker resolved wordpress-auth-cookie-service from span content; negative decoys excluded.
+      source_entity_id: wordpress::wordpress-auth-cookie-service
+      target_entity_id: wordpress::wordpress-auth-cookie-service
+      proposed_data_categories:
+        - pd:UID
+        - dpx:SessionToken
+    flow_canonical:
+      identity_key: flow:asset:auth_service->asset:auth_service
+      disposition_candidate: intra_component_lineage
+      source_entity_id: wordpress::wordpress-auth-cookie-service
+      target_entity_id: wordpress::wordpress-auth-cookie-service
+      endpoints:
+        source:
+          component_type: asset
+          endpoint_key: auth_service
+          component_subtype: auth_service
+        target:
+          component_type: asset
+          endpoint_key: auth_service
+          component_subtype: auth_service
+      data_categories:
+        - pd:UID
+        - dpx:SessionToken
   - id: wordpress-password-to-hash
     layer: data_flows
     subject:
@@ -53,7 +109,7 @@ annotations:
       name: Plaintext password to user_pass hash
     evidence:
       file_path: src/wp-includes/user.php
-      start_line: 2300
+      start_line: 2301
       end_line: 2301
     expected:
       status: positive
@@ -64,8 +120,12 @@ annotations:
       proposed_by: composer-2.5-swarm
       proposed_at: 2026-08-30
       review_state: accepted
-      reviewed_by: grok-4.6-refine
-      reviewed_at: 2026-08-30
+      reviewed_by: claude-sonnet-5.5
+      reviewed_at: '2026-12-15'
+      prior_reviewed_by: grok-4.6-refine
+      review_method: full_read
+      adjudicated_in_run: 20261215T095735Z-scorecard-benchmark-a5e97161.json
+      adjudication_note: line 2300 is a comment; the hash call is wp_hash_password at 2301
     candidate:
       kind: flow
       disposition_candidate: intra_component_lineage
@@ -129,8 +189,12 @@ annotations:
       proposed_by: composer-2.5-swarm
       proposed_at: 2026-08-30
       review_state: accepted
-      reviewed_by: grok-4.6-refine
-      reviewed_at: 2026-08-30
+      reviewed_by: claude-sonnet-5.5
+      reviewed_at: '2026-12-15'
+      prior_reviewed_by: grok-4.6-refine
+      review_method: full_read
+      adjudicated_in_run: 20261215T095735Z-scorecard-benchmark-a5e97161.json
+      adjudication_note: WP_Session_Tokens::create at 1133 and wp_generate_auth_cookie at 1136-1137
     candidate:
       kind: flow
       disposition_candidate: intra_component_lineage
@@ -174,8 +238,12 @@ annotations:
       proposed_by: composer-2.5-swarm
       proposed_at: 2026-08-30
       review_state: accepted
-      reviewed_by: grok-4.6-refine
-      reviewed_at: 2026-08-30
+      reviewed_by: claude-sonnet-5.5
+      reviewed_at: '2026-12-15'
+      prior_reviewed_by: grok-4.6-refine
+      review_method: full_read
+      adjudicated_in_run: 20261215T095735Z-scorecard-benchmark-a5e97161.json
+      adjudication_note: wp_check_password at 208
     candidate:
       kind: flow
       disposition_candidate: intra_component_lineage
@@ -1079,8 +1147,12 @@ annotations:
       proposed_by: grok-4.6-fill-to-200
       proposed_at: 2026-08-30
       review_state: accepted
-      reviewed_by: grok-4.6-refine
-      reviewed_at: 2026-08-30
+      reviewed_by: claude-sonnet-5.5
+      reviewed_at: '2026-12-15'
+      prior_reviewed_by: grok-4.6-refine
+      review_method: full_read
+      adjudicated_in_run: 20261215T095735Z-scorecard-benchmark-a5e97161.json
+      adjudication_note: wp_generate_password at 98 and hash_password at 99
     candidate:
       kind: flow
       disposition_candidate: intra_component_lineage
@@ -1144,12 +1216,13 @@ annotations:
       proposed_by: composer-2.5-swarm
       proposed_at: 2026-08-30
       review_state: accepted
-      reviewed_by: claude-opus-5.5
-      reviewed_at: '2026-12-14'
-      prior_reviewed_by: grok-4.6-refine
-      review_method: mismatch_adjudication
-      adjudicated_in_run: 20261214T182344Z-scorecard-benchmark-223c7562.json
+      reviewed_by: claude-sonnet-5.5
+      reviewed_at: '2026-12-15'
+      prior_reviewed_by: grok-4.6-refine, claude-opus-5.5
+      review_method: full_read
+      adjudicated_in_run: 20261215T095735Z-scorecard-benchmark-a5e97161.json
       label_change: 'evidence moved from src/wp-includes/pluggable.php:2753-2753 to src/wp-includes/pluggable.php:2809-2816: the signature line 2753; the hashing is the password_hash calls at 2809 and 2816.'
+      adjudication_note: password_hash at 2809 and 2816
     candidate:
       kind: flow
       disposition_candidate: intra_component_lineage
@@ -1193,12 +1266,13 @@ annotations:
       proposed_by: composer-2.5-swarm
       proposed_at: 2026-08-30
       review_state: accepted
-      reviewed_by: claude-opus-5.5
-      reviewed_at: '2026-12-14'
-      prior_reviewed_by: grok-4.6-refine
-      review_method: mismatch_adjudication
-      adjudicated_in_run: 20261214T182344Z-scorecard-benchmark-223c7562.json
+      reviewed_by: claude-sonnet-5.5
+      reviewed_at: '2026-12-15'
+      prior_reviewed_by: grok-4.6-refine, claude-opus-5.5
+      review_method: full_read
+      adjudicated_in_run: 20261215T095735Z-scorecard-benchmark-a5e97161.json
       label_change: 'evidence moved from src/wp-includes/pluggable.php:2843-2843 to src/wp-includes/pluggable.php:2851-2871: the signature line 2843; the comparison is the hash_equals, CheckPassword and password_verify chain at 2851-2871.'
+      adjudication_note: hash comparison branches in wp_check_password
     candidate:
       kind: flow
       disposition_candidate: intra_component_lineage
@@ -1231,8 +1305,8 @@ annotations:
       name: Password to wp_set_password
     evidence:
       file_path: src/wp-includes/pluggable.php
-      start_line: 3112
-      end_line: 3119
+      start_line: 3113
+      end_line: 3120
     expected:
       status: positive
       labels:
@@ -1242,27 +1316,28 @@ annotations:
       proposed_by: composer-2.5-swarm
       proposed_at: 2026-08-30
       review_state: accepted
-      reviewed_by: claude-opus-5.5
-      reviewed_at: '2026-12-14'
-      prior_reviewed_by: grok-4.6-refine
-      review_method: mismatch_adjudication
-      adjudicated_in_run: 20261214T182344Z-scorecard-benchmark-223c7562.json
+      reviewed_by: claude-sonnet-5.5
+      reviewed_at: '2026-12-15'
+      prior_reviewed_by: grok-4.6-refine, claude-opus-5.5
+      review_method: full_read
+      adjudicated_in_run: 20261215T095735Z-scorecard-benchmark-a5e97161.json
       label_change: 'evidence moved from src/wp-includes/pluggable.php:3103-3103 to src/wp-includes/pluggable.php:3112-3119: the signature line 3103; the new hash is computed at 3112 and written to wp_users by $wpdb->update at 3113-3119.'
+      adjudication_note: $wpdb->update(users, user_pass ...) at 3113-3120 writes to the database (wordpress-wpdb-database); target is the database
     candidate:
       kind: flow
       disposition_candidate: intra_component_lineage
       candidate_confidence: medium
       candidate_notes: Accepted intra-component lineage on wordpress-wp-set-password (intra_single_component).
       source_entity_id: wordpress::wordpress-wp-set-password
-      target_entity_id: wordpress::wordpress-wp-set-password
+      target_entity_id: wordpress::wordpress-wpdb-database
       proposed_flow_type: database_query
       proposed_data_categories:
         - pd:Password
     flow_canonical:
-      identity_key: flow:asset:auth_service->asset:auth_service
+      identity_key: flow:asset:auth_service->asset:database
       disposition_candidate: intra_component_lineage
       source_entity_id: wordpress::wordpress-wp-set-password
-      target_entity_id: wordpress::wordpress-wp-set-password
+      target_entity_id: wordpress::wordpress-wpdb-database
       endpoints:
         source:
           component_type: asset
@@ -1270,8 +1345,8 @@ annotations:
           component_subtype: auth_service
         target:
           component_type: asset
-          endpoint_key: auth_service
-          component_subtype: auth_service
+          endpoint_key: database
+          component_subtype: database
       flow_type: database_query
       data_categories:
         - pd:Password
@@ -1293,12 +1368,13 @@ annotations:
       proposed_by: composer-2.5-swarm
       proposed_at: 2026-08-30
       review_state: accepted
-      reviewed_by: claude-opus-5.5
-      reviewed_at: '2026-12-14'
-      prior_reviewed_by: grok-4.6-refine
-      review_method: mismatch_adjudication
-      adjudicated_in_run: 20261214T182344Z-scorecard-benchmark-223c7562.json
+      reviewed_by: claude-sonnet-5.5
+      reviewed_at: '2026-12-15'
+      prior_reviewed_by: grok-4.6-refine, claude-opus-5.5
+      review_method: full_read
+      adjudicated_in_run: 20261215T095735Z-scorecard-benchmark-a5e97161.json
       label_change: 'evidence moved from src/wp-includes/pluggable.php:684-684 to src/wp-includes/pluggable.php:706-706: the signature line 684; the credentials go to the authenticate filter chain at 706.'
+      adjudication_note: apply_filters('authenticate', null, $username, $password) carries a username or email and a password; no physical address
     candidate:
       kind: flow
       disposition_candidate: intra_component_lineage
@@ -1308,8 +1384,8 @@ annotations:
       target_entity_id: wordpress::wordpress-wp-authenticate
       proposed_data_categories:
         - pd:Password
+        - pd:Username
         - pd:EmailAddress
-        - pd:PhysicalAddress
     flow_canonical:
       identity_key: flow:asset:auth_service->asset:auth_service
       disposition_candidate: intra_component_lineage
@@ -1326,8 +1402,8 @@ annotations:
           component_subtype: auth_service
       data_categories:
         - pd:Password
+        - pd:Username
         - pd:EmailAddress
-        - pd:PhysicalAddress
   - id: wordpress-app-password-auth-flow
     layer: data_flows
     subject:
@@ -1346,12 +1422,13 @@ annotations:
       proposed_by: composer-2.5-swarm
       proposed_at: 2026-08-30
       review_state: accepted
-      reviewed_by: claude-opus-5.5
-      reviewed_at: '2026-12-14'
-      prior_reviewed_by: grok-4.6-refine
-      review_method: mismatch_adjudication
-      adjudicated_in_run: 20261214T182344Z-scorecard-benchmark-223c7562.json
+      reviewed_by: claude-sonnet-5.5
+      reviewed_at: '2026-12-15'
+      prior_reviewed_by: grok-4.6-refine, claude-opus-5.5
+      review_method: full_read
+      adjudicated_in_run: 20261215T095735Z-scorecard-benchmark-a5e97161.json
       label_change: 'evidence moved from src/wp-includes/user.php:372-372 to src/wp-includes/user.php:457-460: the signature line 372; the stored application passwords are read at 457 and checked at 460.'
+      adjudication_note: get_user_application_passwords at 457 and check_password at 460
     candidate:
       kind: flow
       disposition_candidate: intra_component_lineage
@@ -1475,12 +1552,13 @@ annotations:
       proposed_by: composer-2.5-swarm
       proposed_at: 2026-08-30
       review_state: accepted
-      reviewed_by: claude-opus-5.5
-      reviewed_at: '2026-12-14'
-      prior_reviewed_by: grok-4.6-refine
-      review_method: mismatch_adjudication
-      adjudicated_in_run: 20261214T182344Z-scorecard-benchmark-223c7562.json
+      reviewed_by: claude-sonnet-5.5
+      reviewed_at: '2026-12-15'
+      prior_reviewed_by: grok-4.6-refine, claude-opus-5.5
+      review_method: full_read
+      adjudicated_in_run: 20261215T095735Z-scorecard-benchmark-a5e97161.json
       label_change: 'evidence moved from src/wp-includes/user.php:3000-3000 to src/wp-includes/user.php:3010-3011: the signature line 3000; the user data is assembled at 3010 and passed to wp_insert_user at 3011.'
+      adjudication_note: wp_create_user compacts user_login, user_email and user_pass; user_login is pd:Username
     candidate:
       kind: flow
       disposition_candidate: intra_component_lineage
@@ -1491,6 +1569,7 @@ annotations:
       proposed_data_categories:
         - pd:Password
         - pd:EmailAddress
+        - pd:Username
     flow_canonical:
       identity_key: flow:asset:service->asset:service
       disposition_candidate: intra_component_lineage
@@ -1508,6 +1587,7 @@ annotations:
       data_categories:
         - pd:Password
         - pd:EmailAddress
+        - pd:Username
   - id: wordpress-insert-user-flow
     layer: data_flows
     subject:
@@ -1546,8 +1626,12 @@ annotations:
       proposed_by: composer-2.5-swarm
       proposed_at: 2026-08-30
       review_state: accepted
-      reviewed_by: grok-4.6-refine
-      reviewed_at: 2026-08-30
+      reviewed_by: claude-sonnet-5.5
+      reviewed_at: '2026-12-15'
+      prior_reviewed_by: grok-4.6-refine
+      review_method: full_read
+      adjudicated_in_run: 20261215T095735Z-scorecard-benchmark-a5e97161.json
+      adjudication_note: get_user_by('login', $username) at 181 is a username lookup (pd:Username by convention); the label asserted no category
     candidate:
       kind: flow
       disposition_candidate: intra_component_lineage
@@ -1569,6 +1653,8 @@ annotations:
           component_type: asset
           endpoint_key: service
           component_subtype: service
+      data_categories:
+        - pd:Username
   - id: wordpress-get-user-by-email-flow
     layer: data_flows
     subject:
@@ -1587,8 +1673,12 @@ annotations:
       proposed_by: composer-2.5-swarm
       proposed_at: 2026-08-30
       review_state: accepted
-      reviewed_by: grok-4.6-refine
-      reviewed_at: 2026-08-30
+      reviewed_by: claude-sonnet-5.5
+      reviewed_at: '2026-12-15'
+      prior_reviewed_by: grok-4.6-refine
+      review_method: full_read
+      adjudicated_in_run: 20261215T095735Z-scorecard-benchmark-a5e97161.json
+      adjudication_note: get_user_by('email', $email) at 275 carries an email, not a physical address
     candidate:
       kind: flow
       disposition_candidate: intra_component_lineage
@@ -1598,7 +1688,6 @@ annotations:
       target_entity_id: wordpress::wordpress-get-user-by
       proposed_data_categories:
         - pd:EmailAddress
-        - pd:PhysicalAddress
     flow_canonical:
       identity_key: flow:asset:service->asset:service
       disposition_candidate: intra_component_lineage
@@ -1615,7 +1704,6 @@ annotations:
           component_subtype: service
       data_categories:
         - pd:EmailAddress
-        - pd:PhysicalAddress
   - id: wordpress-username-exists-flow
     layer: data_flows
     subject:
@@ -1694,12 +1782,13 @@ annotations:
       proposed_by: composer-2.5-swarm
       proposed_at: 2026-08-30
       review_state: accepted
-      reviewed_by: claude-opus-5.5
-      reviewed_at: '2026-12-14'
-      prior_reviewed_by: grok-4.6-refine
-      review_method: mismatch_adjudication
-      adjudicated_in_run: 20261214T182344Z-scorecard-benchmark-223c7562.json
+      reviewed_by: claude-sonnet-5.5
+      reviewed_at: '2026-12-15'
+      prior_reviewed_by: grok-4.6-refine, claude-opus-5.5
+      review_method: full_read
+      adjudicated_in_run: 20261215T095735Z-scorecard-benchmark-a5e97161.json
       label_change: 'evidence moved from src/wp-includes/user.php:3178-3178 to src/wp-includes/user.php:3193-3229: the signature line 3178; the user is looked up at 3193 and the reset key compared at 3229.'
+      adjudication_note: get_user_by('login', $login) at 3193 looks up by login (pd:Username) before the key is checked
     candidate:
       kind: flow
       disposition_candidate: intra_component_lineage
@@ -1709,6 +1798,7 @@ annotations:
       target_entity_id: wordpress::wordpress-check-password-reset-key
       proposed_data_categories:
         - pd:Password
+        - pd:Username
     flow_canonical:
       identity_key: flow:asset:auth_service->asset:auth_service
       disposition_candidate: intra_component_lineage
@@ -1725,6 +1815,7 @@ annotations:
           component_subtype: auth_service
       data_categories:
         - pd:Password
+        - pd:Username
   - id: wordpress-session-token-read-flow
     layer: data_flows
     subject:
@@ -2063,12 +2154,13 @@ annotations:
       proposed_by: composer-2.5-swarm
       proposed_at: 2026-08-30
       review_state: accepted
-      reviewed_by: claude-opus-5.5
-      reviewed_at: '2026-12-14'
-      prior_reviewed_by: grok-4.6-refine
-      review_method: mismatch_adjudication
-      adjudicated_in_run: 20261214T182344Z-scorecard-benchmark-223c7562.json
+      reviewed_by: claude-sonnet-5.5
+      reviewed_at: '2026-12-15'
+      prior_reviewed_by: grok-4.6-refine, claude-opus-5.5
+      review_method: full_read
+      adjudicated_in_run: 20261215T095735Z-scorecard-benchmark-a5e97161.json
       label_change: 'evidence moved from src/wp-includes/user.php:873-873 to src/wp-includes/user.php:878-880: the signature line 873; the query runs at 878 (new WP_User_Query) and returns at 880.'
+      adjudication_note: new WP_User_Query($args) at 878
     candidate:
       kind: flow
       disposition_candidate: intra_component_lineage
@@ -2128,8 +2220,12 @@ annotations:
       proposed_by: composer-2.5-swarm
       proposed_at: 2026-08-30
       review_state: accepted
-      reviewed_by: grok-4.6-refine
-      reviewed_at: 2026-08-30
+      reviewed_by: claude-sonnet-5.5
+      reviewed_at: '2026-12-15'
+      prior_reviewed_by: grok-4.6-refine
+      review_method: full_read
+      adjudicated_in_run: 20261215T095735Z-scorecard-benchmark-a5e97161.json
+      adjudication_note: get_users($query_args) at 492
     candidate:
       kind: flow
       disposition_candidate: intra_component_lineage

@@ -46,6 +46,8 @@ Thirty-one pinned packets live under `repos/`: the original ten (gitea, saleor, 
 
 `provenance.review_method: bulk_unread` means a person accepted the records as a batch without reading them. On 2026-12-13 Ryan accepted the 387 component records that `grok-4.6-refine` had accepted on 2026-08-30 this way (`prior_reviewed_by` keeps the model reviewer). They count as accepted. A later record-by-record review replaces `review_method` and the date. The 173 component records the model rejected were not changed. Human review of a sample is [DATAP-1033](https://dataparade.atlassian.net/browse/DATAP-1033).
 
+`provenance.review_method: full_read` means a reviewer read the record against the code at its cited lines (and the lines around them), with no scanner output in view, and decided one of: correct; wrong endpoints; wrong categories; wrong flow type; wrong anchor line; not a flow under the conventions (a declaration, a hub flow); duplicate of another record; or split into one record per data-access call site. `adjudication_note` states the reason, `reviewed_by` names the reader, and `prior_reviewed_by` keeps the earlier reviewers. A record that a person reviewed and the full read confirmed is left as it was. Data-flows label pass 3 (2026-12-15) read every accepted main-set flow this way and every matched development-set flow; the development-set misses it read are a seeded sample (`analysis/2026-12-15-flow-label-pass-3/README.md`).
+
 Component subject keys use the evaluator identity convention: `type:name` with a lowercase name (for example `asset:database`, `third_party:checkr`).
 
 ## Serialization alignment
