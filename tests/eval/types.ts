@@ -71,6 +71,12 @@ export interface EvalCase {
    */
   recallScopeFiles?: string[];
   /**
+   * Carries only `exhaustiveScopeFiles` for a fixture and layer that has a fully labelled scope but
+   * no gold, so predictions in those files still count for precision. It is not an expectation and
+   * is not counted as a case.
+   */
+  scopeOnly?: true;
+  /**
    * Concept-scoped closed worlds for this fixture and layer: in `files`, findings
    * whose subject key is in `subjectKeys` count toward precision (KDATAP-ec05ea).
    */
