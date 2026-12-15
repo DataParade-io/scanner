@@ -3,8 +3,9 @@ import { stripCommentsPreservingLayout, type StripCommentsOptions } from "./stri
 
 /**
  * Per-language comment stripping options, matching the ones each analyzer uses.
- * Config formats (json, yaml, env, terraform, dockerfile) are left unchanged: an
- * unquoted `#` inside a YAML value is not a comment, and these files carry no code.
+ * Config formats (json, yaml, env, dockerfile) are left unchanged: an unquoted `#`
+ * inside a YAML value is not a comment, and these files carry no code. Terraform (HCL)
+ * comments are `#`, `//` and C-style blocks, outside double-quoted strings, as in the languages above.
  */
 const OPTIONS: Partial<Record<FileLanguage, StripCommentsOptions>> = {
   typescript: { backtickStrings: true },
@@ -20,6 +21,7 @@ const OPTIONS: Partial<Record<FileLanguage, StripCommentsOptions>> = {
   rust: { nestedBlockComments: true },
   swift: { nestedBlockComments: true },
   prisma: {},
+  terraform: { hashComments: true },
 };
 
 const DOCSTRING_OPEN = /^[ \t]*[rRuU]?("""|''')/;

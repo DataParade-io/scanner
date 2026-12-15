@@ -17,6 +17,10 @@ results.
   `postal_address`, and a bare `address` field. Bare `state`, `region` and `zip` are not reported (application state, cloud
   regions, archives).
 - `city_area` reports both `pd:Region` and `pd:City`: the `city` alias matches a part of the name.
+- Terraform (HCL) comments (`#`, `//`, block comments) are now read as comments by the personal-data inventory, so a match in
+  one no longer counts toward a data item unless the comment declares a field.
+- A run of name prefixes joined by `/` or `|` (`street_/mailing_/postal_`) is blanked before matching (new rule
+  `pii-text-blanking/name-prefix-list`): it describes a family of names, not a field.
 
 ## Data items round 4: user ids are user identifiers
 
