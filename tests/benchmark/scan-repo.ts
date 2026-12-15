@@ -19,6 +19,7 @@ import type { EvalLayer, FixtureScanResult, LayerFinding } from "../eval/types";
 import { componentIdentity, dfd3KindOfComponentFinding } from "../eval/layers/components/adapter";
 import { componentDataActionFindings } from "../eval/layers/data-actions/adapter";
 import { toDataFlowLayerFinding } from "../eval/layers/data-flows/adapter";
+import { isInternalHubFlow } from "../../src/eval/canonical/scanner/data-flows";
 import { personalDataFindingToLayerFinding } from "../eval/layers/personal-data-adapter";
 import { normalizeEvalPath } from "../../src/eval/path";
 import {
@@ -194,7 +195,9 @@ export async function scanRepoByManifestLayers(
         scanResult.components.map((component) => [component.id, component]),
       );
       findings.push(
-        ...scanResult.dataFlows.map((flow) => toDataFlowFinding(flow, componentsById)),
+        ...scanResult.dataFlows
+          .filter((flow) => !isInternalHubFlow(flow))
+          .map((flow) => toDataFlowFinding(flow, componentsById)),
       );
     }
 
