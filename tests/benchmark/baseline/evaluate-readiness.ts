@@ -451,7 +451,10 @@ export function checkLayerScopeProvenance(benchmarkRoot: string): ReadinessBlock
         continue;
       }
 
-      if (scopeRecord.provenance.review_state !== "accepted") {
+      // A data_flows scope rejected in review records that the packet's flows are not all labelled, so
+      // its predictions stay out of precision (owner decision 2026-12-14). It is reviewed, not missing.
+      const reviewedOut = scopeKey === "data_flows" && scopeRecord.provenance.review_state === "rejected";
+      if (scopeRecord.provenance.review_state !== "accepted" && !reviewedOut) {
         blockers.push({
           code: "SCOPE_MISSING_OR_UNREVIEWED",
           message: `${repoKey}: layer-scopes.${scopeKey} review_state=${scopeRecord.provenance.review_state}`,

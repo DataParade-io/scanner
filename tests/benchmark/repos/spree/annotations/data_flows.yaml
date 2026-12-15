@@ -163,16 +163,19 @@ annotations:
       start_line: 5
       end_line: 7
     expected:
-      status: positive
-      labels:
-        - data_flow
+      status: negative
+      labels: []
     rationale: GatewayCustomer belongs_to customer and stores the provider profile_id for wallet reuse.
     provenance:
       proposed_by: composer-2.5-swarm
       proposed_at: 2026-08-30
-      review_state: accepted
-      reviewed_by: grok-4.6-refine
-      reviewed_at: 2026-08-30
+      review_state: rejected
+      reviewed_by: claude-opus-5.5
+      reviewed_at: '2026-12-14'
+      prior_reviewed_by: grok-4.6-refine
+      review_method: mismatch_adjudication
+      adjudicated_in_run: 20261214T182344Z-scorecard-benchmark-223c7562.json
+      adjudication_note: 'spree/core/app/models/spree/gateway_customer.rb:5-7 are belongs_to declarations and an include (owner decision: an ORM declaration is not a data flow).'
     candidate:
       kind: flow
       disposition_candidate: intra_component_lineage
@@ -223,16 +226,19 @@ annotations:
       start_line: 154
       end_line: 154
     expected:
-      status: positive
-      labels:
-        - data_flow
+      status: negative
+      labels: []
     rationale: Order belongs_to customer, linking checkout data to the shopper account.
     provenance:
       proposed_by: composer-2.5-swarm
       proposed_at: 2026-08-30
-      review_state: accepted
-      reviewed_by: grok-4.6-refine
-      reviewed_at: 2026-08-30
+      review_state: rejected
+      reviewed_by: claude-opus-5.5
+      reviewed_at: '2026-12-14'
+      prior_reviewed_by: grok-4.6-refine
+      review_method: mismatch_adjudication
+      adjudicated_in_run: 20261214T182344Z-scorecard-benchmark-223c7562.json
+      adjudication_note: spree/core/app/models/spree/order.rb:154 is a belongs_to declaration (owner decision).
     candidate:
       kind: flow
       disposition_candidate: intra_component_lineage
@@ -305,16 +311,19 @@ annotations:
       start_line: 16
       end_line: 16
     expected:
-      status: positive
-      labels:
-        - data_flow
+      status: negative
+      labels: []
     rationale: CreditCard belongs_to customer so saved cards stay scoped to the shopper profile.
     provenance:
       proposed_by: composer-2.5-swarm
       proposed_at: 2026-08-30
-      review_state: accepted
-      reviewed_by: grok-4.6-refine
-      reviewed_at: 2026-08-30
+      review_state: rejected
+      reviewed_by: claude-opus-5.5
+      reviewed_at: '2026-12-14'
+      prior_reviewed_by: grok-4.6-refine
+      review_method: mismatch_adjudication
+      adjudicated_in_run: 20261214T182344Z-scorecard-benchmark-223c7562.json
+      adjudication_note: spree/core/app/models/spree/credit_card.rb:16 is a belongs_to declaration (owner decision).
     candidate:
       kind: flow
       disposition_candidate: intra_component_lineage
@@ -346,16 +355,19 @@ annotations:
       start_line: 29
       end_line: 29
     expected:
-      status: positive
-      labels:
-        - data_flow
+      status: negative
+      labels: []
     rationale: Payment belongs_to order, attaching gateway charges to the checkout record.
     provenance:
       proposed_by: composer-2.5-swarm
       proposed_at: 2026-08-30
-      review_state: accepted
-      reviewed_by: grok-4.6-refine
-      reviewed_at: 2026-08-30
+      review_state: rejected
+      reviewed_by: claude-opus-5.5
+      reviewed_at: '2026-12-14'
+      prior_reviewed_by: grok-4.6-refine
+      review_method: mismatch_adjudication
+      adjudicated_in_run: 20261214T182344Z-scorecard-benchmark-223c7562.json
+      adjudication_note: spree/core/app/models/spree/payment.rb:29 is a belongs_to declaration (owner decision).
     candidate:
       kind: flow
       disposition_candidate: intra_component_lineage
@@ -476,16 +488,19 @@ annotations:
       start_line: 65
       end_line: 65
     expected:
-      status: positive
-      labels:
-        - data_flow
+      status: negative
+      labels: []
     rationale: PaymentMethod has_many gateway_customers for wallet reuse per provider.
     provenance:
       proposed_by: composer-2.5-swarm
       proposed_at: 2026-08-30
-      review_state: accepted
-      reviewed_by: grok-4.6-refine
-      reviewed_at: 2026-08-30
+      review_state: rejected
+      reviewed_by: claude-opus-5.5
+      reviewed_at: '2026-12-14'
+      prior_reviewed_by: grok-4.6-refine
+      review_method: mismatch_adjudication
+      adjudicated_in_run: 20261214T182344Z-scorecard-benchmark-223c7562.json
+      adjudication_note: spree/core/app/models/spree/payment_method.rb:65 is a has_many declaration (owner decision).
     candidate:
       kind: flow
       disposition_candidate: intra_component_lineage

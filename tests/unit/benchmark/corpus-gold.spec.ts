@@ -113,7 +113,8 @@ describe("imported corpus gold", () => {
     // Components label pass 3: -8 component records that name no component rejected (1002 -> 994).
     // Occurrences label pass 1 (2026-12-14): -10 comment-only occurrence records and -3 duplicate records rejected (994 -> 981).
     // Occurrences label pass 2 (2026-12-14): +21 census records, +5 needs_adjudication records accepted after reading (981 -> 1007).
-    expect(acceptedEvalCases).toBe(1007);
+    // Data flows label pass 1 (2026-12-14): -34 declaration and no-movement flows rejected, -3 duplicates, -29 route flows merged into one per controller or resource.
+    expect(acceptedEvalCases).toBe(941);
   });
 
   it("emits canonical gold expectations from corpus annotations (KDATAP-521953)", () => {
@@ -177,7 +178,9 @@ describe("imported corpus gold", () => {
         const canonical = layer === "pii_signals" ? "occurrences" : layer;
         if (scopes.has(canonical as typeof layer)) {
           const record = scopes.get(canonical as typeof layer)!;
-          expect(record.provenance.review_state).toBe("accepted");
+          // Data flows label pass 1: a data_flows scope that is not fully labelled is rejected (owner decision, 2026-12-14).
+          const allowed = canonical === "data_flows" ? ["accepted", "rejected"] : ["accepted"];
+          expect(allowed).toContain(record.provenance.review_state);
           // A scope with no fully labelled file lists the files it read as partial (owner decision, 2026-12-14).
           const read = record.exhaustive_scope_files.length + loadPartialScopeFiles(repoDir, canonical as EvalLayer).length;
           expect(read).toBeGreaterThan(0);

@@ -66,9 +66,10 @@ describe("collectGoldPopulation layer mapping", () => {
 
   it("counts promoted accepted canonical data-flows", () => {
     const population = collectGoldPopulation(BENCHMARK_ROOT);
+    // Data flows label pass 1 (2026-12-14): 200 -> 134 after declaration flows, stubs, duplicates and per-route records left.
     expect(
       population.byLayer["data-flows"].acceptedCanonicalCount,
-    ).toBeGreaterThanOrEqual(158);
+    ).toBeGreaterThanOrEqual(134);
     expect(
       population.byLayer["data-flows"].packetDiversity.distinctPackets,
     ).toBeGreaterThanOrEqual(1);
