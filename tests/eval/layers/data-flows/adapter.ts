@@ -9,13 +9,13 @@ import type { DetectedComponent } from "../../../../src/core/types/component";
 import type { DetectedDataFlow } from "../../../../src/core/types/data-flow";
 import type { SourceLocation } from "../../../../src/core/types/file";
 import { dfd3FlowFacts } from "../../../../src/dfd3/dfd3";
-import { adaptDetectedDataFlow, dataFlowScannerIdentityKey } from "../../../../src/eval/canonical/scanner/data-flows";
+import { adaptDetectedDataFlow, dataFlowScannerIdentityKey, isInternalHubFlow } from "../../../../src/eval/canonical/scanner/data-flows";
 import {
   fixtureScanResultWithLedger,
   layerLedgerFromOutcomes,
 } from "../../eligibility/build-fixture-result";
 import type { CanonicalFixtureScanResult } from "../personal-data-adapter";
-import type { FixtureScanResult, LayerFinding } from "../../types";
+import type { FixtureScanResult, FlowFindingDisplay, LayerFinding } from "../../types";
 
 const FIXTURES_ROOT = path.join(__dirname, "../../../fixtures");
 
@@ -58,6 +58,30 @@ export function toDataFlowLayerFinding(
     flowEndpoints: adapted.flowEndpoints,
     flowAssertion: adapted.flowAssertion,
     dfd3Kind: dfd3FlowFacts(flow).kind,
+    flowDisplay: flowFindingDisplay(flow, componentsById),
+  };
+}
+
+function endpointDisplay(component: DetectedComponent | undefined, fallbackId: string): FlowFindingDisplay["source"] {
+  if (!component) {
+    return { name: fallbackId, type: "unknown" };
+  }
+  return {
+    name: component.name,
+    type: component.type,
+    ...(component.subType ? { subType: component.subType } : {}),
+  };
+}
+
+function flowFindingDisplay(
+  flow: DetectedDataFlow,
+  componentsById: Map<string, DetectedComponent>,
+): FlowFindingDisplay {
+  return {
+    source: endpointDisplay(componentsById.get(flow.sourceComponentId), flow.sourceComponentId),
+    target: endpointDisplay(componentsById.get(flow.targetComponentId), flow.targetComponentId),
+    ...(flow.relationship ? { relationship: flow.relationship } : {}),
+    ...(flow.producedByRules?.length ? { rules: [...flow.producedByRules] } : {}),
   };
 }
 
@@ -84,7 +108,7 @@ export async function scanFixtureDataFlows(fixture: string): Promise<FixtureScan
 
   return fixtureScanResultWithLedger(
     fixture,
-    scanResult.dataFlows.map((flow) => toLayerFinding(flow, componentsById)),
+    scanResult.dataFlows.filter((flow) => !isInternalHubFlow(flow)).map((flow) => toLayerFinding(flow, componentsById)),
     layerLedger,
   );
 }
@@ -105,7 +129,9 @@ export async function scanCanonicalDataFlows(fixture: string): Promise<Canonical
 
   return {
     fixture,
-    findings: scanResult.dataFlows.map((flow) => adaptDetectedDataFlow(flow, componentsById)),
+    findings: scanResult.dataFlows
+      .filter((flow) => !isInternalHubFlow(flow))
+      .map((flow) => adaptDetectedDataFlow(flow, componentsById)),
     scannedFiles: layerLedger.outcomes
       .filter((outcome) => outcome.reason === "successfully_processed")
       .map((outcome) => outcome.path),

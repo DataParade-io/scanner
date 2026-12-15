@@ -22,7 +22,7 @@ annotations:
   - id: spring-petclinic-first-name-signal
     layer: occurrences
     subject:
-      key: occurrence:pd:Name
+      key: occurrence:dpx:FirstName
       name: firstName
     evidence:
       file_path: src/main/java/org/springframework/samples/petclinic/model/Person.java
@@ -31,15 +31,22 @@ annotations:
     expected:
       status: positive
       labels:
-        - pd:Name
-        - legacy-key:pii:person_name
+        - dpx:FirstName
     rationale: The firstName field name on Person is a person-name PII signal.
     provenance:
       proposed_by: composer-2.5-swarm
       proposed_at: 2026-08-30
-      review_state: needs_adjudication
-      reviewed_by: grok-4.6-refine
-      reviewed_at: 2026-08-30
+      review_state: accepted
+      reviewed_by: claude-opus-5.5
+      reviewed_at: '2026-12-14'
+      prior_subject_key: occurrence:pd:Name
+      prior_labels:
+        - pd:Name
+        - legacy-key:pii:person_name
+      review_method: file_census
+      prior_reviewed_by: grok-4.6-refine
+      adjudicated_in_run: 20261214T191935Z-scorecard-benchmark-e3e2b4e9.json
+      adjudication_note: Read in full (Person.java:34, firstName). The scanner and the taxonomy name the first name dpx:FirstName; the legacy key pii:person_name had mapped it to the broader pd:Name.
   - id: spring-petclinic-pet-birthdate-not-human-dob-signal
     layer: occurrences
     subject:
@@ -69,7 +76,7 @@ annotations:
       start_line: 31
       end_line: 34
     expected:
-      status: positive
+      status: negative
       labels:
         - pd:Name
         - legacy-key:pii:person_name
@@ -77,13 +84,17 @@ annotations:
     provenance:
       proposed_by: pii-signal-backport
       proposed_at: 2026-08-30
-      review_state: needs_adjudication
-      reviewed_by: grok-4.6-refine
-      reviewed_at: 2026-08-30
+      review_state: rejected
+      reviewed_by: claude-opus-5.5
+      reviewed_at: '2026-12-14'
+      review_method: file_census
+      prior_reviewed_by: grok-4.6-refine
+      adjudicated_in_run: 20261214T191935Z-scorecard-benchmark-e3e2b4e9.json
+      adjudication_note: "Duplicate of spring-petclinic-first-name-signal: both label Person.firstName (Person.java:34; lines 31-33 are its annotations). One record per occurrence; the record on the code line stays."
   - id: spring-petclinic-owner-last-name-pii-signal
     layer: occurrences
     subject:
-      key: occurrence:pd:Name
+      key: occurrence:dpx:LastName
       name: lastName
     evidence:
       file_path: src/main/java/org/springframework/samples/petclinic/model/Person.java
@@ -92,15 +103,22 @@ annotations:
     expected:
       status: positive
       labels:
-        - pd:Name
-        - legacy-key:pii:person_name
+        - dpx:LastName
     rationale: Person.lastName is a persisted family name used for owner search and display.
     provenance:
       proposed_by: pii-signal-backport
       proposed_at: 2026-08-30
-      review_state: needs_adjudication
-      reviewed_by: grok-4.6-refine
-      reviewed_at: 2026-08-30
+      review_state: accepted
+      reviewed_by: claude-opus-5.5
+      reviewed_at: '2026-12-14'
+      prior_subject_key: occurrence:pd:Name
+      prior_labels:
+        - pd:Name
+        - legacy-key:pii:person_name
+      review_method: file_census
+      prior_reviewed_by: grok-4.6-refine
+      adjudicated_in_run: 20261214T191935Z-scorecard-benchmark-e3e2b4e9.json
+      adjudication_note: Read in full (Person.java:36-39, lastName). The scanner and the taxonomy name the last name dpx:LastName; the legacy key pii:person_name had mapped it to the broader pd:Name.
   - id: spring-petclinic-owner-address-pii-signal
     layer: occurrences
     subject:
@@ -163,3 +181,179 @@ annotations:
       review_state: accepted
       reviewed_by: grok-4.6-refine
       reviewed_at: 2026-08-30
+  - id: spring-petclinic-census-person-41-first-name
+    layer: occurrences
+    subject:
+      key: occurrence:dpx:FirstName
+      name: first name
+    evidence:
+      file_path: src/main/java/org/springframework/samples/petclinic/model/Person.java
+      start_line: 41
+      end_line: 41
+    expected:
+      status: positive
+      labels:
+        - dpx:FirstName
+    rationale: getFirstName() returns the first name.
+    provenance:
+      proposed_by: claude-opus-5.5
+      proposed_at: '2026-12-14'
+      review_state: accepted
+      reviewed_by: claude-opus-5.5
+      reviewed_at: '2026-12-14'
+      review_method: file_census
+      adjudicated_in_run: 20261214T191935Z-scorecard-benchmark-e3e2b4e9.json
+  - id: spring-petclinic-census-person-42-first-name
+    layer: occurrences
+    subject:
+      key: occurrence:dpx:FirstName
+      name: first name
+    evidence:
+      file_path: src/main/java/org/springframework/samples/petclinic/model/Person.java
+      start_line: 42
+      end_line: 42
+    expected:
+      status: positive
+      labels:
+        - dpx:FirstName
+    rationale: return this.firstName reads the first name.
+    provenance:
+      proposed_by: claude-opus-5.5
+      proposed_at: '2026-12-14'
+      review_state: accepted
+      reviewed_by: claude-opus-5.5
+      reviewed_at: '2026-12-14'
+      review_method: file_census
+      adjudicated_in_run: 20261214T191935Z-scorecard-benchmark-e3e2b4e9.json
+  - id: spring-petclinic-census-person-45-first-name
+    layer: occurrences
+    subject:
+      key: occurrence:dpx:FirstName
+      name: first name
+    evidence:
+      file_path: src/main/java/org/springframework/samples/petclinic/model/Person.java
+      start_line: 45
+      end_line: 45
+    expected:
+      status: positive
+      labels:
+        - dpx:FirstName
+    rationale: setFirstName(String firstName) takes the first name.
+    provenance:
+      proposed_by: claude-opus-5.5
+      proposed_at: '2026-12-14'
+      review_state: accepted
+      reviewed_by: claude-opus-5.5
+      reviewed_at: '2026-12-14'
+      review_method: file_census
+      adjudicated_in_run: 20261214T191935Z-scorecard-benchmark-e3e2b4e9.json
+  - id: spring-petclinic-census-person-46-first-name
+    layer: occurrences
+    subject:
+      key: occurrence:dpx:FirstName
+      name: first name
+    evidence:
+      file_path: src/main/java/org/springframework/samples/petclinic/model/Person.java
+      start_line: 46
+      end_line: 46
+    expected:
+      status: positive
+      labels:
+        - dpx:FirstName
+    rationale: this.firstName = firstName stores the first name.
+    provenance:
+      proposed_by: claude-opus-5.5
+      proposed_at: '2026-12-14'
+      review_state: accepted
+      reviewed_by: claude-opus-5.5
+      reviewed_at: '2026-12-14'
+      review_method: file_census
+      adjudicated_in_run: 20261214T191935Z-scorecard-benchmark-e3e2b4e9.json
+  - id: spring-petclinic-census-person-49-last-name
+    layer: occurrences
+    subject:
+      key: occurrence:dpx:LastName
+      name: last name
+    evidence:
+      file_path: src/main/java/org/springframework/samples/petclinic/model/Person.java
+      start_line: 49
+      end_line: 49
+    expected:
+      status: positive
+      labels:
+        - dpx:LastName
+    rationale: getLastName() returns the last name.
+    provenance:
+      proposed_by: claude-opus-5.5
+      proposed_at: '2026-12-14'
+      review_state: accepted
+      reviewed_by: claude-opus-5.5
+      reviewed_at: '2026-12-14'
+      review_method: file_census
+      adjudicated_in_run: 20261214T191935Z-scorecard-benchmark-e3e2b4e9.json
+  - id: spring-petclinic-census-person-50-last-name
+    layer: occurrences
+    subject:
+      key: occurrence:dpx:LastName
+      name: last name
+    evidence:
+      file_path: src/main/java/org/springframework/samples/petclinic/model/Person.java
+      start_line: 50
+      end_line: 50
+    expected:
+      status: positive
+      labels:
+        - dpx:LastName
+    rationale: return this.lastName reads the last name.
+    provenance:
+      proposed_by: claude-opus-5.5
+      proposed_at: '2026-12-14'
+      review_state: accepted
+      reviewed_by: claude-opus-5.5
+      reviewed_at: '2026-12-14'
+      review_method: file_census
+      adjudicated_in_run: 20261214T191935Z-scorecard-benchmark-e3e2b4e9.json
+  - id: spring-petclinic-census-person-53-last-name
+    layer: occurrences
+    subject:
+      key: occurrence:dpx:LastName
+      name: last name
+    evidence:
+      file_path: src/main/java/org/springframework/samples/petclinic/model/Person.java
+      start_line: 53
+      end_line: 53
+    expected:
+      status: positive
+      labels:
+        - dpx:LastName
+    rationale: setLastName(String lastName) takes the last name.
+    provenance:
+      proposed_by: claude-opus-5.5
+      proposed_at: '2026-12-14'
+      review_state: accepted
+      reviewed_by: claude-opus-5.5
+      reviewed_at: '2026-12-14'
+      review_method: file_census
+      adjudicated_in_run: 20261214T191935Z-scorecard-benchmark-e3e2b4e9.json
+  - id: spring-petclinic-census-person-54-last-name
+    layer: occurrences
+    subject:
+      key: occurrence:dpx:LastName
+      name: last name
+    evidence:
+      file_path: src/main/java/org/springframework/samples/petclinic/model/Person.java
+      start_line: 54
+      end_line: 54
+    expected:
+      status: positive
+      labels:
+        - dpx:LastName
+    rationale: this.lastName = lastName stores the last name.
+    provenance:
+      proposed_by: claude-opus-5.5
+      proposed_at: '2026-12-14'
+      review_state: accepted
+      reviewed_by: claude-opus-5.5
+      reviewed_at: '2026-12-14'
+      review_method: file_census
+      adjudicated_in_run: 20261214T191935Z-scorecard-benchmark-e3e2b4e9.json
