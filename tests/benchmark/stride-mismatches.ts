@@ -152,7 +152,7 @@ export function strideMismatches(
       });
     }
   }
-  return { mismatches, matched, totals: { labels, hits, misses: labels - hits, unlabeled_decisions: unlabeled, decided: report.totals.decided } };
+  return { mismatches, matched, totals: { labels, hits, misses: labels - hits, unlabeled_decisions: unlabeled, decided: report.totals?.decided } };
 }
 
 /** Problems in a (possibly filled-in) STRIDE mismatch file. */
