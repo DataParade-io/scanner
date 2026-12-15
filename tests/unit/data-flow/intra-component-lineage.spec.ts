@@ -454,6 +454,13 @@ describe("data-flow/intra-component-lineage", () => {
           subType: "auth_service",
           sourceLocations: [{ filePath: "app/models/session.rb", startLine: 6, endLine: 6 }],
         }),
+        makeComponent({
+          id: "db",
+          name: "Database",
+          type: "asset",
+          subType: "database",
+          sourceLocations: [{ filePath: "app/models/session.rb", startLine: 1, endLine: 10 }],
+        }),
       ];
 
       const { flows } = detectIntraComponentLineage([file], components, 0);
@@ -795,6 +802,8 @@ describe("data-flow/intra-component-lineage", () => {
           subType: "database",
           sourceLocations: [{ filePath: path, startLine: 1, endLine: lines.length }],
         }),
+        // The component whose code makes the call. A database flow starts here, not at the store.
+        makeComponent({ id: "app", name: "Application", type: "asset", subType: "service" }),
       ];
       return detectIntraComponentLineage([makeFile(path, content, language)], components, 0).flows;
     }
@@ -885,6 +894,7 @@ describe("data-flow/intra-component-lineage", () => {
           subType: "service",
           sourceLocations: [{ filePath: path, startLine: 1, endLine: lines.length }],
         }),
+        makeComponent({ id: "db", name: "Database", type: "asset", subType: "database" }),
       ];
       const files = [makeFile(path, content, language)];
       if (manifest) files.push({ ...makeFile(manifest.path, manifest.content, "json"), name: manifest.path.split("/").pop()! });

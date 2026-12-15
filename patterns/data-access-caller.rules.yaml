@@ -1,0 +1,77 @@
+schema: rules/v1
+pack: data-access-caller
+kind: subtype_preference
+version: 1
+description: >-
+  Which kind of component makes a data-access call (a database, cache or store call), read from
+  the path of the file that holds the call. The caller is the source of the flow and the store is
+  the target. The path names the role of the file: a controller, view, route or handler file is
+  the API; a service file is a service; a login, session or registration file is an auth service.
+  A higher priority comes first. When no rule matches, the caller falls back to a service.
+rules:
+  - id: data-access-caller/auth-file
+    languages: [any]
+    priority: 100
+    match:
+      any:
+        - '(?:^|/)[^/]*(?:auth|login|passport|signin|sign_in|signup|sign_up|regist(?:er|ration)|session|oidc|saml)[^/]*\.\w+$'
+        - '(?:^|/)(?:auth|authentication)/'
+      flags: i
+    outcome: { prefer: auth_service, on: path }
+    reason: A file that is about signing in, sessions or registration is the auth service.
+    fixtures:
+      positive:
+        - code: 'app/Access/LoginService.php'
+          outcome: { prefer: auth_service, on: path }
+        - code: 'config/passport.js'
+          outcome: { prefer: auth_service, on: path }
+        - code: 'internal/auth/store.go'
+          outcome: { prefer: auth_service, on: path }
+      negative:
+        - code: 'app/controllers/orders_controller.rb'
+        - code: 'src/main/java/shop/service/OrderServiceImpl.java'
+
+  - id: data-access-caller/endpoint-file
+    languages: [any]
+    priority: 80
+    match:
+      any:
+        - '(?:^|/)(?:controllers?|views?|routes?|handlers?|endpoints?|resources|api|actions|server)/'
+        - '(?:^|/)(?:[^/]*Controller|[^/]*_controller|views|routes?|handlers?|actions|[^/]*_views|[^/]*_handlers)\.\w+$'
+    outcome: { prefer: api, on: path }
+    reason: A controller, view, route or handler file is the API that receives the request.
+    fixtures:
+      positive:
+        - code: 'app/controllers/partners/families_controller.rb'
+          outcome: { prefer: api, on: path }
+        - code: 'shop/orders/views.py'
+          outcome: { prefer: api, on: path }
+        - code: 'app/api/checkout/route.ts'
+          outcome: { prefer: api, on: path }
+        - code: 'src/main/java/shop/web/OrderController.java'
+          outcome: { prefer: api, on: path }
+      negative:
+        - code: 'app/services/export_service.rb'
+        - code: 'src/main/java/shop/service/OrderServiceImpl.java'
+
+  - id: data-access-caller/service-file
+    languages: [any]
+    priority: 60
+    match:
+      any:
+        - '(?:^|/)services?/'
+        - '(?:^|/)[^/]*(?:Service|Manager|Repository|Repo|Dao)(?:Impl)?\.\w+$'
+        - '(?:^|/)[^/]*_(?:service|manager|repository|repo|dao)\.\w+$'
+    outcome: { prefer: service, on: path }
+    reason: A service, manager or repository file is a service component.
+    fixtures:
+      positive:
+        - code: 'app/services/export_service.rb'
+          outcome: { prefer: service, on: path }
+        - code: 'src/main/java/shop/service/impl/OrderServiceImpl.java'
+          outcome: { prefer: service, on: path }
+        - code: 'app/Users/UserRepo.php'
+          outcome: { prefer: service, on: path }
+      negative:
+        - code: 'app/controllers/orders_controller.rb'
+        - code: 'shop/orders/models.py'
