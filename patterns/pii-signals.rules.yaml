@@ -193,16 +193,35 @@ rules:
     languages: [any]
     match:
       any:
-        - '\b(username|user[_-]?name|login|login[_-]?id|userid|user[_-]?id)\b'
+        - '\b(username|user[_-]?name|login|login[_-]?id)\b'
       flags: i
     outcome: {concept: pd:Username, category: credentials, name_words: [username], aliases: [user_login, external_username, user_nicename]}
-    reason: A username, login or user id identifier holds the name a person signs in with.
+    reason: A username or login identifier holds the name a person signs in with. A user id is the account key, not the name (pii-signals/user-id).
     fixtures:
       positive:
         - code: 'username = request.form[''username'']'
           outcome: {concept: pd:Username}
       negative:
         - code: 'display_color = prefs.color'
+        - code: 'post.user_id = current_user.id'
+
+  - id: pii-signals/user-id
+    languages: [any]
+    match:
+      any:
+        - '\b(user[_-]?id|userid)\b'
+      flags: i
+    outcome: {concept: pd:UID, category: identifiers, name_words: [user, id]}
+    reason: A user id identifier holds the key that identifies a user account, a user identifier and not a username (owner decision of 2026-12-14, tests/benchmark/README.md).
+    fixtures:
+      positive:
+        - code: 'post.user_id = current_user.id'
+          outcome: {concept: pd:UID}
+        - code: 'const userId = String(user.id);'
+          outcome: {concept: pd:UID}
+      negative:
+        - code: 'username = request.form[''username'']'
+        - code: 'user_identity = UserIdentity.find(id)'
 
   - id: pii-signals/email-address
     languages: [any]
