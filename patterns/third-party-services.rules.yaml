@@ -4786,3 +4786,39 @@ rules:
           outcome: {role: 'url_host', service: 'google_pay'}
       negative:
         - code: 'https://example.org/pay'
+
+  - id: third-party-services/elasticsearch-hosted-url-host
+    languages: [any]
+    match: {any: ['elastic-cloud\.com', 'cloud\.es\.io', 'found\.io', 'bonsaisearch\.net'], flags: 'i'}
+    outcome: {role: 'url_host', service: 'elasticsearch', pattern_id: 'external_api_call', confidence: 0.85, domains: ['elastic-cloud.com', 'cloud.es.io', 'found.io', 'bonsaisearch.net']}
+    reason: 'A URL on Elastic Cloud or Bonsai is a hosted Elasticsearch cluster, a vendor that receives the indexed data. The self-hostable-services pack reads it as a hosted endpoint, which keeps the Elasticsearch and Elastic APM clients.'
+    fixtures:
+      positive:
+        - code: 'https://my-deploy.es.us-east-1.aws.elastic-cloud.com:9243'
+          outcome: {role: 'url_host', service: 'elasticsearch'}
+      negative:
+        - code: 'http://search:9200'
+
+  - id: third-party-services/meilisearch-hosted-url-host
+    languages: [any]
+    match: {any: ['meilisearch\.io', 'cloud\.meilisearch\.com'], flags: 'i'}
+    outcome: {role: 'url_host', service: 'meilisearch', pattern_id: 'external_api_call', confidence: 0.85, domains: ['meilisearch.io', 'cloud.meilisearch.com']}
+    reason: 'A URL on Meilisearch Cloud is the hosted edition of Meilisearch, a vendor that receives the indexed data.'
+    fixtures:
+      positive:
+        - code: 'https://ms-abc123.sfo.meilisearch.io'
+          outcome: {role: 'url_host', service: 'meilisearch'}
+      negative:
+        - code: 'http://127.0.0.1:7700'
+
+  - id: third-party-services/typesense-hosted-url-host
+    languages: [any]
+    match: {any: ['typesense\.net'], flags: 'i'}
+    outcome: {role: 'url_host', service: 'typesense', pattern_id: 'external_api_call', confidence: 0.85, domains: ['typesense.net']}
+    reason: 'A URL on typesense.net is Typesense Cloud, the hosted edition of Typesense, a vendor that receives the indexed data.'
+    fixtures:
+      positive:
+        - code: 'https://abc123.a1.typesense.net'
+          outcome: {role: 'url_host', service: 'typesense'}
+      negative:
+        - code: 'http://localhost:8108'

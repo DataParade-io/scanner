@@ -1848,6 +1848,20 @@ rules:
         - code: 'www.wordpress.org'
         - code: 'api.example.com'
 
+  - id: external-hosts/own-service-host-product-endpoint
+    languages: [any]
+    match:
+      any: ['^public-api\.wordpress\.com$']
+    outcome: { role: own_service_host, provider_endpoint: true, service_name: videopress }
+    reason: The oEmbed endpoint of the WordPress.com public API in an embed provider table (`'#https?://videopress\.com/v/.*#i' => array('https://public-api.wordpress.com/oembed/')`) is the endpoint of VideoPress, a product of the maintainers with its own vendor key, not of WordPress itself.
+    fixtures:
+      positive:
+        - code: 'public-api.wordpress.com'
+          outcome: { role: own_service_host, provider_endpoint: true, service_name: videopress }
+      negative:
+        - code: 'api.wordpress.org'
+        - code: 'public-api.example.com'
+
   - id: external-hosts/own-service-host-literal
     languages: [any]
     match:

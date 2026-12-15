@@ -1,0 +1,68 @@
+# OAuth mail pairs (DATAP-1046).
+#
+# A file that signs in to a mail server with an OAuth token (the SASL mechanism of MailKit, XOAUTH2, the OAuth2 login of
+# nodemailer) gets the token from an identity library. The library names the mail vendor: Google's auth library gets a token
+# for Gmail, MSAL gets one for Exchange Online. The pair is read per file: the marker alone names no vendor, and the library alone
+# (Google.Apis.Auth for Drive) names no mail service.
+schema: rules/v1
+pack: mail-oauth-pairs
+kind: span_signal
+version: 1
+description: >-
+  A mail OAuth marker in a file (SaslMechanismOAuth2, XOAUTH2, an OAuth2 login of an SMTP transport) and the import of an identity library that names the mail vendor whose token it gets.
+rules:
+  - id: mail-oauth-pairs/marker
+    languages: [any]
+    match:
+      any: ['\bSaslMechanismOAuth2\b', '\bXOAUTH2\b', '\btype\s*[:=]\s*["'']OAuth2["'']']
+    outcome: { signal: mail_oauth_marker }
+    reason: "A file that uses the OAuth SASL mechanism of an SMTP, IMAP or POP client (MailKit SaslMechanismOAuth2, XOAUTH2) or the OAuth2 login type of an SMTP transport sends or reads mail with a token that another library gets."
+    fixtures:
+      positive:
+        - code: "return new SaslMechanismOAuth2(account.Email, token.AccessToken);"
+          outcome: { signal: mail_oauth_marker }
+        - code: "auth = 'user=%s\\1auth=Bearer %s\\1\\1' ; smtp.docmd('AUTH', 'XOAUTH2 ' + auth)"
+          outcome: { signal: mail_oauth_marker }
+        - code: "auth: { type: 'OAuth2', user: from }"
+          outcome: { signal: mail_oauth_marker }
+      negative:
+        - code: "var mechanism = new SaslMechanismPlain(user, password);"
+        - code: "auth: { user, pass }"
+
+  - id: mail-oauth-pairs/google-library
+    languages: [any]
+    match:
+      any: ['^Google\.Apis\.Auth(?:\.|$)', '^google\.oauth2(?:\.|$)', '^google\.auth(?:\.|$)', '^google-auth-library$', '^googleapis$', '^google/auth$', '^google/apiclient$', '^golang\.org/x/oauth2/google$', '^com\.google\.auth(?:\.|$)']
+      flags: i
+    outcome: { signal: mail_oauth_library, value: gmail }
+    reason: "Where a file signs in to a mail server with an OAuth token, an identity library of Google gets a token for Gmail (the mail server is Google's)."
+    fixtures:
+      positive:
+        - code: "Google.Apis.Auth.OAuth2"
+          outcome: { signal: mail_oauth_library, value: gmail }
+        - code: "google-auth-library"
+          outcome: { signal: mail_oauth_library, value: gmail }
+        - code: "google.oauth2.credentials"
+          outcome: { signal: mail_oauth_library, value: gmail }
+      negative:
+        - code: "Google.Apis.Drive.v3"
+        - code: "MailKit.Security"
+
+  - id: mail-oauth-pairs/microsoft-library
+    languages: [any]
+    match:
+      any: ['^Microsoft\.Identity\.Client(?:\.|$)', '^@azure/msal-node$', '^msal$', '^com\.microsoft\.aad\.msal4j(?:\.|$)', '^github\.com/azure/azure-sdk-for-go/sdk/azidentity$']
+      flags: i
+    outcome: { signal: mail_oauth_library, value: microsoft_365 }
+    reason: "Where a file signs in to a mail server with an OAuth token, MSAL (or the Azure identity library) gets a token for Exchange Online, which is Microsoft 365 mail."
+    fixtures:
+      positive:
+        - code: "Microsoft.Identity.Client"
+          outcome: { signal: mail_oauth_library, value: microsoft_365 }
+        - code: "@azure/msal-node"
+          outcome: { signal: mail_oauth_library, value: microsoft_365 }
+        - code: "msal"
+          outcome: { signal: mail_oauth_library, value: microsoft_365 }
+      negative:
+        - code: "Microsoft.Extensions.Logging"
+        - code: "MailKit.Net.Smtp"

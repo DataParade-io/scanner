@@ -181,7 +181,7 @@ const platformHost = {
  *   of the project's domain: it applies only to a literal URL that a request call takes or that a name binds for a client, because upstream source that
  *   hard-codes a request to its own domain calls a service of its maintainers (an operator's own host is never in upstream source).
  *   `provider_endpoint: true` marks a rule for the endpoint of an embed provider table (`oembed_endpoint`) on the project's domain: the table lists the services that
- *   receive the URL an author embedded, so a provider on the project's own domain is a service of the maintainers. `tld_in_name: true` adds the top-level
+ *   receive the URL an author embedded, so a provider on the project's own domain is a service of the maintainers. `service_name` names that service by its own vendor key (`public-api.wordpress.com` is `videopress`), where the domain label would name the project. `tld_in_name: true` adds the top-level
  *   domain to the name (`wordpress.tv` is `wordpress_tv`), because the project's domain label alone names the project, not that service.
  * - `proxy_assignment`: a line that sets the proxy of the process (`os.environ["HTTPS_PROXY"] = vgs_outbound_route`). Every request that follows goes through the
  *   proxy, so the vendor named by a word of the name (a catalog vendor) receives the requests. `expr` is the name or property path.
@@ -289,7 +289,7 @@ const externalHost = {
     z.strictObject({ role: z.literal("driver_config_path"), context: z.string().min(1) }),
     z.strictObject({ role: z.literal("driver_selection"), context: z.string().min(1), service_name: serviceName, sub_type: z.string().min(1).optional() }),
     z.strictObject({ role: z.literal("placeholder_path"), path: z.string().min(1) }),
-    z.strictObject({ role: z.literal("own_service_host"), suffix: z.string().min(1).optional(), literal_call: z.literal(true).optional(), provider_endpoint: z.literal(true).optional(), tld_in_name: z.literal(true).optional() }),
+    z.strictObject({ role: z.literal("own_service_host"), suffix: z.string().min(1).optional(), literal_call: z.literal(true).optional(), provider_endpoint: z.literal(true).optional(), tld_in_name: z.literal(true).optional(), service_name: serviceName.optional() }),
     z.strictObject({ role: z.literal("own_service_path") }),
     z.strictObject({ role: z.literal("binding_alias"), name: z.string().min(1) }),
     z.strictObject({ role: z.literal("link_line") }),

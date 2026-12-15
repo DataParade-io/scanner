@@ -187,6 +187,20 @@ components that were never emitted before.
   `route_role_word`, `route_empty_file_stem`, `route_container_directory`, `route_application_receiver`, `route_prefix_segment` and
   `route_generic_verb`, `auth-libraries` has `per_class_instance` and `class_scope` rules, `db-clients` has a Django model class rule.
 
+## Round 10: self-hostable services, the VideoPress key, OAuth mail pairs
+
+Additive, and fewer findings. No field is added or renamed.
+
+- A client of a self-hostable service is no longer reported as a third party: Elasticsearch, OpenSearch, Meilisearch, Typesense, Solr and the Elastic APM agents
+  (pack `self-hostable-services`, owner decision 2026-12-14). The finding goes whether it is an import, a manifest entry (declared only) or a driver setting. It stays when any
+  finding of the scan names a host of the hosted edition (Elastic Cloud, Bonsai, Meilisearch Cloud, Typesense Cloud). A literal URL on such a host is itself
+  reported, in any file (`elasticsearch`, `meilisearch`, `typesense`; rules `third-party-services/*-hosted-url-host`). An operator-set `cloud_id` is not a hosted endpoint.
+  New catalog entry: `typesense`.
+- The oEmbed endpoint `public-api.wordpress.com` of an embed provider table is named `videopress`, not `wordpress`
+  (rule `external-hosts/own-service-host-product-endpoint`).
+- A file that logs in to a mail server with an OAuth token (`SaslMechanismOAuth2`, `XOAUTH2`, an `OAuth2` login type) and imports Google's auth library is reported
+  as `gmail`, and one that imports MSAL as `microsoft_365`, at the import (pack `mail-oauth-pairs`). New catalog entry: `microsoft_365`.
+
 ## Round 9: provider endpoints on the project's domain, script tags in installer defaults, optional endpoints
 
 Additive, and one finding fewer. No field is added or renamed.
