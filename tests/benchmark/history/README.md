@@ -80,7 +80,8 @@ boundaries (labelled trust-boundary cases):
 
 stride (labelled STRIDE statuses):
 
-- `labels`: labelled threats. `hits`: labels the scanner matched. `decided`: labels where the scanner chose a status. `recall`, `precision`: over those. `unlabeled_decisions`: scanner decisions with no label.
+- `labels`: labelled threats. `hits`: labels the scanner matched. `decided`: labels where the scanner chose a status. `recall`, `precision`: over those (`precision` is over labelled decisions only). `unlabeled_decisions`: scanner decisions with no label, whose correctness is unknown.
+- `decisions`: all scanner decisions (`decided` plus `unlabeled_decisions`). `labelled_decision_share`: `decided` over `decisions`. `precision_lower` and `precision_upper`: the precision of all decisions when every unlabelled decision is wrong or right. Records from before the STRIDE measurement fix (2026-12-14) have none of these keys, and they keyed flows by the data-flows identity and read the whole clone, so their numbers are not comparable with later records.
 
 ## Mismatch files
 

@@ -132,6 +132,14 @@ describe("run record", () => {
       boundaryMetrics({ totals: { elements: { labels: 27, hits: 26, accuracy: 0.96 }, flows: { labels: 23, hits: 20, accuracy: 0.87, falsePositives: 0, falseNegatives: 2, recall: 0.91, precision: 1 } } }),
     ).toMatchObject({ element_labels: 27, flow_precision: 1, flow_false_negatives: 2 });
     expect(strideMetrics({ totals: { labels: 36, hits: 34, decided: 34, recall: 0.94, precision: 1, unlabeledDecisions: 62 } })).toMatchObject({ recall: 0.94, unlabeled_decisions: 62 });
+    expect(
+      strideMetrics({
+        totals: {
+          labels: 36, hits: 10, decided: 10, recall: 0.28, precision: 1, unlabeledDecisions: 90,
+          decisions: 100, labelledDecisionShare: 0.1, precisionLower: 0.1, precisionUpper: 1,
+        },
+      }),
+    ).toMatchObject({ decisions: 100, labelled_decision_share: 0.1, precision_lower: 0.1, precision_upper: 1 });
   });
 
   it("has only valid records in the committed history", () => {

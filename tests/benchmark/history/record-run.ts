@@ -398,6 +398,10 @@ export function strideMetrics(report: {
     recall: Rate;
     precision: Rate;
     unlabeledDecisions: number;
+    decisions?: number;
+    labelledDecisionShare?: Rate;
+    precisionLower?: Rate;
+    precisionUpper?: Rate;
   };
 }): Record<string, number> {
   const t = report.totals;
@@ -408,5 +412,9 @@ export function strideMetrics(report: {
     recall: t.recall,
     precision: t.precision,
     unlabeled_decisions: t.unlabeledDecisions,
+    decisions: t.decisions,
+    labelled_decision_share: t.labelledDecisionShare,
+    precision_lower: t.precisionLower,
+    precision_upper: t.precisionUpper,
   });
 }
