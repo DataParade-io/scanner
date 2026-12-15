@@ -13,13 +13,15 @@ rules:
     languages: [any]
     match:
       any:
-        - '\b(first[_-]?name|firstname|given[_-]?name|forename|f[_-]?name|fname)\b'
+        - '\b(first[_-]?name|firstname|given[_-]?name|forename|f[_-]?name|fname|name[_-]first)\b'
       flags: i
     outcome: {concept: dpx:FirstName, category: profile_data, name_words: [first, name], aliases: [firstname, first_name]}
-    reason: A first, given or forename identifier names a person's first name, and so does a name ending in it (getFirstName, billing_first_name).
+    reason: A first, given or forename identifier names a person's first name, and so does a name ending in it (getFirstName, billing_first_name), also in the reversed form name_first.
     fixtures:
       positive:
         - code: 'user.first_name = form.first_name.data'
+          outcome: {concept: dpx:FirstName}
+        - code: "'name_first',"
           outcome: {concept: dpx:FirstName}
       negative:
         - code: 'user.nickname = form.nickname.data'
@@ -28,16 +30,19 @@ rules:
     languages: [any]
     match:
       any:
-        - '\b(last[_-]?name|lastname|family[_-]?name|surname|l[_-]?name|lname)\b'
+        - '\b(last[_-]?name|lastname|family[_-]?name|surname|l[_-]?name|lname|name[_-]last)\b'
       flags: i
     outcome: {concept: dpx:LastName, category: profile_data, name_words: [last, name], aliases: [lastname, last_name]}
-    reason: A last, family or surname identifier names a person's last name, and so does a name ending in it (getLastName).
+    reason: A last, family or surname identifier names a person's last name, and so does a name ending in it (getLastName), also in the reversed form name_last.
     fixtures:
       positive:
         - code: 'const surname = req.body.surname;'
           outcome: {concept: dpx:LastName}
+        - code: "'name_last',"
+          outcome: {concept: dpx:LastName}
       negative:
         - code: 'const company = req.body.company;'
+        - code: 'sort = name_last_modified'
 
   - id: pii-signals/full-name
     languages: [any]

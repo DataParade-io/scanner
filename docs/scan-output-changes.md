@@ -4,6 +4,10 @@ This page lists changes to the scan result that consumers can see. The newest ch
 first. Read it before you upgrade the scanner in a tool that stores or compares scan
 results.
 
+## Data items round 3: reversed name compounds
+
+- `name_first` and `name_last` (the reversed forms of `first_name` and `last_name`) are `dpx:FirstName` and `dpx:LastName`.
+
 ## Components round 8: YAML config templates are read
 
 - A YAML file shipped as a template to copy, with a `.example`, `.sample` or `.dist` suffix (`config/database.yml.example`,
