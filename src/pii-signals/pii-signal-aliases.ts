@@ -190,6 +190,19 @@ function namesActionOrType(token: string, ruleId?: string): boolean {
   return parts.length > 1 && conceptWord && ACTION_OR_FLAG_FIRST_WORD.has(parts[0]);
 }
 
+const ALTERNATIVE_JOINER_WORD = wordList("pii-name-heuristics", "alternative_joiner_word");
+
+/**
+ * The two sides of a name that holds either of two values (`UsernameOrEmail` gives `username`
+ * and `email`, `email_or_phone_number` gives `email` and `phone_number`); empty for other names.
+ */
+export function alternativeNameSides(token: string): string[] {
+  const parts = splitCamelCaseParts(token);
+  const joiner = parts.findIndex((part) => ALTERNATIVE_JOINER_WORD.has(part));
+  if (joiner <= 0 || joiner >= parts.length - 1) return [];
+  return [parts.slice(0, joiner).join("_"), parts.slice(joiner + 1).join("_")];
+}
+
 /** Last words that make a phone-word identifier name something other than a phone number. */
 const NOT_PHONE_LAST_WORD = wordList("pii-name-heuristics", "not_phone_last_word");
 

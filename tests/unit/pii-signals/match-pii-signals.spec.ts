@@ -257,7 +257,16 @@ describe("matchPiiSignalsInFile", () => {
   });
 
   it.each([
+    ["ResetPasswordForm.cs", "public string UsernameOrEmail { get; set; }", ["pd:EmailAddress", "pd:Username"]],
+    ["login.js", "const { email_or_phone_number } = req.body;", ["pd:EmailAddress", "pd:TelephoneNumber"]],
+  ])("matches both sides of a name that holds either value (%s: %s)", (filePath, content, expected) => {
+    const hits = matchPiiSignalsInFile({ filePath, content }, rules);
+    expect(hits.map((hit) => hit.id).sort()).toEqual([...expected].sort());
+  });
+
+  it.each([
     ["form.ts", "const label = first_name_label;"],
+    ["sort.ts", "const sortOrder = trueOrFalse;"],
     ["Settings.java", "int max = phone_number_format.length();"],
     ["users_controller.rb", "limit = SiteSetting.max_username_length"],
   ])("does not match a name that only starts with the concept (%s: %s)", (filePath, content) => {
