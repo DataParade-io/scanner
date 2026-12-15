@@ -16,6 +16,7 @@ import {
   type PredFlowInput,
 } from "./flow-backtrace";
 import { buildBacktraceFile, formatBacktraceMarkdown } from "./flow-backtrace-report";
+import { buildFunnel } from "./flow-funnel";
 import { predictedComponentIdentity } from "./flow-backtrace-inputs";
 
 const file = "app/users.ts";
@@ -391,11 +392,13 @@ describe("aggregates", () => {
       records,
       falsePositives: [],
       totals: { gold: 3, matched: 0, predicted: 0, predicted_matched: 0, unread_gold: 0, precision_cap_matches: 0 },
+      funnel: buildFunnel(records.map((r) => r.funnel), []),
     });
     expect(built.totals).toEqual({ gold: 3, matched: 0, missed: 3, recall: 0 });
     expect(built.by_packet[0]!.by_first_break).toEqual({ source_missing: 3 });
     const markdown = formatBacktraceMarkdown(built);
     expect(markdown).toContain("| `source_missing` | 3 |");
+    expect(markdown).toContain("## Flow funnel");
     expect(markdown).toContain("Top 20 components that block gold flows");
     expect(markdown).not.toContain("Check failed");
   });

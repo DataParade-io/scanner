@@ -20,6 +20,7 @@ import { loadAnnotations } from "./manifest";
 import { getReposMetadataRoot, type BenchmarkRepoResult } from "./run-benchmark";
 import type { AnnotationRecord } from "./schema";
 import {
+  DATA_NEAR_LINES,
   bucketFalsePositive,
   flowSides,
   traceFlow,
@@ -35,6 +36,7 @@ import {
   type PredDataItemInput,
   type PredFlowInput,
 } from "./flow-backtrace";
+import { buildFunnel, predictedFunnelFlags, type FlowFunnel, type PredFunnelFlags } from "./flow-funnel";
 
 export interface BacktraceResult {
   records: BacktraceRecord[];
@@ -42,6 +44,7 @@ export interface BacktraceResult {
   /** The scorer's own totals for the data-flows layer, so the trace can be checked against the scorecard. */
   totals: FlowMismatchTotals;
   packets: Array<{ packet: string; gold: number; matched: number; predicted_in_scope: number }>;
+  funnel: FlowFunnel;
 }
 
 function toLoc(location: EvidenceLocation): Loc {
@@ -286,5 +289,24 @@ export function buildBacktrace(results: BenchmarkRepoResult[], benchmarkRoot?: s
     matched: input.gold.filter((gold) => gold.matched_pred_id !== null).length,
     predicted_in_scope: flows.matched.filter((match) => match.packet === input.packet).length + (inScopeByPacket.get(input.packet) ?? 0),
   }));
-  return { records, falsePositives, totals: flows.totals, packets };
+
+  // Precision side of the funnel: the predicted flows of the fully labelled scopes, matched ones and in-scope false positives.
+  const predFlags: PredFunnelFlags[] = [];
+  for (const input of packetInputs.values()) {
+    const matchedIds = new Set(input.gold.map((gold) => gold.matched_pred_id).filter((id): id is string => id !== null));
+    for (const id of matchedIds) {
+      const pred = input.predicted.find((p) => p.id === id);
+      if (pred) predFlags.push(predictedFunnelFlags(pred, input.gold, true, DATA_NEAR_LINES));
+    }
+  }
+  for (const mismatch of flows.mismatches) {
+    const converted = falsePositiveInput(mismatch);
+    const packet = packetInputs.get(mismatch.packet);
+    if (converted && packet) predFlags.push(predictedFunnelFlags(converted.input.pred, packet.gold, false, DATA_NEAR_LINES));
+  }
+  const funnel = buildFunnel(
+    records.map((record) => record.funnel),
+    predFlags,
+  );
+  return { records, falsePositives, totals: flows.totals, packets, funnel };
 }

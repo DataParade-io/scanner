@@ -20,6 +20,7 @@ import {
   type LinkMechanismCount,
   type Loc,
 } from "./flow-backtrace";
+import type { FlowFunnel } from "./flow-funnel";
 import type { FlowMismatchTotals } from "./flow-mismatches";
 
 export interface BacktraceFile {
@@ -32,6 +33,8 @@ export interface BacktraceFile {
   scorer_totals: FlowMismatchTotals;
   totals: { gold: number; matched: number; missed: number; recall: number | null };
   by_first_break: Record<FirstBreak | "matched", number>;
+  /** Flow funnel (compass metrics; the strict match stays the headline). */
+  funnel: FlowFunnel;
   by_packet: Array<{ packet: string; gold: number; matched: number; by_first_break: Partial<Record<FirstBreak, number>> }>;
   blocking_components: BlockingComponent[];
   blocking_categories: BlockingCategory[];
@@ -61,6 +64,7 @@ export function buildBacktraceFile(input: {
   records: BacktraceRecord[];
   falsePositives: FalsePositiveRecord[];
   totals: FlowMismatchTotals;
+  funnel: FlowFunnel;
 }): BacktraceFile {
   const { records, falsePositives } = input;
   const matched = records.filter((record) => record.matched).length;
@@ -84,6 +88,7 @@ export function buildBacktraceFile(input: {
     scorer_totals: input.totals,
     totals: { gold: records.length, matched, missed: records.length - matched, recall: records.length === 0 ? null : matched / records.length },
     by_first_break: countByFirstBreak(records),
+    funnel: input.funnel,
     by_packet: byPacket,
     blocking_components: blockingComponents(records),
     blocking_categories: blockingCategories(records),
@@ -163,6 +168,25 @@ export function formatBacktraceMarkdown(file: BacktraceFile, options: { topCompo
       2,
     ),
   );
+  lines.push("");
+
+  lines.push("## Flow funnel");
+  lines.push("");
+  lines.push(`${file.funnel.note} The strict match is the last gold stage.`);
+  lines.push("");
+  lines.push(`Gold flows (${file.funnel.gold.total}):`);
+  lines.push("");
+  lines.push(textTable(["Stage", "Flows", "Share"], file.funnel.gold.stages.map((s) => [s.label, s.count, s.share === null ? "n/a" : pct(s.count, file.funnel.gold.total)]), 1));
+  lines.push("");
+  const fg = file.funnel.gold;
+  const ratio = (value: number | null) => (value === null ? "n/a" : `${(value * 100).toFixed(1)}%`);
+  lines.push(`Category recall (partial credit): mean share of gold categories carried is ${ratio(fg.category_recall_all)} over all gold flows and ${ratio(fg.category_recall_located)} over the located flows; ${fg.all_categories_present} located flows carry every gold category.`);
+  lines.push("");
+  lines.push(`Predicted flows in fully labelled scopes (${file.funnel.predicted.total}, matched flows plus in-scope false positives):`);
+  lines.push("");
+  lines.push(textTable(["Stage", "Flows", "Share"], file.funnel.predicted.stages.map((s) => [s.label, s.count, s.share === null ? "n/a" : pct(s.count, file.funnel.predicted.total)]), 1));
+  lines.push("");
+  lines.push(`Category precision: mean share of a predicted flow's categories that its gold flow has is ${ratio(file.funnel.predicted.category_precision_all)} over all predicted flows and ${ratio(file.funnel.predicted.category_precision_located)} over the located ones.`);
   lines.push("");
 
   const used = FIRST_BREAKS.filter((key) => file.by_first_break[key] > 0);
