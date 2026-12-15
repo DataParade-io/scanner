@@ -65,6 +65,19 @@ same hash of section, type, sub type, first file and name.
   `route_namespace_segment`, `py_django_as_view_class`, `py_class_declaration_name`, `py_class_declaration_bases`,
   `py_drf_api_view_base`, `php_class_declaration_name`, `php_class_declaration_bases` and `auth_extension_point_base`.
 
+## Occurrences round 2: messages and sign-in actions are not personal data
+
+Fewer occurrence and data-item findings, and fewer personal-data categories on flows, where the word only sits in text for a person or
+names an action. Rule pack `pii-text-blanking` has three new rules, applied before a line is read for personal data:
+
+- `pii-text-blanking/translated-message`: a string with a space passed to a translation call (`__()`, `_e()`, `esc_html__()`, `t()`,
+  `gettext()`, `trans()`), such as WordPress `__( '<strong>Error:</strong> Unknown email address.' )` or Drupal `t('Initial email')`.
+- `pii-text-blanking/sentence-message`: a string of three or more words that starts with a capitalised word (`'Could not send email
+  verification mail'`, `"Email cannot be null"`), also without a final `.`, `!` or `?`. A string that interpolates a value (`{...}`,
+  `${...}`, `#{...}`, `$name`) still counts.
+- `pii-text-blanking/login-action`: `login` as the name of a function in its definition or a call (`async login(`, `function login(`,
+  `def login`, `func login<A>`) is no username. `user.login`, `:login` and `def login=` still are.
+
 ## Occurrences round 1: a user id is `pd:UID`, not `pd:Username`
 
 A `user_id`, `userId`, `user-id` or `userid` name now gives the personal-data type `pd:UID` (user identifier) instead of `pd:Username`
