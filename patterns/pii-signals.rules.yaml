@@ -283,36 +283,6 @@ rules:
       negative:
         - code: 'field = Mail::Field.new(header)'
 
-  - id: pii-signals/access-token
-    languages: [any]
-    # access_token, accessToken, getAccessToken, refresh_token, refreshToken, id_token, idToken, bearer_token,
-    # bearerToken. `id` needs a word boundary (`valid_token` is not an ID token). A CSRF token, a page or
-    # cursor token and a bare `token` do not match.
-    match:
-      any:
-        - '(?:access|refresh|bearer)[_-]?tokens?\b'
-        - '\bid[_-]?tokens?\b'
-      flags: i
-    outcome: {concept: dpx:AccessToken, category: credentials, name_words: [access, token]}
-    reason: An access, refresh, ID or bearer token identifier holds a credential that grants access on a person's behalf.
-    fixtures:
-      positive:
-        - code: 'headers["Authorization"] = "Bearer " + access_token'
-          outcome: {concept: dpx:AccessToken}
-        - code: 'const { accessToken, refreshToken } = tokens;'
-          outcome: {concept: dpx:AccessToken}
-        - code: '$token = $this->oidc->getAccessToken();'
-          outcome: {concept: dpx:AccessToken}
-        - code: 'session.id_token = payload.idToken'
-          outcome: {concept: dpx:AccessToken}
-        - code: 'req.headers.authorization = `Bearer ${bearerToken}`'
-          outcome: {concept: dpx:AccessToken}
-      negative:
-        - code: 'form = {"csrf_token": csrf_token}'
-        - code: 'const next = await list({ pageToken: res.nextPageToken })'
-        - code: 'paid_token = invoice.paid_token_count'
-        - code: 'token = secrets.token_hex(16)'
-
   - id: pii-signals/password
     languages: [any]
     match:
