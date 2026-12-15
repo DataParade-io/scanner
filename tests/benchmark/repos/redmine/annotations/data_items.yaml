@@ -389,3 +389,663 @@ annotations:
         - pd:Tracking
         - pd:DeviceBased
         - pd:IPAddress
+  - id: redmine-members-user-id
+    layer: data_items
+    subject:
+      key: data_item:user_id
+      name: user_id
+    evidence:
+      file_path: app/models/principal.rb
+      start_line: 31
+      end_line: 31
+    expected:
+      status: positive
+      labels:
+        - pd:UID
+    rationale: members.user_id, the key of the principal who is a project member.
+    provenance:
+      proposed_by: claude-opus-5.5
+      proposed_at: '2026-12-14'
+      review_state: accepted
+      reviewed_by: claude-opus-5.5
+      reviewed_at: '2026-12-14'
+      review_method: agent_review
+      adjudicated_in_run: label-pass-3 (person keys at foreign-key declarations)
+      adjudication_note: "Owner decision (Project Manager on Ryan's delegation, 2026-12-14) 1: a key that points to a person's record is pd:UID. Label pass 3 rule: a column holding a person's key is labelled once per table and column at its in-scope declaration (schema or annotate line, or, when the table is not declared in scope, the association line that names the column); a file that reads or writes such a column whose declaration is not in scope gets one record at its first use. principal.rb:31 has_many :members, foreign_key 'user_id' (again at 35); the association names the column; the table is not declared in scope."
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:pd:UID
+      proposed_concept_leaf: pd:UID
+      proposed_ancestry:
+        - pd:External
+        - pd:Identifying
+        - pd:UID
+      candidate_confidence: high
+      evidence_validation: verified
+  - id: redmine-issue-categories-assigned-to-id
+    layer: data_items
+    subject:
+      key: data_item:assigned_to_id
+      name: assigned_to_id
+    evidence:
+      file_path: app/models/principal.rb
+      start_line: 37
+      end_line: 37
+    expected:
+      status: positive
+      labels:
+        - pd:UID
+    rationale: issue_categories.assigned_to_id, the key of the default assignee.
+    provenance:
+      proposed_by: claude-opus-5.5
+      proposed_at: '2026-12-14'
+      review_state: accepted
+      reviewed_by: claude-opus-5.5
+      reviewed_at: '2026-12-14'
+      review_method: agent_review
+      adjudicated_in_run: label-pass-3 (person keys at foreign-key declarations)
+      adjudication_note: "Owner decision (Project Manager on Ryan's delegation, 2026-12-14) 1: a key that points to a person's record is pd:UID. Label pass 3 rule: a column holding a person's key is labelled once per table and column at its in-scope declaration (schema or annotate line, or, when the table is not declared in scope, the association line that names the column); a file that reads or writes such a column whose declaration is not in scope gets one record at its first use. principal.rb:37 has_many :issue_categories, foreign_key 'assigned_to_id'; the association names the column; the table is not declared in scope. The assignee is a principal, a user or a group."
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:pd:UID
+      proposed_concept_leaf: pd:UID
+      proposed_ancestry:
+        - pd:External
+        - pd:Identifying
+        - pd:UID
+      candidate_confidence: high
+      evidence_validation: verified
+  - id: redmine-email-addresses-user-id
+    layer: data_items
+    subject:
+      key: data_item:user_id
+      name: user_id
+    evidence:
+      file_path: app/models/email_address.rb
+      start_line: 23
+      end_line: 23
+    expected:
+      status: positive
+      labels:
+        - pd:UID
+    rationale: email_addresses.user_id, the key of the user who owns the address.
+    provenance:
+      proposed_by: claude-opus-5.5
+      proposed_at: '2026-12-14'
+      review_state: accepted
+      reviewed_by: claude-opus-5.5
+      reviewed_at: '2026-12-14'
+      review_method: agent_review
+      adjudicated_in_run: label-pass-3 (person keys at foreign-key declarations)
+      adjudication_note: "Owner decision (Project Manager on Ryan's delegation, 2026-12-14) 1: a key that points to a person's record is pd:UID. Label pass 3 rule: a column holding a person's key is labelled once per table and column at its in-scope declaration (schema or annotate line, or, when the table is not declared in scope, the association line that names the column); a file that reads or writes such a column whose declaration is not in scope gets one record at its first use. email_address.rb:23 belongs_to :user declares the email_addresses.user_id column (principal.rb:39 names it from the other side)."
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:pd:UID
+      proposed_concept_leaf: pd:UID
+      proposed_ancestry:
+        - pd:External
+        - pd:Identifying
+        - pd:UID
+      candidate_confidence: high
+      evidence_validation: verified
+  - id: redmine-tokens-user-id
+    layer: data_items
+    subject:
+      key: data_item:user_id
+      name: user_id
+    evidence:
+      file_path: app/models/token.rb
+      start_line: 21
+      end_line: 21
+    expected:
+      status: positive
+      labels:
+        - pd:UID
+    rationale: tokens.user_id, the key of the user a token belongs to.
+    provenance:
+      proposed_by: claude-opus-5.5
+      proposed_at: '2026-12-14'
+      review_state: accepted
+      reviewed_by: claude-opus-5.5
+      reviewed_at: '2026-12-14'
+      review_method: agent_review
+      adjudicated_in_run: label-pass-3 (person keys at foreign-key declarations)
+      adjudication_note: "Owner decision (Project Manager on Ryan's delegation, 2026-12-14) 1: a key that points to a person's record is pd:UID. Label pass 3 rule: a column holding a person's key is labelled once per table and column at its in-scope declaration (schema or annotate line, or, when the table is not declared in scope, the association line that names the column); a file that reads or writes such a column whose declaration is not in scope gets one record at its first use. token.rb:21 belongs_to :user declares the tokens.user_id column; 147 queries it."
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:pd:UID
+      proposed_concept_leaf: pd:UID
+      proposed_ancestry:
+        - pd:External
+        - pd:Identifying
+        - pd:UID
+      candidate_confidence: high
+      evidence_validation: verified
+  - id: redmine-oauth-access-grants-resource-owner-id
+    layer: data_items
+    subject:
+      key: data_item:resource_owner_id
+      name: resource_owner_id
+    evidence:
+      file_path: app/models/user.rb
+      start_line: 106
+      end_line: 107
+    expected:
+      status: positive
+      labels:
+        - pd:UID
+    rationale: oauth_access_grants.resource_owner_id, the key of the user who granted access.
+    provenance:
+      proposed_by: claude-opus-5.5
+      proposed_at: '2026-12-14'
+      review_state: accepted
+      reviewed_by: claude-opus-5.5
+      reviewed_at: '2026-12-14'
+      review_method: agent_review
+      adjudicated_in_run: label-pass-3 (person keys at foreign-key declarations)
+      adjudication_note: "Owner decision (Project Manager on Ryan's delegation, 2026-12-14) 1: a key that points to a person's record is pd:UID. Label pass 3 rule: a column holding a person's key is labelled once per table and column at its in-scope declaration (schema or annotate line, or, when the table is not declared in scope, the association line that names the column); a file that reads or writes such a column whose declaration is not in scope gets one record at its first use. user.rb:106-107 has_many :oauth_access_grants, foreign_key :resource_owner_id; the association names the column; the table is not declared in scope."
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:pd:UID
+      proposed_concept_leaf: pd:UID
+      proposed_ancestry:
+        - pd:External
+        - pd:Identifying
+        - pd:UID
+      candidate_confidence: high
+      evidence_validation: verified
+  - id: redmine-oauth-access-tokens-resource-owner-id
+    layer: data_items
+    subject:
+      key: data_item:resource_owner_id
+      name: resource_owner_id
+    evidence:
+      file_path: app/models/user.rb
+      start_line: 108
+      end_line: 109
+    expected:
+      status: positive
+      labels:
+        - pd:UID
+    rationale: oauth_access_tokens.resource_owner_id, the key of the user a token acts for.
+    provenance:
+      proposed_by: claude-opus-5.5
+      proposed_at: '2026-12-14'
+      review_state: accepted
+      reviewed_by: claude-opus-5.5
+      reviewed_at: '2026-12-14'
+      review_method: agent_review
+      adjudicated_in_run: label-pass-3 (person keys at foreign-key declarations)
+      adjudication_note: "Owner decision (Project Manager on Ryan's delegation, 2026-12-14) 1: a key that points to a person's record is pd:UID. Label pass 3 rule: a column holding a person's key is labelled once per table and column at its in-scope declaration (schema or annotate line, or, when the table is not declared in scope, the association line that names the column); a file that reads or writes such a column whose declaration is not in scope gets one record at its first use. user.rb:108-109 has_many :oauth_access_tokens, foreign_key :resource_owner_id; the association names the column; the table is not declared in scope."
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:pd:UID
+      proposed_concept_leaf: pd:UID
+      proposed_ancestry:
+        - pd:External
+        - pd:Identifying
+        - pd:UID
+      candidate_confidence: high
+      evidence_validation: verified
+  - id: redmine-groups-users-user-id
+    layer: data_items
+    subject:
+      key: data_item:user_id
+      name: user_id
+    evidence:
+      file_path: app/models/user.rb
+      start_line: 160
+      end_line: 160
+    expected:
+      status: positive
+      labels:
+        - pd:UID
+    rationale: groups_users.user_id, the key of a group member.
+    provenance:
+      proposed_by: claude-opus-5.5
+      proposed_at: '2026-12-14'
+      review_state: accepted
+      reviewed_by: claude-opus-5.5
+      reviewed_at: '2026-12-14'
+      review_method: agent_review
+      adjudicated_in_run: label-pass-3 (person keys at foreign-key declarations)
+      adjudication_note: "Owner decision (Project Manager on Ryan's delegation, 2026-12-14) 1: a key that points to a person's record is pd:UID. Label pass 3 rule: a column holding a person's key is labelled once per table and column at its in-scope declaration (schema or annotate line, or, when the table is not declared in scope, the association line that names the column); a file that reads or writes such a column whose declaration is not in scope gets one record at its first use. user.rb:160 selects gu.user_id from groups_users; the file reads or writes the column; its table is not declared in scope (the has_and_belongs_to_many at 95 names no column)."
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:pd:UID
+      proposed_concept_leaf: pd:UID
+      proposed_ancestry:
+        - pd:External
+        - pd:Identifying
+        - pd:UID
+      candidate_confidence: high
+      evidence_validation: verified
+  - id: redmine-attachments-author-id
+    layer: data_items
+    subject:
+      key: data_item:author_id
+      name: author_id
+    evidence:
+      file_path: app/models/user.rb
+      start_line: 997
+      end_line: 997
+    expected:
+      status: positive
+      labels:
+        - pd:UID
+    rationale: attachments.author_id, the key of the author.
+    provenance:
+      proposed_by: claude-opus-5.5
+      proposed_at: '2026-12-14'
+      review_state: accepted
+      reviewed_by: claude-opus-5.5
+      reviewed_at: '2026-12-14'
+      review_method: agent_review
+      adjudicated_in_run: label-pass-3 (person keys at foreign-key declarations)
+      adjudication_note: "Owner decision (Project Manager on Ryan's delegation, 2026-12-14) 1: a key that points to a person's record is pd:UID. Label pass 3 rule: a column holding a person's key is labelled once per table and column at its in-scope declaration (schema or annotate line, or, when the table is not declared in scope, the association line that names the column); a file that reads or writes such a column whose declaration is not in scope gets one record at its first use. user.rb:997 rewrites attachments.author_id to the anonymous user before the user is destroyed; the file reads or writes the column; its table is not declared in scope."
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:pd:UID
+      proposed_concept_leaf: pd:UID
+      proposed_ancestry:
+        - pd:External
+        - pd:Identifying
+        - pd:UID
+      candidate_confidence: high
+      evidence_validation: verified
+  - id: redmine-comments-author-id
+    layer: data_items
+    subject:
+      key: data_item:author_id
+      name: author_id
+    evidence:
+      file_path: app/models/user.rb
+      start_line: 998
+      end_line: 998
+    expected:
+      status: positive
+      labels:
+        - pd:UID
+    rationale: comments.author_id, the key of the author.
+    provenance:
+      proposed_by: claude-opus-5.5
+      proposed_at: '2026-12-14'
+      review_state: accepted
+      reviewed_by: claude-opus-5.5
+      reviewed_at: '2026-12-14'
+      review_method: agent_review
+      adjudicated_in_run: label-pass-3 (person keys at foreign-key declarations)
+      adjudication_note: "Owner decision (Project Manager on Ryan's delegation, 2026-12-14) 1: a key that points to a person's record is pd:UID. Label pass 3 rule: a column holding a person's key is labelled once per table and column at its in-scope declaration (schema or annotate line, or, when the table is not declared in scope, the association line that names the column); a file that reads or writes such a column whose declaration is not in scope gets one record at its first use. user.rb:998 rewrites comments.author_id to the anonymous user before the user is destroyed; the file reads or writes the column; its table is not declared in scope."
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:pd:UID
+      proposed_concept_leaf: pd:UID
+      proposed_ancestry:
+        - pd:External
+        - pd:Identifying
+        - pd:UID
+      candidate_confidence: high
+      evidence_validation: verified
+  - id: redmine-issues-author-id
+    layer: data_items
+    subject:
+      key: data_item:author_id
+      name: author_id
+    evidence:
+      file_path: app/models/user.rb
+      start_line: 999
+      end_line: 999
+    expected:
+      status: positive
+      labels:
+        - pd:UID
+    rationale: issues.author_id, the key of the author.
+    provenance:
+      proposed_by: claude-opus-5.5
+      proposed_at: '2026-12-14'
+      review_state: accepted
+      reviewed_by: claude-opus-5.5
+      reviewed_at: '2026-12-14'
+      review_method: agent_review
+      adjudicated_in_run: label-pass-3 (person keys at foreign-key declarations)
+      adjudication_note: "Owner decision (Project Manager on Ryan's delegation, 2026-12-14) 1: a key that points to a person's record is pd:UID. Label pass 3 rule: a column holding a person's key is labelled once per table and column at its in-scope declaration (schema or annotate line, or, when the table is not declared in scope, the association line that names the column); a file that reads or writes such a column whose declaration is not in scope gets one record at its first use. user.rb:999 rewrites issues.author_id to the anonymous user before the user is destroyed; the file reads or writes the column; its table is not declared in scope."
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:pd:UID
+      proposed_concept_leaf: pd:UID
+      proposed_ancestry:
+        - pd:External
+        - pd:Identifying
+        - pd:UID
+      candidate_confidence: high
+      evidence_validation: verified
+  - id: redmine-issues-assigned-to-id
+    layer: data_items
+    subject:
+      key: data_item:assigned_to_id
+      name: assigned_to_id
+    evidence:
+      file_path: app/models/user.rb
+      start_line: 1000
+      end_line: 1000
+    expected:
+      status: positive
+      labels:
+        - pd:UID
+    rationale: issues.assigned_to_id, the key of the assignee.
+    provenance:
+      proposed_by: claude-opus-5.5
+      proposed_at: '2026-12-14'
+      review_state: accepted
+      reviewed_by: claude-opus-5.5
+      reviewed_at: '2026-12-14'
+      review_method: agent_review
+      adjudicated_in_run: label-pass-3 (person keys at foreign-key declarations)
+      adjudication_note: "Owner decision (Project Manager on Ryan's delegation, 2026-12-14) 1: a key that points to a person's record is pd:UID. Label pass 3 rule: a column holding a person's key is labelled once per table and column at its in-scope declaration (schema or annotate line, or, when the table is not declared in scope, the association line that names the column); a file that reads or writes such a column whose declaration is not in scope gets one record at its first use. user.rb:1000 rewrites issues.assigned_to_id to the anonymous user before the user is destroyed; the file reads or writes the column; its table is not declared in scope."
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:pd:UID
+      proposed_concept_leaf: pd:UID
+      proposed_ancestry:
+        - pd:External
+        - pd:Identifying
+        - pd:UID
+      candidate_confidence: high
+      evidence_validation: verified
+  - id: redmine-journals-user-id
+    layer: data_items
+    subject:
+      key: data_item:user_id
+      name: user_id
+    evidence:
+      file_path: app/models/user.rb
+      start_line: 1001
+      end_line: 1001
+    expected:
+      status: positive
+      labels:
+        - pd:UID
+    rationale: journals.user_id, the key of the author.
+    provenance:
+      proposed_by: claude-opus-5.5
+      proposed_at: '2026-12-14'
+      review_state: accepted
+      reviewed_by: claude-opus-5.5
+      reviewed_at: '2026-12-14'
+      review_method: agent_review
+      adjudicated_in_run: label-pass-3 (person keys at foreign-key declarations)
+      adjudication_note: "Owner decision (Project Manager on Ryan's delegation, 2026-12-14) 1: a key that points to a person's record is pd:UID. Label pass 3 rule: a column holding a person's key is labelled once per table and column at its in-scope declaration (schema or annotate line, or, when the table is not declared in scope, the association line that names the column); a file that reads or writes such a column whose declaration is not in scope gets one record at its first use. user.rb:1001 rewrites journals.user_id to the anonymous user before the user is destroyed; the file reads or writes the column; its table is not declared in scope."
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:pd:UID
+      proposed_concept_leaf: pd:UID
+      proposed_ancestry:
+        - pd:External
+        - pd:Identifying
+        - pd:UID
+      candidate_confidence: high
+      evidence_validation: verified
+  - id: redmine-journals-updated-by-id
+    layer: data_items
+    subject:
+      key: data_item:updated_by_id
+      name: updated_by_id
+    evidence:
+      file_path: app/models/user.rb
+      start_line: 1002
+      end_line: 1002
+    expected:
+      status: positive
+      labels:
+        - pd:UID
+    rationale: journals.updated_by_id, the key of the last editor.
+    provenance:
+      proposed_by: claude-opus-5.5
+      proposed_at: '2026-12-14'
+      review_state: accepted
+      reviewed_by: claude-opus-5.5
+      reviewed_at: '2026-12-14'
+      review_method: agent_review
+      adjudicated_in_run: label-pass-3 (person keys at foreign-key declarations)
+      adjudication_note: "Owner decision (Project Manager on Ryan's delegation, 2026-12-14) 1: a key that points to a person's record is pd:UID. Label pass 3 rule: a column holding a person's key is labelled once per table and column at its in-scope declaration (schema or annotate line, or, when the table is not declared in scope, the association line that names the column); a file that reads or writes such a column whose declaration is not in scope gets one record at its first use. user.rb:1002 rewrites journals.updated_by_id to the anonymous user before the user is destroyed; the file reads or writes the column; its table is not declared in scope."
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:pd:UID
+      proposed_concept_leaf: pd:UID
+      proposed_ancestry:
+        - pd:External
+        - pd:Identifying
+        - pd:UID
+      candidate_confidence: high
+      evidence_validation: verified
+  - id: redmine-messages-author-id
+    layer: data_items
+    subject:
+      key: data_item:author_id
+      name: author_id
+    evidence:
+      file_path: app/models/user.rb
+      start_line: 1009
+      end_line: 1009
+    expected:
+      status: positive
+      labels:
+        - pd:UID
+    rationale: messages.author_id, the key of the author.
+    provenance:
+      proposed_by: claude-opus-5.5
+      proposed_at: '2026-12-14'
+      review_state: accepted
+      reviewed_by: claude-opus-5.5
+      reviewed_at: '2026-12-14'
+      review_method: agent_review
+      adjudicated_in_run: label-pass-3 (person keys at foreign-key declarations)
+      adjudication_note: "Owner decision (Project Manager on Ryan's delegation, 2026-12-14) 1: a key that points to a person's record is pd:UID. Label pass 3 rule: a column holding a person's key is labelled once per table and column at its in-scope declaration (schema or annotate line, or, when the table is not declared in scope, the association line that names the column); a file that reads or writes such a column whose declaration is not in scope gets one record at its first use. user.rb:1009 rewrites messages.author_id to the anonymous user before the user is destroyed; the file reads or writes the column; its table is not declared in scope."
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:pd:UID
+      proposed_concept_leaf: pd:UID
+      proposed_ancestry:
+        - pd:External
+        - pd:Identifying
+        - pd:UID
+      candidate_confidence: high
+      evidence_validation: verified
+  - id: redmine-news-author-id
+    layer: data_items
+    subject:
+      key: data_item:author_id
+      name: author_id
+    evidence:
+      file_path: app/models/user.rb
+      start_line: 1010
+      end_line: 1010
+    expected:
+      status: positive
+      labels:
+        - pd:UID
+    rationale: news.author_id, the key of the author.
+    provenance:
+      proposed_by: claude-opus-5.5
+      proposed_at: '2026-12-14'
+      review_state: accepted
+      reviewed_by: claude-opus-5.5
+      reviewed_at: '2026-12-14'
+      review_method: agent_review
+      adjudicated_in_run: label-pass-3 (person keys at foreign-key declarations)
+      adjudication_note: "Owner decision (Project Manager on Ryan's delegation, 2026-12-14) 1: a key that points to a person's record is pd:UID. Label pass 3 rule: a column holding a person's key is labelled once per table and column at its in-scope declaration (schema or annotate line, or, when the table is not declared in scope, the association line that names the column); a file that reads or writes such a column whose declaration is not in scope gets one record at its first use. user.rb:1010 rewrites news.author_id to the anonymous user before the user is destroyed; the file reads or writes the column; its table is not declared in scope."
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:pd:UID
+      proposed_concept_leaf: pd:UID
+      proposed_ancestry:
+        - pd:External
+        - pd:Identifying
+        - pd:UID
+      candidate_confidence: high
+      evidence_validation: verified
+  - id: redmine-queries-user-id
+    layer: data_items
+    subject:
+      key: data_item:user_id
+      name: user_id
+    evidence:
+      file_path: app/models/user.rb
+      start_line: 1012
+      end_line: 1012
+    expected:
+      status: positive
+      labels:
+        - pd:UID
+    rationale: queries.user_id, the key of the owner.
+    provenance:
+      proposed_by: claude-opus-5.5
+      proposed_at: '2026-12-14'
+      review_state: accepted
+      reviewed_by: claude-opus-5.5
+      reviewed_at: '2026-12-14'
+      review_method: agent_review
+      adjudicated_in_run: label-pass-3 (person keys at foreign-key declarations)
+      adjudication_note: "Owner decision (Project Manager on Ryan's delegation, 2026-12-14) 1: a key that points to a person's record is pd:UID. Label pass 3 rule: a column holding a person's key is labelled once per table and column at its in-scope declaration (schema or annotate line, or, when the table is not declared in scope, the association line that names the column); a file that reads or writes such a column whose declaration is not in scope gets one record at its first use. user.rb:1012 rewrites queries.user_id to the anonymous user before the user is destroyed; the file reads or writes the column; its table is not declared in scope."
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:pd:UID
+      proposed_concept_leaf: pd:UID
+      proposed_ancestry:
+        - pd:External
+        - pd:Identifying
+        - pd:UID
+      candidate_confidence: high
+      evidence_validation: verified
+  - id: redmine-time-entries-user-id
+    layer: data_items
+    subject:
+      key: data_item:user_id
+      name: user_id
+    evidence:
+      file_path: app/models/user.rb
+      start_line: 1014
+      end_line: 1014
+    expected:
+      status: positive
+      labels:
+        - pd:UID
+    rationale: time_entries.user_id, the key of the user.
+    provenance:
+      proposed_by: claude-opus-5.5
+      proposed_at: '2026-12-14'
+      review_state: accepted
+      reviewed_by: claude-opus-5.5
+      reviewed_at: '2026-12-14'
+      review_method: agent_review
+      adjudicated_in_run: label-pass-3 (person keys at foreign-key declarations)
+      adjudication_note: "Owner decision (Project Manager on Ryan's delegation, 2026-12-14) 1: a key that points to a person's record is pd:UID. Label pass 3 rule: a column holding a person's key is labelled once per table and column at its in-scope declaration (schema or annotate line, or, when the table is not declared in scope, the association line that names the column); a file that reads or writes such a column whose declaration is not in scope gets one record at its first use. user.rb:1014 rewrites time_entries.user_id to the anonymous user before the user is destroyed; the file reads or writes the column; its table is not declared in scope."
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:pd:UID
+      proposed_concept_leaf: pd:UID
+      proposed_ancestry:
+        - pd:External
+        - pd:Identifying
+        - pd:UID
+      candidate_confidence: high
+      evidence_validation: verified
+  - id: redmine-watchers-user-id
+    layer: data_items
+    subject:
+      key: data_item:user_id
+      name: user_id
+    evidence:
+      file_path: app/models/user.rb
+      start_line: 1016
+      end_line: 1016
+    expected:
+      status: positive
+      labels:
+        - pd:UID
+    rationale: watchers.user_id, the key of the watcher.
+    provenance:
+      proposed_by: claude-opus-5.5
+      proposed_at: '2026-12-14'
+      review_state: accepted
+      reviewed_by: claude-opus-5.5
+      reviewed_at: '2026-12-14'
+      review_method: agent_review
+      adjudicated_in_run: label-pass-3 (person keys at foreign-key declarations)
+      adjudication_note: "Owner decision (Project Manager on Ryan's delegation, 2026-12-14) 1: a key that points to a person's record is pd:UID. Label pass 3 rule: a column holding a person's key is labelled once per table and column at its in-scope declaration (schema or annotate line, or, when the table is not declared in scope, the association line that names the column); a file that reads or writes such a column whose declaration is not in scope gets one record at its first use. user.rb:1016 rewrites watchers.user_id to the anonymous user before the user is destroyed; the file reads or writes the column; its table is not declared in scope."
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:pd:UID
+      proposed_concept_leaf: pd:UID
+      proposed_ancestry:
+        - pd:External
+        - pd:Identifying
+        - pd:UID
+      candidate_confidence: high
+      evidence_validation: verified
+  - id: redmine-wiki-contents-author-id
+    layer: data_items
+    subject:
+      key: data_item:author_id
+      name: author_id
+    evidence:
+      file_path: app/models/user.rb
+      start_line: 1017
+      end_line: 1017
+    expected:
+      status: positive
+      labels:
+        - pd:UID
+    rationale: wiki_contents.author_id, the key of the author.
+    provenance:
+      proposed_by: claude-opus-5.5
+      proposed_at: '2026-12-14'
+      review_state: accepted
+      reviewed_by: claude-opus-5.5
+      reviewed_at: '2026-12-14'
+      review_method: agent_review
+      adjudicated_in_run: label-pass-3 (person keys at foreign-key declarations)
+      adjudication_note: "Owner decision (Project Manager on Ryan's delegation, 2026-12-14) 1: a key that points to a person's record is pd:UID. Label pass 3 rule: a column holding a person's key is labelled once per table and column at its in-scope declaration (schema or annotate line, or, when the table is not declared in scope, the association line that names the column); a file that reads or writes such a column whose declaration is not in scope gets one record at its first use. user.rb:1017 rewrites wiki_contents.author_id to the anonymous user before the user is destroyed; the file reads or writes the column; its table is not declared in scope."
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:pd:UID
+      proposed_concept_leaf: pd:UID
+      proposed_ancestry:
+        - pd:External
+        - pd:Identifying
+        - pd:UID
+      candidate_confidence: high
+      evidence_validation: verified
+  - id: redmine-wiki-content-versions-author-id
+    layer: data_items
+    subject:
+      key: data_item:author_id
+      name: author_id
+    evidence:
+      file_path: app/models/user.rb
+      start_line: 1018
+      end_line: 1018
+    expected:
+      status: positive
+      labels:
+        - pd:UID
+    rationale: wiki_content_versions.author_id, the key of the author.
+    provenance:
+      proposed_by: claude-opus-5.5
+      proposed_at: '2026-12-14'
+      review_state: accepted
+      reviewed_by: claude-opus-5.5
+      reviewed_at: '2026-12-14'
+      review_method: agent_review
+      adjudicated_in_run: label-pass-3 (person keys at foreign-key declarations)
+      adjudication_note: "Owner decision (Project Manager on Ryan's delegation, 2026-12-14) 1: a key that points to a person's record is pd:UID. Label pass 3 rule: a column holding a person's key is labelled once per table and column at its in-scope declaration (schema or annotate line, or, when the table is not declared in scope, the association line that names the column); a file that reads or writes such a column whose declaration is not in scope gets one record at its first use. user.rb:1018 rewrites wiki_content_versions.author_id to the anonymous user before the user is destroyed; the file reads or writes the column; its table is not declared in scope."
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:pd:UID
+      proposed_concept_leaf: pd:UID
+      proposed_ancestry:
+        - pd:External
+        - pd:Identifying
+        - pd:UID
+      candidate_confidence: high
+      evidence_validation: verified

@@ -81,14 +81,14 @@ The labels were written by reading the code, by `claude-opus-5.5`, before the sc
 
 | Packet | Files read in full (the scope) | Accepted | Unresolved (`needs_adjudication`) |
 | --- | --- | ---: | ---: |
-| umami | `prisma/schema.prisma` | 21 | 0 |
-| jhipster-sample-app | `domain/User.java`, `web/rest/vm/LoginVM.java`, `ManagedUserVM.java`, `KeyAndPasswordVM.java` | 10 | 3 |
+| umami | `prisma/schema.prisma` | 22 | 0 |
+| jhipster-sample-app | `domain/User.java`, `web/rest/vm/LoginVM.java`, `ManagedUserVM.java`, `KeyAndPasswordVM.java` | 11 | 3 |
 | eshop | `Identity.API/Models/ApplicationUser.cs` and the 9 files of `AccountViewModels/` | 15 | 2 |
 | supabase-auth | `internal/models/identity.go`, `internal/api/signup.go` | 6 | 2 |
-| pterodactyl | `app/Models/User.php` | 6 | 1 |
-| casa | `app/models/user.rb`, `app/models/address.rb` | 15 | 3 |
+| pterodactyl | `app/Models/User.php` | 8 | 1 |
+| casa | `app/models/user.rb`, `app/models/address.rb` | 21 | 3 |
 | pontoon | `pontoon/base/models/user.py`, `user_profile.py` | 9 | 1 |
-| **All** | 21 files | **82** | **12** |
+| **All** | 21 files | **92** | **12** |
 
 Conventions are the main set's (`tests/benchmark/README.md`, "Root-cause loop (data items)"):
 

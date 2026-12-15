@@ -530,3 +530,201 @@ annotations:
     - pd:UID
     candidate_confidence: high
     evidence_validation: verified
+- id: casa-case-assignments-volunteer-id
+  layer: data_items
+  subject:
+    key: data_item:volunteer_id
+    name: volunteer_id
+  evidence:
+    file_path: app/models/user.rb
+    start_line: 26
+    end_line: 26
+  expected:
+    status: positive
+    labels:
+    - pd:UID
+  rationale: case_assignments.volunteer_id, the key of the volunteer.
+  provenance:
+    proposed_by: claude-opus-5.5
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: agent_review
+    adjudicated_in_run: label-pass-3 (person keys at foreign-key declarations)
+    adjudication_note: "Owner decision (Project Manager on Ryan's delegation, 2026-12-14) 1: a key that points to a person's record is pd:UID. Label pass 3 rule: a column holding a person's key is labelled once per table and column at its in-scope declaration (schema or annotate line, or, when the table is not declared in scope, the association line that names the column); a file that reads or writes such a column whose declaration is not in scope gets one record at its first use. user.rb:26 has_many :case_assignments, foreign_key \"volunteer_id\"; the association names the column; the table is not declared in scope."
+  candidate:
+    kind: data_item
+    proposed_identity_key: data_item:pd:UID
+    proposed_concept_leaf: pd:UID
+    proposed_ancestry:
+    - pd:External
+    - pd:Identifying
+    - pd:UID
+    candidate_confidence: high
+    evidence_validation: verified
+- id: casa-case-contacts-creator-id
+  layer: data_items
+  subject:
+    key: data_item:creator_id
+    name: creator_id
+  evidence:
+    file_path: app/models/user.rb
+    start_line: 29
+    end_line: 29
+  expected:
+    status: positive
+    labels:
+    - pd:UID
+  rationale: case_contacts.creator_id, the key of the user who logged the contact.
+  provenance:
+    proposed_by: claude-opus-5.5
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: agent_review
+    adjudicated_in_run: label-pass-3 (person keys at foreign-key declarations)
+    adjudication_note: "Owner decision (Project Manager on Ryan's delegation, 2026-12-14) 1: a key that points to a person's record is pd:UID. Label pass 3 rule: a column holding a person's key is labelled once per table and column at its in-scope declaration (schema or annotate line, or, when the table is not declared in scope, the association line that names the column); a file that reads or writes such a column whose declaration is not in scope gets one record at its first use. user.rb:29 has_many :case_contacts, foreign_key \"creator_id\"; the association names the column; the table is not declared in scope."
+  candidate:
+    kind: data_item
+    proposed_identity_key: data_item:pd:UID
+    proposed_concept_leaf: pd:UID
+    proposed_ancestry:
+    - pd:External
+    - pd:Identifying
+    - pd:UID
+    candidate_confidence: high
+    evidence_validation: verified
+- id: casa-followups-creator-id
+  layer: data_items
+  subject:
+    key: data_item:creator_id
+    name: creator_id
+  evidence:
+    file_path: app/models/user.rb
+    start_line: 31
+    end_line: 31
+  expected:
+    status: positive
+    labels:
+    - pd:UID
+  rationale: followups.creator_id, the key of the user who created the followup.
+  provenance:
+    proposed_by: claude-opus-5.5
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: agent_review
+    adjudicated_in_run: label-pass-3 (person keys at foreign-key declarations)
+    adjudication_note: "Owner decision (Project Manager on Ryan's delegation, 2026-12-14) 1: a key that points to a person's record is pd:UID. Label pass 3 rule: a column holding a person's key is labelled once per table and column at its in-scope declaration (schema or annotate line, or, when the table is not declared in scope, the association line that names the column); a file that reads or writes such a column whose declaration is not in scope gets one record at its first use. user.rb:31 has_many :followups, foreign_key \"creator_id\"; the association names the column; the table is not declared in scope."
+  candidate:
+    kind: data_item
+    proposed_identity_key: data_item:pd:UID
+    proposed_concept_leaf: pd:UID
+    proposed_ancestry:
+    - pd:External
+    - pd:Identifying
+    - pd:UID
+    candidate_confidence: high
+    evidence_validation: verified
+- id: casa-other-duties-creator-id
+  layer: data_items
+  subject:
+    key: data_item:creator_id
+    name: creator_id
+  evidence:
+    file_path: app/models/user.rb
+    start_line: 36
+    end_line: 36
+  expected:
+    status: positive
+    labels:
+    - pd:UID
+  rationale: other_duties.creator_id, the key of the user who logged the duty.
+  provenance:
+    proposed_by: claude-opus-5.5
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: agent_review
+    adjudicated_in_run: label-pass-3 (person keys at foreign-key declarations)
+    adjudication_note: "Owner decision (Project Manager on Ryan's delegation, 2026-12-14) 1: a key that points to a person's record is pd:UID. Label pass 3 rule: a column holding a person's key is labelled once per table and column at its in-scope declaration (schema or annotate line, or, when the table is not declared in scope, the association line that names the column); a file that reads or writes such a column whose declaration is not in scope gets one record at its first use. user.rb:36 has_many :other_duties, foreign_key \"creator_id\"; the association names the column; the table is not declared in scope."
+  candidate:
+    kind: data_item
+    proposed_identity_key: data_item:pd:UID
+    proposed_concept_leaf: pd:UID
+    proposed_ancestry:
+    - pd:External
+    - pd:Identifying
+    - pd:UID
+    candidate_confidence: high
+    evidence_validation: verified
+- id: casa-supervisor-volunteers-volunteer-id
+  layer: data_items
+  subject:
+    key: data_item:volunteer_id
+    name: volunteer_id
+  evidence:
+    file_path: app/models/user.rb
+    start_line: 40
+    end_line: 42
+  expected:
+    status: positive
+    labels:
+    - pd:UID
+  rationale: supervisor_volunteers.volunteer_id, the key of the supervised volunteer.
+  provenance:
+    proposed_by: claude-opus-5.5
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: agent_review
+    adjudicated_in_run: label-pass-3 (person keys at foreign-key declarations)
+    adjudication_note: "Owner decision (Project Manager on Ryan's delegation, 2026-12-14) 1: a key that points to a person's record is pd:UID. Label pass 3 rule: a column holding a person's key is labelled once per table and column at its in-scope declaration (schema or annotate line, or, when the table is not declared in scope, the association line that names the column); a file that reads or writes such a column whose declaration is not in scope gets one record at its first use. user.rb:40-42 has_one :supervisor_volunteer, foreign_key \"volunteer_id\"; the association names the column; the table is not declared in scope."
+  candidate:
+    kind: data_item
+    proposed_identity_key: data_item:pd:UID
+    proposed_concept_leaf: pd:UID
+    proposed_ancestry:
+    - pd:External
+    - pd:Identifying
+    - pd:UID
+    candidate_confidence: high
+    evidence_validation: verified
+- id: casa-user-invited-by-id
+  layer: data_items
+  subject:
+    key: data_item:invited_by_id
+    name: invited_by_id
+  evidence:
+    file_path: app/models/user.rb
+    start_line: 232
+    end_line: 232
+  expected:
+    status: positive
+    labels:
+    - pd:UID
+  rationale: users.invited_by_id, the key of the user who sent the invitation.
+  provenance:
+    proposed_by: claude-opus-5.5
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-opus-5.5
+    reviewed_at: '2026-12-14'
+    review_method: agent_review
+    adjudicated_in_run: label-pass-3 (person keys at foreign-key declarations)
+    adjudication_note: "Owner decision (Project Manager on Ryan's delegation, 2026-12-14) 1: a key that points to a person's record is pd:UID. Label pass 3 rule: a column holding a person's key is labelled once per table and column at its in-scope declaration (schema or annotate line, or, when the table is not declared in scope, the association line that names the column); a file that reads or writes such a column whose declaration is not in scope gets one record at its first use. user.rb:232 annotate schema line declares the column."
+  candidate:
+    kind: data_item
+    proposed_identity_key: data_item:pd:UID
+    proposed_concept_leaf: pd:UID
+    proposed_ancestry:
+    - pd:External
+    - pd:Identifying
+    - pd:UID
+    candidate_confidence: high
+    evidence_validation: verified

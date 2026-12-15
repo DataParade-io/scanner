@@ -290,6 +290,15 @@ Decided by the lead on the owner's delegation, 2026-12-14; the owner can reverse
 
 Applied in data-items label pass 2 (`adjudicated_in_run: label-pass-2 (owner decisions 2026-12-14)`, `review_method: agent_review`; each note names the decision and the file and line). The development set was labelled under these rules before the scanner was run on it. Still unresolved, with no decision: name prefix and suffix (magento `getPrefix`/`getSuffix`), a user's URL slug (ghost `users.slug`, wordpress `user_nicename`), IP addresses, tokens and secrets other than passwords.
 
+**Where a person's key is labelled** (label pass 3, applying decision 1 and the "what the file handles" rule of label pass 1). Label pass 2 labelled `pd:UID` at column declarations it found by name and missed foreign keys declared in other ways. The rule now:
+
+- A column that holds a person's key gets one record per table and column, at its in-scope declaration: a schema, entity or annotate line if there is one; otherwise the association line that names the column. Association lines: Rails `belongs_to :user` (which declares `user_id`), `has_many … foreign_key: :creator_id`, JPA `@JoinColumn(name = "user_id")` and `@JoinTable` join columns, Eloquent `hasMany(Server::class, 'owner_id')`. A plain `has_many :posts`, which names no column, is not a declaration.
+- A file that reads or writes such a column whose table is not declared in scope gets one record at its first use of that column (saleor `Order.objects.values("user_id")`, redmine `User#remove_references_before_destroy`).
+- Not labelled: a parameter or local variable that carries a key already declared in scope (wordpress `$user_id`, magento `$customerId`), and an association that names a column already labelled elsewhere in scope (ghost `joinFrom: 'member_id'`, declared in `schema.js`).
+- Polymorphic keys are labelled only when the code shows the owner is a person (spree `Address#user_id` returns `owner_id` for a customer). Ghost `actions.actor_id` and `written_by_id` can point to an integration and are left for the owner.
+
+The candidates came from a sweep of every in-scope file on both sets for association and join-column declarations and for annotate lines of `*_id` columns that name a person (`*_by_id`, `creator_id`, `volunteer_id`). Each candidate was read in the code. Provenance: `adjudicated_in_run: label-pass-3 (person keys at foreign-key declarations)`, `review_method: agent_review`.
+
 ## Root-cause loop (boundaries)
 
 Boundary labels (`annotations/boundaries.yaml`, `boundary-labels/1`) give the innermost boundary kind of an element and whether a flow crosses a boundary, for the STRIDE packets (chatwoot, directus, juice-shop, marketmenow, scanner-fixtures). They are definite cases only, not exhaustive, so precision covers labelled flows only. The same loop as for the other layers applies:
