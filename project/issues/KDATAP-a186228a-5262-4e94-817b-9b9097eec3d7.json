@@ -1,0 +1,47 @@
+{
+  "id": "KDATAP-a186228a-5262-4e94-817b-9b9097eec3d7",
+  "title": "Components round 3: Go wrapper routers, auth per strategy, multi-database settings, DRF view classes",
+  "description": "Branch scanner/components-round-3 from origin/develop. Fix in order: (1) Go routes registered through a wrapper type: read the imports of the other files of the Go package (supabase-auth at 0 percent: only router.go imports chi). (2) One auth service per auth strategy (Passport strategies, driver classes; strapi, directus, pocketbase auth gold). (3) Multi-database settings through the instanceKey mechanism. (4) Django REST view classes. src/ and patterns/ only, no labels. Measure main and components-dev before and after on committed trees; run third-parties, third-parties:heldout, boundaries and stride for regressions.",
+  "type": "task",
+  "status": "in_progress",
+  "priority": 1,
+  "assignee": null,
+  "creator": null,
+  "parent": "KDATAP-b00a01a8-db3e-47dd-8130-7b4c6fe25ce6",
+  "labels": [],
+  "dependencies": [],
+  "comments": [
+    {
+      "id": "dc64587b-1adc-48eb-b90a-25c962166492",
+      "author": "ubuntu",
+      "text": "Started. Environment: Node 22, pnpm 9.15.9 install done, materializing main, third-party heldout and components-dev clones. kbs (Rust) needs rustc 1.88 (machine has 1.83); using the Python kanbus 0.42.0 CLI meanwhile. Plan: baseline scorecard (main + components-dev) with mismatches on develop eee1081d, then Go package imports first.",
+      "created_at": "2026-12-14T17:38:27.047441Z",
+      "comment_type": "default"
+    },
+    {
+      "id": "7b6518cf-cb2e-4d81-948f-429a742db553",
+      "author": "ubuntu",
+      "text": "Baseline on 916c76aa (clean): main components recall 65.6% (324/494), precision 89.0% (324/364), macro 42.4% (38) / 32.0% (32 real); components-dev recall 40.6% (201/495), precision 75.0% (201/268). Committed: (1) Go package imports for wrapper routers + block/group lines as API locations + multi-line chain start + pkg.Const blocks + /admin namespace segment (90adda85); (4) DRF view classes grouped by resource with class lines (1d8d1a39). Item 2 plan: one auth service per class that implements a framework authentication extension point (Spring UserDetailsService, Drupal AuthenticationProviderInterface, Duende IProfileService, allauth adapters, Django auth backends). Passport-only split moves nothing: only strapi uses passport-* and its gold anchors are file line 1 and export default. Item 3: no multi-database settings with distinct databases found in either set (saleor replica is the same DB); investigating umami/pterodactyl/eshop multi-store cases.",
+      "created_at": "2026-12-14T18:03:14.616272035Z",
+      "comment_type": "default"
+    },
+    {
+      "id": "b30d6c8e-606f-497a-bcc7-db54e52fb85a",
+      "author": "ubuntu",
+      "text": "Measured on committed tree 343b8ff2. Main components recall 65.6% -> 66.0% (326/494), precision 89.0% -> 89.1% (326/366), macro 42.4 -> 42.8 (38) / 32.0 -> 32.4 (32 real); +2 drupal auth providers, no match lost, no FP added. Components-dev recall 40.6% -> 46.5% (230/495), precision 75.0% -> 74.7% (230/308), macro 39.2 -> 45.7; +29 matches (supabase-auth 0 -> 18, pontoon +9 DRF/auth, eshop/jhipster auth classes), 0 lost, FP +12 -1 (nested chi blocks and pontoon search: label grouping differs, owner question). Third parties (main and dev), boundaries and STRIDE identical before and after. Full jest: 277 suites pass. Item 3 (multi-database settings): no distinct-database settings in either set; the instanceKey part moves to round 4 with Aspire connections. Root cause: 20 seeded sampled mismatches per set read plus 22 dev mismatches classified by group, in the mismatch files.",
+      "created_at": "2026-12-14T18:57:24.070817111Z",
+      "comment_type": "default"
+    }
+  ],
+  "created_at": "2026-12-14T17:38:23.958688Z",
+  "updated_at": "2026-12-14T18:57:24.071231080Z",
+  "closed_at": null,
+  "agent": {
+    "platform": "cursor",
+    "model": "claude-opus-5.5",
+    "name": "Cloud Agent"
+  },
+  "right_now_summary": null,
+  "right_now_updated_at": null,
+  "custom": {}
+}

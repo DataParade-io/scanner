@@ -57,6 +57,7 @@ const IMPORT_BLOCK_ENTRY_REGEX = /^(?:(_|\.|[A-Za-z_]\w*)\s+)?"([^"]+)"/;
 const FUNCTION_REGEX =
   /^func\s+(?:\(\s*(?:[A-Za-z_]\w*\s+)?\*?([A-Za-z_][\w.]*)\s*\)\s*)?([A-Za-z_]\w*)\s*(?:\[[^\]]*\])?\s*\(/;
 const TYPE_REGEX = /^type\s+([A-Za-z_]\w*)(?:\[[^\]]*\])?\s+(struct|interface)\b/;
+const LINE_BREAK = /\r?\n/;
 
 function normalizePath(p: string): string {
   if (!p) return "";
@@ -108,7 +109,7 @@ export function parseGoSourceFile(file: FileInfo): GoSourceFileModel {
   const strippedContent = stripCommentsPreservingLayout(content, {
     backtickStrings: true,
   });
-  const lines = strippedContent.split(/\r?\n/);
+  const lines = strippedContent.split(LINE_BREAK);
 
   const imports: GoImportEntry[] = [];
   const functions: GoFunctionEntry[] = [];
@@ -202,6 +203,67 @@ export function parseGoSourceFile(file: FileInfo): GoSourceFileModel {
     calls,
     warnings,
   };
+}
+
+export interface GoPackageHeader {
+  packageName?: string;
+  imports: GoImportEntry[];
+}
+
+function isTopLevelDeclaration(text: string): boolean {
+  return ["func ", "type ", "var ", "const "].some((keyword) => text.startsWith(keyword));
+}
+
+/**
+ * The package clause and imports of a Go file, without the rest of the file: what the other files
+ * of a package need to know about it. Reading stops at the first top-level declaration, because Go
+ * puts every import before them.
+ */
+export function parseGoPackageHeader(file: FileInfo): GoPackageHeader {
+  const imports: GoImportEntry[] = [];
+  if (file.language !== "go") return { imports };
+  const lines = stripCommentsPreservingLayout(file.content ?? "", { backtickStrings: true }).split(LINE_BREAK);
+  let packageName: string | undefined;
+  let inImportBlock = false;
+  const pushImport = (prefix: string | undefined, importPath: string, lineNumber: number): void => {
+    imports.push({
+      path: importPath,
+      alias: prefix && prefix !== "_" && prefix !== "." ? prefix : undefined,
+      isBlank: prefix === "_",
+      location: { filePath: file.path, startLine: lineNumber, endLine: lineNumber },
+    });
+  };
+  for (let i = 0; i < lines.length; i += 1) {
+    const text = (lines[i] ?? "").trim();
+    if (!text) continue;
+    if (inImportBlock) {
+      if (text.startsWith(")")) {
+        inImportBlock = false;
+        continue;
+      }
+      const entry = text.match(IMPORT_BLOCK_ENTRY_REGEX);
+      if (entry) pushImport(entry[1], entry[2], i + 1);
+      continue;
+    }
+    if (!packageName) {
+      const packageMatch = text.match(PACKAGE_REGEX);
+      if (packageMatch) {
+        packageName = packageMatch[1];
+        continue;
+      }
+    }
+    if (IMPORT_BLOCK_START_REGEX.test(text)) {
+      inImportBlock = true;
+      continue;
+    }
+    const singleImport = text.match(SINGLE_IMPORT_REGEX);
+    if (singleImport) {
+      pushImport(singleImport[1], singleImport[2], i + 1);
+      continue;
+    }
+    if (isTopLevelDeclaration(text)) break;
+  }
+  return { packageName, imports };
 }
 
 /**

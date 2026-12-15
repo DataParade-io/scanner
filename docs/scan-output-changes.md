@@ -4,6 +4,39 @@ This page lists changes to the scan result that consumers can see. The newest ch
 first. Read it before you upgrade the scanner in a tool that stores or compares scan
 results.
 
+## Components round 3: Go wrapper routers, DRF view classes, auth strategy classes
+
+More `asset:api` and `asset:auth_service` components, and more locations on API components. No field is renamed. Ids keep the
+same hash of section, type, sub type, first file and name.
+
+- **Go routes through a wrapper type**: a Go file whose package (the `.go` files of its directory with the same package clause,
+  tests left out) imports a router framework in another file has its routes read. A project that wraps chi in its own
+  `type router struct{ chi chi.Router }` (in `router.go`) and registers routes on it in `api.go` now gets one API per resource, where
+  it got none. Finding contexts carry the new optional `packageImports`; only the Go route detector reads them.
+- **Go group lines**: the `r.Route("/users", ...)` block or `users := v1.Group("/users")` variable that names a resource is a location
+  of that resource's API (finding `handlerType: "route_group"`). A nested block under the same resource (`/{id}`) adds no location.
+  A route statement broken after a dot (`r.With(limit).` then `With(captcha).Post("/recover", h)`) starts on its first line. A block
+  mounted at a constant of another package (`r.Route(scim.BasePath, ...)`) is that package's resource (`Scim API`), where each
+  route inside used to be an API of its own.
+- **Namespace segment**: `/admin/users` is the `Admin Users API`, as a Rails `namespace :admin` makes `Admin::UsersController`;
+  `/admin` and `/admin/{id}` stay `Admin API`. This applies wherever a path names the resource (Go, ASP.NET minimal APIs,
+  Flask and FastAPI prefixes).
+- **Django REST framework view classes**: a Django route whose `as_view()` class extends a DRF view base (`APIView`, `generics.*`,
+  viewsets; followed through the classes of the views module) is grouped by its first path segment, as one viewset would be, and
+  the view class line is a location of the API (finding `handlerType: "drf_view_class"`, in the views file). A path that names no
+  resource is the API of its view class. Routes to plain Django views (functions, `TemplateView`) stay one API per urls file. The
+  `path(` call is read over several lines to find the view.
+- **Auth strategy classes**: a class that extends or implements a framework's authentication extension point (Spring Security
+  `UserDetailsService`, `AuthenticationProvider`; ASP.NET Core `AuthenticationHandler`; Duende IdentityServer `IProfileService`;
+  Drupal `AuthenticationProviderInterface`, `UserAuthenticationInterface`; Symfony authenticators; Django auth backends;
+  django-allauth adapters; DRF `BaseAuthentication`) is its own `asset:auth_service`, named by the class
+  (`Domain User Details Service`), located at its declaration with the annotation lines above it, with
+  `strategy: "framework_extension"` and `extensionPoint`. Java, Kotlin, C#, PHP and Python. Auth evidence inside such a class (a
+  bearer header read, a password check) joins its auth service instead of making a second one at the same place.
+- Rule packs: `routes` has `routes/go-chi-route-block-package-constant` (`route_kind: group_block_package`); `detector-signals` has
+  `route_namespace_segment`, `py_django_as_view_class`, `py_class_declaration_name`, `py_class_declaration_bases`,
+  `py_drf_api_view_base`, `php_class_declaration_name`, `php_class_declaration_bases` and `auth_extension_point_base`.
+
 ## Occurrences round 2: messages and sign-in actions are not personal data
 
 Fewer occurrence and data-item findings, and fewer personal-data categories on flows, where the word only sits in text for a person or

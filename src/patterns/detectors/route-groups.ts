@@ -97,24 +97,38 @@ function isVersionSegment(segment: string): boolean {
   return true;
 }
 
+function isParameterSegment(segment: string): boolean {
+  const first = segment[0]!;
+  return first === "{" || first === "<" || first === ":" || first === "[" || first === "(" || first === "*" || first === "$";
+}
+
 /**
  * The resource that a URL path names: the first static segment after the common prefixes
  * (`api`, a version such as `v1`). A path that starts with a parameter names nothing.
- * `/api/v1/users/{id}` is `users`.
+ * `/api/v1/users/{id}` is `users`. A namespace segment joins the resource after it:
+ * `/admin/users` is `admin_users`, `/admin` and `/admin/{id}` are `admin`.
  */
 export function firstResourceSegment(routePath: string): string | undefined {
+  let namespace: string | undefined;
   for (const raw of routePath.split("/")) {
     const segment = raw.trim();
     if (!segment) continue;
-    if (isVersionSegment(segment)) continue;
-    if (detectorSignals().has(segment.toLowerCase(), "route_prefix_segment")) continue;
-    const first = segment[0]!;
-    if (first === "{" || first === "<" || first === ":" || first === "[" || first === "(" || first === "*" || first === "$") return undefined;
+    if (namespace === undefined) {
+      if (isVersionSegment(segment)) continue;
+      if (detectorSignals().has(segment.toLowerCase(), "route_prefix_segment")) continue;
+    }
+    if (isParameterSegment(segment)) return namespace;
     const words = wordsOfName(segment);
     if (words.length === 0) continue;
-    return words.join("_");
+    const name = words.join("_");
+    if (namespace !== undefined) return `${namespace}_${name}`;
+    if (detectorSignals().has(segment.toLowerCase(), "route_namespace_segment")) {
+      namespace = name;
+      continue;
+    }
+    return name;
   }
-  return undefined;
+  return namespace;
 }
 
 function isIdentifierChar(ch: string | undefined): boolean {
