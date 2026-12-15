@@ -82,13 +82,15 @@ The labels were written by reading the code, by `claude-opus-5.5`, before the sc
 | Packet | Files read in full (the scope) | Accepted | Unresolved (`needs_adjudication`) |
 | --- | --- | ---: | ---: |
 | umami | `prisma/schema.prisma` | 22 | 0 |
-| jhipster-sample-app | `domain/User.java`, `web/rest/vm/LoginVM.java`, `ManagedUserVM.java`, `KeyAndPasswordVM.java` | 11 | 3 |
+| jhipster-sample-app | `domain/User.java`, `web/rest/vm/LoginVM.java`, `ManagedUserVM.java`, `KeyAndPasswordVM.java` | 10 | 3 |
 | eshop | `Identity.API/Models/ApplicationUser.cs` and the 9 files of `AccountViewModels/` | 15 | 2 |
 | supabase-auth | `internal/models/identity.go`, `internal/api/signup.go` | 6 | 2 |
-| pterodactyl | `app/Models/User.php` | 8 | 1 |
+| pterodactyl | `app/Models/User.php` | 7 | 1 |
 | casa | `app/models/user.rb`, `app/models/address.rb` | 21 | 3 |
 | pontoon | `pontoon/base/models/user.py`, `user_profile.py` | 9 | 1 |
-| **All** | 21 files | **92** | **12** |
+| **All** | 21 files | **90** | **12** |
+
+**Two records removed from label pass 3 (2026-12-15, merge steward).** Label pass 3 had added two `pd:UID` records here from lines that scanner round 4 reported as false positives: jhipster-sample-app `User.java:95` (the `jhi_user_authority` join column `user_id`) and pterodactyl `User.php:190` (`subusers.user_id` in a query). A label that comes from scanner output breaks "labels from code", so both are removed, and so is no other record of that pass here: the other dev records of the pass (casa 6, pterodactyl `servers.owner_id`, umami 1) came from the pass's sweep of every association line and annotate line, not from a round 4 report. The removal changes the development numbers (see the PR).
 
 Conventions are the main set's (`tests/benchmark/README.md`, "Root-cause loop (data items)"):
 

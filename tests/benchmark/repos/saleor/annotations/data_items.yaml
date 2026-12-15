@@ -604,7 +604,9 @@ annotations:
       reviewed_at: '2026-12-14'
       review_method: agent_review
       adjudicated_in_run: label-pass-3 (person keys at foreign-key declarations)
-      adjudication_note: "Owner decision (Project Manager on Ryan's delegation, 2026-12-14) 1: a key that points to a person's record is pd:UID. Label pass 3 rule: a column holding a person's key is labelled once per table and column at its in-scope declaration (schema or annotate line, or, when the table is not declared in scope, the association line that names the column); a file that reads or writes such a column whose declaration is not in scope gets one record at its first use. models.py:134-137 read Order user_id and 301-307 filter by it; the file reads or writes the column; its table is not declared in scope."
+      adjudication_note: "Decision (decided by the lead on the owner's delegation, 2026-12-14; the owner can reverse it) 1: a key that points to a person's record is pd:UID. Label pass 3 rule: a column holding a person's key is labelled once per table and column at its in-scope declaration (schema or annotate line, or, when the table is not declared in scope, the association line that names the column); a file that reads or writes such a column whose declaration is not in scope gets one record at its first use. models.py:134-137 read Order user_id and 301-307 filter by it; the file reads or writes the column; its table is not declared in scope."
+      anchor: use_site
+      anchor_note: "Use-site record, kept on purpose: Order is declared in saleor/order/models.py, outside the packet's scope, so no declaration line can carry it. models.py:134-137 is where the in-scope file reads Order.user_id (and 301-307 filter by the user's own key)."
     candidate:
       kind: data_item
       proposed_identity_key: data_item:pd:UID

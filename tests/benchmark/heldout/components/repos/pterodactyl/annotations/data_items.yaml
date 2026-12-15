@@ -230,40 +230,7 @@ annotations:
     reviewed_at: '2026-12-14'
     review_method: agent_review
     adjudicated_in_run: label-pass-3 (person keys at foreign-key declarations)
-    adjudication_note: "Owner decision (Project Manager on Ryan's delegation, 2026-12-14) 1: a key that points to a person's record is pd:UID. Label pass 3 rule: a column holding a person's key is labelled once per table and column at its in-scope declaration (schema or annotate line, or, when the table is not declared in scope, the association line that names the column); a file that reads or writes such a column whose declaration is not in scope gets one record at its first use. User.php:139 hasMany(Server::class, 'owner_id'); the association names the column; the table is not declared in scope."
-  candidate:
-    kind: data_item
-    proposed_identity_key: data_item:pd:UID
-    proposed_concept_leaf: pd:UID
-    proposed_ancestry:
-    - pd:External
-    - pd:Identifying
-    - pd:UID
-    candidate_confidence: high
-    evidence_validation: verified
-- id: pterodactyl-subusers-user-id
-  layer: data_items
-  subject:
-    key: data_item:user_id
-    name: user_id
-  evidence:
-    file_path: app/Models/User.php
-    start_line: 190
-    end_line: 190
-  expected:
-    status: positive
-    labels:
-    - pd:UID
-  rationale: subusers.user_id, the key of a subuser.
-  provenance:
-    proposed_by: claude-opus-5.5
-    proposed_at: '2026-12-14'
-    review_state: accepted
-    reviewed_by: claude-opus-5.5
-    reviewed_at: '2026-12-14'
-    review_method: agent_review
-    adjudicated_in_run: label-pass-3 (person keys at foreign-key declarations)
-    adjudication_note: "Owner decision (Project Manager on Ryan's delegation, 2026-12-14) 1: a key that points to a person's record is pd:UID. Label pass 3 rule: a column holding a person's key is labelled once per table and column at its in-scope declaration (schema or annotate line, or, when the table is not declared in scope, the association line that names the column); a file that reads or writes such a column whose declaration is not in scope gets one record at its first use. User.php:190 and 215 query subusers.user_id; the file reads or writes the column; its table is not declared in scope."
+    adjudication_note: "Decision (decided by the lead on the owner's delegation, 2026-12-14; the owner can reverse it) 1: a key that points to a person's record is pd:UID. Label pass 3 rule: a column holding a person's key is labelled once per table and column at its in-scope declaration (schema or annotate line, or, when the table is not declared in scope, the association line that names the column); a file that reads or writes such a column whose declaration is not in scope gets one record at its first use. User.php:139 hasMany(Server::class, 'owner_id'); the association names the column; the table is not declared in scope."
   candidate:
     kind: data_item
     proposed_identity_key: data_item:pd:UID
