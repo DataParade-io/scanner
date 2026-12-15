@@ -110,6 +110,8 @@ Data-items baseline, one run after every label was committed: record `history/ru
 
 Round 1 (fields declared in comments) finds the 5 casa columns of the annotate block and turns casa's 2 false positives into matches, but the same block also brings `display_name` and `user_id` in as false positives. Round 2's mechanisms do not occur in these packets. Components are unchanged (40.6%, 75.0%).
 
+**Used for tuning.** The data-items numbers of this set have been used for tuning since scanner round 3 (#261): its rules were written from this set's misses (reversed name compounds in pterodactyl), and later rounds read its misses and false positives too. The set no longer measures generalization to unseen code for the data-items layer. It still guards against a regression, and a new data-items development set is needed for an untouched check.
+
 ## Run
 
 ```bash
