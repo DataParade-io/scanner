@@ -17,10 +17,17 @@
       "text": "Purpose: improve the data-flows layer of the four-layer scorecard (Jira DATAP-1040). Main-set recall 5.5% (11/200), precision 1.2% (900 predicted) on develop eee1081d. Method: docs/eval-improvement-loop.md. First PR changes labels and the scorer only (components scanner round is changing output in another branch); later stacked PRs are scanner rounds, one per PR. Done when no well-grounded next round is left or every remaining item needs an owner decision.",
       "created_at": "2026-12-14T17:40:19.626128Z",
       "comment_type": "default"
+    },
+    {
+      "id": "a5e77485-94a8-4ae5-ba30-6a13e31b8a1e",
+      "author": "ubuntu",
+      "text": "Stack opened 2026-12-14, bottom up: #231 scorer pass 1 (assignment, generic flow type, hub flows not scored, precision cap, webhook rewrite removed); #233 label pass 1 (owner conventions: 34 rejected, 3 duplicates, route flows per controller, 9 evidence moves, 29 unreviewed flow scopes rejected); #244 scanner round 1 (benchmark-named flow-structure rules become framework rules or go); #251 scanner round 2 (payload categories, user_id is pd:UID); #252 scanner round 3 (no lineage on a vendor, Python from-imports); #258 scorer pass 2 (recall eligibility independent of precision scope); #259 scanner round 4 (declarations are not flows). Data flows on develop: recall 11/200 (5.5%), precision 11/900 (1.2%). At the top: recall 26/134 (19.4%), precision 17/38 (44.7%) on fully labelled files, cap 38/38. Blocked on owner: third-party endpoint identity, category hierarchy (DATAP-819), unread rescue. Next: fully label more files; flows development set (DATAP-1045) before the coverage round.",
+      "created_at": "2026-12-14T20:40:03.120113Z",
+      "comment_type": "default"
     }
   ],
   "created_at": "2026-12-14T17:40:16.260035Z",
-  "updated_at": "2026-12-14T17:40:19.643679Z",
+  "updated_at": "2026-12-14T20:40:03.140324Z",
   "closed_at": null,
   "right_now_summary": null,
   "right_now_updated_at": null,
