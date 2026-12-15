@@ -13,8 +13,9 @@
   "totals": {
     "labels": 96,
     "hits": 86,
-    "decided": 92,
-    "unlabeled_decisions": 58
+    "misses": 10,
+    "unlabeled_decisions": 58,
+    "decided": 92
   },
   "matched": [
     {
@@ -714,9 +715,7 @@
       "subject_key": "flow:asset:application->third_party:google_favicon",
       "category": "D",
       "label_id": "chatwoot-google_favicon-D",
-      "expected_status": "mitigated",
       "cause": "left_unknown",
-      "scanner_status": "unknown",
       "label_evidence": [
         {
           "file_path": "app/jobs/avatar/avatar_from_favicon_job.rb",
@@ -743,7 +742,9 @@
       "root_cause": "scanner_miss",
       "note": "lib/safe_fetch.rb sets open and read timeouts from constants and the favicon job fetches through SafeFetch; the scanner reads no timeout for the flow.",
       "action": "scanner_fix",
-      "fix": "safefetch_timeout_constant_not_seen"
+      "fix": "safefetch_timeout_constant_not_seen",
+      "expected": "mitigated",
+      "predicted": "unknown"
     },
     {
       "id": "chatwoot/flow:asset:application->third_party:gravatar#D/miss",
@@ -752,9 +753,7 @@
       "subject_key": "flow:asset:application->third_party:gravatar",
       "category": "D",
       "label_id": "chatwoot-gravatar-D",
-      "expected_status": "mitigated",
       "cause": "left_unknown",
-      "scanner_status": "unknown",
       "label_evidence": [
         {
           "file_path": "app/jobs/avatar/avatar_from_gravatar_job.rb",
@@ -781,7 +780,9 @@
       "root_cause": "scanner_miss",
       "note": "The Gravatar avatar job fetches through SafeFetch (lib/safe_fetch.rb), whose timeouts are constants; the scanner reads no timeout for the flow.",
       "action": "scanner_fix",
-      "fix": "safefetch_timeout_constant_not_seen"
+      "fix": "safefetch_timeout_constant_not_seen",
+      "expected": "mitigated",
+      "predicted": "unknown"
     },
     {
       "id": "chatwoot/third_party:bandwidth#S/miss",
@@ -790,9 +791,7 @@
       "subject_key": "third_party:bandwidth",
       "category": "S",
       "label_id": "chatwoot-bandwidth-entity-S",
-      "expected_status": "open",
       "cause": "wrong_status",
-      "scanner_status": "mitigated",
       "label_evidence": [
         {
           "file_path": "config/routes.rb",
@@ -817,7 +816,9 @@
       "note": "The scanner's only evidence is the literal https Bandwidth API base (app/models/channel/sms.rb:33), an outbound call. The inbound SMS webhook (config/routes.rb:703, app/controllers/webhooks/sms_controller.rb:3) enqueues any posted payload and the job finds the channel by the public recipient number (app/jobs/webhooks/sms_events_job.rb:9); nothing authenticates Bandwidth. The external-entity status reads outbound flows only, so the unauthenticated inbound side never opens it.",
       "action": "scanner_fix",
       "fix": "inbound_webhook_auth_not_read",
-      "carried_from": "20261214T175609Z-stride-benchmark-0dc399f5.json"
+      "carried_from": "20261214T175609Z-stride-benchmark-0dc399f5.json",
+      "expected": "open",
+      "predicted": "mitigated"
     },
     {
       "id": "chatwoot/third_party:360dialog#S/miss",
@@ -826,9 +827,7 @@
       "subject_key": "third_party:360dialog",
       "category": "S",
       "label_id": "chatwoot-360dialog-entity-S",
-      "expected_status": "open",
       "cause": "wrong_status",
-      "scanner_status": "mitigated",
       "label_evidence": [
         {
           "file_path": "config/routes.rb",
@@ -857,7 +856,9 @@
       "note": "The scanner's evidence is ENV.fetch('360DIALOG_BASE_URL', 'https://waba.360dialog.io/v1') (whatsapp_360_dialog_service.rb:57), an env-var default read as TLS. For 360dialog channels meta_signature_verification_required? returns false (app/controllers/webhooks/whatsapp_controller.rb:47), so the webhook at the public phone-number URL accepts any payload. The unverified inbound webhook is not read.",
       "action": "scanner_fix",
       "fix": "inbound_webhook_auth_not_read",
-      "carried_from": "20261214T175609Z-stride-benchmark-0dc399f5.json"
+      "carried_from": "20261214T175609Z-stride-benchmark-0dc399f5.json",
+      "expected": "open",
+      "predicted": "mitigated"
     },
     {
       "id": "chatwoot/third_party:microsoft#S/miss",
@@ -866,9 +867,7 @@
       "subject_key": "third_party:microsoft",
       "category": "S",
       "label_id": "chatwoot-microsoft-entity-S",
-      "expected_status": "open",
       "cause": "wrong_status",
-      "scanner_status": "mitigated",
       "label_evidence": [
         {
           "file_path": "app/mailers/conversation_reply_mailer_helper.rb",
@@ -889,7 +888,9 @@
       "note": "The scanner's evidence is lib/microsoft_graph_auth.rb:14, the OAuth DEFAULT_SCOPE string ('https://outlook.office.com/IMAP...'), which is a scope URI, not a request URL. Replies of a Microsoft email channel go to smtp.office365.com with STARTTLS and openssl_verify_mode 'none' (app/mailers/conversation_reply_mailer_helper.rb:44, :56); the tls_verify_disabled rule has no Ruby openssl_verify_mode form, so the weakening control is never seen.",
       "action": "scanner_fix",
       "fix": "ruby_openssl_verify_none_not_matched",
-      "carried_from": "20261214T175609Z-stride-benchmark-0dc399f5.json"
+      "carried_from": "20261214T175609Z-stride-benchmark-0dc399f5.json",
+      "expected": "open",
+      "predicted": "mitigated"
     },
     {
       "id": "chatwoot/flow:asset:application->third_party:microsoft#T/miss",
@@ -898,9 +899,7 @@
       "subject_key": "flow:asset:application->third_party:microsoft",
       "category": "T",
       "label_id": "chatwoot-microsoft-T",
-      "expected_status": "open",
       "cause": "wrong_status",
-      "scanner_status": "mitigated",
       "label_evidence": [
         {
           "file_path": "app/mailers/conversation_reply_mailer_helper.rb",
@@ -928,7 +927,9 @@
       "root_cause": "scanner_false_positive",
       "note": "The Microsoft SMTP settings set openssl_verify_mode 'none', so TLS does not verify the peer; both drafts labelled it open and the scanner says mitigated.",
       "action": "scanner_fix",
-      "fix": "ruby_openssl_verify_none_not_matched"
+      "fix": "ruby_openssl_verify_none_not_matched",
+      "expected": "open",
+      "predicted": "mitigated"
     },
     {
       "id": "chatwoot/flow:asset:application->third_party:microsoft#I/miss",
@@ -937,9 +938,7 @@
       "subject_key": "flow:asset:application->third_party:microsoft",
       "category": "I",
       "label_id": "chatwoot-microsoft-I",
-      "expected_status": "open",
       "cause": "wrong_status",
-      "scanner_status": "mitigated",
       "label_evidence": [
         {
           "file_path": "app/mailers/conversation_reply_mailer_helper.rb",
@@ -967,7 +966,9 @@
       "root_cause": "scanner_false_positive",
       "note": "The Microsoft SMTP settings set openssl_verify_mode 'none', so TLS does not verify the peer; both drafts labelled it open and the scanner says mitigated.",
       "action": "scanner_fix",
-      "fix": "ruby_openssl_verify_none_not_matched"
+      "fix": "ruby_openssl_verify_none_not_matched",
+      "expected": "open",
+      "predicted": "mitigated"
     },
     {
       "id": "chatwoot/third_party:twitter#S/miss",
@@ -976,9 +977,7 @@
       "subject_key": "third_party:twitter",
       "category": "S",
       "label_id": "chatwoot-twitter-entity-S",
-      "expected_status": "open",
       "cause": "wrong_status",
-      "scanner_status": "mitigated",
       "label_evidence": [
         {
           "file_path": "config/routes.rb",
@@ -1003,18 +1002,18 @@
       "note": "The scanner's evidence is the literal https Twitty base URL (app/controllers/concerns/twitter_concern.rb:24), which is real for outbound calls. POST /webhooks/twitter (config/routes.rb:700) consumes the posted params with no x-twitter-webhooks-signature check (app/controllers/api/v1/webhooks_controller.rb:10, lib/webhooks/twitter.rb:13), so anyone can post events as Twitter. The inbound side is not read.",
       "action": "scanner_fix",
       "fix": "inbound_webhook_auth_not_read",
-      "carried_from": "20261214T175609Z-stride-benchmark-0dc399f5.json"
+      "carried_from": "20261214T175609Z-stride-benchmark-0dc399f5.json",
+      "expected": "open",
+      "predicted": "mitigated"
     },
     {
-      "id": "chatwoot/third_party:amplitude#S/unlabeled_decision",
+      "id": "chatwoot/third_party:amplitude#S/unlabeled",
       "packet": "chatwoot",
       "kind": "unlabeled_decision",
       "subject_key": "third_party:amplitude",
       "category": "S",
       "label_id": null,
-      "expected_status": null,
-      "cause": "unlabeled",
-      "scanner_status": "mitigated",
+      "cause": "no_label",
       "label_evidence": [],
       "scanner_evidence": [
         {
@@ -1024,18 +1023,18 @@
       ],
       "root_cause": "uncertain",
       "note": "The two drafts disagree on this row (draft A: mitigated, draft B: no_label); the label is needs_adjudication and a person decides. Listed in the pull request.",
-      "action": "none"
+      "action": "none",
+      "expected": null,
+      "predicted": "mitigated"
     },
     {
-      "id": "chatwoot/third_party:facebook_pixel#S/unlabeled_decision",
+      "id": "chatwoot/third_party:facebook_pixel#S/unlabeled",
       "packet": "chatwoot",
       "kind": "unlabeled_decision",
       "subject_key": "third_party:facebook_pixel",
       "category": "S",
       "label_id": null,
-      "expected_status": null,
-      "cause": "unlabeled",
-      "scanner_status": "mitigated",
+      "cause": "no_label",
       "label_evidence": [],
       "scanner_evidence": [
         {
@@ -1045,18 +1044,18 @@
       ],
       "root_cause": "uncertain",
       "note": "The two drafts disagree on this row (draft A: mitigated, draft B: no_label); the label is needs_adjudication and a person decides. Listed in the pull request.",
-      "action": "none"
+      "action": "none",
+      "expected": null,
+      "predicted": "mitigated"
     },
     {
-      "id": "chatwoot/third_party:firebase#S/unlabeled_decision",
+      "id": "chatwoot/third_party:firebase#S/unlabeled",
       "packet": "chatwoot",
       "kind": "unlabeled_decision",
       "subject_key": "third_party:firebase",
       "category": "S",
       "label_id": null,
-      "expected_status": null,
-      "cause": "unlabeled",
-      "scanner_status": "mitigated",
+      "cause": "no_label",
       "label_evidence": [],
       "scanner_evidence": [
         {
@@ -1068,18 +1067,18 @@
       "note": "The scanner's evidence is app/services/notification/fcm_service.rb:2, SCOPES = ['https://www.googleapis.com/auth/firebase.messaging'], an OAuth scope URI, not a request URL. The FCM requests go through the fcm gem (fcm_service.rb:11) with no endpoint in code, so under the label conventions no status is definite.",
       "action": "scanner_fix",
       "fix": "oauth_scope_uri_read_as_tls",
-      "carried_from": "20261214T175609Z-stride-benchmark-0dc399f5.json"
+      "carried_from": "20261214T175609Z-stride-benchmark-0dc399f5.json",
+      "expected": null,
+      "predicted": "mitigated"
     },
     {
-      "id": "chatwoot/third_party:google_analytics#S/unlabeled_decision",
+      "id": "chatwoot/third_party:google_analytics#S/unlabeled",
       "packet": "chatwoot",
       "kind": "unlabeled_decision",
       "subject_key": "third_party:google_analytics",
       "category": "S",
       "label_id": null,
-      "expected_status": null,
-      "cause": "unlabeled",
-      "scanner_status": "mitigated",
+      "cause": "no_label",
       "label_evidence": [],
       "scanner_evidence": [
         {
@@ -1089,18 +1088,18 @@
       ],
       "root_cause": "uncertain",
       "note": "The two drafts disagree on this row (draft A: mitigated, draft B: no_label); the label is needs_adjudication and a person decides. Listed in the pull request.",
-      "action": "none"
+      "action": "none",
+      "expected": null,
+      "predicted": "mitigated"
     },
     {
-      "id": "chatwoot/third_party:hotjar#S/unlabeled_decision",
+      "id": "chatwoot/third_party:hotjar#S/unlabeled",
       "packet": "chatwoot",
       "kind": "unlabeled_decision",
       "subject_key": "third_party:hotjar",
       "category": "S",
       "label_id": null,
-      "expected_status": null,
-      "cause": "unlabeled",
-      "scanner_status": "mitigated",
+      "cause": "no_label",
       "label_evidence": [],
       "scanner_evidence": [
         {
@@ -1110,18 +1109,18 @@
       ],
       "root_cause": "uncertain",
       "note": "The two drafts disagree on this row (draft A: mitigated, draft B: no_label); the label is needs_adjudication and a person decides. Listed in the pull request.",
-      "action": "none"
+      "action": "none",
+      "expected": null,
+      "predicted": "mitigated"
     },
     {
-      "id": "chatwoot/third_party:line#S/unlabeled_decision",
+      "id": "chatwoot/third_party:line#S/unlabeled",
       "packet": "chatwoot",
       "kind": "unlabeled_decision",
       "subject_key": "third_party:line",
       "category": "S",
       "label_id": null,
-      "expected_status": null,
-      "cause": "unlabeled",
-      "scanner_status": "mitigated",
+      "cause": "no_label",
       "label_evidence": [],
       "scanner_evidence": [
         {
@@ -1133,18 +1132,18 @@
       "note": "The flow that sets the status cites app/controllers/linear/callbacks_controller.rb:28, the OAuth client of Linear (api.linear.app), not LINE. LINE's own outbound calls use the line-bot-api SDK with no endpoint in code (app/models/channel/line.rb:39); its inbound webhook is HMAC-verified (app/jobs/webhooks/line_events_job.rb:27-30). No definite status, and the evidence is another vendor's.",
       "action": "scanner_fix",
       "fix": "linear_flow_attributed_to_line",
-      "carried_from": "20261214T175609Z-stride-benchmark-0dc399f5.json"
+      "carried_from": "20261214T175609Z-stride-benchmark-0dc399f5.json",
+      "expected": null,
+      "predicted": "mitigated"
     },
     {
-      "id": "chatwoot/third_party:maxmind#S/unlabeled_decision",
+      "id": "chatwoot/third_party:maxmind#S/unlabeled",
       "packet": "chatwoot",
       "kind": "unlabeled_decision",
       "subject_key": "third_party:maxmind",
       "category": "S",
       "label_id": null,
-      "expected_status": null,
-      "cause": "unlabeled",
-      "scanner_status": "mitigated",
+      "cause": "no_label",
       "label_evidence": [],
       "scanner_evidence": [
         {
@@ -1156,18 +1155,18 @@
       "note": "The evidence is ENV.fetch('IP_LOOKUP_BASE_URL', 'https://download.maxmind.com/...') (app/services/geocoder/setup_service.rb:20). The default is https, but the deployment chooses the URL, so under the label conventions (as for make and arize_phoenix) the status is not definite. Whether an env-var default counts is an owner question.",
       "action": "none",
       "fix": "env_default_url_counted_as_tls",
-      "carried_from": "20261214T175609Z-stride-benchmark-0dc399f5.json"
+      "carried_from": "20261214T175609Z-stride-benchmark-0dc399f5.json",
+      "expected": null,
+      "predicted": "mitigated"
     },
     {
-      "id": "chatwoot/third_party:microsoft_clarity#S/unlabeled_decision",
+      "id": "chatwoot/third_party:microsoft_clarity#S/unlabeled",
       "packet": "chatwoot",
       "kind": "unlabeled_decision",
       "subject_key": "third_party:microsoft_clarity",
       "category": "S",
       "label_id": null,
-      "expected_status": null,
-      "cause": "unlabeled",
-      "scanner_status": "mitigated",
+      "cause": "no_label",
       "label_evidence": [],
       "scanner_evidence": [
         {
@@ -1177,18 +1176,18 @@
       ],
       "root_cause": "uncertain",
       "note": "The two drafts disagree on this row (draft A: mitigated, draft B: no_label); the label is needs_adjudication and a person decides. Listed in the pull request.",
-      "action": "none"
+      "action": "none",
+      "expected": null,
+      "predicted": "mitigated"
     },
     {
-      "id": "chatwoot/third_party:openai#S/unlabeled_decision",
+      "id": "chatwoot/third_party:openai#S/unlabeled",
       "packet": "chatwoot",
       "kind": "unlabeled_decision",
       "subject_key": "third_party:openai",
       "category": "S",
       "label_id": null,
-      "expected_status": null,
-      "cause": "unlabeled",
-      "scanner_status": "mitigated",
+      "cause": "no_label",
       "label_evidence": [],
       "scanner_evidence": [
         {
@@ -1200,18 +1199,18 @@
       "note": "The evidence is lib/integrations/openai/key_validator.rb:23, where the endpoint is the CAPTAIN_OPEN_AI_ENDPOINT installation setting with an https default; lib/llm/config.rb:37 also sets openai_api_base from a setting. The deployment chooses the endpoint.",
       "action": "none",
       "fix": "env_default_url_counted_as_tls",
-      "carried_from": "20261214T175609Z-stride-benchmark-0dc399f5.json"
+      "carried_from": "20261214T175609Z-stride-benchmark-0dc399f5.json",
+      "expected": null,
+      "predicted": "mitigated"
     },
     {
-      "id": "chatwoot/third_party:openrouter#S/unlabeled_decision",
+      "id": "chatwoot/third_party:openrouter#S/unlabeled",
       "packet": "chatwoot",
       "kind": "unlabeled_decision",
       "subject_key": "third_party:openrouter",
       "category": "S",
       "label_id": null,
-      "expected_status": null,
-      "cause": "unlabeled",
-      "scanner_status": "mitigated",
+      "cause": "no_label",
       "label_evidence": [],
       "scanner_evidence": [
         {
@@ -1223,18 +1222,18 @@
       "note": "The evidence is the ENDPOINT constant (app/services/captain/jev_client.rb:4), but the request goes to CAPTAIN_OPENROUTER_DECISION_MODEL_ENDPOINT when that setting is present (jev_client.rb:32). The deployment chooses the endpoint.",
       "action": "none",
       "fix": "env_default_url_counted_as_tls",
-      "carried_from": "20261214T175609Z-stride-benchmark-0dc399f5.json"
+      "carried_from": "20261214T175609Z-stride-benchmark-0dc399f5.json",
+      "expected": null,
+      "predicted": "mitigated"
     },
     {
-      "id": "chatwoot/third_party:plausible#S/unlabeled_decision",
+      "id": "chatwoot/third_party:plausible#S/unlabeled",
       "packet": "chatwoot",
       "kind": "unlabeled_decision",
       "subject_key": "third_party:plausible",
       "category": "S",
       "label_id": null,
-      "expected_status": null,
-      "cause": "unlabeled",
-      "scanner_status": "mitigated",
+      "cause": "no_label",
       "label_evidence": [],
       "scanner_evidence": [
         {
@@ -1244,18 +1243,18 @@
       ],
       "root_cause": "uncertain",
       "note": "The two drafts disagree on this row (draft A: mitigated, draft B: no_label); the label is needs_adjudication and a person decides. Listed in the pull request.",
-      "action": "none"
+      "action": "none",
+      "expected": null,
+      "predicted": "mitigated"
     },
     {
-      "id": "chatwoot/third_party:shopify#S/unlabeled_decision",
+      "id": "chatwoot/third_party:shopify#S/unlabeled",
       "packet": "chatwoot",
       "kind": "unlabeled_decision",
       "subject_key": "third_party:shopify",
       "category": "S",
       "label_id": null,
-      "expected_status": null,
-      "cause": "unlabeled",
-      "scanner_status": "mitigated",
+      "cause": "no_label",
       "label_evidence": [],
       "scanner_evidence": [
         {
@@ -1266,18 +1265,18 @@
       "root_cause": "uncertain",
       "note": "The evidence is the OAuth site https://#{shop} (app/controllers/api/v1/accounts/integrations/shopify_controller.rb:19), which is real; inbound webhooks and the OAuth callback are HMAC-verified. But the Admin REST and GraphQL calls go through the ShopifyAPI SDK with no endpoint in code (shopify_controller.rb:113, app/services/shopify/shop_identity.rb:46). Whether an SDK default endpoint counts is an owner question.",
       "action": "none",
-      "carried_from": "20261214T175609Z-stride-benchmark-0dc399f5.json"
+      "carried_from": "20261214T175609Z-stride-benchmark-0dc399f5.json",
+      "expected": null,
+      "predicted": "mitigated"
     },
     {
-      "id": "chatwoot/third_party:telegram#S/unlabeled_decision",
+      "id": "chatwoot/third_party:telegram#S/unlabeled",
       "packet": "chatwoot",
       "kind": "unlabeled_decision",
       "subject_key": "third_party:telegram",
       "category": "S",
       "label_id": null,
-      "expected_status": null,
-      "cause": "unlabeled",
-      "scanner_status": "mitigated",
+      "cause": "no_label",
       "label_evidence": [],
       "scanner_evidence": [
         {
@@ -1287,18 +1286,18 @@
       ],
       "root_cause": "uncertain",
       "note": "The two drafts disagree on this row (draft A: mitigated, draft B: no_label); the label is needs_adjudication and a person decides. Listed in the pull request.",
-      "action": "none"
+      "action": "none",
+      "expected": null,
+      "predicted": "mitigated"
     },
     {
-      "id": "chatwoot/flow:asset:application->third_party:amplitude#T/unlabeled_decision",
+      "id": "chatwoot/flow:asset:application->third_party:amplitude#T/unlabeled",
       "packet": "chatwoot",
       "kind": "unlabeled_decision",
       "subject_key": "flow:asset:application->third_party:amplitude",
       "category": "T",
       "label_id": null,
-      "expected_status": null,
-      "cause": "unlabeled",
-      "scanner_status": "mitigated",
+      "cause": "no_label",
       "label_evidence": [],
       "scanner_evidence": [
         {
@@ -1324,18 +1323,18 @@
       ],
       "root_cause": "uncertain",
       "note": "The two drafts disagree on this row (draft A: mitigated, draft B: no_label); the label is needs_adjudication and a person decides. Listed in the pull request.",
-      "action": "none"
+      "action": "none",
+      "expected": null,
+      "predicted": "mitigated"
     },
     {
-      "id": "chatwoot/flow:asset:application->third_party:amplitude#I/unlabeled_decision",
+      "id": "chatwoot/flow:asset:application->third_party:amplitude#I/unlabeled",
       "packet": "chatwoot",
       "kind": "unlabeled_decision",
       "subject_key": "flow:asset:application->third_party:amplitude",
       "category": "I",
       "label_id": null,
-      "expected_status": null,
-      "cause": "unlabeled",
-      "scanner_status": "mitigated",
+      "cause": "no_label",
       "label_evidence": [],
       "scanner_evidence": [
         {
@@ -1361,18 +1360,18 @@
       ],
       "root_cause": "uncertain",
       "note": "The two drafts disagree on this row (draft A: mitigated, draft B: no_label); the label is needs_adjudication and a person decides. Listed in the pull request.",
-      "action": "none"
+      "action": "none",
+      "expected": null,
+      "predicted": "mitigated"
     },
     {
-      "id": "chatwoot/flow:asset:application->third_party:360dialog#T/unlabeled_decision",
+      "id": "chatwoot/flow:asset:application->third_party:360dialog#T/unlabeled",
       "packet": "chatwoot",
       "kind": "unlabeled_decision",
       "subject_key": "flow:asset:application->third_party:360dialog",
       "category": "T",
       "label_id": null,
-      "expected_status": null,
-      "cause": "unlabeled",
-      "scanner_status": "mitigated",
+      "cause": "no_label",
       "label_evidence": [],
       "scanner_evidence": [
         {
@@ -1382,18 +1381,18 @@
       ],
       "root_cause": "uncertain",
       "note": "Both drafts gave no label (draft A: not_definite, draft B: not_definite): the code in scope does not show a definite status, so the scanner's mitigated cannot be scored. Counted as unknown in the precision bounds.",
-      "action": "none"
+      "action": "none",
+      "expected": null,
+      "predicted": "mitigated"
     },
     {
-      "id": "chatwoot/flow:asset:application->third_party:360dialog#I/unlabeled_decision",
+      "id": "chatwoot/flow:asset:application->third_party:360dialog#I/unlabeled",
       "packet": "chatwoot",
       "kind": "unlabeled_decision",
       "subject_key": "flow:asset:application->third_party:360dialog",
       "category": "I",
       "label_id": null,
-      "expected_status": null,
-      "cause": "unlabeled",
-      "scanner_status": "mitigated",
+      "cause": "no_label",
       "label_evidence": [],
       "scanner_evidence": [
         {
@@ -1403,18 +1402,18 @@
       ],
       "root_cause": "uncertain",
       "note": "Both drafts gave no label (draft A: not_definite, draft B: not_definite): the code in scope does not show a definite status, so the scanner's mitigated cannot be scored. Counted as unknown in the precision bounds.",
-      "action": "none"
+      "action": "none",
+      "expected": null,
+      "predicted": "mitigated"
     },
     {
-      "id": "chatwoot/flow:asset:application->third_party:facebook_graph#T/unlabeled_decision",
+      "id": "chatwoot/flow:asset:application->third_party:facebook_graph#T/unlabeled",
       "packet": "chatwoot",
       "kind": "unlabeled_decision",
       "subject_key": "flow:asset:application->third_party:facebook_graph",
       "category": "T",
       "label_id": null,
-      "expected_status": null,
-      "cause": "unlabeled",
-      "scanner_status": "mitigated",
+      "cause": "no_label",
       "label_evidence": [],
       "scanner_evidence": [
         {
@@ -1424,18 +1423,18 @@
       ],
       "root_cause": "uncertain",
       "note": "Both drafts gave no label (draft A: not_definite, draft B: not_definite): the code in scope does not show a definite status, so the scanner's mitigated cannot be scored. Counted as unknown in the precision bounds.",
-      "action": "none"
+      "action": "none",
+      "expected": null,
+      "predicted": "mitigated"
     },
     {
-      "id": "chatwoot/flow:asset:application->third_party:facebook_graph#I/unlabeled_decision",
+      "id": "chatwoot/flow:asset:application->third_party:facebook_graph#I/unlabeled",
       "packet": "chatwoot",
       "kind": "unlabeled_decision",
       "subject_key": "flow:asset:application->third_party:facebook_graph",
       "category": "I",
       "label_id": null,
-      "expected_status": null,
-      "cause": "unlabeled",
-      "scanner_status": "mitigated",
+      "cause": "no_label",
       "label_evidence": [],
       "scanner_evidence": [
         {
@@ -1445,18 +1444,18 @@
       ],
       "root_cause": "uncertain",
       "note": "Both drafts gave no label (draft A: not_definite, draft B: not_definite): the code in scope does not show a definite status, so the scanner's mitigated cannot be scored. Counted as unknown in the precision bounds.",
-      "action": "none"
+      "action": "none",
+      "expected": null,
+      "predicted": "mitigated"
     },
     {
-      "id": "chatwoot/flow:asset:application->third_party:facebook_pixel#T/unlabeled_decision",
+      "id": "chatwoot/flow:asset:application->third_party:facebook_pixel#T/unlabeled",
       "packet": "chatwoot",
       "kind": "unlabeled_decision",
       "subject_key": "flow:asset:application->third_party:facebook_pixel",
       "category": "T",
       "label_id": null,
-      "expected_status": null,
-      "cause": "unlabeled",
-      "scanner_status": "mitigated",
+      "cause": "no_label",
       "label_evidence": [],
       "scanner_evidence": [
         {
@@ -1482,18 +1481,18 @@
       ],
       "root_cause": "uncertain",
       "note": "The two drafts disagree on this row (draft A: mitigated, draft B: no_label); the label is needs_adjudication and a person decides. Listed in the pull request.",
-      "action": "none"
+      "action": "none",
+      "expected": null,
+      "predicted": "mitigated"
     },
     {
-      "id": "chatwoot/flow:asset:application->third_party:facebook_pixel#I/unlabeled_decision",
+      "id": "chatwoot/flow:asset:application->third_party:facebook_pixel#I/unlabeled",
       "packet": "chatwoot",
       "kind": "unlabeled_decision",
       "subject_key": "flow:asset:application->third_party:facebook_pixel",
       "category": "I",
       "label_id": null,
-      "expected_status": null,
-      "cause": "unlabeled",
-      "scanner_status": "mitigated",
+      "cause": "no_label",
       "label_evidence": [],
       "scanner_evidence": [
         {
@@ -1519,18 +1518,18 @@
       ],
       "root_cause": "uncertain",
       "note": "The two drafts disagree on this row (draft A: mitigated, draft B: no_label); the label is needs_adjudication and a person decides. Listed in the pull request.",
-      "action": "none"
+      "action": "none",
+      "expected": null,
+      "predicted": "mitigated"
     },
     {
-      "id": "chatwoot/flow:asset:application->third_party:firebase#T/unlabeled_decision",
+      "id": "chatwoot/flow:asset:application->third_party:firebase#T/unlabeled",
       "packet": "chatwoot",
       "kind": "unlabeled_decision",
       "subject_key": "flow:asset:application->third_party:firebase",
       "category": "T",
       "label_id": null,
-      "expected_status": null,
-      "cause": "unlabeled",
-      "scanner_status": "mitigated",
+      "cause": "no_label",
       "label_evidence": [],
       "scanner_evidence": [
         {
@@ -1541,18 +1540,18 @@
       "root_cause": "scanner_false_positive",
       "note": "The scanner's evidence is app/services/notification/fcm_service.rb:2, an OAuth scope URI, not a request URL.",
       "action": "scanner_fix",
-      "fix": "oauth_scope_uri_read_as_tls"
+      "fix": "oauth_scope_uri_read_as_tls",
+      "expected": null,
+      "predicted": "mitigated"
     },
     {
-      "id": "chatwoot/flow:asset:application->third_party:firebase#I/unlabeled_decision",
+      "id": "chatwoot/flow:asset:application->third_party:firebase#I/unlabeled",
       "packet": "chatwoot",
       "kind": "unlabeled_decision",
       "subject_key": "flow:asset:application->third_party:firebase",
       "category": "I",
       "label_id": null,
-      "expected_status": null,
-      "cause": "unlabeled",
-      "scanner_status": "mitigated",
+      "cause": "no_label",
       "label_evidence": [],
       "scanner_evidence": [
         {
@@ -1563,18 +1562,18 @@
       "root_cause": "scanner_false_positive",
       "note": "The scanner's evidence is app/services/notification/fcm_service.rb:2, an OAuth scope URI, not a request URL.",
       "action": "scanner_fix",
-      "fix": "oauth_scope_uri_read_as_tls"
+      "fix": "oauth_scope_uri_read_as_tls",
+      "expected": null,
+      "predicted": "mitigated"
     },
     {
-      "id": "chatwoot/flow:asset:application->third_party:google_analytics#T/unlabeled_decision",
+      "id": "chatwoot/flow:asset:application->third_party:google_analytics#T/unlabeled",
       "packet": "chatwoot",
       "kind": "unlabeled_decision",
       "subject_key": "flow:asset:application->third_party:google_analytics",
       "category": "T",
       "label_id": null,
-      "expected_status": null,
-      "cause": "unlabeled",
-      "scanner_status": "mitigated",
+      "cause": "no_label",
       "label_evidence": [],
       "scanner_evidence": [
         {
@@ -1596,18 +1595,18 @@
       ],
       "root_cause": "uncertain",
       "note": "The two drafts disagree on this row (draft A: mitigated, draft B: no_label); the label is needs_adjudication and a person decides. Listed in the pull request.",
-      "action": "none"
+      "action": "none",
+      "expected": null,
+      "predicted": "mitigated"
     },
     {
-      "id": "chatwoot/flow:asset:application->third_party:google_analytics#I/unlabeled_decision",
+      "id": "chatwoot/flow:asset:application->third_party:google_analytics#I/unlabeled",
       "packet": "chatwoot",
       "kind": "unlabeled_decision",
       "subject_key": "flow:asset:application->third_party:google_analytics",
       "category": "I",
       "label_id": null,
-      "expected_status": null,
-      "cause": "unlabeled",
-      "scanner_status": "mitigated",
+      "cause": "no_label",
       "label_evidence": [],
       "scanner_evidence": [
         {
@@ -1629,18 +1628,18 @@
       ],
       "root_cause": "uncertain",
       "note": "The two drafts disagree on this row (draft A: mitigated, draft B: no_label); the label is needs_adjudication and a person decides. Listed in the pull request.",
-      "action": "none"
+      "action": "none",
+      "expected": null,
+      "predicted": "mitigated"
     },
     {
-      "id": "chatwoot/flow:asset:application->third_party:hotjar#T/unlabeled_decision",
+      "id": "chatwoot/flow:asset:application->third_party:hotjar#T/unlabeled",
       "packet": "chatwoot",
       "kind": "unlabeled_decision",
       "subject_key": "flow:asset:application->third_party:hotjar",
       "category": "T",
       "label_id": null,
-      "expected_status": null,
-      "cause": "unlabeled",
-      "scanner_status": "mitigated",
+      "cause": "no_label",
       "label_evidence": [],
       "scanner_evidence": [
         {
@@ -1650,18 +1649,18 @@
       ],
       "root_cause": "uncertain",
       "note": "The two drafts disagree on this row (draft A: mitigated, draft B: no_label); the label is needs_adjudication and a person decides. Listed in the pull request.",
-      "action": "none"
+      "action": "none",
+      "expected": null,
+      "predicted": "mitigated"
     },
     {
-      "id": "chatwoot/flow:asset:application->third_party:hotjar#I/unlabeled_decision",
+      "id": "chatwoot/flow:asset:application->third_party:hotjar#I/unlabeled",
       "packet": "chatwoot",
       "kind": "unlabeled_decision",
       "subject_key": "flow:asset:application->third_party:hotjar",
       "category": "I",
       "label_id": null,
-      "expected_status": null,
-      "cause": "unlabeled",
-      "scanner_status": "mitigated",
+      "cause": "no_label",
       "label_evidence": [],
       "scanner_evidence": [
         {
@@ -1671,18 +1670,18 @@
       ],
       "root_cause": "uncertain",
       "note": "The two drafts disagree on this row (draft A: mitigated, draft B: no_label); the label is needs_adjudication and a person decides. Listed in the pull request.",
-      "action": "none"
+      "action": "none",
+      "expected": null,
+      "predicted": "mitigated"
     },
     {
-      "id": "chatwoot/flow:asset:application->third_party:instagram#T/unlabeled_decision",
+      "id": "chatwoot/flow:asset:application->third_party:instagram#T/unlabeled",
       "packet": "chatwoot",
       "kind": "unlabeled_decision",
       "subject_key": "flow:asset:application->third_party:instagram",
       "category": "T",
       "label_id": null,
-      "expected_status": null,
-      "cause": "unlabeled",
-      "scanner_status": "mitigated",
+      "cause": "no_label",
       "label_evidence": [],
       "scanner_evidence": [
         {
@@ -1712,18 +1711,18 @@
       ],
       "root_cause": "uncertain",
       "note": "The two drafts disagree on this row (draft A: mitigated, draft B: no_label); the label is needs_adjudication and a person decides. Listed in the pull request.",
-      "action": "none"
+      "action": "none",
+      "expected": null,
+      "predicted": "mitigated"
     },
     {
-      "id": "chatwoot/flow:asset:application->third_party:instagram#I/unlabeled_decision",
+      "id": "chatwoot/flow:asset:application->third_party:instagram#I/unlabeled",
       "packet": "chatwoot",
       "kind": "unlabeled_decision",
       "subject_key": "flow:asset:application->third_party:instagram",
       "category": "I",
       "label_id": null,
-      "expected_status": null,
-      "cause": "unlabeled",
-      "scanner_status": "mitigated",
+      "cause": "no_label",
       "label_evidence": [],
       "scanner_evidence": [
         {
@@ -1753,18 +1752,18 @@
       ],
       "root_cause": "uncertain",
       "note": "The two drafts disagree on this row (draft A: mitigated, draft B: no_label); the label is needs_adjudication and a person decides. Listed in the pull request.",
-      "action": "none"
+      "action": "none",
+      "expected": null,
+      "predicted": "mitigated"
     },
     {
-      "id": "chatwoot/flow:asset:application->third_party:line#T/unlabeled_decision",
+      "id": "chatwoot/flow:asset:application->third_party:line#T/unlabeled",
       "packet": "chatwoot",
       "kind": "unlabeled_decision",
       "subject_key": "flow:asset:application->third_party:line",
       "category": "T",
       "label_id": null,
-      "expected_status": null,
-      "cause": "unlabeled",
-      "scanner_status": "mitigated",
+      "cause": "no_label",
       "label_evidence": [],
       "scanner_evidence": [
         {
@@ -1791,18 +1790,18 @@
       "root_cause": "scanner_false_positive",
       "note": "The scanner's evidence is the Linear OAuth client (app/controllers/linear/callbacks_controller.rb:28, lib/linear.rb), not LINE.",
       "action": "scanner_fix",
-      "fix": "linear_flow_attributed_to_line"
+      "fix": "linear_flow_attributed_to_line",
+      "expected": null,
+      "predicted": "mitigated"
     },
     {
-      "id": "chatwoot/flow:asset:application->third_party:line#I/unlabeled_decision",
+      "id": "chatwoot/flow:asset:application->third_party:line#I/unlabeled",
       "packet": "chatwoot",
       "kind": "unlabeled_decision",
       "subject_key": "flow:asset:application->third_party:line",
       "category": "I",
       "label_id": null,
-      "expected_status": null,
-      "cause": "unlabeled",
-      "scanner_status": "mitigated",
+      "cause": "no_label",
       "label_evidence": [],
       "scanner_evidence": [
         {
@@ -1829,18 +1828,18 @@
       "root_cause": "scanner_false_positive",
       "note": "The scanner's evidence is the Linear OAuth client (app/controllers/linear/callbacks_controller.rb:28, lib/linear.rb), not LINE.",
       "action": "scanner_fix",
-      "fix": "linear_flow_attributed_to_line"
+      "fix": "linear_flow_attributed_to_line",
+      "expected": null,
+      "predicted": "mitigated"
     },
     {
-      "id": "chatwoot/flow:asset:application->third_party:maxmind#T/unlabeled_decision",
+      "id": "chatwoot/flow:asset:application->third_party:maxmind#T/unlabeled",
       "packet": "chatwoot",
       "kind": "unlabeled_decision",
       "subject_key": "flow:asset:application->third_party:maxmind",
       "category": "T",
       "label_id": null,
-      "expected_status": null,
-      "cause": "unlabeled",
-      "scanner_status": "mitigated",
+      "cause": "no_label",
       "label_evidence": [],
       "scanner_evidence": [
         {
@@ -1850,18 +1849,18 @@
       ],
       "root_cause": "uncertain",
       "note": "Both drafts gave no label (draft A: not_definite, draft B: not_definite): the code in scope does not show a definite status, so the scanner's mitigated cannot be scored. Counted as unknown in the precision bounds.",
-      "action": "none"
+      "action": "none",
+      "expected": null,
+      "predicted": "mitigated"
     },
     {
-      "id": "chatwoot/flow:asset:application->third_party:maxmind#I/unlabeled_decision",
+      "id": "chatwoot/flow:asset:application->third_party:maxmind#I/unlabeled",
       "packet": "chatwoot",
       "kind": "unlabeled_decision",
       "subject_key": "flow:asset:application->third_party:maxmind",
       "category": "I",
       "label_id": null,
-      "expected_status": null,
-      "cause": "unlabeled",
-      "scanner_status": "mitigated",
+      "cause": "no_label",
       "label_evidence": [],
       "scanner_evidence": [
         {
@@ -1871,18 +1870,18 @@
       ],
       "root_cause": "uncertain",
       "note": "Both drafts gave no label (draft A: not_definite, draft B: not_definite): the code in scope does not show a definite status, so the scanner's mitigated cannot be scored. Counted as unknown in the precision bounds.",
-      "action": "none"
+      "action": "none",
+      "expected": null,
+      "predicted": "mitigated"
     },
     {
-      "id": "chatwoot/flow:asset:application->third_party:microsoft_clarity#T/unlabeled_decision",
+      "id": "chatwoot/flow:asset:application->third_party:microsoft_clarity#T/unlabeled",
       "packet": "chatwoot",
       "kind": "unlabeled_decision",
       "subject_key": "flow:asset:application->third_party:microsoft_clarity",
       "category": "T",
       "label_id": null,
-      "expected_status": null,
-      "cause": "unlabeled",
-      "scanner_status": "mitigated",
+      "cause": "no_label",
       "label_evidence": [],
       "scanner_evidence": [
         {
@@ -1908,18 +1907,18 @@
       ],
       "root_cause": "uncertain",
       "note": "The two drafts disagree on this row (draft A: mitigated, draft B: no_label); the label is needs_adjudication and a person decides. Listed in the pull request.",
-      "action": "none"
+      "action": "none",
+      "expected": null,
+      "predicted": "mitigated"
     },
     {
-      "id": "chatwoot/flow:asset:application->third_party:microsoft_clarity#I/unlabeled_decision",
+      "id": "chatwoot/flow:asset:application->third_party:microsoft_clarity#I/unlabeled",
       "packet": "chatwoot",
       "kind": "unlabeled_decision",
       "subject_key": "flow:asset:application->third_party:microsoft_clarity",
       "category": "I",
       "label_id": null,
-      "expected_status": null,
-      "cause": "unlabeled",
-      "scanner_status": "mitigated",
+      "cause": "no_label",
       "label_evidence": [],
       "scanner_evidence": [
         {
@@ -1945,18 +1944,18 @@
       ],
       "root_cause": "uncertain",
       "note": "The two drafts disagree on this row (draft A: mitigated, draft B: no_label); the label is needs_adjudication and a person decides. Listed in the pull request.",
-      "action": "none"
+      "action": "none",
+      "expected": null,
+      "predicted": "mitigated"
     },
     {
-      "id": "chatwoot/flow:asset:application->third_party:openai#T/unlabeled_decision",
+      "id": "chatwoot/flow:asset:application->third_party:openai#T/unlabeled",
       "packet": "chatwoot",
       "kind": "unlabeled_decision",
       "subject_key": "flow:asset:application->third_party:openai",
       "category": "T",
       "label_id": null,
-      "expected_status": null,
-      "cause": "unlabeled",
-      "scanner_status": "mitigated",
+      "cause": "no_label",
       "label_evidence": [],
       "scanner_evidence": [
         {
@@ -1966,18 +1965,18 @@
       ],
       "root_cause": "uncertain",
       "note": "Both drafts gave no label (draft A: not_definite, draft B: not_definite): the code in scope does not show a definite status, so the scanner's mitigated cannot be scored. Counted as unknown in the precision bounds.",
-      "action": "none"
+      "action": "none",
+      "expected": null,
+      "predicted": "mitigated"
     },
     {
-      "id": "chatwoot/flow:asset:application->third_party:openai#I/unlabeled_decision",
+      "id": "chatwoot/flow:asset:application->third_party:openai#I/unlabeled",
       "packet": "chatwoot",
       "kind": "unlabeled_decision",
       "subject_key": "flow:asset:application->third_party:openai",
       "category": "I",
       "label_id": null,
-      "expected_status": null,
-      "cause": "unlabeled",
-      "scanner_status": "mitigated",
+      "cause": "no_label",
       "label_evidence": [],
       "scanner_evidence": [
         {
@@ -1987,18 +1986,18 @@
       ],
       "root_cause": "uncertain",
       "note": "Both drafts gave no label (draft A: not_definite, draft B: not_definite): the code in scope does not show a definite status, so the scanner's mitigated cannot be scored. Counted as unknown in the precision bounds.",
-      "action": "none"
+      "action": "none",
+      "expected": null,
+      "predicted": "mitigated"
     },
     {
-      "id": "chatwoot/flow:asset:application->third_party:openrouter#T/unlabeled_decision",
+      "id": "chatwoot/flow:asset:application->third_party:openrouter#T/unlabeled",
       "packet": "chatwoot",
       "kind": "unlabeled_decision",
       "subject_key": "flow:asset:application->third_party:openrouter",
       "category": "T",
       "label_id": null,
-      "expected_status": null,
-      "cause": "unlabeled",
-      "scanner_status": "mitigated",
+      "cause": "no_label",
       "label_evidence": [],
       "scanner_evidence": [
         {
@@ -2008,18 +2007,18 @@
       ],
       "root_cause": "uncertain",
       "note": "Both drafts gave no label (draft A: not_definite, draft B: not_definite): the code in scope does not show a definite status, so the scanner's mitigated cannot be scored. Counted as unknown in the precision bounds.",
-      "action": "none"
+      "action": "none",
+      "expected": null,
+      "predicted": "mitigated"
     },
     {
-      "id": "chatwoot/flow:asset:application->third_party:openrouter#I/unlabeled_decision",
+      "id": "chatwoot/flow:asset:application->third_party:openrouter#I/unlabeled",
       "packet": "chatwoot",
       "kind": "unlabeled_decision",
       "subject_key": "flow:asset:application->third_party:openrouter",
       "category": "I",
       "label_id": null,
-      "expected_status": null,
-      "cause": "unlabeled",
-      "scanner_status": "mitigated",
+      "cause": "no_label",
       "label_evidence": [],
       "scanner_evidence": [
         {
@@ -2029,18 +2028,18 @@
       ],
       "root_cause": "uncertain",
       "note": "Both drafts gave no label (draft A: not_definite, draft B: not_definite): the code in scope does not show a definite status, so the scanner's mitigated cannot be scored. Counted as unknown in the precision bounds.",
-      "action": "none"
+      "action": "none",
+      "expected": null,
+      "predicted": "mitigated"
     },
     {
-      "id": "chatwoot/flow:asset:application->third_party:plausible#T/unlabeled_decision",
+      "id": "chatwoot/flow:asset:application->third_party:plausible#T/unlabeled",
       "packet": "chatwoot",
       "kind": "unlabeled_decision",
       "subject_key": "flow:asset:application->third_party:plausible",
       "category": "T",
       "label_id": null,
-      "expected_status": null,
-      "cause": "unlabeled",
-      "scanner_status": "mitigated",
+      "cause": "no_label",
       "label_evidence": [],
       "scanner_evidence": [
         {
@@ -2066,18 +2065,18 @@
       ],
       "root_cause": "uncertain",
       "note": "The two drafts disagree on this row (draft A: mitigated, draft B: no_label); the label is needs_adjudication and a person decides. Listed in the pull request.",
-      "action": "none"
+      "action": "none",
+      "expected": null,
+      "predicted": "mitigated"
     },
     {
-      "id": "chatwoot/flow:asset:application->third_party:plausible#I/unlabeled_decision",
+      "id": "chatwoot/flow:asset:application->third_party:plausible#I/unlabeled",
       "packet": "chatwoot",
       "kind": "unlabeled_decision",
       "subject_key": "flow:asset:application->third_party:plausible",
       "category": "I",
       "label_id": null,
-      "expected_status": null,
-      "cause": "unlabeled",
-      "scanner_status": "mitigated",
+      "cause": "no_label",
       "label_evidence": [],
       "scanner_evidence": [
         {
@@ -2103,18 +2102,18 @@
       ],
       "root_cause": "uncertain",
       "note": "The two drafts disagree on this row (draft A: mitigated, draft B: no_label); the label is needs_adjudication and a person decides. Listed in the pull request.",
-      "action": "none"
+      "action": "none",
+      "expected": null,
+      "predicted": "mitigated"
     },
     {
-      "id": "chatwoot/flow:asset:application->third_party:shopify#T/unlabeled_decision",
+      "id": "chatwoot/flow:asset:application->third_party:shopify#T/unlabeled",
       "packet": "chatwoot",
       "kind": "unlabeled_decision",
       "subject_key": "flow:asset:application->third_party:shopify",
       "category": "T",
       "label_id": null,
-      "expected_status": null,
-      "cause": "unlabeled",
-      "scanner_status": "mitigated",
+      "cause": "no_label",
       "label_evidence": [],
       "scanner_evidence": [
         {
@@ -2132,18 +2131,18 @@
       ],
       "root_cause": "uncertain",
       "note": "Both drafts gave no label (draft A: not_definite, draft B: not_definite): the code in scope does not show a definite status, so the scanner's mitigated cannot be scored. Counted as unknown in the precision bounds.",
-      "action": "none"
+      "action": "none",
+      "expected": null,
+      "predicted": "mitigated"
     },
     {
-      "id": "chatwoot/flow:asset:application->third_party:shopify#I/unlabeled_decision",
+      "id": "chatwoot/flow:asset:application->third_party:shopify#I/unlabeled",
       "packet": "chatwoot",
       "kind": "unlabeled_decision",
       "subject_key": "flow:asset:application->third_party:shopify",
       "category": "I",
       "label_id": null,
-      "expected_status": null,
-      "cause": "unlabeled",
-      "scanner_status": "mitigated",
+      "cause": "no_label",
       "label_evidence": [],
       "scanner_evidence": [
         {
@@ -2161,18 +2160,18 @@
       ],
       "root_cause": "uncertain",
       "note": "Both drafts gave no label (draft A: not_definite, draft B: not_definite): the code in scope does not show a definite status, so the scanner's mitigated cannot be scored. Counted as unknown in the precision bounds.",
-      "action": "none"
+      "action": "none",
+      "expected": null,
+      "predicted": "mitigated"
     },
     {
-      "id": "chatwoot/flow:asset:application->third_party:shopify#D/unlabeled_decision",
+      "id": "chatwoot/flow:asset:application->third_party:shopify#D/unlabeled",
       "packet": "chatwoot",
       "kind": "unlabeled_decision",
       "subject_key": "flow:asset:application->third_party:shopify",
       "category": "D",
       "label_id": null,
-      "expected_status": null,
-      "cause": "unlabeled",
-      "scanner_status": "mitigated",
+      "cause": "no_label",
       "label_evidence": [],
       "scanner_evidence": [
         {
@@ -2182,18 +2181,18 @@
       ],
       "root_cause": "uncertain",
       "note": "Both drafts gave no label (draft A: not_definite, draft B: not_definite): the code in scope does not show a definite status, so the scanner's mitigated cannot be scored. Counted as unknown in the precision bounds.",
-      "action": "none"
+      "action": "none",
+      "expected": null,
+      "predicted": "mitigated"
     },
     {
-      "id": "chatwoot/flow:asset:application->third_party:tiktok#T/unlabeled_decision",
+      "id": "chatwoot/flow:asset:application->third_party:tiktok#T/unlabeled",
       "packet": "chatwoot",
       "kind": "unlabeled_decision",
       "subject_key": "flow:asset:application->third_party:tiktok",
       "category": "T",
       "label_id": null,
-      "expected_status": null,
-      "cause": "unlabeled",
-      "scanner_status": "mitigated",
+      "cause": "no_label",
       "label_evidence": [],
       "scanner_evidence": [
         {
@@ -2211,18 +2210,18 @@
       ],
       "root_cause": "uncertain",
       "note": "The two drafts disagree on this row (draft A: mitigated, draft B: no_label); the label is needs_adjudication and a person decides. Listed in the pull request.",
-      "action": "none"
+      "action": "none",
+      "expected": null,
+      "predicted": "mitigated"
     },
     {
-      "id": "chatwoot/flow:asset:application->third_party:tiktok#I/unlabeled_decision",
+      "id": "chatwoot/flow:asset:application->third_party:tiktok#I/unlabeled",
       "packet": "chatwoot",
       "kind": "unlabeled_decision",
       "subject_key": "flow:asset:application->third_party:tiktok",
       "category": "I",
       "label_id": null,
-      "expected_status": null,
-      "cause": "unlabeled",
-      "scanner_status": "mitigated",
+      "cause": "no_label",
       "label_evidence": [],
       "scanner_evidence": [
         {
@@ -2240,18 +2239,18 @@
       ],
       "root_cause": "uncertain",
       "note": "The two drafts disagree on this row (draft A: mitigated, draft B: no_label); the label is needs_adjudication and a person decides. Listed in the pull request.",
-      "action": "none"
+      "action": "none",
+      "expected": null,
+      "predicted": "mitigated"
     },
     {
-      "id": "chatwoot/flow:asset:application->third_party:twitter#T/unlabeled_decision",
+      "id": "chatwoot/flow:asset:application->third_party:twitter#T/unlabeled",
       "packet": "chatwoot",
       "kind": "unlabeled_decision",
       "subject_key": "flow:asset:application->third_party:twitter",
       "category": "T",
       "label_id": null,
-      "expected_status": null,
-      "cause": "unlabeled",
-      "scanner_status": "mitigated",
+      "cause": "no_label",
       "label_evidence": [],
       "scanner_evidence": [
         {
@@ -2273,18 +2272,18 @@
       ],
       "root_cause": "uncertain",
       "note": "Both drafts gave no label (draft A: not_definite, draft B: not_definite): the code in scope does not show a definite status, so the scanner's mitigated cannot be scored. Counted as unknown in the precision bounds.",
-      "action": "none"
+      "action": "none",
+      "expected": null,
+      "predicted": "mitigated"
     },
     {
-      "id": "chatwoot/flow:asset:application->third_party:twitter#I/unlabeled_decision",
+      "id": "chatwoot/flow:asset:application->third_party:twitter#I/unlabeled",
       "packet": "chatwoot",
       "kind": "unlabeled_decision",
       "subject_key": "flow:asset:application->third_party:twitter",
       "category": "I",
       "label_id": null,
-      "expected_status": null,
-      "cause": "unlabeled",
-      "scanner_status": "mitigated",
+      "cause": "no_label",
       "label_evidence": [],
       "scanner_evidence": [
         {
@@ -2306,18 +2305,18 @@
       ],
       "root_cause": "uncertain",
       "note": "Both drafts gave no label (draft A: not_definite, draft B: not_definite): the code in scope does not show a definite status, so the scanner's mitigated cannot be scored. Counted as unknown in the precision bounds.",
-      "action": "none"
+      "action": "none",
+      "expected": null,
+      "predicted": "mitigated"
     },
     {
-      "id": "directus/third_party:google_ai#S/unlabeled_decision",
+      "id": "directus/third_party:google_ai#S/unlabeled",
       "packet": "directus",
       "kind": "unlabeled_decision",
       "subject_key": "third_party:google_ai",
       "category": "S",
       "label_id": null,
-      "expected_status": null,
-      "cause": "unlabeled",
-      "scanner_status": "mitigated",
+      "cause": "no_label",
       "label_evidence": [],
       "scanner_evidence": [
         {
@@ -2328,18 +2327,18 @@
       "root_cause": "uncertain",
       "note": "The evidence is the literal https file-upload URL (api/src/ai/files/adapters/google.ts:6), which is real, but chat goes through createGoogleGenerativeAI with no endpoint in code (api/src/ai/providers/registry.ts:63). Same owner question as Shopify.",
       "action": "none",
-      "carried_from": "20261214T175609Z-stride-benchmark-0dc399f5.json"
+      "carried_from": "20261214T175609Z-stride-benchmark-0dc399f5.json",
+      "expected": null,
+      "predicted": "mitigated"
     },
     {
-      "id": "directus/flow:asset:api->third_party:google_ai#T/unlabeled_decision",
+      "id": "directus/flow:asset:api->third_party:google_ai#T/unlabeled",
       "packet": "directus",
       "kind": "unlabeled_decision",
       "subject_key": "flow:asset:api->third_party:google_ai",
       "category": "T",
       "label_id": null,
-      "expected_status": null,
-      "cause": "unlabeled",
-      "scanner_status": "mitigated",
+      "cause": "no_label",
       "label_evidence": [],
       "scanner_evidence": [
         {
@@ -2349,18 +2348,18 @@
       ],
       "root_cause": "uncertain",
       "note": "Both drafts gave no label (draft A: not_definite, draft B: not_definite): the code in scope does not show a definite status, so the scanner's mitigated cannot be scored. Counted as unknown in the precision bounds.",
-      "action": "none"
+      "action": "none",
+      "expected": null,
+      "predicted": "mitigated"
     },
     {
-      "id": "directus/flow:asset:api->third_party:google_ai#I/unlabeled_decision",
+      "id": "directus/flow:asset:api->third_party:google_ai#I/unlabeled",
       "packet": "directus",
       "kind": "unlabeled_decision",
       "subject_key": "flow:asset:api->third_party:google_ai",
       "category": "I",
       "label_id": null,
-      "expected_status": null,
-      "cause": "unlabeled",
-      "scanner_status": "mitigated",
+      "cause": "no_label",
       "label_evidence": [],
       "scanner_evidence": [
         {
@@ -2370,7 +2369,9 @@
       ],
       "root_cause": "uncertain",
       "note": "Both drafts gave no label (draft A: not_definite, draft B: not_definite): the code in scope does not show a definite status, so the scanner's mitigated cannot be scored. Counted as unknown in the precision bounds.",
-      "action": "none"
+      "action": "none",
+      "expected": null,
+      "predicted": "mitigated"
     },
     {
       "id": "juice-shop/asset:auth_service#S/miss",
@@ -2379,9 +2380,7 @@
       "subject_key": "asset:auth_service",
       "category": "S",
       "label_id": "juice-shop-change-password-no-current-S",
-      "expected_status": "open",
       "cause": "left_unknown",
-      "scanner_status": "unknown",
       "label_evidence": [
         {
           "file_path": "routes/changePassword.ts",
@@ -2393,7 +2392,9 @@
       "note": "routes/changePassword.ts:39 checks the current password only when the current parameter is sent; without it a session token is enough to set a new password. No STRIDE code-control rule describes an optional current-password check.",
       "action": "scanner_fix",
       "fix": "optional_current_password_check",
-      "carried_from": "20261214T175609Z-stride-benchmark-0dc399f5.json"
+      "carried_from": "20261214T175609Z-stride-benchmark-0dc399f5.json",
+      "expected": "open",
+      "predicted": "unknown"
     },
     {
       "id": "juice-shop/asset:auth_service#I/miss",
@@ -2402,9 +2403,7 @@
       "subject_key": "asset:auth_service",
       "category": "I",
       "label_id": "juice-shop-current-user-hash-leak-I",
-      "expected_status": "open",
       "cause": "left_unknown",
-      "scanner_status": "unknown",
       "label_evidence": [
         {
           "file_path": "routes/currentUser.ts",
@@ -2420,18 +2419,18 @@
       "note": "routes/currentUser.ts:29-31 copies every attribute named in the fields query parameter from the user record into the response, so fields=password returns the hash. No STRIDE code-control rule describes a caller-chosen field projection of a user record.",
       "action": "scanner_fix",
       "fix": "caller_selected_fields_in_response",
-      "carried_from": "20261214T175609Z-stride-benchmark-0dc399f5.json"
+      "carried_from": "20261214T175609Z-stride-benchmark-0dc399f5.json",
+      "expected": "open",
+      "predicted": "unknown"
     },
     {
-      "id": "scanner-fixtures/third_party:arize_phoenix#S/unlabeled_decision",
+      "id": "scanner-fixtures/third_party:arize_phoenix#S/unlabeled",
       "packet": "scanner-fixtures",
       "kind": "unlabeled_decision",
       "subject_key": "third_party:arize_phoenix",
       "category": "S",
       "label_id": null,
-      "expected_status": null,
-      "cause": "unlabeled",
-      "scanner_status": "mitigated",
+      "cause": "no_label",
       "label_evidence": [],
       "scanner_evidence": [
         {
@@ -2443,18 +2442,18 @@
       "note": "The evidence is os.environ.get('PHOENIX_COLLECTOR_ENDPOINT', 'https://app.phoenix.arize.com/v1/traces') (tracing.py:8-10). The deployment chooses the endpoint.",
       "action": "none",
       "fix": "env_default_url_counted_as_tls",
-      "carried_from": "20261214T175609Z-stride-benchmark-0dc399f5.json"
+      "carried_from": "20261214T175609Z-stride-benchmark-0dc399f5.json",
+      "expected": null,
+      "predicted": "mitigated"
     },
     {
-      "id": "scanner-fixtures/third_party:make#S/unlabeled_decision",
+      "id": "scanner-fixtures/third_party:make#S/unlabeled",
       "packet": "scanner-fixtures",
       "kind": "unlabeled_decision",
       "subject_key": "third_party:make",
       "category": "S",
       "label_id": null,
-      "expected_status": null,
-      "cause": "unlabeled",
-      "scanner_status": "mitigated",
+      "cause": "no_label",
       "label_evidence": [],
       "scanner_evidence": [
         {
@@ -2466,18 +2465,18 @@
       "note": "The evidence is os.environ.get('LEAD_HOOK_URL', 'https://hook.eu1.make.com/replace-with-scenario-id') (lead_webhook.py:8). The default is a placeholder the operator replaces, so the scheme is the deployment's choice; the original labeller left this TLS status out.",
       "action": "none",
       "fix": "env_default_url_counted_as_tls",
-      "carried_from": "20261214T175609Z-stride-benchmark-0dc399f5.json"
+      "carried_from": "20261214T175609Z-stride-benchmark-0dc399f5.json",
+      "expected": null,
+      "predicted": "mitigated"
     },
     {
-      "id": "scanner-fixtures/flow:asset:application->third_party:arize_phoenix#T/unlabeled_decision",
+      "id": "scanner-fixtures/flow:asset:application->third_party:arize_phoenix#T/unlabeled",
       "packet": "scanner-fixtures",
       "kind": "unlabeled_decision",
       "subject_key": "flow:asset:application->third_party:arize_phoenix",
       "category": "T",
       "label_id": null,
-      "expected_status": null,
-      "cause": "unlabeled",
-      "scanner_status": "mitigated",
+      "cause": "no_label",
       "label_evidence": [],
       "scanner_evidence": [
         {
@@ -2487,18 +2486,18 @@
       ],
       "root_cause": "uncertain",
       "note": "Both drafts gave no label (draft A: not_definite, draft B: not_definite): the code in scope does not show a definite status, so the scanner's mitigated cannot be scored. Counted as unknown in the precision bounds.",
-      "action": "none"
+      "action": "none",
+      "expected": null,
+      "predicted": "mitigated"
     },
     {
-      "id": "scanner-fixtures/flow:asset:application->third_party:arize_phoenix#I/unlabeled_decision",
+      "id": "scanner-fixtures/flow:asset:application->third_party:arize_phoenix#I/unlabeled",
       "packet": "scanner-fixtures",
       "kind": "unlabeled_decision",
       "subject_key": "flow:asset:application->third_party:arize_phoenix",
       "category": "I",
       "label_id": null,
-      "expected_status": null,
-      "cause": "unlabeled",
-      "scanner_status": "mitigated",
+      "cause": "no_label",
       "label_evidence": [],
       "scanner_evidence": [
         {
@@ -2508,18 +2507,18 @@
       ],
       "root_cause": "uncertain",
       "note": "Both drafts gave no label (draft A: not_definite, draft B: not_definite): the code in scope does not show a definite status, so the scanner's mitigated cannot be scored. Counted as unknown in the precision bounds.",
-      "action": "none"
+      "action": "none",
+      "expected": null,
+      "predicted": "mitigated"
     },
     {
-      "id": "scanner-fixtures/flow:asset:application->third_party:make#T/unlabeled_decision",
+      "id": "scanner-fixtures/flow:asset:application->third_party:make#T/unlabeled",
       "packet": "scanner-fixtures",
       "kind": "unlabeled_decision",
       "subject_key": "flow:asset:application->third_party:make",
       "category": "T",
       "label_id": null,
-      "expected_status": null,
-      "cause": "unlabeled",
-      "scanner_status": "mitigated",
+      "cause": "no_label",
       "label_evidence": [],
       "scanner_evidence": [
         {
@@ -2529,18 +2528,18 @@
       ],
       "root_cause": "uncertain",
       "note": "Both drafts gave no label (draft A: not_definite, draft B: not_definite): the code in scope does not show a definite status, so the scanner's mitigated cannot be scored. Counted as unknown in the precision bounds.",
-      "action": "none"
+      "action": "none",
+      "expected": null,
+      "predicted": "mitigated"
     },
     {
-      "id": "scanner-fixtures/flow:asset:application->third_party:make#I/unlabeled_decision",
+      "id": "scanner-fixtures/flow:asset:application->third_party:make#I/unlabeled",
       "packet": "scanner-fixtures",
       "kind": "unlabeled_decision",
       "subject_key": "flow:asset:application->third_party:make",
       "category": "I",
       "label_id": null,
-      "expected_status": null,
-      "cause": "unlabeled",
-      "scanner_status": "mitigated",
+      "cause": "no_label",
       "label_evidence": [],
       "scanner_evidence": [
         {
@@ -2550,18 +2549,18 @@
       ],
       "root_cause": "uncertain",
       "note": "Both drafts gave no label (draft A: not_definite, draft B: not_definite): the code in scope does not show a definite status, so the scanner's mitigated cannot be scored. Counted as unknown in the precision bounds.",
-      "action": "none"
+      "action": "none",
+      "expected": null,
+      "predicted": "mitigated"
     },
     {
-      "id": "scanner-fixtures/flow:asset:application->third_party:shopify#D/unlabeled_decision",
+      "id": "scanner-fixtures/flow:asset:application->third_party:shopify#D/unlabeled",
       "packet": "scanner-fixtures",
       "kind": "unlabeled_decision",
       "subject_key": "flow:asset:application->third_party:shopify",
       "category": "D",
       "label_id": null,
-      "expected_status": null,
-      "cause": "unlabeled",
-      "scanner_status": "mitigated",
+      "cause": "no_label",
       "label_evidence": [],
       "scanner_evidence": [
         {
@@ -2571,7 +2570,9 @@
       ],
       "root_cause": "uncertain",
       "note": "Both drafts gave no label (draft A: not_definite, draft B: not_definite): the code in scope does not show a definite status, so the scanner's mitigated cannot be scored. Counted as unknown in the precision bounds.",
-      "action": "none"
+      "action": "none",
+      "expected": null,
+      "predicted": "mitigated"
     }
   ],
   "audit": {
