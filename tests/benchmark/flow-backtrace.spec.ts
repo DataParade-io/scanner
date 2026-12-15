@@ -174,11 +174,58 @@ describe("traceFlow: data", () => {
     expect(record.first_break).toBe("link_missing");
   });
 
-  it("does not blame the data when a predicted flow between the endpoints already carries the categories", () => {
+  it("counts a category carried by a predicted flow at the lines, and names the flow layer", () => {
     const input = packet({ dataItems: [], predicted: [pred({ flow_type: "api_call" })], stagesFor: () => ["semantic_classification"] });
     const record = trace(input);
-    expect(record.chain.data.bypassed).toBe(true);
+    expect(record.chain.data.status).toBe("all_found");
+    expect(record.chain.data.categories[0]!.named_by).toEqual(["flow"]);
+    expect(record.chain.data.categories[0]!.found_by[0]!.layer).toBe("flow");
     expect(record.first_break).toBe("link_wrong_type");
+  });
+
+  it("counts a flow of any identity at the lines, since the scorer judges a flow by its own categories", () => {
+    const other = pred({ identity_key: "flow:asset:web->asset:api", locations: [at(10)] });
+    const record = trace(packet({ dataItems: [], predicted: [other] }));
+    expect(record.chain.data.categories[0]!.named_by).toEqual(["flow"]);
+    expect(record.first_break).not.toBe("data_missing");
+  });
+
+  it("accepts a flow a few lines away as near, and not one in another file or beyond the window", () => {
+    const near = trace(packet({ dataItems: [], predicted: [pred({ locations: [at(13)] })] }));
+    expect(near.chain.data.categories[0]!.status).toBe("found");
+    expect(near.chain.data.categories[0]!.near_only).toBe(true);
+    const far = trace(packet({ dataItems: [], predicted: [pred({ locations: [at(30)] })] }));
+    expect(far.first_break).toBe("data_missing");
+    const elsewhere = trace(packet({ dataItems: [], predicted: [pred({ locations: [at(10, "app/other.ts")] })] }));
+    expect(elsewhere.first_break).toBe("data_missing");
+  });
+
+  it("does not count a flow that carries other categories", () => {
+    const record = trace(packet({ dataItems: [], predicted: [pred({ categories: ["pd:Username"] })] }));
+    expect(record.first_break).toBe("data_missing");
+    // A flow under another category is not a wrong-category sighting; that needs an occurrence or data item on the lines.
+    expect(record.chain.data.categories[0]!.status).toBe("missing");
+  });
+
+  it("names every layer that carries the category", () => {
+    const record = trace(
+      packet({
+        dataItems: [email, { ...email, layer: "data-items" }],
+        predicted: [pred()],
+      }),
+    );
+    expect(record.chain.data.categories[0]!.named_by).toEqual(["flow", "occurrences", "data-items"]);
+  });
+
+  it("names the data layer alone when no flow is at the lines", () => {
+    expect(trace(packet()).chain.data.categories[0]!.named_by).toEqual(["occurrences"]);
+  });
+
+  it("does not let the flow layer evidence a matched flow's own categories in the suspicious check", () => {
+    const g = gold({ matched_pred_id: "p1" });
+    const record = traceFlow(g, packet({ gold: [g], predicted: [pred()], dataItems: [] }));
+    expect(record.chain.data.status).toBe("all_found");
+    expect(record.suspicious.map((s) => s.code)).toEqual(["categories_not_evidenced_by_data"]);
   });
 });
 
