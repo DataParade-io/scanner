@@ -4,14 +4,12 @@ This page lists changes to the scan result that consumers can see. The newest ch
 first. Read it before you upgrade the scanner in a tool that stores or compares scan
 results.
 
-## Data items round 4: user ids are user identifiers
+## Data items round 4: distinct ids are user identifiers
 
-- `user_id`, `userId` and `userid` are no longer `pd:Username`. A new rule `pii-signals/user-identifier` gives them `pd:UID` (owner
-  decision of 2026-12-14, `tests/benchmark/README.md`, data-flow and occurrence conventions). The same rule reports `member_id`,
-  `customer_id`, `author_id` and `distinct_id` (any case or separator) as `pd:UID`: user identifiers are data items (data-item
-  conventions, decided by Project Manager on Ryan's delegation, 2026-12-14). Occurrences, data items and the
-  `dataShared` labels of data flows that carried `pd:Username` for a user id now carry `pd:UID`; a data item `data_item:pd:UID`
-  appears where the code holds user ids.
+- `distinct_id` and `distinctId` (any case or separator) are `pd:UID`: the id an analytics tool gives the person it tracks is a person's
+  key (data-item conventions, decided by the lead on the owner's delegation, 2026-12-14; the owner can reverse it). They join the
+  existing rule `pii-signals/user-id`, which already reports `user_id`, `member_id`, `customer_id` and `author_id`; no second `pd:UID`
+  rule is added. Occurrences, data items and the `dataShared` labels of data flows carry `pd:UID` for these names.
 
 ## LINDDUN applicability per element (library API; the scan result does not change)
 
