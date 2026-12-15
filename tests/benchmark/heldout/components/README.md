@@ -92,7 +92,7 @@ The labels were written by reading the code, by `claude-opus-5.5`, before the sc
 
 Conventions are the main set's (`tests/benchmark/README.md`, "Root-cause loop (data items)"):
 
-- The data-item conventions decided by Project Manager on Ryan's delegation (2026-12-14, main README, "Data-item conventions") apply: user and provider ids are `pd:UID`, address parts (including a visitor's city and region) are their own concepts, display names are `pd:Name`, a stored password hash is `pd:Password`. Label pass 2 applied them here from the code before any scanner run on the new labels; the counts above are after it. IP addresses, tokens, two-factor secrets, free-text bios and metadata stay `needs_adjudication`.
+- The data-item conventions decided by the lead on the owner's delegation; the owner can reverse it (2026-12-14, main README, "Data-item conventions") apply: user and provider ids are `pd:UID`, address parts (including a visitor's city and region) are their own concepts, display names are `pd:Name`, a stored password hash is `pd:Password`. Label pass 2 applied them here from the code before any scanner run on the new labels; the counts above are after it. IP addresses, tokens, two-factor secrets, free-text bios and metadata stay `needs_adjudication`.
 - A plaintext password is `pd:Password`, including a confirmation field and a password attribute declared by Devise `:database_authenticatable` (casa; decision 6).
 - A sign-in name is `pd:Username`. A username at another service (pontoon `chat` and `github`) is `pd:Username` too (judgement call, as the main set's posthog GitHub login).
 - Display names are `pd:Name` (decision 3). Derived names (pterodactyl `name()`, pontoon `display_name`) are not labelled (decision 4).
