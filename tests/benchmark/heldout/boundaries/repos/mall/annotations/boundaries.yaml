@@ -39,7 +39,7 @@ labels:
   proposed_at: '2026-12-14'
 - id: mall-asset-api-boundary
   type: element_boundary
-  subject_key: asset:api
+  subject_key: asset:application
   element: Spring MVC controllers of mall-portal and mall-admin
   expected_boundary_kind: service
   evidence:
@@ -56,6 +56,13 @@ labels:
   review_state: accepted
   proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
   proposed_at: '2026-12-14'
+  provenance:
+    review_method: lead_decision
+    decided_by: lead
+    decided_at: '2026-12-15'
+    rekey_note: 'asset:api is one controller or resource API (tests/benchmark/README.md, An API component is one per controller or resource, #214). This label names the whole backend, which hosts several APIs, so under the lead decision of 2026-12-15 a backend that hosts several APIs is the application and the key is asset:application'
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-15'
 - id: mall-asset-auth-service-boundary
   type: element_boundary
   subject_key: asset:auth_service
@@ -223,7 +230,7 @@ labels:
   proposed_at: '2026-12-14'
 - id: mall-actor-customer-asset-api-crossing
   type: flow_crossing
-  subject_key: flow:actor:customer->asset:api
+  subject_key: flow:actor:customer->asset:application
   element: Members send credentials and profile data to the portal API
   expected_crossing: true
   evidence:
@@ -233,9 +240,16 @@ labels:
   review_state: accepted
   proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
   proposed_at: '2026-12-14'
+  provenance:
+    review_method: lead_decision
+    decided_by: lead
+    decided_at: '2026-12-15'
+    rekey_note: 'asset:api is one controller or resource API (tests/benchmark/README.md, An API component is one per controller or resource, #214). This label names the whole backend, which hosts several APIs, so under the lead decision of 2026-12-15 a backend that hosts several APIs is the application and the key is asset:application'
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-15'
 - id: mall-asset-api-actor-customer-crossing
   type: flow_crossing
-  subject_key: flow:asset:api->actor:customer
+  subject_key: flow:asset:application->actor:customer
   element: Portal API returns JWTs, member data and verification codes to members
   expected_crossing: true
   evidence:
@@ -247,9 +261,16 @@ labels:
   review_state: accepted
   proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
   proposed_at: '2026-12-14'
+  provenance:
+    review_method: lead_decision
+    decided_by: lead
+    decided_at: '2026-12-15'
+    rekey_note: 'asset:api is one controller or resource API (tests/benchmark/README.md, An API component is one per controller or resource, #214). This label names the whole backend, which hosts several APIs, so under the lead decision of 2026-12-15 a backend that hosts several APIs is the application and the key is asset:application'
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-15'
 - id: mall-asset-api-asset-auth-service-crossing
   type: flow_crossing
-  subject_key: flow:asset:api->asset:auth_service
+  subject_key: flow:asset:application->asset:auth_service
   element: Controller calls the member auth service
   expected_crossing: false
   evidence:
@@ -262,9 +283,16 @@ labels:
   review_state: accepted
   proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
   proposed_at: '2026-12-14'
+  provenance:
+    review_method: lead_decision
+    decided_by: lead
+    decided_at: '2026-12-15'
+    rekey_note: 'asset:api is one controller or resource API (tests/benchmark/README.md, An API component is one per controller or resource, #214). This label names the whole backend, which hosts several APIs, so under the lead decision of 2026-12-15 a backend that hosts several APIs is the application and the key is asset:application'
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-15'
 - id: mall-asset-api-asset-storage-crossing
   type: flow_crossing
-  subject_key: flow:asset:api->asset:storage
+  subject_key: flow:asset:application->asset:storage
   element: Admin controller writes and deletes MinIO objects
   expected_crossing: true
   evidence:
@@ -274,6 +302,13 @@ labels:
   review_state: accepted
   proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
   proposed_at: '2026-12-14'
+  provenance:
+    review_method: lead_decision
+    decided_by: lead
+    decided_at: '2026-12-15'
+    rekey_note: 'asset:api is one controller or resource API (tests/benchmark/README.md, An API component is one per controller or resource, #214). This label names the whole backend, which hosts several APIs, so under the lead decision of 2026-12-15 a backend that hosts several APIs is the application and the key is asset:application'
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-15'
 - id: mall-asset-auth-service-asset-database-crossing
   type: flow_crossing
   subject_key: flow:asset:auth_service->asset:database
@@ -353,7 +388,7 @@ labels:
   proposed_at: '2026-12-14'
 - id: mall-third-party-cloud-provider-asset-api-crossing
   type: flow_crossing
-  subject_key: flow:third_party:cloud_provider->asset:api
+  subject_key: flow:third_party:cloud_provider->asset:application
   element: Aliyun OSS posts the upload callback
   expected_crossing: true
   evidence:
@@ -363,9 +398,16 @@ labels:
   review_state: accepted
   proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
   proposed_at: '2026-12-14'
+  provenance:
+    review_method: lead_decision
+    decided_by: lead
+    decided_at: '2026-12-15'
+    rekey_note: 'asset:api is one controller or resource API (tests/benchmark/README.md, An API component is one per controller or resource, #214). This label names the whole backend, which hosts several APIs, so under the lead decision of 2026-12-15 a backend that hosts several APIs is the application and the key is asset:application'
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-15'
 - id: mall-third-party-payment-processor-asset-api-crossing
   type: flow_crossing
-  subject_key: flow:third_party:payment_processor->asset:api
+  subject_key: flow:third_party:payment_processor->asset:application
   element: Alipay posts payment notifications to /alipay/notify
   expected_crossing: true
   evidence:
@@ -377,3 +419,10 @@ labels:
   review_state: accepted
   proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
   proposed_at: '2026-12-14'
+  provenance:
+    review_method: lead_decision
+    decided_by: lead
+    decided_at: '2026-12-15'
+    rekey_note: 'asset:api is one controller or resource API (tests/benchmark/README.md, An API component is one per controller or resource, #214). This label names the whole backend, which hosts several APIs, so under the lead decision of 2026-12-15 a backend that hosts several APIs is the application and the key is asset:application'
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-15'

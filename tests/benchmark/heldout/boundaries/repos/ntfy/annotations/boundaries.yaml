@@ -41,7 +41,7 @@ labels:
   proposed_at: '2026-12-14'
 - id: ntfy-asset-api-boundary
   type: element_boundary
-  subject_key: asset:api
+  subject_key: asset:application
   element: ntfy Go net/http server (account, billing, web push and publish handlers)
   expected_boundary_kind: service
   evidence:
@@ -59,6 +59,13 @@ labels:
   review_state: accepted
   proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
   proposed_at: '2026-12-14'
+  provenance:
+    review_method: lead_decision
+    decided_by: lead
+    decided_at: '2026-12-15'
+    rekey_note: 'asset:api is one controller or resource API (tests/benchmark/README.md, An API component is one per controller or resource, #214). This label names the whole backend, which hosts several APIs, so under the lead decision of 2026-12-15 a backend that hosts several APIs is the application and the key is asset:application'
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-15'
 - id: ntfy-asset-config-boundary
   type: element_boundary
   subject_key: asset:config
@@ -191,7 +198,7 @@ labels:
   proposed_at: '2026-12-14'
 - id: ntfy-actor-customer-asset-api-crossing
   type: flow_crossing
-  subject_key: flow:actor:customer->asset:api
+  subject_key: flow:actor:customer->asset:application
   element: Users send account, billing and web push requests to the HTTP API
   expected_crossing: true
   evidence:
@@ -208,9 +215,16 @@ labels:
   review_state: accepted
   proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
   proposed_at: '2026-12-14'
+  provenance:
+    review_method: lead_decision
+    decided_by: lead
+    decided_at: '2026-12-15'
+    rekey_note: 'asset:api is one controller or resource API (tests/benchmark/README.md, An API component is one per controller or resource, #214). This label names the whole backend, which hosts several APIs, so under the lead decision of 2026-12-15 a backend that hosts several APIs is the application and the key is asset:application'
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-15'
 - id: ntfy-asset-api-asset-database-crossing
   type: flow_crossing
-  subject_key: flow:asset:api->asset:database
+  subject_key: flow:asset:application->asset:database
   element: Handlers read and write users, tokens, emails, phones, billing, reservations and subscriptions
   expected_crossing: true
   evidence:
@@ -227,9 +241,16 @@ labels:
   review_state: accepted
   proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
   proposed_at: '2026-12-14'
+  provenance:
+    review_method: lead_decision
+    decided_by: lead
+    decided_at: '2026-12-15'
+    rekey_note: 'asset:api is one controller or resource API (tests/benchmark/README.md, An API component is one per controller or resource, #214). This label names the whole backend, which hosts several APIs, so under the lead decision of 2026-12-15 a backend that hosts several APIs is the application and the key is asset:application'
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-15'
 - id: ntfy-asset-api-third-party-payment-processor-crossing
   type: flow_crossing
-  subject_key: flow:asset:api->third_party:payment_processor
+  subject_key: flow:asset:application->third_party:payment_processor
   element: Handlers call Stripe (checkout, customer, subscription, portal, prices)
   expected_crossing: true
   evidence:
@@ -243,9 +264,16 @@ labels:
   review_state: accepted
   proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
   proposed_at: '2026-12-14'
+  provenance:
+    review_method: lead_decision
+    decided_by: lead
+    decided_at: '2026-12-15'
+    rekey_note: 'asset:api is one controller or resource API (tests/benchmark/README.md, An API component is one per controller or resource, #214). This label names the whole backend, which hosts several APIs, so under the lead decision of 2026-12-15 a backend that hosts several APIs is the application and the key is asset:application'
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-15'
 - id: ntfy-asset-api-third-party-saas-service-crossing
   type: flow_crossing
-  subject_key: flow:asset:api->third_party:saas_service
+  subject_key: flow:asset:application->third_party:saas_service
   element: Account handlers call Twilio Verify
   expected_crossing: true
   evidence:
@@ -257,6 +285,13 @@ labels:
   review_state: accepted
   proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
   proposed_at: '2026-12-14'
+  provenance:
+    review_method: lead_decision
+    decided_by: lead
+    decided_at: '2026-12-15'
+    rekey_note: 'asset:api is one controller or resource API (tests/benchmark/README.md, An API component is one per controller or resource, #214). This label names the whole backend, which hosts several APIs, so under the lead decision of 2026-12-15 a backend that hosts several APIs is the application and the key is asset:application'
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-15'
 - id: ntfy-asset-service-asset-database-crossing
   type: flow_crossing
   subject_key: flow:asset:service->asset:database
@@ -318,7 +353,7 @@ labels:
   proposed_at: '2026-12-14'
 - id: ntfy-third-party-payment-processor-asset-api-crossing
   type: flow_crossing
-  subject_key: flow:third_party:payment_processor->asset:api
+  subject_key: flow:third_party:payment_processor->asset:application
   element: Stripe posts subscription webhooks
   expected_crossing: true
   evidence:
@@ -331,3 +366,10 @@ labels:
   review_state: accepted
   proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
   proposed_at: '2026-12-14'
+  provenance:
+    review_method: lead_decision
+    decided_by: lead
+    decided_at: '2026-12-15'
+    rekey_note: 'asset:api is one controller or resource API (tests/benchmark/README.md, An API component is one per controller or resource, #214). This label names the whole backend, which hosts several APIs, so under the lead decision of 2026-12-15 a backend that hosts several APIs is the application and the key is asset:application'
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-15'

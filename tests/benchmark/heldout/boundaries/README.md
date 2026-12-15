@@ -26,6 +26,10 @@ They were made with the two-draft method ([`../two-draft/README.md`](../two-draf
 
 No element was labelled `worker`, `browser`, `system` or `other`: none of the scope files runs in a browser or as a separately deployed worker.
 
+## Conventions
+
+- **A backend that hosts several APIs is the application** (lead decision, 2026-12-15; the owner can reverse it). The first labelling keyed every whole backend as `asset:api`. `asset:api` is one controller or resource API (`../../README.md`, "An API component is one per controller or resource"), and each of these packets' `asset:api` label names the whole server process with its many handlers, so the 38 labels with that key (7 element labels and the flows from or to them) are re-keyed to `asset:application`: saas-starter 7, hackathon-starter 4, healthchecks 8, human-essentials 4, ntfy 6, bookstack 2, mall 7. Each has `provenance.review_method: lead_decision`, `decided_by: lead`, `decided_at: '2026-12-15'` and a `rekey_note`. Expected values, evidence and rationales are unchanged. mall has two Spring Boot servers (portal and admin) under one label; it stays one `asset:application` label. The rows of `disagreements.yaml` keep the keys the drafts wrote.
+
 ## Audit
 
 A third reader (claude-opus-5.5, fresh context, no draft and no scanner output) read a seeded random sample of 25 of the 132 labels against the pinned code (seed 20261214, `tests/benchmark/root-cause/seeded-sample.js`): 22 right, 1 wrong, 2 uncertain (95% Wilson interval for the right share: 70% to 96%). No label was changed; the notes are in the `audit` block of [`disagreements.yaml`](disagreements.yaml).

@@ -25,7 +25,7 @@ labels:
   proposed_at: '2026-12-14'
 - id: hackathon-starter-asset-api-boundary
   type: element_boundary
-  subject_key: asset:api
+  subject_key: asset:application
   element: Express web server and route handlers
   expected_boundary_kind: service
   evidence:
@@ -42,6 +42,13 @@ labels:
   review_state: accepted
   proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
   proposed_at: '2026-12-14'
+  provenance:
+    review_method: lead_decision
+    decided_by: lead
+    decided_at: '2026-12-15'
+    rekey_note: 'asset:api is one controller or resource API (tests/benchmark/README.md, An API component is one per controller or resource, #214). This label names the whole backend, which hosts several APIs, so under the lead decision of 2026-12-15 a backend that hosts several APIs is the application and the key is asset:application'
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-15'
 - id: hackathon-starter-asset-auth-service-boundary
   type: element_boundary
   subject_key: asset:auth_service
@@ -204,7 +211,7 @@ labels:
   proposed_at: '2026-12-14'
 - id: hackathon-starter-actor-customer-asset-api-crossing
   type: flow_crossing
-  subject_key: flow:actor:customer->asset:api
+  subject_key: flow:actor:customer->asset:application
   element: Users submit forms to the Express handlers
   expected_crossing: true
   evidence:
@@ -221,9 +228,16 @@ labels:
   review_state: accepted
   proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
   proposed_at: '2026-12-14'
+  provenance:
+    review_method: lead_decision
+    decided_by: lead
+    decided_at: '2026-12-15'
+    rekey_note: 'asset:api is one controller or resource API (tests/benchmark/README.md, An API component is one per controller or resource, #214). This label names the whole backend, which hosts several APIs, so under the lead decision of 2026-12-15 a backend that hosts several APIs is the application and the key is asset:application'
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-15'
 - id: hackathon-starter-asset-api-asset-database-crossing
   type: flow_crossing
-  subject_key: flow:asset:api->asset:database
+  subject_key: flow:asset:application->asset:database
   element: Profile update and account deletion write MongoDB
   expected_crossing: true
   evidence:
@@ -237,9 +251,16 @@ labels:
   review_state: accepted
   proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
   proposed_at: '2026-12-14'
+  provenance:
+    review_method: lead_decision
+    decided_by: lead
+    decided_at: '2026-12-15'
+    rekey_note: 'asset:api is one controller or resource API (tests/benchmark/README.md, An API component is one per controller or resource, #214). This label names the whole backend, which hosts several APIs, so under the lead decision of 2026-12-15 a backend that hosts several APIs is the application and the key is asset:application'
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-15'
 - id: hackathon-starter-asset-api-third-party-saas-service-crossing
   type: flow_crossing
-  subject_key: flow:asset:api->third_party:saas_service
+  subject_key: flow:asset:application->third_party:saas_service
   element: Contact handler calls Google reCAPTCHA
   expected_crossing: true
   evidence:
@@ -251,6 +272,13 @@ labels:
   review_state: accepted
   proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
   proposed_at: '2026-12-14'
+  provenance:
+    review_method: lead_decision
+    decided_by: lead
+    decided_at: '2026-12-15'
+    rekey_note: 'asset:api is one controller or resource API (tests/benchmark/README.md, An API component is one per controller or resource, #214). This label names the whole backend, which hosts several APIs, so under the lead decision of 2026-12-15 a backend that hosts several APIs is the application and the key is asset:application'
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-15'
 - id: hackathon-starter-asset-auth-service-actor-customer-crossing
   type: flow_crossing
   subject_key: flow:asset:auth_service->actor:customer

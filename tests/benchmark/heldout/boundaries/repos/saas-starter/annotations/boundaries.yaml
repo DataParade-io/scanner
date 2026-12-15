@@ -24,7 +24,7 @@ labels:
   proposed_at: '2026-12-14'
 - id: saas-starter-asset-api-boundary
   type: element_boundary
-  subject_key: asset:api
+  subject_key: asset:application
   element: Next.js server actions and route handlers (server process)
   expected_boundary_kind: service
   evidence:
@@ -41,6 +41,13 @@ labels:
   review_state: accepted
   proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
   proposed_at: '2026-12-14'
+  provenance:
+    review_method: lead_decision
+    decided_by: lead
+    decided_at: '2026-12-15'
+    rekey_note: 'asset:api is one controller or resource API (tests/benchmark/README.md, An API component is one per controller or resource, #214). This label names the whole backend, which hosts several APIs, so under the lead decision of 2026-12-15 a backend that hosts several APIs is the application and the key is asset:application'
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-15'
 - id: saas-starter-asset-auth-service-boundary
   type: element_boundary
   subject_key: asset:auth_service
@@ -121,7 +128,7 @@ labels:
   proposed_at: '2026-12-14'
 - id: saas-starter-actor-customer-asset-api-crossing
   type: flow_crossing
-  subject_key: flow:actor:customer->asset:api
+  subject_key: flow:actor:customer->asset:application
   element: Users submit forms to server actions
   expected_crossing: true
   evidence:
@@ -131,6 +138,13 @@ labels:
   review_state: accepted
   proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
   proposed_at: '2026-12-14'
+  provenance:
+    review_method: lead_decision
+    decided_by: lead
+    decided_at: '2026-12-15'
+    rekey_note: 'asset:api is one controller or resource API (tests/benchmark/README.md, An API component is one per controller or resource, #214). This label names the whole backend, which hosts several APIs, so under the lead decision of 2026-12-15 a backend that hosts several APIs is the application and the key is asset:application'
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-15'
 - id: saas-starter-actor-customer-asset-auth-service-crossing
   type: flow_crossing
   subject_key: flow:actor:customer->asset:auth_service
@@ -145,7 +159,7 @@ labels:
   proposed_at: '2026-12-14'
 - id: saas-starter-asset-api-actor-customer-crossing
   type: flow_crossing
-  subject_key: flow:asset:api->actor:customer
+  subject_key: flow:asset:application->actor:customer
   element: API returns user and team JSON and action state to the browser
   expected_crossing: true
   evidence:
@@ -157,9 +171,16 @@ labels:
   review_state: accepted
   proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
   proposed_at: '2026-12-14'
+  provenance:
+    review_method: lead_decision
+    decided_by: lead
+    decided_at: '2026-12-15'
+    rekey_note: 'asset:api is one controller or resource API (tests/benchmark/README.md, An API component is one per controller or resource, #214). This label names the whole backend, which hosts several APIs, so under the lead decision of 2026-12-15 a backend that hosts several APIs is the application and the key is asset:application'
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-15'
 - id: saas-starter-asset-api-asset-database-crossing
   type: flow_crossing
-  subject_key: flow:asset:api->asset:database
+  subject_key: flow:asset:application->asset:database
   element: Handlers and server actions query PostgreSQL through Drizzle
   expected_crossing: true
   evidence:
@@ -175,9 +196,16 @@ labels:
   review_state: accepted
   proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
   proposed_at: '2026-12-14'
+  provenance:
+    review_method: lead_decision
+    decided_by: lead
+    decided_at: '2026-12-15'
+    rekey_note: 'asset:api is one controller or resource API (tests/benchmark/README.md, An API component is one per controller or resource, #214). This label names the whole backend, which hosts several APIs, so under the lead decision of 2026-12-15 a backend that hosts several APIs is the application and the key is asset:application'
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-15'
 - id: saas-starter-asset-api-third-party-payment-processor-crossing
   type: flow_crossing
-  subject_key: flow:asset:api->third_party:payment_processor
+  subject_key: flow:asset:application->third_party:payment_processor
   element: Server calls the Stripe API (checkout, portal, prices, products, retrieve)
   expected_crossing: true
   evidence:
@@ -191,6 +219,13 @@ labels:
   review_state: accepted
   proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
   proposed_at: '2026-12-14'
+  provenance:
+    review_method: lead_decision
+    decided_by: lead
+    decided_at: '2026-12-15'
+    rekey_note: 'asset:api is one controller or resource API (tests/benchmark/README.md, An API component is one per controller or resource, #214). This label names the whole backend, which hosts several APIs, so under the lead decision of 2026-12-15 a backend that hosts several APIs is the application and the key is asset:application'
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-15'
 - id: saas-starter-asset-auth-service-actor-customer-crossing
   type: flow_crossing
   subject_key: flow:asset:auth_service->actor:customer
@@ -207,7 +242,7 @@ labels:
   proposed_at: '2026-12-14'
 - id: saas-starter-asset-config-asset-api-crossing
   type: flow_crossing
-  subject_key: flow:asset:config->asset:api
+  subject_key: flow:asset:config->asset:application
   element: Server reads POSTGRES_URL, STRIPE_SECRET_KEY and STRIPE_WEBHOOK_SECRET from the environment
   expected_crossing: true
   evidence:
@@ -222,6 +257,13 @@ labels:
   review_state: accepted
   proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
   proposed_at: '2026-12-14'
+  provenance:
+    review_method: lead_decision
+    decided_by: lead
+    decided_at: '2026-12-15'
+    rekey_note: 'asset:api is one controller or resource API (tests/benchmark/README.md, An API component is one per controller or resource, #214). This label names the whole backend, which hosts several APIs, so under the lead decision of 2026-12-15 a backend that hosts several APIs is the application and the key is asset:application'
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-15'
 - id: saas-starter-asset-config-asset-auth-service-crossing
   type: flow_crossing
   subject_key: flow:asset:config->asset:auth_service
@@ -236,7 +278,7 @@ labels:
   proposed_at: '2026-12-14'
 - id: saas-starter-third-party-payment-processor-asset-api-crossing
   type: flow_crossing
-  subject_key: flow:third_party:payment_processor->asset:api
+  subject_key: flow:third_party:payment_processor->asset:application
   element: Stripe posts subscription events to /api/stripe/webhook
   expected_crossing: true
   evidence:
@@ -248,3 +290,10 @@ labels:
   review_state: accepted
   proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
   proposed_at: '2026-12-14'
+  provenance:
+    review_method: lead_decision
+    decided_by: lead
+    decided_at: '2026-12-15'
+    rekey_note: 'asset:api is one controller or resource API (tests/benchmark/README.md, An API component is one per controller or resource, #214). This label names the whole backend, which hosts several APIs, so under the lead decision of 2026-12-15 a backend that hosts several APIs is the application and the key is asset:application'
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-15'
