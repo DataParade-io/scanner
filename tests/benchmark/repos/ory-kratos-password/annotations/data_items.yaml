@@ -11,12 +11,25 @@ annotations:
     expected:
       status: positive
       labels:
-        - dpx:PasswordVerifier
+        - pd:Password
     rationale: Source explicitly identifies this value as a hash representation of the password.
     provenance:
       proposed_by: corpus-curation-agent
       proposed_at: 2026-08-26
-      review_state: rejected
+      review_state: accepted
+      reviewed_by: claude-opus-5.5
+      reviewed_at: '2026-12-14'
+      review_method: agent_review
+      adjudicated_in_run: label-pass-2 (owner decisions 2026-12-14)
+      adjudication_note: "Decision (decided by the lead on the owner's delegation, 2026-12-14; the owner can reverse it) 6: a stored password hash is pd:Password. identity/credentials_password.go:10-11 declares HashedPassword."
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:pd:Password
+      proposed_concept_leaf: pd:Password
+      proposed_ancestry:
+        - pd:Internal
+        - pd:Authenticating
+        - pd:Password
   - id: ory-password-migration-hook
     layer: data_items
     subject:

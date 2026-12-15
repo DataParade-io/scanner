@@ -169,14 +169,26 @@ annotations:
     expected:
       status: positive
       labels:
-        - dpx:PasswordVerifier
+        - pd:Password
     rationale: salt_password assigns SHA1(salt + SHA1(password)) to hashed_password as the stored verifier.
     provenance:
       proposed_by: composer-2.5-swarm
       proposed_at: 2026-08-30
-      review_state: rejected
-      reviewed_by: grok-4.6-refine
-      reviewed_at: 2026-08-30
+      review_state: accepted
+      reviewed_by: claude-opus-5.5
+      reviewed_at: '2026-12-14'
+      prior_reviewed_by: grok-4.6-refine
+      review_method: agent_review
+      adjudicated_in_run: label-pass-2 (owner decisions 2026-12-14)
+      adjudication_note: "Decision (decided by the lead on the owner's delegation, 2026-12-14; the owner can reverse it) 6: a stored password hash is pd:Password. app/models/user.rb:361 writes hashed_password."
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:pd:Password
+      proposed_concept_leaf: pd:Password
+      proposed_ancestry:
+        - pd:Internal
+        - pd:Authenticating
+        - pd:Password
   - id: redmine-plain-password
     layer: data_items
     subject:
@@ -357,11 +369,23 @@ annotations:
     expected:
       status: positive
       labels:
-        - pd:UID
+        - pd:IPAddress
     rationale: User#remote_ip is the transient client IP used during login.
     provenance:
       proposed_by: grok-4.6-data-item-fill2
       proposed_at: 2026-08-30
       review_state: needs_adjudication
-      reviewed_by: grok-4.6-refine
-      reviewed_at: 2026-08-30
+      reviewed_by: claude-opus-5.5
+      reviewed_at: '2026-12-14'
+      prior_reviewed_by: grok-4.6-refine
+      review_method: agent_review
+      adjudicated_in_run: label-pass-2 (owner decisions 2026-12-14)
+      adjudication_note: "Not a user identifier: the field holds an IP address. Moved from pd:UID to pd:IPAddress; no owner decision covers IP addresses, so it stays unresolved."
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:pd:IPAddress
+      proposed_concept_leaf: pd:IPAddress
+      proposed_ancestry:
+        - pd:Tracking
+        - pd:DeviceBased
+        - pd:IPAddress

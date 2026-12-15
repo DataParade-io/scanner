@@ -42,14 +42,26 @@ annotations:
     expected:
       status: positive
       labels:
-        - dpx:PasswordVerifier
+        - pd:Password
     rationale: PasswordHash stores the hashed credential managed by ASP.NET Core Identity.
     provenance:
       proposed_by: composer-2.5-swarm
       proposed_at: 2026-08-30
-      review_state: rejected
-      reviewed_by: grok-4.6-refine
-      reviewed_at: 2026-08-30
+      review_state: accepted
+      reviewed_by: claude-opus-5.5
+      reviewed_at: '2026-12-14'
+      prior_reviewed_by: grok-4.6-refine
+      review_method: agent_review
+      adjudicated_in_run: label-pass-2 (owner decisions 2026-12-14)
+      adjudication_note: "Decision (decided by the lead on the owner's delegation, 2026-12-14; the owner can reverse it) 6: a stored password hash is pd:Password. User.cs:22 declares PasswordHash."
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:pd:Password
+      proposed_concept_leaf: pd:Password
+      proposed_ancestry:
+        - pd:Internal
+        - pd:Authenticating
+        - pd:Password
   - id: orchard-user-phone-number
     layer: data_items
     subject:
@@ -98,9 +110,21 @@ annotations:
     provenance:
       proposed_by: composer-2.5-swarm
       proposed_at: 2026-08-30
-      review_state: needs_adjudication
-      reviewed_by: grok-4.6-refine
-      reviewed_at: 2026-08-30
+      review_state: accepted
+      reviewed_by: claude-opus-5.5
+      reviewed_at: '2026-12-14'
+      prior_reviewed_by: grok-4.6-refine
+      review_method: agent_review
+      adjudicated_in_run: label-pass-2 (owner decisions 2026-12-14)
+      adjudication_note: "Decision (decided by the lead on the owner's delegation, 2026-12-14; the owner can reverse it) 1: a user identifier (the key of a person's record, a key that points to one, or the person's subject id at an identity provider) is pd:UID and a data item. User.cs:10 declares User.UserId."
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:pd:UID
+      proposed_concept_leaf: pd:UID
+      proposed_ancestry:
+        - pd:External
+        - pd:Identifying
+        - pd:UID
   - id: orchard-login-username
     layer: data_items
     subject:
@@ -251,9 +275,21 @@ annotations:
     provenance:
       proposed_by: composer-2.5-swarm
       proposed_at: 2026-08-30
-      review_state: needs_adjudication
-      reviewed_by: grok-4.6-refine
-      reviewed_at: 2026-08-30
+      review_state: accepted
+      reviewed_by: claude-opus-5.5
+      reviewed_at: '2026-12-14'
+      prior_reviewed_by: grok-4.6-refine
+      review_method: agent_review
+      adjudicated_in_run: label-pass-2 (owner decisions 2026-12-14)
+      adjudication_note: "Decision (decided by the lead on the owner's delegation, 2026-12-14; the owner can reverse it) 1: a user identifier (the key of a person's record, a key that points to one, or the person's subject id at an identity provider) is pd:UID and a data item. OpenIdToken.cs:78 declares Subject, the id of the user the token was issued to."
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:pd:UID
+      proposed_concept_leaf: pd:UID
+      proposed_ancestry:
+        - pd:External
+        - pd:Identifying
+        - pd:UID
   - id: orchard-openid-token-payload
     layer: data_items
     subject:
@@ -413,3 +449,36 @@ annotations:
       review_state: needs_adjudication
       reviewed_by: grok-4.6-refine
       reviewed_at: 2026-08-30
+  - id: orchard-core-id-uid-8
+    layer: data_items
+    subject:
+      key: data_item:id
+      name: Id
+    evidence:
+      file_path: src/OrchardCore/OrchardCore.Users.Core/Models/User.cs
+      start_line: 8
+      end_line: 8
+    expected:
+      status: positive
+      labels:
+        - pd:UID
+    rationale: declares User.Id, the user document's key
+    provenance:
+      proposed_by: claude-opus-5.5
+      proposed_at: '2026-12-14'
+      review_state: accepted
+      reviewed_by: claude-opus-5.5
+      reviewed_at: '2026-12-14'
+      review_method: agent_review
+      adjudicated_in_run: label-pass-2 (owner decisions 2026-12-14)
+      adjudication_note: "Decision (decided by the lead on the owner's delegation, 2026-12-14; the owner can reverse it) 1: a user identifier (the key of a person's record, a key that points to one, or the person's subject id at an identity provider) is pd:UID and a data item. User.cs:8 declares User.Id, the user document's key"
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:pd:UID
+      proposed_concept_leaf: pd:UID
+      proposed_ancestry:
+        - pd:External
+        - pd:Identifying
+        - pd:UID
+      candidate_confidence: high
+      evidence_validation: verified

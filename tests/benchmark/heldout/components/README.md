@@ -81,21 +81,21 @@ The labels were written by reading the code, by `claude-opus-5.5`, before the sc
 
 | Packet | Files read in full (the scope) | Accepted | Unresolved (`needs_adjudication`) |
 | --- | --- | ---: | ---: |
-| umami | `prisma/schema.prisma` | 1 | 5 |
-| jhipster-sample-app | `domain/User.java`, `web/rest/vm/LoginVM.java`, `ManagedUserVM.java`, `KeyAndPasswordVM.java` | 8 | 4 |
-| eshop | `Identity.API/Models/ApplicationUser.cs` and the 9 files of `AccountViewModels/` | 11 | 6 |
-| supabase-auth | `internal/models/identity.go`, `internal/api/signup.go` | 4 | 3 |
-| pterodactyl | `app/Models/User.php` | 5 | 2 |
-| casa | `app/models/user.rb`, `app/models/address.rb` | 7 | 10 |
-| pontoon | `pontoon/base/models/user.py`, `user_profile.py` | 8 | 2 |
-| **All** | 21 files | **44** | **32** |
+| umami | `prisma/schema.prisma` | 21 | 0 |
+| jhipster-sample-app | `domain/User.java`, `web/rest/vm/LoginVM.java`, `ManagedUserVM.java`, `KeyAndPasswordVM.java` | 10 | 3 |
+| eshop | `Identity.API/Models/ApplicationUser.cs` and the 9 files of `AccountViewModels/` | 15 | 2 |
+| supabase-auth | `internal/models/identity.go`, `internal/api/signup.go` | 6 | 2 |
+| pterodactyl | `app/Models/User.php` | 6 | 1 |
+| casa | `app/models/user.rb`, `app/models/address.rb` | 15 | 3 |
+| pontoon | `pontoon/base/models/user.py`, `user_profile.py` | 9 | 1 |
+| **All** | 21 files | **82** | **12** |
 
 Conventions are the main set's (`tests/benchmark/README.md`, "Root-cause loop (data items)"):
 
-- Accepted records use only the closed concept map (the scanner's concepts). Personal data of other concepts (address parts, city and region of a visitor, user and provider ids, IP addresses, tokens, two-factor secrets, free-text bios and metadata) is recorded as `needs_adjudication`, so it does not count until the owner decides on those concepts.
-- A plaintext password is `pd:Password`, including a confirmation field and a password attribute declared by Devise `:database_authenticatable` (casa, judgement call, anchored like the main set's `has_secure_password`). A stored hash (`password_hash`, a 60-character bcrypt column, `encrypted_password`) is `dpx:PasswordVerifier`, unresolved, until the owner answers the stored-hash question (#237).
+- The data-item conventions decided by the lead on the owner's delegation; the owner can reverse it (2026-12-14, main README, "Data-item conventions") apply: user and provider ids are `pd:UID`, address parts (including a visitor's city and region) are their own concepts, display names are `pd:Name`, a stored password hash is `pd:Password`. Label pass 2 applied them here from the code before any scanner run on the new labels; the counts above are after it. IP addresses, tokens, two-factor secrets, free-text bios and metadata stay `needs_adjudication`.
+- A plaintext password is `pd:Password`, including a confirmation field and a password attribute declared by Devise `:database_authenticatable` (casa; decision 6).
 - A sign-in name is `pd:Username`. A username at another service (pontoon `chat` and `github`) is `pd:Username` too (judgement call, as the main set's posthog GitHub login).
-- Display names are `pd:Name`, unresolved (open question). Derived names (pterodactyl `name()`, pontoon `display_name`) are not labelled.
+- Display names are `pd:Name` (decision 3). Derived names (pterodactyl `name()`, pontoon `display_name`) are not labelled (decision 4).
 - Rails annotate schema lines are the declaration of a column (casa), as in the main set (discourse).
 
 Judgement calls a reviewer should look at: eshop `ApplicationUser.Name` labelled `dpx:FirstName` because `LastName` sits beside it; casa Devise password; pontoon external usernames; pontoon `user.py` records anchored where the file reads the Django user's `first_name` and `email` (it declares no field).

@@ -116,7 +116,23 @@ describe("imported corpus gold", () => {
     // Data flows label pass 1 (2026-12-14): -34 declaration and no-movement flows rejected, -3 duplicates, -29 route flows merged into one per controller or resource.
     // Data flows label pass 3 (2026-12-15): -5 flow records rejected (3 not flows, 2 duplicates), +4 records split per call site, +22 flows added in the jarviscore and omni-ai-automation scopes (941 -> 962).
     // Data items label pass 1 (2026-12-14): +10 accepted cases (962 -> 972).
-    expect(acceptedEvalCases).toBe(972);
+    // Data items label pass 2 (owner decisions 2026-12-14): +139 accepted data-item records, mostly pd:UID (972 -> 1111), two of them found by reading the code at false positives (review_method mismatch_adjudication).
+    expect(acceptedEvalCases).toBe(1111);
+  });
+
+  it("gives every annotation record an id unique within its packet and layer", () => {
+    const duplicates: string[] = [];
+    for (const repoKey of repoKeys) {
+      const repoDir = path.join(benchmarkRoot, "repos", repoKey);
+      for (const layer of loadBenchmarkManifest(repoDir).coverage.layers) {
+        const seen = new Set<string>();
+        for (const record of loadAnnotations(repoDir, layer)) {
+          if (seen.has(record.id)) duplicates.push(`${repoKey}/${layer}/${record.id}`);
+          seen.add(record.id);
+        }
+      }
+    }
+    expect(duplicates).toEqual([]);
   });
 
   it("emits canonical gold expectations from corpus annotations (KDATAP-521953)", () => {

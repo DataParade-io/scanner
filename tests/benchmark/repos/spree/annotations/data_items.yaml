@@ -142,9 +142,22 @@ annotations:
     provenance:
       proposed_by: composer-2.5-swarm
       proposed_at: 2026-08-30
-      review_state: needs_adjudication
-      reviewed_by: grok-4.6-refine
-      reviewed_at: 2026-08-30
+      review_state: accepted
+      reviewed_by: claude-opus-5.5
+      reviewed_at: '2026-12-14'
+      prior_reviewed_by: grok-4.6-refine
+      review_method: agent_review
+      adjudicated_in_run: label-pass-2 (owner decisions 2026-12-14)
+      adjudication_note: "Decision (decided by the lead on the owner's delegation, 2026-12-14; the owner can reverse it) 2: an address part the code holds as its own field is labelled as that part (pd:Street, pd:PostalCode, pd:City, pd:Region); pd:PhysicalAddress is for a single whole-address field. spree/core/app/models/spree/address.rb:28 ADDRESS_FIELDS lists address1 and address2, the street lines."
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:pd:Street
+      proposed_concept_leaf: pd:Street
+      proposed_ancestry:
+        - pd:Tracking
+        - pd:Location
+        - pd:PhysicalAddress
+        - pd:Street
   - id: spree-address-zipcode
     layer: data_items
     subject:
@@ -162,9 +175,22 @@ annotations:
     provenance:
       proposed_by: composer-2.5-swarm
       proposed_at: 2026-08-30
-      review_state: needs_adjudication
-      reviewed_by: grok-4.6-refine
-      reviewed_at: 2026-08-30
+      review_state: accepted
+      reviewed_by: claude-opus-5.5
+      reviewed_at: '2026-12-14'
+      prior_reviewed_by: grok-4.6-refine
+      review_method: agent_review
+      adjudicated_in_run: label-pass-2 (owner decisions 2026-12-14)
+      adjudication_note: "Decision (decided by the lead on the owner's delegation, 2026-12-14; the owner can reverse it) 2: an address part the code holds as its own field is labelled as that part (pd:Street, pd:PostalCode, pd:City, pd:Region); pd:PhysicalAddress is for a single whole-address field. address.rb:84 validates zipcode."
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:pd:PostalCode
+      proposed_concept_leaf: pd:PostalCode
+      proposed_ancestry:
+        - pd:Tracking
+        - pd:Location
+        - pd:PhysicalAddress
+        - pd:PostalCode
   - id: spree-order-email
     layer: data_items
     subject:
@@ -413,9 +439,22 @@ annotations:
     provenance:
       proposed_by: grok-4.6-data-item-fill2
       proposed_at: 2026-08-30
-      review_state: needs_adjudication
-      reviewed_by: grok-4.6-refine
-      reviewed_at: 2026-08-30
+      review_state: accepted
+      reviewed_by: claude-opus-5.5
+      reviewed_at: '2026-12-14'
+      prior_reviewed_by: grok-4.6-refine
+      review_method: agent_review
+      adjudicated_in_run: label-pass-2 (owner decisions 2026-12-14)
+      adjudication_note: "Decision (decided by the lead on the owner's delegation, 2026-12-14; the owner can reverse it) 2: an address part the code holds as its own field is labelled as that part (pd:Street, pd:PostalCode, pd:City, pd:Region); pd:PhysicalAddress is for a single whole-address field. address.rb:83 validates city."
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:pd:City
+      proposed_concept_leaf: pd:City
+      proposed_ancestry:
+        - pd:Tracking
+        - pd:Location
+        - pd:PhysicalAddress
+        - pd:City
   - id: spree-address-phone
     layer: data_items
     subject:
@@ -511,5 +550,38 @@ annotations:
         - pd:Internal
         - pd:Authenticating
         - pd:Password
+      candidate_confidence: high
+      evidence_validation: verified
+  - id: spree-user-identity-uid
+    layer: data_items
+    subject:
+      key: data_item:uid
+      name: uid
+    evidence:
+      file_path: spree/core/app/models/spree/user_identity.rb
+      start_line: 8
+      end_line: 8
+    expected:
+      status: positive
+      labels:
+        - pd:UID
+    rationale: UserIdentity.uid is the user's id at the OAuth provider, unique per provider.
+    provenance:
+      proposed_by: claude-opus-5.5
+      proposed_at: '2026-12-14'
+      review_state: accepted
+      reviewed_by: claude-opus-5.5
+      reviewed_at: '2026-12-14'
+      review_method: mismatch_adjudication
+      adjudicated_in_run: 20261214T222528Z-scorecard-benchmark-48c4074a.json
+      adjudication_note: "Decision (decided by the lead on the owner's delegation, 2026-12-14; the owner can reverse it) 1: a person's subject id at an identity provider is pd:UID. user_identity.rb:8 validates uid (presence, unique per provider and user type); find_or_create_from_oauth (23-35) stores the provider's uid. Read because the run reported pd:Username in spree with no matching gold."
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:pd:UID
+      proposed_concept_leaf: pd:UID
+      proposed_ancestry:
+        - pd:External
+        - pd:Identifying
+        - pd:UID
       candidate_confidence: high
       evidence_validation: verified

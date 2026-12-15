@@ -47,9 +47,21 @@ annotations:
     provenance:
       proposed_by: composer-2.5-swarm
       proposed_at: 2026-08-30
-      review_state: needs_adjudication
-      reviewed_by: grok-4.6-refine
-      reviewed_at: 2026-08-30
+      review_state: accepted
+      reviewed_by: claude-opus-5.5
+      reviewed_at: '2026-12-14'
+      prior_reviewed_by: grok-4.6-refine
+      review_method: agent_review
+      adjudicated_in_run: label-pass-2 (owner decisions 2026-12-14)
+      adjudication_note: "Decision (decided by the lead on the owner's delegation, 2026-12-14; the owner can reverse it) 3: a display name is pd:Name. schema.js:665 declares members.name."
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:pd:Name
+      proposed_concept_leaf: pd:Name
+      proposed_ancestry:
+        - pd:External
+        - pd:Identifying
+        - pd:Name
   - id: ghost-staff-password-item
     layer: data_items
     subject:
@@ -97,9 +109,21 @@ annotations:
     provenance:
       proposed_by: composer-2.5-swarm
       proposed_at: 2026-08-30
-      review_state: needs_adjudication
-      reviewed_by: grok-4.6-refine
-      reviewed_at: 2026-08-30
+      review_state: accepted
+      reviewed_by: claude-opus-5.5
+      reviewed_at: '2026-12-14'
+      prior_reviewed_by: grok-4.6-refine
+      review_method: agent_review
+      adjudicated_in_run: label-pass-2 (owner decisions 2026-12-14)
+      adjudication_note: "Decision (decided by the lead on the owner's delegation, 2026-12-14; the owner can reverse it) 1: a user identifier (the key of a person's record, a key that points to one, or the person's subject id at an identity provider) is pd:UID and a data item. schema.js:641-647 declares members.uuid, the member's unique id."
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:pd:UID
+      proposed_concept_leaf: pd:UID
+      proposed_ancestry:
+        - pd:External
+        - pd:Identifying
+        - pd:UID
   - id: ghost-member-status-not-pii
     layer: data_items
     subject:
@@ -155,9 +179,21 @@ annotations:
     provenance:
       proposed_by: grok-4.6-data-item-fill
       proposed_at: 2026-08-30
-      review_state: needs_adjudication
-      reviewed_by: grok-4.6-refine
-      reviewed_at: 2026-08-30
+      review_state: accepted
+      reviewed_by: claude-opus-5.5
+      reviewed_at: '2026-12-14'
+      prior_reviewed_by: grok-4.6-refine
+      review_method: agent_review
+      adjudicated_in_run: label-pass-2 (owner decisions 2026-12-14)
+      adjudication_note: "Decision (decided by the lead on the owner's delegation, 2026-12-14; the owner can reverse it) 1: a user identifier (the key of a person's record, a key that points to one, or the person's subject id at an identity provider) is pd:UID and a data item. schema.js:270 declares users.id, the primary key of staff users."
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:pd:UID
+      proposed_concept_leaf: pd:UID
+      proposed_ancestry:
+        - pd:External
+        - pd:Identifying
+        - pd:UID
   - id: ghost-staff-user-name
     layer: data_items
     subject:
@@ -175,9 +211,21 @@ annotations:
     provenance:
       proposed_by: grok-4.6-data-item-fill
       proposed_at: 2026-08-30
-      review_state: needs_adjudication
-      reviewed_by: grok-4.6-refine
-      reviewed_at: 2026-08-30
+      review_state: accepted
+      reviewed_by: claude-opus-5.5
+      reviewed_at: '2026-12-14'
+      prior_reviewed_by: grok-4.6-refine
+      review_method: agent_review
+      adjudicated_in_run: label-pass-2 (owner decisions 2026-12-14)
+      adjudication_note: "Decision (decided by the lead on the owner's delegation, 2026-12-14; the owner can reverse it) 3: a display name is pd:Name. schema.js:271 declares users.name."
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:pd:Name
+      proposed_concept_leaf: pd:Name
+      proposed_ancestry:
+        - pd:External
+        - pd:Identifying
+        - pd:Name
   - id: ghost-staff-user-email
     layer: data_items
     subject:
@@ -393,3 +441,1290 @@ annotations:
       review_state: needs_adjudication
       reviewed_by: grok-4.6-refine
       reviewed_at: 2026-08-30
+  - id: ghost-id-uid-640
+    layer: data_items
+    subject:
+      key: data_item:id
+      name: id
+    evidence:
+      file_path: ghost/core/core/server/data/schema/schema.js
+      start_line: 640
+      end_line: 640
+    expected:
+      status: positive
+      labels:
+        - pd:UID
+    rationale: declares members.id, the primary key of members
+    provenance:
+      proposed_by: claude-opus-5.5
+      proposed_at: '2026-12-14'
+      review_state: accepted
+      reviewed_by: claude-opus-5.5
+      reviewed_at: '2026-12-14'
+      review_method: agent_review
+      adjudicated_in_run: label-pass-2 (owner decisions 2026-12-14)
+      adjudication_note: "Decision (decided by the lead on the owner's delegation, 2026-12-14; the owner can reverse it) 1: a user identifier (the key of a person's record, a key that points to one, or the person's subject id at an identity provider) is pd:UID and a data item. schema.js:640 declares members.id, the primary key of members"
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:pd:UID
+      proposed_concept_leaf: pd:UID
+      proposed_ancestry:
+        - pd:External
+        - pd:Identifying
+        - pd:UID
+      candidate_confidence: high
+      evidence_validation: verified
+  - id: ghost-author-id-uid-359
+    layer: data_items
+    subject:
+      key: data_item:author_id
+      name: author_id
+    evidence:
+      file_path: ghost/core/core/server/data/schema/schema.js
+      start_line: 359
+      end_line: 359
+    expected:
+      status: positive
+      labels:
+        - pd:UID
+    rationale: declares posts_authors.author_id, references users.id
+    provenance:
+      proposed_by: claude-opus-5.5
+      proposed_at: '2026-12-14'
+      review_state: accepted
+      reviewed_by: claude-opus-5.5
+      reviewed_at: '2026-12-14'
+      review_method: agent_review
+      adjudicated_in_run: label-pass-2 (owner decisions 2026-12-14)
+      adjudication_note: "Decision (decided by the lead on the owner's delegation, 2026-12-14; the owner can reverse it) 1: a user identifier (the key of a person's record, a key that points to one, or the person's subject id at an identity provider) is pd:UID and a data item. schema.js:359 declares posts_authors.author_id, references users.id"
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:pd:UID
+      proposed_concept_leaf: pd:UID
+      proposed_ancestry:
+        - pd:External
+        - pd:Identifying
+        - pd:UID
+      candidate_confidence: high
+      evidence_validation: verified
+  - id: ghost-user-id-uid-372
+    layer: data_items
+    subject:
+      key: data_item:user_id
+      name: user_id
+    evidence:
+      file_path: ghost/core/core/server/data/schema/schema.js
+      start_line: 372
+      end_line: 372
+    expected:
+      status: positive
+      labels:
+        - pd:UID
+    rationale: declares roles_users.user_id, the key to the staff user
+    provenance:
+      proposed_by: claude-opus-5.5
+      proposed_at: '2026-12-14'
+      review_state: accepted
+      reviewed_by: claude-opus-5.5
+      reviewed_at: '2026-12-14'
+      review_method: agent_review
+      adjudicated_in_run: label-pass-2 (owner decisions 2026-12-14)
+      adjudication_note: "Decision (decided by the lead on the owner's delegation, 2026-12-14; the owner can reverse it) 1: a user identifier (the key of a person's record, a key that points to one, or the person's subject id at an identity provider) is pd:UID and a data item. schema.js:372 declares roles_users.user_id, the key to the staff user"
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:pd:UID
+      proposed_concept_leaf: pd:UID
+      proposed_ancestry:
+        - pd:External
+        - pd:Identifying
+        - pd:UID
+      candidate_confidence: high
+      evidence_validation: verified
+  - id: ghost-user-id-uid-385
+    layer: data_items
+    subject:
+      key: data_item:user_id
+      name: user_id
+    evidence:
+      file_path: ghost/core/core/server/data/schema/schema.js
+      start_line: 385
+      end_line: 385
+    expected:
+      status: positive
+      labels:
+        - pd:UID
+    rationale: declares permissions_users.user_id, the key to the staff user
+    provenance:
+      proposed_by: claude-opus-5.5
+      proposed_at: '2026-12-14'
+      review_state: accepted
+      reviewed_by: claude-opus-5.5
+      reviewed_at: '2026-12-14'
+      review_method: agent_review
+      adjudicated_in_run: label-pass-2 (owner decisions 2026-12-14)
+      adjudication_note: "Decision (decided by the lead on the owner's delegation, 2026-12-14; the owner can reverse it) 1: a user identifier (the key of a person's record, a key that points to one, or the person's subject id at an identity provider) is pd:UID and a data item. schema.js:385 declares permissions_users.user_id, the key to the staff user"
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:pd:UID
+      proposed_concept_leaf: pd:UID
+      proposed_ancestry:
+        - pd:External
+        - pd:Identifying
+        - pd:UID
+      candidate_confidence: high
+      evidence_validation: verified
+  - id: ghost-user-id-uid-521
+    layer: data_items
+    subject:
+      key: data_item:user_id
+      name: user_id
+    evidence:
+      file_path: ghost/core/core/server/data/schema/schema.js
+      start_line: 521
+      end_line: 521
+    expected:
+      status: positive
+      labels:
+        - pd:UID
+    rationale: declares sessions.user_id, the key to the staff user
+    provenance:
+      proposed_by: claude-opus-5.5
+      proposed_at: '2026-12-14'
+      review_state: accepted
+      reviewed_by: claude-opus-5.5
+      reviewed_at: '2026-12-14'
+      review_method: agent_review
+      adjudicated_in_run: label-pass-2 (owner decisions 2026-12-14)
+      adjudication_note: "Decision (decided by the lead on the owner's delegation, 2026-12-14; the owner can reverse it) 1: a user identifier (the key of a person's record, a key that points to one, or the person's subject id at an identity provider) is pd:UID and a data item. schema.js:521 declares sessions.user_id, the key to the staff user"
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:pd:UID
+      proposed_concept_leaf: pd:UID
+      proposed_ancestry:
+        - pd:External
+        - pd:Identifying
+        - pd:UID
+      candidate_confidence: high
+      evidence_validation: verified
+  - id: ghost-user-id-uid-584
+    layer: data_items
+    subject:
+      key: data_item:user_id
+      name: user_id
+    evidence:
+      file_path: ghost/core/core/server/data/schema/schema.js
+      start_line: 584
+      end_line: 584
+    expected:
+      status: positive
+      labels:
+        - pd:UID
+    rationale: declares api_keys.user_id, the key to the staff user
+    provenance:
+      proposed_by: claude-opus-5.5
+      proposed_at: '2026-12-14'
+      review_state: accepted
+      reviewed_by: claude-opus-5.5
+      reviewed_at: '2026-12-14'
+      review_method: agent_review
+      adjudicated_in_run: label-pass-2 (owner decisions 2026-12-14)
+      adjudication_note: "Decision (decided by the lead on the owner's delegation, 2026-12-14; the owner can reverse it) 1: a user identifier (the key of a person's record, a key that points to one, or the person's subject id at an identity provider) is pd:UID and a data item. schema.js:584 declares api_keys.user_id, the key to the staff user"
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:pd:UID
+      proposed_concept_leaf: pd:UID
+      proposed_ancestry:
+        - pd:External
+        - pd:Identifying
+        - pd:UID
+      candidate_confidence: high
+      evidence_validation: verified
+  - id: ghost-author-id-uid-603
+    layer: data_items
+    subject:
+      key: data_item:author_id
+      name: author_id
+    evidence:
+      file_path: ghost/core/core/server/data/schema/schema.js
+      start_line: 603
+      end_line: 603
+    expected:
+      status: positive
+      labels:
+        - pd:UID
+    rationale: declares post_revisions.author_id, the key to the staff user
+    provenance:
+      proposed_by: claude-opus-5.5
+      proposed_at: '2026-12-14'
+      review_state: accepted
+      reviewed_by: claude-opus-5.5
+      reviewed_at: '2026-12-14'
+      review_method: agent_review
+      adjudicated_in_run: label-pass-2 (owner decisions 2026-12-14)
+      adjudication_note: "Decision (decided by the lead on the owner's delegation, 2026-12-14; the owner can reverse it) 1: a user identifier (the key of a person's record, a key that points to one, or the person's subject id at an identity provider) is pd:UID and a data item. schema.js:603 declares post_revisions.author_id, the key to the staff user"
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:pd:UID
+      proposed_concept_leaf: pd:UID
+      proposed_ancestry:
+        - pd:External
+        - pd:Identifying
+        - pd:UID
+      candidate_confidence: high
+      evidence_validation: verified
+  - id: ghost-member-id-uid-790
+    layer: data_items
+    subject:
+      key: data_item:member_id
+      name: member_id
+    evidence:
+      file_path: ghost/core/core/server/data/schema/schema.js
+      start_line: 790
+      end_line: 790
+    expected:
+      status: positive
+      labels:
+        - pd:UID
+    rationale: declares member_id, the key to the member
+    provenance:
+      proposed_by: claude-opus-5.5
+      proposed_at: '2026-12-14'
+      review_state: accepted
+      reviewed_by: claude-opus-5.5
+      reviewed_at: '2026-12-14'
+      review_method: agent_review
+      adjudicated_in_run: label-pass-2 (owner decisions 2026-12-14)
+      adjudication_note: "Decision (decided by the lead on the owner's delegation, 2026-12-14; the owner can reverse it) 1: a user identifier (the key of a person's record, a key that points to one, or the person's subject id at an identity provider) is pd:UID and a data item. schema.js:790 declares member_id, the key to the member"
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:pd:UID
+      proposed_concept_leaf: pd:UID
+      proposed_ancestry:
+        - pd:External
+        - pd:Identifying
+        - pd:UID
+      candidate_confidence: high
+      evidence_validation: verified
+  - id: ghost-member-id-uid-828
+    layer: data_items
+    subject:
+      key: data_item:member_id
+      name: member_id
+    evidence:
+      file_path: ghost/core/core/server/data/schema/schema.js
+      start_line: 828
+      end_line: 828
+    expected:
+      status: positive
+      labels:
+        - pd:UID
+    rationale: declares member_id, the key to the member
+    provenance:
+      proposed_by: claude-opus-5.5
+      proposed_at: '2026-12-14'
+      review_state: accepted
+      reviewed_by: claude-opus-5.5
+      reviewed_at: '2026-12-14'
+      review_method: agent_review
+      adjudicated_in_run: label-pass-2 (owner decisions 2026-12-14)
+      adjudication_note: "Decision (decided by the lead on the owner's delegation, 2026-12-14; the owner can reverse it) 1: a user identifier (the key of a person's record, a key that points to one, or the person's subject id at an identity provider) is pd:UID and a data item. schema.js:828 declares member_id, the key to the member"
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:pd:UID
+      proposed_concept_leaf: pd:UID
+      proposed_ancestry:
+        - pd:External
+        - pd:Identifying
+        - pd:UID
+      candidate_confidence: high
+      evidence_validation: verified
+  - id: ghost-member-id-uid-868
+    layer: data_items
+    subject:
+      key: data_item:member_id
+      name: member_id
+    evidence:
+      file_path: ghost/core/core/server/data/schema/schema.js
+      start_line: 868
+      end_line: 868
+    expected:
+      status: positive
+      labels:
+        - pd:UID
+    rationale: declares member_id, the key to the member
+    provenance:
+      proposed_by: claude-opus-5.5
+      proposed_at: '2026-12-14'
+      review_state: accepted
+      reviewed_by: claude-opus-5.5
+      reviewed_at: '2026-12-14'
+      review_method: agent_review
+      adjudicated_in_run: label-pass-2 (owner decisions 2026-12-14)
+      adjudication_note: "Decision (decided by the lead on the owner's delegation, 2026-12-14; the owner can reverse it) 1: a user identifier (the key of a person's record, a key that points to one, or the person's subject id at an identity provider) is pd:UID and a data item. schema.js:868 declares member_id, the key to the member"
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:pd:UID
+      proposed_concept_leaf: pd:UID
+      proposed_ancestry:
+        - pd:External
+        - pd:Identifying
+        - pd:UID
+      candidate_confidence: high
+      evidence_validation: verified
+  - id: ghost-member-id-uid-880
+    layer: data_items
+    subject:
+      key: data_item:member_id
+      name: member_id
+    evidence:
+      file_path: ghost/core/core/server/data/schema/schema.js
+      start_line: 880
+      end_line: 880
+    expected:
+      status: positive
+      labels:
+        - pd:UID
+    rationale: declares member_id, the key to the member
+    provenance:
+      proposed_by: claude-opus-5.5
+      proposed_at: '2026-12-14'
+      review_state: accepted
+      reviewed_by: claude-opus-5.5
+      reviewed_at: '2026-12-14'
+      review_method: agent_review
+      adjudicated_in_run: label-pass-2 (owner decisions 2026-12-14)
+      adjudication_note: "Decision (decided by the lead on the owner's delegation, 2026-12-14; the owner can reverse it) 1: a user identifier (the key of a person's record, a key that points to one, or the person's subject id at an identity provider) is pd:UID and a data item. schema.js:880 declares member_id, the key to the member"
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:pd:UID
+      proposed_concept_leaf: pd:UID
+      proposed_ancestry:
+        - pd:External
+        - pd:Identifying
+        - pd:UID
+      candidate_confidence: high
+      evidence_validation: verified
+  - id: ghost-member-id-uid-896
+    layer: data_items
+    subject:
+      key: data_item:member_id
+      name: member_id
+    evidence:
+      file_path: ghost/core/core/server/data/schema/schema.js
+      start_line: 896
+      end_line: 896
+    expected:
+      status: positive
+      labels:
+        - pd:UID
+    rationale: declares member_id, the key to the member
+    provenance:
+      proposed_by: claude-opus-5.5
+      proposed_at: '2026-12-14'
+      review_state: accepted
+      reviewed_by: claude-opus-5.5
+      reviewed_at: '2026-12-14'
+      review_method: agent_review
+      adjudicated_in_run: label-pass-2 (owner decisions 2026-12-14)
+      adjudication_note: "Decision (decided by the lead on the owner's delegation, 2026-12-14; the owner can reverse it) 1: a user identifier (the key of a person's record, a key that points to one, or the person's subject id at an identity provider) is pd:UID and a data item. schema.js:896 declares member_id, the key to the member"
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:pd:UID
+      proposed_concept_leaf: pd:UID
+      proposed_ancestry:
+        - pd:External
+        - pd:Identifying
+        - pd:UID
+      candidate_confidence: high
+      evidence_validation: verified
+  - id: ghost-member-id-uid-907
+    layer: data_items
+    subject:
+      key: data_item:member_id
+      name: member_id
+    evidence:
+      file_path: ghost/core/core/server/data/schema/schema.js
+      start_line: 907
+      end_line: 907
+    expected:
+      status: positive
+      labels:
+        - pd:UID
+    rationale: declares member_id, the key to the member
+    provenance:
+      proposed_by: claude-opus-5.5
+      proposed_at: '2026-12-14'
+      review_state: accepted
+      reviewed_by: claude-opus-5.5
+      reviewed_at: '2026-12-14'
+      review_method: agent_review
+      adjudicated_in_run: label-pass-2 (owner decisions 2026-12-14)
+      adjudication_note: "Decision (decided by the lead on the owner's delegation, 2026-12-14; the owner can reverse it) 1: a user identifier (the key of a person's record, a key that points to one, or the person's subject id at an identity provider) is pd:UID and a data item. schema.js:907 declares member_id, the key to the member"
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:pd:UID
+      proposed_concept_leaf: pd:UID
+      proposed_ancestry:
+        - pd:External
+        - pd:Identifying
+        - pd:UID
+      candidate_confidence: high
+      evidence_validation: verified
+  - id: ghost-member-id-uid-932
+    layer: data_items
+    subject:
+      key: data_item:member_id
+      name: member_id
+    evidence:
+      file_path: ghost/core/core/server/data/schema/schema.js
+      start_line: 932
+      end_line: 932
+    expected:
+      status: positive
+      labels:
+        - pd:UID
+    rationale: declares member_id, the key to the member
+    provenance:
+      proposed_by: claude-opus-5.5
+      proposed_at: '2026-12-14'
+      review_state: accepted
+      reviewed_by: claude-opus-5.5
+      reviewed_at: '2026-12-14'
+      review_method: agent_review
+      adjudicated_in_run: label-pass-2 (owner decisions 2026-12-14)
+      adjudication_note: "Decision (decided by the lead on the owner's delegation, 2026-12-14; the owner can reverse it) 1: a user identifier (the key of a person's record, a key that points to one, or the person's subject id at an identity provider) is pd:UID and a data item. schema.js:932 declares member_id, the key to the member"
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:pd:UID
+      proposed_concept_leaf: pd:UID
+      proposed_ancestry:
+        - pd:External
+        - pd:Identifying
+        - pd:UID
+      candidate_confidence: high
+      evidence_validation: verified
+  - id: ghost-member-id-uid-960
+    layer: data_items
+    subject:
+      key: data_item:member_id
+      name: member_id
+    evidence:
+      file_path: ghost/core/core/server/data/schema/schema.js
+      start_line: 960
+      end_line: 960
+    expected:
+      status: positive
+      labels:
+        - pd:UID
+    rationale: declares member_id, the key to the member
+    provenance:
+      proposed_by: claude-opus-5.5
+      proposed_at: '2026-12-14'
+      review_state: accepted
+      reviewed_by: claude-opus-5.5
+      reviewed_at: '2026-12-14'
+      review_method: agent_review
+      adjudicated_in_run: label-pass-2 (owner decisions 2026-12-14)
+      adjudication_note: "Decision (decided by the lead on the owner's delegation, 2026-12-14; the owner can reverse it) 1: a user identifier (the key of a person's record, a key that points to one, or the person's subject id at an identity provider) is pd:UID and a data item. schema.js:960 declares member_id, the key to the member"
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:pd:UID
+      proposed_concept_leaf: pd:UID
+      proposed_ancestry:
+        - pd:External
+        - pd:Identifying
+        - pd:UID
+      candidate_confidence: high
+      evidence_validation: verified
+  - id: ghost-member-id-uid-987
+    layer: data_items
+    subject:
+      key: data_item:member_id
+      name: member_id
+    evidence:
+      file_path: ghost/core/core/server/data/schema/schema.js
+      start_line: 987
+      end_line: 987
+    expected:
+      status: positive
+      labels:
+        - pd:UID
+    rationale: declares member_id, the key to the member
+    provenance:
+      proposed_by: claude-opus-5.5
+      proposed_at: '2026-12-14'
+      review_state: accepted
+      reviewed_by: claude-opus-5.5
+      reviewed_at: '2026-12-14'
+      review_method: agent_review
+      adjudicated_in_run: label-pass-2 (owner decisions 2026-12-14)
+      adjudication_note: "Decision (decided by the lead on the owner's delegation, 2026-12-14; the owner can reverse it) 1: a user identifier (the key of a person's record, a key that points to one, or the person's subject id at an identity provider) is pd:UID and a data item. schema.js:987 declares member_id, the key to the member"
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:pd:UID
+      proposed_concept_leaf: pd:UID
+      proposed_ancestry:
+        - pd:External
+        - pd:Identifying
+        - pd:UID
+      candidate_confidence: high
+      evidence_validation: verified
+  - id: ghost-member-id-uid-1020
+    layer: data_items
+    subject:
+      key: data_item:member_id
+      name: member_id
+    evidence:
+      file_path: ghost/core/core/server/data/schema/schema.js
+      start_line: 1020
+      end_line: 1020
+    expected:
+      status: positive
+      labels:
+        - pd:UID
+    rationale: declares member_id, the key to the member
+    provenance:
+      proposed_by: claude-opus-5.5
+      proposed_at: '2026-12-14'
+      review_state: accepted
+      reviewed_by: claude-opus-5.5
+      reviewed_at: '2026-12-14'
+      review_method: agent_review
+      adjudicated_in_run: label-pass-2 (owner decisions 2026-12-14)
+      adjudication_note: "Decision (decided by the lead on the owner's delegation, 2026-12-14; the owner can reverse it) 1: a user identifier (the key of a person's record, a key that points to one, or the person's subject id at an identity provider) is pd:UID and a data item. schema.js:1020 declares member_id, the key to the member"
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:pd:UID
+      proposed_concept_leaf: pd:UID
+      proposed_ancestry:
+        - pd:External
+        - pd:Identifying
+        - pd:UID
+      candidate_confidence: high
+      evidence_validation: verified
+  - id: ghost-member-id-uid-1153
+    layer: data_items
+    subject:
+      key: data_item:member_id
+      name: member_id
+    evidence:
+      file_path: ghost/core/core/server/data/schema/schema.js
+      start_line: 1153
+      end_line: 1153
+    expected:
+      status: positive
+      labels:
+        - pd:UID
+    rationale: declares member_id, the key to the member
+    provenance:
+      proposed_by: claude-opus-5.5
+      proposed_at: '2026-12-14'
+      review_state: accepted
+      reviewed_by: claude-opus-5.5
+      reviewed_at: '2026-12-14'
+      review_method: agent_review
+      adjudicated_in_run: label-pass-2 (owner decisions 2026-12-14)
+      adjudication_note: "Decision (decided by the lead on the owner's delegation, 2026-12-14; the owner can reverse it) 1: a user identifier (the key of a person's record, a key that points to one, or the person's subject id at an identity provider) is pd:UID and a data item. schema.js:1153 declares member_id, the key to the member"
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:pd:UID
+      proposed_concept_leaf: pd:UID
+      proposed_ancestry:
+        - pd:External
+        - pd:Identifying
+        - pd:UID
+      candidate_confidence: high
+      evidence_validation: verified
+  - id: ghost-member-id-uid-1210
+    layer: data_items
+    subject:
+      key: data_item:member_id
+      name: member_id
+    evidence:
+      file_path: ghost/core/core/server/data/schema/schema.js
+      start_line: 1210
+      end_line: 1210
+    expected:
+      status: positive
+      labels:
+        - pd:UID
+    rationale: declares member_id, the key to the member
+    provenance:
+      proposed_by: claude-opus-5.5
+      proposed_at: '2026-12-14'
+      review_state: accepted
+      reviewed_by: claude-opus-5.5
+      reviewed_at: '2026-12-14'
+      review_method: agent_review
+      adjudicated_in_run: label-pass-2 (owner decisions 2026-12-14)
+      adjudication_note: "Decision (decided by the lead on the owner's delegation, 2026-12-14; the owner can reverse it) 1: a user identifier (the key of a person's record, a key that points to one, or the person's subject id at an identity provider) is pd:UID and a data item. schema.js:1210 declares member_id, the key to the member"
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:pd:UID
+      proposed_concept_leaf: pd:UID
+      proposed_ancestry:
+        - pd:External
+        - pd:Identifying
+        - pd:UID
+      candidate_confidence: high
+      evidence_validation: verified
+  - id: ghost-member-id-uid-1242
+    layer: data_items
+    subject:
+      key: data_item:member_id
+      name: member_id
+    evidence:
+      file_path: ghost/core/core/server/data/schema/schema.js
+      start_line: 1242
+      end_line: 1242
+    expected:
+      status: positive
+      labels:
+        - pd:UID
+    rationale: declares member_id, the key to the member
+    provenance:
+      proposed_by: claude-opus-5.5
+      proposed_at: '2026-12-14'
+      review_state: accepted
+      reviewed_by: claude-opus-5.5
+      reviewed_at: '2026-12-14'
+      review_method: agent_review
+      adjudicated_in_run: label-pass-2 (owner decisions 2026-12-14)
+      adjudication_note: "Decision (decided by the lead on the owner's delegation, 2026-12-14; the owner can reverse it) 1: a user identifier (the key of a person's record, a key that points to one, or the person's subject id at an identity provider) is pd:UID and a data item. schema.js:1242 declares member_id, the key to the member"
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:pd:UID
+      proposed_concept_leaf: pd:UID
+      proposed_ancestry:
+        - pd:External
+        - pd:Identifying
+        - pd:UID
+      candidate_confidence: high
+      evidence_validation: verified
+  - id: ghost-member-id-uid-1346
+    layer: data_items
+    subject:
+      key: data_item:member_id
+      name: member_id
+    evidence:
+      file_path: ghost/core/core/server/data/schema/schema.js
+      start_line: 1346
+      end_line: 1346
+    expected:
+      status: positive
+      labels:
+        - pd:UID
+    rationale: declares member_id, the key to the member
+    provenance:
+      proposed_by: claude-opus-5.5
+      proposed_at: '2026-12-14'
+      review_state: accepted
+      reviewed_by: claude-opus-5.5
+      reviewed_at: '2026-12-14'
+      review_method: agent_review
+      adjudicated_in_run: label-pass-2 (owner decisions 2026-12-14)
+      adjudication_note: "Decision (decided by the lead on the owner's delegation, 2026-12-14; the owner can reverse it) 1: a user identifier (the key of a person's record, a key that points to one, or the person's subject id at an identity provider) is pd:UID and a data item. schema.js:1346 declares member_id, the key to the member"
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:pd:UID
+      proposed_concept_leaf: pd:UID
+      proposed_ancestry:
+        - pd:External
+        - pd:Identifying
+        - pd:UID
+      candidate_confidence: high
+      evidence_validation: verified
+  - id: ghost-member-id-uid-1366
+    layer: data_items
+    subject:
+      key: data_item:member_id
+      name: member_id
+    evidence:
+      file_path: ghost/core/core/server/data/schema/schema.js
+      start_line: 1366
+      end_line: 1366
+    expected:
+      status: positive
+      labels:
+        - pd:UID
+    rationale: declares member_id, the key to the member
+    provenance:
+      proposed_by: claude-opus-5.5
+      proposed_at: '2026-12-14'
+      review_state: accepted
+      reviewed_by: claude-opus-5.5
+      reviewed_at: '2026-12-14'
+      review_method: agent_review
+      adjudicated_in_run: label-pass-2 (owner decisions 2026-12-14)
+      adjudication_note: "Decision (decided by the lead on the owner's delegation, 2026-12-14; the owner can reverse it) 1: a user identifier (the key of a person's record, a key that points to one, or the person's subject id at an identity provider) is pd:UID and a data item. schema.js:1366 declares member_id, the key to the member"
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:pd:UID
+      proposed_concept_leaf: pd:UID
+      proposed_ancestry:
+        - pd:External
+        - pd:Identifying
+        - pd:UID
+      candidate_confidence: high
+      evidence_validation: verified
+  - id: ghost-member-id-uid-1412
+    layer: data_items
+    subject:
+      key: data_item:member_id
+      name: member_id
+    evidence:
+      file_path: ghost/core/core/server/data/schema/schema.js
+      start_line: 1412
+      end_line: 1412
+    expected:
+      status: positive
+      labels:
+        - pd:UID
+    rationale: declares member_id, the key to the member
+    provenance:
+      proposed_by: claude-opus-5.5
+      proposed_at: '2026-12-14'
+      review_state: accepted
+      reviewed_by: claude-opus-5.5
+      reviewed_at: '2026-12-14'
+      review_method: agent_review
+      adjudicated_in_run: label-pass-2 (owner decisions 2026-12-14)
+      adjudication_note: "Decision (decided by the lead on the owner's delegation, 2026-12-14; the owner can reverse it) 1: a user identifier (the key of a person's record, a key that points to one, or the person's subject id at an identity provider) is pd:UID and a data item. schema.js:1412 declares member_id, the key to the member"
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:pd:UID
+      proposed_concept_leaf: pd:UID
+      proposed_ancestry:
+        - pd:External
+        - pd:Identifying
+        - pd:UID
+      candidate_confidence: high
+      evidence_validation: verified
+  - id: ghost-member-id-uid-1430
+    layer: data_items
+    subject:
+      key: data_item:member_id
+      name: member_id
+    evidence:
+      file_path: ghost/core/core/server/data/schema/schema.js
+      start_line: 1430
+      end_line: 1430
+    expected:
+      status: positive
+      labels:
+        - pd:UID
+    rationale: declares member_id, the key to the member
+    provenance:
+      proposed_by: claude-opus-5.5
+      proposed_at: '2026-12-14'
+      review_state: accepted
+      reviewed_by: claude-opus-5.5
+      reviewed_at: '2026-12-14'
+      review_method: agent_review
+      adjudicated_in_run: label-pass-2 (owner decisions 2026-12-14)
+      adjudication_note: "Decision (decided by the lead on the owner's delegation, 2026-12-14; the owner can reverse it) 1: a user identifier (the key of a person's record, a key that points to one, or the person's subject id at an identity provider) is pd:UID and a data item. schema.js:1430 declares member_id, the key to the member"
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:pd:UID
+      proposed_concept_leaf: pd:UID
+      proposed_ancestry:
+        - pd:External
+        - pd:Identifying
+        - pd:UID
+      candidate_confidence: high
+      evidence_validation: verified
+  - id: ghost-member-id-uid-1485
+    layer: data_items
+    subject:
+      key: data_item:member_id
+      name: member_id
+    evidence:
+      file_path: ghost/core/core/server/data/schema/schema.js
+      start_line: 1485
+      end_line: 1485
+    expected:
+      status: positive
+      labels:
+        - pd:UID
+    rationale: declares member_id, the key to the member
+    provenance:
+      proposed_by: claude-opus-5.5
+      proposed_at: '2026-12-14'
+      review_state: accepted
+      reviewed_by: claude-opus-5.5
+      reviewed_at: '2026-12-14'
+      review_method: agent_review
+      adjudicated_in_run: label-pass-2 (owner decisions 2026-12-14)
+      adjudication_note: "Decision (decided by the lead on the owner's delegation, 2026-12-14; the owner can reverse it) 1: a user identifier (the key of a person's record, a key that points to one, or the person's subject id at an identity provider) is pd:UID and a data item. schema.js:1485 declares member_id, the key to the member"
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:pd:UID
+      proposed_concept_leaf: pd:UID
+      proposed_ancestry:
+        - pd:External
+        - pd:Identifying
+        - pd:UID
+      candidate_confidence: high
+      evidence_validation: verified
+  - id: ghost-member-id-uid-1639
+    layer: data_items
+    subject:
+      key: data_item:member_id
+      name: member_id
+    evidence:
+      file_path: ghost/core/core/server/data/schema/schema.js
+      start_line: 1639
+      end_line: 1639
+    expected:
+      status: positive
+      labels:
+        - pd:UID
+    rationale: declares member_id, the key to the member
+    provenance:
+      proposed_by: claude-opus-5.5
+      proposed_at: '2026-12-14'
+      review_state: accepted
+      reviewed_by: claude-opus-5.5
+      reviewed_at: '2026-12-14'
+      review_method: agent_review
+      adjudicated_in_run: label-pass-2 (owner decisions 2026-12-14)
+      adjudication_note: "Decision (decided by the lead on the owner's delegation, 2026-12-14; the owner can reverse it) 1: a user identifier (the key of a person's record, a key that points to one, or the person's subject id at an identity provider) is pd:UID and a data item. schema.js:1639 declares member_id, the key to the member"
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:pd:UID
+      proposed_concept_leaf: pd:UID
+      proposed_ancestry:
+        - pd:External
+        - pd:Identifying
+        - pd:UID
+      candidate_confidence: high
+      evidence_validation: verified
+  - id: ghost-member-id-uid-1658
+    layer: data_items
+    subject:
+      key: data_item:member_id
+      name: member_id
+    evidence:
+      file_path: ghost/core/core/server/data/schema/schema.js
+      start_line: 1658
+      end_line: 1658
+    expected:
+      status: positive
+      labels:
+        - pd:UID
+    rationale: declares member_id, the key to the member
+    provenance:
+      proposed_by: claude-opus-5.5
+      proposed_at: '2026-12-14'
+      review_state: accepted
+      reviewed_by: claude-opus-5.5
+      reviewed_at: '2026-12-14'
+      review_method: agent_review
+      adjudicated_in_run: label-pass-2 (owner decisions 2026-12-14)
+      adjudication_note: "Decision (decided by the lead on the owner's delegation, 2026-12-14; the owner can reverse it) 1: a user identifier (the key of a person's record, a key that points to one, or the person's subject id at an identity provider) is pd:UID and a data item. schema.js:1658 declares member_id, the key to the member"
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:pd:UID
+      proposed_concept_leaf: pd:UID
+      proposed_ancestry:
+        - pd:External
+        - pd:Identifying
+        - pd:UID
+      candidate_confidence: high
+      evidence_validation: verified
+  - id: ghost-member-id-uid-1719
+    layer: data_items
+    subject:
+      key: data_item:member_id
+      name: member_id
+    evidence:
+      file_path: ghost/core/core/server/data/schema/schema.js
+      start_line: 1719
+      end_line: 1719
+    expected:
+      status: positive
+      labels:
+        - pd:UID
+    rationale: declares member_id, the key to the member
+    provenance:
+      proposed_by: claude-opus-5.5
+      proposed_at: '2026-12-14'
+      review_state: accepted
+      reviewed_by: claude-opus-5.5
+      reviewed_at: '2026-12-14'
+      review_method: agent_review
+      adjudicated_in_run: label-pass-2 (owner decisions 2026-12-14)
+      adjudication_note: "Decision (decided by the lead on the owner's delegation, 2026-12-14; the owner can reverse it) 1: a user identifier (the key of a person's record, a key that points to one, or the person's subject id at an identity provider) is pd:UID and a data item. schema.js:1719 declares member_id, the key to the member"
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:pd:UID
+      proposed_concept_leaf: pd:UID
+      proposed_ancestry:
+        - pd:External
+        - pd:Identifying
+        - pd:UID
+      candidate_confidence: high
+      evidence_validation: verified
+  - id: ghost-member-id-uid-1745
+    layer: data_items
+    subject:
+      key: data_item:member_id
+      name: member_id
+    evidence:
+      file_path: ghost/core/core/server/data/schema/schema.js
+      start_line: 1745
+      end_line: 1745
+    expected:
+      status: positive
+      labels:
+        - pd:UID
+    rationale: declares member_id, the key to the member
+    provenance:
+      proposed_by: claude-opus-5.5
+      proposed_at: '2026-12-14'
+      review_state: accepted
+      reviewed_by: claude-opus-5.5
+      reviewed_at: '2026-12-14'
+      review_method: agent_review
+      adjudicated_in_run: label-pass-2 (owner decisions 2026-12-14)
+      adjudication_note: "Decision (decided by the lead on the owner's delegation, 2026-12-14; the owner can reverse it) 1: a user identifier (the key of a person's record, a key that points to one, or the person's subject id at an identity provider) is pd:UID and a data item. schema.js:1745 declares member_id, the key to the member"
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:pd:UID
+      proposed_concept_leaf: pd:UID
+      proposed_ancestry:
+        - pd:External
+        - pd:Identifying
+        - pd:UID
+      candidate_confidence: high
+      evidence_validation: verified
+  - id: ghost-member-id-uid-1799
+    layer: data_items
+    subject:
+      key: data_item:member_id
+      name: member_id
+    evidence:
+      file_path: ghost/core/core/server/data/schema/schema.js
+      start_line: 1799
+      end_line: 1799
+    expected:
+      status: positive
+      labels:
+        - pd:UID
+    rationale: declares member_id, the key to the member
+    provenance:
+      proposed_by: claude-opus-5.5
+      proposed_at: '2026-12-14'
+      review_state: accepted
+      reviewed_by: claude-opus-5.5
+      reviewed_at: '2026-12-14'
+      review_method: agent_review
+      adjudicated_in_run: label-pass-2 (owner decisions 2026-12-14)
+      adjudication_note: "Decision (decided by the lead on the owner's delegation, 2026-12-14; the owner can reverse it) 1: a user identifier (the key of a person's record, a key that points to one, or the person's subject id at an identity provider) is pd:UID and a data item. schema.js:1799 declares member_id, the key to the member"
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:pd:UID
+      proposed_concept_leaf: pd:UID
+      proposed_ancestry:
+        - pd:External
+        - pd:Identifying
+        - pd:UID
+      candidate_confidence: high
+      evidence_validation: verified
+  - id: ghost-member-id-uid-1821
+    layer: data_items
+    subject:
+      key: data_item:member_id
+      name: member_id
+    evidence:
+      file_path: ghost/core/core/server/data/schema/schema.js
+      start_line: 1821
+      end_line: 1821
+    expected:
+      status: positive
+      labels:
+        - pd:UID
+    rationale: declares member_id, the key to the member
+    provenance:
+      proposed_by: claude-opus-5.5
+      proposed_at: '2026-12-14'
+      review_state: accepted
+      reviewed_by: claude-opus-5.5
+      reviewed_at: '2026-12-14'
+      review_method: agent_review
+      adjudicated_in_run: label-pass-2 (owner decisions 2026-12-14)
+      adjudication_note: "Decision (decided by the lead on the owner's delegation, 2026-12-14; the owner can reverse it) 1: a user identifier (the key of a person's record, a key that points to one, or the person's subject id at an identity provider) is pd:UID and a data item. schema.js:1821 declares member_id, the key to the member"
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:pd:UID
+      proposed_concept_leaf: pd:UID
+      proposed_ancestry:
+        - pd:External
+        - pd:Identifying
+        - pd:UID
+      candidate_confidence: high
+      evidence_validation: verified
+  - id: ghost-member-id-uid-1852
+    layer: data_items
+    subject:
+      key: data_item:member_id
+      name: member_id
+    evidence:
+      file_path: ghost/core/core/server/data/schema/schema.js
+      start_line: 1852
+      end_line: 1852
+    expected:
+      status: positive
+      labels:
+        - pd:UID
+    rationale: declares member_id, the key to the member
+    provenance:
+      proposed_by: claude-opus-5.5
+      proposed_at: '2026-12-14'
+      review_state: accepted
+      reviewed_by: claude-opus-5.5
+      reviewed_at: '2026-12-14'
+      review_method: agent_review
+      adjudicated_in_run: label-pass-2 (owner decisions 2026-12-14)
+      adjudication_note: "Decision (decided by the lead on the owner's delegation, 2026-12-14; the owner can reverse it) 1: a user identifier (the key of a person's record, a key that points to one, or the person's subject id at an identity provider) is pd:UID and a data item. schema.js:1852 declares member_id, the key to the member"
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:pd:UID
+      proposed_concept_leaf: pd:UID
+      proposed_ancestry:
+        - pd:External
+        - pd:Identifying
+        - pd:UID
+      candidate_confidence: high
+      evidence_validation: verified
+  - id: ghost-member-id-uid-1891
+    layer: data_items
+    subject:
+      key: data_item:member_id
+      name: member_id
+    evidence:
+      file_path: ghost/core/core/server/data/schema/schema.js
+      start_line: 1891
+      end_line: 1891
+    expected:
+      status: positive
+      labels:
+        - pd:UID
+    rationale: declares member_id, the key to the member
+    provenance:
+      proposed_by: claude-opus-5.5
+      proposed_at: '2026-12-14'
+      review_state: accepted
+      reviewed_by: claude-opus-5.5
+      reviewed_at: '2026-12-14'
+      review_method: agent_review
+      adjudicated_in_run: label-pass-2 (owner decisions 2026-12-14)
+      adjudication_note: "Decision (decided by the lead on the owner's delegation, 2026-12-14; the owner can reverse it) 1: a user identifier (the key of a person's record, a key that points to one, or the person's subject id at an identity provider) is pd:UID and a data item. schema.js:1891 declares member_id, the key to the member"
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:pd:UID
+      proposed_concept_leaf: pd:UID
+      proposed_ancestry:
+        - pd:External
+        - pd:Identifying
+        - pd:UID
+      candidate_confidence: high
+      evidence_validation: verified
+  - id: ghost-member-id-uid-1986
+    layer: data_items
+    subject:
+      key: data_item:member_id
+      name: member_id
+    evidence:
+      file_path: ghost/core/core/server/data/schema/schema.js
+      start_line: 1986
+      end_line: 1986
+    expected:
+      status: positive
+      labels:
+        - pd:UID
+    rationale: declares member_id, the key to the member
+    provenance:
+      proposed_by: claude-opus-5.5
+      proposed_at: '2026-12-14'
+      review_state: accepted
+      reviewed_by: claude-opus-5.5
+      reviewed_at: '2026-12-14'
+      review_method: agent_review
+      adjudicated_in_run: label-pass-2 (owner decisions 2026-12-14)
+      adjudication_note: "Decision (decided by the lead on the owner's delegation, 2026-12-14; the owner can reverse it) 1: a user identifier (the key of a person's record, a key that points to one, or the person's subject id at an identity provider) is pd:UID and a data item. schema.js:1986 declares member_id, the key to the member"
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:pd:UID
+      proposed_concept_leaf: pd:UID
+      proposed_ancestry:
+        - pd:External
+        - pd:Identifying
+        - pd:UID
+      candidate_confidence: high
+      evidence_validation: verified
+  - id: ghost-member-id-uid-2006
+    layer: data_items
+    subject:
+      key: data_item:member_id
+      name: member_id
+    evidence:
+      file_path: ghost/core/core/server/data/schema/schema.js
+      start_line: 2006
+      end_line: 2006
+    expected:
+      status: positive
+      labels:
+        - pd:UID
+    rationale: declares member_id, the key to the member
+    provenance:
+      proposed_by: claude-opus-5.5
+      proposed_at: '2026-12-14'
+      review_state: accepted
+      reviewed_by: claude-opus-5.5
+      reviewed_at: '2026-12-14'
+      review_method: agent_review
+      adjudicated_in_run: label-pass-2 (owner decisions 2026-12-14)
+      adjudication_note: "Decision (decided by the lead on the owner's delegation, 2026-12-14; the owner can reverse it) 1: a user identifier (the key of a person's record, a key that points to one, or the person's subject id at an identity provider) is pd:UID and a data item. schema.js:2006 declares member_id, the key to the member"
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:pd:UID
+      proposed_concept_leaf: pd:UID
+      proposed_ancestry:
+        - pd:External
+        - pd:Identifying
+        - pd:UID
+      candidate_confidence: high
+      evidence_validation: verified
+  - id: ghost-member-id-uid-2203
+    layer: data_items
+    subject:
+      key: data_item:member_id
+      name: member_id
+    evidence:
+      file_path: ghost/core/core/server/data/schema/schema.js
+      start_line: 2203
+      end_line: 2203
+    expected:
+      status: positive
+      labels:
+        - pd:UID
+    rationale: declares member_id, the key to the member
+    provenance:
+      proposed_by: claude-opus-5.5
+      proposed_at: '2026-12-14'
+      review_state: accepted
+      reviewed_by: claude-opus-5.5
+      reviewed_at: '2026-12-14'
+      review_method: agent_review
+      adjudicated_in_run: label-pass-2 (owner decisions 2026-12-14)
+      adjudication_note: "Decision (decided by the lead on the owner's delegation, 2026-12-14; the owner can reverse it) 1: a user identifier (the key of a person's record, a key that points to one, or the person's subject id at an identity provider) is pd:UID and a data item. schema.js:2203 declares member_id, the key to the member"
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:pd:UID
+      proposed_concept_leaf: pd:UID
+      proposed_ancestry:
+        - pd:External
+        - pd:Identifying
+        - pd:UID
+      candidate_confidence: high
+      evidence_validation: verified
+  - id: ghost-member-id-uid-2247
+    layer: data_items
+    subject:
+      key: data_item:member_id
+      name: member_id
+    evidence:
+      file_path: ghost/core/core/server/data/schema/schema.js
+      start_line: 2247
+      end_line: 2247
+    expected:
+      status: positive
+      labels:
+        - pd:UID
+    rationale: declares member_id, the key to the member
+    provenance:
+      proposed_by: claude-opus-5.5
+      proposed_at: '2026-12-14'
+      review_state: accepted
+      reviewed_by: claude-opus-5.5
+      reviewed_at: '2026-12-14'
+      review_method: agent_review
+      adjudicated_in_run: label-pass-2 (owner decisions 2026-12-14)
+      adjudication_note: "Decision (decided by the lead on the owner's delegation, 2026-12-14; the owner can reverse it) 1: a user identifier (the key of a person's record, a key that points to one, or the person's subject id at an identity provider) is pd:UID and a data item. schema.js:2247 declares member_id, the key to the member"
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:pd:UID
+      proposed_concept_leaf: pd:UID
+      proposed_ancestry:
+        - pd:External
+        - pd:Identifying
+        - pd:UID
+      candidate_confidence: high
+      evidence_validation: verified
+  - id: ghost-member-id-uid-2360
+    layer: data_items
+    subject:
+      key: data_item:member_id
+      name: member_id
+    evidence:
+      file_path: ghost/core/core/server/data/schema/schema.js
+      start_line: 2360
+      end_line: 2360
+    expected:
+      status: positive
+      labels:
+        - pd:UID
+    rationale: declares member_id, the key to the member
+    provenance:
+      proposed_by: claude-opus-5.5
+      proposed_at: '2026-12-14'
+      review_state: accepted
+      reviewed_by: claude-opus-5.5
+      reviewed_at: '2026-12-14'
+      review_method: agent_review
+      adjudicated_in_run: label-pass-2 (owner decisions 2026-12-14)
+      adjudication_note: "Decision (decided by the lead on the owner's delegation, 2026-12-14; the owner can reverse it) 1: a user identifier (the key of a person's record, a key that points to one, or the person's subject id at an identity provider) is pd:UID and a data item. schema.js:2360 declares member_id, the key to the member"
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:pd:UID
+      proposed_concept_leaf: pd:UID
+      proposed_ancestry:
+        - pd:External
+        - pd:Identifying
+        - pd:UID
+      candidate_confidence: high
+      evidence_validation: verified
+  - id: ghost-member-id-uid-2419
+    layer: data_items
+    subject:
+      key: data_item:member_id
+      name: member_id
+    evidence:
+      file_path: ghost/core/core/server/data/schema/schema.js
+      start_line: 2419
+      end_line: 2419
+    expected:
+      status: positive
+      labels:
+        - pd:UID
+    rationale: declares member_id, the key to the member
+    provenance:
+      proposed_by: claude-opus-5.5
+      proposed_at: '2026-12-14'
+      review_state: accepted
+      reviewed_by: claude-opus-5.5
+      reviewed_at: '2026-12-14'
+      review_method: agent_review
+      adjudicated_in_run: label-pass-2 (owner decisions 2026-12-14)
+      adjudication_note: "Decision (decided by the lead on the owner's delegation, 2026-12-14; the owner can reverse it) 1: a user identifier (the key of a person's record, a key that points to one, or the person's subject id at an identity provider) is pd:UID and a data item. schema.js:2419 declares member_id, the key to the member"
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:pd:UID
+      proposed_concept_leaf: pd:UID
+      proposed_ancestry:
+        - pd:External
+        - pd:Identifying
+        - pd:UID
+      candidate_confidence: high
+      evidence_validation: verified

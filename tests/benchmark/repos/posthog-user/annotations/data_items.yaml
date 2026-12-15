@@ -74,7 +74,20 @@ annotations:
     provenance:
       proposed_by: corpus-curation-agent
       proposed_at: 2026-08-26
-      review_state: needs_adjudication
+      review_state: accepted
+      reviewed_by: claude-opus-5.5
+      reviewed_at: '2026-12-14'
+      review_method: agent_review
+      adjudicated_in_run: label-pass-2 (owner decisions 2026-12-14)
+      adjudication_note: "Decision (decided by the lead on the owner's delegation, 2026-12-14; the owner can reverse it) 1: a user identifier (the key of a person's record, a key that points to one, or the person's subject id at an identity provider) is pd:UID and a data item. posthog/models/user.py:249 declares User.distinct_id, unique per user."
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:pd:UID
+      proposed_concept_leaf: pd:UID
+      proposed_ancestry:
+        - pd:External
+        - pd:Identifying
+        - pd:UID
   - id: posthog-email-verified
     layer: data_items
     subject:
@@ -334,9 +347,9 @@ annotations:
       review_state: accepted
       reviewed_by: claude-opus-5.5
       reviewed_at: '2026-12-14'
-      review_method: mismatch_adjudication
-      adjudicated_in_run: 20261214T183134Z-scorecard-benchmark-476c59ca.json
-      adjudication_note: "label_missing, judgement call. user.py:480-533 reads the GitHub login from UserGitHubIntegration.github_login (499), social_auth extra_data['login'] (510) or the team integration's connecting_user_github_login (518, 529) and returns it; the docstring calls it a GitHub username (488). A username at another service is still a username. The other reading: it is an account identifier of a third party, not a sign-in name for this app. User.username itself is removed (343, USERNAME_FIELD = email)."
+      review_method: agent_review
+      adjudicated_in_run: label-pass-2 (owner decisions 2026-12-14)
+      adjudication_note: "Decision (decided by the lead on the owner's delegation, 2026-12-14; the owner can reverse it) 7: the GitHub login is pd:Username. user.py:480-533 get_github_login returns the user's GitHub login (the docstring at 488 calls it a GitHub username). Was a judgement call in label pass 1."
     candidate:
       kind: data_item
       proposed_identity_key: data_item:pd:Username

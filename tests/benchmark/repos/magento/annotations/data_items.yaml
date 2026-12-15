@@ -16,9 +16,21 @@ annotations:
     provenance:
       proposed_by: composer-2.5-swarm
       proposed_at: 2026-08-30
-      review_state: needs_adjudication
-      reviewed_by: grok-4.6-refine
-      reviewed_at: 2026-08-30
+      review_state: accepted
+      reviewed_by: claude-opus-5.5
+      reviewed_at: '2026-12-14'
+      prior_reviewed_by: grok-4.6-refine
+      review_method: agent_review
+      adjudicated_in_run: label-pass-2 (owner decisions 2026-12-14)
+      adjudication_note: "Decision (decided by the lead on the owner's delegation, 2026-12-14; the owner can reverse it) 1: a user identifier (the key of a person's record, a key that points to one, or the person's subject id at an identity provider) is pd:UID and a data item. CustomerInterface.php:19 declares the customer's ID key."
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:pd:UID
+      proposed_concept_leaf: pd:UID
+      proposed_ancestry:
+        - pd:External
+        - pd:Identifying
+        - pd:UID
   - id: magento-customer-email
     layer: data_items
     subject:
@@ -161,9 +173,22 @@ annotations:
     provenance:
       proposed_by: composer-2.5-swarm
       proposed_at: 2026-08-30
-      review_state: needs_adjudication
-      reviewed_by: grok-4.6-refine
-      reviewed_at: 2026-08-30
+      review_state: accepted
+      reviewed_by: claude-opus-5.5
+      reviewed_at: '2026-12-14'
+      prior_reviewed_by: grok-4.6-refine
+      review_method: agent_review
+      adjudicated_in_run: label-pass-2 (owner decisions 2026-12-14)
+      adjudication_note: "Decision (decided by the lead on the owner's delegation, 2026-12-14; the owner can reverse it) 2: an address part the code holds as its own field is labelled as that part (pd:Street, pd:PostalCode, pd:City, pd:Region); pd:PhysicalAddress is for a single whole-address field. AddressInterface.php:24 declares STREET."
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:pd:Street
+      proposed_concept_leaf: pd:Street
+      proposed_ancestry:
+        - pd:Tracking
+        - pd:Location
+        - pd:PhysicalAddress
+        - pd:Street
   - id: magento-address-telephone
     layer: data_items
     subject:
@@ -212,9 +237,21 @@ annotations:
     provenance:
       proposed_by: composer-2.5-swarm
       proposed_at: 2026-08-30
-      review_state: needs_adjudication
-      reviewed_by: grok-4.6-refine
-      reviewed_at: 2026-08-30
+      review_state: accepted
+      reviewed_by: claude-opus-5.5
+      reviewed_at: '2026-12-14'
+      prior_reviewed_by: grok-4.6-refine
+      review_method: agent_review
+      adjudicated_in_run: label-pass-2 (owner decisions 2026-12-14)
+      adjudication_note: "Decision (decided by the lead on the owner's delegation, 2026-12-14; the owner can reverse it) 1: a user identifier (the key of a person's record, a key that points to one, or the person's subject id at an identity provider) is pd:UID and a data item. AddressInterface.php:20 declares CUSTOMER_ID, the key from an address to its customer."
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:pd:UID
+      proposed_concept_leaf: pd:UID
+      proposed_ancestry:
+        - pd:External
+        - pd:Identifying
+        - pd:UID
   - id: magento-password-hash
     layer: data_items
     subject:
@@ -227,14 +264,26 @@ annotations:
     expected:
       status: positive
       labels:
-        - dpx:PasswordVerifier
+        - pd:Password
     rationale: getPasswordHash retrieves the stored password verifier hash used during authentication.
     provenance:
       proposed_by: composer-2.5-swarm
       proposed_at: 2026-08-30
-      review_state: rejected
-      reviewed_by: grok-4.6-refine
-      reviewed_at: 2026-08-30
+      review_state: accepted
+      reviewed_by: claude-opus-5.5
+      reviewed_at: '2026-12-14'
+      prior_reviewed_by: grok-4.6-refine
+      review_method: agent_review
+      adjudicated_in_run: label-pass-2 (owner decisions 2026-12-14)
+      adjudication_note: "Decision (decided by the lead on the owner's delegation, 2026-12-14; the owner can reverse it) 6: a stored password hash is pd:Password. Authentication.php:172 reads the customer's stored password hash."
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:pd:Password
+      proposed_concept_leaf: pd:Password
+      proposed_ancestry:
+        - pd:Internal
+        - pd:Authenticating
+        - pd:Password
   - id: magento-rp-token
     layer: data_items
     subject:
@@ -334,15 +383,29 @@ annotations:
       start_line: 34
       end_line: 34
     expected:
-      status: ambiguous
-      labels: []
+      status: positive
+      labels:
+        - dpx:TaxIdentificationNumber
     rationale: TAXVAT may hold a VAT or tax ID that can identify a person or business, but taxonomy treatment is unspecified.
     provenance:
       proposed_by: composer-2.5-swarm
       proposed_at: 2026-08-30
-      review_state: needs_adjudication
-      reviewed_by: grok-4.6-refine
-      reviewed_at: 2026-08-30
+      review_state: accepted
+      reviewed_by: claude-opus-5.5
+      reviewed_at: '2026-12-14'
+      prior_reviewed_by: grok-4.6-refine
+      review_method: agent_review
+      adjudicated_in_run: label-pass-2 (owner decisions 2026-12-14)
+      adjudication_note: "Decision (decided by the lead on the owner's delegation, 2026-12-14; the owner can reverse it) 5: a customer VAT or tax number is dpx:TaxIdentificationNumber. CustomerInterface.php:34 declares TAXVAT, the customer's tax/VAT number."
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:dpx:TaxIdentificationNumber
+      proposed_concept_leaf: dpx:TaxIdentificationNumber
+      proposed_ancestry:
+        - pd:External
+        - pd:Identifying
+        - pd:OfficialID
+        - dpx:TaxIdentificationNumber
   - id: magento-middlename-ambiguous
     layer: data_items
     subject:
@@ -379,9 +442,22 @@ annotations:
     provenance:
       proposed_by: grok-4.6-data-item-fill
       proposed_at: 2026-08-30
-      review_state: needs_adjudication
-      reviewed_by: grok-4.6-refine
-      reviewed_at: 2026-08-30
+      review_state: accepted
+      reviewed_by: claude-opus-5.5
+      reviewed_at: '2026-12-14'
+      prior_reviewed_by: grok-4.6-refine
+      review_method: agent_review
+      adjudicated_in_run: label-pass-2 (owner decisions 2026-12-14)
+      adjudication_note: "Decision (decided by the lead on the owner's delegation, 2026-12-14; the owner can reverse it) 2: an address part the code holds as its own field is labelled as that part (pd:Street, pd:PostalCode, pd:City, pd:Region); pd:PhysicalAddress is for a single whole-address field. AddressInterface.php:195 getCity."
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:pd:City
+      proposed_concept_leaf: pd:City
+      proposed_ancestry:
+        - pd:Tracking
+        - pd:Location
+        - pd:PhysicalAddress
+        - pd:City
   - id: magento-address-postcode
     layer: data_items
     subject:
@@ -399,9 +475,22 @@ annotations:
     provenance:
       proposed_by: grok-4.6-data-item-fill
       proposed_at: 2026-08-30
-      review_state: needs_adjudication
-      reviewed_by: grok-4.6-refine
-      reviewed_at: 2026-08-30
+      review_state: accepted
+      reviewed_by: claude-opus-5.5
+      reviewed_at: '2026-12-14'
+      prior_reviewed_by: grok-4.6-refine
+      review_method: agent_review
+      adjudicated_in_run: label-pass-2 (owner decisions 2026-12-14)
+      adjudication_note: "Decision (decided by the lead on the owner's delegation, 2026-12-14; the owner can reverse it) 2: an address part the code holds as its own field is labelled as that part (pd:Street, pd:PostalCode, pd:City, pd:Region); pd:PhysicalAddress is for a single whole-address field. AddressInterface.php:180 getPostcode."
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:pd:PostalCode
+      proposed_concept_leaf: pd:PostalCode
+      proposed_ancestry:
+        - pd:Tracking
+        - pd:Location
+        - pd:PhysicalAddress
+        - pd:PostalCode
   - id: magento-address-firstname
     layer: data_items
     subject:
@@ -607,11 +696,91 @@ annotations:
     expected:
       status: positive
       labels:
-        - pd:OfficialID
+        - dpx:TaxIdentificationNumber
     rationale: AddressInterface::getVatId is a tax/VAT identifier on the address.
     provenance:
       proposed_by: grok-4.6-data-item-fill2
       proposed_at: 2026-08-30
-      review_state: needs_adjudication
-      reviewed_by: grok-4.6-refine
-      reviewed_at: 2026-08-30
+      review_state: accepted
+      reviewed_by: claude-opus-5.5
+      reviewed_at: '2026-12-14'
+      prior_reviewed_by: grok-4.6-refine
+      review_method: agent_review
+      adjudicated_in_run: label-pass-2 (owner decisions 2026-12-14)
+      adjudication_note: "Decision (decided by the lead on the owner's delegation, 2026-12-14; the owner can reverse it) 5: a customer VAT or tax number is dpx:TaxIdentificationNumber. AddressInterface.php:285 getVatId, the VAT number on the customer's address."
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:dpx:TaxIdentificationNumber
+      proposed_concept_leaf: dpx:TaxIdentificationNumber
+      proposed_ancestry:
+        - pd:External
+        - pd:Identifying
+        - pd:OfficialID
+        - dpx:TaxIdentificationNumber
+  - id: magento-address-region
+    layer: data_items
+    subject:
+      key: data_item:region
+      name: region
+    evidence:
+      file_path: app/code/Magento/Customer/Api/Data/AddressInterface.php
+      start_line: 21
+      end_line: 21
+    expected:
+      status: positive
+      labels:
+        - pd:Region
+    rationale: AddressInterface declares REGION, the region of the customer address.
+    provenance:
+      proposed_by: claude-opus-5.5
+      proposed_at: '2026-12-14'
+      review_state: accepted
+      reviewed_by: claude-opus-5.5
+      reviewed_at: '2026-12-14'
+      review_method: agent_review
+      adjudicated_in_run: label-pass-2 (owner decisions 2026-12-14)
+      adjudication_note: "Decision (decided by the lead on the owner's delegation, 2026-12-14; the owner can reverse it) 2: an address part the code holds as its own field is labelled as that part (pd:Street, pd:PostalCode, pd:City, pd:Region); pd:PhysicalAddress is for a single whole-address field. AddressInterface.php:21 declares REGION; the address holds street, city, postcode and region as separate fields."
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:pd:Region
+      proposed_concept_leaf: pd:Region
+      proposed_ancestry:
+        - pd:Tracking
+        - pd:Location
+        - pd:PhysicalAddress
+        - pd:Region
+      candidate_confidence: high
+      evidence_validation: verified
+  - id: magento-login-username-email
+    layer: data_items
+    subject:
+      key: data_item:username
+      name: username
+    evidence:
+      file_path: app/code/Magento/Customer/Controller/Account/LoginPost.php
+      start_line: 189
+      end_line: 190
+    expected:
+      status: positive
+      labels:
+        - pd:EmailAddress
+    rationale: login['username'] is the customer's sign-in field, which holds the customer's email address.
+    provenance:
+      proposed_by: claude-opus-5.5
+      proposed_at: '2026-12-14'
+      review_state: accepted
+      reviewed_by: claude-opus-5.5
+      reviewed_at: '2026-12-14'
+      review_method: mismatch_adjudication
+      adjudicated_in_run: 20261214T222528Z-scorecard-benchmark-48c4074a.json
+      adjudication_note: "Decision (decided by the lead on the owner's delegation, 2026-12-14; the owner can reverse it) 5: an email address used as the login is pd:EmailAddress. LoginPost.php:189-190 passes login['username'] to authenticate(), which loads the customer by email; the password beside it is magento-login-password. Read because the run reported pd:Username in magento with no matching gold."
+    candidate:
+      kind: data_item
+      proposed_identity_key: data_item:pd:EmailAddress
+      proposed_concept_leaf: pd:EmailAddress
+      proposed_ancestry:
+        - pd:Tracking
+        - pd:Contact
+        - pd:EmailAddress
+      candidate_confidence: high
+      evidence_validation: verified
