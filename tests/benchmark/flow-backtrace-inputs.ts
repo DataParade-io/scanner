@@ -146,7 +146,7 @@ function predView(finding: CanonicalScannerFinding & { id: string }, layerFindin
   const first = finding.evidenceLocations[0];
   return {
     id: finding.id,
-    key: `${finding.identity.identityKey}@${first ? `${normalizeEvalPath(first.file_path)}:${first.start_line}` : "no-location"}`,
+    key: `${finding.identity.identityKey} at ${first ? `${normalizeEvalPath(first.file_path)}:${first.start_line}` : "no-location"}`,
     identity_key: finding.identity.identityKey,
     source,
     target,

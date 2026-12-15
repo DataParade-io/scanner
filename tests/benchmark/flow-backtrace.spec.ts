@@ -44,7 +44,7 @@ function gold(overrides: Partial<GoldFlowInput> = {}): GoldFlowInput {
 function pred(overrides: Partial<PredFlowInput> = {}): PredFlowInput {
   return {
     id: "p1",
-    key: "flow:asset:api->asset:database@app/users.ts:10",
+    key: "flow:asset:api->asset:database at app/users.ts:10",
     identity_key: "flow:asset:api->asset:database",
     source: spec("asset:api"),
     target: spec("asset:database"),
