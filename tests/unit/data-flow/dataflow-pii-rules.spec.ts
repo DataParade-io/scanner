@@ -153,6 +153,21 @@ const LEGACY_ALIASES: Array<[string, string]> = [
 const ALIASES_ADDED_TO_THE_PACK: Array<[string, string]> = [
   ["new_username", "pd:Username"],
   ["has_secure_password", "pd:Password"],
+  ["street", "pd:Street"],
+  ["street1", "pd:Street"],
+  ["street2", "pd:Street"],
+  ["address1", "pd:Street"],
+  ["address2", "pd:Street"],
+  ["zipcode", "pd:PostalCode"],
+  ["zip_code", "pd:PostalCode"],
+  ["postcode", "pd:PostalCode"],
+  ["postal_code", "pd:PostalCode"],
+  ["city", "pd:City"],
+  ["county", "pd:Region"],
+  ["province", "pd:Region"],
+  ["state_province", "pd:Region"],
+  ["country_area", "pd:Region"],
+  ["city_area", "pd:Region"],
 ];
 
 describe("PII signal aliases from the pack", () => {

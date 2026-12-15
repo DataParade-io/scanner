@@ -93,16 +93,97 @@ rules:
     languages: [any]
     match:
       any:
-        - '\b(street[_-]?address|mailing[_-]?address|home[_-]?address|billing[_-]?address|shipping[_-]?address|postal[_-]?address|zip[_-]?code|postal[_-]?code|postcode)\b'
+        - '\b(mailing[_-]?address|home[_-]?address|billing[_-]?address|shipping[_-]?address|postal[_-]?address)\b'
       flags: i
     outcome: {concept: pd:PhysicalAddress, category: profile_data, name_words: [address], aliases: [address]}
-    reason: A street, billing, shipping or postal address identifier holds a person's physical address.
+    reason: >-
+      A billing, shipping, mailing, home or postal address identifier holds a person's whole physical
+      address. A street, postal-code, city or region field is a part, held on its own (owner decision 2
+      of 2026-12-14): the part rules below.
     fixtures:
       positive:
         - code: 'billing_address = order.billing_address'
           outcome: {concept: pd:PhysicalAddress}
       negative:
         - code: 'ip_address = request.remote_addr'
+        - code: 'postal_code = models.CharField(max_length=20, blank=True)'
+
+  - id: pii-signals/street
+    languages: [any]
+    match:
+      any:
+        - '\b(street[_-]?address(?:[_-]?[12])?|street[_-]?(?:line[_-]?)?[12]|street[_-]?name|address[_-]?line[_-]?[12]|address[_-]?[12])\b'
+      flags: i
+    outcome: {concept: pd:Street, category: profile_data, name_words: [street], aliases: [street, street1, street2, address1, address2]}
+    reason: >-
+      A street, street-address or numbered address-line field holds the street part of a postal address,
+      a part held on its own (owner decision of 2026-12-14, data-item conventions).
+    fixtures:
+      positive:
+        - code: 'street_address_1 = models.CharField(max_length=256, blank=True)'
+          outcome: {concept: pd:Street}
+        - code: 'public string StreetAddress2 { get; set; }'
+          outcome: {concept: pd:Street}
+      negative:
+        - code: 'billing_address = order.billing_address'
+        - code: 'ip_address = request.remote_addr'
+
+  - id: pii-signals/postal-code
+    languages: [any]
+    match:
+      any:
+        - '\b(?:zip[_-]?)?(?:postal[_-]?code|zip[_-]?code|postcode)\b'
+      flags: i
+    outcome: {concept: pd:PostalCode, category: profile_data, name_words: [postal, code], aliases: [zipcode, zip_code, postcode, postal_code]}
+    reason: A zip code, postcode or postal code field holds the postal-code part of an address, a part held on its own (owner decision of 2026-12-14).
+    fixtures:
+      positive:
+        - code: 'postal_code = models.CharField(max_length=20, blank=True)'
+          outcome: {concept: pd:PostalCode}
+        - code: 'public string ZipPostalCode { get; set; }'
+          outcome: {concept: pd:PostalCode}
+      negative:
+        - code: 'const zipUrl = archive.url'
+        - code: 'status_code = response.status'
+
+  - id: pii-signals/city
+    languages: [any]
+    match:
+      any:
+        - '\b(?:(?:billing|shipping|home|mailing|address)[_-]?)?city\b'
+      flags: i
+    outcome: {concept: pd:City, category: profile_data, name_words: [city], aliases: [city]}
+    reason: A city field holds the city part of an address, a part held on its own (owner decision of 2026-12-14).
+    fixtures:
+      positive:
+        - code: 'city = models.CharField(max_length=256, blank=True)'
+          outcome: {concept: pd:City}
+        - code: 'public string City { get; set; }'
+          outcome: {concept: pd:City}
+      negative:
+        - code: 'velocity = distance / elapsed'
+        - code: 'capacity = pool.size'
+
+  - id: pii-signals/region
+    languages: [any]
+    match:
+      any:
+        - '\b(county|province|state[_-]?province|country[_-]?area|city[_-]?area)\b'
+      flags: i
+    outcome: {concept: pd:Region, category: profile_data, name_words: [county], aliases: [county, province, state_province, country_area, city_area]}
+    reason: >-
+      A county, province, country-area or city-area field holds the region part of an address (owner
+      decision of 2026-12-14). Bare state and region are left out: they name application state and
+      cloud regions far more often than an address part.
+    fixtures:
+      positive:
+        - code: 'country_area = models.CharField(max_length=128, blank=True)'
+          outcome: {concept: pd:Region}
+        - code: 'public string County { get; set; }'
+          outcome: {concept: pd:Region}
+      negative:
+        - code: 'region = os.environ["AWS_REGION"]'
+        - code: 'state = machine.current_state'
 
   - id: pii-signals/social-security-number
     languages: [any]

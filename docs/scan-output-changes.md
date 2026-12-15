@@ -4,6 +4,22 @@ This page lists changes to the scan result that consumers can see. The newest ch
 first. Read it before you upgrade the scanner in a tool that stores or compares scan
 results.
 
+## Data items round 5: address parts
+
+- A field that holds one part of a postal address now reports that part's concept, not `pd:PhysicalAddress` (owner decision 2
+  of 2026-12-14, `tests/benchmark/README.md`, data-item conventions):
+  - `pd:Street` (new rule `pii-signals/street`): `street`, `street_address_1`, `StreetAddress2`, `street_line_1`, `address_line_1`,
+    `address1`;
+  - `pd:PostalCode` (`pii-signals/postal-code`): `postal_code`, `zip_code`, `zipcode`, `postcode`, `ZipPostalCode`;
+  - `pd:City` (`pii-signals/city`): `city`, `billing_city`;
+  - `pd:Region` (`pii-signals/region`): `county`, `province`, `state_province`, `country_area`, `city_area`.
+- `pd:PhysicalAddress` stays for a whole address: `billing_address`, `shipping_address`, `mailing_address`, `home_address`,
+  `postal_address`, and a bare `address` field. Bare `state`, `region` and `zip` are not reported (application state, cloud
+  regions, archives).
+- `city_area` reports both `pd:Region` and `pd:City`: the `city` alias matches a part of the name.
+
+## Data items round 4: user ids are user identifiers
+
 ## Data items round 4: distinct ids are user identifiers
 
 - `distinct_id` and `distinctId` (any case or separator) are `pd:UID`: the id an analytics tool gives the person it tracks is a person's

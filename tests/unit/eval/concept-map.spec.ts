@@ -21,6 +21,10 @@ const LOCKED_ROWS: ReadonlyArray<{ ruleId: string; ancestry: readonly string[] }
   { ruleId: "pd:BirthDate", ancestry: ["pd:External", "pd:PhysicalCharacteristic", "pd:Age", "pd:BirthDate"] },
   { ruleId: "pd:TelephoneNumber", ancestry: ["pd:Tracking", "pd:Contact", "pd:TelephoneNumber"] },
   { ruleId: "pd:PhysicalAddress", ancestry: ["pd:Tracking", "pd:Location", "pd:PhysicalAddress"] },
+  { ruleId: "pd:Street", ancestry: ["pd:Tracking", "pd:Location", "pd:PhysicalAddress", "pd:Street"] },
+  { ruleId: "pd:PostalCode", ancestry: ["pd:Tracking", "pd:Location", "pd:PhysicalAddress", "pd:PostalCode"] },
+  { ruleId: "pd:City", ancestry: ["pd:Tracking", "pd:Location", "pd:PhysicalAddress", "pd:City"] },
+  { ruleId: "pd:Region", ancestry: ["pd:Tracking", "pd:Location", "pd:PhysicalAddress", "pd:Region"] },
   {
     ruleId: "dpx:SocialSecurityNumber",
     ancestry: ["pd:External", "pd:Identifying", "pd:OfficialID", "dpx:SocialSecurityNumber"],
@@ -85,7 +89,8 @@ describe("personal data concept map", () => {
 
   it("lists concepts no rule detects, for gold that labels a broader category", () => {
     const categories = categoryOnlyConcepts();
-    expect(categories).toEqual(expect.arrayContaining(["pd:Name", "pd:OfficialID", "pd:Street"]));
+    expect(categories).toEqual(expect.arrayContaining(["pd:Name", "pd:OfficialID", "pd:Location"]));
+    expect(categories).not.toContain("pd:Street");
     expect(categories).not.toContain("pd:EmailAddress");
     // pii-signals/user-id detects pd:UID (owner decision of 2026-12-14).
     expect(categories).not.toContain("pd:UID");
