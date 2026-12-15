@@ -95,43 +95,6 @@ rules:
       negative:
         - code: 'const label = formatLabel(user.name);'
 
-  - id: flow-structure/wordpress-auth-api
-    languages: [any]
-    match:
-      any:
-        - 'wp_signon'
-        - '\bwp_authenticate\s*\('
-        - 'wp_set_auth_cookie'
-        - 'set_auth_cookie'
-        - 'wp_check_password'
-        - 'wp_hash_password'
-        - 'wp_set_password'
-      flags: i
-    outcome: { signal: crypto_auth }
-    reason: The WordPress user API signs a user in, sets the auth cookie or hashes and checks passwords.
-    fixtures:
-      positive:
-        - code: '$user = wp_signon($credentials, is_ssl());'
-          outcome: { signal: crypto_auth }
-        - code: '	wp_set_auth_cookie($user_id, $remember);'
-          outcome: { signal: crypto_auth }
-      negative:
-        - code: '$title = get_the_title($post_id);'
-
-  - id: flow-structure/wordpress-user-write-api
-    languages: [any]
-    match:
-      any: ['wp_insert_user', 'wp_hash_password']
-      flags: i
-    outcome: { signal: persistence }
-    reason: wp_insert_user writes a user record, and wp_hash_password prepares the stored hash.
-    fixtures:
-      positive:
-        - code: '$id = wp_insert_user($userdata);'
-          outcome: { signal: persistence }
-      negative:
-        - code: '$user = get_userdata($id);'
-
   - id: flow-structure/route-declaration
     languages: [any]
     match:
@@ -289,20 +252,6 @@ rules:
           outcome: { signal: lookup }
       negative:
         - code: '    user = users.first'
-
-  - id: flow-structure/wordpress-lookup-api
-    languages: [any]
-    match:
-      any: ['\bget_user_by\s*\(', '\bwp_get_users\s*\(', '\bget_users\s*\(', '\bcheck_password_reset_key\s*\(']
-      flags: i
-    outcome: { signal: lookup }
-    reason: The WordPress user API looks users up.
-    fixtures:
-      positive:
-        - code: '$user = get_user_by(''email'', $email);'
-          outcome: { signal: lookup }
-      negative:
-        - code: '$title = get_the_title();'
 
   - id: flow-structure/password-handling
     languages: [any]
@@ -522,23 +471,34 @@ rules:
           language: typescript
           frameworks: []
 
-  - id: flow-structure/medusa-data-model
-    languages: [javascript, typescript]
-    frameworks: [medusa]
+  - id: flow-structure/wordpress-user-api
+    languages: [php]
+    frameworks: [wordpress]
     match:
-      any: ['\bmodel\.define\s*\(', '\bmodel\.(?:text|id|number|boolean|json|bigNumber|enum)\s*\(']
+      any:
+        - '\b(?:wp_(?:signon|authenticate|set_auth_cookie|generate_auth_cookie|check_password|hash_password|set_password|insert_user|create_user|get_users)|get_user_by|get_users|check_password_reset_key)\s*\('
+        - '\bWP_Application_Passwords::(?:hash_password|check_password)\s*\('
     outcome: { signal: framework_evidence }
-    reason: A Medusa data model declaration names the stored fields of a module.
+    reason: >-
+      The WordPress user API signs users in, sets the auth cookie, hashes and checks passwords, writes
+      users and looks them up; core, plugins and themes call it with credentials or identity.
     fixtures:
       positive:
-        - code: '  email: model.text(),'
-          language: typescript
-          frameworks: [medusa]
+        - code: '    $user = wp_signon( $credentials, is_ssl() );'
+          language: php
+          frameworks: [wordpress]
+          outcome: { signal: framework_evidence }
+        - code: '    $user = get_user_by( ''email'', $email );'
+          language: php
+          frameworks: [wordpress]
           outcome: { signal: framework_evidence }
       negative:
-        - code: '  email: model.text(),'
-          language: typescript
+        - code: '    $user = wp_signon( $credentials, is_ssl() );'
+          language: php
           frameworks: []
+        - code: '    $title = get_the_title( $post_id );'
+          language: php
+          frameworks: [wordpress]
 
   - id: flow-structure/magento-customer-api
     languages: [php]
@@ -548,7 +508,6 @@ rules:
         - '->setCustomerDataAsLoggedIn\s*\('
         - 'session->logout\s*\('
         - '->createAccount\s*\('
-        - 'createValidator\s*\(\s*[\x22\x27]customer[\x22\x27]'
     outcome: { signal: framework_evidence }
     reason: The Magento customer session and account management contracts sign customers in and out and create accounts.
     fixtures:
@@ -747,24 +706,6 @@ rules:
       negative:
         - code: '    if (!await argon2.hash(password)) throw new Error();'
 
-  - id: flow-structure/wordpress-auth-call
-    languages: [any]
-    match:
-      any:
-        - '\b(?:wp_(?:authenticate|check_password|hash_password|set_password|signon|create_user|set_auth_cookie|generate_auth_cookie|get_users)|get_user_by|check_password_reset_key)\s*\('
-        - '::hash_password\s*\('
-      flags: i
-    outcome: { signal: wordpress_auth_call }
-    reason: A call into the WordPress user API signs in, creates or checks a user and always handles credentials or identity.
-    fixtures:
-      positive:
-        - code: '	$user = wp_authenticate($login, $pass);'
-          outcome: { signal: wordpress_auth_call }
-        - code: '	$hash = PasswordHash::hash_password($pass);'
-          outcome: { signal: wordpress_auth_call }
-      negative:
-        - code: '	$title = get_the_title($post_id);'
-
   - id: flow-structure/score-authenticate
     languages: [any]
     priority: 300
@@ -786,11 +727,9 @@ rules:
     match:
       any:
         - 'GenerateFromPassword'
-        - '\b(?:wp_(?:authenticate|check_password|hash_password|set_password|signon|create_user|set_auth_cookie|generate_auth_cookie|get_users)|get_user_by|check_password_reset_key)\s*\('
-        - '::hash_password\s*\('
       flags: i
     outcome: { signal: evidence_score, value: '200' }
-    reason: A password hash or a WordPress user call is better evidence than a plain save.
+    reason: A password hash is better evidence than a plain save.
     fixtures:
       positive:
         - code: '    hash, err := bcrypt.GenerateFromPassword(raw, cost)'
