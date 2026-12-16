@@ -178,7 +178,7 @@ describe("flowDataCategories: the payload of a call to a third party (DATAP-1040
       '        self.http.post(f"/bot{TOKEN}/sendMessage", json={"chat_id": channel, "text": summary})',
     ];
     const categories = flowDataCategories(flow([["notify.py", lineOf(code, "self.http = ")]]), files({ "notify.py": code }), undefined, true);
-    expect(categories).toEqual(["pd:Communication"]);
+    expect(categories).toEqual(["pd:Communication", "pd:UID"]);
   });
 
   it("reads the payload rules only for a flow into a third party", () => {

@@ -180,4 +180,20 @@ describe("data-flow/dedupe - DP-P0-CLI-302", () => {
       });
     expect(dedupeDataFlows([flow("f1", 3), flow("f2", 9)])).toHaveLength(1);
   });
+
+  it("keeps the calls of one file to a vendor as one flow, and the files apart", () => {
+    const call = (id: string, filePath: string, startLine: number) =>
+      makeFlow({
+        id,
+        sourceComponentId: "svc",
+        targetComponentId: "vendor",
+        type: "api_call",
+        sourceLocation: { filePath, startLine, endLine: startLine },
+        targetScopeReason: "third-party-target",
+      });
+    const result = dedupeDataFlows([call("f1", "src/a.py", 7), call("f2", "src/a.py", 35), call("f3", "src/b.py", 9)]);
+    expect(result).toHaveLength(2);
+    const a = result.find((flow) => flow.sourceLocation?.filePath === "src/a.py");
+    expect(a?.sourceLocations?.map((location) => location.startLine)).toEqual([7, 35]);
+  });
 });
