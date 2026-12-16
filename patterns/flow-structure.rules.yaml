@@ -478,7 +478,7 @@ rules:
     match:
       any:
         - '(?<![A-Za-z])(?<!(?:csrf|xsrf|page|cursor|next|idempotency)[_-])[Tt]okens?(?![a-z])'
-        - '(?<=[a-z0-9])Tokens?(?![a-z])'
+        - '(?<=[a-z0-9])(?<!(?:Csrf|Xsrf|Page|Cursor|Next|Idempotency))Tokens?(?![a-z])'
     outcome: { signal: store_call_category, value: 'dpx:AccessToken' }
     reason: A token that a call reads from or writes to a store is a credential that the store keeps for a user (an API, session, verification or reset token), so the call moves an access token.
     fixtures:
