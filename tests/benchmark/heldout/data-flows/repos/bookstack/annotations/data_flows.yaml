@@ -108,10 +108,14 @@ annotations:
     proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
     proposed_at: '2026-12-14'
     review_state: accepted
-    reviewed_by: claude-opus-5.5
-    reviewed_at: '2026-12-14'
-    review_method: two_draft_agreement
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-15'
+    review_method: full_read
     draft_ids: A:bookstack-login-attempt-credentials-check B:bookstack-loginsvc-credential-check
+    prior_reviewed_by: claude-opus-5.5
+    adjudicated_in_run: 20261216T034715Z-scorecard-data-flows-dev-693b984a.json
+    adjudication_note: "Pass 4 (D1): LoginService.php:167 auth()->attempt carries email and password; the password verifier
+      becomes pd:Password."
   flow_canonical:
     identity_key: flow:asset:auth_service->asset:database
     disposition_candidate: graph_edge
@@ -128,8 +132,8 @@ annotations:
         component_subtype: database
     flow_type: database_query
     data_categories:
-    - dpx:PasswordVerifier
     - pd:EmailAddress
+    - pd:Password
 - id: bookstack-login-guest-email-check
   layer: data_flows
   subject:
@@ -475,7 +479,7 @@ annotations:
     start_line: 28
     end_line: 29
   expected:
-    status: positive
+    status: negative
     labels:
     - data_flow
   rationale: 'Draft A: deleteByUser and createTokenForUser (UserTokenService) delete and insert rows in email_confirmations
@@ -484,11 +488,15 @@ annotations:
   provenance:
     proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
     proposed_at: '2026-12-14'
-    review_state: accepted
-    reviewed_by: claude-opus-5.5
-    reviewed_at: '2026-12-14'
-    review_method: two_draft_agreement
+    review_state: rejected
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-15'
+    review_method: full_read
     draft_ids: A:bookstack-email-confirm-token-store B:bookstack-emailconfirm-token-store
+    prior_reviewed_by: claude-opus-5.5
+    adjudicated_in_run: 20261216T034715Z-scorecard-data-flows-dev-693b984a.json
+    adjudication_note: "Pass 4 (D2): EmailConfirmationService.php:28-29 call inherited deleteByUser and createTokenForUser;
+      the DB::table delete and insert are in UserTokenService.php, which has no record and is out of packet scope."
   flow_canonical:
     identity_key: flow:asset:auth_service->asset:database
     disposition_candidate: graph_edge
@@ -560,7 +568,7 @@ annotations:
     start_line: 20
     end_line: 21
   expected:
-    status: positive
+    status: negative
     labels:
     - data_flow
   rationale: 'Draft A: deleteByUser and createTokenForUser delete and insert rows in user_invites (line 10) with user_id and
@@ -569,11 +577,15 @@ annotations:
   provenance:
     proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
     proposed_at: '2026-12-14'
-    review_state: accepted
-    reviewed_by: claude-opus-5.5
-    reviewed_at: '2026-12-14'
-    review_method: two_draft_agreement
+    review_state: rejected
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-15'
+    review_method: full_read
     draft_ids: A:bookstack-invite-token-store B:bookstack-userinvite-token-store
+    prior_reviewed_by: claude-opus-5.5
+    adjudicated_in_run: 20261216T034715Z-scorecard-data-flows-dev-693b984a.json
+    adjudication_note: "Pass 4 (D2): UserInviteService.php:20-21 call inherited deleteByUser and createTokenForUser; the
+      DB::table delete and insert are in UserTokenService.php, which has no record and is out of packet scope."
   flow_canonical:
     identity_key: flow:asset:auth_service->asset:database
     disposition_candidate: graph_edge
@@ -1325,10 +1337,13 @@ annotations:
     proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
     proposed_at: '2026-12-14'
     review_state: accepted
-    reviewed_by: claude-opus-5.5
-    reviewed_at: '2026-12-14'
-    review_method: two_draft_agreement
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-15'
+    review_method: full_read
     draft_ids: A:bookstack-userrepo-create-user B:bookstack-userrepo-create-user-save
+    prior_reviewed_by: claude-opus-5.5
+    adjudicated_in_run: 20261216T034715Z-scorecard-data-flows-dev-693b984a.json
+    adjudication_note: "Pass 4 (D1): UserRepo.php:80-87 build the model; the write is $user->save() at line 88. Password hash is pd:Password."
   flow_canonical:
     identity_key: flow:asset:service->asset:database
     disposition_candidate: graph_edge
@@ -1345,7 +1360,7 @@ annotations:
         component_subtype: database
     flow_type: database_query
     data_categories:
-    - dpx:PasswordVerifier
+    - pd:Password
     - pd:EmailAddress
     - pd:Name
 - id: bookstack-userrepo-create-language-setting
@@ -1358,7 +1373,7 @@ annotations:
     start_line: 90
     end_line: 92
   expected:
-    status: positive
+    status: negative
     labels:
     - data_flow
   rationale: 'Draft A: setting()->putUser($user, ''language'', ...) writes a per-user setting keyed by the user. Draft B:
@@ -1366,11 +1381,15 @@ annotations:
   provenance:
     proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
     proposed_at: '2026-12-14'
-    review_state: accepted
-    reviewed_by: claude-opus-5.5
-    reviewed_at: '2026-12-14'
-    review_method: two_draft_agreement
+    review_state: rejected
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-15'
+    review_method: full_read
     draft_ids: A:bookstack-userrepo-create-language-setting B:bookstack-userrepo-create-language-setting
+    prior_reviewed_by: claude-opus-5.5
+    adjudicated_in_run: 20261216T034715Z-scorecard-data-flows-dev-693b984a.json
+    adjudication_note: "Pass 4 (D2): UserRepo.php:91 calls setting()->putUser, a call into SettingService (not a store
+      class); its write is in Settings/SettingService.php, out of packet scope."
   flow_canonical:
     identity_key: flow:asset:service->asset:database
     disposition_candidate: graph_edge
@@ -1451,8 +1470,9 @@ annotations:
     review_method: full_read
     draft_ids: A:bookstack-userrepo-update-user B:bookstack-userrepo-update-save
     prior_reviewed_by: claude-opus-5.5
-    adjudicated_in_run: 20261215T095815Z-scorecard-data-flows-dev-a5e97161.json
-    adjudication_note: $user->save() at 162
+    adjudicated_in_run: 20261216T034715Z-scorecard-data-flows-dev-693b984a.json
+    adjudication_note: "Pass 4 (D1): UserRepo.php:162 $user->save() writes password hash, email and name; the hash is
+      pd:Password. (pass 3: $user->save() at 162)"
   flow_canonical:
     identity_key: flow:asset:service->asset:database
     disposition_candidate: graph_edge
@@ -1469,7 +1489,7 @@ annotations:
         component_subtype: database
     flow_type: database_query
     data_categories:
-    - dpx:PasswordVerifier
+    - pd:Password
     - pd:EmailAddress
     - pd:Name
 - id: bookstack-userrepo-update-settings
@@ -1482,7 +1502,7 @@ annotations:
     start_line: 153
     end_line: 160
   expected:
-    status: positive
+    status: negative
     labels:
     - data_flow
   rationale: 'Draft A: Two setting()->putUser calls write per-user settings within a few lines. Draft B: Lines 154 and 159
@@ -1490,11 +1510,15 @@ annotations:
   provenance:
     proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
     proposed_at: '2026-12-14'
-    review_state: accepted
-    reviewed_by: claude-opus-5.5
-    reviewed_at: '2026-12-14'
-    review_method: two_draft_agreement
+    review_state: rejected
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-15'
+    review_method: full_read
     draft_ids: A:bookstack-userrepo-update-settings B:bookstack-userrepo-update-settings
+    prior_reviewed_by: claude-opus-5.5
+    adjudicated_in_run: 20261216T034715Z-scorecard-data-flows-dev-693b984a.json
+    adjudication_note: "Pass 4 (D2): UserRepo.php:154 and 159 call setting()->putUser, calls into SettingService (not a
+      store class); the writes are in Settings/SettingService.php, out of packet scope."
   flow_canonical:
     identity_key: flow:asset:service->asset:database
     disposition_candidate: graph_edge
@@ -1559,7 +1583,7 @@ annotations:
     start_line: 200
     end_line: 200
   expected:
-    status: positive
+    status: negative
     labels:
     - data_flow
   rationale: 'Draft A: setting()->deleteUserSettings($user->id) deletes per-user settings by user id. Draft B: Line 200 calls
@@ -1567,11 +1591,15 @@ annotations:
   provenance:
     proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
     proposed_at: '2026-12-14'
-    review_state: accepted
-    reviewed_by: claude-opus-5.5
-    reviewed_at: '2026-12-14'
-    review_method: two_draft_agreement
+    review_state: rejected
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-15'
+    review_method: full_read
     draft_ids: A:bookstack-userrepo-delete-user-settings B:bookstack-userrepo-delete-settings
+    prior_reviewed_by: claude-opus-5.5
+    adjudicated_in_run: 20261216T034715Z-scorecard-data-flows-dev-693b984a.json
+    adjudication_note: "Pass 4 (D2): UserRepo.php:200 calls setting()->deleteUserSettings, a call into SettingService (not a
+      store class); the delete is in Settings/SettingService.php, out of packet scope."
   flow_canonical:
     identity_key: flow:asset:service->asset:database
     disposition_candidate: graph_edge
@@ -2236,7 +2264,7 @@ annotations:
     start_line: 127
     end_line: 127
   expected:
-    status: positive
+    status: negative
     labels:
     - data_flow
   uncertain: true
@@ -2247,11 +2275,15 @@ annotations:
   provenance:
     proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
     proposed_at: '2026-12-14'
-    review_state: accepted
-    reviewed_by: claude-opus-5.5
-    reviewed_at: '2026-12-14'
-    review_method: two_draft_agreement
+    review_state: rejected
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-15'
+    review_method: full_read
     draft_ids: A:bookstack-avatars-image-store B:bookstack-useravatars-save-image-file
+    prior_reviewed_by: claude-opus-5.5
+    adjudicated_in_run: 20261216T034715Z-scorecard-data-flows-dev-693b984a.json
+    adjudication_note: "Pass 4 (D2): UserAvatars.php:127 calls $this->imageService->saveNew, a business service call; the
+      storage write is in Uploads/ImageService.php, out of packet scope."
   flow_canonical:
     identity_key: flow:asset:service->asset:storage
     disposition_candidate: graph_edge

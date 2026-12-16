@@ -9,7 +9,7 @@ annotations:
     start_line: 56
     end_line: 56
   expected:
-    status: positive
+    status: negative
     labels:
     - data_flow
   uncertain: true
@@ -20,11 +20,16 @@ annotations:
   provenance:
     proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
     proposed_at: '2026-12-14'
-    review_state: accepted
-    reviewed_by: claude-opus-5.5
-    reviewed_at: '2026-12-14'
-    review_method: two_draft_agreement
+    review_state: rejected
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-15'
+    review_method: full_read
     draft_ids: A:healthchecks-sms-limit-notice-email B:healthchecks-sms-limit-notice-email
+    prior_reviewed_by: claude-opus-5.5
+    adjudicated_in_run: 20261216T034715Z-scorecard-data-flows-dev-693b984a.json
+    adjudication_note: "Pass 4 (D2): hc/integrations/sms/transport.py:56 calls Channel.send_sms_limit_notice
+      (models.py:1128), which only builds a context and calls emails.sms_limit; the SMTP send is labelled at
+      hc/lib/emails.py:25."
   flow_canonical:
     identity_key: flow:asset:service->third_party:email_provider
     disposition_candidate: graph_edge
@@ -92,7 +97,7 @@ annotations:
     start_line: 52
     end_line: 52
   expected:
-    status: positive
+    status: negative
     labels:
     - data_flow
   uncertain: true
@@ -102,11 +107,16 @@ annotations:
   provenance:
     proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
     proposed_at: '2026-12-14'
-    review_state: accepted
-    reviewed_by: claude-opus-5.5
-    reviewed_at: '2026-12-14'
-    review_method: two_draft_agreement
+    review_state: rejected
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-15'
+    review_method: full_read
     draft_ids: A:healthchecks-call-limit-notice-email B:healthchecks-call-limit-notice-email
+    prior_reviewed_by: claude-opus-5.5
+    adjudicated_in_run: 20261216T034715Z-scorecard-data-flows-dev-693b984a.json
+    adjudication_note: "Pass 4 (D2): hc/integrations/call/transport.py:52 calls Channel.send_call_limit_notice
+      (models.py:1117), which only builds a context and calls emails.call_limit; the SMTP send is labelled at
+      hc/lib/emails.py:25."
   flow_canonical:
     identity_key: flow:asset:service->third_party:email_provider
     disposition_candidate: graph_edge
@@ -174,7 +184,7 @@ annotations:
     start_line: 71
     end_line: 71
   expected:
-    status: positive
+    status: negative
     labels:
     - data_flow
   uncertain: true
@@ -184,11 +194,15 @@ annotations:
   provenance:
     proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
     proposed_at: '2026-12-14'
-    review_state: accepted
-    reviewed_by: claude-opus-5.5
-    reviewed_at: '2026-12-14'
-    review_method: two_draft_agreement
+    review_state: rejected
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-15'
+    review_method: full_read
     draft_ids: A:healthchecks-whatsapp-limit-notice-email B:healthchecks-whatsapp-limit-notice-email
+    prior_reviewed_by: claude-opus-5.5
+    adjudicated_in_run: 20261216T034715Z-scorecard-data-flows-dev-693b984a.json
+    adjudication_note: "Pass 4 (D2): hc/integrations/whatsapp/transport.py:71 calls Channel.send_sms_limit_notice, a wrapper
+      over emails.sms_limit; the SMTP send is labelled at hc/lib/emails.py:25."
   flow_canonical:
     identity_key: flow:asset:service->third_party:email_provider
     disposition_candidate: graph_edge
@@ -388,7 +402,7 @@ annotations:
     start_line: 111
     end_line: 111
   expected:
-    status: positive
+    status: negative
     labels:
     - data_flow
   uncertain: true
@@ -399,14 +413,16 @@ annotations:
   provenance:
     proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
     proposed_at: '2026-12-14'
-    review_state: accepted
+    review_state: rejected
     reviewed_by: claude-sonnet-5.5
     reviewed_at: '2026-12-15'
     review_method: full_read
     draft_ids: A:healthchecks-email-transport-alert-send B:healthchecks-email-transport-send-alert
     prior_reviewed_by: claude-opus-5.5
-    adjudicated_in_run: 20261215T095815Z-scorecard-data-flows-dev-a5e97161.json
-    adjudication_note: emails.alert(self.channel.email.value, ...) at 111
+    adjudicated_in_run: 20261216T034715Z-scorecard-data-flows-dev-693b984a.json
+    adjudication_note: "Pass 4 (D2): email/transport.py:111 calls emails.alert, a mail helper that builds the message and
+      calls send; the SMTP send is EmailThread.run at hc/lib/emails.py:25, labelled in its own record. (pass 3:
+      emails.alert(self.channel.email.value, ...) at 111)"
   flow_canonical:
     identity_key: flow:asset:service->third_party:email_provider
     disposition_candidate: graph_edge
@@ -435,7 +451,7 @@ annotations:
     start_line: 41
     end_line: 43
   expected:
-    status: positive
+    status: negative
     labels:
     - data_flow
   uncertain: true
@@ -445,11 +461,16 @@ annotations:
   provenance:
     proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
     proposed_at: '2026-12-14'
-    review_state: accepted
-    reviewed_by: claude-opus-5.5
-    reviewed_at: '2026-12-14'
-    review_method: two_draft_agreement
+    review_state: rejected
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-15'
+    review_method: full_read
     draft_ids: A:healthchecks-webhook-last-ping B:healthchecks-webhook-ping-body-read
+    prior_reviewed_by: claude-opus-5.5
+    adjudicated_in_run: 20261216T034715Z-scorecard-data-flows-dev-693b984a.json
+    adjudication_note: "Pass 4 (D2): webhook/transport.py:41-43 calls get_ping_body(self.last_ping(flip)); last_ping is a
+      Transport helper whose ORM query is in hc/api/transports.py:113, outside this packet's cited files, so the call is not
+      the data-access call."
   flow_canonical:
     identity_key: flow:asset:service->asset:database
     disposition_candidate: graph_edge
@@ -2497,7 +2518,7 @@ annotations:
     start_line: 181
     end_line: 181
   expected:
-    status: positive
+    status: negative
     labels:
     - data_flow
   uncertain: true
@@ -2507,11 +2528,15 @@ annotations:
   provenance:
     proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
     proposed_at: '2026-12-14'
-    review_state: accepted
-    reviewed_by: claude-opus-5.5
-    reviewed_at: '2026-12-14'
-    review_method: two_draft_agreement
+    review_state: rejected
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-15'
+    review_method: full_read
     draft_ids: A:healthchecks-accounts-login-magic-link-email B:healthchecks-accounts-login-link-email
+    prior_reviewed_by: claude-opus-5.5
+    adjudicated_in_run: 20261216T034715Z-scorecard-data-flows-dev-693b984a.json
+    adjudication_note: "Pass 4 (D2): views.py:181 calls a Profile/Project model method; the mail send is in hc/lib/emails.py
+      (own record) and the store calls in models.py are out of scope. Model method, not a store class."
   flow_canonical:
     identity_key: flow:asset:api->third_party:email_provider
     disposition_candidate: graph_edge
@@ -2583,7 +2608,7 @@ annotations:
     start_line: 239
     end_line: 239
   expected:
-    status: positive
+    status: negative
     labels:
     - data_flow
   uncertain: true
@@ -2592,11 +2617,15 @@ annotations:
   provenance:
     proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
     proposed_at: '2026-12-14'
-    review_state: accepted
-    reviewed_by: claude-opus-5.5
-    reviewed_at: '2026-12-14'
-    review_method: two_draft_agreement
+    review_state: rejected
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-15'
+    review_method: full_read
     draft_ids: A:healthchecks-accounts-signup-email B:healthchecks-accounts-signup-link-email
+    prior_reviewed_by: claude-opus-5.5
+    adjudicated_in_run: 20261216T034715Z-scorecard-data-flows-dev-693b984a.json
+    adjudication_note: "Pass 4 (D2): views.py:239 calls a Profile/Project model method; the mail send is in hc/lib/emails.py
+      (own record) and the store calls in models.py are out of scope. Model method, not a store class."
   flow_canonical:
     identity_key: flow:asset:api->third_party:email_provider
     disposition_candidate: graph_edge
@@ -2728,10 +2757,11 @@ annotations:
     review_method: full_read
     draft_ids: A:healthchecks-accounts-check-token-write B:healthchecks-accounts-check-token-email-update
     prior_reviewed_by: claude-opus-5.5
-    adjudicated_in_run: 20261215T095815Z-scorecard-data-flows-dev-a5e97161.json
-    adjudication_note: "Split from healthchecks-accounts-check-token-write (one flow per data-access call site): three calls:
-      User.objects.filter(email=new_email).exists() at 272, user.save() with the new email at 277, user.profile.save() at 280
-      (token cleared, no personal data)"
+    adjudicated_in_run: 20261216T034715Z-scorecard-data-flows-dev-693b984a.json
+    adjudication_note: "Pass 4 (D3): views.py:279-280 clears profile.token and saves it; bare store token adds
+      dpx:AccessToken. (pass 3: Split from healthchecks-accounts-check-token-write (one flow per data-access call site):
+      three calls: User.objects.filter(email=new_email).exists() at 272, user.save() with the new email at 277,
+      user.profile.save() at 280 (token cleared, no personal data))"
     split_from: healthchecks-accounts-check-token-write
   flow_canonical:
     identity_key: flow:asset:api->asset:database
@@ -2748,6 +2778,8 @@ annotations:
         endpoint_key: database
         component_subtype: database
     flow_type: database_query
+    data_categories:
+    - dpx:AccessToken
 - id: healthchecks-accounts-profile-leave-project
   layer: data_flows
   subject:
@@ -2924,7 +2956,7 @@ annotations:
     start_line: 432
     end_line: 432
   expected:
-    status: positive
+    status: negative
     labels:
     - data_flow
   uncertain: true
@@ -2934,11 +2966,15 @@ annotations:
   provenance:
     proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
     proposed_at: '2026-12-14'
-    review_state: accepted
-    reviewed_by: claude-opus-5.5
-    reviewed_at: '2026-12-14'
-    review_method: two_draft_agreement
+    review_state: rejected
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-15'
+    review_method: full_read
     draft_ids: A:healthchecks-accounts-project-invite-email B:healthchecks-accounts-invite-email
+    prior_reviewed_by: claude-opus-5.5
+    adjudicated_in_run: 20261216T034715Z-scorecard-data-flows-dev-693b984a.json
+    adjudication_note: "Pass 4 (D2): views.py:432 calls a Profile/Project model method; the mail send is in hc/lib/emails.py
+      (own record) and the store calls in models.py are out of scope. project.invite also creates Member in models.py."
   flow_canonical:
     identity_key: flow:asset:api->third_party:email_provider
     disposition_candidate: graph_edge
@@ -3223,7 +3259,7 @@ annotations:
     start_line: 494
     end_line: 494
   expected:
-    status: positive
+    status: negative
     labels:
     - data_flow
   uncertain: true
@@ -3232,11 +3268,15 @@ annotations:
   provenance:
     proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
     proposed_at: '2026-12-14'
-    review_state: accepted
-    reviewed_by: claude-opus-5.5
-    reviewed_at: '2026-12-14'
-    review_method: two_draft_agreement
+    review_state: rejected
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-15'
+    review_method: full_read
     draft_ids: A:healthchecks-accounts-project-transfer-email B:healthchecks-accounts-transfer-email
+    prior_reviewed_by: claude-opus-5.5
+    adjudicated_in_run: 20261216T034715Z-scorecard-data-flows-dev-693b984a.json
+    adjudication_note: "Pass 4 (D2): views.py:494 calls a Profile/Project model method; the mail send is in hc/lib/emails.py
+      (own record) and the store calls in models.py are out of scope. send_transfer_request is a model method."
   flow_canonical:
     identity_key: flow:asset:api->third_party:email_provider
     disposition_candidate: graph_edge
@@ -3356,10 +3396,14 @@ annotations:
     proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
     proposed_at: '2026-12-14'
     review_state: accepted
-    reviewed_by: claude-opus-5.5
-    reviewed_at: '2026-12-14'
-    review_method: two_draft_agreement
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-15'
+    review_method: full_read
     draft_ids: A:healthchecks-accounts-set-password B:healthchecks-accounts-set-password
+    prior_reviewed_by: claude-opus-5.5
+    adjudicated_in_run: 20261216T034715Z-scorecard-data-flows-dev-693b984a.json
+    adjudication_note: "Pass 4 (D1): views.py:586 user.save() stores the password hash set at 585; label
+      dpx:PasswordVerifier becomes pd:Password. Line 589 profile.save() is a second store call."
   flow_canonical:
     identity_key: flow:asset:api->asset:database
     disposition_candidate: graph_edge
@@ -3376,7 +3420,7 @@ annotations:
         component_subtype: database
     flow_type: database_query
     data_categories:
-    - dpx:PasswordVerifier
+    - pd:Password
 - id: healthchecks-accounts-change-email-email
   layer: data_flows
   subject:
@@ -3387,7 +3431,7 @@ annotations:
     start_line: 617
     end_line: 617
   expected:
-    status: positive
+    status: negative
     labels:
     - data_flow
   uncertain: true
@@ -3396,11 +3440,15 @@ annotations:
   provenance:
     proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
     proposed_at: '2026-12-14'
-    review_state: accepted
-    reviewed_by: claude-opus-5.5
-    reviewed_at: '2026-12-14'
-    review_method: two_draft_agreement
+    review_state: rejected
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-15'
+    review_method: full_read
     draft_ids: A:healthchecks-accounts-change-email-email B:healthchecks-accounts-change-email-link
+    prior_reviewed_by: claude-opus-5.5
+    adjudicated_in_run: 20261216T034715Z-scorecard-data-flows-dev-693b984a.json
+    adjudication_note: "Pass 4 (D2): views.py:617 calls a Profile/Project model method; the mail send is in hc/lib/emails.py
+      (own record) and the store calls in models.py are out of scope. send_change_email_link is a model method."
   flow_canonical:
     identity_key: flow:asset:api->third_party:email_provider
     disposition_candidate: graph_edge
@@ -3939,7 +3987,7 @@ annotations:
     start_line: 907
     end_line: 907
   expected:
-    status: positive
+    status: negative
     labels:
     - data_flow
   uncertain: true
@@ -3949,11 +3997,15 @@ annotations:
   provenance:
     proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
     proposed_at: '2026-12-14'
-    review_state: accepted
-    reviewed_by: claude-opus-5.5
-    reviewed_at: '2026-12-14'
-    review_method: two_draft_agreement
+    review_state: rejected
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-15'
+    review_method: full_read
     draft_ids: A:healthchecks-accounts-totp-login-write B:healthchecks-accounts-login-totp-attempts
+    prior_reviewed_by: claude-opus-5.5
+    adjudicated_in_run: 20261216T034715Z-scorecard-data-flows-dev-693b984a.json
+    adjudication_note: "Pass 4 (D2): views.py:907 calls TokenBucket.authorize_totp_attempt, a model method; the counter
+      write is in hc/api/models.py, out of scope. Line 915 is also a model method."
   flow_canonical:
     identity_key: flow:asset:api->asset:database
     disposition_candidate: graph_edge

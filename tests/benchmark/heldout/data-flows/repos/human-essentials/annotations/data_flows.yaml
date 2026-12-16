@@ -1573,7 +1573,7 @@ annotations:
   evidence:
     file_path: app/controllers/partners/profiles_controller.rb
     start_line: 20
-    end_line: 21
+    end_line: 20
   expected:
     status: positive
     labels:
@@ -1587,10 +1587,14 @@ annotations:
     proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
     proposed_at: '2026-12-14'
     review_state: accepted
-    reviewed_by: claude-opus-5.5
-    reviewed_at: '2026-12-14'
-    review_method: two_draft_agreement
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-15'
+    review_method: full_read
     draft_ids: A:human-essentials-profiles-update-counties-read B:human-essentials-profiles-update-db
+    prior_reviewed_by: claude-opus-5.5
+    adjudicated_in_run: 20261216T034715Z-scorecard-data-flows-dev-693b984a.json
+    adjudication_note: "Pass 4 (D2, D6): profiles_controller.rb:20 County.in_category_name_order is the read; :21 is a call
+      into PartnerProfileUpdateService (business service, D2), not labelled here. Narrow to line 20."
   flow_canonical:
     identity_key: flow:asset:api->asset:database
     disposition_candidate: graph_edge

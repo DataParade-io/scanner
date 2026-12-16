@@ -182,10 +182,14 @@ annotations:
     proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
     proposed_at: '2026-12-14'
     review_state: accepted
-    reviewed_by: claude-opus-5.5
-    reviewed_at: '2026-12-14'
-    review_method: two_draft_agreement
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-15'
+    review_method: full_read
     draft_ids: A:mall-member-update-password-write B:mall-member-reset-update
+    prior_reviewed_by: claude-opus-5.5
+    adjudicated_in_run: 20261216T034715Z-scorecard-data-flows-dev-693b984a.json
+    adjudication_note: "Pass 4 (D1): UmsMemberServiceImpl:134 only sets the encoded password on the object; the write is
+      memberMapper.updateByPrimaryKeySelective at 135. The stored hash is pd:Password, not PasswordVerifier."
   flow_canonical:
     identity_key: flow:asset:auth_service->asset:database
     disposition_candidate: graph_edge
@@ -202,7 +206,7 @@ annotations:
         component_subtype: database
     flow_type: database_query
     data_categories:
-    - dpx:PasswordVerifier
+    - pd:Password
     - pd:UID
 - id: mall-member-cache-del-lookup
   layer: data_flows
@@ -2428,8 +2432,9 @@ annotations:
     review_method: full_read
     draft_ids: A:mall-admin-register-insert B:mall-admin-register-insert
     prior_reviewed_by: claude-opus-5.5
-    adjudicated_in_run: 20261215T095815Z-scorecard-data-flows-dev-a5e97161.json
-    adjudication_note: adminMapper.insert(umsAdmin) at 94
+    adjudicated_in_run: 20261216T034715Z-scorecard-data-flows-dev-693b984a.json
+    adjudication_note: "Pass 4 (D1): UmsAdminServiceImpl:94 adminMapper.insert(umsAdmin) after the password is encoded at
+      93; the stored hash is pd:Password. (pass 3: adminMapper.insert(umsAdmin) at 94)"
   flow_canonical:
     identity_key: flow:asset:auth_service->asset:database
     disposition_candidate: graph_edge
@@ -2446,8 +2451,8 @@ annotations:
         component_subtype: database
     flow_type: database_query
     data_categories:
-    - dpx:PasswordVerifier
     - pd:EmailAddress
+    - pd:Password
     - pd:Username
 - id: mall-admin-login-log
   layer: data_flows
@@ -2597,10 +2602,14 @@ annotations:
     proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
     proposed_at: '2026-12-14'
     review_state: accepted
-    reviewed_by: claude-opus-5.5
-    reviewed_at: '2026-12-14'
-    review_method: two_draft_agreement
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-15'
+    review_method: full_read
     draft_ids: A:mall-admin-update-password-write B:mall-admin-pw-update
+    prior_reviewed_by: claude-opus-5.5
+    adjudicated_in_run: 20261216T034715Z-scorecard-data-flows-dev-693b984a.json
+    adjudication_note: "Pass 4 (D1): UmsAdminServiceImpl:259 adminMapper.updateByPrimaryKey(umsAdmin) stores the encoded new
+      password; stored hash is pd:Password."
   flow_canonical:
     identity_key: flow:asset:auth_service->asset:database
     disposition_candidate: graph_edge
@@ -2617,7 +2626,7 @@ annotations:
         component_subtype: database
     flow_type: database_query
     data_categories:
-    - dpx:PasswordVerifier
+    - pd:Password
 - id: mall-minio-upload
   layer: data_flows
   subject:

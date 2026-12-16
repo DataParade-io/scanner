@@ -382,20 +382,22 @@ annotations:
       start_line: 126
       end_line: 139
     expected:
-      status: positive
+      status: negative
       labels:
         - data_flow
     rationale: forgotPassword sends a templated email containing the reset-password URL to user.email.
     provenance:
       proposed_by: composer-2.5-swarm
       proposed_at: 2026-08-30
-      review_state: accepted
+      review_state: rejected
       reviewed_by: claude-sonnet-5.5
       reviewed_at: '2026-12-15'
       prior_reviewed_by: grok-4.6-refine
       review_method: full_read
-      adjudicated_in_run: 20261215T095735Z-scorecard-benchmark-a5e97161.json
-      adjudication_note: auth.ts is the auth service; the call at 126 is an in-process call to the email plugin service, not an api_call
+      adjudicated_in_run: 20261216T034630Z-scorecard-benchmark-693b984a.json
+      adjudication_note: "Pass 4 (D2): auth.ts:126-139 calls strapi.plugin('email').service('email').sendTemplatedEmail, a
+        call into the email plugin service; the send to a mail provider is in the plugin, outside the cited file (pass 3:
+        auth.ts is the auth service; the call at 126 is an in-process call to the email plugin service, not an api_call)"
     candidate:
       kind: flow
       disposition_candidate: intra_component_lineage

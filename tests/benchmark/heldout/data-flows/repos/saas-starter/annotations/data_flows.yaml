@@ -113,8 +113,9 @@ annotations:
     review_method: full_read
     draft_ids: A:saas-starter-login-update-password B:saas-starter-actions-update-password
     prior_reviewed_by: claude-opus-5.5
-    adjudicated_in_run: 20261215T095815Z-scorecard-data-flows-dev-a5e97161.json
-    adjudication_note: db.update(users).set({ passwordHash }) at 278-281
+    adjudicated_in_run: 20261216T034715Z-scorecard-data-flows-dev-693b984a.json
+    adjudication_note: "Pass 4 (D1): actions.ts:280 writes passwordHash to users, a stored password hash, so
+      dpx:PasswordVerifier becomes pd:Password. (pass 3: db.update(users).set({ passwordHash }) at 278-281)"
   flow_canonical:
     identity_key: flow:asset:api->asset:database
     disposition_candidate: graph_edge
@@ -131,7 +132,7 @@ annotations:
         component_subtype: database
     flow_type: database_query
     data_categories:
-    - dpx:PasswordVerifier
+    - pd:Password
     - pd:UID
 - id: saas-starter-login-delete-account-soft-delete
   layer: data_flows
@@ -542,10 +543,14 @@ annotations:
     proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
     proposed_at: '2026-12-14'
     review_state: accepted
-    reviewed_by: claude-opus-5.5
-    reviewed_at: '2026-12-14'
-    review_method: two_draft_agreement
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-15'
+    review_method: full_read
     draft_ids: A:saas-starter-checkout-user-select B:saas-starter-checkout-user-select
+    prior_reviewed_by: claude-opus-5.5
+    adjudicated_in_run: 20261216T034715Z-scorecard-data-flows-dev-693b984a.json
+    adjudication_note: "Pass 4 (D1): checkout/route.ts:57 select() reads the whole users row including passwordHash, so
+      dpx:PasswordVerifier becomes pd:Password."
   flow_canonical:
     identity_key: flow:asset:api->asset:database
     disposition_candidate: graph_edge
@@ -562,9 +567,9 @@ annotations:
         component_subtype: database
     flow_type: database_query
     data_categories:
-    - dpx:PasswordVerifier
     - pd:EmailAddress
     - pd:Name
+    - pd:Password
     - pd:UID
 - id: saas-starter-checkout-team-member-select
   layer: data_flows
@@ -762,10 +767,14 @@ annotations:
     proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
     proposed_at: '2026-12-14'
     review_state: accepted
-    reviewed_by: claude-opus-5.5
-    reviewed_at: '2026-12-14'
-    review_method: two_draft_agreement
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-15'
+    review_method: full_read
     draft_ids: A:saas-starter-user-route-response B:saas-starter-user-route-response
+    prior_reviewed_by: claude-opus-5.5
+    adjudicated_in_run: 20261216T034715Z-scorecard-data-flows-dev-693b984a.json
+    adjudication_note: "Pass 4 (D1): user/route.ts:4-5 getUser() returns the full users row (queries.ts:26-36, select() with
+      passwordHash) and Response.json(user) sends it, so dpx:PasswordVerifier becomes pd:Password."
   flow_canonical:
     identity_key: flow:asset:api->actor:customer
     disposition_candidate: graph_edge
@@ -782,9 +791,9 @@ annotations:
         component_subtype: customer
     flow_type: api_call
     data_categories:
-    - dpx:PasswordVerifier
     - pd:EmailAddress
     - pd:Name
+    - pd:Password
     - pd:UID
 - id: saas-starter-team-route-response
   layer: data_flows

@@ -202,8 +202,9 @@ annotations:
       reviewed_at: '2026-12-15'
       prior_reviewed_by: grok-4.6-refine
       review_method: full_read
-      adjudicated_in_run: 20261215T095735Z-scorecard-benchmark-a5e97161.json
-      adjudication_note: the write is session.SaveAsync(token) at line 47; line 41 is the method signature
+      adjudicated_in_run: 20261216T034630Z-scorecard-benchmark-693b984a.json
+      adjudication_note: "Pass 4 (D3): OpenIdTokenStore.cs:47 saves the bare token entity to the YesSql store, so
+        dpx:AccessToken (pass 3: the write is session.SaveAsync(token) at line 47; line 41 is the method signature)"
     candidate:
       kind: flow
       disposition_candidate: intra_component_lineage
@@ -225,6 +226,8 @@ annotations:
           component_type: asset
           endpoint_key: auth_service
           component_subtype: auth_service
+      data_categories:
+        - dpx:AccessToken
   - id: orchard-set-email-on-user
     layer: data_flows
     subject:

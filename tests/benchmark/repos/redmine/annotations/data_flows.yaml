@@ -159,8 +159,10 @@ annotations:
       reviewed_at: '2026-12-15'
       prior_reviewed_by: grok-4.6-refine
       review_method: full_read
-      adjudicated_in_run: 20261215T095735Z-scorecard-benchmark-a5e97161.json
-      adjudication_note: "Token.create!(user_id: id, action: 'session') at 466 writes the session token with the user id"
+      adjudicated_in_run: 20261216T034630Z-scorecard-benchmark-693b984a.json
+      adjudication_note: "Pass 4 (D3): user.rb:466 writes a bare token row with Token.create! (action session), so
+        dpx:AccessToken with the user id (pass 3: Token.create!(user_id: id, action: 'session') at 466 writes the session
+        token with the user id)"
     candidate:
       kind: flow
       disposition_candidate: intra_component_lineage
@@ -169,7 +171,7 @@ annotations:
       source_entity_id: redmine::redmine-token-auth-service
       target_entity_id: redmine::redmine-token-auth-service
       proposed_data_categories:
-        - dpx:SessionToken
+        - dpx:AccessToken
         - pd:UID
     flow_canonical:
       identity_key: flow:asset:auth_service->asset:auth_service
@@ -186,7 +188,7 @@ annotations:
           endpoint_key: auth_service
           component_subtype: auth_service
       data_categories:
-        - dpx:SessionToken
+        - dpx:AccessToken
         - pd:UID
   - id: redmine-email-change-destroys-recovery-tokens
     layer: data_flows
@@ -396,8 +398,10 @@ annotations:
       reviewed_at: '2026-12-15'
       prior_reviewed_by: grok-4.6-refine
       review_method: full_read
-      adjudicated_in_run: 20261215T095735Z-scorecard-benchmark-a5e97161.json
-      adjudication_note: the write is create_api_token at 459; line 457 is the method signature
+      adjudicated_in_run: 20261216T034630Z-scorecard-benchmark-693b984a.json
+      adjudication_note: "Pass 4 (D3): user.rb:459 creates the API token row (create_api_token with action api); an API token
+        is dpx:AccessToken, not a session token (pass 3: the write is create_api_token at 459; line 457 is the method
+        signature)"
     candidate:
       kind: flow
       disposition_candidate: intra_component_lineage
@@ -406,7 +410,7 @@ annotations:
       source_entity_id: redmine::redmine-api-key-auth-service
       target_entity_id: redmine::redmine-api-key-auth-service
       proposed_data_categories:
-        - dpx:SessionToken
+        - dpx:AccessToken
     flow_canonical:
       identity_key: flow:asset:auth_service->asset:auth_service
       disposition_candidate: intra_component_lineage
@@ -422,7 +426,7 @@ annotations:
           endpoint_key: auth_service
           component_subtype: auth_service
       data_categories:
-        - dpx:SessionToken
+        - dpx:AccessToken
   - id: redmine-ldap-bind-password
     layer: data_flows
     subject:
@@ -547,8 +551,10 @@ annotations:
       reviewed_at: '2026-12-15'
       prior_reviewed_by: grok-4.6-refine
       review_method: full_read
-      adjudicated_in_run: 20261215T095735Z-scorecard-benchmark-a5e97161.json
-      adjudication_note: find_token(action, key, validity_days) at 97 takes the token key (session token)
+      adjudicated_in_run: 20261216T034630Z-scorecard-benchmark-693b984a.json
+      adjudication_note: "Pass 4 (D3): token.rb:97 reads a bare token from the tokens table for any action (session, api,
+        recovery, autologin), so dpx:AccessToken (pass 3: find_token(action, key, validity_days) at 97 takes the token key
+        (session token))"
     candidate:
       kind: flow
       disposition_candidate: intra_component_lineage
@@ -573,7 +579,7 @@ annotations:
           component_subtype: auth_service
       flow_type: database_query
       data_categories:
-        - dpx:SessionToken
+        - dpx:AccessToken
   - id: redmine-salt-password-hash
     layer: data_flows
     subject:
