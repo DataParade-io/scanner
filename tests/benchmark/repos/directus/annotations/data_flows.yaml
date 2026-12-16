@@ -293,8 +293,11 @@ annotations:
       reviewed_at: '2026-12-15'
       prior_reviewed_by: grok-4.6-refine
       review_method: full_read
-      adjudicated_in_run: 20261215T095735Z-scorecard-benchmark-a5e97161.json
-      adjudication_note: emitter.emitFilter('auth.login', payload, ...) is an in-process event filter, not a database query
+      adjudicated_in_run: 20261216T034630Z-scorecard-benchmark-693b984a.json
+      adjudication_note: "Pass 4 (D5): authentication.ts:114 sits in AuthenticationService, whose methods are login, refresh,
+        logout and verifyPassword (sign-in and sessions), so the caller is auth_service; both ends of this in-component record
+        name the same class (pass 3: emitter.emitFilter('auth.login', payload, ...) is an in-process event filter, not a
+        database query)"
     candidate:
       kind: flow
       disposition_candidate: intra_component_lineage
@@ -306,19 +309,19 @@ annotations:
         - pd:Password
         - pd:EmailAddress
     flow_canonical:
-      identity_key: flow:asset:service->asset:service
+      identity_key: flow:asset:auth_service->asset:auth_service
       disposition_candidate: intra_component_lineage
       source_entity_id: directus::directus-auth-emitter-filter
       target_entity_id: directus::directus-auth-emitter-filter
       endpoints:
         source:
           component_type: asset
-          endpoint_key: service
-          component_subtype: service
+          endpoint_key: auth_service
+          component_subtype: auth_service
         target:
           component_type: asset
-          endpoint_key: service
-          component_subtype: service
+          endpoint_key: auth_service
+          component_subtype: auth_service
       data_categories:
         - pd:Password
         - pd:EmailAddress

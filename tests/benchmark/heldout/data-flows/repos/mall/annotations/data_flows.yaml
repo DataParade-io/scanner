@@ -19,10 +19,13 @@ annotations:
     proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
     proposed_at: '2026-12-14'
     review_state: accepted
-    reviewed_by: claude-opus-5.5
-    reviewed_at: '2026-12-14'
-    review_method: two_draft_agreement
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-15'
+    review_method: full_read
     draft_ids: A:mall-member-get-by-username B:mall-member-by-username
+    prior_reviewed_by: claude-opus-5.5
+    adjudicated_in_run: 20261216T034715Z-scorecard-data-flows-dev-693b984a.json
+    adjudication_note: "Pass 4: read in full against the code at the cited lines; correct"
   flow_canonical:
     identity_key: flow:asset:auth_service->asset:database
     disposition_candidate: graph_edge
@@ -59,10 +62,13 @@ annotations:
     proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
     proposed_at: '2026-12-14'
     review_state: accepted
-    reviewed_by: claude-opus-5.5
-    reviewed_at: '2026-12-14'
-    review_method: two_draft_agreement
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-15'
+    review_method: full_read
     draft_ids: A:mall-member-register-duplicate-check B:mall-member-register-dupcheck
+    prior_reviewed_by: claude-opus-5.5
+    adjudicated_in_run: 20261216T034715Z-scorecard-data-flows-dev-693b984a.json
+    adjudication_note: "Pass 4: read in full against the code at the cited lines; correct"
   flow_canonical:
     identity_key: flow:asset:auth_service->asset:database
     disposition_candidate: graph_edge
@@ -88,8 +94,8 @@ annotations:
     name: New member inserted with username, phone and BCrypt password hash
   evidence:
     file_path: mall-portal/src/main/java/com/macro/mall/portal/service/impl/UmsMemberServiceImpl.java
-    start_line: 101
-    end_line: 101
+    start_line: 105
+    end_line: 105
   expected:
     status: positive
     labels:
@@ -101,10 +107,62 @@ annotations:
     proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
     proposed_at: '2026-12-14'
     review_state: accepted
-    reviewed_by: claude-opus-5.5
-    reviewed_at: '2026-12-14'
-    review_method: two_draft_agreement
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-15'
+    review_method: full_read
     draft_ids: A:mall-member-register-insert B:mall-member-register-level
+    prior_reviewed_by: claude-opus-5.5
+    adjudicated_in_run: 20261216T034715Z-scorecard-data-flows-dev-693b984a.json
+    adjudication_note: "Pass 4 (D6, wrong anchor): UmsMemberServiceImpl:101 is the default-level lookup (no personal data);
+      the member insert is memberMapper.insert(umsMember) at 105, carrying username, phone and hashed password. Keep id on
+      105, add the level lookup as new record."
+  flow_canonical:
+    identity_key: flow:asset:auth_service->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: mall::asset:auth_service
+    target_entity_id: mall::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: auth_service
+        component_subtype: auth_service
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query
+    data_categories:
+    - pd:Password
+    - pd:TelephoneNumber
+    - pd:Username
+- id: mall-member-register-insert-l101
+  layer: data_flows
+  subject:
+    key: flow:asset:auth_service->asset:database
+    name: Registration reads the default member level
+  evidence:
+    file_path: mall-portal/src/main/java/com/macro/mall/portal/service/impl/UmsMemberServiceImpl.java
+    start_line: 101
+    end_line: 101
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: UmsMemberServiceImpl:101 memberLevelMapper.selectByExample(levelExample) reads the default level row; no personal data.
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-15'
+    review_method: full_read
+    draft_ids: A:mall-member-register-insert B:mall-member-register-level
+    prior_reviewed_by: claude-opus-5.5
+    adjudicated_in_run: 20261216T034715Z-scorecard-data-flows-dev-693b984a.json
+    adjudication_note: "Pass 4 (D6): split from mall-member-register-insert, one flow per data-access call site.
+      UmsMemberServiceImpl:101 memberLevelMapper.selectByExample(levelExample) reads the default level row; no personal
+      data."
+    split_from: mall-member-register-insert
   flow_canonical:
     identity_key: flow:asset:auth_service->asset:database
     disposition_candidate: graph_edge
@@ -144,8 +202,9 @@ annotations:
     review_method: full_read
     draft_ids: A:mall-member-update-password-lookup B:mall-member-reset-select
     prior_reviewed_by: claude-opus-5.5
-    adjudicated_in_run: 20261215T095815Z-scorecard-data-flows-dev-a5e97161.json
-    adjudication_note: memberMapper.selectByExample(example) by phone at 125
+    adjudicated_in_run: 20261216T034715Z-scorecard-data-flows-dev-693b984a.json
+    adjudication_note: "Pass 4: read in full against the code at the cited lines; correct (pass 3:
+      memberMapper.selectByExample(example) by phone at 125)"
   flow_canonical:
     identity_key: flow:asset:auth_service->asset:database
     disposition_candidate: graph_edge
@@ -170,7 +229,7 @@ annotations:
     name: New BCrypt password hash written to the member row
   evidence:
     file_path: mall-portal/src/main/java/com/macro/mall/portal/service/impl/UmsMemberServiceImpl.java
-    start_line: 134
+    start_line: 135
     end_line: 135
   expected:
     status: positive
@@ -188,7 +247,7 @@ annotations:
     draft_ids: A:mall-member-update-password-write B:mall-member-reset-update
     prior_reviewed_by: claude-opus-5.5
     adjudicated_in_run: 20261216T034715Z-scorecard-data-flows-dev-693b984a.json
-    adjudication_note: "Pass 4 (D1): UmsMemberServiceImpl:134 only sets the encoded password on the object; the write is
+    adjudication_note: "Pass 4 (D1, D6): UmsMemberServiceImpl:134 only sets the encoded password on the object; the write is
       memberMapper.updateByPrimaryKeySelective at 135. The stored hash is pd:Password, not PasswordVerifier."
   flow_canonical:
     identity_key: flow:asset:auth_service->asset:database
@@ -226,10 +285,13 @@ annotations:
     proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
     proposed_at: '2026-12-14'
     review_state: accepted
-    reviewed_by: claude-opus-5.5
-    reviewed_at: '2026-12-14'
-    review_method: two_draft_agreement
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-15'
+    review_method: full_read
     draft_ids: A:mall-member-cache-del-lookup B:mall-cache-member-db-lookup
+    prior_reviewed_by: claude-opus-5.5
+    adjudicated_in_run: 20261216T034715Z-scorecard-data-flows-dev-693b984a.json
+    adjudication_note: "Pass 4: read in full against the code at the cited lines; correct"
   flow_canonical:
     identity_key: flow:asset:service->asset:database
     disposition_candidate: graph_edge
@@ -266,10 +328,13 @@ annotations:
     proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
     proposed_at: '2026-12-14'
     review_state: accepted
-    reviewed_by: claude-opus-5.5
-    reviewed_at: '2026-12-14'
-    review_method: two_draft_agreement
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-15'
+    review_method: full_read
     draft_ids: A:mall-member-cache-del B:mall-cache-member-del
+    prior_reviewed_by: claude-opus-5.5
+    adjudicated_in_run: 20261216T034715Z-scorecard-data-flows-dev-693b984a.json
+    adjudication_note: "Pass 4: read in full against the code at the cited lines; correct"
   flow_canonical:
     identity_key: flow:asset:service->asset:cache
     disposition_candidate: graph_edge
@@ -306,10 +371,13 @@ annotations:
     proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
     proposed_at: '2026-12-14'
     review_state: accepted
-    reviewed_by: claude-opus-5.5
-    reviewed_at: '2026-12-14'
-    review_method: two_draft_agreement
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-15'
+    review_method: full_read
     draft_ids: A:mall-member-cache-get B:mall-cache-member-get
+    prior_reviewed_by: claude-opus-5.5
+    adjudicated_in_run: 20261216T034715Z-scorecard-data-flows-dev-693b984a.json
+    adjudication_note: "Pass 4: read in full against the code at the cited lines; correct"
   flow_canonical:
     identity_key: flow:asset:service->asset:cache
     disposition_candidate: graph_edge
@@ -349,10 +417,13 @@ annotations:
     proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
     proposed_at: '2026-12-14'
     review_state: accepted
-    reviewed_by: claude-opus-5.5
-    reviewed_at: '2026-12-14'
-    review_method: two_draft_agreement
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-15'
+    review_method: full_read
     draft_ids: A:mall-member-cache-set B:mall-cache-member-set
+    prior_reviewed_by: claude-opus-5.5
+    adjudicated_in_run: 20261216T034715Z-scorecard-data-flows-dev-693b984a.json
+    adjudication_note: "Pass 4: read in full against the code at the cited lines; correct"
   flow_canonical:
     identity_key: flow:asset:service->asset:cache
     disposition_candidate: graph_edge
@@ -390,10 +461,13 @@ annotations:
     proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
     proposed_at: '2026-12-14'
     review_state: accepted
-    reviewed_by: claude-opus-5.5
-    reviewed_at: '2026-12-14'
-    review_method: two_draft_agreement
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-15'
+    review_method: full_read
     draft_ids: A:mall-authcode-cache-set B:mall-cache-authcode-set
+    prior_reviewed_by: claude-opus-5.5
+    adjudicated_in_run: 20261216T034715Z-scorecard-data-flows-dev-693b984a.json
+    adjudication_note: "Pass 4: read in full against the code at the cited lines; correct"
   flow_canonical:
     identity_key: flow:asset:service->asset:cache
     disposition_candidate: graph_edge
@@ -431,10 +505,13 @@ annotations:
     proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
     proposed_at: '2026-12-14'
     review_state: accepted
-    reviewed_by: claude-opus-5.5
-    reviewed_at: '2026-12-14'
-    review_method: two_draft_agreement
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-15'
+    review_method: full_read
     draft_ids: A:mall-authcode-cache-get B:mall-cache-authcode-get
+    prior_reviewed_by: claude-opus-5.5
+    adjudicated_in_run: 20261216T034715Z-scorecard-data-flows-dev-693b984a.json
+    adjudication_note: "Pass 4: read in full against the code at the cited lines; correct"
   flow_canonical:
     identity_key: flow:asset:service->asset:cache
     disposition_candidate: graph_edge
@@ -471,10 +548,13 @@ annotations:
     proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
     proposed_at: '2026-12-14'
     review_state: accepted
-    reviewed_by: claude-opus-5.5
-    reviewed_at: '2026-12-14'
-    review_method: two_draft_agreement
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-15'
+    review_method: full_read
     draft_ids: A:mall-read-history-product-lookup B:mall-history-product-select
+    prior_reviewed_by: claude-opus-5.5
+    adjudicated_in_run: 20261216T034715Z-scorecard-data-flows-dev-693b984a.json
+    adjudication_note: "Pass 4: read in full against the code at the cited lines; correct"
   flow_canonical:
     identity_key: flow:asset:service->asset:database
     disposition_candidate: graph_edge
@@ -511,10 +591,13 @@ annotations:
     proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
     proposed_at: '2026-12-14'
     review_state: accepted
-    reviewed_by: claude-opus-5.5
-    reviewed_at: '2026-12-14'
-    review_method: two_draft_agreement
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-15'
+    review_method: full_read
     draft_ids: A:mall-read-history-save B:mall-history-save
+    prior_reviewed_by: claude-opus-5.5
+    adjudicated_in_run: 20261216T034715Z-scorecard-data-flows-dev-693b984a.json
+    adjudication_note: "Pass 4: read in full against the code at the cited lines; correct"
   flow_canonical:
     identity_key: flow:asset:service->asset:database
     disposition_candidate: graph_edge
@@ -552,10 +635,13 @@ annotations:
     proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
     proposed_at: '2026-12-14'
     review_state: accepted
-    reviewed_by: claude-opus-5.5
-    reviewed_at: '2026-12-14'
-    review_method: two_draft_agreement
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-15'
+    review_method: full_read
     draft_ids: A:mall-read-history-delete B:mall-history-delete
+    prior_reviewed_by: claude-opus-5.5
+    adjudicated_in_run: 20261216T034715Z-scorecard-data-flows-dev-693b984a.json
+    adjudication_note: "Pass 4: read in full against the code at the cited lines; correct"
   flow_canonical:
     identity_key: flow:asset:service->asset:database
     disposition_candidate: graph_edge
@@ -594,8 +680,9 @@ annotations:
     review_method: full_read
     draft_ids: A:mall-read-history-list B:mall-history-list
     prior_reviewed_by: claude-opus-5.5
-    adjudicated_in_run: 20261215T095815Z-scorecard-data-flows-dev-a5e97161.json
-    adjudication_note: findByMemberIdOrderByCreateTimeDesc(member.getId(), pageable) at 77
+    adjudicated_in_run: 20261216T034715Z-scorecard-data-flows-dev-693b984a.json
+    adjudication_note: "Pass 4: read in full against the code at the cited lines; correct (pass 3:
+      findByMemberIdOrderByCreateTimeDesc(member.getId(), pageable) at 77)"
   flow_canonical:
     identity_key: flow:asset:service->asset:database
     disposition_candidate: graph_edge
@@ -631,10 +718,13 @@ annotations:
     proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
     proposed_at: '2026-12-14'
     review_state: accepted
-    reviewed_by: claude-opus-5.5
-    reviewed_at: '2026-12-14'
-    review_method: two_draft_agreement
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-15'
+    review_method: full_read
     draft_ids: A:mall-read-history-clear B:mall-history-clear
+    prior_reviewed_by: claude-opus-5.5
+    adjudicated_in_run: 20261216T034715Z-scorecard-data-flows-dev-693b984a.json
+    adjudication_note: "Pass 4: read in full against the code at the cited lines; correct"
   flow_canonical:
     identity_key: flow:asset:service->asset:database
     disposition_candidate: graph_edge
@@ -674,10 +764,13 @@ annotations:
     proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
     proposed_at: '2026-12-14'
     review_state: accepted
-    reviewed_by: claude-opus-5.5
-    reviewed_at: '2026-12-14'
-    review_method: two_draft_agreement
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-15'
+    review_method: full_read
     draft_ids: A:mall-address-add B:mall-address-insert
+    prior_reviewed_by: claude-opus-5.5
+    adjudicated_in_run: 20261216T034715Z-scorecard-data-flows-dev-693b984a.json
+    adjudication_note: "Pass 4: read in full against the code at the cited lines; correct"
   flow_canonical:
     identity_key: flow:asset:service->asset:database
     disposition_candidate: graph_edge
@@ -717,10 +810,13 @@ annotations:
     proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
     proposed_at: '2026-12-14'
     review_state: accepted
-    reviewed_by: claude-opus-5.5
-    reviewed_at: '2026-12-14'
-    review_method: two_draft_agreement
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-15'
+    review_method: full_read
     draft_ids: A:mall-address-delete B:mall-address-delete
+    prior_reviewed_by: claude-opus-5.5
+    adjudicated_in_run: 20261216T034715Z-scorecard-data-flows-dev-693b984a.json
+    adjudication_note: "Pass 4: read in full against the code at the cited lines; correct"
   flow_canonical:
     identity_key: flow:asset:service->asset:database
     disposition_candidate: graph_edge
@@ -759,10 +855,13 @@ annotations:
     proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
     proposed_at: '2026-12-14'
     review_state: accepted
-    reviewed_by: claude-opus-5.5
-    reviewed_at: '2026-12-14'
-    review_method: two_draft_agreement
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-15'
+    review_method: full_read
     draft_ids: A:mall-address-update B:mall-address-clear-default
+    prior_reviewed_by: claude-opus-5.5
+    adjudicated_in_run: 20261216T034715Z-scorecard-data-flows-dev-693b984a.json
+    adjudication_note: "Pass 4: read in full against the code at the cited lines; correct"
   flow_canonical:
     identity_key: flow:asset:service->asset:database
     disposition_candidate: graph_edge
@@ -803,8 +902,9 @@ annotations:
     review_method: full_read
     draft_ids: A:mall-address-list B:mall-address-list
     prior_reviewed_by: claude-opus-5.5
-    adjudicated_in_run: 20261215T095815Z-scorecard-data-flows-dev-a5e97161.json
-    adjudication_note: addressMapper.selectByExample(example) by member id at 67
+    adjudicated_in_run: 20261216T034715Z-scorecard-data-flows-dev-693b984a.json
+    adjudication_note: "Pass 4: read in full against the code at the cited lines; correct (pass 3:
+      addressMapper.selectByExample(example) by member id at 67)"
   flow_canonical:
     identity_key: flow:asset:service->asset:database
     disposition_candidate: graph_edge
@@ -841,10 +941,13 @@ annotations:
     proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
     proposed_at: '2026-12-14'
     review_state: accepted
-    reviewed_by: claude-opus-5.5
-    reviewed_at: '2026-12-14'
-    review_method: two_draft_agreement
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-15'
+    review_method: full_read
     draft_ids: A:mall-address-get-item B:mall-address-item
+    prior_reviewed_by: claude-opus-5.5
+    adjudicated_in_run: 20261216T034715Z-scorecard-data-flows-dev-693b984a.json
+    adjudication_note: "Pass 4: read in full against the code at the cited lines; correct"
   flow_canonical:
     identity_key: flow:asset:service->asset:database
     disposition_candidate: graph_edge
@@ -880,10 +983,13 @@ annotations:
     proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
     proposed_at: '2026-12-14'
     review_state: accepted
-    reviewed_by: claude-opus-5.5
-    reviewed_at: '2026-12-14'
-    review_method: two_draft_agreement
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-15'
+    review_method: full_read
     draft_ids: A:mall-collection-find B:mall-collect-find
+    prior_reviewed_by: claude-opus-5.5
+    adjudicated_in_run: 20261216T034715Z-scorecard-data-flows-dev-693b984a.json
+    adjudication_note: "Pass 4: read in full against the code at the cited lines; correct"
   flow_canonical:
     identity_key: flow:asset:service->asset:database
     disposition_candidate: graph_edge
@@ -919,10 +1025,13 @@ annotations:
     proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
     proposed_at: '2026-12-14'
     review_state: accepted
-    reviewed_by: claude-opus-5.5
-    reviewed_at: '2026-12-14'
-    review_method: two_draft_agreement
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-15'
+    review_method: full_read
     draft_ids: A:mall-collection-product-lookup B:mall-collect-product-select
+    prior_reviewed_by: claude-opus-5.5
+    adjudicated_in_run: 20261216T034715Z-scorecard-data-flows-dev-693b984a.json
+    adjudication_note: "Pass 4: read in full against the code at the cited lines; correct"
   flow_canonical:
     identity_key: flow:asset:service->asset:database
     disposition_candidate: graph_edge
@@ -959,10 +1068,13 @@ annotations:
     proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
     proposed_at: '2026-12-14'
     review_state: accepted
-    reviewed_by: claude-opus-5.5
-    reviewed_at: '2026-12-14'
-    review_method: two_draft_agreement
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-15'
+    review_method: full_read
     draft_ids: A:mall-collection-save B:mall-collect-save
+    prior_reviewed_by: claude-opus-5.5
+    adjudicated_in_run: 20261216T034715Z-scorecard-data-flows-dev-693b984a.json
+    adjudication_note: "Pass 4: read in full against the code at the cited lines; correct"
   flow_canonical:
     identity_key: flow:asset:service->asset:database
     disposition_candidate: graph_edge
@@ -999,10 +1111,13 @@ annotations:
     proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
     proposed_at: '2026-12-14'
     review_state: accepted
-    reviewed_by: claude-opus-5.5
-    reviewed_at: '2026-12-14'
-    review_method: two_draft_agreement
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-15'
+    review_method: full_read
     draft_ids: A:mall-collection-delete B:mall-collect-delete
+    prior_reviewed_by: claude-opus-5.5
+    adjudicated_in_run: 20261216T034715Z-scorecard-data-flows-dev-693b984a.json
+    adjudication_note: "Pass 4: read in full against the code at the cited lines; correct"
   flow_canonical:
     identity_key: flow:asset:service->asset:database
     disposition_candidate: graph_edge
@@ -1038,10 +1153,13 @@ annotations:
     proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
     proposed_at: '2026-12-14'
     review_state: accepted
-    reviewed_by: claude-opus-5.5
-    reviewed_at: '2026-12-14'
-    review_method: two_draft_agreement
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-15'
+    review_method: full_read
     draft_ids: A:mall-collection-list B:mall-collect-list
+    prior_reviewed_by: claude-opus-5.5
+    adjudicated_in_run: 20261216T034715Z-scorecard-data-flows-dev-693b984a.json
+    adjudication_note: "Pass 4: read in full against the code at the cited lines; correct"
   flow_canonical:
     identity_key: flow:asset:service->asset:database
     disposition_candidate: graph_edge
@@ -1082,8 +1200,9 @@ annotations:
     review_method: full_read
     draft_ids: A:mall-collection-detail B:mall-collect-detail
     prior_reviewed_by: claude-opus-5.5
-    adjudicated_in_run: 20261215T095815Z-scorecard-data-flows-dev-a5e97161.json
-    adjudication_note: findByMemberIdAndProductId(member.getId(), productId) at 76
+    adjudicated_in_run: 20261216T034715Z-scorecard-data-flows-dev-693b984a.json
+    adjudication_note: "Pass 4: read in full against the code at the cited lines; correct (pass 3:
+      findByMemberIdAndProductId(member.getId(), productId) at 76)"
   flow_canonical:
     identity_key: flow:asset:service->asset:database
     disposition_candidate: graph_edge
@@ -1119,10 +1238,13 @@ annotations:
     proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
     proposed_at: '2026-12-14'
     review_state: accepted
-    reviewed_by: claude-opus-5.5
-    reviewed_at: '2026-12-14'
-    review_method: two_draft_agreement
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-15'
+    review_method: full_read
     draft_ids: A:mall-collection-clear B:mall-collect-clear
+    prior_reviewed_by: claude-opus-5.5
+    adjudicated_in_run: 20261216T034715Z-scorecard-data-flows-dev-693b984a.json
+    adjudication_note: "Pass 4: read in full against the code at the cited lines; correct"
   flow_canonical:
     identity_key: flow:asset:service->asset:database
     disposition_candidate: graph_edge
@@ -1159,10 +1281,13 @@ annotations:
     proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
     proposed_at: '2026-12-14'
     review_state: accepted
-    reviewed_by: claude-opus-5.5
-    reviewed_at: '2026-12-14'
-    review_method: two_draft_agreement
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-15'
+    review_method: full_read
     draft_ids: A:mall-order-confirm-integration-setting B:mall-order-integration-setting
+    prior_reviewed_by: claude-opus-5.5
+    adjudicated_in_run: 20261216T034715Z-scorecard-data-flows-dev-693b984a.json
+    adjudication_note: "Pass 4: read in full against the code at the cited lines; correct"
   flow_canonical:
     identity_key: flow:asset:service->asset:database
     disposition_candidate: graph_edge
@@ -1196,10 +1321,13 @@ annotations:
     proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
     proposed_at: '2026-12-14'
     review_state: accepted
-    reviewed_by: claude-opus-5.5
-    reviewed_at: '2026-12-14'
-    review_method: two_draft_agreement
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-15'
+    review_method: full_read
     draft_ids: A:mall-order-generate-setting B:mall-order-setting-select
+    prior_reviewed_by: claude-opus-5.5
+    adjudicated_in_run: 20261216T034715Z-scorecard-data-flows-dev-693b984a.json
+    adjudication_note: "Pass 4: read in full against the code at the cited lines; correct"
   flow_canonical:
     identity_key: flow:asset:service->asset:database
     disposition_candidate: graph_edge
@@ -1236,10 +1364,14 @@ annotations:
     proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
     proposed_at: '2026-12-14'
     review_state: accepted
-    reviewed_by: claude-opus-5.5
-    reviewed_at: '2026-12-14'
-    review_method: two_draft_agreement
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-15'
+    review_method: full_read
     draft_ids: A:mall-order-insert B:mall-order-insert
+    prior_reviewed_by: claude-opus-5.5
+    adjudicated_in_run: 20261216T034715Z-scorecard-data-flows-dev-693b984a.json
+    adjudication_note: "Pass 4 (category): OmsPortalOrderServiceImpl:224 orderMapper.insert(order); order carries receiver
+      detail address (207) with the other receiver fields, so pd:PhysicalAddress is missing."
   flow_canonical:
     identity_key: flow:asset:service->asset:database
     disposition_candidate: graph_edge
@@ -1258,6 +1390,7 @@ annotations:
     data_categories:
     - pd:City
     - pd:Name
+    - pd:PhysicalAddress
     - pd:PostalCode
     - pd:Purchase
     - pd:Region
@@ -1284,10 +1417,13 @@ annotations:
     proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
     proposed_at: '2026-12-14'
     review_state: accepted
-    reviewed_by: claude-opus-5.5
-    reviewed_at: '2026-12-14'
-    review_method: two_draft_agreement
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-15'
+    review_method: full_read
     draft_ids: A:mall-order-pay-success B:mall-order-pay-update
+    prior_reviewed_by: claude-opus-5.5
+    adjudicated_in_run: 20261216T034715Z-scorecard-data-flows-dev-693b984a.json
+    adjudication_note: "Pass 4: read in full against the code at the cited lines; correct"
   flow_canonical:
     identity_key: flow:asset:service->asset:database
     disposition_candidate: graph_edge
@@ -1330,9 +1466,10 @@ annotations:
     review_method: full_read
     draft_ids: A:mall-order-timeout-read B:mall-order-timeout-select
     prior_reviewed_by: claude-opus-5.5
-    adjudicated_in_run: 20261215T095815Z-scorecard-data-flows-dev-a5e97161.json
-    adjudication_note: "two calls: orderSettingMapper.selectByPrimaryKey(1L) at 270 and portalOrderDao.getTimeOutOrders(...) at 272, which returns
-      orders with member ids"
+    adjudicated_in_run: 20261216T034715Z-scorecard-data-flows-dev-693b984a.json
+    adjudication_note: "Pass 4: read in full against the code at the cited lines; correct (pass 3: two calls:
+      orderSettingMapper.selectByPrimaryKey(1L) at 270 and portalOrderDao.getTimeOutOrders(...) at 272, which returns orders
+      with member ids)"
   flow_canonical:
     identity_key: flow:asset:service->asset:database
     disposition_candidate: graph_edge
@@ -1373,10 +1510,10 @@ annotations:
     review_method: full_read
     draft_ids: A:mall-order-timeout-read B:mall-order-timeout-select
     prior_reviewed_by: claude-opus-5.5
-    adjudicated_in_run: 20261215T095815Z-scorecard-data-flows-dev-a5e97161.json
-    adjudication_note: "Split from mall-order-timeout-read (one flow per data-access call site): two calls:
-      orderSettingMapper.selectByPrimaryKey(1L) at 270 and portalOrderDao.getTimeOutOrders(...) at 272, which returns orders with
-      member ids"
+    adjudicated_in_run: 20261216T034715Z-scorecard-data-flows-dev-693b984a.json
+    adjudication_note: "Pass 4: read in full against the code at the cited lines; correct (pass 3: Split from
+      mall-order-timeout-read (one flow per data-access call site): two calls: orderSettingMapper.selectByPrimaryKey(1L) at
+      270 and portalOrderDao.getTimeOutOrders(...) at 272, which returns orders with member ids)"
     split_from: mall-order-timeout-read
   flow_canonical:
     identity_key: flow:asset:service->asset:database
@@ -1412,10 +1549,13 @@ annotations:
     proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
     proposed_at: '2026-12-14'
     review_state: accepted
-    reviewed_by: claude-opus-5.5
-    reviewed_at: '2026-12-14'
-    review_method: two_draft_agreement
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-15'
+    review_method: full_read
     draft_ids: A:mall-order-timeout-update B:mall-order-timeout-status
+    prior_reviewed_by: claude-opus-5.5
+    adjudicated_in_run: 20261216T034715Z-scorecard-data-flows-dev-693b984a.json
+    adjudication_note: "Pass 4: read in full against the code at the cited lines; correct"
   flow_canonical:
     identity_key: flow:asset:service->asset:database
     disposition_candidate: graph_edge
@@ -1450,10 +1590,13 @@ annotations:
     proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
     proposed_at: '2026-12-14'
     review_state: accepted
-    reviewed_by: claude-opus-5.5
-    reviewed_at: '2026-12-14'
-    review_method: two_draft_agreement
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-15'
+    review_method: full_read
     draft_ids: A:mall-order-cancel-read B:mall-order-cancel-select
+    prior_reviewed_by: claude-opus-5.5
+    adjudicated_in_run: 20261216T034715Z-scorecard-data-flows-dev-693b984a.json
+    adjudication_note: "Pass 4: read in full against the code at the cited lines; correct"
   flow_canonical:
     identity_key: flow:asset:service->asset:database
     disposition_candidate: graph_edge
@@ -1490,10 +1633,14 @@ annotations:
     proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
     proposed_at: '2026-12-14'
     review_state: accepted
-    reviewed_by: claude-opus-5.5
-    reviewed_at: '2026-12-14'
-    review_method: two_draft_agreement
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-15'
+    review_method: full_read
     draft_ids: A:mall-order-cancel-update B:mall-order-cancel-update
+    prior_reviewed_by: claude-opus-5.5
+    adjudicated_in_run: 20261216T034715Z-scorecard-data-flows-dev-693b984a.json
+    adjudication_note: "Pass 4 (category): OmsPortalOrderServiceImpl:309 updateByPrimaryKeySelective(cancelOrder) writes the
+      full order row with member id, like the labelled updates at 349 and 416 (pd:UID)."
   flow_canonical:
     identity_key: flow:asset:service->asset:database
     disposition_candidate: graph_edge
@@ -1509,6 +1656,8 @@ annotations:
         endpoint_key: database
         component_subtype: database
     flow_type: database_query
+    data_categories:
+    - pd:UID
 - id: mall-order-delay-setting
   layer: data_flows
   subject:
@@ -1527,10 +1676,13 @@ annotations:
     proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
     proposed_at: '2026-12-14'
     review_state: accepted
-    reviewed_by: claude-opus-5.5
-    reviewed_at: '2026-12-14'
-    review_method: two_draft_agreement
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-15'
+    review_method: full_read
     draft_ids: A:mall-order-delay-setting B:mall-order-delay-setting
+    prior_reviewed_by: claude-opus-5.5
+    adjudicated_in_run: 20261216T034715Z-scorecard-data-flows-dev-693b984a.json
+    adjudication_note: "Pass 4: read in full against the code at the cited lines; correct"
   flow_canonical:
     identity_key: flow:asset:service->asset:database
     disposition_candidate: graph_edge
@@ -1564,10 +1716,13 @@ annotations:
     proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
     proposed_at: '2026-12-14'
     review_state: accepted
-    reviewed_by: claude-opus-5.5
-    reviewed_at: '2026-12-14'
-    review_method: two_draft_agreement
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-15'
+    review_method: full_read
     draft_ids: A:mall-order-confirm-receive-read B:mall-order-confirm-select
+    prior_reviewed_by: claude-opus-5.5
+    adjudicated_in_run: 20261216T034715Z-scorecard-data-flows-dev-693b984a.json
+    adjudication_note: "Pass 4: read in full against the code at the cited lines; correct"
   flow_canonical:
     identity_key: flow:asset:service->asset:database
     disposition_candidate: graph_edge
@@ -1604,10 +1759,13 @@ annotations:
     proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
     proposed_at: '2026-12-14'
     review_state: accepted
-    reviewed_by: claude-opus-5.5
-    reviewed_at: '2026-12-14'
-    review_method: two_draft_agreement
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-15'
+    review_method: full_read
     draft_ids: A:mall-order-confirm-receive-update B:mall-order-confirm-update
+    prior_reviewed_by: claude-opus-5.5
+    adjudicated_in_run: 20261216T034715Z-scorecard-data-flows-dev-693b984a.json
+    adjudication_note: "Pass 4: read in full against the code at the cited lines; correct"
   flow_canonical:
     identity_key: flow:asset:service->asset:database
     disposition_candidate: graph_edge
@@ -1644,10 +1802,13 @@ annotations:
     proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
     proposed_at: '2026-12-14'
     review_state: accepted
-    reviewed_by: claude-opus-5.5
-    reviewed_at: '2026-12-14'
-    review_method: two_draft_agreement
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-15'
+    review_method: full_read
     draft_ids: A:mall-order-list-read B:mall-order-list
+    prior_reviewed_by: claude-opus-5.5
+    adjudicated_in_run: 20261216T034715Z-scorecard-data-flows-dev-693b984a.json
+    adjudication_note: "Pass 4: read in full against the code at the cited lines; correct"
   flow_canonical:
     identity_key: flow:asset:service->asset:database
     disposition_candidate: graph_edge
@@ -1688,8 +1849,9 @@ annotations:
     review_method: full_read
     draft_ids: A:mall-order-list-items B:mall-order-list-items
     prior_reviewed_by: claude-opus-5.5
-    adjudicated_in_run: 20261215T095815Z-scorecard-data-flows-dev-a5e97161.json
-    adjudication_note: orderItemMapper.selectByExample(...) at 382
+    adjudicated_in_run: 20261216T034715Z-scorecard-data-flows-dev-693b984a.json
+    adjudication_note: "Pass 4: read in full against the code at the cited lines; correct (pass 3:
+      orderItemMapper.selectByExample(...) at 382)"
   flow_canonical:
     identity_key: flow:asset:service->asset:database
     disposition_candidate: graph_edge
@@ -1724,10 +1886,13 @@ annotations:
     proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
     proposed_at: '2026-12-14'
     review_state: accepted
-    reviewed_by: claude-opus-5.5
-    reviewed_at: '2026-12-14'
-    review_method: two_draft_agreement
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-15'
+    review_method: full_read
     draft_ids: A:mall-order-detail-read B:mall-order-detail
+    prior_reviewed_by: claude-opus-5.5
+    adjudicated_in_run: 20261216T034715Z-scorecard-data-flows-dev-693b984a.json
+    adjudication_note: "Pass 4: read in full against the code at the cited lines; correct"
   flow_canonical:
     identity_key: flow:asset:service->asset:database
     disposition_candidate: graph_edge
@@ -1766,8 +1931,9 @@ annotations:
     review_method: full_read
     draft_ids: A:mall-order-delete-read B:mall-order-delete-select
     prior_reviewed_by: claude-opus-5.5
-    adjudicated_in_run: 20261215T095815Z-scorecard-data-flows-dev-a5e97161.json
-    adjudication_note: orderMapper.selectByPrimaryKey(orderId) at 410
+    adjudicated_in_run: 20261216T034715Z-scorecard-data-flows-dev-693b984a.json
+    adjudication_note: "Pass 4: read in full against the code at the cited lines; correct (pass 3:
+      orderMapper.selectByPrimaryKey(orderId) at 410)"
   flow_canonical:
     identity_key: flow:asset:service->asset:database
     disposition_candidate: graph_edge
@@ -1804,10 +1970,13 @@ annotations:
     proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
     proposed_at: '2026-12-14'
     review_state: accepted
-    reviewed_by: claude-opus-5.5
-    reviewed_at: '2026-12-14'
-    review_method: two_draft_agreement
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-15'
+    review_method: full_read
     draft_ids: A:mall-order-delete-update B:mall-order-delete-update
+    prior_reviewed_by: claude-opus-5.5
+    adjudicated_in_run: 20261216T034715Z-scorecard-data-flows-dev-693b984a.json
+    adjudication_note: "Pass 4: read in full against the code at the cited lines; correct"
   flow_canonical:
     identity_key: flow:asset:service->asset:database
     disposition_candidate: graph_edge
@@ -1844,10 +2013,13 @@ annotations:
     proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
     proposed_at: '2026-12-14'
     review_state: accepted
-    reviewed_by: claude-opus-5.5
-    reviewed_at: '2026-12-14'
-    review_method: two_draft_agreement
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-15'
+    review_method: full_read
     draft_ids: A:mall-order-by-sn B:mall-order-by-sn
+    prior_reviewed_by: claude-opus-5.5
+    adjudicated_in_run: 20261216T034715Z-scorecard-data-flows-dev-693b984a.json
+    adjudication_note: "Pass 4: read in full against the code at the cited lines; correct"
   flow_canonical:
     identity_key: flow:asset:service->asset:database
     disposition_candidate: graph_edge
@@ -1887,8 +2059,8 @@ annotations:
     review_method: full_read
     draft_ids: A:mall-order-sn-counter B:mall-order-sn-counter
     prior_reviewed_by: claude-opus-5.5
-    adjudicated_in_run: 20261215T095815Z-scorecard-data-flows-dev-a5e97161.json
-    adjudication_note: redisService.incr(key, 1) at 450
+    adjudicated_in_run: 20261216T034715Z-scorecard-data-flows-dev-693b984a.json
+    adjudication_note: "Pass 4: read in full against the code at the cited lines; correct (pass 3: redisService.incr(key, 1) at 450)"
   flow_canonical:
     identity_key: flow:asset:service->asset:cache
     disposition_candidate: graph_edge
@@ -1923,10 +2095,13 @@ annotations:
     proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
     proposed_at: '2026-12-14'
     review_state: accepted
-    reviewed_by: claude-opus-5.5
-    reviewed_at: '2026-12-14'
-    review_method: two_draft_agreement
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-15'
+    review_method: full_read
     draft_ids: A:mall-order-coupon-status B:mall-order-coupon-select
+    prior_reviewed_by: claude-opus-5.5
+    adjudicated_in_run: 20261216T034715Z-scorecard-data-flows-dev-693b984a.json
+    adjudication_note: "Pass 4: read in full against the code at the cited lines; correct"
   flow_canonical:
     identity_key: flow:asset:service->asset:database
     disposition_candidate: graph_edge
@@ -1968,8 +2143,9 @@ annotations:
     review_method: full_read
     draft_ids: A:mall-order-lock-stock B:mall-order-sku-lock
     prior_reviewed_by: claude-opus-5.5
-    adjudicated_in_run: 20261215T095815Z-scorecard-data-flows-dev-a5e97161.json
-    adjudication_note: "two calls: skuStockMapper.selectByPrimaryKey(...) at 736 and skuStockMapper.updateByPrimaryKeySelective(skuStock) at 738"
+    adjudicated_in_run: 20261216T034715Z-scorecard-data-flows-dev-693b984a.json
+    adjudication_note: "Pass 4: read in full against the code at the cited lines; correct (pass 3: two calls:
+      skuStockMapper.selectByPrimaryKey(...) at 736 and skuStockMapper.updateByPrimaryKeySelective(skuStock) at 738)"
   flow_canonical:
     identity_key: flow:asset:service->asset:database
     disposition_candidate: graph_edge
@@ -2008,9 +2184,10 @@ annotations:
     review_method: full_read
     draft_ids: A:mall-order-lock-stock B:mall-order-sku-lock
     prior_reviewed_by: claude-opus-5.5
-    adjudicated_in_run: 20261215T095815Z-scorecard-data-flows-dev-a5e97161.json
-    adjudication_note: "Split from mall-order-lock-stock (one flow per data-access call site): two calls: skuStockMapper.selectByPrimaryKey(...) at
-      736 and skuStockMapper.updateByPrimaryKeySelective(skuStock) at 738"
+    adjudicated_in_run: 20261216T034715Z-scorecard-data-flows-dev-693b984a.json
+    adjudication_note: "Pass 4: read in full against the code at the cited lines; correct (pass 3: Split from
+      mall-order-lock-stock (one flow per data-access call site): two calls: skuStockMapper.selectByPrimaryKey(...) at 736
+      and skuStockMapper.updateByPrimaryKeySelective(skuStock) at 738)"
     split_from: mall-order-lock-stock
   flow_canonical:
     identity_key: flow:asset:service->asset:database
@@ -2049,10 +2226,13 @@ annotations:
     proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
     proposed_at: '2026-12-14'
     review_state: accepted
-    reviewed_by: claude-opus-5.5
-    reviewed_at: '2026-12-14'
-    review_method: two_draft_agreement
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-15'
+    review_method: full_read
     draft_ids: A:mall-alipay-page-pay B:mall-alipay-page-pay
+    prior_reviewed_by: claude-opus-5.5
+    adjudicated_in_run: 20261216T034715Z-scorecard-data-flows-dev-693b984a.json
+    adjudication_note: "Pass 4: read in full against the code at the cited lines; correct"
   flow_canonical:
     identity_key: flow:asset:service->third_party:payment_processor
     disposition_candidate: graph_edge
@@ -2096,8 +2276,9 @@ annotations:
     review_method: full_read
     draft_ids: A:mall-alipay-notify B:mall-alipay-notify
     prior_reviewed_by: claude-opus-5.5
-    adjudicated_in_run: 20261215T095815Z-scorecard-data-flows-dev-a5e97161.json
-    adjudication_note: trade_status and out_trade_no read from the posted params at 92-96
+    adjudicated_in_run: 20261216T034715Z-scorecard-data-flows-dev-693b984a.json
+    adjudication_note: "Pass 4: read in full against the code at the cited lines; correct (pass 3: trade_status and
+      out_trade_no read from the posted params at 92-96)"
   flow_canonical:
     identity_key: flow:third_party:payment_processor->asset:api
     disposition_candidate: graph_edge
@@ -2140,8 +2321,8 @@ annotations:
     review_method: full_read
     draft_ids: A:mall-alipay-query B:mall-alipay-query
     prior_reviewed_by: claude-opus-5.5
-    adjudicated_in_run: 20261215T095815Z-scorecard-data-flows-dev-a5e97161.json
-    adjudication_note: alipayClient.execute(request) at 125
+    adjudicated_in_run: 20261216T034715Z-scorecard-data-flows-dev-693b984a.json
+    adjudication_note: "Pass 4: read in full against the code at the cited lines; correct (pass 3: alipayClient.execute(request) at 125)"
   flow_canonical:
     identity_key: flow:asset:service->third_party:payment_processor
     disposition_candidate: graph_edge
@@ -2180,10 +2361,13 @@ annotations:
     proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
     proposed_at: '2026-12-14'
     review_state: accepted
-    reviewed_by: claude-opus-5.5
-    reviewed_at: '2026-12-14'
-    review_method: two_draft_agreement
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-15'
+    review_method: full_read
     draft_ids: A:mall-alipay-wap-pay B:mall-alipay-wap-pay
+    prior_reviewed_by: claude-opus-5.5
+    adjudicated_in_run: 20261216T034715Z-scorecard-data-flows-dev-693b984a.json
+    adjudication_note: "Pass 4: read in full against the code at the cited lines; correct"
   flow_canonical:
     identity_key: flow:asset:service->third_party:payment_processor
     disposition_candidate: graph_edge
@@ -2221,10 +2405,13 @@ annotations:
     proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
     proposed_at: '2026-12-14'
     review_state: accepted
-    reviewed_by: claude-opus-5.5
-    reviewed_at: '2026-12-14'
-    review_method: two_draft_agreement
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-15'
+    review_method: full_read
     draft_ids: A:mall-cancel-order-publish B:mall-cancel-order-publish
+    prior_reviewed_by: claude-opus-5.5
+    adjudicated_in_run: 20261216T034715Z-scorecard-data-flows-dev-693b984a.json
+    adjudication_note: "Pass 4: read in full against the code at the cited lines; correct"
   flow_canonical:
     identity_key: flow:asset:service->asset:message_queue
     disposition_candidate: graph_edge
@@ -2261,10 +2448,13 @@ annotations:
     proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
     proposed_at: '2026-12-14'
     review_state: accepted
-    reviewed_by: claude-opus-5.5
-    reviewed_at: '2026-12-14'
-    review_method: two_draft_agreement
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-15'
+    review_method: full_read
     draft_ids: A:mall-member-controller-inbound B:mall-member-ctrl-inbound
+    prior_reviewed_by: claude-opus-5.5
+    adjudicated_in_run: 20261216T034715Z-scorecard-data-flows-dev-693b984a.json
+    adjudication_note: "Pass 4: read in full against the code at the cited lines; correct"
   flow_canonical:
     identity_key: flow:actor:customer->asset:api
     disposition_candidate: graph_edge
@@ -2306,10 +2496,13 @@ annotations:
     proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
     proposed_at: '2026-12-14'
     review_state: accepted
-    reviewed_by: claude-opus-5.5
-    reviewed_at: '2026-12-14'
-    review_method: two_draft_agreement
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-15'
+    review_method: full_read
     draft_ids: A:mall-member-login-token-response B:mall-member-ctrl-token-out
+    prior_reviewed_by: claude-opus-5.5
+    adjudicated_in_run: 20261216T034715Z-scorecard-data-flows-dev-693b984a.json
+    adjudication_note: "Pass 4: read in full against the code at the cited lines; correct"
   flow_canonical:
     identity_key: flow:asset:api->actor:customer
     disposition_candidate: graph_edge
@@ -2346,10 +2539,13 @@ annotations:
     proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
     proposed_at: '2026-12-14'
     review_state: accepted
-    reviewed_by: claude-opus-5.5
-    reviewed_at: '2026-12-14'
-    review_method: two_draft_agreement
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-15'
+    review_method: full_read
     draft_ids: A:mall-admin-get-by-username B:mall-admin-by-username
+    prior_reviewed_by: claude-opus-5.5
+    adjudicated_in_run: 20261216T034715Z-scorecard-data-flows-dev-693b984a.json
+    adjudication_note: "Pass 4: read in full against the code at the cited lines; correct"
   flow_canonical:
     identity_key: flow:asset:auth_service->asset:database
     disposition_candidate: graph_edge
@@ -2385,10 +2581,13 @@ annotations:
     proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
     proposed_at: '2026-12-14'
     review_state: accepted
-    reviewed_by: claude-opus-5.5
-    reviewed_at: '2026-12-14'
-    review_method: two_draft_agreement
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-15'
+    review_method: full_read
     draft_ids: A:mall-admin-register-duplicate-check B:mall-admin-register-dupcheck
+    prior_reviewed_by: claude-opus-5.5
+    adjudicated_in_run: 20261216T034715Z-scorecard-data-flows-dev-693b984a.json
+    adjudication_note: "Pass 4: read in full against the code at the cited lines; correct"
   flow_canonical:
     identity_key: flow:asset:auth_service->asset:database
     disposition_candidate: graph_edge
@@ -2478,8 +2677,9 @@ annotations:
     review_method: full_read
     draft_ids: A:mall-admin-login-log B:mall-admin-login-log
     prior_reviewed_by: claude-opus-5.5
-    adjudicated_in_run: 20261215T095815Z-scorecard-data-flows-dev-a5e97161.json
-    adjudication_note: loginLogMapper.insert(loginLog) at 134 is the write; 133 only sets the IP in memory
+    adjudicated_in_run: 20261216T034715Z-scorecard-data-flows-dev-693b984a.json
+    adjudication_note: "Pass 4: read in full against the code at the cited lines; correct (pass 3:
+      loginLogMapper.insert(loginLog) at 134 is the write; 133 only sets the IP in memory)"
   flow_canonical:
     identity_key: flow:asset:auth_service->asset:database
     disposition_candidate: graph_edge
@@ -2519,10 +2719,13 @@ annotations:
     proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
     proposed_at: '2026-12-14'
     review_state: accepted
-    reviewed_by: claude-opus-5.5
-    reviewed_at: '2026-12-14'
-    review_method: two_draft_agreement
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-15'
+    review_method: full_read
     draft_ids: A:mall-admin-update-login-time B:mall-admin-login-time-update
+    prior_reviewed_by: claude-opus-5.5
+    adjudicated_in_run: 20261216T034715Z-scorecard-data-flows-dev-693b984a.json
+    adjudication_note: "Pass 4: read in full against the code at the cited lines; correct"
   flow_canonical:
     identity_key: flow:asset:auth_service->asset:database
     disposition_candidate: graph_edge
@@ -2564,8 +2767,9 @@ annotations:
     review_method: full_read
     draft_ids: A:mall-admin-update-password-lookup B:mall-admin-pw-select
     prior_reviewed_by: claude-opus-5.5
-    adjudicated_in_run: 20261215T095815Z-scorecard-data-flows-dev-a5e97161.json
-    adjudication_note: adminMapper.selectByExample(example) by username at 250
+    adjudicated_in_run: 20261216T034715Z-scorecard-data-flows-dev-693b984a.json
+    adjudication_note: "Pass 4: read in full against the code at the cited lines; correct (pass 3:
+      adminMapper.selectByExample(example) by username at 250)"
   flow_canonical:
     identity_key: flow:asset:auth_service->asset:database
     disposition_candidate: graph_edge
@@ -2647,10 +2851,13 @@ annotations:
     proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
     proposed_at: '2026-12-14'
     review_state: accepted
-    reviewed_by: claude-opus-5.5
-    reviewed_at: '2026-12-14'
-    review_method: two_draft_agreement
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-15'
+    review_method: full_read
     draft_ids: A:mall-minio-upload B:mall-minio-upload
+    prior_reviewed_by: claude-opus-5.5
+    adjudicated_in_run: 20261216T034715Z-scorecard-data-flows-dev-693b984a.json
+    adjudication_note: "Pass 4: read in full against the code at the cited lines; correct"
   flow_canonical:
     identity_key: flow:asset:api->asset:storage
     disposition_candidate: graph_edge
@@ -2690,8 +2897,8 @@ annotations:
     review_method: full_read
     draft_ids: A:mall-minio-delete B:mall-minio-delete
     prior_reviewed_by: claude-opus-5.5
-    adjudicated_in_run: 20261215T095815Z-scorecard-data-flows-dev-a5e97161.json
-    adjudication_note: minioClient.removeObject(...) at 111
+    adjudicated_in_run: 20261216T034715Z-scorecard-data-flows-dev-693b984a.json
+    adjudication_note: "Pass 4: read in full against the code at the cited lines; correct (pass 3: minioClient.removeObject(...) at 111)"
   flow_canonical:
     identity_key: flow:asset:api->asset:storage
     disposition_candidate: graph_edge
@@ -2734,8 +2941,9 @@ annotations:
     review_method: full_read
     draft_ids: A:mall-oss-callback B:mall-oss-callback
     prior_reviewed_by: claude-opus-5.5
-    adjudicated_in_run: 20261215T095815Z-scorecard-data-flows-dev-a5e97161.json
-    adjudication_note: OSS callback request parameters read at 92-98
+    adjudicated_in_run: 20261216T034715Z-scorecard-data-flows-dev-693b984a.json
+    adjudication_note: "Pass 4: read in full against the code at the cited lines; correct (pass 3: OSS callback request
+      parameters read at 92-98)"
   flow_canonical:
     identity_key: flow:third_party:cloud_provider->asset:api
     disposition_candidate: graph_edge

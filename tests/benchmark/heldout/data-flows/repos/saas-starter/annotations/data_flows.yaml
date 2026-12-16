@@ -20,10 +20,13 @@ annotations:
     proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
     proposed_at: '2026-12-14'
     review_state: accepted
-    reviewed_by: claude-opus-5.5
-    reviewed_at: '2026-12-14'
-    review_method: two_draft_agreement
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-15'
+    review_method: full_read
     draft_ids: A:saas-starter-login-actions-inbound B:saas-starter-actions-inbound-forms
+    prior_reviewed_by: claude-opus-5.5
+    adjudicated_in_run: 20261216T034715Z-scorecard-data-flows-dev-693b984a.json
+    adjudication_note: "Pass 4: read in full against the code at the cited lines; correct"
   flow_canonical:
     identity_key: flow:actor:customer->asset:api
     disposition_candidate: graph_edge
@@ -70,8 +73,10 @@ annotations:
     review_method: full_read
     draft_ids: A:saas-starter-login-actions-log-activity-insert B:saas-starter-actions-log-activity-insert
     prior_reviewed_by: claude-opus-5.5
-    adjudicated_in_run: 20261215T095815Z-scorecard-data-flows-dev-a5e97161.json
-    adjudication_note: db.insert(activityLogs).values(newActivity) at 44 is the write; 38-43 only build the object
+    adjudicated_in_run: 20261216T034715Z-scorecard-data-flows-dev-693b984a.json
+    adjudication_note: "Pass 4 (categories): actions.ts:44 inserts newActivity built at 38-43 with userId, teamId and
+      ipAddress, so the written row also carries an IP address. (pass 3: db.insert(activityLogs).values(newActivity) at 44
+      is the write; 38-43 only build the object)"
   flow_canonical:
     identity_key: flow:asset:api->asset:database
     disposition_candidate: graph_edge
@@ -88,6 +93,7 @@ annotations:
         component_subtype: database
     flow_type: database_query
     data_categories:
+    - pd:IPAddress
     - pd:UID
 - id: saas-starter-login-update-password
   layer: data_flows
@@ -158,8 +164,9 @@ annotations:
     review_method: full_read
     draft_ids: A:saas-starter-login-delete-account-soft-delete B:saas-starter-actions-delete-account-user
     prior_reviewed_by: claude-opus-5.5
-    adjudicated_in_run: 20261215T095815Z-scorecard-data-flows-dev-a5e97161.json
-    adjudication_note: db.update(users).set(deletedAt, email) where id at 317-323
+    adjudicated_in_run: 20261216T034715Z-scorecard-data-flows-dev-693b984a.json
+    adjudication_note: "Pass 4: read in full against the code at the cited lines; correct (pass 3:
+      db.update(users).set(deletedAt, email) where id at 317-323)"
   flow_canonical:
     identity_key: flow:asset:api->asset:database
     disposition_candidate: graph_edge
@@ -204,8 +211,8 @@ annotations:
     review_method: full_read
     draft_ids: A:saas-starter-login-delete-account-membership B:saas-starter-actions-delete-account-membership
     prior_reviewed_by: claude-opus-5.5
-    adjudicated_in_run: 20261215T095815Z-scorecard-data-flows-dev-a5e97161.json
-    adjudication_note: db.delete(teamMembers) at 326-333
+    adjudicated_in_run: 20261216T034715Z-scorecard-data-flows-dev-693b984a.json
+    adjudication_note: "Pass 4: read in full against the code at the cited lines; correct (pass 3: db.delete(teamMembers) at 326-333)"
   flow_canonical:
     identity_key: flow:asset:api->asset:database
     disposition_candidate: graph_edge
@@ -242,10 +249,13 @@ annotations:
     proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
     proposed_at: '2026-12-14'
     review_state: accepted
-    reviewed_by: claude-opus-5.5
-    reviewed_at: '2026-12-14'
-    review_method: two_draft_agreement
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-15'
+    review_method: full_read
     draft_ids: A:saas-starter-login-update-account B:saas-starter-actions-update-account
+    prior_reviewed_by: claude-opus-5.5
+    adjudicated_in_run: 20261216T034715Z-scorecard-data-flows-dev-693b984a.json
+    adjudication_note: "Pass 4: read in full against the code at the cited lines; correct"
   flow_canonical:
     identity_key: flow:asset:api->asset:database
     disposition_candidate: graph_edge
@@ -289,8 +299,9 @@ annotations:
     review_method: full_read
     draft_ids: A:saas-starter-login-remove-team-member B:saas-starter-actions-remove-team-member
     prior_reviewed_by: claude-opus-5.5
-    adjudicated_in_run: 20261215T095815Z-scorecard-data-flows-dev-a5e97161.json
-    adjudication_note: db.delete(teamMembers) by member id at 375-382
+    adjudicated_in_run: 20261216T034715Z-scorecard-data-flows-dev-693b984a.json
+    adjudication_note: "Pass 4: read in full against the code at the cited lines; correct (pass 3: db.delete(teamMembers) by
+      member id at 375-382)"
   flow_canonical:
     identity_key: flow:asset:api->asset:database
     disposition_candidate: graph_edge
@@ -332,8 +343,9 @@ annotations:
     review_method: full_read
     draft_ids: A:saas-starter-login-invite-existing-member B:saas-starter-actions-invite-existing-member-check
     prior_reviewed_by: claude-opus-5.5
-    adjudicated_in_run: 20261215T095815Z-scorecard-data-flows-dev-a5e97161.json
-    adjudication_note: db.select().from(users).leftJoin(teamMembers) by email at 409-416
+    adjudicated_in_run: 20261216T034715Z-scorecard-data-flows-dev-693b984a.json
+    adjudication_note: "Pass 4: read in full against the code at the cited lines; correct (pass 3:
+      db.select().from(users).leftJoin(teamMembers) by email at 409-416)"
   flow_canonical:
     identity_key: flow:asset:api->asset:database
     disposition_candidate: graph_edge
@@ -376,8 +388,9 @@ annotations:
     review_method: full_read
     draft_ids: A:saas-starter-login-invite-existing-invitation B:saas-starter-actions-invite-existing-invitation-check
     prior_reviewed_by: claude-opus-5.5
-    adjudicated_in_run: 20261215T095815Z-scorecard-data-flows-dev-a5e97161.json
-    adjudication_note: db.select().from(invitations) by email at 423-433
+    adjudicated_in_run: 20261216T034715Z-scorecard-data-flows-dev-693b984a.json
+    adjudication_note: "Pass 4: read in full against the code at the cited lines; correct (pass 3:
+      db.select().from(invitations) by email at 423-433)"
   flow_canonical:
     identity_key: flow:asset:api->asset:database
     disposition_candidate: graph_edge
@@ -421,8 +434,9 @@ annotations:
     review_method: full_read
     draft_ids: A:saas-starter-login-invite-insert B:saas-starter-actions-invite-insert
     prior_reviewed_by: claude-opus-5.5
-    adjudicated_in_run: 20261215T095815Z-scorecard-data-flows-dev-a5e97161.json
-    adjudication_note: db.insert(invitations).values({... email, invitedBy ...}) at 440-446
+    adjudicated_in_run: 20261216T034715Z-scorecard-data-flows-dev-693b984a.json
+    adjudication_note: "Pass 4: read in full against the code at the cited lines; correct (pass 3:
+      db.insert(invitations).values({... email, invitedBy ...}) at 440-446)"
   flow_canonical:
     identity_key: flow:asset:api->asset:database
     disposition_candidate: graph_edge
@@ -462,10 +476,13 @@ annotations:
     proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
     proposed_at: '2026-12-14'
     review_state: accepted
-    reviewed_by: claude-opus-5.5
-    reviewed_at: '2026-12-14'
-    review_method: two_draft_agreement
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-15'
+    review_method: full_read
     draft_ids: A:saas-starter-checkout-session-retrieve B:saas-starter-checkout-stripe-session-retrieve
+    prior_reviewed_by: claude-opus-5.5
+    adjudicated_in_run: 20261216T034715Z-scorecard-data-flows-dev-693b984a.json
+    adjudication_note: "Pass 4: read in full against the code at the cited lines; correct"
   flow_canonical:
     identity_key: flow:asset:api->third_party:payment_processor
     disposition_candidate: graph_edge
@@ -504,10 +521,13 @@ annotations:
     proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
     proposed_at: '2026-12-14'
     review_state: accepted
-    reviewed_by: claude-opus-5.5
-    reviewed_at: '2026-12-14'
-    review_method: two_draft_agreement
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-15'
+    review_method: full_read
     draft_ids: A:saas-starter-checkout-subscription-retrieve B:saas-starter-checkout-stripe-subscription-retrieve
+    prior_reviewed_by: claude-opus-5.5
+    adjudicated_in_run: 20261216T034715Z-scorecard-data-flows-dev-693b984a.json
+    adjudication_note: "Pass 4: read in full against the code at the cited lines; correct"
   flow_canonical:
     identity_key: flow:asset:api->third_party:payment_processor
     disposition_candidate: graph_edge
@@ -595,8 +615,9 @@ annotations:
     review_method: full_read
     draft_ids: A:saas-starter-checkout-team-member-select B:saas-starter-checkout-team-member-select
     prior_reviewed_by: claude-opus-5.5
-    adjudicated_in_run: 20261215T095815Z-scorecard-data-flows-dev-a5e97161.json
-    adjudication_note: db.select({teamId}).from(teamMembers) by user id at 67-73
+    adjudicated_in_run: 20261216T034715Z-scorecard-data-flows-dev-693b984a.json
+    adjudication_note: "Pass 4: read in full against the code at the cited lines; correct (pass 3:
+      db.select({teamId}).from(teamMembers) by user id at 67-73)"
   flow_canonical:
     identity_key: flow:asset:api->asset:database
     disposition_candidate: graph_edge
@@ -634,10 +655,13 @@ annotations:
     proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
     proposed_at: '2026-12-14'
     review_state: accepted
-    reviewed_by: claude-opus-5.5
-    reviewed_at: '2026-12-14'
-    review_method: two_draft_agreement
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-15'
+    review_method: full_read
     draft_ids: A:saas-starter-checkout-team-update B:saas-starter-checkout-team-update
+    prior_reviewed_by: claude-opus-5.5
+    adjudicated_in_run: 20261216T034715Z-scorecard-data-flows-dev-693b984a.json
+    adjudication_note: "Pass 4: read in full against the code at the cited lines; correct"
   flow_canonical:
     identity_key: flow:asset:api->asset:database
     disposition_candidate: graph_edge
@@ -666,7 +690,7 @@ annotations:
     start_line: 5
     end_line: 5
   expected:
-    status: positive
+    status: negative
     labels:
     - data_flow
   uncertain: true
@@ -676,11 +700,15 @@ annotations:
   provenance:
     proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
     proposed_at: '2026-12-14'
-    review_state: accepted
-    reviewed_by: claude-opus-5.5
-    reviewed_at: '2026-12-14'
-    review_method: two_draft_agreement
+    review_state: rejected
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-15'
+    review_method: full_read
     draft_ids: A:saas-starter-webhook-secret-config B:saas-starter-webhook-config-secret
+    prior_reviewed_by: claude-opus-5.5
+    adjudicated_in_run: 20261216T034715Z-scorecard-data-flows-dev-693b984a.json
+    adjudication_note: "Pass 4 (declaration): webhook/route.ts:5 reads STRIPE_WEBHOOK_SECRET into a constant; this is a
+      config declaration and moves no data between components (the secret is only used at line 14)."
   flow_canonical:
     identity_key: flow:asset:config->asset:api
     disposition_candidate: graph_edge
@@ -725,8 +753,9 @@ annotations:
     review_method: full_read
     draft_ids: A:saas-starter-webhook-inbound B:saas-starter-webhook-inbound-stripe
     prior_reviewed_by: claude-opus-5.5
-    adjudicated_in_run: 20261215T095815Z-scorecard-data-flows-dev-a5e97161.json
-    adjudication_note: payload and signature read at 8-9, constructEvent at 14
+    adjudicated_in_run: 20261216T034715Z-scorecard-data-flows-dev-693b984a.json
+    adjudication_note: "Pass 4: read in full against the code at the cited lines; correct (pass 3: payload and signature
+      read at 8-9, constructEvent at 14)"
   flow_canonical:
     identity_key: flow:third_party:payment_processor->asset:api
     disposition_candidate: graph_edge
@@ -816,10 +845,13 @@ annotations:
     proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
     proposed_at: '2026-12-14'
     review_state: accepted
-    reviewed_by: claude-opus-5.5
-    reviewed_at: '2026-12-14'
-    review_method: two_draft_agreement
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-15'
+    review_method: full_read
     draft_ids: A:saas-starter-team-route-response B:saas-starter-team-route-response
+    prior_reviewed_by: claude-opus-5.5
+    adjudicated_in_run: 20261216T034715Z-scorecard-data-flows-dev-693b984a.json
+    adjudication_note: "Pass 4: read in full against the code at the cited lines; correct"
   flow_canonical:
     identity_key: flow:asset:api->actor:customer
     disposition_candidate: graph_edge
@@ -849,7 +881,7 @@ annotations:
     start_line: 6
     end_line: 6
   expected:
-    status: positive
+    status: negative
     labels:
     - data_flow
   uncertain: true
@@ -858,11 +890,15 @@ annotations:
   provenance:
     proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
     proposed_at: '2026-12-14'
-    review_state: accepted
-    reviewed_by: claude-opus-5.5
-    reviewed_at: '2026-12-14'
-    review_method: two_draft_agreement
+    review_state: rejected
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-15'
+    review_method: full_read
     draft_ids: A:saas-starter-session-auth-secret-config B:saas-starter-session-config-auth-secret
+    prior_reviewed_by: claude-opus-5.5
+    adjudicated_in_run: 20261216T034715Z-scorecard-data-flows-dev-693b984a.json
+    adjudication_note: "Pass 4 (declaration): session.ts:6 encodes process.env.AUTH_SECRET into a module constant; config
+      declaration like the webhook secret, no data moves between components."
   flow_canonical:
     identity_key: flow:asset:config->asset:auth_service
     disposition_candidate: graph_edge
@@ -898,10 +934,13 @@ annotations:
     proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
     proposed_at: '2026-12-14'
     review_state: accepted
-    reviewed_by: claude-opus-5.5
-    reviewed_at: '2026-12-14'
-    review_method: two_draft_agreement
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-15'
+    review_method: full_read
     draft_ids: A:saas-starter-session-set-cookie B:saas-starter-session-cookie-set
+    prior_reviewed_by: claude-opus-5.5
+    adjudicated_in_run: 20261216T034715Z-scorecard-data-flows-dev-693b984a.json
+    adjudication_note: "Pass 4: read in full against the code at the cited lines; correct"
   flow_canonical:
     identity_key: flow:asset:auth_service->actor:customer
     disposition_candidate: graph_edge
@@ -940,10 +979,13 @@ annotations:
     proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
     proposed_at: '2026-12-14'
     review_state: accepted
-    reviewed_by: claude-opus-5.5
-    reviewed_at: '2026-12-14'
-    review_method: two_draft_agreement
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-15'
+    review_method: full_read
     draft_ids: A:saas-starter-middleware-session-cookie-refresh B:saas-starter-middleware-session-cookie-refresh
+    prior_reviewed_by: claude-opus-5.5
+    adjudicated_in_run: 20261216T034715Z-scorecard-data-flows-dev-693b984a.json
+    adjudication_note: "Pass 4: read in full against the code at the cited lines; correct"
   flow_canonical:
     identity_key: flow:asset:auth_service->actor:customer
     disposition_candidate: graph_edge
