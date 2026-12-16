@@ -27,8 +27,9 @@ annotations:
     review_method: full_read
     draft_ids: A:human-essentials-children-inbound B:human-essentials-children-request-params
     prior_reviewed_by: claude-opus-5.5
-    adjudicated_in_run: 20261215T095815Z-scorecard-data-flows-dev-a5e97161.json
-    adjudication_note: child_params permits the child fields read from the request at 81-85 (inbound request flow of the controller)
+    adjudicated_in_run: 20261216T034715Z-scorecard-data-flows-dev-693b984a.json
+    adjudication_note: "Pass 4: read in full against the code at the cited lines; correct (pass 3: child_params permits the
+      child fields read from the request at 81-85 (inbound request flow of the controller))"
   flow_canonical:
     identity_key: flow:actor:customer->asset:api
     disposition_candidate: graph_edge
@@ -69,10 +70,13 @@ annotations:
     proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
     proposed_at: '2026-12-14'
     review_state: accepted
-    reviewed_by: claude-opus-5.5
-    reviewed_at: '2026-12-14'
-    review_method: two_draft_agreement
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-15'
+    review_method: full_read
     draft_ids: A:human-essentials-children-csv-export B:human-essentials-children-csv-download
+    prior_reviewed_by: claude-opus-5.5
+    adjudicated_in_run: 20261216T034715Z-scorecard-data-flows-dev-693b984a.json
+    adjudication_note: "Pass 4: read in full against the code at the cited lines; correct"
   flow_canonical:
     identity_key: flow:asset:api->actor:customer
     disposition_candidate: graph_edge
@@ -116,8 +120,9 @@ annotations:
     review_method: full_read
     draft_ids: A:human-essentials-children-active-toggle B:human-essentials-children-active-toggle-db
     prior_reviewed_by: claude-opus-5.5
-    adjudicated_in_run: 20261215T095815Z-scorecard-data-flows-dev-a5e97161.json
-    adjudication_note: "two calls: current_partner.children.find(params[:child_id]) at 43 (read) and child.save at 45 (write)"
+    adjudicated_in_run: 20261216T034715Z-scorecard-data-flows-dev-693b984a.json
+    adjudication_note: "Pass 4: read in full against the code at the cited lines; correct (pass 3: two calls:
+      current_partner.children.find(params[:child_id]) at 43 (read) and child.save at 45 (write))"
   flow_canonical:
     identity_key: flow:asset:api->asset:database
     disposition_candidate: graph_edge
@@ -156,9 +161,10 @@ annotations:
     review_method: full_read
     draft_ids: A:human-essentials-children-active-toggle B:human-essentials-children-active-toggle-db
     prior_reviewed_by: claude-opus-5.5
-    adjudicated_in_run: 20261215T095815Z-scorecard-data-flows-dev-a5e97161.json
-    adjudication_note: "Split from human-essentials-children-active-toggle (one flow per data-access call site): two calls:
-      current_partner.children.find(params[:child_id]) at 43 (read) and child.save at 45 (write)"
+    adjudicated_in_run: 20261216T034715Z-scorecard-data-flows-dev-693b984a.json
+    adjudication_note: "Pass 4: read in full against the code at the cited lines; correct (pass 3: Split from
+      human-essentials-children-active-toggle (one flow per data-access call site): two calls:
+      current_partner.children.find(params[:child_id]) at 43 (read) and child.save at 45 (write))"
     split_from: human-essentials-children-active-toggle
   flow_canonical:
     identity_key: flow:asset:api->asset:database
@@ -200,9 +206,10 @@ annotations:
     review_method: full_read
     draft_ids: A:human-essentials-children-create-write B:human-essentials-children-create-db
     prior_reviewed_by: claude-opus-5.5
-    adjudicated_in_run: 20261215T095815Z-scorecard-data-flows-dev-a5e97161.json
-    adjudication_note: child.save at 57 is the write that carries the names and the date of birth (55 only builds the object); the family lookup
-      find_by! at 54 is its own call
+    adjudicated_in_run: 20261216T034715Z-scorecard-data-flows-dev-693b984a.json
+    adjudication_note: "Pass 4: read in full against the code at the cited lines; correct (pass 3: child.save at 57 is the
+      write that carries the names and the date of birth (55 only builds the object); the family lookup find_by! at 54 is
+      its own call)"
   flow_canonical:
     identity_key: flow:asset:api->asset:database
     disposition_candidate: graph_edge
@@ -245,9 +252,11 @@ annotations:
     review_method: full_read
     draft_ids: A:human-essentials-children-create-write B:human-essentials-children-create-db
     prior_reviewed_by: claude-opus-5.5
-    adjudicated_in_run: 20261215T095815Z-scorecard-data-flows-dev-a5e97161.json
-    adjudication_note: "Split from human-essentials-children-create-write (one flow per data-access call site): child.save at 57 is the write that
-      carries the names and the date of birth (55 only builds the object); the family lookup find_by! at 54 is its own call"
+    adjudicated_in_run: 20261216T034715Z-scorecard-data-flows-dev-693b984a.json
+    adjudication_note: "Pass 4: read in full against the code at the cited lines; correct (pass 3: Split from
+      human-essentials-children-create-write (one flow per data-access call site): child.save at 57 is the write that
+      carries the names and the date of birth (55 only builds the object); the family lookup find_by! at 54 is its own
+      call)"
     split_from: human-essentials-children-create-write
   flow_canonical:
     identity_key: flow:asset:api->asset:database
@@ -288,9 +297,10 @@ annotations:
     review_method: full_read
     draft_ids: A:human-essentials-children-update-write B:human-essentials-children-update-db
     prior_reviewed_by: claude-opus-5.5
-    adjudicated_in_run: 20261215T095815Z-scorecard-data-flows-dev-a5e97161.json
-    adjudication_note: "two calls: current_partner.children.find_by(id: params[:id]) at 65 and child.update(child_params) at 67, the write with the
-      names and date of birth"
+    adjudicated_in_run: 20261216T034715Z-scorecard-data-flows-dev-693b984a.json
+    adjudication_note: "Pass 4: read in full against the code at the cited lines; correct (pass 3: two calls:
+      current_partner.children.find_by(id: params[:id]) at 65 and child.update(child_params) at 67, the write with the names
+      and date of birth)"
   flow_canonical:
     identity_key: flow:asset:api->asset:database
     disposition_candidate: graph_edge
@@ -333,10 +343,11 @@ annotations:
     review_method: full_read
     draft_ids: A:human-essentials-children-update-write B:human-essentials-children-update-db
     prior_reviewed_by: claude-opus-5.5
-    adjudicated_in_run: 20261215T095815Z-scorecard-data-flows-dev-a5e97161.json
-    adjudication_note: "Split from human-essentials-children-update-write (one flow per data-access call site): two calls:
-      current_partner.children.find_by(id: params[:id]) at 65 and child.update(child_params) at 67, the write with the names and date
-      of birth"
+    adjudicated_in_run: 20261216T034715Z-scorecard-data-flows-dev-693b984a.json
+    adjudication_note: "Pass 4: read in full against the code at the cited lines; correct (pass 3: Split from
+      human-essentials-children-update-write (one flow per data-access call site): two calls:
+      current_partner.children.find_by(id: params[:id]) at 65 and child.update(child_params) at 67, the write with the names
+      and date of birth)"
     split_from: human-essentials-children-update-write
   flow_canonical:
     identity_key: flow:asset:api->asset:database
@@ -378,10 +389,13 @@ annotations:
     proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
     proposed_at: '2026-12-14'
     review_state: accepted
-    reviewed_by: claude-opus-5.5
-    reviewed_at: '2026-12-14'
-    review_method: two_draft_agreement
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-15'
+    review_method: full_read
     draft_ids: A:human-essentials-families-inbound B:human-essentials-families-request-params
+    prior_reviewed_by: claude-opus-5.5
+    adjudicated_in_run: 20261216T034715Z-scorecard-data-flows-dev-693b984a.json
+    adjudication_note: "Pass 4: read in full against the code at the cited lines; correct"
   flow_canonical:
     identity_key: flow:actor:customer->asset:api
     disposition_candidate: graph_edge
@@ -426,10 +440,13 @@ annotations:
     proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
     proposed_at: '2026-12-14'
     review_state: accepted
-    reviewed_by: claude-opus-5.5
-    reviewed_at: '2026-12-14'
-    review_method: two_draft_agreement
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-15'
+    review_method: full_read
     draft_ids: A:human-essentials-families-csv-export B:human-essentials-families-csv-download
+    prior_reviewed_by: claude-opus-5.5
+    adjudicated_in_run: 20261216T034715Z-scorecard-data-flows-dev-693b984a.json
+    adjudication_note: "Pass 4: read in full against the code at the cited lines; correct"
   flow_canonical:
     identity_key: flow:asset:api->actor:customer
     disposition_candidate: graph_edge
@@ -460,7 +477,7 @@ annotations:
     name: Creates a family record from the submitted guardian details
   evidence:
     file_path: app/controllers/partners/families_controller.rb
-    start_line: 40
+    start_line: 42
     end_line: 42
   expected:
     status: positive
@@ -472,10 +489,13 @@ annotations:
     proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
     proposed_at: '2026-12-14'
     review_state: accepted
-    reviewed_by: claude-opus-5.5
-    reviewed_at: '2026-12-14'
-    review_method: two_draft_agreement
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-15'
+    review_method: full_read
     draft_ids: A:human-essentials-families-create-write B:human-essentials-families-create-db
+    prior_reviewed_by: claude-opus-5.5
+    adjudicated_in_run: 20261216T034715Z-scorecard-data-flows-dev-693b984a.json
+    adjudication_note: "Pass 4 (D6): families_controller.rb:40 only builds the record, :42 @family.save is the write; narrow to the save."
   flow_canonical:
     identity_key: flow:asset:api->asset:database
     disposition_candidate: graph_edge
@@ -507,7 +527,7 @@ annotations:
   evidence:
     file_path: app/controllers/partners/families_controller.rb
     start_line: 51
-    end_line: 53
+    end_line: 51
   expected:
     status: positive
     labels:
@@ -518,10 +538,56 @@ annotations:
     proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
     proposed_at: '2026-12-14'
     review_state: accepted
-    reviewed_by: claude-opus-5.5
-    reviewed_at: '2026-12-14'
-    review_method: two_draft_agreement
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-15'
+    review_method: full_read
     draft_ids: A:human-essentials-families-update-write B:human-essentials-families-update-db
+    prior_reviewed_by: claude-opus-5.5
+    adjudicated_in_run: 20261216T034715Z-scorecard-data-flows-dev-693b984a.json
+    adjudication_note: "Pass 4 (D6): families_controller.rb:51 find reads a family by params[:id], :53 update writes the
+      family attributes; one flow per call."
+  flow_canonical:
+    identity_key: flow:asset:api->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: human-essentials::asset:api
+    target_entity_id: human-essentials::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: api
+        component_subtype: api
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query
+- id: human-essentials-families-update-write-l53
+  layer: data_flows
+  subject:
+    key: flow:asset:api->asset:database
+    name: Update family record
+  evidence:
+    file_path: app/controllers/partners/families_controller.rb
+    start_line: 53
+    end_line: 53
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: families_controller.rb:53 @family.update(family_params) writes the guardian fields.
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-15'
+    review_method: full_read
+    draft_ids: A:human-essentials-families-update-write B:human-essentials-families-update-db
+    prior_reviewed_by: claude-opus-5.5
+    adjudicated_in_run: 20261216T034715Z-scorecard-data-flows-dev-693b984a.json
+    adjudication_note: "Pass 4 (D6): split from human-essentials-families-update-write, one flow per data-access call site.
+      families_controller.rb:53 @family.update(family_params) writes the guardian fields."
+    split_from: human-essentials-families-update-write
   flow_canonical:
     identity_key: flow:asset:api->asset:database
     disposition_candidate: graph_edge
@@ -571,8 +637,9 @@ annotations:
     review_method: full_read
     draft_ids: A:human-essentials-families-destroy B:human-essentials-families-destroy-db
     prior_reviewed_by: claude-opus-5.5
-    adjudicated_in_run: 20261215T095815Z-scorecard-data-flows-dev-a5e97161.json
-    adjudication_note: "two calls: current_partner.families.find_by(id: params[:id]) at 62 (read) and family.destroy at 65 (delete)"
+    adjudicated_in_run: 20261216T034715Z-scorecard-data-flows-dev-693b984a.json
+    adjudication_note: "Pass 4: read in full against the code at the cited lines; correct (pass 3: two calls:
+      current_partner.families.find_by(id: params[:id]) at 62 (read) and family.destroy at 65 (delete))"
   flow_canonical:
     identity_key: flow:asset:api->asset:database
     disposition_candidate: graph_edge
@@ -612,9 +679,10 @@ annotations:
     review_method: full_read
     draft_ids: A:human-essentials-families-destroy B:human-essentials-families-destroy-db
     prior_reviewed_by: claude-opus-5.5
-    adjudicated_in_run: 20261215T095815Z-scorecard-data-flows-dev-a5e97161.json
-    adjudication_note: "Split from human-essentials-families-destroy (one flow per data-access call site): two calls:
-      current_partner.families.find_by(id: params[:id]) at 62 (read) and family.destroy at 65 (delete)"
+    adjudicated_in_run: 20261216T034715Z-scorecard-data-flows-dev-693b984a.json
+    adjudication_note: "Pass 4: read in full against the code at the cited lines; correct (pass 3: Split from
+      human-essentials-families-destroy (one flow per data-access call site): two calls:
+      current_partner.families.find_by(id: params[:id]) at 62 (read) and family.destroy at 65 (delete))"
     split_from: human-essentials-families-destroy
   flow_canonical:
     identity_key: flow:asset:api->asset:database
@@ -651,10 +719,13 @@ annotations:
     proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
     proposed_at: '2026-12-14'
     review_state: accepted
-    reviewed_by: claude-opus-5.5
-    reviewed_at: '2026-12-14'
-    review_method: two_draft_agreement
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-15'
+    review_method: full_read
     draft_ids: A:human-essentials-authorized-members-inbound B:human-essentials-authorized-family-members-request-params
+    prior_reviewed_by: claude-opus-5.5
+    adjudicated_in_run: 20261216T034715Z-scorecard-data-flows-dev-693b984a.json
+    adjudication_note: "Pass 4: read in full against the code at the cited lines; correct"
   flow_canonical:
     identity_key: flow:actor:customer->asset:api
     disposition_candidate: graph_edge
@@ -681,7 +752,7 @@ annotations:
     name: Creates an authorized family member record
   evidence:
     file_path: app/controllers/partners/authorized_family_members_controller.rb
-    start_line: 18
+    start_line: 20
     end_line: 20
   expected:
     status: positive
@@ -693,10 +764,14 @@ annotations:
     proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
     proposed_at: '2026-12-14'
     review_state: accepted
-    reviewed_by: claude-opus-5.5
-    reviewed_at: '2026-12-14'
-    review_method: two_draft_agreement
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-15'
+    review_method: full_read
     draft_ids: A:human-essentials-authorized-members-create-write B:human-essentials-authorized-family-members-create-db
+    prior_reviewed_by: claude-opus-5.5
+    adjudicated_in_run: 20261216T034715Z-scorecard-data-flows-dev-693b984a.json
+    adjudication_note: "Pass 4 (D6): authorized_family_members_controller.rb:18 only builds the record, :20 save is the
+      write; narrow to the save."
   flow_canonical:
     identity_key: flow:asset:api->asset:database
     disposition_candidate: graph_edge
@@ -724,7 +799,7 @@ annotations:
   evidence:
     file_path: app/controllers/partners/authorized_family_members_controller.rb
     start_line: 28
-    end_line: 30
+    end_line: 28
   expected:
     status: positive
     labels:
@@ -735,10 +810,58 @@ annotations:
     proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
     proposed_at: '2026-12-14'
     review_state: accepted
-    reviewed_by: claude-opus-5.5
-    reviewed_at: '2026-12-14'
-    review_method: two_draft_agreement
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-15'
+    review_method: full_read
     draft_ids: A:human-essentials-authorized-members-update-write B:human-essentials-authorized-family-members-update-db
+    prior_reviewed_by: claude-opus-5.5
+    adjudicated_in_run: 20261216T034715Z-scorecard-data-flows-dev-693b984a.json
+    adjudication_note: "Pass 4 (D6): authorized_family_members_controller.rb:28 find_by reads the member, :30 update writes
+      the permitted fields; one flow per call."
+  flow_canonical:
+    identity_key: flow:asset:api->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: human-essentials::asset:api
+    target_entity_id: human-essentials::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: api
+        component_subtype: api
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query
+- id: human-essentials-authorized-members-update-write-l30
+  layer: data_flows
+  subject:
+    key: flow:asset:api->asset:database
+    name: Update authorized family member
+  evidence:
+    file_path: app/controllers/partners/authorized_family_members_controller.rb
+    start_line: 30
+    end_line: 30
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  rationale: authorized_family_members_controller.rb:30 update(authorized_family_member_params) writes first_name,
+    last_name, date_of_birth.
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-15'
+    review_method: full_read
+    draft_ids: A:human-essentials-authorized-members-update-write B:human-essentials-authorized-family-members-update-db
+    prior_reviewed_by: claude-opus-5.5
+    adjudicated_in_run: 20261216T034715Z-scorecard-data-flows-dev-693b984a.json
+    adjudication_note: "Pass 4 (D6): split from human-essentials-authorized-members-update-write, one flow per data-access
+      call site. authorized_family_members_controller.rb:30 update(authorized_family_member_params) writes first_name,
+      last_name, date_of_birth."
+    split_from: human-essentials-authorized-members-update-write
   flow_canonical:
     identity_key: flow:asset:api->asset:database
     disposition_candidate: graph_edge
@@ -766,7 +889,7 @@ annotations:
   evidence:
     file_path: app/controllers/partners/authorized_family_members_controller.rb
     start_line: 38
-    end_line: 40
+    end_line: 38
   expected:
     status: positive
     labels:
@@ -778,10 +901,57 @@ annotations:
     proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
     proposed_at: '2026-12-14'
     review_state: accepted
-    reviewed_by: claude-opus-5.5
-    reviewed_at: '2026-12-14'
-    review_method: two_draft_agreement
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-15'
+    review_method: full_read
     draft_ids: A:human-essentials-authorized-members-destroy B:human-essentials-authorized-family-members-destroy-db
+    prior_reviewed_by: claude-opus-5.5
+    adjudicated_in_run: 20261216T034715Z-scorecard-data-flows-dev-693b984a.json
+    adjudication_note: "Pass 4 (D6): authorized_family_members_controller.rb:38 find_by reads the member, :40 destroy
+      deletes it; one flow per call."
+  flow_canonical:
+    identity_key: flow:asset:api->asset:database
+    disposition_candidate: graph_edge
+    source_entity_id: human-essentials::asset:api
+    target_entity_id: human-essentials::asset:database
+    endpoints:
+      source:
+        component_type: asset
+        endpoint_key: api
+        component_subtype: api
+      target:
+        component_type: asset
+        endpoint_key: database
+        component_subtype: database
+    flow_type: database_query
+- id: human-essentials-authorized-members-destroy-l40
+  layer: data_flows
+  subject:
+    key: flow:asset:api->asset:database
+    name: Destroy authorized family member
+  evidence:
+    file_path: app/controllers/partners/authorized_family_members_controller.rb
+    start_line: 40
+    end_line: 40
+  expected:
+    status: positive
+    labels:
+    - data_flow
+  uncertain: true
+  rationale: authorized_family_members_controller.rb:40 destroy deletes the member row.
+  provenance:
+    proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
+    proposed_at: '2026-12-14'
+    review_state: accepted
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-15'
+    review_method: full_read
+    draft_ids: A:human-essentials-authorized-members-destroy B:human-essentials-authorized-family-members-destroy-db
+    prior_reviewed_by: claude-opus-5.5
+    adjudicated_in_run: 20261216T034715Z-scorecard-data-flows-dev-693b984a.json
+    adjudication_note: "Pass 4 (D6): split from human-essentials-authorized-members-destroy, one flow per data-access call
+      site. authorized_family_members_controller.rb:40 destroy deletes the member row."
+    split_from: human-essentials-authorized-members-destroy
   flow_canonical:
     identity_key: flow:asset:api->asset:database
     disposition_candidate: graph_edge
@@ -819,10 +989,13 @@ annotations:
     proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
     proposed_at: '2026-12-14'
     review_state: accepted
-    reviewed_by: claude-opus-5.5
-    reviewed_at: '2026-12-14'
-    review_method: two_draft_agreement
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-15'
+    review_method: full_read
     draft_ids: A:human-essentials-family-requests-inbound B:human-essentials-family-requests-child-ids
+    prior_reviewed_by: claude-opus-5.5
+    adjudicated_in_run: 20261216T034715Z-scorecard-data-flows-dev-693b984a.json
+    adjudication_note: "Pass 4: read in full against the code at the cited lines; correct"
   flow_canonical:
     identity_key: flow:actor:customer->asset:api
     disposition_candidate: graph_edge
@@ -869,8 +1042,9 @@ annotations:
     review_method: full_read
     draft_ids: A:human-essentials-profiles-inbound B:human-essentials-profiles-request-params
     prior_reviewed_by: claude-opus-5.5
-    adjudicated_in_run: 20261215T095815Z-scorecard-data-flows-dev-a5e97161.json
-    adjudication_note: profile_params permits the contact fields read from the request at 101-110 (inbound request flow of the controller)
+    adjudicated_in_run: 20261216T034715Z-scorecard-data-flows-dev-693b984a.json
+    adjudication_note: "Pass 4: read in full against the code at the cited lines; correct (pass 3: profile_params permits
+      the contact fields read from the request at 101-110 (inbound request flow of the controller))"
   flow_canonical:
     identity_key: flow:actor:customer->asset:api
     disposition_candidate: graph_edge
@@ -915,8 +1089,9 @@ annotations:
     review_method: full_read
     draft_ids: A:human-essentials-request-service-save B:human-essentials-request-create-save-db
     prior_reviewed_by: claude-opus-5.5
-    adjudicated_in_run: 20261215T095815Z-scorecard-data-flows-dev-a5e97161.json
-    adjudication_note: "@partner_request.save! at 21 is the write; 20 only opens the transaction"
+    adjudicated_in_run: 20261216T034715Z-scorecard-data-flows-dev-693b984a.json
+    adjudication_note: "Pass 4: read in full against the code at the cited lines; correct (pass 3: @partner_request.save! at
+      21 is the write; 20 only opens the transaction)"
   flow_canonical:
     identity_key: flow:asset:service->asset:database
     disposition_candidate: graph_edge
@@ -941,8 +1116,8 @@ annotations:
     name: Aggregates served county names per partner
   evidence:
     file_path: app/services/exports/export_partners_csv_service.rb
-    start_line: 188
-    end_line: 190
+    start_line: 186
+    end_line: 191
   expected:
     status: positive
     labels:
@@ -953,10 +1128,14 @@ annotations:
     proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
     proposed_at: '2026-12-14'
     review_state: accepted
-    reviewed_by: claude-opus-5.5
-    reviewed_at: '2026-12-14'
-    review_method: two_draft_agreement
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-15'
+    review_method: full_read
     draft_ids: A:human-essentials-export-partners-counties-read B:human-essentials-export-partners-county-query
+    prior_reviewed_by: claude-opus-5.5
+    adjudicated_in_run: 20261216T034715Z-scorecard-data-flows-dev-693b984a.json
+    adjudication_note: "Pass 4 (D6): export_partners_csv_service.rb:186-191 is one statement (@county_list_by_regions =
+      partners.joins.group.pluck.to_h); span the whole statement."
   flow_canonical:
     identity_key: flow:asset:service->asset:database
     disposition_candidate: graph_edge
@@ -996,8 +1175,9 @@ annotations:
     review_method: full_read
     draft_ids: A:human-essentials-export-partners-diaper-read B:human-essentials-export-partners-diaper-query
     prior_reviewed_by: claude-opus-5.5
-    adjudicated_in_run: 20261215T095815Z-scorecard-data-flows-dev-a5e97161.json
-    adjudication_note: partners...joins(:distributions)...ids query at 202
+    adjudicated_in_run: 20261216T034715Z-scorecard-data-flows-dev-693b984a.json
+    adjudication_note: "Pass 4: read in full against the code at the cited lines; correct (pass 3:
+      partners...joins(:distributions)...ids query at 202)"
   flow_canonical:
     identity_key: flow:asset:service->asset:database
     disposition_candidate: graph_edge
@@ -1032,10 +1212,13 @@ annotations:
     proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
     proposed_at: '2026-12-14'
     review_state: accepted
-    reviewed_by: claude-opus-5.5
-    reviewed_at: '2026-12-14'
-    review_method: two_draft_agreement
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-15'
+    review_method: full_read
     draft_ids: A:human-essentials-export-partners-period-read B:human-essentials-export-partners-period-supplies-query
+    prior_reviewed_by: claude-opus-5.5
+    adjudicated_in_run: 20261216T034715Z-scorecard-data-flows-dev-693b984a.json
+    adjudication_note: "Pass 4: read in full against the code at the cited lines; correct"
   flow_canonical:
     identity_key: flow:asset:service->asset:database
     disposition_candidate: graph_edge
@@ -1078,8 +1261,9 @@ annotations:
     review_method: full_read
     draft_ids: A:human-essentials-partner-create-write B:human-essentials-partner-create-save-db
     prior_reviewed_by: claude-opus-5.5
-    adjudicated_in_run: 20261215T095815Z-scorecard-data-flows-dev-a5e97161.json
-    adjudication_note: "two writes: @partner.save! at 18 and Partners::Profile.create!(...) at 20-26"
+    adjudicated_in_run: 20261216T034715Z-scorecard-data-flows-dev-693b984a.json
+    adjudication_note: "Pass 4: read in full against the code at the cited lines; correct (pass 3: two writes:
+      @partner.save! at 18 and Partners::Profile.create!(...) at 20-26)"
   flow_canonical:
     identity_key: flow:asset:service->asset:database
     disposition_candidate: graph_edge
@@ -1119,9 +1303,10 @@ annotations:
     review_method: full_read
     draft_ids: A:human-essentials-partner-create-write B:human-essentials-partner-create-save-db
     prior_reviewed_by: claude-opus-5.5
-    adjudicated_in_run: 20261215T095815Z-scorecard-data-flows-dev-a5e97161.json
-    adjudication_note: "Split from human-essentials-partner-create-write (one flow per data-access call site): two writes: @partner.save! at 18 and
-      Partners::Profile.create!(...) at 20-26"
+    adjudicated_in_run: 20261216T034715Z-scorecard-data-flows-dev-693b984a.json
+    adjudication_note: "Pass 4: read in full against the code at the cited lines; correct (pass 3: Split from
+      human-essentials-partner-create-write (one flow per data-access call site): two writes: @partner.save! at 18 and
+      Partners::Profile.create!(...) at 20-26)"
     split_from: human-essentials-partner-create-write
   flow_canonical:
     identity_key: flow:asset:service->asset:database
@@ -1162,8 +1347,8 @@ annotations:
     review_method: full_read
     draft_ids: A:human-essentials-partner-invite-status-write B:human-essentials-partner-invite-status-db
     prior_reviewed_by: claude-opus-5.5
-    adjudicated_in_run: 20261215T095815Z-scorecard-data-flows-dev-a5e97161.json
-    adjudication_note: "partner.update!(status: 'invited') at 10"
+    adjudicated_in_run: 20261216T034715Z-scorecard-data-flows-dev-693b984a.json
+    adjudication_note: "Pass 4: read in full against the code at the cited lines; correct (pass 3: partner.update!(status: 'invited') at 10)"
   flow_canonical:
     identity_key: flow:asset:service->asset:database
     disposition_candidate: graph_edge
@@ -1203,8 +1388,8 @@ annotations:
     review_method: full_read
     draft_ids: A:human-essentials-user-invite-lookup B:human-essentials-user-invite-lookup-db
     prior_reviewed_by: claude-opus-5.5
-    adjudicated_in_run: 20261215T095815Z-scorecard-data-flows-dev-a5e97161.json
-    adjudication_note: "User.find_by(email: email) at 24"
+    adjudicated_in_run: 20261216T034715Z-scorecard-data-flows-dev-693b984a.json
+    adjudication_note: "Pass 4: read in full against the code at the cited lines; correct (pass 3: User.find_by(email: email) at 24)"
   flow_canonical:
     identity_key: flow:asset:service->asset:database
     disposition_candidate: graph_edge
@@ -1242,10 +1427,13 @@ annotations:
     proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
     proposed_at: '2026-12-14'
     review_state: accepted
-    reviewed_by: claude-opus-5.5
-    reviewed_at: '2026-12-14'
-    review_method: two_draft_agreement
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-15'
+    review_method: full_read
     draft_ids: A:human-essentials-user-invite-add-roles B:human-essentials-user-invite-add-roles-db
+    prior_reviewed_by: claude-opus-5.5
+    adjudicated_in_run: 20261216T034715Z-scorecard-data-flows-dev-693b984a.json
+    adjudication_note: "Pass 4: read in full against the code at the cited lines; correct"
   flow_canonical:
     identity_key: flow:asset:service->asset:database
     disposition_candidate: graph_edge
@@ -1285,10 +1473,13 @@ annotations:
     proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
     proposed_at: '2026-12-14'
     review_state: accepted
-    reviewed_by: claude-opus-5.5
-    reviewed_at: '2026-12-14'
-    review_method: two_draft_agreement
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-15'
+    review_method: full_read
     draft_ids: A:human-essentials-user-invite-reinvite-email B:human-essentials-user-invite-reinvite-email
+    prior_reviewed_by: claude-opus-5.5
+    adjudicated_in_run: 20261216T034715Z-scorecard-data-flows-dev-693b984a.json
+    adjudication_note: "Pass 4: read in full against the code at the cited lines; correct"
   flow_canonical:
     identity_key: flow:asset:service->third_party:email_provider
     disposition_candidate: graph_edge
@@ -1315,7 +1506,7 @@ annotations:
   evidence:
     file_path: app/services/user_invite_service.rb
     start_line: 41
-    end_line: 46
+    end_line: 47
   expected:
     status: positive
     labels:
@@ -1327,10 +1518,13 @@ annotations:
     proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
     proposed_at: '2026-12-14'
     review_state: accepted
-    reviewed_by: claude-opus-5.5
-    reviewed_at: '2026-12-14'
-    review_method: two_draft_agreement
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-15'
+    review_method: full_read
     draft_ids: A:human-essentials-user-invite-new-user-db B:human-essentials-user-invite-new-user-db
+    prior_reviewed_by: claude-opus-5.5
+    adjudicated_in_run: 20261216T034715Z-scorecard-data-flows-dev-693b984a.json
+    adjudication_note: "Pass 4 (D6): user_invite_service.rb:41 User.invite! with its block is one statement ending at line 47; span 41-47."
   flow_canonical:
     identity_key: flow:asset:service->asset:database
     disposition_candidate: graph_edge
@@ -1358,7 +1552,7 @@ annotations:
   evidence:
     file_path: app/services/user_invite_service.rb
     start_line: 41
-    end_line: 41
+    end_line: 47
   expected:
     status: positive
     labels:
@@ -1371,10 +1565,13 @@ annotations:
     proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
     proposed_at: '2026-12-14'
     review_state: accepted
-    reviewed_by: claude-opus-5.5
-    reviewed_at: '2026-12-14'
-    review_method: two_draft_agreement
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-15'
+    review_method: full_read
     draft_ids: A:human-essentials-user-invite-new-user-email B:human-essentials-user-invite-new-user-email
+    prior_reviewed_by: claude-opus-5.5
+    adjudicated_in_run: 20261216T034715Z-scorecard-data-flows-dev-693b984a.json
+    adjudication_note: "Pass 4 (D6): user_invite_service.rb:41 User.invite! with its block is one statement ending at line 47; span 41-47."
   flow_canonical:
     identity_key: flow:asset:service->third_party:email_provider
     disposition_candidate: graph_edge
@@ -1419,8 +1616,8 @@ annotations:
     review_method: full_read
     draft_ids: A:human-essentials-distribution-mailer-send B:human-essentials-distribution-mailer-partner-email
     prior_reviewed_by: claude-opus-5.5
-    adjudicated_in_run: 20261215T095815Z-scorecard-data-flows-dev-a5e97161.json
-    adjudication_note: "mail(to: requester_email, ...) at 38"
+    adjudicated_in_run: 20261216T034715Z-scorecard-data-flows-dev-693b984a.json
+    adjudication_note: "Pass 4: read in full against the code at the cited lines; correct (pass 3: mail(to: requester_email, ...) at 38)"
   flow_canonical:
     identity_key: flow:asset:service->third_party:email_provider
     disposition_candidate: graph_edge
@@ -1457,10 +1654,13 @@ annotations:
     proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
     proposed_at: '2026-12-14'
     review_state: accepted
-    reviewed_by: claude-opus-5.5
-    reviewed_at: '2026-12-14'
-    review_method: two_draft_agreement
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-15'
+    review_method: full_read
     draft_ids: A:human-essentials-distribution-mailer-reminder-send B:human-essentials-distribution-mailer-reminder-email
+    prior_reviewed_by: claude-opus-5.5
+    adjudicated_in_run: 20261216T034715Z-scorecard-data-flows-dev-693b984a.json
+    adjudication_note: "Pass 4: read in full against the code at the cited lines; correct"
   flow_canonical:
     identity_key: flow:asset:service->third_party:email_provider
     disposition_candidate: graph_edge
@@ -1497,10 +1697,13 @@ annotations:
     proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
     proposed_at: '2026-12-14'
     review_state: accepted
-    reviewed_by: claude-opus-5.5
-    reviewed_at: '2026-12-14'
-    review_method: two_draft_agreement
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-15'
+    review_method: full_read
     draft_ids: A:human-essentials-request-mailer-send B:human-essentials-request-mailer-cancel-email
+    prior_reviewed_by: claude-opus-5.5
+    adjudicated_in_run: 20261216T034715Z-scorecard-data-flows-dev-693b984a.json
+    adjudication_note: "Pass 4: read in full against the code at the cited lines; correct"
   flow_canonical:
     identity_key: flow:asset:service->third_party:email_provider
     disposition_candidate: graph_edge
@@ -1543,10 +1746,13 @@ annotations:
     proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
     proposed_at: '2026-12-14'
     review_state: accepted
-    reviewed_by: claude-opus-5.5
-    reviewed_at: '2026-12-14'
-    review_method: two_draft_agreement
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-15'
+    review_method: full_read
     draft_ids: A:human-essentials-geocode-address B:human-essentials-geocodable-geocode
+    prior_reviewed_by: claude-opus-5.5
+    adjudicated_in_run: 20261216T034715Z-scorecard-data-flows-dev-693b984a.json
+    adjudication_note: "Pass 4: read in full against the code at the cited lines; correct"
   flow_canonical:
     identity_key: flow:asset:service->third_party:saas_service
     disposition_candidate: graph_edge
@@ -1573,7 +1779,7 @@ annotations:
   evidence:
     file_path: app/controllers/partners/profiles_controller.rb
     start_line: 20
-    end_line: 21
+    end_line: 20
   expected:
     status: positive
     labels:
@@ -1587,10 +1793,14 @@ annotations:
     proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
     proposed_at: '2026-12-14'
     review_state: accepted
-    reviewed_by: claude-opus-5.5
-    reviewed_at: '2026-12-14'
-    review_method: two_draft_agreement
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-15'
+    review_method: full_read
     draft_ids: A:human-essentials-profiles-update-counties-read B:human-essentials-profiles-update-db
+    prior_reviewed_by: claude-opus-5.5
+    adjudicated_in_run: 20261216T034715Z-scorecard-data-flows-dev-693b984a.json
+    adjudication_note: "Pass 4 (D2, D6): profiles_controller.rb:20 County.in_category_name_order is the read; :21 is a call
+      into PartnerProfileUpdateService (business service, D2), not labelled here. Narrow to line 20."
   flow_canonical:
     identity_key: flow:asset:api->asset:database
     disposition_candidate: graph_edge

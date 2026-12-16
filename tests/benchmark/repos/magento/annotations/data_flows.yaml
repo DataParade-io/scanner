@@ -21,8 +21,10 @@ annotations:
       reviewed_at: '2026-12-15'
       prior_reviewed_by: grok-4.6-refine
       review_method: full_read
-      adjudicated_in_run: 20261215T095735Z-scorecard-benchmark-a5e97161.json
-      adjudication_note: the call passes login['username'] and login['password']; username is pd:Username by the 2026-12-15 convention
+      adjudicated_in_run: 20261216T034630Z-scorecard-benchmark-693b984a.json
+      adjudication_note: "Pass 4 (D4): LoginPost.php:191 passes login['username'] to authenticate; Magento's login field named
+        username holds the email address by default, so pd:EmailAddress, not pd:Username (pass 3: the call passes
+        login['username'] and login['password']; username is pd:Username by the 2026-12-15 convention)"
     candidate:
       kind: flow
       disposition_candidate: intra_component_lineage
@@ -33,7 +35,7 @@ annotations:
       proposed_data_categories:
         - pd:Password
         - dpx:SessionToken
-        - pd:Username
+        - pd:EmailAddress
     flow_canonical:
       identity_key: flow:asset:api->asset:api
       disposition_candidate: intra_component_lineage
@@ -51,7 +53,7 @@ annotations:
       data_categories:
         - pd:Password
         - dpx:SessionToken
-        - pd:Username
+        - pd:EmailAddress
   - id: magento-ajax-login-to-authenticate
     layer: data_flows
     subject:
@@ -2337,8 +2339,11 @@ annotations:
       reviewed_at: '2026-12-15'
       prior_reviewed_by: grok-4.6-refine
       review_method: full_read
-      adjudicated_in_run: 20261215T095735Z-scorecard-benchmark-a5e97161.json
-      adjudication_note: delegates the customer to the reset email sender at 1308
+      adjudicated_in_run: 20261216T034630Z-scorecard-benchmark-693b984a.json
+      adjudication_note: "Pass 4 (D5): AccountManagement.php:1308 sits in AccountManagement, whose methods are authenticate,
+        activate, createAccount, resetPassword, changePassword and password-reset mail (credentials), so the caller is
+        auth_service; both ends of this in-component record name the same class (pass 3: delegates the customer to the reset
+        email sender at 1308)"
     candidate:
       kind: flow
       disposition_candidate: intra_component_lineage
@@ -2347,19 +2352,19 @@ annotations:
       source_entity_id: magento::magento-send-reset-confirmation
       target_entity_id: magento::magento-send-reset-confirmation
     flow_canonical:
-      identity_key: flow:asset:service->asset:service
+      identity_key: flow:asset:auth_service->asset:auth_service
       disposition_candidate: intra_component_lineage
       source_entity_id: magento::magento-send-reset-confirmation
       target_entity_id: magento::magento-send-reset-confirmation
       endpoints:
         source:
           component_type: asset
-          endpoint_key: service
-          component_subtype: service
+          endpoint_key: auth_service
+          component_subtype: auth_service
         target:
           component_type: asset
-          endpoint_key: service
-          component_subtype: service
+          endpoint_key: auth_service
+          component_subtype: auth_service
   - id: magento-email-notification-reset-flow
     layer: data_flows
     subject:

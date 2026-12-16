@@ -745,9 +745,11 @@ annotations:
       reviewed_at: '2026-12-15'
       prior_reviewed_by: grok-4.6-refine, claude-opus-5.5
       review_method: full_read
-      adjudicated_in_run: 20261215T095735Z-scorecard-benchmark-a5e97161.json
+      adjudicated_in_run: 20261216T034630Z-scorecard-benchmark-693b984a.json
       label_change: 'evidence moved from app/models/user_auth_token.rb:145-145 to app/models/user_auth_token.rb:148-150: the signature line 145; the token is hashed at 148 and matched against auth_token at 150.'
-      adjudication_note: hash_token at 148 and the auth_token query at 150
+      adjudication_note: "Pass 4 (D3): user_auth_token.rb:148-150 hashes the bare token and looks it up in the auth token
+        table with where(auth_token = :token), so the token read from the store is dpx:AccessToken (pass 3: hash_token at 148
+        and the auth_token query at 150)"
     candidate:
       kind: flow
       disposition_candidate: intra_component_lineage
@@ -769,6 +771,8 @@ annotations:
           component_type: asset
           endpoint_key: auth_service
           component_subtype: auth_service
+      data_categories:
+        - dpx:AccessToken
   - id: discourse-auth-token-rotate-flow
     layer: data_flows
     subject:

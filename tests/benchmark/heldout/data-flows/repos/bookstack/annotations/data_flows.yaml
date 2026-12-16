@@ -19,10 +19,13 @@ annotations:
     proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
     proposed_at: '2026-12-14'
     review_state: accepted
-    reviewed_by: claude-opus-5.5
-    reviewed_at: '2026-12-14'
-    review_method: two_draft_agreement
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-15'
+    review_method: full_read
     draft_ids: A:bookstack-login-last-attempt-user-read B:bookstack-loginsvc-last-attempt-user-query
+    prior_reviewed_by: claude-opus-5.5
+    adjudicated_in_run: 20261216T034715Z-scorecard-data-flows-dev-693b984a.json
+    adjudication_note: "Pass 4: read in full against the code at the cited lines; correct"
   flow_canonical:
     identity_key: flow:asset:auth_service->asset:database
     disposition_candidate: graph_edge
@@ -67,8 +70,9 @@ annotations:
     review_method: full_read
     draft_ids: A:bookstack-login-last-attempt-session-write B:bookstack-loginsvc-session-last-attempt
     prior_reviewed_by: claude-opus-5.5
-    adjudicated_in_run: 20261215T095815Z-scorecard-data-flows-dev-a5e97161.json
-    adjudication_note: session()->put(...) writes the user id to the session store at 122-125
+    adjudicated_in_run: 20261216T034715Z-scorecard-data-flows-dev-693b984a.json
+    adjudication_note: "Pass 4: read in full against the code at the cited lines; correct (pass 3: session()->put(...)
+      writes the user id to the session store at 122-125)"
   flow_canonical:
     identity_key: flow:asset:auth_service->asset:cache
     disposition_candidate: graph_edge
@@ -108,10 +112,14 @@ annotations:
     proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
     proposed_at: '2026-12-14'
     review_state: accepted
-    reviewed_by: claude-opus-5.5
-    reviewed_at: '2026-12-14'
-    review_method: two_draft_agreement
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-15'
+    review_method: full_read
     draft_ids: A:bookstack-login-attempt-credentials-check B:bookstack-loginsvc-credential-check
+    prior_reviewed_by: claude-opus-5.5
+    adjudicated_in_run: 20261216T034715Z-scorecard-data-flows-dev-693b984a.json
+    adjudication_note: "Pass 4 (D1): LoginService.php:167 auth()->attempt carries email and password; the password verifier
+      becomes pd:Password."
   flow_canonical:
     identity_key: flow:asset:auth_service->asset:database
     disposition_candidate: graph_edge
@@ -128,8 +136,8 @@ annotations:
         component_subtype: database
     flow_type: database_query
     data_categories:
-    - dpx:PasswordVerifier
     - pd:EmailAddress
+    - pd:Password
 - id: bookstack-login-guest-email-check
   layer: data_flows
   subject:
@@ -150,10 +158,13 @@ annotations:
     proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
     proposed_at: '2026-12-14'
     review_state: accepted
-    reviewed_by: claude-opus-5.5
-    reviewed_at: '2026-12-14'
-    review_method: two_draft_agreement
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-15'
+    review_method: full_read
     draft_ids: A:bookstack-login-guest-email-check B:bookstack-loginsvc-guest-email-check
+    prior_reviewed_by: claude-opus-5.5
+    adjudicated_in_run: 20261216T034715Z-scorecard-data-flows-dev-693b984a.json
+    adjudication_note: "Pass 4: read in full against the code at the cited lines; correct"
   flow_canonical:
     identity_key: flow:asset:auth_service->asset:database
     disposition_candidate: graph_edge
@@ -191,10 +202,13 @@ annotations:
     proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
     proposed_at: '2026-12-14'
     review_state: accepted
-    reviewed_by: claude-opus-5.5
-    reviewed_at: '2026-12-14'
-    review_method: two_draft_agreement
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-15'
+    review_method: full_read
     draft_ids: A:bookstack-register-social-account-save B:bookstack-regsvc-social-account-save
+    prior_reviewed_by: claude-opus-5.5
+    adjudicated_in_run: 20261216T034715Z-scorecard-data-flows-dev-693b984a.json
+    adjudication_note: "Pass 4: read in full against the code at the cited lines; correct"
   flow_canonical:
     identity_key: flow:asset:auth_service->asset:database
     disposition_candidate: graph_edge
@@ -233,10 +247,13 @@ annotations:
     proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
     proposed_at: '2026-12-14'
     review_state: accepted
-    reviewed_by: claude-opus-5.5
-    reviewed_at: '2026-12-14'
-    review_method: two_draft_agreement
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-15'
+    review_method: full_read
     draft_ids: A:bookstack-register-user-save-before-confirm B:bookstack-regsvc-user-save-pending-confirmation
+    prior_reviewed_by: claude-opus-5.5
+    adjudicated_in_run: 20261216T034715Z-scorecard-data-flows-dev-693b984a.json
+    adjudication_note: "Pass 4: read in full against the code at the cited lines; correct"
   flow_canonical:
     identity_key: flow:asset:auth_service->asset:database
     disposition_candidate: graph_edge
@@ -271,10 +288,13 @@ annotations:
     proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
     proposed_at: '2026-12-14'
     review_state: accepted
-    reviewed_by: claude-opus-5.5
-    reviewed_at: '2026-12-14'
-    review_method: two_draft_agreement
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-15'
+    review_method: full_read
     draft_ids: A:bookstack-social-email-exists B:bookstack-socialauth-email-exists
+    prior_reviewed_by: claude-opus-5.5
+    adjudicated_in_run: 20261216T034715Z-scorecard-data-flows-dev-693b984a.json
+    adjudication_note: "Pass 4: read in full against the code at the cited lines; correct"
   flow_canonical:
     identity_key: flow:asset:auth_service->asset:database
     disposition_candidate: graph_edge
@@ -316,8 +336,9 @@ annotations:
     review_method: full_read
     draft_ids: A:bookstack-social-account-lookup B:bookstack-socialauth-account-lookup
     prior_reviewed_by: claude-opus-5.5
-    adjudicated_in_run: 20261215T095815Z-scorecard-data-flows-dev-a5e97161.json
-    adjudication_note: SocialAccount::query()->where(driver_id)->first() at 81-84
+    adjudicated_in_run: 20261216T034715Z-scorecard-data-flows-dev-693b984a.json
+    adjudication_note: "Pass 4: read in full against the code at the cited lines; correct (pass 3:
+      SocialAccount::query()->where(driver_id)->first() at 81-84)"
   flow_canonical:
     identity_key: flow:asset:auth_service->asset:database
     disposition_candidate: graph_edge
@@ -363,8 +384,9 @@ annotations:
     review_method: full_read
     draft_ids: A:bookstack-social-user-fetch B:bookstack-socialauth-provider-user
     prior_reviewed_by: claude-opus-5.5
-    adjudicated_in_run: 20261215T095815Z-scorecard-data-flows-dev-a5e97161.json
-    adjudication_note: socialite->driver()->user() fetches the provider profile at 97
+    adjudicated_in_run: 20261216T034715Z-scorecard-data-flows-dev-693b984a.json
+    adjudication_note: "Pass 4: read in full against the code at the cited lines; correct (pass 3:
+      socialite->driver()->user() fetches the provider profile at 97)"
   flow_canonical:
     identity_key: flow:asset:auth_service->third_party:auth_provider
     disposition_candidate: graph_edge
@@ -404,10 +426,13 @@ annotations:
     proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
     proposed_at: '2026-12-14'
     review_state: accepted
-    reviewed_by: claude-opus-5.5
-    reviewed_at: '2026-12-14'
-    review_method: two_draft_agreement
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-15'
+    review_method: full_read
     draft_ids: A:bookstack-social-account-attach B:bookstack-socialauth-account-attach
+    prior_reviewed_by: claude-opus-5.5
+    adjudicated_in_run: 20261216T034715Z-scorecard-data-flows-dev-693b984a.json
+    adjudication_note: "Pass 4: read in full against the code at the cited lines; correct"
   flow_canonical:
     identity_key: flow:asset:auth_service->asset:database
     disposition_candidate: graph_edge
@@ -444,10 +469,13 @@ annotations:
     proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
     proposed_at: '2026-12-14'
     review_state: accepted
-    reviewed_by: claude-opus-5.5
-    reviewed_at: '2026-12-14'
-    review_method: two_draft_agreement
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-15'
+    review_method: full_read
     draft_ids: A:bookstack-social-account-detach B:bookstack-socialauth-account-detach
+    prior_reviewed_by: claude-opus-5.5
+    adjudicated_in_run: 20261216T034715Z-scorecard-data-flows-dev-693b984a.json
+    adjudication_note: "Pass 4: read in full against the code at the cited lines; correct"
   flow_canonical:
     identity_key: flow:asset:auth_service->asset:database
     disposition_candidate: graph_edge
@@ -475,7 +503,7 @@ annotations:
     start_line: 28
     end_line: 29
   expected:
-    status: positive
+    status: negative
     labels:
     - data_flow
   rationale: 'Draft A: deleteByUser and createTokenForUser (UserTokenService) delete and insert rows in email_confirmations
@@ -484,11 +512,15 @@ annotations:
   provenance:
     proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
     proposed_at: '2026-12-14'
-    review_state: accepted
-    reviewed_by: claude-opus-5.5
-    reviewed_at: '2026-12-14'
-    review_method: two_draft_agreement
+    review_state: rejected
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-15'
+    review_method: full_read
     draft_ids: A:bookstack-email-confirm-token-store B:bookstack-emailconfirm-token-store
+    prior_reviewed_by: claude-opus-5.5
+    adjudicated_in_run: 20261216T034715Z-scorecard-data-flows-dev-693b984a.json
+    adjudication_note: "Pass 4 (D2): EmailConfirmationService.php:28-29 call inherited deleteByUser and createTokenForUser;
+      the DB::table delete and insert are in UserTokenService.php, which has no record and is out of packet scope."
   flow_canonical:
     identity_key: flow:asset:auth_service->asset:database
     disposition_candidate: graph_edge
@@ -528,10 +560,13 @@ annotations:
     proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
     proposed_at: '2026-12-14'
     review_state: accepted
-    reviewed_by: claude-opus-5.5
-    reviewed_at: '2026-12-14'
-    review_method: two_draft_agreement
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-15'
+    review_method: full_read
     draft_ids: A:bookstack-email-confirm-send B:bookstack-emailconfirm-send-mail
+    prior_reviewed_by: claude-opus-5.5
+    adjudicated_in_run: 20261216T034715Z-scorecard-data-flows-dev-693b984a.json
+    adjudication_note: "Pass 4: read in full against the code at the cited lines; correct"
   flow_canonical:
     identity_key: flow:asset:auth_service->third_party:email_provider
     disposition_candidate: graph_edge
@@ -560,7 +595,7 @@ annotations:
     start_line: 20
     end_line: 21
   expected:
-    status: positive
+    status: negative
     labels:
     - data_flow
   rationale: 'Draft A: deleteByUser and createTokenForUser delete and insert rows in user_invites (line 10) with user_id and
@@ -569,11 +604,15 @@ annotations:
   provenance:
     proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
     proposed_at: '2026-12-14'
-    review_state: accepted
-    reviewed_by: claude-opus-5.5
-    reviewed_at: '2026-12-14'
-    review_method: two_draft_agreement
+    review_state: rejected
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-15'
+    review_method: full_read
     draft_ids: A:bookstack-invite-token-store B:bookstack-userinvite-token-store
+    prior_reviewed_by: claude-opus-5.5
+    adjudicated_in_run: 20261216T034715Z-scorecard-data-flows-dev-693b984a.json
+    adjudication_note: "Pass 4 (D2): UserInviteService.php:20-21 call inherited deleteByUser and createTokenForUser; the
+      DB::table delete and insert are in UserTokenService.php, which has no record and is out of packet scope."
   flow_canonical:
     identity_key: flow:asset:auth_service->asset:database
     disposition_candidate: graph_edge
@@ -612,10 +651,13 @@ annotations:
     proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
     proposed_at: '2026-12-14'
     review_state: accepted
-    reviewed_by: claude-opus-5.5
-    reviewed_at: '2026-12-14'
-    review_method: two_draft_agreement
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-15'
+    review_method: full_read
     draft_ids: A:bookstack-invite-send B:bookstack-userinvite-send-mail
+    prior_reviewed_by: claude-opus-5.5
+    adjudicated_in_run: 20261216T034715Z-scorecard-data-flows-dev-693b984a.json
+    adjudication_note: "Pass 4: read in full against the code at the cited lines; correct"
   flow_canonical:
     identity_key: flow:asset:auth_service->third_party:email_provider
     disposition_candidate: graph_edge
@@ -641,8 +683,8 @@ annotations:
     name: User submits email (and password) to the login controller
   evidence:
     file_path: app/Access/Controllers/LoginController.php
-    start_line: 39
-    end_line: 43
+    start_line: 72
+    end_line: 72
   expected:
     status: positive
     labels:
@@ -657,10 +699,14 @@ annotations:
     proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
     proposed_at: '2026-12-14'
     review_state: accepted
-    reviewed_by: claude-opus-5.5
-    reviewed_at: '2026-12-14'
-    review_method: two_draft_agreement
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-15'
+    review_method: full_read
     draft_ids: A:bookstack-login-controller-request B:bookstack-logincontroller-inbound
+    prior_reviewed_by: claude-opus-5.5
+    adjudicated_in_run: 20261216T034715Z-scorecard-data-flows-dev-693b984a.json
+    adjudication_note: "Pass 4 (wrong anchor): LoginController.php:39-43 is getLogin, which only flashes form input to the
+      session. The route handler login() reads the request at line 72; password is read by credentials() at line 121."
   flow_canonical:
     identity_key: flow:actor:customer->asset:api
     disposition_candidate: graph_edge
@@ -699,10 +745,13 @@ annotations:
     proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
     proposed_at: '2026-12-14'
     review_state: accepted
-    reviewed_by: claude-opus-5.5
-    reviewed_at: '2026-12-14'
-    review_method: two_draft_agreement
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-15'
+    review_method: full_read
     draft_ids: A:bookstack-register-controller-request B:bookstack-registercontroller-inbound
+    prior_reviewed_by: claude-opus-5.5
+    adjudicated_in_run: 20261216T034715Z-scorecard-data-flows-dev-693b984a.json
+    adjudication_note: "Pass 4: read in full against the code at the cited lines; correct"
   flow_canonical:
     identity_key: flow:actor:customer->asset:api
     disposition_candidate: graph_edge
@@ -742,10 +791,13 @@ annotations:
     proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
     proposed_at: '2026-12-14'
     review_state: accepted
-    reviewed_by: claude-opus-5.5
-    reviewed_at: '2026-12-14'
-    review_method: two_draft_agreement
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-15'
+    review_method: full_read
     draft_ids: A:bookstack-oidc-discovery B:bookstack-oidc-discovery
+    prior_reviewed_by: claude-opus-5.5
+    adjudicated_in_run: 20261216T034715Z-scorecard-data-flows-dev-693b984a.json
+    adjudication_note: "Pass 4: read in full against the code at the cited lines; correct"
   flow_canonical:
     identity_key: flow:asset:auth_service->third_party:auth_provider
     disposition_candidate: graph_edge
@@ -783,10 +835,13 @@ annotations:
     proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
     proposed_at: '2026-12-14'
     review_state: accepted
-    reviewed_by: claude-opus-5.5
-    reviewed_at: '2026-12-14'
-    review_method: two_draft_agreement
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-15'
+    review_method: full_read
     draft_ids: A:bookstack-oidc-token-exchange B:bookstack-oidc-token-exchange
+    prior_reviewed_by: claude-opus-5.5
+    adjudicated_in_run: 20261216T034715Z-scorecard-data-flows-dev-693b984a.json
+    adjudication_note: "Pass 4: read in full against the code at the cited lines; correct"
   flow_canonical:
     identity_key: flow:asset:auth_service->third_party:auth_provider
     disposition_candidate: graph_edge
@@ -830,8 +885,9 @@ annotations:
     review_method: full_read
     draft_ids: A:bookstack-oidc-id-token-session B:bookstack-oidc-session-id-token
     prior_reviewed_by: claude-opus-5.5
-    adjudicated_in_run: 20261215T095815Z-scorecard-data-flows-dev-a5e97161.json
-    adjudication_note: session()->put('oidc_id_token', ...) at 186
+    adjudicated_in_run: 20261216T034715Z-scorecard-data-flows-dev-693b984a.json
+    adjudication_note: "Pass 4: read in full against the code at the cited lines; correct (pass 3:
+      session()->put('oidc_id_token', ...) at 186)"
   flow_canonical:
     identity_key: flow:asset:auth_service->asset:cache
     disposition_candidate: graph_edge
@@ -856,8 +912,8 @@ annotations:
     name: Userinfo endpoint called with the access token to complete user details
   evidence:
     file_path: app/Access/Oidc/OidcService.php
-    start_line: 260
-    end_line: 262
+    start_line: 261
+    end_line: 265
   expected:
     status: positive
     labels:
@@ -871,10 +927,14 @@ annotations:
     proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
     proposed_at: '2026-12-14'
     review_state: accepted
-    reviewed_by: claude-opus-5.5
-    reviewed_at: '2026-12-14'
-    review_method: two_draft_agreement
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-15'
+    review_method: full_read
     draft_ids: A:bookstack-oidc-userinfo B:bookstack-oidc-userinfo
+    prior_reviewed_by: claude-opus-5.5
+    adjudicated_in_run: 20261216T034715Z-scorecard-data-flows-dev-693b984a.json
+    adjudication_note: "Pass 4 (D6): OidcService.php:260 only builds the request; the HTTP call is getResponse at line 262
+      inside the statement 261-265."
   flow_canonical:
     identity_key: flow:asset:auth_service->third_party:auth_provider
     disposition_candidate: graph_edge
@@ -917,10 +977,13 @@ annotations:
     proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
     proposed_at: '2026-12-14'
     review_state: accepted
-    reviewed_by: claude-opus-5.5
-    reviewed_at: '2026-12-14'
-    review_method: two_draft_agreement
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-15'
+    review_method: full_read
     draft_ids: A:bookstack-activity-save B:bookstack-activitylogger-save
+    prior_reviewed_by: claude-opus-5.5
+    adjudicated_in_run: 20261216T034715Z-scorecard-data-flows-dev-693b984a.json
+    adjudication_note: "Pass 4: read in full against the code at the cited lines; correct"
   flow_canonical:
     identity_key: flow:asset:service->asset:database
     disposition_candidate: graph_edge
@@ -958,10 +1021,13 @@ annotations:
     proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
     proposed_at: '2026-12-14'
     review_state: accepted
-    reviewed_by: claude-opus-5.5
-    reviewed_at: '2026-12-14'
-    review_method: two_draft_agreement
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-15'
+    review_method: full_read
     draft_ids: A:bookstack-activity-remove-entity B:bookstack-activitylogger-remove-entity
+    prior_reviewed_by: claude-opus-5.5
+    adjudicated_in_run: 20261216T034715Z-scorecard-data-flows-dev-693b984a.json
+    adjudication_note: "Pass 4: read in full against the code at the cited lines; correct"
   flow_canonical:
     identity_key: flow:asset:service->asset:database
     disposition_candidate: graph_edge
@@ -996,10 +1062,13 @@ annotations:
     proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
     proposed_at: '2026-12-14'
     review_state: accepted
-    reviewed_by: claude-opus-5.5
-    reviewed_at: '2026-12-14'
-    review_method: two_draft_agreement
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-15'
+    review_method: full_read
     draft_ids: A:bookstack-activity-webhooks-query B:bookstack-activitylogger-webhook-query
+    prior_reviewed_by: claude-opus-5.5
+    adjudicated_in_run: 20261216T034715Z-scorecard-data-flows-dev-693b984a.json
+    adjudication_note: "Pass 4: read in full against the code at the cited lines; correct"
   flow_canonical:
     identity_key: flow:asset:service->asset:database
     disposition_candidate: graph_edge
@@ -1038,10 +1107,13 @@ annotations:
     proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
     proposed_at: '2026-12-14'
     review_state: accepted
-    reviewed_by: claude-opus-5.5
-    reviewed_at: '2026-12-14'
-    review_method: two_draft_agreement
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-15'
+    review_method: full_read
     draft_ids: A:bookstack-activity-webhook-dispatch B:bookstack-activitylogger-webhook-dispatch
+    prior_reviewed_by: claude-opus-5.5
+    adjudicated_in_run: 20261216T034715Z-scorecard-data-flows-dev-693b984a.json
+    adjudication_note: "Pass 4: read in full against the code at the cited lines; correct"
   flow_canonical:
     identity_key: flow:asset:service->asset:message_queue
     disposition_candidate: graph_edge
@@ -1083,10 +1155,13 @@ annotations:
     proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
     proposed_at: '2026-12-14'
     review_state: accepted
-    reviewed_by: claude-opus-5.5
-    reviewed_at: '2026-12-14'
-    review_method: two_draft_agreement
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-15'
+    review_method: full_read
     draft_ids: A:bookstack-webhook-post B:bookstack-dispatchwebhook-post
+    prior_reviewed_by: claude-opus-5.5
+    adjudicated_in_run: 20261216T034715Z-scorecard-data-flows-dev-693b984a.json
+    adjudication_note: "Pass 4: read in full against the code at the cited lines; correct"
   flow_canonical:
     identity_key: flow:asset:service->third_party:saas_service
     disposition_candidate: graph_edge
@@ -1112,7 +1187,7 @@ annotations:
     name: Webhook last-called and last-error fields saved
   evidence:
     file_path: app/Activity/DispatchWebhookJob.php
-    start_line: 76
+    start_line: 82
     end_line: 82
   expected:
     status: positive
@@ -1124,10 +1199,13 @@ annotations:
     proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
     proposed_at: '2026-12-14'
     review_state: accepted
-    reviewed_by: claude-opus-5.5
-    reviewed_at: '2026-12-14'
-    review_method: two_draft_agreement
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-15'
+    review_method: full_read
     draft_ids: A:bookstack-webhook-status-save B:bookstack-dispatchwebhook-status-save
+    prior_reviewed_by: claude-opus-5.5
+    adjudicated_in_run: 20261216T034715Z-scorecard-data-flows-dev-693b984a.json
+    adjudication_note: "Pass 4 (D6): DispatchWebhookJob.php:76-80 only set model fields; the write is $this->webhook->save() at line 82."
   flow_canonical:
     identity_key: flow:asset:service->asset:database
     disposition_candidate: graph_edge
@@ -1167,8 +1245,9 @@ annotations:
     review_method: full_read
     draft_ids: A:bookstack-userrepo-get-by-email B:bookstack-userrepo-get-by-email
     prior_reviewed_by: claude-opus-5.5
-    adjudicated_in_run: 20261215T095815Z-scorecard-data-flows-dev-a5e97161.json
-    adjudication_note: User::query()->where('email', ...)->first() at 35
+    adjudicated_in_run: 20261216T034715Z-scorecard-data-flows-dev-693b984a.json
+    adjudication_note: "Pass 4: read in full against the code at the cited lines; correct (pass 3:
+      User::query()->where('email', ...)->first() at 35)"
   flow_canonical:
     identity_key: flow:asset:service->asset:database
     disposition_candidate: graph_edge
@@ -1204,10 +1283,13 @@ annotations:
     proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
     proposed_at: '2026-12-14'
     review_state: accepted
-    reviewed_by: claude-opus-5.5
-    reviewed_at: '2026-12-14'
-    review_method: two_draft_agreement
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-15'
+    review_method: full_read
     draft_ids: A:bookstack-userrepo-get-by-id B:bookstack-userrepo-get-by-id
+    prior_reviewed_by: claude-opus-5.5
+    adjudicated_in_run: 20261216T034715Z-scorecard-data-flows-dev-693b984a.json
+    adjudication_note: "Pass 4: read in full against the code at the cited lines; correct"
   flow_canonical:
     identity_key: flow:asset:service->asset:database
     disposition_candidate: graph_edge
@@ -1246,10 +1328,13 @@ annotations:
     proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
     proposed_at: '2026-12-14'
     review_state: accepted
-    reviewed_by: claude-opus-5.5
-    reviewed_at: '2026-12-14'
-    review_method: two_draft_agreement
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-15'
+    review_method: full_read
     draft_ids: A:bookstack-userrepo-get-by-slug B:bookstack-userrepo-get-by-slug
+    prior_reviewed_by: claude-opus-5.5
+    adjudicated_in_run: 20261216T034715Z-scorecard-data-flows-dev-693b984a.json
+    adjudication_note: "Pass 4: read in full against the code at the cited lines; correct"
   flow_canonical:
     identity_key: flow:asset:service->asset:database
     disposition_candidate: graph_edge
@@ -1284,10 +1369,13 @@ annotations:
     proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
     proposed_at: '2026-12-14'
     review_state: accepted
-    reviewed_by: claude-opus-5.5
-    reviewed_at: '2026-12-14'
-    review_method: two_draft_agreement
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-15'
+    review_method: full_read
     draft_ids: A:bookstack-userrepo-get-by-external-id B:bookstack-userrepo-get-by-external-id
+    prior_reviewed_by: claude-opus-5.5
+    adjudicated_in_run: 20261216T034715Z-scorecard-data-flows-dev-693b984a.json
+    adjudication_note: "Pass 4: read in full against the code at the cited lines; correct"
   flow_canonical:
     identity_key: flow:asset:service->asset:database
     disposition_candidate: graph_edge
@@ -1312,7 +1400,7 @@ annotations:
     name: New user inserted with name, email, password hash and external id
   evidence:
     file_path: app/Users/UserRepo.php
-    start_line: 80
+    start_line: 88
     end_line: 88
   expected:
     status: positive
@@ -1325,10 +1413,14 @@ annotations:
     proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
     proposed_at: '2026-12-14'
     review_state: accepted
-    reviewed_by: claude-opus-5.5
-    reviewed_at: '2026-12-14'
-    review_method: two_draft_agreement
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-15'
+    review_method: full_read
     draft_ids: A:bookstack-userrepo-create-user B:bookstack-userrepo-create-user-save
+    prior_reviewed_by: claude-opus-5.5
+    adjudicated_in_run: 20261216T034715Z-scorecard-data-flows-dev-693b984a.json
+    adjudication_note: "Pass 4 (D1, D6): UserRepo.php:80-87 build the model; the write is $user->save() at line 88. Password
+      hash is pd:Password."
   flow_canonical:
     identity_key: flow:asset:service->asset:database
     disposition_candidate: graph_edge
@@ -1345,7 +1437,7 @@ annotations:
         component_subtype: database
     flow_type: database_query
     data_categories:
-    - dpx:PasswordVerifier
+    - pd:Password
     - pd:EmailAddress
     - pd:Name
 - id: bookstack-userrepo-create-language-setting
@@ -1358,7 +1450,7 @@ annotations:
     start_line: 90
     end_line: 92
   expected:
-    status: positive
+    status: negative
     labels:
     - data_flow
   rationale: 'Draft A: setting()->putUser($user, ''language'', ...) writes a per-user setting keyed by the user. Draft B:
@@ -1366,11 +1458,15 @@ annotations:
   provenance:
     proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
     proposed_at: '2026-12-14'
-    review_state: accepted
-    reviewed_by: claude-opus-5.5
-    reviewed_at: '2026-12-14'
-    review_method: two_draft_agreement
+    review_state: rejected
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-15'
+    review_method: full_read
     draft_ids: A:bookstack-userrepo-create-language-setting B:bookstack-userrepo-create-language-setting
+    prior_reviewed_by: claude-opus-5.5
+    adjudicated_in_run: 20261216T034715Z-scorecard-data-flows-dev-693b984a.json
+    adjudication_note: "Pass 4 (D2): UserRepo.php:91 calls setting()->putUser, a call into SettingService (not a store
+      class); its write is in Settings/SettingService.php, out of packet scope."
   flow_canonical:
     identity_key: flow:asset:service->asset:database
     disposition_candidate: graph_edge
@@ -1405,10 +1501,13 @@ annotations:
     proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
     proposed_at: '2026-12-14'
     review_state: accepted
-    reviewed_by: claude-opus-5.5
-    reviewed_at: '2026-12-14'
-    review_method: two_draft_agreement
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-15'
+    review_method: full_read
     draft_ids: A:bookstack-userrepo-sync-roles B:bookstack-userrepo-set-roles
+    prior_reviewed_by: claude-opus-5.5
+    adjudicated_in_run: 20261216T034715Z-scorecard-data-flows-dev-693b984a.json
+    adjudication_note: "Pass 4: read in full against the code at the cited lines; correct"
   flow_canonical:
     identity_key: flow:asset:service->asset:database
     disposition_candidate: graph_edge
@@ -1451,8 +1550,9 @@ annotations:
     review_method: full_read
     draft_ids: A:bookstack-userrepo-update-user B:bookstack-userrepo-update-save
     prior_reviewed_by: claude-opus-5.5
-    adjudicated_in_run: 20261215T095815Z-scorecard-data-flows-dev-a5e97161.json
-    adjudication_note: $user->save() at 162
+    adjudicated_in_run: 20261216T034715Z-scorecard-data-flows-dev-693b984a.json
+    adjudication_note: "Pass 4 (D1): UserRepo.php:162 $user->save() writes password hash, email and name; the hash is
+      pd:Password. (pass 3: $user->save() at 162)"
   flow_canonical:
     identity_key: flow:asset:service->asset:database
     disposition_candidate: graph_edge
@@ -1469,7 +1569,7 @@ annotations:
         component_subtype: database
     flow_type: database_query
     data_categories:
-    - dpx:PasswordVerifier
+    - pd:Password
     - pd:EmailAddress
     - pd:Name
 - id: bookstack-userrepo-update-settings
@@ -1482,7 +1582,7 @@ annotations:
     start_line: 153
     end_line: 160
   expected:
-    status: positive
+    status: negative
     labels:
     - data_flow
   rationale: 'Draft A: Two setting()->putUser calls write per-user settings within a few lines. Draft B: Lines 154 and 159
@@ -1490,11 +1590,15 @@ annotations:
   provenance:
     proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
     proposed_at: '2026-12-14'
-    review_state: accepted
-    reviewed_by: claude-opus-5.5
-    reviewed_at: '2026-12-14'
-    review_method: two_draft_agreement
+    review_state: rejected
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-15'
+    review_method: full_read
     draft_ids: A:bookstack-userrepo-update-settings B:bookstack-userrepo-update-settings
+    prior_reviewed_by: claude-opus-5.5
+    adjudicated_in_run: 20261216T034715Z-scorecard-data-flows-dev-693b984a.json
+    adjudication_note: "Pass 4 (D2): UserRepo.php:154 and 159 call setting()->putUser, calls into SettingService (not a
+      store class); the writes are in Settings/SettingService.php, out of packet scope."
   flow_canonical:
     identity_key: flow:asset:service->asset:database
     disposition_candidate: graph_edge
@@ -1528,10 +1632,13 @@ annotations:
     proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
     proposed_at: '2026-12-14'
     review_state: accepted
-    reviewed_by: claude-opus-5.5
-    reviewed_at: '2026-12-14'
-    review_method: two_draft_agreement
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-15'
+    review_method: full_read
     draft_ids: A:bookstack-userrepo-delete-user B:bookstack-userrepo-delete-user
+    prior_reviewed_by: claude-opus-5.5
+    adjudicated_in_run: 20261216T034715Z-scorecard-data-flows-dev-693b984a.json
+    adjudication_note: "Pass 4: read in full against the code at the cited lines; correct"
   flow_canonical:
     identity_key: flow:asset:service->asset:database
     disposition_candidate: graph_edge
@@ -1559,7 +1666,7 @@ annotations:
     start_line: 200
     end_line: 200
   expected:
-    status: positive
+    status: negative
     labels:
     - data_flow
   rationale: 'Draft A: setting()->deleteUserSettings($user->id) deletes per-user settings by user id. Draft B: Line 200 calls
@@ -1567,11 +1674,15 @@ annotations:
   provenance:
     proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
     proposed_at: '2026-12-14'
-    review_state: accepted
-    reviewed_by: claude-opus-5.5
-    reviewed_at: '2026-12-14'
-    review_method: two_draft_agreement
+    review_state: rejected
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-15'
+    review_method: full_read
     draft_ids: A:bookstack-userrepo-delete-user-settings B:bookstack-userrepo-delete-settings
+    prior_reviewed_by: claude-opus-5.5
+    adjudicated_in_run: 20261216T034715Z-scorecard-data-flows-dev-693b984a.json
+    adjudication_note: "Pass 4 (D2): UserRepo.php:200 calls setting()->deleteUserSettings, a call into SettingService (not a
+      store class); the delete is in Settings/SettingService.php, out of packet scope."
   flow_canonical:
     identity_key: flow:asset:service->asset:database
     disposition_candidate: graph_edge
@@ -1607,10 +1718,13 @@ annotations:
     proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
     proposed_at: '2026-12-14'
     review_state: accepted
-    reviewed_by: claude-opus-5.5
-    reviewed_at: '2026-12-14'
-    review_method: two_draft_agreement
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-15'
+    review_method: full_read
     draft_ids: A:bookstack-userrepo-find-new-owner B:bookstack-userrepo-find-new-owner
+    prior_reviewed_by: claude-opus-5.5
+    adjudicated_in_run: 20261216T034715Z-scorecard-data-flows-dev-693b984a.json
+    adjudication_note: "Pass 4: read in full against the code at the cited lines; correct"
   flow_canonical:
     identity_key: flow:asset:service->asset:database
     disposition_candidate: graph_edge
@@ -1653,9 +1767,10 @@ annotations:
     review_method: full_read
     draft_ids: A:bookstack-userrepo-remove-dependants B:bookstack-userrepo-delete-dependents
     prior_reviewed_by: claude-opus-5.5
-    adjudicated_in_run: 20261215T095815Z-scorecard-data-flows-dev-a5e97161.json
-    adjudication_note: "six deletes keyed by the user id: apiTokens() 214, socialAccounts() 215, favourites() 216, mfaValues() 217, watches()
-      218 and DB::table($table)->...->delete() at 222; one flow per call"
+    adjudicated_in_run: 20261216T034715Z-scorecard-data-flows-dev-693b984a.json
+    adjudication_note: "Pass 4: read in full against the code at the cited lines; correct (pass 3: six deletes keyed by the
+      user id: apiTokens() 214, socialAccounts() 215, favourites() 216, mfaValues() 217, watches() 218 and
+      DB::table($table)->...->delete() at 222; one flow per call)"
   flow_canonical:
     identity_key: flow:asset:service->asset:database
     disposition_candidate: graph_edge
@@ -1696,10 +1811,11 @@ annotations:
     review_method: full_read
     draft_ids: A:bookstack-userrepo-remove-dependants B:bookstack-userrepo-delete-dependents
     prior_reviewed_by: claude-opus-5.5
-    adjudicated_in_run: 20261215T095815Z-scorecard-data-flows-dev-a5e97161.json
-    adjudication_note: "Split from bookstack-userrepo-remove-dependants (one flow per data-access call site): six deletes keyed by the user id:
+    adjudicated_in_run: 20261216T034715Z-scorecard-data-flows-dev-693b984a.json
+    adjudication_note: "Pass 4: read in full against the code at the cited lines; correct (pass 3: Split from
+      bookstack-userrepo-remove-dependants (one flow per data-access call site): six deletes keyed by the user id:
       apiTokens() 214, socialAccounts() 215, favourites() 216, mfaValues() 217, watches() 218 and
-      DB::table($table)->...->delete() at 222; one flow per call"
+      DB::table($table)->...->delete() at 222; one flow per call)"
     split_from: bookstack-userrepo-remove-dependants
   flow_canonical:
     identity_key: flow:asset:service->asset:database
@@ -1741,10 +1857,11 @@ annotations:
     review_method: full_read
     draft_ids: A:bookstack-userrepo-remove-dependants B:bookstack-userrepo-delete-dependents
     prior_reviewed_by: claude-opus-5.5
-    adjudicated_in_run: 20261215T095815Z-scorecard-data-flows-dev-a5e97161.json
-    adjudication_note: "Split from bookstack-userrepo-remove-dependants (one flow per data-access call site): six deletes keyed by the user id:
+    adjudicated_in_run: 20261216T034715Z-scorecard-data-flows-dev-693b984a.json
+    adjudication_note: "Pass 4: read in full against the code at the cited lines; correct (pass 3: Split from
+      bookstack-userrepo-remove-dependants (one flow per data-access call site): six deletes keyed by the user id:
       apiTokens() 214, socialAccounts() 215, favourites() 216, mfaValues() 217, watches() 218 and
-      DB::table($table)->...->delete() at 222; one flow per call"
+      DB::table($table)->...->delete() at 222; one flow per call)"
     split_from: bookstack-userrepo-remove-dependants
   flow_canonical:
     identity_key: flow:asset:service->asset:database
@@ -1786,10 +1903,11 @@ annotations:
     review_method: full_read
     draft_ids: A:bookstack-userrepo-remove-dependants B:bookstack-userrepo-delete-dependents
     prior_reviewed_by: claude-opus-5.5
-    adjudicated_in_run: 20261215T095815Z-scorecard-data-flows-dev-a5e97161.json
-    adjudication_note: "Split from bookstack-userrepo-remove-dependants (one flow per data-access call site): six deletes keyed by the user id:
+    adjudicated_in_run: 20261216T034715Z-scorecard-data-flows-dev-693b984a.json
+    adjudication_note: "Pass 4: read in full against the code at the cited lines; correct (pass 3: Split from
+      bookstack-userrepo-remove-dependants (one flow per data-access call site): six deletes keyed by the user id:
       apiTokens() 214, socialAccounts() 215, favourites() 216, mfaValues() 217, watches() 218 and
-      DB::table($table)->...->delete() at 222; one flow per call"
+      DB::table($table)->...->delete() at 222; one flow per call)"
     split_from: bookstack-userrepo-remove-dependants
   flow_canonical:
     identity_key: flow:asset:service->asset:database
@@ -1831,10 +1949,11 @@ annotations:
     review_method: full_read
     draft_ids: A:bookstack-userrepo-remove-dependants B:bookstack-userrepo-delete-dependents
     prior_reviewed_by: claude-opus-5.5
-    adjudicated_in_run: 20261215T095815Z-scorecard-data-flows-dev-a5e97161.json
-    adjudication_note: "Split from bookstack-userrepo-remove-dependants (one flow per data-access call site): six deletes keyed by the user id:
+    adjudicated_in_run: 20261216T034715Z-scorecard-data-flows-dev-693b984a.json
+    adjudication_note: "Pass 4: read in full against the code at the cited lines; correct (pass 3: Split from
+      bookstack-userrepo-remove-dependants (one flow per data-access call site): six deletes keyed by the user id:
       apiTokens() 214, socialAccounts() 215, favourites() 216, mfaValues() 217, watches() 218 and
-      DB::table($table)->...->delete() at 222; one flow per call"
+      DB::table($table)->...->delete() at 222; one flow per call)"
     split_from: bookstack-userrepo-remove-dependants
   flow_canonical:
     identity_key: flow:asset:service->asset:database
@@ -1876,10 +1995,11 @@ annotations:
     review_method: full_read
     draft_ids: A:bookstack-userrepo-remove-dependants B:bookstack-userrepo-delete-dependents
     prior_reviewed_by: claude-opus-5.5
-    adjudicated_in_run: 20261215T095815Z-scorecard-data-flows-dev-a5e97161.json
-    adjudication_note: "Split from bookstack-userrepo-remove-dependants (one flow per data-access call site): six deletes keyed by the user id:
+    adjudicated_in_run: 20261216T034715Z-scorecard-data-flows-dev-693b984a.json
+    adjudication_note: "Pass 4: read in full against the code at the cited lines; correct (pass 3: Split from
+      bookstack-userrepo-remove-dependants (one flow per data-access call site): six deletes keyed by the user id:
       apiTokens() 214, socialAccounts() 215, favourites() 216, mfaValues() 217, watches() 218 and
-      DB::table($table)->...->delete() at 222; one flow per call"
+      DB::table($table)->...->delete() at 222; one flow per call)"
     split_from: bookstack-userrepo-remove-dependants
   flow_canonical:
     identity_key: flow:asset:service->asset:database
@@ -1905,8 +2025,8 @@ annotations:
     name: created_by/updated_by/user_id references to the user nulled across tables
   evidence:
     file_path: app/Users/UserRepo.php
-    start_line: 240
-    end_line: 246
+    start_line: 242
+    end_line: 244
   expected:
     status: positive
     labels:
@@ -1918,10 +2038,14 @@ annotations:
     proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
     proposed_at: '2026-12-14'
     review_state: accepted
-    reviewed_by: claude-opus-5.5
-    reviewed_at: '2026-12-14'
-    review_method: two_draft_agreement
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-15'
+    review_method: full_read
     draft_ids: A:bookstack-userrepo-nullify-relations B:bookstack-userrepo-nullify-relations
+    prior_reviewed_by: claude-opus-5.5
+    adjudicated_in_run: 20261216T034715Z-scorecard-data-flows-dev-693b984a.json
+    adjudication_note: "Pass 4 (D6): UserRepo.php:240-241 are foreach loops; the one data-access statement is
+      DB::table(...)->update at lines 242-244."
   flow_canonical:
     identity_key: flow:asset:service->asset:database
     disposition_candidate: graph_edge
@@ -1963,8 +2087,9 @@ annotations:
     review_method: full_read
     draft_ids: A:bookstack-userrepo-migrate-ownership B:bookstack-userrepo-migrate-ownership
     prior_reviewed_by: claude-opus-5.5
-    adjudicated_in_run: 20261215T095815Z-scorecard-data-flows-dev-a5e97161.json
-    adjudication_note: DB::table('entities')->where(owned_by, fromUser->id)->update(...) at 269-271
+    adjudicated_in_run: 20261216T034715Z-scorecard-data-flows-dev-693b984a.json
+    adjudication_note: "Pass 4: read in full against the code at the cited lines; correct (pass 3:
+      DB::table('entities')->where(owned_by, fromUser->id)->update(...) at 269-271)"
   flow_canonical:
     identity_key: flow:asset:service->asset:database
     disposition_candidate: graph_edge
@@ -1989,7 +2114,7 @@ annotations:
     name: Fetched avatar image linked to the user
   evidence:
     file_path: app/Uploads/UserAvatars.php
-    start_line: 35
+    start_line: 36
     end_line: 36
   expected:
     status: positive
@@ -2001,10 +2126,14 @@ annotations:
     proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
     proposed_at: '2026-12-14'
     review_state: accepted
-    reviewed_by: claude-opus-5.5
-    reviewed_at: '2026-12-14'
-    review_method: two_draft_agreement
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-15'
+    review_method: full_read
     draft_ids: A:bookstack-avatars-assign-fetched B:bookstack-useravatars-associate-fetched
+    prior_reviewed_by: claude-opus-5.5
+    adjudicated_in_run: 20261216T034715Z-scorecard-data-flows-dev-693b984a.json
+    adjudication_note: "Pass 4 (D6): UserAvatars.php:35 associate() only sets the avatar id on the model; the write is
+      $user->save() at line 36."
   flow_canonical:
     identity_key: flow:asset:service->asset:database
     disposition_candidate: graph_edge
@@ -2029,7 +2158,7 @@ annotations:
     name: Avatar image created from given data linked to the user
   evidence:
     file_path: app/Uploads/UserAvatars.php
-    start_line: 50
+    start_line: 51
     end_line: 51
   expected:
     status: positive
@@ -2041,10 +2170,14 @@ annotations:
     proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
     proposed_at: '2026-12-14'
     review_state: accepted
-    reviewed_by: claude-opus-5.5
-    reviewed_at: '2026-12-14'
-    review_method: two_draft_agreement
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-15'
+    review_method: full_read
     draft_ids: A:bookstack-avatars-assign-existing B:bookstack-useravatars-associate-data
+    prior_reviewed_by: claude-opus-5.5
+    adjudicated_in_run: 20261216T034715Z-scorecard-data-flows-dev-693b984a.json
+    adjudication_note: "Pass 4 (D6): UserAvatars.php:50 associate() only sets the avatar id on the model; the write is
+      $user->save() at line 51."
   flow_canonical:
     identity_key: flow:asset:service->asset:database
     disposition_candidate: graph_edge
@@ -2069,7 +2202,7 @@ annotations:
     name: Avatar image fetched from a URL linked to the user
   evidence:
     file_path: app/Uploads/UserAvatars.php
-    start_line: 73
+    start_line: 74
     end_line: 74
   expected:
     status: positive
@@ -2081,10 +2214,14 @@ annotations:
     proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
     proposed_at: '2026-12-14'
     review_state: accepted
-    reviewed_by: claude-opus-5.5
-    reviewed_at: '2026-12-14'
-    review_method: two_draft_agreement
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-15'
+    review_method: full_read
     draft_ids: A:bookstack-avatars-assign-from-url B:bookstack-useravatars-associate-url
+    prior_reviewed_by: claude-opus-5.5
+    adjudicated_in_run: 20261216T034715Z-scorecard-data-flows-dev-693b984a.json
+    adjudication_note: "Pass 4 (D6): UserAvatars.php:73 associate() only sets the avatar id on the model; the write is
+      $user->save() at line 74."
   flow_canonical:
     identity_key: flow:asset:service->asset:database
     disposition_candidate: graph_edge
@@ -2121,10 +2258,13 @@ annotations:
     proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
     proposed_at: '2026-12-14'
     review_state: accepted
-    reviewed_by: claude-opus-5.5
-    reviewed_at: '2026-12-14'
-    review_method: two_draft_agreement
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-15'
+    review_method: full_read
     draft_ids: A:bookstack-avatars-image-query B:bookstack-useravatars-find-existing
+    prior_reviewed_by: claude-opus-5.5
+    adjudicated_in_run: 20261216T034715Z-scorecard-data-flows-dev-693b984a.json
+    adjudication_note: "Pass 4: read in full against the code at the cited lines; correct"
   flow_canonical:
     identity_key: flow:asset:service->asset:database
     disposition_candidate: graph_edge
@@ -2149,8 +2289,8 @@ annotations:
     name: Avatar fetched from Gravatar using the user's email hash
   evidence:
     file_path: app/Uploads/UserAvatars.php
-    start_line: 114
-    end_line: 115
+    start_line: 147
+    end_line: 147
   expected:
     status: positive
     labels:
@@ -2163,10 +2303,15 @@ annotations:
     proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
     proposed_at: '2026-12-14'
     review_state: accepted
-    reviewed_by: claude-opus-5.5
-    reviewed_at: '2026-12-14'
-    review_method: two_draft_agreement
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-15'
+    review_method: full_read
     draft_ids: A:bookstack-avatars-gravatar-fetch B:bookstack-useravatars-gravatar-fetch
+    prior_reviewed_by: claude-opus-5.5
+    adjudicated_in_run: 20261216T034715Z-scorecard-data-flows-dev-693b984a.json
+    adjudication_note: "Pass 4 (wrong anchor, D6): UserAvatars.php:114-115 build the URL and call own helper
+      getAvatarImageData; the HTTP call is $client->sendRequest at line 147 (the only HTTP call site). The URL carries the
+      email."
   flow_canonical:
     identity_key: flow:asset:service->third_party:saas_service
     disposition_candidate: graph_edge
@@ -2195,7 +2340,7 @@ annotations:
     start_line: 64
     end_line: 64
   expected:
-    status: positive
+    status: negative
     labels:
     - data_flow
   uncertain: true
@@ -2206,11 +2351,15 @@ annotations:
   provenance:
     proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
     proposed_at: '2026-12-14'
-    review_state: accepted
-    reviewed_by: claude-opus-5.5
-    reviewed_at: '2026-12-14'
-    review_method: two_draft_agreement
+    review_state: rejected
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-15'
+    review_method: full_read
     draft_ids: A:bookstack-avatars-url-fetch B:bookstack-useravatars-fetch-from-url
+    prior_reviewed_by: claude-opus-5.5
+    adjudicated_in_run: 20261216T034715Z-scorecard-data-flows-dev-693b984a.json
+    adjudication_note: "Pass 4 (wrong anchor, D6): UserAvatars.php:64 calls own helper getAvatarImageData; the HTTP call it
+      makes is line 147, the same call site as the gravatar record."
   flow_canonical:
     identity_key: flow:asset:service->third_party:auth_provider
     disposition_candidate: graph_edge
@@ -2236,7 +2385,7 @@ annotations:
     start_line: 127
     end_line: 127
   expected:
-    status: positive
+    status: negative
     labels:
     - data_flow
   uncertain: true
@@ -2247,11 +2396,15 @@ annotations:
   provenance:
     proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
     proposed_at: '2026-12-14'
-    review_state: accepted
-    reviewed_by: claude-opus-5.5
-    reviewed_at: '2026-12-14'
-    review_method: two_draft_agreement
+    review_state: rejected
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-15'
+    review_method: full_read
     draft_ids: A:bookstack-avatars-image-store B:bookstack-useravatars-save-image-file
+    prior_reviewed_by: claude-opus-5.5
+    adjudicated_in_run: 20261216T034715Z-scorecard-data-flows-dev-693b984a.json
+    adjudication_note: "Pass 4 (D2): UserAvatars.php:127 calls $this->imageService->saveNew, a business service call; the
+      storage write is in Uploads/ImageService.php, out of packet scope."
   flow_canonical:
     identity_key: flow:asset:service->asset:storage
     disposition_candidate: graph_edge
@@ -2274,7 +2427,7 @@ annotations:
     name: Avatar image record saved with created_by and updated_by
   evidence:
     file_path: app/Uploads/UserAvatars.php
-    start_line: 128
+    start_line: 130
     end_line: 130
   expected:
     status: positive
@@ -2286,10 +2439,13 @@ annotations:
     proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
     proposed_at: '2026-12-14'
     review_state: accepted
-    reviewed_by: claude-opus-5.5
-    reviewed_at: '2026-12-14'
-    review_method: two_draft_agreement
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-15'
+    review_method: full_read
     draft_ids: A:bookstack-avatars-image-record B:bookstack-useravatars-image-record
+    prior_reviewed_by: claude-opus-5.5
+    adjudicated_in_run: 20261216T034715Z-scorecard-data-flows-dev-693b984a.json
+    adjudication_note: "Pass 4 (D6): UserAvatars.php:128-129 only set model fields; the write is $image->save() at line 130."
   flow_canonical:
     identity_key: flow:asset:service->asset:database
     disposition_candidate: graph_edge

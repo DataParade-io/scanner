@@ -9,7 +9,7 @@ annotations:
     start_line: 150
     end_line: 150
   expected:
-    status: positive
+    status: negative
     labels:
     - data_flow
   uncertain: true
@@ -21,11 +21,15 @@ annotations:
   provenance:
     proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
     proposed_at: '2026-12-14'
-    review_state: accepted
-    reviewed_by: claude-opus-5.5
-    reviewed_at: '2026-12-14'
-    review_method: two_draft_agreement
+    review_state: rejected
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-15'
+    review_method: full_read
     draft_ids: A:hackathon-starter-session-store-mongo B:hackathon-starter-app-session-store
+    prior_reviewed_by: claude-opus-5.5
+    adjudicated_in_run: 20261216T034715Z-scorecard-data-flows-dev-693b984a.json
+    adjudication_note: "Pass 4 (declaration, D5): app.js:150 passes MongoStore.create({mongoUrl}) as an option of session()
+      at app bootstrap; it configures the store like the rejected cookie options and calls no data-access method."
   flow_canonical:
     identity_key: flow:asset:auth_service->asset:database
     disposition_candidate: graph_edge
@@ -110,10 +114,13 @@ annotations:
     proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
     proposed_at: '2026-12-14'
     review_state: accepted
-    reviewed_by: claude-opus-5.5
-    reviewed_at: '2026-12-14'
-    review_method: two_draft_agreement
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-15'
+    review_method: full_read
     draft_ids: A:hackathon-starter-contact-form-inbound B:hackathon-starter-contact-request
+    prior_reviewed_by: claude-opus-5.5
+    adjudicated_in_run: 20261216T034715Z-scorecard-data-flows-dev-693b984a.json
+    adjudication_note: "Pass 4: read in full against the code at the cited lines; correct"
   flow_canonical:
     identity_key: flow:actor:customer->asset:api
     disposition_candidate: graph_edge
@@ -155,10 +162,13 @@ annotations:
     proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
     proposed_at: '2026-12-14'
     review_state: accepted
-    reviewed_by: claude-opus-5.5
-    reviewed_at: '2026-12-14'
-    review_method: two_draft_agreement
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-15'
+    review_method: full_read
     draft_ids: A:hackathon-starter-contact-recaptcha B:hackathon-starter-contact-recaptcha
+    prior_reviewed_by: claude-opus-5.5
+    adjudicated_in_run: 20261216T034715Z-scorecard-data-flows-dev-693b984a.json
+    adjudication_note: "Pass 4: read in full against the code at the cited lines; correct"
   flow_canonical:
     identity_key: flow:asset:api->third_party:saas_service
     disposition_candidate: graph_edge
@@ -205,8 +215,9 @@ annotations:
     review_method: full_read
     draft_ids: A:hackathon-starter-nodemailer-smtp-send B:hackathon-starter-nodemailer-send
     prior_reviewed_by: claude-opus-5.5
-    adjudicated_in_run: 20261215T095815Z-scorecard-data-flows-dev-a5e97161.json
-    adjudication_note: transporter.sendMail(settings.mailOptions) at 19-20
+    adjudicated_in_run: 20261216T034715Z-scorecard-data-flows-dev-693b984a.json
+    adjudication_note: "Pass 4: read in full against the code at the cited lines; correct (pass 3:
+      transporter.sendMail(settings.mailOptions) at 19-20)"
   flow_canonical:
     identity_key: flow:asset:service->third_party:email_provider
     disposition_candidate: graph_edge
@@ -243,10 +254,13 @@ annotations:
     proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
     proposed_at: '2026-12-14'
     review_state: accepted
-    reviewed_by: claude-opus-5.5
-    reviewed_at: '2026-12-14'
-    review_method: two_draft_agreement
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-15'
+    review_method: full_read
     draft_ids: A:hackathon-starter-user-inbound B:hackathon-starter-user-login-request
+    prior_reviewed_by: claude-opus-5.5
+    adjudicated_in_run: 20261216T034715Z-scorecard-data-flows-dev-693b984a.json
+    adjudication_note: "Pass 4: read in full against the code at the cited lines; correct"
   flow_canonical:
     identity_key: flow:actor:customer->asset:api
     disposition_candidate: graph_edge
@@ -285,10 +299,13 @@ annotations:
     proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
     proposed_at: '2026-12-14'
     review_state: accepted
-    reviewed_by: claude-opus-5.5
-    reviewed_at: '2026-12-14'
-    review_method: two_draft_agreement
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-15'
+    review_method: full_read
     draft_ids: A:hackathon-starter-profile-save B:hackathon-starter-user-profile-save
+    prior_reviewed_by: claude-opus-5.5
+    adjudicated_in_run: 20261216T034715Z-scorecard-data-flows-dev-693b984a.json
+    adjudication_note: "Pass 4: read in full against the code at the cited lines; correct"
   flow_canonical:
     identity_key: flow:asset:api->asset:database
     disposition_candidate: graph_edge
@@ -333,8 +350,8 @@ annotations:
     review_method: full_read
     draft_ids: A:hackathon-starter-delete-account-delete-user B:hackathon-starter-user-delete-account
     prior_reviewed_by: claude-opus-5.5
-    adjudicated_in_run: 20261215T095815Z-scorecard-data-flows-dev-a5e97161.json
-    adjudication_note: "User.deleteOne({ _id: userId }) at 404"
+    adjudicated_in_run: 20261216T034715Z-scorecard-data-flows-dev-693b984a.json
+    adjudication_note: "Pass 4: read in full against the code at the cited lines; correct (pass 3: User.deleteOne({ _id: userId }) at 404)"
   flow_canonical:
     identity_key: flow:asset:api->asset:database
     disposition_candidate: graph_edge
@@ -372,10 +389,13 @@ annotations:
     proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
     proposed_at: '2026-12-14'
     review_state: accepted
-    reviewed_by: claude-opus-5.5
-    reviewed_at: '2026-12-14'
-    review_method: two_draft_agreement
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-15'
+    review_method: full_read
     draft_ids: A:hackathon-starter-webauthn-inbound B:hackathon-starter-webauthn-login-request
+    prior_reviewed_by: claude-opus-5.5
+    adjudicated_in_run: 20261216T034715Z-scorecard-data-flows-dev-693b984a.json
+    adjudication_note: "Pass 4: read in full against the code at the cited lines; correct"
   flow_canonical:
     identity_key: flow:actor:customer->asset:api
     disposition_candidate: graph_edge
@@ -412,10 +432,13 @@ annotations:
     proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
     proposed_at: '2026-12-14'
     review_state: accepted
-    reviewed_by: claude-opus-5.5
-    reviewed_at: '2026-12-14'
-    review_method: two_draft_agreement
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-15'
+    review_method: full_read
     draft_ids: A:hackathon-starter-passport-deserialize B:hackathon-starter-passport-deserialize
+    prior_reviewed_by: claude-opus-5.5
+    adjudicated_in_run: 20261216T034715Z-scorecard-data-flows-dev-693b984a.json
+    adjudication_note: "Pass 4: read in full against the code at the cited lines; correct"
   flow_canonical:
     identity_key: flow:asset:auth_service->asset:database
     disposition_candidate: graph_edge
@@ -457,8 +480,8 @@ annotations:
     review_method: full_read
     draft_ids: A:hackathon-starter-local-login-find-user B:hackathon-starter-passport-local-lookup
     prior_reviewed_by: claude-opus-5.5
-    adjudicated_in_run: 20261215T095815Z-scorecard-data-flows-dev-a5e97161.json
-    adjudication_note: User.findOne by lowercased email at 30
+    adjudicated_in_run: 20261216T034715Z-scorecard-data-flows-dev-693b984a.json
+    adjudication_note: "Pass 4: read in full against the code at the cited lines; correct (pass 3: User.findOne by lowercased email at 30)"
   flow_canonical:
     identity_key: flow:asset:auth_service->asset:database
     disposition_candidate: graph_edge
@@ -500,8 +523,9 @@ annotations:
     review_method: full_read
     draft_ids: A:hackathon-starter-oauth-linked-find-provider-id B:hackathon-starter-passport-oauth-collision-lookup
     prior_reviewed_by: claude-opus-5.5
-    adjudicated_in_run: 20261215T095815Z-scorecard-data-flows-dev-a5e97161.json
-    adjudication_note: User.findOne by provider profile id at 76-78
+    adjudicated_in_run: 20261216T034715Z-scorecard-data-flows-dev-693b984a.json
+    adjudication_note: "Pass 4: read in full against the code at the cited lines; correct (pass 3: User.findOne by provider
+      profile id at 76-78)"
   flow_canonical:
     identity_key: flow:asset:auth_service->asset:database
     disposition_candidate: graph_edge
@@ -540,10 +564,13 @@ annotations:
     proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
     proposed_at: '2026-12-14'
     review_state: accepted
-    reviewed_by: claude-opus-5.5
-    reviewed_at: '2026-12-14'
-    review_method: two_draft_agreement
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-15'
+    review_method: full_read
     draft_ids: A:hackathon-starter-oauth-linked-save-profile B:hackathon-starter-passport-oauth-link-save
+    prior_reviewed_by: claude-opus-5.5
+    adjudicated_in_run: 20261216T034715Z-scorecard-data-flows-dev-693b984a.json
+    adjudication_note: "Pass 4: read in full against the code at the cited lines; correct"
   flow_canonical:
     identity_key: flow:asset:auth_service->asset:database
     disposition_candidate: graph_edge
@@ -588,8 +615,9 @@ annotations:
     review_method: full_read
     draft_ids: A:hackathon-starter-oauth-login-find-provider-id B:hackathon-starter-passport-oauth-provider-lookup
     prior_reviewed_by: claude-opus-5.5
-    adjudicated_in_run: 20261215T095815Z-scorecard-data-flows-dev-a5e97161.json
-    adjudication_note: User.findOne by provider profile id at 112
+    adjudicated_in_run: 20261216T034715Z-scorecard-data-flows-dev-693b984a.json
+    adjudication_note: "Pass 4: read in full against the code at the cited lines; correct (pass 3: User.findOne by provider
+      profile id at 112)"
   flow_canonical:
     identity_key: flow:asset:auth_service->asset:database
     disposition_candidate: graph_edge
@@ -614,7 +642,7 @@ annotations:
     name: Returning OAuth 1.0a user's new access token and token secret saved
   evidence:
     file_path: config/passport.js
-    start_line: 118
+    start_line: 119
     end_line: 119
   expected:
     status: positive
@@ -626,10 +654,14 @@ annotations:
     proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
     proposed_at: '2026-12-14'
     review_state: accepted
-    reviewed_by: claude-opus-5.5
-    reviewed_at: '2026-12-14'
-    review_method: two_draft_agreement
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-15'
+    review_method: full_read
     draft_ids: A:hackathon-starter-oauth1-login-save-tokens B:hackathon-starter-passport-oauth-existing-save
+    prior_reviewed_by: claude-opus-5.5
+    adjudicated_in_run: 20261216T034715Z-scorecard-data-flows-dev-693b984a.json
+    adjudication_note: "Pass 4 (D6): config/passport.js:118 only assigns existingUser.tokens; the data-access call is
+      existingUser.save() at line 119, so narrow to 119."
   flow_canonical:
     identity_key: flow:asset:auth_service->asset:database
     disposition_candidate: graph_edge
@@ -671,8 +703,8 @@ annotations:
     review_method: full_read
     draft_ids: A:hackathon-starter-oauth-login-find-email B:hackathon-starter-passport-oauth-email-lookup
     prior_reviewed_by: claude-opus-5.5
-    adjudicated_in_run: 20261215T095815Z-scorecard-data-flows-dev-a5e97161.json
-    adjudication_note: User.findOne by email at 126-128
+    adjudicated_in_run: 20261216T034715Z-scorecard-data-flows-dev-693b984a.json
+    adjudication_note: "Pass 4: read in full against the code at the cited lines; correct (pass 3: User.findOne by email at 126-128)"
   flow_canonical:
     identity_key: flow:asset:auth_service->asset:database
     disposition_candidate: graph_edge
@@ -709,10 +741,13 @@ annotations:
     proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
     proposed_at: '2026-12-14'
     review_state: accepted
-    reviewed_by: claude-opus-5.5
-    reviewed_at: '2026-12-14'
-    review_method: two_draft_agreement
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-15'
+    review_method: full_read
     draft_ids: A:hackathon-starter-oauth-create-user B:hackathon-starter-passport-oauth-create-save
+    prior_reviewed_by: claude-opus-5.5
+    adjudicated_in_run: 20261216T034715Z-scorecard-data-flows-dev-693b984a.json
+    adjudication_note: "Pass 4: read in full against the code at the cited lines; correct"
   flow_canonical:
     identity_key: flow:asset:auth_service->asset:database
     disposition_candidate: graph_edge
@@ -741,7 +776,7 @@ annotations:
     name: OAuth 2.0 access and refresh tokens with expiries saved on the user
   evidence:
     file_path: config/passport.js
-    start_line: 235
+    start_line: 236
     end_line: 236
   expected:
     status: positive
@@ -753,10 +788,14 @@ annotations:
     proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
     proposed_at: '2026-12-14'
     review_state: accepted
-    reviewed_by: claude-opus-5.5
-    reviewed_at: '2026-12-14'
-    review_method: two_draft_agreement
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-15'
+    review_method: full_read
     draft_ids: A:hackathon-starter-oauth2-save-tokens B:hackathon-starter-passport-oauth2-token-save
+    prior_reviewed_by: claude-opus-5.5
+    adjudicated_in_run: 20261216T034715Z-scorecard-data-flows-dev-693b984a.json
+    adjudication_note: "Pass 4 (D6): config/passport.js:235 is markModified (no store call); the data-access call is
+      user.save() at line 236, so narrow to 236."
   flow_canonical:
     identity_key: flow:asset:auth_service->asset:database
     disposition_candidate: graph_edge
@@ -794,10 +833,13 @@ annotations:
     proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
     proposed_at: '2026-12-14'
     review_state: accepted
-    reviewed_by: claude-opus-5.5
-    reviewed_at: '2026-12-14'
-    review_method: two_draft_agreement
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-15'
+    review_method: full_read
     draft_ids: A:hackathon-starter-google-profile B:hackathon-starter-passport-google-profile
+    prior_reviewed_by: claude-opus-5.5
+    adjudicated_in_run: 20261216T034715Z-scorecard-data-flows-dev-693b984a.json
+    adjudication_note: "Pass 4: read in full against the code at the cited lines; correct"
   flow_canonical:
     identity_key: flow:asset:auth_service->third_party:saas_service
     disposition_candidate: graph_edge
@@ -823,7 +865,7 @@ annotations:
     name: Tumblr /v2/user/info fetched with an OAuth 1.0a header (user name, primary blog uuid, avatar, url)
   evidence:
     file_path: config/passport.js
-    start_line: 690
+    start_line: 691
     end_line: 691
   expected:
     status: positive
@@ -843,8 +885,10 @@ annotations:
     review_method: full_read
     draft_ids: A:hackathon-starter-tumblr-profile B:hackathon-starter-passport-tumblr-profile
     prior_reviewed_by: claude-opus-5.5
-    adjudicated_in_run: 20261215T095815Z-scorecard-data-flows-dev-a5e97161.json
-    adjudication_note: fetch of the Tumblr user info endpoint at 691
+    adjudicated_in_run: 20261216T034715Z-scorecard-data-flows-dev-693b984a.json
+    adjudication_note: "Pass 4 (D6): config/passport.js:690 only declares userInfoURL; the HTTP call is the fetch at line
+      691 with the OAuth header built from token and tokenSecret, so narrow to 691. (pass 3: fetch of the Tumblr user info
+      endpoint at 691)"
   flow_canonical:
     identity_key: flow:asset:auth_service->third_party:saas_service
     disposition_candidate: graph_edge
@@ -870,7 +914,7 @@ annotations:
     name: Steam GetPlayerSummaries called over plain http with the API key and the user's Steam id
   evidence:
     file_path: config/passport.js
-    start_line: 746
+    start_line: 751
     end_line: 751
   expected:
     status: positive
@@ -885,10 +929,14 @@ annotations:
     proposed_by: 'two-draft agreement: claude-opus-5.5 (draft A) and claude-sonnet-5.5 (draft B), merged by claude-opus-5.5'
     proposed_at: '2026-12-14'
     review_state: accepted
-    reviewed_by: claude-opus-5.5
-    reviewed_at: '2026-12-14'
-    review_method: two_draft_agreement
+    reviewed_by: claude-sonnet-5.5
+    reviewed_at: '2026-12-15'
+    review_method: full_read
     draft_ids: A:hackathon-starter-steam-profile B:hackathon-starter-passport-steam-profile
+    prior_reviewed_by: claude-opus-5.5
+    adjudicated_in_run: 20261216T034715Z-scorecard-data-flows-dev-693b984a.json
+    adjudication_note: "Pass 4 (D6): config/passport.js:746-750 are setup (profileURL, flag, let, try); the HTTP call is
+      fetch(profileURL) at line 751 carrying steamId, so narrow to 751."
   flow_canonical:
     identity_key: flow:asset:auth_service->third_party:saas_service
     disposition_candidate: graph_edge
@@ -931,8 +979,9 @@ annotations:
     review_method: full_read
     draft_ids: A:hackathon-starter-oauth-refresh-save B:hackathon-starter-passport-refresh-token-save
     prior_reviewed_by: claude-opus-5.5
-    adjudicated_in_run: 20261215T095815Z-scorecard-data-flows-dev-a5e97161.json
-    adjudication_note: req.user.save() at 987 is the write; 986 only marks the field modified
+    adjudicated_in_run: 20261216T034715Z-scorecard-data-flows-dev-693b984a.json
+    adjudication_note: "Pass 4: read in full against the code at the cited lines; correct (pass 3: req.user.save() at 987 is
+      the write; 986 only marks the field modified)"
   flow_canonical:
     identity_key: flow:asset:auth_service->asset:database
     disposition_candidate: graph_edge

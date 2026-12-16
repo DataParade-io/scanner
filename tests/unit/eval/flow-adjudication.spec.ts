@@ -191,14 +191,15 @@ describe("flow-adjudication", () => {
     const adjudication = buildFlowAdjudicationLedger();
     const negativeMigration = ledger.entries.filter((entry) => entry.dispositionCandidate === "rejection");
     // 17 legacy negatives, plus 34 declaration and no-movement flows rejected in data flows label pass 1,
-    // plus 5 flows rejected in data flows label pass 3 (3 not flows, 2 duplicates).
-    expect(negativeMigration).toHaveLength(56);
+    // plus 5 flows rejected in data flows label pass 3 (3 not flows, 2 duplicates),
+    // plus 7 flows rejected in data flows label pass 4 (calls into a business service, decision 2).
+    expect(negativeMigration).toHaveLength(63);
 
     for (const negative of negativeMigration) {
       const adjudicated = adjudication.entries.find((entry) => entry.annotationId === negative.annotationId);
       expect(adjudicated?.disposition).toBe("reject");
     }
-    expect(adjudication.dispositions.reject).toBe(56);
+    expect(adjudication.dispositions.reject).toBe(63);
   });
 
   it("marks ambiguous same-subtype endpoint duplicates unresolved", () => {

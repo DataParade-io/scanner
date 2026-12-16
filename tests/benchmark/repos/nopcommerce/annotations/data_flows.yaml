@@ -114,20 +114,23 @@ annotations:
       start_line: 125
       end_line: 125
     expected:
-      status: positive
+      status: negative
       labels:
         - data_flow
     rationale: GetAuthenticatedCustomerAsync reads the username or email claim from the cookie principal and reloads the customer from CustomerService.
     provenance:
       proposed_by: composer-2.5-swarm
       proposed_at: 2026-08-30
-      review_state: accepted
+      review_state: rejected
       reviewed_by: claude-sonnet-5.5
       reviewed_at: '2026-12-15'
       prior_reviewed_by: grok-4.6-refine
       review_method: full_read
-      adjudicated_in_run: 20261215T095735Z-scorecard-benchmark-a5e97161.json
-      adjudication_note: "two call sites: GetCustomerByUsernameAsync at 117 and GetCustomerByEmailAsync at 125 (one flow per call). The caller is the cookie auth service, the callee the customer service layer"
+      adjudicated_in_run: 20261216T034630Z-scorecard-benchmark-693b984a.json
+      adjudication_note: "Pass 4 (D2): CookieAuthenticationService.cs:125 calls _customerService.GetCustomerByEmailAsync, a
+        call into the CustomerService business service; the repository access is inside CustomerService, not at this line
+        (pass 3: two call sites: GetCustomerByUsernameAsync at 117 and GetCustomerByEmailAsync at 125 (one flow per call). The
+        caller is the cookie auth service, the callee the customer service layer)"
     candidate:
       kind: flow
       disposition_candidate: intra_component_lineage
@@ -163,20 +166,24 @@ annotations:
       start_line: 117
       end_line: 117
     expected:
-      status: positive
+      status: negative
       labels:
         - data_flow
     rationale: GetAuthenticatedCustomerAsync reloads the customer by the username claim through CustomerService.GetCustomerByUsernameAsync.
     provenance:
       proposed_by: composer-2.5-swarm
       proposed_at: 2026-08-30
-      review_state: accepted
+      review_state: rejected
       reviewed_by: claude-sonnet-5.5
       reviewed_at: '2026-12-15'
       prior_reviewed_by: grok-4.6-refine
       review_method: full_read
-      adjudicated_in_run: 20261215T095735Z-scorecard-benchmark-a5e97161.json
-      adjudication_note: "Split from nopcommerce-cookie-claim-to-customer-lookup (one flow per data-access call site): two call sites: GetCustomerByUsernameAsync at 117 and GetCustomerByEmailAsync at 125 (one flow per call). The caller is the cookie auth service, the callee the customer service layer"
+      adjudicated_in_run: 20261216T034630Z-scorecard-benchmark-693b984a.json
+      adjudication_note: "Pass 4 (D2): CookieAuthenticationService.cs:117 calls _customerService.GetCustomerByUsernameAsync, a
+        call into the CustomerService business service; the repository access is inside CustomerService (pass 3: Split from
+        nopcommerce-cookie-claim-to-customer-lookup (one flow per data-access call site): two call sites:
+        GetCustomerByUsernameAsync at 117 and GetCustomerByEmailAsync at 125 (one flow per call). The caller is the cookie
+        auth service, the callee the customer service layer)"
       split_from: nopcommerce-cookie-claim-to-customer-lookup
     candidate:
       kind: flow
@@ -233,20 +240,22 @@ annotations:
       start_line: 157
       end_line: 157
     expected:
-      status: positive
+      status: negative
       labels:
         - data_flow
     rationale: ValidateCustomerAsync loads the stored password hash via GetCurrentPasswordAsync before comparison.
     provenance:
       proposed_by: composer-2.5-swarm
       proposed_at: 2026-08-30
-      review_state: accepted
+      review_state: rejected
       reviewed_by: claude-sonnet-5.5
       reviewed_at: '2026-12-15'
       prior_reviewed_by: grok-4.6-refine
       review_method: full_read
-      adjudicated_in_run: 20261215T095735Z-scorecard-benchmark-a5e97161.json
-      adjudication_note: CustomerRegistrationService (service) calls CustomerService (service) at 157; the endpoints were a customer actor
+      adjudicated_in_run: 20261216T034630Z-scorecard-benchmark-693b984a.json
+      adjudication_note: "Pass 4 (D2): CustomerRegistrationService.cs:157 calls _customerService.GetCurrentPasswordAsync, a
+        call into the CustomerService business service; no data-access call at this line (pass 3: CustomerRegistrationService
+        (service) calls CustomerService (service) at 157; the endpoints were a customer actor)"
     candidate:
       kind: flow
       disposition_candidate: intra_component_lineage
@@ -333,20 +342,23 @@ annotations:
       start_line: 141
       end_line: 141
     expected:
-      status: positive
+      status: negative
       labels:
         - data_flow
     rationale: ValidateCustomerAsync resolves the customer by username or email before credential checks.
     provenance:
       proposed_by: composer-2.5-swarm
       proposed_at: 2026-08-30
-      review_state: accepted
+      review_state: rejected
       reviewed_by: claude-sonnet-5.5
       reviewed_at: '2026-12-15'
       prior_reviewed_by: grok-4.6-refine
       review_method: full_read
-      adjudicated_in_run: 20261215T095735Z-scorecard-benchmark-a5e97161.json
-      adjudication_note: "one conditional expression with two call sites: GetCustomerByUsernameAsync at 141 and GetCustomerByEmailAsync at 142; the lookup does not move the password. Endpoints were a customer actor, the code is service to service"
+      adjudicated_in_run: 20261216T034630Z-scorecard-benchmark-693b984a.json
+      adjudication_note: "Pass 4 (D2): CustomerRegistrationService.cs:141 calls _customerService.GetCustomerByUsernameAsync, a
+        call into the CustomerService business service; no data-access call at this line (pass 3: one conditional expression
+        with two call sites: GetCustomerByUsernameAsync at 141 and GetCustomerByEmailAsync at 142; the lookup does not move
+        the password. Endpoints were a customer actor, the code is service to service)"
     candidate:
       kind: flow
       disposition_candidate: intra_component_lineage
@@ -382,20 +394,24 @@ annotations:
       start_line: 142
       end_line: 142
     expected:
-      status: positive
+      status: negative
       labels:
         - data_flow
     rationale: ValidateCustomerAsync resolves the customer by email through CustomerService.GetCustomerByEmailAsync.
     provenance:
       proposed_by: composer-2.5-swarm
       proposed_at: 2026-08-30
-      review_state: accepted
+      review_state: rejected
       reviewed_by: claude-sonnet-5.5
       reviewed_at: '2026-12-15'
       prior_reviewed_by: grok-4.6-refine
       review_method: full_read
-      adjudicated_in_run: 20261215T095735Z-scorecard-benchmark-a5e97161.json
-      adjudication_note: "Split from nopcommerce-email-to-customer-lookup (one flow per data-access call site): one conditional expression with two call sites: GetCustomerByUsernameAsync at 141 and GetCustomerByEmailAsync at 142; the lookup does not move the password. Endpoints were a customer actor, the code is service to service"
+      adjudicated_in_run: 20261216T034630Z-scorecard-benchmark-693b984a.json
+      adjudication_note: "Pass 4 (D2): CustomerRegistrationService.cs:142 calls _customerService.GetCustomerByEmailAsync, a
+        call into the CustomerService business service; no data-access call at this line (pass 3: Split from
+        nopcommerce-email-to-customer-lookup (one flow per data-access call site): one conditional expression with two call
+        sites: GetCustomerByUsernameAsync at 141 and GetCustomerByEmailAsync at 142; the lookup does not move the password.
+        Endpoints were a customer actor, the code is service to service)"
       split_from: nopcommerce-email-to-customer-lookup
     candidate:
       kind: flow
@@ -492,20 +508,23 @@ annotations:
       start_line: 170
       end_line: 170
     expected:
-      status: positive
+      status: negative
       labels:
         - data_flow
     rationale: Failed password attempts increment FailedLoginAttempts and may set CannotLoginUntilDateUtc before updating the customer.
     provenance:
       proposed_by: composer-2.5-swarm
       proposed_at: 2026-08-30
-      review_state: accepted
+      review_state: rejected
       reviewed_by: claude-sonnet-5.5
       reviewed_at: '2026-12-15'
       prior_reviewed_by: grok-4.6-refine
       review_method: full_read
-      adjudicated_in_run: 20261215T095735Z-scorecard-benchmark-a5e97161.json
-      adjudication_note: the write is _customerService.UpdateCustomerAsync at line 170; lines 160-168 only change the object in memory, and no password moves. Endpoints were a customer actor; the code is service to service
+      adjudicated_in_run: 20261216T034630Z-scorecard-benchmark-693b984a.json
+      adjudication_note: "Pass 4 (D2): CustomerRegistrationService.cs:170 calls _customerService.UpdateCustomerAsync, a call
+        into the CustomerService business service; the repository write is inside CustomerService (pass 3: the write is
+        _customerService.UpdateCustomerAsync at line 170; lines 160-168 only change the object in memory, and no password
+        moves. Endpoints were a customer actor; the code is service to service)"
     candidate:
       kind: flow
       disposition_candidate: intra_component_lineage
