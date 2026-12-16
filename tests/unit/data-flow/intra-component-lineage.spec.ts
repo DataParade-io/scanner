@@ -4,6 +4,7 @@ import fs from "fs";
 import path from "path";
 import { resolveComponentForEvidence } from "../../../src/data-flow/component-evidence-resolution";
 import {
+  collectDataCategories,
   detectIntraComponentLineage,
   enclosingScopeFinder,
 } from "../../../src/data-flow/intra-component-lineage";
@@ -921,6 +922,17 @@ describe("data-flow/intra-component-lineage", () => {
       expect(atLine(flows, 5)).toBeUndefined();
     });
   });
+  describe("data categories of a line (data flows round G)", () => {
+    it("reads the words of a camelCase getter or method name", () => {
+      expect(collectDataCategories('String key = PREFIX + ":" + member.getUsername();', "")).toContain("pd:Username");
+      expect(collectDataCategories("mailer.sendEmail(order);", "")).toContain("pd:EmailAddress");
+    });
+
+    it("does not read a word that only sits inside a longer word", () => {
+      expect(collectDataCategories("int total = counter.getUsernameless();", "")).not.toContain("pd:Username");
+    });
+  });
+
   describe("calls into the repository's own data-access class (data flows round G)", () => {
     function wrapperFlows(files: Array<{ path: string; language: FileInfo["language"]; lines: string[] }>) {
       const components = [

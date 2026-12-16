@@ -3,6 +3,7 @@ import type { DetectedComponent } from "../core/types/component";
 import type { DataFlowType, DetectedDataFlow } from "../core/types/data-flow";
 import type { FileInfo } from "../core/types/file";
 import { loadPiiSignalRules } from "../pii-signals/pii-signal-rules";
+import { splitCamelCaseParts } from "../pii-signals/pii-signal-aliases";
 import { blankPythonPassStatements } from "../pii-signals/python-pass-statement";
 import { resolveComponentForEvidence } from "./component-evidence-resolution";
 import { resolveDataAccessEndpoints } from "./data-access-endpoints";
@@ -134,8 +135,11 @@ export function collectDataCategories(spanWithPassStatements: string, contextSpa
   const inferContext = spanOnlyCategories ? span : contextSpan;
 
   if (!spanOnlyCategories && !shouldSkipPiiRuleCategoryHarvest(span)) {
+    // A getter or a method named for the data (getUsername, sendEmail) names it in camelCase; the
+    // rules read the words of the identifiers too.
+    const words = splitCamelCaseParts(span).join(" ");
     for (const rule of loadPiiSignalRules()) {
-      if (rule.patterns.some((pattern) => pattern.test(span))) {
+      if (rule.patterns.some((pattern) => pattern.test(span) || pattern.test(words))) {
         categories.add(rule.id);
       }
     }
