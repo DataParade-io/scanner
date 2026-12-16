@@ -122,6 +122,11 @@ export interface DetectedDataFlow extends RuleProvenance {
   method?: string;
   endpoint?: string;
   dataCategories?: string[];
+  /**
+   * Categories that the repository's own data-access method moves, for a call into it. Detection
+   * adds them to the categories that the call site names.
+   */
+  inheritedDataCategories?: string[];
   dataSubjectCategories?: string[];
   processingPurpose?: string[];
   actions?: string[];

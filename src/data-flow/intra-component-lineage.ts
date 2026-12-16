@@ -10,6 +10,7 @@ import { DATA_ACCESS_CALL_REASON } from "./dedupe";
 import { normalizeProjectPath } from "./import-graph";
 import { argumentObjectText, typeIndexOf } from "./argument-object-categories";
 import { frameworkLookup } from "./framework-detection";
+import { buildWrapperCallIndex, type MethodRegion } from "./repository-wrapper-calls";
 import { sectionIdForFile } from "./source-resolution";
 import { signalsOf } from "./rule-signals";
 import {
@@ -64,7 +65,7 @@ const CLASS_DEF_PATTERNS = [
   /^\s*struct\s+\w+/,
 ];
 
-function isTestFile(filePath: string): boolean {
+export function isTestFile(filePath: string): boolean {
   return signalsOf("source-paths").has(normalizeProjectPath(filePath), "test_file");
 }
 
@@ -460,6 +461,15 @@ export function detectIntraComponentLineage(
   let flowIndex = startIndex;
   const frameworksOf = frameworkLookup(files);
   const types = typeIndexOf(files);
+  // Calls into the repository's own data-access classes are data-access calls at the call line.
+  const wrapperCalls = buildWrapperCallIndex(files, {
+    frameworksOf,
+    isTestFile,
+    isCommentLine,
+  });
+
+  // Wrapper call flows, with the data-access methods that they call (key of `bestByKey`).
+  const wrapperRegionsByKey = new Map<string, MethodRegion[]>();
 
   for (const file of files) {
     if (isTestFile(file.path)) {
@@ -475,6 +485,8 @@ export function detectIntraComponentLineage(
     // Calls into the APIs of the framework that the file runs under, such as Strapi or Medusa.
     const frameworkCalls = flowStructure().linesWith(lines, "framework_evidence", file.language, frameworks);
     for (const [index, flowType] of frameworkCalls) if (!queryCalls.has(index)) queryCalls.set(index, flowType);
+    const wrapperCallsHere = wrapperCalls.callsIn(file.path);
+    for (const index of wrapperCallsHere.keys()) if (!queryCalls.has(index)) queryCalls.set(index, "database_query");
 
     for (let lineIndex = 0; lineIndex < lines.length; lineIndex += 1) {
       const spanLine = lineIndex + 1;
@@ -623,6 +635,7 @@ export function detectIntraComponentLineage(
         targetScopeReason: flowType === "database_query" && isDataAccessCall ? DATA_ACCESS_CALL_REASON : "intra-component-lineage",
       };
 
+      const wrapperRegions = !insidePersonalDataRouteBlock ? wrapperCallsHere.get(lineIndex) : undefined;
       const existing = bestByKey.get(key);
       const existingAnchorLine = existing?.flow.sourceLocation?.startLine ?? 0;
       const existingSpan = existing?.flow.sourceLocation?.code ?? "";
@@ -641,7 +654,33 @@ export function detectIntraComponentLineage(
           flow: candidate,
           score,
         });
+        if (wrapperRegions) wrapperRegionsByKey.set(key, wrapperRegions);
+        else wrapperRegionsByKey.delete(key);
       }
+    }
+  }
+
+  // A call to a data-access method of the repository's own class moves what that method moves:
+  // the flow carries the categories of the method's data-access flows too.
+  if (wrapperRegionsByKey.size > 0) {
+    const categoriesIn = (filePath: string, startLine: number, endLine: number): string[] => {
+      const found = new Set<string>();
+      for (const [flowKey, { flow }] of bestByKey) {
+        if (wrapperRegionsByKey.has(flowKey)) continue;
+        const location = flow.sourceLocation;
+        if (!location || location.filePath !== filePath || location.startLine < startLine || location.startLine > endLine) continue;
+        for (const category of flow.dataCategories ?? []) found.add(category);
+      }
+      return [...found];
+    };
+    for (const [flowKey, regions] of wrapperRegionsByKey) {
+      const entry = bestByKey.get(flowKey);
+      if (!entry) continue;
+      const inherited = wrapperCalls.inheritedCategories(regions, categoriesIn);
+      if (inherited.length === 0) continue;
+      entry.flow.inheritedDataCategories = inherited;
+      const merged = new Set([...(entry.flow.dataCategories ?? []), ...inherited]);
+      entry.flow.dataCategories = [...merged].sort((left, right) => left.localeCompare(right));
     }
   }
 

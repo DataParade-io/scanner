@@ -1,0 +1,310 @@
+# How a repository's own data-access class is declared, typed and called (DATAP-1040, data flows round G).
+#
+# A class whose methods make data-access calls (a store, repository, DAO, manager or cache-service
+# class) is a store wrapper: a call to one of its methods from other code reaches the store. These
+# rules read the syntax that ties the pieces together. They name the shape of a declaration or a
+# call, never one project's own types.
+#
+# type_declaration   a class, interface, struct or module header; the value is the type name
+# type_supertype     an implements or extends clause; the value is the interface or base name
+# method_declaration a method header; the value is the method name, or `Type.method` where the
+#                    language writes the receiver type in the header (Go)
+# typed_member       a field, parameter or assignment that gives a name a type; the value is
+#                    `name:Type`. Read with matchAll.
+# member_call        a call on a named receiver; the value is `receiver.method`. Read with matchAll.
+# self_reference     the word that a language uses for the object whose method runs (this, self)
+# store_role_name    a type name that names a data-access role (Store, Repository, Dao, Manager,
+#                    Cache, Storage, Redis). Layered code has many classes that call a store
+#                    through another class (controllers, services, models); only a class that
+#                    plays the access role is the store's wrapper, so the calls into the others
+#                    are not data-access calls.
+schema: rules/v1
+pack: flow-wrappers
+kind: span_signal
+version: 1
+description: >-
+  Declarations, typed members and member calls that tie a call on a receiver to a class of the
+  repository, so a call into the repository's own data-access class can be read as a data-access call.
+rules:
+  # ---- Types ------------------------------------------------------------------------------
+  - id: flow-wrappers/type-declaration-go
+    languages: [go]
+    match:
+      any: ['^\s*type\s+(?<name>\w+)\s+(?:struct|interface)\b']
+    outcome: { signal: type_declaration, value: '${name}' }
+    reason: A Go `type X struct` or `type X interface` line declares the type X.
+    fixtures:
+      positive:
+        - code: 'type Manager struct {'
+          language: go
+          outcome: { signal: type_declaration, value: Manager }
+      negative:
+        - code: 'type Handler func(w http.ResponseWriter)'
+          language: go
+
+  - id: flow-wrappers/type-declaration-class
+    languages: [java, kotlin, csharp, typescript, javascript, php, python, ruby]
+    match:
+      any: ['^\s*(?:(?:export|default|public|private|protected|internal|abstract|final|static|sealed|open|data|partial)\s+)*(?:class|interface|object|trait|module)\s+(?<name>\w+)']
+    outcome: { signal: type_declaration, value: '${name}' }
+    reason: A class, interface, object, trait or module header declares the type that follows the keyword.
+    fixtures:
+      positive:
+        - code: 'public class RedisServiceImpl implements RedisService {'
+          language: java
+          outcome: { signal: type_declaration, value: RedisServiceImpl }
+        - code: 'export class UserRepo {'
+          language: typescript
+          outcome: { signal: type_declaration, value: UserRepo }
+        - code: 'class UserStore:'
+          language: python
+          outcome: { signal: type_declaration, value: UserStore }
+      negative:
+        - code: '    return classify(row)'
+          language: python
+
+  - id: flow-wrappers/type-supertype-implements
+    languages: [java, kotlin, typescript, php]
+    match:
+      any: ['\b(?:implements|extends)\s+(?<name>\w+)']
+    outcome: { signal: type_supertype, value: '${name}' }
+    reason: The name after implements or extends is the interface or base type of the class, so a variable typed with it can hold the class.
+    fixtures:
+      positive:
+        - code: 'public class RedisServiceImpl implements RedisService {'
+          language: java
+          outcome: { signal: type_supertype, value: RedisService }
+      negative:
+        - code: 'public class RedisServiceImpl {'
+          language: java
+
+  - id: flow-wrappers/type-supertype-colon
+    languages: [csharp, kotlin]
+    match:
+      any: ['\bclass\s+\w+\s*:\s*(?<name>\w+)']
+    outcome: { signal: type_supertype, value: '${name}' }
+    reason: The type after the colon of a C# or Kotlin class header is its interface or base type.
+    fixtures:
+      positive:
+        - code: 'public class SqlUserStore : IUserStore'
+          language: csharp
+          outcome: { signal: type_supertype, value: IUserStore }
+      negative:
+        - code: 'public class SqlUserStore'
+          language: csharp
+
+  # ---- Methods ----------------------------------------------------------------------------
+  - id: flow-wrappers/method-go-receiver
+    languages: [go]
+    match:
+      any: ['^\s*func\s+\(\s*\w+\s+\*?(?<type>\w+)\s*\)\s*(?<name>\w+)\s*\(']
+    outcome: { signal: method_declaration, value: '${type}.${name}' }
+    reason: A Go function with a receiver is a method of the receiver type.
+    fixtures:
+      positive:
+        - code: 'func (a *Manager) Tokens(userID string) ([]*Token, error) {'
+          language: go
+          outcome: { signal: method_declaration, value: Manager.Tokens }
+      negative:
+        - code: 'func NewManager(config *Config) (*Manager, error) {'
+          language: go
+
+  - id: flow-wrappers/method-jvm-dotnet
+    languages: [java, csharp]
+    match:
+      any: ['^\s*(?!return\b|new\b|else\b|throw\b|case\b)(?:(?:public|private|protected|internal|static|final|abstract|synchronized|override|virtual|async|default)\s+)*[\w.]+(?:<[^>(]*>)?(?:\[\])?\s+(?<name>\w+)\s*\([^;]*$']
+    outcome: { signal: method_declaration, value: '${name}' }
+    reason: A return type followed by a name and a parameter list, with no semicolon, is a method header.
+    fixtures:
+      positive:
+        - code: '    public UmsMember getByUsername(String username) {'
+          language: java
+          outcome: { signal: method_declaration, value: getByUsername }
+        - code: '    public async Task<User> FindAsync(int id)'
+          language: csharp
+          outcome: { signal: method_declaration, value: FindAsync }
+      negative:
+        - code: '        return repository.find(id);'
+          language: java
+        - code: '        List<User> users = repository.findAll();'
+          language: java
+
+  - id: flow-wrappers/method-kotlin-php-python-ruby
+    languages: [kotlin, php, python, ruby]
+    match:
+      any: ['^\s*(?:(?:public|private|protected|internal|override|suspend|open|final|static|abstract|async)\s+)*(?:fun|function|def)\s+(?:self\.)?(?<name>\w+)']
+    outcome: { signal: method_declaration, value: '${name}' }
+    reason: The name after fun, function or def is the method that the header declares.
+    fixtures:
+      positive:
+        - code: '    public function find($id)'
+          language: php
+          outcome: { signal: method_declaration, value: find }
+        - code: '    def get(self, key):'
+          language: python
+          outcome: { signal: method_declaration, value: get }
+        - code: '  def self.recent'
+          language: ruby
+          outcome: { signal: method_declaration, value: recent }
+      negative:
+        - code: '    $this->define($id);'
+          language: php
+
+  - id: flow-wrappers/method-typescript
+    languages: [typescript, javascript]
+    match:
+      any: ['^\s*(?:(?:public|private|protected|static|async|override|readonly)\s+)*(?!if\b|for\b|while\b|switch\b|catch\b|return\b|function\b)(?<name>[A-Za-z_$][\w$]*)\s*\([^)]*\)\s*(?::\s*[^{=]+)?\{\s*$']
+    outcome: { signal: method_declaration, value: '${name}' }
+    reason: A name, a parameter list and an opening brace on one line is a class method header.
+    fixtures:
+      positive:
+        - code: '  async findById(id: string): Promise<User> {'
+          language: typescript
+          outcome: { signal: method_declaration, value: findById }
+      negative:
+        - code: '  if (user) {'
+          language: typescript
+        - code: '  return repo.find(id);'
+          language: typescript
+
+  # ---- Typed members ----------------------------------------------------------------------
+  - id: flow-wrappers/typed-member-go
+    languages: [go]
+    match:
+      scope: span
+      any: ['\b(?<name>\w+)\s+\*?(?:\w+\.)?(?<type>[A-Za-z]\w*)\s*(?:[,)`]|//|$)']
+    outcome: { signal: typed_member, value: '${name}:${type}' }
+    reason: A Go field or parameter writes the name first and its type second.
+    fixtures:
+      positive:
+        - code: '	userManager *user.Manager'
+          language: go
+          outcome: { signal: typed_member, value: 'userManager:Manager' }
+      negative:
+        - code: '	result := s.userManager.Tokens(id)'
+          language: go
+
+  - id: flow-wrappers/typed-member-java-dotnet
+    languages: [java, csharp]
+    match:
+      scope: span
+      any: ['\b(?<type>[A-Z]\w*)(?:<[^>]*>)?\s+(?<name>[a-z_]\w*)\s*(?:[;=,)]|$)']
+    outcome: { signal: typed_member, value: '${name}:${type}' }
+    reason: A Java or C# field, parameter or local writes its type first and its name second.
+    fixtures:
+      positive:
+        - code: '    private RedisService redisService;'
+          language: java
+          outcome: { signal: typed_member, value: 'redisService:RedisService' }
+      negative:
+        - code: '    redisService.set(key, value);'
+          language: java
+
+  - id: flow-wrappers/typed-member-annotation
+    languages: [kotlin, typescript, python]
+    match:
+      scope: span
+      any: ['\b(?<name>\w+)\s*\??:\s*(?<type>[A-Z]\w*)\b']
+    outcome: { signal: typed_member, value: '${name}:${type}' }
+    reason: A name followed by a colon and a type is a typed field or parameter.
+    fixtures:
+      positive:
+        - code: '  constructor(private readonly userRepo: UserRepo) {}'
+          language: typescript
+          outcome: { signal: typed_member, value: 'userRepo:UserRepo' }
+      negative:
+        - code: '  const user = await userRepo.find(id);'
+          language: typescript
+
+  - id: flow-wrappers/typed-member-php
+    languages: [php]
+    match:
+      scope: span
+      any: ['\b(?<type>[A-Z]\w*)\s+\$(?<name>\w+)']
+    outcome: { signal: typed_member, value: '${name}:${type}' }
+    reason: A PHP parameter or property writes its type before the variable.
+    fixtures:
+      positive:
+        - code: '    public function __construct(protected UserRepo $userRepo)'
+          language: php
+          outcome: { signal: typed_member, value: 'userRepo:UserRepo' }
+      negative:
+        - code: '    $user = $this->userRepo->find($id);'
+          language: php
+
+  - id: flow-wrappers/typed-member-construction
+    languages: [go, java, kotlin, csharp, typescript, javascript, php, python, ruby]
+    match:
+      scope: span
+      any: ['\b(?<name>\w+)\s*(?::=|=)\s*(?:new\s+)?(?:[\w.\\]+(?:\.|::))?(?:New)?(?<type>[A-Z]\w*)\s*[(.]']
+    outcome: { signal: typed_member, value: '${name}:${type}' }
+    reason: A name assigned the result of constructing a type holds an instance of it.
+    fixtures:
+      positive:
+        - code: 'const repo = new UserRepo(db);'
+          language: typescript
+          outcome: { signal: typed_member, value: 'repo:UserRepo' }
+        - code: 'm := user.NewManager(config)'
+          language: go
+          outcome: { signal: typed_member, value: 'm:Manager' }
+      negative:
+        - code: 'count = len(items)'
+          language: python
+
+  # ---- Calls ------------------------------------------------------------------------------
+  - id: flow-wrappers/member-call
+    languages: [any]
+    match:
+      scope: span
+      any: ['\b(?<receiver>\w+)\s*(?:\.|->|::)\s*(?<method>\w+)\s*\(']
+    outcome: { signal: member_call, value: '${receiver}.${method}' }
+    reason: A name, a member access and a parenthesis is a call of a method on a receiver.
+    fixtures:
+      positive:
+        - code: 'tokens, err := s.userManager.Tokens(u.ID)'
+          language: go
+          outcome: { signal: member_call, value: userManager.Tokens }
+        - code: '$users = $this->userRepo->find($id);'
+          language: php
+          outcome: { signal: member_call, value: userRepo.find }
+      negative:
+        - code: 'const total = count;'
+          language: typescript
+
+  - id: flow-wrappers/self-reference
+    languages: [any]
+    match:
+      words: ["this", "self", "me", "cls"]
+    outcome: { signal: self_reference }
+    reason: The receiver word this, self, me or cls names the object whose method is running, so a call on it stays inside the class.
+    fixtures:
+      positive:
+        - code: "this"
+          outcome: { signal: self_reference }
+        - code: "self"
+          outcome: { signal: self_reference }
+      negative:
+        - code: "userManager"
+
+  - id: flow-wrappers/store-role-name
+    languages: [any]
+    match:
+      any:
+        - '(?:^|[a-z0-9_])(?:Store|Repository|Repo|Dao|DAO|Manager|Cache|Storage|Persistence|Redis|Mongo|Memcache|Database|Db)(?:[A-Z]|$|_)'
+        - '^(?:store|repository|repo|dao|manager|cache|storage|persistence|redis|mongo|memcache|database|db)(?:[A-Z]|$|_)'
+    outcome: { signal: store_role_name }
+    reason: A type name with a Store, Repository, Dao, Manager, Cache, Storage or store-technology word says that the class is the access layer of a store.
+    fixtures:
+      positive:
+        - code: "Manager"
+          outcome: { signal: store_role_name }
+        - code: "RedisServiceImpl"
+          outcome: { signal: store_role_name }
+        - code: "UserRepository"
+          outcome: { signal: store_role_name }
+        - code: "userStore"
+          outcome: { signal: store_role_name }
+      negative:
+        - code: "OrderService"
+        - code: "UsersController"
+        - code: "Remanager"
