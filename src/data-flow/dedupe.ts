@@ -9,9 +9,6 @@ import type { SourceLocation } from "../core/types/file";
  */
 export const DATA_ACCESS_CALL_REASON = "data-access-call";
 
-/** `targetScopeReason` that `buildFlow` gives a flow into a third-party component (a call to a vendor's API). */
-const THIRD_PARTY_CALL_REASON = "third-party-target";
-
 function makeKey(flow: DetectedDataFlow): string {
   if (flow.targetScopeReason === DATA_ACCESS_CALL_REASON && flow.sourceLocation) {
     return [
@@ -20,17 +17,6 @@ function makeKey(flow: DetectedDataFlow): string {
       flow.type,
       flow.sourceLocation.filePath,
       flow.sourceLocation.startLine,
-    ].join("\t");
-  }
-  // The calls of one file to one vendor are one flow. The aggregate of every call in the
-  // repository can match only one of the calls a reader would list, and one flow per line
-  // splits a single request into its helper lines.
-  if (flow.targetScopeReason === THIRD_PARTY_CALL_REASON && flow.sourceLocation) {
-    return [
-      flow.sourceComponentId,
-      flow.targetComponentId,
-      flow.type,
-      flow.sourceLocation.filePath,
     ].join("\t");
   }
   if (
