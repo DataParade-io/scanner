@@ -110,10 +110,24 @@ The components development set (`tests/benchmark/heldout/components/README.md`) 
 
 ## Where to start
 
-The most recent pull request for each layer ends with a "Next round" list. Start there. Current priorities, weakest first:
-1. **Data flows:** 5.5% recall, 1.2% precision on the main benchmark.
-2. **Data occurrences:** precision 1.7% (3,025 reported for 64 labelled).
-3. **Trust-boundary crossings:** 9.1% recall.
-4. **STRIDE threats:** 27.8% recall; 91 decisions have no label yet.
-5. **Components:** 65.6% recall on the main set and 40.6% on the development set. The Go wrapper routers and the auth strategies are open.
-6. **Third-party vendors:** 93.3% recall and 99.0% precision on the main set. The remaining misses are long-tail.
+Read the newest pull request for a layer: it ends with a "Next round" list. State on 2026-12-16, development set first, main set (tuned on) second:
+
+| Layer | Development set | Main set |
+| --- | --- | --- |
+| Data flows, full match | 46.9% (167/356) | 18.2% (27/148) |
+| STRIDE threats | 4.6% | 89.6% |
+| Boundary crossings | 18.6% | 77.3% |
+| LINDDUN threats | 28.2% | 32.7% |
+| Components | 57.9% | 71.9% |
+| Data items | 73.3% | 77.1% |
+| Third-party vendors | 99.1% | 95.2% |
+
+Data flows are the main goal. Finish the open draft for data flows round H first. Do not start another flow round on the development set's repositories until a person has decided on a blind check with fresh repositories.
+
+## Practical notes
+
+- Merge a pull request before you start the next round on the same layer. Do not stack pull requests.
+- Do not wait with `pgrep -f <name>`: the loop matches its own command and never ends. Wait for the result file, with a time limit.
+- CI does not start when a pull request is retargeted. Push a commit, or close and reopen it.
+- Recompute `corpus-gold.digest` and regenerate `docs/rules/catalog.md` when they conflict. Do not merge them by hand.
+- A unit test that times out under load must pass when it runs alone with `--testTimeout=120000`.
