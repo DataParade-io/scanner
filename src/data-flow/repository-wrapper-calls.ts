@@ -28,6 +28,8 @@ export interface MethodRegion {
   endLine: number;
   /** Keys (`Type.method`) of the data-access methods of the same class that it calls. */
   callees: Set<string>;
+  /** The store kind that the method's own calls reach, when it is not the database (`cache`). */
+  store?: string;
 }
 
 interface StoreWrapper {
@@ -130,7 +132,10 @@ export function buildWrapperCallIndex(
   const wrappers = new Map<string, StoreWrapper>();
   for (const fact of facts) {
     if (fact.methods.size === 0) continue;
-    const calls = flowStructure().linesWith(fact.lines, "orm_query_call", fact.language, options.frameworksOf(fact.file.path));
+    const frameworks = options.frameworksOf(fact.file.path);
+    const calls = flowStructure().linesWith(fact.lines, "orm_query_call", fact.language, frameworks);
+    const cacheCalls = flowStructure().linesWith(fact.lines, "cache_call", fact.language, frameworks);
+    for (const index of cacheCalls.keys()) calls.set(index, DATA_ACCESS);
     if (calls.size === 0) continue;
     const typeLines = [...fact.types.keys()].sort((a, b) => a - b);
     const methodLines = [...fact.methods.keys()].sort((a, b) => a - b);
@@ -159,7 +164,13 @@ export function buildWrapperCallIndex(
       // A method ends where the next method or type header begins.
       const next = [...methodLines, ...typeLines].filter((line) => line > header).sort((a, b) => a - b)[0];
       if (!regions.some((region) => region.startLine === header + 1)) {
-        regions.push({ filePath: fact.file.path, startLine: header + 1, endLine: next ?? fact.lines.length, callees: new Set<string>() });
+        regions.push({
+          filePath: fact.file.path,
+          startLine: header + 1,
+          endLine: next ?? fact.lines.length,
+          callees: new Set<string>(),
+          ...(cacheCalls.has(index) ? { store: "cache" } : {}),
+        });
       }
       wrapper.methods.set(methodName, regions);
       wrappers.set(typeName, wrapper);
@@ -256,6 +267,7 @@ export function buildWrapperCallIndex(
             startLine: header + 1,
             endLine: next ?? fact.lines.length,
             callees: new Set([`${wrapper.typeName}.${called}`]),
+            ...(wrapper.methods.get(called)?.[0]?.store ? { store: wrapper.methods.get(called)![0]!.store } : {}),
           });
           wrapper.methods.set(methodName, regions);
           added = true;

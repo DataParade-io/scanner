@@ -485,8 +485,14 @@ export function detectIntraComponentLineage(
     // Calls into the APIs of the framework that the file runs under, such as Strapi or Medusa.
     const frameworkCalls = flowStructure().linesWith(lines, "framework_evidence", file.language, frameworks);
     for (const [index, flowType] of frameworkCalls) if (!queryCalls.has(index)) queryCalls.set(index, flowType);
+    // Calls that read or write a cache end at the cache and move data in the process, not by a query.
+    const cacheCalls = flowStructure().linesWith(lines, "cache_call", file.language, frameworks);
+    for (const index of cacheCalls.keys()) if (!queryCalls.has(index)) queryCalls.set(index, "database_query");
     const wrapperCallsHere = wrapperCalls.callsIn(file.path);
-    for (const index of wrapperCallsHere.keys()) if (!queryCalls.has(index)) queryCalls.set(index, "database_query");
+    for (const [index, regions] of wrapperCallsHere) {
+      if (!queryCalls.has(index)) queryCalls.set(index, "database_query");
+      if (regions.length > 0 && regions.every((region) => region.store === "cache")) cacheCalls.set(index, "cache");
+    }
 
     for (let lineIndex = 0; lineIndex < lines.length; lineIndex += 1) {
       const spanLine = lineIndex + 1;
@@ -555,11 +561,10 @@ export function detectIntraComponentLineage(
         insidePersonalDataRouteBlock ||
         isFileLevelDeclaration(span, contextSpan);
 
-      const flowType = intraComponentFlowType(
-        flowSpan,
-        flowContextSpan,
-        queryCall ? (queryCalls.get(lineIndex) as DataFlowType | undefined) : undefined,
-      );
+      const storeKind = queryCall ? cacheCalls.get(lineIndex) : undefined;
+      const flowType = storeKind
+        ? "data_transfer"
+        : intraComponentFlowType(flowSpan, flowContextSpan, queryCall ? (queryCalls.get(lineIndex) as DataFlowType | undefined) : undefined);
       let evidenceStartLine = spanLine;
       let evidenceEndLine = spanLine;
       if (insidePersonalDataRouteBlock) {
@@ -582,8 +587,9 @@ export function detectIntraComponentLineage(
       // call reaches. Every other intra-component step stays inside the one component that owns it.
       let sourceComponent: DetectedComponent | undefined;
       let targetComponent: DetectedComponent | undefined;
-      if (flowType === "database_query") {
+      if (flowType === "database_query" || storeKind) {
         const endpoints = resolveDataAccessEndpoints(components, {
+          store: storeKind,
           filePath: file.path,
           line: spanLine,
           scopeStartLine: scope.startLine,
@@ -632,7 +638,7 @@ export function detectIntraComponentLineage(
         dataCategories: categories,
         targetScope: "local" as const,
         targetScopeConfidence: "high" as const,
-        targetScopeReason: flowType === "database_query" && isDataAccessCall ? DATA_ACCESS_CALL_REASON : "intra-component-lineage",
+        targetScopeReason: (flowType === "database_query" || storeKind) && isDataAccessCall ? DATA_ACCESS_CALL_REASON : "intra-component-lineage",
       };
 
       const wrapperRegions = !insidePersonalDataRouteBlock ? wrapperCallsHere.get(lineIndex) : undefined;

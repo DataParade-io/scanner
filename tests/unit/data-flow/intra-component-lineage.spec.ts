@@ -1057,6 +1057,47 @@ describe("data-flow/intra-component-lineage", () => {
       expect(at(flows, "src/Login.java", 4)?.sourceLocation?.endLine).toBe(4);
     });
 
+    it("a call into a cache class ends at the cache, as a data_transfer", () => {
+      const redis = {
+        path: "src/RedisServiceImpl.java",
+        language: "java" as const,
+        lines: [
+          "public class RedisServiceImpl implements RedisService {",
+          "    private RedisTemplate<String, Object> redisTemplate;",
+          "    public Object get(String key) {",
+          "        return redisTemplate.opsForValue().get(key);",
+          "    }",
+          "}",
+        ],
+      };
+      const caller = {
+        path: "src/MemberCache.java",
+        language: "java" as const,
+        lines: [
+          "public class MemberCache {",
+          "    private RedisService redisService;",
+          "    public Object member(String username) {",
+          "        return redisService.get(username);",
+          "    }",
+          "}",
+        ],
+      };
+      const components = [
+        makeComponent({ id: "svc", name: "Service", type: "asset", subType: "service", sourceLocations: [redis, caller].map((file) => ({ filePath: file.path, startLine: 1, endLine: file.lines.length })) }),
+        makeComponent({ id: "db", name: "Database", type: "asset", subType: "database" }),
+        makeComponent({ id: "cache", name: "Cache", type: "asset", subType: "cache" }),
+      ];
+      const flows = detectIntraComponentLineage(
+        [redis, caller].map((file) => makeFile(file.path, file.lines.join("\n"), file.language)),
+        components,
+        0,
+      ).flows;
+      const call = flows.find((flow) => flow.sourceLocation?.filePath === "src/MemberCache.java" && flow.sourceLocation.startLine === 4);
+      expect(call?.targetComponentId).toBe("cache");
+      expect(call?.type).toBe("data_transfer");
+      expect(flows.find((flow) => flow.sourceLocation?.filePath === "src/RedisServiceImpl.java" && flow.sourceLocation.startLine === 4)?.targetComponentId).toBe("cache");
+    });
+
     it("a name that the code does not declare with the store type is not a store call", () => {
       const caller = {
         path: "src/Other.java",

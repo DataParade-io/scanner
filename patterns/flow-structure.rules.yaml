@@ -12,7 +12,8 @@ description: >-
 # password_handling, orm_persistence, session_cookie, auth_function, orm_query_call.
 # Signals that exclude a line: schema_declaration (a model declaration is not a flow).
 # A signal with a `value` also asserts something: orm_query_call says the flow type
-# (database_query: a real database call, not an in-process link), route_url the URL,
+# (database_query: a real database call, not an in-process link), cache_call the store kind
+# (cache: a call that reads or writes a cache, so the flow ends at the cache), route_url the URL,
 # evidence_score the rank of a line among the lines of one scope.
 rules:
   # ---- Evidence that code transforms data -------------------------------------------------
@@ -469,6 +470,27 @@ rules:
         - code: '        String name = nameFormatter.format(id);'
           language: java
         - code: '        Mapper mapper = new ObjectMapper();'
+          language: java
+
+  - id: flow-structure/cache-call-spring-redis
+    languages: [java, kotlin]
+    match:
+      any:
+        - '\b\w*[Rr]edisTemplate\.(?:opsFor\w+|delete|expire|hasKey|keys|execute|convertAndSend)\s*\('
+    outcome: { signal: cache_call, value: cache }
+    reason: A Spring Data RedisTemplate operation (opsForValue, opsForHash, delete, expire, hasKey, keys) reads or writes the Redis cache.
+    fixtures:
+      positive:
+        - code: '        redisTemplate.opsForValue().set(key, value, expire, TimeUnit.SECONDS);'
+          language: java
+          outcome: { signal: cache_call, value: cache }
+        - code: '        return redisTemplate.hasKey(key);'
+          language: java
+          outcome: { signal: cache_call, value: cache }
+      negative:
+        - code: '        Object value = restTemplate.getForObject(url, Object.class);'
+          language: java
+        - code: '        redisTemplateName = config.getName();'
           language: java
 
   - id: flow-structure/orm-query-spring-data
