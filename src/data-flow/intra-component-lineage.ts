@@ -438,6 +438,12 @@ function transformationScore(span: string, contextSpan: string, frameworkCall = 
   return transformationPriority(span, contextSpan) * 1000 + rank;
 }
 
+/** Categories that the words of a data-access call name (a token that it reads or writes). */
+function storeCallCategories(span: string): { inheritedDataCategories: string[]; dataCategories?: string[] } | Record<string, never> {
+  const found = flowStructure().value(span, "store_call_category");
+  return found ? { inheritedDataCategories: [found] } : {};
+}
+
 function dedupeKey(
   componentId: string,
   type: DetectedDataFlow["type"],
@@ -636,6 +642,7 @@ export function detectIntraComponentLineage(
           code: flowSpan.trim() || span.trim() || undefined,
         },
         dataCategories: categories,
+        ...(isDataAccessCall ? storeCallCategories(flowSpan) : {}),
         targetScope: "local" as const,
         targetScopeConfidence: "high" as const,
         targetScopeReason: (flowType === "database_query" || storeKind) && isDataAccessCall ? DATA_ACCESS_CALL_REASON : "intra-component-lineage",
@@ -684,7 +691,7 @@ export function detectIntraComponentLineage(
       if (!entry) continue;
       const inherited = wrapperCalls.inheritedCategories(regions, categoriesIn);
       if (inherited.length === 0) continue;
-      entry.flow.inheritedDataCategories = inherited;
+      entry.flow.inheritedDataCategories = [...new Set([...(entry.flow.inheritedDataCategories ?? []), ...inherited])].sort((a, b) => a.localeCompare(b));
       const merged = new Set([...(entry.flow.dataCategories ?? []), ...inherited]);
       entry.flow.dataCategories = [...merged].sort((left, right) => left.localeCompare(right));
     }

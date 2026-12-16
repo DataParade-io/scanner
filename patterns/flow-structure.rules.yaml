@@ -13,7 +13,8 @@ description: >-
 # Signals that exclude a line: schema_declaration (a model declaration is not a flow).
 # A signal with a `value` also asserts something: orm_query_call says the flow type
 # (database_query: a real database call, not an in-process link), cache_call the store kind
-# (cache: a call that reads or writes a cache, so the flow ends at the cache), route_url the URL,
+# (cache: a call that reads or writes a cache, so the flow ends at the cache), store_call_category
+# a category that the words of a data-access call name (a token it reads or writes), route_url the URL,
 # evidence_score the rank of a line among the lines of one scope.
 rules:
   # ---- Evidence that code transforms data -------------------------------------------------
@@ -471,6 +472,33 @@ rules:
           language: java
         - code: '        Mapper mapper = new ObjectMapper();'
           language: java
+
+  - id: flow-structure/store-call-token
+    languages: [any]
+    match:
+      any:
+        - '(?<![A-Za-z])(?<!(?:csrf|xsrf|page|cursor|next|idempotency)[_-])[Tt]okens?(?![a-z])'
+        - '(?<=[a-z0-9])Tokens?(?![a-z])'
+    outcome: { signal: store_call_category, value: 'dpx:AccessToken' }
+    reason: A token that a call reads from or writes to a store is a credential that the store keeps for a user (an API, session, verification or reset token), so the call moves an access token.
+    fixtures:
+      positive:
+        - code: '	tokens, err := s.userManager.Tokens(u.ID)'
+          language: go
+          outcome: { signal: store_call_category, value: 'dpx:AccessToken' }
+        - code: '    api_token = ApiToken.objects.get(token=value)'
+          language: python
+          outcome: { signal: store_call_category, value: 'dpx:AccessToken' }
+        - code: '	rows, err := a.db.Query(a.queries.selectTokens, userID)'
+          language: go
+          outcome: { signal: store_call_category, value: 'dpx:AccessToken' }
+      negative:
+        - code: '    page = Page.objects.get(page_token=cursor)'
+          language: python
+        - code: '    form = CsrfToken.verify(request)'
+          language: python
+        - code: '	tokenizer := NewTokenizer(input)'
+          language: go
 
   - id: flow-structure/cache-call-spring-redis
     languages: [java, kotlin]
