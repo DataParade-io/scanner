@@ -4,6 +4,7 @@ import fs from "fs";
 import path from "path";
 import { resolveComponentForEvidence } from "../../../src/data-flow/component-evidence-resolution";
 import {
+  collectDataCategories,
   detectIntraComponentLineage,
   enclosingScopeFinder,
 } from "../../../src/data-flow/intra-component-lineage";
@@ -921,6 +922,216 @@ describe("data-flow/intra-component-lineage", () => {
       expect(atLine(flows, 5)).toBeUndefined();
     });
   });
+  describe("data categories of a line (data flows round G)", () => {
+    it("reads the words of a camelCase getter or method name", () => {
+      expect(collectDataCategories('String key = PREFIX + ":" + member.getUsername();', "")).toContain("pd:Username");
+      expect(collectDataCategories("mailer.sendEmail(order);", "")).toContain("pd:EmailAddress");
+    });
+
+    it("does not read a word that only sits inside a longer word", () => {
+      expect(collectDataCategories("int total = counter.getUsernameless();", "")).not.toContain("pd:Username");
+    });
+  });
+
+  describe("calls into the repository's own data-access class (data flows round G)", () => {
+    function wrapperFlows(files: Array<{ path: string; language: FileInfo["language"]; lines: string[] }>) {
+      const components = [
+        makeComponent({ id: "api", name: "API", type: "asset", subType: "api", sourceLocations: files.map((file) => ({ filePath: file.path, startLine: 1, endLine: file.lines.length })) }),
+        makeComponent({ id: "db", name: "Database", type: "asset", subType: "database" }),
+      ];
+      return detectIntraComponentLineage(
+        files.map((file) => makeFile(file.path, file.lines.join("\n"), file.language)),
+        components,
+        0,
+      ).flows.filter((flow) => flow.type === "database_query");
+    }
+    const at = (flows: ReturnType<typeof wrapperFlows>, path: string, line: number) =>
+      flows.find((flow) => flow.sourceLocation?.filePath === path && flow.sourceLocation.startLine === line);
+
+    const goManager = {
+      path: "user/manager.go",
+      language: "go" as const,
+      lines: [
+        'import "database/sql"',
+        "type Manager struct {",
+        "	db *sql.DB",
+        "}",
+        "func (a *Manager) PhoneNumbers(userID string) ([]string, error) {",
+        "	rows, err := a.db.Query(a.queries.selectPhoneNumbers, userID)",
+        "	return nil, err",
+        "}",
+        "func (a *Manager) RemoveAll(userID string) error {",
+        "	return a.removePhoneNumbers(userID)",
+        "}",
+        "func (a *Manager) removePhoneNumbers(userID string) error {",
+        "	_, err := a.db.Exec(a.queries.deletePhoneNumbers, userID)",
+        "	return err",
+        "}",
+        "func (a *Manager) Name() string {",
+        "	return a.name",
+        "}",
+      ],
+    };
+    const goServer = {
+      path: "server/server_account.go",
+      language: "go" as const,
+      lines: [
+        "type Server struct {",
+        "	userManager *user.Manager",
+        "	other       *user.Helper",
+        "}",
+        "func (s *Server) handleAccount(userID string) {",
+        "	phones, err := s.userManager.PhoneNumbers(userID)",
+        "	err = s.userManager.RemoveAll(userID)",
+        "	name := s.userManager.Name()",
+        "	s.other.PhoneNumbers(userID)",
+        "}",
+      ],
+    };
+
+    it("a call to a data-access method of a store class is a flow at the call line, with the categories of the method", () => {
+      const flows = wrapperFlows([goManager, goServer]);
+      const call = at(flows, "server/server_account.go", 6);
+      expect(call?.sourceComponentId).toBe("api");
+      expect(call?.targetComponentId).toBe("db");
+      expect(call?.sourceLocation?.endLine).toBe(6);
+      // The method that reaches the store through another method of the class counts too.
+      expect(at(flows, "server/server_account.go", 7)).toBeDefined();
+      // The wrapper's own inner call is a flow of its own, at its own line.
+      expect(at(flows, "user/manager.go", 6)).toBeDefined();
+    });
+
+    it("a method with no data-access call, and a receiver of another type, are not data-access calls", () => {
+      const flows = wrapperFlows([goManager, goServer]);
+      expect(at(flows, "server/server_account.go", 8)).toBeUndefined();
+      expect(at(flows, "server/server_account.go", 9)).toBeUndefined();
+    });
+
+    it("a call inside the store class itself is part of its implementation", () => {
+      const flows = wrapperFlows([goManager, goServer]);
+      expect(at(flows, "user/manager.go", 10)).toBeUndefined();
+    });
+
+    it("a class that calls a store but plays no access role (a service) is not a store wrapper", () => {
+      const service = {
+        path: "src/OrderService.java",
+        language: "java" as const,
+        lines: [
+          "public class OrderService {",
+          "    private OrderMapper orderMapper;",
+          "    public Order find(String id) {",
+          "        return orderMapper.selectByExample(id);",
+          "    }",
+          "}",
+        ],
+      };
+      const controller = {
+        path: "src/OrderController.java",
+        language: "java" as const,
+        lines: [
+          "public class OrderController {",
+          "    private OrderService orderService;",
+          "    public Order get(String id) {",
+          "        return orderService.find(id);",
+          "    }",
+          "}",
+        ],
+      };
+      expect(at(wrapperFlows([service, controller]), "src/OrderController.java", 4)).toBeUndefined();
+    });
+
+    it("a Java repository class reached through the interface it implements is a store wrapper", () => {
+      const repository = {
+        path: "src/UserRepositoryImpl.java",
+        language: "java" as const,
+        lines: [
+          "public class UserRepositoryImpl implements UserRepository {",
+          "    private UserMapper userMapper;",
+          "    public User findByName(String name) {",
+          "        return userMapper.selectByExample(name);",
+          "    }",
+          "}",
+        ],
+      };
+      const caller = {
+        path: "src/Login.java",
+        language: "java" as const,
+        lines: [
+          "public class Login {",
+          "    private UserRepository userRepository;",
+          "    public User run(String name) {",
+          "        return userRepository.findByName(name);",
+          "    }",
+          "}",
+        ],
+      };
+      const flows = wrapperFlows([repository, caller]);
+      expect(at(flows, "src/Login.java", 4)?.sourceLocation?.endLine).toBe(4);
+    });
+
+    it("a call into a cache class ends at the cache, as a data_transfer", () => {
+      const redis = {
+        path: "src/RedisServiceImpl.java",
+        language: "java" as const,
+        lines: [
+          "public class RedisServiceImpl implements RedisService {",
+          "    private RedisTemplate<String, Object> redisTemplate;",
+          "    public Object get(String key) {",
+          "        return redisTemplate.opsForValue().get(key);",
+          "    }",
+          "}",
+        ],
+      };
+      const caller = {
+        path: "src/MemberCache.java",
+        language: "java" as const,
+        lines: [
+          "public class MemberCache {",
+          "    private RedisService redisService;",
+          "    public Object member(String username) {",
+          "        return redisService.get(username);",
+          "    }",
+          "}",
+        ],
+      };
+      const components = [
+        makeComponent({ id: "svc", name: "Service", type: "asset", subType: "service", sourceLocations: [redis, caller].map((file) => ({ filePath: file.path, startLine: 1, endLine: file.lines.length })) }),
+        makeComponent({ id: "db", name: "Database", type: "asset", subType: "database" }),
+        makeComponent({ id: "cache", name: "Cache", type: "asset", subType: "cache" }),
+      ];
+      const flows = detectIntraComponentLineage(
+        [redis, caller].map((file) => makeFile(file.path, file.lines.join("\n"), file.language)),
+        components,
+        0,
+      ).flows;
+      const call = flows.find((flow) => flow.sourceLocation?.filePath === "src/MemberCache.java" && flow.sourceLocation.startLine === 4);
+      expect(call?.targetComponentId).toBe("cache");
+      expect(call?.type).toBe("data_transfer");
+      expect(flows.find((flow) => flow.sourceLocation?.filePath === "src/RedisServiceImpl.java" && flow.sourceLocation.startLine === 4)?.targetComponentId).toBe("cache");
+    });
+
+    it("a name that the code does not declare with the store type is not a store call", () => {
+      const caller = {
+        path: "src/Other.java",
+        language: "java" as const,
+        lines: ["public class Other {", "    public User run(Thing userRepository, String name) {", "        return userRepository.findByName(name);", "    }", "}"],
+      };
+      const repository = {
+        path: "src/UserRepository.java",
+        language: "java" as const,
+        lines: [
+          "public class UserRepository {",
+          "    private UserMapper userMapper;",
+          "    public User findByName(String name) {",
+          "        return userMapper.selectByExample(name);",
+          "    }",
+          "}",
+        ],
+      };
+      expect(at(wrapperFlows([repository, caller]), "src/Other.java", 3)).toBeUndefined();
+    });
+  });
+
   describe("framework APIs run only under their framework (DATAP-1004 step 3)", () => {
     function run(language: FileInfo["language"], path: string, lines: string[], manifest?: { path: string; content: string }) {
       const content = lines.join("\n");

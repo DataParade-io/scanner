@@ -3,6 +3,7 @@ import type { DetectedComponent } from "../core/types/component";
 import type { DataFlowType, DetectedDataFlow } from "../core/types/data-flow";
 import type { FileInfo } from "../core/types/file";
 import { loadPiiSignalRules } from "../pii-signals/pii-signal-rules";
+import { splitCamelCaseParts } from "../pii-signals/pii-signal-aliases";
 import { blankPythonPassStatements } from "../pii-signals/python-pass-statement";
 import { resolveComponentForEvidence } from "./component-evidence-resolution";
 import { resolveDataAccessEndpoints } from "./data-access-endpoints";
@@ -10,6 +11,7 @@ import { DATA_ACCESS_CALL_REASON } from "./dedupe";
 import { normalizeProjectPath } from "./import-graph";
 import { argumentObjectText, typeIndexOf } from "./argument-object-categories";
 import { frameworkLookup } from "./framework-detection";
+import { buildWrapperCallIndex, type MethodRegion } from "./repository-wrapper-calls";
 import { sectionIdForFile } from "./source-resolution";
 import { signalsOf } from "./rule-signals";
 import {
@@ -64,7 +66,7 @@ const CLASS_DEF_PATTERNS = [
   /^\s*struct\s+\w+/,
 ];
 
-function isTestFile(filePath: string): boolean {
+export function isTestFile(filePath: string): boolean {
   return signalsOf("source-paths").has(normalizeProjectPath(filePath), "test_file");
 }
 
@@ -133,8 +135,11 @@ export function collectDataCategories(spanWithPassStatements: string, contextSpa
   const inferContext = spanOnlyCategories ? span : contextSpan;
 
   if (!spanOnlyCategories && !shouldSkipPiiRuleCategoryHarvest(span)) {
+    // A getter or a method named for the data (getUsername, sendEmail) names it in camelCase; the
+    // rules read the words of the identifiers too.
+    const words = splitCamelCaseParts(span).join(" ");
     for (const rule of loadPiiSignalRules()) {
-      if (rule.patterns.some((pattern) => pattern.test(span))) {
+      if (rule.patterns.some((pattern) => pattern.test(span) || pattern.test(words))) {
         categories.add(rule.id);
       }
     }
@@ -437,6 +442,12 @@ function transformationScore(span: string, contextSpan: string, frameworkCall = 
   return transformationPriority(span, contextSpan) * 1000 + rank;
 }
 
+/** Categories that the words of a data-access call name (a token that it reads or writes). */
+function storeCallCategories(span: string): { inheritedDataCategories: string[]; dataCategories?: string[] } | Record<string, never> {
+  const found = flowStructure().value(span, "store_call_category");
+  return found ? { inheritedDataCategories: [found] } : {};
+}
+
 function dedupeKey(
   componentId: string,
   type: DetectedDataFlow["type"],
@@ -460,6 +471,15 @@ export function detectIntraComponentLineage(
   let flowIndex = startIndex;
   const frameworksOf = frameworkLookup(files);
   const types = typeIndexOf(files);
+  // Calls into the repository's own data-access classes are data-access calls at the call line.
+  const wrapperCalls = buildWrapperCallIndex(files, {
+    frameworksOf,
+    isTestFile,
+    isCommentLine,
+  });
+
+  // Wrapper call flows, with the data-access methods that they call (key of `bestByKey`).
+  const wrapperRegionsByKey = new Map<string, MethodRegion[]>();
 
   for (const file of files) {
     if (isTestFile(file.path)) {
@@ -475,6 +495,14 @@ export function detectIntraComponentLineage(
     // Calls into the APIs of the framework that the file runs under, such as Strapi or Medusa.
     const frameworkCalls = flowStructure().linesWith(lines, "framework_evidence", file.language, frameworks);
     for (const [index, flowType] of frameworkCalls) if (!queryCalls.has(index)) queryCalls.set(index, flowType);
+    // Calls that read or write a cache end at the cache and move data in the process, not by a query.
+    const cacheCalls = flowStructure().linesWith(lines, "cache_call", file.language, frameworks);
+    for (const index of cacheCalls.keys()) if (!queryCalls.has(index)) queryCalls.set(index, "database_query");
+    const wrapperCallsHere = wrapperCalls.callsIn(file.path);
+    for (const [index, regions] of wrapperCallsHere) {
+      if (!queryCalls.has(index)) queryCalls.set(index, "database_query");
+      if (regions.length > 0 && regions.every((region) => region.store === "cache")) cacheCalls.set(index, "cache");
+    }
 
     for (let lineIndex = 0; lineIndex < lines.length; lineIndex += 1) {
       const spanLine = lineIndex + 1;
@@ -543,11 +571,10 @@ export function detectIntraComponentLineage(
         insidePersonalDataRouteBlock ||
         isFileLevelDeclaration(span, contextSpan);
 
-      const flowType = intraComponentFlowType(
-        flowSpan,
-        flowContextSpan,
-        queryCall ? (queryCalls.get(lineIndex) as DataFlowType | undefined) : undefined,
-      );
+      const storeKind = queryCall ? cacheCalls.get(lineIndex) : undefined;
+      const flowType = storeKind
+        ? "data_transfer"
+        : intraComponentFlowType(flowSpan, flowContextSpan, queryCall ? (queryCalls.get(lineIndex) as DataFlowType | undefined) : undefined);
       let evidenceStartLine = spanLine;
       let evidenceEndLine = spanLine;
       if (insidePersonalDataRouteBlock) {
@@ -570,8 +597,9 @@ export function detectIntraComponentLineage(
       // call reaches. Every other intra-component step stays inside the one component that owns it.
       let sourceComponent: DetectedComponent | undefined;
       let targetComponent: DetectedComponent | undefined;
-      if (flowType === "database_query") {
+      if (flowType === "database_query" || storeKind) {
         const endpoints = resolveDataAccessEndpoints(components, {
+          store: storeKind,
           filePath: file.path,
           line: spanLine,
           scopeStartLine: scope.startLine,
@@ -618,11 +646,13 @@ export function detectIntraComponentLineage(
           code: flowSpan.trim() || span.trim() || undefined,
         },
         dataCategories: categories,
+        ...(isDataAccessCall ? storeCallCategories(flowSpan) : {}),
         targetScope: "local" as const,
         targetScopeConfidence: "high" as const,
-        targetScopeReason: flowType === "database_query" && isDataAccessCall ? DATA_ACCESS_CALL_REASON : "intra-component-lineage",
+        targetScopeReason: (flowType === "database_query" || storeKind) && isDataAccessCall ? DATA_ACCESS_CALL_REASON : "intra-component-lineage",
       };
 
+      const wrapperRegions = !insidePersonalDataRouteBlock ? wrapperCallsHere.get(lineIndex) : undefined;
       const existing = bestByKey.get(key);
       const existingAnchorLine = existing?.flow.sourceLocation?.startLine ?? 0;
       const existingSpan = existing?.flow.sourceLocation?.code ?? "";
@@ -641,7 +671,33 @@ export function detectIntraComponentLineage(
           flow: candidate,
           score,
         });
+        if (wrapperRegions) wrapperRegionsByKey.set(key, wrapperRegions);
+        else wrapperRegionsByKey.delete(key);
       }
+    }
+  }
+
+  // A call to a data-access method of the repository's own class moves what that method moves:
+  // the flow carries the categories of the method's data-access flows too.
+  if (wrapperRegionsByKey.size > 0) {
+    const categoriesIn = (filePath: string, startLine: number, endLine: number): string[] => {
+      const found = new Set<string>();
+      for (const [flowKey, { flow }] of bestByKey) {
+        if (wrapperRegionsByKey.has(flowKey)) continue;
+        const location = flow.sourceLocation;
+        if (!location || location.filePath !== filePath || location.startLine < startLine || location.startLine > endLine) continue;
+        for (const category of flow.dataCategories ?? []) found.add(category);
+      }
+      return [...found];
+    };
+    for (const [flowKey, regions] of wrapperRegionsByKey) {
+      const entry = bestByKey.get(flowKey);
+      if (!entry) continue;
+      const inherited = wrapperCalls.inheritedCategories(regions, categoriesIn);
+      if (inherited.length === 0) continue;
+      entry.flow.inheritedDataCategories = [...new Set([...(entry.flow.inheritedDataCategories ?? []), ...inherited])].sort((a, b) => a.localeCompare(b));
+      const merged = new Set([...(entry.flow.dataCategories ?? []), ...inherited]);
+      entry.flow.dataCategories = [...merged].sort((left, right) => left.localeCompare(right));
     }
   }
 

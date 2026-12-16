@@ -24,6 +24,8 @@ export interface DataAccessCallSite {
    * each, and a flow between two sections is dropped later.
    */
   sectionId?: string;
+  /** The store kind that the call reaches, when the call says (a cache call): no other store is reached. */
+  store?: string;
 }
 
 export interface DataAccessEndpoints {
@@ -209,13 +211,14 @@ export function resolveDataAccessCaller(components: DetectedComponent[], site: D
 
 /** The store that the call reaches: a database first, then a cache or storage. */
 export function resolveDataAccessStore(components: DetectedComponent[], site: DataAccessCallSite): DetectedComponent | undefined {
+  const order = site.store ? [site.store] : STORE_SUBTYPES;
   if (site.sectionId) {
-    for (const subType of STORE_SUBTYPES) {
+    for (const subType of order) {
       const found = closestOfSubType(components, site, subType, true);
       if (found) return found;
     }
   }
-  for (const subType of STORE_SUBTYPES) {
+  for (const subType of order) {
     const found = closestOfSubType(components, site, subType);
     if (found) return found;
   }

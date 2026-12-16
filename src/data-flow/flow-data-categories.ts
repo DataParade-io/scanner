@@ -138,6 +138,7 @@ export function flowDataCategories(
       for (const category of withArgumentObjectCategories([], objectText)) categories.add(category);
     }
   }
+  for (const category of flow.inheritedDataCategories ?? []) categories.add(category);
   return [...categories].sort((a, b) => a.localeCompare(b));
 }
 
