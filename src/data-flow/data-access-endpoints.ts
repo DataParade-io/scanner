@@ -18,6 +18,12 @@ export interface DataAccessCallSite {
   /** 1-based first and last line of the function or class that holds the call. */
   scopeStartLine: number;
   scopeEndLine: number;
+  /**
+   * `section_id` of the service section that holds the file. A call reaches the caller and the
+   * store of its own section first: a monorepo with several modules has a caller and a store in
+   * each, and a flow between two sections is dropped later.
+   */
+  sectionId?: string;
 }
 
 export interface DataAccessEndpoints {
@@ -121,6 +127,15 @@ function bestSharedDepth(component: DetectedComponent, filePath: string, index: 
   return best;
 }
 
+function sectionOf(component: DetectedComponent): string {
+  const id = component.properties?.section_id;
+  return typeof id === "string" ? id.trim() : "";
+}
+
+function inSection(component: DetectedComponent, site: DataAccessCallSite): boolean {
+  return !!site.sectionId && sectionOf(component) === site.sectionId;
+}
+
 function byId(left: DetectedComponent, right: DetectedComponent): number {
   return left.id.localeCompare(right.id);
 }
@@ -153,9 +168,10 @@ function closestOfSubType(
   components: DetectedComponent[],
   site: DataAccessCallSite,
   subType: string,
+  sameSectionOnly = false,
 ): DetectedComponent | undefined {
   const index = indexOf(components);
-  const candidates = index.bySubType.get(subType) ?? [];
+  const candidates = (index.bySubType.get(subType) ?? []).filter((component) => !sameSectionOnly || inSection(component, site));
   if (candidates.length === 0) return undefined;
   const ranked = candidates
     .map((component) => ({
@@ -177,6 +193,13 @@ export function resolveDataAccessCaller(components: DetectedComponent[], site: D
   const enclosed = enclosedCaller(components, site);
   if (enclosed) return enclosed;
   const roles = [...new Set([...callerRolesForPath(site.filePath), ...DEFAULT_CALLER_ROLES])];
+  // The module that holds the file comes first; another module's caller is the last resort.
+  if (site.sectionId) {
+    for (const role of roles) {
+      const found = closestOfSubType(components, site, role, true);
+      if (found) return found;
+    }
+  }
   for (const role of roles) {
     const found = closestOfSubType(components, site, role);
     if (found) return found;
@@ -186,6 +209,12 @@ export function resolveDataAccessCaller(components: DetectedComponent[], site: D
 
 /** The store that the call reaches: a database first, then a cache or storage. */
 export function resolveDataAccessStore(components: DetectedComponent[], site: DataAccessCallSite): DetectedComponent | undefined {
+  if (site.sectionId) {
+    for (const subType of STORE_SUBTYPES) {
+      const found = closestOfSubType(components, site, subType, true);
+      if (found) return found;
+    }
+  }
   for (const subType of STORE_SUBTYPES) {
     const found = closestOfSubType(components, site, subType);
     if (found) return found;

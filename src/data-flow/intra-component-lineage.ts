@@ -1,3 +1,4 @@
+import type { ServiceSection } from "../core/sectioning/discover-service-sections";
 import type { DetectedComponent } from "../core/types/component";
 import type { DataFlowType, DetectedDataFlow } from "../core/types/data-flow";
 import type { FileInfo } from "../core/types/file";
@@ -9,6 +10,7 @@ import { DATA_ACCESS_CALL_REASON } from "./dedupe";
 import { normalizeProjectPath } from "./import-graph";
 import { argumentObjectText, typeIndexOf } from "./argument-object-categories";
 import { frameworkLookup } from "./framework-detection";
+import { sectionIdForFile } from "./source-resolution";
 import { signalsOf } from "./rule-signals";
 import {
   findEnclosingPersonalDataRouteLine,
@@ -448,6 +450,7 @@ export function detectIntraComponentLineage(
   files: FileInfo[],
   components: DetectedComponent[],
   startIndex: number,
+  sections?: ServiceSection[],
 ): { flows: DetectedDataFlow[]; nextIndex: number } {
   const flows: DetectedDataFlow[] = [];
   const bestByKey = new Map<
@@ -573,6 +576,7 @@ export function detectIntraComponentLineage(
           line: spanLine,
           scopeStartLine: scope.startLine,
           scopeEndLine: scope.endLine,
+          sectionId: sectionIdForFile(sections, file.path),
         });
         sourceComponent = endpoints?.source;
         targetComponent = endpoints?.target;

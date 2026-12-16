@@ -533,18 +533,52 @@ rules:
         - code: '    puts "created"'
           language: ruby
 
+  - id: flow-structure/orm-query-active-record-association
+    languages: [ruby]
+    match:
+      any:
+        - '(?<![\w:])[a-z_@][\w@]*(?:\.\w+(?:\([^()]*\))?)*\.(?:find_by!?|find_or_create_by!?|find_or_initialize_by|where|joins|left_joins|left_outer_joins|includes|preload|eager_load|update_all|delete_all|destroy_all)(?:\(|\s*\.|\s*$)'
+        - '(?<![\w:])[a-z_@][\w@]*(?:\.\w+)+\.(?:find|build|create_with)\(\s*(?:params\b|\w*_id\b|id\b)'
+    outcome: { signal: orm_query_call, value: database_query }
+    reason: An ActiveRecord query method called on a relation or an association of an instance (current_partner.children.find_by, family.items.where, scope.joins) reads or writes the database.
+    fixtures:
+      positive:
+        - code: '    child = current_partner.children.find_by(id: params[:id])'
+          language: ruby
+          outcome: { signal: orm_query_call, value: database_query }
+        - code: '    @family = current_partner.families.find(params[:id])'
+          language: ruby
+          outcome: { signal: orm_query_call, value: database_query }
+        - code: '    partners.unscope(:order).joins(:distributions)'
+          language: ruby
+          outcome: { signal: orm_query_call, value: database_query }
+        - code: '    items = organization.items.where(active: true)'
+          language: ruby
+          outcome: { signal: orm_query_call, value: database_query }
+      negative:
+        - code: '    names = users.map(&:name)'
+          language: ruby
+        - code: '    found = list.find { |item| item.id == id }'
+          language: ruby
+        - code: '    text = parts.join(", ")'
+          language: ruby
+        - code: '    include?(name)'
+          language: ruby
+
   - id: flow-structure/orm-query-django-shortcuts
     languages: [python]
     match:
       any:
         - '\b(?:get_object_or_404|get_list_or_404|aget_object_or_404)\s*\('
         - '\.(?:save|delete|refresh_from_db)\s*\(\s*(?:\w+\s*=\s*[^,)]+\s*,?\s*)*\)'
+        - '\.(?:save|delete|refresh_from_db)\s*\(\s*(?:update_fields|using|force_insert|force_update|commit)\s*='
+        - '\b\w+_set\.(?:filter|get|all|create|exclude|count|first|last|exists|update|delete|get_or_create|update_or_create)\s*\('
         - '\bconnection\.cursor\s*\('
         - '\.objects\.(?:first|last|exists|order_by|select_related|prefetch_related|in_bulk|latest|earliest|raw|bulk_update|for_user)\b'
     requires:
       file_has: ['\bdjango\b']
     outcome: { signal: orm_query_call, value: database_query }
-    reason: A Django shortcut, model instance save or delete, manager call or cursor reads or writes the database.
+    reason: A Django shortcut, model instance save or delete, related manager (the `_set` of a reverse relation), manager call or cursor reads or writes the database.
     fixtures:
       positive:
         - code: |-
@@ -565,7 +599,23 @@ rules:
           language: python
           line: 2
           outcome: { signal: orm_query_call, value: database_query }
+        - code: |-
+            from django.db import models
+            check.save(update_fields=("status", "last_ping"))
+          language: python
+          line: 2
+          outcome: { signal: orm_query_call, value: database_query }
+        - code: |-
+            from django.db import models
+            member = project.member_set.filter(user__email=email).get()
+          language: python
+          line: 2
+          outcome: { signal: orm_query_call, value: database_query }
       negative:
+        - code: |-
+            from django.http import HttpResponse
+            prefs = request.session.pending_set.filter_by_name(name)
+          language: python
         - code: |-
             import requests
             requests.delete(url)
@@ -692,6 +742,76 @@ rules:
           language: go
         - code: 'rows, err := db.Query("SELECT id FROM users")'
           language: go
+
+  - id: flow-structure/orm-query-eloquent
+    languages: [php]
+    frameworks: [laravel]
+    match:
+      any:
+        - '(?<![\w])(?!(?:Arr|Str|Cache|Config|Log|Hash|Http|Storage|Mail|Event|Auth|Gate|Route|Validator|Collection|Carbon|Session|Cookie|File|Request|Input|Redirect|Response|View|Lang|URL|Crypt|Queue|Bus|App|Artisan|Schema|Date|Redis)::)[A-Z]\w*::(?:query|find|findOrFail|findMany|first|firstOrFail|firstOrCreate|firstOrNew|firstWhere|updateOrCreate|forceCreate|where|whereIn|whereHas|whereNull|with|withTrashed|onlyTrashed|create|insert|upsert|destroy|all|count|pluck|latest|oldest|orderBy)\s*\('
+        - '\bDB::(?:table|select|insert|update|delete|statement|unprepared)\s*\('
+        - '(?:\$\w+(?:->\w+)*|\b\w+\(\))->\w+\(\)->(?:update|delete|sync|syncWithoutDetaching|attach|detach|associate|dissociate|save|create|firstOrCreate|updateOrCreate|toggle|forceDelete|restore|increment|decrement|where|whereIn|whereNull|whereHas|orderBy|withCount)\s*\('
+        - '\$\w+(?:->\w+)*->(?:save|saveQuietly|saveOrFail|forceDelete|restore|updateQuietly|touch|increment|decrement|push)\s*\('
+        - '\$\w+(?:->\w+)*->delete\(\)'
+        - '\$\w+(?:->\w+)*->update\(\s*(?:\[|\$)'
+    outcome: { signal: orm_query_call, value: database_query }
+    reason: >-
+      An Eloquent model static (query, find, where, create), a DB facade call, a call on a model relation
+      (roles()->sync, tokens()->delete) or an instance save, delete or update reads or writes the database.
+      It applies under Laravel, named by the composer manifest.
+    fixtures:
+      positive:
+        - code: "    $user = User::query()->where('email', '=', $email)->first();"
+          language: php
+          frameworks: [laravel]
+          outcome: { signal: orm_query_call, value: database_query }
+        - code: '    return User::query()->findOrFail($id);'
+          language: php
+          frameworks: [laravel]
+          outcome: { signal: orm_query_call, value: database_query }
+        - code: '    $activity->save();'
+          language: php
+          frameworks: [laravel]
+          outcome: { signal: orm_query_call, value: database_query }
+        - code: '    $user->roles()->sync($roles);'
+          language: php
+          frameworks: [laravel]
+          outcome: { signal: orm_query_call, value: database_query }
+        - code: '    $user->delete();'
+          language: php
+          frameworks: [laravel]
+          outcome: { signal: orm_query_call, value: database_query }
+        - code: "    $entity->activity()->update(['loggable_id' => $id]);"
+          language: php
+          frameworks: [laravel]
+          outcome: { signal: orm_query_call, value: database_query }
+        - code: "    DB::table('users')->where('id', $id)->delete();"
+          language: php
+          frameworks: [laravel]
+          outcome: { signal: orm_query_call, value: database_query }
+        - code: "    user()->socialAccounts()->where('driver', '=', $driver)->delete();"
+          language: php
+          frameworks: [laravel]
+          outcome: { signal: orm_query_call, value: database_query }
+      negative:
+        - code: '    $user->delete();'
+          language: php
+          frameworks: []
+        - code: '    $first = Arr::first($items);'
+          language: php
+          frameworks: [laravel]
+        - code: "    $value = Cache::get('key');"
+          language: php
+          frameworks: [laravel]
+        - code: "        ->where('email', '=', $email)"
+          language: php
+          frameworks: [laravel]
+        - code: '    $name = $request->input(''name'');'
+          language: php
+          frameworks: [laravel]
+        - code: '    $disk->delete($path);'
+          language: php
+          frameworks: [laravel]
 
   # ---- Framework APIs. They apply only under the framework (manifest named in framework-manifest) ----
   - id: flow-structure/strapi-database-api

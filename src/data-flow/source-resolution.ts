@@ -1,5 +1,7 @@
 import type { DetectedComponent } from "../core/types/component";
+import type { ServiceSection } from "../core/sectioning/discover-service-sections";
 import type { RawFinding } from "../core/types/detection";
+import { normalizeProjectPath } from "./import-graph";
 
 function getSectionIdFromMaybeUnknown(raw: unknown): string | undefined {
   if (typeof raw !== "string") return undefined;
@@ -87,3 +89,23 @@ export function findSectionApiNode(
   );
 }
 
+
+/**
+ * The `section_id` of the service section that holds a file: the section with the longest
+ * directory that contains it. Undefined for a scan with no sections or a file in no directory
+ * of a section (the root section holds those).
+ */
+export function sectionIdForFile(
+  sections: ServiceSection[] | undefined,
+  filePath: string,
+): string | undefined {
+  if (!sections || sections.length === 0) return undefined;
+  const path = normalizeProjectPath(filePath);
+  let best: ServiceSection | undefined;
+  for (const section of sections) {
+    if (!section.sectionDir) continue;
+    if (path !== section.sectionDir && !path.startsWith(`${section.sectionDir}/`)) continue;
+    if (!best || section.sectionDir.length > best.sectionDir.length) best = section;
+  }
+  return best?.id;
+}

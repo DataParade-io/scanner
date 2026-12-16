@@ -8,6 +8,7 @@ function component(
   subType: string,
   locations: Array<[string, number, number]> = [],
   type: DetectedComponent["type"] = "asset",
+  sectionId?: string,
 ): DetectedComponent {
   return {
     id,
@@ -17,7 +18,7 @@ function component(
     confidence: 0.9,
     detectedFrom: [],
     sourceLocations: locations.map(([filePath, startLine, endLine]) => ({ filePath, startLine, endLine })),
-    properties: {},
+    properties: sectionId ? { section_id: sectionId } : {},
   };
 }
 
@@ -173,6 +174,42 @@ describe("data-flow/data-access-endpoints (DATAP-1040, data flows round C)", () 
       expect(resolveDataAccessEndpoints(withBoth, base)?.target.id).toBe("db");
       const cacheOnly = [component("svc", "service"), component("cache", "cache", [[path, 10, 10]])];
       expect(resolveDataAccessEndpoints(cacheOnly, base)?.target.id).toBe("cache");
+    });
+  });
+
+  describe("modules of one repository (service sections)", () => {
+    // A Maven or workspace repository has a caller and a store in each module. A flow between two
+    // modules is dropped later, so a call reaches the caller and the store of its own module.
+    const components = [
+      component("admin_app", "application", [], "asset", "admin"),
+      component("admin_db", "database", [["admin/src/Config.java", 3, 3]], "asset", "admin"),
+      component("portal_app", "application", [], "asset", "portal"),
+      component("portal_db", "database", [["portal/src/Config.java", 3, 3]], "asset", "portal"),
+    ];
+    const site = { filePath: "portal/src/OrderServiceImpl.java", line: 10, scopeStartLine: 8, scopeEndLine: 14 };
+
+    it("the caller and the store of the module that holds the file are the ends", () => {
+      const ends = resolveDataAccessEndpoints(components, { ...site, sectionId: "portal" });
+      expect([ends?.source.id, ends?.target.id]).toEqual(["portal_app", "portal_db"]);
+    });
+
+    it("a module with no caller of its own falls back to another module's caller", () => {
+      const noCaller = components.filter((entry) => entry.id !== "portal_app");
+      expect(resolveDataAccessEndpoints(noCaller, { ...site, sectionId: "portal" })?.source.id).toBe("admin_app");
+    });
+
+    it("the lineage step passes the section of the file", () => {
+      const lines = ["public class OrderServiceImpl {", "    public Order find(Long id) {", "        return orderMapper.selectByPrimaryKey(id);", "    }", "}"];
+      const flows = detectIntraComponentLineage(
+        [file(site.filePath, "java", lines)],
+        components,
+        0,
+        [
+          { id: "admin", label: "admin", role: "service", sectionDir: "admin", manifestPaths: [] },
+          { id: "portal", label: "portal", role: "service", sectionDir: "portal", manifestPaths: [] },
+        ],
+      ).flows.filter((flow) => flow.type === "database_query");
+      expect(flows.map((flow) => [flow.sourceComponentId, flow.targetComponentId, flow.sourceLocation?.startLine])).toEqual([["portal_app", "portal_db", 3]]);
     });
   });
 });

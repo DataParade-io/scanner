@@ -353,7 +353,7 @@ export function detectDataFlows(
   flows.push(...terraformAppend.flows);
   flowIndex = terraformAppend.nextIndex;
 
-  const intra = detectIntraComponentLineage(files, components, flowIndex);
+  const intra = detectIntraComponentLineage(files, components, flowIndex, sections);
   flows.push(...intra.flows);
   flowIndex = intra.nextIndex;
 
