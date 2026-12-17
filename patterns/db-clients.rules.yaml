@@ -23,12 +23,12 @@ settings:
     - { id: mssql, language: typescript, pattern_id: database_connection, confidence: 0.85, database_type: mssql, imports: [mssql, tedious] }
     - { id: dynamodb, language: typescript, pattern_id: database_connection, confidence: 0.9, database_type: dynamodb, imports: ['@aws-sdk/client-dynamodb', '@aws-sdk/lib-dynamodb'] }
     - { id: knex, language: typescript, pattern_id: database_connection, confidence: 0.85, database_type: sql, imports: [knex] }
-    - { id: typeorm, language: typescript, pattern_id: database_connection, confidence: 0.85, database_type: sql, imports: [typeorm] }
+    - { id: typeorm, language: typescript, pattern_id: database_connection, confidence: 0.85, database_type: sql, imports: [typeorm, '@nestjs/typeorm'] }
     - { id: elasticsearch_js, language: typescript, pattern_id: database_connection, confidence: 0.85, database_type: elasticsearch, imports: ['@elastic/elasticsearch'] }
     - { id: sql_keyword, language: typescript, pattern_id: database_connection, confidence: 0.6, database_type: sql }
     # python
     - { id: psycopg2, language: python, pattern_id: database_connection, confidence: 0.9, database_type: postgres, imports: [psycopg2, psycopg] }
-    - { id: sqlalchemy, language: python, pattern_id: database_connection, confidence: 0.9, database_type: sql, imports: [sqlalchemy] }
+    - { id: sqlalchemy, language: python, pattern_id: database_connection, confidence: 0.9, database_type: sql, imports: [sqlalchemy, sqlmodel] }
     - { id: django_orm, language: python, pattern_id: database_connection, confidence: 0.85, database_type: sql, imports: [django.db], uses_objects_attribute: true }
     - { id: django_settings_databases, language: python, pattern_id: database_connection, confidence: 0.85, database_type: sql }
     - { id: django_settings_caches, language: python, pattern_id: database_connection, confidence: 0.85, database_type: cache }
@@ -399,8 +399,9 @@ rules:
         - '\bnew\s+DataSource\s*\('
         - '{create_connection}'
         - '\bcreateDataSource\s*\('
+        - '\bTypeOrmModule\.forRoot(?:Async)?\s*\('
     outcome: { entry: typeorm, role: creation }
-    reason: 'new DataSource, createConnection or createDataSource opens a TypeORM connection.'
+    reason: 'new DataSource, createConnection, createDataSource or TypeOrmModule.forRoot opens a TypeORM connection.'
     fixtures:
       positive:
         - code: |
@@ -408,6 +409,9 @@ rules:
           outcome: { entry: typeorm, role: creation }
         - code: |
             const conn = await createConnection(options);
+          outcome: { entry: typeorm, role: creation }
+        - code: |
+            TypeOrmModule.forRoot({ type: 'postgres', url })
           outcome: { entry: typeorm, role: creation }
       negative:
         - code: |
@@ -544,13 +548,16 @@ rules:
     languages: [python]
     match:
       any:
-        - '\b(create_engine)\s*\('
+        - '\b(create_engine|create_async_engine)\s*\('
     outcome: { entry: sqlalchemy, role: creation }
-    reason: 'create_engine builds a SQLAlchemy engine bound to a database.'
+    reason: 'create_engine or create_async_engine builds a SQLAlchemy or SQLModel engine bound to a database.'
     fixtures:
       positive:
         - code: |
             engine = create_engine(DATABASE_URL, pool_pre_ping=True)
+          outcome: { entry: sqlalchemy, role: creation }
+        - code: |
+            engine = create_async_engine(DATABASE_URL)
           outcome: { entry: sqlalchemy, role: creation }
       negative:
         - code: |
