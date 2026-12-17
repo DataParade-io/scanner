@@ -131,3 +131,63 @@ rules:
           outcome: { category: 'pd:DeviceBased' }
       negative:
         - code: '    headers = {"User-Agent": "acme-sync/1.0"}'
+
+  - id: payload-category/conversation-endpoint
+    languages: [any]
+    match:
+      any:
+        - '/conversations?(?=["''`/?}]|$)'
+        - '\bmessage[_-]?ids?\b'
+      flags: i
+    outcome: { category: 'pd:Communication' }
+    reason: A request to a conversation or message resource of a messaging service reads or writes what people said, or names the message it fetches.
+    fixtures:
+      positive:
+        - code: "        url = f'{api}/website/{site_id}/conversation'"
+          outcome: { category: 'pd:Communication' }
+        - code: "        url = f'{api}/website/{site_id}/conversations/{page}'"
+          outcome: { category: 'pd:Communication' }
+        - code: "        resp = await nexus_call('GET', f'{root}/{message_id}', headers=headers)"
+          outcome: { category: 'pd:Communication' }
+      negative:
+        - code: "        url = f'{api}/website/{site_id}/conversion_rates'"
+        - code: '    status = response.status_code'
+
+  - id: payload-category/payment-resource
+    languages: [any]
+    match:
+      any:
+        - '/(?:charges|invoices|payments|payment_intents|refunds|payouts|transactions|subscriptions)(?=["''`/?}]|$)'
+        - '\btransaction[_-]?id\b'
+      flags: i
+    outcome: { category: 'pd:Transaction' }
+    reason: A request to the charges, invoices, payments or refunds of a payment service, or one that carries a transaction id, moves a purchase or a payment of a person.
+    fixtures:
+      positive:
+        - code: "    resp = await nexus_call('GET', 'https://api.stripe.com/v1/charges', headers=_h, params=params)"
+          outcome: { category: 'pd:Transaction' }
+        - code: '                "params": {"transaction_id": order_id, "value": total, "currency": currency},'
+          outcome: { category: 'pd:Transaction' }
+      negative:
+        - code: "    resp = await nexus_call('GET', 'https://api.stripe.com/v1/balance', headers=_h)"
+        - code: '    page = request.args.get("page")'
+
+  - id: payload-category/person-key
+    languages: [any]
+    match:
+      any:
+        - '\b(?:person|chat|visitor|recipient|sender|subscriber|author)[_-]?(?:id|urn)\b'
+      flags: i
+    outcome: { category: 'pd:UID' }
+    reason: A payload or path value named for a person (person_id, chat_id, visitorId, recipient_id, author_urn) is the key of that person at the service that receives it.
+    fixtures:
+      positive:
+        - code: '            json={"chat_id": chat_id, "text": text},'
+          outcome: { category: 'pd:UID' }
+        - code: "    resp = await _get(f'/networkSizes/urn:li:person:{person_id}', params={})"
+          outcome: { category: 'pd:UID' }
+        - code: '    body: JSON.stringify({ model: "small", messages, user: visitorId }),'
+          outcome: { category: 'pd:UID' }
+      negative:
+        - code: '    request_id = uuid4()'
+        - code: '    senders = load_senders()'
