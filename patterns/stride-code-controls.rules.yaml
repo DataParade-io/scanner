@@ -373,7 +373,7 @@ rules:
 
   # Framework authentication middleware or route guard that verifies caller identity.
   - id: stride-code-controls/auth-middleware
-    languages: [js, py, rb, php]
+    languages: [js, py, rb, php, go]
     match:
       any:
         - '\bbefore_action\s+:authenticate_\w+!'
@@ -381,6 +381,9 @@ rules:
         - '^\s*@login_required\b'
         - '''auth''\s*=>\s*\\?[A-Za-z0-9_\\]+\\Authenticate::class'
         - '\b(?:passport|passportConfig)\.(?:authenticate|isAuthenticated)\b'
+        - '\bNextResponse\.redirect\s*\([^)]*(?:sign-?in|login|auth)'
+        - '\bif\s*\(\s*!req\.session\.\w+\s*\)\s*(?:return\s+)?res\.(?:redirect|sendStatus|status)\b'
+        - '\bfunc\s+(?:\([^)]*\)\s+)?(?:require|ensure|with|authenticate)(?:Auth|User|Login|Session)\w*\s*\('
     outcome:
       role: control
       control: auth_middleware
@@ -394,17 +397,24 @@ rules:
         - { code: '    "django.contrib.auth.middleware.AuthenticationMiddleware",', language: py, outcome: { control: auth_middleware } }
         - { code: "app.get('/account', passportConfig.isAuthenticated, getAccount);", language: js, outcome: { control: auth_middleware } }
         - { code: "        'auth' => \\App\\Http\\Middleware\\Authenticate::class,", language: php, outcome: { control: auth_middleware } }
+        - { code: "return NextResponse.redirect(new URL('/sign-in', request.url));", language: js, outcome: { control: auth_middleware } }
+        - { code: "if (!req.session.userId) return res.redirect('/login');", language: js, outcome: { control: auth_middleware } }
+        - { code: 'func (s *Server) ensureUser(next handleFunc) handleFunc {', language: go, outcome: { control: auth_middleware } }
       negative:
         - { code: 'const authHeader = req.headers.authorization;', language: js }
 
   # Framework authorization middleware or controller filter enforcing permissions/roles.
   - id: stride-code-controls/authorization-middleware
-    languages: [rb, php, java]
+    languages: [js, py, rb, php, java, go]
     match:
       any:
         - '\bbefore_action\s+:authorize(?:_\w+)?\b'
         - '''can''\s*=>\s*\\?[A-Za-z0-9_\\]+::class'
         - '@PreAuthorize\s*\('
+        - '^\s*@(?:permission_required|user_passes_test)\b'
+        - '\bPermissionRequiredMixin\b'
+        - '\bpassportConfig\.isAuthorized\b'
+        - '\b(?:IsAdmin|RequireAdmin|HasRole|CheckPermission)\s*\('
     outcome:
       role: control
       control: authorization_middleware
@@ -417,17 +427,22 @@ rules:
         - { code: '  before_action :authorize_user', language: rb, outcome: { control: authorization_middleware } }
         - { code: "        'can' => \\Illuminate\\Auth\\Middleware\\Authorize::class,", language: php, outcome: { control: authorization_middleware } }
         - { code: '@PreAuthorize("hasRole(''ADMIN'')")', language: java, outcome: { control: authorization_middleware } }
+        - { code: '@permission_required("app.change_item")', language: py, outcome: { control: authorization_middleware } }
+        - { code: "app.get('/api/github', passportConfig.isAuthorized, getGithub);", language: js, outcome: { control: authorization_middleware } }
+        - { code: 'if !u.IsAdmin() { return errHTTPForbidden }', language: go, outcome: { control: authorization_middleware } }
       negative:
         - { code: 'const canEdit = false;', language: rb }
 
   # Framework audit trail or activity logging recording who performed security-relevant actions.
   - id: stride-code-controls/audit-logging
-    languages: [rb, php]
+    languages: [js, rb, php, java]
     match:
       any:
         - '\bset_paper_trail_whodunnit\b'
         - '\bhas_paper_trail\b'
         - '\bActivity::add\s*\('
+        - '\b(?:logActivity|recordAudit|createAuditLog)\s*\('
+        - '\bnew\s+\w*LoginLog\s*\('
     outcome:
       role: control
       control: audit_logging
@@ -439,5 +454,112 @@ rules:
       positive:
         - { code: '  before_action :set_paper_trail_whodunnit', language: rb, outcome: { control: audit_logging } }
         - { code: '        Activity::add(ActivityType::AUTH_LOGIN, $msg);', language: php, outcome: { control: audit_logging } }
+        - { code: 'await logActivity(teamId, userId, ActivityType.SIGN_IN);', language: js, outcome: { control: audit_logging } }
+        - { code: 'UmsAdminLoginLog loginLog = new UmsAdminLoginLog();', language: java, outcome: { control: audit_logging } }
       negative:
         - { code: 'logger.debug("request started")', language: rb }
+
+  # Strong cryptographic password hashing before storing credentials in a database.
+  - id: stride-code-controls/password-hashing
+    languages: [js, py, rb, php, java, go]
+    match:
+      any:
+        - '\bbcrypt(?:js)?\.hash(?:Sync)?\s*\('
+        - '\bargon2\.hash\s*\('
+        - '\b(?:Argon2|PBKDF2|BCrypt|Scrypt)PasswordHasher\b'
+        - '\bmake_password\s*\('
+        - '\bHash::make\s*\('
+        - '\bpassword_hash\s*\('
+        - '\b(?:BCrypt|Argon2|SCrypt|Pbkdf2)PasswordEncoder\b'
+        - '\bpasswordEncoder\.encode\s*\('
+        - '\bbcrypt\.GenerateFromPassword\s*\('
+        - '\bhas_secure_password\b'
+    outcome:
+      role: control
+      control: password_hashing
+      effect: mitigates
+      mode: line
+      attach: { data_store: single_database }
+    reason: Strong salted password hashing (bcrypt, Argon2, PBKDF2, scrypt) protects stored credentials against disclosure.
+    fixtures:
+      positive:
+        - { code: 'const passwordHash = await bcrypt.hash(password, 10);', language: js, outcome: { control: password_hashing } }
+        - { code: '    "django.contrib.auth.hashers.Argon2PasswordHasher",', language: py, outcome: { control: password_hashing } }
+        - { code: '        $user->password = Hash::make($password);', language: php, outcome: { control: password_hashing } }
+        - { code: '        String encoded = passwordEncoder.encode(rawPassword);', language: java, outcome: { control: password_hashing } }
+        - { code: 'hash, err := bcrypt.GenerateFromPassword([]byte(pw), bcrypt.DefaultCost)', language: go, outcome: { control: password_hashing } }
+      negative:
+        - { code: 'const digest = crypto.createHash("md5").update(pw).digest("hex");', language: js }
+
+  # Unencrypted TOTP or MFA secret stored directly as a plain string column in a model schema.
+  - id: stride-code-controls/plaintext-secret-column
+    languages: [js, py]
+    match:
+      any:
+        - '\b(?:totp|otp|twoFactor|two_factor|mfa)_?[Ss]ecret\s*:\s*String\b'
+        - '\b(?:totp|otp|two_factor|mfa)_secret\s*=\s*(?:models\.CharField|Column\s*\(\s*String)\b'
+    requires:
+      not_near:
+        any: ['\b(?:encrypt\w*|cipher|fernet|kms|vault)\b']
+        lines_before: 2
+        lines_after: 2
+    outcome:
+      role: control
+      control: plaintext_secret_column
+      effect: weakens
+      mode: line
+      attach: { data_store: single_database }
+    reason: Storing a TOTP or MFA secret as a plain string database field without encryption exposes credentials if the database is read.
+    fixtures:
+      positive:
+        - { code: '    totpSecret: String,', language: js, outcome: { control: plaintext_secret_column } }
+        - { code: '    totp_secret = models.CharField(max_length=64)', language: py, outcome: { control: plaintext_secret_column } }
+      negative:
+        - { code: '    // encrypted with KMS\n    totpSecret: String,', language: js }
+        - { code: '    totpEnabled: Boolean,', language: js }
+
+  # Schema-based request input validation (Zod, Joi, express-validator, Go validator).
+  - id: stride-code-controls/input-validation
+    languages: [js, go]
+    match:
+      any:
+        - '\b\w*[Ss]chema\.safeParse\s*\('
+        - '\bvalidationResult\s*\(\s*req\s*\)'
+        - '\bvalidate\.Struct\s*\('
+    outcome:
+      role: control
+      control: input_validation
+      effect: mitigates
+      mode: line
+      attach: { process: [api, application] }
+    reason: Schema-based request input validation rejects malformed or unexpected fields before handler logic runs.
+    fixtures:
+      positive:
+        - { code: 'const result = schema.safeParse(Object.fromEntries(formData));', language: js, outcome: { control: input_validation } }
+        - { code: 'const errors = validationResult(req);', language: js, outcome: { control: input_validation } }
+        - { code: 'if err := validate.Struct(payload); err != nil {', language: go, outcome: { control: input_validation } }
+      negative:
+        - { code: 'const parsed = JSON.parse(raw);', language: js }
+
+  # Request body or multipart upload size limit configured at the framework or server level.
+  - id: stride-code-controls/request-size-limit
+    languages: [config, py, go]
+    match:
+      any:
+        - '\bmax-(?:file|request)-size\s*:\s*\d+'
+        - '\bDATA_UPLOAD_MAX_MEMORY_SIZE\s*='
+        - '\bhttp\.MaxBytesReader\s*\('
+    outcome:
+      role: control
+      control: request_size_limit
+      effect: mitigates
+      mode: line
+      attach: { process: [api, application] }
+    reason: Bounding request body or multipart upload sizes protects the API against resource exhaustion.
+    fixtures:
+      positive:
+        - { code: '      max-file-size: 10MB', language: config, outcome: { control: request_size_limit } }
+        - { code: 'DATA_UPLOAD_MAX_MEMORY_SIZE = 2621440', language: py, outcome: { control: request_size_limit } }
+        - { code: 'r.Body = http.MaxBytesReader(w, r.Body, maxBodyBytes)', language: go, outcome: { control: request_size_limit } }
+      negative:
+        - { code: 'max-file-size: unlimited', language: config }

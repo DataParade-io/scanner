@@ -24,10 +24,14 @@
 # Version 6 adds general framework code controls for processes and data stores:
 # auth middleware (S), CSRF protection/disabled (T), audit logging (R), authorization
 # middleware (E), and auth-service rate limiting (D).
+# Version 7 adds general password hashing (data_store I mitigated), plaintext secret column
+# storage (data_store I open), schema input validation (process T mitigated), request size
+# limits (process D mitigated), and extends auth/authorization/audit controls across JS/TS,
+# Go, Python, and Java.
 schema: rules/v1
 pack: stride
 kind: stride
-version: 6
+version: 7
 description: >-
   STRIDE per element. Which element kind (external entity, process, data store) a component is,
   which threat categories apply to each kind, and which control evidence sets a status. It never says a
@@ -104,14 +108,14 @@ settings:
         mitigated_by: [mfa_verification, login_throttle, auth_middleware]
         opened_by: [default_credentials]
       T:
-        mitigated_by: [csrf_protection]
+        mitigated_by: [csrf_protection, input_validation]
         opened_by: [sql_string_built, nosql_where_injection, code_exec_injection, csrf_disabled]
       R:
         mitigated_by: [audit_logging]
       I:
         opened_by: [sql_string_built, nosql_where_injection, code_exec_injection]
       D:
-        mitigated_by: [rate_limit, login_throttle]
+        mitigated_by: [rate_limit, login_throttle, request_size_limit]
         opened_by: [nosql_where_injection]
       E:
         mitigated_by: [authorization_middleware]
@@ -122,12 +126,13 @@ settings:
       R:
         mitigated_by: [audit_logging]
       I:
-        opened_by: [sql_string_built, nosql_where_injection]
+        mitigated_by: [password_hashing]
+        opened_by: [sql_string_built, nosql_where_injection, plaintext_secret_column]
 
 rules:
   # How a component maps to an element kind. Data flows are always data_flow. The input is
   # "<type>/<subType>"; a component without a sub type reads "<type>/". The first matching rule wins.
-  - id: stride/v6/component/actor
+  - id: stride/v7/component/actor
     languages: [any]
     match: { any: ['^actor/'] }
     outcome: { kind: external_entity, catch_all: true }
@@ -135,7 +140,7 @@ rules:
     fixtures:
       positive: [{ code: 'actor/customer', outcome: { kind: external_entity } }]
       negative: [{ code: 'asset/database' }]
-  - id: stride/v6/component/third-party
+  - id: stride/v7/component/third-party
     languages: [any]
     match: { any: ['^third_party/'] }
     outcome: { kind: external_entity, catch_all: true }
@@ -143,7 +148,7 @@ rules:
     fixtures:
       positive: [{ code: 'third_party/ai_provider', outcome: { kind: external_entity } }]
       negative: [{ code: 'asset/service' }]
-  - id: stride/v6/component/data-store
+  - id: stride/v7/component/data-store
     languages: [any]
     match: { any: ['^asset/(?:database|cache|storage|file_storage|config)$'] }
     outcome: { kind: data_store }
@@ -156,7 +161,7 @@ rules:
         - { code: 'asset/api' }
         - { code: 'asset/' }
         - { code: 'asset/database_client' }
-  - id: stride/v6/component/process
+  - id: stride/v7/component/process
     languages: [any]
     match: { any: ['^asset/'] }
     outcome: { kind: process, catch_all: true }
