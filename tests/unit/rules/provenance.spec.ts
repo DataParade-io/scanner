@@ -52,7 +52,7 @@ describe("rule id helpers", () => {
       packVersion: "v1",
     });
     expect(ref!.reason.length).toBeGreaterThan(0);
-    expect(describeRule("stride/v6/process")).toBeUndefined();
+    expect(describeRule("stride/v7/process")).toBeUndefined();
   });
 
   it("builds a catalog with each rule once and reports unknown ids", () => {
