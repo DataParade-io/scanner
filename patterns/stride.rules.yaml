@@ -21,10 +21,13 @@
 # Version 5 is also a rules/v1 pack (DATAP-1004): the component kinds are rules that read
 # "<type>/<subType>"; the taxonomy and the status rules are in settings. Rule ids start with
 # stride/v5/. The loader fails when they do not match the version.
+# Version 6 adds general framework code controls for processes and data stores:
+# auth middleware (S), CSRF protection/disabled (T), audit logging (R), authorization
+# middleware (E), and auth-service rate limiting (D).
 schema: rules/v1
 pack: stride
 kind: stride
-version: 5
+version: 6
 description: >-
   STRIDE per element. Which element kind (external entity, process, data store) a component is,
   which threat categories apply to each kind, and which control evidence sets a status. It never says a
@@ -98,27 +101,33 @@ settings:
         opened_by: [plaintext_http, tls_verify_disabled]
     process:
       S:
-        mitigated_by: [mfa_verification, login_throttle]
+        mitigated_by: [mfa_verification, login_throttle, auth_middleware]
         opened_by: [default_credentials]
       T:
-        opened_by: [sql_string_built, nosql_where_injection, code_exec_injection]
+        mitigated_by: [csrf_protection]
+        opened_by: [sql_string_built, nosql_where_injection, code_exec_injection, csrf_disabled]
+      R:
+        mitigated_by: [audit_logging]
       I:
         opened_by: [sql_string_built, nosql_where_injection, code_exec_injection]
       D:
-        mitigated_by: [rate_limit]
+        mitigated_by: [rate_limit, login_throttle]
         opened_by: [nosql_where_injection]
       E:
+        mitigated_by: [authorization_middleware]
         opened_by: [object_lookup_by_request_id, code_exec_injection]
     data_store:
       T:
         opened_by: [sql_string_built, nosql_where_injection, nosql_operator_injection]
+      R:
+        mitigated_by: [audit_logging]
       I:
         opened_by: [sql_string_built, nosql_where_injection]
 
 rules:
   # How a component maps to an element kind. Data flows are always data_flow. The input is
   # "<type>/<subType>"; a component without a sub type reads "<type>/". The first matching rule wins.
-  - id: stride/v5/component/actor
+  - id: stride/v6/component/actor
     languages: [any]
     match: { any: ['^actor/'] }
     outcome: { kind: external_entity, catch_all: true }
@@ -126,7 +135,7 @@ rules:
     fixtures:
       positive: [{ code: 'actor/customer', outcome: { kind: external_entity } }]
       negative: [{ code: 'asset/database' }]
-  - id: stride/v5/component/third-party
+  - id: stride/v6/component/third-party
     languages: [any]
     match: { any: ['^third_party/'] }
     outcome: { kind: external_entity, catch_all: true }
@@ -134,7 +143,7 @@ rules:
     fixtures:
       positive: [{ code: 'third_party/ai_provider', outcome: { kind: external_entity } }]
       negative: [{ code: 'asset/service' }]
-  - id: stride/v5/component/data-store
+  - id: stride/v6/component/data-store
     languages: [any]
     match: { any: ['^asset/(?:database|cache|storage|file_storage|config)$'] }
     outcome: { kind: data_store }
@@ -147,7 +156,7 @@ rules:
         - { code: 'asset/api' }
         - { code: 'asset/' }
         - { code: 'asset/database_client' }
-  - id: stride/v5/component/process
+  - id: stride/v6/component/process
     languages: [any]
     match: { any: ['^asset/'] }
     outcome: { kind: process, catch_all: true }
