@@ -32,6 +32,9 @@ settings:
     js: [.js, .jsx, .ts, .tsx, .mjs, .cjs]
     py: [.py]
     rb: [.rb]
+    php: [.php]
+    java: [.java]
+    go: [.go]
     config: [.yml, .yaml, .json]
   # A variable that holds request input counts for this many lines after it is set.
   taint_window_lines: 40
@@ -218,8 +221,8 @@ rules:
 
   # Rate-limit middleware that covers every request, not one path.
   - id: stride-code-controls/rate-limit
-    languages: [js, py, rb]
-    match: { any: ['\buse\(\s*(?:new\s+)?(?:rateLimit|RateLimit|rateLimiter|limiter|slowDown)\b|ThrottlerModule\.forRoot|\bLimiter\(|\bdefault_limits\b|DEFAULT_THROTTLE_CLASSES|\bthrottle\(\s*[''"](?![^''"]*(?:login|sign_?in|signin|password|auth|otp))'] }
+    languages: [js, py, rb, php, java, go]
+    match: { any: ['\buse\(\s*(?:new\s+)?(?:rateLimit|RateLimit|rateLimiter|limiter|slowDown)\b|ThrottlerModule\.forRoot|\bLimiter\(|\bdefault_limits\b|DEFAULT_THROTTLE_CLASSES|\bthrottle\(\s*[''"](?![^''"]*(?:login|sign_?in|signin|password|auth|otp))|ThrottleRequests::class|RateLimiter::for\(|rate\.NewLimiter\('] }
     # Not counted when an `if` on an environment or config value sits just above: the
     # middleware is then off by default or in some deployments.
     requires:
@@ -239,6 +242,8 @@ rules:
       positive:
         - { code: 'app.use(rateLimit({ max: 100 }))', outcome: { control: rate_limit } }
         - { code: "Rack::Attack.throttle('req/ip', limit: 300)", language: rb, outcome: { control: rate_limit } }
+        - { code: "'throttle' => \\Illuminate\\Routing\\Middleware\\ThrottleRequests::class,", language: php, outcome: { control: rate_limit } }
+        - { code: 'lim := rate.NewLimiter(rate.Every(time.Second), 60)', language: go, outcome: { control: rate_limit } }
       negative:
         - { code: "if (process.env.RATE_LIMIT) {\n  app.use(rateLimit())\n}" }
         - { code: "throttle('logins/ip', limit: 5)", language: rb }
@@ -246,8 +251,8 @@ rules:
   # A throttle on sign-in, which limits password guessing. Throttles on other auth paths
   # (confirmation mail, password reset) are not counted.
   - id: stride-code-controls/login-throttle
-    languages: [js, py, rb]
-    match: { any: ['\bthrottle\(\s*[''"][^''"]*(?:login|sign_?in|signin)[^''"]*[''"]|\buse\(\s*[''"][^''"]*(?:login|signin|sign-in|authenticate)[^''"]*[''"]\s*,\s*(?:new\s+)?(?:rateLimit|RateLimit|\w*[Ll]imiter)\b|\bAXES_FAILURE_LIMIT\b'] }
+    languages: [js, py, rb, php, go]
+    match: { any: ['\bthrottle\(\s*[''"][^''"]*(?:login|sign_?in|signin)[^''"]*[''"]|\b(?:use|post)\(\s*[''"][^''"]*(?:login|signin|sign-in|authenticate)[^''"]*[''"]\s*,\s*(?:new\s+)?(?:rateLimit|RateLimit|\w*[Ll]imiter)\b|\bAXES_FAILURE_LIMIT\b|\bhasTooManyLoginAttempts\s*\(|\bThrottlesLogins\b|\bAuthAllowed\s*\('] }
     outcome:
       role: control
       control: login_throttle
@@ -259,6 +264,8 @@ rules:
       positive:
         - { code: "throttle('logins/email', limit: 5, period: 20)", language: rb, outcome: { control: login_throttle } }
         - { code: "app.use('/login', rateLimit({ max: 5 }))", outcome: { control: login_throttle } }
+        - { code: "app.post('/login', loginLimiter, authController.postLogin)", outcome: { control: login_throttle } }
+        - { code: 'if ($this->hasTooManyLoginAttempts($request)) {', language: php, outcome: { control: login_throttle } }
       negative: [{ code: "throttle('password_resets/ip', limit: 5)", language: rb }]
 
   # A one-time-password check: the second factor is verified in code.
@@ -317,3 +324,120 @@ rules:
       negative:
         - { code: 'password: ${ADMIN_PASSWORD}', language: config }
         - { code: "password = ENV['ADMIN_PASSWORD']", language: rb }
+
+  # Framework CSRF protection middleware or controller guard.
+  - id: stride-code-controls/csrf-protection
+    languages: [js, py, rb, php, java]
+    match:
+      any:
+        - '\b(?:VerifyCsrfToken|PreventRequestForgery)::class\b'
+        - '\bCsrfViewMiddleware\b'
+        - '\bprotect_from_forgery\b'
+        - '\b(?:lusca\.csrf|csurf)\s*\('
+    outcome:
+      role: control
+      control: csrf_protection
+      effect: mitigates
+      mode: line
+      attach: { process: [api, application] }
+    reason: Framework CSRF middleware checks a per-session token on state-changing requests to prevent cross-site request forgery.
+    fixtures:
+      positive:
+        - { code: '    "django.middleware.csrf.CsrfViewMiddleware",', language: py, outcome: { control: csrf_protection } }
+        - { code: '  protect_from_forgery with: :exception', language: rb, outcome: { control: csrf_protection } }
+        - { code: '    lusca.csrf()(req, res, next);', language: js, outcome: { control: csrf_protection } }
+        - { code: '            \\App\\Http\\Middleware\\VerifyCsrfToken::class,', language: php, outcome: { control: csrf_protection } }
+      negative:
+        - { code: 'const csrfHeaderName = "X-CSRF-Token";', language: js }
+
+  # Global CSRF protection explicitly disabled in security configuration.
+  - id: stride-code-controls/csrf-disabled
+    languages: [java]
+    match:
+      any:
+        - '\.csrf\s*\(\s*(?:AbstractHttpConfigurer::disable|csrf\s*->\s*csrf\.disable\(\))\s*\)'
+        - '\.csrf\s*\(\s*\)\s*\.disable\s*\(\s*\)'
+    outcome:
+      role: control
+      control: csrf_disabled
+      effect: weakens
+      mode: line
+      attach: { process: [api, application] }
+    reason: Disabling CSRF protection globally in Spring Security removes cross-site request forgery checks from the API.
+    fixtures:
+      positive:
+        - { code: '        .csrf(AbstractHttpConfigurer::disable)', language: java, outcome: { control: csrf_disabled } }
+        - { code: '        http.csrf().disable();', language: java, outcome: { control: csrf_disabled } }
+      negative:
+        - { code: '        .csrf(Customizer.withDefaults())', language: java }
+
+  # Framework authentication middleware or route guard that verifies caller identity.
+  - id: stride-code-controls/auth-middleware
+    languages: [js, py, rb, php]
+    match:
+      any:
+        - '\bbefore_action\s+:authenticate_\w+!'
+        - '\bdjango\.contrib\.auth\.middleware\.AuthenticationMiddleware\b'
+        - '^\s*@login_required\b'
+        - '''auth''\s*=>\s*\\?[A-Za-z0-9_\\]+\\Authenticate::class'
+        - '\b(?:passport|passportConfig)\.(?:authenticate|isAuthenticated)\b'
+    outcome:
+      role: control
+      control: auth_middleware
+      effect: mitigates
+      mode: line
+      attach: { process: [api, application] }
+    reason: Framework authentication middleware verifies caller credentials or session identity before running route handlers.
+    fixtures:
+      positive:
+        - { code: '  before_action :authenticate_user!', language: rb, outcome: { control: auth_middleware } }
+        - { code: '    "django.contrib.auth.middleware.AuthenticationMiddleware",', language: py, outcome: { control: auth_middleware } }
+        - { code: "app.get('/account', passportConfig.isAuthenticated, getAccount);", language: js, outcome: { control: auth_middleware } }
+        - { code: "        'auth' => \\App\\Http\\Middleware\\Authenticate::class,", language: php, outcome: { control: auth_middleware } }
+      negative:
+        - { code: 'const authHeader = req.headers.authorization;', language: js }
+
+  # Framework authorization middleware or controller filter enforcing permissions/roles.
+  - id: stride-code-controls/authorization-middleware
+    languages: [rb, php, java]
+    match:
+      any:
+        - '\bbefore_action\s+:authorize(?:_\w+)?\b'
+        - '''can''\s*=>\s*\\?[A-Za-z0-9_\\]+::class'
+        - '@PreAuthorize\s*\('
+    outcome:
+      role: control
+      control: authorization_middleware
+      effect: mitigates
+      mode: line
+      attach: { process: [api, application] }
+    reason: Framework authorization middleware or controller filters enforce role or permission checks before route execution.
+    fixtures:
+      positive:
+        - { code: '  before_action :authorize_user', language: rb, outcome: { control: authorization_middleware } }
+        - { code: "        'can' => \\Illuminate\\Auth\\Middleware\\Authorize::class,", language: php, outcome: { control: authorization_middleware } }
+        - { code: '@PreAuthorize("hasRole(''ADMIN'')")', language: java, outcome: { control: authorization_middleware } }
+      negative:
+        - { code: 'const canEdit = false;', language: rb }
+
+  # Framework audit trail or activity logging recording who performed security-relevant actions.
+  - id: stride-code-controls/audit-logging
+    languages: [rb, php]
+    match:
+      any:
+        - '\bset_paper_trail_whodunnit\b'
+        - '\bhas_paper_trail\b'
+        - '\bActivity::add\s*\('
+    outcome:
+      role: control
+      control: audit_logging
+      effect: mitigates
+      mode: line
+      attach: { process: [api, auth_service], data_store: single_database }
+    reason: Audit trail middleware or activity logging records actor actions to prevent repudiation.
+    fixtures:
+      positive:
+        - { code: '  before_action :set_paper_trail_whodunnit', language: rb, outcome: { control: audit_logging } }
+        - { code: '        Activity::add(ActivityType::AUTH_LOGIN, $msg);', language: php, outcome: { control: audit_logging } }
+      negative:
+        - { code: 'logger.debug("request started")', language: rb }
