@@ -410,12 +410,13 @@ rules:
     languages: [python]
     match:
       any:
-        - '\b(?:db\.)?session\.(?:query|execute|add|add_all|merge|delete|commit|scalars|scalar)\s*\('
+        - '\b(?:db\.)?(?:session|db)\.(?:query|execute|exec|add|add_all|merge|delete|commit|scalars|scalar|refresh)\s*\('
+        - '\b(?:db\.)?(?:session|db)\.get\s*\(\s*[A-Z]\w*'
         - '\.query\.(?:filter|filter_by|get|all|first|join)\b'
     requires:
-      file_has: ['sqlalchemy']
+      file_has: ['sqlalchemy|sqlmodel|\bAsyncSession\b|\bSessionDep\b|:\s*Session\b']
     outcome: { signal: orm_query_call, value: database_query }
-    reason: A SQLAlchemy session or model query reads or writes the database.
+    reason: A SQLAlchemy or SQLModel session or model query reads or writes the database.
     fixtures:
       positive:
         - code: |-
@@ -425,10 +426,36 @@ rules:
           language: python
           line: 3
           outcome: { signal: orm_query_call, value: database_query }
+        - code: |-
+            from sqlmodel import Session, select
+            def get_user(session: Session, email: str):
+                return session.exec(select(User).where(User.email == email)).first()
+          language: python
+          line: 3
+          outcome: { signal: orm_query_call, value: database_query }
+        - code: |-
+            from sqlalchemy.orm import Session
+            def create_user(db: Session, user: User):
+                db.add(user)
+          language: python
+          line: 3
+          outcome: { signal: orm_query_call, value: database_query }
+        - code: |-
+            from sqlmodel import Session
+            def load(session: Session, user_id: int):
+                return session.get(User, user_id)
+          language: python
+          line: 3
+          outcome: { signal: orm_query_call, value: database_query }
       negative:
         - code: |-
             def find(request):
                 return request.session.get("user")
+          language: python
+        - code: |-
+            from sqlmodel import Session
+            def read_cookie(request):
+                return request.session.get("user_id")
           language: python
 
   - id: flow-structure/orm-query-django
@@ -792,6 +819,85 @@ rules:
           language: go
         - code: 'rows, err := db.Query("SELECT id FROM users")'
           language: go
+
+  - id: flow-structure/orm-query-gorm
+    languages: [go]
+    match:
+      any:
+        - '(?:\b\w+\.)*(?:db|tx|DB|Tx|\w*[Dd][Bb])\.(?:Create|Save|First|Last|Take|Find|FirstOrCreate|FirstOrInit|Where|Model|Update|Updates|UpdateColumn|UpdateColumns|Delete|Unscoped|Preload|Joins|Select|Omit|Pluck|Count|Scan|Exec|Raw|WithContext|Table|Association)\s*\('
+    requires:
+      file_has: ['gorm\.io/gorm|github\.com/jinzhu/gorm|\bgorm\.DB\b|\bGetDB\s*\(']
+    outcome: { signal: orm_query_call, value: database_query }
+    reason: A Go GORM query or write call on a database handle (First, Find, Where, Create, Save, Updates, Delete) reads or writes the database.
+    fixtures:
+      positive:
+        - code: |-
+            import "gorm.io/gorm"
+            err := db.Where("email = ?", email).First(&user).Error
+          language: go
+          line: 2
+          outcome: { signal: orm_query_call, value: database_query }
+        - code: |-
+            import "gorm.io/gorm"
+            err := r.db.Create(&account).Error
+          language: go
+          line: 2
+          outcome: { signal: orm_query_call, value: database_query }
+        - code: |-
+            db := common.GetDB()
+            err := db.Model(&user).Updates(updates).Error
+          language: go
+          line: 2
+          outcome: { signal: orm_query_call, value: database_query }
+      negative:
+        - code: |-
+            import "strings"
+            idx := strings.Count(text, "a")
+          language: go
+        - code: 'err := db.First(&user).Error'
+          language: go
+
+  - id: flow-structure/orm-query-typeorm
+    languages: [javascript, typescript]
+    match:
+      any:
+        - '(?:\bthis\.)?\w*(?:[Rr]epo(?:sitory)?|[Mm]anager)\.(?:find|findBy|findOne|findOneBy|findOneOrFail|findOneByOrFail|findAndCount|findAndCountBy|count|countBy|exists|existsBy|save|create|insert|update|upsert|delete|remove|softDelete|softRemove|restore|createQueryBuilder|query)\s*\('
+        - '\b(?:getRepository|getManager|dataSource\.getRepository|manager\.getRepository)\s*\('
+        - '\b[A-Z]\w*\.(?:find|findBy|findOne|findOneBy|findOneOrFail|findAndCount|save|create|insert|update|delete|remove|createQueryBuilder)\s*\('
+    requires:
+      file_has: ['typeorm|@nestjs/typeorm|@InjectRepository|\bRepository<|\bEntityManager\b|\bDataSource\b']
+    outcome: { signal: orm_query_call, value: database_query }
+    reason: A TypeORM repository, entity manager or active-record call reads or writes the database.
+    fixtures:
+      positive:
+        - code: |-
+            import { InjectRepository } from '@nestjs/typeorm';
+            const user = await this.usersRepository.findOneBy({ email });
+          language: typescript
+          line: 2
+          outcome: { signal: orm_query_call, value: database_query }
+        - code: |-
+            import { Repository } from 'typeorm';
+            await this.userRepo.save(entity);
+          language: typescript
+          line: 2
+          outcome: { signal: orm_query_call, value: database_query }
+        - code: |-
+            import { DataSource } from 'typeorm';
+            const qb = dataSource.getRepository(User).createQueryBuilder('u');
+          language: typescript
+          line: 2
+          outcome: { signal: orm_query_call, value: database_query }
+      negative:
+        - code: |-
+            const hit = items.find((item) => item.id === id);
+          language: typescript
+        - code: |-
+            import { Repository } from 'typeorm';
+            const label = this.usersRepository.toString();
+          language: typescript
+        - code: 'const user = await this.usersRepository.findOneBy({ email });'
+          language: typescript
 
   - id: flow-structure/orm-query-eloquent
     languages: [php]

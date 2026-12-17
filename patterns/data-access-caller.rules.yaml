@@ -36,10 +36,10 @@ rules:
     priority: 80
     match:
       any:
-        - '(?:^|/)(?:controllers?|views?|routes?|handlers?|endpoints?|resources|api|actions|server)/'
-        - '(?:^|/)(?:[^/]*Controller|[^/]*_controller|views|routes?|handlers?|actions|[^/]*_views|[^/]*_handlers)\.\w+$'
+        - '(?:^|/)(?:controllers?|views?|routes?|routers?|handlers?|endpoints?|resources|api|actions|server)/'
+        - '(?:^|/)(?:[^/]*Controller|[^/]*[._](?:controller|router|routes|handler|handlers|view|views|action|actions)|views|routes?|routers?|handlers?|actions)\.\w+$'
     outcome: { prefer: api, on: path }
-    reason: A controller, view, route or handler file is the API that receives the request.
+    reason: A controller, view, route, router or handler file is the API that receives the request.
     fixtures:
       positive:
         - code: 'app/controllers/partners/families_controller.rb'
@@ -50,6 +50,12 @@ rules:
           outcome: { prefer: api, on: path }
         - code: 'src/main/java/shop/web/OrderController.java'
           outcome: { prefer: api, on: path }
+        - code: 'src/users/users.controller.ts'
+          outcome: { prefer: api, on: path }
+        - code: 'app/routers/users.py'
+          outcome: { prefer: api, on: path }
+        - code: 'internal/users/user_handler.go'
+          outcome: { prefer: api, on: path }
       negative:
         - code: 'app/services/export_service.rb'
         - code: 'src/main/java/shop/service/OrderServiceImpl.java'
@@ -59,11 +65,12 @@ rules:
     priority: 60
     match:
       any:
-        - '(?:^|/)services?/'
+        - '(?:^|/)(?:services?|crud)/'
         - '(?:^|/)[^/]*(?:Service|Manager|Repository|Repo|Dao)(?:Impl)?\.\w+$'
-        - '(?:^|/)[^/]*_(?:service|manager|repository|repo|dao)\.\w+$'
+        - '(?:^|/)[^/]*[._](?:service|manager|repository|repo|dao)\.\w+$'
+        - '(?:^|/)crud\.\w+$'
     outcome: { prefer: service, on: path }
-    reason: A service, manager or repository file is a service component.
+    reason: A service, manager, repository or crud file is a service component.
     fixtures:
       positive:
         - code: 'app/services/export_service.rb'
@@ -71,6 +78,10 @@ rules:
         - code: 'src/main/java/shop/service/impl/OrderServiceImpl.java'
           outcome: { prefer: service, on: path }
         - code: 'app/Users/UserRepo.php'
+          outcome: { prefer: service, on: path }
+        - code: 'src/users/users.service.ts'
+          outcome: { prefer: service, on: path }
+        - code: 'app/crud.py'
           outcome: { prefer: service, on: path }
       negative:
         - code: 'app/controllers/orders_controller.rb'
