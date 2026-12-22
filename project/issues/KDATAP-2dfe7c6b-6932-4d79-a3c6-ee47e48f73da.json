@@ -1,0 +1,28 @@
+{
+  "id": "KDATAP-2dfe7c6b-6932-4d79-a3c6-ee47e48f73da",
+  "title": "Every stored field has a result and the scan reports coverage",
+  "description": "As a person reading a scan, I want a list of every stored field with a state, and coverage totals, so that I can tell not understood from not personal. Not included: new detection heuristics, the states candidate and not_personal, benchmark labels.",
+  "type": "story",
+  "status": "closed",
+  "priority": 2,
+  "assignee": null,
+  "creator": null,
+  "parent": "KDATAP-ac0e6f60-de27-4e86-a96e-7373da6c9ecf",
+  "labels": [],
+  "dependencies": [],
+  "comments": [
+    {
+      "id": "75b9abd9-f750-482a-aa3a-2a8113905acb",
+      "author": "home",
+      "text": "Feature: Stored fields in the scan result\n  Scenario: A column of any type is listed\n    Given a repository that declares a table with a text column, an integer column and a reference column\n    When I scan it\n    Then storedFields lists all three columns with type, length, nullability, reference target and file and line\n  Scenario: A field the scanner recognises is classified, any other is unclassified\n    Given a table with an email column and a count column\n    When I scan it\n    Then the email field is classified with its data type and the count field is unclassified\n  Scenario: Coverage says what was not understood\n    Given a repository with a schema file the scanner cannot read\n    When I scan it\n    Then storedFieldCoverage lists that file under notUnderstood and does not count it as covered\n  Scenario: Nothing else changes\n    Given any repository\n    When I scan it\n    Then every key of the scan result other than storedFields and storedFieldCoverage is byte-identical to the result before",
+      "created_at": "2026-12-22T22:32:43.102960Z",
+      "comment_type": "default"
+    }
+  ],
+  "created_at": "2026-12-22T22:32:36.691306Z",
+  "updated_at": "2026-12-22T23:12:45.450388Z",
+  "closed_at": "2026-12-22T23:12:45.450365Z",
+  "right_now_summary": null,
+  "right_now_updated_at": null,
+  "custom": {}
+}
