@@ -183,7 +183,7 @@ function nameOccurrences(
   const body = words
     .map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"))
     .join("[_-]?");
-  const re = new RegExp(`(?<![A-Za-z0-9])${body}(?![a-z0-9])`, "gi");
+  const re = new RegExp(`(?<![A-Za-z0-9_])${body}(?![a-z0-9_])`, "gi");
   const found: Array<{ from: number; to: number }> = [];
   for (const m of text.matchAll(re)) {
     const from = m.index ?? 0;

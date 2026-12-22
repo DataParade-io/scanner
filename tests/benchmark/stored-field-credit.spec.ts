@@ -78,6 +78,13 @@ describe("matchOverlapsName", () => {
     ).toBe(true);
   });
 
+  it("does not read a name inside a longer snake-case word as the name", () => {
+    const rule = [pattern(String.raw`\buser_id\b`)];
+    const line = [{ line: 2, text: '  id String @id @map("user_id")' }];
+    expect(matchOverlapsName(rule, "id", line)).toBe(false);
+    expect(matchOverlapsName(rule, "user_id", line)).toBe(true);
+  });
+
   it("is not fooled by a name that is only part of a longer word", () => {
     const rule = [pattern(String.raw`\bmail\b`)];
     expect(
