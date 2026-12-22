@@ -1,0 +1,127 @@
+version: stored-field-census/1
+file_path: pontoon/base/models/comment.py
+completeness: complete
+entities:
+  - name: Comment
+    from: 15
+    to: 66
+non_field:
+  - from: 1
+    to: 15
+    reason: syntax
+  - from: 36
+    to: 66
+    reason: code_not_schema
+fields:
+  - id: Comment.author
+    entity: Comment
+    name: author
+    line: 16
+    start_line: 16
+    end_line: 18
+    state: personal
+    type: pd:UID
+    settled_by: reference
+    name_says_type: false
+    rationale: Foreign key to User, set to the commenting user (base/views.py:859).
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (pontoon, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: Comment.timestamp
+    entity: Comment
+    name: timestamp
+    line: 19
+    state: not_personal
+    rationale: Timestamp of the row.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (pontoon, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: Comment.translation
+    entity: Comment
+    name: translation
+    line: 20
+    start_line: 20
+    end_line: 26
+    state: not_personal
+    rationale: Foreign key to Translation, a table of things.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (pontoon, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: Comment.locale
+    entity: Comment
+    name: locale
+    line: 27
+    start_line: 27
+    end_line: 29
+    state: not_personal
+    rationale: Foreign key to Locale, a table of languages.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (pontoon, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: Comment.entity
+    entity: Comment
+    name: entity
+    line: 30
+    start_line: 30
+    end_line: 32
+    state: not_personal
+    rationale: Foreign key to Entity, a table of source strings.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (pontoon, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: Comment.content
+    entity: Comment
+    name: content
+    line: 33
+    state: personal
+    type: pd:Communication
+    settled_by: write_site
+    name_says_type: false
+    rationale: Body of a comment written by the signed-in user as author (base/views.py:859, 864).
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (pontoon, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: Comment.pinned
+    entity: Comment
+    name: pinned
+    line: 34
+    state: not_personal
+    rationale: Flag.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (pontoon, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22

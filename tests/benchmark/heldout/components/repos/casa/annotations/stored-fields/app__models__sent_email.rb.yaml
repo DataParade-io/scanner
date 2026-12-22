@@ -1,0 +1,162 @@
+version: stored-field-census/1
+file_path: app/models/sent_email.rb
+completeness: complete
+entities:
+  - name: SentEmail
+    from: 1
+    to: 29
+non_field:
+  - from: 1
+    to: 1
+    reason: syntax
+  - from: 5
+    to: 7
+    reason: code_not_schema
+  - from: 9
+    to: 9
+    reason: code_not_schema
+  - from: 10
+    to: 10
+    reason: syntax
+  - from: 12
+    to: 15
+    reason: comment
+  - from: 24
+    to: 24
+    reason: comment
+  - from: 25
+    to: 29
+    reason: index_or_constraint
+fields:
+  - id: SentEmail.id
+    entity: SentEmail
+    name: id
+    line: 16
+    state: not_personal
+    in_comment: true
+    rationale: Primary key of sent_emails, a table of things and not of people.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-b, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: SentEmail.category
+    entity: SentEmail
+    name: category
+    line: 17
+    state: not_personal
+    in_comment: true
+    rationale: Humanised mailer action name (config/initializers/sent_email_event.rb:12).
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-b, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: SentEmail.mailer_type
+    entity: SentEmail
+    name: mailer_type
+    line: 18
+    state: not_personal
+    in_comment: true
+    rationale: Mailer class name (config/initializers/sent_email_event.rb:11).
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-b, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: SentEmail.sent_address
+    entity: SentEmail
+    name: sent_address
+    line: 19
+    state: personal
+    type: pd:EmailAddress
+    settled_by: write_site
+    name_says_type: false
+    in_comment: true
+    rationale: Written with the recipient user's email (config/initializers/sent_email_event.rb:10).
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-b, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: SentEmail.created_at
+    entity: SentEmail
+    name: created_at
+    line: 20
+    state: not_personal
+    in_comment: true
+    rationale: Row timestamp.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-b, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: SentEmail.updated_at
+    entity: SentEmail
+    name: updated_at
+    line: 21
+    state: not_personal
+    in_comment: true
+    rationale: Row timestamp.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-b, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: SentEmail.casa_org_id
+    entity: SentEmail
+    name: casa_org_id
+    line: 22
+    also:
+      - name: casa_org
+        line: 3
+    state: not_personal
+    in_comment: true
+    rationale: Key of the organisation (casa_orgs), which is not a person.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-b, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: SentEmail.user_id
+    entity: SentEmail
+    name: user_id
+    line: 23
+    also:
+      - name: user
+        line: 2
+    state: personal
+    type: pd:UID
+    settled_by: reference
+    name_says_type: true
+    in_comment: true
+    rationale: Foreign key to users, the recipient of the email.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-b, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22

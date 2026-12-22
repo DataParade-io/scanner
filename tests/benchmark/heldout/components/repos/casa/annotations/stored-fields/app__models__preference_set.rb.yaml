@@ -1,0 +1,124 @@
+version: stored-field-census/1
+file_path: app/models/preference_set.rb
+completeness: complete
+entities:
+  - name: PreferenceSet
+    from: 1
+    to: 23
+non_field:
+  - from: 1
+    to: 1
+    reason: syntax
+  - from: 3
+    to: 3
+    reason: syntax
+  - from: 5
+    to: 8
+    reason: comment
+  - from: 15
+    to: 15
+    reason: comment
+  - from: 16
+    to: 23
+    reason: index_or_constraint
+fields:
+  - id: PreferenceSet.id
+    entity: PreferenceSet
+    name: id
+    line: 9
+    state: not_personal
+    in_comment: true
+    rationale: Primary key of preference_sets, a table of things and not of people.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-b, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: PreferenceSet.case_volunteer_columns
+    entity: PreferenceSet
+    name: case_volunteer_columns
+    line: 10
+    state: possible
+    settled_by: nothing
+    shape: free_text_or_json
+    in_comment: true
+    rationale: Open JSON column of table column choices; no write site in the tree sets it, so its keys are not shown.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-b, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: PreferenceSet.table_state
+    entity: PreferenceSet
+    name: table_state
+    line: 11
+    state: possible
+    settled_by: nothing
+    shape: free_text_or_json
+    in_comment: true
+    rationale: Open JSON of saved table state written from the request (preference_set_table_state_service.rb:13), which can include search text.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-b, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: PreferenceSet.created_at
+    entity: PreferenceSet
+    name: created_at
+    line: 12
+    state: not_personal
+    in_comment: true
+    rationale: Row timestamp.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-b, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: PreferenceSet.updated_at
+    entity: PreferenceSet
+    name: updated_at
+    line: 13
+    state: not_personal
+    in_comment: true
+    rationale: Row timestamp.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-b, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: PreferenceSet.user_id
+    entity: PreferenceSet
+    name: user_id
+    line: 14
+    also:
+      - name: user
+        line: 2
+    state: personal
+    type: pd:UID
+    settled_by: reference
+    name_says_type: true
+    in_comment: true
+    rationale: Foreign key to users, owner of the preferences.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-b, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22

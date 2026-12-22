@@ -1,0 +1,185 @@
+version: stored-field-census/1
+file_path: app/models/banner.rb
+completeness: complete
+entities:
+  - name: Banner
+    from: 1
+    to: 61
+non_field:
+  - from: 1
+    to: 1
+    reason: syntax
+  - from: 4
+    to: 4
+    reason: no_stored_column
+  - from: 6
+    to: 16
+    reason: code_not_schema
+  - from: 17
+    to: 17
+    reason: syntax
+  - from: 19
+    to: 20
+    reason: comment
+  - from: 21
+    to: 22
+    reason: code_not_schema
+  - from: 23
+    to: 23
+    reason: syntax
+  - from: 25
+    to: 31
+    reason: code_not_schema
+  - from: 32
+    to: 33
+    reason: syntax
+  - from: 35
+    to: 36
+    reason: comment
+  - from: 37
+    to: 39
+    reason: code_not_schema
+  - from: 40
+    to: 42
+    reason: syntax
+  - from: 44
+    to: 47
+    reason: comment
+  - from: 56
+    to: 56
+    reason: comment
+  - from: 57
+    to: 61
+    reason: index_or_constraint
+fields:
+  - id: Banner.id
+    entity: Banner
+    name: id
+    line: 48
+    state: not_personal
+    in_comment: true
+    rationale: Primary key of a table of things, not of people.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-a, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: Banner.active
+    entity: Banner
+    name: active
+    line: 49
+    state: not_personal
+    person_attribute: true
+    in_comment: true
+    rationale: "Flag: banner is shown."
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-a, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: Banner.expires_at
+    entity: Banner
+    name: expires_at
+    line: 50
+    state: not_personal
+    person_attribute: true
+    in_comment: true
+    rationale: Expiry timestamp of a banner.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-a, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: Banner.name
+    entity: Banner
+    name: name
+    line: 51
+    state: not_personal
+    in_comment: true
+    rationale: Short name of a banner.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-a, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: Banner.created_at
+    entity: Banner
+    name: created_at
+    line: 52
+    state: not_personal
+    in_comment: true
+    rationale: Row creation timestamp.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-a, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: Banner.updated_at
+    entity: Banner
+    name: updated_at
+    line: 53
+    state: not_personal
+    in_comment: true
+    rationale: Row update timestamp.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-a, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: Banner.casa_org_id
+    entity: Banner
+    name: casa_org_id
+    line: 54
+    also:
+      - name: casa_org
+        line: 2
+    state: not_personal
+    in_comment: true
+    rationale: Foreign key to casa_orgs, a table of organisations.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-a, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: Banner.user_id
+    entity: Banner
+    name: user_id
+    line: 55
+    also:
+      - name: user
+        line: 3
+    state: personal
+    type: pd:UID
+    settled_by: reference
+    name_says_type: true
+    in_comment: true
+    rationale: Foreign key to the users table of people (the banner's author).
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-a, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22

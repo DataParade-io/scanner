@@ -1,0 +1,137 @@
+version: stored-field-census/1
+file_path: app/Models/ExtensionSetting.php
+completeness: partial
+partial_reason: "The clone has no migrations and the model files declare only part of the columns: the address of the activity log, the recovery token and the user key are in no census. Labelled from the model files only; reported apart until the migrations are labelled."
+entities:
+  - name: ExtensionSetting
+    from: 10
+    to: 25
+non_field:
+  - from: 1
+    to: 1
+    reason: syntax
+  - from: 3
+    to: 3
+    reason: syntax
+  - from: 5
+    to: 5
+    reason: syntax
+  - from: 7
+    to: 8
+    reason: syntax
+  - from: 10
+    to: 12
+    reason: comment
+  - from: 15
+    to: 16
+    reason: syntax
+  - from: 17
+    to: 17
+    reason: comment
+  - from: 20
+    to: 20
+    reason: comment
+  - from: 21
+    to: 21
+    reason: code_not_schema
+  - from: 22
+    to: 22
+    reason: syntax
+  - from: 23
+    to: 24
+    reason: code_not_schema
+  - from: 25
+    to: 25
+    reason: syntax
+fields:
+  - id: ExtensionSetting.created_at
+    entity: ExtensionSetting
+    name: created_at
+    line: 13
+    state: not_personal
+    rationale: Row timestamp.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (pterodactyl, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: ExtensionSetting.id
+    entity: ExtensionSetting
+    name: id
+    line: 13
+    state: not_personal
+    rationale: Primary key of the extension setting table, which is not a table of people.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (pterodactyl, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: ExtensionSetting.updated_at
+    entity: ExtensionSetting
+    name: updated_at
+    line: 13
+    state: not_personal
+    rationale: Row timestamp.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (pterodactyl, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: ExtensionSetting.value
+    entity: ExtensionSetting
+    name: value
+    line: 14
+    state: possible
+    settled_by: nothing
+    shape: free_text_or_json
+    rationale: JSON-encoded setting value of any extension, including values that users enter; the code leaves open whether it names a person.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (pterodactyl, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: ExtensionSetting.is_secret
+    entity: ExtensionSetting
+    name: is_secret
+    line: 18
+    state: not_personal
+    rationale: Flag for a secret setting.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (pterodactyl, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: ExtensionSetting.scope
+    entity: ExtensionSetting
+    name: scope
+    line: 18
+    state: personal
+    type: pd:UID
+    settled_by: write_site
+    name_says_type: false
+    mixed: true
+    rationale: "ExtensionSettings.php:228-235 writes global, or the class and key of the subject: a user in some rows, a server, node or egg in others (SCOPES, line 31)."
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_adjudication
+      reviewed_by: claude-adjudicator
+      adjudicated_in_run: dev-round-1 (pterodactyl, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+      adjudication_note: "Convention 3: a text that holds the key of a user in some rows and of a thing in others is personal and mixed."

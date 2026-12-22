@@ -8,7 +8,6 @@ Canonical corpus layers are `components`, `data_flows`, `occurrences`, and `data
 
 As of 2026-08-30 accepted positives: components 519, data_flows 419, occurrences 325, data_items 302. Original-ten packets still have leftover proposed non-positive or unaccepted records from earlier curation.
 
-
 ## Layout
 
 ```text
@@ -34,7 +33,6 @@ tests/benchmark/
 Thirty-one pinned packets live under `repos/`: the original ten (gitea, saleor, keycloak, hyperswitch-vault, medusa-customer, posthog-user, yjdh-employee, vgs-django, easy-school, ory-kratos-password) plus 19 expansion repos (discourse, redmine, wordpress, magento, nopcommerce, orchard-core, spring-petclinic, pocketbase, ghost, directus, spree, strapi, flask-login, exposed, vapor, supabase-js, auth0-express, drupal, medusa), plus the held-out chatwoot (KDATAP-973b69) and calcom (KDATAP-b8e4a8) packets, which carry proposed `pd:EmailAddress` and `pd:TelephoneNumber` occurrence gold only.
 
 `vgs-django` and `easy-school` remain the starter packets for unit tests. License notes in those manifests are unchanged.
-
 
 ## Annotation workflow
 
@@ -353,6 +351,82 @@ Applied in data-items label pass 1 (2026-12-14, run `20261214T183134Z-scorecard-
 - **One data item, one record.** Accepted records with the same packet, concept and evidence lines were duplicates; the later one is rejected (`review_method: agent_review`, the kept record named in `adjudication_note`).
 - Provenance of a changed or added record: `review_method` (`mismatch_adjudication` when a mismatch led to the read, `agent_review` otherwise), `adjudicated_in_run`, `reviewed_by: claude-opus-5.5`, `reviewed_at: '2026-12-14'`, `prior_reviewed_by` for an earlier reviewer, and the reason in `adjudication_note`.
 
+## Stored-field census (`annotations/stored-fields/`)
+
+The data-item metric counts one type per repository, so a missed column is hidden when the type is found anywhere else, and its labels were first found by searching for names. The census layer asks a different question: for a schema file, a labeller lists **every stored field** and marks it `personal` (with a type), `possible` (could hold personal data, the code cannot tell) or `not_personal`. The score says which personal fields the scanner classified at that field.
+
+- **Labels.** One YAML file per schema file in `repos/<repo>/annotations/stored-fields/` of a packet, format `stored-field-census/1` (`stored-field-census.ts`). Each field has a state, a type (`type`, or `types` for several), file and line, the review provenance of the other layers, and these independent values:
+  - `settled_by`: what settled the label (`reference`, `validator_or_type`, `write_site`, `comment`, `name`, `nothing`). Required on personal and possible fields.
+  - `name_says_type`: whether the field's own name says the type. Required on personal fields. The labeller records it; the scorer does not compute it, because no list of names in the taxonomy can say honestly that `user_id` says `pd:UID` and `handler` does not, and a list taken from the scanner's rules would make the class a copy of the scanner.
+  - `shape`: `plain` (default), `free_text_or_json` or `stored_outside_database`.
+  - marks: `mixed` (personal, a person in some rows and a system in others), `person_attribute` (not personal, a setting of a person's row), `in_comment` (declared only in a comment), `exposed` (the scanner result was known before the label was written).
+  - `also`: other names and lines of the same stored field (the relation property of a column).
+    A census is `complete` (every non-blank line of the file is a labelled field or in a `non_field` range with a reason) or `partial` (only the listed entities are accounted for, with `partial_reason`). The guide, [stored-fields/labelling-guide.md](stored-fields/labelling-guide.md), stands on its own: it is the only document of the repository a labeller gets, with the bare source tree and a copy of the taxonomy. It names no other file of this repository.
+- **Validator.** `--check-only` parses every census and checks it against the pinned clone. `--census <file or folder> --source <dir>` checks one census, or every `.yaml` file of a folder, against a source directory with no packet, manifest or clone (the source needs no `.git` folder). It fails on a missing required value, an unknown key, a duplicate id or field, an unknown type, a name that is not on its line, a line past the end, a field inside a `non_field` range, and any line the census must account for and does not. That last check is how a missed field shows: the lines of a complete census are all accounted for, so a field nobody listed leaves a line nobody accounts for. Messages give line numbers and the labeller's own names, never file text. The check cannot find a field on a line the census puts in `non_field`, and a partial census cannot show what it leaves out.
+- **Score.** `run-stored-field-report` scans the clone with the personal-data matching that feeds the data-items layer and attributes its hits to fields (below). It reports:
+  - **Recall of personal fields**, over all fields and per group, each with and without labels marked `exposed`: by `settled_by`, by `name_says_type` (true or false), by `shape`, and for mixed fields, fields with several types and fields declared in a comment. A field is found when a hit that names it gives every labelled type (or a related type: one is an ancestor of the other in the taxonomy, `pd:Name` and `dpx:FirstName`). Reported apart and not in recall: **partly found** (a field with several types, some given), **wrong type** (hits name the field with unrelated types), **found only elsewhere on the lines** (below), and `recall_including_elsewhere`, which shows what those would add. Recall over complete censuses only is a separate number.
+  - **Precision on fields marked not personal**: the share not named by any scanner hit (`not_personal_precision`), with and without `exposed`, with the fields marked `person_attribute` and the fields with only hits elsewhere on their lines counted apart.
+  - **Type-list precision**: of the types the scanner lists for the repository (hits in files of the manifest scope), how many a personal field of the census holds (same or related type; every type of a field with several). A type that only a `possible` field could hold is `undetermined`: it counts as not held in `type_list_precision`, and is left out of `type_list_excluding_undetermined_precision`. `type_list_precision` is a lower bound when the censuses cover only part of the repository; `type_list_census_files_precision` is the same for the hits in census files only.
+  - **Possible fields**, apart: how many there are and how many the scanner classified. They are never counted as found, and not as not personal.
+  - **Files not scored**, with the reason, and never as zero recall: `sql_catalog_only` (a `.sql` file is read only for the column catalog, so it never has a hit), `outside_manifest_scope`, `not_ingested` (the scanner did not read the file). Their fields are in no rate; the report and the run record (`not_scored_fields`, `not_scored_files`) count them.
+- **How the scorer decides that the scanner found a field.** The scanner's evidence is its personal-data hits, the ones the data-items layer counts (a code match, or a comment that declares a field). Each hit has a file, a line range, a concept, the word an alias match fired on (when it records one) and the stored column it was matched to (when it has one). A hit is attributed to a field when it is in the census file and its lines overlap the field's lines (`start_line` to `end_line`, or `line`, and the lines of its `also`). The hit then **names the field** when it overlaps a line that holds the field's name (the `line` of the field or of an `also`; not only a decorator or continuation line of a multi-line declaration) and (a) the column or key the hit was matched to is the field's name, or (b) the word the hit fired on is a whole word, or a run of whole words, of the field's name (`email` in `user_email`; not `display_name` for a field `name`, and not `mail` for `email`), or (c) the scanner's rule for the hit's type fires on the field's name alone. Otherwise the hit is **elsewhere on the field's lines**: a help text, a comment option, a validator, a type alias, or a part of a multi-line declaration that does not hold the name. Only a hit that names the field counts as found, in the headline and in every group. A hit elsewhere is reported apart. If a hit overlaps several labelled fields, it is attributed only to the fields it names; with none, it is counted in `ambiguousHits` and no field gets it. Limits:
+  - The scorer cannot see which word of the line fired a hit that records no word (a pattern match). For those it uses (a) and (c); a role-named column whose only evidence is a word on its line is therefore never found, and a column whose name the rule happens to fire on is found even if the hit was caused by the help text beside it (when that hit overlaps the line with the name).
+  - A hit on the decorator line of a declaration that continues on the next line is not credited, even when its word is the field's name. This under-counts a scanner that anchors its hit on the first line.
+  - Two fields on one line with no names from the scanner are not told apart.
+  - A hit on a line that no field covers is not attributed (`hitsOutsideFields`).
+  - A scanner type that is broader or narrower than the label without being an ancestor or descendant in the taxonomy is a wrong type.
+  - The scanner has no candidate state yet, so `free_text_or_json` recall counts a classification like the other groups.
+- **The labeller's `name_says_type` beside the scanner's rule.** For each scored personal field the report also records whether the scanner's own rule for a labelled type fires on the field's name (`rule_fires_on_name`), and counts the agreement with `name_says_type`: both yes, both no, labeller yes and rule no, labeller no and rule yes. A high disagreement says that the labeller's value or the rule is off, and is a reason to read those fields. The run record has `name_says_type_rule_accuracy` and the two off-diagonal counts.
+- **Comparing two passes.** `pnpm run benchmark:stored-fields:compare -- --a <census file or folder> --b <census file or folder> [--out-dir <dir>] [--seed <text>] [--audit <n>]` pairs the fields of two passes over the same files by file, entity and name (a name under `also` pairs with the field that holds it) and prints agreement per attribute: that the field is listed by both, state, types (the same set; a related type counts when both are personal; the exact-set rate is shown too), `mixed`, `settled_by`, `name_says_type` and `shape`, each with its own denominator. A field is agreed when state, types, `mixed` and `name_says_type` agree. A difference in `settled_by` or `shape` alone is not a dispute. It lists the fields in dispute and the fields one pass lists and the other put in a `non_field` range or does not list. With `--out-dir` it writes `adjudication.yaml` (each field in dispute with two labels A and B in random order, with their reasons, and a seeded sample of agreed fields to audit; no model name, date, id or provenance, and nothing that says which pass wrote which), `adjudication-key.yaml` (which pass wrote A, and the agreed fields; not for the adjudicator) and `comparison.md`. It reads the censuses only, and never scanner output. It does not write `accepted` labels or join chunk censuses.
+- **Placeholder census.** A partial census with `entities: []`, no `non_field` and no fields marks a file that is known to hold stored fields and is not labelled yet; `partial_reason` says why. It adds no field and no rate. It stops the census from claiming completeness for that file, and a file outside the manifest scope shows up as not scored.
+- **Joining chunks.** `pnpm run benchmark:stored-fields:join -- --chunks <file or folder> [--chunks ...] --out-dir <dir> [--source <source tree>]` groups the partial censuses of chunks by `file_path` and writes one complete census per file. It fails, and writes nothing for that file, on overlapping chunks (entities, `non_field` ranges, or fields sharing a line), on a duplicate field id, on chunks of different files, and, with `--source`, on a gap (a non-blank line that no chunk accounts for). Messages hold line numbers and names only.
+- **Accepted census.** `pnpm run benchmark:stored-fields:accept -- --a <pass 1> --b <pass 2> --key <adjudication-key.yaml> --decisions <decisions.yaml> --out-dir <dir> [--source <source tree>]` writes the accepted census from the agreed fields and the adjudicator's decisions. Agreed fields get `review_state: accepted` and `provenance` with `review_method: two_pass_agreement`, both model names in `reviewed_by`, `adjudicated_in_run` and `reviewed_at`. A field with a decision gets `review_method: two_pass_adjudication`, the adjudicator's model and its `adjudication_note`. A field the adjudicator leaves open stays `proposed` with the question in `rationale` and `outcome: open`; `--accepted-only` leaves it out. Every disputed field and every field only one pass lists needs a decision (`A`, `B`, `custom`, `not_a_field`, `add`, `open`); a field the passes agree on can be changed with a decision with no `choose` (the adjudicator picks `settled_by` or `shape`, or an audit corrected it). The decisions file format is in `stored-field-accept.ts`. Nothing is written when a problem is found.
+- **The development set.** The pilot's accepted censuses are in `heldout/components/repos/<repo>/annotations/stored-fields/` (`eshop`, `jhipster-sample-app`), next to the component and data-item labels of the same repositories. Files that still need two passes are placeholder censuses. The scanner has not been run on them.
+- **Commands.** `pnpm run benchmark:stored-fields`, `benchmark:stored-fields:mismatches` and `benchmark:stored-fields:check` (the validator). All take `--root <dir>`, `--accepted-only`, `--write-report` and `--no-history` after `--`. The first full run writes a run record (`eval: stored-fields`) and, with `--mismatches`, a mismatch file (`stored-field-mismatches/1`) with every missed personal field (cause: no scanner type, elsewhere only, unrelated type, partly found), every not-personal field the scanner classified, every possible field it classified, the files not scored and the listed types no personal field holds, each miss with empty `root_cause`, `note` and `action` fields.
+- **A root outside this repository.** `--root <dir>` takes any benchmark root, with the same layout (`repos/<repo>/manifest.yaml`, `annotations/stored-fields/`, clones in `<root>/.cache/repos/`). A root outside this repository is recorded as set `private`, and its run records, mismatch files and `--write-report` output are written under that root (`<root>/history/`, `<root>/reports/`), never into this repository. Nothing about its repositories is printed except to the terminal that runs it.
+- **Root-cause loop (stored fields).** As for the other layers: read the code at each missed field and fill `root_cause` (`scanner_miss`, `label_wrong`, `label_missing`, `naming_mismatch`, `scope_mismatch`, `uncertain`), `action` and `note`. A scanner round fixes mechanisms, not single fields. A label pass changes labels only where the code proves them wrong, and keeps the `exposed` mark of a label that was read after its scanner result was seen. A field a scanner round was written for is `exposed` in every later census pass.
+
+### Stored-field conventions (lead rulings, 2026-12-22; the owner can reverse them)
+
+Labels follow these in every census. They are written into the labelling guide.
+
+1. **Personal means that the field itself holds data that identifies or describes a person:** identifiers, contact details, names, a person's credentials, location, birth date, free text about a person and the like. Ordinary settings and flags on a table of people (locale, theme, role, `is_active`, counters, timestamps) are not personal although the row is about a person; they are `not_personal` with `person_attribute: true`.
+2. **The primary key of a table of people is `pd:UID`, and so is a reference to it.** The primary key of any other table, and a reference to it, is not personal.
+3. **A field that holds a person or a system by row is personal**, with the type the person case has, and `mixed: true`. Mixed fields are reported apart. When no write site shows a person it is `possible`.
+4. **A field with several known types is personal and lists all of them** (`types`). Finding some of them is "partly found", reported apart.
+5. **An access or refresh token that belongs to a person is personal, `dpx:AccessToken`.** A secret of the application (a signing key, a client secret, a database password) is not personal.
+6. **An IP address of a person is personal, `pd:IPAddress`.**
+7. **A column and its relation property are one field.** The column is the field; the property is tied to it with `also`.
+8. **A field known only from an annotation comment (Rails annotate, PHPDoc) is a field** when that comment is the only schema of the model in the repository (it extends data-item convention 1a). It is marked `in_comment: true`.
+9. **Evidence is two independent values**, `settled_by` and `name_says_type`, not one class chosen by priority, so that a foreign key called `user_id` (found by its name) and one called `handler` (missed) are not blended in one recall.
+10. **A person's session, reset, invitation or email-confirmation token is personal.** A session token is `dpx:SessionToken`; each of the others is `dpx:AccessToken` (as for an access token, 5). A hash of any token is not personal.
+11. **A hashed, salted or shortened IP address or email address is `possible`**, with `possible_types` naming the type and the rationale saying which change the code makes. It is neither counted as found nor as a false alarm.
+12. **A key or field in a shared base class is labelled once**, in the file of the base class. When any stored entity that inherits it is a table of people, it is `personal` with that type and `mixed: true`, and the rationale names the entities. For a base class in a library, the fields are labelled in the file of the repository that declares the columns (a migration or a model snapshot), and that file is in the chunk.
+13. **Join columns, mapping-declared columns and owned value objects.** A join table or a column that a mapping file declares is a stored field: one field per column, on the line that writes the column name (the property name when none is written), with the property in `also`. The fields of an owned value object are labelled once, where they are declared; the owner's property goes in `non_field` as `no_stored_column`. For a mapping layer that can declare columns outside the model class (Entity Framework configuration files and model snapshots, a Hibernate mapping file), the mechanical cut must put those files in the chunk.
+14. **Money and purchases tied to a person.** A field of one event (the amount, quantity, product, price or date of an order, payment or transaction) is `not_personal`, with `person_attribute: true` when the row holds the person's key. A field that states the standing of a person (an account balance, a salary, a credit limit, a score) is `personal` with the financial type. This is a convention of the benchmark, not a fact of the code.
+15. **Types the taxonomy lacks.** `pd:Country` (parent `pd:Location`) and `pd:Picture` (parent `pd:Identifying`) are DPV-PD 2.3 terms but are not in the taxonomy yet (adding a concept changes the pinned digest of the taxonomy file, which the published-baseline check reads, so it is a decision for the owner of that pin). Until they are, a country is `pd:Location` and a picture of a person is `pd:Identifying`, and the rationale starts with "Type gap: " and the term, so the labels can be converted later by a search for that prefix. A payment token of a person is `pd:PaymentCard`, which is in the taxonomy. A sibling type is never used (`pd:PhysicalAddress` for a country).
+16. **Fields kept outside a database.** A class is a stored entity when the code writes it whole into a store: a cache value, a document, a file, an event log. Its fields have `shape: stored_outside_database`, also in a key-value store. Requests, responses and events that are only sent are not in the census.
+17. **A secret that a user supplies so that the system can call the user's endpoint (a webhook secret) is `not_personal`**: it authenticates an endpoint, not a person, like a secret of the application, even when a user typed it. The URL the user supplies is `possible` when the code does not limit it to a known endpoint. A URL that the system builds or copies from catalogue data is `not_personal`. This is a convention of the benchmark.
+18. **`settled_by: write_site` only when the write shows more than the name does**: the id of the signed-in user, a generated token, a hash call, a constant. A copy from a request, form or DTO field of the same name is not a write site, a read of a field is not one, and seed data counts only in that same copy case; the value is then `name`.
+19. **`possible` is for facts, not for rules.** It is for code that leaves open what the field holds. When the code is clear and the guide has no rule, the label follows the nearest rule and the rationale starts with "Guide gap: ". A short name of a thing (an account name, a tag, a title) is `not_personal`, also when a user types it; `possible` free text is for fields made for sentences (description, notes, comment, body) and for open JSON.
+20. **A name that says the type** joins a word for a person or a person's account (user, member, customer, buyer, owner, identity, account) with a word for an identifier. `id` alone, and a role word (handler, reviewer), do not say the type.
+21. **An id that follows one visitor** (an analytics session, a visit, a visitor or distinct id) is `personal`, `pd:UID`, and so is a reference to it; the table it keys counts as a table of people. The id of a sign-in session stays not personal, because the user key beside it is the person's id. This is a convention of the benchmark.
+22. **Advertising click ids** (`gclid`, `fbclid`, `msclkid`) are `personal`, `pd:Tracking`, with `name_says_type: true`; the name is the platform's fixed parameter name.
+23. **A record about one natural person who is not a user** (a patient, a student, a judge, a case file about one young person) makes its table a table of people: its key, references to it and its business number are `pd:UID`; a date or status of the person is personal with the nearest type ("Type gap: " when none fits). A row about something a person does or owns (an order, a ticket, a project, a contact event, a placement) is not such a table; convention 14 applies. This is a convention of the benchmark.
+24. **Text.** Text written to be published or translated (source strings, translations, glossary entries, release notes, templates, public descriptions) is `not_personal`. A row whose purpose is the text of a known author (a message, a comment, a note), subject line included, is `pd:Communication`. A notes or description field on a record of something else stays `possible`. A profile text a person writes about themselves is `personal`, `pd:Identifying`.
+25. **What a tracked page sends.** Paths, query strings, page titles and custom property values are `possible`, whatever the column type. Host names and referrer domains are `not_personal`.
+26. **URLs.** A URL that configures a thing (a repository, an identity provider, an update source, a link target, an organisation link) is `not_personal`, whoever types it; so is a redirect target that the client application sets. A URL a user gives as their own (a callback endpoint, a homepage) is `possible`.
+27. **Factors and keys of a person.** A TOTP secret is `pd:SecretText`. A one-time code or recovery code stored in plain is `dpx:AccessToken`; a hash of one is not personal. A public key, a passkey credential, its credential id and its fingerprint are `pd:Authenticating` with "Type gap: dpx:PublicKey". When the tree shows that a library module stores a digest on one model, the same module on another model gets the same label.
+28. **JSON with a declared structure.** When the keys are declared in the tree with one line each (a struct, a class), the keys are labelled there and the column goes in `non_field` as `no_stored_column`. Otherwise the column is labelled, with `types`. A map with some known personal keys and other open ones is `personal` with the known types. The column and its keys are never both labelled.
+29. **One table in several files** is labelled once, in the file of the class that owns the table. The other files are not census files; `accept` leaves a file out with a decision `{ file, omit_file: <reason> }`.
+30. **Names that say the type, beyond keys.** `name_says_type` is `true` when the name holds the word for the labelled type: `token` for a token type, `secret`, `password`, `ip`, `email`.
+31. **User agent.** A raw user-agent string stored with a person or visitor is `personal`, `pd:DeviceBased`. Coarse parsed values (browser family, system, device class, screen size, language) are `not_personal` with `person_attribute: true`.
+32. **System-made text and credentials.** Error text that the system's own code produces, and a login that the system creates for a service, are not personal. Error text received from outside is `possible`.
+33. **A column the model ignores** in its own code but that a constraint line still declares is a field.
+34. **A column that only method code uses** is not a field. If the file declares no line for it, the census of that file is partial.
+
+Type gaps still to decide with the taxonomy: `pd:Family` (a date in care), `dpx:PublicKey`, and a user-agent term (until then `pd:DeviceBased`).
+
 ## STRIDE label passes
 
 STRIDE labels (`annotations/stride.yaml`, format in [ground-truth-schema.md](../eval/ground-truth-schema.md), "STRIDE labels") are definite cases only, so the scanner makes decisions that no label covers. A label pass labels those decisions. The STRIDE development set (`heldout/stride/`, see "STRIDE development set" below) exists, so scanner tuning on STRIDE is measured on it as well as on the main set (docs/eval-improvement-loop.md, "The development-set gate").
@@ -393,44 +467,48 @@ Conventions of STRIDE label pass 1 (2026-12-14; questions for the owner, who can
 ```yaml
 version: linddun-labels/1
 scope_note: How the labels were made and what is left out.
-scope_files: [app/services/twilio/send_on_twilio_service.rb, ...]   # the files read in full; evidence cites only these
+scope_files: [app/services/twilio/send_on_twilio_service.rb, ...] # the files read in full; evidence cites only these
 labels:
   - id: chatwoot-twilio-send-dd
-    subject_key: flow:asset:service->third_party:twilio   # component key, flow key or `diagram`
-    element_kind: data_flow             # external_entity | process | data_store | data_flow | diagram
+    subject_key: flow:asset:service->third_party:twilio # component key, flow key or `diagram`
+    element_kind: data_flow # external_entity | process | data_store | data_flow | diagram
     element: SMS reply sent through Twilio
-    category: Dd                        # L | I | Nr | D | Dd | U | Nc (ontology LinddunCategory codes)
-    expected: applies                   # applies | not_applicable
-    data_categories: [pd:TelephoneNumber, pd:Communication]   # the personal data the label relies on
+    category: Dd # L | I | Nr | D | Dd | U | Nc (ontology LinddunCategory codes)
+    expected: applies # applies | not_applicable
+    data_categories: [pd:TelephoneNumber, pd:Communication] # the personal data the label relies on
     evidence:
-      - { file_path: app/services/twilio/send_on_twilio_service.rb, line: 42, note: messages.create }
+      - {
+          file_path: app/services/twilio/send_on_twilio_service.rb,
+          line: 42,
+          note: messages.create,
+        }
     rationale: What the code shows.
-    uncertain: false                    # true when either draft was unsure
-    review_state: accepted              # only proposed and accepted count; needs_adjudication is held back
-    proposed_by: 'two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5'
-    proposed_at: '2026-12-14'
+    uncertain: false # true when either draft was unsure
+    review_state: accepted # only proposed and accepted count; needs_adjudication is held back
+    proposed_by: "two-draft agreement: A claude-opus-5.5, B claude-sonnet-5.5"
+    proposed_at: "2026-12-14"
     provenance:
-      review_method: two_draft_agreement   # or audit_sample, mismatch_adjudication
-      adjudicated_in_run: 20261214T...-linddun-benchmark-<sha>.json   # the run record the label was checked in; null = labelled before any run
-      reviewed_by: claude-opus-5.5         # a model name; never a person who did not read the label
-      reviewed_at: '2026-12-14'
+      review_method: two_draft_agreement # or audit_sample, mismatch_adjudication
+      adjudicated_in_run: 20261214T...-linddun-benchmark-<sha>.json # the run record the label was checked in; null = labelled before any run
+      reviewed_by: claude-opus-5.5 # a model name; never a person who did not read the label
+      reviewed_at: "2026-12-14"
       draft_ids: [<draft A row id>, <draft B row id>]
-      audit_seed: 20261214                 # labels checked by the seeded audit
+      audit_seed: 20261214 # labels checked by the seeded audit
 ```
 
 **Keys.** A component is keyed like the boundary labels (`componentScannerIdentityKey`): `asset:<subtype>`, `actor:<subtype>`, `third_party:<vendor>`. A flow is `flow:<source key>-><target key>` with those keys at each end, so a third-party end names the vendor (`boundaryFlowKey`, not the data-flows key). The whole diagram is `diagram`. All code paths with the same key are one element: a category applies to the key when it applies to one of them in scope.
 
 **Categories per element kind** follow the owner answers on #241: `L` on flows into a data store or third party, on data stores and on third parties; `I`, `D` and `Dd` on flows; `Nr` on processes and data stores; `U` on actors and third parties; `Nc` once per packet on `diagram`. The parser rejects a category on another element kind. Personal data at rest (I or Dd on a data store) is not labelled until the owner decides that later pass. The definition of each category that the labellers applied is in [`linddun/brief.md`](linddun/brief.md); in short, `I` is a direct identifier (or a device signal with other personal data) on the flow, `L` is a join key that reaches two or more data stores or third parties, `D` is a device or network signal sent to a third party, `Dd` is personal data sent to a third party or across a trust boundary, `U` is an actor or vendor whose personal data the code processes, `Nr` is an element that keeps a record tying a person to an action, and `Nc` is any personal data at all.
 
-**Scoring** (`benchmark:linddun`, `tests/benchmark/linddun-report.ts`). The report scans each packet, runs `linddunPass` over the scan's components and flows with the inferred boundary graph, and keys every element as above. The scanner *applies* a category to a key when any element with that key has a threat of that category: evidenced (`linddunCategories`) or with an interview question (`U`, `Nr`, `Nc`). Per label:
+**Scoring** (`benchmark:linddun`, `tests/benchmark/linddun-report.ts`). The report scans each packet, runs `linddunPass` over the scan's components and flows with the inferred boundary graph, and keys every element as above. The scanner _applies_ a category to a key when any element with that key has a threat of that category: evidenced (`linddunCategories`) or with an interview question (`U`, `Nr`, `Nc`). Per label:
 
-| Label | Scanner applies | Outcome |
-| --- | --- | --- |
-| `applies` | yes | `hit` |
-| `applies` | no element with the key | `element_missing` |
-| `applies` | element, no such category | `category_not_applied` |
-| `not_applicable` | yes | `wrong_applied` (a false positive) |
-| `not_applicable` | no | `correct_abstain` |
+| Label            | Scanner applies           | Outcome                            |
+| ---------------- | ------------------------- | ---------------------------------- |
+| `applies`        | yes                       | `hit`                              |
+| `applies`        | no element with the key   | `element_missing`                  |
+| `applies`        | element, no such category | `category_not_applied`             |
+| `not_applicable` | yes                       | `wrong_applied` (a false positive) |
+| `not_applicable` | no                        | `correct_abstain`                  |
 
 Recall is hits over `applies` labels. Precision is hits over hits plus wrongly applied labels: of the labelled pairs the scanner applies, the share that should apply. The negative pass rate is the share of `not_applicable` labels the scanner leaves out. All three are reported overall and per category. The labels are definite cases only, so a scanner category on a pair without a label is an **unlabelled decision**: counted and listed (unknown), never scored.
 
@@ -458,14 +536,14 @@ pnpm run benchmark:scorecard -- --write-report tests/benchmark/reports/scorecard
 
 ### Contract (`scorecard-vector/3`)
 
-| Field | Meaning |
-| --- | --- |
-| `layers` | One entry per headline layer with per-layer `scores`, structured `computability` (per-metric state + scope counts), `gate`, and `accounting` |
-| `accounting` | Per-layer population counts, coverage (entity-weighted + distinct-file), eligibility by reason, migration-incomplete blockers, gate exceptions, and diagnostic slices (capability + language) |
-| `computability.metrics` | Per-metric `{ state, value, numerator, denominator }` for recall, ancestor-category recall, precision, and negative pass rate |
-| `computability.scope` | `reviewedScopeFileCount` and `processedScopeFileCount` retained even when rates are null |
-| `diagnostic.raw-hits` | Diagnostic-only raw pattern-hit metrics |
-| `packets` | Per-repository rows with the same per-layer fields used to build corpus totals |
+| Field                   | Meaning                                                                                                                                                                                       |
+| ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `layers`                | One entry per headline layer with per-layer `scores`, structured `computability` (per-metric state + scope counts), `gate`, and `accounting`                                                  |
+| `accounting`            | Per-layer population counts, coverage (entity-weighted + distinct-file), eligibility by reason, migration-incomplete blockers, gate exceptions, and diagnostic slices (capability + language) |
+| `computability.metrics` | Per-metric `{ state, value, numerator, denominator }` for recall, ancestor-category recall, precision, and negative pass rate                                                                 |
+| `computability.scope`   | `reviewedScopeFileCount` and `processedScopeFileCount` retained even when rates are null                                                                                                      |
+| `diagnostic.raw-hits`   | Diagnostic-only raw pattern-hit metrics                                                                                                                                                       |
+| `packets`               | Per-repository rows with the same per-layer fields used to build corpus totals                                                                                                                |
 
 **Metric states:** `no_reviewed_scope`, `reviewed_scope_unprocessed`, `processed_scope_zero_predictions`, `migration_incomplete_or_not_ready`, `unscorable_provenance`, `computable`. An empty processed prediction denominator is not the same as absent scope.
 
@@ -473,12 +551,12 @@ pnpm run benchmark:scorecard -- --write-report tests/benchmark/reports/scorecard
 
 **Gates (rollup only):** per-layer `gate.status` — `scorable`, `pending`, `skip`, or `provisional`. Per-metric computability is authoritative; a computable recall is not hidden when precision is `no_reviewed_scope`. Numeric recall/precision floors belong to the baseline-readiness epic.
 
-| Layer | Typical gate |
-| --- | --- |
-| `occurrences`, `data-items`, `components` | `scorable` when eval cases exist and the run is accepted-only |
-| `data-flows` | `pending` — canonical compat marks legacy flow gold `needs_adjudication`, so recall is honestly `null` until adjudication lands |
-| any layer, provisional run | `provisional` |
-| layer with no eval cases | `skip` |
+| Layer                                     | Typical gate                                                                                                                    |
+| ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| `occurrences`, `data-items`, `components` | `scorable` when eval cases exist and the run is accepted-only                                                                   |
+| `data-flows`                              | `pending` — canonical compat marks legacy flow gold `needs_adjudication`, so recall is honestly `null` until adjudication lands |
+| any layer, provisional run                | `provisional`                                                                                                                   |
+| layer with no eval cases                  | `skip`                                                                                                                          |
 
 `pnpm run benchmark:scorecard` compiles with `tsc` then executes `dist/tests/benchmark/run-four-layer-scorecard.js`.
 
@@ -488,13 +566,13 @@ pnpm run benchmark:scorecard -- --write-report tests/benchmark/reports/scorecard
 
 The immutable corpus baseline is defined under `tests/benchmark/baseline/` as versioned JSON (`baseline-artifact/1`) with a deterministic Markdown renderer. JSON is the source artifact; Markdown is generated from it.
 
-| Piece | Location |
-| --- | --- |
-| Types + Zod schema | `tests/benchmark/baseline/types.ts` |
-| Fingerprint collector | `tests/benchmark/baseline/fingerprint.ts` |
-| Artifact builder | `tests/benchmark/baseline/build-baseline-artifact.ts` |
-| Markdown renderer | `tests/benchmark/baseline/render-markdown.ts` |
-| Fixture round-trip | `tests/fixtures/baseline/minimal-baseline-artifact.{json,md}` |
+| Piece                 | Location                                                      |
+| --------------------- | ------------------------------------------------------------- |
+| Types + Zod schema    | `tests/benchmark/baseline/types.ts`                           |
+| Fingerprint collector | `tests/benchmark/baseline/fingerprint.ts`                     |
+| Artifact builder      | `tests/benchmark/baseline/build-baseline-artifact.ts`         |
+| Markdown renderer     | `tests/benchmark/baseline/render-markdown.ts`                 |
+| Fixture round-trip    | `tests/fixtures/baseline/minimal-baseline-artifact.{json,md}` |
 
 The artifact embeds a `scorecard-vector/3` payload verbatim (no second scorer, no cross-layer scalar), a fingerprint block (scanner commit, corpus/gold digest, contract and taxonomy digests, materialization status per packet, deterministic config with `enableAiInference: false`), gold-population and migration-incomplete accounting, capability coverage as diagnostic-only metadata, and a readiness stub (`not_evaluated`). Series 1 uses `predecessor: null`.
 
@@ -502,10 +580,10 @@ The artifact embeds a `scorecard-vector/3` payload verbatim (no second scorer, n
 
 Two lanes keep pull requests fast while still exercising the full pinned corpus offline.
 
-| Lane | Trigger | Clones upstream packets? | Commands |
-| --- | --- | --- | --- |
-| PR smoke | every pull request (`.github/workflows/ci.yml`) | **No** | `pnpm run ci:smoke` |
-| Full corpus | weekly schedule, manual dispatch, optional release hook (`.github/workflows/baseline-corpus.yml`) | **Yes** (all 31) | `benchmark:materialize -- --all` then `benchmark:validate-materializations` |
+| Lane        | Trigger                                                                                           | Clones upstream packets? | Commands                                                                    |
+| ----------- | ------------------------------------------------------------------------------------------------- | ------------------------ | --------------------------------------------------------------------------- |
+| PR smoke    | every pull request (`.github/workflows/ci.yml`)                                                   | **No**                   | `pnpm run ci:smoke`                                                         |
+| Full corpus | weekly schedule, manual dispatch, optional release hook (`.github/workflows/baseline-corpus.yml`) | **Yes** (all 31)         | `benchmark:materialize -- --all` then `benchmark:validate-materializations` |
 
 **PR smoke** runs an allowlisted Jest subset only:
 

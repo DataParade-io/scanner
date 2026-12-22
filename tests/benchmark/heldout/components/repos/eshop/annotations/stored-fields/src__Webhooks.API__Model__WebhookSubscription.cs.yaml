@@ -1,0 +1,112 @@
+version: stored-field-census/1
+file_path: src/Webhooks.API/Model/WebhookSubscription.cs
+completeness: complete
+entities:
+  - name: WebhookSubscription
+    from: 3
+    to: 14
+non_field:
+  - from: 1
+    to: 1
+    reason: syntax
+  - from: 3
+    to: 4
+    reason: syntax
+  - from: 14
+    to: 14
+    reason: syntax
+fields:
+  - id: WebhookSubscription.Id
+    entity: WebhookSubscription
+    name: Id
+    line: 5
+    state: not_personal
+    rationale: Primary key of the subscription table.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: pilot-1 (eshop, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: WebhookSubscription.Type
+    entity: WebhookSubscription
+    name: Type
+    line: 7
+    state: not_personal
+    rationale: Enum of the event type.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: pilot-1 (eshop, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: WebhookSubscription.Date
+    entity: WebhookSubscription
+    name: Date
+    line: 8
+    state: not_personal
+    rationale: Creation time, set to DateTime.UtcNow (WebHooksApi.cs:47).
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: pilot-1 (eshop, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: WebhookSubscription.DestUrl
+    entity: WebhookSubscription
+    name: DestUrl
+    line: 10
+    start_line: 9
+    end_line: 10
+    state: possible
+    settled_by: nothing
+    rationale: URL the caller registers for delivery (WebHooksApi.cs:48); it may be a company endpoint or may carry a person's identifier, and no code limits it.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_adjudication
+      reviewed_by: claude-adjudicator
+      adjudicated_in_run: pilot-1 (eshop, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+      adjudication_note: "Dispute decided: possible. WebHooksApi.cs:48 stores the URL the signed-in user sends; GrantUrlTesterService only tests that the grant URL has the same origin and answers with the token. Nothing limits the URL to a company endpoint, so the write site does not settle it."
+  - id: WebhookSubscription.Token
+    entity: WebhookSubscription
+    name: Token
+    line: 11
+    state: not_personal
+    rationale: Caller-supplied secret that is sent in the X-eshop-whtoken header to the caller's endpoint (WebhooksSender.cs:24); it authenticates our calls to an endpoint, not a person.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_adjudication
+      reviewed_by: claude-adjudicator
+      adjudicated_in_run: pilot-1 (eshop, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+      adjudication_note: "Convention for webhook secrets (22 December 2026, after the pilot): a secret that a user supplies for calls to an endpoint of theirs is not personal, like a secret of the application. The adjudicator had it personal, pd:SecretText."
+  - id: WebhookSubscription.UserId
+    entity: WebhookSubscription
+    name: UserId
+    line: 13
+    start_line: 12
+    end_line: 13
+    state: personal
+    type: pd:UID
+    settled_by: write_site
+    name_says_type: true
+    rationale: Written with user.GetUserId() (WebHooksApi.cs:51), the id of the signed-in user.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: pilot-1 (eshop, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22

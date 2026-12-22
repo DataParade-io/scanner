@@ -1,0 +1,228 @@
+version: stored-field-census/1
+file_path: app/models/address.rb
+completeness: complete
+entities:
+  - name: Address
+    from: 1
+    to: 55
+non_field:
+  - from: 1
+    to: 1
+    reason: syntax
+  - from: 4
+    to: 6
+    reason: code_not_schema
+  - from: 8
+    to: 10
+    reason: comment
+  - from: 11
+    to: 12
+    reason: code_not_schema
+  - from: 13
+    to: 13
+    reason: syntax
+  - from: 15
+    to: 17
+    reason: comment
+  - from: 18
+    to: 20
+    reason: code_not_schema
+  - from: 21
+    to: 21
+    reason: syntax
+  - from: 23
+    to: 23
+    reason: code_not_schema
+  - from: 25
+    to: 27
+    reason: comment
+  - from: 28
+    to: 29
+    reason: code_not_schema
+  - from: 30
+    to: 31
+    reason: syntax
+  - from: 33
+    to: 36
+    reason: comment
+  - from: 47
+    to: 47
+    reason: comment
+  - from: 48
+    to: 55
+    reason: index_or_constraint
+fields:
+  - id: Address.id
+    entity: Address
+    name: id
+    line: 37
+    state: not_personal
+    in_comment: true
+    rationale: Primary key of a table of things, not of people.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-a, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: Address.city
+    entity: Address
+    name: city
+    line: 38
+    state: personal
+    type: pd:City
+    settled_by: name
+    name_says_type: true
+    in_comment: true
+    rationale: City of a user's mailing address; composed into content at address.rb:29.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-a, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: Address.content
+    entity: Address
+    name: content
+    line: 39
+    state: personal
+    type: pd:PhysicalAddress
+    settled_by: comment
+    name_says_type: false
+    in_comment: true
+    rationale: Comment at address.rb:25 calls it the canonical one-line address; it is composed from the parts at address.rb:29.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-a, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: Address.line_1
+    entity: Address
+    name: line_1
+    line: 40
+    state: personal
+    type: pd:Street
+    settled_by: write_site
+    name_says_type: false
+    in_comment: true
+    rationale: First address line of a user's mailing address; composed into the whole address at address.rb:29.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-a, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: Address.line_2
+    entity: Address
+    name: line_2
+    line: 41
+    state: personal
+    type: pd:Street
+    settled_by: write_site
+    name_says_type: false
+    in_comment: true
+    rationale: Second address line (flat, unit) of a user's mailing address; composed into the whole address at address.rb:29.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-a, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: Address.state
+    entity: Address
+    name: state
+    line: 42
+    state: personal
+    type: pd:Region
+    settled_by: name
+    name_says_type: true
+    in_comment: true
+    rationale: State part of a user's mailing address; composed into content at address.rb:29.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-a, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: Address.zip
+    entity: Address
+    name: zip
+    line: 43
+    state: personal
+    type: pd:PostalCode
+    settled_by: name
+    name_says_type: true
+    in_comment: true
+    rationale: Postal code part of a user's mailing address; composed into content at address.rb:29.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-a, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: Address.created_at
+    entity: Address
+    name: created_at
+    line: 44
+    state: not_personal
+    in_comment: true
+    rationale: Row creation timestamp.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-a, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: Address.updated_at
+    entity: Address
+    name: updated_at
+    line: 45
+    state: not_personal
+    in_comment: true
+    rationale: Row update timestamp.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-a, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: Address.user_id
+    entity: Address
+    name: user_id
+    line: 46
+    also:
+      - name: user
+        line: 2
+    state: personal
+    type: pd:UID
+    settled_by: reference
+    name_says_type: true
+    in_comment: true
+    rationale: Foreign key to the users table of people.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-a, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22

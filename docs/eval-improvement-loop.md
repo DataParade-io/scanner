@@ -70,6 +70,7 @@ Use pnpm 9: call `npx -y pnpm@9.15.9 <script>` directly. Don't put the command i
 | Trust boundaries | `benchmark:boundaries:mismatches` | `benchmark:boundaries-dev:mismatches` |
 | STRIDE threats | `benchmark:stride` | `benchmark:stride-dev` (`benchmark:stride-dev:mismatches`) |
 | LINDDUN applicability | `benchmark:linddun:mismatches` | `benchmark:linddun-dev:mismatches` |
+| Stored fields (census of schema files) | `benchmark:stored-fields:mismatches` | none yet; `--root <dir>` scores another benchmark root, in or outside this repository |
 
 The first run needs the clones: `benchmark:materialize`, `benchmark:materialize:heldout` and `benchmark:materialize:components-dev`. If another worktree already has them, copy them with `cp -cR`. Don't clone them again.
 

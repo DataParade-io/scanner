@@ -1,0 +1,116 @@
+version: stored-field-census/1
+file_path: pontoon/api/models.py
+completeness: complete
+entities:
+  - name: PersonalAccessToken
+    from: 6
+    to: 15
+non_field:
+  - from: 1
+    to: 6
+    reason: syntax
+fields:
+  - id: PersonalAccessToken.token_hash
+    entity: PersonalAccessToken
+    name: token_hash
+    line: 7
+    state: not_personal
+    settled_by: write_site
+    rationale: Written with make_password of the generated token (contributors/views.py:600); a hash of a token.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (pontoon, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: PersonalAccessToken.user
+    entity: PersonalAccessToken
+    name: user
+    line: 8
+    start_line: 8
+    end_line: 10
+    state: personal
+    type: pd:UID
+    settled_by: reference
+    name_says_type: true
+    rationale: Foreign key to the User table.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (pontoon, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: PersonalAccessToken.name
+    entity: PersonalAccessToken
+    name: name
+    line: 11
+    state: not_personal
+    rationale: Short label of a token that the user types (contributors/views.py:597); a name of a thing.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (pontoon, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: PersonalAccessToken.created_at
+    entity: PersonalAccessToken
+    name: created_at
+    line: 12
+    state: not_personal
+    rationale: Timestamp of the row.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (pontoon, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: PersonalAccessToken.expires_at
+    entity: PersonalAccessToken
+    name: expires_at
+    line: 13
+    state: not_personal
+    rationale: Expiry timestamp set to one year after creation.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (pontoon, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: PersonalAccessToken.last_used
+    entity: PersonalAccessToken
+    name: last_used
+    line: 14
+    state: not_personal
+    rationale: Timestamp of last use.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (pontoon, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: PersonalAccessToken.revoked
+    entity: PersonalAccessToken
+    name: revoked
+    line: 15
+    state: not_personal
+    rationale: Flag.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (pontoon, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22

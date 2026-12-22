@@ -1,0 +1,63 @@
+version: stored-field-census/1
+file_path: app/Models/RecoveryToken.php
+completeness: partial
+partial_reason: "The clone has no migrations and the model files declare only part of the columns: the address of the activity log, the recovery token and the user key are in no census. Labelled from the model files only; reported apart until the migrations are labelled."
+entities:
+  - name: RecoveryToken
+    from: 9
+    to: 25
+non_field:
+  - from: 1
+    to: 1
+    reason: syntax
+  - from: 3
+    to: 3
+    reason: syntax
+  - from: 5
+    to: 5
+    reason: syntax
+  - from: 7
+    to: 7
+    reason: syntax
+  - from: 9
+    to: 10
+    reason: syntax
+  - from: 11
+    to: 13
+    reason: comment
+  - from: 14
+    to: 14
+    reason: code_not_schema
+  - from: 16
+    to: 16
+    reason: code_not_schema
+  - from: 18
+    to: 20
+    reason: comment
+  - from: 22
+    to: 22
+    reason: syntax
+  - from: 23
+    to: 24
+    reason: code_not_schema
+  - from: 25
+    to: 25
+    reason: syntax
+fields:
+  - id: RecoveryToken.user
+    entity: RecoveryToken
+    name: user
+    line: 21
+    state: personal
+    type: pd:UID
+    settled_by: reference
+    name_says_type: false
+    rationale: belongsTo User stores a user_id column that is not named in the file; the key points to the users table.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (pterodactyl, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22

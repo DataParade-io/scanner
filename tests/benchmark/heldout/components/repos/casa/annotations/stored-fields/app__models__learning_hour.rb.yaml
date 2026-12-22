@@ -1,0 +1,226 @@
+version: stored-field-census/1
+file_path: app/models/learning_hour.rb
+completeness: complete
+entities:
+  - name: LearningHour
+    from: 1
+    to: 98
+non_field:
+  - from: 1
+    to: 1
+    reason: syntax
+  - from: 5
+    to: 5
+    reason: no_stored_column
+  - from: 7
+    to: 17
+    reason: code_not_schema
+  - from: 19
+    to: 27
+    reason: comment
+  - from: 28
+    to: 29
+    reason: code_not_schema
+  - from: 31
+    to: 36
+    reason: code_not_schema
+  - from: 38
+    to: 45
+    reason: code_not_schema
+  - from: 47
+    to: 54
+    reason: code_not_schema
+  - from: 56
+    to: 56
+    reason: code_not_schema
+  - from: 58
+    to: 60
+    reason: code_not_schema
+  - from: 62
+    to: 63
+    reason: code_not_schema
+  - from: 65
+    to: 68
+    reason: code_not_schema
+  - from: 70
+    to: 72
+    reason: code_not_schema
+  - from: 73
+    to: 73
+    reason: syntax
+  - from: 75
+    to: 78
+    reason: comment
+  - from: 89
+    to: 89
+    reason: comment
+  - from: 90
+    to: 98
+    reason: index_or_constraint
+fields:
+  - id: LearningHour.id
+    entity: LearningHour
+    name: id
+    line: 79
+    state: not_personal
+    in_comment: true
+    rationale: Primary key of learning_hours, a table of things and not of people.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-b, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: LearningHour.duration_hours
+    entity: LearningHour
+    name: duration_hours
+    line: 80
+    state: not_personal
+    person_attribute: true
+    in_comment: true
+    rationale: Hours of one learning entry.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-b, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: LearningHour.duration_minutes
+    entity: LearningHour
+    name: duration_minutes
+    line: 81
+    state: not_personal
+    person_attribute: true
+    in_comment: true
+    rationale: Minutes of one learning entry.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-b, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: LearningHour.name
+    entity: LearningHour
+    name: name
+    line: 82
+    state: not_personal
+    person_attribute: true
+    in_comment: true
+    rationale: Short title of one learning entry (validation message calls it Title, learning_hour.rb:9).
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-b, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: LearningHour.occurred_at
+    entity: LearningHour
+    name: occurred_at
+    line: 83
+    state: not_personal
+    person_attribute: true
+    in_comment: true
+    rationale: Date and time of one learning entry.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-b, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: LearningHour.created_at
+    entity: LearningHour
+    name: created_at
+    line: 84
+    state: not_personal
+    in_comment: true
+    rationale: Row timestamp.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-b, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: LearningHour.updated_at
+    entity: LearningHour
+    name: updated_at
+    line: 85
+    state: not_personal
+    in_comment: true
+    rationale: Row timestamp.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-b, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: LearningHour.learning_hour_topic_id
+    entity: LearningHour
+    name: learning_hour_topic_id
+    line: 86
+    also:
+      - name: learning_hour_topic
+        line: 4
+    state: not_personal
+    in_comment: true
+    rationale: Key of a learning topic, a catalogue entry.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-b, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: LearningHour.learning_hour_type_id
+    entity: LearningHour
+    name: learning_hour_type_id
+    line: 87
+    also:
+      - name: learning_hour_type
+        line: 3
+    state: not_personal
+    in_comment: true
+    rationale: Key of a learning hour type, a catalogue entry.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-b, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: LearningHour.user_id
+    entity: LearningHour
+    name: user_id
+    line: 88
+    also:
+      - name: user
+        line: 2
+    state: personal
+    type: pd:UID
+    settled_by: reference
+    name_says_type: true
+    in_comment: true
+    rationale: Foreign key to users; the person who logged the learning hours.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-b, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22

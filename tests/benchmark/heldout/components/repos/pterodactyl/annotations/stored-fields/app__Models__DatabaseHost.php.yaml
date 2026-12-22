@@ -1,0 +1,186 @@
+version: stored-field-census/1
+file_path: app/Models/DatabaseHost.php
+completeness: partial
+partial_reason: "The clone has no migrations and the model files declare only part of the columns: the address of the activity log, the recovery token and the user key are in no census. Labelled from the model files only; reported apart until the migrations are labelled."
+entities:
+  - name: DatabaseHost
+    from: 14
+    to: 53
+non_field:
+  - from: 1
+    to: 1
+    reason: syntax
+  - from: 3
+    to: 3
+    reason: syntax
+  - from: 5
+    to: 5
+    reason: syntax
+  - from: 7
+    to: 12
+    reason: syntax
+  - from: 14
+    to: 14
+    reason: syntax
+  - from: 16
+    to: 19
+    reason: syntax
+  - from: 20
+    to: 20
+    reason: comment
+  - from: 21
+    to: 21
+    reason: syntax
+  - from: 23
+    to: 23
+    reason: code_not_schema
+  - from: 25
+    to: 27
+    reason: comment
+  - from: 28
+    to: 28
+    reason: code_not_schema
+  - from: 29
+    to: 29
+    reason: syntax
+  - from: 30
+    to: 30
+    reason: code_not_schema
+  - from: 32
+    to: 36
+    reason: code_not_schema
+  - from: 38
+    to: 40
+    reason: comment
+  - from: 46
+    to: 48
+    reason: comment
+  - from: 49
+    to: 49
+    reason: no_stored_column
+  - from: 50
+    to: 50
+    reason: syntax
+  - from: 51
+    to: 52
+    reason: no_stored_column
+  - from: 53
+    to: 53
+    reason: syntax
+fields:
+  - id: DatabaseHost.host
+    entity: DatabaseHost
+    name: host
+    line: 15
+    state: not_personal
+    rationale: "Guide gap: no rule for an address of an infrastructure host that an admin types. Nearest rule: a system address, not a person."
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (pterodactyl, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: DatabaseHost.max_databases
+    entity: DatabaseHost
+    name: max_databases
+    line: 15
+    state: not_personal
+    rationale: Counter limit.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (pterodactyl, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: DatabaseHost.name
+    entity: DatabaseHost
+    name: name
+    line: 15
+    state: not_personal
+    rationale: Short name of a database host.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (pterodactyl, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: DatabaseHost.node_id
+    entity: DatabaseHost
+    name: node_id
+    line: 15
+    also:
+      - name: node
+        line: 41
+        end_line: 44
+    state: not_personal
+    rationale: Key of the node, a machine.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (pterodactyl, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: DatabaseHost.password
+    entity: DatabaseHost
+    name: password
+    line: 15
+    state: not_personal
+    rationale: Secret that an admin supplies so the panel can call a database host; it authenticates an endpoint, not a person.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (pterodactyl, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: DatabaseHost.port
+    entity: DatabaseHost
+    name: port
+    line: 15
+    state: not_personal
+    rationale: Port number.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (pterodactyl, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: DatabaseHost.username
+    entity: DatabaseHost
+    name: username
+    line: 15
+    state: not_personal
+    rationale: "Guide gap: no rule for the login half of a credential that an admin supplies for the panel to call a database host. Treated like the secret beside it."
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (pterodactyl, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: DatabaseHost.id
+    entity: DatabaseHost
+    name: id
+    line: 31
+    state: not_personal
+    rationale: Primary key of the database host table, which is not a table of people.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (pterodactyl, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22

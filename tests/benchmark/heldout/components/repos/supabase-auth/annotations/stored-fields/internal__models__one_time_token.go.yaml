@@ -1,0 +1,189 @@
+version: stored-field-census/1
+file_path: internal/models/one_time_token.go
+completeness: complete
+entities:
+  - name: OneTimeToken
+    from: 108
+    to: 121
+non_field:
+  - from: 1
+    to: 13
+    reason: syntax
+  - from: 15
+    to: 106
+    reason: code_not_schema
+  - from: 108
+    to: 108
+    reason: syntax
+  - from: 121
+    to: 121
+    reason: syntax
+  - from: 123
+    to: 123
+    reason: comment
+  - from: 124
+    to: 177
+    reason: code_not_schema
+  - from: 179
+    to: 182
+    reason: comment
+  - from: 183
+    to: 185
+    reason: code_not_schema
+  - from: 187
+    to: 189
+    reason: comment
+  - from: 190
+    to: 227
+    reason: code_not_schema
+  - from: 229
+    to: 237
+    reason: comment
+  - from: 238
+    to: 251
+    reason: code_not_schema
+  - from: 253
+    to: 254
+    reason: comment
+  - from: 255
+    to: 262
+    reason: code_not_schema
+  - from: 264
+    to: 264
+    reason: comment
+  - from: 265
+    to: 291
+    reason: code_not_schema
+  - from: 293
+    to: 293
+    reason: comment
+  - from: 294
+    to: 320
+    reason: code_not_schema
+  - from: 322
+    to: 322
+    reason: comment
+  - from: 323
+    to: 332
+    reason: code_not_schema
+fields:
+  - id: OneTimeToken.id
+    entity: OneTimeToken
+    name: id
+    line: 109
+    state: not_personal
+    rationale: Key of a token row.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (supabase-auth, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: OneTimeToken.user_id
+    entity: OneTimeToken
+    name: user_id
+    line: 111
+    state: personal
+    type: pd:UID
+    settled_by: write_site
+    name_says_type: true
+    rationale: Written with the id of the user in CreateOneTimeToken (one_time_token.go:157).
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (supabase-auth, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: OneTimeToken.token_type
+    entity: OneTimeToken
+    name: token_type
+    line: 112
+    state: not_personal
+    rationale: Enum of one-time token types.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (supabase-auth, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: OneTimeToken.token_hash
+    entity: OneTimeToken
+    name: token_hash
+    line: 114
+    state: not_personal
+    rationale: "Hash of the token: callers pass GenerateTokenHash(email or phone, otp) (api/mail.go:367, api/phone.go:127)."
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (supabase-auth, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: OneTimeToken.relates_to
+    entity: OneTimeToken
+    name: relates_to
+    line: 115
+    state: personal
+    types:
+      - pd:EmailAddress
+      - pd:TelephoneNumber
+    settled_by: write_site
+    name_says_type: false
+    rationale: Callers pass user.GetEmail(), user.EmailChange, user.GetPhone() or user.PhoneChange (api/mail.go:158, api/phone.go:145), lower-cased.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (supabase-auth, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: OneTimeToken.created_at
+    entity: OneTimeToken
+    name: created_at
+    line: 117
+    state: not_personal
+    rationale: Timestamp of a row.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (supabase-auth, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: OneTimeToken.updated_at
+    entity: OneTimeToken
+    name: updated_at
+    line: 118
+    state: not_personal
+    rationale: Timestamp of a row.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (supabase-auth, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: OneTimeToken.expires_at
+    entity: OneTimeToken
+    name: expires_at
+    line: 120
+    state: not_personal
+    rationale: Timestamp.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (supabase-auth, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22

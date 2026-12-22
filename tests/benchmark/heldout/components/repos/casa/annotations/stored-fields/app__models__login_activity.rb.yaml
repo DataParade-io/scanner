@@ -1,0 +1,323 @@
+version: stored-field-census/1
+file_path: app/models/login_activity.rb
+completeness: complete
+entities:
+  - name: LoginActivity
+    from: 1
+    to: 27
+non_field:
+  - from: 1
+    to: 1
+    reason: syntax
+  - from: 3
+    to: 3
+    reason: syntax
+  - from: 5
+    to: 8
+    reason: comment
+  - from: 27
+    to: 27
+    reason: comment
+fields:
+  - id: LoginActivity.id
+    entity: LoginActivity
+    name: id
+    line: 9
+    state: not_personal
+    in_comment: true
+    rationale: Primary key of login_activities, a table of things and not of people.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-b, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: LoginActivity.city
+    entity: LoginActivity
+    name: city
+    line: 10
+    state: personal
+    type: pd:City
+    settled_by: name
+    name_says_type: true
+    in_comment: true
+    rationale: City of a sign-in written by AuthTrail; geocoding is off in this tree (authtrail.rb:3), so it may stay empty.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-b, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: LoginActivity.context
+    entity: LoginActivity
+    name: context
+    line: 11
+    state: not_personal
+    in_comment: true
+    rationale: AuthTrail controller and action of the attempt.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-b, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: LoginActivity.country
+    entity: LoginActivity
+    name: country
+    line: 12
+    state: personal
+    type: pd:Location
+    settled_by: name
+    name_says_type: true
+    in_comment: true
+    rationale: "Type gap: pd:Country. Country of a sign-in written by AuthTrail; geocoding is off in this tree (authtrail.rb:3), so it may stay empty."
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-b, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: LoginActivity.failure_reason
+    entity: LoginActivity
+    name: failure_reason
+    line: 13
+    state: not_personal
+    in_comment: true
+    rationale: AuthTrail code of why a sign-in failed, such as a reason keyword.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-b, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: LoginActivity.identity
+    entity: LoginActivity
+    name: identity
+    line: 14
+    state: personal
+    type: pd:EmailAddress
+    settled_by: comment
+    name_says_type: false
+    in_comment: true
+    rationale: What the user typed to sign in; prune_login_activities_service.rb:3-5 calls it a typed email identity.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-b, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: LoginActivity.ip
+    entity: LoginActivity
+    name: ip
+    line: 15
+    state: personal
+    type: pd:IPAddress
+    settled_by: name
+    name_says_type: true
+    in_comment: true
+    rationale: Request IP address of the sign-in attempt; the prune service names IP addresses as stored here (prune_login_activities_service.rb:3-5).
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-b, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: LoginActivity.latitude
+    entity: LoginActivity
+    name: latitude
+    line: 16
+    state: personal
+    type: pd:Location
+    settled_by: name
+    name_says_type: true
+    in_comment: true
+    rationale: Latitude of a sign-in written by AuthTrail; geocoding is off in this tree (authtrail.rb:3), so it may stay empty.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-b, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: LoginActivity.longitude
+    entity: LoginActivity
+    name: longitude
+    line: 17
+    state: personal
+    type: pd:Location
+    settled_by: name
+    name_says_type: true
+    in_comment: true
+    rationale: Longitude of a sign-in written by AuthTrail; geocoding is off in this tree (authtrail.rb:3), so it may stay empty.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-b, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: LoginActivity.referrer
+    entity: LoginActivity
+    name: referrer
+    line: 18
+    state: possible
+    settled_by: nothing
+    in_comment: true
+    rationale: URL of the referring page of a request; the code does not show what it can contain.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-b, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: LoginActivity.region
+    entity: LoginActivity
+    name: region
+    line: 19
+    state: personal
+    type: pd:Region
+    settled_by: name
+    name_says_type: true
+    in_comment: true
+    rationale: Region of a sign-in written by AuthTrail; geocoding is off in this tree (authtrail.rb:3), so it may stay empty.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-b, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: LoginActivity.scope
+    entity: LoginActivity
+    name: scope
+    line: 20
+    state: not_personal
+    in_comment: true
+    rationale: Devise scope name of the attempt.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-b, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: LoginActivity.strategy
+    entity: LoginActivity
+    name: strategy
+    line: 21
+    state: not_personal
+    in_comment: true
+    rationale: Devise authentication strategy name.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-b, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: LoginActivity.success
+    entity: LoginActivity
+    name: success
+    line: 22
+    state: not_personal
+    person_attribute: true
+    in_comment: true
+    rationale: Flag whether the attempt succeeded.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-b, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: LoginActivity.user_agent
+    entity: LoginActivity
+    name: user_agent
+    line: 23
+    state: personal
+    type: pd:DeviceBased
+    settled_by: comment
+    name_says_type: false
+    in_comment: true
+    rationale: "Type gap: pd:UserAgent. Browser user agent of the sign-in; prune_login_activities_service.rb:3-5 lists user agents as personal data stored here."
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-b, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: LoginActivity.user_type
+    entity: LoginActivity
+    name: user_type
+    line: 24
+    state: not_personal
+    in_comment: true
+    rationale: Class name of the polymorphic owner, always the user class (metrics_report.rb:89).
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-b, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: LoginActivity.created_at
+    entity: LoginActivity
+    name: created_at
+    line: 25
+    state: not_personal
+    in_comment: true
+    rationale: Row timestamp.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-b, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: LoginActivity.user_id
+    entity: LoginActivity
+    name: user_id
+    line: 26
+    also:
+      - name: user
+        line: 2
+    state: personal
+    type: pd:UID
+    settled_by: reference
+    name_says_type: true
+    in_comment: true
+    rationale: Polymorphic key to users, the person who signed in (metrics_report.rb:89 joins it to users.id).
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-b, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22

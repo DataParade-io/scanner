@@ -1,0 +1,195 @@
+version: stored-field-census/1
+file_path: app/Models/Database.php
+completeness: partial
+partial_reason: "The clone has no migrations and the model files declare only part of the columns: the address of the activity log, the recovery token and the user key are in no census. Labelled from the model files only; reported apart until the migrations are labelled."
+entities:
+  - name: Database
+    from: 14
+    to: 77
+non_field:
+  - from: 1
+    to: 1
+    reason: syntax
+  - from: 3
+    to: 3
+    reason: syntax
+  - from: 5
+    to: 5
+    reason: syntax
+  - from: 7
+    to: 12
+    reason: syntax
+  - from: 14
+    to: 16
+    reason: comment
+  - from: 17
+    to: 17
+    reason: syntax
+  - from: 19
+    to: 22
+    reason: syntax
+  - from: 23
+    to: 23
+    reason: comment
+  - from: 24
+    to: 24
+    reason: syntax
+  - from: 26
+    to: 26
+    reason: code_not_schema
+  - from: 28
+    to: 30
+    reason: comment
+  - from: 31
+    to: 31
+    reason: code_not_schema
+  - from: 32
+    to: 32
+    reason: syntax
+  - from: 33
+    to: 38
+    reason: code_not_schema
+  - from: 40
+    to: 40
+    reason: code_not_schema
+  - from: 41
+    to: 41
+    reason: syntax
+  - from: 42
+    to: 43
+    reason: code_not_schema
+  - from: 45
+    to: 50
+    reason: comment
+  - from: 51
+    to: 51
+    reason: code_not_schema
+  - from: 52
+    to: 52
+    reason: syntax
+  - from: 53
+    to: 57
+    reason: code_not_schema
+  - from: 59
+    to: 60
+    reason: code_not_schema
+  - from: 62
+    to: 64
+    reason: comment
+  - from: 70
+    to: 72
+    reason: comment
+  - from: 77
+    to: 77
+    reason: syntax
+fields:
+  - id: Database.database
+    entity: Database
+    name: database
+    line: 18
+    state: not_personal
+    rationale: Name of the database on the host.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (pterodactyl, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: Database.database_host_id
+    entity: Database
+    name: database_host_id
+    line: 18
+    also:
+      - name: host
+        line: 65
+        end_line: 68
+    state: not_personal
+    rationale: Key of the database host, a machine.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (pterodactyl, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: Database.max_connections
+    entity: Database
+    name: max_connections
+    line: 18
+    state: not_personal
+    rationale: Counter limit.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (pterodactyl, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: Database.password
+    entity: Database
+    name: password
+    line: 18
+    state: not_personal
+    rationale: Password of the database login; the create endpoints say the password is generated (Admin/Servers/DatabaseController.php line 73), so it is a secret of the application.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (pterodactyl, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: Database.remote
+    entity: Database
+    name: remote
+    line: 18
+    state: possible
+    possible_types:
+      - pd:IPAddress
+    settled_by: nothing
+    rationale: Connection source pattern for the database login (shown as connections_from, default %); a typed address of a person machine is possible, no write site in this tree.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (pterodactyl, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: Database.server_id
+    entity: Database
+    name: server_id
+    line: 18
+    also:
+      - name: server
+        line: 73
+        end_line: 76
+    state: not_personal
+    rationale: Key of the server, a thing and not a person.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (pterodactyl, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: Database.username
+    entity: Database
+    name: username
+    line: 18
+    state: not_personal
+    rationale: Login of the database account that the panel creates for a server; a generated service credential, like the password beside it.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_adjudication
+      reviewed_by: claude-adjudicator
+      adjudicated_in_run: dev-round-1 (pterodactyl, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+      adjudication_note: "D12: a login or secret that the system makes for a service is not a credential of a person."

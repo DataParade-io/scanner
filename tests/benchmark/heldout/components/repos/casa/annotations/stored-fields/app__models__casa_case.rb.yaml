@@ -1,0 +1,364 @@
+version: stored-field-census/1
+file_path: app/models/casa_case.rb
+completeness: complete
+entities:
+  - name: CasaCase
+    from: 1
+    to: 263
+non_field:
+  - from: 1
+    to: 1
+    reason: syntax
+  - from: 2
+    to: 26
+    reason: code_not_schema
+  - from: 28
+    to: 41
+    reason: no_stored_column
+  - from: 43
+    to: 44
+    reason: code_not_schema
+  - from: 47
+    to: 48
+    reason: no_stored_column
+  - from: 49
+    to: 52
+    reason: code_not_schema
+  - from: 54
+    to: 54
+    reason: no_stored_column
+  - from: 55
+    to: 85
+    reason: code_not_schema
+  - from: 86
+    to: 86
+    reason: comment
+  - from: 87
+    to: 110
+    reason: code_not_schema
+  - from: 111
+    to: 111
+    reason: syntax
+  - from: 113
+    to: 120
+    reason: code_not_schema
+  - from: 121
+    to: 122
+    reason: syntax
+  - from: 124
+    to: 128
+    reason: code_not_schema
+  - from: 129
+    to: 130
+    reason: syntax
+  - from: 132
+    to: 137
+    reason: code_not_schema
+  - from: 138
+    to: 138
+    reason: syntax
+  - from: 139
+    to: 139
+    reason: code_not_schema
+  - from: 140
+    to: 140
+    reason: syntax
+  - from: 142
+    to: 143
+    reason: code_not_schema
+  - from: 144
+    to: 144
+    reason: syntax
+  - from: 146
+    to: 147
+    reason: code_not_schema
+  - from: 148
+    to: 148
+    reason: syntax
+  - from: 150
+    to: 153
+    reason: comment
+  - from: 154
+    to: 157
+    reason: code_not_schema
+  - from: 158
+    to: 158
+    reason: syntax
+  - from: 160
+    to: 163
+    reason: code_not_schema
+  - from: 164
+    to: 164
+    reason: syntax
+  - from: 166
+    to: 169
+    reason: comment
+  - from: 170
+    to: 171
+    reason: code_not_schema
+  - from: 172
+    to: 172
+    reason: syntax
+  - from: 174
+    to: 177
+    reason: code_not_schema
+  - from: 178
+    to: 178
+    reason: syntax
+  - from: 180
+    to: 181
+    reason: code_not_schema
+  - from: 182
+    to: 182
+    reason: syntax
+  - from: 184
+    to: 188
+    reason: code_not_schema
+  - from: 189
+    to: 189
+    reason: syntax
+  - from: 191
+    to: 195
+    reason: code_not_schema
+  - from: 196
+    to: 196
+    reason: syntax
+  - from: 198
+    to: 207
+    reason: code_not_schema
+  - from: 208
+    to: 209
+    reason: syntax
+  - from: 211
+    to: 213
+    reason: code_not_schema
+  - from: 214
+    to: 214
+    reason: syntax
+  - from: 216
+    to: 217
+    reason: code_not_schema
+  - from: 218
+    to: 218
+    reason: syntax
+  - from: 220
+    to: 222
+    reason: code_not_schema
+  - from: 223
+    to: 223
+    reason: syntax
+  - from: 225
+    to: 226
+    reason: code_not_schema
+  - from: 227
+    to: 227
+    reason: syntax
+  - from: 229
+    to: 230
+    reason: code_not_schema
+  - from: 231
+    to: 231
+    reason: syntax
+  - from: 233
+    to: 234
+    reason: code_not_schema
+  - from: 235
+    to: 236
+    reason: syntax
+  - from: 238
+    to: 241
+    reason: comment
+  - from: 253
+    to: 253
+    reason: comment
+  - from: 254
+    to: 263
+    reason: index_or_constraint
+fields:
+  - id: CasaCase.id
+    entity: CasaCase
+    name: id
+    line: 242
+    state: personal
+    type: pd:UID
+    settled_by: reference
+    name_says_type: false
+    in_comment: true
+    rationale: Primary key of casa_cases, the table with one row for each foster youth.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_adjudication
+      reviewed_by: claude-adjudicator
+      adjudicated_in_run: dev-round-1 (casa-a, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+      adjudication_note: "D3: casa_cases holds one row for one foster youth (the birth month of the youth, the date of entering care, the court case number), so it counts as a table of people. Both passes marked the field not personal."
+  - id: CasaCase.active
+    entity: CasaCase
+    name: active
+    line: 243
+    state: not_personal
+    in_comment: true
+    rationale: "Flag: case is active."
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-a, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: CasaCase.birth_month_year_youth
+    entity: CasaCase
+    name: birth_month_year_youth
+    line: 244
+    state: personal
+    type: pd:BirthDate
+    settled_by: name
+    name_says_type: true
+    in_comment: true
+    rationale: Birth month and year of the youth of the case; validated as the youth's birth date in casa_case/validations.rb:7-17.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-a, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: CasaCase.case_number
+    entity: CasaCase
+    name: case_number
+    line: 245
+    state: personal
+    type: pd:UID
+    settled_by: name
+    name_says_type: false
+    in_comment: true
+    rationale: Court case number of the youth of the case, typed by staff or imported (case_importer.rb:14); unique in the organisation, it is the business key of the record of one person.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_adjudication
+      reviewed_by: claude-adjudicator
+      adjudicated_in_run: dev-round-1 (casa-a, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+      adjudication_note: "D3: the case number of a record about one person is personal. pd:UID, not pd:OfficialID: it numbers the file, it is not an identity document of the youth."
+  - id: CasaCase.court_report_status
+    entity: CasaCase
+    name: court_report_status
+    line: 246
+    state: not_personal
+    in_comment: true
+    rationale: Enum of the court report workflow.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-a, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: CasaCase.court_report_submitted_at
+    entity: CasaCase
+    name: court_report_submitted_at
+    line: 247
+    state: not_personal
+    in_comment: true
+    rationale: Timestamp set by the status setter at casa_case.rb:137.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-a, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: CasaCase.date_in_care
+    entity: CasaCase
+    name: date_in_care
+    line: 248
+    state: personal
+    type: pd:Social
+    settled_by: name
+    name_says_type: false
+    in_comment: true
+    rationale: "Type gap: pd:Family. Date on which the youth entered foster care (casa_case/validations.rb:19-27)."
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_adjudication
+      reviewed_by: claude-adjudicator
+      adjudicated_in_run: dev-round-1 (casa-a, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+      adjudication_note: "D3: a fact about the youth. pd:External is too broad and pd:Residency is another matter; pd:Social is the parent of the family terms."
+  - id: CasaCase.slug
+    entity: CasaCase
+    name: slug
+    line: 249
+    state: personal
+    type: pd:UID
+    settled_by: write_site
+    name_says_type: false
+    in_comment: true
+    rationale: friendly_id slug made from case_number (casa_case.rb:26), so it holds the case number.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_adjudication
+      reviewed_by: claude-adjudicator
+      adjudicated_in_run: dev-round-1 (casa-a, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+      adjudication_note: D3, as case_number.
+  - id: CasaCase.created_at
+    entity: CasaCase
+    name: created_at
+    line: 250
+    state: not_personal
+    in_comment: true
+    rationale: Row creation timestamp.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-a, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: CasaCase.updated_at
+    entity: CasaCase
+    name: updated_at
+    line: 251
+    state: not_personal
+    in_comment: true
+    rationale: Row update timestamp.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-a, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: CasaCase.casa_org_id
+    entity: CasaCase
+    name: casa_org_id
+    line: 252
+    also:
+      - name: casa_org
+        line: 45
+    state: not_personal
+    in_comment: true
+    rationale: Foreign key to casa_orgs, a table of organisations.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-a, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22

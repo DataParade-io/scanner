@@ -1,0 +1,287 @@
+version: stored-field-census/1
+file_path: src/main/java/io/github/jhipster/sample/domain/User.java
+completeness: complete
+entities:
+  - name: User
+    from: 24
+    to: 240
+non_field:
+  - from: 1
+    to: 23
+    reason: syntax
+  - from: 24
+    to: 30
+    reason: syntax
+  - from: 99
+    to: 101
+    reason: no_stored_column
+  - from: 104
+    to: 239
+    reason: code_not_schema
+  - from: 240
+    to: 240
+    reason: syntax
+fields:
+  - id: User.id
+    entity: User
+    name: id
+    line: 36
+    start_line: 32
+    end_line: 36
+    state: personal
+    type: pd:UID
+    settled_by: reference
+    name_says_type: false
+    rationale: Primary key of the jhi_user table, the table of people.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: pilot-1 (jhipster, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: User.login
+    entity: User
+    name: login
+    line: 42
+    start_line: 38
+    end_line: 42
+    state: personal
+    type: pd:Username
+    settled_by: name
+    name_says_type: true
+    rationale: Unique sign-in name, lowercased at User.java:118 and matched by LOGIN_REGEX.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: pilot-1 (jhipster, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: User.password
+    entity: User
+    name: password
+    line: 49
+    start_line: 44
+    end_line: 49
+    state: personal
+    type: pd:Password
+    settled_by: write_site
+    name_says_type: true
+    rationale: Column password_hash, written with passwordEncoder.encode(...) in UserService.java:65,100 and 198, so it is a password hash of a person.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: pilot-1 (jhipster, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: User.firstName
+    entity: User
+    name: firstName
+    line: 53
+    start_line: 51
+    end_line: 53
+    state: personal
+    type: dpx:FirstName
+    settled_by: name
+    name_says_type: true
+    rationale: First name of the user.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: pilot-1 (jhipster, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: User.lastName
+    entity: User
+    name: lastName
+    line: 57
+    start_line: 55
+    end_line: 57
+    state: personal
+    type: dpx:LastName
+    settled_by: name
+    name_says_type: true
+    rationale: Last name of the user.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: pilot-1 (jhipster, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: User.email
+    entity: User
+    name: email
+    line: 62
+    start_line: 59
+    end_line: 62
+    state: personal
+    type: pd:EmailAddress
+    settled_by: validator_or_type
+    name_says_type: true
+    rationale: Carries an @Email validator.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: pilot-1 (jhipster, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: User.activated
+    entity: User
+    name: activated
+    line: 66
+    start_line: 64
+    end_line: 66
+    state: not_personal
+    person_attribute: true
+    rationale: Boolean flag of the account.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: pilot-1 (jhipster, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: User.langKey
+    entity: User
+    name: langKey
+    line: 70
+    start_line: 68
+    end_line: 70
+    state: not_personal
+    person_attribute: true
+    rationale: Language setting, 2 to 10 characters; UserService.java:95 defaults it to Constants.DEFAULT_LANGUAGE.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: pilot-1 (jhipster, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: User.imageUrl
+    entity: User
+    name: imageUrl
+    line: 75
+    start_line: 72
+    end_line: 75
+    state: personal
+    type: pd:Identifying
+    settled_by: name
+    name_says_type: false
+    rationale: "Type gap: pd:Picture. URL copied from the user DTO (UserService.java:93,136,182); whether it points to a photo of the person or to a stock avatar is open, and the taxonomy has no type for an image."
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_adjudication
+      reviewed_by: claude-adjudicator
+      adjudicated_in_run: pilot-1 (jhipster, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+      adjudication_note: "Type-gap convention: URL of the picture of the user, on the user row. Type gap: pd:Picture; convert when the term is added."
+  - id: User.activationKey
+    entity: User
+    name: activationKey
+    line: 81
+    start_line: 77
+    end_line: 81
+    state: personal
+    type: dpx:AccessToken
+    settled_by: write_site
+    name_says_type: false
+    rationale: RegistrationService.java:89 stores the plain random key that is sent to the new user to confirm the account; it is not a hash.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: pilot-1 (jhipster, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: User.resetKey
+    entity: User
+    name: resetKey
+    line: 87
+    start_line: 83
+    end_line: 87
+    state: personal
+    type: dpx:AccessToken
+    settled_by: write_site
+    name_says_type: false
+    rationale: UserService.java:78,101 stores the plain random reset key (RandomUtil.generateResetKey) for the password-reset mail; it is not a hash.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: pilot-1 (jhipster, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: User.resetDate
+    entity: User
+    name: resetDate
+    line: 91
+    start_line: 89
+    end_line: 91
+    state: not_personal
+    person_attribute: true
+    rationale: Timestamp of the reset request.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: pilot-1 (jhipster, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: User.authorities.user_id
+    entity: User
+    name: user_id
+    line: 97
+    start_line: 93
+    end_line: 97
+    also:
+      - name: authorities
+        line: 102
+    state: personal
+    type: pd:UID
+    settled_by: reference
+    name_says_type: true
+    rationale: Join column of the jhi_user_authority table that points to the user key. Both passes put lines 93-102 in non_field as no_stored_column.
+    review_state: accepted
+    proposed_by: claude-adjudicator
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_adjudication
+      reviewed_by: claude-adjudicator
+      adjudicated_in_run: pilot-1 (jhipster, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+      adjudication_note: A stored column that neither pass listed.
+      outcome: added
+  - id: User.authorities.authority_name
+    entity: User
+    name: authority_name
+    line: 98
+    state: not_personal
+    rationale: Join column that points to the role name.
+    review_state: accepted
+    proposed_by: claude-adjudicator
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_adjudication
+      reviewed_by: claude-adjudicator
+      adjudicated_in_run: pilot-1 (jhipster, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+      adjudication_note: A stored column that neither pass listed.
+      outcome: added

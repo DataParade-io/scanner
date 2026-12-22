@@ -1,0 +1,51 @@
+version: stored-field-census/1
+file_path: src/Ordering.Domain/SeedWork/Entity.cs
+completeness: complete
+entities:
+  - name: Entity
+    from: 3
+    to: 87
+non_field:
+  - from: 1
+    to: 1
+    reason: syntax
+  - from: 3
+    to: 4
+    reason: syntax
+  - from: 5
+    to: 5
+    reason: code_not_schema
+  - from: 19
+    to: 20
+    reason: no_stored_column
+  - from: 22
+    to: 86
+    reason: code_not_schema
+  - from: 87
+    to: 87
+    reason: syntax
+fields:
+  - id: Entity.Id
+    entity: Entity
+    name: Id
+    line: 7
+    start_line: 6
+    end_line: 17
+    also:
+      - name: _Id
+        line: 6
+    state: personal
+    type: pd:UID
+    settled_by: reference
+    name_says_type: false
+    mixed: true
+    rationale: Base-class integer key of Order, OrderItem, Buyer and PaymentMethod; it is the key of a table of people only in Buyer (UseHiLo "buyerseq" in BuyerEntityTypeConfiguration), so the base declaration leaves both readings open.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_adjudication
+      reviewed_by: claude-adjudicator
+      adjudicated_in_run: pilot-1 (eshop, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+      adjudication_note: "Base-class key convention: the base key is the key of the buyers table (a table of people, BuyerEntityTypeConfiguration.cs) and of orders, orderItems and paymentmethods (tables of things). The facts are clear, so possible was the wrong state."

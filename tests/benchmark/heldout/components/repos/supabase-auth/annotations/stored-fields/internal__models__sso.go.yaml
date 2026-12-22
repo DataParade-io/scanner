@@ -1,0 +1,562 @@
+version: stored-field-census/1
+file_path: internal/models/sso.go
+completeness: complete
+entities:
+  - name: SSOProvider
+    from: 19
+    to: 28
+  - name: SAMLAttribute
+    from: 49
+    to: 54
+  - name: SAMLAttributeMapping
+    from: 56
+    to: 58
+  - name: SAMLProvider
+    from: 125
+    to: 147
+  - name: SSODomain
+    from: 164
+    to: 174
+  - name: SAMLRelayState
+    from: 180
+    to: 194
+non_field:
+  - from: 1
+    to: 19
+    reason: syntax
+  - from: 23
+    to: 24
+    reason: no_stored_column
+  - from: 28
+    to: 28
+    reason: syntax
+  - from: 30
+    to: 32
+    reason: code_not_schema
+  - from: 34
+    to: 36
+    reason: comment
+  - from: 37
+    to: 47
+    reason: code_not_schema
+  - from: 49
+    to: 49
+    reason: syntax
+  - from: 54
+    to: 56
+    reason: syntax
+  - from: 58
+    to: 58
+    reason: syntax
+  - from: 60
+    to: 123
+    reason: code_not_schema
+  - from: 125
+    to: 125
+    reason: syntax
+  - from: 135
+    to: 135
+    reason: no_stored_column
+  - from: 139
+    to: 142
+    reason: comment
+  - from: 147
+    to: 147
+    reason: syntax
+  - from: 149
+    to: 151
+    reason: comment
+  - from: 152
+    to: 162
+    reason: code_not_schema
+  - from: 164
+    to: 164
+    reason: syntax
+  - from: 174
+    to: 174
+    reason: syntax
+  - from: 176
+    to: 178
+    reason: code_not_schema
+  - from: 180
+    to: 180
+    reason: syntax
+  - from: 194
+    to: 194
+    reason: syntax
+  - from: 196
+    to: 292
+    reason: code_not_schema
+  - from: 294
+    to: 294
+    reason: comment
+  - from: 295
+    to: 328
+    reason: code_not_schema
+fields:
+  - id: SSOProvider.id
+    entity: SSOProvider
+    name: id
+    line: 20
+    state: not_personal
+    rationale: Key of an SSO provider.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (supabase-auth, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: SSOProvider.resource_id
+    entity: SSOProvider
+    name: resource_id
+    line: 21
+    state: not_personal
+    rationale: Admin-typed external resource id of the provider (api/ssoadmin.go:251).
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (supabase-auth, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: SSOProvider.disabled
+    entity: SSOProvider
+    name: disabled
+    line: 22
+    state: not_personal
+    rationale: Flag.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (supabase-auth, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: SSOProvider.created_at
+    entity: SSOProvider
+    name: created_at
+    line: 26
+    state: not_personal
+    rationale: Timestamp of a row.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (supabase-auth, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: SSOProvider.updated_at
+    entity: SSOProvider
+    name: updated_at
+    line: 27
+    state: not_personal
+    rationale: Timestamp of a row.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (supabase-auth, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: SAMLAttribute.name
+    entity: SAMLAttribute
+    name: name
+    line: 50
+    state: not_personal
+    rationale: Name of an attribute in the mapping, set by the admin.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (supabase-auth, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: SAMLAttribute.names
+    entity: SAMLAttribute
+    name: names
+    line: 51
+    state: not_personal
+    rationale: List of attribute names in the mapping.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (supabase-auth, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: SAMLAttribute.default
+    entity: SAMLAttribute
+    name: default
+    line: 52
+    state: not_personal
+    rationale: Default value for a mapped attribute, set by the admin, the same for every user.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (supabase-auth, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: SAMLAttribute.array
+    entity: SAMLAttribute
+    name: array
+    line: 53
+    state: not_personal
+    rationale: Flag.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (supabase-auth, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: SAMLAttributeMapping.keys
+    entity: SAMLAttributeMapping
+    name: keys
+    line: 57
+    state: not_personal
+    rationale: Map from our key names to attribute descriptions, set by the admin.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (supabase-auth, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: SAMLProvider.id
+    entity: SAMLProvider
+    name: id
+    line: 126
+    state: not_personal
+    rationale: Key of a SAML provider.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (supabase-auth, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: SAMLProvider.sso_provider_id
+    entity: SAMLProvider
+    name: sso_provider_id
+    line: 129
+    also:
+      - name: SSOProvider
+        line: 128
+    state: not_personal
+    settled_by: reference
+    rationale: Key of an SSO provider.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (supabase-auth, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: SAMLProvider.entity_id
+    entity: SAMLProvider
+    name: entity_id
+    line: 131
+    state: not_personal
+    rationale: Entity id (a URI) of the identity provider.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (supabase-auth, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: SAMLProvider.metadata_xml
+    entity: SAMLProvider
+    name: metadata_xml
+    line: 132
+    state: not_personal
+    rationale: Metadata document of the identity provider (entity id, endpoints, certificates), parsed by samlsp.ParseMetadata (sso.go:161).
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_adjudication
+      reviewed_by: claude-adjudicator
+      adjudicated_in_run: dev-round-1 (supabase-auth, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+      adjudication_note: "D6: a URL or parameter that an administrator registers to configure a system (an identity provider) is not personal."
+  - id: SAMLProvider.metadata_url
+    entity: SAMLProvider
+    name: metadata_url
+    line: 133
+    state: not_personal
+    rationale: URL of the metadata of the identity provider, set by an administrator.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_adjudication
+      reviewed_by: claude-adjudicator
+      adjudicated_in_run: dev-round-1 (supabase-auth, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+      adjudication_note: "D6: a URL or parameter that an administrator registers to configure a system (an identity provider) is not personal."
+  - id: SAMLProvider.name_id_format
+    entity: SAMLProvider
+    name: name_id_format
+    line: 137
+    state: not_personal
+    rationale: Enum-like SAML NameID format URN.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (supabase-auth, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: SAMLProvider.dedicated_scope
+    entity: SAMLProvider
+    name: dedicated_scope
+    line: 143
+    state: not_personal
+    rationale: Flag.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (supabase-auth, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: SAMLProvider.created_at
+    entity: SAMLProvider
+    name: created_at
+    line: 145
+    state: not_personal
+    rationale: Timestamp of a row.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (supabase-auth, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: SAMLProvider.updated_at
+    entity: SAMLProvider
+    name: updated_at
+    line: 146
+    state: not_personal
+    rationale: Timestamp of a row.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (supabase-auth, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: SSODomain.id
+    entity: SSODomain
+    name: id
+    line: 165
+    state: not_personal
+    rationale: Key of a domain row.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (supabase-auth, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: SSODomain.sso_provider_id
+    entity: SSODomain
+    name: sso_provider_id
+    line: 168
+    also:
+      - name: SSOProvider
+        line: 167
+    state: not_personal
+    settled_by: reference
+    rationale: Key of an SSO provider.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (supabase-auth, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: SSODomain.domain
+    entity: SSODomain
+    name: domain
+    line: 170
+    state: not_personal
+    rationale: Email domain of an organisation that maps to a provider, not an address of a person.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (supabase-auth, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: SSODomain.created_at
+    entity: SSODomain
+    name: created_at
+    line: 172
+    state: not_personal
+    rationale: Timestamp of a row.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (supabase-auth, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: SSODomain.updated_at
+    entity: SSODomain
+    name: updated_at
+    line: 173
+    state: not_personal
+    rationale: Timestamp of a row.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (supabase-auth, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: SAMLRelayState.id
+    entity: SAMLRelayState
+    name: id
+    line: 181
+    state: not_personal
+    rationale: Key of a relay state.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (supabase-auth, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: SAMLRelayState.sso_provider_id
+    entity: SAMLRelayState
+    name: sso_provider_id
+    line: 183
+    state: not_personal
+    rationale: Key of an SSO provider.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (supabase-auth, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: SAMLRelayState.request_id
+    entity: SAMLRelayState
+    name: request_id
+    line: 185
+    state: not_personal
+    rationale: Id of the SAML authentication request (api/sso.go:132).
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (supabase-auth, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: SAMLRelayState.for_email
+    entity: SAMLRelayState
+    name: for_email
+    line: 186
+    state: personal
+    type: pd:EmailAddress
+    settled_by: name
+    name_says_type: true
+    rationale: Plain name; no write site in this tree sets it (api/sso.go:130-135 leaves it empty), so only the name settles it.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (supabase-auth, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: SAMLRelayState.redirect_to
+    entity: SAMLRelayState
+    name: redirect_to
+    line: 188
+    state: not_personal
+    rationale: Redirect URL of the client application from the sign-in parameters (api/sso.go:133).
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_adjudication
+      reviewed_by: claude-adjudicator
+      adjudicated_in_run: dev-round-1 (supabase-auth, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+      adjudication_note: "D6: a redirect target that the client application sets is a URL of the system; it does not record where a person was."
+  - id: SAMLRelayState.created_at
+    entity: SAMLRelayState
+    name: created_at
+    line: 190
+    state: not_personal
+    rationale: Timestamp of a row.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (supabase-auth, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: SAMLRelayState.updated_at
+    entity: SAMLRelayState
+    name: updated_at
+    line: 191
+    state: not_personal
+    rationale: Timestamp of a row.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (supabase-auth, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: SAMLRelayState.flow_state_id
+    entity: SAMLRelayState
+    name: flow_state_id
+    line: 192
+    also:
+      - name: FlowState
+        line: 193
+    state: not_personal
+    settled_by: reference
+    rationale: Key of a flow state.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (supabase-auth, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22

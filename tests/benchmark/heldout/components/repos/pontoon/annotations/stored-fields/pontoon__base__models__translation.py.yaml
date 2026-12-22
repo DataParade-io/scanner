@@ -1,0 +1,381 @@
+version: stored-field-census/1
+file_path: pontoon/base/models/translation.py
+completeness: complete
+entities:
+  - name: Translation
+    from: 127
+    to: 518
+non_field:
+  - from: 1
+    to: 28
+    reason: syntax
+  - from: 30
+    to: 126
+    reason: code_not_schema
+  - from: 127
+    to: 127
+    reason: syntax
+  - from: 141
+    to: 143
+    reason: comment
+  - from: 191
+    to: 199
+    reason: syntax
+  - from: 207
+    to: 207
+    reason: code_not_schema
+  - from: 209
+    to: 216
+    reason: no_stored_column
+  - from: 218
+    to: 234
+    reason: index_or_constraint
+  - from: 236
+    to: 518
+    reason: code_not_schema
+fields:
+  - id: Translation.entity
+    entity: Translation
+    name: entity
+    line: 128
+    also:
+      - name: entity_id
+        line: 129
+    state: not_personal
+    rationale: Foreign key to Entity, a table of source strings.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (pontoon, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: Translation.locale
+    entity: Translation
+    name: locale
+    line: 130
+    also:
+      - name: locale_id
+        line: 131
+    state: not_personal
+    rationale: Foreign key to Locale, a table of languages.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (pontoon, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: Translation.user
+    entity: Translation
+    name: user
+    line: 132
+    start_line: 132
+    end_line: 134
+    also:
+      - name: user_id
+        line: 135
+    state: personal
+    type: pd:UID
+    settled_by: reference
+    name_says_type: true
+    rationale: Foreign key to User, the author of the translation.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (pontoon, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: Translation.string
+    entity: Translation
+    name: string
+    line: 136
+    state: not_personal
+    rationale: Translation of a source string, typed by a translator or imported; text made to be published. Its author is in Translation.user.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_adjudication
+      reviewed_by: claude-adjudicator
+      adjudicated_in_run: dev-round-1 (pontoon, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+      adjudication_note: "D4: text that is written to be published or translated is not personal."
+  - id: Translation.value
+    entity: Translation
+    name: value
+    line: 137
+    state: not_personal
+    rationale: Parsed form of the translation.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_adjudication
+      reviewed_by: claude-adjudicator
+      adjudicated_in_run: dev-round-1 (pontoon, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+      adjudication_note: "D4: text that is written to be published or translated is not personal."
+  - id: Translation.properties
+    entity: Translation
+    name: properties
+    line: 138
+    state: not_personal
+    rationale: Message attributes of the translation.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_adjudication
+      reviewed_by: claude-adjudicator
+      adjudicated_in_run: dev-round-1 (pontoon, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+      adjudication_note: "D4: text that is written to be published or translated is not personal."
+  - id: Translation.date
+    entity: Translation
+    name: date
+    line: 139
+    state: not_personal
+    rationale: Timestamp of the row.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (pontoon, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: Translation.active
+    entity: Translation
+    name: active
+    line: 144
+    state: not_personal
+    rationale: Flag.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (pontoon, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: Translation.pretranslated
+    entity: Translation
+    name: pretranslated
+    line: 146
+    state: not_personal
+    rationale: Flag.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (pontoon, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: Translation.fuzzy
+    entity: Translation
+    name: fuzzy
+    line: 147
+    state: not_personal
+    rationale: Flag.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (pontoon, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: Translation.approved
+    entity: Translation
+    name: approved
+    line: 149
+    state: not_personal
+    rationale: Flag.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (pontoon, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: Translation.approved_user
+    entity: Translation
+    name: approved_user
+    line: 150
+    start_line: 150
+    end_line: 156
+    also:
+      - name: approved_user_id
+        line: 157
+    state: personal
+    type: pd:UID
+    settled_by: reference
+    name_says_type: true
+    rationale: Foreign key to User, the person who approved the translation.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (pontoon, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: Translation.approved_date
+    entity: Translation
+    name: approved_date
+    line: 158
+    state: not_personal
+    rationale: Timestamp of the review action.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (pontoon, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: Translation.unapproved_user
+    entity: Translation
+    name: unapproved_user
+    line: 160
+    start_line: 160
+    end_line: 166
+    also:
+      - name: unapproved_user_id
+        line: 167
+    state: personal
+    type: pd:UID
+    settled_by: reference
+    name_says_type: true
+    rationale: Foreign key to User, the person who unapproved the translation.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (pontoon, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: Translation.unapproved_date
+    entity: Translation
+    name: unapproved_date
+    line: 168
+    state: not_personal
+    rationale: Timestamp of the review action.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (pontoon, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: Translation.rejected
+    entity: Translation
+    name: rejected
+    line: 170
+    state: not_personal
+    rationale: Flag.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (pontoon, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: Translation.rejected_user
+    entity: Translation
+    name: rejected_user
+    line: 171
+    start_line: 171
+    end_line: 177
+    also:
+      - name: rejected_user_id
+        line: 178
+    state: personal
+    type: pd:UID
+    settled_by: reference
+    name_says_type: true
+    rationale: Foreign key to User, the person who rejected the translation.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (pontoon, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: Translation.rejected_date
+    entity: Translation
+    name: rejected_date
+    line: 179
+    state: not_personal
+    rationale: Timestamp of the review action.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (pontoon, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: Translation.unrejected_user
+    entity: Translation
+    name: unrejected_user
+    line: 181
+    start_line: 181
+    end_line: 187
+    also:
+      - name: unrejected_user_id
+        line: 188
+    state: personal
+    type: pd:UID
+    settled_by: reference
+    name_says_type: true
+    rationale: Foreign key to User, the person who unrejected the translation.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (pontoon, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: Translation.unrejected_date
+    entity: Translation
+    name: unrejected_date
+    line: 189
+    state: not_personal
+    rationale: Timestamp of the review action.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (pontoon, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: Translation.machinery_sources
+    entity: Translation
+    name: machinery_sources
+    line: 201
+    start_line: 201
+    end_line: 205
+    state: not_personal
+    rationale: Array of choice values naming machine translation sources.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (pontoon, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22

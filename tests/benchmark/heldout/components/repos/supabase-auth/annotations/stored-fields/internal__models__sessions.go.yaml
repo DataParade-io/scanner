@@ -1,0 +1,323 @@
+version: stored-field-census/1
+file_path: internal/models/sessions.go
+completeness: complete
+entities:
+  - name: Session
+    from: 78
+    to: 101
+non_field:
+  - from: 1
+    to: 18
+    reason: syntax
+  - from: 20
+    to: 45
+    reason: code_not_schema
+  - from: 47
+    to: 47
+    reason: comment
+  - from: 48
+    to: 69
+    reason: code_not_schema
+  - from: 71
+    to: 71
+    reason: comment
+  - from: 72
+    to: 76
+    reason: code_not_schema
+  - from: 78
+    to: 78
+    reason: syntax
+  - from: 82
+    to: 82
+    reason: comment
+  - from: 88
+    to: 88
+    reason: no_stored_column
+  - from: 101
+    to: 101
+    reason: syntax
+  - from: 103
+    to: 106
+    reason: code_not_schema
+  - from: 108
+    to: 109
+    reason: comment
+  - from: 110
+    to: 273
+    reason: code_not_schema
+  - from: 275
+    to: 279
+    reason: comment
+  - from: 280
+    to: 324
+    reason: code_not_schema
+  - from: 326
+    to: 330
+    reason: comment
+  - from: 331
+    to: 361
+    reason: code_not_schema
+  - from: 363
+    to: 363
+    reason: comment
+  - from: 364
+    to: 366
+    reason: code_not_schema
+  - from: 368
+    to: 368
+    reason: comment
+  - from: 369
+    to: 371
+    reason: code_not_schema
+  - from: 373
+    to: 373
+    reason: comment
+  - from: 374
+    to: 376
+    reason: code_not_schema
+  - from: 378
+    to: 378
+    reason: comment
+  - from: 379
+    to: 429
+    reason: code_not_schema
+  - from: 431
+    to: 433
+    reason: comment
+  - from: 434
+    to: 446
+    reason: code_not_schema
+  - from: 448
+    to: 448
+    reason: comment
+  - from: 449
+    to: 454
+    reason: code_not_schema
+  - from: 456
+    to: 456
+    reason: comment
+  - from: 457
+    to: 459
+    reason: code_not_schema
+fields:
+  - id: Session.id
+    entity: Session
+    name: id
+    line: 79
+    state: not_personal
+    rationale: Key of a session row, not a person.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (supabase-auth, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: Session.user_id
+    entity: Session
+    name: user_id
+    line: 80
+    state: personal
+    type: pd:UID
+    settled_by: write_site
+    name_says_type: true
+    rationale: Session created with user.ID (refresh_token.go:187).
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (supabase-auth, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: Session.not_after
+    entity: Session
+    name: not_after
+    line: 83
+    state: not_personal
+    person_attribute: true
+    rationale: Timestamp.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (supabase-auth, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: Session.created_at
+    entity: Session
+    name: created_at
+    line: 85
+    state: not_personal
+    rationale: Timestamp of a row.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (supabase-auth, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: Session.updated_at
+    entity: Session
+    name: updated_at
+    line: 86
+    state: not_personal
+    rationale: Timestamp of a row.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (supabase-auth, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: Session.factor_id
+    entity: Session
+    name: factor_id
+    line: 87
+    state: not_personal
+    rationale: Key of an MFA factor.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (supabase-auth, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: Session.aal
+    entity: Session
+    name: aal
+    line: 89
+    state: not_personal
+    rationale: Enum aal1, aal2 or aal3 (sessions.go:20-45).
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (supabase-auth, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: Session.refreshed_at
+    entity: Session
+    name: refreshed_at
+    line: 91
+    state: not_personal
+    rationale: Timestamp.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (supabase-auth, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: Session.user_agent
+    entity: Session
+    name: user_agent
+    line: 92
+    state: personal
+    type: pd:DeviceBased
+    settled_by: write_site
+    name_says_type: false
+    rationale: Copied from the request User-Agent header (refresh_token.go:56-57).
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (supabase-auth, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: Session.ip
+    entity: Session
+    name: ip
+    line: 93
+    state: personal
+    type: pd:IPAddress
+    settled_by: write_site
+    name_says_type: true
+    rationale: Written with utilities.GetIPAddress(r) in FillGrantParams (refresh_token.go:58).
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_adjudication
+      reviewed_by: claude-adjudicator
+      adjudicated_in_run: dev-round-1 (supabase-auth, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+      adjudication_note: "D10: the name is the word ip. Both passes wrote false."
+  - id: Session.tag
+    entity: Session
+    name: tag
+    line: 95
+    state: not_personal
+    rationale: Tag label of the session set from GrantParams.SessionTag, compared with configured tags (sessions.go:241).
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (supabase-auth, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: Session.oauth_client_id
+    entity: Session
+    name: oauth_client_id
+    line: 96
+    state: not_personal
+    rationale: Key of an OAuth client application.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (supabase-auth, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: Session.scopes
+    entity: Session
+    name: scopes
+    line: 97
+    state: not_personal
+    rationale: List of OAuth scopes.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (supabase-auth, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: Session.refresh_token_hmac_key
+    entity: Session
+    name: refresh_token_hmac_key
+    line: 99
+    state: not_personal
+    rationale: "Guide gap: no rule for a per-session signing key; random key (crypto.GenerateRefreshTokenHmacKey, refresh_token.go:152), not data about a person."
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (supabase-auth, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: Session.refresh_token_counter
+    entity: Session
+    name: refresh_token_counter
+    line: 100
+    state: not_personal
+    rationale: Counter.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (supabase-auth, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22

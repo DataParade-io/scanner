@@ -1,0 +1,135 @@
+version: stored-field-census/1
+file_path: internal/models/challenge.go
+completeness: complete
+entities:
+  - name: Challenge
+    from: 16
+    to: 25
+non_field:
+  - from: 1
+    to: 16
+    reason: syntax
+  - from: 25
+    to: 25
+    reason: syntax
+  - from: 27
+    to: 82
+    reason: code_not_schema
+  - from: 84
+    to: 84
+    reason: comment
+  - from: 85
+    to: 125
+    reason: code_not_schema
+fields:
+  - id: Challenge.id
+    entity: Challenge
+    name: id
+    line: 17
+    state: not_personal
+    rationale: Key of an MFA challenge.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (supabase-auth, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: Challenge.factor_id
+    entity: Challenge
+    name: factor_id
+    line: 18
+    also:
+      - name: Factor
+        line: 22
+    state: not_personal
+    settled_by: reference
+    rationale: Key of an MFA factor, not a person.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (supabase-auth, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: Challenge.created_at
+    entity: Challenge
+    name: created_at
+    line: 19
+    state: not_personal
+    rationale: Timestamp of a row.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (supabase-auth, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: Challenge.verified_at
+    entity: Challenge
+    name: verified_at
+    line: 20
+    state: not_personal
+    rationale: Timestamp of a row.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (supabase-auth, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: Challenge.ip_address
+    entity: Challenge
+    name: ip_address
+    line: 21
+    state: personal
+    type: pd:IPAddress
+    settled_by: write_site
+    name_says_type: true
+    rationale: Written with utilities.GetIPAddress(r) in api/mfa.go:535 and :598.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (supabase-auth, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: Challenge.otp_code
+    entity: Challenge
+    name: otp_code
+    line: 23
+    state: personal
+    type: dpx:AccessToken
+    settled_by: write_site
+    name_says_type: false
+    rationale: "Guide gap: no rule for one-time MFA codes; nearest is a token that belongs to a person. SetOtpCode (challenge.go:99) stores the SMS code, plain or encrypted, not a hash."
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (supabase-auth, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: Challenge.web_authn_session_data
+    entity: Challenge
+    name: web_authn_session_data
+    line: 24
+    state: personal
+    type: pd:UID
+    settled_by: write_site
+    name_says_type: false
+    rationale: JSON of the WebAuthn library SessionData; its user handle is the user id (User.WebAuthnID, user.go:1223), the rest is a random challenge.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (supabase-auth, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22

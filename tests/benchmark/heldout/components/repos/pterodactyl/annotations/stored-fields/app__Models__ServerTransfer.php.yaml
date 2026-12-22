@@ -1,0 +1,244 @@
+version: stored-field-census/1
+file_path: app/Models/ServerTransfer.php
+completeness: partial
+partial_reason: "The clone has no migrations and the model files declare only part of the columns: the address of the activity log, the recovery token and the user key are in no census. Labelled from the model files only; reported apart until the migrations are labelled."
+entities:
+  - name: ServerTransfer
+    from: 13
+    to: 66
+non_field:
+  - from: 1
+    to: 1
+    reason: syntax
+  - from: 3
+    to: 3
+    reason: syntax
+  - from: 5
+    to: 5
+    reason: syntax
+  - from: 7
+    to: 11
+    reason: syntax
+  - from: 13
+    to: 16
+    reason: comment
+  - from: 18
+    to: 19
+    reason: syntax
+  - from: 20
+    to: 20
+    reason: comment
+  - from: 21
+    to: 21
+    reason: syntax
+  - from: 23
+    to: 23
+    reason: code_not_schema
+  - from: 25
+    to: 27
+    reason: comment
+  - from: 28
+    to: 28
+    reason: code_not_schema
+  - from: 29
+    to: 29
+    reason: syntax
+  - from: 30
+    to: 30
+    reason: code_not_schema
+  - from: 40
+    to: 41
+    reason: code_not_schema
+  - from: 43
+    to: 45
+    reason: comment
+  - from: 51
+    to: 53
+    reason: comment
+  - from: 59
+    to: 61
+    reason: comment
+  - from: 66
+    to: 66
+    reason: syntax
+fields:
+  - id: ServerTransfer.created_at
+    entity: ServerTransfer
+    name: created_at
+    line: 17
+    state: not_personal
+    rationale: Row timestamp.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (pterodactyl, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: ServerTransfer.id
+    entity: ServerTransfer
+    name: id
+    line: 17
+    state: not_personal
+    rationale: Primary key of the server transfer table, which is not a table of people.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (pterodactyl, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: ServerTransfer.updated_at
+    entity: ServerTransfer
+    name: updated_at
+    line: 17
+    state: not_personal
+    rationale: Row timestamp.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (pterodactyl, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: ServerTransfer.server_id
+    entity: ServerTransfer
+    name: server_id
+    line: 31
+    also:
+      - name: server
+        line: 46
+        end_line: 49
+    state: not_personal
+    rationale: Key of the server.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (pterodactyl, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: ServerTransfer.old_node
+    entity: ServerTransfer
+    name: old_node
+    line: 32
+    also:
+      - name: oldNode
+        line: 54
+        end_line: 57
+    state: not_personal
+    rationale: Key of the source node.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (pterodactyl, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: ServerTransfer.new_node
+    entity: ServerTransfer
+    name: new_node
+    line: 33
+    also:
+      - name: newNode
+        line: 62
+        end_line: 65
+    state: not_personal
+    rationale: Key of the target node.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (pterodactyl, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: ServerTransfer.old_allocation
+    entity: ServerTransfer
+    name: old_allocation
+    line: 34
+    state: not_personal
+    rationale: Key of an allocation.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (pterodactyl, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: ServerTransfer.new_allocation
+    entity: ServerTransfer
+    name: new_allocation
+    line: 35
+    state: not_personal
+    rationale: Key of an allocation.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (pterodactyl, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: ServerTransfer.old_additional_allocations
+    entity: ServerTransfer
+    name: old_additional_allocations
+    line: 36
+    state: not_personal
+    rationale: List of allocation keys.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (pterodactyl, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: ServerTransfer.new_additional_allocations
+    entity: ServerTransfer
+    name: new_additional_allocations
+    line: 37
+    state: not_personal
+    rationale: List of allocation keys.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (pterodactyl, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: ServerTransfer.successful
+    entity: ServerTransfer
+    name: successful
+    line: 38
+    state: not_personal
+    rationale: Flag.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (pterodactyl, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: ServerTransfer.archived
+    entity: ServerTransfer
+    name: archived
+    line: 39
+    state: not_personal
+    rationale: Flag.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (pterodactyl, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22

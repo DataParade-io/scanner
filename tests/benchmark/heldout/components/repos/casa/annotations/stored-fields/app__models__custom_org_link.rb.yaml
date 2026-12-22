@@ -1,0 +1,139 @@
+version: stored-field-census/1
+file_path: app/models/custom_org_link.rb
+completeness: complete
+entities:
+  - name: CustomOrgLink
+    from: 1
+    to: 40
+non_field:
+  - from: 1
+    to: 1
+    reason: syntax
+  - from: 2
+    to: 2
+    reason: code_not_schema
+  - from: 5
+    to: 17
+    reason: code_not_schema
+  - from: 18
+    to: 19
+    reason: syntax
+  - from: 21
+    to: 24
+    reason: comment
+  - from: 32
+    to: 32
+    reason: comment
+  - from: 33
+    to: 40
+    reason: index_or_constraint
+fields:
+  - id: CustomOrgLink.id
+    entity: CustomOrgLink
+    name: id
+    line: 25
+    state: not_personal
+    in_comment: true
+    rationale: Primary key of a table of things, not of people.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-a, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: CustomOrgLink.active
+    entity: CustomOrgLink
+    name: active
+    line: 26
+    state: not_personal
+    in_comment: true
+    rationale: "Flag: link is shown."
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-a, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: CustomOrgLink.text
+    entity: CustomOrgLink
+    name: text
+    line: 27
+    state: not_personal
+    in_comment: true
+    rationale: Link label of at most 30 characters (custom_org_link.rb:6).
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-a, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: CustomOrgLink.url
+    entity: CustomOrgLink
+    name: url
+    line: 28
+    state: not_personal
+    in_comment: true
+    rationale: Link to a resource of the organisation, set by an org admin and validated as a URL (custom_org_link.rb:8).
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_adjudication
+      reviewed_by: claude-adjudicator
+      adjudicated_in_run: dev-round-1 (casa-a, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+      adjudication_note: "D6: a URL that configures a thing is not personal, whoever types it."
+  - id: CustomOrgLink.created_at
+    entity: CustomOrgLink
+    name: created_at
+    line: 29
+    state: not_personal
+    in_comment: true
+    rationale: Row creation timestamp.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-a, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: CustomOrgLink.updated_at
+    entity: CustomOrgLink
+    name: updated_at
+    line: 30
+    state: not_personal
+    in_comment: true
+    rationale: Row update timestamp.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-a, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: CustomOrgLink.casa_org_id
+    entity: CustomOrgLink
+    name: casa_org_id
+    line: 31
+    also:
+      - name: casa_org
+        line: 4
+    state: not_personal
+    in_comment: true
+    rationale: Foreign key to casa_orgs, a table of organisations.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-a, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22

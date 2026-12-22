@@ -1,0 +1,137 @@
+version: stored-field-census/1
+file_path: app/models/additional_expense.rb
+completeness: complete
+entities:
+  - name: AdditionalExpense
+    from: 1
+    to: 44
+non_field:
+  - from: 1
+    to: 1
+    reason: syntax
+  - from: 3
+    to: 4
+    reason: no_stored_column
+  - from: 5
+    to: 5
+    reason: comment
+  - from: 6
+    to: 7
+    reason: no_stored_column
+  - from: 9
+    to: 13
+    reason: code_not_schema
+  - from: 15
+    to: 20
+    reason: comment
+  - from: 21
+    to: 22
+    reason: code_not_schema
+  - from: 23
+    to: 24
+    reason: syntax
+  - from: 26
+    to: 29
+    reason: comment
+  - from: 36
+    to: 36
+    reason: comment
+  - from: 37
+    to: 44
+    reason: index_or_constraint
+fields:
+  - id: AdditionalExpense.id
+    entity: AdditionalExpense
+    name: id
+    line: 30
+    state: not_personal
+    in_comment: true
+    rationale: Primary key of a table of things, not of people.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-a, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: AdditionalExpense.other_expense_amount
+    entity: AdditionalExpense
+    name: other_expense_amount
+    line: 31
+    state: not_personal
+    in_comment: true
+    rationale: Decimal amount of one expense; the row holds no person key.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-a, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: AdditionalExpense.other_expenses_describe
+    entity: AdditionalExpense
+    name: other_expenses_describe
+    line: 32
+    state: possible
+    settled_by: nothing
+    shape: free_text_or_json
+    in_comment: true
+    rationale: Free-text description of an expense typed by a volunteer in a form (case_contact_parameters.rb:25); whether it names a person is open.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-a, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: AdditionalExpense.created_at
+    entity: AdditionalExpense
+    name: created_at
+    line: 33
+    state: not_personal
+    in_comment: true
+    rationale: Row creation timestamp.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-a, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: AdditionalExpense.updated_at
+    entity: AdditionalExpense
+    name: updated_at
+    line: 34
+    state: not_personal
+    in_comment: true
+    rationale: Row update timestamp.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-a, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: AdditionalExpense.case_contact_id
+    entity: AdditionalExpense
+    name: case_contact_id
+    line: 35
+    also:
+      - name: case_contact
+        line: 2
+    state: not_personal
+    in_comment: true
+    rationale: Foreign key to case_contacts, a table of contact events.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-a, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22

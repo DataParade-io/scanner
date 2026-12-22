@@ -1,0 +1,671 @@
+version: stored-field-census/1
+file_path: internal/models/custom_oauth_provider.go
+completeness: complete
+entities:
+  - name: CustomOAuthProvider
+    from: 39
+    to: 83
+  - name: OIDCDiscovery
+    from: 180
+    to: 190
+non_field:
+  - from: 1
+    to: 16
+    reason: syntax
+  - from: 18
+    to: 18
+    reason: comment
+  - from: 19
+    to: 24
+    reason: code_not_schema
+  - from: 26
+    to: 27
+    reason: comment
+  - from: 28
+    to: 36
+    reason: code_not_schema
+  - from: 38
+    to: 38
+    reason: comment
+  - from: 39
+    to: 39
+    reason: syntax
+  - from: 43
+    to: 43
+    reason: comment
+  - from: 51
+    to: 52
+    reason: comment
+  - from: 58
+    to: 58
+    reason: comment
+  - from: 60
+    to: 61
+    reason: comment
+  - from: 63
+    to: 64
+    reason: comment
+  - from: 67
+    to: 67
+    reason: comment
+  - from: 71
+    to: 71
+    reason: no_stored_column
+  - from: 74
+    to: 74
+    reason: comment
+  - from: 80
+    to: 80
+    reason: comment
+  - from: 83
+    to: 83
+    reason: syntax
+  - from: 85
+    to: 87
+    reason: code_not_schema
+  - from: 89
+    to: 91
+    reason: comment
+  - from: 92
+    to: 106
+    reason: code_not_schema
+  - from: 108
+    to: 112
+    reason: comment
+  - from: 113
+    to: 135
+    reason: code_not_schema
+  - from: 137
+    to: 137
+    reason: comment
+  - from: 138
+    to: 140
+    reason: code_not_schema
+  - from: 142
+    to: 142
+    reason: comment
+  - from: 143
+    to: 145
+    reason: code_not_schema
+  - from: 147
+    to: 147
+    reason: comment
+  - from: 148
+    to: 150
+    reason: code_not_schema
+  - from: 152
+    to: 153
+    reason: comment
+  - from: 154
+    to: 164
+    reason: code_not_schema
+  - from: 166
+    to: 166
+    reason: comment
+  - from: 167
+    to: 171
+    reason: code_not_schema
+  - from: 173
+    to: 173
+    reason: comment
+  - from: 174
+    to: 177
+    reason: code_not_schema
+  - from: 179
+    to: 179
+    reason: comment
+  - from: 180
+    to: 180
+    reason: syntax
+  - from: 190
+    to: 190
+    reason: syntax
+  - from: 192
+    to: 224
+    reason: code_not_schema
+  - from: 226
+    to: 228
+    reason: comment
+  - from: 229
+    to: 240
+    reason: code_not_schema
+  - from: 242
+    to: 242
+    reason: comment
+  - from: 243
+    to: 254
+    reason: code_not_schema
+  - from: 256
+    to: 256
+    reason: comment
+  - from: 257
+    to: 268
+    reason: code_not_schema
+  - from: 270
+    to: 270
+    reason: comment
+  - from: 271
+    to: 282
+    reason: code_not_schema
+  - from: 284
+    to: 284
+    reason: comment
+  - from: 285
+    to: 291
+    reason: code_not_schema
+  - from: 293
+    to: 293
+    reason: comment
+  - from: 294
+    to: 323
+    reason: code_not_schema
+  - from: 325
+    to: 325
+    reason: comment
+  - from: 326
+    to: 333
+    reason: code_not_schema
+  - from: 335
+    to: 335
+    reason: comment
+  - from: 336
+    to: 341
+    reason: code_not_schema
+fields:
+  - id: CustomOAuthProvider.id
+    entity: CustomOAuthProvider
+    name: id
+    line: 40
+    state: not_personal
+    rationale: Key of a provider configuration.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (supabase-auth, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: CustomOAuthProvider.provider_type
+    entity: CustomOAuthProvider
+    name: provider_type
+    line: 41
+    state: not_personal
+    rationale: Enum oauth2 or oidc.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (supabase-auth, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: CustomOAuthProvider.identifier
+    entity: CustomOAuthProvider
+    name: identifier
+    line: 44
+    state: not_personal
+    rationale: Admin-chosen provider identifier such as custom:name.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (supabase-auth, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: CustomOAuthProvider.name
+    entity: CustomOAuthProvider
+    name: name
+    line: 45
+    state: not_personal
+    rationale: Short name of a provider, a thing and not a person.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (supabase-auth, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: CustomOAuthProvider.client_id
+    entity: CustomOAuthProvider
+    name: client_id
+    line: 46
+    state: not_personal
+    rationale: Client id of this application at the provider.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (supabase-auth, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: CustomOAuthProvider.acceptable_client_ids
+    entity: CustomOAuthProvider
+    name: acceptable_client_ids
+    line: 47
+    state: not_personal
+    rationale: List of client ids of the application.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (supabase-auth, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: CustomOAuthProvider.scopes
+    entity: CustomOAuthProvider
+    name: scopes
+    line: 48
+    state: not_personal
+    rationale: List of OAuth scopes.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (supabase-auth, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: CustomOAuthProvider.pkce_enabled
+    entity: CustomOAuthProvider
+    name: pkce_enabled
+    line: 49
+    state: not_personal
+    rationale: Flag.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (supabase-auth, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: CustomOAuthProvider.attribute_mapping
+    entity: CustomOAuthProvider
+    name: attribute_mapping
+    line: 50
+    state: not_personal
+    rationale: Admin-set map of claim names, checked by validateAttributeMapping (api/custom_oauth_admin.go:186).
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (supabase-auth, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: CustomOAuthProvider.custom_claims_allowlist
+    entity: CustomOAuthProvider
+    name: custom_claims_allowlist
+    line: 53
+    state: not_personal
+    rationale: List of claim key names set by the admin.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (supabase-auth, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: CustomOAuthProvider.authorization_params
+    entity: CustomOAuthProvider
+    name: authorization_params
+    line: 54
+    state: not_personal
+    rationale: Extra query parameters for the provider, set by an administrator and checked by validateAuthorizationParams.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_adjudication
+      reviewed_by: claude-adjudicator
+      adjudicated_in_run: dev-round-1 (supabase-auth, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+      adjudication_note: "D6: a URL or parameter that an administrator registers to configure a system (an identity provider) is not personal."
+  - id: CustomOAuthProvider.enabled
+    entity: CustomOAuthProvider
+    name: enabled
+    line: 55
+    state: not_personal
+    rationale: Flag.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (supabase-auth, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: CustomOAuthProvider.email_optional
+    entity: CustomOAuthProvider
+    name: email_optional
+    line: 56
+    state: not_personal
+    rationale: Flag.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (supabase-auth, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: CustomOAuthProvider.client_auth_method
+    entity: CustomOAuthProvider
+    name: client_auth_method
+    line: 59
+    state: not_personal
+    rationale: Enum client_secret or private_key_jwt.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (supabase-auth, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: CustomOAuthProvider.client_secret
+    entity: CustomOAuthProvider
+    name: client_secret
+    line: 62
+    state: not_personal
+    rationale: Secret of this application at the provider, encrypted (custom_oauth_provider.go:89-106); not a person's secret.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (supabase-auth, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: CustomOAuthProvider.client_assertion_audience
+    entity: CustomOAuthProvider
+    name: client_assertion_audience
+    line: 65
+    state: not_personal
+    rationale: Audience value of client assertions set by the admin.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (supabase-auth, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: CustomOAuthProvider.issuer
+    entity: CustomOAuthProvider
+    name: issuer
+    line: 68
+    state: not_personal
+    rationale: Issuer URL of the identity provider.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_adjudication
+      reviewed_by: claude-adjudicator
+      adjudicated_in_run: dev-round-1 (supabase-auth, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+      adjudication_note: "D6: a URL or parameter that an administrator registers to configure a system (an identity provider) is not personal."
+  - id: CustomOAuthProvider.discovery_url
+    entity: CustomOAuthProvider
+    name: discovery_url
+    line: 69
+    state: not_personal
+    rationale: Discovery URL of the identity provider.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_adjudication
+      reviewed_by: claude-adjudicator
+      adjudicated_in_run: dev-round-1 (supabase-auth, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+      adjudication_note: "D6: a URL or parameter that an administrator registers to configure a system (an identity provider) is not personal."
+  - id: CustomOAuthProvider.skip_nonce_check
+    entity: CustomOAuthProvider
+    name: skip_nonce_check
+    line: 70
+    state: not_personal
+    rationale: Flag.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (supabase-auth, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: CustomOAuthProvider.discovery_cached_at
+    entity: CustomOAuthProvider
+    name: discovery_cached_at
+    line: 72
+    state: not_personal
+    rationale: Timestamp of a cache.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (supabase-auth, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: CustomOAuthProvider.authorization_url
+    entity: CustomOAuthProvider
+    name: authorization_url
+    line: 75
+    state: not_personal
+    rationale: Authorisation endpoint of the identity provider.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_adjudication
+      reviewed_by: claude-adjudicator
+      adjudicated_in_run: dev-round-1 (supabase-auth, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+      adjudication_note: "D6: a URL or parameter that an administrator registers to configure a system (an identity provider) is not personal."
+  - id: CustomOAuthProvider.token_url
+    entity: CustomOAuthProvider
+    name: token_url
+    line: 76
+    state: not_personal
+    rationale: Token endpoint of the identity provider.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_adjudication
+      reviewed_by: claude-adjudicator
+      adjudicated_in_run: dev-round-1 (supabase-auth, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+      adjudication_note: "D6: a URL or parameter that an administrator registers to configure a system (an identity provider) is not personal."
+  - id: CustomOAuthProvider.userinfo_url
+    entity: CustomOAuthProvider
+    name: userinfo_url
+    line: 77
+    state: not_personal
+    rationale: User-info endpoint of the identity provider.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_adjudication
+      reviewed_by: claude-adjudicator
+      adjudicated_in_run: dev-round-1 (supabase-auth, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+      adjudication_note: "D6: a URL or parameter that an administrator registers to configure a system (an identity provider) is not personal."
+  - id: CustomOAuthProvider.jwks_uri
+    entity: CustomOAuthProvider
+    name: jwks_uri
+    line: 78
+    state: not_personal
+    rationale: Key-set URL of the identity provider.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_adjudication
+      reviewed_by: claude-adjudicator
+      adjudicated_in_run: dev-round-1 (supabase-auth, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+      adjudication_note: "D6: a URL or parameter that an administrator registers to configure a system (an identity provider) is not personal."
+  - id: CustomOAuthProvider.created_at
+    entity: CustomOAuthProvider
+    name: created_at
+    line: 81
+    state: not_personal
+    rationale: Timestamp of a row.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (supabase-auth, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: CustomOAuthProvider.updated_at
+    entity: CustomOAuthProvider
+    name: updated_at
+    line: 82
+    state: not_personal
+    rationale: Timestamp of a row.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (supabase-auth, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: OIDCDiscovery.issuer
+    entity: OIDCDiscovery
+    name: issuer
+    line: 181
+    state: not_personal
+    rationale: Issuer URL copied from the provider's discovery document (catalogue data).
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (supabase-auth, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: OIDCDiscovery.authorization_endpoint
+    entity: OIDCDiscovery
+    name: authorization_endpoint
+    line: 182
+    state: not_personal
+    rationale: Endpoint URL copied from the discovery document.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (supabase-auth, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: OIDCDiscovery.token_endpoint
+    entity: OIDCDiscovery
+    name: token_endpoint
+    line: 183
+    state: not_personal
+    rationale: Endpoint URL copied from the discovery document.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (supabase-auth, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: OIDCDiscovery.userinfo_endpoint
+    entity: OIDCDiscovery
+    name: userinfo_endpoint
+    line: 184
+    state: not_personal
+    rationale: Endpoint URL copied from the discovery document.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (supabase-auth, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: OIDCDiscovery.jwks_uri
+    entity: OIDCDiscovery
+    name: jwks_uri
+    line: 185
+    state: not_personal
+    rationale: Endpoint URL copied from the discovery document.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (supabase-auth, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: OIDCDiscovery.scopes_supported
+    entity: OIDCDiscovery
+    name: scopes_supported
+    line: 186
+    state: not_personal
+    rationale: List of scope names from the discovery document.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (supabase-auth, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: OIDCDiscovery.response_types_supported
+    entity: OIDCDiscovery
+    name: response_types_supported
+    line: 187
+    state: not_personal
+    rationale: List of type names from the discovery document.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (supabase-auth, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: OIDCDiscovery.grant_types_supported
+    entity: OIDCDiscovery
+    name: grant_types_supported
+    line: 188
+    state: not_personal
+    rationale: List of type names from the discovery document.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (supabase-auth, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: OIDCDiscovery.subject_types_supported
+    entity: OIDCDiscovery
+    name: subject_types_supported
+    line: 189
+    state: not_personal
+    rationale: List of type names from the discovery document.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (supabase-auth, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
