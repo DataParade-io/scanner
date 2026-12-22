@@ -13,7 +13,7 @@ const LONGEST_REMOVED_FIELD_STATEMENT_IN_LINES = 200;
 
 function codeWithoutStringsAndComments(line: string): string {
   return line
-    .replace(/(["'`])(?:\\.|(?!\1).)*\1/g, "")
+    .replace(/(["'`])(?:\\.|(?!\1)[^\\])*\1/g, "")
     .replace(/\/\/.*$/, "")
     .replace(/#.*$/, "");
 }
