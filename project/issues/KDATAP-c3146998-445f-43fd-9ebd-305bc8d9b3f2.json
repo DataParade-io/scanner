@@ -1,0 +1,40 @@
+{
+  "id": "KDATAP-c3146998-445f-43fd-9ebd-305bc8d9b3f2",
+  "title": "Stored-field census layer: label format, validator, scorer, labelling guide",
+  "description": "",
+  "type": "task",
+  "status": "in_progress",
+  "priority": 1,
+  "assignee": null,
+  "creator": null,
+  "parent": "KDATAP-182788f4-5749-4d39-a333-bd0e1d002ffd",
+  "labels": [],
+  "dependencies": [],
+  "comments": [
+    {
+      "id": "b017c4e8-e0f9-46dd-ac76-fdc55454b88b",
+      "author": "home",
+      "text": "As a benchmark maintainer, I want a census layer for stored fields, so that a missed column is visible even when its type is found elsewhere in the repository.\n\nScope: (1) label format for one schema file census: every field with state personal / possible / not_personal, type, evidence class, file and line, provenance, optional exposed mark, and a complete/partial mark; (2) validator; (3) scorer with --root: stored-field recall per evidence class with and without exposed labels, precision on not-personal fields, type-list precision, possible fields reported apart; (4) mismatch file, run record, package scripts, unit tests on small invented schemas, labelling guide.\nOut of scope: labels for real repositories, scanner changes, sealed set.\n\nFeature: Stored-field census\n  Scenario: A missed column is visible\n    Given a census that lists a personal email column and a personal role column\n    And a scanner output that classifies the email column only\n    When the census is scored\n    Then recall for the role class is 0 of 1 even though the email type is found elsewhere",
+      "created_at": "2026-12-22T20:46:36.370632Z",
+      "comment_type": "default"
+    },
+    {
+      "id": "9ed69684-93d2-4588-8acd-c9f9a872a1c7",
+      "author": "home",
+      "text": "Done in da5b22a5. Added: label format stored-field-census/1 (tests/benchmark/stored-field-census.ts), validator (--check-only, and --census <file> --source <dir>), scorer with --root, mismatch file stored-field-mismatches/1, run record eval stored-fields, package scripts benchmark:stored-fields[:mismatches|:check], unit tests on invented TypeORM, Django, SQL and JavaScript schemas, labelling guide (tests/benchmark/stored-fields/labelling-guide.md). Unit tests, tsc and eslint pass. No labels written; the scanner was not run on benchmark repositories. Next: isolated labelling passes, then a baseline run.",
+      "created_at": "2026-12-22T20:57:35.758794Z",
+      "comment_type": "default"
+    }
+  ],
+  "created_at": "2026-12-22T20:46:32.164379Z",
+  "updated_at": "2026-12-22T20:57:35.759130Z",
+  "closed_at": null,
+  "agent": {
+    "platform": "claude_code",
+    "model": "Claude Sonnet 5.5",
+    "name": "stored-field-census"
+  },
+  "right_now_summary": null,
+  "right_now_updated_at": null,
+  "custom": {}
+}
