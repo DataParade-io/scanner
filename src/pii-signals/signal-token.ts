@@ -18,10 +18,22 @@ export function signalTokenMatcher(signalId: string, filePath: string): (token: 
   };
 }
 
-function splitWords(identifier: string): string[] {
+export function splitWords(identifier: string): string[] {
   return identifier
     .replace(/([a-z0-9])([A-Z])/g, "$1_$2")
     .split(/[_\-\s.]+/)
     .filter((word) => word.length > 0)
     .map((word) => word.toLowerCase());
+}
+
+/**
+ * Like `signalTokenMatcher`, without the compound-name clause: true when the signal's own patterns match
+ * the token, or an alias of the token resolves to the signal. A field `email_change` is not an occurrence of
+ * an email by this test; a field `email` is.
+ */
+export function signalNameFires(signalId: string, filePath: string): (token: string) => boolean {
+  const rule = loadPiiSignalRules().find((candidate) => candidate.id === signalId);
+  return (token) =>
+    (rule?.patterns.some((pattern) => pattern.test(token)) ?? false) ||
+    resolveAliasRuleIdsForToken(token, token, 0, filePath).includes(signalId);
 }

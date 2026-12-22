@@ -11,7 +11,7 @@ import type {
 import type { SchemaFile } from "../ingest/schema-files";
 import { ruleIdField } from "../rules/provenance";
 import { piiRuleIdForConcept } from "../pii-signals/pii-signal-rules";
-import { signalTokenMatcher } from "../pii-signals/signal-token";
+import { signalNameFires, splitWords } from "../pii-signals/signal-token";
 import { strideComponentKind } from "../threats/stride";
 import type { PiiSignalHit } from "../pii-signals/match-pii-signals";
 import {
@@ -30,12 +30,12 @@ import {
   declaredValidators,
   hasDocComment,
 } from "./stored-field-details";
-import { unreadSourceMatches, unreadSourceSignals } from "./stored-field-rules";
+import { storedValue, unreadSourceMatches, unreadSourceSignals } from "./stored-field-rules";
 
 /**
  * Stored fields (KDATAP-ac0e6f): the column catalog read for every type, one entry per field, with a
  * state, and the coverage totals. It adds no detection. A field is `classified` only when today's
- * detection matched a personal-data type on the field's declaration line and the field's own name is
+ * detection matched a personal-data type on the field's declaration (its name line and the lines it continues on) and the field's own name is
  * an occurrence of that type by the detection's own name rule. Every other field is `unclassified`,
  * which says the scanner has no result for it. The states `candidate` and `not_personal` exist in the
  * shape and are never set here.
@@ -113,6 +113,51 @@ function sourceRank(evidence: ColumnEvidence): number {
   return index < 0 ? SOURCE_ORDER.length : index;
 }
 
+/** The lower-case words of a name joined, so `created_by` and `createdBy` are one name. */
+function plainName(name: string): string {
+  return splitWords(name).join("");
+}
+
+/** The word an alias match fired on: the reason of the hit reads `matched pii:<id> alias:<token>`. */
+function hitAliasToken(hit: PiiSignalHit): string | undefined {
+  const reason = hit.evidence.reason;
+  const at = reason.indexOf(" alias:");
+  if (at < 0) return undefined;
+  const token = reason.slice(at + " alias:".length).split(";")[0].trim();
+  return token === "" ? undefined : token;
+}
+
+/** The token is the whole name or a run of whole words of it: `email` in `user_email`, not `mail` in `email`. */
+function isWordRun(name: string, token: string): boolean {
+  const words = splitWords(name);
+  const wanted = plainName(token);
+  if (wanted.length < 3) return false;
+  for (let from = 0; from < words.length; from += 1) {
+    let joined = "";
+    for (let to = from; to < words.length; to += 1) {
+      joined += words[to];
+      if (joined === wanted) return true;
+      if (joined.length >= wanted.length) break;
+    }
+  }
+  return false;
+}
+
+/**
+ * The hit is about this field's name: it catalogued the column, or the word it matched is the name or a run of
+ * whole words of it, or the detection's own rule fires on the name alone. A hit on another word of the field's
+ * lines (a help text, a json key) is not.
+ */
+function hitNamesField(hit: PiiSignalHit, column: string, fires: (token: string) => boolean): boolean {
+  const wanted = plainName(column);
+  const last = (key: string): string => key.slice(key.lastIndexOf(".") + 1);
+  const named = [hit.column, ...(hit.columnHints?.keys ?? []), ...(hit.columnHints?.writes ?? []).map((w) => w.name)];
+  if (named.some((name) => name !== undefined && plainName(last(name)) === wanted)) return true;
+  const token = hitAliasToken(hit);
+  if (token !== undefined && isWordRun(column, token)) return true;
+  return fires(column);
+}
+
 export function buildStoredFields(input: StoredFieldInput): StoredFieldResult {
   const { candidates, dynamicSchemas, emptyTables } = collectStoredColumnCandidates(input.files, input.schemaFiles);
   const filesByPath = new Map<string, FileInfo | SchemaFile>();
@@ -142,7 +187,7 @@ export function buildStoredFields(input: StoredFieldInput): StoredFieldResult {
     const key = `${id}\u0000${file}`;
     let matcher = matchers.get(key);
     if (!matcher) {
-      matcher = signalTokenMatcher(id, file);
+      matcher = signalNameFires(id, file);
       matchers.set(key, matcher);
     }
     return matcher(token);
@@ -171,9 +216,17 @@ export function buildStoredFields(input: StoredFieldInput): StoredFieldResult {
     // Classification: a match of the detection on a declaration line, whose type the field's own name names.
     const classification = new Map<string, StoredFieldClassification>();
     for (const location of locations) {
+      // The declaration from its name line to its last line (a call that continues on the next lines).
+      const locationLines = linesOf(location.file);
+      const last = locationLines ? declarationBlock(locationLines, location.line).end : location.line;
+      // A typed Django model declares the foreign key column on the next line (`user_id: int`).
+      const companion = locationLines && references !== undefined ? storedValue(locationLines[last] ?? "", "django_id_annotation") : undefined;
+      const companionLine = companion === `${main.column}_id` ? last + 1 : undefined;
       for (const hit of hitsByFile.get(location.file) ?? []) {
-        if (hit.evidence.startLine > location.line || hit.evidence.endLine < location.line) continue;
-        if (classification.has(hit.id) || !isConcept(hit.id, location.file, main.column)) continue;
+        const onCompanion = companionLine !== undefined && hit.evidence.startLine <= companionLine && hit.evidence.endLine >= companionLine;
+        if (!onCompanion && (hit.evidence.startLine > last || hit.evidence.endLine < location.line)) continue;
+        const names = onCompanion ? [`${main.column}_id`] : [...new Set([main.column, ...entries.flatMap((e) => (e.property ? [e.property] : []))])];
+        if (classification.has(hit.id) || !names.some((name) => hitNamesField(hit, name, (token) => isConcept(hit.id, location.file, token)))) continue;
         const ruleId = piiRuleIdForConcept(hit.id);
         classification.set(hit.id, { type: hit.id, supportedBy: ["name"], ...(ruleId ? { ruleId } : {}) });
       }

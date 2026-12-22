@@ -117,12 +117,12 @@ A state never claims more than was checked. Fields of `.sql` files are never `cl
 | --- | --- | --- |
 | TypeORM entities | `@Column`, `@PrimaryColumn`, `@PrimaryGeneratedColumn`, date columns, `@ManyToOne`/`@OneToOne` with `@JoinColumn` | `@ManyToMany`, `@OneToMany`, migrations (`unread_schema_source`) |
 | Prisma | Scalar and enum fields, foreign key columns with their `@relation` target | Relation properties, types from another file |
-| Django models | Every field class, `ForeignKey`, `OneToOneField` | `ManyToManyField`, implicit `id`; a migration that names a model whose fields were not read from a models file (`unread_schema_source`) |
+| Django models | Every field class, `ForeignKey`, `OneToOneField`, `ManyToManyField` without `through` | A many-to-many with `through`, implicit `id`; a migration that names a model whose fields were not read from a models file (`unread_schema_source`) |
 | Rails | `db/schema.rb` and `db/migrate` columns, `t.references` (as `<name>_id`) | Annotate comments (`unread_schema_source`), model validators |
 | Laravel | `database/migrations` columns, `foreignId` with `constrained` | PHPDoc `@property` lines (`unread_schema_source`), `morphs`, request validation |
 | JavaScript schema objects | Ghost-style table objects, Sequelize, Mongoose, Strapi content types, Medusa models, Drizzle tables, knex migrations | A schema built in code (`dynamic_schema`), Sequelize and TypeORM migration table objects |
-| Go struct tags | Scalar fields of structs with a `gorm`, `db`, `bun`, `xorm`, `sql` or `pg` tag | Relation fields, embedded structs |
-| JPA | `@Entity` fields: scalars, annotated fields, owning relations | Collections, `@Transient`, embedded types |
+| Go struct tags | Scalar fields of structs with a `gorm`, `db`, `bun`, `xorm`, `sql` or `pg` tag, and any field whose tag names its column (`db:"payload"` on a JSON map) | Relation fields, embedded structs, a struct that has only `json` tags and is stored as one JSON column |
+| JPA | `@Entity` and `@MappedSuperclass` fields: scalars, annotated fields, owning relations, the two columns of a `@JoinTable` | Collections, `@Transient`, embedded types |
 | Plain SQL | `CREATE TABLE` and `ALTER TABLE ... ADD COLUMN` | Anything but column definitions; `.sql` fields are never classified |
 | C# Entity Framework | none | The whole style (`unread_schema_source`) |
 

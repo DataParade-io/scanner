@@ -133,7 +133,7 @@ describe("stored fields: one style at a time", () => {
     expect(fields.find((f) => f.name === "id" && f.store === "accounts")?.docComment).toBe(true);
   });
 
-  it("Django: text, number and foreign key fields, a validator list; a many-to-many and a form are no fields", () => {
+  it("Django: text, number and foreign key fields, a validator list, a many-to-many; a form is no field", () => {
     const file = source("shop/models.py", "python", [
       "from django.db import models", //                                              1
       "", //                                                                           2
@@ -151,6 +151,7 @@ describe("stored fields: one style at a time", () => {
     expect(lines(fields)).toEqual([
       "Customer.contact_email CharField 120 null classified",
       "Customer.shop ForeignKey - notnull ->Shop unclassified",
+      "Customer.tags ManyToManyField - notnull ->Tag unclassified",
       "Customer.visits IntegerField - notnull unclassified",
     ]);
     expect(fields[0].validators).toEqual(["validate_email", "MinLengthValidator"]);
@@ -315,6 +316,41 @@ describe("stored fields: one style at a time", () => {
     expect(fields.find((f) => f.name === "name")?.validators).toEqual(["Size"]);
   });
 
+  it("JPA: a mapped superclass is read, a join table gives two columns; a many-to-many with no join table is no field", () => {
+    const base = source("src/main/java/demo/AuditBase.java", "java", [
+      "@MappedSuperclass", //                                                                1
+      "public abstract class AuditBase {", //                                               2
+      '    @Column(name = "created_by", length = 50)', //                                    3
+      "    private String createdBy;", //                                                    4
+      '    @Column(name = "created_at")', //                                                  5
+      "    private Instant createdAt;", //                                                    6
+      "}", //                                                                                7
+    ]);
+    const entity = source("src/main/java/demo/Group.java", "java", [
+      "@Entity", //                                                                          1
+      '@Table(name = "groups")', //                                                          2
+      "public class Group extends AuditBase {", //                                           3
+      "    @ManyToMany", //                                                                  4
+      "    @JoinTable(", //                                                                  5
+      '        name = "group_item",', //                                                   6
+      '        joinColumns = @JoinColumn(name = "group_id"),', //                             7
+      '        inverseJoinColumns = { @JoinColumn(name = "item_id") }', //                  8
+      "    )", //                                                                            9
+      "    private Set<Member> members;", //                                                  10
+      "}", //                                                                                11
+    ]);
+    const { fields } = run([base, entity]);
+    expect(lines(fields)).toEqual([
+      "AuditBase.created_at Instant - null unclassified",
+      "AuditBase.created_by String 50 null unclassified",
+      "group_item.group_id relation - null unclassified",
+      "group_item.item_id relation - null unclassified",
+    ]);
+    expect(fields.find((f) => f.name === "item_id")?.line).toBe(8);
+    // The concept catalog still reads neither the superclass nor the join table.
+    expect(collectColumnFacts([base, entity], []).candidates).toEqual([]);
+  });
+
   it("plain SQL: column types, a length, a check, an inline and a table-level foreign key, a table with no column", () => {
     const file = schema("db/schema.sql", [
       "CREATE TABLE accounts (", //                                                         1
@@ -432,6 +468,39 @@ describe("stored fields: the states", () => {
   });
 });
 
+describe("stored fields: Go tags of any type, Django companions", () => {
+  it("Go: a db tag makes a column of any Go type; a json-only struct and a relation tag are no columns", () => {
+    const file = source("models/audit.go", "go", [
+      "type Entry struct {", //                                                              1
+      '    ID      string  `json:"id" db:"id"`', //                                         2
+      '    Payload JSONMap `json:"payload" db:"payload"`', //                              3
+      '    Owner   NullStr `json:"owner" db:"owner"`', //                                   4
+      '    Items   []Item  `json:"-" has_many:"items"`', //                                5
+      '    Skip    JSONMap `json:"skip" db:"-"`', //                                         6
+      "}", //                                                                               7
+      "type Shape struct {", //                                                             8
+      '    Name string `json:"name"`', //                                                   9
+      "}", //                                                                               10
+    ]);
+    const { fields } = run([file]);
+    expect(fields.map((f) => `${f.store}.${f.name}`)).toEqual(["Entry.id", "Entry.owner", "Entry.payload"]);
+  });
+
+  it("Django: the user_id line below a foreign key counts for the key; a many-to-many with through is no field", () => {
+    const file = source("shop/models.py", "python", [
+      "class Order(models.Model):", //                                                       1
+      "    user: models.ForeignKey[User] = models.ForeignKey(", //                           2
+      "        User, models.SET_NULL, null=True", //                                          3
+      "    )", //                                                                             4
+      "    user_id: int", //                                                                  5
+      "    tags = models.ManyToManyField(Tag, through='OrderTag')", //                        6
+      "    note = models.TextField()", //                                                     7
+    ]);
+    const { fields } = run([file]);
+    expect(fields.map((f) => `${f.name}:${f.state}`)).toEqual(["note:unclassified", "user:classified"]);
+  });
+});
+
 describe("stored fields: the concept catalog is unchanged", () => {
   it("the all-types read returns the concept catalog's candidates, plus candidates marked allTypesOnly", () => {
     const files = [
@@ -464,8 +533,8 @@ describe("stored fields: the concept catalog is unchanged", () => {
       schema("db/schema.sql", ["CREATE TABLE t (", "  email text,", "  n integer", ");"]),
       schema("db/schema.rb", ['create_table "u" do |t|', '  t.string "email"', '  t.integer "n"', "end"]),
     ];
-    const strip = <T extends { style?: string; references?: string; allTypesOnly?: true }>(candidates: T[]): Omit<T, "style" | "references" | "allTypesOnly">[] =>
-      candidates.map(({ style: _style, references: _references, allTypesOnly: _only, ...rest }) => rest);
+    const strip = <T extends { style?: string; references?: string; allTypesOnly?: true; property?: string }>(candidates: T[]): Omit<T, "style" | "references" | "allTypesOnly" | "property">[] =>
+      candidates.map(({ style: _style, references: _references, allTypesOnly: _only, property: _property, ...rest }) => rest);
     const concept = collectColumnFacts(files, schemaFiles).candidates;
     const all = collectStoredColumnCandidates(files, schemaFiles).candidates;
     expect(strip(all.filter((candidate) => !candidate.allTypesOnly))).toEqual(strip(concept));

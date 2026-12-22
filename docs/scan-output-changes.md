@@ -26,6 +26,7 @@ Every other key is byte-identical to the scan before; the change is measured on 
   listed when the scan has no stored field at all).
 - No detection changed: occurrences, data items, components, data flows and every other key are as before. The scan reads the same files a
   second time to build the list, so a scan takes somewhat longer (`tests/benchmark/README.md` has the measured times).
+- Checked against the independent stored-field censuses of the development set: the stored-field report prints the share of labelled fields that the list has and the labelled fields it lacks (`benchmark:stored-fields`; `tests/benchmark/README.md`).
 - Not covered: `.sql` schema files are listed but never classified, because the detection does not read them; validators that live in a Rails
   model or a Laravel request are not read; tables and fields of the types in `unread_schema_source` are listed there instead.
 

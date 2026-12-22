@@ -144,9 +144,9 @@ rules:
   - id: stored-fields/references-django
     languages: [any]
     priority: 10
-    match: { any: ['\b(?:ForeignKey|OneToOneField)\(\s*(?:to\s*=\s*)?[''"]?({ident}(?:\.{ident})*)'] }
+    match: { any: ['\b(?:ForeignKey|OneToOneField|ManyToManyField)\(\s*(?:to\s*=\s*)?[''"]?({ident}(?:\.{ident})*)'] }
     outcome: { signal: references, value: '$1' }
-    reason: A Django foreign key or one-to-one field names the model it points at.
+    reason: A Django foreign key, one-to-one or many-to-many field names the model it points at.
     fixtures:
       positive:
         - { code: 'owner = models.ForeignKey(User, on_delete=models.CASCADE)', outcome: { signal: references, value: User } }
@@ -362,6 +362,36 @@ rules:
         - { code: '*time.Time', outcome: { signal: go_scalar_type } }
         - { code: 'sql.NullString', outcome: { signal: go_scalar_type } }
       negative: [{ code: '[]Post' }, { code: 'User' }]
+
+  - id: stored-fields/django-id-annotation
+    languages: [python]
+    match: { any: ['^\s*({ident}_id)\s*:\s*\S'] }
+    outcome: { signal: django_id_annotation, value: '$1' }
+    reason: A typed Django model declares the column of a foreign key on the line after it (user_id, then a type).
+    fixtures:
+      positive:
+        - { code: '    user_id: int', language: python, outcome: { signal: django_id_annotation, value: user_id } }
+      negative: [{ code: '    user: int', language: python }]
+
+  - id: stored-fields/django-many-to-many
+    languages: [any]
+    match: { words: [ManyToManyField] }
+    outcome: { signal: django_many_to_many }
+    reason: A Django many-to-many field is declared on the model; its rows are in a join table.
+    fixtures:
+      positive: [{ code: 'ManyToManyField', outcome: { signal: django_many_to_many } }]
+      negative: [{ code: 'ForeignKey' }]
+
+  - id: stored-fields/go-column-tag
+    languages: [any]
+    match: { any: ['\b(?:db|gorm|bun|xorm|pg)\s*:\s*"(?!-)[^"]+"'] }
+    outcome: { signal: go_column_tag }
+    reason: A Go struct tag that names the column of a field, whatever its Go type (a JSON map, a nullable wrapper).
+    fixtures:
+      positive:
+        - { code: '`json:"payload" db:"payload"`', outcome: { signal: go_column_tag } }
+        - { code: '`gorm:"column:email"`', outcome: { signal: go_column_tag } }
+      negative: [{ code: '`json:"payload"`' }, { code: '`db:"-"`' }, { code: '`has_many:"challenges"`' }]
 
   - id: stored-fields/go-relation-tag-word
     languages: [any]

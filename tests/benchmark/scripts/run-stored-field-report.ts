@@ -223,6 +223,8 @@ async function main(): Promise<void> {
       score: row.score,
       typeList: row.typeList,
       typeListInCensusFiles: row.typeListInCensusFiles,
+      listing: row.listing,
+      coverage: row.coverage,
     });
     mismatchPackets.push({
       repoKey: row.repoKey,

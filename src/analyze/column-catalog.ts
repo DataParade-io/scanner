@@ -85,6 +85,8 @@ export interface ColumnEntry {
   /** The class or content-type name when known. */
   model?: string;
   column: string;
+  /** Set by the all-types read when the property or field name in the source differs from the column. */
+  property?: string;
   file: string;
   line: number;
   evidence: ColumnEvidence;
@@ -327,8 +329,10 @@ function ormFieldCandidates(field: FieldDeclaration, filePath: string): ColumnCa
     return [{ table: field.owner, model: field.owner, column, ...(mapped ? { type: mapped } : {}), ...where, ...(allTypesRead ? { style: mapped ? "sqlalchemy-mapped" : "sqlalchemy-column" } : {}), ...(notText ? ALL_TYPES : {}) }];
   }
   // The all-types read also keeps Django foreign keys and one-to-one fields (ForeignKey does not end in "Field"),
-  // never the many-to-many and generic ones, which live in another table.
-  const djangoRelation = allTypesRead && init !== undefined && nameHas(init.callee, "relation_field_class") && !storedHas(init.callee, "not_a_column_type");
+  // and many-to-many fields (the model declares them, though their rows live in a join table), never the generic ones.
+  // A many-to-many with `through=` keeps its rows in a model of its own, which is listed as that model's fields.
+  const manyToMany = init !== undefined && storedHas(init.callee, "django_many_to_many") && init.options["through"] === undefined;
+  const djangoRelation = allTypesRead && init !== undefined && nameHas(init.callee, "relation_field_class") && (manyToMany || !storedHas(init.callee, "not_a_column_type"));
   if (init && ((nameHas(init.callee, "orm_field_class") && !nameHas(init.callee, "relation_field_class")) || djangoRelation)) {
     // A model's field is `models.X`, or a bare imported field class (`PhoneNumberField`) on a
     // class with a base; `forms.X` and `serializers.X` are not columns.
@@ -336,7 +340,7 @@ function ormFieldCandidates(field: FieldDeclaration, filePath: string): ColumnCa
     const isModel = init.calleeText.startsWith("models.") || field.ownerBases.some((base) => nameHas(base, "model_base")) || (!qualified && field.ownerBases.some((base) => !nameHas(base, "non_model_base")));
     if (!isModel || isNonText(init.callee)) return [];
     // A relation that lives in another table (many-to-many) is not a field of this model.
-    if (allTypesRead && storedHas(init.callee, "not_a_column_type")) return [];
+    if (allTypesRead && !manyToMany && storedHas(init.callee, "not_a_column_type")) return [];
     return [{ ...(field.owner ? { table: field.owner, model: field.owner } : {}), column: field.name, type: init.callee, ...where, ...(allTypesRead ? { style: "django-model" } : {}), ...(takeSkippedType() || djangoRelation ? ALL_TYPES : {}) }];
   }
   let column = field.decorators.find((decorator) => nameHas(decorator.name, "typeorm_column_decorator"));
@@ -366,7 +370,7 @@ function ormFieldCandidates(field: FieldDeclaration, filePath: string): ColumnCa
       column: column.options["name"] ?? field.name,
       ...(type ? { type } : {}),
       ...where,
-      ...(allTypesRead ? { style: "typeorm-entity" } : {}),
+      ...(allTypesRead ? { style: "typeorm-entity", property: field.name } : {}),
       ...(takeSkippedType() || relation || !nameHas(column.name, "typeorm_column_decorator") ? ALL_TYPES : {}),
     },
   ];
@@ -495,7 +499,7 @@ export function prismaCandidates(file: SchemaFile): ColumnCandidate[] {
           file: file.path,
           line: field.line,
           evidence: "prisma-model",
-          ...(allTypesRead ? { style: "prisma-model" } : {}),
+          ...(allTypesRead ? { style: "prisma-model", property: field.name } : {}),
           ...(references ? { references } : {}),
           ...(field.allTypesOnly ? ALL_TYPES : {}),
         });
@@ -600,8 +604,10 @@ export function sqlCandidates(file: SchemaFile): ColumnCandidate[] {
 
 // ---- JPA entities and Go structs, read from parse-only trees (KDATAP-fded10) ---------
 
-function annotationsOf(modifiers: Node | null | undefined): Array<{ name: string; args: Record<string, string> }> {
-  const out: Array<{ name: string; args: Record<string, string> }> = [];
+type Annotation = { name: string; args: Record<string, string>; text: string; row: number };
+
+function annotationsOf(modifiers: Node | null | undefined): Annotation[] {
+  const out: Annotation[] = [];
   for (const child of modifiers?.namedChildren ?? []) {
     if (!child || (child.type !== "annotation" && child.type !== "marker_annotation")) continue;
     const name = child.childForFieldName("name")?.text.split(".").pop() ?? "";
@@ -612,21 +618,27 @@ function annotationsOf(modifiers: Node | null | undefined): Array<{ name: string
       const value = pair.childForFieldName("value");
       if (key && value?.type === "string_literal") args[key] = value.text.replace(/^"|"$/g, "");
     }
-    out.push({ name, args });
+    out.push({ name, args, text: child.text, row: child.startPosition.row });
   }
   return out;
 }
 
+/** The column name of a `@JoinColumn(name = "x")` inside a `@JoinTable`. */
+const JOIN_COLUMN_NAME = /@JoinColumn\s*\(\s*name\s*=\s*"([A-Za-z0-9_]+)"/g;
+
 /** JPA `@Entity` classes: `String` fields, the column from `@Column(name)`, the table from `@Table(name)`. */
 export function jpaCandidates(file: FileInfo): ColumnCandidate[] {
-  if (!file.content.includes("@Entity")) return [];
+  if (!file.content.includes("@Entity") && !(allTypesRead && file.content.includes("@MappedSuperclass"))) return [];
   return (
     withParseTree("java", file.content, (root) => {
       const out: ColumnCandidate[] = [];
       for (const cls of root.descendantsOfType("class_declaration")) {
         if (!cls) continue;
         const classAnnotations = annotationsOf(cls.namedChildren.find((c) => c?.type === "modifiers"));
-        if (!classAnnotations.some((a) => a.name === "Entity")) continue;
+        // The all-types read also keeps the fields of a mapped superclass (a base class whose columns every
+        // subclass table has); the concept catalog never read them.
+        const mappedSuperclass = allTypesRead && classAnnotations.some((a) => a.name === "MappedSuperclass");
+        if (!mappedSuperclass && !classAnnotations.some((a) => a.name === "Entity")) continue;
         const model = cls.childForFieldName("name")?.text;
         if (!model) continue;
         const table = classAnnotations.find((a) => a.name === "Table")?.args["name"] ?? model;
@@ -635,7 +647,23 @@ export function jpaCandidates(file: FileInfo): ColumnCandidate[] {
           const typeText = field.childForFieldName("type")?.text ?? "";
           const modifiers = field.namedChildren.find((c) => c?.type === "modifiers");
           const annotations = annotationsOf(modifiers);
-          const text = typeText === "String";
+          const text = typeText === "String" && !mappedSuperclass;
+          // A many-to-many relation stores no column on this table; its join table holds two (all-types read).
+          const joinTable = allTypesRead ? annotations.find((a) => a.name === "JoinTable") : undefined;
+          if (joinTable) {
+            for (const match of joinTable.text.matchAll(JOIN_COLUMN_NAME)) {
+              out.push({
+                table: joinTable.args["name"] ?? `${table}_${field.childForFieldName("declarator")?.childForFieldName("name")?.text ?? ""}`,
+                column: match[1],
+                type: "relation",
+                file: file.path,
+                line: joinTable.row + 1 + joinTable.text.slice(0, match.index).split("\n").length - 1,
+                evidence: "orm-field",
+                style: "jpa-entity",
+                ...ALL_TYPES,
+              });
+            }
+          }
           // The all-types read keeps fields of the other scalar types, fields a JPA annotation marks as
           // persisted, and the owning side of a relation, whose column is its join column.
           const owning = allTypesRead && annotations.some((a) => storedHas(a.name, "jpa_owning_relation"));
@@ -660,7 +688,7 @@ export function jpaCandidates(file: FileInfo): ColumnCandidate[] {
             file: file.path,
             line: name.startPosition.row + 1,
             evidence: "orm-field",
-            ...(allTypesRead ? { style: "jpa-entity" } : {}),
+            ...(allTypesRead ? { style: "jpa-entity", property: name.text } : {}),
             ...(owning ? { references: typeText } : {}),
             ...(text ? {} : ALL_TYPES),
           });
@@ -719,7 +747,10 @@ export function goStructCandidates(file: FileInfo): ColumnCandidate[] {
           if (!field || !name || !type) continue;
           const text = nameHas(type, "go_string_type");
           const tag = field.childForFieldName("tag")?.text ?? "";
-          if (!text && !(allTypesRead && storedHas(type, "go_scalar_type") && !storedHas(tag, "go_relation_tag_word"))) continue;
+          // The all-types read keeps a scalar type, and any field whose tag names its column (`db:"x"` on a
+          // JSON map or a nullable wrapper), unless the tag says the field is a relation.
+          const stored = allTypesRead && !storedHas(tag, "go_relation_tag_word") && (storedHas(type, "go_scalar_type") || storedHas(tag, "go_column_tag"));
+          if (!text && !stored) continue;
           const column = goTagColumn(tag, name.text);
           if (!column) continue;
           const references = targets.get(name.text);
@@ -731,7 +762,7 @@ export function goStructCandidates(file: FileInfo): ColumnCandidate[] {
             file: file.path,
             line: name.startPosition.row + 1,
             evidence: "orm-field",
-            ...(allTypesRead ? { style: "go-struct" } : {}),
+            ...(allTypesRead ? { style: "go-struct", property: name.text } : {}),
             ...(references ? { references } : {}),
             ...(text ? {} : ALL_TYPES),
           });
