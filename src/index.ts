@@ -8,6 +8,16 @@ export type {
   ScanOccurrence,
 } from "./core/pipeline/orchestrator-result";
 
+export type {
+  NotUnderstood,
+  NotUnderstoodKind,
+  StoredField,
+  StoredFieldClassification,
+  StoredFieldCoverage,
+  StoredFieldState,
+} from "./core/types/stored-field";
+export { buildStoredFields } from "./analyze/stored-fields";
+
 export {
   emitScanProgress,
   finalizeDeterministicScanResult,

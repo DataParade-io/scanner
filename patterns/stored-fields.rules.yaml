@@ -1,0 +1,473 @@
+schema: rules/v1
+pack: stored-fields
+kind: span_signal
+version: 1
+description: >-
+  What a stored-field declaration says about the field: its length, whether it can be null, which
+  table it points at, which validators check it, and whether a comment sits by it; which column types
+  and decorators the catalog keeps when it lists every field; and which kinds of schema source the
+  catalog cannot read. The detail rules read the text of one declaration. They state what the code
+  declares and decide nothing about what the field holds.
+fragments:
+  ident: '[A-Za-z_][A-Za-z0-9_]*'
+  sqlname: '["`\[]?[A-Za-z_][A-Za-z0-9_$]*["`\]]?'
+rules:
+  # ---- length ------------------------------------------------------------------------------
+  - id: stored-fields/length-django
+    languages: [any]
+    priority: 10
+    match: { any: ['\bmax_length\s*=\s*(\d+)'] }
+    outcome: { signal: length, value: '$1' }
+    reason: A Django field states its length as max_length.
+    fixtures:
+      positive: [{ code: 'name = models.CharField(max_length=120)', outcome: { signal: length, value: '120' } }]
+      negative: [{ code: 'name = models.TextField()' }]
+
+  - id: stored-fields/length-option
+    languages: [any]
+    priority: 9
+    match: { any: ['\b(?:length|size|limit|maxlength|maxLength)\s*[:=]\s*(\d+)'] }
+    outcome: { signal: length, value: '$1' }
+    reason: A TypeORM, Drizzle, JPA, Rails, gorm, ghost-style or Mongoose option names the length.
+    fixtures:
+      positive:
+        - { code: '@Column({ type: ''varchar'', length: 254 })', outcome: { signal: length, value: '254' } }
+        - { code: 't.string "email", limit: 255', outcome: { signal: length, value: '255' } }
+        - { code: 'email: { type: ''string'', maxlength: 191 }', outcome: { signal: length, value: '191' } }
+        - { code: 'Email string `gorm:"size:255"`', outcome: { signal: length, value: '255' } }
+      negative: [{ code: 'name = models.TextField()' }, { code: 'lengthy: 12' }]
+
+  - id: stored-fields/length-type-argument
+    languages: [any]
+    priority: 8
+    match:
+      any:
+        - '\b(?:var)?char(?:acter(?:\s+varying)?)?\s*\(\s*(\d+)\s*\)'
+        - '\b(?:VarChar|Char|String)\(\s*(\d+)\s*\)'
+        - '(?:->|\.)(?:string|char)\(\s*[''"][^''"]+[''"]\s*,\s*(\d+)'
+      flags: i
+    outcome: { signal: length, value: '$1' }
+    reason: A column type that carries its length (varchar(254), @db.VarChar(254), String(254), $table->string('x', 254)).
+    fixtures:
+      positive:
+        - { code: '  email VARCHAR(254) NOT NULL,', outcome: { signal: length, value: '254' } }
+        - { code: 'email String @db.VarChar(254)', outcome: { signal: length, value: '254' } }
+        - { code: '$table->string(''email'', 191);', outcome: { signal: length, value: '191' } }
+      negative: [{ code: '  id integer NOT NULL,' }, { code: 'email String' }]
+
+  - id: stored-fields/length-decorator
+    languages: [any]
+    priority: 7
+    match: { any: ['@(?:MaxLength|Size\(max\s*=|Length\(\s*\d+\s*,)\s*\(?\s*(\d+)'] }
+    outcome: { signal: length, value: '$1' }
+    reason: A validation decorator that bounds the length (class-validator MaxLength, Jakarta Size).
+    fixtures:
+      positive: [{ code: '@MaxLength(120)', outcome: { signal: length, value: '120' } }]
+      negative: [{ code: '@IsEmail()' }]
+
+  # ---- nullability -------------------------------------------------------------------------
+  - id: stored-fields/not-null
+    languages: [any]
+    priority: 20
+    match:
+      any:
+        - '\bnot\s+null\b'
+        - '\bnull\s*=\s*False\b'
+        - '\bnull\s*:\s*false\b'
+        - '\bnullable\s*[:=]\s*false\b'
+        - '\ballowNull\s*:\s*false\b'
+        - '\brequired\s*:\s*true\b'
+        - '\.notNullable\(\s*\)'
+        - '\.notNull\(\s*\)'
+        - '\bprimary\s+key\b'
+        - '@(?:NotNull|NotBlank|NotEmpty|NonNull|Id|EmbeddedId)\b'
+      flags: i
+    outcome: { signal: nullable, value: 'false' }
+    reason: The declaration says the column cannot be null.
+    fixtures:
+      positive:
+        - { code: '  email text NOT NULL,', outcome: { signal: nullable, value: 'false' } }
+        - { code: 'email = models.CharField(max_length=10, null=False)', outcome: { signal: nullable, value: 'false' } }
+        - { code: 't.string "email", null: false', outcome: { signal: nullable, value: 'false' } }
+      negative: [{ code: 'email = models.CharField(max_length=10, null=True)' }]
+
+  - id: stored-fields/nullable
+    languages: [any]
+    priority: 19
+    match:
+      any:
+        - '\bnull\s*=\s*True\b'
+        - '\bnull\s*:\s*true\b'
+        - '\bnullable\s*[:=]\s*true\b'
+        - '\ballowNull\s*:\s*true\b'
+        - '(?:->|\.)nullable\(\s*\)'
+        - '\?\s*:\s*[A-Za-z]'
+        - '\|\s*(?:null|None)\b'
+        - '\bOptional\['
+        - '^\s*[A-Za-z_]\w*\s+[A-Za-z_]\w*\?(?:\s|$)'
+        - '^\s*[A-Za-z_]\w*\s+(?:\*|sql\.Null|null\.)'
+        - '\bdefault\s+null\b'
+      flags: i
+    outcome: { signal: nullable, value: 'true' }
+    reason: The declaration says the column can be null (null=True, nullable, an optional type, a Prisma ? type, a Go pointer).
+    fixtures:
+      positive:
+        - { code: 'email = models.CharField(max_length=10, null=True)', outcome: { signal: nullable, value: 'true' } }
+        - { code: 'email String?', outcome: { signal: nullable, value: 'true' } }
+        - { code: '$table->string(''email'')->nullable();', outcome: { signal: nullable, value: 'true' } }
+        - { code: 'Email *string `db:"email"`', outcome: { signal: nullable, value: 'true' } }
+      negative: [{ code: 'email String' }, { code: 'email = models.CharField(max_length=10)' }]
+
+  - id: stored-fields/nullable-default
+    languages: [any]
+    match: { any: ['^(?:django-model|typeorm-entity|prisma-model|laravel-migration|schema-object|medusa-model|sqlalchemy-mapped)$'] }
+    outcome: { signal: nullable_default, value: 'false' }
+    reason: In these schema styles a column that does not say it is nullable cannot be null.
+    fixtures:
+      positive:
+        - { code: 'django-model', outcome: { signal: nullable_default, value: 'false' } }
+        - { code: 'prisma-model', outcome: { signal: nullable_default, value: 'false' } }
+      negative: [{ code: 'sql-ddl' }]
+
+  - id: stored-fields/nullable-default-true
+    languages: [any]
+    match: { any: ['^(?:sql-ddl|rails-migration|knex-migration|jpa-entity|sequelize-model|mongoose-schema|content-type|drizzle-table|sqlalchemy-column)$'] }
+    outcome: { signal: nullable_default, value: 'true' }
+    reason: In these schema styles a column that does not say it is required can be null.
+    fixtures:
+      positive:
+        - { code: 'sql-ddl', outcome: { signal: nullable_default, value: 'true' } }
+        - { code: 'rails-migration', outcome: { signal: nullable_default, value: 'true' } }
+      negative: [{ code: 'prisma-model' }]
+
+  # ---- reference target --------------------------------------------------------------------
+  - id: stored-fields/references-django
+    languages: [any]
+    priority: 10
+    match: { any: ['\b(?:ForeignKey|OneToOneField)\(\s*(?:to\s*=\s*)?[''"]?({ident}(?:\.{ident})*)'] }
+    outcome: { signal: references, value: '$1' }
+    reason: A Django foreign key or one-to-one field names the model it points at.
+    fixtures:
+      positive:
+        - { code: 'owner = models.ForeignKey(User, on_delete=models.CASCADE)', outcome: { signal: references, value: User } }
+        - { code: 'owner = models.ForeignKey("accounts.Profile", null=True)', outcome: { signal: references, value: accounts.Profile } }
+      negative: [{ code: 'name = models.CharField(max_length=10)' }]
+
+  - id: stored-fields/references-sql
+    languages: [any]
+    priority: 9
+    match: { any: ['\breferences\s+((?:{sqlname}\s*\.\s*)*{sqlname})'] , flags: i }
+    outcome: { signal: references, value: '$1' }
+    reason: A SQL column or table constraint says which table it references.
+    fixtures:
+      positive:
+        - { code: '  user_id integer REFERENCES users(id),', outcome: { signal: references, value: users } }
+        - { code: '  CONSTRAINT fk FOREIGN KEY (a) REFERENCES "public"."accounts" (id)', outcome: { signal: references, value: '"public"."accounts"' } }
+      negative: [{ code: '  user_id integer,' }]
+
+  - id: stored-fields/references-table-name
+    languages: [any]
+    priority: 8
+    match:
+      any:
+        - '\.inTable\(\s*[''"]({ident})(?:\.{ident})?[''"]'
+        - '(?:->|\.)constrained\(\s*[''"]({ident})[''"]'
+        - '(?:->|\.)on\(\s*[''"]({ident})[''"]'
+        - '\bto_table\s*:\s*:?[''"]?({ident})'
+        - '\breferences\s*:\s*[''"]({ident})(?:\.{ident})?[''"]'
+        - '\breferences\s*:\s*\{\s*model\s*:\s*[''"]?({ident})'
+        - '\.references\(\s*\(\)\s*=>\s*({ident})\.'
+        - '\bref\s*:\s*[''"]({ident})[''"]'
+        - '\.references\(\s*[''"]({ident})\.{ident}[''"]'
+        - '\bforeignIdFor\(\s*({ident})(?:::class)?'
+    outcome: { signal: references, value: '$1' }
+    reason: A knex, Laravel, Rails, ghost-style, Sequelize, Drizzle or Mongoose column names the table it points at.
+    fixtures:
+      positive:
+        - { code: 'table.integer(''user_id'').references(''id'').inTable(''users'')', outcome: { signal: references, value: users } }
+        - { code: '$table->foreignId(''user_id'')->constrained(''users'');', outcome: { signal: references, value: users } }
+        - { code: 'user_id: { type: ''string'', references: ''users.id'' }', outcome: { signal: references, value: users } }
+        - { code: 'owner: { type: Schema.Types.ObjectId, ref: ''User'' }', outcome: { signal: references, value: User } }
+        - { code: 'ownerId: integer(''owner_id'').references(() => users.id)', outcome: { signal: references, value: users } }
+      negative: [{ code: 'table.string(''email'')' }]
+
+  - id: stored-fields/references-relation-decorator
+    languages: [any]
+    priority: 7
+    match: { any: ['@(?:ManyToOne|OneToOne)\(\s*\(\)\s*=>\s*({ident})'] }
+    outcome: { signal: references, value: '$1' }
+    reason: A TypeORM many-to-one or one-to-one decorator names the entity it points at.
+    fixtures:
+      positive: [{ code: '@ManyToOne(() => User, (user) => user.posts)', outcome: { signal: references, value: User } }]
+      negative: [{ code: '@OneToMany(() => Post, (post) => post.user)' }]
+
+  # ---- validators --------------------------------------------------------------------------
+  - id: stored-fields/validators-list
+    languages: [any]
+    match: { any: ['\bvalidators\s*=\s*\[([^\]]*)\]'], scope: span }
+    outcome: { signal: validator, value: '$1' }
+    reason: A Django field lists its validators.
+    fixtures:
+      positive: [{ code: 'email = models.CharField(validators=[validate_email, MinLengthValidator(3)])', outcome: { signal: validator, value: 'validate_email, MinLengthValidator(3)' } }]
+      negative: [{ code: 'email = models.CharField(max_length=3)' }]
+
+  - id: stored-fields/validators-decorator
+    languages: [any]
+    match:
+      any:
+        - '@(Is[A-Z][A-Za-z]*|Length|MinLength|MaxLength|Matches|Contains|ArrayMinSize|ArrayMaxSize|Validate)\b'
+        - '@(Email|NotNull|NotBlank|NotEmpty|Size|Pattern|Digits|Past|Future|Positive|Negative)\b'
+      scope: span
+    outcome: { signal: validator, value: '$1' }
+    reason: A validation decorator or annotation on the field (class-validator, Jakarta Bean Validation).
+    fixtures:
+      positive:
+        - { code: '@IsEmail()', outcome: { signal: validator, value: IsEmail } }
+        - { code: '@Email @Size(max = 120)', outcome: { signal: validator, value: Email } }
+      negative: [{ code: '@Column()' }]
+
+  - id: stored-fields/validators-key
+    languages: [any]
+    match:
+      any:
+        - '\b(is[A-Z][A-Za-z]*)\s*:'
+        - '\b(match|validate|enum|regex)\s*:(?!")'
+      scope: span
+    outcome: { signal: validator, value: '$1' }
+    reason: A ghost-style validations key (isEmail), or a Mongoose or strapi validate, match, enum or regex option.
+    fixtures:
+      positive:
+        - { code: 'email: { type: ''string'', validations: { isEmail: true } }', outcome: { signal: validator, value: isEmail } }
+        - { code: 'email: { type: String, match: /@/ }', outcome: { signal: validator, value: match } }
+      negative: [{ code: 'email: { type: ''string'' }' }]
+
+  - id: stored-fields/validators-go-tag
+    languages: [any]
+    match: { any: ['\bvalidate:"([^"]*)"'], scope: span }
+    outcome: { signal: validator, value: '$1' }
+    reason: A Go struct tag lists validation rules (go-playground validator).
+    fixtures:
+      positive: [{ code: 'Email string `db:"email" validate:"required,email"`', outcome: { signal: validator, value: 'required,email' } }]
+      negative: [{ code: 'Email string `db:"email"`' }]
+
+  - id: stored-fields/validators-check
+    languages: [any]
+    match: { any: ['\bcheck\s*\('], flags: i, scope: span }
+    outcome: { signal: validator, value: 'check' }
+    reason: A SQL CHECK constraint on the column.
+    fixtures:
+      positive: [{ code: '  age integer CHECK (age > 0),', outcome: { signal: validator, value: check } }]
+      negative: [{ code: '  age integer,' }]
+
+  # ---- comments ----------------------------------------------------------------------------
+  - id: stored-fields/comment-line
+    languages: [any]
+    match: { any: ['^\s*(?:\/\/|\/\*|\*|#|--|<!--|;)'] }
+    outcome: { signal: comment_line }
+    reason: A line that holds only a comment or the middle or end of a block comment.
+    fixtures:
+      positive:
+        - { code: '  /// The address people sign in with', outcome: { signal: comment_line } }
+        - { code: '  # The address', outcome: { signal: comment_line } }
+        - { code: '   */', outcome: { signal: comment_line } }
+        - { code: '-- the address', outcome: { signal: comment_line } }
+      negative: [{ code: '  email String' }, { code: '@Column()' }]
+
+  - id: stored-fields/trailing-comment
+    languages: [any]
+    match: { any: ['\S\s+(?:\/\/|#|--)\s*\S', '\bcomment\s*(?::|=>|=)\s*[''"]', '\bCOMMENT\s+[''"]'] }
+    outcome: { signal: trailing_comment }
+    reason: A comment after the declaration on the same line.
+    fixtures:
+      positive:
+        - { code: '  email String // the address', outcome: { signal: trailing_comment } }
+        - { code: '  email = models.TextField()  # the address', outcome: { signal: trailing_comment } }
+      negative: [{ code: '  email String' }, { code: 'url = "http://x"' }]
+
+  - id: stored-fields/annotation-line
+    languages: [any]
+    match: { any: ['^\s*@\w'] }
+    outcome: { signal: annotation_line }
+    reason: A decorator or annotation line, which sits between a doc comment and the field it decorates.
+    fixtures:
+      positive: [{ code: '  @Column()', outcome: { signal: annotation_line } }]
+      negative: [{ code: '  email: string;' }]
+
+  # ---- types the catalog does not store as a field of the table -----------------------------
+  - id: stored-fields/not-a-column-type
+    languages: [any]
+    match: { words: [hasone, hasmany, belongsto, manytomany, manytomanyfield, onetomany, genericforeignkey, relation, component, dynamiczone, media], flags: i }
+    outcome: { signal: not_a_column_type }
+    reason: A relation that lives in another table (a join table or the other side of a link) is not a field of this table.
+    fixtures:
+      positive:
+        - { code: 'ManyToManyField', outcome: { signal: not_a_column_type } }
+        - { code: 'hasMany', outcome: { signal: not_a_column_type } }
+      negative: [{ code: 'ForeignKey' }, { code: 'varchar' }]
+
+  - id: stored-fields/typeorm-other-column-decorator
+    languages: [any]
+    match: { words: [PrimaryGeneratedColumn, CreateDateColumn, UpdateDateColumn, DeleteDateColumn, VersionColumn, ObjectIdColumn] }
+    outcome: { signal: typeorm_other_column_decorator }
+    reason: Other TypeORM decorators that store a property as a column.
+    fixtures:
+      positive: [{ code: 'CreateDateColumn', outcome: { signal: typeorm_other_column_decorator } }]
+      negative: [{ code: 'Column' }, { code: 'Entity' }]
+
+  - id: stored-fields/typeorm-relation-decorator
+    languages: [any]
+    match: { words: [ManyToOne, OneToOne] }
+    outcome: { signal: typeorm_relation_decorator }
+    reason: TypeORM relations that can own a foreign key column.
+    fixtures:
+      positive: [{ code: 'ManyToOne', outcome: { signal: typeorm_relation_decorator } }]
+      negative: [{ code: 'OneToMany' }]
+
+  - id: stored-fields/jpa-field-annotation
+    languages: [any]
+    match: { words: [Column, Id, Basic, Enumerated, Temporal, Lob, Version, EmbeddedId, JoinColumn, ManyToOne, OneToOne] }
+    outcome: { signal: jpa_field_annotation }
+    reason: JPA annotations that mark a field as persisted.
+    fixtures:
+      positive: [{ code: 'Column', outcome: { signal: jpa_field_annotation } }]
+      negative: [{ code: 'Transient' }, { code: 'OneToMany' }]
+
+  - id: stored-fields/jpa-owning-relation
+    languages: [any]
+    match: { words: [ManyToOne, OneToOne] }
+    outcome: { signal: jpa_owning_relation }
+    reason: JPA relations whose field holds the foreign key.
+    fixtures:
+      positive: [{ code: 'ManyToOne', outcome: { signal: jpa_owning_relation } }]
+      negative: [{ code: 'ManyToMany' }]
+
+  - id: stored-fields/jpa-scalar-type
+    languages: [any]
+    match: { words: [String, Integer, Long, Short, Byte, Boolean, Double, Float, int, long, short, byte, boolean, double, float, char, Character, BigDecimal, BigInteger, LocalDate, LocalDateTime, LocalTime, Instant, ZonedDateTime, OffsetDateTime, Date, Timestamp, UUID, Duration, 'byte[]'] }
+    outcome: { signal: jpa_scalar_type }
+    reason: Java types that a JPA field stores as one column without an annotation.
+    fixtures:
+      positive: [{ code: 'LocalDate', outcome: { signal: jpa_scalar_type } }, { code: 'UUID', outcome: { signal: jpa_scalar_type } }]
+      negative: [{ code: 'List<String>' }, { code: 'Owner' }]
+
+  - id: stored-fields/go-scalar-type
+    languages: [any]
+    match:
+      any: ['^\*?(?:string|bool|byte|rune|u?int(?:8|16|32|64)?|float(?:32|64)|\[\]byte|time\.Time|time\.Duration|uuid\.UUID|json\.RawMessage|datatypes\.\w+|decimal\.Decimal|pq\.\w+Array|sql\.Null\w+|null\.\w+|gorm\.DeletedAt|pgtype\.\w+)$']
+    outcome: { signal: go_scalar_type }
+    reason: Go types that an ORM stores as one column.
+    fixtures:
+      positive:
+        - { code: 'int64', outcome: { signal: go_scalar_type } }
+        - { code: '*time.Time', outcome: { signal: go_scalar_type } }
+        - { code: 'sql.NullString', outcome: { signal: go_scalar_type } }
+      negative: [{ code: '[]Post' }, { code: 'User' }]
+
+  - id: stored-fields/go-relation-tag-word
+    languages: [any]
+    match: { any: ['\b(?:foreignKey|many2many|polymorphic|references|joinForeignKey)\s*:'], flags: i }
+    outcome: { signal: go_relation_tag_word }
+    reason: A gorm tag that says the field is a relation, not a column.
+    fixtures:
+      positive: [{ code: '`gorm:"foreignKey:UserID"`', outcome: { signal: go_relation_tag_word } }]
+      negative: [{ code: '`gorm:"column:email"`' }]
+
+  - id: stored-fields/rails-reference-type
+    languages: [any]
+    match: { words: [references, belongs_to], flags: i }
+    outcome: { signal: rails_reference_type }
+    reason: A Rails migration column type that creates a foreign key column named after the association plus _id.
+    fixtures:
+      positive: [{ code: 'references', outcome: { signal: rails_reference_type } }]
+      negative: [{ code: 'string' }]
+
+  - id: stored-fields/not-a-column-call
+    languages: [any]
+    match: { any: ['^(?:index|unique|primary|foreign|foreign_key|check_constraint|exclusion_constraint|unique_constraint|full_?text|spatial\w*|raw_?index|comment|engine|charset|collation|remove\w*|rename\w*|change\w*|drop\w*|add_\w+|set_\w+|\w*morphs|foreignIdFor)$'], flags: i }
+    outcome: { signal: not_a_column_call }
+    reason: A migration call on a table that is not one column (an index, a key, a rename, a drop, a polymorphic pair).
+    fixtures:
+      positive:
+        - { code: 'index', outcome: { signal: not_a_column_call } }
+        - { code: 'dropColumn', outcome: { signal: not_a_column_call } }
+        - { code: 'nullableMorphs', outcome: { signal: not_a_column_call } }
+      negative: [{ code: 'string' }, { code: 'references' }, { code: 'integer' }]
+
+  - id: stored-fields/prisma-scalar-type
+    languages: [any]
+    match: { words: [String, Int, BigInt, Float, Decimal, Boolean, DateTime, Json, Bytes] }
+    outcome: { signal: prisma_scalar_type }
+    reason: The scalar types of a Prisma schema; a field of any other type is an enum, a relation or a composite type.
+    fixtures:
+      positive: [{ code: 'DateTime', outcome: { signal: prisma_scalar_type } }]
+      negative: [{ code: 'User' }, { code: 'String?' }]
+
+  - id: stored-fields/dynamic-schema-call
+    languages: [javascript, typescript]
+    match: { words: [Schema, pgTable, sqliteTable, mysqlTable, define] }
+    outcome: { signal: dynamic_schema_call }
+    reason: Calls that declare a schema from an object; the object can be built in code, which the catalog cannot read.
+    fixtures:
+      positive: [{ code: 'Schema', outcome: { signal: dynamic_schema_call } }, { code: 'define', outcome: { signal: dynamic_schema_call } }]
+      negative: [{ code: 'createTable' }]
+
+  - id: stored-fields/sequelize-source
+    languages: [any]
+    match: { any: ['\bsequelize\b'], flags: i }
+    outcome: { signal: sequelize_source }
+    reason: A file that mentions Sequelize, where define(name, attributes) declares a table.
+    fixtures:
+      positive: [{ code: "const { Sequelize } = require('sequelize');", outcome: { signal: sequelize_source } }]
+      negative: [{ code: 'define(function () {})' }]
+
+  # ---- schema sources the catalog cannot read -----------------------------------------------
+  - id: stored-fields/unread-rails-annotate
+    languages: [ruby]
+    match: { any: ['^#\s*Table name:\s*({ident})'], scope: span, flags: m }
+    outcome: { signal: unread_rails_annotate_comment, value: '$1' }
+    reason: A Rails model file with an annotate block declares its columns in a comment, which the catalog does not read.
+    fixtures:
+      positive: [{ code: "# == Schema Information\n#\n# Table name: users\n#\n#  id :integer", outcome: { signal: unread_rails_annotate_comment, value: users } }]
+      negative: [{ code: 'class User < ApplicationRecord' }]
+
+  - id: stored-fields/unread-phpdoc-model
+    languages: [php]
+    match: { any: ['@property(?:-read|-write)?\s+\S+\s+\$({ident})'], scope: span }
+    outcome: { signal: unread_phpdoc_property_comment }
+    reason: A PHP model file that lists its attributes as @property lines in a comment, which the catalog does not read.
+    fixtures:
+      positive: [{ code: ' * @property string $email', outcome: { signal: unread_phpdoc_property_comment } }]
+      negative: [{ code: '$this->email = 1;' }]
+
+  - id: stored-fields/unread-django-migration
+    languages: [python]
+    match:
+      any:
+        - '\bmigrations\.CreateModel\(\s*name\s*=\s*[''"]({ident})[''"]'
+        - '\bmigrations\.AddField\(\s*model_name\s*=\s*[''"]({ident})[''"]'
+      scope: span
+    outcome: { signal: unread_django_migration, value: '$1' }
+    reason: A Django migration declares the fields of a model in operations, which the catalog does not read.
+    fixtures:
+      positive:
+        - { code: "migrations.CreateModel(name='User', fields=[])", outcome: { signal: unread_django_migration, value: User } }
+        - { code: "migrations.AddField(model_name='user', name='nick', field=models.TextField())", outcome: { signal: unread_django_migration, value: user } }
+      negative: [{ code: 'class User(models.Model):' }]
+
+  - id: stored-fields/unread-ef-core
+    languages: [csharp]
+    match: { any: ['\bDbSet<\s*({ident})\s*>', ':\s*(?:[A-Za-z.]*)?DbContext\b'], scope: span }
+    outcome: { signal: unread_ef_core_entity }
+    reason: A C# Entity Framework context lists entity classes whose properties are columns, which the catalog does not read.
+    fixtures:
+      positive: [{ code: 'public DbSet<Order> Orders { get; set; }', outcome: { signal: unread_ef_core_entity } }]
+      negative: [{ code: 'public List<Order> Orders { get; set; }' }]
+
+  - id: stored-fields/unread-queryinterface-table
+    languages: [typescript, javascript]
+    match: { any: ['\bqueryInterface\.createTable\(\s*[''"]({ident})[''"]', '\bnew\s+Table\(\s*\{\s*name\s*:\s*[''"]({ident})[''"]'], scope: span }
+    outcome: { signal: unread_migration_table_object, value: '$1' }
+    reason: A Sequelize or TypeORM migration declares columns in an object, which the catalog does not read.
+    fixtures:
+      positive: [{ code: "await queryInterface.createTable('users', { id: { type: Sequelize.INTEGER } });", outcome: { signal: unread_migration_table_object, value: users } }]
+      negative: [{ code: "await queryInterface.dropTable('users');" }]

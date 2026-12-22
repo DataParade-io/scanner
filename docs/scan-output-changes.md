@@ -4,6 +4,31 @@ This page lists changes to the scan result that consumers can see. The newest ch
 first. Read it before you upgrade the scanner in a tool that stores or compares scan
 results.
 
+## Stored fields: a result for every field, and coverage
+
+Two new keys next to `occurrences` and `dataItems` in the scan result (`OrchestratorScanResult`): `storedFields` and `storedFieldCoverage`.
+Every other key is byte-identical to the scan before; the change is measured on the benchmark repositories
+(`tests/benchmark/README.md`, "Stored-field results"). Full description: [stored-fields.md](./stored-fields.md).
+
+- `storedFields` lists every column, property or key that a schema declares, of every type. Before, the catalog kept only text columns and
+  used them to group name matches. Each field has `store`, `name`, `file`, `line`, `locations`, `source`, `declaredType`, `length`,
+  `nullable`, `references`, `validators`, `docComment` and a `state`. A property the declaration does not settle is absent.
+- `state` is `classified` or `unclassified` today. `classified` means the detection matched a personal-data type on the field's declaration
+  line, and the field's own name is an occurrence of that type by the same name rule; `classification` lists the type and what supports it
+  (`name`), and `producedByRules` names the rule. `unclassified` means the scanner has no result: it is not a statement that the field is
+  not personal. The values `candidate` ("this may be personal, ask") and `not_personal` are in the type for later steps and are never set
+  now. A candidate is never counted as found.
+- `storedFieldCoverage` gives `stores`, `fields`, `classified`, `unclassified`, `candidate`, `notPersonal`, `storesWithNoClassifiedField`,
+  `dataStoreComponents` and `notUnderstood`. `notUnderstood` lists what was found and not read, and is never counted as covered:
+  `table_without_fields` (a table is declared and no column of it could be read), `dynamic_schema` (a schema built in code or with a spread),
+  `unread_schema_source` (a schema style the catalog does not read: Rails annotate comments, PHPDoc `@property` lines, Django migrations,
+  Entity Framework contexts, Sequelize and TypeORM migration table objects) and `store_without_schema` (a data store component of the scan,
+  listed when the scan has no stored field at all).
+- No detection changed: occurrences, data items, components, data flows and every other key are as before. The scan reads the same files a
+  second time to build the list, so a scan takes somewhat longer (`tests/benchmark/README.md` has the measured times).
+- Not covered: `.sql` schema files are listed but never classified, because the detection does not read them; validators that live in a Rails
+  model or a Laravel request are not read; tables and fields of the types in `unread_schema_source` are listed there instead.
+
 ## Data items round 5: address parts
 
 - A field that holds one part of a postal address now reports that part's concept, not `pd:PhysicalAddress` (owner decision 2

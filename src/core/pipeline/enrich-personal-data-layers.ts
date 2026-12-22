@@ -4,6 +4,7 @@ import {
   ensureDeclarationEngine,
 } from "../../eval-layers/personal-data-inventory";
 import { readSchemaFiles } from "../../ingest/schema-files";
+import { buildStoredFields } from "../../analyze/stored-fields";
 import { buildScanPersonalDataLayers } from "./build-scan-personal-data-layers";
 import { attachRuleCatalog } from "./rule-catalog";
 import type { OrchestratorScanResult } from "./orchestrator-result";
@@ -13,15 +14,24 @@ export async function enrichOrchestratorResultWithPersonalDataLayers(
   result: OrchestratorScanResult,
 ): Promise<OrchestratorScanResult> {
   await ensureDeclarationEngine();
+  const schemaFiles = await readSchemaFiles(rootPath, {
+    excludePaths: result.ledgerContext?.config.excludePaths,
+  });
   const inventory = result.ledgerContext
     ? buildPersonalDataInventoryFromIngest(
         result.ledgerContext.allIngestedFiles,
         result.ledgerContext.ingestOutcomes,
-        await readSchemaFiles(rootPath, {
-          excludePaths: result.ledgerContext.config.excludePaths,
-        }),
+        schemaFiles,
       )
     : await buildPersonalDataInventory(rootPath);
   const { occurrences, dataItems } = buildScanPersonalDataLayers(inventory);
-  return attachRuleCatalog({ ...result, occurrences, dataItems });
+  // Every stored field gets a result, and the scan says how many it covers (KDATAP-ac0e6f). This
+  // reads the same files again with every column type kept; nothing above depends on it.
+  const { storedFields, coverage } = buildStoredFields({
+    files: inventory.files,
+    schemaFiles,
+    hits: inventory.hits,
+    components: result.scanResult.components,
+  });
+  return attachRuleCatalog({ ...result, occurrences, dataItems, storedFields, storedFieldCoverage: coverage });
 }

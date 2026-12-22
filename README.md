@@ -44,6 +44,10 @@ Occurrences of one concept (for example `pd:EmailAddress`) are joined into data 
 
 *Grouping phases live in `src/pii-signals/occurrence-group.ts`; the column catalog is in `src/analyze/column-catalog.ts`. Sources: `docs/diagrams/*.json` (regenerate with `docs/diagrams/export-svg.py`).*
 
+## Stored fields
+
+The result also lists every stored field the scanner read (`storedFields`) and says how many it covers (`storedFieldCoverage`). A field is `classified` when the detection names a personal-data type for it, and `unclassified` when the scanner has no result for it. Silence no longer means both "not personal" and "not understood". See [docs/stored-fields.md](./docs/stored-fields.md).
+
 ## Evaluation
 
 External clients (CLI, Primus) must import the published scorer boundary — do not ship local `eval/score/identity` copies:

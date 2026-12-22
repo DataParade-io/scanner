@@ -37,7 +37,7 @@ async function main(): Promise<void> {
   });
   fs.writeFileSync(out, JSON.stringify(result, null, 2));
 
-  const { scanResult, occurrences, dataItems } = result;
+  const { scanResult, occurrences, dataItems, storedFieldCoverage } = result;
   const seconds = ((Date.now() - started) / 1000).toFixed(1);
   console.log(`Scanned ${repo} in ${seconds}s`);
   console.log(`  components: ${scanResult.components.length}`);
@@ -46,6 +46,12 @@ async function main(): Promise<void> {
   for (const item of dataItems) {
     const groups = item.groups?.length ? `, ${item.groups.length} groups` : "";
     console.log(`    ${item.id}: ${item.occurrenceIds.length} occurrences${groups}`);
+  }
+  if (storedFieldCoverage) {
+    const { stores, fields, classified, storesWithNoClassifiedField, notUnderstood } = storedFieldCoverage;
+    console.log(
+      `  stored fields: ${fields} in ${stores} stores, ${classified} classified, ${storesWithNoClassifiedField} stores with no classified field, ${notUnderstood.length} not understood`,
+    );
   }
   for (const warning of scanResult.warnings ?? []) console.error(`warning: ${warning}`);
   console.log(`Wrote ${out}`);

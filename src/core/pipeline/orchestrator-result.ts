@@ -3,6 +3,7 @@ import type { FileInfo, LanguageParserStats, RawFinding, ScanResult } from "../t
 import type { PathEligibilityOutcome } from "../../ingest/eligibility";
 import type { ScanConfiguration } from "../types/config";
 import type { RuleProvenance } from "../types/provenance";
+import type { StoredField, StoredFieldCoverage } from "../types/stored-field";
 
 export interface OrchestratorLedgerContext {
   ingestOutcomes: PathEligibilityOutcome[];
@@ -57,6 +58,10 @@ export interface OrchestratorScanResult {
   findings: RawFinding[];
   occurrences: ScanOccurrence[];
   dataItems: ScanDataItem[];
+  /** Every stored field the scanner read, with a state (KDATAP-ac0e6f). Set when personal-data layers are built. */
+  storedFields?: StoredField[];
+  /** How many stored fields there are, how many are classified, and what was not understood. */
+  storedFieldCoverage?: StoredFieldCoverage;
   ledgerContext?: OrchestratorLedgerContext;
   /** graphify's code-structure graph for this scan, when it ran (KDATAP-49ff82). */
   structureGraph?: import("../../structure/graphify").StructureGraphInfo;

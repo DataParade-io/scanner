@@ -622,6 +622,14 @@ If materialization cannot finish (network/disk), land the runner and unit tests,
 
 **This script is not part of `pnpm test`.** CI validates the runner via mocked unit tests only.
 
+## Stored-field results
+
+The scan result lists every stored field and a coverage total (`storedFields`, `storedFieldCoverage`; [docs/stored-fields.md](../../docs/stored-fields.md)).
+`pnpm run benchmark:stored-fields:dev` prints, for each clone of the components development set, the fields, the classified fields, the stores,
+the stores with no classified field and the count of what was not understood. `pnpm run benchmark:stored-fields` does the same for the main set.
+`--digest <file>` writes a hash of each scan result with the two new keys removed, so two commits can be compared: equal hashes mean the change
+altered nothing else. The coverage line is a measure of how much of the schema the scanner read, not of detection quality; it is not scored.
+
 ## Adding a repository
 
 1. Create `repos/<key>/manifest.yaml` per [ground-truth-schema.md](../eval/ground-truth-schema.md).
