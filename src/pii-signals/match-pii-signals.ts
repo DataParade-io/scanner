@@ -4,6 +4,7 @@ import { loadPiiSignalRules } from "./pii-signal-rules";
 import { blankPythonPassStatements } from "./python-pass-statement";
 import { blankNonValueText } from "./text-blanking";
 import { getFileLanguage, isConfigTemplatePath } from "../ingest/file-system";
+import { signalsOf } from "../data-flow/rule-signals";
 import type { OccurrenceDeclaration } from "../analyze/occurrence-declaration";
 import {
   alternativeNameSides,
@@ -230,6 +231,9 @@ export function matchPiiSignalsInFile(
   input: MatchPiiSignalsFileInput,
   rules: PiiSignalRule[] = loadPiiSignalRules(),
 ): PiiSignalHit[] {
+  // A lock file is generated from the manifest and holds no value of the application
+  // (patterns/source-paths.rules.yaml, dependency-lock-file).
+  if (signalsOf("source-paths").has(input.filePath, "dependency_lock_file")) return [];
   const lines = input.content.split(/\r?\n/);
   const hits: PiiSignalHit[] = [];
   const rulesById = ruleById(rules);

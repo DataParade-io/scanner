@@ -76,18 +76,61 @@ rules:
 
   - id: pii-signals/telephone-number
     languages: [any]
+    # A phone word names a number. The short words mobile, cell and tel name a device class, a table
+    # cell or an input type far more often than a number (false-alarm round, 2026-12-22), so each
+    # counts only in a shape that holds a value: next to a person word (customer_mobile, user.cell),
+    # as a key (['mobile'], 'Mobile' =>, json:"tel"), or as a declared field (mobile VARCHAR(20),
+    # t.string :mobile, String mobile;). The bare word in prose, CSS, markup or a condition does not match.
     match:
       any:
-        - '\b(phone|phone[_-]?number|telephone|tel|mobile|mobile[_-]?number|cell|msisdn)\b'
+        - '\b(phone|phone[_-]?number|telephone|msisdn|mobile[_-]?(?:number|phone|no)|tel[_-]?(?:number|no))\b'
+        - '\b(?:user|customer|contact|billing|shipping|home|work|primary|secondary|emergency|guardian|parent|owner|member|staff|employee|student|patient|client|person|guest|attendee|subscriber)[_-]?(?:mobile|cell|tel)\b'
+        - '\[\s*[''"`](?:mobile|cell|tel)[''"`]\s*\]'
+        - '[''"`](?:mobile|cell|tel)[''"`]\s*=>'
+        - '\b(?:key\??|has_key\??|fetch|dig|get|delete|pluck|slice|values_at)\(\s*[''"`](?:mobile|cell|tel)[''"`]'
+        - '\b(?:json|db|bson|yaml|gorm|form|xml|column)\s*:\s*"(?:mobile|cell|tel)\b'
+        - '\b(?:user|customer|contact|person|member|profile|lead|employee|patient|client|guest|attendee|subscriber|student|owner|billing|shipping)\w*\s*(?:\?\.|\.|->|::)\s*(?:mobile|cell|tel)\b(?!\s*(?:\(|=\s*(?:true|false)\b))'
+        - '^\W*(?:mobile|cell|tel)\s*(?:=\s*(?:[\w.]*\.)?(?:\w*Column|\w*Char\w*|\w*String\w*|\w*Text\w*|\w*Phone\w*)\(|\s+(?:varchar|char|text|string)\b|\??\s*:\s*(?:str|string)\b)'
+        - '\bt\.\w+\s+:(?:mobile|cell|tel)\b|\badd_column\s+:?\w+\s*,\s*:(?:mobile|cell|tel)\b'
+        - '\b(?:string|integer|long)\s+(?:mobile|cell|tel)\s*(?:[;={]|$)'
       flags: i
-    outcome: {concept: pd:TelephoneNumber, category: profile_data, name_words: [phone, number], aliases: [phone, mobile, tel, fax, new_phone, phone_number, gettelephone, get_telephone]}
-    reason: A phone, mobile or msisdn identifier holds a person's telephone number, and so does a name ending in it (getTelephone, customer_phone_number).
+    outcome: {concept: pd:TelephoneNumber, category: profile_data, name_words: [phone, number], aliases: [phone, fax, new_phone, phone_number, gettelephone, get_telephone]}
+    reason: A phone, telephone or msisdn identifier holds a person's telephone number, and so does a name ending in it (getTelephone, customer_phone_number). The short words mobile, cell and tel hold one only when a number-bearing shape goes with them (a person word, a key, a declaration).
     fixtures:
       positive:
         - code: 'phone_number VARCHAR(20),'
           outcome: {concept: pd:TelephoneNumber}
+        - code: 'mobile_number = form.mobile_number.data'
+          outcome: {concept: pd:TelephoneNumber}
+        - code: 'const customerMobile = req.body.customerMobile;'
+          outcome: {concept: pd:TelephoneNumber}
+        - code: "search_by_field(lead_data['Mobile'])"
+          outcome: {concept: pd:TelephoneNumber}
+        - code: "'Mobile' => formatted_phone_number,"
+          outcome: {concept: pd:TelephoneNumber}
+        - code: 'UserName string `json:"tel"`'
+          outcome: {concept: pd:TelephoneNumber}
+        - code: 'sendSms(contact.mobile, body)'
+          outcome: {concept: pd:TelephoneNumber}
+        - code: '  mobile VARCHAR(20) NOT NULL,'
+          outcome: {concept: pd:TelephoneNumber}
+        - code: 'mobile = models.CharField(max_length=20, blank=True)'
+          outcome: {concept: pd:TelephoneNumber}
+        - code: 't.string :cell'
+          outcome: {concept: pd:TelephoneNumber}
+        - code: 'private String mobile;'
+          outcome: {concept: pd:TelephoneNumber}
       negative:
         - code: 'price NUMERIC(10, 2),'
+        - code: 'if (layout === "mobile" || isEmbed) {'
+        - code: 'const isMobile = useMediaQuery("(max-width: 640px)");'
+        - code: '<td class="footer-cell" align="right">'
+        - code: 'rows.map((cell) => cell.trim())'
+        - code: '<input type="tel" name="contact" />'
+        - code: "href.start_with?('#', 'mailto:', 'tel:')"
+        - code: 'mobile: { columns: 1 },'
+        - code: 'user_visit.mobile = true if opts[:mobile]'
+        - code: '# Mobile clients post JSON to this endpoint'
 
   - id: pii-signals/physical-address
     languages: [any]
@@ -277,19 +320,49 @@ rules:
 
   - id: pii-signals/username
     languages: [any]
+    # A username word names the name a person signs in with. The bare word login is also a page, an
+    # action, a route and prose (the login page, /login, Too many login attempts), so it counts only
+    # in a shape that holds a value: a member (user.login), a symbol (:login), a key (['login'],
+    # json:"login"), a declared or assigned name (login = ..., login: str) or a login and password pair.
     match:
       any:
-        - '\b(username|user[_-]?name|login|login[_-]?id)\b'
+        - '\b(username|user[_-]?name|login[_-]?id)\b'
+        - '(?:\?\.|\.|->)login\b(?!\s*\()'
+        - '(?<![\w:]):login\b(?!\s*(?:=>|\())'
+        - '\[\s*[''"`]login[''"`]\s*\]|[''"`]login[''"`]\s*=>'
+        - '\b(?:key\??|has_key\??|fetch|dig|get|delete|pluck|slice|values_at)\(\s*[''"`]login[''"`]'
+        - '\b(?:json|db|bson|yaml|gorm|form|xml|column)\s*:\s*"login\b'
+        - '(?<![\w/.-])login\s*(?:=(?![=>])|:(?![:/]))'
+        - '\blogin\s*,\s*(?:password|passwd|pass|pwd)\b|\b(?:password|passwd|pass|pwd)\s*,\s*login\b'
       flags: i
     outcome: {concept: pd:Username, category: credentials, name_words: [username], aliases: [user_login, external_username, user_nicename, getusername, get_username, new_username]}
-    reason: A username or login identifier, or a username getter (getUsername), holds the name a person signs in with; new_username is the name a rename sets. A user id is the account key, not the name (pii-signals/user-id).
+    reason: A username identifier, or a username getter (getUsername), holds the name a person signs in with; new_username is the name a rename sets. The bare word login counts only as a field, a key or a member, not as a page, a route or prose. A user id is the account key, not the name (pii-signals/user-id).
     fixtures:
       positive:
         - code: 'username = request.form[''username'']'
           outcome: {concept: pd:Username}
+        - code: 'validates_presence_of :login, :firstname, :lastname'
+          outcome: {concept: pd:Username}
+        - code: 'UserName string `json:"login"`'
+          outcome: {concept: pd:Username}
+        - code: 'gh_login = payload.get("login")'
+          outcome: {concept: pd:Username}
+        - code: 'return user.login.downcase'
+          outcome: {concept: pd:Username}
+        - code: 'def initialize(login, password, path_encoding)'
+          outcome: {concept: pd:Username}
+        - code: 'login: str'
+          outcome: {concept: pd:Username}
       negative:
         - code: 'display_color = prefs.color'
         - code: 'post.user_id = current_user.id'
+        - code: 'const url = `/auth/login?email=${email}`;'
+        - code: 'message: `Too many login attempts. Please wait before trying again.`,'
+        - code: 'router.push("/login");'
+        - code: '$user = $this->login( $credentials );'
+        - code: '<a href="/login">Sign in</a>'
+        - code: 'area: "login"'
+        - code: 'token_revoke_url="https://login.salesforce.com/services/oauth2/revoke",'
 
   - id: pii-signals/user-id
     languages: [any]
@@ -385,16 +458,23 @@ rules:
     languages: [any]
     match:
       any:
-        - '\b(password|passwd|pass|pwd|passphrase|secret)\b'
+        - '\b(password|passwd|pass|pwd|passphrase)\b'
       flags: i
     outcome: {concept: pd:Password, category: credentials, name_words: [password], aliases: [pass, passwd, user_pass, share_password, new_password, plain, getpassword, get_password, has_secure_password]}
     reason: >-
-      A password, passphrase or secret identifier holds a credential a person signs in with. A Rails
-      has_secure_password declaration gives the model a password attribute (stored as password_digest).
+      A password, passphrase or pass identifier holds a credential a person signs in with; so does
+      has_secure_password. Not secret: a signing key or an application secret is no person's password.
     fixtures:
       positive:
         - code: 'password = form.password.data'
           outcome: {concept: pd:Password}
+        - code: 'auth: { user, pass },'
+          outcome: {concept: pd:Password}
+        - code: "$redis->auth($parsed['pass']);"
+          outcome: {concept: pd:Password}
       negative:
         - code: 'passenger = form.passenger.data'
+        - code: 'const secret = settingsCache.get(''admin_session_secret'');'
+        - code: 'return computeWebhookSignature(timestamp, body, secret);'
+        - code: 'jwt.verify(token, secret, options);'
 
