@@ -137,7 +137,7 @@ function clientBuildLines(lines: string[], window: number[]): number[] {
       let depth = 0;
       for (let j = i; j <= Math.min(range[1], i + CLIENT_STATEMENT_LINES); j += 1) {
         out.add(j);
-        for (const ch of lines[j]!.replace(/(["'`])(?:\\.|(?!\1).)*\1/g, "")) {
+        for (const ch of lines[j]!.replace(/(["'`])(?:\\.|(?!\1)[^\\])*\1/g, "")) {
           if ("([{".includes(ch)) depth += 1;
           else if (")]}".includes(ch)) depth -= 1;
         }

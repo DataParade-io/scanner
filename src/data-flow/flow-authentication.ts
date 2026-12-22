@@ -99,7 +99,7 @@ function nextFunctionBound(lines: string[], index: number, limit: number): numbe
 
 /** Count of `{` minus `}` on a line, ignoring string literals and line comments. */
 function braceDelta(line: string): number {
-  const code = line.replace(/(["'`])(?:\\.|(?!\1).)*\1/g, "").replace(/\/\/.*$/, "");
+  const code = line.replace(/(["'`])(?:\\.|(?!\1)[^\\])*\1/g, "").replace(/\/\/.*$/, "");
   let delta = 0;
   for (const ch of code) {
     if (ch === "{") delta += 1;
