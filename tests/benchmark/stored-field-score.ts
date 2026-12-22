@@ -5,9 +5,10 @@
  *
  * A hit is attributed to a field when it is in the field's file and its lines overlap the field's lines (the
  * declaration from `start_line` to `end_line`, or `line`, and the lines of each `also`). Two kinds of attribution:
- * - the hit NAMES the field: the hit gives the field's name (the column or field key it was matched to), the word
- *   it matched is inside the field's name (or the other way round), or the scanner's rule for the hit's type fires
- *   on the field's name alone. Only these hits count as found.
+ * - the hit NAMES the field: it overlaps the line that holds the field's name (not only the decorator or the
+ *   continuation lines of a multi-line declaration) and gives the field's name (the column or field key it was
+ *   matched to), or the word it matched is a whole word, or a run of whole words, of the field's name, or the
+ *   scanner's rule for the hit's type fires on the field's name alone. Only these hits count as found.
  * - the hit is ELSEWHERE on the field's lines: a help text, a comment option, a validator, a type alias. It is
  *   reported apart and is never counted as found.
  * When the hit's lines overlap more than one labelled field, it is attributed only to the fields whose name it gives;
@@ -79,6 +80,11 @@ export interface FieldOutcome {
   possible_types?: string[];
   settled_by?: SettledBy;
   name_says_type?: boolean;
+  /**
+   * The scanner's own reading of the name: true when its rule for any labelled type fires on the field's name (or an
+   * `also` name) alone. Only set on personal fields, and only when the scorer had a `nameFires` function.
+   */
+  rule_fires_on_name?: boolean;
   shape: FieldShape;
   mixed: boolean;
   in_comment: boolean;
@@ -189,6 +195,44 @@ export interface OutcomeSummary {
   };
   /** Fields of census files the scanner cannot hit: in no rate above. */
   notScored: NotScoredSummary;
+  /** The labeller's `name_says_type` beside the scorer's own `rule_fires_on_name`, on scored personal fields. */
+  nameSays: NameSaysAgreement;
+}
+
+export interface NameSaysAgreement {
+  /** Scored personal fields with both values. */
+  fields: number;
+  bothTrue: number;
+  bothFalse: number;
+  /** The labeller says the name says the type, the scanner's rule does not fire on it. */
+  labellerOnly: number;
+  /** The scanner's rule fires on the name, the labeller says the name does not say the type. */
+  ruleOnly: number;
+  /** (bothTrue + bothFalse) / fields, or null. */
+  agreement: number | null;
+}
+
+function nameSaysAgreement(scored: FieldOutcome[]): NameSaysAgreement {
+  const both = scored.filter(
+    (o) =>
+      o.state === "personal" &&
+      o.name_says_type !== undefined &&
+      o.rule_fires_on_name !== undefined,
+  );
+  const count = (labeller: boolean, rule: boolean) =>
+    both.filter(
+      (o) => o.name_says_type === labeller && o.rule_fires_on_name === rule,
+    ).length;
+  const bothTrue = count(true, true);
+  const bothFalse = count(false, false);
+  return {
+    fields: both.length,
+    bothTrue,
+    bothFalse,
+    labellerOnly: count(true, false),
+    ruleOnly: count(false, true),
+    agreement: both.length === 0 ? null : (bothTrue + bothFalse) / both.length,
+  };
 }
 
 export interface StoredFieldScore extends OutcomeSummary {
@@ -307,12 +351,64 @@ export function hitNamesField(
     const name = normaliseFieldName(raw);
     if (name === "") return false;
     if (hitNames.has(name)) return true;
-    const overlaps =
-      token.length >= MIN_NAME_OVERLAP &&
-      name.length >= MIN_NAME_OVERLAP &&
-      (name.includes(token) || token.includes(name));
-    return overlaps || (nameFires?.(hit.type, raw) ?? false);
+    if (token.length >= MIN_NAME_OVERLAP && wordRunEquals(raw, token))
+      return true;
+    return nameFires?.(hit.type, raw) ?? false;
   });
+}
+
+/** The lower-case words of a field name: split at separators and at camel-case changes. */
+export function nameWords(raw: string): string[] {
+  return raw
+    .replace(/([a-z0-9])([A-Z])/g, "$1 $2")
+    .replace(/([A-Z]+)([A-Z][a-z])/g, "$1 $2")
+    .split(/[^A-Za-z0-9]+/)
+    .filter((w) => w !== "")
+    .map((w) => w.toLowerCase());
+}
+
+/**
+ * True when `token` (already normalised) is the whole name or a run of whole words of the name: the token `email`
+ * is in `user_email`, the token `display_name` (normalised `displayname`) is not in `name`, and `mail` is not in
+ * `email`.
+ */
+function wordRunEquals(rawName: string, token: string): boolean {
+  const words = nameWords(rawName);
+  for (let from = 0; from < words.length; from += 1) {
+    let joined = "";
+    for (let to = from; to < words.length; to += 1) {
+      joined += words[to];
+      if (joined === token) return true;
+      if (joined.length >= token.length) break;
+    }
+  }
+  return false;
+}
+
+/** The lines that hold the field's name: its `line`, and the lines of each `also`. */
+function nameLineRanges(
+  field: FieldLabel,
+): Array<{ from: number; to: number }> {
+  return [
+    { from: field.line, to: field.line },
+    ...(field.also ?? []).map((a) => ({
+      from: a.line,
+      to: Math.max(a.end_line ?? a.line, a.line),
+    })),
+  ];
+}
+
+/** Names the field and overlaps a line that holds its name: the only hits that count as found. */
+function hitCreditsField(
+  hit: ScannerFieldHit,
+  field: FieldLabel,
+  nameFires?: ScoreOptions["nameFires"],
+): boolean {
+  return (
+    nameLineRanges(field).some(
+      (r) => r.from <= hit.endLine && r.to >= hit.startLine,
+    ) && hitNamesField(hit, field, nameFires)
+  );
 }
 
 interface Attribution {
@@ -350,13 +446,15 @@ function attribute(
     if (overlapping.length === 1) {
       const owner = overlapping[0]!;
       push(
-        hitNamesField(hit, owner, nameFires) ? named : elsewhere,
+        hitCreditsField(hit, owner, nameFires) ? named : elsewhere,
         owner.id,
         hit,
       );
       continue;
     }
-    const owners = overlapping.filter((f) => hitNamesField(hit, f, nameFires));
+    const owners = overlapping.filter((f) =>
+      hitCreditsField(hit, f, nameFires),
+    );
     if (owners.length === 0) {
       ambiguous += 1;
       continue;
@@ -489,6 +587,7 @@ export function summariseOutcomes(all: FieldOutcome[]): OutcomeSummary {
       by: possibleBy,
     },
     notScored: notScoredSummary(all),
+    nameSays: nameSaysAgreement(outcomes),
   };
 }
 
@@ -551,6 +650,13 @@ export function scoreStoredFields(
       if (field.settled_by) outcome.settled_by = field.settled_by;
       if (field.name_says_type !== undefined)
         outcome.name_says_type = field.name_says_type;
+      const nameFires = options.nameFires;
+      if (field.state === "personal" && nameFires) {
+        const names = [field.name, ...(field.also ?? []).map((a) => a.name)];
+        outcome.rule_fires_on_name = expectedTypes(field).some((type) =>
+          names.some((n) => nameFires(type, n)),
+        );
+      }
       outcomes.push(outcome);
     }
   }

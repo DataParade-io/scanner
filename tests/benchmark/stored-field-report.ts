@@ -299,6 +299,7 @@ export interface StoredFieldReport {
     notPersonal: StoredFieldScore["notPersonal"];
     possible: StoredFieldScore["possible"];
     notScored: StoredFieldScore["notScored"];
+    nameSays: StoredFieldScore["nameSays"];
     ambiguousHits: number;
     hitsOutsideFields: number;
     /** Type-list precision summed over packets: held over listed, repository-wide. A lower bound when the census covers only part of a repository. */
@@ -448,6 +449,15 @@ export function renderStoredFieldReportMarkdown(
   out.push("");
   out.push(
     `${t.possible.fields} fields; a scanner hit names ${t.possible.classifiedByScanner}, and ${t.possible.elsewhereOnly} have only hits elsewhere on their lines.`,
+  );
+  out.push("");
+  out.push("## The name says the type: labeller and scanner rule");
+  out.push("");
+  const ns = t.nameSays;
+  out.push(
+    ns.fields === 0
+      ? "No scored personal field has both values."
+      : `${ns.fields} scored personal fields. Both say the name gives the type: ${ns.bothTrue}. Both say it does not: ${ns.bothFalse}. Labeller yes, scanner rule does not fire on the name: ${ns.labellerOnly}. Labeller no, scanner rule fires on the name: ${ns.ruleOnly}. Agreement: ${pct(ns.agreement)}.`,
   );
   out.push("");
   out.push("## Files not scored");

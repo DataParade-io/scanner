@@ -73,8 +73,9 @@ Decide in this order:
 | The primary key of a table of people, and a reference to it (a foreign key, `user_id`, `owner_id` pointing to a person) | `personal`, `pd:UID`. The primary key of any other table, and a reference to it, is `not_personal`. |
 | An id that points to a person in some rows and to a system in others (an id beside a type column), or a text column written with a person in some rows and a system name in others (a mixed actor) | `personal`, with the type the person case has, and `mixed: true`. When no write site shows a person, `possible`. |
 | A field that holds several known types (a JSON column whose keys the code shows: an email and a phone number) | `personal`, with `types` listing every type. When the keys are open, `possible`. |
-| An access token or refresh token that belongs to a person (stored on or beside a user row) | `personal`, `dpx:AccessToken`. A secret of the application itself (a signing key, a client secret, a database password) is `not_personal`. A password hash of a person is `pd:Password`. |
+| A token that belongs to a person: an access token or refresh token, a reset token, an invitation token, an email-confirmation token (stored on or beside a user row) | `personal`. A session token is `dpx:SessionToken`; each of the others is `dpx:AccessToken`. A hash of any token is `not_personal`, because it cannot be used again. A secret of the application itself (a signing key, a client secret, a database password) is `not_personal`. A password hash of a person is `pd:Password`. |
 | An IP address of a person | `personal`, `pd:IPAddress`. |
+| An IP address or an email address that the code hashes, salts or shortens before it stores it (a digest, or an address with its last part cut off) | `possible`, with `possible_types` naming the type it was made from, and a rationale that says which change the code makes. It is a different case from the plain address above. |
 | An enum, a status, a flag, a counter, a position | `not_personal`, unless a value names a person. |
 | Row bookkeeping (`created_at`, `updated_at`, `deleted_at`, a version) | `not_personal`. |
 | The name of a company, product, tag, role or other thing | `not_personal`. A `name` on a table of people is `personal`, `pd:Name`. |
@@ -259,6 +260,9 @@ All examples are invented.
 | `extra = models.JSONField()` where the only write site stores `{"email": ..., "phone": ...}` | personal | `types: [pd:EmailAddress, pd:TelephoneNumber]` | write_site | false | The keys are known. |
 | `last_ip = models.GenericIPAddressField()` | personal | `pd:IPAddress` | validator_or_type | true | The column type settles it. |
 | `access_token = models.CharField()` on a user's linked-account table | personal | `dpx:AccessToken` | write_site | true | A person's token. |
+| `reset_token = models.CharField()` written with a random value that is mailed to a person | personal | `dpx:AccessToken` | write_site | false | A reset token of a person; a session token would be `dpx:SessionToken`. |
+| `ip_digest = models.CharField()` written with a salted hash of the request address | possible | | write_site | | `possible_types: [pd:IPAddress]`; the code stores a hash of the address, not the address. |
+| `token_hash = models.CharField()` written with a hash of the reset token | not personal | | write_site | | A hash of a token. |
 | `signing_key = models.CharField()` of the application settings | not personal | | | | A secret of the application. |
 | `locale = models.CharField()` on the user table | not personal, `person_attribute` | | | | A setting of a person's row. |
 | `claimed_by = models.CharField()` written only with the name of a background job | not personal | | write_site | | The role word suggests a person, the single write site writes a job name. |

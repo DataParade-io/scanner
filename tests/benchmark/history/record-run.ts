@@ -673,6 +673,12 @@ export function storedFieldMetrics(report: {
       elsewhereOnly: number;
     };
     notScored: { fields: number; files: number };
+    nameSays: {
+      fields: number;
+      labellerOnly: number;
+      ruleOnly: number;
+      agreement: Rate;
+    };
     typeList: TypeListTotalsLike;
     typeListInCensusFiles: TypeListTotalsLike;
   };
@@ -702,6 +708,10 @@ export function storedFieldMetrics(report: {
     possible_fields: t.possible.fields,
     possible_classified: t.possible.classifiedByScanner,
     possible_elsewhere_only: t.possible.elsewhereOnly,
+    name_says_type_fields_compared: t.nameSays.fields,
+    name_says_type_labeller_only: t.nameSays.labellerOnly,
+    name_says_type_rule_only: t.nameSays.ruleOnly,
+    name_says_type_rule_accuracy: t.nameSays.agreement,
     not_scored_fields: t.notScored.fields,
     not_scored_files: t.notScored.files,
     type_list_listed: t.typeList.listed,

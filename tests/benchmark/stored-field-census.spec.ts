@@ -530,15 +530,125 @@ describe("a hit that names the field, and a hit elsewhere on its lines", () => {
       true,
     );
     expect(
+      hitNamesField(hit(5, "pd:EmailAddress", [], 5, FILE, "handler"), field),
+    ).toBe(true);
+    const compound = label({
+      id: "c",
+      name: "user_email",
+      line: 5,
+      state: "personal",
+      type: "pd:EmailAddress",
+    });
+    expect(
+      hitNamesField(hit(5, "pd:EmailAddress", [], 5, FILE, "email"), compound),
+    ).toBe(true);
+    const camel = label({
+      id: "c",
+      name: "signedOffBy",
+      line: 5,
+      state: "personal",
+      type: "pd:EmailAddress",
+    });
+    expect(
       hitNamesField(
-        hit(5, "pd:EmailAddress", [], 5, FILE, "handler_email"),
-        field,
+        hit(5, "pd:EmailAddress", [], 5, FILE, "signedoffby"),
+        camel,
       ),
     ).toBe(true);
     expect(
-      hitNamesField(hit(5, "pd:EmailAddress", [], 5, FILE, "handler"), field),
+      hitNamesField(hit(5, "pd:EmailAddress", [], 5, FILE, "off_by"), camel),
     ).toBe(true);
     expect(hitNamesField(hit(5, "pd:EmailAddress"), field, () => true)).toBe(
+      true,
+    );
+  });
+
+  it("matches whole words of the field name: a word that only contains the name, or part of a word of it, does not name the field", () => {
+    const plain = label({
+      id: "n",
+      name: "name",
+      line: 5,
+      state: "personal",
+      type: "pd:Name",
+    });
+    expect(
+      hitNamesField(hit(5, "pd:Name", [], 5, FILE, "display_name"), plain),
+    ).toBe(false);
+    expect(
+      hitNamesField(hit(5, "pd:Name", [], 5, FILE, "displayName"), plain),
+    ).toBe(false);
+    expect(hitNamesField(hit(5, "pd:Name", [], 5, FILE, "name"), plain)).toBe(
+      true,
+    );
+    const email = label({
+      id: "e",
+      name: "email",
+      line: 5,
+      state: "personal",
+      type: "pd:EmailAddress",
+    });
+    expect(
+      hitNamesField(
+        hit(5, "pd:EmailAddress", [], 5, FILE, "email_address"),
+        email,
+      ),
+    ).toBe(false);
+    expect(
+      hitNamesField(hit(5, "pd:EmailAddress", [], 5, FILE, "mail"), email),
+    ).toBe(false);
+    const display = label({
+      id: "d",
+      name: "display_name",
+      line: 5,
+      state: "personal",
+      type: "pd:Name",
+    });
+    expect(hitNamesField(hit(5, "pd:Name", [], 5, FILE, "name"), display)).toBe(
+      true,
+    );
+  });
+
+  it("matches whole words of the field name: a word that only contains the name, or part of a word of it, does not name the field", () => {
+    const plain = label({
+      id: "n",
+      name: "name",
+      line: 5,
+      state: "personal",
+      type: "pd:Name",
+    });
+    expect(
+      hitNamesField(hit(5, "pd:Name", [], 5, FILE, "display_name"), plain),
+    ).toBe(false);
+    expect(
+      hitNamesField(hit(5, "pd:Name", [], 5, FILE, "displayName"), plain),
+    ).toBe(false);
+    expect(hitNamesField(hit(5, "pd:Name", [], 5, FILE, "name"), plain)).toBe(
+      true,
+    );
+    const email = label({
+      id: "e",
+      name: "email",
+      line: 5,
+      state: "personal",
+      type: "pd:EmailAddress",
+    });
+    expect(
+      hitNamesField(
+        hit(5, "pd:EmailAddress", [], 5, FILE, "email_address"),
+        email,
+      ),
+    ).toBe(false);
+    expect(
+      hitNamesField(hit(5, "pd:EmailAddress", [], 5, FILE, "mail"), email),
+    ).toBe(false);
+    const display = label({
+      id: "d",
+      name: "display_name",
+      line: 5,
+      state: "personal",
+      type: "pd:Name",
+    });
+    expect(hitNamesField(hit(5, "pd:Name", [], 5, FILE, "name"), display)).toBe(
       true,
     );
   });
@@ -679,12 +789,22 @@ describe("scoreStoredFields", () => {
     expect(score.recall["settled_by.name"].withExposed.fields).toBe(0);
   });
 
-  it("finds a field by a hit on its decorator line when the hit names it", () => {
-    const score = scoreStoredFields(
+  it("credits a hit on a multi-line declaration only when it overlaps the line that holds the field's name", () => {
+    const line = L("signedOffBy:");
+    const onDecorator = scoreStoredFields(
       [typeormCensus()],
-      [hit(L("signedOffBy:") - 1, "pd:EmailAddress", ["signedoffby"])],
+      [hit(line - 1, "pd:EmailAddress", ["signedoffby"])],
     );
-    expect(score.outcomes.find((o) => o.id === "signed")?.result).toBe("exact");
+    const outcome = onDecorator.outcomes.find((o) => o.id === "signed")!;
+    expect(outcome.result).toBe("elsewhere");
+    expect(outcome.elsewhere_types).toEqual(["pd:EmailAddress"]);
+    const acrossName = scoreStoredFields(
+      [typeormCensus()],
+      [hit(line - 1, "pd:EmailAddress", ["signedoffby"], line)],
+    );
+    expect(acrossName.outcomes.find((o) => o.id === "signed")?.result).toBe(
+      "exact",
+    );
   });
 
   it("counts a related type as found, and an unrelated type as a wrong type", () => {
@@ -995,6 +1115,65 @@ describe("files the scanner cannot hit", () => {
     );
     expect(markdown).toContain("sql_catalog_only: 1 files, 3 fields");
     expect(markdown).toContain("not scored (sql_catalog_only)");
+  });
+});
+
+describe("the labeller's name_says_type beside the scanner's rule", () => {
+  it("records whether the rule fires on the name of each personal field and counts the agreement", () => {
+    const fires = (type: string, name: string) =>
+      type === "pd:EmailAddress" && name === "email";
+    const score = scoreStoredFields([typeormCensus()], [], {
+      nameFires: fires,
+    });
+    const byId = (id: string) => score.outcomes.find((o) => o.id === id)!;
+    expect(byId("email").rule_fires_on_name).toBe(true);
+    expect(byId("signed").rule_fires_on_name).toBe(false);
+    expect(byId("handle").rule_fires_on_name).toBeUndefined();
+    expect(score.nameSays).toEqual({
+      fields: 2,
+      bothTrue: 1,
+      bothFalse: 1,
+      labellerOnly: 0,
+      ruleOnly: 0,
+      agreement: 1,
+    });
+    const disagree = scoreStoredFields([typeormCensus()], [], {
+      nameFires: () => true,
+    });
+    expect(disagree.nameSays).toMatchObject({
+      fields: 2,
+      bothTrue: 1,
+      ruleOnly: 1,
+      agreement: 0.5,
+    });
+    expect(scoreStoredFields([typeormCensus()], []).nameSays).toMatchObject({
+      fields: 0,
+      agreement: null,
+    });
+  });
+
+  it("appears in the report and in the run metrics", () => {
+    const rows = [
+      {
+        repoKey: "d",
+        commit: "c",
+        ...scoreCensusesWithHits([typeormCensus()], [], {
+          nameFires: () => false,
+        }),
+      },
+    ];
+    const report = buildStoredFieldReport(rows, ["proposed"]);
+    expect(report.totals.nameSays).toMatchObject({
+      fields: 2,
+      labellerOnly: 1,
+    });
+    expect(renderStoredFieldReportMarkdown(report)).toContain(
+      "Labeller yes, scanner rule does not fire on the name: 1",
+    );
+    expect(storedFieldMetrics(report)).toMatchObject({
+      name_says_type_rule_accuracy: 0.5,
+      name_says_type_labeller_only: 1,
+    });
   });
 });
 
@@ -1407,5 +1586,12 @@ describe("labelling guide", () => {
     }
     expect(guide).toContain("taxonomy.yaml");
     expect(guide).toMatch(/bare source tree/);
+  });
+
+  it("rules on hashed addresses and on session, reset and invitation tokens", () => {
+    expect(guide).toMatch(/hashes, salts or shortens/);
+    expect(guide).toContain("dpx:SessionToken");
+    expect(guide).toMatch(/reset token/);
+    expect(guide).toMatch(/hash of any token is `not_personal`/);
   });
 });
