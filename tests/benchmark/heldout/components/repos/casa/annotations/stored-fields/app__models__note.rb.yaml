@@ -1,0 +1,145 @@
+version: stored-field-census/1
+file_path: app/models/note.rb
+completeness: complete
+entities:
+  - name: Note
+    from: 1
+    to: 21
+non_field:
+  - from: 1
+    to: 1
+    reason: syntax
+  - from: 4
+    to: 4
+    reason: syntax
+  - from: 6
+    to: 9
+    reason: comment
+  - from: 17
+    to: 17
+    reason: comment
+  - from: 18
+    to: 21
+    reason: index_or_constraint
+fields:
+  - id: Note.id
+    entity: Note
+    name: id
+    line: 10
+    state: not_personal
+    in_comment: true
+    rationale: Primary key of notes, a table of things and not of people.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-b, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: Note.content
+    entity: Note
+    name: content
+    line: 11
+    state: personal
+    type: pd:Communication
+    settled_by: write_site
+    name_says_type: false
+    in_comment: true
+    rationale: Body of a note that the signed-in user writes about a volunteer; the controller sets creator_id to the current user (notes_controller.rb:45).
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_adjudication
+      reviewed_by: claude-adjudicator
+      adjudicated_in_run: dev-round-1 (casa-b, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+      adjudication_note: "D4: a row whose purpose is the text of a known author (a note, a comment, a message) is pd:Communication. A notes field on a record of something else stays possible."
+  - id: Note.notable_type
+    entity: Note
+    name: notable_type
+    line: 12
+    state: not_personal
+    in_comment: true
+    rationale: Class name of the polymorphic target; only users have notes (user.rb:48).
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-b, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: Note.created_at
+    entity: Note
+    name: created_at
+    line: 13
+    state: not_personal
+    in_comment: true
+    rationale: Row timestamp.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-b, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: Note.updated_at
+    entity: Note
+    name: updated_at
+    line: 14
+    state: not_personal
+    in_comment: true
+    rationale: Row timestamp.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-b, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: Note.creator_id
+    entity: Note
+    name: creator_id
+    line: 15
+    also:
+      - name: creator
+        line: 3
+    state: personal
+    type: pd:UID
+    settled_by: reference
+    name_says_type: false
+    in_comment: true
+    rationale: Foreign key to users, set to the signed-in user (notes_controller.rb:45).
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-b, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: Note.notable_id
+    entity: Note
+    name: notable_id
+    line: 16
+    also:
+      - name: notable
+        line: 2
+    state: personal
+    type: pd:UID
+    settled_by: reference
+    name_says_type: false
+    in_comment: true
+    rationale: Polymorphic key of the note target; the only target is a user (user.rb:48, notes_controller.rb:9).
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-b, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22

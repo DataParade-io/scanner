@@ -1,0 +1,160 @@
+version: stored-field-census/1
+file_path: app/models/mileage_rate.rb
+completeness: complete
+entities:
+  - name: MileageRate
+    from: 1
+    to: 37
+non_field:
+  - from: 1
+    to: 1
+    reason: syntax
+  - from: 4
+    to: 4
+    reason: code_not_schema
+  - from: 6
+    to: 18
+    reason: code_not_schema
+  - from: 19
+    to: 19
+    reason: syntax
+  - from: 21
+    to: 24
+    reason: comment
+  - from: 32
+    to: 32
+    reason: comment
+  - from: 33
+    to: 35
+    reason: index_or_constraint
+  - from: 37
+    to: 37
+    reason: index_or_constraint
+fields:
+  - id: MileageRate.id
+    entity: MileageRate
+    name: id
+    line: 25
+    state: not_personal
+    in_comment: true
+    rationale: Primary key of mileage_rates, a table of things and not of people.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-b, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: MileageRate.amount
+    entity: MileageRate
+    name: amount
+    line: 26
+    state: not_personal
+    in_comment: true
+    rationale: Reimbursement rate per mile of an organisation.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-b, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: MileageRate.effective_date
+    entity: MileageRate
+    name: effective_date
+    line: 27
+    state: not_personal
+    in_comment: true
+    rationale: Date from which a rate applies.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-b, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: MileageRate.is_active
+    entity: MileageRate
+    name: is_active
+    line: 28
+    state: not_personal
+    in_comment: true
+    rationale: Flag of a rate.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-b, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: MileageRate.created_at
+    entity: MileageRate
+    name: created_at
+    line: 29
+    state: not_personal
+    in_comment: true
+    rationale: Row timestamp.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-b, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: MileageRate.updated_at
+    entity: MileageRate
+    name: updated_at
+    line: 30
+    state: not_personal
+    in_comment: true
+    rationale: Row timestamp.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-b, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: MileageRate.casa_org_id
+    entity: MileageRate
+    name: casa_org_id
+    line: 31
+    state: not_personal
+    in_comment: true
+    rationale: Key of the organisation (casa_orgs), which is not a person.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-b, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: MileageRate.user_id
+    entity: MileageRate
+    name: user_id
+    line: 36
+    also:
+      - name: user_id
+        line: 2
+    state: personal
+    type: pd:UID
+    settled_by: reference
+    name_says_type: true
+    in_comment: true
+    rationale: Foreign key to users that the model ignores (mileage_rate.rb:2); it appears only in the foreign key list and the comment says rates are per organisation.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_adjudication
+      reviewed_by: claude-adjudicator
+      adjudicated_in_run: dev-round-1 (casa-b, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+      adjudication_note: "Kept: the users key is a stored column. The model ignores it (mileage_rate.rb:2) and the annotation names it only in the foreign-key line, which is the only declaration in the tree."

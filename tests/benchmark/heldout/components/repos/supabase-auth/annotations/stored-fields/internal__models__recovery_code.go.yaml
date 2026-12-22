@@ -1,0 +1,278 @@
+version: stored-field-census/1
+file_path: internal/models/recovery_code.go
+completeness: complete
+entities:
+  - name: RecoveryCodeSet
+    from: 15
+    to: 23
+  - name: RecoveryCodeEntry
+    from: 30
+    to: 36
+non_field:
+  - from: 1
+    to: 11
+    reason: syntax
+  - from: 13
+    to: 14
+    reason: comment
+  - from: 15
+    to: 15
+    reason: syntax
+  - from: 23
+    to: 23
+    reason: syntax
+  - from: 25
+    to: 27
+    reason: code_not_schema
+  - from: 29
+    to: 29
+    reason: comment
+  - from: 30
+    to: 30
+    reason: syntax
+  - from: 36
+    to: 36
+    reason: syntax
+  - from: 38
+    to: 40
+    reason: code_not_schema
+  - from: 42
+    to: 42
+    reason: comment
+  - from: 43
+    to: 75
+    reason: code_not_schema
+  - from: 77
+    to: 77
+    reason: comment
+  - from: 78
+    to: 90
+    reason: code_not_schema
+  - from: 92
+    to: 93
+    reason: comment
+  - from: 94
+    to: 110
+    reason: code_not_schema
+  - from: 112
+    to: 112
+    reason: comment
+  - from: 113
+    to: 125
+    reason: code_not_schema
+  - from: 127
+    to: 127
+    reason: comment
+  - from: 128
+    to: 144
+    reason: code_not_schema
+  - from: 146
+    to: 146
+    reason: comment
+  - from: 147
+    to: 165
+    reason: code_not_schema
+  - from: 167
+    to: 167
+    reason: comment
+  - from: 168
+    to: 170
+    reason: code_not_schema
+  - from: 172
+    to: 173
+    reason: comment
+  - from: 174
+    to: 187
+    reason: code_not_schema
+  - from: 189
+    to: 189
+    reason: comment
+  - from: 190
+    to: 199
+    reason: code_not_schema
+  - from: 201
+    to: 201
+    reason: comment
+  - from: 202
+    to: 208
+    reason: code_not_schema
+  - from: 210
+    to: 211
+    reason: comment
+  - from: 212
+    to: 252
+    reason: code_not_schema
+fields:
+  - id: RecoveryCodeSet.id
+    entity: RecoveryCodeSet
+    name: id
+    line: 16
+    state: not_personal
+    rationale: Key of a set row.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (supabase-auth, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: RecoveryCodeSet.user_id
+    entity: RecoveryCodeSet
+    name: user_id
+    line: 17
+    state: personal
+    type: pd:UID
+    settled_by: write_site
+    name_says_type: true
+    rationale: Written with factor.UserID (recovery_code.go:46).
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (supabase-auth, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: RecoveryCodeSet.mfa_factor_id
+    entity: RecoveryCodeSet
+    name: mfa_factor_id
+    line: 18
+    state: not_personal
+    rationale: Key of an MFA factor.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (supabase-auth, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: RecoveryCodeSet.failed_verification_count
+    entity: RecoveryCodeSet
+    name: failed_verification_count
+    line: 19
+    state: not_personal
+    person_attribute: true
+    rationale: Counter.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (supabase-auth, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: RecoveryCodeSet.verification_locked_until
+    entity: RecoveryCodeSet
+    name: verification_locked_until
+    line: 20
+    state: not_personal
+    person_attribute: true
+    rationale: Timestamp.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (supabase-auth, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: RecoveryCodeSet.created_at
+    entity: RecoveryCodeSet
+    name: created_at
+    line: 21
+    state: not_personal
+    rationale: Timestamp of a row.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (supabase-auth, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: RecoveryCodeSet.updated_at
+    entity: RecoveryCodeSet
+    name: updated_at
+    line: 22
+    state: not_personal
+    rationale: Timestamp of a row.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (supabase-auth, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: RecoveryCodeEntry.id
+    entity: RecoveryCodeEntry
+    name: id
+    line: 31
+    state: not_personal
+    rationale: Key of a code row.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (supabase-auth, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: RecoveryCodeEntry.mfa_recovery_code_set_id
+    entity: RecoveryCodeEntry
+    name: mfa_recovery_code_set_id
+    line: 32
+    state: not_personal
+    rationale: Key of a recovery code set.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (supabase-auth, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: RecoveryCodeEntry.code_hash
+    entity: RecoveryCodeEntry
+    name: code_hash
+    line: 33
+    state: not_personal
+    rationale: Hash of a recovery code; the code is only stored as a hash (recovery_code.go:43, 66).
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (supabase-auth, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: RecoveryCodeEntry.consumed_at
+    entity: RecoveryCodeEntry
+    name: consumed_at
+    line: 34
+    state: not_personal
+    rationale: Timestamp.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (supabase-auth, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: RecoveryCodeEntry.created_at
+    entity: RecoveryCodeEntry
+    name: created_at
+    line: 35
+    state: not_personal
+    rationale: Timestamp of a row.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (supabase-auth, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22

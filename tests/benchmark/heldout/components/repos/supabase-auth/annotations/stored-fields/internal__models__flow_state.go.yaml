@@ -1,0 +1,302 @@
+version: stored-field-census/1
+file_path: internal/models/flow_state.go
+completeness: complete
+entities:
+  - name: FlowState
+    from: 16
+    to: 36
+non_field:
+  - from: 1
+    to: 16
+    reason: syntax
+  - from: 30
+    to: 30
+    reason: comment
+  - from: 36
+    to: 36
+    reason: syntax
+  - from: 38
+    to: 38
+    reason: comment
+  - from: 39
+    to: 99
+    reason: code_not_schema
+  - from: 101
+    to: 104
+    reason: comment
+  - from: 105
+    to: 140
+    reason: code_not_schema
+  - from: 142
+    to: 142
+    reason: comment
+  - from: 143
+    to: 168
+    reason: code_not_schema
+  - from: 170
+    to: 174
+    reason: comment
+  - from: 175
+    to: 224
+    reason: code_not_schema
+fields:
+  - id: FlowState.id
+    entity: FlowState
+    name: id
+    line: 17
+    state: not_personal
+    rationale: Key of a flow state.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (supabase-auth, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: FlowState.user_id
+    entity: FlowState
+    name: user_id
+    line: 18
+    state: personal
+    type: pd:UID
+    settled_by: write_site
+    name_says_type: true
+    rationale: Set from FlowStateParams.UserID, which carries the id of a user (api/pkce.go:91-97).
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (supabase-auth, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: FlowState.auth_code
+    entity: FlowState
+    name: auth_code
+    line: 19
+    state: personal
+    type: dpx:AccessToken
+    settled_by: write_site
+    name_says_type: false
+    rationale: A random UUID that is exchanged for a session of the user (flow_state.go:124); it is a one-time code of a person.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (supabase-auth, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: FlowState.authentication_method
+    entity: FlowState
+    name: authentication_method
+    line: 20
+    state: not_personal
+    rationale: Enum of AuthenticationMethod labels.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (supabase-auth, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: FlowState.code_challenge
+    entity: FlowState
+    name: code_challenge
+    line: 21
+    state: not_personal
+    rationale: PKCE challenge, a hash of the verifier.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (supabase-auth, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: FlowState.code_challenge_method
+    entity: FlowState
+    name: code_challenge_method
+    line: 22
+    state: not_personal
+    rationale: Enum s256 or plain.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (supabase-auth, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: FlowState.provider_type
+    entity: FlowState
+    name: provider_type
+    line: 23
+    state: not_personal
+    rationale: Name of the OAuth provider.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (supabase-auth, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: FlowState.provider_access_token
+    entity: FlowState
+    name: provider_access_token
+    line: 24
+    state: personal
+    type: dpx:AccessToken
+    settled_by: name
+    name_says_type: true
+    rationale: Access token of the user at the external provider, copied in api/external.go:242.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_adjudication
+      reviewed_by: claude-adjudicator
+      adjudicated_in_run: dev-round-1 (supabase-auth, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+      adjudication_note: "D10: the name holds the word token and the label is a token type."
+  - id: FlowState.provider_refresh_token
+    entity: FlowState
+    name: provider_refresh_token
+    line: 25
+    state: personal
+    type: dpx:AccessToken
+    settled_by: name
+    name_says_type: true
+    rationale: Refresh token of the user at the external provider, copied in api/external.go:243.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_adjudication
+      reviewed_by: claude-adjudicator
+      adjudicated_in_run: dev-round-1 (supabase-auth, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+      adjudication_note: "D10: the name holds the word token and the label is a token type."
+  - id: FlowState.auth_code_issued_at
+    entity: FlowState
+    name: auth_code_issued_at
+    line: 26
+    state: not_personal
+    rationale: Timestamp.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (supabase-auth, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: FlowState.created_at
+    entity: FlowState
+    name: created_at
+    line: 27
+    state: not_personal
+    rationale: Timestamp of a row.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (supabase-auth, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: FlowState.updated_at
+    entity: FlowState
+    name: updated_at
+    line: 28
+    state: not_personal
+    rationale: Timestamp of a row.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (supabase-auth, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: FlowState.invite_token
+    entity: FlowState
+    name: invite_token
+    line: 31
+    state: personal
+    type: dpx:AccessToken
+    settled_by: write_site
+    name_says_type: true
+    rationale: Raw invitation token from the invite_token query parameter, validated against the one-time tokens (api/external.go:53-55).
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_adjudication
+      reviewed_by: claude-adjudicator
+      adjudicated_in_run: dev-round-1 (supabase-auth, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+      adjudication_note: "D10: the name holds the word token and the label is a token type."
+  - id: FlowState.referrer
+    entity: FlowState
+    name: referrer
+    line: 32
+    state: not_personal
+    rationale: Redirect URL of the client application, checked against the allowed redirect list (api/external.go:64).
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_adjudication
+      reviewed_by: claude-adjudicator
+      adjudicated_in_run: dev-round-1 (supabase-auth, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+      adjudication_note: "D6: a redirect target that the client application sets is a URL of the system; it does not record where a person was."
+  - id: FlowState.oauth_client_state_id
+    entity: FlowState
+    name: oauth_client_state_id
+    line: 33
+    state: not_personal
+    rationale: Key of an OAuth client state row.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (supabase-auth, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: FlowState.linking_target_id
+    entity: FlowState
+    name: linking_target_id
+    line: 34
+    state: personal
+    type: pd:UID
+    settled_by: write_site
+    name_says_type: false
+    rationale: Set to the id of the signed-in user that links a provider (api/external.go:120).
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (supabase-auth, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: FlowState.email_optional
+    entity: FlowState
+    name: email_optional
+    line: 35
+    state: not_personal
+    rationale: Flag copied from the provider configuration.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (supabase-auth, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22

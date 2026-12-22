@@ -1,0 +1,121 @@
+version: stored-field-census/1
+file_path: app/models/case_group_membership.rb
+completeness: complete
+entities:
+  - name: CaseGroupMembership
+    from: 1
+    to: 34
+non_field:
+  - from: 1
+    to: 1
+    reason: syntax
+  - from: 4
+    to: 4
+    reason: no_stored_column
+  - from: 6
+    to: 11
+    reason: code_not_schema
+  - from: 12
+    to: 13
+    reason: comment
+  - from: 14
+    to: 16
+    reason: code_not_schema
+  - from: 17
+    to: 18
+    reason: syntax
+  - from: 20
+    to: 23
+    reason: comment
+  - from: 29
+    to: 29
+    reason: comment
+  - from: 30
+    to: 34
+    reason: index_or_constraint
+fields:
+  - id: CaseGroupMembership.id
+    entity: CaseGroupMembership
+    name: id
+    line: 24
+    state: not_personal
+    in_comment: true
+    rationale: Primary key of a table of things, not of people.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-a, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: CaseGroupMembership.created_at
+    entity: CaseGroupMembership
+    name: created_at
+    line: 25
+    state: not_personal
+    in_comment: true
+    rationale: Row creation timestamp.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-a, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: CaseGroupMembership.updated_at
+    entity: CaseGroupMembership
+    name: updated_at
+    line: 26
+    state: not_personal
+    in_comment: true
+    rationale: Row update timestamp.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-a, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: CaseGroupMembership.casa_case_id
+    entity: CaseGroupMembership
+    name: casa_case_id
+    line: 27
+    also:
+      - name: casa_case
+        line: 3
+    state: personal
+    type: pd:UID
+    settled_by: reference
+    name_says_type: false
+    in_comment: true
+    rationale: Foreign key to casa_cases, the table with one row for each foster youth.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_adjudication
+      reviewed_by: claude-adjudicator
+      adjudicated_in_run: dev-round-1 (casa-a, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+      adjudication_note: "D3: casa_cases holds one row for one foster youth (the birth month of the youth, the date of entering care, the court case number), so it counts as a table of people. Both passes marked the field not personal."
+  - id: CaseGroupMembership.case_group_id
+    entity: CaseGroupMembership
+    name: case_group_id
+    line: 28
+    also:
+      - name: case_group
+        line: 2
+    state: not_personal
+    in_comment: true
+    rationale: Foreign key to case_groups, a table of groups.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-a, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22

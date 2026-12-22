@@ -1,0 +1,391 @@
+version: stored-field-census/1
+file_path: internal/models/oauth_authorization.go
+completeness: complete
+entities:
+  - name: OAuthServerAuthorization
+    from: 42
+    to: 63
+non_field:
+  - from: 1
+    to: 14
+    reason: syntax
+  - from: 16
+    to: 16
+    reason: comment
+  - from: 17
+    to: 28
+    reason: code_not_schema
+  - from: 30
+    to: 30
+    reason: comment
+  - from: 31
+    to: 39
+    reason: code_not_schema
+  - from: 41
+    to: 41
+    reason: comment
+  - from: 42
+    to: 42
+    reason: syntax
+  - from: 61
+    to: 61
+    reason: comment
+  - from: 62
+    to: 62
+    reason: no_stored_column
+  - from: 63
+    to: 63
+    reason: syntax
+  - from: 65
+    to: 65
+    reason: comment
+  - from: 66
+    to: 68
+    reason: code_not_schema
+  - from: 70
+    to: 70
+    reason: comment
+  - from: 71
+    to: 81
+    reason: code_not_schema
+  - from: 83
+    to: 83
+    reason: comment
+  - from: 84
+    to: 124
+    reason: code_not_schema
+  - from: 126
+    to: 126
+    reason: comment
+  - from: 127
+    to: 129
+    reason: code_not_schema
+  - from: 131
+    to: 131
+    reason: comment
+  - from: 132
+    to: 135
+    reason: code_not_schema
+  - from: 137
+    to: 137
+    reason: comment
+  - from: 138
+    to: 140
+    reason: code_not_schema
+  - from: 142
+    to: 142
+    reason: comment
+  - from: 143
+    to: 151
+    reason: code_not_schema
+  - from: 153
+    to: 153
+    reason: comment
+  - from: 154
+    to: 169
+    reason: code_not_schema
+  - from: 171
+    to: 171
+    reason: comment
+  - from: 172
+    to: 179
+    reason: code_not_schema
+  - from: 181
+    to: 181
+    reason: comment
+  - from: 182
+    to: 189
+    reason: code_not_schema
+  - from: 191
+    to: 191
+    reason: comment
+  - from: 192
+    to: 212
+    reason: code_not_schema
+  - from: 214
+    to: 214
+    reason: comment
+  - from: 215
+    to: 231
+    reason: code_not_schema
+  - from: 233
+    to: 235
+    reason: comment
+  - from: 236
+    to: 253
+    reason: code_not_schema
+  - from: 255
+    to: 257
+    reason: comment
+  - from: 258
+    to: 270
+    reason: code_not_schema
+  - from: 272
+    to: 272
+    reason: comment
+  - from: 273
+    to: 291
+    reason: code_not_schema
+  - from: 293
+    to: 293
+    reason: comment
+  - from: 294
+    to: 308
+    reason: code_not_schema
+  - from: 310
+    to: 310
+    reason: comment
+  - from: 311
+    to: 314
+    reason: code_not_schema
+  - from: 316
+    to: 316
+    reason: comment
+  - from: 318
+    to: 326
+    reason: code_not_schema
+fields:
+  - id: OAuthServerAuthorization.id
+    entity: OAuthServerAuthorization
+    name: id
+    line: 43
+    state: not_personal
+    rationale: Key of an authorization request.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (supabase-auth, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: OAuthServerAuthorization.authorization_id
+    entity: OAuthServerAuthorization
+    name: authorization_id
+    line: 44
+    state: not_personal
+    rationale: Random alphanumeric id (crypto.SecureAlphanumeric) shown to the frontend, not tied to a person.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (supabase-auth, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: OAuthServerAuthorization.client_id
+    entity: OAuthServerAuthorization
+    name: client_id
+    line: 45
+    state: not_personal
+    rationale: Key of an OAuth client application.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (supabase-auth, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: OAuthServerAuthorization.user_id
+    entity: OAuthServerAuthorization
+    name: user_id
+    line: 46
+    state: personal
+    type: pd:UID
+    settled_by: write_site
+    name_says_type: true
+    rationale: Set by SetUser to the id of the user who signs in (oauth_authorization.go:132-134).
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (supabase-auth, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: OAuthServerAuthorization.redirect_uri
+    entity: OAuthServerAuthorization
+    name: redirect_uri
+    line: 47
+    state: not_personal
+    rationale: "Guide gap: no rule for a redirect URL of a registered application; it is one of the client's registered redirect URIs, which are checked for scheme only."
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (supabase-auth, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: OAuthServerAuthorization.scope
+    entity: OAuthServerAuthorization
+    name: scope
+    line: 48
+    state: not_personal
+    rationale: Space-separated list of OAuth scopes.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (supabase-auth, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: OAuthServerAuthorization.state
+    entity: OAuthServerAuthorization
+    name: state
+    line: 49
+    state: not_personal
+    rationale: Opaque anti-forgery value that the client sends and gets back unchanged.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (supabase-auth, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: OAuthServerAuthorization.resource
+    entity: OAuthServerAuthorization
+    name: resource
+    line: 50
+    state: not_personal
+    rationale: Resource indicator URL (RFC 8707) of the protected API.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (supabase-auth, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: OAuthServerAuthorization.code_challenge
+    entity: OAuthServerAuthorization
+    name: code_challenge
+    line: 51
+    state: not_personal
+    rationale: PKCE challenge, a hash of the verifier.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (supabase-auth, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: OAuthServerAuthorization.code_challenge_method
+    entity: OAuthServerAuthorization
+    name: code_challenge_method
+    line: 52
+    state: not_personal
+    rationale: Enum s256 or plain.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (supabase-auth, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: OAuthServerAuthorization.nonce
+    entity: OAuthServerAuthorization
+    name: nonce
+    line: 53
+    state: not_personal
+    rationale: OIDC nonce parameter, a random value of the client.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (supabase-auth, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: OAuthServerAuthorization.response_type
+    entity: OAuthServerAuthorization
+    name: response_type
+    line: 54
+    state: not_personal
+    rationale: Enum, only code.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (supabase-auth, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: OAuthServerAuthorization.status
+    entity: OAuthServerAuthorization
+    name: status
+    line: 55
+    state: not_personal
+    rationale: Enum pending, approved, denied, expired.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (supabase-auth, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: OAuthServerAuthorization.authorization_code
+    entity: OAuthServerAuthorization
+    name: authorization_code
+    line: 56
+    state: personal
+    type: dpx:AccessToken
+    settled_by: write_site
+    name_says_type: false
+    rationale: A random UUID generated in GenerateAuthorizationCode (oauth_authorization.go:148) that a client exchanges for tokens of the approving user.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (supabase-auth, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: OAuthServerAuthorization.created_at
+    entity: OAuthServerAuthorization
+    name: created_at
+    line: 57
+    state: not_personal
+    rationale: Timestamp of a row.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (supabase-auth, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: OAuthServerAuthorization.expires_at
+    entity: OAuthServerAuthorization
+    name: expires_at
+    line: 58
+    state: not_personal
+    rationale: Timestamp.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (supabase-auth, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: OAuthServerAuthorization.approved_at
+    entity: OAuthServerAuthorization
+    name: approved_at
+    line: 59
+    state: not_personal
+    rationale: Timestamp.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (supabase-auth, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22

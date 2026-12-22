@@ -1,0 +1,178 @@
+version: stored-field-census/1
+file_path: app/models/case_assignment.rb
+completeness: complete
+entities:
+  - name: CaseAssignment
+    from: 1
+    to: 55
+non_field:
+  - from: 1
+    to: 1
+    reason: syntax
+  - from: 4
+    to: 4
+    reason: no_stored_column
+  - from: 6
+    to: 15
+    reason: code_not_schema
+  - from: 16
+    to: 16
+    reason: syntax
+  - from: 18
+    to: 23
+    reason: code_not_schema
+  - from: 24
+    to: 24
+    reason: syntax
+  - from: 26
+    to: 29
+    reason: code_not_schema
+  - from: 30
+    to: 31
+    reason: syntax
+  - from: 33
+    to: 36
+    reason: comment
+  - from: 45
+    to: 45
+    reason: comment
+  - from: 46
+    to: 55
+    reason: index_or_constraint
+fields:
+  - id: CaseAssignment.id
+    entity: CaseAssignment
+    name: id
+    line: 37
+    state: not_personal
+    in_comment: true
+    rationale: Primary key of a table of things, not of people.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-a, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: CaseAssignment.active
+    entity: CaseAssignment
+    name: active
+    line: 38
+    state: not_personal
+    person_attribute: true
+    in_comment: true
+    rationale: "Flag: assignment is active."
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-a, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: CaseAssignment.allow_reimbursement
+    entity: CaseAssignment
+    name: allow_reimbursement
+    line: 39
+    state: not_personal
+    person_attribute: true
+    in_comment: true
+    rationale: "Flag: reimbursement is allowed."
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-a, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: CaseAssignment.hide_old_contacts
+    entity: CaseAssignment
+    name: hide_old_contacts
+    line: 40
+    state: not_personal
+    person_attribute: true
+    in_comment: true
+    rationale: "Flag: hide old contacts."
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-a, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: CaseAssignment.created_at
+    entity: CaseAssignment
+    name: created_at
+    line: 41
+    state: not_personal
+    in_comment: true
+    rationale: Row creation timestamp.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-a, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: CaseAssignment.updated_at
+    entity: CaseAssignment
+    name: updated_at
+    line: 42
+    state: not_personal
+    in_comment: true
+    rationale: Row update timestamp.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-a, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: CaseAssignment.casa_case_id
+    entity: CaseAssignment
+    name: casa_case_id
+    line: 43
+    also:
+      - name: casa_case
+        line: 2
+    state: personal
+    type: pd:UID
+    settled_by: reference
+    name_says_type: false
+    in_comment: true
+    rationale: Foreign key to casa_cases, the table with one row for each foster youth.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_adjudication
+      reviewed_by: claude-adjudicator
+      adjudicated_in_run: dev-round-1 (casa-a, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+      adjudication_note: "D3: casa_cases holds one row for one foster youth (the birth month of the youth, the date of entering care, the court case number), so it counts as a table of people. Both passes marked the field not personal."
+  - id: CaseAssignment.volunteer_id
+    entity: CaseAssignment
+    name: volunteer_id
+    line: 44
+    also:
+      - name: volunteer
+        line: 3
+    state: personal
+    type: pd:UID
+    settled_by: reference
+    name_says_type: false
+    in_comment: true
+    rationale: Foreign key to the users table (class_name User) of people; the assignee must be a volunteer (case_assignment.rb:23).
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-a, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22

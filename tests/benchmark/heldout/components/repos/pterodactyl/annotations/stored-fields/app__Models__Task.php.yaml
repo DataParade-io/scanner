@@ -1,0 +1,233 @@
+version: stored-field-census/1
+file_path: app/Models/Task.php
+completeness: partial
+partial_reason: "The clone has no migrations and the model files declare only part of the columns: the address of the activity log, the recovery token and the user key are in no census. Labelled from the model files only; reported apart until the migrations are labelled."
+entities:
+  - name: Task
+    from: 16
+    to: 115
+non_field:
+  - from: 1
+    to: 1
+    reason: syntax
+  - from: 3
+    to: 3
+    reason: syntax
+  - from: 5
+    to: 5
+    reason: syntax
+  - from: 7
+    to: 14
+    reason: syntax
+  - from: 16
+    to: 19
+    reason: comment
+  - from: 20
+    to: 20
+    reason: syntax
+  - from: 28
+    to: 31
+    reason: syntax
+  - from: 32
+    to: 32
+    reason: comment
+  - from: 33
+    to: 33
+    reason: syntax
+  - from: 35
+    to: 35
+    reason: syntax
+  - from: 37
+    to: 37
+    reason: code_not_schema
+  - from: 39
+    to: 39
+    reason: code_not_schema
+  - from: 41
+    to: 41
+    reason: code_not_schema
+  - from: 43
+    to: 43
+    reason: code_not_schema
+  - from: 45
+    to: 49
+    reason: comment
+  - from: 50
+    to: 50
+    reason: code_not_schema
+  - from: 52
+    to: 56
+    reason: code_not_schema
+  - from: 58
+    to: 60
+    reason: comment
+  - from: 61
+    to: 61
+    reason: code_not_schema
+  - from: 62
+    to: 62
+    reason: syntax
+  - from: 63
+    to: 63
+    reason: code_not_schema
+  - from: 65
+    to: 71
+    reason: code_not_schema
+  - from: 73
+    to: 76
+    reason: comment
+  - from: 77
+    to: 77
+    reason: code_not_schema
+  - from: 78
+    to: 78
+    reason: syntax
+  - from: 79
+    to: 90
+    reason: code_not_schema
+  - from: 92
+    to: 92
+    reason: code_not_schema
+  - from: 93
+    to: 93
+    reason: syntax
+  - from: 94
+    to: 95
+    reason: code_not_schema
+  - from: 97
+    to: 99
+    reason: comment
+  - from: 105
+    to: 110
+    reason: comment
+  - from: 111
+    to: 111
+    reason: no_stored_column
+  - from: 112
+    to: 112
+    reason: syntax
+  - from: 113
+    to: 114
+    reason: no_stored_column
+  - from: 115
+    to: 115
+    reason: syntax
+fields:
+  - id: Task.schedule_id
+    entity: Task
+    name: schedule_id
+    line: 21
+    also:
+      - name: schedule
+        line: 100
+        end_line: 103
+    state: not_personal
+    rationale: Key of the schedule.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (pterodactyl, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: Task.sequence_id
+    entity: Task
+    name: sequence_id
+    line: 22
+    state: not_personal
+    rationale: Position.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (pterodactyl, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: Task.action
+    entity: Task
+    name: action
+    line: 23
+    state: not_personal
+    rationale: One of power, command or backup (ACTION_ constants).
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (pterodactyl, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: Task.payload
+    entity: Task
+    name: payload
+    line: 24
+    state: possible
+    settled_by: nothing
+    shape: free_text_or_json
+    rationale: Console command text or power signal that a user types; no write site in this tree, so whether it names a person is open.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (pterodactyl, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: Task.time_offset
+    entity: Task
+    name: time_offset
+    line: 25
+    state: not_personal
+    rationale: Seconds number.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (pterodactyl, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: Task.is_queued
+    entity: Task
+    name: is_queued
+    line: 26
+    state: not_personal
+    rationale: Flag.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (pterodactyl, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: Task.continue_on_failure
+    entity: Task
+    name: continue_on_failure
+    line: 27
+    state: not_personal
+    rationale: Flag.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (pterodactyl, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: Task.id
+    entity: Task
+    name: id
+    line: 64
+    state: not_personal
+    rationale: Primary key of the task table, which is not a table of people.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (pterodactyl, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22

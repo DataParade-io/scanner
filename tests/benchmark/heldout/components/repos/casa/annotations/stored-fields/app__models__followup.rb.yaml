@@ -1,0 +1,196 @@
+version: stored-field-census/1
+file_path: app/models/followup.rb
+completeness: complete
+entities:
+  - name: Followup
+    from: 1
+    to: 49
+non_field:
+  - from: 1
+    to: 1
+    reason: syntax
+  - from: 4
+    to: 4
+    reason: no_stored_column
+  - from: 6
+    to: 11
+    reason: code_not_schema
+  - from: 12
+    to: 12
+    reason: syntax
+  - from: 14
+    to: 18
+    reason: code_not_schema
+  - from: 19
+    to: 19
+    reason: syntax
+  - from: 21
+    to: 24
+    reason: code_not_schema
+  - from: 25
+    to: 26
+    reason: syntax
+  - from: 28
+    to: 31
+    reason: comment
+  - from: 41
+    to: 41
+    reason: comment
+  - from: 42
+    to: 49
+    reason: index_or_constraint
+fields:
+  - id: Followup.id
+    entity: Followup
+    name: id
+    line: 32
+    state: not_personal
+    in_comment: true
+    rationale: Primary key of a table of things, not of people.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-a, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: Followup.followupable_type
+    entity: Followup
+    name: followupable_type
+    line: 33
+    state: not_personal
+    settled_by: write_site
+    person_attribute: true
+    in_comment: true
+    rationale: Class name of the polymorphic target; written as CaseContact (followup_service.rb:10, backfill_followupable_service.rb:6).
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-a, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: Followup.note
+    entity: Followup
+    name: note
+    line: 34
+    state: possible
+    settled_by: nothing
+    shape: free_text_or_json
+    in_comment: true
+    rationale: Free-text note of a follow-up request typed by a user (followup_service.rb:3-7); whether it names a person is open.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-a, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: Followup.status
+    entity: Followup
+    name: status
+    line: 35
+    state: not_personal
+    person_attribute: true
+    in_comment: true
+    rationale: "Enum: requested or resolved."
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-a, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: Followup.created_at
+    entity: Followup
+    name: created_at
+    line: 36
+    state: not_personal
+    in_comment: true
+    rationale: Row creation timestamp.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-a, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: Followup.updated_at
+    entity: Followup
+    name: updated_at
+    line: 37
+    state: not_personal
+    in_comment: true
+    rationale: Row update timestamp.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-a, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: Followup.case_contact_id
+    entity: Followup
+    name: case_contact_id
+    line: 38
+    also:
+      - name: case_contact
+        line: 3
+    state: not_personal
+    in_comment: true
+    rationale: Foreign key to case_contacts, a table of contact events.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-a, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: Followup.creator_id
+    entity: Followup
+    name: creator_id
+    line: 39
+    also:
+      - name: creator
+        line: 5
+    state: personal
+    type: pd:UID
+    settled_by: reference
+    name_says_type: false
+    in_comment: true
+    rationale: Foreign key to the users table (class_name User) of people.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-a, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: Followup.followupable_id
+    entity: Followup
+    name: followupable_id
+    line: 40
+    also:
+      - name: followupable
+        line: 2
+    state: not_personal
+    settled_by: write_site
+    person_attribute: true
+    in_comment: true
+    rationale: Id of the polymorphic target, always a case_contacts id (backfill_followupable_service.rb:5).
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-a, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22

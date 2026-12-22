@@ -1,0 +1,150 @@
+version: stored-field-census/1
+file_path: app/models/case_court_order.rb
+completeness: complete
+entities:
+  - name: CaseCourtOrder
+    from: 1
+    to: 62
+non_field:
+  - from: 1
+    to: 1
+    reason: syntax
+  - from: 2
+    to: 27
+    reason: code_not_schema
+  - from: 30
+    to: 30
+    reason: no_stored_column
+  - from: 33
+    to: 38
+    reason: code_not_schema
+  - from: 39
+    to: 40
+    reason: syntax
+  - from: 42
+    to: 45
+    reason: comment
+  - from: 53
+    to: 53
+    reason: comment
+  - from: 54
+    to: 62
+    reason: index_or_constraint
+fields:
+  - id: CaseCourtOrder.id
+    entity: CaseCourtOrder
+    name: id
+    line: 46
+    state: not_personal
+    in_comment: true
+    rationale: Primary key of a table of things, not of people.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-a, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: CaseCourtOrder.implementation_status
+    entity: CaseCourtOrder
+    name: implementation_status
+    line: 47
+    state: not_personal
+    in_comment: true
+    rationale: Enum of the order status (case_court_order.rb:2).
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-a, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: CaseCourtOrder.text
+    entity: CaseCourtOrder
+    name: text
+    line: 48
+    state: possible
+    settled_by: nothing
+    shape: free_text_or_json
+    in_comment: true
+    rationale: Court order text, chosen from STANDARD_COURT_ORDERS or typed freely by staff (case_court_order.rb:37-39); a typed order can name a person, which is open.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-a, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: CaseCourtOrder.created_at
+    entity: CaseCourtOrder
+    name: created_at
+    line: 49
+    state: not_personal
+    in_comment: true
+    rationale: Row creation timestamp.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-a, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: CaseCourtOrder.updated_at
+    entity: CaseCourtOrder
+    name: updated_at
+    line: 50
+    state: not_personal
+    in_comment: true
+    rationale: Row update timestamp.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-a, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: CaseCourtOrder.casa_case_id
+    entity: CaseCourtOrder
+    name: casa_case_id
+    line: 51
+    also:
+      - name: casa_case
+        line: 29
+    state: personal
+    type: pd:UID
+    settled_by: reference
+    name_says_type: false
+    in_comment: true
+    rationale: Foreign key to casa_cases, the table with one row for each foster youth.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_adjudication
+      reviewed_by: claude-adjudicator
+      adjudicated_in_run: dev-round-1 (casa-a, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+      adjudication_note: "D3: casa_cases holds one row for one foster youth (the birth month of the youth, the date of entering care, the court case number), so it counts as a table of people. Both passes marked the field not personal."
+  - id: CaseCourtOrder.court_date_id
+    entity: CaseCourtOrder
+    name: court_date_id
+    line: 52
+    also:
+      - name: court_date
+        line: 31
+    state: not_personal
+    in_comment: true
+    rationale: Foreign key to court_dates, a table of hearings.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-a, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22

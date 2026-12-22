@@ -1,0 +1,171 @@
+version: stored-field-census/1
+file_path: app/Models/Subuser.php
+completeness: partial
+partial_reason: "The clone has no migrations and the model files declare only part of the columns: the address of the activity log, the recovery token and the user key are in no census. Labelled from the model files only; reported apart until the migrations are labelled."
+entities:
+  - name: Subuser
+    from: 15
+    to: 66
+non_field:
+  - from: 1
+    to: 1
+    reason: syntax
+  - from: 3
+    to: 3
+    reason: syntax
+  - from: 5
+    to: 5
+    reason: syntax
+  - from: 7
+    to: 13
+    reason: syntax
+  - from: 15
+    to: 19
+    reason: comment
+  - from: 21
+    to: 22
+    reason: syntax
+  - from: 23
+    to: 23
+    reason: comment
+  - from: 24
+    to: 24
+    reason: syntax
+  - from: 26
+    to: 27
+    reason: syntax
+  - from: 29
+    to: 29
+    reason: code_not_schema
+  - from: 31
+    to: 33
+    reason: comment
+  - from: 34
+    to: 34
+    reason: code_not_schema
+  - from: 35
+    to: 35
+    reason: syntax
+  - from: 36
+    to: 36
+    reason: code_not_schema
+  - from: 40
+    to: 41
+    reason: code_not_schema
+  - from: 43
+    to: 45
+    reason: comment
+  - from: 51
+    to: 53
+    reason: comment
+  - from: 59
+    to: 61
+    reason: comment
+  - from: 62
+    to: 62
+    reason: no_stored_column
+  - from: 63
+    to: 63
+    reason: syntax
+  - from: 64
+    to: 65
+    reason: no_stored_column
+  - from: 66
+    to: 66
+    reason: syntax
+fields:
+  - id: Subuser.created_at
+    entity: Subuser
+    name: created_at
+    line: 20
+    state: not_personal
+    rationale: Row timestamp.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (pterodactyl, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: Subuser.id
+    entity: Subuser
+    name: id
+    line: 20
+    state: not_personal
+    rationale: Primary key of the subuser table, which is not a table of people.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (pterodactyl, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: Subuser.updated_at
+    entity: Subuser
+    name: updated_at
+    line: 20
+    state: not_personal
+    rationale: Row timestamp.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (pterodactyl, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: Subuser.user_id
+    entity: Subuser
+    name: user_id
+    line: 37
+    also:
+      - name: user
+        line: 54
+        end_line: 57
+    state: personal
+    type: pd:UID
+    settled_by: reference
+    name_says_type: true
+    rationale: Foreign key to the users table.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (pterodactyl, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: Subuser.server_id
+    entity: Subuser
+    name: server_id
+    line: 38
+    also:
+      - name: server
+        line: 46
+        end_line: 49
+    state: not_personal
+    rationale: Key of the server.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (pterodactyl, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: Subuser.permissions
+    entity: Subuser
+    name: permissions
+    line: 39
+    state: not_personal
+    rationale: Array of permission names granted on the server.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (pterodactyl, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22

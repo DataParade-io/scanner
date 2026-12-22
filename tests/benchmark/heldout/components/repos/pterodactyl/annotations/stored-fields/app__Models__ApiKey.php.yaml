@@ -1,0 +1,374 @@
+version: stored-field-census/1
+file_path: app/Models/ApiKey.php
+completeness: partial
+partial_reason: "The clone has no migrations and the model files declare only part of the columns: the address of the activity log, the recovery token and the user key are in no census. Labelled from the model files only; reported apart until the migrations are labelled."
+entities:
+  - name: ApiKey
+    from: 18
+    to: 130
+non_field:
+  - from: 1
+    to: 1
+    reason: syntax
+  - from: 3
+    to: 3
+    reason: syntax
+  - from: 5
+    to: 5
+    reason: syntax
+  - from: 7
+    to: 16
+    reason: syntax
+  - from: 18
+    to: 21
+    reason: comment
+  - from: 22
+    to: 22
+    reason: syntax
+  - from: 29
+    to: 32
+    reason: syntax
+  - from: 33
+    to: 33
+    reason: comment
+  - from: 34
+    to: 34
+    reason: syntax
+  - from: 36
+    to: 36
+    reason: code_not_schema
+  - from: 38
+    to: 38
+    reason: code_not_schema
+  - from: 40
+    to: 40
+    reason: code_not_schema
+  - from: 42
+    to: 42
+    reason: code_not_schema
+  - from: 44
+    to: 44
+    reason: code_not_schema
+  - from: 46
+    to: 49
+    reason: comment
+  - from: 50
+    to: 50
+    reason: code_not_schema
+  - from: 52
+    to: 54
+    reason: comment
+  - from: 55
+    to: 55
+    reason: code_not_schema
+  - from: 56
+    to: 56
+    reason: syntax
+  - from: 57
+    to: 58
+    reason: code_not_schema
+  - from: 60
+    to: 61
+    reason: code_not_schema
+  - from: 70
+    to: 71
+    reason: code_not_schema
+  - from: 73
+    to: 73
+    reason: code_not_schema
+  - from: 74
+    to: 74
+    reason: syntax
+  - from: 75
+    to: 75
+    reason: code_not_schema
+  - from: 77
+    to: 80
+    reason: code_not_schema
+  - from: 82
+    to: 83
+    reason: code_not_schema
+  - from: 85
+    to: 85
+    reason: code_not_schema
+  - from: 86
+    to: 86
+    reason: syntax
+  - from: 87
+    to: 87
+    reason: code_not_schema
+  - from: 89
+    to: 90
+    reason: code_not_schema
+  - from: 92
+    to: 92
+    reason: code_not_schema
+  - from: 93
+    to: 93
+    reason: syntax
+  - from: 94
+    to: 94
+    reason: code_not_schema
+  - from: 96
+    to: 97
+    reason: code_not_schema
+  - from: 99
+    to: 99
+    reason: code_not_schema
+  - from: 100
+    to: 100
+    reason: syntax
+  - from: 101
+    to: 102
+    reason: comment
+  - from: 103
+    to: 104
+    reason: code_not_schema
+  - from: 106
+    to: 106
+    reason: code_not_schema
+  - from: 107
+    to: 107
+    reason: syntax
+  - from: 108
+    to: 109
+    reason: code_not_schema
+  - from: 111
+    to: 113
+    reason: comment
+  - from: 119
+    to: 125
+    reason: comment
+  - from: 130
+    to: 130
+    reason: syntax
+fields:
+  - id: ApiKey.identifier
+    entity: ApiKey
+    name: identifier
+    line: 23
+    state: not_personal
+    rationale: Public id half of the key, built from a type prefix and random text (generateTokenIdentifier); the secret half is in token.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (pterodactyl, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: ApiKey.token
+    entity: ApiKey
+    name: token
+    line: 24
+    state: personal
+    type: dpx:AccessToken
+    settled_by: write_site
+    name_says_type: true
+    rationale: Random bearer token created for the key owner (HasAccessTokens.php line 51) and stored encrypted; it grants access on the user behalf.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_adjudication
+      reviewed_by: claude-adjudicator
+      adjudicated_in_run: dev-round-1 (pterodactyl, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+      adjudication_note: "D10: the name is the word token and the label is a token type."
+  - id: ApiKey.allowed_ips
+    entity: ApiKey
+    name: allowed_ips
+    line: 25
+    state: possible
+    possible_types:
+      - pd:IPAddress
+    settled_by: nothing
+    rationale: List of addresses typed by the key owner; a person address or a server range is open.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (pterodactyl, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: ApiKey.memo
+    entity: ApiKey
+    name: memo
+    line: 26
+    state: possible
+    settled_by: nothing
+    shape: free_text_or_json
+    rationale: Free-text note on the key; written by the user and by node deployment code with a fixed text.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (pterodactyl, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: ApiKey.last_used_at
+    entity: ApiKey
+    name: last_used_at
+    line: 27
+    state: not_personal
+    rationale: Row timestamp.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (pterodactyl, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: ApiKey.expires_at
+    entity: ApiKey
+    name: expires_at
+    line: 28
+    state: not_personal
+    rationale: Row timestamp.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (pterodactyl, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: ApiKey.user_id
+    entity: ApiKey
+    name: user_id
+    line: 59
+    also:
+      - name: user
+        line: 114
+        end_line: 117
+      - name: tokenable
+        line: 126
+        end_line: 129
+    state: personal
+    type: pd:UID
+    settled_by: reference
+    name_says_type: true
+    rationale: Foreign key to the users table.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (pterodactyl, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: ApiKey.AdminAcl::RESOURCE_USERS
+    entity: ApiKey
+    name: AdminAcl::RESOURCE_USERS
+    line: 62
+    state: not_personal
+    rationale: Integer permission level of the key for one admin resource (the column is r_ plus the resource name).
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (pterodactyl, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: ApiKey.AdminAcl::RESOURCE_ALLOCATIONS
+    entity: ApiKey
+    name: AdminAcl::RESOURCE_ALLOCATIONS
+    line: 63
+    state: not_personal
+    rationale: Integer permission level of the key for one admin resource (the column is r_ plus the resource name).
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (pterodactyl, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: ApiKey.AdminAcl::RESOURCE_DATABASE_HOSTS
+    entity: ApiKey
+    name: AdminAcl::RESOURCE_DATABASE_HOSTS
+    line: 64
+    state: not_personal
+    rationale: Integer permission level of the key for one admin resource (the column is r_ plus the resource name).
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (pterodactyl, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: ApiKey.AdminAcl::RESOURCE_SERVER_DATABASES
+    entity: ApiKey
+    name: AdminAcl::RESOURCE_SERVER_DATABASES
+    line: 65
+    state: not_personal
+    rationale: Integer permission level of the key for one admin resource (the column is r_ plus the resource name).
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (pterodactyl, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: ApiKey.AdminAcl::RESOURCE_EGGS
+    entity: ApiKey
+    name: AdminAcl::RESOURCE_EGGS
+    line: 66
+    state: not_personal
+    rationale: Integer permission level of the key for one admin resource (the column is r_ plus the resource name).
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (pterodactyl, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: ApiKey.AdminAcl::RESOURCE_LOCATIONS
+    entity: ApiKey
+    name: AdminAcl::RESOURCE_LOCATIONS
+    line: 67
+    state: not_personal
+    rationale: Integer permission level of the key for one admin resource (the column is r_ plus the resource name).
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (pterodactyl, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: ApiKey.AdminAcl::RESOURCE_NODES
+    entity: ApiKey
+    name: AdminAcl::RESOURCE_NODES
+    line: 68
+    state: not_personal
+    rationale: Integer permission level of the key for one admin resource (the column is r_ plus the resource name).
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (pterodactyl, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: ApiKey.AdminAcl::RESOURCE_SERVERS
+    entity: ApiKey
+    name: AdminAcl::RESOURCE_SERVERS
+    line: 69
+    state: not_personal
+    rationale: Integer permission level of the key for one admin resource (the column is r_ plus the resource name).
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (pterodactyl, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22

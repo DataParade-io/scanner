@@ -1,0 +1,111 @@
+version: stored-field-census/1
+file_path: app/Models/ActivityLogSubject.php
+completeness: partial
+partial_reason: "The clone has no migrations and the model files declare only part of the columns: the address of the activity log, the recovery token and the user key are in no census. Labelled from the model files only; reported apart until the migrations are labelled."
+entities:
+  - name: ActivityLogSubject
+    from: 15
+    to: 48
+non_field:
+  - from: 1
+    to: 1
+    reason: syntax
+  - from: 3
+    to: 3
+    reason: syntax
+  - from: 5
+    to: 5
+    reason: syntax
+  - from: 7
+    to: 13
+    reason: syntax
+  - from: 15
+    to: 17
+    reason: comment
+  - from: 20
+    to: 20
+    reason: comment
+  - from: 22
+    to: 25
+    reason: syntax
+  - from: 26
+    to: 26
+    reason: code_not_schema
+  - from: 28
+    to: 30
+    reason: comment
+  - from: 36
+    to: 38
+    reason: comment
+  - from: 48
+    to: 48
+    reason: syntax
+fields:
+  - id: ActivityLogSubject.subject_id
+    entity: ActivityLogSubject
+    name: subject_id
+    line: 18
+    also:
+      - name: subject
+        line: 39
+        end_line: 47
+    state: personal
+    type: pd:UID
+    settled_by: reference
+    name_says_type: false
+    mixed: true
+    in_comment: true
+    rationale: "Morph key beside subject_type: points to a user in some rows and to a server or other model in others."
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (pterodactyl, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: ActivityLogSubject.subject_type
+    entity: ActivityLogSubject
+    name: subject_type
+    line: 19
+    state: not_personal
+    in_comment: true
+    rationale: Class name of the morph target.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (pterodactyl, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: ActivityLogSubject.id
+    entity: ActivityLogSubject
+    name: id
+    line: 21
+    state: not_personal
+    rationale: Primary key of the pivot table that links log entries to subjects.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (pterodactyl, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: ActivityLogSubject.activityLog
+    entity: ActivityLogSubject
+    name: activityLog
+    line: 31
+    start_line: 31
+    end_line: 34
+    state: not_personal
+    rationale: Foreign key to the activity log table, not a table of people.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (pterodactyl, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22

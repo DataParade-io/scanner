@@ -1,0 +1,136 @@
+version: stored-field-census/1
+file_path: app/Models/UserSSHKey.php
+completeness: partial
+partial_reason: "The clone has no migrations and the model files declare only part of the columns: the address of the activity log, the recovery token and the user key are in no census. Labelled from the model files only; reported apart until the migrations are labelled."
+entities:
+  - name: UserSSHKey
+    from: 15
+    to: 45
+non_field:
+  - from: 1
+    to: 1
+    reason: syntax
+  - from: 3
+    to: 3
+    reason: syntax
+  - from: 5
+    to: 5
+    reason: syntax
+  - from: 7
+    to: 13
+    reason: syntax
+  - from: 15
+    to: 20
+    reason: comment
+  - from: 22
+    to: 22
+    reason: comment
+  - from: 23
+    to: 23
+    reason: syntax
+  - from: 27
+    to: 30
+    reason: syntax
+  - from: 31
+    to: 31
+    reason: comment
+  - from: 32
+    to: 32
+    reason: syntax
+  - from: 34
+    to: 34
+    reason: syntax
+  - from: 36
+    to: 36
+    reason: code_not_schema
+  - from: 38
+    to: 40
+    reason: comment
+  - from: 45
+    to: 45
+    reason: syntax
+fields:
+  - id: UserSSHKey.created_at
+    entity: UserSSHKey
+    name: created_at
+    line: 21
+    state: not_personal
+    in_comment: true
+    rationale: Row timestamp.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (pterodactyl, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: UserSSHKey.name
+    entity: UserSSHKey
+    name: name
+    line: 24
+    state: not_personal
+    rationale: Short name that the user gives the key.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (pterodactyl, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: UserSSHKey.public_key
+    entity: UserSSHKey
+    name: public_key
+    line: 25
+    state: personal
+    type: pd:Authenticating
+    settled_by: name
+    name_says_type: true
+    rationale: "Type gap: dpx:PublicKey. SSH public key of the user, a credential that belongs to one person."
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_adjudication
+      reviewed_by: claude-adjudicator
+      adjudicated_in_run: dev-round-1 (pterodactyl, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+      adjudication_note: "D7: a public key of a person is personal, pd:Authenticating; pd:Identifying is not broader than a credential."
+  - id: UserSSHKey.fingerprint
+    entity: UserSSHKey
+    name: fingerprint
+    line: 26
+    state: personal
+    type: pd:Authenticating
+    settled_by: write_site
+    name_says_type: false
+    rationale: "Type gap: dpx:PublicKey. Digest of the public key of the user; the SFTP sign-in looks the key up by it (Remote/SftpAuthenticationController.php:81)."
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_adjudication
+      reviewed_by: claude-adjudicator
+      adjudicated_in_run: dev-round-1 (pterodactyl, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+      adjudication_note: "D7: the fingerprint of a public key protects nothing and identifies the same key, so it has the label of the key. It is not the hash of a token."
+  - id: UserSSHKey.user
+    entity: UserSSHKey
+    name: user
+    line: 41
+    start_line: 41
+    end_line: 44
+    state: personal
+    type: pd:UID
+    settled_by: reference
+    name_says_type: false
+    rationale: belongsTo User stores a user_id column that is not named in the file.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (pterodactyl, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22

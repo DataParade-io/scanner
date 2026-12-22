@@ -1,0 +1,108 @@
+version: stored-field-census/1
+file_path: app/models/case_group.rb
+completeness: complete
+entities:
+  - name: CaseGroup
+    from: 1
+    to: 31
+non_field:
+  - from: 1
+    to: 1
+    reason: syntax
+  - from: 3
+    to: 4
+    reason: no_stored_column
+  - from: 5
+    to: 14
+    reason: code_not_schema
+  - from: 15
+    to: 16
+    reason: syntax
+  - from: 18
+    to: 21
+    reason: comment
+  - from: 27
+    to: 27
+    reason: comment
+  - from: 28
+    to: 31
+    reason: index_or_constraint
+fields:
+  - id: CaseGroup.id
+    entity: CaseGroup
+    name: id
+    line: 22
+    state: not_personal
+    in_comment: true
+    rationale: Primary key of a table of things, not of people.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-a, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: CaseGroup.name
+    entity: CaseGroup
+    name: name
+    line: 23
+    state: not_personal
+    in_comment: true
+    rationale: Short name of a group of cases, stripped at case_group.rb:14.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-a, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: CaseGroup.created_at
+    entity: CaseGroup
+    name: created_at
+    line: 24
+    state: not_personal
+    in_comment: true
+    rationale: Row creation timestamp.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-a, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: CaseGroup.updated_at
+    entity: CaseGroup
+    name: updated_at
+    line: 25
+    state: not_personal
+    in_comment: true
+    rationale: Row update timestamp.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-a, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: CaseGroup.casa_org_id
+    entity: CaseGroup
+    name: casa_org_id
+    line: 26
+    also:
+      - name: casa_org
+        line: 2
+    state: not_personal
+    in_comment: true
+    rationale: Foreign key to casa_orgs, a table of organisations.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-a, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22

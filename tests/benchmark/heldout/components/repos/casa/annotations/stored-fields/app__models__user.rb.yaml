@@ -1,0 +1,771 @@
+version: stored-field-census/1
+file_path: app/models/user.rb
+completeness: complete
+entities:
+  - name: User
+    from: 4
+    to: 246
+non_field:
+  - from: 1
+    to: 1
+    reason: comment
+  - from: 3
+    to: 3
+    reason: comment
+  - from: 4
+    to: 4
+    reason: syntax
+  - from: 5
+    to: 8
+    reason: code_not_schema
+  - from: 10
+    to: 13
+    reason: code_not_schema
+  - from: 15
+    to: 15
+    reason: code_not_schema
+  - from: 17
+    to: 17
+    reason: code_not_schema
+  - from: 21
+    to: 25
+    reason: comment
+  - from: 26
+    to: 27
+    reason: no_stored_column
+  - from: 29
+    to: 29
+    reason: no_stored_column
+  - from: 31
+    to: 31
+    reason: no_stored_column
+  - from: 33
+    to: 34
+    reason: no_stored_column
+  - from: 36
+    to: 36
+    reason: no_stored_column
+  - from: 38
+    to: 38
+    reason: no_stored_column
+  - from: 40
+    to: 44
+    reason: no_stored_column
+  - from: 46
+    to: 52
+    reason: no_stored_column
+  - from: 54
+    to: 54
+    reason: code_not_schema
+  - from: 55
+    to: 57
+    reason: comment
+  - from: 58
+    to: 58
+    reason: code_not_schema
+  - from: 60
+    to: 60
+    reason: code_not_schema
+  - from: 62
+    to: 62
+    reason: code_not_schema
+  - from: 64
+    to: 66
+    reason: code_not_schema
+  - from: 68
+    to: 70
+    reason: code_not_schema
+  - from: 72
+    to: 74
+    reason: code_not_schema
+  - from: 76
+    to: 78
+    reason: code_not_schema
+  - from: 80
+    to: 82
+    reason: code_not_schema
+  - from: 84
+    to: 86
+    reason: code_not_schema
+  - from: 88
+    to: 90
+    reason: code_not_schema
+  - from: 92
+    to: 94
+    reason: code_not_schema
+  - from: 96
+    to: 96
+    reason: comment
+  - from: 97
+    to: 98
+    reason: code_not_schema
+  - from: 100
+    to: 102
+    reason: code_not_schema
+  - from: 104
+    to: 105
+    reason: code_not_schema
+  - from: 107
+    to: 109
+    reason: code_not_schema
+  - from: 111
+    to: 113
+    reason: code_not_schema
+  - from: 115
+    to: 115
+    reason: comment
+  - from: 116
+    to: 122
+    reason: code_not_schema
+  - from: 124
+    to: 124
+    reason: code_not_schema
+  - from: 125
+    to: 127
+    reason: comment
+  - from: 128
+    to: 130
+    reason: code_not_schema
+  - from: 132
+    to: 137
+    reason: code_not_schema
+  - from: 139
+    to: 140
+    reason: comment
+  - from: 141
+    to: 142
+    reason: code_not_schema
+  - from: 144
+    to: 146
+    reason: code_not_schema
+  - from: 148
+    to: 149
+    reason: code_not_schema
+  - from: 151
+    to: 153
+    reason: comment
+  - from: 154
+    to: 156
+    reason: code_not_schema
+  - from: 158
+    to: 160
+    reason: code_not_schema
+  - from: 162
+    to: 166
+    reason: code_not_schema
+  - from: 168
+    to: 171
+    reason: code_not_schema
+  - from: 173
+    to: 176
+    reason: code_not_schema
+  - from: 178
+    to: 180
+    reason: code_not_schema
+  - from: 182
+    to: 184
+    reason: code_not_schema
+  - from: 186
+    to: 186
+    reason: code_not_schema
+  - from: 188
+    to: 192
+    reason: code_not_schema
+  - from: 193
+    to: 193
+    reason: syntax
+  - from: 194
+    to: 197
+    reason: comment
+  - from: 233
+    to: 233
+    reason: comment
+  - from: 234
+    to: 246
+    reason: index_or_constraint
+fields:
+  - id: User.id
+    entity: User
+    name: id
+    line: 198
+    state: personal
+    type: pd:UID
+    settled_by: reference
+    name_says_type: false
+    in_comment: true
+    rationale: Primary key of users, the table of people.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-b, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: User.active
+    entity: User
+    name: active
+    line: 199
+    state: not_personal
+    person_attribute: true
+    in_comment: true
+    rationale: Flag of an account.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-b, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: User.confirmation_sent_at
+    entity: User
+    name: confirmation_sent_at
+    line: 200
+    state: not_personal
+    person_attribute: true
+    in_comment: true
+    rationale: Timestamp of a Devise event.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-b, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: User.confirmation_token
+    entity: User
+    name: confirmation_token
+    line: 201
+    state: personal
+    type: dpx:AccessToken
+    settled_by: name
+    name_says_type: true
+    in_comment: true
+    rationale: Devise confirmable stores the raw email-confirmation token on the user row; no write site in the tree changes that.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_adjudication
+      reviewed_by: claude-adjudicator
+      adjudicated_in_run: dev-round-1 (casa-b, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+      adjudication_note: "D10: the name holds the word token and the label is a token type."
+  - id: User.confirmed_at
+    entity: User
+    name: confirmed_at
+    line: 202
+    state: not_personal
+    person_attribute: true
+    in_comment: true
+    rationale: Timestamp of a Devise event.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-b, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: User.current_sign_in_at
+    entity: User
+    name: current_sign_in_at
+    line: 203
+    state: not_personal
+    person_attribute: true
+    in_comment: true
+    rationale: Devise trackable timestamp.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-b, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: User.current_sign_in_ip
+    entity: User
+    name: current_sign_in_ip
+    line: 204
+    state: personal
+    type: pd:IPAddress
+    settled_by: name
+    name_says_type: true
+    in_comment: true
+    rationale: Devise trackable stores the request IP of the current sign-in (user.rb:17).
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-b, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: User.date_of_birth
+    entity: User
+    name: date_of_birth
+    line: 205
+    state: personal
+    type: pd:BirthDate
+    settled_by: name
+    name_says_type: true
+    in_comment: true
+    rationale: Birth date of the user, permitted from the user form (values/user_parameters.rb:11).
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-b, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: User.display_name
+    entity: User
+    name: display_name
+    line: 206
+    state: personal
+    type: pd:Name
+    settled_by: name
+    name_says_type: true
+    in_comment: true
+    rationale: Display name of the user, permitted from the user form (values/user_parameters.rb:9).
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-b, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: User.email
+    entity: User
+    name: email
+    line: 207
+    state: personal
+    type: pd:EmailAddress
+    settled_by: name
+    name_says_type: true
+    in_comment: true
+    rationale: Email address of the user, used to sign in.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-b, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: User.encrypted_password
+    entity: User
+    name: encrypted_password
+    line: 208
+    state: personal
+    type: pd:Password
+    settled_by: name
+    name_says_type: true
+    in_comment: true
+    rationale: Devise password hash of the user.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-b, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: User.invitation_accepted_at
+    entity: User
+    name: invitation_accepted_at
+    line: 209
+    state: not_personal
+    person_attribute: true
+    in_comment: true
+    rationale: Timestamp of a Devise invitable event.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-b, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: User.invitation_created_at
+    entity: User
+    name: invitation_created_at
+    line: 210
+    state: not_personal
+    person_attribute: true
+    in_comment: true
+    rationale: Timestamp of a Devise invitable event.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-b, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: User.invitation_limit
+    entity: User
+    name: invitation_limit
+    line: 211
+    state: not_personal
+    person_attribute: true
+    in_comment: true
+    rationale: Devise invitable limit counter.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-b, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: User.invitation_sent_at
+    entity: User
+    name: invitation_sent_at
+    line: 212
+    state: not_personal
+    person_attribute: true
+    in_comment: true
+    rationale: Timestamp of a Devise invitable event.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-b, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: User.invitation_token
+    entity: User
+    name: invitation_token
+    line: 213
+    state: not_personal
+    in_comment: true
+    rationale: "A digest: the raw invitation token is kept apart in raw_invitation_token and mailed (volunteers_controller.rb:54), and a hash of a token is not personal."
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-b, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: User.invitations_count
+    entity: User
+    name: invitations_count
+    line: 214
+    state: not_personal
+    person_attribute: true
+    in_comment: true
+    rationale: Counter of invitations sent.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-b, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: User.invited_by_type
+    entity: User
+    name: invited_by_type
+    line: 215
+    state: not_personal
+    person_attribute: true
+    in_comment: true
+    rationale: Class name of the polymorphic inviter.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-b, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: User.last_sign_in_at
+    entity: User
+    name: last_sign_in_at
+    line: 216
+    state: not_personal
+    person_attribute: true
+    in_comment: true
+    rationale: Devise trackable timestamp.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-b, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: User.last_sign_in_ip
+    entity: User
+    name: last_sign_in_ip
+    line: 217
+    state: personal
+    type: pd:IPAddress
+    settled_by: name
+    name_says_type: true
+    in_comment: true
+    rationale: Devise trackable stores the request IP of the previous sign-in (user.rb:17).
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-b, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: User.monthly_learning_hours_report
+    entity: User
+    name: monthly_learning_hours_report
+    line: 218
+    state: not_personal
+    person_attribute: true
+    in_comment: true
+    rationale: Email preference flag of a user.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-b, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: User.old_emails
+    entity: User
+    name: old_emails
+    line: 219
+    state: personal
+    type: pd:EmailAddress
+    settled_by: write_site
+    name_says_type: true
+    in_comment: true
+    rationale: Array that record_previous_email fills with earlier email addresses of the user (user.rb:163-165).
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_adjudication
+      reviewed_by: claude-adjudicator
+      adjudicated_in_run: dev-round-1 (casa-b, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+      adjudication_note: "D10: the name holds the word emails."
+  - id: User.phone_number
+    entity: User
+    name: phone_number
+    line: 220
+    state: personal
+    type: pd:TelephoneNumber
+    settled_by: name
+    name_says_type: true
+    in_comment: true
+    rationale: Phone number of the user, normalised with a +1 prefix (user.rb:188-192).
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-b, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: User.receive_email_notifications
+    entity: User
+    name: receive_email_notifications
+    line: 221
+    state: not_personal
+    person_attribute: true
+    in_comment: true
+    rationale: Notification preference flag of a user.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-b, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: User.receive_reimbursement_email
+    entity: User
+    name: receive_reimbursement_email
+    line: 222
+    state: not_personal
+    person_attribute: true
+    in_comment: true
+    rationale: Notification preference flag of a user.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-b, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: User.receive_sms_notifications
+    entity: User
+    name: receive_sms_notifications
+    line: 223
+    state: not_personal
+    person_attribute: true
+    in_comment: true
+    rationale: Notification preference flag of a user.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-b, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: User.reset_password_sent_at
+    entity: User
+    name: reset_password_sent_at
+    line: 224
+    state: not_personal
+    person_attribute: true
+    in_comment: true
+    rationale: Timestamp of a Devise event.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-b, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: User.reset_password_token
+    entity: User
+    name: reset_password_token
+    line: 225
+    state: not_personal
+    in_comment: true
+    rationale: Stores the hashed token (user.rb:142-144); a hash of a token is not personal.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-b, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: User.sign_in_count
+    entity: User
+    name: sign_in_count
+    line: 226
+    state: not_personal
+    person_attribute: true
+    in_comment: true
+    rationale: Devise trackable counter.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-b, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: User.type
+    entity: User
+    name: type
+    line: 227
+    state: not_personal
+    person_attribute: true
+    in_comment: true
+    rationale: STI role name of the user (Volunteer, Supervisor, CasaAdmin).
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-b, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: User.unconfirmed_email
+    entity: User
+    name: unconfirmed_email
+    line: 228
+    state: personal
+    type: pd:EmailAddress
+    settled_by: name
+    name_says_type: true
+    in_comment: true
+    rationale: Devise stores a pending new email address of the user here.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-b, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: User.created_at
+    entity: User
+    name: created_at
+    line: 229
+    state: not_personal
+    in_comment: true
+    rationale: Row timestamp.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-b, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: User.updated_at
+    entity: User
+    name: updated_at
+    line: 230
+    state: not_personal
+    in_comment: true
+    rationale: Row timestamp.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-b, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: User.casa_org_id
+    entity: User
+    name: casa_org_id
+    line: 231
+    also:
+      - name: casa_org
+        line: 19
+    state: not_personal
+    person_attribute: true
+    in_comment: true
+    rationale: Key of the organisation (casa_orgs), which is not a person.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-b, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: User.invited_by_id
+    entity: User
+    name: invited_by_id
+    line: 232
+    state: personal
+    type: pd:UID
+    settled_by: write_site
+    name_says_type: false
+    in_comment: true
+    rationale: Devise invitable inviter key; invite! is called with the signed-in user (volunteers_controller.rb:48, supervisors_controller.rb:40).
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-b, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22

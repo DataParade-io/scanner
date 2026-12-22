@@ -79,6 +79,7 @@ function main(): number {
       partialReason: arg(args, "--partial-reason"),
     });
     const s = result.summary;
+    for (const o of s.omitted) console.log(`Left out ${o.file}: ${o.reason}`);
     console.log(
       `${s.files} files: ${s.agreed} agreed, ${s.adjudicated} adjudicated, ${s.open} open, ${s.added} added, ${s.dropped} dropped.`,
     );

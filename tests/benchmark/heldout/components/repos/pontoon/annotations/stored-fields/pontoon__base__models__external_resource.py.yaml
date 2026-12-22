@@ -1,0 +1,75 @@
+version: stored-field-census/1
+file_path: pontoon/base/models/external_resource.py
+completeness: complete
+entities:
+  - name: ExternalResource
+    from: 7
+    to: 22
+non_field:
+  - from: 1
+    to: 7
+    reason: syntax
+  - from: 8
+    to: 14
+    reason: comment
+  - from: 21
+    to: 22
+    reason: code_not_schema
+fields:
+  - id: ExternalResource.locale
+    entity: ExternalResource
+    name: locale
+    line: 16
+    state: not_personal
+    rationale: Foreign key to Locale, a table of languages.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (pontoon, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: ExternalResource.project
+    entity: ExternalResource
+    name: project
+    line: 17
+    state: not_personal
+    rationale: Foreign key to Project, a table of projects.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (pontoon, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: ExternalResource.name
+    entity: ExternalResource
+    name: name
+    line: 18
+    state: not_personal
+    rationale: Short name of a resource type such as a staging site (administration/forms.py:134 offers a list of types).
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (pontoon, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: ExternalResource.url
+    entity: ExternalResource
+    name: url
+    line: 19
+    state: not_personal
+    rationale: Link to a project or team resource, set by an administrator (administration/forms.py:123).
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_adjudication
+      reviewed_by: claude-adjudicator
+      adjudicated_in_run: dev-round-1 (pontoon, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+      adjudication_note: "D6: a URL that configures a thing (a repository, a project resource) is not personal, whoever types it."

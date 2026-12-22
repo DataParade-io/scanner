@@ -1,0 +1,215 @@
+version: stored-field-census/1
+file_path: app/Models/ActivityLog.php
+completeness: partial
+partial_reason: "The clone has no migrations and the model files declare only part of the columns: the address of the activity log, the recovery token and the user key are in no census. Labelled from the model files only; reported apart until the migrations are labelled."
+entities:
+  - name: ActivityLog
+    from: 26
+    to: 119
+non_field:
+  - from: 1
+    to: 1
+    reason: syntax
+  - from: 3
+    to: 3
+    reason: syntax
+  - from: 5
+    to: 5
+    reason: syntax
+  - from: 7
+    to: 24
+    reason: syntax
+  - from: 26
+    to: 28
+    reason: comment
+  - from: 29
+    to: 30
+    reason: syntax
+  - from: 33
+    to: 37
+    reason: syntax
+  - from: 38
+    to: 38
+    reason: comment
+  - from: 39
+    to: 39
+    reason: syntax
+  - from: 41
+    to: 42
+    reason: syntax
+  - from: 44
+    to: 44
+    reason: code_not_schema
+  - from: 46
+    to: 49
+    reason: comment
+  - from: 50
+    to: 50
+    reason: code_not_schema
+  - from: 52
+    to: 52
+    reason: code_not_schema
+  - from: 54
+    to: 56
+    reason: comment
+  - from: 57
+    to: 57
+    reason: code_not_schema
+  - from: 58
+    to: 58
+    reason: syntax
+  - from: 59
+    to: 59
+    reason: code_not_schema
+  - from: 61
+    to: 63
+    reason: code_not_schema
+  - from: 65
+    to: 67
+    reason: comment
+  - from: 78
+    to: 80
+    reason: comment
+  - from: 81
+    to: 81
+    reason: no_stored_column
+  - from: 82
+    to: 82
+    reason: syntax
+  - from: 83
+    to: 84
+    reason: no_stored_column
+  - from: 86
+    to: 88
+    reason: comment
+  - from: 94
+    to: 94
+    reason: comment
+  - from: 95
+    to: 95
+    reason: code_not_schema
+  - from: 96
+    to: 96
+    reason: syntax
+  - from: 97
+    to: 98
+    reason: code_not_schema
+  - from: 100
+    to: 102
+    reason: comment
+  - from: 103
+    to: 103
+    reason: code_not_schema
+  - from: 104
+    to: 104
+    reason: syntax
+  - from: 105
+    to: 106
+    reason: code_not_schema
+  - from: 108
+    to: 109
+    reason: code_not_schema
+  - from: 111
+    to: 111
+    reason: code_not_schema
+  - from: 112
+    to: 112
+    reason: syntax
+  - from: 113
+    to: 113
+    reason: code_not_schema
+  - from: 115
+    to: 118
+    reason: code_not_schema
+  - from: 119
+    to: 119
+    reason: syntax
+fields:
+  - id: ActivityLog.id
+    entity: ActivityLog
+    name: id
+    line: 31
+    state: not_personal
+    rationale: Primary key of the activity log table, which is not a table of people.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (pterodactyl, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: ActivityLog.timestamp
+    entity: ActivityLog
+    name: timestamp
+    line: 32
+    state: not_personal
+    rationale: Time of the logged event.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (pterodactyl, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: ActivityLog.properties
+    entity: ActivityLog
+    name: properties
+    line: 60
+    state: personal
+    types:
+      - pd:EmailAddress
+      - pd:IPAddress
+      - pd:DeviceBased
+    settled_by: write_site
+    name_says_type: false
+    shape: free_text_or_json
+    rationale: The code shows keys such as ip, useragent and email written by ActivityLogService.php line 134 and by controllers that log a user email.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_adjudication
+      reviewed_by: claude-adjudicator
+      adjudicated_in_run: dev-round-1 (pterodactyl, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+      adjudication_note: "D11: the map holds the request IP address and the raw user agent (ActivityLogService.php:134-135) and callers add an email; a raw user-agent string is pd:DeviceBased. The passes listed different sets."
+  - id: ActivityLog.actor
+    entity: ActivityLog
+    name: actor
+    line: 68
+    start_line: 68
+    end_line: 76
+    state: personal
+    type: pd:UID
+    settled_by: write_site
+    name_says_type: false
+    rationale: Morph relation that ActivityLogService sets to the signed-in user or to the user of the request (ActivityLogService.php:203-206, Middleware/Activity); it is empty for an anonymous event.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_adjudication
+      reviewed_by: claude-adjudicator
+      adjudicated_in_run: dev-round-1 (pterodactyl, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+      adjudication_note: "An empty value is not a system value: every writer in the tree sets a user, so the field is not mixed."
+  - id: ActivityLog.api_key_id
+    entity: ActivityLog
+    name: api_key_id
+    line: 91
+    also:
+      - name: apiKey
+        line: 89
+        end_line: 92
+    state: not_personal
+    rationale: Local key of a hasOne to the api_keys credential table, not a table of people.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (pterodactyl, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22

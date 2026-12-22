@@ -1,0 +1,211 @@
+version: stored-field-census/1
+file_path: internal/models/identity.go
+completeness: complete
+entities:
+  - name: Identity
+    from: 14
+    to: 28
+non_field:
+  - from: 1
+    to: 14
+    reason: syntax
+  - from: 15
+    to: 16
+    reason: comment
+  - from: 18
+    to: 19
+    reason: comment
+  - from: 28
+    to: 28
+    reason: syntax
+  - from: 30
+    to: 33
+    reason: code_not_schema
+  - from: 35
+    to: 35
+    reason: comment
+  - from: 36
+    to: 38
+    reason: code_not_schema
+  - from: 40
+    to: 41
+    reason: comment
+  - from: 42
+    to: 45
+    reason: code_not_schema
+  - from: 47
+    to: 47
+    reason: comment
+  - from: 48
+    to: 82
+    reason: code_not_schema
+  - from: 84
+    to: 84
+    reason: comment
+  - from: 85
+    to: 94
+    reason: code_not_schema
+  - from: 96
+    to: 96
+    reason: comment
+  - from: 97
+    to: 106
+    reason: code_not_schema
+  - from: 108
+    to: 108
+    reason: comment
+  - from: 109
+    to: 126
+    reason: code_not_schema
+  - from: 128
+    to: 130
+    reason: comment
+  - from: 131
+    to: 149
+    reason: code_not_schema
+fields:
+  - id: Identity.id
+    entity: Identity
+    name: id
+    line: 17
+    state: not_personal
+    rationale: Key of an identity row.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (supabase-auth, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: Identity.provider_id
+    entity: Identity
+    name: provider_id
+    line: 20
+    state: personal
+    type: pd:UID
+    settled_by: write_site
+    name_says_type: false
+    rationale: Written with the sub claim, the subject id of the person at the identity provider (identity.go:49-56).
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (supabase-auth, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: Identity.user_id
+    entity: Identity
+    name: user_id
+    line: 21
+    state: personal
+    type: pd:UID
+    settled_by: write_site
+    name_says_type: true
+    rationale: Written with user.ID in NewIdentity (identity.go:57).
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (supabase-auth, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: Identity.identity_data
+    entity: Identity
+    name: identity_data
+    line: 22
+    state: personal
+    types:
+      - pd:UID
+      - pd:EmailAddress
+      - pd:Name
+      - pd:TelephoneNumber
+    settled_by: write_site
+    name_says_type: false
+    shape: free_text_or_json
+    rationale: "Map of the claims of the identity provider (api/external.go:322-324, from provider.Claims): the subject id, the email address, name and phone claims; other keys are open."
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_adjudication
+      reviewed_by: claude-adjudicator
+      adjudicated_in_run: dev-round-1 (supabase-auth, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+      adjudication_note: "D8: a map with some keys that the code shows and others open is personal with the known types."
+  - id: Identity.provider
+    entity: Identity
+    name: provider
+    line: 23
+    state: not_personal
+    rationale: Name of the provider, such as google or sso:...
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (supabase-auth, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: Identity.last_sign_in_at
+    entity: Identity
+    name: last_sign_in_at
+    line: 24
+    state: not_personal
+    person_attribute: true
+    rationale: Timestamp.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (supabase-auth, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: Identity.created_at
+    entity: Identity
+    name: created_at
+    line: 25
+    state: not_personal
+    rationale: Timestamp of a row.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (supabase-auth, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: Identity.updated_at
+    entity: Identity
+    name: updated_at
+    line: 26
+    state: not_personal
+    rationale: Timestamp of a row.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (supabase-auth, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: Identity.email
+    entity: Identity
+    name: email
+    line: 27
+    state: personal
+    type: pd:EmailAddress
+    settled_by: write_site
+    name_says_type: true
+    rationale: Written with the email claim of the identity data (identity.go:62-64).
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (supabase-auth, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22

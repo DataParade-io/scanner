@@ -1,0 +1,308 @@
+version: stored-field-census/1
+file_path: internal/models/factor.go
+completeness: complete
+entities:
+  - name: Factor
+    from: 160
+    to: 177
+  - name: LastWebAuthnChallengeData
+    from: 190
+    to: 194
+non_field:
+  - from: 1
+    to: 17
+    reason: syntax
+  - from: 19
+    to: 158
+    reason: code_not_schema
+  - from: 160
+    to: 160
+    reason: syntax
+  - from: 162
+    to: 162
+    reason: comment
+  - from: 171
+    to: 171
+    reason: no_stored_column
+  - from: 176
+    to: 176
+    reason: no_stored_column
+  - from: 177
+    to: 177
+    reason: syntax
+  - from: 179
+    to: 188
+    reason: code_not_schema
+  - from: 190
+    to: 190
+    reason: syntax
+  - from: 194
+    to: 194
+    reason: syntax
+  - from: 196
+    to: 277
+    reason: code_not_schema
+  - from: 279
+    to: 281
+    reason: comment
+  - from: 282
+    to: 358
+    reason: code_not_schema
+  - from: 360
+    to: 360
+    reason: comment
+  - from: 361
+    to: 413
+    reason: code_not_schema
+  - from: 415
+    to: 415
+    reason: comment
+  - from: 416
+    to: 424
+    reason: code_not_schema
+  - from: 426
+    to: 426
+    reason: comment
+  - from: 427
+    to: 430
+    reason: code_not_schema
+  - from: 432
+    to: 433
+    reason: comment
+  - from: 434
+    to: 529
+    reason: code_not_schema
+fields:
+  - id: Factor.id
+    entity: Factor
+    name: id
+    line: 161
+    state: not_personal
+    rationale: Key of an MFA factor.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (supabase-auth, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: Factor.user_id
+    entity: Factor
+    name: user_id
+    line: 164
+    also:
+      - name: User
+        line: 163
+    state: personal
+    type: pd:UID
+    settled_by: reference
+    name_says_type: true
+    rationale: Foreign key to the users table; the nested User relation is on line 163.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (supabase-auth, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: Factor.created_at
+    entity: Factor
+    name: created_at
+    line: 165
+    state: not_personal
+    rationale: Timestamp of a row.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (supabase-auth, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: Factor.updated_at
+    entity: Factor
+    name: updated_at
+    line: 166
+    state: not_personal
+    rationale: Timestamp of a row.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (supabase-auth, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: Factor.status
+    entity: Factor
+    name: status
+    line: 167
+    state: not_personal
+    rationale: Enum unverified or verified (factor.go:19-34).
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (supabase-auth, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: Factor.friendly_name
+    entity: Factor
+    name: friendly_name
+    line: 168
+    state: not_personal
+    rationale: Short name of a factor, a thing; default text Recovery codes (factor.go:41).
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (supabase-auth, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: Factor.secret
+    entity: Factor
+    name: secret
+    line: 169
+    state: personal
+    type: pd:SecretText
+    settled_by: write_site
+    name_says_type: false
+    rationale: "Guide gap: no rule for an MFA shared secret; nearest is a person's credential. SetSecret (factor.go:289) stores the TOTP secret, plain or encrypted."
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (supabase-auth, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: Factor.factor_type
+    entity: Factor
+    name: factor_type
+    line: 170
+    state: not_personal
+    rationale: Enum totp, phone, webauthn or recovery_code.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (supabase-auth, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: Factor.phone
+    entity: Factor
+    name: phone
+    line: 172
+    state: personal
+    type: pd:TelephoneNumber
+    settled_by: write_site
+    name_says_type: true
+    rationale: NewPhoneFactor stores the phone number of the factor (factor.go:268-271).
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (supabase-auth, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: Factor.last_challenged_at
+    entity: Factor
+    name: last_challenged_at
+    line: 173
+    state: not_personal
+    rationale: Timestamp.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (supabase-auth, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: Factor.web_authn_credential
+    entity: Factor
+    name: web_authn_credential
+    line: 174
+    state: personal
+    type: pd:Authenticating
+    settled_by: write_site
+    name_says_type: false
+    rationale: "SaveWebAuthnCredential (factor.go:316) stores the library Credential JSON: credential id, public key and authenticator data of a person's security key."
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (supabase-auth, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: Factor.web_authn_aaguid
+    entity: Factor
+    name: web_authn_aaguid
+    line: 175
+    state: not_personal
+    rationale: AAGUID is the model id of an authenticator type, shared by many users (factor.go:321-326).
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (supabase-auth, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: LastWebAuthnChallengeData.challenge
+    entity: LastWebAuthnChallengeData
+    name: challenge
+    line: 191
+    state: personal
+    types:
+      - pd:IPAddress
+      - pd:UID
+    settled_by: write_site
+    name_says_type: false
+    rationale: Holds a whole Challenge as JSON (factor.go:340-344), so it carries the request IP and the WebAuthn session data with the user handle.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (supabase-auth, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: LastWebAuthnChallengeData.type
+    entity: LastWebAuthnChallengeData
+    name: type
+    line: 192
+    state: not_personal
+    rationale: Enum of the challenge type (signup, registration, authentication).
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (supabase-auth, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: LastWebAuthnChallengeData.credential_response
+    entity: LastWebAuthnChallengeData
+    name: credential_response
+    line: 193
+    state: personal
+    type: pd:Authenticating
+    settled_by: write_site
+    name_says_type: false
+    rationale: "Stores the parsed WebAuthn credential response of the user's authenticator (api/mfa.go:1047): credential id, client data and signature."
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (supabase-auth, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
