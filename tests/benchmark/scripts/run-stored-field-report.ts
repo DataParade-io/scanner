@@ -5,7 +5,7 @@
  *   node dist/tests/benchmark/scripts/run-stored-field-report.js
  *   node dist/tests/benchmark/scripts/run-stored-field-report.js <packet> ...
  *   node dist/tests/benchmark/scripts/run-stored-field-report.js --check-only
- *   node dist/tests/benchmark/scripts/run-stored-field-report.js --census <census.yaml> --source <repository dir>
+ *   node dist/tests/benchmark/scripts/run-stored-field-report.js --census <census.yaml or folder> --source <repository dir>
  *   node dist/tests/benchmark/scripts/run-stored-field-report.js --accepted-only --write-report
  *   node dist/tests/benchmark/scripts/run-stored-field-report.js --mismatches
  *   node dist/tests/benchmark/scripts/run-stored-field-report.js --root <benchmark root> --mismatches
@@ -22,8 +22,9 @@
  * --check-only validates the censuses of every packet against its pinned clone, without scanning: missing
  * required values, duplicates, unknown types, names that are not on their line, and lines nobody accounts for.
  *
- * --census <file> --source <dir> does the same for one census file against a source directory, with no packet,
- * manifest or clone. It never scans.
+ * --census <file or folder> --source <dir> does the same for one census file, or every .yaml file of a folder,
+ * against a source directory, with no packet, manifest or clone. It never scans. The source directory may be a bare
+ * source tree (no .git folder). The messages hold line numbers and the census's own names, never file text.
  */
 import fs from "fs";
 import path from "path";
@@ -42,7 +43,12 @@ import {
 import { developmentSetName, findPackageRoot } from "../paths";
 import type { ReviewState } from "../schema";
 import { getReposMetadataRoot } from "../run-benchmark";
-import { checkCensusAgainstText, listCensusFiles, parseStoredFieldCensus, validateCensusStructure } from "../stored-field-census";
+import {
+  checkCensusAgainstText,
+  listCensusFiles,
+  parseStoredFieldCensus,
+  validateCensusStructure,
+} from "../stored-field-census";
 import {
   STORED_FIELD_MISMATCH_FILE_SCHEMA,
   buildStoredFieldMismatches,
@@ -64,22 +70,57 @@ function flagValue(args: string[], flag: string): string | undefined {
   const index = args.indexOf(flag);
   if (index < 0) return undefined;
   const value = args[index + 1];
-  if (!value || value.startsWith("--")) throw new Error(`${flag} needs a value`);
+  if (!value || value.startsWith("--"))
+    throw new Error(`${flag} needs a value`);
   return value;
 }
 
 function checkOneCensus(censusFile: string, sourceDir: string): number {
-  const census = parseStoredFieldCensus(YAML.parse(fs.readFileSync(censusFile, "utf8")), censusFile);
+  const census = parseStoredFieldCensus(
+    YAML.parse(fs.readFileSync(censusFile, "utf8")),
+    censusFile,
+  );
   const problems = validateCensusStructure(census);
   const full = path.join(sourceDir, census.file_path);
-  if (!fs.existsSync(full)) problems.push(`${census.file_path}: is not in ${sourceDir}`);
-  else problems.push(...checkCensusAgainstText(census, fs.readFileSync(full, "utf8")));
+  if (!fs.existsSync(full))
+    problems.push(`${census.file_path}: is not in ${sourceDir}`);
+  else
+    problems.push(
+      ...checkCensusAgainstText(census, fs.readFileSync(full, "utf8")),
+    );
   console.log(
     problems.length === 0
       ? `${census.file_path}: ${census.fields.length} fields, ${census.completeness}, OK`
       : `${census.file_path}:\n  ${problems.join("\n  ")}`,
   );
   return problems.length === 0 ? 0 : 1;
+}
+
+/** One census file, or every .yaml file of a folder. A file that does not parse is reported and fails the check. */
+function checkCensusPath(censusPath: string, sourceDir: string): number {
+  const files = fs.statSync(censusPath).isDirectory()
+    ? fs
+        .readdirSync(censusPath)
+        .filter((name) => name.endsWith(".yaml"))
+        .sort()
+        .map((name) => path.join(censusPath, name))
+    : [censusPath];
+  if (files.length === 0) {
+    console.log(`No census files in ${censusPath}`);
+    return 1;
+  }
+  let failed = 0;
+  for (const file of files) {
+    try {
+      failed += checkOneCensus(file, sourceDir);
+    } catch (error) {
+      console.log(
+        `${path.basename(file)}:\n  ${error instanceof Error ? error.message : String(error)}`,
+      );
+      failed += 1;
+    }
+  }
+  return failed === 0 ? 0 : 1;
 }
 
 async function main(): Promise<void> {
@@ -91,50 +132,96 @@ async function main(): Promise<void> {
   if (censusFile) {
     const source = flagValue(rawArgs, "--source");
     if (!source) throw new Error("--census needs --source <repository dir>");
-    process.exitCode = checkOneCensus(path.resolve(censusFile), path.resolve(source));
+    process.exitCode = checkCensusPath(
+      path.resolve(censusFile),
+      path.resolve(source),
+    );
     return;
   }
 
   const rootArg = flagValue(rawArgs, "--root");
-  const benchmarkRoot = rootArg ? path.resolve(packageRoot, rootArg) : undefined;
-  const outside = benchmarkRoot !== undefined && path.relative(packageRoot, benchmarkRoot).startsWith("..");
-  const setName = outside ? "private" : developmentSetName(benchmarkRoot, __dirname);
+  const benchmarkRoot = rootArg
+    ? path.resolve(packageRoot, rootArg)
+    : undefined;
+  const outside =
+    benchmarkRoot !== undefined &&
+    path.relative(packageRoot, benchmarkRoot).startsWith("..");
+  const setName = outside
+    ? "private"
+    : developmentSetName(benchmarkRoot, __dirname);
   if (!(EVAL_SETS as readonly string[]).includes(setName)) {
-    throw new Error(`--root ${rootArg} names no known run-log set (${setName}); add it to EVAL_SETS in history/record-run.ts`);
+    throw new Error(
+      `--root ${rootArg} names no known run-log set (${setName}); add it to EVAL_SETS in history/record-run.ts`,
+    );
   }
   const evalSet = setName as EvalSet;
-  const runsDir = outside ? path.join(benchmarkRoot, "history", "runs") : historyRunsDir();
+  const runsDir = outside
+    ? path.join(benchmarkRoot, "history", "runs")
+    : historyRunsDir();
   const mismatchDir = path.join(path.dirname(runsDir), "mismatches");
   const valueFlags = new Set(["--root"]);
-  const args = rawArgs.filter((arg, index) => !valueFlags.has(arg) && !valueFlags.has(rawArgs[index - 1] ?? ""));
+  const args = rawArgs.filter(
+    (arg, index) =>
+      !valueFlags.has(arg) && !valueFlags.has(rawArgs[index - 1] ?? ""),
+  );
   const named = args.filter((arg) => !arg.startsWith("--"));
-  const repoKeys = named.length > 0 ? named : listStoredFieldPackets(benchmarkRoot);
+  const repoKeys =
+    named.length > 0 ? named : listStoredFieldPackets(benchmarkRoot);
 
   if (args.includes("--check-only")) {
     let failed = false;
     for (const repoKey of repoKeys) {
       try {
         const problems = checkStoredFieldPacket(repoKey, benchmarkRoot);
-        const files = listCensusFiles(stridePacketDir(repoKey, benchmarkRoot)).length;
-        console.log(problems.length === 0 ? `${repoKey}: ${files} census files OK` : `${repoKey}:\n  ${problems.join("\n  ")}`);
+        const files = listCensusFiles(
+          stridePacketDir(repoKey, benchmarkRoot),
+        ).length;
+        console.log(
+          problems.length === 0
+            ? `${repoKey}: ${files} census files OK`
+            : `${repoKey}:\n  ${problems.join("\n  ")}`,
+        );
         failed ||= problems.length > 0;
       } catch (error) {
-        console.log(`${repoKey}:\n  ${(error instanceof Error ? error.message : String(error)).split("\n").join("\n  ")}`);
+        console.log(
+          `${repoKey}:\n  ${(error instanceof Error ? error.message : String(error)).split("\n").join("\n  ")}`,
+        );
         failed = true;
       }
     }
-    if (repoKeys.length === 0) console.log(`No census files under ${getReposMetadataRoot(benchmarkRoot)}`);
+    if (repoKeys.length === 0)
+      console.log(
+        `No census files under ${getReposMetadataRoot(benchmarkRoot)}`,
+      );
     process.exitCode = failed ? 1 : 0;
     return;
   }
 
-  const reviewStates: ReviewState[] = args.includes("--accepted-only") ? ["accepted"] : ["proposed", "accepted"];
+  const reviewStates: ReviewState[] = args.includes("--accepted-only")
+    ? ["accepted"]
+    : ["proposed", "accepted"];
   const rows: StoredFieldPacketRow[] = [];
   const mismatchPackets: StoredFieldMismatchPacket[] = [];
   for (const repoKey of repoKeys) {
-    const row = await runStoredFieldPacket(repoKey, { reviewStates, benchmarkRoot });
-    rows.push({ repoKey: row.repoKey, commit: row.commit, censusFiles: row.censusFiles, score: row.score, typeList: row.typeList, typeListInCensusFiles: row.typeListInCensusFiles });
-    mismatchPackets.push({ repoKey: row.repoKey, outcomes: row.outcomes, hits: row.hits, typeList: row.typeList, score: row.score });
+    const row = await runStoredFieldPacket(repoKey, {
+      reviewStates,
+      benchmarkRoot,
+    });
+    rows.push({
+      repoKey: row.repoKey,
+      commit: row.commit,
+      censusFiles: row.censusFiles,
+      score: row.score,
+      typeList: row.typeList,
+      typeListInCensusFiles: row.typeListInCensusFiles,
+    });
+    mismatchPackets.push({
+      repoKey: row.repoKey,
+      outcomes: row.outcomes,
+      hits: row.hits,
+      typeList: row.typeList,
+      score: row.score,
+    });
   }
   const report = buildStoredFieldReport(rows, reviewStates);
   let runRecordFile: string | null = null;
@@ -143,10 +230,14 @@ async function main(): Promise<void> {
       eval: "stored-fields",
       set: evalSet,
       metrics: storedFieldMetrics(report),
-      labelFiles: repoKeys.flatMap((key) => listCensusFiles(stridePacketDir(key, benchmarkRoot))),
+      labelFiles: repoKeys.flatMap((key) =>
+        listCensusFiles(stridePacketDir(key, benchmarkRoot)),
+      ),
       packets: repoKeys.length,
       startedAtMs,
-      note: args.includes("--accepted-only") ? "accepted labels only" : undefined,
+      note: args.includes("--accepted-only")
+        ? "accepted labels only"
+        : undefined,
       runsDir,
     });
   }
@@ -155,7 +246,12 @@ async function main(): Promise<void> {
     const now = new Date();
     const name = runRecordFile
       ? path.basename(runRecordFile)
-      : runRecordFilename({ recorded_at: now.toISOString(), eval: "stored-fields", set: evalSet, scanner_commit: git.commit });
+      : runRecordFilename({
+          recorded_at: now.toISOString(),
+          eval: "stored-fields",
+          set: evalSet,
+          scanner_commit: git.commit,
+        });
     const { totals } = report;
     const target = writeStoredFieldMismatchFile(
       {
@@ -176,7 +272,10 @@ async function main(): Promise<void> {
     console.log(`Wrote ${target}`);
   }
   if (args.includes("--write-report")) {
-    const { jsonPath, markdownPath } = writeStoredFieldReport(report, benchmarkRoot);
+    const { jsonPath, markdownPath } = writeStoredFieldReport(
+      report,
+      benchmarkRoot,
+    );
     console.log(`Wrote ${jsonPath} and ${markdownPath}`);
   } else {
     process.stdout.write(renderStoredFieldReportMarkdown(report));

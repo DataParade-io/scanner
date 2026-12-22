@@ -1,17 +1,31 @@
 /**
  * Stored-field census scorer. Pure: takes the census labels and the scanner's personal-data hits, so it needs no
  * scan to be tested. How a hit is attributed to a field, and the limits of that, are in
- * tests/benchmark/stored-fields/labelling-guide.md ("How the scorer decides") and are repeated here.
+ * tests/benchmark/README.md ("Stored-field census") and are repeated here.
  *
- * A hit is attributed to a field when it is in the field's file and its lines overlap the field's lines
- * (`start_line`..`end_line`, or `line`). When the hit's lines overlap more than one labelled field, it is attributed
- * only to the fields whose name the hit also gives (the column, the field key or the keyword it matched); with
- * no such name it is attributed to none and counted as ambiguous. The type is not checked against the line text,
- * so a hit on another word of the line counts for the field.
+ * A hit is attributed to a field when it is in the field's file and its lines overlap the field's lines (the
+ * declaration from `start_line` to `end_line`, or `line`, and the lines of each `also`). Two kinds of attribution:
+ * - the hit NAMES the field: the hit gives the field's name (the column or field key it was matched to), the word
+ *   it matched is inside the field's name (or the other way round), or the scanner's rule for the hit's type fires
+ *   on the field's name alone. Only these hits count as found.
+ * - the hit is ELSEWHERE on the field's lines: a help text, a comment option, a validator, a type alias. It is
+ *   reported apart and is never counted as found.
+ * When the hit's lines overlap more than one labelled field, it is attributed only to the fields whose name it gives;
+ * with no such field it is attributed to none and counted as ambiguous.
  */
 import { personalDataAncestry } from "../../src/pii-signals/personal-data-taxonomy";
-import type { EvidenceClass, FieldLabel, StoredFieldCensus } from "./stored-field-census";
-import { EVIDENCE_CLASSES, fieldSpan } from "./stored-field-census";
+import type {
+  FieldLabel,
+  FieldShape,
+  SettledBy,
+  StoredFieldCensus,
+} from "./stored-field-census";
+import {
+  FIELD_SHAPES,
+  SETTLED_BY,
+  expectedTypes,
+  fieldLineRanges,
+} from "./stored-field-census";
 import type { ReviewState } from "./schema";
 
 /** One personal-data hit of the scanner, reduced to what the census needs. */
@@ -23,9 +37,11 @@ export interface ScannerFieldHit {
   type: string;
   /** Normalised names the hit gives for the stored field it names (a column, a field key). May be empty. */
   names: string[];
+  /** The word of the line the hit matched, when the scanner records it. */
+  token?: string;
 }
 
-/** Lower case, letters and digits only, so `entered_by` and `enteredBy` are one name. */
+/** Lower case, letters and digits only, so `created_by` and `createdBy` are one name. */
 export function normaliseFieldName(name: string): string {
   return name.toLowerCase().replace(/[^a-z0-9]/g, "");
 }
@@ -36,10 +52,20 @@ export function normaliseFieldName(name: string): string {
  */
 export function typesRelated(a: string, b: string): boolean {
   if (a === b) return true;
-  return personalDataAncestry(a).includes(b) || personalDataAncestry(b).includes(a);
+  return (
+    personalDataAncestry(a).includes(b) || personalDataAncestry(b).includes(a)
+  );
 }
 
-export type FieldResult = "exact" | "related" | "other_type" | "none";
+/** Shortest word that can name a field by being inside its name, or the other way round. */
+const MIN_NAME_OVERLAP = 3;
+
+/** Why a file of a census cannot be scored: the scanner cannot hit it. */
+export type NotScoredReason =
+  "sql_catalog_only" | "not_ingested" | "outside_manifest_scope";
+
+export type FieldResult =
+  "exact" | "related" | "partial" | "other_type" | "elsewhere" | "none";
 
 export interface FieldOutcome {
   census: string;
@@ -48,24 +74,49 @@ export interface FieldOutcome {
   name: string;
   line: number;
   state: FieldLabel["state"];
-  type?: string;
+  /** The types a personal field holds. */
+  types: string[];
   possible_types?: string[];
-  evidence_class?: EvidenceClass;
+  settled_by?: SettledBy;
+  name_says_type?: boolean;
+  shape: FieldShape;
+  mixed: boolean;
+  in_comment: boolean;
+  person_attribute: boolean;
   exposed: boolean;
   /** The field is in a complete census. */
   complete: boolean;
-  /** Personal fields: how the scanner's types at the field compare with the label. Other states: `none` or `other_type`. */
+  /** False when the census file cannot be scored (see `not_scored_reason`); the field is then in no rate. */
+  scored: boolean;
+  not_scored_reason?: NotScoredReason;
+  /**
+   * Personal fields, from the hits that name the field: every labelled type found (`exact`, or `related` when a
+   * related type stands for one), some of them (`partial`), only unrelated types (`other_type`). `elsewhere`: no hit
+   * names the field, some hit is elsewhere on its lines. `none`: no hit at all. Other states: `other_type` when a hit
+   * names the field, `elsewhere` or `none`.
+   */
   result: FieldResult;
-  /** The distinct types the scanner gave at this field. */
+  /** Distinct types of the hits that name the field. */
   scanner_types: string[];
+  /** Distinct types of the hits elsewhere on the field's lines. */
+  elsewhere_types: string[];
+  /** The hits elsewhere on the lines would give every labelled type, if they counted. */
+  elsewhere_matches: boolean;
 }
 
 export interface RateCount {
   fields: number;
+  /** Found: the hits that name the field give every labelled type. */
   found: number;
-  foundAnyType: number;
+  /** Found some of several labelled types. Reported apart; not in `found`. */
+  partial: number;
+  /** Hits name the field but only with unrelated types. */
+  wrongType: number;
+  /** No hit names the field, and a hit elsewhere on its lines has the labelled type(s). Not in `found`. */
+  foundElsewhere: number;
   recall: number | null;
-  recallAnyType: number | null;
+  /** (found + foundElsewhere) / fields, to show what the lines-only hits would add. */
+  recallIncludingElsewhere: number | null;
 }
 
 export interface ClassRecall {
@@ -77,8 +128,10 @@ export interface ClassRecall {
 
 export interface NotPersonalCount {
   fields: number;
-  /** Fields with at least one scanner hit at them. */
+  /** Fields with at least one scanner hit that names them. */
   flagged: number;
+  /** Fields with only hits elsewhere on their lines. Not in `flagged`. */
+  flaggedElsewhere: number;
   precision: number | null;
 }
 
@@ -97,19 +150,49 @@ export interface TypeListScore {
   precisionExcludingUndetermined: number | null;
 }
 
-export interface StoredFieldScore {
-  censuses: { complete: number; partial: number };
-  /** Personal-field recall per evidence class, and over all classes (`all`). */
-  recall: Record<EvidenceClass | "all", ClassRecall>;
+/** Keys of `StoredFieldScore.recall`: `all`, then the groups reported apart. */
+export const RECALL_KEYS = [
+  "all",
+  ...SETTLED_BY.map((s) => `settled_by.${s}`),
+  "name_says_type.true",
+  "name_says_type.false",
+  ...FIELD_SHAPES.map((s) => `shape.${s}`),
+  "mixed",
+  "multi_type",
+  "in_comment",
+] as const;
+export type RecallKey = (typeof RECALL_KEYS)[number];
+
+export interface NotScoredSummary {
+  fields: number;
+  files: number;
+  byReason: Record<string, { files: number; fields: number }>;
+}
+
+export interface OutcomeSummary {
+  /** Personal-field recall: over all fields, and per group (what settled the label, whether the name says the type, shape, mixed, several types, declared in a comment). */
+  recall: Record<RecallKey, ClassRecall>;
   /** Recall over the personal fields of complete censuses only. */
   recallCompleteOnly: RateCount;
   notPersonal: {
     withExposed: NotPersonalCount;
     withoutExposed: NotPersonalCount;
-    byClass: Record<string, NotPersonalCount>;
+    /** Per group: `settled_by.*`, `shape.*`, `person_attribute`. Only groups with fields. */
+    by: Record<string, NotPersonalCount>;
   };
   /** Possible fields: reported apart, never counted as found. */
-  possible: { fields: number; classifiedByScanner: number; byClass: Record<string, { fields: number; classifiedByScanner: number }> };
+  possible: {
+    fields: number;
+    classifiedByScanner: number;
+    elsewhereOnly: number;
+    by: Record<string, { fields: number; classifiedByScanner: number }>;
+  };
+  /** Fields of census files the scanner cannot hit: in no rate above. */
+  notScored: NotScoredSummary;
+}
+
+export interface StoredFieldScore extends OutcomeSummary {
+  censuses: { complete: number; partial: number };
   /** Hits in a census file that overlap more than one field and name none of them, so no field got them. */
   ambiguousHits: number;
   /** Hits of the census files that overlap no labelled field. */
@@ -122,72 +205,189 @@ function rate(numerator: number, denominator: number): number | null {
 }
 
 function rateCount(outcomes: FieldOutcome[]): RateCount {
-  const found = outcomes.filter((o) => o.result === "exact" || o.result === "related").length;
-  const anyType = outcomes.filter((o) => o.result !== "none").length;
-  return { fields: outcomes.length, found, foundAnyType: anyType, recall: rate(found, outcomes.length), recallAnyType: rate(anyType, outcomes.length) };
+  const count = (pick: (o: FieldOutcome) => boolean) =>
+    outcomes.filter(pick).length;
+  const found = count((o) => o.result === "exact" || o.result === "related");
+  const foundElsewhere = count(
+    (o) => o.result === "elsewhere" && o.elsewhere_matches,
+  );
+  return {
+    fields: outcomes.length,
+    found,
+    partial: count((o) => o.result === "partial"),
+    wrongType: count((o) => o.result === "other_type"),
+    foundElsewhere,
+    recall: rate(found, outcomes.length),
+    recallIncludingElsewhere: rate(found + foundElsewhere, outcomes.length),
+  };
 }
 
 function notPersonalCount(outcomes: FieldOutcome[]): NotPersonalCount {
-  const flagged = outcomes.filter((o) => o.result !== "none").length;
-  return { fields: outcomes.length, flagged, precision: rate(outcomes.length - flagged, outcomes.length) };
+  const flagged = outcomes.filter((o) => o.result === "other_type").length;
+  const flaggedElsewhere = outcomes.filter(
+    (o) => o.result === "elsewhere",
+  ).length;
+  return {
+    fields: outcomes.length,
+    flagged,
+    flaggedElsewhere,
+    precision: rate(outcomes.length - flagged, outcomes.length),
+  };
 }
 
-function resultOf(field: FieldLabel, types: string[]): FieldResult {
-  if (types.length === 0) return "none";
-  if (field.type !== undefined) {
-    if (types.includes(field.type)) return "exact";
-    if (types.some((t) => typesRelated(t, field.type!))) return "related";
+/** The recall groups a personal outcome belongs to. */
+function recallGroups(o: FieldOutcome): RecallKey[] {
+  const keys: RecallKey[] = ["all"];
+  if (o.settled_by) keys.push(`settled_by.${o.settled_by}` as RecallKey);
+  if (o.name_says_type !== undefined)
+    keys.push(`name_says_type.${o.name_says_type}` as RecallKey);
+  keys.push(`shape.${o.shape}` as RecallKey);
+  if (o.mixed) keys.push("mixed");
+  if (o.types.length > 1) keys.push("multi_type");
+  if (o.in_comment) keys.push("in_comment");
+  return keys;
+}
+
+/** How the types of some hits compare with the labelled types: how many labelled types are matched, and whether all by identity. */
+function matchTypes(
+  expected: string[],
+  types: string[],
+): { matched: number; allExact: boolean } {
+  let matched = 0;
+  let allExact = true;
+  for (const e of expected) {
+    if (types.includes(e)) matched += 1;
+    else if (types.some((t) => typesRelated(t, e))) {
+      matched += 1;
+      allExact = false;
+    }
   }
-  return "other_type";
+  return { matched, allExact };
+}
+
+function resultOf(
+  field: FieldLabel,
+  named: string[],
+  elsewhere: string[],
+): { result: FieldResult; elsewhereMatches: boolean } {
+  const expected = expectedTypes(field);
+  const elsewhereMatches =
+    expected.length > 0 &&
+    matchTypes(expected, elsewhere).matched === expected.length;
+  if (named.length === 0)
+    return {
+      result: elsewhere.length > 0 ? "elsewhere" : "none",
+      elsewhereMatches,
+    };
+  if (expected.length === 0) return { result: "other_type", elsewhereMatches };
+  const { matched, allExact } = matchTypes(expected, named);
+  if (matched === expected.length)
+    return { result: allExact ? "exact" : "related", elsewhereMatches };
+  return { result: matched > 0 ? "partial" : "other_type", elsewhereMatches };
 }
 
 export interface ScoreOptions {
   /** Review states of the labels to count. Default: proposed and accepted. */
   reviewStates?: ReviewState[];
+  /** Census files the scanner cannot hit, by file path, with the reason. Their fields are in no rate. */
+  notScored?: ReadonlyMap<string, NotScoredReason>;
+  /** True when the scanner's rule for `type` fires on the field name alone (the name as written). Lets a hit that names no column still name the field. */
+  nameFires?: (type: string, fieldName: string) => boolean;
 }
 
-/** Hits of one census file, attributed to its fields. Fields that share a hit by name are both given it. */
-function attribute(fields: FieldLabel[], hits: ScannerFieldHit[]): { byField: Map<string, ScannerFieldHit[]>; ambiguous: number; outside: number } {
-  const byField = new Map<string, ScannerFieldHit[]>();
+/** The hit gives the name of the field (or of one of its `also` names). */
+export function hitNamesField(
+  hit: ScannerFieldHit,
+  field: FieldLabel,
+  nameFires?: ScoreOptions["nameFires"],
+): boolean {
+  const hitNames = new Set(hit.names);
+  const token = hit.token ? normaliseFieldName(hit.token) : "";
+  return [field.name, ...(field.also ?? []).map((a) => a.name)].some((raw) => {
+    const name = normaliseFieldName(raw);
+    if (name === "") return false;
+    if (hitNames.has(name)) return true;
+    const overlaps =
+      token.length >= MIN_NAME_OVERLAP &&
+      name.length >= MIN_NAME_OVERLAP &&
+      (name.includes(token) || token.includes(name));
+    return overlaps || (nameFires?.(hit.type, raw) ?? false);
+  });
+}
+
+interface Attribution {
+  named: Map<string, ScannerFieldHit[]>;
+  elsewhere: Map<string, ScannerFieldHit[]>;
+  ambiguous: number;
+  outside: number;
+}
+
+/** Hits of one census file, attributed to its fields. */
+function attribute(
+  fields: FieldLabel[],
+  hits: ScannerFieldHit[],
+  nameFires: ScoreOptions["nameFires"],
+): Attribution {
+  const named = new Map<string, ScannerFieldHit[]>();
+  const elsewhere = new Map<string, ScannerFieldHit[]>();
   let ambiguous = 0;
   let outside = 0;
+  const push = (
+    map: Map<string, ScannerFieldHit[]>,
+    id: string,
+    hit: ScannerFieldHit,
+  ) => map.set(id, [...(map.get(id) ?? []), hit]);
   for (const hit of hits) {
-    const overlapping = fields.filter((f) => {
-      const span = fieldSpan(f);
-      return span.from <= hit.endLine && span.to >= hit.startLine;
-    });
-    let owners = overlapping;
+    const overlapping = fields.filter((f) =>
+      fieldLineRanges(f).some(
+        (r) => r.from <= hit.endLine && r.to >= hit.startLine,
+      ),
+    );
     if (overlapping.length === 0) {
       outside += 1;
       continue;
     }
-    if (overlapping.length > 1) {
-      const names = new Set(hit.names);
-      owners = overlapping.filter((f) => names.has(normaliseFieldName(f.name)));
-      if (owners.length === 0) {
-        ambiguous += 1;
-        continue;
-      }
+    if (overlapping.length === 1) {
+      const owner = overlapping[0]!;
+      push(
+        hitNamesField(hit, owner, nameFires) ? named : elsewhere,
+        owner.id,
+        hit,
+      );
+      continue;
     }
-    for (const owner of owners) byField.set(owner.id, [...(byField.get(owner.id) ?? []), hit]);
+    const owners = overlapping.filter((f) => hitNamesField(hit, f, nameFires));
+    if (owners.length === 0) {
+      ambiguous += 1;
+      continue;
+    }
+    for (const owner of owners) push(named, owner.id, hit);
   }
-  return { byField, ambiguous, outside };
+  return { named, elsewhere, ambiguous, outside };
 }
 
 /**
  * Types of the scanner that a field of the census holds. `listed` is every distinct type the scanner lists for the
  * repository (or for the census files only; the caller decides).
  */
-export function scoreTypeList(listed: string[], fields: FieldLabel[]): TypeListScore {
-  const personal = fields.filter((f) => f.state === "personal" && f.type !== undefined).map((f) => f.type!);
-  const possible = fields.filter((f) => f.state === "possible").flatMap((f) => f.possible_types ?? []);
+export function scoreTypeList(
+  listed: string[],
+  fields: FieldLabel[],
+): TypeListScore {
+  const personal = fields
+    .filter((f) => f.state === "personal")
+    .flatMap(expectedTypes);
+  const possible = fields
+    .filter((f) => f.state === "possible")
+    .flatMap((f) => f.possible_types ?? []);
   const distinct = [...new Set(listed)].sort();
   const held: string[] = [];
   const undetermined: string[] = [];
   const notHeld: string[] = [];
   for (const type of distinct) {
     if (personal.some((p) => typesRelated(type, p))) held.push(type);
-    else if (possible.some((p) => typesRelated(type, p))) undetermined.push(type);
+    else if (possible.some((p) => typesRelated(type, p)))
+      undetermined.push(type);
     else notHeld.push(type);
   }
   return {
@@ -196,33 +396,81 @@ export function scoreTypeList(listed: string[], fields: FieldLabel[]): TypeListS
     undetermined,
     notHeld,
     precision: rate(held.length, distinct.length),
-    precisionExcludingUndetermined: rate(held.length, distinct.length - undetermined.length),
+    precisionExcludingUndetermined: rate(
+      held.length,
+      distinct.length - undetermined.length,
+    ),
   };
 }
 
-export type OutcomeSummary = Pick<StoredFieldScore, "recall" | "recallCompleteOnly" | "notPersonal" | "possible">;
+function notScoredSummary(outcomes: FieldOutcome[]): NotScoredSummary {
+  const skipped = outcomes.filter((o) => !o.scored);
+  const files = new Map<string, { reason: string; fields: number }>();
+  for (const o of skipped) {
+    const entry = files.get(o.census) ?? {
+      reason: o.not_scored_reason ?? "unknown",
+      fields: 0,
+    };
+    entry.fields += 1;
+    files.set(o.census, entry);
+  }
+  const byReason: Record<string, { files: number; fields: number }> = {};
+  for (const { reason, fields } of files.values()) {
+    const entry = (byReason[reason] ??= { files: 0, fields: 0 });
+    entry.files += 1;
+    entry.fields += fields;
+  }
+  return { fields: skipped.length, files: files.size, byReason };
+}
 
-/** The numbers of a set of outcomes. Also used to total the outcomes of several packets. */
-export function summariseOutcomes(outcomes: FieldOutcome[]): OutcomeSummary {
+/** The numbers of a set of outcomes. Also used to total the outcomes of several packets. Fields of files that cannot be scored are left out of every rate. */
+export function summariseOutcomes(all: FieldOutcome[]): OutcomeSummary {
+  const outcomes = all.filter((o) => o.scored);
   const personal = outcomes.filter((o) => o.state === "personal");
   const classRecall = (list: FieldOutcome[]): ClassRecall => ({
     withExposed: rateCount(list),
     withoutExposed: rateCount(list.filter((o) => !o.exposed)),
   });
-  const recall = { all: classRecall(personal) } as Record<EvidenceClass | "all", ClassRecall>;
-  for (const cls of EVIDENCE_CLASSES) recall[cls] = classRecall(personal.filter((o) => o.evidence_class === cls));
+  const recall = {} as Record<RecallKey, ClassRecall>;
+  for (const key of RECALL_KEYS)
+    recall[key] = classRecall(
+      personal.filter((o) => recallGroups(o).includes(key)),
+    );
   const notPersonal = outcomes.filter((o) => o.state === "not_personal");
-  const byClass: Record<string, NotPersonalCount> = {};
-  for (const cls of [...EVIDENCE_CLASSES, "unclassed"] as const) {
-    const list = notPersonal.filter((o) => (o.evidence_class ?? "unclassed") === cls);
-    if (list.length > 0) byClass[cls] = notPersonalCount(list);
+  const by: Record<string, NotPersonalCount> = {};
+  const groups = [
+    ...SETTLED_BY.map((s) => `settled_by.${s}`),
+    ...FIELD_SHAPES.map((s) => `shape.${s}`),
+    "person_attribute",
+  ];
+  for (const group of groups) {
+    const list = notPersonal.filter((o) =>
+      group === "person_attribute"
+        ? o.person_attribute
+        : group.startsWith("shape.")
+          ? `shape.${o.shape}` === group
+          : `settled_by.${o.settled_by}` === group,
+    );
+    if (list.length > 0) by[group] = notPersonalCount(list);
   }
   const possible = outcomes.filter((o) => o.state === "possible");
-  const possibleByClass: Record<string, { fields: number; classifiedByScanner: number }> = {};
+  const possibleBy: Record<
+    string,
+    { fields: number; classifiedByScanner: number }
+  > = {};
   for (const o of possible) {
-    const entry = (possibleByClass[o.evidence_class ?? "unclassed"] ??= { fields: 0, classifiedByScanner: 0 });
-    entry.fields += 1;
-    if (o.result !== "none") entry.classifiedByScanner += 1;
+    for (const group of [
+      `shape.${o.shape}`,
+      `settled_by.${o.settled_by ?? "nothing"}`,
+    ]) {
+      const entry = (possibleBy[group] ??= {
+        fields: 0,
+        classifiedByScanner: 0,
+      });
+      entry.fields += 1;
+      if (o.result !== "none" && o.result !== "elsewhere")
+        entry.classifiedByScanner += 1;
+    }
   }
   return {
     recall,
@@ -230,13 +478,25 @@ export function summariseOutcomes(outcomes: FieldOutcome[]): OutcomeSummary {
     notPersonal: {
       withExposed: notPersonalCount(notPersonal),
       withoutExposed: notPersonalCount(notPersonal.filter((o) => !o.exposed)),
-      byClass,
+      by,
     },
-    possible: { fields: possible.length, classifiedByScanner: possible.filter((o) => o.result !== "none").length, byClass: possibleByClass },
+    possible: {
+      fields: possible.length,
+      classifiedByScanner: possible.filter(
+        (o) => o.result !== "none" && o.result !== "elsewhere",
+      ).length,
+      elsewhereOnly: possible.filter((o) => o.result === "elsewhere").length,
+      by: possibleBy,
+    },
+    notScored: notScoredSummary(all),
   };
 }
 
-export function scoreStoredFields(censuses: StoredFieldCensus[], hits: ScannerFieldHit[], options: ScoreOptions = {}): StoredFieldScore {
+export function scoreStoredFields(
+  censuses: StoredFieldCensus[],
+  hits: ScannerFieldHit[],
+  options: ScoreOptions = {},
+): StoredFieldScore {
   const reviewStates = options.reviewStates ?? ["proposed", "accepted"];
   const outcomes: FieldOutcome[] = [];
   let complete = 0;
@@ -246,13 +506,26 @@ export function scoreStoredFields(censuses: StoredFieldCensus[], hits: ScannerFi
   for (const census of censuses) {
     if (census.completeness === "complete") complete += 1;
     else partial += 1;
-    const counted = census.fields.filter((f) => reviewStates.includes(f.review_state));
-    const fileHits = hits.filter((h) => h.filePath === census.file_path);
-    const { byField, ambiguous, outside } = attribute(census.fields.filter((f) => f.review_state !== "rejected"), fileHits);
-    ambiguousHits += ambiguous;
-    hitsOutsideFields += outside;
+    const counted = census.fields.filter((f) =>
+      reviewStates.includes(f.review_state),
+    );
+    const reason = options.notScored?.get(census.file_path);
+    const fileHits = reason
+      ? []
+      : hits.filter((h) => h.filePath === census.file_path);
+    const attributed = attribute(
+      census.fields.filter((f) => f.review_state !== "rejected"),
+      fileHits,
+      options.nameFires,
+    );
+    ambiguousHits += attributed.ambiguous;
+    hitsOutsideFields += attributed.outside;
+    const distinct = (list: ScannerFieldHit[] | undefined) =>
+      [...new Set((list ?? []).map((h) => h.type))].sort();
     for (const field of counted) {
-      const types = [...new Set((byField.get(field.id) ?? []).map((h) => h.type))].sort();
+      const named = distinct(attributed.named.get(field.id));
+      const elsewhere = distinct(attributed.elsewhere.get(field.id));
+      const { result, elsewhereMatches } = resultOf(field, named, elsewhere);
       const outcome: FieldOutcome = {
         census: census.file_path,
         id: field.id,
@@ -260,16 +533,32 @@ export function scoreStoredFields(censuses: StoredFieldCensus[], hits: ScannerFi
         name: field.name,
         line: field.line,
         state: field.state,
+        types: expectedTypes(field),
+        shape: field.shape ?? "plain",
+        mixed: field.mixed === true,
+        in_comment: field.in_comment === true,
+        person_attribute: field.person_attribute === true,
         exposed: field.exposed === true,
         complete: census.completeness === "complete",
-        result: resultOf(field, types),
-        scanner_types: types,
+        scored: reason === undefined,
+        result,
+        scanner_types: named,
+        elsewhere_types: elsewhere,
+        elsewhere_matches: elsewhereMatches,
       };
-      if (field.type !== undefined) outcome.type = field.type;
+      if (reason) outcome.not_scored_reason = reason;
       if (field.possible_types) outcome.possible_types = field.possible_types;
-      if (field.evidence_class) outcome.evidence_class = field.evidence_class;
+      if (field.settled_by) outcome.settled_by = field.settled_by;
+      if (field.name_says_type !== undefined)
+        outcome.name_says_type = field.name_says_type;
       outcomes.push(outcome);
     }
   }
-  return { censuses: { complete, partial }, ...summariseOutcomes(outcomes), ambiguousHits, hitsOutsideFields, outcomes };
+  return {
+    censuses: { complete, partial },
+    ...summariseOutcomes(outcomes),
+    ambiguousHits,
+    hitsOutsideFields,
+    outcomes,
+  };
 }

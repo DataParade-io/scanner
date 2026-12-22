@@ -8,15 +8,25 @@
 import fs from "fs";
 import path from "path";
 
-import { buildPersonalDataInventory, ensureDeclarationEngine } from "../../src/eval-layers/personal-data-inventory";
-import { countsTowardDataItem, type PiiSignalHit } from "../../src/pii-signals/match-pii-signals";
+import {
+  buildPersonalDataInventory,
+  ensureDeclarationEngine,
+} from "../../src/eval-layers/personal-data-inventory";
+import {
+  countsTowardDataItem,
+  type PiiSignalHit,
+} from "../../src/pii-signals/match-pii-signals";
 import { normalizeEvalPath } from "../../src/eval/path";
+import { resolveAliasRuleIdsForToken } from "../../src/pii-signals/pii-signal-aliases";
+import { loadPiiSignalRules } from "../../src/pii-signals/pii-signal-rules";
 import { loadBenchmarkManifest } from "./manifest";
-import { getBenchmarkRoot, getReposMetadataRoot, listBenchmarkRepoKeys } from "./run-benchmark";
+import {
+  getBenchmarkRoot,
+  getReposMetadataRoot,
+  listBenchmarkRepoKeys,
+} from "./run-benchmark";
 import type { ReviewState } from "./schema";
 import {
-  EVIDENCE_CLASSES,
-  type EvidenceClass,
   type LoadedCensus,
   type StoredFieldCensus,
   checkCensusesAgainstClone,
@@ -27,11 +37,14 @@ import {
   type FieldOutcome,
   type ScannerFieldHit,
   type StoredFieldScore,
+  type NotScoredReason,
   type TypeListScore,
   normaliseFieldName,
   scoreStoredFields,
   scoreTypeList,
   summariseOutcomes,
+  RECALL_KEYS,
+  type RecallKey,
 } from "./stored-field-score";
 import { isInManifestScope } from "./third-party-labels";
 import { strideCloneRoot, stridePacketDir } from "./stride-report";
@@ -49,33 +62,74 @@ export interface StoredFieldPacketRow {
   typeListInCensusFiles: TypeListScore;
 }
 
-/** The last segment of `table.column` and `entity.field` names, normalised. */
+/**
+ * The names the hit gives for the stored field it matched: the catalogued column and the keys and writes that
+ * name the concept, normalised. Not `fieldKeys`: those are the fields the line defines or reads, so a word in a
+ * help text on a field's line would give that field's name.
+ */
 function hitNames(hit: PiiSignalHit): string[] {
   const names: string[] = [];
   const last = (key: string): string => key.slice(key.lastIndexOf(".") + 1);
   if (hit.column) names.push(last(hit.column));
-  for (const f of hit.fieldKeys ?? []) names.push(last(f.key));
   for (const k of hit.columnHints?.keys ?? []) names.push(last(k));
   for (const w of hit.columnHints?.writes ?? []) names.push(w.name);
   return [...new Set(names.map(normaliseFieldName).filter((n) => n !== ""))];
 }
 
+/** The word an alias match fired on: the reason reads `matched pii:<id> alias:<token>`. */
+function hitToken(hit: PiiSignalHit): string | undefined {
+  const reason = hit.evidence.reason;
+  const at = reason.indexOf(" alias:");
+  if (at < 0) return undefined;
+  const token = reason
+    .slice(at + " alias:".length)
+    .split(";")[0]!
+    .trim();
+  return token === "" ? undefined : token;
+}
+
 /** The scanner's data-item hits as the census scorer sees them. */
 export function toScannerFieldHits(hits: PiiSignalHit[]): ScannerFieldHit[] {
-  return hits.filter(countsTowardDataItem).map((hit) => ({
-    filePath: normalizeEvalPath(hit.evidence.filePath),
-    startLine: hit.evidence.startLine,
-    endLine: hit.evidence.endLine,
-    type: hit.id,
-    names: hitNames(hit),
-  }));
+  return hits.filter(countsTowardDataItem).map((hit) => {
+    const token = hitToken(hit);
+    return {
+      filePath: normalizeEvalPath(hit.evidence.filePath),
+      startLine: hit.evidence.startLine,
+      endLine: hit.evidence.endLine,
+      type: hit.id,
+      names: hitNames(hit),
+      ...(token ? { token } : {}),
+    };
+  });
+}
+
+/**
+ * True when the scanner's rule for `type` fires on the field name alone, by its patterns or its name words and
+ * aliases. Used to tell a hit that is about the field's own name from a hit on another word of the field's lines.
+ */
+export function ruleFiresOnName(type: string, fieldName: string): boolean {
+  const rule = loadPiiSignalRules().find((r) => r.id === type);
+  if (
+    rule?.patterns.some((p) =>
+      new RegExp(p.source, p.flags.replace("g", "")).test(fieldName),
+    )
+  )
+    return true;
+  return resolveAliasRuleIdsForToken(
+    fieldName,
+    fieldName,
+    0,
+    "census",
+  ).includes(type);
 }
 
 /** Packets with at least one census file (from `repos/`). */
 export function listStoredFieldPackets(benchmarkRoot?: string): string[] {
   const reposRoot = getReposMetadataRoot(benchmarkRoot);
   if (!fs.existsSync(reposRoot)) return [];
-  return listBenchmarkRepoKeys(benchmarkRoot).filter((key) => listCensusFiles(path.join(reposRoot, key)).length > 0);
+  return listBenchmarkRepoKeys(benchmarkRoot).filter(
+    (key) => listCensusFiles(path.join(reposRoot, key)).length > 0,
+  );
 }
 
 export interface StoredFieldPacket {
@@ -85,23 +139,74 @@ export interface StoredFieldPacket {
 }
 
 /** Parse and structurally validate the censuses of a packet. Throws with every problem. */
-export function loadStoredFieldPacket(repoKey: string, benchmarkRoot?: string): StoredFieldPacket {
+export function loadStoredFieldPacket(
+  repoKey: string,
+  benchmarkRoot?: string,
+): StoredFieldPacket {
   const repoDir = stridePacketDir(repoKey, benchmarkRoot);
   const manifest = loadBenchmarkManifest(repoDir);
-  return { repoKey, commit: manifest.commit, censuses: loadStoredFieldCensuses(repoDir) };
+  return {
+    repoKey,
+    commit: manifest.commit,
+    censuses: loadStoredFieldCensuses(repoDir),
+  };
 }
 
 /** Problems of a packet's censuses against its pinned clone (`--check-only`). */
-export function checkStoredFieldPacket(repoKey: string, benchmarkRoot?: string): string[] {
+export function checkStoredFieldPacket(
+  repoKey: string,
+  benchmarkRoot?: string,
+): string[] {
   const packet = loadStoredFieldPacket(repoKey, benchmarkRoot);
-  return checkCensusesAgainstClone(packet.censuses, strideCloneRoot(repoKey, benchmarkRoot));
+  return checkCensusesAgainstClone(
+    packet.censuses,
+    strideCloneRoot(repoKey, benchmarkRoot),
+  );
 }
 
-/** The scanner's data-item hits for a directory (the personal-data matching that feeds the data-items layer). */
-export async function scanStoredFieldHits(cloneRoot: string): Promise<ScannerFieldHit[]> {
+export interface StoredFieldScan {
+  hits: ScannerFieldHit[];
+  /** Paths (as the hits name them) of the files the scanner ingested. */
+  ingested: Set<string>;
+}
+
+/** The scanner's data-item hits for a directory (the personal-data matching that feeds the data-items layer), and the files it ingested. */
+export async function scanStoredFields(
+  cloneRoot: string,
+): Promise<StoredFieldScan> {
   await ensureDeclarationEngine();
   const inventory = await buildPersonalDataInventory(cloneRoot);
-  return toScannerFieldHits(inventory.hits);
+  return {
+    hits: toScannerFieldHits(inventory.hits),
+    ingested: new Set(inventory.files.map((f) => normalizeEvalPath(f.path))),
+  };
+}
+
+/** The hits only. */
+export async function scanStoredFieldHits(
+  cloneRoot: string,
+): Promise<ScannerFieldHit[]> {
+  return (await scanStoredFields(cloneRoot)).hits;
+}
+
+/**
+ * Census files the scanner cannot hit, with the reason: outside the manifest scope, a `.sql` file (read only for the
+ * column catalog, so it never has a hit), or a file the scanner did not ingest. Their fields are not scored.
+ */
+export function unscorableCensusFiles(
+  censuses: StoredFieldCensus[],
+  scan: Pick<StoredFieldScan, "ingested">,
+  inScope: (filePath: string) => boolean = () => true,
+): Map<string, NotScoredReason> {
+  const out = new Map<string, NotScoredReason>();
+  for (const { file_path: file } of censuses) {
+    const normalised = normalizeEvalPath(file);
+    if (!inScope(normalised)) out.set(file, "outside_manifest_scope");
+    else if (normalised.toLowerCase().endsWith(".sql"))
+      out.set(file, "sql_catalog_only");
+    else if (!scan.ingested.has(normalised)) out.set(file, "not_ingested");
+  }
+  return out;
 }
 
 export interface CensusScoring {
@@ -115,36 +220,71 @@ export interface CensusScoring {
 export function scoreCensusesWithHits(
   censuses: StoredFieldCensus[],
   hits: ScannerFieldHit[],
-  reviewStates: ReviewState[] = ["proposed", "accepted"],
+  options: {
+    reviewStates?: ReviewState[];
+    notScored?: ReadonlyMap<string, NotScoredReason>;
+    nameFires?: (type: string, fieldName: string) => boolean;
+  } = {},
 ): CensusScoring {
+  const reviewStates = options.reviewStates ?? ["proposed", "accepted"];
   const censusFiles = new Set(censuses.map((c) => c.file_path));
-  const counted = censuses.flatMap((c) => c.fields.filter((f) => reviewStates.includes(f.review_state)));
+  const counted = censuses.flatMap((c) =>
+    c.fields.filter((f) => reviewStates.includes(f.review_state)),
+  );
   const typeOf = (list: ScannerFieldHit[]) => list.map((h) => h.type);
   return {
     censusFiles: censuses.length,
-    score: scoreStoredFields(censuses, hits, { reviewStates }),
+    score: scoreStoredFields(censuses, hits, {
+      reviewStates,
+      notScored: options.notScored,
+      nameFires: options.nameFires ?? ruleFiresOnName,
+    }),
     typeList: scoreTypeList(typeOf(hits), counted),
-    typeListInCensusFiles: scoreTypeList(typeOf(hits.filter((h) => censusFiles.has(h.filePath))), counted),
+    typeListInCensusFiles: scoreTypeList(
+      typeOf(hits.filter((h) => censusFiles.has(h.filePath))),
+      counted,
+    ),
   };
 }
 
 export async function runStoredFieldPacket(
   repoKey: string,
   options: { benchmarkRoot?: string; reviewStates?: ReviewState[] } = {},
-): Promise<StoredFieldPacketRow & { outcomes: FieldOutcome[]; hits: ScannerFieldHit[]; packet: StoredFieldPacket }> {
+): Promise<
+  StoredFieldPacketRow & {
+    outcomes: FieldOutcome[];
+    hits: ScannerFieldHit[];
+    packet: StoredFieldPacket;
+  }
+> {
   const repoDir = stridePacketDir(repoKey, options.benchmarkRoot);
   const manifest = loadBenchmarkManifest(repoDir);
   const packet = loadStoredFieldPacket(repoKey, options.benchmarkRoot);
   const cloneRoot = strideCloneRoot(repoKey, options.benchmarkRoot);
   const problems = checkCensusesAgainstClone(packet.censuses, cloneRoot);
-  if (problems.length > 0) throw new Error(`${repoKey} censuses do not match the clone:\n  ${problems.join("\n  ")}`);
-  const hits = (await scanStoredFieldHits(cloneRoot)).filter((h) => isInManifestScope(h.filePath, manifest));
+  if (problems.length > 0)
+    throw new Error(
+      `${repoKey} censuses do not match the clone:\n  ${problems.join("\n  ")}`,
+    );
+  const scan = await scanStoredFields(cloneRoot);
+  const censuses = packet.censuses.map((c) => c.census);
+  const inScope = (filePath: string) => isInManifestScope(filePath, manifest);
   const scoring = scoreCensusesWithHits(
-    packet.censuses.map((c) => c.census),
-    hits,
-    options.reviewStates ?? ["proposed", "accepted"],
+    censuses,
+    scan.hits.filter((h) => inScope(h.filePath)),
+    {
+      reviewStates: options.reviewStates,
+      notScored: unscorableCensusFiles(censuses, scan, inScope),
+    },
   );
-  return { repoKey, commit: manifest.commit, ...scoring, outcomes: scoring.score.outcomes, hits, packet };
+  return {
+    repoKey,
+    commit: manifest.commit,
+    ...scoring,
+    outcomes: scoring.score.outcomes,
+    hits: scan.hits.filter((h) => inScope(h.filePath)),
+    packet,
+  };
 }
 
 export interface StoredFieldReport {
@@ -158,11 +298,24 @@ export interface StoredFieldReport {
     recallCompleteOnly: StoredFieldScore["recallCompleteOnly"];
     notPersonal: StoredFieldScore["notPersonal"];
     possible: StoredFieldScore["possible"];
+    notScored: StoredFieldScore["notScored"];
     ambiguousHits: number;
     hitsOutsideFields: number;
     /** Type-list precision summed over packets: held over listed, repository-wide. A lower bound when the census covers only part of a repository. */
-    typeList: { listed: number; held: number; undetermined: number; precision: number | null; precisionExcludingUndetermined: number | null };
-    typeListInCensusFiles: { listed: number; held: number; undetermined: number; precision: number | null; precisionExcludingUndetermined: number | null };
+    typeList: {
+      listed: number;
+      held: number;
+      undetermined: number;
+      precision: number | null;
+      precisionExcludingUndetermined: number | null;
+    };
+    typeListInCensusFiles: {
+      listed: number;
+      held: number;
+      undetermined: number;
+      precision: number | null;
+      precisionExcludingUndetermined: number | null;
+    };
   };
 }
 
@@ -174,11 +327,25 @@ function sumTypeLists(lists: TypeListScore[]) {
   const listed = lists.reduce((n, t) => n + t.listed.length, 0);
   const held = lists.reduce((n, t) => n + t.held.length, 0);
   const undetermined = lists.reduce((n, t) => n + t.undetermined.length, 0);
-  return { listed, held, undetermined, precision: rate(held, listed), precisionExcludingUndetermined: rate(held, listed - undetermined) };
+  return {
+    listed,
+    held,
+    undetermined,
+    precision: rate(held, listed),
+    precisionExcludingUndetermined: rate(held, listed - undetermined),
+  };
 }
 
-export function buildStoredFieldReport(rows: StoredFieldPacketRow[], reviewStates: ReviewState[]): StoredFieldReport {
-  const outcomes = rows.flatMap((row) => row.score.outcomes.map((o) => ({ ...o, census: `${row.repoKey}:${o.census}` })));
+export function buildStoredFieldReport(
+  rows: StoredFieldPacketRow[],
+  reviewStates: ReviewState[],
+): StoredFieldReport {
+  const outcomes = rows.flatMap((row) =>
+    row.score.outcomes.map((o) => ({
+      ...o,
+      census: `${row.repoKey}:${o.census}`,
+    })),
+  );
   return {
     version: STORED_FIELD_REPORT_VERSION,
     reviewStates,
@@ -191,9 +358,14 @@ export function buildStoredFieldReport(rows: StoredFieldPacketRow[], reviewState
       },
       ...summariseOutcomes(outcomes),
       ambiguousHits: rows.reduce((n, r) => n + r.score.ambiguousHits, 0),
-      hitsOutsideFields: rows.reduce((n, r) => n + r.score.hitsOutsideFields, 0),
+      hitsOutsideFields: rows.reduce(
+        (n, r) => n + r.score.hitsOutsideFields,
+        0,
+      ),
       typeList: sumTypeLists(rows.map((r) => r.typeList)),
-      typeListInCensusFiles: sumTypeLists(rows.map((r) => r.typeListInCensusFiles)),
+      typeListInCensusFiles: sumTypeLists(
+        rows.map((r) => r.typeListInCensusFiles),
+      ),
     },
   };
 }
@@ -202,7 +374,27 @@ function pct(value: number | null): string {
   return value === null ? "n/a" : `${(value * 100).toFixed(1)}%`;
 }
 
-export function renderStoredFieldReportMarkdown(report: StoredFieldReport): string {
+const RECALL_TITLES: Record<RecallKey, string> = {
+  all: "**all**",
+  "settled_by.name": "settled by: name only",
+  "settled_by.reference": "settled by: reference",
+  "settled_by.validator_or_type": "settled by: validator or type",
+  "settled_by.write_site": "settled by: write site",
+  "settled_by.comment": "settled by: comment",
+  "settled_by.nothing": "settled by: nothing",
+  "name_says_type.true": "the name says the type",
+  "name_says_type.false": "the name does not say the type",
+  "shape.plain": "plain field",
+  "shape.free_text_or_json": "free text or JSON",
+  "shape.stored_outside_database": "stored outside a database",
+  mixed: "mixed (person or system by row)",
+  multi_type: "several known types",
+  in_comment: "declared in a comment",
+};
+
+export function renderStoredFieldReportMarkdown(
+  report: StoredFieldReport,
+): string {
   const t = report.totals;
   const out: string[] = [];
   out.push("# Stored-field census report");
@@ -210,35 +402,65 @@ export function renderStoredFieldReportMarkdown(report: StoredFieldReport): stri
   out.push(
     `Version \`${report.version}\`. Review states counted: ${report.reviewStates.join(", ")}. ` +
       `Census files: ${t.censusFiles} (${t.censuses.complete} complete, ${t.censuses.partial} partial). ` +
-      "A personal field is found when the scanner gives, at that field, the labelled type or a related type of the taxonomy. " +
+      "A personal field is found when a scanner hit that names the field gives every labelled type (or a related type of the taxonomy). " +
+      "A hit elsewhere on the field's lines (a help text, a comment, a validator, a type alias) is reported apart and is never found. " +
       "Fields marked possible are reported apart and never counted as found. Without exposed: labels not marked exposed.",
   );
   out.push("");
-  out.push("## Recall of personal fields, per evidence class");
+  out.push("## Recall of personal fields");
   out.push("");
-  out.push("| Evidence class | Fields | Found | Recall | Recall, any type | Fields without exposed | Found without exposed | Recall without exposed |");
-  out.push("| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |");
-  const classes: Array<EvidenceClass | "all"> = [...EVIDENCE_CLASSES, "all"];
-  for (const cls of classes) {
-    const r = t.recall[cls];
+  out.push(
+    "| Group | Fields | Found | Recall | Partly found | Wrong type | Found only elsewhere on the lines | Recall with those | Fields without exposed | Found without exposed | Recall without exposed |",
+  );
+  out.push(
+    "| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
+  );
+  for (const key of RECALL_KEYS) {
+    const r = t.recall[key];
     out.push(
-      `| ${cls === "all" ? "**all**" : cls} | ${r.withExposed.fields} | ${r.withExposed.found} | ${pct(r.withExposed.recall)} | ${pct(r.withExposed.recallAnyType)} | ` +
+      `| ${RECALL_TITLES[key]} | ${r.withExposed.fields} | ${r.withExposed.found} | ${pct(r.withExposed.recall)} | ${r.withExposed.partial} | ${r.withExposed.wrongType} | ${r.withExposed.foundElsewhere} | ${pct(r.withExposed.recallIncludingElsewhere)} | ` +
         `${r.withoutExposed.fields} | ${r.withoutExposed.found} | ${pct(r.withoutExposed.recall)} |`,
     );
   }
   out.push("");
-  out.push(`Complete censuses only: ${t.recallCompleteOnly.found} of ${t.recallCompleteOnly.fields} (${pct(t.recallCompleteOnly.recall)}).`);
+  out.push(
+    `Complete censuses only: ${t.recallCompleteOnly.found} of ${t.recallCompleteOnly.fields} (${pct(t.recallCompleteOnly.recall)}).`,
+  );
   out.push("");
   out.push("## Fields marked not personal");
   out.push("");
-  out.push("| Fields | With no scanner type | Precision | Without exposed: fields | Without exposed: precision |");
-  out.push("| ---: | ---: | ---: | ---: | ---: |");
+  out.push(
+    "| Fields | Named by a scanner hit | Only hits elsewhere on the lines | Precision | Without exposed: fields | Without exposed: precision |",
+  );
+  out.push("| ---: | ---: | ---: | ---: | ---: | ---: |");
   const np = t.notPersonal;
-  out.push(`| ${np.withExposed.fields} | ${np.withExposed.fields - np.withExposed.flagged} | ${pct(np.withExposed.precision)} | ${np.withoutExposed.fields} | ${pct(np.withoutExposed.precision)} |`);
+  out.push(
+    `| ${np.withExposed.fields} | ${np.withExposed.flagged} | ${np.withExposed.flaggedElsewhere} | ${pct(np.withExposed.precision)} | ${np.withoutExposed.fields} | ${pct(np.withoutExposed.precision)} |`,
+  );
+  const attribute = np.by.person_attribute;
+  if (attribute)
+    out.push(
+      "",
+      `Attributes of a person's row (locale, role, counters): ${attribute.fields} fields, ${attribute.flagged} named by a scanner hit.`,
+    );
   out.push("");
   out.push(`## Fields marked possible (apart, never counted as found)`);
   out.push("");
-  out.push(`${t.possible.fields} fields; the scanner gave a type at ${t.possible.classifiedByScanner}.`);
+  out.push(
+    `${t.possible.fields} fields; a scanner hit names ${t.possible.classifiedByScanner}, and ${t.possible.elsewhereOnly} have only hits elsewhere on their lines.`,
+  );
+  out.push("");
+  out.push("## Files not scored");
+  out.push("");
+  if (t.notScored.files === 0) out.push("None.");
+  else {
+    out.push(
+      `${t.notScored.fields} fields in ${t.notScored.files} census files are in no rate above, because the scanner cannot hit the file:`,
+    );
+    out.push("");
+    for (const [reason, c] of Object.entries(t.notScored.byReason))
+      out.push(`- ${reason}: ${c.files} files, ${c.fields} fields`);
+  }
   out.push("");
   out.push("## Type list");
   out.push("");
@@ -247,7 +469,9 @@ export function renderStoredFieldReportMarkdown(report: StoredFieldReport): stri
       `In the census files only: ${t.typeListInCensusFiles.held} of ${t.typeListInCensusFiles.listed} (${pct(t.typeListInCensusFiles.precision)}).`,
   );
   out.push("");
-  out.push(`Hits in census files that overlap several fields and name none: ${t.ambiguousHits}. Hits that overlap no labelled field: ${t.hitsOutsideFields}.`);
+  out.push(
+    `Hits in census files that overlap several fields and name none: ${t.ambiguousHits}. Hits that overlap no labelled field: ${t.hitsOutsideFields}.`,
+  );
   out.push("");
   out.push("## Fields per packet");
   for (const packet of report.packets) {
@@ -257,16 +481,26 @@ export function renderStoredFieldReportMarkdown(report: StoredFieldReport): stri
     for (const o of packet.score.outcomes) {
       out.push(
         `- ${o.state} \`${o.id}\` ${o.census}:${o.line} ${o.name}` +
-          (o.type ? ` (${o.type})` : "") +
-          `: ${o.result}` +
-          (o.scanner_types.length > 0 ? ` [scanner: ${o.scanner_types.join(", ")}]` : ""),
+          (o.types.length > 0 ? ` (${o.types.join(", ")})` : "") +
+          (o.scored
+            ? `: ${o.result}`
+            : `: not scored (${o.not_scored_reason})`) +
+          (o.scanner_types.length > 0
+            ? ` [names the field: ${o.scanner_types.join(", ")}]`
+            : "") +
+          (o.elsewhere_types.length > 0
+            ? ` [elsewhere on its lines: ${o.elsewhere_types.join(", ")}]`
+            : ""),
       );
     }
   }
   return `${out.join("\n").trimEnd()}\n`;
 }
 
-export function writeStoredFieldReport(report: StoredFieldReport, benchmarkRoot?: string) {
+export function writeStoredFieldReport(
+  report: StoredFieldReport,
+  benchmarkRoot?: string,
+) {
   const dir = path.join(getBenchmarkRoot(benchmarkRoot), "reports");
   fs.mkdirSync(dir, { recursive: true });
   const jsonPath = path.join(dir, "stored-fields.json");

@@ -126,9 +126,10 @@ To read the files yourself, `loadRunRecords()` in `print-history.ts` returns val
 stored-fields (stored-field census, `tests/benchmark/README.md`, "Stored-field census"):
 
 - `census_files`, `census_complete`, `census_partial`: census files scored, by completeness.
-- `personal_fields`, `personal_found`, `recall`: personal fields counted, found at the field (labelled type or a related type), and their share. `any_type_recall`: the share with any scanner type at the field. `complete_only_recall`: recall over complete censuses only.
+- `personal_fields`, `personal_found`, `recall`: personal fields counted, found (a hit that names the field gives every labelled type or a related type), and their share. `including_elsewhere_recall`: the share if hits elsewhere on the field's lines counted too (they do not). `personal_partly_found`, `personal_wrong_type`, `personal_found_elsewhere`: counts of the cases that are not found. `complete_only_recall`: recall over complete censuses only.
 - `personal_fields_without_exposed`, `without_exposed_recall`: the same without labels marked `exposed`.
-- `<class>_fields`, `<class>_recall`, `<class>_without_exposed_recall` for the classes `named_for_type`, `named_for_role`, `settled_by_reference`, `free_text_or_json` and `stored_outside_database`. A class with no field has no recall.
-- `not_personal_fields`, `not_personal_flagged`, `not_personal_precision`, `not_personal_without_exposed_precision`: fields marked not personal, how many have a scanner type, and the share that has none.
-- `possible_fields`, `possible_classified`: fields marked possible and how many the scanner classified. Never part of recall.
+- `<group>_fields`, `<group>_recall`, `<group>_without_exposed_recall`, `<group>_partly_found` for the groups `settled_by_name`, `settled_by_reference`, `settled_by_validator_or_type`, `settled_by_write_site`, `settled_by_comment`, `settled_by_nothing`, `name_says_type_true`, `name_says_type_false`, `shape_plain`, `shape_free_text_or_json`, `shape_stored_outside_database`, `mixed`, `multi_type` and `in_comment`. A group with no field has no recall.
+- `not_personal_fields`, `not_personal_flagged`, `not_personal_flagged_elsewhere`, `not_personal_precision`, `not_personal_without_exposed_precision`: fields marked not personal, how many a scanner hit names, how many have only hits elsewhere on their lines, and the share not named.
+- `possible_fields`, `possible_classified`, `possible_elsewhere_only`: fields marked possible and how many the scanner classified. Never part of recall.
+- `not_scored_fields`, `not_scored_files`: fields and census files of files the scanner cannot hit (`.sql`, outside the manifest scope, not ingested). In no rate.
 - `type_list_listed`, `type_list_held`, `type_list_precision`, `type_list_excluding_undetermined_precision`, `type_list_census_files_precision`: the types the scanner lists, how many a personal field holds, and the shares.

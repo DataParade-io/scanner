@@ -10,8 +10,25 @@ import path from "path";
 import { resolveDefaultBenchmarkRoot } from "../paths";
 
 export const RUN_RECORD_SCHEMA = "eval-run/1";
-export const EVAL_NAMES = ["third-party", "scorecard", "boundaries", "stride", "linddun", "stored-fields"] as const;
-export const EVAL_SETS = ["benchmark", "heldout", "components-dev", "data-flows-dev", "boundaries-dev", "stride-dev", "linddun-dev", "stored-fields-dev", "private"] as const;
+export const EVAL_NAMES = [
+  "third-party",
+  "scorecard",
+  "boundaries",
+  "stride",
+  "linddun",
+  "stored-fields",
+] as const;
+export const EVAL_SETS = [
+  "benchmark",
+  "heldout",
+  "components-dev",
+  "data-flows-dev",
+  "boundaries-dev",
+  "stride-dev",
+  "linddun-dev",
+  "stored-fields-dev",
+  "private",
+] as const;
 export const RECORD_SOURCES = ["run", "reconstructed"] as const;
 
 export type EvalName = (typeof EVAL_NAMES)[number];
@@ -48,15 +65,29 @@ export interface RunStats {
   failed_packets: { count: number; keys?: string[] } | null;
 }
 
-const NULL_STATS: RunStats = { labels_hash: null, rules_hash: null, packets: null, duration_s: null, failed_packets: null };
+const NULL_STATS: RunStats = {
+  labels_hash: null,
+  rules_hash: null,
+  packets: null,
+  duration_s: null,
+  failed_packets: null,
+};
 
 function packageRoot(): string {
   return path.resolve(resolveDefaultBenchmarkRoot(__dirname), "..", "..");
 }
 
 /** sha256 over the sorted relative paths and contents of the files that exist. Null when none do. */
-export function hashFiles(files: string[], baseDir: string = packageRoot()): string | null {
-  const existing = [...new Set(files)].filter((f) => fs.existsSync(f)).map((f) => ({ rel: path.relative(baseDir, f).split(path.sep).join("/"), file: f }));
+export function hashFiles(
+  files: string[],
+  baseDir: string = packageRoot(),
+): string | null {
+  const existing = [...new Set(files)]
+    .filter((f) => fs.existsSync(f))
+    .map((f) => ({
+      rel: path.relative(baseDir, f).split(path.sep).join("/"),
+      file: f,
+    }));
   if (existing.length === 0) return null;
   existing.sort((a, b) => (a.rel < b.rel ? -1 : a.rel > b.rel ? 1 : 0));
   const hash = createHash("sha256");
@@ -80,12 +111,16 @@ export function rulesHash(root: string = packageRoot()): string | null {
   return hashFiles(listYaml(path.join(root, "patterns")), root);
 }
 
-export function historyRunsDir(benchmarkRoot: string = resolveDefaultBenchmarkRoot(__dirname)): string {
+export function historyRunsDir(
+  benchmarkRoot: string = resolveDefaultBenchmarkRoot(__dirname),
+): string {
   return path.join(benchmarkRoot, "history", "runs");
 }
 
 /** Keeps finite numbers only, so the metrics object stays flat and numeric. */
-export function flatMetrics(raw: Record<string, number | null | undefined>): Record<string, number> {
+export function flatMetrics(
+  raw: Record<string, number | null | undefined>,
+): Record<string, number> {
   const out: Record<string, number> = {};
   for (const [key, value] of Object.entries(raw)) {
     if (typeof value === "number" && Number.isFinite(value)) out[key] = value;
@@ -104,7 +139,10 @@ export function buildRunRecord(input: {
   note?: string;
   stats?: Partial<RunStats>;
 }): RunRecord {
-  const recordedAt = typeof input.recordedAt === "string" ? new Date(input.recordedAt) : input.recordedAt;
+  const recordedAt =
+    typeof input.recordedAt === "string"
+      ? new Date(input.recordedAt)
+      : input.recordedAt;
   const record: RunRecord = {
     schema: RUN_RECORD_SCHEMA,
     eval: input.eval,
@@ -126,50 +164,108 @@ export function validateRunRecord(value: unknown): string[] {
   const problems: string[] = [];
   const r = value as Partial<RunRecord> | null;
   if (!r || typeof r !== "object") return ["record is not an object"];
-  if (r.schema !== RUN_RECORD_SCHEMA) problems.push(`schema must be ${RUN_RECORD_SCHEMA}`);
-  if (!EVAL_NAMES.includes(r.eval as EvalName)) problems.push("eval is not a known eval");
-  if (!EVAL_SETS.includes(r.set as EvalSet)) problems.push("set is not a known set");
-  if (!RECORD_SOURCES.includes(r.source as RecordSource)) problems.push("source must be run or reconstructed");
-  if (typeof r.recorded_at !== "string" || Number.isNaN(Date.parse(r.recorded_at)) || new Date(r.recorded_at).toISOString() !== r.recorded_at) {
+  if (r.schema !== RUN_RECORD_SCHEMA)
+    problems.push(`schema must be ${RUN_RECORD_SCHEMA}`);
+  if (!EVAL_NAMES.includes(r.eval as EvalName))
+    problems.push("eval is not a known eval");
+  if (!EVAL_SETS.includes(r.set as EvalSet))
+    problems.push("set is not a known set");
+  if (!RECORD_SOURCES.includes(r.source as RecordSource))
+    problems.push("source must be run or reconstructed");
+  if (
+    typeof r.recorded_at !== "string" ||
+    Number.isNaN(Date.parse(r.recorded_at)) ||
+    new Date(r.recorded_at).toISOString() !== r.recorded_at
+  ) {
     problems.push("recorded_at must be an ISO UTC timestamp");
   }
-  if (typeof r.scanner_commit !== "string" || !/^[0-9a-f]{40}$/.test(r.scanner_commit)) problems.push("scanner_commit must be a full sha");
+  if (
+    typeof r.scanner_commit !== "string" ||
+    !/^[0-9a-f]{40}$/.test(r.scanner_commit)
+  )
+    problems.push("scanner_commit must be a full sha");
   if (typeof r.dirty !== "boolean") problems.push("dirty must be a boolean");
   if (!r.metrics || typeof r.metrics !== "object" || Array.isArray(r.metrics)) {
     problems.push("metrics must be an object");
   } else {
     for (const [key, v] of Object.entries(r.metrics)) {
-      if (typeof v !== "number" || !Number.isFinite(v)) problems.push(`metric ${key} is not a finite number`);
+      if (typeof v !== "number" || !Number.isFinite(v))
+        problems.push(`metric ${key} is not a finite number`);
     }
     if (Object.keys(r.metrics).length === 0) problems.push("metrics is empty");
   }
   for (const key of ["labels_hash", "rules_hash"] as const) {
     const v = r[key];
-    if (v === undefined || (v !== null && !(typeof v === "string" && /^[0-9a-f]{64}$/.test(v)))) problems.push(`${key} must be a sha256 hex string or null`);
+    if (
+      v === undefined ||
+      (v !== null && !(typeof v === "string" && /^[0-9a-f]{64}$/.test(v)))
+    )
+      problems.push(`${key} must be a sha256 hex string or null`);
   }
   for (const key of ["packets", "duration_s"] as const) {
     const v = r[key];
-    if (v === undefined || (v !== null && !(typeof v === "number" && Number.isFinite(v) && v >= 0))) problems.push(`${key} must be a number or null`);
+    if (
+      v === undefined ||
+      (v !== null && !(typeof v === "number" && Number.isFinite(v) && v >= 0))
+    )
+      problems.push(`${key} must be a number or null`);
   }
   const fp = r.failed_packets;
-  if (fp === undefined || (fp !== null && !(typeof fp === "object" && Number.isInteger(fp.count) && fp.count >= 0 && (fp.keys === undefined || Array.isArray(fp.keys))))) {
+  if (
+    fp === undefined ||
+    (fp !== null &&
+      !(
+        typeof fp === "object" &&
+        Number.isInteger(fp.count) &&
+        fp.count >= 0 &&
+        (fp.keys === undefined || Array.isArray(fp.keys))
+      ))
+  ) {
     problems.push("failed_packets must be {count, keys?} or null");
   }
-  if (r.note !== undefined && typeof r.note !== "string") problems.push("note must be a string");
-  const extra = Object.keys(r).filter((k) => !["schema", "eval", "set", "recorded_at", "scanner_commit", "dirty", "source", "metrics", "labels_hash", "rules_hash", "packets", "duration_s", "failed_packets", "note"].includes(k));
+  if (r.note !== undefined && typeof r.note !== "string")
+    problems.push("note must be a string");
+  const extra = Object.keys(r).filter(
+    (k) =>
+      ![
+        "schema",
+        "eval",
+        "set",
+        "recorded_at",
+        "scanner_commit",
+        "dirty",
+        "source",
+        "metrics",
+        "labels_hash",
+        "rules_hash",
+        "packets",
+        "duration_s",
+        "failed_packets",
+        "note",
+      ].includes(k),
+  );
   if (extra.length > 0) problems.push(`unknown fields: ${extra.join(", ")}`);
   return problems;
 }
 
 /** `<yyyymmddThhmmssZ>-<eval>-<set>-<short sha>.json` */
-export function runRecordFilename(record: Pick<RunRecord, "recorded_at" | "eval" | "set" | "scanner_commit">): string {
-  const stamp = new Date(record.recorded_at).toISOString().replace(/[-:]/g, "").replace(/\.\d{3}Z$/, "Z");
+export function runRecordFilename(
+  record: Pick<RunRecord, "recorded_at" | "eval" | "set" | "scanner_commit">,
+): string {
+  const stamp = new Date(record.recorded_at)
+    .toISOString()
+    .replace(/[-:]/g, "")
+    .replace(/\.\d{3}Z$/, "Z");
   return `${stamp}-${record.eval}-${record.set}-${record.scanner_commit.slice(0, 8)}.json`;
 }
 
-export function writeRunRecord(record: RunRecord, runsDir: string = historyRunsDir()): string {
+export function writeRunRecord(
+  record: RunRecord,
+  runsDir: string = historyRunsDir(),
+): string {
   const problems = validateRunRecord(record);
-  if (problems.length > 0) throw new Error(`Invalid run record: ${problems.join("; ")}`);
+  if (problems.length > 0)
+    throw new Error(`Invalid run record: ${problems.join("; ")}`);
   fs.mkdirSync(runsDir, { recursive: true });
   const filePath = path.join(runsDir, runRecordFilename(record));
   fs.writeFileSync(filePath, `${JSON.stringify(record, null, 2)}\n`, "utf8");
@@ -177,10 +273,24 @@ export function writeRunRecord(record: RunRecord, runsDir: string = historyRunsD
 }
 
 /** HEAD sha, and whether the work tree differs from it, not counting the history folder. */
-export function readGitState(cwd: string = path.resolve(resolveDefaultBenchmarkRoot(__dirname), "..", "..")): { commit: string; dirty: boolean } {
-  const git = (args: string[]) => execFileSync("git", args, { cwd, encoding: "utf8" });
+export function readGitState(
+  cwd: string = path.resolve(
+    resolveDefaultBenchmarkRoot(__dirname),
+    "..",
+    "..",
+  ),
+): { commit: string; dirty: boolean } {
+  const git = (args: string[]) =>
+    execFileSync("git", args, { cwd, encoding: "utf8" });
   const commit = git(["rev-parse", "HEAD"]).trim();
-  const dirty = git(["status", "--porcelain", "--", ".", ":(exclude)tests/benchmark/history"]).trim().length > 0;
+  const dirty =
+    git([
+      "status",
+      "--porcelain",
+      "--",
+      ".",
+      ":(exclude)tests/benchmark/history",
+    ]).trim().length > 0;
   return { commit, dirty };
 }
 
@@ -217,7 +327,10 @@ export function recordEvalRun(input: {
         rules_hash: rulesHash(),
         packets: input.packets,
         duration_s: Math.round((Date.now() - input.startedAtMs) / 100) / 10,
-        failed_packets: failed.length > 0 ? { count: failed.length, keys: failed } : { count: 0 },
+        failed_packets:
+          failed.length > 0
+            ? { count: failed.length, keys: failed }
+            : { count: 0 },
       },
       recordedAt: new Date(),
       scannerCommit: git.commit,
@@ -225,10 +338,14 @@ export function recordEvalRun(input: {
       source: "run",
     });
     const filePath = writeRunRecord(record, input.runsDir);
-    console.log(`Recorded run in ${path.relative(process.cwd(), filePath)} (use --no-history to skip)`);
+    console.log(
+      `Recorded run in ${path.relative(process.cwd(), filePath)} (use --no-history to skip)`,
+    );
     return filePath;
   } catch (error) {
-    console.warn(`History record not written: ${error instanceof Error ? error.message : String(error)}`);
+    console.warn(
+      `History record not written: ${error instanceof Error ? error.message : String(error)}`,
+    );
     return null;
   }
 }
@@ -267,7 +384,10 @@ interface ThirdPartyStatsLike extends ThirdPartyTotalsLike {
 }
 
 /** The declared-only metric and the old-definition rates of one totals row, under `prefix`. Empty for reports that have neither. */
-function declaredOnlyMetrics(prefix: string, totals: ThirdPartyStatsLike): Record<string, number | null | undefined> {
+function declaredOnlyMetrics(
+  prefix: string,
+  totals: ThirdPartyStatsLike,
+): Record<string, number | null | undefined> {
   const out: Record<string, number | null | undefined> = {};
   const d = totals.declaredOnlyMetric;
   if (d) {
@@ -294,7 +414,10 @@ function declaredOnlyMetrics(prefix: string, totals: ThirdPartyStatsLike): Recor
  * The `real_` keys cover real repositories only (the report's "All" row), with Wilson 95% bounds and the macro recall.
  * Reports from before the fixtures split have only `totals`; they give the unprefixed keys alone.
  */
-export function thirdPartyMetrics(report: { totals: ThirdPartyStatsLike; totalsInclFixtures?: ThirdPartyStatsLike }): Record<string, number> {
+export function thirdPartyMetrics(report: {
+  totals: ThirdPartyStatsLike;
+  totalsInclFixtures?: ThirdPartyStatsLike;
+}): Record<string, number> {
   const all = report.totalsInclFixtures ?? report.totals;
   const out: Record<string, number | null | undefined> = {
     gold: all.goldVendors,
@@ -344,7 +467,10 @@ export const SCORECARD_LAYER_KEYS: Record<string, string> = {
 
 /** Recall, precision and the two denominators for each headline layer. Layers that cannot be computed are left out. */
 export function scorecardMetrics(vector: {
-  layers: Record<string, { computability: { metrics: Record<string, MetricLike | undefined> } }>;
+  layers: Record<
+    string,
+    { computability: { metrics: Record<string, MetricLike | undefined> } }
+  >;
 }): Record<string, number> {
   const out: Record<string, number | null> = {};
   for (const [layer, prefix] of Object.entries(SCORECARD_LAYER_KEYS)) {
@@ -435,10 +561,24 @@ export function linddunMetrics(report: {
     precisionEvidenced?: Rate;
     negativePassRate: Rate;
     unlabeledDecisions: number;
-    byCategory: Record<string, { positives: number; hits: number; negatives: number; falsePositives: number }>;
+    byCategory: Record<
+      string,
+      {
+        positives: number;
+        hits: number;
+        negatives: number;
+        falsePositives: number;
+      }
+    >;
   };
   /** The same totals with the labels marked `uncertain: true` counted too (the headline leaves them out). */
-  totalsWithUncertain?: { labels: number; recall: Rate; precision: Rate; recallEvidenced?: Rate; precisionEvidenced?: Rate };
+  totalsWithUncertain?: {
+    labels: number;
+    recall: Rate;
+    precision: Rate;
+    recallEvidenced?: Rate;
+    precisionEvidenced?: Rate;
+  };
 }): Record<string, number> {
   const t = report.totals;
   const u = report.totalsWithUncertain;
@@ -452,13 +592,20 @@ export function linddunMetrics(report: {
     precision: t.precision,
     negative_pass_rate: t.negativePassRate,
     unlabeled_decisions: t.unlabeledDecisions,
-    ...(t.recallEvidenced !== undefined ? { recall_evidenced: t.recallEvidenced, precision_evidenced: t.precisionEvidenced ?? null } : {}),
+    ...(t.recallEvidenced !== undefined
+      ? {
+          recall_evidenced: t.recallEvidenced,
+          precision_evidenced: t.precisionEvidenced ?? null,
+        }
+      : {}),
     ...(u
       ? {
           labels_with_uncertain: u.labels,
           recall_with_uncertain: u.recall,
           precision_with_uncertain: u.precision,
-          ...(u.recallEvidenced !== undefined ? { recall_evidenced_with_uncertain: u.recallEvidenced } : {}),
+          ...(u.recallEvidenced !== undefined
+            ? { recall_evidenced_with_uncertain: u.recallEvidenced }
+            : {}),
         }
       : {}),
   };
@@ -468,7 +615,10 @@ export function linddunMetrics(report: {
     raw[`${k}_hits`] = c.hits;
     raw[`${k}_false_positives`] = c.falsePositives;
     raw[`${k}_recall`] = c.positives === 0 ? null : c.hits / c.positives;
-    raw[`${k}_precision`] = c.hits + c.falsePositives === 0 ? null : c.hits / (c.hits + c.falsePositives);
+    raw[`${k}_precision`] =
+      c.hits + c.falsePositives === 0
+        ? null
+        : c.hits / (c.hits + c.falsePositives);
   }
   return flatMetrics(raw);
 }
@@ -476,8 +626,11 @@ export function linddunMetrics(report: {
 interface RecallLike {
   fields: number;
   found: number;
+  partial: number;
+  wrongType: number;
+  foundElsewhere: number;
   recall: Rate;
-  recallAnyType: Rate;
+  recallIncludingElsewhere: Rate;
 }
 
 interface ClassRecallLike {
@@ -493,7 +646,12 @@ interface TypeListTotalsLike {
   precisionExcludingUndetermined: Rate;
 }
 
-/** Stored-field census metrics: recall per evidence class (with and without exposed labels), not-personal precision, type-list precision. */
+/**
+ * Stored-field census metrics: recall of personal fields over all fields and per group (what settled the label,
+ * whether the name says the type, shape, mixed, several types, declared in a comment), with and without exposed
+ * labels; precision on fields marked not personal; type-list precision. Fields of files the scanner cannot hit are
+ * counted apart (`not_scored_*`) and are in no rate.
+ */
 export function storedFieldMetrics(report: {
   totals: {
     censusFiles: number;
@@ -501,10 +659,20 @@ export function storedFieldMetrics(report: {
     recall: Record<string, ClassRecallLike>;
     recallCompleteOnly: RecallLike;
     notPersonal: {
-      withExposed: { fields: number; flagged: number; precision: Rate };
+      withExposed: {
+        fields: number;
+        flagged: number;
+        flaggedElsewhere: number;
+        precision: Rate;
+      };
       withoutExposed: { fields: number; flagged: number; precision: Rate };
     };
-    possible: { fields: number; classifiedByScanner: number };
+    possible: {
+      fields: number;
+      classifiedByScanner: number;
+      elsewhereOnly: number;
+    };
+    notScored: { fields: number; files: number };
     typeList: TypeListTotalsLike;
     typeListInCensusFiles: TypeListTotalsLike;
   };
@@ -518,27 +686,38 @@ export function storedFieldMetrics(report: {
     personal_fields: all?.withExposed.fields,
     personal_found: all?.withExposed.found,
     recall: all?.withExposed.recall,
-    any_type_recall: all?.withExposed.recallAnyType,
+    including_elsewhere_recall: all?.withExposed.recallIncludingElsewhere,
+    personal_partly_found: all?.withExposed.partial,
+    personal_wrong_type: all?.withExposed.wrongType,
+    personal_found_elsewhere: all?.withExposed.foundElsewhere,
     personal_fields_without_exposed: all?.withoutExposed.fields,
     without_exposed_recall: all?.withoutExposed.recall,
     complete_only_recall: t.recallCompleteOnly.recall,
     not_personal_fields: t.notPersonal.withExposed.fields,
     not_personal_flagged: t.notPersonal.withExposed.flagged,
+    not_personal_flagged_elsewhere: t.notPersonal.withExposed.flaggedElsewhere,
     not_personal_precision: t.notPersonal.withExposed.precision,
-    not_personal_without_exposed_precision: t.notPersonal.withoutExposed.precision,
+    not_personal_without_exposed_precision:
+      t.notPersonal.withoutExposed.precision,
     possible_fields: t.possible.fields,
     possible_classified: t.possible.classifiedByScanner,
+    possible_elsewhere_only: t.possible.elsewhereOnly,
+    not_scored_fields: t.notScored.fields,
+    not_scored_files: t.notScored.files,
     type_list_listed: t.typeList.listed,
     type_list_held: t.typeList.held,
     type_list_precision: t.typeList.precision,
-    type_list_excluding_undetermined_precision: t.typeList.precisionExcludingUndetermined,
+    type_list_excluding_undetermined_precision:
+      t.typeList.precisionExcludingUndetermined,
     type_list_census_files_precision: t.typeListInCensusFiles.precision,
   };
-  for (const [cls, r] of Object.entries(t.recall)) {
-    if (cls === "all") continue;
-    raw[`${cls}_fields`] = r.withExposed.fields;
-    raw[`${cls}_recall`] = r.withExposed.recall;
-    raw[`${cls}_without_exposed_recall`] = r.withoutExposed.recall;
+  for (const [group, r] of Object.entries(t.recall)) {
+    if (group === "all") continue;
+    const key = group.replace(/\./g, "_");
+    raw[`${key}_fields`] = r.withExposed.fields;
+    raw[`${key}_recall`] = r.withExposed.recall;
+    raw[`${key}_without_exposed_recall`] = r.withoutExposed.recall;
+    raw[`${key}_partly_found`] = r.withExposed.partial;
   }
   return flatMetrics(raw);
 }
