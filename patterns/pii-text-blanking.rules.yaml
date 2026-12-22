@@ -11,6 +11,12 @@ version: 1
 description: >-
   Blanks translation keys, module or URL paths, prose messages, Email and Mail class references
   and Ruby email predicates in a line before PII matching.
+fragments:
+  # A capitalised Ein, Tin, Nin or Swift is the name of a declared field when a type stands before it
+  # (public string Ein), a type or accessor after it (Tin string, Ein { get; set; }, Ein: string).
+  # Without that it is a word or a type parameter and is blanked.
+  not_declared_before: '(?<!\b(?:string|String|str|int|long|decimal|object|var|val|public|private|protected|internal|readonly|virtual|required|final|pub)\??\s)'
+  not_declared_after: '(?!\s*\??:\s*\w|\s*\{\s*(?:get|set|init)\b|\s+\*?(?:string|String|int|int64|bool|sql\.|null\.)\b)'
 rules:
   - id: pii-text-blanking/translation-key
     languages: [any]
@@ -383,21 +389,29 @@ rules:
     languages: [any]
     match:
       any:
-        - '\b(?:Tin|TIn|tIn|TiN|tiN|tIN|Ein|EIn|eIn|EiN|eiN|eIN|Nin|NIn|nIn|NiN|niN|nIN)\b'
+        - '\b(?:TIn|tIn|TiN|tiN|tIN|EIn|eIn|EiN|eiN|eIN|NIn|nIn|NiN|niN|nIN)\b'
+        - '{not_declared_before}\b(?:Tin|Ein|Nin)\b{not_declared_after}'
         - '\$(?:tin|ein|nin)\b'
       flags: ''
       scope: span
     outcome: { replacement: Xyz }
-    reason: The tax and insurance abbreviations are written in lower case (tin) or in capitals (TIN). A mixed-case TIn or Ein is a generic type parameter or a word, and $nin is a Mongo query operator.
+    reason: The tax and insurance abbreviations are written in lower case (tin) or in capitals (TIN). A mixed-case TIn is a generic type parameter, a capitalised Ein is a word, and $nin is a Mongo operator. A capitalised Ein, Tin or Nin that is a declared field (public string Ein, Tin string) is kept.
     fixtures:
       positive:
         - code: 'export type Handler<TIn, TOut> = (input: TIn) => TOut;'
           outcome: { replacement: Xyz }
         - code: 'db.users.find({ role: { $nin: ["guest"] } })'
           outcome: { replacement: Xyz }
+        - code: '// Ein Haus am See'
+          outcome: { replacement: Xyz }
       negative:
         - code: 'tin: str'
         - code: 'EIN = payload["EIN"]'
+        - code: 'public string Ein { get; set; }'
+        - code: 'public string Tin { get; set; }'
+        - code: 'public string Nin { get; set; }'
+        - code: "\tTin string `json:\"tin\"`"
+        - code: 'Ein: string;'
 
   - id: pii-text-blanking/tax-abbreviation-foreign-word
     languages: [any]
@@ -441,7 +455,7 @@ rules:
     languages: [any]
     match:
       any:
-        - '\bSwift\b(?![ _-]?(?:code|bic|number))'
+        - '{not_declared_before}\bSwift\b(?![ _-]?(?:code|bic|number)){not_declared_after}'
         - '(?<=\b[A-Z]\w{0,40}\.)swift\b'
         - '(?<=\w\.)swift(?=[''"`])'
         - '\bswift-(?!bic|code)'
@@ -462,6 +476,7 @@ rules:
         - code: 'SWIFT = bank["SWIFT"]'
         - code: "label = 'Swift code'"
         - code: 'bic = account.swift'
+        - code: 'public string Swift { get; set; }'
 
   # displayName and full names that name a thing: a React component, a content type, a repository.
   - id: pii-text-blanking/react-display-name
@@ -509,7 +524,7 @@ rules:
     languages: [any]
     match:
       any:
-        - '(\b(?:plugin|provider|app|application|tenant|organi[sz]ation|org|company|business|repo|repository|project|team|group|role|permission|column|content[_-]?type|collection|category|tag|channel|workspace|site|store|brand|product|page|post|template|theme|integration|extension|package|module|component|widget|attribute|schema|table|descriptor|definition)(?:\??\.(?:info|attributes|options|settings|config|meta|spec|schema))?(?:\?\.|\.|->))(?:display[_-]?name|full[_-]?name|legal[_-]?name)\b'
+        - '(\b(?:plugin|app|application|organi[sz]ation|org|company|business|repo|repository|project|team|group|role|permission|column|content[_-]?type|collection|category|tag|channel|workspace|site|store|brand|product|page|post|template|theme|integration|extension|package|module|component|widget|attribute|schema|table|descriptor|definition)(?:\??\.(?:info|attributes|options|settings|config|meta|spec|schema))?(?:\?\.|\.|->))(?:display[_-]?name|full[_-]?name|legal[_-]?name)\b'
       flags: i
       scope: span
     outcome: { replacement: '$1label' }
@@ -577,3 +592,19 @@ rules:
           outcome: { replacement: PAGE }
       negative:
         - code: 'user.login = value'
+
+  # An enum or constant member written in capitals (EventSource.MOBILE, INPUT_TYPES.TEL) is a kind, not a value.
+  - id: pii-text-blanking/kind-constant
+    languages: [any]
+    match:
+      any: ['(?<=[A-Za-z_]\.)(?:MOBILE|CELL|TEL)\b']
+      flags: ''
+      scope: span
+    outcome: { replacement: KIND }
+    reason: A member written in capitals (EventSource.MOBILE, INPUT_TYPES.TEL) is an enum or constant that names a kind of device or input, not a stored phone number.
+    fixtures:
+      positive:
+        - code: 'inputType.value = INPUT_TYPES.TEL;'
+          outcome: { replacement: KIND }
+      negative:
+        - code: 'sendSms(contact.mobile, body)'

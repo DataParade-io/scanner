@@ -8,6 +8,25 @@ description: >-
   it is the data item id, the occurrence label and the label in thirdPartyDataFlow.dataShared.
   There is one rule per type. A match still needs operation-context gating in the data-flow pass.
 settings: {}
+fragments:
+  # A short word that means something else in most places (mobile, cell, tel, login, secret) names
+  # personal data when it is the name of a declared field. The shapes below say how a declaration
+  # writes a field name, in any language: a quoted or symbol name given to a call that is named for a
+  # column type; a name followed by its type; a bare list entry; a documented property; a typed key; a
+  # type before or after the name; a column of a schema statement; a mapping tag. Each rule writes
+  # {shape(word|word)}. A name that is prose, a style, a component prop or a value has none of them.
+  decl_call: '\b(?:string|text|char|varchar|nvarchar|citext|column|field|attribute|add_column)\s*\(?\s*(?:[:\w@$.''"`]+\s*,\s*)?[''"`:]@@\b|\badd\s+:@@\b'
+  decl_type_after: '[''"`:]@@[''"`]?\s*,\s*[:''"`]?(?:string|text|char|varchar|citext|character)\b|[''"]@@[''"]\s*,\s*[''"]type[''"]\s*:\s*[''"](?:string|text|char|varchar)'
+  decl_list: '^\s*[''"`]@@[''"`]\s*,?\s*(?://.*|#.*)?$'
+  decl_doc: '@(?:property(?:-read|-write)?|param|prop|member|field|attribute)\s+(?:\{(?!\s*bool)[^}]*\}\s+|(?!bool)[\w|\\\[\]]+\s+)?\$?@@\b'
+  decl_typed: '(?:(?<!\([^(){}]*)|(?<=\b(?:val|var|private|public|protected|readonly|final|let)\s))(?<![\w.$@-])@@[''"]?\??\s*:\s*(?:\{\s*[''"]?type[''"]?\s*:\s*(?=\S)(?!\S*(?:bool|date|time|int|float|decimal|json))|(?:[\w$]+\.)*(?:str|string|text|char|varchar|nvarchar|citext|nullable|maybe|option|optional(?!\[\s*bool)|\w*field)\b)'
+  decl_spaced: '^\W*@@\s+\*?(?:character\s+varying|varchar|nvarchar|char|text|citext|string)\b|\b(?:string|str|text|varchar|char|long|bigint)\??\s+\$?@@\s*(?:[;,={)]|$)'
+  decl_assigned: '^\W*@@\s*=\s*(?:[\w.]*\.)?(?:\w*Column|\w*Char\w*|\w*String\w*|\w*Text\w*|\w*Phone\w*)\('
+  decl_sql: '\b(?:add\s+column|alter\s+column|column)\s+(?:if\s+not\s+exists\s+)?[''"`\[]?@@\b'
+  decl_tag: '\b(?:column|field|json|db|bson|yaml|gorm|form|xml|mapstructure|csv|toml|sql)\s*:\s*"(?:[^"]*[;,:])?@@\b|@\w*(?:Column|Field|Property|Attribute|JsonProperty|SerializedName)\s*\([^)]*\bname\s*=\s*[''"]@@\b|@(?:JsonProperty|SerializedName|JsonAlias)\s*\(\s*[''"]@@\b|<(?:property|field|column|attribute|element)\b(?![^>]*bool)[^>]*\bname\s*=\s*[''"]@@[''"]'
+  # The receivers of a member that are a screen, a style, a table or an environment, not a person.
+  ui_receivers: 'args?|sender|evt|ua|breakpoints?|devices?|platforms?|screens?|themes?|styles?|media|layouts?|ua|navigator|window|props|config|settings|options|opts|responsive|viewport|classes|css|ui|display|sizes?|env|agent|browser|os|vars|tokens|mq|matches|query|views?|flags|features|defaults|is|tables?|rows?|grid|sheet|worksheet|ws|matrix|board|tr|td|cols?|cells|spreadsheet|excel|document|html|dom|events?|e|ev|state|store|context|ctx|bp|bps|sass|less|tailwind|bootstrap|vuetify'
+  decl_member: '(?<![\w$.<\/''"`-])(?!(?:{ui_receivers})\b)\w+(?:(?:\?\.|\.|->|::)\w+)*(?<!\b(?:{ui_receivers}))(?:\?\.|\.|->|::)@@\b(?!\s*\()(?!\s*=\s*(?:true|false)\b)'
 rules:
   - id: pii-signals/first-name
     languages: [any]
@@ -77,25 +96,29 @@ rules:
   - id: pii-signals/telephone-number
     languages: [any]
     # A phone word names a number. The short words mobile, cell and tel name a device class, a table
-    # cell or an input type far more often than a number (false-alarm round, 2026-12-22), so each
-    # counts only in a shape that holds a value: next to a person word (customer_mobile, user.cell),
-    # as a key (['mobile'], 'Mobile' =>, json:"tel"), or as a declared field (mobile VARCHAR(20),
-    # t.string :mobile, String mobile;). The bare word in prose, CSS, markup or a condition does not match.
+    # cell or an input type far more often than a number, so each counts only as the name of a declared
+    # field (see fragments): in a declaration shape, as a key, as a member of a data object, or beside a
+    # person word (customer_mobile). The bare word in prose, CSS, markup, a flag or a condition does not match.
     match:
       any:
         - '\b(phone|phone[_-]?number|telephone|msisdn|mobile[_-]?(?:number|phone|no)|tel[_-]?(?:number|no))\b'
         - '\b(?:user|customer|contact|billing|shipping|home|work|primary|secondary|emergency|guardian|parent|owner|member|staff|employee|student|patient|client|person|guest|attendee|subscriber)[_-]?(?:mobile|cell|tel)\b'
         - '\[\s*[''"`](?:mobile|cell|tel)[''"`]\s*\]'
         - '[''"`](?:mobile|cell|tel)[''"`]\s*=>'
-        - '\b(?:key\??|has_key\??|fetch|dig|get|delete|pluck|slice|values_at)\(\s*[''"`](?:mobile|cell|tel)[''"`]'
-        - '\b(?:json|db|bson|yaml|gorm|form|xml|column)\s*:\s*"(?:mobile|cell|tel)\b'
-        - '\b(?:user|customer|contact|person|member|profile|lead|employee|patient|client|guest|attendee|subscriber|student|owner|billing|shipping)\w*\s*(?:\?\.|\.|->|::)\s*(?:mobile|cell|tel)\b(?!\s*(?:\(|=\s*(?:true|false)\b))'
-        - '^\W*(?:mobile|cell|tel)\s*(?:=\s*(?:[\w.]*\.)?(?:\w*Column|\w*Char\w*|\w*String\w*|\w*Text\w*|\w*Phone\w*)\(|\s+(?:varchar|char|text|string)\b|\??\s*:\s*(?:str|string)\b)'
-        - '\bt\.\w+\s+:(?:mobile|cell|tel)\b|\badd_column\s+:?\w+\s*,\s*:(?:mobile|cell|tel)\b'
-        - '\b(?:string|integer|long)\s+(?:mobile|cell|tel)\s*(?:[;={]|$)'
+        - '(?<!\b(?:app|router|route|routes|server|api)\s*\.)\b(?:key\??|has_key\??|fetch|dig|get|delete|pluck|slice|values_at)\(\s*[''"`](?:mobile|cell|tel)[''"`]'
+        - '{decl_member(mobile|cell|tel)}'
+        - '{decl_call(mobile|cell|tel)}'
+        - '{decl_type_after(mobile|cell|tel)}'
+        - '{decl_list(mobile|cell|tel)}'
+        - '{decl_doc(mobile|cell|tel)}'
+        - '{decl_typed(mobile|cell|tel)}'
+        - '{decl_spaced(mobile|cell|tel)}'
+        - '{decl_assigned(mobile|cell|tel)}'
+        - '{decl_sql(mobile|cell|tel)}'
+        - '{decl_tag(mobile|cell|tel)}'
       flags: i
     outcome: {concept: pd:TelephoneNumber, category: profile_data, name_words: [phone, number], aliases: [phone, fax, new_phone, phone_number, gettelephone, get_telephone]}
-    reason: A phone, telephone or msisdn identifier holds a person's telephone number, and so does a name ending in it (getTelephone, customer_phone_number). The short words mobile, cell and tel hold one only when a number-bearing shape goes with them (a person word, a key, a declaration).
+    reason: A phone, telephone or msisdn identifier holds a person's telephone number, and so does a name ending in it (getTelephone, customer_phone_number). The short words mobile, cell and tel hold one only as the name of a declared field, a key, or a member of a data object.
     fixtures:
       positive:
         - code: 'phone_number VARCHAR(20),'
@@ -108,17 +131,47 @@ rules:
           outcome: {concept: pd:TelephoneNumber}
         - code: "'Mobile' => formatted_phone_number,"
           outcome: {concept: pd:TelephoneNumber}
-        - code: 'UserName string `json:"tel"`'
-          outcome: {concept: pd:TelephoneNumber}
         - code: 'sendSms(contact.mobile, body)'
           outcome: {concept: pd:TelephoneNumber}
+        - code: 'sendSms(guardian.cell, body)'
+          outcome: {concept: pd:TelephoneNumber}
         - code: '  mobile VARCHAR(20) NOT NULL,'
+          outcome: {concept: pd:TelephoneNumber}
+        - code: '  mobile character varying(255),'
           outcome: {concept: pd:TelephoneNumber}
         - code: 'mobile = models.CharField(max_length=20, blank=True)'
           outcome: {concept: pd:TelephoneNumber}
         - code: 't.string :cell'
           outcome: {concept: pd:TelephoneNumber}
+        - code: 't.string "mobile"'
+          outcome: {concept: pd:TelephoneNumber}
+        - code: "$table->string('mobile', 20);"
+          outcome: {concept: pd:TelephoneNumber}
+        - code: "        'mobile',"
+          outcome: {concept: pd:TelephoneNumber}
+        - code: ' * @property string $mobile'
+          outcome: {concept: pd:TelephoneNumber}
+        - code: "mobile: {type: 'string'},"
+          outcome: {concept: pd:TelephoneNumber}
+        - code: 'mobile: { type: DataTypes.STRING },'
+          outcome: {concept: pd:TelephoneNumber}
+        - code: '@Column() mobile: string;'
+          outcome: {concept: pd:TelephoneNumber}
+        - code: '@Column(name = "mobile")'
+          outcome: {concept: pd:TelephoneNumber}
+        - code: 'val mobile: String?'
+          outcome: {concept: pd:TelephoneNumber}
+        - code: 'mobile: Optional[str]'
+          outcome: {concept: pd:TelephoneNumber}
+        - code: 'mobile: z.string(),'
+          outcome: {concept: pd:TelephoneNumber}
+        - code: 'field :mobile, :string'
+          outcome: {concept: pd:TelephoneNumber}
         - code: 'private String mobile;'
+          outcome: {concept: pd:TelephoneNumber}
+        - code: 'UserName string `json:"tel"`'
+          outcome: {concept: pd:TelephoneNumber}
+        - code: 'ALTER TABLE users ADD COLUMN mobile VARCHAR(20);'
           outcome: {concept: pd:TelephoneNumber}
       negative:
         - code: 'price NUMERIC(10, 2),'
@@ -131,6 +184,18 @@ rules:
         - code: 'mobile: { columns: 1 },'
         - code: 'user_visit.mobile = true if opts[:mobile]'
         - code: '# Mobile clients post JSON to this endpoint'
+        - code: '<div class="mobile">'
+        - code: 'const sizes = ["mobile", "tablet"];'
+        - code: ' * @property bool $mobile'
+        - code: '  mobile boolean DEFAULT false,'
+        - code: 'mobile: { type: DataTypes.BOOLEAN },'
+        - code: '@Prop() mobile: boolean;'
+        - code: 'el.classList.add("mobile");'
+        - code: 'val mobile = isMobile(ua)'
+        - code: 'mobile: z.boolean(),'
+        - code: 'const w = sheet.cell.width;'
+        - code: 'const gap = breakpoints.mobile;'
+        - code: 'scope :mobile, -> { where(kind: 1) }'
 
   - id: pii-signals/physical-address
     languages: [any]
@@ -322,22 +387,27 @@ rules:
     languages: [any]
     # A username word names the name a person signs in with. The bare word login is also a page, an
     # action, a route and prose (the login page, /login, Too many login attempts), so it counts only
-    # in a shape that holds a value: a member (user.login), a symbol (:login), a key (['login'],
-    # json:"login"), a declared or assigned name (login = ..., login: str) or a login and password pair.
+    # as the name of a declared field (see fragments), a member (user.login), a symbol (:login), a key
+    # (['login'], json:"login"), a name assigned or typed (login = ..., login: str) or a login and password pair.
     match:
       any:
         - '\b(username|user[_-]?name|login[_-]?id)\b'
         - '(?:\?\.|\.|->)login\b(?!\s*\()'
         - '(?<![\w:]):login\b(?!\s*(?:=>|\())'
         - '\[\s*[''"`]login[''"`]\s*\]|[''"`]login[''"`]\s*=>'
-        - '\b(?:key\??|has_key\??|fetch|dig|get|delete|pluck|slice|values_at)\(\s*[''"`]login[''"`]'
-        - '\b(?:json|db|bson|yaml|gorm|form|xml|column)\s*:\s*"login\b'
+        - '(?<!\b(?:app|router|route|routes|server|api)\s*\.)\b(?:key\??|has_key\??|fetch|dig|get|delete|pluck|slice|values_at)\(\s*[''"`]login[''"`]'
         - '(?<![\w/.-])login\s*(?:=(?![=>])|:(?![:/]))'
         - '\blogin\s*,\s*(?:password|passwd|pass|pwd)\b|\b(?:password|passwd|pass|pwd)\s*,\s*login\b'
-        - '\b(?:name|column|field|property)\s*=\s*"login"|\b(?:String|string|str)\s+login\b'
+        - '{decl_call(login)}'
+        - '{decl_type_after(login)}'
+        - '{decl_doc(login)}'
+        - '{decl_typed(login)}'
+        - '{decl_spaced(login)}'
+        - '{decl_sql(login)}'
+        - '{decl_tag(login)}'
       flags: i
     outcome: {concept: pd:Username, category: credentials, name_words: [username], aliases: [user_login, external_username, user_nicename, getusername, get_username, new_username]}
-    reason: A username identifier, or a username getter (getUsername), holds the name a person signs in with; new_username is the name a rename sets. The bare word login counts only as a field, a key or a member, not as a page, a route or prose. A user id is the account key, not the name (pii-signals/user-id).
+    reason: A username identifier or getter (getUsername) holds the name a person signs in with. The bare word login counts only as a declared field, a key or a member, not as a page, a route or prose. A user id is the account key (pii-signals/user-id).
     fixtures:
       positive:
         - code: 'username = request.form[''username'']'
@@ -358,6 +428,20 @@ rules:
           outcome: {concept: pd:Username}
         - code: 'private String login;'
           outcome: {concept: pd:Username}
+        - code: 't.string "login"'
+          outcome: {concept: pd:Username}
+        - code: 't.column "login", :string'
+          outcome: {concept: pd:Username}
+        - code: "$table->string('login');"
+          outcome: {concept: pd:Username}
+        - code: ' * @property string $login'
+          outcome: {concept: pd:Username}
+        - code: '  login String'
+          outcome: {concept: pd:Username}
+        - code: '  login character varying(50) NOT NULL,'
+          outcome: {concept: pd:Username}
+        - code: "    table.string('login').notNullable();"
+          outcome: {concept: pd:Username}
       negative:
         - code: 'display_color = prefs.color'
         - code: 'post.user_id = current_user.id'
@@ -368,6 +452,12 @@ rules:
         - code: '<a href="/login">Sign in</a>'
         - code: 'area: "login"'
         - code: 'token_revoke_url="https://login.salesforce.com/services/oauth2/revoke",'
+        - code: 'redirect_to "login"'
+        - code: "return redirect()->route('login');"
+        - code: ' * @see the login page'
+        - code: '  login Boolean'
+        - code: '  login_attempts integer,'
+        - code: "    app.get('login', showLogin);"
 
   - id: pii-signals/user-id
     languages: [any]
@@ -483,3 +573,48 @@ rules:
         - code: 'return computeWebhookSignature(timestamp, body, secret);'
         - code: 'jwt.verify(token, secret, options);'
 
+
+  # The secret a person's two-factor or authenticator app shares with the server is a credential of that
+  # person. An application, signing, webhook or client secret is not (no rule reads those).
+  - id: pii-signals/factor-secret
+    languages: [any]
+    requires:
+      near:
+        any: ['(?:two[_-]?factor|totp|hotp|mfa|2fa|otp_)']
+        lines_before: 10
+        lines_after: 6
+    match:
+      any:
+        - '(?:totp|hotp|otp|mfa|2fa|two[_-]?factor|authenticator)[_-]?(?:secret|seed)'
+        - '{decl_call(secret)}'
+        - '{decl_type_after(secret)}'
+        - '{decl_list(secret)}'
+        - '{decl_doc(secret)}'
+        - '{decl_typed(secret)}'
+        - '{decl_spaced(secret)}'
+        - '{decl_sql(secret)}'
+        - '{decl_tag(secret)}'
+      flags: is
+    outcome: {concept: pd:SecretText, category: credentials, name_words: [factor, secret], aliases: []}
+    reason: A two-factor or authenticator secret (totp_secret, mfa_secret), or a secret column declared within a few lines of a two-factor word, is the shared secret of a person's second factor. Application, signing and webhook secrets are not.
+    fixtures:
+      positive:
+        - code: 'user.totp_secret = ROTP::Base32.random'
+          outcome: {concept: pd:SecretText}
+        - code: 'mfa_secret: string;'
+          outcome: {concept: pd:SecretText}
+        - code: |
+            create_table :user_two_factors do |t|
+              t.integer :user_id
+              t.string :secret
+            end
+          outcome: {concept: pd:SecretText}
+      negative:
+        - code: 'const secret = process.env.JWT_SECRET;'
+        - code: |
+            create_table :webhooks do |t|
+              t.integer :user_id
+              t.string :secret
+            end
+        - code: 'return computeWebhookSignature(timestamp, body, secret);'
+        - code: 'client_secret = settings.OAUTH_CLIENT_SECRET'

@@ -407,6 +407,16 @@ interface GuardContext {
   fileHas: Map<RegExp, boolean>;
 }
 
+/** Whether the guards of a rule hold at 0-based line `index` of a file (a caller that reads lines itself). */
+export function guardsHoldAt(
+  guards: CompiledGuards,
+  lines: readonly string[],
+  index: number,
+  fileHasCache: Map<RegExp, boolean>,
+): boolean {
+  return guardsHold(guards, { lines, fileHas: fileHasCache }, index);
+}
+
 function linesOf(ctx: GuardContext): readonly string[] {
   if (typeof ctx.lines === "function") {
     const lines = ctx.lines();
@@ -608,16 +618,23 @@ function issues(error: z.ZodError): string[] {
   return error.issues.map((i) => `${i.path.length ? i.path.join(".") + ": " : ""}${i.message}`);
 }
 
-const FRAGMENT_REF = /(?<!\\)\{([a-z_][a-z0-9_]*)\}/g;
+const FRAGMENT_REF = /(?<!\\)\{([a-z_][a-z0-9_]*)(?:\(([^(){}]*)\))?\}/g;
+
+/** Where a fragment written {name(words)} puts its words. */
+const FRAGMENT_ARGUMENT = "@@";
 
 function escapeWord(word: string): string {
   return word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 
-/** Replaces {name} with the fragment's source, fragments in fragments included. */
+/**
+ * Replaces {name} with the fragment's source, fragments in fragments included. {name(a|b)} puts
+ * `(?:a|b)` in every `@@` of the fragment, so one set of shapes serves several words.
+ */
 export function expandFragments(source: string, fragments: Readonly<Record<string, string>>, stack: string[] = []): string {
-  return source.replace(FRAGMENT_REF, (_, name: string) => {
-    const body = fragments[name];
+  return source.replace(FRAGMENT_REF, (_, name: string, argument: string | undefined) => {
+    const raw = fragments[name];
+    const body = raw !== undefined && argument !== undefined ? raw.split(FRAGMENT_ARGUMENT).join(`(?:${argument})`) : raw;
     if (body === undefined) throw new Error(`unknown fragment {${name}} (write \\{ for a literal brace)`);
     if (stack.includes(name)) throw new Error(`fragment {${name}} refers to itself (${[...stack, name].join(" -> ")})`);
     return expandFragments(body, fragments, [...stack, name]);

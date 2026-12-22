@@ -5,6 +5,7 @@ import { blankPythonPassStatements } from "./python-pass-statement";
 import { blankNonValueText } from "./text-blanking";
 import { getFileLanguage, isConfigTemplatePath } from "../ingest/file-system";
 import { signalsOf } from "../data-flow/rule-signals";
+import { guardsHoldAt } from "../rules/engine";
 import type { OccurrenceDeclaration } from "../analyze/occurrence-declaration";
 import {
   alternativeNameSides,
@@ -237,6 +238,8 @@ export function matchPiiSignalsInFile(
   const lines = input.content.split(/\r?\n/);
   const hits: PiiSignalHit[] = [];
   const rulesById = ruleById(rules);
+  // A rule can need context (a secret column counts only beside a two-factor word): its `requires`.
+  const fileHasCache = new Map<RegExp, boolean>();
 
   // `email?` is a predicate only in Ruby; in TypeScript it is an optional field (`email?: string`).
   // A YAML config template (`database.yml.example`) has its own language for the blanking rules: its comments and blanks are not data.
@@ -258,6 +261,7 @@ export function matchPiiSignalsInFile(
       if (!rule.patterns.some((pattern) => pattern.test(line))) {
         continue;
       }
+      if (rule.guards && !guardsHoldAt(rule.guards, lines, lineIndex, fileHasCache)) continue;
       regexMatchedRuleIds.add(rule.id);
       hits.push({
         id: rule.id,
