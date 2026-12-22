@@ -107,10 +107,6 @@ export function toScannerFieldHits(hits: PiiSignalHit[]): ScannerFieldHit[] {
   });
 }
 
-/**
- * True when the scanner's rule for `type` fires on the field name alone, by its patterns or its name words and
- * aliases. Used to tell a hit that is about the field's own name from a hit on another word of the field's lines.
- */
 /** The patterns of the scanner's rule for `type`. */
 export function rulePatterns(type: string): DeclarationPattern[] {
   const rule = loadPiiSignalRules().find((r) => r.id === type);
@@ -152,6 +148,10 @@ export function cloneMatchesName(
   };
 }
 
+/**
+ * True when the scanner's rule for `type` fires on the field name alone, by its patterns or its name words and
+ * aliases. Reported as `rule_fires_on_name`; it does not decide whether a hit is about the field.
+ */
 export function ruleFiresOnName(type: string, fieldName: string): boolean {
   const rule = loadPiiSignalRules().find((r) => r.id === type);
   if (
