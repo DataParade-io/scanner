@@ -13,20 +13,31 @@ fragments:
   # personal data when it is the name of a declared field. The shapes below say how a declaration
   # writes a field name, in any language: a quoted or symbol name given to a call that is named for a
   # column type; a name followed by its type; a bare list entry; a documented property; a typed key; a
-  # type before or after the name; a column of a schema statement; a mapping tag. Each rule writes
-  # {shape(word|word)}. A name that is prose, a style, a component prop or a value has none of them.
-  decl_call: '\b(?:string|text|char|varchar|nvarchar|citext|column|field|attribute|add_column)\s*\(?\s*(?:[:\w@$.''"`]+\s*,\s*)?[''"`:]@@\b|\badd\s+:@@\b'
+  # type before or after the name; a column of a schema statement; a mapping tag; a name in a list of
+  # fields. Each rule writes {shape(word|word)}. A name that is prose, a style, a component prop or a
+  # value has none of them. Every repeat is bounded and no look-behind is unbounded, so a line of any
+  # length takes time in proportion to its length (tests/unit/pii-signals/rule-timing.spec.ts).
+  # An identifier is written bare or quoted: x, "x", `x`, 'x', [x]. Every shape that reads a name uses these.
+  ql: '["''`\[]?'
+  qr: '["''`\]]?'
+  decl_call: '\b(?:string|text|char|varchar|nvarchar|citext|column|field|attribute|add_column)\s*\(?\s*(?:[:\w@$.''"`]{1,60}\s*,\s*)?[''"`:]@@\b|\badd\s+:@@\b|\bcolumn\s*\[[^\]]{1,40}\]\s*\(\s*[''"`]@@\b'
   decl_type_after: '[''"`:]@@[''"`]?\s*,\s*[:''"`]?(?:string|text|char|varchar|citext|character)\b|[''"]@@[''"]\s*,\s*[''"]type[''"]\s*:\s*[''"](?:string|text|char|varchar)'
   decl_list: '^\s*[''"`]@@[''"`]\s*,?\s*(?://.*|#.*)?$'
-  decl_doc: '@(?:property(?:-read|-write)?|param|prop|member|field|attribute)\s+(?:\{(?!\s*bool)[^}]*\}\s+|(?!bool)[\w|\\\[\]]+\s+)?\$?@@\b'
-  decl_typed: '(?:(?<!\([^(){}]*)|(?<=\b(?:val|var|private|public|protected|readonly|final|let)\s))(?<![\w.$@-])@@[''"]?\??\s*:\s*(?:\{\s*[''"]?type[''"]?\s*:\s*(?=\S)(?!\S*(?:bool|date|time|int|float|decimal|json))|(?:[\w$]+\.)*(?:str|string|text|char|varchar|nvarchar|citext|nullable|maybe|option|optional(?!\[\s*bool)|\w*field)\b)'
-  decl_spaced: '^\W*@@\s+\*?(?:character\s+varying|varchar|nvarchar|char|text|citext|string)\b|\b(?:string|str|text|varchar|char|long|bigint)\??\s+\$?@@\s*(?:[;,={)]|$)'
-  decl_assigned: '^\W*@@\s*=\s*(?:[\w.]*\.)?(?:\w*Column|\w*Char\w*|\w*String\w*|\w*Text\w*|\w*Phone\w*)\('
-  decl_sql: '\b(?:add\s+column|alter\s+column|column)\s+(?:if\s+not\s+exists\s+)?[''"`\[]?@@\b'
-  decl_tag: '\b(?:column|field|json|db|bson|yaml|gorm|form|xml|mapstructure|csv|toml|sql)\s*:\s*"(?:[^"]*[;,:])?@@\b|@\w*(?:Column|Field|Property|Attribute|JsonProperty|SerializedName)\s*\([^)]*\bname\s*=\s*[''"]@@\b|@(?:JsonProperty|SerializedName|JsonAlias)\s*\(\s*[''"]@@\b|<(?:property|field|column|attribute|element)\b(?![^>]*bool)[^>]*\bname\s*=\s*[''"]@@[''"]'
+  decl_doc: '@(?:property(?:-read|-write)?|param|prop|member|field|attribute)\s+(?:\{(?!\s*bool)[^}]{0,100}\}\s+|(?!bool)[\w|\\\[\]]{1,60}\s+)?\$?@@\b'
+  decl_typed: '(?:(?<!\([^(){}]{0,80})|(?<=\b(?:val|var|private|public|protected|readonly|final|let)\s))(?<![\w.$@-]){ql}@@{qr}[?!]?\s*:\s*(?:\{\s*[''"]?type[''"]?\s*:\s*(?=\S)(?!\S*(?:bool|date|time|int|float|decimal|json))|(?:[\w$]+\.)*(?:str|string|text|char|varchar|nvarchar|citext|nullable|maybe|option|optional(?!\[\s*bool)|\w*field|mapped\[\s*(?:optional\[\s*)?(?:str|string|text))\b)'
+  decl_spaced: '^\W*{ql}@@{qr}\s+\*?(?:character\s+varying|varchar|nvarchar|char|text|citext|string)\b|^\W*{ql}@@{qr}\s*->\s*(?:Nullable\s*<\s*)?(?:varchar|text|char|bpchar|citext)\b|\b(?:string|str|text|varchar|char|long|bigint|nsstring)\??(?:\s+|\s*\*\s*)\$?{ql}@@{qr}\s*(?:[;,={)]|$)|\b(?:text|string|varchar|str)\w{0,20}\s+get\s+@@\b'
+  decl_assigned: '^\W*@@\s*=\s*(?:\w+\.){0,4}\w{0,40}(?:Column|Char|String|Text|Phone)\w{0,40}\('
+  decl_sql: '\b(?:add\s+column|alter\s+column|column)\s+(?:if\s+not\s+exists\s+)?{ql}@@\b{qr}'
+  decl_tag: '\b(?:column|field|json|db|bson|yaml|gorm|form|xml|mapstructure|csv|toml|sql)\s*:\s*"(?:[^"]{0,100}[;,:])?@@\b|@\w{0,20}(?:Column|Field|Property|Attribute|JsonProperty|SerializedName)\s*\([^)]{0,200}\bname\s*=\s*[''"]@@\b|@(?:JsonProperty|SerializedName|JsonAlias)\s*\(\s*[''"]@@\b|<(?:property|field|column|attribute|element)\b(?![^>]{0,200}bool)[^>]{0,200}\bname\s*=\s*[''"]@@[''"]'
+  decl_name_list: '\b(?:fillable|guarded|visible|hidden|fields|columns|attributes|permit(?:ted)?|only|except|pluck|attr_accessible|attr_accessor|attr_reader|validates\w{0,20})\b[^\n]{0,80}?[''"`:]@@\b'
+  decl_keyword: ':[\w.-]{1,40}/@@\s+:[^\n]{0,60}?(?:string|text|varchar)\b'
+  decl_next_line: '^\s*{ql}@@{qr}\s*:\s*\n\s*type\s*:\s*[''"]?(?:string|text)\b'
   # The receivers of a member that are a screen, a style, a table or an environment, not a person.
-  ui_receivers: 'args?|sender|evt|ua|breakpoints?|devices?|platforms?|screens?|themes?|styles?|media|layouts?|ua|navigator|window|props|config|settings|options|opts|responsive|viewport|classes|css|ui|display|sizes?|env|agent|browser|os|vars|tokens|mq|matches|query|views?|flags|features|defaults|is|tables?|rows?|grid|sheet|worksheet|ws|matrix|board|tr|td|cols?|cells|spreadsheet|excel|document|html|dom|events?|e|ev|state|store|context|ctx|bp|bps|sass|less|tailwind|bootstrap|vuetify'
+  ui_receivers: 'args?|sender|evt|ua|breakpoints?|devices?|platforms?|screens?|themes?|styles?|media|layouts?|navigator|window|props|config|settings|options|opts|responsive|viewport|classes|css|ui|display|sizes?|env|agent|browser|os|vars|tokens|mq|matches|query|views?|flags|features|defaults|is|tables?|rows?|grid|sheet|worksheet|ws|matrix|board|tr|td|cols?|cells|spreadsheet|excel|document|html|dom|events?|e|ev|state|store|context|ctx|bp|bps|sass|less|tailwind|bootstrap|vuetify'
   decl_member: '(?<![\w$.<\/''"`-])(?!(?:{ui_receivers})\b)\w+(?:(?:\?\.|\.|->|::)\w+)*(?<!\b(?:{ui_receivers}))(?:\?\.|\.|->|::)@@\b(?!\s*\()(?!\s*=\s*(?:true|false)\b)'
+  # The opener of a table, class or model, and the name words of a two-factor type; the factor-secret rule reads them.
+  block_opener: '(?:^\s*(?:(?:public|internal|private|export|abstract|final|sealed|partial|static|data|pub)\s+){0,4}(?:class|struct|interface|enum|record|object|message|model|trait)\s+(?=\w)|^\s*create_table\b|^\s*create\s+table\b|^\s*type\s+(?=\w+\s*(?:=|struct|interface))|\b(?:pg|mysql|sqlite)Table\s*\()'
+  factor_word: '(?:two[_-]?factor|second[_-]?factor|totp|hotp|mfa|2fa|(?:\b|_)otp|authenticator|one[_-]?time)'
 rules:
   - id: pii-signals/first-name
     languages: [any]
@@ -105,7 +116,7 @@ rules:
         - '\b(?:user|customer|contact|billing|shipping|home|work|primary|secondary|emergency|guardian|parent|owner|member|staff|employee|student|patient|client|person|guest|attendee|subscriber)[_-]?(?:mobile|cell|tel)\b'
         - '\[\s*[''"`](?:mobile|cell|tel)[''"`]\s*\]'
         - '[''"`](?:mobile|cell|tel)[''"`]\s*=>'
-        - '(?<!\b(?:app|router|route|routes|server|api)\s*\.)\b(?:key\??|has_key\??|fetch|dig|get|delete|pluck|slice|values_at)\(\s*[''"`](?:mobile|cell|tel)[''"`]'
+        - '(?<!\b(?:app|router|route|routes|server|api)\s*(?:\.|::))\b(?:key\??|has_key\??|fetch|dig|get|delete|pluck|slice|values_at)\(\s*[''"`](?:mobile|cell|tel)[''"`]'
         - '{decl_member(mobile|cell|tel)}'
         - '{decl_call(mobile|cell|tel)}'
         - '{decl_type_after(mobile|cell|tel)}'
@@ -116,6 +127,9 @@ rules:
         - '{decl_assigned(mobile|cell|tel)}'
         - '{decl_sql(mobile|cell|tel)}'
         - '{decl_tag(mobile|cell|tel)}'
+        - '{decl_name_list(mobile|cell|tel)}'
+        - '{decl_keyword(mobile|cell|tel)}'
+        - '{decl_next_line(mobile|cell|tel)}'
       flags: i
     outcome: {concept: pd:TelephoneNumber, category: profile_data, name_words: [phone, number], aliases: [phone, fax, new_phone, phone_number, gettelephone, get_telephone]}
     reason: A phone, telephone or msisdn identifier holds a person's telephone number, and so does a name ending in it (getTelephone, customer_phone_number). The short words mobile, cell and tel hold one only as the name of a declared field, a key, or a member of a data object.
@@ -395,8 +409,8 @@ rules:
         - '(?:\?\.|\.|->)login\b(?!\s*\()'
         - '(?<![\w:]):login\b(?!\s*(?:=>|\())'
         - '\[\s*[''"`]login[''"`]\s*\]|[''"`]login[''"`]\s*=>'
-        - '(?<!\b(?:app|router|route|routes|server|api)\s*\.)\b(?:key\??|has_key\??|fetch|dig|get|delete|pluck|slice|values_at)\(\s*[''"`]login[''"`]'
-        - '(?<![\w/.-])login\s*(?:=(?![=>])|:(?![:/]))'
+        - '(?<!\b(?:app|router|route|routes|server|api)\s*(?:\.|::))\b(?:key\??|has_key\??|fetch|dig|get|delete|pluck|slice|values_at)\(\s*[''"`]login[''"`]'
+        - '(?<![\w/.-])login\s*(?:=(?![=>])|:(?![:/]))(?!\s*(?:async\b|function\b|(?:\([\w\s,.:]{0,40}\)|\w+)\s*=>|use(?:Callback|Memo)\b))'
         - '\blogin\s*,\s*(?:password|passwd|pass|pwd)\b|\b(?:password|passwd|pass|pwd)\s*,\s*login\b'
         - '{decl_call(login)}'
         - '{decl_type_after(login)}'
@@ -405,6 +419,9 @@ rules:
         - '{decl_spaced(login)}'
         - '{decl_sql(login)}'
         - '{decl_tag(login)}'
+        - '{decl_name_list(login)}'
+        - '{decl_keyword(login)}'
+        - '{decl_next_line(login)}'
       flags: i
     outcome: {concept: pd:Username, category: credentials, name_words: [username], aliases: [user_login, external_username, user_nicename, getusername, get_username, new_username]}
     reason: A username identifier or getter (getUsername) holds the name a person signs in with. The bare word login counts only as a declared field, a key or a member, not as a page, a route or prose. A user id is the account key (pii-signals/user-id).
@@ -575,39 +592,62 @@ rules:
 
 
   # The secret a person's two-factor or authenticator app shares with the server is a credential of that
-  # person. An application, signing, webhook or client secret is not (no rule reads those).
+  # person. A name that says it (totp_secret, authenticator_secret) is enough. A bare secret counts only
+  # inside a table, class or model whose own name says two-factor (requires.inside: the nearest opener above
+  # names a factor, and no other opener or block end stands between). An application, signing, webhook or
+  # client secret is not one; a secret that cannot be placed is missed, not guessed.
   - id: pii-signals/factor-secret
     languages: [any]
     requires:
-      near:
-        any: ['(?:two[_-]?factor|totp|hotp|mfa|2fa|otp_)']
-        lines_before: 10
-        lines_after: 6
+      inside:
+        start: '{block_opener}[^\n]{0,120}?{factor_word}|{factor_word}[_-]?(?:secret|seed)'
+        end: '{block_opener}|^(?:end|\}\)?;?|\)\s*;?)\s*$'
+        max_lines: 80
     match:
       any:
-        - '(?:totp|hotp|otp|mfa|2fa|two[_-]?factor|authenticator)[_-]?(?:secret|seed)'
+        - '{factor_word}[_-]?(?:secret|seed)'
         - '{decl_call(secret)}'
         - '{decl_type_after(secret)}'
         - '{decl_list(secret)}'
         - '{decl_doc(secret)}'
         - '{decl_typed(secret)}'
         - '{decl_spaced(secret)}'
+        - '{decl_assigned(secret)}'
         - '{decl_sql(secret)}'
         - '{decl_tag(secret)}'
+        - '{decl_next_line(secret)}'
       flags: is
     outcome: {concept: pd:SecretText, category: credentials, name_words: [factor, secret], aliases: []}
-    reason: A two-factor or authenticator secret (totp_secret, mfa_secret), or a secret column declared within a few lines of a two-factor word, is the shared secret of a person's second factor. Application, signing and webhook secrets are not.
+    reason: A two-factor secret named for its factor (totp_secret, authenticator_secret), or a secret declared inside a table, class or model whose name says two-factor, is the shared secret of a person's second factor. Application, signing and webhook secrets are not.
     fixtures:
       positive:
         - code: 'user.totp_secret = ROTP::Base32.random'
           outcome: {concept: pd:SecretText}
-        - code: 'mfa_secret: string;'
+        - code: 'authenticator_secret = Column(String(32))'
+          outcome: {concept: pd:SecretText}
+        - code: 'otpSecret: string;'
           outcome: {concept: pd:SecretText}
         - code: |
             create_table :user_two_factors do |t|
               t.integer :user_id
               t.string :secret
             end
+          outcome: {concept: pd:SecretText}
+        - code: |
+            create_table "user_second_factors" do |t|
+              t.integer "user_id"
+              t.string "secret"
+            end
+          outcome: {concept: pd:SecretText}
+        - code: |
+            class OtpDevice(models.Model):
+                secret = models.CharField(max_length=64)
+          outcome: {concept: pd:SecretText}
+        - code: |
+            CREATE TABLE mfa_factors (
+              user_id integer,
+              `secret` varchar(64)
+            );
           outcome: {concept: pd:SecretText}
       negative:
         - code: 'const secret = process.env.JWT_SECRET;'
@@ -616,5 +656,19 @@ rules:
               t.integer :user_id
               t.string :secret
             end
+        - code: |
+            create_table "users" do |t|
+              t.boolean "two_factor_enabled"
+            end
+
+            create_table "webhooks" do |t|
+              t.string "secret"
+            end
+        - code: |
+            create_table "oauth_applications" do |t|
+              t.string "secret"
+            end
+
+            create_table "mfa_methods" do |t|
         - code: 'return computeWebhookSignature(timestamp, body, secret);'
         - code: 'client_secret = settings.OAUTH_CLIENT_SECRET'

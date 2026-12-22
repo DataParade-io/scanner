@@ -250,15 +250,26 @@ export function matchPiiSignalsInFile(
       : getFileLanguage(input.filePath) === "yaml"
         ? "yaml"
         : undefined;
+  // A translation key names a message, not a value: it is blanked before matching.
+  // The blanked text is in patterns/pii-text-blanking.rules.yaml.
+  const blankLine = (raw: string): string =>
+    blankNonValueText(blankPythonPassStatements(IMPORT_LINE.test(raw) ? "" : raw), language);
   for (let lineIndex = 0; lineIndex < lines.length; lineIndex += 1) {
-    // A translation key names a message, not a value: it is blanked before matching.
-    const raw = lines[lineIndex] ?? "";
-    // The blanked text is in patterns/pii-text-blanking.rules.yaml.
-    const line = blankNonValueText(blankPythonPassStatements(IMPORT_LINE.test(raw) ? "" : raw), language);
+    const line = blankLine(lines[lineIndex] ?? "");
+    // A field declared over two lines (a YAML schema key, then its type on the next line) is also read
+    // with the next line; only a match that starts on this line counts.
+    const withNext =
+      line.trimEnd().endsWith(":") && lineIndex + 1 < lines.length
+        ? `${line}\n${blankLine(lines[lineIndex + 1] ?? "")}`
+        : undefined;
     const regexMatchedRuleIds = new Set<string>();
 
     for (const rule of rules) {
-      if (!rule.patterns.some((pattern) => pattern.test(line))) {
+      const matched = rule.patterns.some(
+        (pattern) =>
+          pattern.test(line) || (withNext !== undefined && (pattern.exec(withNext)?.index ?? Infinity) < line.length),
+      );
+      if (!matched) {
         continue;
       }
       if (rule.guards && !guardsHoldAt(rule.guards, lines, lineIndex, fileHasCache)) continue;
