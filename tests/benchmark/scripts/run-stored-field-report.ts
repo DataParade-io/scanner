@@ -15,6 +15,10 @@
  * `heldout/<name>`) is recorded as set `<name>-dev`. A root outside this repository is recorded as set `private`, and
  * its run records and mismatch files are written under `<root>/history/`, never into this repository.
  *
+ * --apart <packet,...> leaves those packets out of the totals and reports them apart (a repository whose schema is
+ * known only in part). --without-type <concept> leaves out the personal fields labelled with that type alone, and the
+ * scanner hits of it, to show the rest (--without-type pd:UID); such a run writes no run record.
+ *
  * --mismatches writes one file listing every missed personal field, every not-personal field the scanner
  * classified, and the possible fields it classified, with empty root-cause fields, next to the run record
  * (history/README.md).
@@ -66,7 +70,7 @@ import {
 } from "../stored-field-report";
 import { stridePacketDir } from "../stride-report";
 
-function flagValue(args: string[], flag: string): string | undefined {
+function optionValue(args: string[], flag: string): string | undefined {
   const index = args.indexOf(flag);
   if (index < 0) return undefined;
   const value = args[index + 1];
@@ -128,9 +132,9 @@ async function main(): Promise<void> {
   const rawArgs = process.argv.slice(2).filter((arg) => arg !== "--");
   const packageRoot = findPackageRoot(__dirname);
 
-  const censusFile = flagValue(rawArgs, "--census");
+  const censusFile = optionValue(rawArgs, "--census");
   if (censusFile) {
-    const source = flagValue(rawArgs, "--source");
+    const source = optionValue(rawArgs, "--source");
     if (!source) throw new Error("--census needs --source <repository dir>");
     process.exitCode = checkCensusPath(
       path.resolve(censusFile),
@@ -139,7 +143,7 @@ async function main(): Promise<void> {
     return;
   }
 
-  const rootArg = flagValue(rawArgs, "--root");
+  const rootArg = optionValue(rawArgs, "--root");
   const benchmarkRoot = rootArg
     ? path.resolve(packageRoot, rootArg)
     : undefined;
@@ -159,7 +163,7 @@ async function main(): Promise<void> {
     ? path.join(benchmarkRoot, "history", "runs")
     : historyRunsDir();
   const mismatchDir = path.join(path.dirname(runsDir), "mismatches");
-  const valueFlags = new Set(["--root"]);
+  const valueFlags = new Set(["--root", "--apart", "--without-type"]);
   const args = rawArgs.filter(
     (arg, index) =>
       !valueFlags.has(arg) && !valueFlags.has(rawArgs[index - 1] ?? ""),
@@ -197,6 +201,10 @@ async function main(): Promise<void> {
     return;
   }
 
+  const apart = (optionValue(rawArgs, "--apart") ?? "")
+    .split(",")
+    .filter(Boolean);
+  const withoutType = optionValue(rawArgs, "--without-type");
   const reviewStates: ReviewState[] = args.includes("--accepted-only")
     ? ["accepted"]
     : ["proposed", "accepted"];
@@ -206,6 +214,7 @@ async function main(): Promise<void> {
     const row = await runStoredFieldPacket(repoKey, {
       reviewStates,
       benchmarkRoot,
+      withoutType,
     });
     rows.push({
       repoKey: row.repoKey,
@@ -223,9 +232,9 @@ async function main(): Promise<void> {
       score: row.score,
     });
   }
-  const report = buildStoredFieldReport(rows, reviewStates);
+  const report = buildStoredFieldReport(rows, reviewStates, { apart });
   let runRecordFile: string | null = null;
-  if (!historyDisabled(args) && named.length === 0) {
+  if (!historyDisabled(args) && named.length === 0 && !withoutType) {
     runRecordFile = recordEvalRun({
       eval: "stored-fields",
       set: evalSet,

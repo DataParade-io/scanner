@@ -29,6 +29,7 @@ import type { ReviewState } from "./schema";
 import {
   type LoadedCensus,
   type StoredFieldCensus,
+  expectedTypes,
   checkCensusesAgainstClone,
   listCensusFiles,
   loadStoredFieldCensuses,
@@ -247,9 +248,36 @@ export function scoreCensusesWithHits(
   };
 }
 
+/**
+ * Censuses without the personal fields whose only labelled type is `type` (user keys, say), so that a type that is a
+ * large share of the fields does not hide the rest. The fields stay in the files; only the score leaves them out.
+ */
+export function withoutTypeCensuses(
+  censuses: StoredFieldCensus[],
+  type: string | undefined,
+): StoredFieldCensus[] {
+  if (type === undefined) return censuses;
+  return censuses.map((c) => ({
+    ...c,
+    fields: c.fields.filter(
+      (f) =>
+        !(
+          f.state === "personal" &&
+          expectedTypes(f).length > 0 &&
+          expectedTypes(f).every((t) => t === type)
+        ),
+    ),
+  }));
+}
+
 export async function runStoredFieldPacket(
   repoKey: string,
-  options: { benchmarkRoot?: string; reviewStates?: ReviewState[] } = {},
+  options: {
+    benchmarkRoot?: string;
+    reviewStates?: ReviewState[];
+    /** Leave out the personal fields labelled with this type alone, and every scanner hit of it. */
+    withoutType?: string;
+  } = {},
 ): Promise<
   StoredFieldPacketRow & {
     outcomes: FieldOutcome[];
@@ -267,11 +295,16 @@ export async function runStoredFieldPacket(
       `${repoKey} censuses do not match the clone:\n  ${problems.join("\n  ")}`,
     );
   const scan = await scanStoredFields(cloneRoot);
-  const censuses = packet.censuses.map((c) => c.census);
+  const censuses = withoutTypeCensuses(
+    packet.censuses.map((c) => c.census),
+    options.withoutType,
+  );
   const inScope = (filePath: string) => isInManifestScope(filePath, manifest);
   const scoring = scoreCensusesWithHits(
     censuses,
-    scan.hits.filter((h) => inScope(h.filePath)),
+    scan.hits.filter(
+      (h) => inScope(h.filePath) && h.type !== options.withoutType,
+    ),
     {
       reviewStates: options.reviewStates,
       notScored: unscorableCensusFiles(censuses, scan, inScope),
@@ -282,7 +315,9 @@ export async function runStoredFieldPacket(
     commit: manifest.commit,
     ...scoring,
     outcomes: scoring.score.outcomes,
-    hits: scan.hits.filter((h) => inScope(h.filePath)),
+    hits: scan.hits.filter(
+      (h) => inScope(h.filePath) && h.type !== options.withoutType,
+    ),
     packet,
   };
 }
@@ -291,6 +326,8 @@ export interface StoredFieldReport {
   version: string;
   reviewStates: ReviewState[];
   packets: StoredFieldPacketRow[];
+  /** Packets reported apart from `totals`, with their own totals. */
+  apart?: { packets: string[]; totals: StoredFieldReport["totals"] };
   totals: {
     censusFiles: number;
     censuses: { complete: number; partial: number };
@@ -337,10 +374,7 @@ function sumTypeLists(lists: TypeListScore[]) {
   };
 }
 
-export function buildStoredFieldReport(
-  rows: StoredFieldPacketRow[],
-  reviewStates: ReviewState[],
-): StoredFieldReport {
+function totalsOf(rows: StoredFieldPacketRow[]): StoredFieldReport["totals"] {
   const outcomes = rows.flatMap((row) =>
     row.score.outcomes.map((o) => ({
       ...o,
@@ -348,27 +382,44 @@ export function buildStoredFieldReport(
     })),
   );
   return {
+    censusFiles: rows.reduce((n, r) => n + r.censusFiles, 0),
+    censuses: {
+      complete: rows.reduce((n, r) => n + r.score.censuses.complete, 0),
+      partial: rows.reduce((n, r) => n + r.score.censuses.partial, 0),
+    },
+    ...summariseOutcomes(outcomes),
+    ambiguousHits: rows.reduce((n, r) => n + r.score.ambiguousHits, 0),
+    hitsOutsideFields: rows.reduce((n, r) => n + r.score.hitsOutsideFields, 0),
+    typeList: sumTypeLists(rows.map((r) => r.typeList)),
+    typeListInCensusFiles: sumTypeLists(
+      rows.map((r) => r.typeListInCensusFiles),
+    ),
+  };
+}
+
+/**
+ * The report. Packets named in `apart` are left out of `totals` (the headline) and reported in `apart.totals`: a
+ * repository whose schema is known only in part, say.
+ */
+export function buildStoredFieldReport(
+  rows: StoredFieldPacketRow[],
+  reviewStates: ReviewState[],
+  options: { apart?: string[] } = {},
+): StoredFieldReport {
+  const apart = new Set(options.apart ?? []);
+  const report: StoredFieldReport = {
     version: STORED_FIELD_REPORT_VERSION,
     reviewStates,
     packets: rows,
-    totals: {
-      censusFiles: rows.reduce((n, r) => n + r.censusFiles, 0),
-      censuses: {
-        complete: rows.reduce((n, r) => n + r.score.censuses.complete, 0),
-        partial: rows.reduce((n, r) => n + r.score.censuses.partial, 0),
-      },
-      ...summariseOutcomes(outcomes),
-      ambiguousHits: rows.reduce((n, r) => n + r.score.ambiguousHits, 0),
-      hitsOutsideFields: rows.reduce(
-        (n, r) => n + r.score.hitsOutsideFields,
-        0,
-      ),
-      typeList: sumTypeLists(rows.map((r) => r.typeList)),
-      typeListInCensusFiles: sumTypeLists(
-        rows.map((r) => r.typeListInCensusFiles),
-      ),
-    },
+    totals: totalsOf(rows.filter((r) => !apart.has(r.repoKey))),
   };
+  const apartRows = rows.filter((r) => apart.has(r.repoKey));
+  if (apartRows.length > 0)
+    report.apart = {
+      packets: apartRows.map((r) => r.repoKey),
+      totals: totalsOf(apartRows),
+    };
+  return report;
 }
 
 function pct(value: number | null): string {
@@ -483,6 +534,36 @@ export function renderStoredFieldReportMarkdown(
     `Hits in census files that overlap several fields and name none: ${t.ambiguousHits}. Hits that overlap no labelled field: ${t.hitsOutsideFields}.`,
   );
   out.push("");
+  out.push("## Per packet");
+  out.push("");
+  out.push(
+    "| Packet | Personal | Possible | Not personal | Not scored | Found | Recall | Partly found | Wrong type | Elsewhere only | Not personal flagged | Precision (not personal) | Type list held / listed | Type list precision |",
+  );
+  out.push(
+    "| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
+  );
+  for (const row of report.packets) {
+    const sc = row.score;
+    const all = sc.recall.all.withExposed;
+    const states = (state: string) =>
+      sc.outcomes.filter((o) => o.state === state).length;
+    out.push(
+      `| ${row.repoKey}${report.apart?.packets.includes(row.repoKey) ? " (apart)" : ""} | ${states("personal")} | ${states("possible")} | ${states("not_personal")} | ${sc.notScored.fields} | ${all.found}/${all.fields} | ${pct(all.recall)} | ${all.partial} | ${all.wrongType} | ${all.foundElsewhere} | ${sc.notPersonal.withExposed.flagged}/${sc.notPersonal.withExposed.fields} | ${pct(sc.notPersonal.withExposed.precision)} | ${row.typeList.held.length}/${row.typeList.listed.length} | ${pct(row.typeList.precision)} |`,
+    );
+  }
+  out.push("");
+  if (report.apart) {
+    const at = report.apart.totals;
+    const all = at.recall.all.withExposed;
+    out.push(`## Reported apart: ${report.apart.packets.join(", ")}`);
+    out.push("");
+    out.push(
+      `Not in the totals above. Personal fields scored: ${all.fields}; found ${all.found} (${pct(all.recall)}); partly found ${all.partial}; wrong type ${all.wrongType}; elsewhere only ${all.foundElsewhere}. ` +
+        `Not personal: ${at.notPersonal.withExposed.flagged} of ${at.notPersonal.withExposed.fields} named by a hit (precision ${pct(at.notPersonal.withExposed.precision)}). ` +
+        `Type list: ${at.typeList.held} of ${at.typeList.listed} held (${pct(at.typeList.precision)}).`,
+    );
+    out.push("");
+  }
   out.push("## Fields per packet");
   for (const packet of report.packets) {
     out.push("");

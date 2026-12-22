@@ -23,6 +23,7 @@ import {
   scoreCensusesWithHits,
   toScannerFieldHits,
   unscorableCensusFiles,
+  withoutTypeCensuses,
 } from "./stored-field-report";
 import {
   type ScannerFieldHit,
@@ -1295,6 +1296,52 @@ describe("report, metrics and mismatches", () => {
       { packet: "demo", types: ["pd:Username"], undetermined: ["pd:Name"] },
     ]);
     expect(file.not_scored).toEqual([]);
+  });
+});
+
+describe("packets reported apart, and a type left out", () => {
+  const hits = [hit(L("email:"), "pd:EmailAddress", ["email"])];
+  const row = (repoKey: string) => ({
+    repoKey,
+    commit: "c",
+    ...scoreCensusesWithHits([typeormCensus()], hits, {
+      nameFires: () => false,
+    }),
+  });
+  const report = buildStoredFieldReport(
+    [row("one"), row("two")],
+    ["proposed"],
+    { apart: ["two"] },
+  );
+
+  it("keeps an apart packet out of the totals and reports it with its own totals", () => {
+    expect(report.totals.recall.all.withExposed.fields).toBe(2);
+    expect(report.apart?.packets).toEqual(["two"]);
+    expect(report.apart?.totals.recall.all.withExposed).toMatchObject({
+      fields: 2,
+      found: 1,
+    });
+    const markdown = renderStoredFieldReportMarkdown(report);
+    expect(markdown).toContain("## Reported apart: two");
+    expect(markdown).toContain("| two (apart) | 2 | 1 | 3 | 0 | 1/2 | 50.0% |");
+    expect(storedFieldMetrics(report)).toMatchObject({
+      personal_fields: 2,
+      apart_personal_fields: 2,
+      apart_personal_found: 1,
+      apart_recall: 0.5,
+    });
+  });
+
+  it("leaves out the personal fields labelled with one type alone, and keeps fields with several types", () => {
+    const census = typeormCensus();
+    census.fields[1]!.type = "pd:UID";
+    census.fields[2]!.type = undefined;
+    census.fields[2]!.types = ["pd:UID", "pd:EmailAddress"];
+    const kept = withoutTypeCensuses([census], "pd:UID")[0]!.fields.map(
+      (f) => f.id,
+    );
+    expect(kept).toEqual(["id", "signed", "summary", "handle", "created"]);
+    expect(withoutTypeCensuses([census], undefined)).toEqual([census]);
   });
 });
 

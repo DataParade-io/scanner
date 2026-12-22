@@ -653,6 +653,7 @@ interface TypeListTotalsLike {
  * counted apart (`not_scored_*`) and are in no rate.
  */
 export function storedFieldMetrics(report: {
+  apart?: { totals: { recall: Record<string, ClassRecallLike> } };
   totals: {
     censusFiles: number;
     censuses: { complete: number; partial: number };
@@ -721,6 +722,12 @@ export function storedFieldMetrics(report: {
       t.typeList.precisionExcludingUndetermined,
     type_list_census_files_precision: t.typeListInCensusFiles.precision,
   };
+  if (report.apart) {
+    const a = report.apart.totals.recall.all?.withExposed;
+    raw.apart_personal_fields = a?.fields;
+    raw.apart_personal_found = a?.found;
+    raw.apart_recall = a?.recall;
+  }
   for (const [group, r] of Object.entries(t.recall)) {
     if (group === "all") continue;
     const key = group.replace(/\./g, "_");
