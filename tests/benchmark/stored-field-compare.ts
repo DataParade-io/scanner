@@ -386,6 +386,9 @@ export interface AdjudicationKey {
     n: number;
     A: "a" | "b";
     disputed_on: ComparedAttribute[];
+    file: string;
+    entity: string;
+    names: string[];
   }>;
   /** Fields on which the passes agree, to be accepted with `two_pass_agreement`. Not for the adjudicator. */
   agreed: Array<{ file: string; entity: string; names: string[] }>;
@@ -451,6 +454,9 @@ export function buildAdjudication(
       n: i + 1,
       A: swap ? "b" : "a",
       disputed_on: d.disputed_on,
+      file: d.file,
+      entity: d.entity,
+      names: d.names,
     });
   });
   const sample = shuffle(comparison.agreed, random).slice(0, auditSize);

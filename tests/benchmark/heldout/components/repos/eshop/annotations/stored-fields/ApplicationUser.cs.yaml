@@ -1,0 +1,159 @@
+version: stored-field-census/1
+file_path: src/Identity.API/Models/ApplicationUser.cs
+completeness: complete
+entities:
+  - name: ApplicationUser
+    from: 4
+    to: 20
+non_field:
+  - from: 1
+    to: 2
+    reason: syntax
+  - from: 3
+    to: 3
+    reason: comment
+  - from: 4
+    to: 5
+    reason: syntax
+  - from: 20
+    to: 21
+    reason: syntax
+fields:
+  - id: ApplicationUser.Street
+    entity: ApplicationUser
+    name: Street
+    line: 7
+    start_line: 6
+    end_line: 7
+    state: personal
+    type: pd:Street
+    settled_by: name
+    name_says_type: true
+    rationale: Profile address part of the user, seeded as a street address (UsersSeed.cs) and sent as the address_street claim (ProfileService.cs:80).
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_adjudication
+      reviewed_by: claude-adjudicator
+      adjudicated_in_run: pilot-1 (eshop, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+      adjudication_note: "settled_by write-site convention: the write is a copy from a request field of the same name (or seed data that shows no more than the name), so the name settles it."
+  - id: ApplicationUser.City
+    entity: ApplicationUser
+    name: City
+    line: 9
+    start_line: 8
+    end_line: 9
+    state: personal
+    type: pd:City
+    settled_by: name
+    name_says_type: true
+    rationale: Profile address part of the user, seeded with a city name (UsersSeed.cs).
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_adjudication
+      reviewed_by: claude-adjudicator
+      adjudicated_in_run: pilot-1 (eshop, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+      adjudication_note: "settled_by write-site convention: the write is a copy from a request field of the same name (or seed data that shows no more than the name), so the name settles it."
+  - id: ApplicationUser.State
+    entity: ApplicationUser
+    name: State
+    line: 11
+    start_line: 10
+    end_line: 11
+    state: personal
+    type: pd:Region
+    settled_by: name
+    name_says_type: true
+    rationale: Profile address part of the user, seeded with a state code (UsersSeed.cs).
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_adjudication
+      reviewed_by: claude-adjudicator
+      adjudicated_in_run: pilot-1 (eshop, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+      adjudication_note: "settled_by write-site convention: the write is a copy from a request field of the same name (or seed data that shows no more than the name), so the name settles it."
+  - id: ApplicationUser.Country
+    entity: ApplicationUser
+    name: Country
+    line: 13
+    start_line: 12
+    end_line: 13
+    state: personal
+    type: pd:Location
+    settled_by: name
+    name_says_type: true
+    rationale: "Type gap: pd:Country. Country part of the user's address; the taxonomy has no country type, so its parent pd:Location is used."
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_adjudication
+      reviewed_by: claude-adjudicator
+      adjudicated_in_run: pilot-1 (eshop, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+      adjudication_note: "Type-gap convention: country of the address of the user. Type gap: pd:Country."
+  - id: ApplicationUser.ZipCode
+    entity: ApplicationUser
+    name: ZipCode
+    line: 15
+    start_line: 14
+    end_line: 15
+    state: personal
+    type: pd:PostalCode
+    settled_by: name
+    name_says_type: true
+    rationale: Profile address part of the user, seeded with a postal code (UsersSeed.cs) and sent as a claim (ProfileService.cs:83).
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_adjudication
+      reviewed_by: claude-adjudicator
+      adjudicated_in_run: pilot-1 (eshop, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+      adjudication_note: "settled_by write-site convention: the write is a copy from a request field of the same name (or seed data that shows no more than the name), so the name settles it."
+  - id: ApplicationUser.Name
+    entity: ApplicationUser
+    name: Name
+    line: 17
+    start_line: 16
+    end_line: 17
+    state: personal
+    type: dpx:FirstName
+    settled_by: write_site
+    name_says_type: false
+    rationale: Seed data stores a given name here and LastName holds the family name (UsersSeed.cs), so it is the first name although the field is called Name.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: pilot-1 (eshop, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: ApplicationUser.LastName
+    entity: ApplicationUser
+    name: LastName
+    line: 19
+    start_line: 18
+    end_line: 19
+    state: personal
+    type: dpx:LastName
+    settled_by: name
+    name_says_type: true
+    rationale: Family name of the user, sent as the last_name claim (ProfileService.cs:68).
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: pilot-1 (eshop, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22

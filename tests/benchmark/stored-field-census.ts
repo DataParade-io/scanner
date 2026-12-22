@@ -404,7 +404,16 @@ export function parseStoredFieldCensus(
     defaults = asMapping(doc.defaults, `${filePath}:defaults`);
     noUnknownKeys(defaults, DEFAULT_KEYS, `${filePath}:defaults`);
   }
-  if (!Array.isArray(doc.entities) || doc.entities.length === 0)
+  // A partial census with no entities and no fields is a placeholder: the file is known to hold stored fields and
+  // has not been labelled yet. A complete census needs entities.
+  const placeholder =
+    completeness === "partial" &&
+    Array.isArray(doc.entities) &&
+    doc.entities.length === 0;
+  if (
+    !Array.isArray(doc.entities) ||
+    (doc.entities.length === 0 && !placeholder)
+  )
     fail(`${filePath}:entities`, "expected a non-empty list");
   const entities = doc.entities.map((entry, index): CensusEntity => {
     const where = `${filePath}:entities[${index}]`;
@@ -438,6 +447,11 @@ export function parseStoredFieldCensus(
   const fields = doc.fields.map((entry, index) =>
     parseField(entry, `${filePath}:fields[${index}]`, defaults),
   );
+  if (placeholder && (fields.length > 0 || nonField.length > 0))
+    fail(
+      `${filePath}:entities`,
+      "a census with no entities cannot hold fields or non_field ranges",
+    );
   const census: StoredFieldCensus = {
     version: STORED_FIELD_CENSUS_VERSION,
     file_path: requireString(doc.file_path, `${filePath}:file_path`),

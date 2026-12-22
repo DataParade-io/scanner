@@ -1,0 +1,64 @@
+version: stored-field-census/1
+file_path: src/Ordering.Domain/AggregatesModel/BuyerAggregate/Buyer.cs
+completeness: complete
+entities:
+  - name: Buyer
+    from: 5
+    to: 49
+non_field:
+  - from: 1
+    to: 1
+    reason: syntax
+  - from: 3
+    to: 3
+    reason: syntax
+  - from: 5
+    to: 7
+    reason: syntax
+  - from: 13
+    to: 15
+    reason: no_stored_column
+  - from: 17
+    to: 48
+    reason: code_not_schema
+  - from: 49
+    to: 49
+    reason: syntax
+fields:
+  - id: Buyer.IdentityGuid
+    entity: Buyer
+    name: IdentityGuid
+    line: 9
+    start_line: 8
+    end_line: 9
+    state: personal
+    type: pd:UID
+    settled_by: write_site
+    name_says_type: true
+    rationale: Written with the user id of the order (ValidateOrAddBuyerAggregateWhenOrderStartedDomainEventHandler.cs:27), the subject id at the identity provider.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_adjudication
+      reviewed_by: claude-adjudicator
+      adjudicated_in_run: pilot-1 (eshop, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+      adjudication_note: "Dispute decided: true. Buyer.cs:25 and the handler (line 27) store the user id of the order, and OrderQueries.cs:40 compares the column with the sub claim. The name joins a word for a person's account (identity) with a word for an identifier (guid), like user_id; a reader of the name alone gives pd:UID."
+  - id: Buyer.Name
+    entity: Buyer
+    name: Name
+    line: 11
+    state: personal
+    type: pd:Name
+    settled_by: name
+    name_says_type: true
+    rationale: Name of the buyer on a table of people, written with the user name of the order request; whether that is a display name or a sign-in name is open.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: pilot-1 (eshop, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22

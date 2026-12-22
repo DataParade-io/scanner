@@ -1,0 +1,114 @@
+version: stored-field-census/1
+file_path: src/Ordering.Domain/AggregatesModel/OrderAggregate/Address.cs
+completeness: complete
+entities:
+  - name: Address
+    from: 5
+    to: 33
+non_field:
+  - from: 1
+    to: 1
+    reason: syntax
+  - from: 3
+    to: 3
+    reason: syntax
+  - from: 5
+    to: 6
+    reason: syntax
+  - from: 13
+    to: 32
+    reason: code_not_schema
+  - from: 33
+    to: 33
+    reason: syntax
+fields:
+  - id: Address.Street
+    entity: Address
+    name: Street
+    line: 7
+    state: personal
+    type: pd:Street
+    settled_by: name
+    name_says_type: true
+    rationale: Owned type of Order; CreateOrderCommandHandler.cs:39 fills it from the street of the order request.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_adjudication
+      reviewed_by: claude-adjudicator
+      adjudicated_in_run: pilot-1 (eshop, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+      adjudication_note: "settled_by write-site convention: the write is a copy from a request field of the same name (or seed data that shows no more than the name), so the name settles it."
+  - id: Address.City
+    entity: Address
+    name: City
+    line: 8
+    state: personal
+    type: pd:City
+    settled_by: name
+    name_says_type: true
+    rationale: Owned type of Order; filled from the city of the order request (CreateOrderCommandHandler.cs:39).
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_adjudication
+      reviewed_by: claude-adjudicator
+      adjudicated_in_run: pilot-1 (eshop, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+      adjudication_note: "settled_by write-site convention: the write is a copy from a request field of the same name (or seed data that shows no more than the name), so the name settles it."
+  - id: Address.State
+    entity: Address
+    name: State
+    line: 9
+    state: personal
+    type: pd:Region
+    settled_by: name
+    name_says_type: true
+    rationale: Owned type of Order; filled from the state of the order request (CreateOrderCommandHandler.cs:39).
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_adjudication
+      reviewed_by: claude-adjudicator
+      adjudicated_in_run: pilot-1 (eshop, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+      adjudication_note: "settled_by write-site convention: the write is a copy from a request field of the same name (or seed data that shows no more than the name), so the name settles it."
+  - id: Address.Country
+    entity: Address
+    name: Country
+    line: 10
+    state: personal
+    type: pd:Location
+    settled_by: name
+    name_says_type: true
+    rationale: "Type gap: pd:Country. Country part of the delivery address of the order request; the taxonomy has no country type, so its parent pd:Location is used."
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_adjudication
+      reviewed_by: claude-adjudicator
+      adjudicated_in_run: pilot-1 (eshop, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+      adjudication_note: "Type-gap convention: country of the delivery address. pd:PhysicalAddress is a sibling, not a broader type. Type gap: pd:Country."
+  - id: Address.ZipCode
+    entity: Address
+    name: ZipCode
+    line: 11
+    state: personal
+    type: pd:PostalCode
+    settled_by: name
+    name_says_type: true
+    rationale: Owned type of Order; filled from the zip code of the order request (CreateOrderCommandHandler.cs:39).
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_adjudication
+      reviewed_by: claude-adjudicator
+      adjudicated_in_run: pilot-1 (eshop, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+      adjudication_note: "settled_by write-site convention: the write is a copy from a request field of the same name (or seed data that shows no more than the name), so the name settles it."
