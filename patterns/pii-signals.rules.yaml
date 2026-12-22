@@ -334,6 +334,7 @@ rules:
         - '\b(?:json|db|bson|yaml|gorm|form|xml|column)\s*:\s*"login\b'
         - '(?<![\w/.-])login\s*(?:=(?![=>])|:(?![:/]))'
         - '\blogin\s*,\s*(?:password|passwd|pass|pwd)\b|\b(?:password|passwd|pass|pwd)\s*,\s*login\b'
+        - '\b(?:name|column|field|property)\s*=\s*"login"|\b(?:String|string|str)\s+login\b'
       flags: i
     outcome: {concept: pd:Username, category: credentials, name_words: [username], aliases: [user_login, external_username, user_nicename, getusername, get_username, new_username]}
     reason: A username identifier, or a username getter (getUsername), holds the name a person signs in with; new_username is the name a rename sets. The bare word login counts only as a field, a key or a member, not as a page, a route or prose. A user id is the account key, not the name (pii-signals/user-id).
@@ -352,6 +353,10 @@ rules:
         - code: 'def initialize(login, password, path_encoding)'
           outcome: {concept: pd:Username}
         - code: 'login: str'
+          outcome: {concept: pd:Username}
+        - code: '@Column(name = "login", length = 50, unique = true)'
+          outcome: {concept: pd:Username}
+        - code: 'private String login;'
           outcome: {concept: pd:Username}
       negative:
         - code: 'display_color = prefs.color'
