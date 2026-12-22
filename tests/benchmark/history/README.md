@@ -27,8 +27,8 @@ Path: `runs/<UTC yyyymmddThhmmssZ>-<eval>-<set>-<short sha>.json`, for example `
 
 | Field | Meaning |
 | --- | --- |
-| `eval` | `third-party`, `scorecard`, `boundaries`, `stride` or `linddun` |
-| `set` | `benchmark` (the normal corpus), `heldout` (`--root tests/benchmark/heldout/third-party`), `components-dev` (scorecard with `--root tests/benchmark/heldout/components`), `data-flows-dev` (scorecard with `--root tests/benchmark/heldout/data-flows`), `boundaries-dev` (boundary report with `--root tests/benchmark/heldout/boundaries`), `stride-dev` (STRIDE report with `--root tests/benchmark/heldout/stride`) or `linddun-dev` (LINDDUN report with `--root tests/benchmark/heldout/linddun`). A scorecard or label-report run on another `--root heldout/<name>` is recorded as `<name>-dev`, which must be listed in `EVAL_SETS` |
+| `eval` | `third-party`, `scorecard`, `boundaries`, `stride`, `linddun` or `stored-fields` |
+| `set` | `benchmark` (the normal corpus), `heldout` (`--root tests/benchmark/heldout/third-party`), `components-dev` (scorecard with `--root tests/benchmark/heldout/components`), `data-flows-dev` (scorecard with `--root tests/benchmark/heldout/data-flows`), `boundaries-dev` (boundary report with `--root tests/benchmark/heldout/boundaries`), `stride-dev` (STRIDE report with `--root tests/benchmark/heldout/stride`) or `linddun-dev` (LINDDUN report with `--root tests/benchmark/heldout/linddun`). A scorecard or label-report run on another `--root heldout/<name>` is recorded as `<name>-dev`, which must be listed in `EVAL_SETS`. `private` is the stored-field report on a `--root` outside this repository; its run records are written under that root, not here |
 | `recorded_at` | When the run happened, ISO UTC |
 | `scanner_commit` | Full sha of the commit measured |
 | `dirty` | `run` records: the work tree differed from that commit, not counting `tests/benchmark/history/`. `reconstructed` records: always `false`, the numbers are tied to the named commit |
@@ -47,7 +47,7 @@ Reconstructed records that came from a printed table carry rates rounded to 0.1%
 
 ## When a record is written
 
-- `pnpm run benchmark:third-parties`, `benchmark:third-parties:heldout`, `benchmark:scorecard`, `benchmark:boundaries`, `benchmark:stride` and `benchmark:linddun` write one at the end of a normal run, through `record-run.ts`.
+- `pnpm run benchmark:third-parties`, `benchmark:third-parties:heldout`, `benchmark:scorecard`, `benchmark:boundaries`, `benchmark:stride`, `benchmark:linddun` and `benchmark:stored-fields` write one at the end of a normal run, through `record-run.ts`.
 - `--no-history` skips it.
 - Nothing is written for `--check-only`, `--elements`, or a run limited to named packets (a subset is not comparable with a full run).
 - `--accepted-only` runs, and scorecard runs with other review states, are written with a `note` that says so. Filter them out before you chart.
@@ -122,3 +122,13 @@ pnpm run benchmark:history -- --include-dirty
 ```
 
 To read the files yourself, `loadRunRecords()` in `print-history.ts` returns validated records. To record a past run, write a file with `source: "reconstructed"`, `buildRunRecord()` and `writeRunRecord()` from `record-run.ts`, and use only numbers that a committed report or log shows.
+
+stored-fields (stored-field census, `tests/benchmark/README.md`, "Stored-field census"):
+
+- `census_files`, `census_complete`, `census_partial`: census files scored, by completeness.
+- `personal_fields`, `personal_found`, `recall`: personal fields counted, found at the field (labelled type or a related type), and their share. `any_type_recall`: the share with any scanner type at the field. `complete_only_recall`: recall over complete censuses only.
+- `personal_fields_without_exposed`, `without_exposed_recall`: the same without labels marked `exposed`.
+- `<class>_fields`, `<class>_recall`, `<class>_without_exposed_recall` for the classes `named_for_type`, `named_for_role`, `settled_by_reference`, `free_text_or_json` and `stored_outside_database`. A class with no field has no recall.
+- `not_personal_fields`, `not_personal_flagged`, `not_personal_precision`, `not_personal_without_exposed_precision`: fields marked not personal, how many have a scanner type, and the share that has none.
+- `possible_fields`, `possible_classified`: fields marked possible and how many the scanner classified. Never part of recall.
+- `type_list_listed`, `type_list_held`, `type_list_precision`, `type_list_excluding_undetermined_precision`, `type_list_census_files_precision`: the types the scanner lists, how many a personal field holds, and the shares.

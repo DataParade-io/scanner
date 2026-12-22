@@ -10,8 +10,8 @@ import path from "path";
 import { resolveDefaultBenchmarkRoot } from "../paths";
 
 export const RUN_RECORD_SCHEMA = "eval-run/1";
-export const EVAL_NAMES = ["third-party", "scorecard", "boundaries", "stride", "linddun"] as const;
-export const EVAL_SETS = ["benchmark", "heldout", "components-dev", "data-flows-dev", "boundaries-dev", "stride-dev", "linddun-dev"] as const;
+export const EVAL_NAMES = ["third-party", "scorecard", "boundaries", "stride", "linddun", "stored-fields"] as const;
+export const EVAL_SETS = ["benchmark", "heldout", "components-dev", "data-flows-dev", "boundaries-dev", "stride-dev", "linddun-dev", "stored-fields-dev", "private"] as const;
 export const RECORD_SOURCES = ["run", "reconstructed"] as const;
 
 export type EvalName = (typeof EVAL_NAMES)[number];
@@ -201,6 +201,8 @@ export function recordEvalRun(input: {
   /** Date.now() at the start of the run. */
   startedAtMs: number;
   failedPackets?: string[];
+  /** Where to write the record. Default: this repository's history folder. A benchmark root outside it keeps its own. */
+  runsDir?: string;
 }): string | null {
   try {
     const git = readGitState();
@@ -222,7 +224,7 @@ export function recordEvalRun(input: {
       dirty: git.dirty,
       source: "run",
     });
-    const filePath = writeRunRecord(record);
+    const filePath = writeRunRecord(record, input.runsDir);
     console.log(`Recorded run in ${path.relative(process.cwd(), filePath)} (use --no-history to skip)`);
     return filePath;
   } catch (error) {
@@ -467,6 +469,76 @@ export function linddunMetrics(report: {
     raw[`${k}_false_positives`] = c.falsePositives;
     raw[`${k}_recall`] = c.positives === 0 ? null : c.hits / c.positives;
     raw[`${k}_precision`] = c.hits + c.falsePositives === 0 ? null : c.hits / (c.hits + c.falsePositives);
+  }
+  return flatMetrics(raw);
+}
+
+interface RecallLike {
+  fields: number;
+  found: number;
+  recall: Rate;
+  recallAnyType: Rate;
+}
+
+interface ClassRecallLike {
+  withExposed: RecallLike;
+  withoutExposed: RecallLike;
+}
+
+interface TypeListTotalsLike {
+  listed: number;
+  held: number;
+  undetermined: number;
+  precision: Rate;
+  precisionExcludingUndetermined: Rate;
+}
+
+/** Stored-field census metrics: recall per evidence class (with and without exposed labels), not-personal precision, type-list precision. */
+export function storedFieldMetrics(report: {
+  totals: {
+    censusFiles: number;
+    censuses: { complete: number; partial: number };
+    recall: Record<string, ClassRecallLike>;
+    recallCompleteOnly: RecallLike;
+    notPersonal: {
+      withExposed: { fields: number; flagged: number; precision: Rate };
+      withoutExposed: { fields: number; flagged: number; precision: Rate };
+    };
+    possible: { fields: number; classifiedByScanner: number };
+    typeList: TypeListTotalsLike;
+    typeListInCensusFiles: TypeListTotalsLike;
+  };
+}): Record<string, number> {
+  const t = report.totals;
+  const all = t.recall.all;
+  const raw: Record<string, number | null | undefined> = {
+    census_files: t.censusFiles,
+    census_complete: t.censuses.complete,
+    census_partial: t.censuses.partial,
+    personal_fields: all?.withExposed.fields,
+    personal_found: all?.withExposed.found,
+    recall: all?.withExposed.recall,
+    any_type_recall: all?.withExposed.recallAnyType,
+    personal_fields_without_exposed: all?.withoutExposed.fields,
+    without_exposed_recall: all?.withoutExposed.recall,
+    complete_only_recall: t.recallCompleteOnly.recall,
+    not_personal_fields: t.notPersonal.withExposed.fields,
+    not_personal_flagged: t.notPersonal.withExposed.flagged,
+    not_personal_precision: t.notPersonal.withExposed.precision,
+    not_personal_without_exposed_precision: t.notPersonal.withoutExposed.precision,
+    possible_fields: t.possible.fields,
+    possible_classified: t.possible.classifiedByScanner,
+    type_list_listed: t.typeList.listed,
+    type_list_held: t.typeList.held,
+    type_list_precision: t.typeList.precision,
+    type_list_excluding_undetermined_precision: t.typeList.precisionExcludingUndetermined,
+    type_list_census_files_precision: t.typeListInCensusFiles.precision,
+  };
+  for (const [cls, r] of Object.entries(t.recall)) {
+    if (cls === "all") continue;
+    raw[`${cls}_fields`] = r.withExposed.fields;
+    raw[`${cls}_recall`] = r.withExposed.recall;
+    raw[`${cls}_without_exposed_recall`] = r.withoutExposed.recall;
   }
   return flatMetrics(raw);
 }
