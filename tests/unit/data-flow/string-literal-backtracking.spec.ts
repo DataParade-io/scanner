@@ -15,6 +15,11 @@ const elapsedMs = (run: () => unknown): number => {
 };
 
 describe("string literals with many backslashes", () => {
+  // The first call loads the rule packs, which is slow on CI and is not what this measures.
+  beforeAll(() => {
+    linesListingRemovedFields([""]);
+  });
+
   it("reads an unclosed one in linear time", () => {
     expect(elapsedMs(() => linesListingRemovedFields([UNCLOSED_WITH_BACKSLASHES]))).toBeLessThan(1000);
   });
