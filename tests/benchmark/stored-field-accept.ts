@@ -59,7 +59,10 @@ export type Choice = (typeof CHOICES)[number];
 export interface Decision {
   file: string;
   entity?: string;
+  /** The field name. Not needed for a decision that leaves out a whole file. */
   name: string;
+  /** Leave the whole file out of the accepted censuses, for this reason (a table that another file owns). */
+  omit_file?: string;
   choose?: Choice;
   label?: Partial<FieldLabel>;
   non_field?: NonFieldRange;
@@ -87,7 +90,14 @@ export function parseDecisions(raw: unknown): DecisionFile {
   if (!Array.isArray(doc.decisions))
     throw new Error("decisions: decisions must be a list");
   doc.decisions.forEach((d, i) => {
-    if (typeof d?.file !== "string" || typeof d?.name !== "string")
+    if (typeof d?.file !== "string")
+      throw new Error(`decisions[${i}]: file is required`);
+    if (d.omit_file !== undefined) {
+      if (typeof d.omit_file !== "string" || d.omit_file === "")
+        throw new Error(`decisions[${i}]: omit_file needs a reason`);
+      return;
+    }
+    if (typeof d.name !== "string")
       throw new Error(`decisions[${i}]: file and name are required`);
     if (
       d.choose !== undefined &&
@@ -111,6 +121,8 @@ export interface AcceptSummary {
   open: number;
   added: number;
   dropped: number;
+  /** Files left out by a decision, with the reason. */
+  omitted: Array<{ file: string; reason: string }>;
 }
 
 export interface AcceptResult {
@@ -145,7 +157,11 @@ export function acceptPasses(
   comparison: PassComparison,
   key: AdjudicationKey,
   decisionFile: DecisionFile,
-  options: { sourceText?: (file: string) => string | undefined } = {},
+  options: {
+    sourceText?: (file: string) => string | undefined;
+    /** Write every census as partial, for this reason (the schema is known only in part). */
+    partialReason?: string;
+  } = {},
 ): AcceptResult {
   const problems: string[] = [];
   const summary: AcceptSummary = {
@@ -155,6 +171,7 @@ export function acceptPasses(
     open: 0,
     added: 0,
     dropped: 0,
+    omitted: [],
   };
   const accepted: StoredFieldCensus[] = [];
   const used = new Set<Decision>();
@@ -173,6 +190,7 @@ export function acceptPasses(
     const wanted = names.map(lower);
     return decisionFile.decisions.filter(
       (d) =>
+        d.omit_file === undefined &&
         d.file === file &&
         (d.entity === undefined || lower(d.entity) === lower(entity)) &&
         wanted.includes(lower(d.name)),
@@ -222,7 +240,19 @@ export function acceptPasses(
   const bothNames = (a: FieldLabel, b?: FieldLabel): string =>
     b ? `${a.proposed_by}, ${b.proposed_by}` : a.proposed_by;
 
+  const omitted = new Map<string, string>();
+  for (const d of decisionFile.decisions)
+    if (d.omit_file !== undefined) {
+      omitted.set(d.file, d.omit_file);
+      used.add(d);
+    }
   for (const file of comparison.files) {
+    if (omitted.has(file)) {
+      summary.omitted.push({ file, reason: omitted.get(file)! });
+      // The decisions about its fields are not needed; they are not a problem.
+      for (const d of decisionFile.decisions) if (d.file === file) used.add(d);
+      continue;
+    }
     const ca = mapA.get(file)!;
     const cb = mapB.get(file)!;
     summary.files += 1;
@@ -377,7 +407,9 @@ export function acceptPasses(
     }
 
     const bothComplete =
-      ca.completeness === "complete" && cb.completeness === "complete";
+      !options.partialReason &&
+      ca.completeness === "complete" &&
+      cb.completeness === "complete";
     const census: StoredFieldCensus = {
       version: ca.version,
       file_path: file,
@@ -390,14 +422,19 @@ export function acceptPasses(
     };
     if (!bothComplete)
       census.partial_reason =
-        ca.partial_reason ?? cb.partial_reason ?? "partial";
+        options.partialReason ??
+        ca.partial_reason ??
+        cb.partial_reason ??
+        "partial";
     problems.push(...validateCensusStructure(census));
     const text = options.sourceText?.(file);
     if (text !== undefined)
       problems.push(...checkCensusAgainstText(census, text));
     accepted.push(census);
   }
-  for (const f of comparison.filesInOnePassOnly)
+  for (const f of comparison.filesInOnePassOnly.filter(
+    (x) => !omitted.has(x.file),
+  ))
     problems.push(`${f.file}: has a census in one pass only; not accepted`);
   for (const d of decisionFile.decisions)
     if (!used.has(d))

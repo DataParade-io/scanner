@@ -19,7 +19,11 @@ import {
   type StoredFieldCensus,
   parseStoredFieldCensus,
 } from "../stored-field-census";
-import { censusToYaml, joinChunkCensuses } from "../stored-field-join";
+import {
+  censusFileName,
+  censusToYaml,
+  joinChunkCensuses,
+} from "../stored-field-join";
 
 function values(args: string[], name: string): string[] {
   const out: string[] = [];
@@ -85,7 +89,7 @@ function main(): number {
       problems.push(...result.problems);
       continue;
     }
-    const target = path.join(outDir, `${path.basename(filePath)}.yaml`);
+    const target = path.join(outDir, censusFileName(filePath));
     const clash = written.get(target);
     if (clash) {
       problems.push(

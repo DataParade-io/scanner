@@ -3,13 +3,15 @@
  * Write the accepted census from two passes and the adjudicator's decisions.
  *
  *   node dist/tests/benchmark/scripts/accept-stored-field-passes.js --a <census file or folder> --b <census file or folder> \
- *     --key <adjudication-key.yaml> --decisions <decisions.yaml> --out-dir <dir> [--source <source tree>]
+ *     --key <adjudication-key.yaml> --decisions <decisions.yaml> --out-dir <dir> [--source <source tree>] [--partial-reason <text>]
  *
  * The key is the file that compare-stored-field-passes wrote beside the adjudication list. The decisions file format
  * is in tests/benchmark/stored-field-accept.ts. Fields on which the passes agree are accepted with
  * `review_method: two_pass_agreement` and both model names; fields with a decision with `two_pass_adjudication`; a
  * field left open stays proposed with its question. With --source each census is also checked against the file
- * text. Nothing is written when any problem is found. It reads censuses and decisions only, never scanner output.
+ * text. --partial-reason writes every census as partial for that reason (a schema known only in part). A decision
+ * `{ file, omit_file: <reason> }` leaves the whole file out. Output files are named by the whole path of the source
+ * file, with `__` for `/`. Nothing is written when any problem is found. It reads censuses and decisions only, never scanner output.
  */
 import fs from "fs";
 import path from "path";
@@ -21,7 +23,7 @@ import {
   parseStoredFieldCensus,
 } from "../stored-field-census";
 import { comparePasses } from "../stored-field-compare";
-import { censusToYaml } from "../stored-field-join";
+import { censusFileName, censusToYaml } from "../stored-field-join";
 
 function arg(args: string[], name: string): string | undefined {
   const i = args.indexOf(name);
@@ -74,6 +76,7 @@ function main(): number {
               : undefined;
           }
         : undefined,
+      partialReason: arg(args, "--partial-reason"),
     });
     const s = result.summary;
     console.log(
@@ -85,10 +88,7 @@ function main(): number {
     }
     fs.mkdirSync(outDir, { recursive: true });
     for (const census of result.censuses) {
-      const target = path.join(
-        outDir,
-        `${path.basename(census.file_path)}.yaml`,
-      );
+      const target = path.join(outDir, censusFileName(census.file_path));
       fs.writeFileSync(target, censusToYaml(census));
       console.log(`Wrote ${target}`);
     }

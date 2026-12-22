@@ -17,7 +17,11 @@ import {
   validateCensusStructure,
 } from "./stored-field-census";
 import { buildAdjudication, comparePasses } from "./stored-field-compare";
-import { censusToYaml, joinChunkCensuses } from "./stored-field-join";
+import {
+  censusFileName,
+  censusToYaml,
+  joinChunkCensuses,
+} from "./stored-field-join";
 
 const TEXT = [
   "import models", // 1
@@ -454,6 +458,105 @@ describe("acceptPasses", () => {
         decisions: [{ file: "a", name: "b", choose: "open" }],
       }),
     ).toThrow(/needs a question/);
+  });
+});
+
+describe("accept: file names, omitted files, partial output", () => {
+  const make = (file: string, proposer: string): StoredFieldCensus => ({
+    version: "stored-field-census/1",
+    file_path: file,
+    completeness: "complete",
+    entities: [{ name: "A", from: 2, to: 5 }],
+    non_field: [{ from: 1, to: 2, reason: "syntax" }],
+    fields: [
+      { ...personal("email", 3, "A"), proposed_by: proposer },
+      { ...label("status", 4, "A"), proposed_by: proposer },
+    ],
+  });
+  const files = ["a/models.py", "b/models.py", "c/user.rb"];
+  const passA = files.map((f) => make(f, "model-one"));
+  const passB = files.map((f) => make(f, "model-two"));
+  const comparison = comparePasses(passA, passB);
+  const key = buildAdjudication(comparison).key;
+  const file = (extra: DecisionFile["decisions"]): DecisionFile => ({
+    version: "stored-field-decisions/1",
+    run: "r",
+    adjudicated_by: "judge",
+    date: "2026-12-23",
+    decisions: extra,
+  });
+
+  it("names a census file by the whole path of the source file, so equal base names stay apart", () => {
+    expect(censusFileName("a/models.py")).toBe("a__models.py.yaml");
+    expect(censusFileName("b/models.py")).toBe("b__models.py.yaml");
+    expect(new Set(files.map(censusFileName)).size).toBe(3);
+  });
+
+  it("leaves a whole file out for a stated reason, with the decisions about its fields", () => {
+    const result = acceptPasses(
+      passA,
+      passB,
+      comparison,
+      key,
+      file([
+        {
+          file: "c/user.rb",
+          omit_file: "The same table is labelled in a/models.py.",
+          name: "",
+        },
+        {
+          file: "c/user.rb",
+          name: "email",
+          label: { settled_by: "reference" },
+        },
+      ]),
+    );
+    expect(result.problems).toEqual([]);
+    expect(result.censuses.map((c) => c.file_path)).toEqual([
+      "a/models.py",
+      "b/models.py",
+    ]);
+    expect(result.summary.omitted).toEqual([
+      {
+        file: "c/user.rb",
+        reason: "The same table is labelled in a/models.py.",
+      },
+    ]);
+  });
+
+  it("parses an omit decision without a field name, and refuses one without a reason", () => {
+    expect(() =>
+      parseDecisions({
+        version: "stored-field-decisions/1",
+        run: "r",
+        adjudicated_by: "m",
+        date: "d",
+        decisions: [{ file: "x.rb", omit_file: "Owned elsewhere." }],
+      }),
+    ).not.toThrow();
+    expect(() =>
+      parseDecisions({
+        version: "stored-field-decisions/1",
+        run: "r",
+        adjudicated_by: "m",
+        date: "d",
+        decisions: [{ file: "x.rb", omit_file: "" }],
+      }),
+    ).toThrow(/needs a reason/);
+  });
+
+  it("writes every census as partial for a stated reason", () => {
+    const result = acceptPasses(passA, passB, comparison, key, file([]), {
+      partialReason: "Migrations are not in the clone.",
+    });
+    expect(result.problems).toEqual([]);
+    expect(
+      result.censuses.every(
+        (c) =>
+          c.completeness === "partial" &&
+          c.partial_reason === "Migrations are not in the clone.",
+      ),
+    ).toBe(true);
   });
 });
 

@@ -173,6 +173,14 @@ const FIELD_KEY_ORDER: Array<keyof FieldLabel> = [
   "provenance",
 ];
 
+/**
+ * The name of the census file of a source file: the whole path, with the separators written as `__`
+ * (`app/models/user.rb` is `app__models__user.rb.yaml`). Two source files with one base name stay two census files.
+ */
+export function censusFileName(filePath: string): string {
+  return `${filePath.replace(/[\\/]/g, "__")}.yaml`;
+}
+
 /** A census as YAML text, keys in a fixed order, every field with all its values (no `defaults`). */
 export function censusToYaml(census: StoredFieldCensus): string {
   const doc: Record<string, unknown> = {
