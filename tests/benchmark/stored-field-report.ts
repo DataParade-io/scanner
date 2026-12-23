@@ -30,6 +30,7 @@ import {
   type LoadedCensus,
   type StoredFieldCensus,
   expectedTypes,
+  fieldLineRanges,
   checkCensusesAgainstClone,
   listCensusFiles,
   loadStoredFieldCensuses,
@@ -46,6 +47,8 @@ import {
   summariseOutcomes,
   RECALL_KEYS,
   type RecallKey,
+  type ScoreOptions,
+  nameWords,
 } from "./stored-field-score";
 import { scoreListing, sumListings, type ListingScore } from "./stored-field-listing";
 import { buildStoredFields } from "../../src/analyze/stored-fields";
@@ -112,9 +115,50 @@ export function toScannerFieldHits(hits: PiiSignalHit[]): ScannerFieldHit[] {
   });
 }
 
+/** The patterns of the scanner's rule for `type`. */
+export function rulePatterns(type: string): DeclarationPattern[] {
+  const rule = loadPiiSignalRules().find((r) => r.id === type);
+  return (rule?.patterns ?? []).map((p) => ({
+    source: p.source,
+    flags: p.flags,
+  }));
+}
+
+/**
+ * The scorer's position evidence for a clone: a hit names the field when the rule that fired, run on the hit's
+ * lines of the field's declaration, matches over the field's name (or the name of an `also`).
+ */
+export function cloneMatchesName(
+  cloneRoot: string,
+): NonNullable<ScoreOptions["matchesName"]> {
+  const cache = new Map<string, string[]>();
+  const linesOf = (filePath: string): string[] => {
+    let lines = cache.get(filePath);
+    if (!lines) {
+      const abs = path.join(cloneRoot, filePath);
+      lines = fs.existsSync(abs)
+        ? fs.readFileSync(abs, "utf8").split("\n")
+        : [];
+      cache.set(filePath, lines);
+    }
+    return lines;
+  };
+  return (hit, field, name) => {
+    const source = linesOf(hit.filePath);
+    const wanted: Array<{ line: number; text: string }> = [];
+    for (const r of fieldLineRanges(field)) {
+      const from = Math.max(r.from, hit.startLine);
+      const to = Math.min(r.to, hit.endLine);
+      for (let line = from; line <= to; line += 1)
+        wanted.push({ line, text: source[line - 1] ?? "" });
+    }
+    return matchOverlapsName(rulePatterns(hit.type), name, wanted);
+  };
+}
+
 /**
  * True when the scanner's rule for `type` fires on the field name alone, by its patterns or its name words and
- * aliases. Used to tell a hit that is about the field's own name from a hit on another word of the field's lines.
+ * aliases. Reported as `rule_fires_on_name`; it does not decide whether a hit is about the field.
  */
 export function ruleFiresOnName(type: string, fieldName: string): boolean {
   const rule = loadPiiSignalRules().find((r) => r.id === type);
@@ -130,6 +174,69 @@ export function ruleFiresOnName(type: string, fieldName: string): boolean {
     0,
     "census",
   ).includes(type);
+}
+
+export interface DeclarationPattern {
+  source: string;
+  flags: string;
+}
+
+/** A word-for-word occurrence of a name in a line, whatever the case and whether snake or camel (`user_email`, `userEmail`). */
+function nameOccurrences(
+  name: string,
+  text: string,
+): Array<{ from: number; to: number }> {
+  const words = nameWords(name);
+  if (words.length === 0) return [];
+  const body = words
+    .map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"))
+    .join("[_-]?");
+  const re = new RegExp(`(?<![A-Za-z0-9_])${body}(?![a-z0-9_])`, "gi");
+  const found: Array<{ from: number; to: number }> = [];
+  for (const m of text.matchAll(re)) {
+    const from = m.index ?? 0;
+    // A camel-case name continues with a capital (`email` in `emailAddress`): not this name.
+    const next = text[from + m[0].length] ?? "";
+    if (/[A-Z]/.test(next) && /[a-z]$/.test(m[0])) continue;
+    found.push({ from, to: from + m[0].length });
+  }
+  return found;
+}
+
+/**
+ * True when a match of the rule (its patterns, as the scanner runs them) on one of `lines` overlaps an occurrence of
+ * the name on that same line. This is the position evidence of a detection: the rule matched at the name, not
+ * merely on the line. A match on a neighbour's name, on a type or a validator that does not touch the name, or in
+ * a comment beside it, does not overlap.
+ */
+export function matchOverlapsName(
+  patterns: DeclarationPattern[],
+  name: string,
+  lines: Array<{ line: number; text: string }>,
+): boolean {
+  for (const { text } of lines) {
+    if (text.length > 2000) continue;
+    const occurrences = nameOccurrences(name, text);
+    if (occurrences.length === 0) continue;
+    for (const p of patterns) {
+      const flags = [...new Set([...p.flags.replace(/[gy]/g, ""), "g"])].join(
+        "",
+      );
+      let re: RegExp;
+      try {
+        re = new RegExp(p.source, flags);
+      } catch {
+        continue;
+      }
+      for (const m of text.matchAll(re)) {
+        const from = m.index ?? 0;
+        const to = from + Math.max(m[0].length, 1);
+        if (occurrences.some((o) => from < o.to && to > o.from)) return true;
+        if (m[0].length === 0) re.lastIndex += 1;
+      }
+    }
+  }
+  return false;
 }
 
 /** Packets with at least one census file (from `repos/`). */
@@ -244,6 +351,7 @@ export function scoreCensusesWithHits(
     reviewStates?: ReviewState[];
     notScored?: ReadonlyMap<string, NotScoredReason>;
     nameFires?: (type: string, fieldName: string) => boolean;
+    matchesName?: ScoreOptions["matchesName"];
   } = {},
 ): CensusScoring {
   const reviewStates = options.reviewStates ?? ["proposed", "accepted"];
@@ -258,6 +366,7 @@ export function scoreCensusesWithHits(
       reviewStates,
       notScored: options.notScored,
       nameFires: options.nameFires ?? ruleFiresOnName,
+      matchesName: options.matchesName,
     }),
     typeList: scoreTypeList(typeOf(hits), counted),
     typeListInCensusFiles: scoreTypeList(
@@ -327,6 +436,7 @@ export async function runStoredFieldPacket(
     {
       reviewStates: options.reviewStates,
       notScored: unscorableCensusFiles(censuses, scan, inScope),
+      matchesName: cloneMatchesName(cloneRoot),
     },
   );
   const listing = scoreListing(
