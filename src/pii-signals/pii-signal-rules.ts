@@ -1,4 +1,5 @@
 import { getRuleEngine } from "../rules";
+import type { CompiledGuards } from "../rules/engine";
 import { requirePersonalDataConcept } from "./personal-data-taxonomy";
 
 /**
@@ -18,6 +19,8 @@ export interface PiiSignalRule {
   /** Whole identifiers that name the type (`user_email`, `fax`); the pack has them in `aliases`. */
   aliases: string[];
   patterns: RegExp[];
+  /** The context the rule needs (`requires` of the rule): a word in the file or on the lines around a match. */
+  guards?: CompiledGuards;
 }
 
 let cachedRules: PiiSignalRule[] | undefined;
@@ -40,6 +43,7 @@ export function loadPiiSignalRules(): PiiSignalRule[] {
       nameWords: rule.outcome.name_words,
       aliases: rule.outcome.aliases,
       patterns: [...rule.regexes],
+      ...(rule.guards ? { guards: rule.guards } : {}),
     };
   });
   return cachedRules;

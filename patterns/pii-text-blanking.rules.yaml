@@ -11,6 +11,12 @@ version: 1
 description: >-
   Blanks translation keys, module or URL paths, prose messages, Email and Mail class references
   and Ruby email predicates in a line before PII matching.
+fragments:
+  # A capitalised Ein, Tin, Nin or Swift is the name of a declared field when a type stands before it
+  # (public string Ein), a type or accessor after it (Tin string, Ein { get; set; }, Ein: string).
+  # Without that it is a word or a type parameter and is blanked.
+  not_declared_before: '(?<!\b(?:string|String|str|int|long|decimal|object|var|val|public|private|protected|internal|readonly|virtual|required|final|pub)\??\s)'
+  not_declared_after: '(?!\s*\??:\s*\w|\s*\{\s*(?:get|set|init)\b|\s+\*?(?:string|String|int|int64|bool|sql\.|null\.)\b)'
 rules:
   - id: pii-text-blanking/translation-key
     languages: [any]
@@ -236,3 +242,369 @@ rules:
       negative:
         - code: '  password: "hunter2"'
           language: yaml-template
+
+  # ---- Words that name a data type in one meaning and mean something else in another ----------
+  # (false-alarm round, 2026-12-22). Each rule blanks the word where the line shows the other
+  # meaning. Where the line shows a value (a key, a member, a declaration) the word is kept.
+
+  # pass: the verb and the noun (pass the option, a compiler pass, pass through). A pass that is a
+  # field or a variable (`user, pass`, `"pass": "x"`, `$form['pass']`, `pass: env.SMTP_PASSWORD`) has
+  # none of these neighbours and keeps matching.
+  - id: pii-text-blanking/pass-verb-prose
+    languages: [any]
+    match:
+      any:
+        - '\b(?:to|will|can|could|may|might|must|should|would|shall|we|you|they|please|then|just|simply|also|never|always|lets?)\s+pass\b'
+        - '\bpass\s+(?:a|an|the|it|them|this|that|these|those|null|nil|none|undefined|true|false|on|to|through|over|by|along|back|down|up|out|only|all|each|any|your|its|our|their|my|some|both|every|one|two|\d+)\b'
+      flags: i
+      scope: span
+    outcome: { replacement: skip }
+    reason: Pass after a modal verb or a subject (can pass, we pass), or before an article, a pronoun or a preposition (pass the option, pass null to load all), is the verb in a comment or a doc line. A pass followed by an operator, a comma or a bracket is a value and is kept.
+    fixtures:
+      positive:
+        - code: "// we'll just pass the '*_parent' variables directly"
+          outcome: { replacement: skip }
+        - code: '/// <param name="storeId">Store identifier; pass 0 to load all records</param>'
+          outcome: { replacement: skip }
+        - code: '* @param {object} [options] Options to pass to findOne'
+          outcome: { replacement: skip }
+      negative:
+        - code: 'auth: { user, pass },'
+        - code: '"pass": "unsecure"'
+        - code: "$redis->auth($parsed['pass']);"
+        - code: 'if user and pass: login(user, pass)'
+
+  - id: pii-text-blanking/pass-noun-or-compound
+    languages: [any]
+    match:
+      any:
+        - '\b(?:first|second|third|final|last|next|another|single|one|two|three|extra|each|every|this|that|the|a|an|compiler|optimi[sz]ation|lowering|codegen|analysis|multi)[\s-]+pass\b'
+        - '\bpass-(?!word|phrase|code|key)(?=[a-z])'
+      flags: i
+      scope: span
+    outcome: { replacement: skip }
+    reason: A pass is a stage (the first pass, a compiler pass, multi-pass), and pass-through, pass-by and pass-thru are compounds of the verb. Neither holds a password. A kebab name that ends in pass (smtp-pass) and the compounds pass-word and pass-phrase are left alone.
+    fixtures:
+      positive:
+        - code: '// Fields resolved in the second pass.'
+          outcome: { replacement: skip }
+        - code: "debug('public api permissions pass-through');"
+          outcome: { replacement: skip }
+        - code: 'const result = optimization pass over the tree'
+          outcome: { replacement: skip }
+      negative:
+        - code: '--smtp-pass=$SMTP_PASS'
+        - code: 'const pass = form.pass;'
+
+  - id: pii-text-blanking/pass-sentence-start
+    languages: [any]
+    match:
+      any: ['(?<![\w$.''"-])Pass(?=\s+[a-z]{2,})']
+      scope: span
+    outcome: { replacement: Skip }
+    reason: A capital Pass followed by a lower-case word starts a sentence (Pass remaining TTL for response headers). Code that holds a password writes the name in lower case or as part of a longer name.
+    fixtures:
+      positive:
+        - code: '// Pass remaining TTL for response headers'
+          outcome: { replacement: Skip }
+      negative:
+        - code: 'Pass: process.env.SMTP_PASSWORD'
+        - code: 'this.Pass = pass;'
+
+  - id: pii-text-blanking/pass-call-or-flag
+    languages: [any]
+    match:
+      any:
+        - '\bpass(?=\s*\()'
+        - '\bpass(?=[''"`]?\s*[:=]\s*(?:true|false)\b)'
+      flags: i
+      scope: span
+    outcome: { replacement: skip }
+    reason: A pass that is called (pass(), t.pass('ok'), def pass(self)) is a function, and a pass set to true or false is a test result. A password is never called and is never a boolean.
+    fixtures:
+      positive:
+        - code: "t.pass('renders')"
+          outcome: { replacement: skip }
+        - code: 'return { pass: true, message: () => "ok" };'
+          outcome: { replacement: skip }
+      negative:
+        - code: 'pass: process.env.SMTP_PASSWORD,'
+        - code: 'smtp.pass = config.get("pass")'
+
+  # mail: the word in a host name, a path, a brand name and prose (mail.google.com, Apple Mail, a mail
+  # to the user). The bare word as a field or a member (user.mail, $form['mail'], def mail) keeps matching.
+  - id: pii-text-blanking/mail-in-name-or-url
+    languages: [any]
+    match:
+      any:
+        - '(?<!\b[eE])-mail\b'
+        - '\bmail-(?=[a-z0-9])'
+        - '(?<=\/\/|\w@)mail(?=\.)'
+        - '(?<=\.[a-z]{2,6}\/)mail\b'
+      scope: span
+    outcome: { replacement: post }
+    reason: A mail joined by a hyphen to another word (mail-awu.de, mailgun-send-mail), the first label of a host (https://mail.google.com) or a path under a host (icloud.com/mail) names a site, not an address. e-mail is the word email and keeps matching, and so does the variable @mail.
+    fixtures:
+      positive:
+        - code: "'email profile https://mail.google.com/'"
+          outcome: { replacement: post }
+        - code: '"mail-awu.de",'
+          outcome: { replacement: post }
+        - code: "metrics.metric('mailgun-send-mail', {"
+          outcome: { replacement: post }
+        - code: "getDesktopLink: () => 'https://www.icloud.com/mail',"
+          outcome: { replacement: post }
+      negative:
+        - code: "'E-mail' : 'E-mail address'"
+        - code: "$fields['mail'] = BaseFieldDefinition::create('email')"
+        - code: 'self.mail.to.blank?'
+
+  - id: pii-text-blanking/mail-brand-or-prose
+    languages: [any]
+    match:
+      any:
+        - '\b[A-Z][a-z]+ Mail\b'
+        - '<Mail\b'
+        - '\b(?:a|an|the|this|that|any|each|your|our|their|of|outgoing|incoming|inbound|outbound|send|sends|sending|sent|build|builds|bounced|forwarded|junk|spam|bulk|via)\s+mail\b(?!\s*[:=(.\[])'
+      flags: ''
+      scope: span
+    outcome: { replacement: post }
+    reason: A capitalised word before Mail is a product (Apple Mail, Yahoo Mail, Royal Mail), a Mail tag is an icon, and mail after a determiner or a mail verb (the mail, send mail, outgoing mail) is the message in prose. The member and the field (mail.to, mail = x, mail(...)) keep matching.
+    fixtures:
+      positive:
+        - code: "['mail.yahoo.com', 'Yahoo Mail'],"
+          outcome: { replacement: post }
+        - code: 'startIcon={<Mail />}'
+          outcome: { replacement: post }
+        - code: '# Builds a mail to user about a new wiki content.'
+          outcome: { replacement: post }
+      negative:
+        - code: 'inbound_mail.mail.to&.any? do |email|'
+        - code: 'mail = params[:mail]'
+        - code: 'bounced? || mail[''X-Failed-Recipients'']'
+
+  # tin, ein, nin: three-letter tax and insurance abbreviations that are also words (a type parameter
+  # TIn, German ein, Vietnamese tin, the Mongo operator $nin) and letters inside a hash.
+  - id: pii-text-blanking/tax-abbreviation-mixed-case
+    languages: [any]
+    match:
+      any:
+        - '\b(?:TIn|tIn|TiN|tiN|tIN|EIn|eIn|EiN|eiN|eIN|NIn|nIn|NiN|niN|nIN)\b'
+        - '{not_declared_before}\b(?:Tin|Ein|Nin)\b{not_declared_after}'
+        - '\$(?:tin|ein|nin)\b'
+      flags: ''
+      scope: span
+    outcome: { replacement: Xyz }
+    reason: The tax and insurance abbreviations are written in lower case (tin) or in capitals (TIN). A mixed-case TIn is a generic type parameter, a capitalised Ein is a word, and $nin is a Mongo operator. A capitalised Ein, Tin or Nin that is a declared field (public string Ein, Tin string) is kept.
+    fixtures:
+      positive:
+        - code: 'export type Handler<TIn, TOut> = (input: TIn) => TOut;'
+          outcome: { replacement: Xyz }
+        - code: 'db.users.find({ role: { $nin: ["guest"] } })'
+          outcome: { replacement: Xyz }
+        - code: '// Ein Haus am See'
+          outcome: { replacement: Xyz }
+      negative:
+        - code: 'tin: str'
+        - code: 'EIN = payload["EIN"]'
+        - code: 'public string Ein { get; set; }'
+        - code: 'public string Tin { get; set; }'
+        - code: 'public string Nin { get; set; }'
+        - code: "\tTin string `json:\"tin\"`"
+        - code: 'Ein: string;'
+
+  - id: pii-text-blanking/tax-abbreviation-foreign-word
+    languages: [any]
+    match:
+      any:
+        - '(?<=\p{L}\s|[''"`])(?<!\b(?:tax|taxpayer|company|business|employer|vat|payer)\s)(?:tin|ein)(?=\s\p{L})(?!\s(?:number|no|id|code|value|field)\b)'
+        - '(?<=\p{L}\s)(?<!\b(?:tax|taxpayer|company|business|employer|vat|payer)\s)(?:tin|ein)(?=[''"`.,:;!?)]|$)'
+      flags: iu
+      scope: span
+    outcome: { replacement: xyz }
+    reason: Before another word, tin and ein are the Vietnamese and German words for file and one. They are kept when a tax word stands before or a number word after.
+    fixtures:
+      positive:
+        - code: "'cmdupload' : 'Tải tập tin lên',"
+          outcome: { replacement: xyz }
+        - code: "d: ['ein Tag', 'einem Tag'],"
+          outcome: { replacement: xyz }
+        - code: "'ntfextract'  : 'Giải nén tập tin',"
+          outcome: { replacement: xyz }
+      negative:
+        - code: 'Enter your company tin number'
+        - code: 'tin = form.tin.data'
+
+  - id: pii-text-blanking/opaque-base64-token
+    languages: [any]
+    match:
+      any: ['(?<![A-Za-z0-9+/=])(?=[A-Za-z0-9+/=]*(?:\+|=))(?=[A-Za-z0-9+/=]*\d)(?=[A-Za-z0-9+/=]*[A-Z])(?=[A-Za-z0-9+/=]*[a-z])[A-Za-z0-9+/=]{40,}']
+      scope: span
+    outcome: { replacement: '""' }
+    reason: A run of 40 or more base64 characters with a plus or an equals sign, a digit and both cases is a digest, a key or an inlined binary (an integrity hash). Its letters make words (nin, pass, tin) by chance. The run starts where no base64 character stands before it, so a long line is read once.
+    fixtures:
+      positive:
+        - code: 'resolution: {integrity: sha512-Azwzvl90HaF0aCz1JrDdXQykFakSSNPaPoiZ9fm5qJIMHioDZEi7OAdRwSm6rSoPtY3Qutnm3L7ogmg3dc+wbQ==}'
+          outcome: { replacement: '""' }
+      negative:
+        - code: 'const customerBillingEmailAddressValidatorFactory2 = make();'
+        - code: "path = 'src/app/very/long/Path/to/Some/Nested/Folder/file1'"
+
+  # swift: the programming language and package names, not the bank code.
+  - id: pii-text-blanking/swift-language-or-package
+    languages: [any]
+    match:
+      any:
+        - '{not_declared_before}\bSwift\b(?![ _-]?(?:code|bic|number)){not_declared_after}'
+        - '(?<=\b[A-Z]\w{0,40}\.)swift\b'
+        - '(?<=\w\.)swift(?=[''"`])'
+        - '\bswift-(?!bic|code)'
+      flags: ''
+      scope: span
+    outcome: { replacement: lang }
+    reason: A capitalised Swift, a swift file extension (Package.swift) and swift at the start of a hyphenated package name (swift-nio, swift-crypto) name the programming language. SWIFT in capitals and Swift code name the bank identifier.
+    fixtures:
+      positive:
+        - code: '.product(name: "Crypto", package: "swift-crypto"),'
+          outcome: { replacement: lang }
+        - code: "label: 'Swift',"
+          outcome: { replacement: lang }
+        - code: "// see Package.swift for the targets"
+          outcome: { replacement: lang }
+      negative:
+        - code: 'swift = account.swift'
+        - code: 'SWIFT = bank["SWIFT"]'
+        - code: "label = 'Swift code'"
+        - code: 'bic = account.swift'
+        - code: 'public string Swift { get; set; }'
+
+  # displayName and full names that name a thing: a React component, a content type, a repository.
+  - id: pii-text-blanking/react-display-name
+    languages: [any]
+    match:
+      any:
+        - '(\b[A-Z][\w$]*(?:\.[\w$]+)*\.)displayName\b'
+        - '(\bstatic\s+)displayName\b'
+      flags: ''
+      scope: span
+    outcome: { replacement: '$1label' }
+    reason: A displayName that hangs on a capitalised name (Table.displayName = 'Table', Switch.displayName = Root.displayName) or on a class (static displayName) is the debugging name of a React component, not a person's name.
+    fixtures:
+      positive:
+        - code: "SidebarInset.displayName = 'SidebarInset';"
+          outcome: { replacement: 'SidebarInset.label' }
+        - code: 'Checkbox.displayName = CheckboxPrimitive.Root.displayName;'
+          outcome: { replacement: 'Checkbox.label' }
+      negative:
+        - code: 'const userDisplayName = item.user?.displayName ?? "-";'
+        - code: 'name: row.displayName,'
+
+  - id: pii-text-blanking/display-name-constant
+    languages: [any]
+    match:
+      any: ['\bdisplay[_-]?name([''"`]?\s*[:=]\s*)([''"`])[^''"`$\\{}]*\2']
+      flags: i
+      scope: span
+    outcome: { replacement: 'label$1""' }
+    reason: >-
+      A display name set to a plain string literal (displayName 'Delete', DisplayName "Gitea App") is the fixed label
+      of a setting, a permission or an application. A person's name comes from a variable, a field or a call.
+    fixtures:
+      positive:
+        - code: "displayName: 'Access the Media Library',"
+          outcome: { replacement: 'label: ""' }
+        - code: 'DisplayName:  "Gitea App",'
+          outcome: { replacement: 'label:  ""' }
+      negative:
+        - code: 'displayName: user.displayName,'
+        - code: 'display_name = profile.display_name'
+        - code: 'displayName: `${user.firstname} ${user.lastname}`'
+
+  - id: pii-text-blanking/name-of-object
+    languages: [any]
+    match:
+      any:
+        - '(\b(?:plugin|app|application|organi[sz]ation|org|company|business|repo|repository|project|team|group|role|permission|column|content[_-]?type|collection|category|tag|channel|workspace|site|store|brand|product|page|post|template|theme|integration|extension|package|module|component|widget|attribute|schema|table|descriptor|definition)(?:\??\.(?:info|attributes|options|settings|config|meta|spec|schema))?(?:\?\.|\.|->))(?:display[_-]?name|full[_-]?name|legal[_-]?name)\b'
+      flags: i
+      scope: span
+    outcome: { replacement: '$1label' }
+    reason: A display, full or legal name read straight from a plugin, an app, a company, a repository, a group or a post (repo.full_name, contentType.info.displayName) names that object, not a person. post.author.displayName is left alone.
+    fixtures:
+      positive:
+        - code: 'contentType: contentType.info.displayName,'
+          outcome: { replacement: 'contentType.info.label' }
+        - code: 'path = repo.full_name'
+          outcome: { replacement: 'repo.label' }
+        - code: 'const postType = capitalize(this.args.post.displayName);'
+          outcome: { replacement: 'post.label' }
+      negative:
+        - code: 'const author = `${faker.person.fullName()}`;'
+        - code: 'comment_author = user.display_name'
+        - code: 'byline = post.author.displayName'
+
+  - id: pii-text-blanking/name-of-type
+    languages: [any]
+    match:
+      any: ['(\b(?:typeof\([^)]*\)|GetType\(\)|\w*Type\??|Assembly\w*|MethodInfo\w*)\??\.)(?:Full|Display)Name\b']
+      flags: ''
+      scope: span
+    outcome: { replacement: '$1Label' }
+    reason: FullName and DisplayName on a type or an assembly (typeof(T).FullName, DeclaringType?.FullName) are the qualified name of a class from reflection, not a person's name.
+    fixtures:
+      positive:
+        - code: 'var message = "Could not read " + typeof(T).FullName + ".";'
+          outcome: { replacement: 'typeof(T).Label' }
+        - code: 'descriptor.MethodInfo.DeclaringType?.FullName'
+          outcome: { replacement: 'DeclaringType?.Label' }
+      negative:
+        - code: 'return customer.FullName;'
+
+  # A dotted key with capitalised parts (Account.Login.WrongCredentials) is a resource or message key
+  # of .NET, Java or a framework; a LOGIN member (NopRouteNames.General.LOGIN) is a route constant.
+  - id: pii-text-blanking/resource-key
+    languages: [any]
+    match:
+      any:
+        - '([''"`])(?:[A-Z][A-Za-z0-9_]*\.){2,}[A-Za-z0-9_]+\1'
+      flags: ''
+      scope: span
+    outcome: { replacement: '""' }
+    reason: A quoted key of three or more dotted parts that each start with a capital (Plugins.Misc.Forums.Votes.Login, Account.Fields.Email) names a message in a resource file, not a value. The same text in a plain string without dots or capitals is not touched.
+    fixtures:
+      positive:
+        - code: 'await _localizationService.GetResourceAsync("Account.Login.WrongCredentials");'
+          outcome: { replacement: '""' }
+      negative:
+        - code: 'const login = "Account.login"'
+        - code: 'user.Login = form.Login'
+
+  - id: pii-text-blanking/login-route-constant
+    languages: [any]
+    match:
+      any: ['(?<=\.)LOGIN\b']
+      flags: ''
+      scope: span
+    outcome: { replacement: PAGE }
+    reason: A member written LOGIN in capitals (NopRouteNames.General.LOGIN, Routes.LOGIN) is the name of a route or an enum value, not a username.
+    fixtures:
+      positive:
+        - code: 'return RedirectToRoute(NopRouteNames.General.LOGIN);'
+          outcome: { replacement: PAGE }
+      negative:
+        - code: 'user.login = value'
+
+  # An enum or constant member written in capitals (EventSource.MOBILE, INPUT_TYPES.TEL) is a kind, not a value.
+  - id: pii-text-blanking/kind-constant
+    languages: [any]
+    match:
+      any: ['(?<=[A-Za-z_]\.)(?:MOBILE|CELL|TEL)\b']
+      flags: ''
+      scope: span
+    outcome: { replacement: KIND }
+    reason: A member written in capitals (EventSource.MOBILE, INPUT_TYPES.TEL) is an enum or constant that names a kind of device or input, not a stored phone number.
+    fixtures:
+      positive:
+        - code: 'inputType.value = INPUT_TYPES.TEL;'
+          outcome: { replacement: KIND }
+      negative:
+        - code: 'sendSms(contact.mobile, body)'

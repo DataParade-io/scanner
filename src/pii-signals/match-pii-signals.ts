@@ -4,6 +4,8 @@ import { loadPiiSignalRules } from "./pii-signal-rules";
 import { blankPythonPassStatements } from "./python-pass-statement";
 import { blankNonValueText } from "./text-blanking";
 import { getFileLanguage, isConfigTemplatePath } from "../ingest/file-system";
+import { signalsOf } from "../data-flow/rule-signals";
+import { guardsHoldAt } from "../rules/engine";
 import type { OccurrenceDeclaration } from "../analyze/occurrence-declaration";
 import {
   alternativeNameSides,
@@ -230,9 +232,14 @@ export function matchPiiSignalsInFile(
   input: MatchPiiSignalsFileInput,
   rules: PiiSignalRule[] = loadPiiSignalRules(),
 ): PiiSignalHit[] {
+  // A lock file is generated from the manifest and holds no value of the application
+  // (patterns/source-paths.rules.yaml, dependency-lock-file).
+  if (signalsOf("source-paths").has(input.filePath, "dependency_lock_file")) return [];
   const lines = input.content.split(/\r?\n/);
   const hits: PiiSignalHit[] = [];
   const rulesById = ruleById(rules);
+  // A rule can need context (a secret column counts only beside a two-factor word): its `requires`.
+  const fileHasCache = new Map<RegExp, boolean>();
 
   // `email?` is a predicate only in Ruby; in TypeScript it is an optional field (`email?: string`).
   // A YAML config template (`database.yml.example`) has its own language for the blanking rules: its comments and blanks are not data.
@@ -243,17 +250,29 @@ export function matchPiiSignalsInFile(
       : getFileLanguage(input.filePath) === "yaml"
         ? "yaml"
         : undefined;
+  // A translation key names a message, not a value: it is blanked before matching.
+  // The blanked text is in patterns/pii-text-blanking.rules.yaml.
+  const blankLine = (raw: string): string =>
+    blankNonValueText(blankPythonPassStatements(IMPORT_LINE.test(raw) ? "" : raw), language);
   for (let lineIndex = 0; lineIndex < lines.length; lineIndex += 1) {
-    // A translation key names a message, not a value: it is blanked before matching.
-    const raw = lines[lineIndex] ?? "";
-    // The blanked text is in patterns/pii-text-blanking.rules.yaml.
-    const line = blankNonValueText(blankPythonPassStatements(IMPORT_LINE.test(raw) ? "" : raw), language);
+    const line = blankLine(lines[lineIndex] ?? "");
+    // A field declared over two lines (a YAML schema key, then its type on the next line) is also read
+    // with the next line; only a match that starts on this line counts.
+    const withNext =
+      line.trimEnd().endsWith(":") && lineIndex + 1 < lines.length
+        ? `${line}\n${blankLine(lines[lineIndex + 1] ?? "")}`
+        : undefined;
     const regexMatchedRuleIds = new Set<string>();
 
     for (const rule of rules) {
-      if (!rule.patterns.some((pattern) => pattern.test(line))) {
+      const matched = rule.patterns.some(
+        (pattern) =>
+          pattern.test(line) || (withNext !== undefined && (pattern.exec(withNext)?.index ?? Infinity) < line.length),
+      );
+      if (!matched) {
         continue;
       }
+      if (rule.guards && !guardsHoldAt(rule.guards, lines, lineIndex, fileHasCache)) continue;
       regexMatchedRuleIds.add(rule.id);
       hits.push({
         id: rule.id,

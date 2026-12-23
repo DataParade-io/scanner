@@ -97,15 +97,17 @@ describe("source-paths for interaction channels and PII entities", () => {
   });
 });
 
-/** PII_SIGNAL_ALIASES as it was before the aliases moved into patterns/pii-signals.rules.yaml, plus the aliases added since. */
+/**
+ * PII_SIGNAL_ALIASES as it was before the aliases moved into patterns/pii-signals.rules.yaml, plus the aliases added since.
+ * The bare names mobile and tel are no longer aliases (false-alarm round, 2026-12-22): they name a device class and an
+ * input type far more often than a number, so the telephone rule reads them only in a shape that holds a value.
+ */
 const LEGACY_ALIASES: Array<[string, string]> = [
   ["mail", "pd:EmailAddress"],
   ["user_email", "pd:EmailAddress"],
   ["invite_email", "pd:EmailAddress"],
   ["e_mail", "pd:EmailAddress"],
   ["phone", "pd:TelephoneNumber"],
-  ["mobile", "pd:TelephoneNumber"],
-  ["tel", "pd:TelephoneNumber"],
   ["firstname", "dpx:FirstName"],
   ["lastname", "dpx:LastName"],
   ["pass", "pd:Password"],
