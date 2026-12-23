@@ -614,7 +614,7 @@ rules:
   - id: pii-text-blanking/contact-setting-name
     languages: [any]
     match:
-      any: ['(?<![a-z])(?:notifications|visibility|receive\w{0,30}|opt[_-]?(?:in|out)|subscribe\w{0,20}|newsletter)_(?:email|mail|phone|sms|telephone)\b']
+      any: ['(?<![a-z])(?:notifications|visibility|receive(?:_[a-z]{1,30})?|opt[_-]?(?:in|out)|subscribe(?:_[a-z]{1,20})?|newsletter)_(?:email|mail|phone|sms|telephone)\b']
       flags: i
       scope: span
     outcome: { replacement: 'setting' }
@@ -629,6 +629,8 @@ rules:
           outcome: { replacement: 'setting' }
       negative:
         - code: 'notification_email = models.EmailField()'
+        - code: 'addCriterion("bill_receiver_email is not null");'
+        - code: 'subscriber_email = models.EmailField()'
         - code: 'user_email = models.EmailField()'
 
   # A token of an email address or a phone number (a token that confirms or changes it) is a token, not the address.

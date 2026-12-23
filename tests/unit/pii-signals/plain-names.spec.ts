@@ -35,6 +35,8 @@ describe("the login of a system is not the login of a person", () => {
   it.each([
     ["php model of a person", "app/Models/Member.php", fillable("Member")],
     ["sql table of people", "db/schema.sql", sqlTable("members")],
+    ["a server class far below", "app/Models/Member.php", `${fillable("Member")}\n${"\n".repeat(30)}class wp_atom_server {`],
+    ["the word class in a comment", "app/models/member.rb", "  # the class registry (see below)\n  validates :username, :password, presence: true"],
   ])("%s", (_name, file, code) => {
     const ids = hitIds(file, code);
     expect([ids.has("pd:Username"), ids.has("pd:Password")]).toEqual([true, true]);

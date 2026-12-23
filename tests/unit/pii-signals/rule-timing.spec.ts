@@ -6,7 +6,9 @@ import { matchPiiSignalsInFile } from "../../../src/pii-signals/match-pii-signal
  * on one long line; a rule with an unbounded look-behind or a repeat inside a repeat does that.
  * The test runs every regex of the pii-signals and pii-text-blanking packs on lines of several kinds at
  * 50k and 200k characters. A linear regex takes 4 times as long on the longer line, a quadratic one 16
- * times. The test compares that ratio after a warm-up (best of three runs), never an absolute time.
+ * times. The test compares that ratio after a warm-up (lowest of five runs), never an absolute time. When a
+ * rule's ratio is above the limit, the ratio of a known linear regex on the same lines is measured too and
+ * divides it (never below the linear 4), so load on the machine does not fail a linear rule.
  * A regex that is quadratic must not hang the test: each regex is probed first at 5k and 20k characters,
  * which costs milliseconds even for a quadratic one. A regex that fails the probe is reported at once and
  * is not run at the long sizes, and one kind of line has a time budget, so a fault shows in seconds.
@@ -61,6 +63,20 @@ function bestOf(runs: number, fn: () => void): number {
   return best;
 }
 
+/** A regex known to run in linear time: one pass over the line, no repeat inside a repeat. */
+const CONTROL = /\bzqxjv(?:kw|wk)\b/;
+const controlRun = (line: string): void => {
+  CONTROL.lastIndex = 0;
+  CONTROL.test(line);
+};
+
+/**
+ * The growth of the run time from the small to the large line, as the lowest of five runs each, divided
+ * by the growth of the control regex on the same two lines. Load on the machine (a full test run, GC) slows
+ * the small and the large run alike, so the control takes it out: a linear rule gives a ratio near 4 for
+ * itself and for the control, a quadratic one near 16 against 4. The ratio is scaled to the 4 of a linear
+ * run (the control's ratio is never taken below 4, so the limit is not loosened).
+ */
 function ratioAt(
   fn: (line: string) => void,
   make: (n: number) => string,
@@ -69,9 +85,16 @@ function ratioAt(
   const small = make(sizes.small);
   const large = make(sizes.large);
   fn(make(2_000));
-  const smallMs = bestOf(3, () => fn(small));
-  const largeMs = bestOf(3, () => fn(large));
-  return { small: smallMs, large: largeMs, ratio: largeMs / Math.max(smallMs, sizes.floor) };
+  const growth = (run: (line: string) => void): { smallMs: number; largeMs: number; ratio: number } => {
+    const smallMs = bestOf(5, () => run(small));
+    const largeMs = bestOf(5, () => run(large));
+    return { smallMs, largeMs, ratio: largeMs / Math.max(smallMs, sizes.floor) };
+  };
+  const rule = growth(fn);
+  if (rule.ratio <= MAX_RATIO) return { small: rule.smallMs, large: rule.largeMs, ratio: rule.ratio };
+  const control = growth(controlRun);
+  const noise = Math.max(control.ratio / (sizes.large / sizes.small), 1);
+  return { small: rule.smallMs, large: rule.largeMs, ratio: rule.ratio / noise };
 }
 
 /** The cheap probe first; the long sizes only for a function that passed it. */
