@@ -695,3 +695,33 @@ rules:
           outcome: { replacement: "$table->boolean('flag" }
       negative:
         - code: '  t.string "email"'
+
+  # An environment variable, a build or CI setting is written in capitals with underscores (ZOOM_REFRESH_TOKEN,
+  # DB_PASSWORD). Its name is the application's own setting, not a person's data. Three ways to tell one apart from a
+  # constant that holds a value (ADMIN_EMAIL = "a@b.c"): the name is a quoted string, it follows an env accessor, or
+  # it is the key of a line that ends in a credential word (NPM_ACCESS_TOKEN: or API_KEY=).
+  - id: pii-text-blanking/env-variable-name
+    languages: [any]
+    match:
+      any:
+        - '([''"`])[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)+\1'
+        - '(?<![A-Za-z0-9_])(?:process\.env|import\.meta\.env|Deno\.env\.get\(\s*|env|ENV)(?:\.|\[\s*)[A-Z][A-Z0-9_]*'
+        - '^\W*(?:export\s+|-\s+)?[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)*_(?:TOKEN|SECRET|PASSWORD|PASSWD|PWD|KEY)(?=\s*[:=])'
+      scope: span
+    outcome: { replacement: 'CONSTANT' }
+    reason: A quoted name in capitals (ZOOM_REFRESH_TOKEN), a name after process.env or ENV, and the key of an env or CI line that ends in TOKEN, SECRET, PASSWORD or KEY is the name of an environment variable of the application, not a stored field of a person.
+    fixtures:
+      positive:
+        - code: '    "ZOOM_REFRESH_TOKEN",'
+          outcome: { replacement: 'CONSTANT' }
+        - code: 'const t = process.env.GITHUB_ACCESS_TOKEN;'
+          outcome: { replacement: 'CONSTANT' }
+        - code: 'REFRESH_TOKEN=abc'
+          outcome: { replacement: 'CONSTANT' }
+        - code: '  NPM_ACCESS_TOKEN: ${{ secrets.NPM_TOKEN }}'
+          outcome: { replacement: 'CONSTANT' }
+      negative:
+        - code: 'ADMIN_EMAIL = "a@b.c"'
+        - code: 'ATTENDEE_PHONE_NUMBER_FIELD,'
+        - code: 'refresh_token = Column(String)'
+        - code: 'RefreshToken string'

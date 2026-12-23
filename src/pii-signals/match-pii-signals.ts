@@ -272,7 +272,7 @@ export function matchPiiSignalsInFile(
       if (!matched) {
         continue;
       }
-      if (rule.guards && !guardsHoldAt(rule.guards, lines, lineIndex, fileHasCache)) continue;
+      if (rule.guards && !guardsHoldAt(rule.guards, lines, lineIndex, fileHasCache, input.filePath)) continue;
       regexMatchedRuleIds.add(rule.id);
       hits.push({
         id: rule.id,

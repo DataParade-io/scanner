@@ -103,6 +103,8 @@ export interface NearGuard {
 
 export interface CompiledGuards {
   fileHas?: readonly RegExp[];
+  /** A path that satisfies `fileHas` (alone: a path the file must have). */
+  pathHas?: readonly RegExp[];
   fileLacks?: readonly RegExp[];
   near?: NearGuard;
   notNear?: NearGuard;
@@ -257,7 +259,7 @@ export class LoadedPack<K extends RuleKind = RuleKind> {
     const rules = this.applicable(opts).filter((r) => r.scope === "line");
     const out: Array<RuleMatch<KindOutcome<K>>> = [];
     if (rules.length === 0) return out;
-    const ctx: GuardContext = { lines: file.lines, fileHas: new Map() };
+    const ctx: GuardContext = { lines: file.lines, fileHas: new Map(), filePath: file.path };
     const indexes = opts.indexes ?? file.lines.keys();
     for (const i of indexes) {
       const line = file.lines[i];
@@ -405,6 +407,7 @@ interface GuardContext {
   /** Lines the guards read. Built on first use when the context starts from a string. */
   lines: readonly string[] | (() => readonly string[]);
   fileHas: Map<RegExp, boolean>;
+  filePath?: string;
 }
 
 /** Whether the guards of a rule hold at 0-based line `index` of a file (a caller that reads lines itself). */
@@ -413,8 +416,9 @@ export function guardsHoldAt(
   lines: readonly string[],
   index: number,
   fileHasCache: Map<RegExp, boolean>,
+  filePath?: string,
 ): boolean {
-  return guardsHold(guards, { lines, fileHas: fileHasCache }, index);
+  return guardsHold(guards, { lines, fileHas: fileHasCache, filePath }, index);
 }
 
 function linesOf(ctx: GuardContext): readonly string[] {
@@ -490,7 +494,9 @@ function guardsHold(g: CompiledGuards, ctx: GuardContext, index: number): boolea
     }
     return known;
   };
-  if (g.fileHas && !g.fileHas.some(has)) return false;
+  const pathOk = g.pathHas !== undefined && ctx.filePath !== undefined && g.pathHas.some((re) => re.test(ctx.filePath as string));
+  if (g.fileHas && !pathOk && !g.fileHas.some(has)) return false;
+  if (!g.fileHas && g.pathHas && !pathOk) return false;
   if (g.fileLacks && g.fileLacks.some(has)) return false;
   if (g.near && !nearMatches(g.near, lines, index)) return false;
   if (g.notNear && nearMatches(g.notNear, lines, index)) return false;
@@ -653,6 +659,8 @@ function compileGuards(
   const guards: CompiledGuards = {};
   const fileHas = all(requires.file_has, "requires.file_has");
   if (fileHas) guards.fileHas = fileHas;
+  const pathHas = all(requires.path_has, "requires.path_has");
+  if (pathHas) guards.pathHas = pathHas;
   const fileLacks = all(requires.file_lacks, "requires.file_lacks");
   if (fileLacks) guards.fileLacks = fileLacks;
   const near = (n: NonNullable<RuleRequires["near"]>, where: string): NearGuard => ({

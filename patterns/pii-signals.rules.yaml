@@ -60,6 +60,17 @@ fragments:
   table_end: '\b(?:class|struct|model|record|interface|enum|create_table|create\s+table|table\s+name:)\b'
   # The opener of a table or class named for a system (a database, host, server, node): its username and password log in to that system.
   system_table: '(?:\b(?:class|struct|model|record|entity)\s+\w{0,40}(?:database|host|server|node|smtp|proxy|registry|daemon)\w{0,40}(?:\s*[<{:]|\s+(?:extends|implements)\b|\(|\s*$)|\bcreate_table\s+["'':]\w{0,40}(?:database|host|server|node|smtp|proxy|registry|daemon)|\bcreate\s+table\s+["''`]?\w{0,40}(?:database|host|server|node|smtp|proxy|registry|daemon))'
+  # A file that declares stored data: a model, a schema, a migration, a table. The words of a stored field that a
+  # plain type or a function parameter can also carry (token, name, country, ip) count only in such a file.
+  # The path of a file that always declares data: a file of a language with declared fields (not TypeScript or JavaScript,
+  # where a type can be a payload), a model, entity, schema or migration directory, a schema file.
+  stored_path: '\.(?:rb|py|java|kt|scala|cs|go|php|rs|prisma|sql|swift|dart|ex|exs)$|(?:^|/)(?:models?|entities|entity|schemas?|migrations?|db|database)/|(?:^|/)(?:schema|models?)\.[a-z]+$|\.(?:entity|model|schema)\.[jt]sx?$'
+  stored_file: '\bcreate_table\b|\badd_column\b|\bActiveRecord\b|\bApplicationRecord\b|table\s+name:|schema\s+information|\bcreate\s+table\b|\balter\s+table\b|\bmodels\.Model\b|\bdb\.Model\b|\bdeclarative_base\b|\bmapped_column\b|\bSQLModel\b|\bColumn\(|^\s*model\s+\w+\s*\{|@db\.|@Entity\b|@Column\b|@Table\b|@Document\b|@Prop\(|@Schema\(|\bDbContext\b|\bDbSet<|\[Table\b|\bIdentityUser\b|:\s*Entity\b|\bIAggregateRoot\b|\bEntityTypeBuilder\b|\bdb:"|\bgorm:"|\bbun:"|\bpop:"|\$fillable|\bextends\s+(?:Model|Eloquent)\b|Schema::create|\$table->|\bmongoose\b|\bnew\s+Schema\(|\bnullable:\s*(?:true|false)|\b(?:pg|mysql|sqlite)Table\(|\bsequelize\b|\bDataTypes\.|\bcreateTable\b|\bmigrations\.|\bEcto\.Schema\b|\bBaseModel\b'
+  # The noun of a table or class whose rows belong to a person or to a visit or a login of one.
+  owner_noun: '(?<![a-z])\w{0,40}(?:user|person|people|member|customer|buyer|patient|student|employee|contact|applicant|attendee|guest|visitor|session|visit|login|activit(?:y|ies)|address|account|profile|audit|device|subscriber|author|order|booking|registration|shipping|billing|signup|identity|lead|client)s?\w{0,20}\b'
+  owner_start: '(?:\b(?:class|struct|model|record|interface|entity|type|create_table|create\s+table|Schema::create\(|createTable\()\s*["''`:\[]?{owner_noun}|\btable\s+name:\s*{owner_noun})'
+  # Tokens that belong to a thing, not to a person: gifts, vouchers, webhooks, captchas, anti-forgery and paging.
+  thing_token: '(?<![a-z])(?:gift|voucher|coupon|redeem|webhook|captcha|turnstile|csrf|xsrf|nonce|cursor|pagination|next[_-]?page)'
   # The receivers of a member that are a screen, a style, a table or an environment, not a person.
   ui_receivers: 'args?|sender|evt|ua|breakpoints?|devices?|platforms?|screens?|themes?|styles?|media|layouts?|navigator|window|props|config|settings|options|opts|responsive|viewport|classes|css|ui|display|sizes?|env|agent|browser|os|vars|tokens|mq|matches|query|views?|flags|features|defaults|is|tables?|rows?|grid|sheet|worksheet|ws|matrix|board|tr|td|cols?|cells|spreadsheet|excel|document|html|dom|events?|e|ev|state|store|context|ctx|bp|bps|sass|less|tailwind|bootstrap|vuetify'
   decl_member: '(?<![\w$.<\/''"`-])(?!(?:{ui_receivers})\b)\w+(?:(?:\?\.|\.|->|::)\w+)*(?<!\b(?:{ui_receivers}))(?:\?\.|\.|->|::)@@\b(?!\s*\()(?!\s*=\s*(?:true|false)\b)'
@@ -809,6 +820,10 @@ rules:
   - id: pii-signals/ip-address
     languages: [any]
     requires:
+      file_has:
+        - '{stored_file}'
+      path_has:
+        - '{stored_path}'
       near:
         any:
           - '{ip_strong}'
@@ -831,7 +846,9 @@ rules:
     reason: A field named for an IP address (ip_address, last_sign_in_ip), or a bare ip in a table kept with a person, session or visit, holds the network address of a person's device. A bare ip beside host and port is a setting.
     fixtures:
       positive:
-        - code: '#  current_sign_in_ip   :string'
+        - code: |
+            # Table name: users
+            #  current_sign_in_ip   :string
           outcome: {concept: pd:IPAddress}
         - code: |
             create_table "login_attempts" do |t|
@@ -855,6 +872,15 @@ rules:
   - id: pii-signals/access-token
     languages: [any]
     requires:
+      not_near:
+        any:
+          - '{thing_token}'
+        lines_before: 15
+        lines_after: 15
+      file_has:
+        - '{stored_file}'
+      path_has:
+        - '{stored_path}'
       near:
         any:
           - '{access_strong}'
@@ -895,6 +921,11 @@ rules:
   # A token that keeps a browser or device signed in.
   - id: pii-signals/session-token
     languages: [any]
+    requires:
+      file_has:
+        - '{stored_file}'
+      path_has:
+        - '{stored_path}'
     match:
       any:
         - '{col_spaced({session_strong})}'
@@ -910,7 +941,10 @@ rules:
     reason: A remember-me, session or cookie token field holds the credential that keeps a person signed in.
     fixtures:
       positive:
-        - code: '  t.string "remember_token"'
+        - code: |
+            create_table "users" do |t|
+              t.string "remember_token"
+            end
           outcome: {concept: dpx:SessionToken}
       negative:
         - code: '  t.integer "token_count"'
@@ -919,6 +953,14 @@ rules:
   - id: pii-signals/location
     languages: [any]
     requires:
+      inside:
+        start: '{owner_start}'
+        end: '{table_end}'
+        max_lines: 80
+      file_has:
+        - '{stored_file}'
+      path_has:
+        - '{stored_path}'
       near:
         any:
           - '(?!)'
@@ -959,6 +1001,11 @@ rules:
   # An advertising click id a visit carries (the id an ad network adds to the address of a landing page).
   - id: pii-signals/click-id
     languages: [any]
+    requires:
+      file_has:
+        - '{stored_file}'
+      path_has:
+        - '{stored_path}'
     match:
       any:
         - '{col_spaced({click_words})}'
@@ -975,7 +1022,10 @@ rules:
       positive:
         - code: 'gclid String? @db.VarChar(255)'
           outcome: {concept: pd:Tracking}
-        - code: '  t.string "fbclid"'
+        - code: |
+            create_table "visits" do |t|
+              t.string "fbclid"
+            end
           outcome: {concept: pd:Tracking}
       negative:
         - code: "url.searchParams.delete('fbclid');"
@@ -985,6 +1035,10 @@ rules:
   - id: pii-signals/person-name
     languages: [any]
     requires:
+      file_has:
+        - '{stored_file}'
+      path_has:
+        - '{stored_path}'
       inside:
         start: '{table_start}|\b{role_name}\b'
         end: '{table_end}'
@@ -1004,7 +1058,9 @@ rules:
     reason: A name field with a person's role in front of it (student_name, guardian_name), or a plain name in a table or class named for a person, holds a person's name. A name in a table of tags, roles, products or teams is not.
     fixtures:
       positive:
-        - code: '#  youth_name                    :text'
+        - code: |
+            # Schema Information
+            #  youth_name                    :text
           outcome: {concept: pd:Name}
         - code: |
             class Patient(models.Model):

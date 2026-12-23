@@ -49,6 +49,9 @@ const kinds: Record<string, (n: number) => string> = {
   "quoted words": (n) => repeat("'mobile','login','secret',", n),
   "annotate comment lines": (n) => repeat("#  ip             :string  ", n),
   "type then name": (n) => repeat("string ip, string zip, string state, string country, ", n),
+  "long snake name": (n) => `${repeat("a_", n)}ip_address`,
+  "long camel name": (n) => `${repeat("aB", n)}Ip`,
+  "class of a long name": (n) => `class ${repeat("a_", n)}user`,
   "role names": (n) => repeat("student_name, guardian_name, name, ", n),
   "sql columns": (n) => repeat("`mobile` varchar(20), [login] NVARCHAR(20), ", n),
 };

@@ -138,6 +138,14 @@ function suffixAliases(): ReadonlyMap<string, { ruleId: string; order: number }>
   return cachedSuffixAliases;
 }
 
+let cachedLongestSuffixAlias = 0;
+function longestSuffixAlias(): number {
+  if (cachedLongestSuffixAlias === 0) {
+    for (const key of suffixAliases().keys()) cachedLongestSuffixAlias = Math.max(cachedLongestSuffixAlias, key.length);
+  }
+  return cachedLongestSuffixAlias;
+}
+
 /**
  * The first alias (in table order) that equals the token or that the token ends in as
  * `_<alias>`. Looks up the token and each of its `_` suffixes instead of scanning the
@@ -147,6 +155,14 @@ function suffixAliasRuleId(normalizedToken: string): string | undefined {
   const aliases = suffixAliases();
   let best: { ruleId: string; order: number } | undefined;
   let from = 0;
+  // Only a suffix as short as the longest alias can match: for a longer token start at the first `_`
+  // boundary that leaves such a suffix, so one very long identifier costs a linear scan, not a copy per `_`.
+  const longest = longestSuffixAlias();
+  if (normalizedToken.length > longest) {
+    const boundary = normalizedToken.indexOf("_", normalizedToken.length - longest - 1);
+    if (boundary === -1) return undefined;
+    from = boundary + 1;
+  }
   while (from <= normalizedToken.length) {
     const found = aliases.get(normalizedToken.slice(from));
     if (found && (!best || found.order < best.order)) best = found;
