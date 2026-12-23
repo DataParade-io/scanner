@@ -14,6 +14,7 @@ import { classEntity } from "../pii-signals/occurrence-group";
 import { contentHas, migrationLine, nameHas, nameValue } from "./column-rules";
 import { wordList } from "../rules/word-list";
 import { spanHits, storedHas, storedHasFor, storedValues } from "./stored-field-rules";
+import { sourceCandidates, type PartialSource } from "./stored-field-sources";
 
 /**
  * Catalog of the stored columns a repository declares (KDATAP-33da4c): the closed set of
@@ -66,6 +67,7 @@ export type ColumnEvidence =
   | "copy-write"
   | "prisma-model"
   | "sql-ddl"
+  | "comment-schema"
   | "setting"
   | "config"
   | "env";
@@ -1309,7 +1311,7 @@ function dynamicSchemaSites(analyzed: AnalyzedFile, file: FileInfo): DynamicSche
 export function collectStoredColumnCandidates(
   files: readonly FileInfo[],
   schemaFiles: readonly SchemaFile[] = [],
-): { candidates: ColumnCandidate[]; dynamicSchemas: DynamicSchemaSite[]; emptyTables: EmptyTable[] } {
+): { candidates: ColumnCandidate[]; dynamicSchemas: DynamicSchemaSite[]; emptyTables: EmptyTable[]; partialSources: PartialSource[] } {
   allTypesRead = true;
   skippedType = false;
   emptyTables = [];
@@ -1326,7 +1328,9 @@ export function collectStoredColumnCandidates(
         analyzed?.dispose();
       }
     }
-    return { candidates, dynamicSchemas, emptyTables: emptyTables ?? [] };
+    const sources = sourceCandidates(files);
+    candidates.push(...sources.candidates);
+    return { candidates, dynamicSchemas, emptyTables: emptyTables ?? [], partialSources: sources.partial };
   } finally {
     allTypesRead = false;
     skippedType = false;

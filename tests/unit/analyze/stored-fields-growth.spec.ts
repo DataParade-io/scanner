@@ -34,6 +34,15 @@ const CASES: Case[] = [
   { name: "SQLAlchemy model", path: "app/db.py", language: "python", build: (n) => `class Item(Base):\n    __tablename__ = 'items'\n${rows(n, (i) => `    f${i} = Column(String(5))`)}\n` },
   { name: "JPA entity", path: "src/Item.java", language: "java", build: (n) => `@Entity\npublic class Item {\n${rows(n, (i) => `  @Column(length = 5)\n  private String f${i};`)}\n}` },
   { name: "Go struct", path: "models/item.go", language: "go", build: (n) => `type Item struct {\n${rows(n, (i) => `  F${i} string \`db:"f${i}"\``)}\n}` },
+  { name: "Rails annotate block", path: "app/models/item.rb", language: "ruby", build: (n) => `# == Schema Information\n#\n# Table name: items\n#\n${rows(n, (i) => `#  f${i} :string(5)`)}\n#\nclass Item < ApplicationRecord\nend\n` },
+  { name: "PHPDoc @property lines", path: "app/Models/Item.php", language: "php", build: (n) => `<?php\nuse Illuminate\\Database\\Eloquent\\Model;\n/**\n${rows(n, (i) => ` * @property string $f${i}`)}\n */\nclass Item extends Model\n{\n}\n` },
+  { name: "Eloquent $fillable list", path: "app/Models/Listed.php", language: "php", build: (n) => `<?php\nclass Listed extends Model\n{\n    protected $fillable = [\n${rows(n, (i) => `        'f${i}',`)}\n    ];\n}\n` },
+  { name: "Entity Framework entity", path: "Data/Item.cs", language: "csharp", build: (n) => `public class Ctx : DbContext { public DbSet<Item> Items { get; set; } }\npublic class Item\n{\n${rows(n, (i) => `    public string F${i} { get; set; }`)}\n}\n` },
+  { name: "Entity Framework, many entities", path: "Data/Many.cs", language: "csharp", build: (n) => `public class Ctx : DbContext\n{\n${rows(n, (i) => `    public DbSet<E${i}> E${i}s { get; set; }`)}\n}\n${rows(n, (i) => `public class E${i} { public string A { get; set; } }`)}\n` },
+  { name: "Rails annotate, many Table name lines in one block", path: "app/models/big.rb", language: "ruby", none: true, build: (n) => `class Big < ApplicationRecord\nend\n${rows(n, (i) => `# Table name: t${i}`)}\n` },
+  { name: "Rails annotate, one block of columns (markdown)", path: "app/models/user.rb", language: "ruby", build: (n) => `# Table name: \`users\`\n#\n${rows(n, (i) => `# **\`c${i}\`**  | \`string\` | \`not null\``)}\nclass User < ApplicationRecord\nend\n` },
+  { name: "Django migration, one model", path: "app/migrations/0001_initial.py", language: "python", build: (n) => `from django.db import migrations, models\nclass Migration(migrations.Migration):\n    operations = [\n        migrations.CreateModel(\n            name='Item',\n            fields=[\n${rows(n, (i) => `                ('f${i}', models.CharField(max_length=5)),`)}\n            ],\n        ),\n    ]\n` },
+  { name: "Django migration, many operations", path: "app/migrations/0002_more.py", language: "python", build: (n) => `from django.db import migrations, models\nclass Migration(migrations.Migration):\n    operations = [\n${rows(n, (i) => `        migrations.AddField(model_name='item', name='f${i}', field=models.CharField(max_length=5)),`)}\n    ]\n` },
 ];
 
 const SCHEMA_CASES: Array<{ name: string; path: string; build: (n: number) => string }> = [
@@ -132,5 +141,41 @@ describe("stored fields: the services of one store", () => {
       control = Math.min(control, Number(process.hrtime.bigint() - started));
     }
     expect(identity / control).toBeLessThan(25);
+  });
+});
+
+describe("stored fields: a long line of one reader's own syntax", () => {
+  // A regex that backtracks cannot be counted: a line of `a<a<a<...` took 11 s with the old property rule. The bound
+  // is far above the time of the linear rule (half a second here) and far below the old one.
+  it("a long C# line of generic brackets is read in a few seconds at most", () => {
+    const context = toFile("Data/Db.cs", "csharp", "public class Db : DbContext { public DbSet<Item> Items { get; set; } }");
+    const item = toFile("Domain/Item.cs", "csharp", `public class Item\n{\n    public ${"a<".repeat(60_000)}\n`);
+    const started = process.hrtime.bigint();
+    analyse([context, item], []);
+    expect(Number(process.hrtime.bigint() - started) / 1e9).toBeLessThan(4);
+  });
+
+  it("many classes that never close are read once, not each to the end of the file", () => {
+    const classes = (n: number): FileInfo[] => [
+      toFile("Data/Db.cs", "csharp", "public class Db : DbContext { public DbSet<N0> Items { get; set; } }"),
+      toFile("Data/x.cs", "csharp", Array.from({ length: n }, (_, i) => `public class N${i}\n{\n public string A${i} { get; set; }\n`).join("")),
+    ];
+    const first = analyse(classes(SMALL), []);
+    const second = analyse(classes(SMALL * FACTOR), []);
+    for (const kind of Object.keys(first.work) as WorkKind[]) expect(second.work[kind]).toBeLessThanOrEqual(first.work[kind] * GROWTH + CONSTANT);
+  });
+
+  it("migrations in a chain of files are replayed in work that grows with their number", () => {
+    const chain = (n: number): FileInfo[] =>
+      Array.from({ length: n }, (_, i) => {
+        const name = `${String(i + 1).padStart(4, "0")}_step`;
+        const previous = i === 0 ? "" : `('shop', '${String(i).padStart(4, "0")}_step')`;
+        const operation = i === 0 ? "migrations.CreateModel(name='Item', fields=[('id', models.AutoField(primary_key=True))])" : `migrations.AddField(model_name='item', name='f${i}', field=models.CharField(max_length=5))`;
+        return toFile(`shop/migrations/${name}.py`, "python", `from django.db import migrations, models\nclass Migration(migrations.Migration):\n    dependencies = [${previous}]\n    operations = [${operation}]\n`);
+      });
+    const first = analyse(chain(SMALL / 5), []);
+    const second = analyse(chain((SMALL / 5) * FACTOR), []);
+    expect(second.count).toBe((SMALL / 5) * FACTOR);
+    for (const kind of Object.keys(first.work) as WorkKind[]) expect(second.work[kind]).toBeLessThanOrEqual(first.work[kind] * GROWTH + CONSTANT);
   });
 });

@@ -125,7 +125,8 @@ The coverage says what was read. It never gives a share of coverage, because the
 - `notUnderstood` is never counted as covered. Its kinds:
   - `table_without_fields`: a table is declared (`CREATE TABLE`, a Prisma model, `create_table`, `Schema::create`) and no column of it was read;
   - `dynamic_schema`: a schema call whose definition is built in code or spreads other objects (Mongoose `Schema`, Sequelize `define`, Drizzle tables);
-  - `unread_schema_source`: a file in a schema style the catalog does not read, with the style named. A file is not listed when the stores it names have fields from another source. The styles that are noted: Rails annotate comments, PHPDoc `@property` lines, Django migrations, Entity Framework contexts, Sequelize and TypeORM migration table objects, Diesel `table!` and Kotlin Exposed `Table` objects;
+  - `partly_read_schema_source`: a style the catalog reads, in a file where something could not be read (an annotate line, a Django migration field, an Entity Framework entity whose class is not in the scan);
+  - `unread_schema_source`: a file in a schema style the catalog does not read, with the style named. A file is not listed when the stores it names have fields from another source. The styles that are noted: Sequelize and TypeORM migration table objects, Diesel `table!` and Kotlin Exposed `Table` objects;
   - `store_without_schema`: a data store component of the scan, listed when the scan has no stored field at all.
 
 Files in a language the scanner does not ingest (Elixir Ecto schemas, for one) are not seen, so nothing is noted for them. The `note` says so in general terms: other ways of declaring data may not be listed.
@@ -136,14 +137,16 @@ Files in a language the scanner does not ingest (Elixir Ecto schemas, for one) a
 | --- | --- | --- |
 | TypeORM entities | `@Column`, `@PrimaryColumn`, `@PrimaryGeneratedColumn`, date columns, `@ManyToOne`/`@OneToOne` with `@JoinColumn` | `@ManyToMany`, `@OneToMany`, migrations (`unread_schema_source`) |
 | Prisma | Scalar and enum fields, foreign key columns with their `@relation` target | Relation properties, types from another file |
-| Django models | Every field class, `ForeignKey`, `OneToOneField`, `ManyToManyField` without `through` | A many-to-many with `through`, implicit `id`; a migration that names a model whose fields were not read from a models file (`unread_schema_source`) |
-| Rails | `db/schema.rb` and `db/migrate` columns, `t.references` (as `<name>_id`), `t.string :a, :b` and several `t.` calls on a line | Annotate comments (`unread_schema_source`), model validators |
-| Laravel | `database/migrations` columns, `$table->id()`, several `$table->...;` on a line, `foreignId` with `constrained` | PHPDoc `@property` lines (`unread_schema_source`), `morphs`, request validation |
+| Django models and migrations | Every field class, `ForeignKey`, `OneToOneField`, `ManyToManyField` without `through`; the `CreateModel` fields and `AddField` operations of a migration (a model with no models file is listed from them) | A many-to-many with `through`, implicit `id`, `AlterField` and `RemoveField` |
+| Rails | `db/schema.rb` and `db/migrate` columns, `t.references` (as `<name>_id`), annotate comments, plain or markdown, in the class of a model (a table repeated in several files is one set of fields with every location; a form object, serializer or factory with a copy of the comment is no table), `t.string :a, :b` and several `t.` calls on a line | Model validators |
+| Laravel | `database/migrations` columns, `$table->id()`, several `$table->...;` on a line, `foreignId` with `constrained`; PHPDoc `@property` lines (a model's `$table` names its table); the names in an Eloquent model's `$fillable`, `$guarded`, `$hidden`, `$casts`, `$attributes` and `casts()`, and its `#[Fillable]`, `#[Guarded]` and `#[Hidden]` attributes (names only, no type) | `@property-read` lines, relation methods, `morphs`, request validation |
 | JavaScript schema objects | Ghost-style table objects, Sequelize, Mongoose, Strapi content types, Medusa models, Drizzle tables, knex migrations | A schema built in code (`dynamic_schema`), Sequelize and TypeORM migration table objects |
 | Go struct tags | Scalar fields of structs with a `gorm`, `db`, `bun`, `xorm`, `sql` or `pg` tag, and any field whose tag names its column (`db:"payload"` on a JSON map) | Relation fields, embedded structs, a struct that has only `json` tags and is stored as one JSON column |
 | JPA | `@Entity` and `@MappedSuperclass` fields: scalars, annotated fields, owning relations, the two columns of a `@JoinTable`, every name of `private String a, b;` | Collections, `@Transient`, `static` constants, embedded types |
 | Plain SQL | `CREATE TABLE` (also one line, and several columns on a line) and `ALTER TABLE ... ADD COLUMN` | Anything but column definitions, `CREATE TABLE ... AS SELECT`; `.sql` fields are never `personal` |
-| C# Entity Framework | none | The whole style (`unread_schema_source`) |
+| C# Entity Framework | The auto-properties of the classes that a `DbSet<T>`, `Entity<T>()`, `IEntityTypeConfiguration<T>` or `IdentityDbContext<T>` names, their base classes, and the value objects of `OwnsOne` | A property typed with a class of the scan (a relation), `[NotMapped]`, computed properties (`=> ...`, a getter with no setter body), private backing fields, a store that is not Entity Framework (Redis, document stores) |
+
+A field that is read from a comment (an annotate block, a PHPDoc `@property` line) may be out of date: the comment can lag behind the schema. A Django app is read by replaying its migrations in order, so a removed or renamed field and a deleted model are not listed as created; when the order cannot be told the app is a `partly_read_schema_source`. A class name that stands for two classes of different namespaces is read only when the context's namespaces tell which one.
 
 The list is a mechanism, not a detector. It adds no detection heuristic; a field is `personal` only through what the detection already
 finds.
