@@ -8,6 +8,7 @@ import { collectStoredColumnCandidates, type StoredCatalog } from "./column-cata
 import { matchPiiSignalsInFile } from "../pii-signals/match-pii-signals";
 import { piiRuleIdForConcept } from "../pii-signals/pii-signal-rules";
 import { ruleCoversName } from "./name-coverage";
+import type { LineIndex } from "./line-index";
 import { declarationReader, fieldCandidates, groupFields, sourceRank } from "./stored-fields";
 
 /**
@@ -123,7 +124,7 @@ export function judgeStoredFields(
   files: readonly FileInfo[],
   schemaFiles: readonly SchemaFile[],
   catalog?: StoredCatalog,
-  hitRanges: ReadonlyMap<string, ReadonlyArray<readonly [number, number]>> = new Map(),
+  hitLines: ReadonlyMap<string, LineIndex<unknown>> = new Map(),
 ): JudgedStoredFields {
   const all = (catalog ?? collectStoredColumnCandidates(files, schemaFiles)).candidates;
   const used = fieldCandidates(all);
@@ -157,7 +158,7 @@ export function judgeStoredFields(
         const end = entryLines ? (blockOf(e.file, e.line, e)?.end ?? e.line) : e.line;
         return { file: e.file, line: e.line, endLine: Math.max(end, e.line), evidence: e.evidence };
       });
-      const readBySource = locations.some((place) => (hitRanges.get(place.file) ?? []).some(([from, to]) => from <= place.endLine && to >= place.line));
+      const readBySource = locations.some((place) => (hitLines.get(place.file)?.overlapping(place.line, place.endLine).length ?? 0) > 0);
       return { field: { name: main.column, type, text: block?.text } as FieldToJudge, locations, readBySource, mainFile: main.file };
     });
     const byName = new Map<string, (typeof judged)[number]>();

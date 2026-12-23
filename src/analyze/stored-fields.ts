@@ -5,6 +5,7 @@ import type { NotUnderstood, StoredField, StoredFieldCoverage, StoredFieldRead, 
 import type { SchemaFile } from "../ingest/schema-files";
 import { ruleIdField } from "../rules/provenance";
 import { piiRuleIdForConcept } from "../pii-signals/pii-signal-rules";
+import { LineIndex } from "./line-index";
 import { signalNameFires, splitWords } from "../pii-signals/signal-token";
 import { strideComponentKind } from "../threats/stride";
 import { countsTowardDataItem, type PiiSignalHit } from "../pii-signals/match-pii-signals";
@@ -290,13 +291,16 @@ export function declarationReader(
 export function buildStoredFields(input: StoredFieldInput): StoredFieldResult {
   const { candidates, dynamicSchemas, emptyTables, partialSources } = input.catalog ?? collectStoredColumnCandidates(input.files, input.schemaFiles);
   // Hits by file, for the classification: the matches that count toward a data item (code, and comments on a line that declares the field).
-  const hitsByFile = new Map<string, PiiSignalHit[]>();
+  const countedByFile = new Map<string, PiiSignalHit[]>();
   for (const hit of input.hits) {
     if (!countsTowardDataItem(hit)) continue;
-    const list = hitsByFile.get(hit.evidence.filePath) ?? [];
+    const list = countedByFile.get(hit.evidence.filePath) ?? [];
     list.push(hit);
-    hitsByFile.set(hit.evidence.filePath, list);
+    countedByFile.set(hit.evidence.filePath, list);
   }
+  // Each file's hits by line, so a field reads the hits of its own lines and not all of the file's (a SQL file of
+  // thousands of columns would otherwise cost the square of its columns).
+  const hitLines = new Map([...countedByFile].map(([file, list]) => [file, new LineIndex(list, (hit) => hit.evidence)] as const));
   const matchers = new Map<string, (token: string) => boolean>();
   const isConcept = (id: string, file: string, token: string): boolean => {
     const key = `${id}\u0000${file}`;
@@ -352,7 +356,8 @@ export function buildStoredFields(input: StoredFieldInput): StoredFieldResult {
       // A typed Django model declares the foreign key column on the next line (`user_id: int`).
       const companion = locationLines && references !== undefined ? storedValue(locationLines[last] ?? "", "django_id_annotation") : undefined;
       const companionLine = companion === `${main.column}_id` ? last + 1 : undefined;
-      for (const hit of hitsByFile.get(location.file) ?? []) {
+      const lastLine = companionLine !== undefined ? Math.max(last, companionLine) : last;
+      for (const hit of hitLines.get(location.file)?.overlapping(location.line, lastLine) ?? []) {
         const onCompanion = companionLine !== undefined && hit.evidence.startLine <= companionLine && hit.evidence.endLine >= companionLine;
         if (!onCompanion && (hit.evidence.startLine > last || hit.evidence.endLine < location.line)) continue;
         const names = onCompanion ? [`${main.column}_id`] : [...new Set([main.column, ...entries.flatMap((e) => (e.property ? [e.property] : []))])];
