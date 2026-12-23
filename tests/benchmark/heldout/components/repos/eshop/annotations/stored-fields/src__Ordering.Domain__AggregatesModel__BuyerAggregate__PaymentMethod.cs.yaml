@@ -1,0 +1,61 @@
+version: stored-field-census/1
+file_path: src/Ordering.Domain/AggregatesModel/BuyerAggregate/PaymentMethod.cs
+completeness: complete
+entities:
+  - name: PaymentMethod
+    from: 5
+    to: 24
+non_field:
+  - from: 1
+    to: 1
+    reason: syntax
+  - from: 3
+    to: 3
+    reason: syntax
+  - from: 5
+    to: 6
+    reason: syntax
+  - from: 12
+    to: 23
+    reason: code_not_schema
+  - from: 24
+    to: 24
+    reason: syntax
+fields:
+  - id: PaymentMethod._alias
+    entity: PaymentMethod
+    name: _alias
+    line: 8
+    start_line: 7
+    end_line: 8
+    state: not_personal
+    settled_by: write_site
+    rationale: Column Alias; the only write site passes the text "Payment Method on" plus the UTC time (ValidateOrAddBuyerAggregateWhenOrderStartedDomainEventHandler.cs:33).
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: pilot-1 (eshop, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: PaymentMethod._paymentToken
+    entity: PaymentMethod
+    name: _paymentToken
+    line: 10
+    start_line: 9
+    end_line: 10
+    state: personal
+    type: pd:PaymentCard
+    settled_by: name
+    name_says_type: true
+    rationale: Column PaymentToken, up to 200 characters, copied from the client order request; no code in the tree produces it, so whether it is an opaque provider token or a card value is open.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_adjudication
+      reviewed_by: claude-adjudicator
+      adjudicated_in_run: pilot-1 (eshop, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+      adjudication_note: "Type-gap convention: every site calls the value a payment token of the buyer (CreateOrderCommand, OrderStartedDomainEvent, column PaymentToken); a token that stands for a person's payment method is personal. No code suggests a card number."

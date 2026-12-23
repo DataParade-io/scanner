@@ -1,0 +1,142 @@
+version: stored-field-census/1
+file_path: app/models/supervisor_volunteer.rb
+completeness: complete
+entities:
+  - name: SupervisorVolunteer
+    from: 2
+    to: 39
+non_field:
+  - from: 1
+    to: 1
+    reason: comment
+  - from: 2
+    to: 2
+    reason: syntax
+  - from: 6
+    to: 8
+    reason: code_not_schema
+  - from: 10
+    to: 10
+    reason: code_not_schema
+  - from: 12
+    to: 13
+    reason: code_not_schema
+  - from: 15
+    to: 16
+    reason: code_not_schema
+  - from: 17
+    to: 17
+    reason: syntax
+  - from: 19
+    to: 22
+    reason: comment
+  - from: 29
+    to: 29
+    reason: comment
+  - from: 30
+    to: 39
+    reason: index_or_constraint
+fields:
+  - id: SupervisorVolunteer.id
+    entity: SupervisorVolunteer
+    name: id
+    line: 23
+    state: not_personal
+    in_comment: true
+    rationale: Primary key of supervisor_volunteers, a table of things and not of people.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-b, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: SupervisorVolunteer.is_active
+    entity: SupervisorVolunteer
+    name: is_active
+    line: 24
+    state: not_personal
+    person_attribute: true
+    in_comment: true
+    rationale: Flag of an assignment.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-b, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: SupervisorVolunteer.created_at
+    entity: SupervisorVolunteer
+    name: created_at
+    line: 25
+    state: not_personal
+    in_comment: true
+    rationale: Row timestamp.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-b, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: SupervisorVolunteer.updated_at
+    entity: SupervisorVolunteer
+    name: updated_at
+    line: 26
+    state: not_personal
+    in_comment: true
+    rationale: Row timestamp.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-b, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: SupervisorVolunteer.supervisor_id
+    entity: SupervisorVolunteer
+    name: supervisor_id
+    line: 27
+    also:
+      - name: supervisor
+        line: 4
+    state: personal
+    type: pd:UID
+    settled_by: reference
+    name_says_type: false
+    in_comment: true
+    rationale: Foreign key to users (supervisor_volunteer.rb:4, class_name User).
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-b, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: SupervisorVolunteer.volunteer_id
+    entity: SupervisorVolunteer
+    name: volunteer_id
+    line: 28
+    also:
+      - name: volunteer
+        line: 3
+    state: personal
+    type: pd:UID
+    settled_by: reference
+    name_says_type: false
+    in_comment: true
+    rationale: Foreign key to users (supervisor_volunteer.rb:3, class_name User).
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-b, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22

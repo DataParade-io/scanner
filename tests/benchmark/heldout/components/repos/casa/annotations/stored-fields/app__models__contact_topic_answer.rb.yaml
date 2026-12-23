@@ -1,0 +1,167 @@
+version: stored-field-census/1
+file_path: app/models/contact_topic_answer.rb
+completeness: complete
+entities:
+  - name: ContactTopicAnswer
+    from: 1
+    to: 37
+non_field:
+  - from: 1
+    to: 1
+    reason: syntax
+  - from: 4
+    to: 4
+    reason: code_not_schema
+  - from: 6
+    to: 7
+    reason: no_stored_column
+  - from: 8
+    to: 8
+    reason: comment
+  - from: 9
+    to: 10
+    reason: no_stored_column
+  - from: 12
+    to: 13
+    reason: code_not_schema
+  - from: 14
+    to: 14
+    reason: syntax
+  - from: 16
+    to: 19
+    reason: comment
+  - from: 28
+    to: 28
+    reason: comment
+  - from: 29
+    to: 37
+    reason: index_or_constraint
+fields:
+  - id: ContactTopicAnswer.id
+    entity: ContactTopicAnswer
+    name: id
+    line: 20
+    state: not_personal
+    in_comment: true
+    rationale: Primary key of a table of things, not of people.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-a, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: ContactTopicAnswer.deleted_at
+    entity: ContactTopicAnswer
+    name: deleted_at
+    line: 21
+    state: not_personal
+    in_comment: true
+    rationale: Soft-delete timestamp (acts_as_paranoid).
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-a, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: ContactTopicAnswer.selected
+    entity: ContactTopicAnswer
+    name: selected
+    line: 22
+    state: not_personal
+    in_comment: true
+    rationale: "Flag: topic was selected."
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-a, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: ContactTopicAnswer.value
+    entity: ContactTopicAnswer
+    name: value
+    line: 23
+    state: possible
+    settled_by: nothing
+    shape: free_text_or_json
+    in_comment: true
+    rationale: Free-text answer that a volunteer types for a topic of a contact with a youth (case_contact_parameters.rb:25); whether it names a person is open.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-a, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: ContactTopicAnswer.created_at
+    entity: ContactTopicAnswer
+    name: created_at
+    line: 24
+    state: not_personal
+    in_comment: true
+    rationale: Row creation timestamp.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-a, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: ContactTopicAnswer.updated_at
+    entity: ContactTopicAnswer
+    name: updated_at
+    line: 25
+    state: not_personal
+    in_comment: true
+    rationale: Row update timestamp.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-a, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: ContactTopicAnswer.case_contact_id
+    entity: ContactTopicAnswer
+    name: case_contact_id
+    line: 26
+    also:
+      - name: case_contact
+        line: 2
+    state: not_personal
+    in_comment: true
+    rationale: Foreign key to case_contacts, a table of contact events.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-a, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: ContactTopicAnswer.contact_topic_id
+    entity: ContactTopicAnswer
+    name: contact_topic_id
+    line: 27
+    also:
+      - name: contact_topic
+        line: 3
+    state: not_personal
+    in_comment: true
+    rationale: Foreign key to contact_topics, a table of topics.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-a, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22

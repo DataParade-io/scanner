@@ -1,0 +1,112 @@
+version: stored-field-census/1
+file_path: app/models/casa_case_emancipation_category.rb
+completeness: complete
+entities:
+  - name: CasaCaseEmancipationCategory
+    from: 1
+    to: 26
+non_field:
+  - from: 1
+    to: 1
+    reason: syntax
+  - from: 5
+    to: 5
+    reason: code_not_schema
+  - from: 6
+    to: 6
+    reason: syntax
+  - from: 8
+    to: 11
+    reason: comment
+  - from: 17
+    to: 17
+    reason: comment
+  - from: 18
+    to: 26
+    reason: index_or_constraint
+fields:
+  - id: CasaCaseEmancipationCategory.id
+    entity: CasaCaseEmancipationCategory
+    name: id
+    line: 12
+    state: not_personal
+    in_comment: true
+    rationale: Primary key of a table of things, not of people.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-a, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: CasaCaseEmancipationCategory.created_at
+    entity: CasaCaseEmancipationCategory
+    name: created_at
+    line: 13
+    state: not_personal
+    in_comment: true
+    rationale: Row creation timestamp.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-a, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: CasaCaseEmancipationCategory.updated_at
+    entity: CasaCaseEmancipationCategory
+    name: updated_at
+    line: 14
+    state: not_personal
+    in_comment: true
+    rationale: Row update timestamp.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-a, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: CasaCaseEmancipationCategory.casa_case_id
+    entity: CasaCaseEmancipationCategory
+    name: casa_case_id
+    line: 15
+    also:
+      - name: casa_case
+        line: 2
+    state: personal
+    type: pd:UID
+    settled_by: reference
+    name_says_type: false
+    in_comment: true
+    rationale: Foreign key to casa_cases, the table with one row for each foster youth.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_adjudication
+      reviewed_by: claude-adjudicator
+      adjudicated_in_run: dev-round-1 (casa-a, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+      adjudication_note: "D3: casa_cases holds one row for one foster youth (the birth month of the youth, the date of entering care, the court case number), so it counts as a table of people. Both passes marked the field not personal."
+  - id: CasaCaseEmancipationCategory.emancipation_category_id
+    entity: CasaCaseEmancipationCategory
+    name: emancipation_category_id
+    line: 16
+    also:
+      - name: emancipation_category
+        line: 3
+    state: not_personal
+    in_comment: true
+    rationale: Foreign key to emancipation_categories, a table of categories.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-a, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22

@@ -1,0 +1,224 @@
+version: stored-field-census/1
+file_path: app/models/fund_request.rb
+completeness: complete
+entities:
+  - name: FundRequest
+    from: 1
+    to: 21
+non_field:
+  - from: 1
+    to: 1
+    reason: syntax
+  - from: 2
+    to: 2
+    reason: code_not_schema
+  - from: 3
+    to: 3
+    reason: syntax
+  - from: 5
+    to: 8
+    reason: comment
+  - from: 21
+    to: 21
+    reason: comment
+fields:
+  - id: FundRequest.id
+    entity: FundRequest
+    name: id
+    line: 9
+    state: not_personal
+    in_comment: true
+    rationale: Primary key of fund_requests, a table of things and not of people.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-b, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: FundRequest.deadline
+    entity: FundRequest
+    name: deadline
+    line: 10
+    state: not_personal
+    in_comment: true
+    rationale: Text of a due date copied from the request form (fund_requests_controller.rb:34).
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-b, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: FundRequest.extra_information
+    entity: FundRequest
+    name: extra_information
+    line: 11
+    state: possible
+    settled_by: nothing
+    shape: free_text_or_json
+    in_comment: true
+    rationale: Free text from the form (fund_requests_controller.rb:34); whether it names a person is open.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-b, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: FundRequest.impact
+    entity: FundRequest
+    name: impact
+    line: 12
+    state: possible
+    settled_by: nothing
+    shape: free_text_or_json
+    in_comment: true
+    rationale: Free text from the form (fund_requests_controller.rb:34); whether it names a person is open.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-b, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: FundRequest.other_funding_source_sought
+    entity: FundRequest
+    name: other_funding_source_sought
+    line: 13
+    state: possible
+    settled_by: nothing
+    shape: free_text_or_json
+    in_comment: true
+    rationale: Free text from the form (fund_requests_controller.rb:34); it may name a person or an organisation.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-b, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: FundRequest.payee_name
+    entity: FundRequest
+    name: payee_name
+    line: 14
+    state: possible
+    possible_types:
+      - pd:Name
+    settled_by: nothing
+    in_comment: true
+    rationale: Text copied from the form; the payee may be a person or a business and the code does not say.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-b, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: FundRequest.payment_amount
+    entity: FundRequest
+    name: payment_amount
+    line: 15
+    state: not_personal
+    in_comment: true
+    rationale: Text of an amount of one request, copied from the form.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-b, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: FundRequest.request_purpose
+    entity: FundRequest
+    name: request_purpose
+    line: 16
+    state: possible
+    settled_by: nothing
+    shape: free_text_or_json
+    in_comment: true
+    rationale: Free text from the form (fund_requests_controller.rb:34); whether it names a person is open.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-b, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: FundRequest.requested_by_and_relationship
+    entity: FundRequest
+    name: requested_by_and_relationship
+    line: 17
+    state: possible
+    possible_types:
+      - pd:Name
+    settled_by: nothing
+    in_comment: true
+    rationale: Text copied from the form that combines who asks and how they relate to the youth; the code does not limit it.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-b, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: FundRequest.submitter_email
+    entity: FundRequest
+    name: submitter_email
+    line: 18
+    state: personal
+    type: pd:EmailAddress
+    settled_by: name
+    name_says_type: true
+    in_comment: true
+    rationale: Required by a presence validator (fund_request.rb:2) and used as a mail recipient in FundRequestMailer.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-b, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: FundRequest.timestamps
+    entity: FundRequest
+    name: timestamps
+    line: 19
+    state: not_personal
+    in_comment: true
+    rationale: Text column named timestamps; no write site in the tree, and the name and the text type show a date value, not a person.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-b, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: FundRequest.youth_name
+    entity: FundRequest
+    name: youth_name
+    line: 20
+    state: personal
+    type: pd:Name
+    settled_by: name
+    name_says_type: true
+    in_comment: true
+    rationale: Text copied from the form field that names the youth of the case (fund_requests_controller.rb:34).
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-b, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22

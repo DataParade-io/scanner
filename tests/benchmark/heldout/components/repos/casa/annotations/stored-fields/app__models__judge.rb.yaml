@@ -1,0 +1,126 @@
+version: stored-field-census/1
+file_path: app/models/judge.rb
+completeness: complete
+entities:
+  - name: Judge
+    from: 1
+    to: 24
+non_field:
+  - from: 1
+    to: 1
+    reason: syntax
+  - from: 4
+    to: 7
+    reason: code_not_schema
+  - from: 8
+    to: 8
+    reason: syntax
+  - from: 10
+    to: 13
+    reason: comment
+  - from: 20
+    to: 20
+    reason: comment
+  - from: 21
+    to: 24
+    reason: index_or_constraint
+fields:
+  - id: Judge.id
+    entity: Judge
+    name: id
+    line: 14
+    state: personal
+    type: pd:UID
+    settled_by: reference
+    name_says_type: false
+    in_comment: true
+    rationale: Primary key of judges, a table of named judges and so of people.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-b, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: Judge.active
+    entity: Judge
+    name: active
+    line: 15
+    state: not_personal
+    in_comment: true
+    rationale: Flag of a judge entry.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-b, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: Judge.name
+    entity: Judge
+    name: name
+    line: 16
+    state: personal
+    type: pd:Name
+    settled_by: name
+    name_says_type: true
+    in_comment: true
+    rationale: Name of a judge, copied from the form (judges_controller.rb:43).
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-b, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: Judge.created_at
+    entity: Judge
+    name: created_at
+    line: 17
+    state: not_personal
+    in_comment: true
+    rationale: Row timestamp.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-b, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: Judge.updated_at
+    entity: Judge
+    name: updated_at
+    line: 18
+    state: not_personal
+    in_comment: true
+    rationale: Row timestamp.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-b, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: Judge.casa_org_id
+    entity: Judge
+    name: casa_org_id
+    line: 19
+    also:
+      - name: casa_org
+        line: 2
+    state: not_personal
+    in_comment: true
+    rationale: Key of the organisation (casa_orgs), which is not a person.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-b, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22

@@ -1,0 +1,106 @@
+version: stored-field-census/1
+file_path: pontoon/checks/models.py
+completeness: complete
+entities:
+  - name: FailedCheck
+    from: 6
+    to: 30
+  - name: Warning
+    from: 33
+    to: 39
+  - name: Error
+    from: 42
+    to: 46
+non_field:
+  - from: 1
+    to: 5
+    reason: syntax
+  - from: 6
+    to: 6
+    reason: syntax
+  - from: 7
+    to: 11
+    reason: comment
+  - from: 13
+    to: 16
+    reason: syntax
+  - from: 24
+    to: 26
+    reason: index_or_constraint
+  - from: 27
+    to: 30
+    reason: code_not_schema
+  - from: 33
+    to: 33
+    reason: syntax
+  - from: 37
+    to: 39
+    reason: index_or_constraint
+  - from: 42
+    to: 42
+    reason: syntax
+  - from: 44
+    to: 46
+    reason: index_or_constraint
+fields:
+  - id: FailedCheck.library
+    entity: FailedCheck
+    name: library
+    line: 17
+    start_line: 17
+    end_line: 21
+    state: not_personal
+    rationale: Choice of check library, p or cl.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (pontoon, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: FailedCheck.message
+    entity: FailedCheck
+    name: message
+    line: 22
+    state: not_personal
+    rationale: Message of a failed quality check, produced by the check libraries about a translation string.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_adjudication
+      reviewed_by: claude-adjudicator
+      adjudicated_in_run: dev-round-1 (pontoon, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+      adjudication_note: "D12: text that the code of the system produces is not personal; error text that comes from outside stays possible."
+  - id: Warning.translation
+    entity: Warning
+    name: translation
+    line: 34
+    start_line: 34
+    end_line: 36
+    state: not_personal
+    rationale: Foreign key to Translation, a table of things.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (pontoon, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: Error.translation
+    entity: Error
+    name: translation
+    line: 43
+    state: not_personal
+    rationale: Foreign key to Translation, a table of things.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (pontoon, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22

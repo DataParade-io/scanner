@@ -1,0 +1,105 @@
+version: stored-field-census/1
+file_path: src/main/java/io/github/jhipster/sample/domain/BankAccount.java
+completeness: complete
+entities:
+  - name: BankAccount
+    from: 17
+    to: 158
+non_field:
+  - from: 1
+    to: 16
+    reason: syntax
+  - from: 17
+    to: 24
+    reason: syntax
+  - from: 43
+    to: 46
+    reason: no_stored_column
+  - from: 48
+    to: 48
+    reason: comment
+  - from: 50
+    to: 131
+    reason: code_not_schema
+  - from: 133
+    to: 133
+    reason: comment
+  - from: 135
+    to: 157
+    reason: code_not_schema
+  - from: 158
+    to: 158
+    reason: syntax
+fields:
+  - id: BankAccount.id
+    entity: BankAccount
+    name: id
+    line: 30
+    start_line: 26
+    end_line: 30
+    state: not_personal
+    rationale: Generated primary key of the bank_account table, which is not a table of people.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: pilot-1 (jhipster, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: BankAccount.name
+    entity: BankAccount
+    name: name
+    line: 34
+    start_line: 32
+    end_line: 34
+    state: not_personal
+    rationale: Free text with only a not-null constraint; the fake data holds invented phrases, and it is open whether users type an account label or the holder's name.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_adjudication
+      reviewed_by: claude-adjudicator
+      adjudicated_in_run: pilot-1 (jhipster, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+      adjudication_note: Short name of a thing (an account), the same case as Label.label, which both passes marked not personal. The guide rules names of things not personal; free text is for fields made for sentences.
+  - id: BankAccount.balance
+    entity: BankAccount
+    name: balance
+    line: 38
+    start_line: 36
+    end_line: 38
+    state: personal
+    type: pd:FinancialAccount
+    settled_by: reference
+    name_says_type: false
+    rationale: Decimal money amount of an account that links to a user, but the user link is optional and the taxonomy has no type for a balance, so whether it describes a person is open.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_adjudication
+      reviewed_by: claude-adjudicator
+      adjudicated_in_run: pilot-1 (jhipster, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+      adjudication_note: "Money and purchases convention: the balance states the financial standing of the account holder; the row refers to the user (BankAccount.java:41). The code leaves no fact open."
+  - id: BankAccount.user
+    entity: BankAccount
+    name: user
+    line: 41
+    start_line: 40
+    end_line: 41
+    state: personal
+    type: pd:UID
+    settled_by: reference
+    name_says_type: true
+    rationale: Many-to-one reference to the User entity (jhi_user), the table of people; the column is user_id.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: pilot-1 (jhipster, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22

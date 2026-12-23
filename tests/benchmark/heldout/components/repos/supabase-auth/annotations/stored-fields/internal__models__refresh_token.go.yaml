@@ -1,0 +1,185 @@
+version: stored-field-census/1
+file_path: internal/models/refresh_token.go
+completeness: complete
+entities:
+  - name: RefreshToken
+    from: 19
+    to: 34
+non_field:
+  - from: 1
+    to: 16
+    reason: syntax
+  - from: 18
+    to: 18
+    reason: comment
+  - from: 19
+    to: 19
+    reason: syntax
+  - from: 34
+    to: 34
+    reason: syntax
+  - from: 36
+    to: 39
+    reason: code_not_schema
+  - from: 41
+    to: 42
+    reason: comment
+  - from: 43
+    to: 59
+    reason: code_not_schema
+  - from: 61
+    to: 61
+    reason: comment
+  - from: 62
+    to: 64
+    reason: code_not_schema
+  - from: 66
+    to: 66
+    reason: comment
+  - from: 67
+    to: 84
+    reason: code_not_schema
+  - from: 86
+    to: 86
+    reason: comment
+  - from: 87
+    to: 209
+    reason: code_not_schema
+fields:
+  - id: RefreshToken.id
+    entity: RefreshToken
+    name: id
+    line: 20
+    state: not_personal
+    rationale: Integer key of a token row.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (supabase-auth, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: RefreshToken.token
+    entity: RefreshToken
+    name: token
+    line: 22
+    state: personal
+    type: dpx:AccessToken
+    settled_by: write_site
+    name_says_type: true
+    rationale: Random 12-character refresh token of a user (refresh_token.go:178).
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_adjudication
+      reviewed_by: claude-adjudicator
+      adjudicated_in_run: dev-round-1 (supabase-auth, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+      adjudication_note: "D10: the name holds the word token and the label is a token type."
+  - id: RefreshToken.user_id
+    entity: RefreshToken
+    name: user_id
+    line: 24
+    state: personal
+    type: pd:UID
+    settled_by: write_site
+    name_says_type: true
+    rationale: Written with user.ID (refresh_token.go:177).
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (supabase-auth, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: RefreshToken.parent
+    entity: RefreshToken
+    name: parent
+    line: 26
+    state: personal
+    type: dpx:AccessToken
+    settled_by: write_site
+    name_says_type: false
+    rationale: Holds the token string of the previous refresh token (refresh_token.go:182).
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (supabase-auth, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: RefreshToken.session_id
+    entity: RefreshToken
+    name: session_id
+    line: 27
+    state: not_personal
+    rationale: Key of a session.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (supabase-auth, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: RefreshToken.revoked
+    entity: RefreshToken
+    name: revoked
+    line: 29
+    state: not_personal
+    rationale: Flag.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (supabase-auth, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: RefreshToken.created_at
+    entity: RefreshToken
+    name: created_at
+    line: 30
+    state: not_personal
+    rationale: Timestamp of a row.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (supabase-auth, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: RefreshToken.updated_at
+    entity: RefreshToken
+    name: updated_at
+    line: 31
+    state: not_personal
+    rationale: Timestamp of a row.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (supabase-auth, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: RefreshToken.instance_id
+    entity: RefreshToken
+    name: instance_id
+    line: 33
+    state: not_personal
+    rationale: Legacy instance key, uuid.Nil in queries (refresh_token.go:113).
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_adjudication
+      reviewed_by: claude-adjudicator
+      adjudicated_in_run: dev-round-1 (supabase-auth, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+      adjudication_note: Kept under the column name of the db tag, as the other fields of the file.

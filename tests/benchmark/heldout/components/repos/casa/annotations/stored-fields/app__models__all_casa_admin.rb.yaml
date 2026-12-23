@@ -1,0 +1,275 @@
+version: stored-field-census/1
+file_path: app/models/all_casa_admin.rb
+completeness: complete
+entities:
+  - name: AllCasaAdmin
+    from: 1
+    to: 46
+non_field:
+  - from: 1
+    to: 1
+    reason: syntax
+  - from: 2
+    to: 3
+    reason: code_not_schema
+  - from: 5
+    to: 6
+    reason: comment
+  - from: 7
+    to: 10
+    reason: code_not_schema
+  - from: 11
+    to: 11
+    reason: syntax
+  - from: 13
+    to: 14
+    reason: code_not_schema
+  - from: 15
+    to: 15
+    reason: syntax
+  - from: 17
+    to: 18
+    reason: code_not_schema
+  - from: 19
+    to: 20
+    reason: syntax
+  - from: 22
+    to: 25
+    reason: comment
+  - from: 40
+    to: 40
+    reason: comment
+  - from: 41
+    to: 46
+    reason: index_or_constraint
+fields:
+  - id: AllCasaAdmin.id
+    entity: AllCasaAdmin
+    name: id
+    line: 26
+    state: personal
+    type: pd:UID
+    settled_by: reference
+    name_says_type: false
+    in_comment: true
+    rationale: Primary key of all_casa_admins, the table of admin accounts of people.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-a, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: AllCasaAdmin.email
+    entity: AllCasaAdmin
+    name: email
+    line: 27
+    state: personal
+    type: pd:EmailAddress
+    settled_by: name
+    name_says_type: true
+    in_comment: true
+    rationale: Sign-in email address of the admin (Devise validatable).
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-a, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: AllCasaAdmin.encrypted_password
+    entity: AllCasaAdmin
+    name: encrypted_password
+    line: 28
+    state: personal
+    type: pd:Password
+    settled_by: name
+    name_says_type: true
+    in_comment: true
+    rationale: Devise password hash of the admin; a password hash of a person is pd:Password.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-a, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: AllCasaAdmin.invitation_accepted_at
+    entity: AllCasaAdmin
+    name: invitation_accepted_at
+    line: 29
+    state: not_personal
+    person_attribute: true
+    in_comment: true
+    rationale: Timestamp of invitation acceptance.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-a, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: AllCasaAdmin.invitation_created_at
+    entity: AllCasaAdmin
+    name: invitation_created_at
+    line: 30
+    state: not_personal
+    person_attribute: true
+    in_comment: true
+    rationale: Timestamp of invitation creation.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-a, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: AllCasaAdmin.invitation_limit
+    entity: AllCasaAdmin
+    name: invitation_limit
+    line: 31
+    state: not_personal
+    person_attribute: true
+    in_comment: true
+    rationale: Counter limit on invitations.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-a, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: AllCasaAdmin.invitation_sent_at
+    entity: AllCasaAdmin
+    name: invitation_sent_at
+    line: 32
+    state: not_personal
+    person_attribute: true
+    in_comment: true
+    rationale: Timestamp of invitation email.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-a, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: AllCasaAdmin.invitation_token
+    entity: AllCasaAdmin
+    name: invitation_token
+    line: 33
+    state: not_personal
+    in_comment: true
+    rationale: Digest of the Devise token of an admin; the model uses the same Devise modules as User (all_casa_admin.rb:7), where the tree shows the digest.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_adjudication
+      reviewed_by: claude-adjudicator
+      adjudicated_in_run: dev-round-1 (casa-a, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+      adjudication_note: "D7: Devise stores a digest of the reset and invitation tokens: user.rb:142-144 writes the hashed token and mails the raw one, and the controllers put raw_invitation_token in the link. A hash of a token is not personal (convention 10). The same module on another model gets the same label."
+  - id: AllCasaAdmin.invited_by_type
+    entity: AllCasaAdmin
+    name: invited_by_type
+    line: 34
+    state: not_personal
+    person_attribute: true
+    in_comment: true
+    rationale: Class name of the inviting record (Devise polymorphic type).
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-a, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: AllCasaAdmin.reset_password_sent_at
+    entity: AllCasaAdmin
+    name: reset_password_sent_at
+    line: 35
+    state: not_personal
+    person_attribute: true
+    in_comment: true
+    rationale: Timestamp of the reset mail.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-a, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: AllCasaAdmin.reset_password_token
+    entity: AllCasaAdmin
+    name: reset_password_token
+    line: 36
+    state: not_personal
+    in_comment: true
+    rationale: Digest of the Devise token of an admin; the model uses the same Devise modules as User (all_casa_admin.rb:7), where the tree shows the digest.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_adjudication
+      reviewed_by: claude-adjudicator
+      adjudicated_in_run: dev-round-1 (casa-a, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+      adjudication_note: "D7: Devise stores a digest of the reset and invitation tokens: user.rb:142-144 writes the hashed token and mails the raw one, and the controllers put raw_invitation_token in the link. A hash of a token is not personal (convention 10). The same module on another model gets the same label."
+  - id: AllCasaAdmin.created_at
+    entity: AllCasaAdmin
+    name: created_at
+    line: 37
+    state: not_personal
+    in_comment: true
+    rationale: Row creation timestamp.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-a, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: AllCasaAdmin.updated_at
+    entity: AllCasaAdmin
+    name: updated_at
+    line: 38
+    state: not_personal
+    in_comment: true
+    rationale: Row update timestamp.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-a, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: AllCasaAdmin.invited_by_id
+    entity: AllCasaAdmin
+    name: invited_by_id
+    line: 39
+    state: personal
+    type: pd:UID
+    settled_by: reference
+    name_says_type: false
+    in_comment: true
+    rationale: Id of the inviting account, a person, beside invited_by_type (Devise invitable).
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-a, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22

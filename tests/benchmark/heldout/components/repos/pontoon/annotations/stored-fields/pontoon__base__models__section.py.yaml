@@ -1,0 +1,84 @@
+version: stored-field-census/1
+file_path: pontoon/base/models/section.py
+completeness: complete
+entities:
+  - name: Section
+    from: 14
+    to: 35
+non_field:
+  - from: 1
+    to: 14
+    reason: syntax
+  - from: 23
+    to: 24
+    reason: no_stored_column
+  - from: 26
+    to: 30
+    reason: index_or_constraint
+  - from: 32
+    to: 35
+    reason: code_not_schema
+fields:
+  - id: Section.resource
+    entity: Section
+    name: resource
+    line: 15
+    start_line: 15
+    end_line: 17
+    also:
+      - name: resource_id
+        line: 18
+    state: not_personal
+    rationale: Foreign key to Resource, a table of files.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (pontoon, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: Section.key
+    entity: Section
+    name: key
+    line: 19
+    state: not_personal
+    rationale: Array of section header parts from the resource file.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (pontoon, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: Section.meta
+    entity: Section
+    name: meta
+    line: 20
+    state: not_personal
+    rationale: Format metadata pairs of the section.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_adjudication
+      reviewed_by: claude-adjudicator
+      adjudicated_in_run: dev-round-1 (pontoon, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+      adjudication_note: "D4: text that is written to be published or translated is not personal."
+  - id: Section.comment
+    entity: Section
+    name: comment
+    line: 21
+    state: not_personal
+    rationale: Section comment copied from the resource file.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_adjudication
+      reviewed_by: claude-adjudicator
+      adjudicated_in_run: dev-round-1 (pontoon, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+      adjudication_note: "D4: text that is written to be published or translated is not personal."

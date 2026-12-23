@@ -1,0 +1,118 @@
+version: stored-field-census/1
+file_path: src/Ordering.Domain/AggregatesModel/OrderAggregate/Order.cs
+completeness: complete
+entities:
+  - name: Order
+    from: 5
+    to: 181
+non_field:
+  - from: 1
+    to: 1
+    reason: syntax
+  - from: 3
+    to: 3
+    reason: syntax
+  - from: 5
+    to: 7
+    reason: syntax
+  - from: 10
+    to: 12
+    reason: no_stored_column
+  - from: 22
+    to: 25
+    reason: code_not_schema
+  - from: 27
+    to: 33
+    reason: no_stored_column
+  - from: 37
+    to: 180
+    reason: code_not_schema
+  - from: 181
+    to: 181
+    reason: syntax
+fields:
+  - id: Order.OrderDate
+    entity: Order
+    name: OrderDate
+    line: 8
+    state: not_personal
+    person_attribute: true
+    rationale: Timestamp of the order, set to DateTime.UtcNow in the constructor (Order.cs:57).
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_adjudication
+      reviewed_by: claude-adjudicator
+      adjudicated_in_run: pilot-1 (eshop, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+      adjudication_note: "Money and purchases convention: a field of one order; the row holds the buyer reference."
+  - id: Order.BuyerId
+    entity: Order
+    name: BuyerId
+    line: 14
+    also:
+      - name: Buyer
+        line: 16
+    state: personal
+    type: pd:UID
+    settled_by: reference
+    name_says_type: true
+    rationale: Foreign key to the buyers table (Buyer entity, one row per identity user) in OrderEntityTypeConfiguration.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: pilot-1 (eshop, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: Order.OrderStatus
+    entity: Order
+    name: OrderStatus
+    line: 18
+    state: not_personal
+    person_attribute: true
+    rationale: Enum of the order workflow, stored as a string.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_adjudication
+      reviewed_by: claude-adjudicator
+      adjudicated_in_run: pilot-1 (eshop, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+      adjudication_note: "Money and purchases convention: a field of one order; the row holds the buyer reference."
+  - id: Order.Description
+    entity: Order
+    name: Description
+    line: 20
+    state: not_personal
+    settled_by: write_site
+    person_attribute: true
+    rationale: Every write site (Order.cs:113,124,136,149,164) stores a fixed status sentence, with product names in one case, and no user input.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_adjudication
+      reviewed_by: claude-adjudicator
+      adjudicated_in_run: pilot-1 (eshop, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+      adjudication_note: "Money and purchases convention: a field of one order; the row holds the buyer reference."
+  - id: Order.PaymentId
+    entity: Order
+    name: PaymentId
+    line: 35
+    state: not_personal
+    person_attribute: true
+    rationale: Foreign key, column PaymentMethodId, to the paymentmethods table, whose key is not a person key.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_adjudication
+      reviewed_by: claude-adjudicator
+      adjudicated_in_run: pilot-1 (eshop, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+      adjudication_note: "Money and purchases convention: a field of one order; the row holds the buyer reference."

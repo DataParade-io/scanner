@@ -1,0 +1,108 @@
+version: stored-field-census/1
+file_path: app/models/case_contact_contact_type.rb
+completeness: complete
+entities:
+  - name: CaseContactContactType
+    from: 1
+    to: 22
+non_field:
+  - from: 1
+    to: 1
+    reason: syntax
+  - from: 5
+    to: 5
+    reason: code_not_schema
+  - from: 6
+    to: 6
+    reason: syntax
+  - from: 8
+    to: 11
+    reason: comment
+  - from: 17
+    to: 17
+    reason: comment
+  - from: 18
+    to: 22
+    reason: index_or_constraint
+fields:
+  - id: CaseContactContactType.id
+    entity: CaseContactContactType
+    name: id
+    line: 12
+    state: not_personal
+    in_comment: true
+    rationale: Primary key of a table of things, not of people.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-a, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: CaseContactContactType.created_at
+    entity: CaseContactContactType
+    name: created_at
+    line: 13
+    state: not_personal
+    in_comment: true
+    rationale: Row creation timestamp.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-a, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: CaseContactContactType.updated_at
+    entity: CaseContactContactType
+    name: updated_at
+    line: 14
+    state: not_personal
+    in_comment: true
+    rationale: Row update timestamp.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-a, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: CaseContactContactType.case_contact_id
+    entity: CaseContactContactType
+    name: case_contact_id
+    line: 15
+    also:
+      - name: case_contact
+        line: 2
+    state: not_personal
+    in_comment: true
+    rationale: Foreign key to case_contacts, a table of contact events.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-a, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: CaseContactContactType.contact_type_id
+    entity: CaseContactContactType
+    name: contact_type_id
+    line: 16
+    also:
+      - name: contact_type
+        line: 3
+    state: not_personal
+    in_comment: true
+    rationale: Foreign key to contact_types, a table of categories.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-a, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22

@@ -1,0 +1,54 @@
+version: stored-field-census/1
+file_path: src/Basket.API/Model/CustomerBasket.cs
+completeness: complete
+entities:
+  - name: CustomerBasket
+    from: 3
+    to: 15
+non_field:
+  - from: 1
+    to: 1
+    reason: syntax
+  - from: 3
+    to: 4
+    reason: syntax
+  - from: 9
+    to: 14
+    reason: code_not_schema
+  - from: 15
+    to: 15
+    reason: syntax
+fields:
+  - id: CustomerBasket.BuyerId
+    entity: CustomerBasket
+    name: BuyerId
+    line: 5
+    state: personal
+    type: pd:UID
+    settled_by: write_site
+    name_says_type: true
+    shape: stored_outside_database
+    rationale: BasketService.cs:97 sets it to the user id of the caller, and RedisBasketRepository.cs:37 uses it as the Redis key of the JSON value.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: pilot-1 (eshop, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: CustomerBasket.Items
+    entity: CustomerBasket
+    name: Items
+    line: 7
+    state: not_personal
+    shape: stored_outside_database
+    rationale: Key of the Redis JSON value that holds the list of product lines; the keys of each line are in BasketItem.cs.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: pilot-1 (eshop, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22

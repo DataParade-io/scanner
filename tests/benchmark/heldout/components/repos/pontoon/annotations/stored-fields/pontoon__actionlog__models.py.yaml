@@ -1,0 +1,167 @@
+version: stored-field-census/1
+file_path: pontoon/actionlog/models.py
+completeness: complete
+entities:
+  - name: ActionLog
+    from: 43
+    to: 194
+non_field:
+  - from: 1
+    to: 12
+    reason: syntax
+  - from: 13
+    to: 41
+    reason: code_not_schema
+  - from: 43
+    to: 43
+    reason: syntax
+  - from: 44
+    to: 65
+    reason: syntax
+  - from: 66
+    to: 66
+    reason: comment
+  - from: 67
+    to: 72
+    reason: code_not_schema
+  - from: 80
+    to: 80
+    reason: comment
+  - from: 88
+    to: 88
+    reason: comment
+  - from: 102
+    to: 102
+    reason: comment
+  - from: 108
+    to: 110
+    reason: comment
+  - from: 113
+    to: 194
+    reason: code_not_schema
+fields:
+  - id: ActionLog.action_type
+    entity: ActionLog
+    name: action_type
+    line: 74
+    state: not_personal
+    rationale: Choice list of action types (translation:created and the like).
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (pontoon, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: ActionLog.created_at
+    entity: ActionLog
+    name: created_at
+    line: 75
+    state: not_personal
+    rationale: Timestamp of the row.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (pontoon, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: ActionLog.performed_by
+    entity: ActionLog
+    name: performed_by
+    line: 76
+    start_line: 76
+    end_line: 78
+    state: personal
+    type: pd:UID
+    settled_by: reference
+    name_says_type: false
+    rationale: Foreign key to auth.User, the person who performed the action.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (pontoon, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: ActionLog.translation
+    entity: ActionLog
+    name: translation
+    line: 81
+    start_line: 81
+    end_line: 86
+    state: not_personal
+    rationale: Foreign key to base.Translation, a table of things.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (pontoon, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: ActionLog.entity
+    entity: ActionLog
+    name: entity
+    line: 89
+    start_line: 89
+    end_line: 94
+    state: not_personal
+    rationale: Foreign key to base.Entity, a table of source strings.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (pontoon, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: ActionLog.locale
+    entity: ActionLog
+    name: locale
+    line: 95
+    start_line: 95
+    end_line: 100
+    state: not_personal
+    rationale: Foreign key to base.Locale, a table of languages.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (pontoon, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: ActionLog.tm_entries
+    entity: ActionLog
+    name: tm_entries
+    line: 103
+    start_line: 103
+    end_line: 106
+    state: not_personal
+    rationale: Join table to TranslationMemoryEntry, a table of things.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (pontoon, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: ActionLog.is_implicit_action
+    entity: ActionLog
+    name: is_implicit_action
+    line: 111
+    state: not_personal
+    rationale: Flag for actions triggered without user intervention.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (pontoon, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22

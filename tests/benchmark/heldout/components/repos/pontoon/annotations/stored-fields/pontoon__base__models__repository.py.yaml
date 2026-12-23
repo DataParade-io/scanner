@@ -1,0 +1,138 @@
+version: stored-field-census/1
+file_path: pontoon/base/models/repository.py
+completeness: complete
+entities:
+  - name: Repository
+    from: 34
+    to: 142
+non_field:
+  - from: 1
+    to: 19
+    reason: syntax
+  - from: 20
+    to: 32
+    reason: code_not_schema
+  - from: 34
+    to: 34
+    reason: syntax
+  - from: 35
+    to: 37
+    reason: comment
+  - from: 39
+    to: 41
+    reason: syntax
+  - from: 69
+    to: 138
+    reason: code_not_schema
+  - from: 140
+    to: 142
+    reason: index_or_constraint
+fields:
+  - id: Repository.project
+    entity: Repository
+    name: project
+    line: 43
+    start_line: 43
+    end_line: 45
+    state: not_personal
+    rationale: Foreign key to Project, a table of projects.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (pontoon, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: Repository.type
+    entity: Repository
+    name: type
+    line: 46
+    state: not_personal
+    rationale: Choice of git or hg.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (pontoon, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: Repository.url
+    entity: Repository
+    name: url
+    line: 47
+    start_line: 47
+    end_line: 49
+    state: not_personal
+    rationale: Address of the source repository that the system clones, set by an administrator. A login inside it would be a credential of the application.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_adjudication
+      reviewed_by: claude-adjudicator
+      adjudicated_in_run: dev-round-1 (pontoon, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+      adjudication_note: "D6: a URL that configures a thing (a repository, a project resource) is not personal, whoever types it. Both passes marked it possible."
+  - id: Repository.branch
+    entity: Repository
+    name: branch
+    line: 50
+    state: not_personal
+    rationale: Short name of a branch.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (pontoon, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: Repository.website
+    entity: Repository
+    name: website
+    line: 52
+    state: not_personal
+    rationale: Public website of the repository, set by an administrator.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_adjudication
+      reviewed_by: claude-adjudicator
+      adjudicated_in_run: dev-round-1 (pontoon, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+      adjudication_note: "D6: a URL that configures a thing (a repository, a project resource) is not personal, whoever types it."
+  - id: Repository.last_synced_revisions
+    entity: Repository
+    name: last_synced_revisions
+    line: 54
+    start_line: 54
+    end_line: 57
+    state: not_personal
+    rationale: JSON map written only as the key single_locale with a VCS revision (models/repository.py:137).
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (pontoon, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: Repository.source_repo
+    entity: Repository
+    name: source_repo
+    line: 59
+    start_line: 59
+    end_line: 67
+    state: not_personal
+    rationale: Flag.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (pontoon, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22

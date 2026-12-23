@@ -1,0 +1,160 @@
+version: stored-field-census/1
+file_path: app/models/other_duty.rb
+completeness: complete
+entities:
+  - name: OtherDuty
+    from: 1
+    to: 32
+non_field:
+  - from: 1
+    to: 1
+    reason: syntax
+  - from: 3
+    to: 3
+    reason: code_not_schema
+  - from: 5
+    to: 13
+    reason: code_not_schema
+  - from: 14
+    to: 14
+    reason: syntax
+  - from: 16
+    to: 19
+    reason: comment
+  - from: 28
+    to: 28
+    reason: comment
+  - from: 29
+    to: 32
+    reason: index_or_constraint
+fields:
+  - id: OtherDuty.id
+    entity: OtherDuty
+    name: id
+    line: 20
+    state: not_personal
+    in_comment: true
+    rationale: Primary key of other_duties, a table of things and not of people.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-b, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: OtherDuty.creator_type
+    entity: OtherDuty
+    name: creator_type
+    line: 21
+    state: not_personal
+    in_comment: true
+    rationale: Role or class name string copied from the form (other_duties_controller.rb:80); no write site shows a person.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-b, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: OtherDuty.duration_minutes
+    entity: OtherDuty
+    name: duration_minutes
+    line: 22
+    state: not_personal
+    person_attribute: true
+    in_comment: true
+    rationale: Length of one duty entry.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-b, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: OtherDuty.notes
+    entity: OtherDuty
+    name: notes
+    line: 23
+    state: possible
+    settled_by: nothing
+    shape: free_text_or_json
+    in_comment: true
+    rationale: Free text typed about a duty (other_duties_controller.rb:80); whether it names a person is open.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-b, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: OtherDuty.occurred_at
+    entity: OtherDuty
+    name: occurred_at
+    line: 24
+    state: not_personal
+    person_attribute: true
+    in_comment: true
+    rationale: Date and time of one duty entry.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-b, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: OtherDuty.created_at
+    entity: OtherDuty
+    name: created_at
+    line: 25
+    state: not_personal
+    in_comment: true
+    rationale: Row timestamp.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-b, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: OtherDuty.updated_at
+    entity: OtherDuty
+    name: updated_at
+    line: 26
+    state: not_personal
+    in_comment: true
+    rationale: Row timestamp.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-b, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: OtherDuty.creator_id
+    entity: OtherDuty
+    name: creator_id
+    line: 27
+    also:
+      - name: creator
+        line: 2
+    state: personal
+    type: pd:UID
+    settled_by: reference
+    name_says_type: false
+    in_comment: true
+    rationale: Foreign key to users, set to the signed-in user (other_duties_controller.rb:80).
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-b, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22

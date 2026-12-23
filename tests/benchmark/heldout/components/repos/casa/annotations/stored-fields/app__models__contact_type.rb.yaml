@@ -1,0 +1,123 @@
+version: stored-field-census/1
+file_path: app/models/contact_type.rb
+completeness: complete
+entities:
+  - name: ContactType
+    from: 1
+    to: 33
+non_field:
+  - from: 1
+    to: 1
+    reason: syntax
+  - from: 3
+    to: 6
+    reason: no_stored_column
+  - from: 8
+    to: 16
+    reason: code_not_schema
+  - from: 17
+    to: 17
+    reason: syntax
+  - from: 19
+    to: 22
+    reason: comment
+  - from: 29
+    to: 29
+    reason: comment
+  - from: 30
+    to: 33
+    reason: index_or_constraint
+fields:
+  - id: ContactType.id
+    entity: ContactType
+    name: id
+    line: 23
+    state: not_personal
+    in_comment: true
+    rationale: Primary key of a table of things, not of people.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-a, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: ContactType.active
+    entity: ContactType
+    name: active
+    line: 24
+    state: not_personal
+    in_comment: true
+    rationale: "Flag: contact type is active."
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-a, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: ContactType.name
+    entity: ContactType
+    name: name
+    line: 25
+    state: not_personal
+    in_comment: true
+    rationale: Short name of a contact type, e.g. Youth or Teacher (contact_type_group.rb:16-24).
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-a, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: ContactType.created_at
+    entity: ContactType
+    name: created_at
+    line: 26
+    state: not_personal
+    in_comment: true
+    rationale: Row creation timestamp.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-a, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: ContactType.updated_at
+    entity: ContactType
+    name: updated_at
+    line: 27
+    state: not_personal
+    in_comment: true
+    rationale: Row update timestamp.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-a, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: ContactType.contact_type_group_id
+    entity: ContactType
+    name: contact_type_group_id
+    line: 28
+    also:
+      - name: contact_type_group
+        line: 2
+    state: not_personal
+    in_comment: true
+    rationale: Foreign key to contact_type_groups, a table of categories.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-a, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22

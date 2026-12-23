@@ -1,0 +1,111 @@
+version: stored-field-census/1
+file_path: app/models/user_language.rb
+completeness: complete
+entities:
+  - name: UserLanguage
+    from: 1
+    to: 21
+non_field:
+  - from: 1
+    to: 1
+    reason: syntax
+  - from: 5
+    to: 5
+    reason: code_not_schema
+  - from: 6
+    to: 6
+    reason: syntax
+  - from: 8
+    to: 11
+    reason: comment
+  - from: 17
+    to: 17
+    reason: comment
+  - from: 18
+    to: 21
+    reason: index_or_constraint
+fields:
+  - id: UserLanguage.id
+    entity: UserLanguage
+    name: id
+    line: 12
+    state: not_personal
+    in_comment: true
+    rationale: Primary key of user_languages, a table of things and not of people.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-b, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: UserLanguage.created_at
+    entity: UserLanguage
+    name: created_at
+    line: 13
+    state: not_personal
+    in_comment: true
+    rationale: Row timestamp.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-b, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: UserLanguage.updated_at
+    entity: UserLanguage
+    name: updated_at
+    line: 14
+    state: not_personal
+    in_comment: true
+    rationale: Row timestamp.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-b, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: UserLanguage.language_id
+    entity: UserLanguage
+    name: language_id
+    line: 15
+    also:
+      - name: language
+        line: 3
+    state: not_personal
+    in_comment: true
+    rationale: Key of a language, a catalogue entry.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-b, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: UserLanguage.user_id
+    entity: UserLanguage
+    name: user_id
+    line: 16
+    also:
+      - name: user
+        line: 2
+    state: personal
+    type: pd:UID
+    settled_by: reference
+    name_says_type: true
+    in_comment: true
+    rationale: Foreign key to users.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-b, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22

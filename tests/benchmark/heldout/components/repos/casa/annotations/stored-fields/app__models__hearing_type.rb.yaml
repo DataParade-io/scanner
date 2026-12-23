@@ -1,0 +1,114 @@
+version: stored-field-census/1
+file_path: app/models/hearing_type.rb
+completeness: complete
+entities:
+  - name: HearingType
+    from: 1
+    to: 42
+non_field:
+  - from: 1
+    to: 1
+    reason: syntax
+  - from: 3
+    to: 3
+    reason: no_stored_column
+  - from: 5
+    to: 5
+    reason: code_not_schema
+  - from: 7
+    to: 9
+    reason: code_not_schema
+  - from: 11
+    to: 18
+    reason: code_not_schema
+  - from: 20
+    to: 30
+    reason: code_not_schema
+  - from: 31
+    to: 31
+    reason: syntax
+  - from: 33
+    to: 36
+    reason: comment
+  - from: 42
+    to: 42
+    reason: comment
+fields:
+  - id: HearingType.id
+    entity: HearingType
+    name: id
+    line: 37
+    state: not_personal
+    in_comment: true
+    rationale: Primary key of hearing_types, a table of things and not of people.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-b, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: HearingType.active
+    entity: HearingType
+    name: active
+    line: 38
+    state: not_personal
+    in_comment: true
+    rationale: Flag of a hearing type.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-b, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: HearingType.checklist_updated_date
+    entity: HearingType
+    name: checklist_updated_date
+    line: 39
+    state: not_personal
+    in_comment: true
+    rationale: Text date of a checklist change, default "None".
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-b, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: HearingType.name
+    entity: HearingType
+    name: name
+    line: 40
+    state: not_personal
+    in_comment: true
+    rationale: Name of a kind of hearing, written from a fixed list (hearing_type.rb:11-18) or typed as a short name of a thing.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-b, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: HearingType.casa_org_id
+    entity: HearingType
+    name: casa_org_id
+    line: 41
+    also:
+      - name: casa_org
+        line: 2
+    state: not_personal
+    in_comment: true
+    rationale: Key of the organisation (casa_orgs), which is not a person.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (casa-b, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22

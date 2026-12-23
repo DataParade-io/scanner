@@ -1,0 +1,153 @@
+version: stored-field-census/1
+file_path: src/main/java/io/github/jhipster/sample/domain/Operation.java
+completeness: complete
+entities:
+  - name: Operation
+    from: 18
+    to: 174
+non_field:
+  - from: 1
+    to: 17
+    reason: syntax
+  - from: 18
+    to: 25
+    reason: syntax
+  - from: 53
+    to: 55
+    reason: no_stored_column
+  - from: 58
+    to: 58
+    reason: comment
+  - from: 60
+    to: 146
+    reason: code_not_schema
+  - from: 148
+    to: 148
+    reason: comment
+  - from: 150
+    to: 173
+    reason: code_not_schema
+  - from: 174
+    to: 174
+    reason: syntax
+fields:
+  - id: Operation.id
+    entity: Operation
+    name: id
+    line: 31
+    start_line: 27
+    end_line: 31
+    state: not_personal
+    rationale: Generated primary key of the operation table, which is not a table of people.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: pilot-1 (jhipster, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: Operation.date
+    entity: Operation
+    name: date
+    line: 35
+    start_line: 33
+    end_line: 35
+    state: not_personal
+    rationale: Timestamp of the transaction.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: pilot-1 (jhipster, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: Operation.description
+    entity: Operation
+    name: description
+    line: 38
+    start_line: 37
+    end_line: 38
+    state: possible
+    settled_by: nothing
+    shape: free_text_or_json
+    rationale: Optional free text of a transaction entered through the REST API; whether it names a person is open.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: pilot-1 (jhipster, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: Operation.amount
+    entity: Operation
+    name: amount
+    line: 42
+    start_line: 40
+    end_line: 42
+    state: not_personal
+    rationale: Decimal amount of a transaction on an account that may link to a user; the taxonomy has no type for an amount, so whether it describes a person is open.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_adjudication
+      reviewed_by: claude-adjudicator
+      adjudicated_in_run: pilot-1 (jhipster, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+      adjudication_note: "Money and purchases convention: amount of one transaction; the row holds no person reference. The code leaves no fact open."
+  - id: Operation.bankAccount
+    entity: Operation
+    name: bankAccount
+    line: 46
+    start_line: 44
+    end_line: 46
+    state: not_personal
+    rationale: Reference to the bank_account table (column bank_account_id), whose primary key is not a person key.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: pilot-1 (jhipster, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: Operation.labels.operation_id
+    entity: Operation
+    name: operation_id
+    line: 51
+    start_line: 48
+    end_line: 51
+    also:
+      - name: labels
+        line: 56
+    state: not_personal
+    rationale: Join column of rel_operation__label; key of a thing.
+    review_state: accepted
+    proposed_by: claude-adjudicator
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_adjudication
+      reviewed_by: claude-adjudicator
+      adjudicated_in_run: pilot-1 (jhipster, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+      adjudication_note: A stored column that neither pass listed.
+      outcome: added
+  - id: Operation.labels.label_id
+    entity: Operation
+    name: label_id
+    line: 52
+    state: not_personal
+    rationale: Join column of rel_operation__label; key of a thing.
+    review_state: accepted
+    proposed_by: claude-adjudicator
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_adjudication
+      reviewed_by: claude-adjudicator
+      adjudicated_in_run: pilot-1 (jhipster, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+      adjudication_note: A stored column that neither pass listed.
+      outcome: added

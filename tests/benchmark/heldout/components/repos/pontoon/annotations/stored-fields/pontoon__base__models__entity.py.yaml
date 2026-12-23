@@ -1,0 +1,204 @@
+version: stored-field-census/1
+file_path: pontoon/base/models/entity.py
+completeness: complete
+entities:
+  - name: Entity
+    from: 20
+    to: 116
+non_field:
+  - from: 1
+    to: 20
+    reason: syntax
+  - from: 41
+    to: 52
+    reason: no_stored_column
+  - from: 54
+    to: 55
+    reason: index_or_constraint
+  - from: 57
+    to: 116
+    reason: code_not_schema
+fields:
+  - id: Entity.resource
+    entity: Entity
+    name: resource
+    line: 21
+    start_line: 21
+    end_line: 23
+    also:
+      - name: resource_id
+        line: 24
+    state: not_personal
+    rationale: Foreign key to Resource, a table of files.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (pontoon, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: Entity.section
+    entity: Entity
+    name: section
+    line: 25
+    start_line: 25
+    end_line: 27
+    also:
+      - name: section_id
+        line: 28
+    state: not_personal
+    rationale: Foreign key to Section, a table of file sections.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (pontoon, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: Entity.string
+    entity: Entity
+    name: string
+    line: 29
+    state: not_personal
+    rationale: Source string parsed from a resource file by sync; text to translate.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_adjudication
+      reviewed_by: claude-adjudicator
+      adjudicated_in_run: dev-round-1 (pontoon, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+      adjudication_note: "D4: text that is written to be published or translated is not personal."
+  - id: Entity.key
+    entity: Entity
+    name: key
+    line: 30
+    state: not_personal
+    rationale: Array of message identifier parts from the resource file (sync/formats/__init__.py:118).
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (pontoon, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: Entity.value
+    entity: Entity
+    name: value
+    line: 31
+    state: not_personal
+    rationale: Parsed form of the source string.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_adjudication
+      reviewed_by: claude-adjudicator
+      adjudicated_in_run: dev-round-1 (pontoon, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+      adjudication_note: "D4: text that is written to be published or translated is not personal."
+  - id: Entity.properties
+    entity: Entity
+    name: properties
+    line: 32
+    state: not_personal
+    rationale: Message attributes parsed from the resource file.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_adjudication
+      reviewed_by: claude-adjudicator
+      adjudicated_in_run: dev-round-1 (pontoon, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+      adjudication_note: "D4: text that is written to be published or translated is not personal."
+  - id: Entity.meta
+    entity: Entity
+    name: meta
+    line: 33
+    state: not_personal
+    rationale: Format metadata pairs from the resource file.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_adjudication
+      reviewed_by: claude-adjudicator
+      adjudicated_in_run: dev-round-1 (pontoon, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+      adjudication_note: "D4: text that is written to be published or translated is not personal."
+  - id: Entity.comment
+    entity: Entity
+    name: comment
+    line: 34
+    state: not_personal
+    rationale: Developer comment copied from the resource file.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_adjudication
+      reviewed_by: claude-adjudicator
+      adjudicated_in_run: dev-round-1 (pontoon, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+      adjudication_note: "D4: text that is written to be published or translated is not personal."
+  - id: Entity.order
+    entity: Entity
+    name: order
+    line: 35
+    state: not_personal
+    rationale: Position counter.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (pontoon, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: Entity.obsolete
+    entity: Entity
+    name: obsolete
+    line: 36
+    state: not_personal
+    rationale: Flag.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (pontoon, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: Entity.date_created
+    entity: Entity
+    name: date_created
+    line: 38
+    state: not_personal
+    rationale: Timestamp of the row.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (pontoon, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
+  - id: Entity.date_obsoleted
+    entity: Entity
+    name: date_obsoleted
+    line: 39
+    state: not_personal
+    rationale: Timestamp of the row.
+    review_state: accepted
+    proposed_by: claude-sonnet-pass
+    proposed_at: 2026-12-22
+    provenance:
+      review_method: two_pass_agreement
+      reviewed_by: claude-sonnet-pass, claude-sonnet-pass
+      adjudicated_in_run: dev-round-1 (pontoon, two passes and one adjudicator, 2026-12-22)
+      reviewed_at: 2026-12-22
