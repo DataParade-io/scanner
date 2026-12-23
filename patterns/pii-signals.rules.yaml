@@ -32,6 +32,7 @@ fragments:
   decl_name_list: '\b(?:fillable|guarded)\b[^\n]{0,80}?[''"`:]@@\b|\$(?:hidden|visible|appends)\b[^\n]{0,80}?[''"`:]@@\b|\b(?:fields|columns|attributes|permit(?:ted)?|attr_accessible|attr_accessor|attr_reader|validates\w{0,20})\b[^\n]{0,80}?[''"`:]@@\b'
   decl_keyword: ':[\w.-]{1,40}/@@\s+:[^\n]{0,60}?(?:string|text|varchar)\b'
   decl_next_line: '^\s*{ql}@@{qr}\s*:\s*\n\s*type\s*:\s*[''"]?(?:string|text)\b'
+  decl_pair: '[''"]@@[''"]\s*,\s*(?:field\s*=\s*)?(?:\w+\.){0,4}\w{0,40}(?:Char|String|Text|Phone|Str|Unicode)\w{0,40}\('
   # The receivers of a member that are a screen, a style, a table or an environment, not a person.
   ui_receivers: 'args?|sender|evt|ua|breakpoints?|devices?|platforms?|screens?|themes?|styles?|media|layouts?|navigator|window|props|config|settings|options|opts|responsive|viewport|classes|css|ui|display|sizes?|env|agent|browser|os|vars|tokens|mq|matches|query|views?|flags|features|defaults|is|tables?|rows?|grid|sheet|worksheet|ws|matrix|board|tr|td|cols?|cells|spreadsheet|excel|document|html|dom|events?|e|ev|state|store|context|ctx|bp|bps|sass|less|tailwind|bootstrap|vuetify'
   decl_member: '(?<![\w$.<\/''"`-])(?!(?:{ui_receivers})\b)\w+(?:(?:\?\.|\.|->|::)\w+)*(?<!\b(?:{ui_receivers}))(?:\?\.|\.|->|::)@@\b(?!\s*\()(?!\s*=\s*(?:true|false)\b)'
@@ -130,11 +131,16 @@ rules:
         - '{decl_name_list(mobile|cell|tel)}'
         - '{decl_keyword(mobile|cell|tel)}'
         - '{decl_next_line(mobile|cell|tel)}'
+        - '{decl_pair(mobile|cell|tel)}'
       flags: i
     outcome: {concept: pd:TelephoneNumber, category: profile_data, name_words: [phone, number], aliases: [phone, fax, new_phone, phone_number, gettelephone, get_telephone]}
     reason: A phone, telephone or msisdn identifier holds a person's telephone number, and so does a name ending in it (getTelephone, customer_phone_number). The short words mobile, cell and tel hold one only as the name of a declared field, a key, or a member of a data object.
     fixtures:
       positive:
+        - code: "('mobile', models.CharField(max_length=20, blank=True)),"
+          outcome: {concept: pd:TelephoneNumber}
+        - code: "migrations.AddField(model_name='member', name='cell', field=models.CharField(max_length=15))"
+          outcome: {concept: pd:TelephoneNumber}
         - code: "ALTER TABLE customers ADD mobile VARCHAR(30) NULL;"
           outcome: {concept: pd:TelephoneNumber}
         - code: "INSERT INTO members (name, mobile, city) VALUES ('a', 'b', 'c');"
@@ -202,6 +208,8 @@ rules:
         - code: 'ALTER TABLE users ADD COLUMN mobile VARCHAR(20);'
           outcome: {concept: pd:TelephoneNumber}
       negative:
+        - code: "('mobile', models.BooleanField(default=False)),"
+        - code: "migrations.AddField(model_name='layout', name='mobile', field=models.BooleanField(default=False))"
         - code: "ALTER TABLE devices ADD mobile BOOLEAN DEFAULT false;"
         - code: "await queryInterface.addColumn('Layouts', 'mobile', { type: Sequelize.BOOLEAN });"
         - code: "type Layout struct {\n\tMobile layout.Breakpoint\n}"
@@ -442,6 +450,7 @@ rules:
         - '{decl_name_list(login)}'
         - '{decl_keyword(login)}'
         - '{decl_next_line(login)}'
+        - '{decl_pair(login)}'
       flags: i
     outcome: {concept: pd:Username, category: credentials, name_words: [username], aliases: [user_login, external_username, user_nicename, getusername, get_username, new_username]}
     reason: A username identifier or getter (getUsername) holds the name a person signs in with. The bare word login counts only as a declared field, a key or a member, not as a page, a route or prose. A user id is the account key (pii-signals/user-id).
