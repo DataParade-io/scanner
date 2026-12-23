@@ -33,6 +33,30 @@ fragments:
   decl_keyword: ':[\w.-]{1,40}/@@\s+:[^\n]{0,60}?(?:string|text|varchar)\b'
   decl_next_line: '^\s*{ql}@@{qr}\s*:\s*\n\s*type\s*:\s*[''"]?(?:string|text)\b'
   decl_pair: '[''"]@@[''"]\s*,\s*(?:field\s*=\s*)?(?:\w+\.){0,4}\w{0,40}(?:Char|String|Text|Phone|Str|Unicode)\w{0,40}\('
+  # Plainly named stored fields (a name that says its type): the shapes of a declared column of any type but
+  # Boolean, the word lists, and the company a short word keeps (the other fields of its table).
+  np: '(?:[a-z0-9]{1,20}[_-]?)?'
+  col_type: '(?:string|str|text|tinytext|mediumtext|longtext|varchar2?|nvarchar|nchar|char|character(?:\s+varying)?|citext|clob|uuid|inet|cidr|float\d*|double|real|decimal|numeric|number|money|u?int\d*|integer|bigint|smallint|long|short|date|datetime\d*|datetimeoffset|dateonly|local(?:date|datetime)|offsetdatetime|zoneddatetime|instant|timestamp\w*|time|jsonb?|bytea|blob|binary|varbinary|byte|geography|geometry|point|enum)'
+  col_spaced: '^\W*{ql}@@{qr}\s+:?[*\[\]]{0,3}(?:\w{1,20}\.)?(?:null)?{col_type}\b'
+  col_prefix: '\b{col_type}\??(?:\[\])?(?:\s+|\s*\*\s*)\$?{ql}@@{qr}\s*(?:[;,{)]|$)|\b(?:private|public|protected|internal|readonly|final|static|val|var|let|const)\s+(?:\w+\s+){0,2}{col_type}\??(?:\[\])?\s+{ql}@@{qr}\s*='
+  col_typed: '(?:(?<!\([^(){}]{0,80})|(?<=\b(?:val|var|private|public|protected|readonly|final|let)\s))(?<![\w.$@-]){ql}@@{qr}[?!]?\s*:\s*(?:\{\s*[''"]?type[''"]?\s*:\s*(?=\S)(?!\S*bool)|(?:[\w$]+\.)*(?:{col_type}|optional\[\s*{col_type}|mapped\[\s*(?:optional\[\s*)?{col_type}|nullable|maybe|option)\b)'
+  col_assigned: '^\W*@@\s*=\s*(?:\w+\.){0,4}(?!\w{0,30}bool)\w{0,40}(?:Column|Field|Char|String|Text|Float|Integer|Int|Date|DateTime|Str|Unicode|Optional|Required|Decimal|Numeric|Phone|Inet)\w{0,40}\((?!\s*(?:(?:sa\.|sqlalchemy\.|db\.|models\.)?(?:Boolean|bool)\b))'
+  col_call: '\b(?:string|text|char|varchar|citext|column|field|attribute|add_?column|change_?column|inet|ip_?address|uuid|date|datetime|timestamp|float|double|decimal|integer|bigint|binary|jsonb?|geography|point|tinytext|longtext|mediumtext)\s*\(?\s*(?:[^,()\n]{1,60}\s*,\s*){0,3}?[''''"`:]@@[''''"`]?\b(?![^\n]{0,100}\bbool)'
+  col_map: '@map\(\s*[''"]@@[''"]'
+  company_place: '(?<![a-z])(?:city|zip|postal|street|address|user|session|visit|login|sign[_-]?in|device|browser|referrer|member|customer|profile|person|email)'
+  company_addr: '(?<![a-z])(?:street|city|zip|postal|postcode|address|country|county|province)'
+  company_token: '(?<![a-z])(?:user|refresh|expir|revoked|session|provider|grant|scope|client[_-]?id|issued|audience)'
+  ip_strong: 'ip[_-]?address|ip[_-]?addr|ipv[46]|(?:last|current|previous|remote|client|user|source|origin|sign[_-]?in|login|request|visitor|forwarded|real|public|peer)[_-]?ip|remote[_-]?addr|client[_-]?addr'
+  access_strong: '{np}(?:access|refresh|id|bearer|oauth|api|personal[_-]?access|confirmation|activation|verification|invite|invitation|recovery|reset[_-]?password|magic[_-]?link)[_-]?token'
+  session_strong: '{np}(?:remember|session|remember[_-]?me|cookie)[_-]?token'
+  hash_strong: '{np}(?:(?:encrypted|hashed|crypted|digest)[_-]?(?:password|passwd|pass|pwd)|(?:password|passwd|pwd)[_-]?(?:hash|digest|hashed|crypt)|(?:pass|pwd)[_-]?hash)'
+  birth_words: '{np}(?:dob|birth[_-]?date|birthdate|date[_-]?of[_-]?birth|birthday|birth[_-]?(?:month[_-]?year|year|month))(?:[_-](?:youth|child|student|patient|member|customer|user|guardian|employee|donor|volunteer))?'
+  click_words: 'gclid|fbclid|msclkid|ttclid|twclid|lifatid|li[_-]?fat[_-]?id|dclid|gbraid|wbraid|yclid|igshid|scclid|rdt[_-]?cid'
+  role_words: 'youth|child|student|patient|customer|buyer|seller|guardian|volunteer|employee|member|applicant|recipient|attendee|guest|teacher|judge|supervisor|donor|contact|author|reporter|assignee|requester|visitor|passenger|driver|spouse'
+  role_name: '(?:[a-z0-9]{1,15}[_-])?(?:{role_words})[_-]?name'
+  person_noun: '(?<![a-z])\w*(?:user|person|people|member|customer|buyer|judge|patient|student|employee|volunteer|contact|applicant|attendee|guest|teacher|supervisor|donor|visitor|passenger|driver|author|reporter|assignee|youth|child|guardian|profile)s?\b'
+  table_start: '(?:\b(?:class|struct|model|record|interface|entity|type|create_table|create\s+table)\s+["''`:\[]?{person_noun}|\btable\s+name:\s*{person_noun})'
+  table_end: '\b(?:class|struct|model|record|interface|enum|create_table|create\s+table|table\s+name:)\b'
   # The receivers of a member that are a screen, a style, a table or an environment, not a person.
   ui_receivers: 'args?|sender|evt|ua|breakpoints?|devices?|platforms?|screens?|themes?|styles?|media|layouts?|navigator|window|props|config|settings|options|opts|responsive|viewport|classes|css|ui|display|sizes?|env|agent|browser|os|vars|tokens|mq|matches|query|views?|flags|features|defaults|is|tables?|rows?|grid|sheet|worksheet|ws|matrix|board|tr|td|cols?|cells|spreadsheet|excel|document|html|dom|events?|e|ev|state|store|context|ctx|bp|bps|sass|less|tailwind|bootstrap|vuetify'
   decl_member: '(?<![\w$.<\/''"`-])(?!(?:{ui_receivers})\b)\w+(?:(?:\?\.|\.|->|::)\w+)*(?<!\b(?:{ui_receivers}))(?:\?\.|\.|->|::)@@\b(?!\s*\()(?!\s*=\s*(?:true|false)\b)'
@@ -95,6 +119,14 @@ rules:
     match:
       any:
         - '\b(date[_-]?of[_-]?birth|dob|d\.o\.b|birth[_-]?date|birthdate|bday)\b'
+        - '{col_spaced({birth_words})}'
+        - '{col_prefix({birth_words})}'
+        - '{col_typed({birth_words})}'
+        - '{col_assigned({birth_words})}'
+        - '{col_call({birth_words})}'
+        - '{col_map({birth_words})}'
+        - '{decl_tag({birth_words})}'
+        - '{decl_sql({birth_words})}'
       flags: i
     outcome: {concept: pd:BirthDate, category: profile_data, name_words: [date, of, birth], aliases: [birthday, bday, birth_date, date_of_birth]}
     reason: A date of birth or dob identifier holds a person's birth date, and so does a name ending in it (customer_date_of_birth).
@@ -600,6 +632,14 @@ rules:
     match:
       any:
         - '\b(password|passwd|pass|pwd|passphrase)\b'
+        - '{col_spaced({hash_strong})}'
+        - '{col_prefix({hash_strong})}'
+        - '{col_typed({hash_strong})}'
+        - '{col_assigned({hash_strong})}'
+        - '{col_call({hash_strong})}'
+        - '{col_map({hash_strong})}'
+        - '{decl_tag({hash_strong})}'
+        - '{decl_list({hash_strong})}'
       flags: i
     outcome: {concept: pd:Password, category: credentials, name_words: [password], aliases: [pass, passwd, user_pass, share_password, new_password, plain, getpassword, get_password, has_secure_password]}
     reason: >-
@@ -701,3 +741,213 @@ rules:
             create_table "mfa_methods" do |t|
         - code: 'return computeWebhookSignature(timestamp, body, secret);'
         - code: 'client_secret = settings.OAUTH_CLIENT_SECRET'
+  # An IP address held in a table: a name that says it (ip_address, last_sign_in_ip) or a bare ip in a table of
+  # people, sessions or visits. A bare ip in a table of servers or a config has none of that company.
+  - id: pii-signals/ip-address
+    languages: [any]
+    requires:
+      near:
+        any:
+          - '{ip_strong}'
+          - '{company_place}'
+        lines_before: 30
+        lines_after: 30
+    match:
+      any:
+        - '{col_spaced({ip_strong}|ip)}'
+        - '{col_prefix({ip_strong}|ip)}'
+        - '{col_typed({ip_strong}|ip)}'
+        - '{col_assigned({ip_strong}|ip)}'
+        - '{col_call({ip_strong}|ip)}'
+        - '{col_map({ip_strong}|ip)}'
+        - '{decl_tag({ip_strong}|ip)}'
+        - '{decl_sql({ip_strong}|ip)}'
+        - '{decl_list({ip_strong}|ip)}'
+      flags: i
+    outcome: {concept: pd:IPAddress, category: identifiers, name_words: [ip, address], aliases: []}
+    reason: A field named for an IP address (ip_address, last_sign_in_ip), or a bare ip in a table kept with a person, session or visit, holds the network address of a person's device. A bare ip beside host and port is a setting.
+    fixtures:
+      positive:
+        - code: '#  current_sign_in_ip   :string'
+          outcome: {concept: pd:IPAddress}
+        - code: |
+            create_table "login_attempts" do |t|
+              t.integer "user_id"
+              t.string "ip"
+            end
+          outcome: {concept: pd:IPAddress}
+        - code: 'IPAddress string `json:"ip_address" db:"ip_address"`'
+          outcome: {concept: pd:IPAddress}
+      negative:
+        - code: |
+            create_table "servers" do |t|
+              t.string "hostname"
+              t.string "ip"
+              t.integer "port"
+            end
+        - code: 'ip = socket.gethostbyname(host)'
+        - code: '  t.boolean "ip_restricted"'
+  # An access, refresh or one-time link token a person's session or grant holds: a name that says it, or a bare
+  # token in a table that keeps user, expiry or session fields. The token of a parser or a coupon has neither.
+  - id: pii-signals/access-token
+    languages: [any]
+    requires:
+      near:
+        any:
+          - '{access_strong}'
+          - '{company_token}'
+        lines_before: 30
+        lines_after: 30
+    match:
+      any:
+        - '{col_spaced({access_strong}|token)}'
+        - '{col_prefix({access_strong}|token)}'
+        - '{col_typed({access_strong}|token)}'
+        - '{col_assigned({access_strong}|token)}'
+        - '{col_call({access_strong}|token)}'
+        - '{col_map({access_strong}|token)}'
+        - '{decl_tag({access_strong}|token)}'
+        - '{decl_list({access_strong}|token)}'
+      flags: i
+    outcome: {concept: dpx:AccessToken, category: credentials, name_words: [access, token], aliases: []}
+    reason: An access, refresh, id, API or confirmation token field, or a bare token in a table with user, expiry or session fields, holds a credential issued to a person. The token of a lexer or a coupon is not one.
+    fixtures:
+      positive:
+        - code: 'ProviderRefreshToken string `json:"provider_refresh_token" db:"provider_refresh_token"`'
+          outcome: {concept: dpx:AccessToken}
+        - code: |
+            class ApiKey(models.Model):
+                user = models.ForeignKey(User)
+                token = models.CharField(max_length=64)
+          outcome: {concept: dpx:AccessToken}
+      negative:
+        - code: |
+            type Token struct {
+              Kind  int
+              Value string
+            }
+        - code: '  t.integer "token_count"'
+        - code: '    access_token_ttl = models.IntegerField(default=3600)'
+  # A token that keeps a browser or device signed in.
+  - id: pii-signals/session-token
+    languages: [any]
+    match:
+      any:
+        - '{col_spaced({session_strong})}'
+        - '{col_prefix({session_strong})}'
+        - '{col_typed({session_strong})}'
+        - '{col_assigned({session_strong})}'
+        - '{col_call({session_strong})}'
+        - '{col_map({session_strong})}'
+        - '{decl_tag({session_strong})}'
+        - '{decl_list({session_strong})}'
+      flags: i
+    outcome: {concept: dpx:SessionToken, category: credentials, name_words: [session, token], aliases: []}
+    reason: A remember-me, session or cookie token field holds the credential that keeps a person signed in.
+    fixtures:
+      positive:
+        - code: '  t.string "remember_token"'
+          outcome: {concept: dpx:SessionToken}
+      negative:
+        - code: '  t.integer "token_count"'
+  # The place a person is: a country, region or coordinate held in a table with people, sessions, visits or an
+  # address. The country of a tax table, the region of a cloud bucket and the coordinates of a store have none of that company.
+  - id: pii-signals/location
+    languages: [any]
+    requires:
+      near:
+        any:
+          - '(?!)'
+          - '{company_place}'
+        lines_before: 30
+        lines_after: 30
+    match:
+      any:
+        - '{col_spaced(country|country[_-]?code|latitude|longitude|lat|lng|lon|geo[_-]?lat|geo[_-]?lng|geo[_-]?lon)}'
+        - '{col_prefix(country|country[_-]?code|latitude|longitude|lat|lng|lon|geo[_-]?lat|geo[_-]?lng|geo[_-]?lon)}'
+        - '{col_typed(country|country[_-]?code|latitude|longitude|lat|lng|lon|geo[_-]?lat|geo[_-]?lng|geo[_-]?lon)}'
+        - '{col_assigned(country|country[_-]?code|latitude|longitude|lat|lng|lon|geo[_-]?lat|geo[_-]?lng|geo[_-]?lon)}'
+        - '{col_call(country|country[_-]?code|latitude|longitude|lat|lng|lon|geo[_-]?lat|geo[_-]?lng|geo[_-]?lon)}'
+        - '{col_map(country|country[_-]?code|latitude|longitude|lat|lng|lon|geo[_-]?lat|geo[_-]?lng|geo[_-]?lon)}'
+        - '{decl_tag(country|country[_-]?code|latitude|longitude|lat|lng|lon|geo[_-]?lat|geo[_-]?lng|geo[_-]?lon)}'
+        - '{decl_list(country|country[_-]?code|latitude|longitude|lat|lng|lon|geo[_-]?lat|geo[_-]?lng|geo[_-]?lon)}'
+      flags: i
+    outcome: {concept: pd:Location, category: profile_data, name_words: [location], aliases: []}
+    reason: A country or a coordinate in a table kept with a person, session, visit or address holds where that person is. A country in a tax or price table, or the coordinates of a store or a sensor, is not a person's place.
+    fixtures:
+      positive:
+        - code: |
+            class LoginEvent(models.Model):
+                ip_address = models.GenericIPAddressField()
+                country = models.CharField(max_length=2)
+          outcome: {concept: pd:Location}
+      negative:
+        - code: |
+            create_table "tax_rates" do |t|
+              t.string "country"
+              t.decimal "rate"
+            end
+        - code: |
+            type Sensor struct {
+              Model    string
+              Latitude float64
+            }
+  # An advertising click id a visit carries (the id an ad network adds to the address of a landing page).
+  - id: pii-signals/click-id
+    languages: [any]
+    match:
+      any:
+        - '{col_spaced({click_words})}'
+        - '{col_prefix({click_words})}'
+        - '{col_typed({click_words})}'
+        - '{col_assigned({click_words})}'
+        - '{col_call({click_words})}'
+        - '{col_map({click_words})}'
+        - '{decl_tag({click_words})}'
+      flags: i
+    outcome: {concept: pd:Tracking, category: identifiers, name_words: [click, id], aliases: []}
+    reason: A gclid, fbclid, msclkid, ttclid, twclid or similar field holds the click id an ad network ties to a person's visit.
+    fixtures:
+      positive:
+        - code: 'gclid String? @db.VarChar(255)'
+          outcome: {concept: pd:Tracking}
+        - code: '  t.string "fbclid"'
+          outcome: {concept: pd:Tracking}
+      negative:
+        - code: "url.searchParams.delete('fbclid');"
+        - code: '  t.integer "click_count"'
+  # A person's name by role (youth_name, guardian_name), or a plain name in a table named for a person (Buyer,
+  # Judge, patients). A name in a table of tags, products or teams is not a person's.
+  - id: pii-signals/person-name
+    languages: [any]
+    requires:
+      inside:
+        start: '{table_start}|\b{role_name}\b'
+        end: '{table_end}'
+        max_lines: 80
+    match:
+      any:
+        - '{col_spaced({role_name}|name)}'
+        - '{col_prefix({role_name}|name)}'
+        - '{col_typed({role_name}|name)}'
+        - '{col_assigned({role_name}|name)}'
+        - '{col_call({role_name}|name)}'
+        - '{col_map({role_name}|name)}'
+        - '{decl_tag({role_name}|name)}'
+        - '{decl_list({role_name}|name)}'
+      flags: i
+    outcome: {concept: pd:Name, category: profile_data, name_words: [name], aliases: []}
+    reason: A name field with a person's role in front of it (student_name, guardian_name), or a plain name in a table or class named for a person, holds a person's name. A name in a table of tags, roles, products or teams is not.
+    fixtures:
+      positive:
+        - code: '#  youth_name                    :text'
+          outcome: {concept: pd:Name}
+        - code: |
+            class Patient(models.Model):
+                name = models.CharField(max_length=100)
+          outcome: {concept: pd:Name}
+      negative:
+        - code: |
+            class Tag(models.Model):
+                name = models.CharField(max_length=40)
+        - code: '  t.string "company_name"'

@@ -46,6 +46,7 @@ describe("rule engine", () => {
     expect(expandFragments("\\{a}", { a: "x" })).toBe("\\{a}");
     expect(() => expandFragments("{a}", { a: "{a}" })).toThrow(/refers to itself/);
     expect(() => expandFragments("{nope}", {})).toThrow(/unknown fragment/);
+    expect(expandFragments("{shape(a|{w})}", { shape: "^@@$", w: "b|c" })).toBe("^(?:a|b|c)$");
   });
 
   it("applies language filters and reports evidence", () => {
