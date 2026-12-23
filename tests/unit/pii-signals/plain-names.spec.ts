@@ -34,7 +34,7 @@ describe("the login of a system is not the login of a person", () => {
   const fillable = (table: string): string =>
     ["    protected $fillable = [", "        'name', 'host', 'username', 'password', 'max_databases',", "    ];", "", `class ${table} extends Model`, "{", "}"].join("\n");
   const sqlTable = (table: string): string =>
-    [`create table ${table} (`, "  id bigint primary key,", "  username varchar(64),", "  password varchar(255)", ");"].join("\n");
+    [`create table ${table} (`, "  id bigint primary key,", "  host varchar(255),", "  port int,", "  username varchar(64),", "  password varchar(255)", ");"].join("\n");
 
   it.each([
     ["php model of a database host", "app/Models/DatabaseHost.php", fillable("DatabaseHost")],

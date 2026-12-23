@@ -398,7 +398,7 @@ export const storeCases: StoreCase[] = [
   ] },
   { path: "src/G6.java", rows: [
     ["@Entity", "-"],
-    ["public class Location {", "-"],
+    ["public class Applicant {", "-"],
     ["  @Id private Long id;", "-"],
     ["  private String streetAddress;", "P"],
     ["  private String city;", "-"],
@@ -416,7 +416,7 @@ export const storeCases: StoreCase[] = [
     ["});", "-"],
   ] },
   { path: "db/g8.sql", rows: [
-    ["CREATE TABLE venues (", "-"],
+    ["CREATE TABLE mailing_addresses (", "-"],
     ["  id BIGSERIAL PRIMARY KEY,", "-"],
     ["  address_line_1 VARCHAR(100),", "P"],
     ["  address_line_2 VARCHAR(100),", "P"],
