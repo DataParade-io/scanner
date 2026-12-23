@@ -568,13 +568,13 @@ export function renderStoredFieldReportMarkdown(
     );
     const missing = report.packets.flatMap((p) => (p.listing?.missing ?? []).map((m) => `${p.repoKey}:${m.census}:${m.line} ${m.name} (${m.state})`));
     out.push("");
-    out.push("| Packet | Labelled | Listed | Listed share | Unlabelled | Fields in repository | Classified | Stores with none | Not understood |");
+    out.push("| Packet | Labelled | Listed | Listed share | Unlabelled | Fields in repository | Personal | Stores with none | Not understood |");
     out.push("| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |");
     for (const p of report.packets) {
       if (!p.listing) continue;
       const c = p.coverage;
       out.push(
-        `| ${p.repoKey} | ${p.listing.labelled} | ${p.listing.listed} | ${pct(p.listing.labelled === 0 ? null : p.listing.listed / p.listing.labelled)} | ${p.listing.unlabelled} | ${c?.fields ?? "n/a"} | ${c?.classified ?? "n/a"} | ${c?.storesWithNoClassifiedField ?? "n/a"} | ${c?.notUnderstood.length ?? "n/a"} |`,
+        `| ${p.repoKey} | ${p.listing.labelled} | ${p.listing.listed} | ${pct(p.listing.labelled === 0 ? null : p.listing.listed / p.listing.labelled)} | ${p.listing.unlabelled} | ${c?.fields ?? "n/a"} | ${c?.personal ?? "n/a"} | ${c?.storesWithNoPersonalField ?? "n/a"} | ${c?.notUnderstood.length ?? "n/a"} |`,
       );
     }
     if (missing.length > 0) {

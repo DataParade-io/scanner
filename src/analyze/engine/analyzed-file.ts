@@ -675,6 +675,10 @@ export class AnalyzedFile {
    */
   keyDeclarations(): KeyDeclaration[] {
     const out: KeyDeclaration[] = [];
+    // The strings of an owner object are read once for each object, not once for each of its keys.
+    const siblingsOf = new Map<number, Record<string, string>>();
+    const keysOf = new Map<number, string[]>();
+    const outerOf = new Map<number, KeyDeclaration["container"] | undefined>();
     for (const sites of this.sitesByLine.values()) {
       for (const site of sites) {
         if (site.role !== "definition" || site.kind !== "key") continue;
@@ -683,13 +687,25 @@ export class AnalyzedFile {
         if (!pair || !value) continue;
         const path: string[] = [];
         let ownerPair: Node | undefined;
+        let outermostPair: Node | undefined;
         for (let current = pair.parent; current; current = current.parent) {
           if (this.scopes.get(current.id)?.kind === "function") break;
           if (current.type === "pair") {
             const key = current.childForFieldName("key");
             if (key) path.push(unquote(key.text));
             ownerPair ??= current;
+            outermostPair = current;
           }
+        }
+        let ownKeys = pair.parent ? keysOf.get(pair.parent.id) : undefined;
+        if (!ownKeys) {
+          ownKeys = pair.parent ? pairKeys(pair.parent) : [];
+          if (pair.parent) keysOf.set(pair.parent.id, ownKeys);
+        }
+        let outerContainer: KeyDeclaration["container"] | undefined;
+        if (outermostPair && outermostPair.id !== pair.id) {
+          if (!outerOf.has(outermostPair.id)) outerOf.set(outermostPair.id, this.keyContainer(outermostPair).container);
+          outerContainer = outerOf.get(outermostPair.id);
         }
         const isObject = value.type === "object" || value.type === "dictionary";
         const kind = isObject
@@ -706,7 +722,9 @@ export class AnalyzedFile {
           line: site.line,
           column: site.column,
           path,
-          ownerSiblings: ownerPair?.parent ? objectStrings(ownerPair.parent, 2) : {},
+          ownerSiblings: ownerPair?.parent ? this.siblingsOnce(siblingsOf, ownerPair.parent) : {},
+          ownerKeys: ownKeys,
+          ...(outerContainer ? { outerContainer } : {}),
           value: {
             kind,
             text: value.text.slice(0, 60),
@@ -719,6 +737,15 @@ export class AnalyzedFile {
       }
     }
     return out.sort((a, b) => a.line - b.line || a.column - b.column);
+  }
+
+  private siblingsOnce(cache: Map<number, Record<string, string>>, owner: Node): Record<string, string> {
+    let strings = cache.get(owner.id);
+    if (!strings) {
+      strings = objectStrings(owner, 2);
+      cache.set(owner.id, strings);
+    }
+    return strings;
   }
 
   /** Where a method chain starts: `model.text().nullable()` -> `model` and `text`. */

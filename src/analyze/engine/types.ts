@@ -277,6 +277,8 @@ export interface KeyDeclaration {
   path: string[];
   /** String-valued pairs of the object that holds the innermost enclosing key (`info.name` for nested). */
   ownerSiblings: Record<string, string>;
+  /** The keys of the object this key sits directly in. */
+  ownerKeys: string[];
   value: {
     kind: "object" | "name" | "call" | "string" | "other";
     text: string;
@@ -295,6 +297,8 @@ export interface KeyDeclaration {
    * `container`, it covers keyword arguments (`create(parameters={...})`).
    */
   flow?: KeyFlow;
+  /** For a nested key: the call whose argument is the outermost object around it. */
+  outerContainer?: NonNullable<KeyDeclaration["container"]>;
   /** The call whose argument is the object this key sits directly in, if any. */
   container?: {
     callee: string;

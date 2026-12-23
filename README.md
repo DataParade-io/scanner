@@ -46,7 +46,7 @@ Occurrences of one concept (for example `pd:EmailAddress`) are joined into data 
 
 ## Stored fields
 
-The result also lists every stored field the scanner read (`storedFields`) and says how many it covers (`storedFieldCoverage`). A field is `classified` when the detection names a personal-data type for it, and `unclassified` when the scanner has no result for it. Silence no longer means both "not personal" and "not understood". See [docs/stored-fields.md](./docs/stored-fields.md).
+The result also lists every stored field the scanner read (`storedFields`) and says how many it covers (`storedFieldCoverage`). A field is `personal` when the detection names a personal-data type for it, and `unknown` when the scanner has no result for it. The coverage names the schema styles that were read and never gives a share. Silence no longer means both "not personal" and "not understood". See [docs/stored-fields.md](./docs/stored-fields.md).
 
 ## Evaluation
 

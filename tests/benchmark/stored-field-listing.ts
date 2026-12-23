@@ -105,7 +105,7 @@ export function scoreListing(
       const outcome = outcomeOf.get(`${census.file_path}\u0000${label.id}`);
       if (label.state === "personal" && outcome?.scored) {
         const found = outcome.result === "exact" || outcome.result === "related";
-        const classified = hit.field.state === "classified";
+        const classified = hit.field.state === "personal";
         score.personal.listed += 1;
         if (found && classified) score.personal.foundAndClassified += 1;
         else if (found) score.personal.foundNotClassified += 1;

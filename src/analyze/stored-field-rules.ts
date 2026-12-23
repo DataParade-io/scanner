@@ -48,3 +48,21 @@ export function storedHasFor(text: string, signal: string, language: string | un
   const pack = getRuleEngine().pack(PACK, "span_signal");
   return pack.firstString(text, { language, filter: (rule) => rule.outcome.signal === signal }) !== undefined;
 }
+
+/** Every match of a span signal in a text: where it starts and ends (0-based offsets) and the captured value. */
+export function spanHits(
+  text: string,
+  signal: string,
+  language?: string,
+): Array<{ index: number; end: number; value?: string }> {
+  const pack = getRuleEngine().pack(PACK, "span_signal");
+  return pack
+    .matchAll(text, { language, filter: (rule) => rule.outcome.signal === signal })
+    .map((hit) => ({ index: hit.index, end: hit.index + hit.length, ...(hit.outcome.value !== undefined ? { value: hit.outcome.value } : {}) }))
+    .sort((a, b) => a.index - b.index);
+}
+
+/** The captured value of the first match of a span signal in a text. */
+export function firstSpanValue(text: string, signal: string, language?: string): string | undefined {
+  return spanHits(text, signal, language)[0]?.value;
+}

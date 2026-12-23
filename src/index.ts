@@ -12,8 +12,9 @@ export type {
   NotUnderstood,
   NotUnderstoodKind,
   StoredField,
-  StoredFieldClassification,
   StoredFieldCoverage,
+  StoredFieldRead,
+  StoredFieldReason,
   StoredFieldState,
 } from "./core/types/stored-field";
 export { buildStoredFields } from "./analyze/stored-fields";

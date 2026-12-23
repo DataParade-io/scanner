@@ -16,7 +16,7 @@ function label(partial: Partial<FieldLabel> & Pick<FieldLabel, "id" | "name" | "
   } as FieldLabel;
 }
 
-function field(name: string, line: number, state: "classified" | "unclassified" = "unclassified", file = "app/thing.py"): StoredField {
+function field(name: string, line: number, state: "personal" | "unknown" = "unknown", file = "app/thing.py"): StoredField {
   return {
     id: `stored_field:thing.${name}`,
     store: "thing",
@@ -24,9 +24,13 @@ function field(name: string, line: number, state: "classified" | "unclassified" 
     file,
     line,
     locations: [{ file, line }],
-    source: "orm-field",
+    source: "django-model",
     docComment: false,
     state,
+    types: [],
+    possibleTypes: [],
+    reasons: [],
+    decidedBy: "scanner",
   };
 }
 
@@ -37,7 +41,7 @@ describe("stored-field listing score", () => {
   it("counts labelled fields the list has, the ones it lacks, and listed fields no label knows", () => {
     const score = scoreListing(
       [census([label({ id: "a", name: "email", line: 3 }), label({ id: "b", name: "note", line: 5 }), label({ id: "c", name: "phone", line: 7 })])],
-      [field("email", 3, "classified"), field("note", 5), field("extra", 9)],
+      [field("email", 3, "personal"), field("note", 5), field("extra", 9)],
     );
     expect(score).toMatchObject({ labelled: 3, listed: 2, unlabelled: 1 });
     expect(score.missing.map((m) => m.name)).toEqual(["phone"]);
@@ -66,7 +70,7 @@ describe("stored-field listing score", () => {
       label({ id: "c", name: "secret", line: 5, state: "personal", type: "pd:SecretText" }),
     ];
     const outcome = (id: string, result: string) => ({ census: "app/thing.py", id, state: "personal", scored: true, result }) as never;
-    const score = scoreListing([census(labels)], [field("email", 3, "classified"), field("phone", 4), field("secret", 5, "classified")], {
+    const score = scoreListing([census(labels)], [field("email", 3, "personal"), field("phone", 4), field("secret", 5, "personal")], {
       outcomes: [outcome("a", "exact"), outcome("b", "exact"), outcome("c", "other_type")],
     });
     expect(score.personal).toEqual({ listed: 3, foundAndClassified: 1, foundNotClassified: 1, classifiedNotFound: 1 });

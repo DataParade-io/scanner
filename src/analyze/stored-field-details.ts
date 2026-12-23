@@ -15,6 +15,8 @@ export interface DeclarationBlock {
 }
 
 const MAX_BLOCK_LINES = 40;
+/** A longer line (a minified file) holds many declarations: its text says nothing about one field, and cutting it for each field would grow with the square of its length. */
+const MAX_LINE_CHARS = 2000;
 
 /** How many more closing than opening brackets the line has; quoted text is not counted. */
 function bracketBalance(line: string): number {
@@ -40,6 +42,7 @@ function bracketBalance(line: string): number {
  * a call chain (`.references(...)`, `->nullable()`).
  */
 export function declarationBlock(lines: readonly string[], line: number): DeclarationBlock {
+  if ((lines[line - 1] ?? "").length > MAX_LINE_CHARS) return { start: line, end: line, text: "" };
   let start = line;
   // Up: annotation lines, and the closing lines of a multi-line annotation back to the line that opens it.
   // Lines walked while the annotation is still open count only if its opening line is found.

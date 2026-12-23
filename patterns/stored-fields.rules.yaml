@@ -450,6 +450,124 @@ rules:
       positive: [{ code: "const { Sequelize } = require('sequelize');", outcome: { signal: sequelize_source } }]
       negative: [{ code: 'define(function () {})' }]
 
+  - id: stored-fields/jpa-entity-annotation
+    languages: [any]
+    match: { words: [Entity] }
+    outcome: { signal: jpa_entity }
+    reason: The JPA annotation that makes a class an entity with a table.
+    fixtures:
+      positive: [{ code: Entity, outcome: { signal: jpa_entity } }]
+      negative: [{ code: Embeddable }]
+
+  - id: stored-fields/jpa-mapped-superclass-annotation
+    languages: [any]
+    match: { words: [MappedSuperclass] }
+    outcome: { signal: jpa_mapped_superclass }
+    reason: The JPA annotation of a base class whose columns every subclass table has.
+    fixtures:
+      positive: [{ code: MappedSuperclass, outcome: { signal: jpa_mapped_superclass } }]
+      negative: [{ code: Entity }]
+
+  - id: stored-fields/jpa-table-annotation
+    languages: [any]
+    match: { words: [Table] }
+    outcome: { signal: jpa_table }
+    reason: The JPA annotation that names the table of an entity.
+    fixtures:
+      positive: [{ code: Table, outcome: { signal: jpa_table } }]
+      negative: [{ code: Entity }]
+
+  - id: stored-fields/jpa-transient-annotation
+    languages: [any]
+    match: { words: [Transient] }
+    outcome: { signal: jpa_transient }
+    reason: The JPA annotation that says a field is not stored.
+    fixtures:
+      positive: [{ code: Transient, outcome: { signal: jpa_transient } }]
+      negative: [{ code: Column }]
+
+  - id: stored-fields/jpa-join-table-annotation
+    languages: [any]
+    match: { words: [JoinTable] }
+    outcome: { signal: jpa_join_table }
+    reason: The JPA annotation of a many-to-many whose rows live in a join table.
+    fixtures:
+      positive: [{ code: JoinTable, outcome: { signal: jpa_join_table } }]
+      negative: [{ code: JoinColumn }]
+
+  - id: stored-fields/jpa-join-column-annotation
+    languages: [any]
+    match: { words: [JoinColumn] }
+    outcome: { signal: jpa_join_column }
+    reason: The JPA annotation that names the foreign key column of a relation.
+    fixtures:
+      positive: [{ code: JoinColumn, outcome: { signal: jpa_join_column } }]
+      negative: [{ code: JoinTable }]
+
+  - id: stored-fields/jpa-column-annotation
+    languages: [any]
+    match: { words: [Column] }
+    outcome: { signal: jpa_column }
+    reason: The JPA annotation that names the column of a field.
+    fixtures:
+      positive: [{ code: Column, outcome: { signal: jpa_column } }]
+      negative: [{ code: JoinColumn }]
+
+  - id: stored-fields/jpa-join-column-name
+    languages: [java, kotlin]
+    match: { any: ['@JoinColumn\s*\(\s*name\s*=\s*"([A-Za-z0-9_]+)"'], scope: span }
+    outcome: { signal: jpa_join_column_name, value: '$1' }
+    reason: The name of a join column written in a JPA annotation; a join table has two of them.
+    fixtures:
+      positive: [{ code: '@JoinColumn(name = "owner_id")', outcome: { signal: jpa_join_column_name, value: owner_id } }]
+      negative: [{ code: '@JoinColumn' }, { code: '@Column(name = "owner_id")' }]
+
+  - id: stored-fields/sqlalchemy-relation-type
+    languages: [any]
+    match: { any: ['^(?:list|List|set|Set|Sequence|Mapping|dict|Dict|Collection)\[', '[''"]'] }
+    outcome: { signal: sqlalchemy_relation_type }
+    reason: A Mapped annotation of a collection or a quoted class name is a relation to another model, not a column.
+    fixtures:
+      positive: [{ code: 'list["Visit"]', outcome: { signal: sqlalchemy_relation_type } }, { code: '"Patient"', outcome: { signal: sqlalchemy_relation_type } }]
+      negative: [{ code: 'str' }, { code: 'int | None' }]
+
+  - id: stored-fields/mongoose-model-name
+    languages: [javascript, typescript]
+    match: { any: ['\bmodel\s*(?:<[^>]*>)?\(\s*["'']({ident})["'']\s*,\s*{ident}\s*[,)]'], scope: span }
+    outcome: { signal: mongoose_model_name, value: '$1' }
+    reason: mongoose.model("Name", schema) gives the model of a schema its name; the model name is the store, not the variable.
+    fixtures:
+      positive: [{ code: 'module.exports = mongoose.model("Subscriber", subscriberSchema);', outcome: { signal: mongoose_model_name, value: Subscriber } }]
+      negative: [{ code: 'mongoose.model("Subscriber")' }, { code: 'model.save()' }]
+
+  - id: stored-fields/mongoose-model-schema
+    languages: [javascript, typescript]
+    match: { any: ['\bmodel\s*(?:<[^>]*>)?\(\s*["'']{ident}["'']\s*,\s*({ident})\s*[,)]'], scope: span }
+    outcome: { signal: mongoose_model_schema, value: '$1' }
+    reason: The variable that mongoose.model("Name", schema) turns into a model.
+    fixtures:
+      positive: [{ code: 'mongoose.model("Subscriber", subscriberSchema)', outcome: { signal: mongoose_model_schema, value: subscriberSchema } }]
+      negative: [{ code: 'mongoose.model("Subscriber")' }]
+
+  - id: stored-fields/mongoose-option-key
+    languages: [any]
+    match: { words: [type, default, required, validate, enum, get, set, index, unique, sparse, ref, refPath, of, match, min, max, minlength, maxlength, lowercase, uppercase, trim, select, immutable, alias, transform, text, expires] }
+    outcome: { signal: mongoose_option_key }
+    reason: Keys that set options of a Mongoose path; an object under one of them is no sub-document.
+    fixtures:
+      positive: [{ code: default, outcome: { signal: mongoose_option_key } }]
+      negative: [{ code: first }]
+
+  # ---- where one service ends ---------------------------------------------------------------
+  - id: stored-fields/schema-root
+    languages: [any]
+    match: { any: ['^(.*?)/?(?:db|database|migrations|migrate|schema|sql|prisma|alembic)/'] }
+    outcome: { signal: schema_root, value: '$1' }
+    reason: The folder above a schema or migration folder is the root of one service; a table of one name under two roots is two tables.
+    fixtures:
+      positive: [{ code: 'svc-a/db/schema.sql', outcome: { signal: schema_root, value: svc-a } }, { code: 'services/orders/database/migrations/001.sql', outcome: { signal: schema_root, value: services/orders } }]
+      negative: [{ code: 'src/models/user.py' }]
+
   # ---- schema sources the catalog cannot read -----------------------------------------------
   - id: stored-fields/unread-rails-annotate
     languages: [ruby]
@@ -501,3 +619,21 @@ rules:
     fixtures:
       positive: [{ code: "await queryInterface.createTable('users', { id: { type: Sequelize.INTEGER } });", outcome: { signal: unread_migration_table_object, value: users } }]
       negative: [{ code: "await queryInterface.dropTable('users');" }]
+
+  - id: stored-fields/unread-diesel-table
+    languages: [rust]
+    match: { any: ['\btable!\s*\{\s*({ident})\s*\('], scope: span }
+    outcome: { signal: unread_diesel_table, value: '$1' }
+    reason: A Diesel table! macro declares the columns of a table in Rust, which the catalog does not read.
+    fixtures:
+      positive: [{ code: 'diesel::table! { users (id) { id -> Int4, email -> Text, } }', outcome: { signal: unread_diesel_table, value: users } }]
+      negative: [{ code: 'let t = table_of(1);' }]
+
+  - id: stored-fields/unread-exposed-table
+    languages: [kotlin]
+    match: { any: ['\bobject\s+({ident})\s*:\s*(?:\w+)?Table\s*\('], scope: span }
+    outcome: { signal: unread_exposed_table, value: '$1' }
+    reason: A Kotlin Exposed Table object declares the columns of a table, which the catalog does not read.
+    fixtures:
+      positive: [{ code: 'object Riders : Table("riders") {', outcome: { signal: unread_exposed_table, value: Riders } }, { code: 'object Users : IntIdTable() {', outcome: { signal: unread_exposed_table, value: Users } }]
+      negative: [{ code: 'object Config : Logger() {' }]

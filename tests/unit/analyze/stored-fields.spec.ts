@@ -83,17 +83,20 @@ describe("stored fields: one style at a time", () => {
     ]);
     const { fields, coverage } = run([file]);
     expect(lines(fields)).toEqual([
-      "people.email varchar 254 notnull classified",
-      "people.id uuid - notnull unclassified",
-      "people.loginCount int - null unclassified",
-      "people.team_id relation - notnull ->Team unclassified",
+      "people.email varchar 254 notnull personal",
+      "people.id uuid - notnull unknown",
+      "people.loginCount int - null unknown",
+      "people.team_id relation - notnull ->Team unknown",
     ]);
     const email = fields[0];
     expect(email.validators).toEqual(["IsEmail"]);
     expect(email.docComment).toBe(true);
-    expect(email.classification).toEqual([{ type: "pd:EmailAddress", supportedBy: ["name"], ruleId: expect.any(String) }]);
+    expect(email.types).toEqual(["pd:EmailAddress"]);
+    expect(email.reasons).toEqual([{ ruleId: expect.any(String), text: expect.any(String) }]);
+    expect(email.decidedBy).toBe("scanner");
+    expect(email.possibleTypes).toEqual([]);
     expect(fields[1].docComment).toBe(false);
-    expect(coverage).toMatchObject({ stores: 1, fields: 4, classified: 1, storesWithNoClassifiedField: 0 });
+    expect(coverage).toMatchObject({ stores: 1, fields: 4, personal: 1, storesWithNoPersonalField: 0 });
   });
 
   it("Prisma: scalars, enums and a foreign key column; the relation property is no field", () => {
@@ -122,13 +125,13 @@ describe("stored fields: one style at a time", () => {
     ]);
     const { fields } = run([ingested(file)], [file]);
     expect(lines(fields)).toEqual([
-      "accounts.createdAt DateTime - notnull unclassified",
-      "accounts.email String 254 notnull classified",
-      "accounts.id Int - notnull unclassified",
-      "accounts.nickname String - null unclassified",
-      "accounts.ownerId Int - notnull ->Owner classified",
-      "accounts.role Role - notnull unclassified",
-      "Owner.id Int - notnull unclassified",
+      "accounts.createdAt DateTime - notnull unknown",
+      "accounts.email String 254 notnull personal",
+      "accounts.id Int - notnull unknown",
+      "accounts.nickname String - null unknown",
+      "accounts.ownerId Int - notnull ->Owner personal",
+      "accounts.role Role - notnull unknown",
+      "Owner.id Int - notnull unknown",
     ]);
     expect(fields.find((f) => f.name === "id" && f.store === "accounts")?.docComment).toBe(true);
   });
@@ -149,10 +152,10 @@ describe("stored fields: one style at a time", () => {
     ]);
     const { fields } = run([file]);
     expect(lines(fields)).toEqual([
-      "Customer.contact_email CharField 120 null classified",
-      "Customer.shop ForeignKey - notnull ->Shop unclassified",
-      "Customer.tags ManyToManyField - notnull ->Tag unclassified",
-      "Customer.visits IntegerField - notnull unclassified",
+      "Customer.contact_email CharField 120 null personal",
+      "Customer.shop ForeignKey - notnull ->Shop unknown",
+      "Customer.tags ManyToManyField - notnull ->Tag unknown",
+      "Customer.visits IntegerField - notnull unknown",
     ]);
     expect(fields[0].validators).toEqual(["validate_email", "MinLengthValidator"]);
     expect(fields[1].docComment).toBe(true);
@@ -190,12 +193,12 @@ describe("stored fields: one style at a time", () => {
     ]);
     const { fields, coverage } = run([annotated, ingested(dump), ingested(migration)], [dump, migration]);
     expect(lines(fields)).toEqual([
-      "users.account_id references - null ->account unclassified",
-      "users.created_at datetime - notnull unclassified",
-      "users.email string 254 notnull classified",
-      "users.login_count integer - null unclassified",
-      "users.nickname string - null unclassified",
-      "users.team_id bigint - null unclassified",
+      "users.account_id references - null ->account unknown",
+      "users.created_at datetime - notnull unknown",
+      "users.email string 254 notnull personal",
+      "users.login_count integer - null unknown",
+      "users.nickname string - null unknown",
+      "users.team_id bigint - null unknown",
     ]);
     expect(coverage.notUnderstood).toEqual([
       expect.objectContaining({ kind: "unread_schema_source", style: "rails-annotate-comment", file: "app/models/invoice.rb", store: "invoices" }),
@@ -224,9 +227,10 @@ describe("stored fields: one style at a time", () => {
     ]);
     const { fields, coverage } = run([model, ingested(migration)], [migration]);
     expect(lines(fields)).toEqual([
-      "orders.customer_email string 191 null classified",
-      "orders.total decimal - notnull unclassified",
-      "orders.user_id foreignId - notnull ->users classified",
+      "orders.customer_email string 191 null personal",
+      "orders.id id - notnull unknown",
+      "orders.total decimal - notnull unknown",
+      "orders.user_id foreignId - notnull ->users personal",
     ]);
     expect(coverage.notUnderstood.map((n) => `${n.kind} ${n.style} ${n.file}`)).toEqual([
       "unread_schema_source phpdoc-property-comment app/Models/Invoice.php",
@@ -251,10 +255,10 @@ describe("stored fields: one style at a time", () => {
     ]);
     const { fields } = run([file]);
     expect(lines(fields)).toEqual([
-      "members.created_by string 24 null ->users unclassified",
-      "members.email string 191 notnull classified",
-      "members.id string 24 notnull unclassified",
-      "members.visits integer - notnull unclassified",
+      "members.created_by string 24 null ->users unknown",
+      "members.email string 191 notnull personal",
+      "members.id string 24 notnull unknown",
+      "members.visits integer - notnull unknown",
     ]);
     expect(fields.find((f) => f.name === "email")?.validators).toEqual(["isEmail"]);
   });
@@ -274,11 +278,11 @@ describe("stored fields: one style at a time", () => {
     ]);
     const { fields } = run([file]);
     expect(lines(fields)).toEqual([
-      "Profile.account_id uuid.UUID - ? ->Account classified",
-      "Profile.deleted_at time.Time - null unclassified",
-      "Profile.email string - ? classified",
-      "Profile.id uuid.UUID - ? unclassified",
-      "Profile.login_count int - ? unclassified",
+      "Profile.account_id uuid.UUID - ? ->Account personal",
+      "Profile.deleted_at time.Time - null unknown",
+      "Profile.email string - ? personal",
+      "Profile.id uuid.UUID - ? unknown",
+      "Profile.login_count int - ? unknown",
     ]);
     expect(fields.find((f) => f.name === "email")?.validators).toEqual(["required", "email"]);
   });
@@ -307,10 +311,10 @@ describe("stored fields: one style at a time", () => {
     ]);
     const { fields } = run([file]);
     expect(lines(fields)).toEqual([
-      "pets.birthDate LocalDate - null classified",
-      "pets.id Long - notnull unclassified",
-      "pets.name String 80 notnull unclassified",
-      "pets.owner_id Owner - null ->Owner unclassified",
+      "pets.birthDate LocalDate - null personal",
+      "pets.id Long - notnull unknown",
+      "pets.name String 80 notnull unknown",
+      "pets.owner_id Owner - null ->Owner unknown",
     ]);
     expect(fields.find((f) => f.name === "name")?.docComment).toBe(true);
     expect(fields.find((f) => f.name === "name")?.validators).toEqual(["Size"]);
@@ -341,10 +345,10 @@ describe("stored fields: one style at a time", () => {
     ]);
     const { fields } = run([base, entity]);
     expect(lines(fields)).toEqual([
-      "AuditBase.created_at Instant - null unclassified",
-      "AuditBase.created_by String 50 null unclassified",
-      "group_item.group_id relation - null unclassified",
-      "group_item.item_id relation - null unclassified",
+      "AuditBase.created_at Instant - null unknown",
+      "AuditBase.created_by String 50 null unknown",
+      "group_item.group_id relation - null unknown",
+      "group_item.item_id relation - null unknown",
     ]);
     expect(fields.find((f) => f.name === "item_id")?.line).toBe(8);
     // The concept catalog still reads neither the superclass nor the join table.
@@ -368,17 +372,141 @@ describe("stored fields: one style at a time", () => {
     ]);
     const { fields, coverage } = run([], [file]);
     expect(lines(fields)).toEqual([
-      "accounts.age integer - null unclassified",
+      "accounts.age integer - null unknown",
       // The detection does not read .sql files, so no field of one is classified, whatever its name.
-      "accounts.email varchar 254 notnull unclassified",
-      "accounts.id integer - notnull unclassified",
-      "accounts.nickname text - null unclassified",
-      "accounts.owner_id integer - null ->owners unclassified",
-      "accounts.team_id integer - null ->teams unclassified",
+      "accounts.email varchar 254 notnull unknown",
+      "accounts.id integer - notnull unknown",
+      "accounts.nickname text - null unknown",
+      "accounts.owner_id integer - null ->owners unknown",
+      "accounts.team_id integer - null ->teams unknown",
     ]);
     expect(fields.find((f) => f.name === "age")?.validators).toEqual(["check"]);
     expect(fields.find((f) => f.name === "email")?.docComment).toBe(true);
     expect(coverage.notUnderstood).toEqual([expect.objectContaining({ kind: "table_without_fields", store: "audit_log", file: "db/schema.sql", line: 11 })]);
+  });
+
+  it("plain SQL: a one-line table closes, a continuation line is not a column, two columns on one line are two, a table made from a query has none", () => {
+    const file = schema("db/schema.sql", [
+      "CREATE TABLE tags (id integer, label text);", //                                       1
+      "CREATE TABLE notes (", //                                                              2
+      "  id integer,", //                                                                     3
+      "  created_at timestamp NOT NULL", //                                                   4
+      "    DEFAULT now(),", //                                                                5
+      "  title text, body text,", //                                                          6
+      "  score numeric(5,2) DEFAULT 0", //                                                    7
+      ");", //                                                                                8
+      "CREATE TABLE copies AS SELECT * FROM notes;", //                                       9
+      "CREATE TABLE later", //                                                               10
+      "(", //                                                                                11
+      "  word text", //                                                                      12
+      ");", //                                                                               13
+    ]);
+    const { fields } = run([], [file]);
+    expect(fields.map((f) => `${f.store}.${f.name}@${f.locations[0].line}`).sort()).toEqual([
+      "later.word@12",
+      "notes.body@6",
+      "notes.created_at@4",
+      "notes.id@3",
+      "notes.score@7",
+      "notes.title@6",
+      "tags.id@1",
+      "tags.label@1",
+    ]);
+  });
+});
+
+describe("stored fields: declarations the first reading missed", () => {
+  it("a second declaration on one line is a field: Rails, Laravel and JPA", () => {
+    const rails = schema("db/schema.rb", [
+      'create_table "people", force: :cascade do |t|', //                         1
+      '  t.string "first_name"; t.string "last_name"', //                          2
+      "  t.string :nickname, :handle", //                                          3
+      "end", //                                                                    4
+    ]);
+    const laravel = schema("database/migrations/2024_01_01_000000_create_guests_table.php", [
+      "<?php", //                                                                  1
+      "Schema::create('guests', function (Blueprint $table) {", //                2
+      "    $table->id();", //                                                      3
+      "    $table->string('first'); $table->string('last');", //                  4
+      "});", //                                                                    5
+    ]);
+    const java = source("src/Customer.java", "java", [
+      "@Entity", //                                                                1
+      "public class Customer {", //                                                2
+      "    private String firstName, lastName;", //                                3
+      "    private static final String PREFIX = \"C-\";", //                       4
+      "}", //                                                                      5
+    ]);
+    const { fields } = run([java, ingested(rails), ingested(laravel)], [rails, laravel]);
+    expect(fields.map((f) => `${f.store}.${f.name}`).sort()).toEqual([
+      "Customer.firstName",
+      "Customer.lastName",
+      "guests.first",
+      "guests.id",
+      "guests.last",
+      "people.first_name",
+      "people.handle",
+      "people.last_name",
+      "people.nickname",
+    ]);
+  });
+
+  it("SQLAlchemy: Mapped without mapped_column is a column; a collection and a quoted class are relations", () => {
+    const file = source("app/models.py", "python", [
+      "class Patient(Base):", //                                                   1
+      "    __tablename__ = 'patients'", //                                          2
+      "    id: Mapped[int] = mapped_column(primary_key=True)", //                  3
+      "    phone: Mapped[str | None]", //                                           4
+      "    visits: Mapped[list[Visit]] = relationship()", //                       5
+      "    doctor: Mapped[\"Doctor\"]", //                                          6
+      "    notes: Mapped[list[\"Note\"]]", //                                      7
+    ]);
+    expect(run([file]).fields.map((f) => f.name).sort()).toEqual(["id", "phone"]);
+  });
+
+  it("Mongoose: the store is the model name, and a sub-document gives dotted fields; options are no fields", () => {
+    const file = source("models/subscriber.js", "javascript", [
+      "const subscriberSchema = new mongoose.Schema({", //                           1
+      "  email: { type: String, required: true, default: { a: 1 } },", //            2
+      "  name: {", //                                                                 3
+      "    first: String,", //                                                        4
+      "    last: { type: String, trim: true },", //                                   5
+      "  },", //                                                                      6
+      "});", //                                                                       7
+      'module.exports = mongoose.model("Subscriber", subscriberSchema);', //          8
+    ]);
+    const { fields } = run([file]);
+    expect(fields.map((f) => `${f.store}.${f.name}`).sort()).toEqual(["Subscriber.email", "Subscriber.name.first", "Subscriber.name.last"]);
+  });
+
+  it("an id holds the file, so two services with a table of one name stay two", () => {
+    const one = schema("svc-a/db/schema.sql", ["CREATE TABLE users (email text);"]);
+    const two = schema("svc-b/db/schema.sql", ["CREATE TABLE users (email text);"]);
+    const { fields } = run([], [one, two]);
+    expect(fields.map((f) => f.id).sort()).toEqual(["stored_field:users.email@svc-a/db/schema.sql", "stored_field:users.email@svc-b/db/schema.sql"]);
+  });
+});
+
+describe("stored fields: what the list says it covers", () => {
+  it("names the styles and files that were read, gives no share, and keeps unread styles in the notes", () => {
+    const prisma = schema("prisma/schema.prisma", ["model User {", "  id Int @id", "  email String", "}"]);
+    const diesel = source("src/schema.rs", "rust", ["diesel::table! {", "    donors (id) {", "        id -> Int4,", "    }", "}"]);
+    const { coverage } = run([ingested(prisma), diesel], [prisma]);
+    expect(coverage.read).toEqual([{ style: "prisma-model", stores: 1, fields: 2, files: 1 }]);
+    expect(coverage.note).toContain("2 stored fields in 1 table or collection, read from prisma-model (1 file)");
+    expect(coverage.note).toContain("Other ways of declaring data in this repository may not be listed.");
+    expect(JSON.stringify(coverage)).not.toMatch(/%|share|percent/i);
+    expect(coverage.notUnderstood.map((n) => `${n.kind} ${n.style}`)).toEqual(["unread_schema_source diesel-table"]);
+  });
+
+  it("says how many data stores the scan found next to the tables it read", () => {
+    const prisma = schema("prisma/schema.prisma", ["model User {", "  email String", "}"]);
+    const { coverage } = (() => {
+      const files = [ingested(prisma)];
+      const inventory = buildPersonalDataInventoryFromIngest(files, [], [prisma]);
+      return buildStoredFields({ files, schemaFiles: [prisma], hits: inventory.hits, components: [{ id: "c1", name: "Postgres", type: "asset", subType: "database" }, { id: "c2", name: "Cache", type: "asset", subType: "cache" }] });
+    })();
+    expect(coverage.note).toContain("The scan found 2 data stores and the list has 1 table or collection; the scanner does not link the two.");
   });
 });
 
@@ -438,33 +566,34 @@ describe("stored fields: what is not understood", () => {
 });
 
 describe("stored fields: the states", () => {
-  it("never sets candidate or not_personal, and never counts them as found", () => {
+  it("never sets possible or not_personal, and never counts them as found", () => {
     const file = source("shop/models.py", "python", [
       "class Thing(models.Model):", //                                                      1
       "    email = models.EmailField()", //                                                  2
       "    count = models.IntegerField()", //                                                3
     ]);
     const { fields, coverage } = run([file]);
-    expect(fields.map((f) => f.state)).toEqual(["unclassified", "classified"]);
-    expect(coverage).toMatchObject({ fields: 2, classified: 1, unclassified: 1, candidate: 0, notPersonal: 0 });
+    expect(fields.map((f) => f.state)).toEqual(["unknown", "personal"]);
+    expect(coverage).toMatchObject({ fields: 2, personal: 1, unknown: 1, possible: 0, notPersonal: 0 });
   });
 
-  it("an unclassified field carries no classification and no rule ids", () => {
+  it("an unknown field carries no types, no reasons and no rule ids", () => {
     const file = source("shop/models.py", "python", ["class Thing(models.Model):", "    count = models.IntegerField()"]);
     const [field] = run([file]).fields;
-    expect(field.state).toBe("unclassified");
-    expect(field.classification).toBeUndefined();
+    expect(field.state).toBe("unknown");
+    expect(field.types).toEqual([]);
+    expect(field.reasons).toEqual([]);
     expect(field.producedByRules).toBeUndefined();
   });
 
-  it("a name the detection does not match on a line it matched for another reason stays unclassified", () => {
+  it("a name the detection does not match on a line it matched for another reason stays unknown", () => {
     const file = source("shop/models.py", "python", [
       "class Thing(models.Model):", //                                                      1
       "    status = models.CharField(max_length=10, help_text='email status')", //           2
     ]);
     const [field] = run([file]).fields;
     expect(field.name).toBe("status");
-    expect(field.state).toBe("unclassified");
+    expect(field.state).toBe("unknown");
   });
 });
 
@@ -497,7 +626,7 @@ describe("stored fields: Go tags of any type, Django companions", () => {
       "    note = models.TextField()", //                                                     7
     ]);
     const { fields } = run([file]);
-    expect(fields.map((f) => `${f.name}:${f.state}`)).toEqual(["note:unclassified", "user:classified"]);
+    expect(fields.map((f) => `${f.name}:${f.state}`)).toEqual(["note:unknown", "user:personal"]);
   });
 });
 

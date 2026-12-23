@@ -13,7 +13,7 @@ import { schemaFileKind, type SchemaFile } from "../ingest/schema-files";
 import { classEntity } from "../pii-signals/occurrence-group";
 import { contentHas, migrationLine, nameHas, nameValue } from "./column-rules";
 import { wordList } from "../rules/word-list";
-import { storedHas, storedHasFor } from "./stored-field-rules";
+import { spanHits, storedHas, storedHasFor, storedValues } from "./stored-field-rules";
 
 /**
  * Catalog of the stored columns a repository declares (KDATAP-33da4c): the closed set of
@@ -320,8 +320,13 @@ function ormFieldCandidates(field: FieldDeclaration, filePath: string): ColumnCa
   // Pydantic `Field(...)` on a `BaseModel` is a message schema, not storage.
   if (init?.callee === "Field" || field.ownerBases.some((base) => nameHas(base, "pydantic_base"))) return [];
   // SQLAlchemy: `email: Mapped[str] = mapped_column(String)`, `phone = Column("phone_no", String)`.
+  const mapped = /^Mapped\[(.*)\]$/.exec(field.typeAnnotation ?? "")?.[1];
+  // `phone: Mapped[str | None]` with no `mapped_column` is a column too (the all-types read; a collection or a quoted class is a relation).
+  if (allTypesRead && !init && mapped !== undefined && field.owner && field.ownerBases.length > 0) {
+    if (storedHas(mapped, "sqlalchemy_relation_type")) return [];
+    return [{ table: field.owner, model: field.owner, column: field.name, type: mapped, ...where, style: "sqlalchemy-mapped", ...ALL_TYPES }];
+  }
   if (init && nameHas(init.callee, "sqlalchemy_column_call") && field.owner && field.ownerBases.length > 0) {
-    const mapped = /^Mapped\[(.*)\]$/.exec(field.typeAnnotation ?? "")?.[1];
     const notText = mapped !== undefined && (isNonText(mapped.replace(/Optional\[(.*)\]/, "$1")) || !nameHas(mapped, "python_str_type"));
     if (notText && !allTypesRead) return [];
     const named = init.strings[0];
@@ -408,6 +413,16 @@ function keyCandidates(key: KeyDeclaration, filePath: string): ColumnCandidate[]
     const column = /^[A-Za-z_]+\(\s*["'`]([A-Za-z0-9_]+)["'`]/.exec(key.value.text)?.[1] ?? key.name;
     const table = container.strings[0] ?? container.assignedTo;
     return [{ ...(table ? { table } : {}), ...(container.assignedTo ? { model: container.assignedTo } : {}), type, evidence: "orm-field", ...base, column, ...(allTypesRead ? { style: "drizzle-table" } : {}), ...(notText ? ALL_TYPES : {}) }];
+  }
+  // Mongoose sub-documents: `name: { first: String, last: String }` stores `name.first` and `name.last`. An object that
+  // has a `type` key is one path with options, and an object under an option (`default: {...}`) is a value.
+  const outer = key.outerContainer;
+  if (allTypesRead && outer && !container && key.path.length > 0 && outer.callee === "Schema" && outer.constructed && outer.position === 0) {
+    if (key.ownerKeys.includes("type") || storedHas(key.name, "mongoose_option_key") || key.path.some((step) => storedHas(step, "mongoose_option_key"))) return [];
+    const leafType = key.value.kind === "object" ? typeText : key.value.text.slice(0, 80);
+    if (leafType === undefined || isNonText(leafType)) return [];
+    const table = outer.assignedTo;
+    return [{ ...(table ? { table, model: table } : {}), column: [...key.path].reverse().concat(key.name).join("."), file: filePath, line: key.line, type: leafType, evidence: "orm-field", style: "mongoose-schema", ...ALL_TYPES }];
   }
   if (container && key.path.length === 0) {
     const sequelizeDefine = container.callee === "define" && container.position === 1 && container.strings.length > 0;
@@ -702,9 +717,6 @@ function annotationsOf(modifiers: Node | null | undefined): Annotation[] {
   return out;
 }
 
-/** The column name of a `@JoinColumn(name = "x")` inside a `@JoinTable`. */
-const JOIN_COLUMN_NAME = /@JoinColumn\s*\(\s*name\s*=\s*"([A-Za-z0-9_]+)"/g;
-
 /** JPA `@Entity` classes: `String` fields, the column from `@Column(name)`, the table from `@Table(name)`. */
 export function jpaCandidates(file: FileInfo): ColumnCandidate[] {
   if (!file.content.includes("@Entity") && !(allTypesRead && file.content.includes("@MappedSuperclass"))) return [];
@@ -714,13 +726,14 @@ export function jpaCandidates(file: FileInfo): ColumnCandidate[] {
       for (const cls of root.descendantsOfType("class_declaration")) {
         if (!cls) continue;
         const classAnnotations = annotationsOf(cls.namedChildren.find((c) => c?.type === "modifiers"));
+        const annotated = (list: readonly Annotation[], signal: string): Annotation | undefined => list.find((a) => storedHas(a.name, signal));
         // The all-types read also keeps the fields of a mapped superclass (a base class whose columns every
         // subclass table has); the concept catalog never read them.
-        const mappedSuperclass = allTypesRead && classAnnotations.some((a) => a.name === "MappedSuperclass");
-        if (!mappedSuperclass && !classAnnotations.some((a) => a.name === "Entity")) continue;
+        const mappedSuperclass = allTypesRead && annotated(classAnnotations, "jpa_mapped_superclass") !== undefined;
+        if (!mappedSuperclass && !annotated(classAnnotations, "jpa_entity")) continue;
         const model = cls.childForFieldName("name")?.text;
         if (!model) continue;
-        const table = classAnnotations.find((a) => a.name === "Table")?.args["name"] ?? model;
+        const table = annotated(classAnnotations, "jpa_table")?.args["name"] ?? model;
         for (const field of cls.childForFieldName("body")?.namedChildren ?? []) {
           if (field?.type !== "field_declaration") continue;
           const typeText = field.childForFieldName("type")?.text ?? "";
@@ -728,12 +741,13 @@ export function jpaCandidates(file: FileInfo): ColumnCandidate[] {
           const annotations = annotationsOf(modifiers);
           const text = typeText === "String" && !mappedSuperclass;
           // A many-to-many relation stores no column on this table; its join table holds two (all-types read).
-          const joinTable = allTypesRead ? annotations.find((a) => a.name === "JoinTable") : undefined;
+          const joinTable = allTypesRead ? annotated(annotations, "jpa_join_table") : undefined;
           if (joinTable) {
-            for (const match of joinTable.text.matchAll(JOIN_COLUMN_NAME)) {
+            for (const match of spanHits(joinTable.text, "jpa_join_column_name", "java")) {
+              if (match.value === undefined) continue;
               out.push({
                 table: joinTable.args["name"] ?? `${table}_${field.childForFieldName("declarator")?.childForFieldName("name")?.text ?? ""}`,
-                column: match[1],
+                column: match.value,
                 type: "relation",
                 file: file.path,
                 line: joinTable.row + 1 + joinTable.text.slice(0, match.index).split("\n").length - 1,
@@ -751,25 +765,32 @@ export function jpaCandidates(file: FileInfo): ColumnCandidate[] {
             !text &&
             (owning || annotations.some((a) => storedHas(a.name, "jpa_field_annotation")) || storedHas(typeText, "jpa_scalar_type"));
           if (!text && !persisted) continue;
-          if (annotations.some((a) => a.name === "Transient")) continue;
-          if (persisted && /\bstatic\b/.test(modifiers?.text ?? "")) continue;
-          const name = field.childForFieldName("declarator")?.childForFieldName("name");
-          if (!name) continue;
-          const join = annotations.find((a) => a.name === "JoinColumn")?.args["name"];
-          const column = owning
-            ? (join ?? `${name.text}_id`)
-            : (annotations.find((a) => a.name === "Column")?.args["name"] ?? name.text);
-          out.push({
-            table,
-            model,
-            column,
-            type: text ? "String" : typeText,
-            file: file.path,
-            line: name.startPosition.row + 1,
-            evidence: "orm-field",
-            ...(allTypesRead ? { style: "jpa-entity", property: name.text } : {}),
-            ...(owning ? { references: typeText } : {}),
-            ...(text ? {} : ALL_TYPES),
+          if (annotated(annotations, "jpa_transient")) continue;
+          // A static field is a constant of the class, never a column. The concept catalog has always kept a
+          // static `String`; only the all-types read leaves it out.
+          const constant = /\bstatic\b/.test(modifiers?.text ?? "");
+          if (constant && (persisted || allTypesRead)) continue;
+          const join = annotated(annotations, "jpa_join_column")?.args["name"];
+          const declarators = field.namedChildren.filter((c): c is NonNullable<typeof c> => c?.type === "variable_declarator");
+          // `private String first, last;` declares two fields; the concept catalog read the first only.
+          declarators.forEach((declarator, position) => {
+            const name = declarator.childForFieldName("name");
+            if (!name) return;
+            const column = owning
+              ? (join ?? `${name.text}_id`)
+              : (annotated(annotations, "jpa_column")?.args["name"] ?? name.text);
+            out.push({
+              table,
+              model,
+              column,
+              type: text ? "String" : typeText,
+              file: file.path,
+              line: name.startPosition.row + 1,
+              evidence: "orm-field",
+              ...(allTypesRead ? { style: "jpa-entity", property: name.text } : {}),
+              ...(owning ? { references: typeText } : {}),
+              ...(text && position === 0 ? {} : ALL_TYPES),
+            });
           });
         }
       }
@@ -922,6 +943,18 @@ export function migrationFileCandidates(file: SchemaFile): ColumnCandidate[] {
       emptyTables?.push({ file: file.path, line: tableLine, store: table, style: source === "rails" ? "rails-migration" : "laravel-migration" });
     }
   };
+  const style = source === "rails" ? "rails-migration" : "laravel-migration";
+  // `t.references :user` creates the column `user_id`, pointing at the association.
+  const named = (type: string, column: string): { column: string; references?: string } =>
+    allTypesRead && storedHas(type, "rails_reference_type") ? { column: `${column}_id`, references: column } : { column };
+  const columnOf = (line: string, index: number, tag: boolean): ColumnCandidate | undefined => {
+    // The all-types read keeps every column type but not the calls that are no column (an index, a drop).
+    const kept = (type: string): boolean => nameHas(type, "migration_text_type") || (allTypesRead && !storedHas(type, "not_a_column_call") && endsAtBoundary(line, type));
+    const def = migrationLine(line, source, "column");
+    if (def?.type === undefined || def.column === undefined || !kept(def.type)) return undefined;
+    const found = named(def.type, def.column);
+    return { table, ...found, type: def.type, file: file.path, line: index + 1, evidence: "migration", ...(allTypesRead ? { style } : {}), ...(nameHas(def.type, "migration_text_type") && !tag ? {} : ALL_TYPES) };
+  };
   file.content.split(/\r?\n/).forEach((line, index) => {
     const opened = migrationLine(line, source, "open_table");
     if (opened) {
@@ -932,22 +965,36 @@ export function migrationFileCandidates(file: SchemaFile): ColumnCandidate[] {
       return;
     }
     const added = source === "rails" ? migrationLine(line, source, "add_column") : undefined;
-    // The all-types read keeps every column type but not the calls that are no column (an index, a drop).
     const kept = (type: string): boolean => nameHas(type, "migration_text_type") || (allTypesRead && !storedHas(type, "not_a_column_call") && endsAtBoundary(line, type));
-    const style = source === "rails" ? "rails-migration" : "laravel-migration";
-    // `t.references :user` creates the column `user_id`, pointing at the association.
-    const named = (type: string, column: string): { column: string; references?: string } =>
-      allTypesRead && storedHas(type, "rails_reference_type") ? { column: `${column}_id`, references: column } : { column };
     if (added?.type !== undefined && added.table !== undefined && added.column !== undefined && kept(added.type)) {
       const found = named(added.type, added.column);
       out.push({ table: added.table, ...found, type: added.type, file: file.path, line: index + 1, evidence: "migration", ...(allTypesRead ? { style } : {}), ...(nameHas(added.type, "migration_text_type") ? {} : ALL_TYPES) });
       return;
     }
-    const def = table !== undefined ? migrationLine(line, source, "column") : undefined;
-    if (def?.type !== undefined && def.column !== undefined && kept(def.type)) {
+    if (table === undefined) return;
+    const first = columnOf(line, index, false);
+    if (first) {
       tableColumns += 1;
-      const found = named(def.type, def.column);
-      out.push({ table, ...found, type: def.type, file: file.path, line: index + 1, evidence: "migration", ...(allTypesRead ? { style } : {}), ...(nameHas(def.type, "migration_text_type") ? {} : ALL_TYPES) });
+      out.push(first);
+    }
+    if (!allTypesRead) return;
+    // More declarations on the same line: `t.string :a, :b` and `$table->string('a'); $table->string('b');`. Only the all-types read lists them.
+    const seen = new Set(first ? [first.column] : []);
+    const more: ColumnCandidate[] = [];
+    const second = source === "rails" ? migrationLine(line, source, "second_column") : undefined;
+    if (second?.type !== undefined && second.column !== undefined && !storedHas(second.type, "not_a_column_call")) {
+      more.push({ table, ...named(second.type, second.column), type: second.type, file: file.path, line: index + 1, evidence: "migration", style, ...ALL_TYPES });
+    }
+    const statements = line.split(";");
+    if (statements.length > 1) for (const statement of statements.slice(1)) {
+      const next = columnOf(statement, index, true);
+      if (next) more.push(next);
+    }
+    for (const candidate of more) {
+      if (seen.has(candidate.column)) continue;
+      seen.add(candidate.column);
+      tableColumns += 1;
+      out.push(candidate);
     }
   });
   closeTable();
@@ -1039,7 +1086,24 @@ export function candidatesForFile(file: FileInfo, analyzed: AnalyzedFile | undef
   if (file.language === "json") {
     return path.basename(file.path) === "schema.json" ? contentTypeCandidates(file) : defaultSettingsCandidates(file);
   }
-  return analyzed ? columnCandidates(analyzed, file.path) : [];
+  const found = analyzed ? columnCandidates(analyzed, file.path) : [];
+  return allTypesRead ? withModelNames(file, found) : found;
+}
+
+/** A Mongoose schema variable is stored under the name `mongoose.model("Name", schema)` gives it, not under the variable. */
+function withModelNames(file: FileInfo, candidates: ColumnCandidate[]): ColumnCandidate[] {
+  if (!candidates.some((candidate) => candidate.style === "mongoose-schema") || !file.content.includes("model")) return candidates;
+  const names = spanHits(file.content, "mongoose_model_name", file.language);
+  const schemas = spanHits(file.content, "mongoose_model_schema", file.language);
+  const nameOf = new Map<string, string>();
+  schemas.forEach((hit, index) => {
+    const name = names[index]?.value;
+    if (hit.value !== undefined && name !== undefined) nameOf.set(hit.value, name);
+  });
+  return candidates.map((candidate) => {
+    const model = candidate.style === "mongoose-schema" && candidate.table !== undefined ? nameOf.get(candidate.table) : undefined;
+    return model === undefined ? candidate : { ...candidate, table: model, model };
+  });
 }
 
 /**

@@ -7,6 +7,7 @@ description: >-
   t.string :email and add_column; Laravel Schema::create and $table->string('email'). The column catalog
   reads the table, column and type from the captures.
 fragments:
+  ident: '[A-Za-z_][A-Za-z0-9_]*'
   name: '["'':]?([A-Za-z_][A-Za-z0-9_]*)["'']?'
 rules:
   - id: migration-calls/rails-create-table
@@ -30,6 +31,16 @@ rules:
         - { code: '  t.string :email, null: false', outcome: { source: rails, role: column, type: string, column: email } }
         - { code: 't.text("bio")', outcome: { type: text, column: bio } }
       negative: [{ code: '  x.string :email' }, { code: 'add_index :users, :email' }]
+
+  - id: migration-calls/rails-column-second
+    languages: [any]
+    match: { any: ['^\s*t\.([a-z_]+)\s*\(?\s*:{ident}\s*,\s*:({ident})'] }
+    outcome: { source: rails, role: second_column, type: '$1', column: '$2' }
+    reason: t.string :first, :last declares two columns of one type; the second name is a symbol, an option is not.
+    fixtures:
+      positive:
+        - { code: '  t.string :first_name, :last_name', outcome: { source: rails, role: second_column, type: string, column: last_name } }
+      negative: [{ code: '  t.string :email, null: false' }, { code: '  t.string :email' }]
 
   - id: migration-calls/rails-add-column
     languages: [any]
@@ -61,3 +72,13 @@ rules:
       positive:
         - { code: "    $table->string('email')->unique();", outcome: { source: laravel, role: column, type: string, column: email } }
       negative: [{ code: '$table->timestamps();' }, { code: "$this->string('email')" }]
+
+  - id: migration-calls/laravel-id
+    languages: [any]
+    match: { any: ['\$table->(id)\s*\(\s*\)'] }
+    outcome: { source: laravel, role: column, type: '$1', column: id }
+    reason: $table->id() declares the column id without naming it.
+    fixtures:
+      positive:
+        - { code: '    $table->id();', outcome: { source: laravel, role: column, type: id, column: id } }
+      negative: [{ code: "$table->id('uid')" }, { code: '$table->identity()' }]

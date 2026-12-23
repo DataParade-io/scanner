@@ -1,13 +1,7 @@
 import path from "path";
 import type { FileInfo } from "../core/types/file";
 import type { DetectedComponent } from "../core/types/component";
-import type {
-  NotUnderstood,
-  StoredField,
-  StoredFieldClassification,
-  StoredFieldCoverage,
-  StoredFieldSource,
-} from "../core/types/stored-field";
+import type { NotUnderstood, StoredField, StoredFieldCoverage, StoredFieldRead, StoredFieldReason } from "../core/types/stored-field";
 import type { SchemaFile } from "../ingest/schema-files";
 import { ruleIdField } from "../rules/provenance";
 import { piiRuleIdForConcept } from "../pii-signals/pii-signal-rules";
@@ -34,10 +28,10 @@ import { storedValue, unreadSourceMatches, unreadSourceSignals } from "./stored-
 
 /**
  * Stored fields (KDATAP-ac0e6f): the column catalog read for every type, one entry per field, with a
- * state, and the coverage totals. It adds no detection. A field is `classified` only when today's
+ * state, and the coverage totals. It adds no detection. A field is `personal` only when today's
  * detection matched a personal-data type on the field's declaration (its name line and the lines it continues on) and the field's own name is
- * an occurrence of that type by the detection's own name rule. Every other field is `unclassified`,
- * which says the scanner has no result for it. The states `candidate` and `not_personal` exist in the
+ * an occurrence of that type by the detection's own name rule. Every other field is `unknown`,
+ * which says the scanner has no result for it. The states `possible` and `not_personal` exist in the
  * shape and are never set here.
  */
 
@@ -94,7 +88,13 @@ function groupFields(candidates: readonly ColumnCandidate[]): Group[] {
   for (const [key, entries] of byKey) {
     const primaryFiles = [...new Set(entries.filter((e) => PRIMARY.has(e.evidence)).map((e) => e.file))].sort();
     if (primaryFiles.length === 0) {
-      groups.push({ key, entries });
+      // Migrations and DDL of two services repeat one table name; they are two tables.
+      const byRoot = new Map<string, ColumnCandidate[]>();
+      for (const entry of entries) {
+        const root = storedValue(entry.file, "schema_root") ?? "";
+        byRoot.set(root, [...(byRoot.get(root) ?? []), entry]);
+      }
+      for (const own of byRoot.values()) groups.push({ key, entries: own });
       continue;
     }
     // Several models of one name (Django apps) stay several fields; the migrations join the first.
@@ -214,7 +214,7 @@ export function buildStoredFields(input: StoredFieldInput): StoredFieldResult {
     const nullable = declaredNullable(text, style);
 
     // Classification: a match of the detection on a declaration line, whose type the field's own name names.
-    const classification = new Map<string, StoredFieldClassification>();
+    const classification = new Map<string, { type: string; ruleId?: string }>();
     for (const location of locations) {
       // The declaration from its name line to its last line (a call that continues on the next lines).
       const locationLines = linesOf(location.file);
@@ -228,38 +228,43 @@ export function buildStoredFields(input: StoredFieldInput): StoredFieldResult {
         const names = onCompanion ? [`${main.column}_id`] : [...new Set([main.column, ...entries.flatMap((e) => (e.property ? [e.property] : []))])];
         if (classification.has(hit.id) || !names.some((name) => hitNamesField(hit, name, (token) => isConcept(hit.id, location.file, token)))) continue;
         const ruleId = piiRuleIdForConcept(hit.id);
-        classification.set(hit.id, { type: hit.id, supportedBy: ["name"], ...(ruleId ? { ruleId } : {}) });
+        classification.set(hit.id, { type: hit.id, ...(ruleId ? { ruleId } : {}) });
       }
     }
     const classified = [...classification.values()].sort((a, b) => a.type.localeCompare(b.type));
     const store = main.table ?? main.model ?? "?";
     const model = main.model !== undefined && main.model !== store ? main.model : undefined;
+    const reasons: StoredFieldReason[] = classified.map((c) => ({ ...(c.ruleId ? { ruleId: c.ruleId } : {}), text: `The name of the field is an occurrence of ${c.type}.` }));
     return {
-      id: `stored_field:${store}.${main.column}`,
+      id: `stored_field:${store}.${main.column}@${main.file}`,
       store,
       ...(model ? { model } : {}),
       name: main.column,
       file: main.file,
       line: main.line,
       locations,
-      source: main.evidence as StoredFieldSource,
+      source: style ?? main.evidence,
       ...(type !== undefined ? { declaredType: type } : {}),
       ...(length !== undefined ? { length } : {}),
       ...(nullable !== undefined ? { nullable } : {}),
       ...(references !== undefined ? { references } : {}),
       ...(validators.length > 0 ? { validators } : {}),
       docComment: lines && block ? hasDocComment(lines, block, main.line) : false,
-      state: classified.length > 0 ? ("classified" as const) : ("unclassified" as const),
-      ...(classified.length > 0 ? { classification: classified } : {}),
+      state: classified.length > 0 ? ("personal" as const) : ("unknown" as const),
+      types: classified.map((c) => c.type),
+      possibleTypes: [],
+      reasons,
+      decidedBy: "scanner",
       ...ruleIdField(classified.map((c) => c.ruleId).filter((id): id is string => id !== undefined)),
     };
   });
 
-  // Ids are unique: two fields that share a store and a name (models of one name in two files) say where.
+  // The id holds the file of the declaration; a second field of one store, name and file (two classes of one
+  // name in a file) says its line too.
   const taken = new Map<string, number>();
   for (const field of fields) taken.set(field.id, (taken.get(field.id) ?? 0) + 1);
   for (const field of fields) {
-    if ((taken.get(field.id) ?? 0) > 1) field.id = `${field.id}@${field.file}`;
+    if ((taken.get(field.id) ?? 0) > 1) field.id = `${field.id}:${field.line}`;
   }
   fields.sort((a, b) => a.store.localeCompare(b.store) || a.name.localeCompare(b.name) || a.file.localeCompare(b.file) || a.line - b.line);
 
@@ -273,10 +278,10 @@ function coverageOf(
   emptyTables: readonly EmptyTable[],
 ): StoredFieldCoverage {
   const storeKey = (store: string): string => ownerEntity(store) ?? store.toLowerCase();
-  const stores = new Map<string, { classified: number }>();
+  const stores = new Map<string, { personal: number }>();
   for (const field of fields) {
-    const entry = stores.get(storeKey(field.store)) ?? { classified: 0 };
-    if (field.state === "classified") entry.classified += 1;
+    const entry = stores.get(storeKey(field.store)) ?? { personal: 0 };
+    if (field.state === "personal") entry.personal += 1;
     stores.set(storeKey(field.store), entry);
   }
   const notUnderstood: NotUnderstood[] = [];
@@ -345,16 +350,44 @@ function coverageOf(
     (a, b) => a.kind.localeCompare(b.kind) || (a.file ?? "").localeCompare(b.file ?? "") || (a.line ?? 0) - (b.line ?? 0) || (a.store ?? "").localeCompare(b.store ?? ""),
   );
 
-  const classified = fields.filter((field) => field.state === "classified").length;
+  const personal = fields.filter((field) => field.state === "personal").length;
+  const read: StoredFieldRead[] = [...new Set(fields.map((field) => field.source))].sort().map((style) => {
+    const own = fields.filter((field) => field.source === style);
+    return {
+      style,
+      stores: new Set(own.map((field) => storeKey(field.store))).size,
+      fields: own.length,
+      files: new Set(own.flatMap((field) => field.locations.map((location) => location.file))).size,
+    };
+  });
   return {
     stores: stores.size,
     fields: fields.length,
-    classified,
-    unclassified: fields.filter((field) => field.state === "unclassified").length,
-    candidate: fields.filter((field) => field.state === "candidate").length,
+    personal,
+    unknown: fields.filter((field) => field.state === "unknown").length,
+    possible: fields.filter((field) => field.state === "possible").length,
     notPersonal: fields.filter((field) => field.state === "not_personal").length,
-    storesWithNoClassifiedField: [...stores.values()].filter((store) => store.classified === 0).length,
+    storesWithNoPersonalField: [...stores.values()].filter((store) => store.personal === 0).length,
+    read,
     dataStoreComponents: dataStores.length,
+    note: coverageNote(fields.length, stores.size, read, dataStores.length),
     notUnderstood,
   };
+}
+
+/**
+ * What the list covers, in one sentence. The total number of fields of a repository is not known, so the
+ * sentence names what was read and never gives a share.
+ */
+function coverageNote(fields: number, stores: number, read: readonly StoredFieldRead[], dataStores: number): string {
+  const plural = (count: number, word: string): string => `${count} ${word}${count === 1 ? "" : "s"}`;
+  const said =
+    fields === 0
+      ? "No stored field was read."
+      : `${plural(fields, "stored field")} in ${plural(stores, "table or collection")}, read from ${read.map((entry) => `${entry.style} (${plural(entry.files, "file")})`).join(", ")}.`;
+  const linked =
+    dataStores > 0
+      ? ` The scan found ${plural(dataStores, "data store")} and the list has ${plural(stores, "table or collection")}; the scanner does not link the two.`
+      : "";
+  return `${said} Other ways of declaring data in this repository may not be listed.${linked}`;
 }

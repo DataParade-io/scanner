@@ -15,8 +15,8 @@ const migrationCall = {
   outcome: z.strictObject({
     /** The framework whose migration file the line is read in. */
     source: z.enum(["rails", "laravel"]),
-    /** `open_table` names the table the next lines belong to; `column` declares a column in it; `add_column` names table, column and type on one line. */
-    role: z.enum(["open_table", "column", "add_column"]),
+    /** `open_table` names the table the next lines belong to; `column` declares a column in it; `second_column` names a second column declared on the same line; `add_column` names table, column and type on one line. */
+    role: z.enum(["open_table", "column", "second_column", "add_column"]),
     table: z.string().min(1).optional(),
     column: z.string().min(1).optional(),
     type: z.string().min(1).optional(),
