@@ -18,13 +18,14 @@ import {
 } from "./column-catalog";
 import {
   declarationBlock,
+  type DeclarationBlock,
   declaredLength,
   declaredNullable,
   declaredReference,
   declaredValidators,
   hasDocComment,
 } from "./stored-field-details";
-import { storedValue, unreadSourceMatches, unreadSourceSignals } from "./stored-field-rules";
+import { storedHas, storedValue, styleLabel, unreadSourceMatches, unreadSourceSignals } from "./stored-field-rules";
 
 /**
  * Stored fields (KDATAP-ac0e6f): the column catalog read for every type, one entry per field, with a
@@ -75,7 +76,23 @@ interface Group {
   entries: ColumnCandidate[];
 }
 
-/** One group per field: a model and the migrations that create its column are one field. */
+/**
+ * The root of the service a file belongs to: the folder above its schema or migration folder, else its own
+ * folder. `svc-a/db/schema.sql` and `svc-a/db/migrate/1.sql` are in `svc-a`; `backend/schema.sql` and
+ * `backend/migrations/1.sql` are in `backend`. An empty root is the top of the repository.
+ */
+export function serviceRoot(file: string): string {
+  if (storedHas(file, "schema_root")) return storedValue(file, "schema_root") ?? "";
+  const folder = path.posix.dirname(file.split("\\").join("/"));
+  return folder === "." ? "" : folder;
+}
+
+/** Two roots are of one service when they are the same, or one holds the other (`app` and `app/models`). */
+function relatedRoots(a: string, b: string): boolean {
+  return a === b || a === "" || b === "" || a.startsWith(`${b}/`) || b.startsWith(`${a}/`);
+}
+
+/** One group per field: a model and the migrations of its own service that create its column are one field. */
 function groupFields(candidates: readonly ColumnCandidate[]): Group[] {
   const byKey = new Map<string, ColumnCandidate[]>();
   for (const candidate of candidates) {
@@ -85,23 +102,31 @@ function groupFields(candidates: readonly ColumnCandidate[]): Group[] {
     byKey.set(key, list);
   }
   const groups: Group[] = [];
+  const byRoot = (key: string, entries: ColumnCandidate[]): void => {
+    // Migrations and DDL of two services repeat one table name; they are two tables.
+    const roots = new Map<string, ColumnCandidate[]>();
+    for (const entry of entries) {
+      const root = serviceRoot(entry.file);
+      roots.set(root, [...(roots.get(root) ?? []), entry]);
+    }
+    for (const own of roots.values()) groups.push({ key, entries: own });
+  };
   for (const [key, entries] of byKey) {
     const primaryFiles = [...new Set(entries.filter((e) => PRIMARY.has(e.evidence)).map((e) => e.file))].sort();
     if (primaryFiles.length === 0) {
-      // Migrations and DDL of two services repeat one table name; they are two tables.
-      const byRoot = new Map<string, ColumnCandidate[]>();
-      for (const entry of entries) {
-        const root = storedValue(entry.file, "schema_root") ?? "";
-        byRoot.set(root, [...(byRoot.get(root) ?? []), entry]);
-      }
-      for (const own of byRoot.values()) groups.push({ key, entries: own });
+      byRoot(key, entries);
       continue;
     }
-    // Several models of one name (Django apps) stay several fields; the migrations join the first.
-    primaryFiles.forEach((file, index) => {
-      const own = entries.filter((e) => PRIMARY.has(e.evidence) && e.file === file);
-      groups.push({ key, primaryFile: file, entries: index === 0 ? [...own, ...entries.filter((e) => !PRIMARY.has(e.evidence))] : own });
-    });
+    // Several models of one name (Django apps) stay several fields; a migration joins the first model of its own service.
+    const owned = new Map<string, ColumnCandidate[]>(primaryFiles.map((file) => [file, entries.filter((e) => PRIMARY.has(e.evidence) && e.file === file)]));
+    const loose: ColumnCandidate[] = [];
+    for (const entry of entries.filter((e) => !PRIMARY.has(e.evidence))) {
+      const home = primaryFiles.find((file) => relatedRoots(serviceRoot(file), serviceRoot(entry.file)));
+      if (home) owned.get(home)?.push(entry);
+      else loose.push(entry);
+    }
+    for (const [file, own] of owned) groups.push({ key, primaryFile: file, entries: own });
+    if (loose.length > 0) byRoot(key, loose);
   }
   return groups;
 }
@@ -193,25 +218,42 @@ export function buildStoredFields(input: StoredFieldInput): StoredFieldResult {
     return matcher(token);
   };
 
-  const fields: StoredField[] = groupFields(fieldCandidates(candidates)).map((group) => {
+  // The names declared on each line, in order: with several on one line, the text of each is cut to its own part.
+  const used = fieldCandidates(candidates);
+  const namesOnLine = new Map<string, string[]>();
+  for (const candidate of used) {
+    const key = `${candidate.file}\u0000${candidate.line}`;
+    const name = candidate.property ?? candidate.column;
+    const list = namesOnLine.get(key) ?? [];
+    if (!list.includes(name)) list.push(name);
+    namesOnLine.set(key, list);
+  }
+  const blockOf = (file: string, line: number, candidate: ColumnCandidate): DeclarationBlock | undefined => {
+    const fileLines = linesOf(file);
+    if (!fileLines) return undefined;
+    const names = namesOnLine.get(`${file}\u0000${line}`) ?? [];
+    return declarationBlock(fileLines, line, names.length > 1 ? { name: candidate.property ?? candidate.column, names } : undefined);
+  };
+  const fields: StoredField[] = groupFields(used).map((group) => {
     const entries = [...group.entries].sort((a, b) => sourceRank(a.evidence) - sourceRank(b.evidence) || a.file.localeCompare(b.file) || a.line - b.line);
     const main = entries[0];
     const locations = [...new Map(entries.map((e) => [`${e.file}:${e.line}`, { file: e.file, line: e.line }])).values()].sort(
       (a, b) => a.file.localeCompare(b.file) || a.line - b.line,
     );
     const lines = linesOf(main.file);
-    const block = lines ? declarationBlock(lines, main.line) : undefined;
+    const block = blockOf(main.file, main.line, main);
     const text = block?.text ?? "";
     const style = entries.find((e) => e.style !== undefined)?.style;
     const type = entries.find((e) => e.type !== undefined)?.type;
     let length = declaredLength(text);
     for (const entry of entries) {
-      const entryLines = length === undefined ? linesOf(entry.file) : undefined;
-      if (entryLines) length = declaredLength(declarationBlock(entryLines, entry.line).text);
+      const entryBlock = length === undefined ? blockOf(entry.file, entry.line, entry) : undefined;
+      if (entryBlock) length = declaredLength(entryBlock.text);
     }
     const references = entries.find((e) => e.references !== undefined)?.references ?? declaredReference(text);
     const validators = declaredValidators(text);
-    const nullable = declaredNullable(text, style);
+    // An absent detail means "not known": nothing is said from text that was not read, not even a default of the style.
+    const nullable = block?.read ? declaredNullable(text, style, block.shared) : undefined;
 
     // Classification: a match of the detection on a declaration line, whose type the field's own name names.
     const classification = new Map<string, { type: string; ruleId?: string }>();
@@ -271,6 +313,32 @@ export function buildStoredFields(input: StoredFieldInput): StoredFieldResult {
   return { storedFields: fields, coverage: coverageOf(fields, input, dynamicSchemas, emptyTables) };
 }
 
+/** The store each field belongs to: its name, and the service whose root is related to the file of the field. */
+function storeIdentities(fields: readonly StoredField[], storeKey: (store: string) => string): Map<StoredField, string> {
+  const byName = new Map<string, StoredField[]>();
+  for (const field of fields) byName.set(storeKey(field.store), [...(byName.get(storeKey(field.store)) ?? []), field]);
+  const out = new Map<StoredField, string>();
+  for (const [name, own] of byName) {
+    // Fields whose files have related roots are one store (a union of the roots).
+    const clusters: Array<{ roots: string[]; fields: StoredField[] }> = [];
+    for (const field of own) {
+      const root = serviceRoot(field.file);
+      const joined = clusters.filter((cluster) => cluster.roots.some((other) => relatedRoots(other, root)));
+      const merged = { roots: [root], fields: [field] };
+      for (const cluster of joined) {
+        merged.roots.push(...cluster.roots);
+        merged.fields.push(...cluster.fields);
+        clusters.splice(clusters.indexOf(cluster), 1);
+      }
+      clusters.push(merged);
+    }
+    clusters.forEach((cluster, index) => {
+      for (const field of cluster.fields) out.set(field, `${name}\u0000${index}`);
+    });
+  }
+  return out;
+}
+
 function coverageOf(
   fields: readonly StoredField[],
   input: StoredFieldInput,
@@ -278,17 +346,23 @@ function coverageOf(
   emptyTables: readonly EmptyTable[],
 ): StoredFieldCoverage {
   const storeKey = (store: string): string => ownerEntity(store) ?? store.toLowerCase();
+  // A store is one table or model of one service: the same name under two unrelated service roots is two stores,
+  // as it is two ids.
+  const identityOf = storeIdentities(fields, storeKey);
   const stores = new Map<string, { personal: number }>();
+  const storeNames = new Set<string>();
   for (const field of fields) {
-    const entry = stores.get(storeKey(field.store)) ?? { personal: 0 };
+    const identity = identityOf.get(field) as string;
+    const entry = stores.get(identity) ?? { personal: 0 };
     if (field.state === "personal") entry.personal += 1;
-    stores.set(storeKey(field.store), entry);
+    stores.set(identity, entry);
+    storeNames.add(storeKey(field.store));
   }
   const notUnderstood: NotUnderstood[] = [];
 
   // Tables a schema file opens whose columns the catalog read none of.
   for (const table of emptyTables) {
-    if (stores.has(storeKey(table.store))) continue;
+    if (storeNames.has(storeKey(table.store))) continue;
     notUnderstood.push({
       kind: "table_without_fields",
       detail: `The table "${table.store}" is declared (${table.style}), and no column of it could be read.`,
@@ -320,7 +394,7 @@ function coverageOf(
       if (matches.length === 0) continue;
       // A source is covered when the fields of every store it names were read from another source.
       const hint = (match: { value?: string }): string => match.value ?? path.basename(file.path, path.extname(file.path));
-      const open = matches.filter((match) => !stores.has(storeKey(hint(match))));
+      const open = matches.filter((match) => !storeNames.has(storeKey(hint(match))));
       if (open.length === 0) continue;
       notUnderstood.push({
         kind: "unread_schema_source",
@@ -355,7 +429,7 @@ function coverageOf(
     const own = fields.filter((field) => field.source === style);
     return {
       style,
-      stores: new Set(own.map((field) => storeKey(field.store))).size,
+      stores: new Set(own.map((field) => identityOf.get(field))).size,
       fields: own.length,
       files: new Set(own.flatMap((field) => field.locations.map((location) => location.file))).size,
     };
@@ -370,7 +444,7 @@ function coverageOf(
     storesWithNoPersonalField: [...stores.values()].filter((store) => store.personal === 0).length,
     read,
     dataStoreComponents: dataStores.length,
-    note: coverageNote(fields.length, stores.size, read, dataStores.length),
+    note: coverageNote(fields.length, stores.size, read),
     notUnderstood,
   };
 }
@@ -379,15 +453,13 @@ function coverageOf(
  * What the list covers, in one sentence. The total number of fields of a repository is not known, so the
  * sentence names what was read and never gives a share.
  */
-function coverageNote(fields: number, stores: number, read: readonly StoredFieldRead[], dataStores: number): string {
-  const plural = (count: number, word: string): string => `${count} ${word}${count === 1 ? "" : "s"}`;
+function coverageNote(fields: number, stores: number, read: readonly StoredFieldRead[]): string {
+  const plural = (count: number, one: string, many: string): string => `${count} ${count === 1 ? one : many}`;
   const said =
     fields === 0
       ? "No stored field was read."
-      : `${plural(fields, "stored field")} in ${plural(stores, "table or collection")}, read from ${read.map((entry) => `${entry.style} (${plural(entry.files, "file")})`).join(", ")}.`;
-  const linked =
-    dataStores > 0
-      ? ` The scan found ${plural(dataStores, "data store")} and the list has ${plural(stores, "table or collection")}; the scanner does not link the two.`
-      : "";
-  return `${said} Other ways of declaring data in this repository may not be listed.${linked}`;
+      : `${plural(fields, "stored field", "stored fields")} in ${plural(stores, "table or collection", "tables or collections")}, read from ${read
+          .map((entry) => `${styleLabel(entry.style)} (${plural(entry.files, "file", "files")})`)
+          .join(", ")}.`;
+  return `${said} Other ways of declaring data in this repository may not be listed.`;
 }

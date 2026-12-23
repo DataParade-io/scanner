@@ -66,3 +66,8 @@ export function spanHits(
 export function firstSpanValue(text: string, signal: string, language?: string): string | undefined {
   return spanHits(text, signal, language)[0]?.value;
 }
+
+/** The words a reader knows for a schema style (`Prisma schema` for `prisma-model`); the label is in the pack beside the style. */
+export function styleLabel(style: string): string {
+  return storedValue(style, "style_label") ?? style.split("-").join(" ");
+}

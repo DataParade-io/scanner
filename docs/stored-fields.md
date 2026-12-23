@@ -63,7 +63,7 @@ result, and the coverage totals say how much of the schema was read.
 | `reasons` | One entry for each reason of the state: the `ruleId` and a short text. Empty for `unknown` |
 | `decidedBy` | Who set the state: `scanner` today; a person or the knowledge base later |
 
-The text of a doc comment is never copied: it may hold personal data, so `docComment` is only a flag. Only properties the declaration settles are present, except `docComment`, `types`, `possibleTypes`, `reasons` and `decidedBy`. A field that is not declared in a place the catalog reads is not listed.
+The text of a doc comment is never copied: it may hold personal data, so `docComment` is only a flag. **An absent detail means "not known"**, everywhere: `length`, `nullable`, `references` and `validators` are left out when the declaration does not say them, and also when its text could not be read for this field (a line over 2000 characters, or a line with several declarations whose own words cannot be told apart). A style's default (`nullable` in a Django model) is then not used either. Only properties the declaration settles are present, except `docComment`, `types`, `possibleTypes`, `reasons` and `decidedBy`. A field that is not declared in a place the catalog reads is not listed.
 
 ### States
 
@@ -94,7 +94,7 @@ A state never claims more than was checked. Fields of `.sql` files are never `pe
     { "style": "prisma-model", "stores": 3, "fields": 28, "files": 1 }
   ],
   "dataStoreComponents": 2,
-  "note": "118 stored fields in 12 tables or collections, read from django-model (4 files), prisma-model (1 file). Other ways of declaring data in this repository may not be listed. The scan found 2 data stores and the list has 12 tables or collections; the scanner does not link the two.",
+  "note": "118 stored fields in 12 tables or collections, read from Django models (4 files), Prisma schema (1 file). Other ways of declaring data in this repository may not be listed.",
   "notUnderstood": [
     {
       "kind": "unread_schema_source",
@@ -116,12 +116,12 @@ A state never claims more than was checked. Fields of `.sql` files are never `pe
 
 The coverage says what was read. It never gives a share of coverage, because the number of data fields of a repository is not known.
 
-- `stores` counts the stores (tables, collections, models) that have a field, by name with case, plurals and underscores folded.
+- `stores` counts the stores (tables, collections, models) that have a field, by name with case and plurals folded. The same name under two unrelated service roots is two stores, as it is two ids.
 - `personal`, `unknown`, `possible` and `notPersonal` add up to `fields`. A possible field is shown apart, never as found.
 - `storesWithNoPersonalField` counts the stores with fields and no personal field.
 - `read` names each schema style that gave fields, with the stores, fields and files it gave. A style that is not in `read` was not read.
-- `dataStoreComponents` counts the data store components of the scan (databases, caches). A field is not linked to a store component, so `note` puts the two numbers side by side and says they are not linked.
-- `note` is one sentence for people: what was read, and that other ways of declaring data in the repository may not be listed.
+- `dataStoreComponents` counts the data store components of the scan (databases, caches). A field is not linked to a store component, so the two numbers are not compared.
+- `note` is one sentence for people: what was read, with each style in words (`Prisma schema`; the label is in the pack beside the style), and that other ways of declaring data in the repository may not be listed.
 - `notUnderstood` is never counted as covered. Its kinds:
   - `table_without_fields`: a table is declared (`CREATE TABLE`, a Prisma model, `create_table`, `Schema::create`) and no column of it was read;
   - `dynamic_schema`: a schema call whose definition is built in code or spreads other objects (Mongoose `Schema`, Sequelize `define`, Drizzle tables);

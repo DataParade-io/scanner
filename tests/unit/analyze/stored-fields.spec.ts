@@ -487,26 +487,68 @@ describe("stored fields: declarations the first reading missed", () => {
   });
 });
 
+describe("stored fields: details are read from the declaration's own text", () => {
+  const detail = (f: StoredField): string => `${f.name} ${f.length ?? "-"} ${f.nullable === undefined ? "?" : f.nullable ? "null" : "notnull"} ${f.references ?? ""}`.trim();
+
+  it("two columns on one line: each gets its own length and reference, never a neighbour's", () => {
+    const file = schema("db/schema.sql", ["CREATE TABLE t (", "  a varchar(30) REFERENCES people(id), b varchar(254) NOT NULL,", "  status enum('x','y'), c varchar(7)", ");"]);
+    const { fields } = run([], [file]);
+    expect(fields.map(detail).sort()).toEqual(["a 30 ? people", "b 254 notnull", "c 7 ?", "status - ?"]);
+  });
+
+  it("an enum column followed by another column on the same line is read once each", () => {
+    const file = schema("db/schema.sql", ["CREATE TABLE t (status enum('a','b') NOT NULL, note text);"]);
+    const { fields } = run([], [file]);
+    expect(fields.map(detail).sort()).toEqual(["note - ?", "status - notnull"]);
+  });
+
+  it("a name that appears twice on the line leaves the details out", () => {
+    const file = schema("db/schema.sql", ["CREATE TABLE t (", "  owner_id integer REFERENCES people(id), id varchar(9) NOT NULL", ");"]);
+    const { fields } = run([], [file]);
+    expect(fields.find((f) => f.name === "id")).toMatchObject({ name: "id" });
+    expect(fields.find((f) => f.name === "id")?.length).toBeUndefined();
+    expect(fields.find((f) => f.name === "id")?.nullable).toBeUndefined();
+  });
+
+  it("a line over 2000 characters gives no nullable, not the default of its style", () => {
+    const file = schema("db/schema.sql", [`CREATE TABLE t (email text NOT NULL, ${"x".repeat(2100)} text);`]);
+    const { fields } = run([], [file]);
+    expect(fields.find((f) => f.name === "email")?.nullable).toBeUndefined();
+  });
+});
+
+describe("stored fields: the service root", () => {
+  it("a folder with no schema folder is its own root: schema and migrations of one service are one field, two services stay two", () => {
+    const files = [
+      schema("backend/schema.sql", ["CREATE TABLE users (email text);"]),
+      schema("backend/migrations/001.sql", ["ALTER TABLE users ADD COLUMN email text;"]),
+      schema("supabase/schema.sql", ["CREATE TABLE users (email text);"]),
+      schema("supabase/migrations/001.sql", ["ALTER TABLE users ADD COLUMN email text;"]),
+    ];
+    const { fields, coverage } = run([], files);
+    expect(fields.map((f) => `${f.id} ${f.locations.length}`).sort()).toEqual(["stored_field:users.email@backend/migrations/001.sql 2", "stored_field:users.email@supabase/migrations/001.sql 2"].sort());
+    expect(coverage.stores).toBe(2);
+    expect(coverage.read).toEqual([{ style: "sql-ddl", stores: 2, fields: 2, files: 4 }]);
+  });
+
+  it("a migration does not join a model of another service", () => {
+    const modelA = source("svc-a/app/models.py", "python", ["class Person(models.Model):", "    email = models.EmailField()"]);
+    const migrationB = schema("svc-b/db/schema.sql", ["CREATE TABLE person (email text);"]);
+    const { fields } = run([modelA], [migrationB]);
+    expect(fields.map((f) => `${f.file} ${f.locations.length}`).sort()).toEqual(["svc-a/app/models.py 1", "svc-b/db/schema.sql 1"]);
+  });
+});
+
 describe("stored fields: what the list says it covers", () => {
   it("names the styles and files that were read, gives no share, and keeps unread styles in the notes", () => {
     const prisma = schema("prisma/schema.prisma", ["model User {", "  id Int @id", "  email String", "}"]);
     const diesel = source("src/schema.rs", "rust", ["diesel::table! {", "    donors (id) {", "        id -> Int4,", "    }", "}"]);
     const { coverage } = run([ingested(prisma), diesel], [prisma]);
     expect(coverage.read).toEqual([{ style: "prisma-model", stores: 1, fields: 2, files: 1 }]);
-    expect(coverage.note).toContain("2 stored fields in 1 table or collection, read from prisma-model (1 file)");
+    expect(coverage.note).toContain("2 stored fields in 1 table or collection, read from Prisma schema (1 file)");
     expect(coverage.note).toContain("Other ways of declaring data in this repository may not be listed.");
     expect(JSON.stringify(coverage)).not.toMatch(/%|share|percent/i);
     expect(coverage.notUnderstood.map((n) => `${n.kind} ${n.style}`)).toEqual(["unread_schema_source diesel-table"]);
-  });
-
-  it("says how many data stores the scan found next to the tables it read", () => {
-    const prisma = schema("prisma/schema.prisma", ["model User {", "  email String", "}"]);
-    const { coverage } = (() => {
-      const files = [ingested(prisma)];
-      const inventory = buildPersonalDataInventoryFromIngest(files, [], [prisma]);
-      return buildStoredFields({ files, schemaFiles: [prisma], hits: inventory.hits, components: [{ id: "c1", name: "Postgres", type: "asset", subType: "database" }, { id: "c2", name: "Cache", type: "asset", subType: "cache" }] });
-    })();
-    expect(coverage.note).toContain("The scan found 2 data stores and the list has 1 table or collection; the scanner does not link the two.");
   });
 });
 

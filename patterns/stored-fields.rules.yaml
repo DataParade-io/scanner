@@ -558,12 +558,166 @@ rules:
       positive: [{ code: default, outcome: { signal: mongoose_option_key } }]
       negative: [{ code: first }]
 
+  # ---- how a schema style is named to a reader --------------------------------------------
+  - id: stored-fields/style-label-django-model
+    languages: [any]
+    match: { any: ['^django-model$'] }
+    outcome: { signal: style_label, value: 'Django models' }
+    reason: The plain name of the schema style django-model.
+    fixtures:
+      positive: [{ code: 'django-model', outcome: { signal: style_label, value: 'Django models' } }]
+      negative: [{ code: 'not-a-style' }]
+
+  - id: stored-fields/style-label-typeorm-entity
+    languages: [any]
+    match: { any: ['^typeorm-entity$'] }
+    outcome: { signal: style_label, value: 'TypeORM entities' }
+    reason: The plain name of the schema style typeorm-entity.
+    fixtures:
+      positive: [{ code: 'typeorm-entity', outcome: { signal: style_label, value: 'TypeORM entities' } }]
+      negative: [{ code: 'not-a-style' }]
+
+  - id: stored-fields/style-label-prisma-model
+    languages: [any]
+    match: { any: ['^prisma-model$'] }
+    outcome: { signal: style_label, value: 'Prisma schema' }
+    reason: The plain name of the schema style prisma-model.
+    fixtures:
+      positive: [{ code: 'prisma-model', outcome: { signal: style_label, value: 'Prisma schema' } }]
+      negative: [{ code: 'not-a-style' }]
+
+  - id: stored-fields/style-label-rails-migration
+    languages: [any]
+    match: { any: ['^rails-migration$'] }
+    outcome: { signal: style_label, value: 'Rails migrations' }
+    reason: The plain name of the schema style rails-migration.
+    fixtures:
+      positive: [{ code: 'rails-migration', outcome: { signal: style_label, value: 'Rails migrations' } }]
+      negative: [{ code: 'not-a-style' }]
+
+  - id: stored-fields/style-label-laravel-migration
+    languages: [any]
+    match: { any: ['^laravel-migration$'] }
+    outcome: { signal: style_label, value: 'Laravel migrations' }
+    reason: The plain name of the schema style laravel-migration.
+    fixtures:
+      positive: [{ code: 'laravel-migration', outcome: { signal: style_label, value: 'Laravel migrations' } }]
+      negative: [{ code: 'not-a-style' }]
+
+  - id: stored-fields/style-label-knex-migration
+    languages: [any]
+    match: { any: ['^knex-migration$'] }
+    outcome: { signal: style_label, value: 'knex migrations' }
+    reason: The plain name of the schema style knex-migration.
+    fixtures:
+      positive: [{ code: 'knex-migration', outcome: { signal: style_label, value: 'knex migrations' } }]
+      negative: [{ code: 'not-a-style' }]
+
+  - id: stored-fields/style-label-sql-ddl
+    languages: [any]
+    match: { any: ['^sql-ddl$'] }
+    outcome: { signal: style_label, value: 'SQL files' }
+    reason: The plain name of the schema style sql-ddl.
+    fixtures:
+      positive: [{ code: 'sql-ddl', outcome: { signal: style_label, value: 'SQL files' } }]
+      negative: [{ code: 'not-a-style' }]
+
+  - id: stored-fields/style-label-jpa-entity
+    languages: [any]
+    match: { any: ['^jpa-entity$'] }
+    outcome: { signal: style_label, value: 'JPA entities' }
+    reason: The plain name of the schema style jpa-entity.
+    fixtures:
+      positive: [{ code: 'jpa-entity', outcome: { signal: style_label, value: 'JPA entities' } }]
+      negative: [{ code: 'not-a-style' }]
+
+  - id: stored-fields/style-label-go-struct
+    languages: [any]
+    match: { any: ['^go-struct$'] }
+    outcome: { signal: style_label, value: 'Go structs' }
+    reason: The plain name of the schema style go-struct.
+    fixtures:
+      positive: [{ code: 'go-struct', outcome: { signal: style_label, value: 'Go structs' } }]
+      negative: [{ code: 'not-a-style' }]
+
+  - id: stored-fields/style-label-sequelize-model
+    languages: [any]
+    match: { any: ['^sequelize-model$'] }
+    outcome: { signal: style_label, value: 'Sequelize models' }
+    reason: The plain name of the schema style sequelize-model.
+    fixtures:
+      positive: [{ code: 'sequelize-model', outcome: { signal: style_label, value: 'Sequelize models' } }]
+      negative: [{ code: 'not-a-style' }]
+
+  - id: stored-fields/style-label-mongoose-schema
+    languages: [any]
+    match: { any: ['^mongoose-schema$'] }
+    outcome: { signal: style_label, value: 'Mongoose schemas' }
+    reason: The plain name of the schema style mongoose-schema.
+    fixtures:
+      positive: [{ code: 'mongoose-schema', outcome: { signal: style_label, value: 'Mongoose schemas' } }]
+      negative: [{ code: 'not-a-style' }]
+
+  - id: stored-fields/style-label-drizzle-table
+    languages: [any]
+    match: { any: ['^drizzle-table$'] }
+    outcome: { signal: style_label, value: 'Drizzle tables' }
+    reason: The plain name of the schema style drizzle-table.
+    fixtures:
+      positive: [{ code: 'drizzle-table', outcome: { signal: style_label, value: 'Drizzle tables' } }]
+      negative: [{ code: 'not-a-style' }]
+
+  - id: stored-fields/style-label-sqlalchemy-column
+    languages: [any]
+    match: { any: ['^sqlalchemy-column$'] }
+    outcome: { signal: style_label, value: 'SQLAlchemy models' }
+    reason: The plain name of the schema style sqlalchemy-column.
+    fixtures:
+      positive: [{ code: 'sqlalchemy-column', outcome: { signal: style_label, value: 'SQLAlchemy models' } }]
+      negative: [{ code: 'not-a-style' }]
+
+  - id: stored-fields/style-label-sqlalchemy-mapped
+    languages: [any]
+    match: { any: ['^sqlalchemy-mapped$'] }
+    outcome: { signal: style_label, value: 'SQLAlchemy models' }
+    reason: The plain name of the schema style sqlalchemy-mapped.
+    fixtures:
+      positive: [{ code: 'sqlalchemy-mapped', outcome: { signal: style_label, value: 'SQLAlchemy models' } }]
+      negative: [{ code: 'not-a-style' }]
+
+  - id: stored-fields/style-label-schema-object
+    languages: [any]
+    match: { any: ['^schema-object$'] }
+    outcome: { signal: style_label, value: 'schema objects' }
+    reason: The plain name of the schema style schema-object.
+    fixtures:
+      positive: [{ code: 'schema-object', outcome: { signal: style_label, value: 'schema objects' } }]
+      negative: [{ code: 'not-a-style' }]
+
+  - id: stored-fields/style-label-medusa-model
+    languages: [any]
+    match: { any: ['^medusa-model$'] }
+    outcome: { signal: style_label, value: 'Medusa models' }
+    reason: The plain name of the schema style medusa-model.
+    fixtures:
+      positive: [{ code: 'medusa-model', outcome: { signal: style_label, value: 'Medusa models' } }]
+      negative: [{ code: 'not-a-style' }]
+
+  - id: stored-fields/style-label-content-type
+    languages: [any]
+    match: { any: ['^content-type$'] }
+    outcome: { signal: style_label, value: 'Strapi content types' }
+    reason: The plain name of the schema style content-type.
+    fixtures:
+      positive: [{ code: 'content-type', outcome: { signal: style_label, value: 'Strapi content types' } }]
+      negative: [{ code: 'not-a-style' }]
+
   # ---- where one service ends ---------------------------------------------------------------
   - id: stored-fields/schema-root
     languages: [any]
     match: { any: ['^(.*?)/?(?:db|database|migrations|migrate|schema|sql|prisma|alembic)/'] }
     outcome: { signal: schema_root, value: '$1' }
-    reason: The folder above a schema or migration folder is the root of one service; a table of one name under two roots is two tables.
+    reason: The folder above a schema or migration folder is the root of one service; a table of one name under two roots is two tables. A file with no such folder takes its own folder as the root.
     fixtures:
       positive: [{ code: 'svc-a/db/schema.sql', outcome: { signal: schema_root, value: svc-a } }, { code: 'services/orders/database/migrations/001.sql', outcome: { signal: schema_root, value: services/orders } }]
       negative: [{ code: 'src/models/user.py' }]
