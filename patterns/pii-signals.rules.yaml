@@ -8,6 +8,36 @@ description: >-
   it is the data item id, the occurrence label and the label in thirdPartyDataFlow.dataShared.
   There is one rule per type. A match still needs operation-context gating in the data-flow pass.
 settings: {}
+fragments:
+  # A short word that means something else in most places (mobile, cell, tel, login, secret) names
+  # personal data when it is the name of a declared field. The shapes below say how a declaration
+  # writes a field name, in any language: a quoted or symbol name given to a call that is named for a
+  # column type; a name followed by its type; a bare list entry; a documented property; a typed key; a
+  # type before or after the name; a column of a schema statement; a mapping tag; a name in a list of
+  # fields. Each rule writes {shape(word|word)}. A name that is prose, a style, a component prop or a
+  # value has none of them. Every repeat is bounded and no look-behind is unbounded, so a line of any
+  # length takes time in proportion to its length (tests/unit/pii-signals/rule-timing.spec.ts).
+  # An identifier is written bare or quoted: x, "x", `x`, 'x', [x]. Every shape that reads a name uses these.
+  ql: '["''`\[]?'
+  qr: '["''`\]]?'
+  decl_call: '\b(?:string|text|char|varchar|nvarchar|citext|column|field|attribute|add_?column|define_?column|change_?column|create_?column)\s*\(?\s*(?:[^,()\n]{1,60}\s*,\s*){0,3}?[''"`:]@@[''"`]?\b(?![^\n]{0,100}\b(?:bool|date|time|integer|int\b|float|decimal|json|blob|enum|double))|\badd\s+:@@\b|\bcolumn\s*\[[^\]]{1,40}\]\s*\(\s*[''"`]@@\b'
+  decl_type_after: '[''"`:]@@[''"`]?\s*,\s*[:''"`]?(?:string|text|char|varchar|citext|character)\b|[''"]@@[''"]\s*,\s*[''"]type[''"]\s*:\s*[''"](?:string|text|char|varchar)'
+  decl_list: '^\s*[''"`]@@[''"`]\s*,?\s*(?://.*|#.*)?$'
+  decl_doc: '@(?:property(?:-read|-write)?|param|prop|member|field|attribute)\s+(?:\{(?!\s*bool)[^}]{0,100}\}\s+|(?!bool)[\w|\\\[\]]{1,60}\s+)?\$?@@\b'
+  decl_typed: '(?:(?<!\([^(){}]{0,80})|(?<=\b(?:val|var|private|public|protected|readonly|final|let)\s))(?<![\w.$@-]){ql}@@{qr}[?!]?\s*:\s*(?:\{\s*[''"]?type[''"]?\s*:\s*(?=\S)(?!\S*(?:bool|date|time|int|float|decimal|json))|(?:[\w$]+\.)*(?:str|string|text|char|varchar|nvarchar|citext|nullable|maybe|option|optional(?!\[\s*bool)|\w*field|mapped\[\s*(?:optional\[\s*)?(?:str|string|text))\b)'
+  decl_spaced: '^\W*{ql}@@{qr}\s+\*?(?:\w{1,20}\.)?(?:null)?(?:character\s+varying|varchar|nvarchar|char|text|citext|string)\b|^\W*{ql}@@{qr}\s*->\s*(?:Nullable\s*<\s*)?(?:varchar|text|char|bpchar|citext)\b|\b(?:string|str|text|varchar|char|long|bigint|nsstring)\??(?:\s+|\s*\*\s*)\$?{ql}@@{qr}\s*(?:[;,={)]|$)|\b(?:text|string|varchar|str)\w{0,20}\s+get\s+@@\b'
+  decl_assigned: '^\W*@@\s*=\s*(?:\w+\.){0,4}(?:\w{0,40}(?:Column|Char|String|Text|Phone)\w{0,40}|Str|Unicode|Optional|Required)\s*\((?!\s*(?:(?:sa\.|sqlalchemy\.|db\.|models\.)?(?:Boolean|Integer|Date|DateTime|Float|Numeric|JSON|Time|BigInteger|SmallInteger|Enum|LargeBinary|bool|int|float|dict|list|date|datetime|Decimal))\b)'
+  decl_sql: '\b(?:add\s+column|alter\s+column|modify\s+column|change\s+column|column)\s+(?:if\s+not\s+exists\s+)?{ql}@@\b{qr}|\b(?:add|modify|change)\s+(?:if\s+not\s+exists\s+)?{ql}@@{qr}\s+(?:character\s+varying|varchar|nvarchar|nchar|char|text|citext|string|clob)\b|\binsert\s+(?:or\s+\w+\s+)?(?:into\s+)?[\w."`\[\]]{1,60}\s*\((?:[^)\n]{0,200}[,\s(])?{ql}@@{qr}\s*[,)]'
+  decl_tag: '\b(?:column|field|json|db|bson|yaml|gorm|form|xml|mapstructure|csv|toml|sql)\s*:\s*"(?:[^"]{0,100}[;,:])?@@\b|@[\w.]{0,40}(?:Column|ColumnInfo|Field|Property|Attribute)\s*\([^)]{0,200}\bname\s*=\s*[''"]@@\b|@(?:JsonProperty|SerializedName|JsonAlias)\s*\(\s*[''"]@@\b|<(?:property|field|column|attribute|element)\b(?![^>]{0,200}bool)[^>]{0,200}\bname\s*=\s*[''"]@@[''"]'
+  decl_name_list: '\b(?:fillable|guarded)\b[^\n]{0,80}?[''"`:]@@\b|\$(?:hidden|visible|appends)\b[^\n]{0,80}?[''"`:]@@\b|\b(?:fields|columns|attributes|permit(?:ted)?|attr_accessible|attr_accessor|attr_reader|validates\w{0,20})\b[^\n]{0,80}?[''"`:]@@\b'
+  decl_keyword: ':[\w.-]{1,40}/@@\s+:[^\n]{0,60}?(?:string|text|varchar)\b'
+  decl_next_line: '^\s*{ql}@@{qr}\s*:\s*\n\s*type\s*:\s*[''"]?(?:string|text)\b'
+  # The receivers of a member that are a screen, a style, a table or an environment, not a person.
+  ui_receivers: 'args?|sender|evt|ua|breakpoints?|devices?|platforms?|screens?|themes?|styles?|media|layouts?|navigator|window|props|config|settings|options|opts|responsive|viewport|classes|css|ui|display|sizes?|env|agent|browser|os|vars|tokens|mq|matches|query|views?|flags|features|defaults|is|tables?|rows?|grid|sheet|worksheet|ws|matrix|board|tr|td|cols?|cells|spreadsheet|excel|document|html|dom|events?|e|ev|state|store|context|ctx|bp|bps|sass|less|tailwind|bootstrap|vuetify'
+  decl_member: '(?<![\w$.<\/''"`-])(?!(?:{ui_receivers})\b)\w+(?:(?:\?\.|\.|->|::)\w+)*(?<!\b(?:{ui_receivers}))(?:\?\.|\.|->|::)@@\b(?!\s*\()(?!\s*=\s*(?:true|false)\b)'
+  # The opener of a table, class or model, and the name words of a two-factor type; the factor-secret rule reads them.
+  block_opener: '(?:^\s*(?:(?:public|internal|private|export|abstract|final|sealed|partial|static|data|pub)\s+){0,4}(?:class|struct|interface|enum|record|object|message|model|trait)\s+(?=\w)|^\s*create_table\b|^\s*create\s+table\b|^\s*type\s+(?=\w+\s*(?:=|struct|interface))|\b(?:pg|mysql|sqlite)Table\s*\()'
+  factor_name: '(?:two[_-]?factor|second[_-]?factor|totp|hotp|mfa|2fa|(?:\b|_)otp|authenticators\b|authenticator(?=[_-]?(?:apps?|devices?|secrets?|seeds?|keys?)\b)|one[_-]?time|(?:\b|_)factors?\b)'
 rules:
   - id: pii-signals/first-name
     languages: [any]
@@ -76,18 +106,130 @@ rules:
 
   - id: pii-signals/telephone-number
     languages: [any]
+    # A phone word names a number. The short words mobile, cell and tel name a device class, a table
+    # cell or an input type far more often than a number, so each counts only as the name of a declared
+    # field (see fragments): in a declaration shape, as a key, as a member of a data object, or beside a
+    # person word (customer_mobile). The bare word in prose, CSS, markup, a flag or a condition does not match.
     match:
       any:
-        - '\b(phone|phone[_-]?number|telephone|tel|mobile|mobile[_-]?number|cell|msisdn)\b'
+        - '\b(phone|phone[_-]?number|telephone|msisdn|mobile[_-]?(?:number|phone|no)|tel[_-]?(?:number|no))\b'
+        - '\b(?:user|customer|contact|billing|shipping|home|work|primary|secondary|emergency|guardian|parent|owner|member|staff|employee|student|patient|client|person|guest|attendee|subscriber)[_-]?(?:mobile|cell|tel)\b'
+        - '\[\s*[''"`](?:mobile|cell|tel)[''"`]\s*\]'
+        - '[''"`](?:mobile|cell|tel)[''"`]\s*=>'
+        - '(?<!\b(?:app|router|route|routes|server|api)\s*(?:\.|::))\b(?:key\??|has_key\??|fetch|dig|get|delete|pluck|slice|values_at)\(\s*[''"`](?:mobile|cell|tel)[''"`]'
+        - '{decl_member(mobile|cell|tel)}'
+        - '{decl_call(mobile|cell|tel)}'
+        - '{decl_type_after(mobile|cell|tel)}'
+        - '{decl_list(mobile|cell|tel)}'
+        - '{decl_doc(mobile|cell|tel)}'
+        - '{decl_typed(mobile|cell|tel)}'
+        - '{decl_spaced(mobile|cell|tel)}'
+        - '{decl_assigned(mobile|cell|tel)}'
+        - '{decl_sql(mobile|cell|tel)}'
+        - '{decl_tag(mobile|cell|tel)}'
+        - '{decl_name_list(mobile|cell|tel)}'
+        - '{decl_keyword(mobile|cell|tel)}'
+        - '{decl_next_line(mobile|cell|tel)}'
       flags: i
-    outcome: {concept: pd:TelephoneNumber, category: profile_data, name_words: [phone, number], aliases: [phone, mobile, tel, fax, new_phone, phone_number, gettelephone, get_telephone]}
-    reason: A phone, mobile or msisdn identifier holds a person's telephone number, and so does a name ending in it (getTelephone, customer_phone_number).
+    outcome: {concept: pd:TelephoneNumber, category: profile_data, name_words: [phone, number], aliases: [phone, fax, new_phone, phone_number, gettelephone, get_telephone]}
+    reason: A phone, telephone or msisdn identifier holds a person's telephone number, and so does a name ending in it (getTelephone, customer_phone_number). The short words mobile, cell and tel hold one only as the name of a declared field, a key, or a member of a data object.
     fixtures:
       positive:
+        - code: "ALTER TABLE customers ADD mobile VARCHAR(30) NULL;"
+          outcome: {concept: pd:TelephoneNumber}
+        - code: "INSERT INTO members (name, mobile, city) VALUES ('a', 'b', 'c');"
+          outcome: {concept: pd:TelephoneNumber}
+        - code: "await queryInterface.addColumn('Members', 'mobile', { type: Sequelize.STRING });"
+          outcome: {concept: pd:TelephoneNumber}
+        - code: "type Member struct {\n\tCell sql.NullString\n}"
+          outcome: {concept: pd:TelephoneNumber}
+        - code: '    @ColumnInfo(name = "mobile") val contact: String?'
+          outcome: {concept: pd:TelephoneNumber}
+        - code: "class MemberSchema(Schema):\n    tel = fields.Str()"
+          outcome: {concept: pd:TelephoneNumber}
+        - code: "class Member(db.Entity):\n    mobile = Optional(str)"
+          outcome: {concept: pd:TelephoneNumber}
         - code: 'phone_number VARCHAR(20),'
           outcome: {concept: pd:TelephoneNumber}
+        - code: 'mobile_number = form.mobile_number.data'
+          outcome: {concept: pd:TelephoneNumber}
+        - code: 'const customerMobile = req.body.customerMobile;'
+          outcome: {concept: pd:TelephoneNumber}
+        - code: "search_by_field(lead_data['Mobile'])"
+          outcome: {concept: pd:TelephoneNumber}
+        - code: "'Mobile' => formatted_phone_number,"
+          outcome: {concept: pd:TelephoneNumber}
+        - code: 'sendSms(contact.mobile, body)'
+          outcome: {concept: pd:TelephoneNumber}
+        - code: 'sendSms(guardian.cell, body)'
+          outcome: {concept: pd:TelephoneNumber}
+        - code: '  mobile VARCHAR(20) NOT NULL,'
+          outcome: {concept: pd:TelephoneNumber}
+        - code: '  mobile character varying(255),'
+          outcome: {concept: pd:TelephoneNumber}
+        - code: 'mobile = models.CharField(max_length=20, blank=True)'
+          outcome: {concept: pd:TelephoneNumber}
+        - code: 't.string :cell'
+          outcome: {concept: pd:TelephoneNumber}
+        - code: 't.string "mobile"'
+          outcome: {concept: pd:TelephoneNumber}
+        - code: "$table->string('mobile', 20);"
+          outcome: {concept: pd:TelephoneNumber}
+        - code: "        'mobile',"
+          outcome: {concept: pd:TelephoneNumber}
+        - code: ' * @property string $mobile'
+          outcome: {concept: pd:TelephoneNumber}
+        - code: "mobile: {type: 'string'},"
+          outcome: {concept: pd:TelephoneNumber}
+        - code: 'mobile: { type: DataTypes.STRING },'
+          outcome: {concept: pd:TelephoneNumber}
+        - code: '@Column() mobile: string;'
+          outcome: {concept: pd:TelephoneNumber}
+        - code: '@Column(name = "mobile")'
+          outcome: {concept: pd:TelephoneNumber}
+        - code: 'val mobile: String?'
+          outcome: {concept: pd:TelephoneNumber}
+        - code: 'mobile: Optional[str]'
+          outcome: {concept: pd:TelephoneNumber}
+        - code: 'mobile: z.string(),'
+          outcome: {concept: pd:TelephoneNumber}
+        - code: 'field :mobile, :string'
+          outcome: {concept: pd:TelephoneNumber}
+        - code: 'private String mobile;'
+          outcome: {concept: pd:TelephoneNumber}
+        - code: 'UserName string `json:"tel"`'
+          outcome: {concept: pd:TelephoneNumber}
+        - code: 'ALTER TABLE users ADD COLUMN mobile VARCHAR(20);'
+          outcome: {concept: pd:TelephoneNumber}
       negative:
+        - code: "ALTER TABLE devices ADD mobile BOOLEAN DEFAULT false;"
+        - code: "await queryInterface.addColumn('Layouts', 'mobile', { type: Sequelize.BOOLEAN });"
+        - code: "type Layout struct {\n\tMobile layout.Breakpoint\n}"
+        - code: "    mobile = Column(Boolean, default=False)"
+        - code: "class LayoutSchema(Schema):\n    mobile = fields.Boolean()"
+        - code: "SELECT id FROM devices WHERE mobile = true;"
         - code: 'price NUMERIC(10, 2),'
+        - code: 'if (layout === "mobile" || isEmbed) {'
+        - code: 'const isMobile = useMediaQuery("(max-width: 640px)");'
+        - code: '<td class="footer-cell" align="right">'
+        - code: 'rows.map((cell) => cell.trim())'
+        - code: '<input type="tel" name="contact" />'
+        - code: "href.start_with?('#', 'mailto:', 'tel:')"
+        - code: 'mobile: { columns: 1 },'
+        - code: 'user_visit.mobile = true if opts[:mobile]'
+        - code: '# Mobile clients post JSON to this endpoint'
+        - code: '<div class="mobile">'
+        - code: 'const sizes = ["mobile", "tablet"];'
+        - code: ' * @property bool $mobile'
+        - code: '  mobile boolean DEFAULT false,'
+        - code: 'mobile: { type: DataTypes.BOOLEAN },'
+        - code: '@Prop() mobile: boolean;'
+        - code: 'el.classList.add("mobile");'
+        - code: 'val mobile = isMobile(ua)'
+        - code: 'mobile: z.boolean(),'
+        - code: 'const w = sheet.cell.width;'
+        - code: 'const gap = breakpoints.mobile;'
+        - code: 'scope :mobile, -> { where(kind: 1) }'
 
   - id: pii-signals/physical-address
     languages: [any]
@@ -277,19 +419,82 @@ rules:
 
   - id: pii-signals/username
     languages: [any]
+    # A username word names the name a person signs in with. The bare word login is also a page, an
+    # action, a route and prose (the login page, /login, Too many login attempts), so it counts only
+    # as the name of a declared field (see fragments), a member (user.login), a symbol (:login), a key
+    # (['login'], json:"login"), a name assigned or typed (login = ..., login: str) or a login and password pair.
     match:
       any:
-        - '\b(username|user[_-]?name|login|login[_-]?id)\b'
+        - '\b(username|user[_-]?name|login[_-]?id)\b'
+        - '(?<![''"`][\w.-]{0,60})(?:\?\.|\.|->)login\b(?!\s*\()'
+        - '(?<![\w:]):login\b(?!\s*(?:=>|\())'
+        - '\[\s*[''"`]login[''"`]\s*\]|[''"`]login[''"`]\s*=>'
+        - '(?<!\b(?:app|router|route|routes|server|api)\s*(?:\.|::))\b(?:key\??|has_key\??|fetch|dig|get|delete|pluck|slice|values_at)\(\s*[''"`]login[''"`]'
+        - '(?<![\w/.-])login\s*(?:=(?![=>])|:(?![:/]))(?!\s*(?:async\b|function\b|(?:\([\w\s,.:]{0,40}\)|\w+)\s*=>|use(?:Callback|Memo)\b))'
+        - '\blogin\s*,\s*(?:password|passwd|pass|pwd)\b|\b(?:password|passwd|pass|pwd)\s*,\s*login\b'
+        - '{decl_call(login)}'
+        - '{decl_type_after(login)}'
+        - '{decl_doc(login)}'
+        - '{decl_typed(login)}'
+        - '{decl_spaced(login)}'
+        - '{decl_sql(login)}'
+        - '{decl_tag(login)}'
+        - '{decl_name_list(login)}'
+        - '{decl_keyword(login)}'
+        - '{decl_next_line(login)}'
       flags: i
     outcome: {concept: pd:Username, category: credentials, name_words: [username], aliases: [user_login, external_username, user_nicename, getusername, get_username, new_username]}
-    reason: A username or login identifier, or a username getter (getUsername), holds the name a person signs in with; new_username is the name a rename sets. A user id is the account key, not the name (pii-signals/user-id).
+    reason: A username identifier or getter (getUsername) holds the name a person signs in with. The bare word login counts only as a declared field, a key or a member, not as a page, a route or prose. A user id is the account key (pii-signals/user-id).
     fixtures:
       positive:
         - code: 'username = request.form[''username'']'
           outcome: {concept: pd:Username}
+        - code: 'validates_presence_of :login, :firstname, :lastname'
+          outcome: {concept: pd:Username}
+        - code: 'UserName string `json:"login"`'
+          outcome: {concept: pd:Username}
+        - code: 'gh_login = payload.get("login")'
+          outcome: {concept: pd:Username}
+        - code: 'return user.login.downcase'
+          outcome: {concept: pd:Username}
+        - code: 'def initialize(login, password, path_encoding)'
+          outcome: {concept: pd:Username}
+        - code: 'login: str'
+          outcome: {concept: pd:Username}
+        - code: '@Column(name = "login", length = 50, unique = true)'
+          outcome: {concept: pd:Username}
+        - code: 'private String login;'
+          outcome: {concept: pd:Username}
+        - code: 't.string "login"'
+          outcome: {concept: pd:Username}
+        - code: 't.column "login", :string'
+          outcome: {concept: pd:Username}
+        - code: "$table->string('login');"
+          outcome: {concept: pd:Username}
+        - code: ' * @property string $login'
+          outcome: {concept: pd:Username}
+        - code: '  login String'
+          outcome: {concept: pd:Username}
+        - code: '  login character varying(50) NOT NULL,'
+          outcome: {concept: pd:Username}
+        - code: "    table.string('login').notNullable();"
+          outcome: {concept: pd:Username}
       negative:
         - code: 'display_color = prefs.color'
         - code: 'post.user_id = current_user.id'
+        - code: 'const url = `/auth/login?email=${email}`;'
+        - code: 'message: `Too many login attempts. Please wait before trying again.`,'
+        - code: 'router.push("/login");'
+        - code: '$user = $this->login( $credentials );'
+        - code: '<a href="/login">Sign in</a>'
+        - code: 'area: "login"'
+        - code: 'token_revoke_url="https://login.salesforce.com/services/oauth2/revoke",'
+        - code: 'redirect_to "login"'
+        - code: "return redirect()->route('login');"
+        - code: ' * @see the login page'
+        - code: '  login Boolean'
+        - code: '  login_attempts integer,'
+        - code: "    app.get('login', showLogin);"
 
   - id: pii-signals/user-id
     languages: [any]
@@ -385,16 +590,105 @@ rules:
     languages: [any]
     match:
       any:
-        - '\b(password|passwd|pass|pwd|passphrase|secret)\b'
+        - '\b(password|passwd|pass|pwd|passphrase)\b'
       flags: i
     outcome: {concept: pd:Password, category: credentials, name_words: [password], aliases: [pass, passwd, user_pass, share_password, new_password, plain, getpassword, get_password, has_secure_password]}
     reason: >-
-      A password, passphrase or secret identifier holds a credential a person signs in with. A Rails
-      has_secure_password declaration gives the model a password attribute (stored as password_digest).
+      A password, passphrase or pass identifier holds a credential a person signs in with; so does
+      has_secure_password. Not secret: a signing key or an application secret is no person's password.
     fixtures:
       positive:
         - code: 'password = form.password.data'
           outcome: {concept: pd:Password}
+        - code: 'auth: { user, pass },'
+          outcome: {concept: pd:Password}
+        - code: "$redis->auth($parsed['pass']);"
+          outcome: {concept: pd:Password}
       negative:
         - code: 'passenger = form.passenger.data'
+        - code: 'const secret = settingsCache.get(''admin_session_secret'');'
+        - code: 'return computeWebhookSignature(timestamp, body, secret);'
+        - code: 'jwt.verify(token, secret, options);'
 
+
+  # The secret a person's two-factor or authenticator app shares with the server is a credential of that
+  # person. A name that says it (totp_secret, authenticator_secret) is enough. A bare secret counts only
+  # inside a table, class or model whose own name says two-factor (requires.inside: the nearest opener above
+  # names a factor, and no other opener or block end stands between). An application, signing, webhook or
+  # client secret is not one; a secret that cannot be placed is missed, not guessed.
+  - id: pii-signals/factor-secret
+    languages: [any]
+    requires:
+      inside:
+        start: '{block_opener}[^\n]{0,120}?{factor_name}|{factor_name}[_-]?(?:secret|seed)'
+        end: '{block_opener}|^(?:end|\}\)?;?|\)\s*;?)\s*$'
+        max_lines: 80
+    match:
+      any:
+        - '{factor_name}[_-]?(?:secret|seed)'
+        - '{decl_call(secret)}'
+        - '{decl_type_after(secret)}'
+        - '{decl_list(secret)}'
+        - '{decl_doc(secret)}'
+        - '{decl_typed(secret)}'
+        - '{decl_spaced(secret)}'
+        - '{decl_assigned(secret)}'
+        - '{decl_sql(secret)}'
+        - '{decl_tag(secret)}'
+        - '{decl_next_line(secret)}'
+      flags: is
+    outcome: {concept: pd:SecretText, category: credentials, name_words: [factor, secret], aliases: []}
+    reason: A two-factor secret named for its factor (totp_secret, authenticator_secret), or a secret declared inside a table, class or model whose name says two-factor, is the shared secret of a person's second factor. Application, signing and webhook secrets are not.
+    fixtures:
+      positive:
+        - code: 'user.totp_secret = ROTP::Base32.random'
+          outcome: {concept: pd:SecretText}
+        - code: 'authenticator_secret = Column(String(32))'
+          outcome: {concept: pd:SecretText}
+        - code: 'otpSecret: string;'
+          outcome: {concept: pd:SecretText}
+        - code: |
+            create_table :user_two_factors do |t|
+              t.integer :user_id
+              t.string :secret
+            end
+          outcome: {concept: pd:SecretText}
+        - code: |
+            create_table "user_second_factors" do |t|
+              t.integer "user_id"
+              t.string "secret"
+            end
+          outcome: {concept: pd:SecretText}
+        - code: |
+            class OtpDevice(models.Model):
+                secret = models.CharField(max_length=64)
+          outcome: {concept: pd:SecretText}
+        - code: |
+            CREATE TABLE mfa_factors (
+              user_id integer,
+              `secret` varchar(64)
+            );
+          outcome: {concept: pd:SecretText}
+      negative:
+        - code: 'const secret = process.env.JWT_SECRET;'
+        - code: |
+            create_table :webhooks do |t|
+              t.integer :user_id
+              t.string :secret
+            end
+        - code: |
+            create_table "users" do |t|
+              t.boolean "two_factor_enabled"
+            end
+
+            create_table "webhooks" do |t|
+              t.string "secret"
+            end
+        - code: |
+            create_table "oauth_applications" do |t|
+              t.string "secret"
+            end
+
+            create_table "mfa_methods" do |t|
+        - code: 'return computeWebhookSignature(timestamp, body, secret);'
+        - code: 'client_secret = settings.OAUTH_CLIENT_SECRET'

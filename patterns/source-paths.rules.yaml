@@ -268,3 +268,32 @@ rules:
         - code: 'app/models/user.rb'
         - code: 'lib/logger/formatter.rb'
         - code: 'app/db/migration_helper.rb'
+
+  # A lock file is written by a package manager from the manifest. It names packages, versions and
+  # integrity hashes, never a value the application holds, so it is not scanned for personal data
+  # (false-alarm round, 2026-12-22). The manifest (package.json, composer.json) is still read.
+  - id: source-paths/dependency-lock-file
+    languages: [any]
+    match:
+      any:
+        - '(?:^|\/)(?:package-lock\.json|npm-shrinkwrap\.json|pnpm-lock\.ya?ml|yarn\.lock|bun\.lockb?|deno\.lock|composer\.lock|Gemfile\.lock|Pipfile\.lock|poetry\.lock|uv\.lock|Cargo\.lock|Podfile\.lock|Package\.resolved|pubspec\.lock|mix\.lock|flake\.lock|go\.sum|packages\.lock\.json|paket\.lock|conan\.lock|gradle\.lockfile|\.terraform\.lock\.hcl)$'
+        - '\.lock$'
+      flags: i
+    outcome: { signal: dependency_lock_file }
+    reason: A lock file lists the packages and the integrity hashes that a package manager resolved. It is generated, it names no data of the application, and its hashes spell words (pass, nin) by chance.
+    fixtures:
+      positive:
+        - code: 'pnpm-lock.yaml'
+          outcome: { signal: dependency_lock_file }
+        - code: 'apps/web/package-lock.json'
+          outcome: { signal: dependency_lock_file }
+        - code: 'Gemfile.lock'
+          outcome: { signal: dependency_lock_file }
+        - code: 'go.sum'
+          outcome: { signal: dependency_lock_file }
+        - code: 'services/api/composer.lock'
+          outcome: { signal: dependency_lock_file }
+      negative:
+        - code: 'package.json'
+        - code: 'src/lock-manager.ts'
+        - code: 'config/locks.yaml'

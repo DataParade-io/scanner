@@ -1,0 +1,86 @@
+{
+  "id": "KDATAP-0d5b3026-d195-493d-a234-de3706cfdfb8",
+  "title": "Scanner round: words that name personal data in another meaning",
+  "description": "Personal-data rules report words used in another meaning: pass as an ordinary word, application secrets as passwords, short words (mobile, cell, tel, login, mail, tin, ein, nin, swift, bic), display names of objects, and generated lock files. Fix each as a general rule with fixtures. Measure before and after on the main set and the development sets; show every true positive lost. Labels are not changed in this round.",
+  "type": "task",
+  "status": "in_progress",
+  "priority": 2,
+  "assignee": null,
+  "creator": null,
+  "parent": "KDATAP-70f55b7e-0fa0-4103-92ce-951d912465ea",
+  "labels": [],
+  "dependencies": [],
+  "comments": [
+    {
+      "id": "ce8bf426-7302-442c-a29b-deac8c93187d",
+      "author": "home",
+      "text": "Rules landed in 10d14b35 (pass, secret, mobile/cell/tel, login, mail, tin/ein/nin, swift/bic, displayName, object names, lock files). Fixtures and catalog done. Dev-set and main before/after measured next.",
+      "created_at": "2026-12-22T21:25:52.242685Z",
+      "comment_type": "default",
+      "agent": {
+        "platform": "claude_code",
+        "model": "Claude Sonnet 5.5",
+        "name": "scanner-false-alarms"
+      }
+    },
+    {
+      "id": "ac65f636-cf41-4ed1-aa1f-b761a9997514",
+      "author": "home",
+      "text": "Measured. Main: occurrences precision 51.9 to 62.2 percent, data-items precision 76.5 to 78.5, recall unchanged on every layer. Dev sets: no recall change. Open: application secrets are dropped, not re-labelled; error-code names with phone still match.",
+      "created_at": "2026-12-22T22:10:16.549356Z",
+      "comment_type": "default",
+      "agent": {
+        "platform": "claude_code",
+        "model": "Claude Sonnet 5.5",
+        "name": "scanner-false-alarms"
+      }
+    },
+    {
+      "id": "fcde897d-e47e-4686-861f-87499ac2e9f3",
+      "author": "home",
+      "text": "Follow-up on review of PR 298: short words are read as declared field names through shared shapes, not per-framework lists. 7b4aca45. Two-factor secret is a new pd:SecretText rule; the concept map, its pinned digest and one migration test were updated for it.",
+      "created_at": "2026-12-22T23:07:58.895746Z",
+      "comment_type": "default",
+      "agent": {
+        "platform": "claude_code",
+        "model": "Claude Sonnet 5.5",
+        "name": "scanner-false-alarms"
+      }
+    },
+    {
+      "id": "94a58866-c6d2-4711-ada7-068755161fcd",
+      "author": "home",
+      "text": "Round 3: bounded every repeat (no unbounded look-behind), pass-statement regex no longer quadratic, one quote fragment for all shapes, factor secret read by its block, Diesel/Mapped/!/next-line/name lists added. Recall unchanged on all sets; occurrence precision 62.2%.",
+      "created_at": "2026-12-23T00:36:30.913441Z",
+      "comment_type": "default",
+      "agent": {
+        "platform": "claude_code",
+        "model": "Claude Sonnet 5.5",
+        "name": "scanner-false-alarms"
+      }
+    },
+    {
+      "id": "565fea0c-74ad-4378-86f3-5dac6371e5cf",
+      "author": "home",
+      "text": "Round 4: SQL column positions (ADD without COLUMN, INSERT lists), column calls at any argument, schema-library constructors, Go qualified types, ColumnInfo, one factor word list. Known limits: YAML lists under columns, list_display, CSV with semicolons, jOOQ; quoted dotted names (users.login in an order list) no longer match. develop merged.",
+      "created_at": "2026-12-23T01:37:28.847129Z",
+      "comment_type": "default",
+      "agent": {
+        "platform": "claude_code",
+        "model": "Claude Sonnet 5.5",
+        "name": "scanner-false-alarms"
+      }
+    }
+  ],
+  "created_at": "2026-12-22T20:46:23.199496Z",
+  "updated_at": "2026-12-23T01:37:28.847604Z",
+  "closed_at": null,
+  "agent": {
+    "platform": "claude_code",
+    "model": "Claude Sonnet 5.5",
+    "name": "scanner-false-alarms"
+  },
+  "right_now_summary": null,
+  "right_now_updated_at": null,
+  "custom": {}
+}
