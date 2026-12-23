@@ -1,3 +1,4 @@
+import { countWork } from "./stored-field-work";
 import type { FileInfo } from "../core/types/file";
 import type { ColumnCandidate } from "./column-catalog";
 import { firstSpanValue, spanHits, storedValue } from "./stored-field-rules";
@@ -42,6 +43,7 @@ function fileLines(file: FileInfo): { lineOf: (offset: number) => number; lines:
 const fileLineText = new WeakMap<object, string[]>();
 
 function lineIndex(text: string): (offset: number) => number {
+  countWork("lineIndexChars", text.length);
   const starts = [0];
   for (let i = 0; i < text.length; i += 1) if (text[i] === "\n") starts.push(i + 1);
   return (offset) => {
