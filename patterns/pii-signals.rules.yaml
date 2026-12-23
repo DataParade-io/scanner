@@ -20,15 +20,15 @@ fragments:
   # An identifier is written bare or quoted: x, "x", `x`, 'x', [x]. Every shape that reads a name uses these.
   ql: '["''`\[]?'
   qr: '["''`\]]?'
-  decl_call: '\b(?:string|text|char|varchar|nvarchar|citext|column|field|attribute|add_column)\s*\(?\s*(?:[:\w@$.''"`]{1,60}\s*,\s*)?[''"`:]@@\b|\badd\s+:@@\b|\bcolumn\s*\[[^\]]{1,40}\]\s*\(\s*[''"`]@@\b'
+  decl_call: '\b(?:string|text|char|varchar|nvarchar|citext|column|field|attribute|add_?column|define_?column|change_?column|create_?column)\s*\(?\s*(?:[^,()\n]{1,60}\s*,\s*){0,3}?[''"`:]@@[''"`]?\b(?![^\n]{0,100}\b(?:bool|date|time|integer|int\b|float|decimal|json|blob|enum|double))|\badd\s+:@@\b|\bcolumn\s*\[[^\]]{1,40}\]\s*\(\s*[''"`]@@\b'
   decl_type_after: '[''"`:]@@[''"`]?\s*,\s*[:''"`]?(?:string|text|char|varchar|citext|character)\b|[''"]@@[''"]\s*,\s*[''"]type[''"]\s*:\s*[''"](?:string|text|char|varchar)'
   decl_list: '^\s*[''"`]@@[''"`]\s*,?\s*(?://.*|#.*)?$'
   decl_doc: '@(?:property(?:-read|-write)?|param|prop|member|field|attribute)\s+(?:\{(?!\s*bool)[^}]{0,100}\}\s+|(?!bool)[\w|\\\[\]]{1,60}\s+)?\$?@@\b'
   decl_typed: '(?:(?<!\([^(){}]{0,80})|(?<=\b(?:val|var|private|public|protected|readonly|final|let)\s))(?<![\w.$@-]){ql}@@{qr}[?!]?\s*:\s*(?:\{\s*[''"]?type[''"]?\s*:\s*(?=\S)(?!\S*(?:bool|date|time|int|float|decimal|json))|(?:[\w$]+\.)*(?:str|string|text|char|varchar|nvarchar|citext|nullable|maybe|option|optional(?!\[\s*bool)|\w*field|mapped\[\s*(?:optional\[\s*)?(?:str|string|text))\b)'
-  decl_spaced: '^\W*{ql}@@{qr}\s+\*?(?:character\s+varying|varchar|nvarchar|char|text|citext|string)\b|^\W*{ql}@@{qr}\s*->\s*(?:Nullable\s*<\s*)?(?:varchar|text|char|bpchar|citext)\b|\b(?:string|str|text|varchar|char|long|bigint|nsstring)\??(?:\s+|\s*\*\s*)\$?{ql}@@{qr}\s*(?:[;,={)]|$)|\b(?:text|string|varchar|str)\w{0,20}\s+get\s+@@\b'
-  decl_assigned: '^\W*@@\s*=\s*(?:\w+\.){0,4}\w{0,40}(?:Column|Char|String|Text|Phone)\w{0,40}\('
-  decl_sql: '\b(?:add\s+column|alter\s+column|column)\s+(?:if\s+not\s+exists\s+)?{ql}@@\b{qr}'
-  decl_tag: '\b(?:column|field|json|db|bson|yaml|gorm|form|xml|mapstructure|csv|toml|sql)\s*:\s*"(?:[^"]{0,100}[;,:])?@@\b|@\w{0,20}(?:Column|Field|Property|Attribute|JsonProperty|SerializedName)\s*\([^)]{0,200}\bname\s*=\s*[''"]@@\b|@(?:JsonProperty|SerializedName|JsonAlias)\s*\(\s*[''"]@@\b|<(?:property|field|column|attribute|element)\b(?![^>]{0,200}bool)[^>]{0,200}\bname\s*=\s*[''"]@@[''"]'
+  decl_spaced: '^\W*{ql}@@{qr}\s+\*?(?:\w{1,20}\.)?(?:null)?(?:character\s+varying|varchar|nvarchar|char|text|citext|string)\b|^\W*{ql}@@{qr}\s*->\s*(?:Nullable\s*<\s*)?(?:varchar|text|char|bpchar|citext)\b|\b(?:string|str|text|varchar|char|long|bigint|nsstring)\??(?:\s+|\s*\*\s*)\$?{ql}@@{qr}\s*(?:[;,={)]|$)|\b(?:text|string|varchar|str)\w{0,20}\s+get\s+@@\b'
+  decl_assigned: '^\W*@@\s*=\s*(?:\w+\.){0,4}(?:\w{0,40}(?:Column|Char|String|Text|Phone)\w{0,40}|Str|Unicode|Optional|Required)\s*\((?!\s*(?:(?:sa\.|sqlalchemy\.|db\.|models\.)?(?:Boolean|Integer|Date|DateTime|Float|Numeric|JSON|Time|BigInteger|SmallInteger|Enum|LargeBinary|bool|int|float|dict|list|date|datetime|Decimal))\b)'
+  decl_sql: '\b(?:add\s+column|alter\s+column|modify\s+column|change\s+column|column)\s+(?:if\s+not\s+exists\s+)?{ql}@@\b{qr}|\b(?:add|modify|change)\s+(?:if\s+not\s+exists\s+)?{ql}@@{qr}\s+(?:character\s+varying|varchar|nvarchar|nchar|char|text|citext|string|clob)\b|\binsert\s+(?:or\s+\w+\s+)?(?:into\s+)?[\w."`\[\]]{1,60}\s*\((?:[^)\n]{0,200}[,\s(])?{ql}@@{qr}\s*[,)]'
+  decl_tag: '\b(?:column|field|json|db|bson|yaml|gorm|form|xml|mapstructure|csv|toml|sql)\s*:\s*"(?:[^"]{0,100}[;,:])?@@\b|@[\w.]{0,40}(?:Column|ColumnInfo|Field|Property|Attribute)\s*\([^)]{0,200}\bname\s*=\s*[''"]@@\b|@(?:JsonProperty|SerializedName|JsonAlias)\s*\(\s*[''"]@@\b|<(?:property|field|column|attribute|element)\b(?![^>]{0,200}bool)[^>]{0,200}\bname\s*=\s*[''"]@@[''"]'
   decl_name_list: '\b(?:fillable|guarded)\b[^\n]{0,80}?[''"`:]@@\b|\$(?:hidden|visible|appends)\b[^\n]{0,80}?[''"`:]@@\b|\b(?:fields|columns|attributes|permit(?:ted)?|attr_accessible|attr_accessor|attr_reader|validates\w{0,20})\b[^\n]{0,80}?[''"`:]@@\b'
   decl_keyword: ':[\w.-]{1,40}/@@\s+:[^\n]{0,60}?(?:string|text|varchar)\b'
   decl_next_line: '^\s*{ql}@@{qr}\s*:\s*\n\s*type\s*:\s*[''"]?(?:string|text)\b'
@@ -37,8 +37,7 @@ fragments:
   decl_member: '(?<![\w$.<\/''"`-])(?!(?:{ui_receivers})\b)\w+(?:(?:\?\.|\.|->|::)\w+)*(?<!\b(?:{ui_receivers}))(?:\?\.|\.|->|::)@@\b(?!\s*\()(?!\s*=\s*(?:true|false)\b)'
   # The opener of a table, class or model, and the name words of a two-factor type; the factor-secret rule reads them.
   block_opener: '(?:^\s*(?:(?:public|internal|private|export|abstract|final|sealed|partial|static|data|pub)\s+){0,4}(?:class|struct|interface|enum|record|object|message|model|trait)\s+(?=\w)|^\s*create_table\b|^\s*create\s+table\b|^\s*type\s+(?=\w+\s*(?:=|struct|interface))|\b(?:pg|mysql|sqlite)Table\s*\()'
-  factor_name: '(?:two[_-]?factor|second[_-]?factor|totp|hotp|mfa|2fa|(?:\b|_)otp|authenticator|one[_-]?time)'
-  factor_word: '(?:two[_-]?factor|second[_-]?factor|totp|hotp|mfa|2fa|(?:\b|_)otp|one[_-]?time|authenticators\b|(?:\b|_)factors?\b)'
+  factor_name: '(?:two[_-]?factor|second[_-]?factor|totp|hotp|mfa|2fa|(?:\b|_)otp|authenticators\b|authenticator(?=[_-]?(?:apps?|devices?|secrets?|seeds?|keys?)\b)|one[_-]?time|(?:\b|_)factors?\b)'
 rules:
   - id: pii-signals/first-name
     languages: [any]
@@ -136,6 +135,20 @@ rules:
     reason: A phone, telephone or msisdn identifier holds a person's telephone number, and so does a name ending in it (getTelephone, customer_phone_number). The short words mobile, cell and tel hold one only as the name of a declared field, a key, or a member of a data object.
     fixtures:
       positive:
+        - code: "ALTER TABLE customers ADD mobile VARCHAR(30) NULL;"
+          outcome: {concept: pd:TelephoneNumber}
+        - code: "INSERT INTO members (name, mobile, city) VALUES ('a', 'b', 'c');"
+          outcome: {concept: pd:TelephoneNumber}
+        - code: "await queryInterface.addColumn('Members', 'mobile', { type: Sequelize.STRING });"
+          outcome: {concept: pd:TelephoneNumber}
+        - code: "type Member struct {\n\tCell sql.NullString\n}"
+          outcome: {concept: pd:TelephoneNumber}
+        - code: '    @ColumnInfo(name = "mobile") val contact: String?'
+          outcome: {concept: pd:TelephoneNumber}
+        - code: "class MemberSchema(Schema):\n    tel = fields.Str()"
+          outcome: {concept: pd:TelephoneNumber}
+        - code: "class Member(db.Entity):\n    mobile = Optional(str)"
+          outcome: {concept: pd:TelephoneNumber}
         - code: 'phone_number VARCHAR(20),'
           outcome: {concept: pd:TelephoneNumber}
         - code: 'mobile_number = form.mobile_number.data'
@@ -189,6 +202,12 @@ rules:
         - code: 'ALTER TABLE users ADD COLUMN mobile VARCHAR(20);'
           outcome: {concept: pd:TelephoneNumber}
       negative:
+        - code: "ALTER TABLE devices ADD mobile BOOLEAN DEFAULT false;"
+        - code: "await queryInterface.addColumn('Layouts', 'mobile', { type: Sequelize.BOOLEAN });"
+        - code: "type Layout struct {\n\tMobile layout.Breakpoint\n}"
+        - code: "    mobile = Column(Boolean, default=False)"
+        - code: "class LayoutSchema(Schema):\n    mobile = fields.Boolean()"
+        - code: "SELECT id FROM devices WHERE mobile = true;"
         - code: 'price NUMERIC(10, 2),'
         - code: 'if (layout === "mobile" || isEmbed) {'
         - code: 'const isMobile = useMediaQuery("(max-width: 640px)");'
@@ -407,7 +426,7 @@ rules:
     match:
       any:
         - '\b(username|user[_-]?name|login[_-]?id)\b'
-        - '(?:\?\.|\.|->)login\b(?!\s*\()'
+        - '(?<![''"`][\w.-]{0,60})(?:\?\.|\.|->)login\b(?!\s*\()'
         - '(?<![\w:]):login\b(?!\s*(?:=>|\())'
         - '\[\s*[''"`]login[''"`]\s*\]|[''"`]login[''"`]\s*=>'
         - '(?<!\b(?:app|router|route|routes|server|api)\s*(?:\.|::))\b(?:key\??|has_key\??|fetch|dig|get|delete|pluck|slice|values_at)\(\s*[''"`]login[''"`]'
@@ -601,7 +620,7 @@ rules:
     languages: [any]
     requires:
       inside:
-        start: '{block_opener}[^\n]{0,120}?{factor_word}|{factor_name}[_-]?(?:secret|seed)'
+        start: '{block_opener}[^\n]{0,120}?{factor_name}|{factor_name}[_-]?(?:secret|seed)'
         end: '{block_opener}|^(?:end|\}\)?;?|\)\s*;?)\s*$'
         max_lines: 80
     match:

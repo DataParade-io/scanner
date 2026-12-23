@@ -123,6 +123,7 @@ describe("a bare secret is read inside a block that names a second factor", () =
     ["rails table", "db/schema.rb", 'create_table "user_second_factors" do |t|\n  t.integer "user_id"\n  t.string "secret"\nend\n', [3]],
     ["c# class", "src/SecondFactor.cs", "public class SecondFactor {\n  public string Secret { get; set; }\n}\n", [2]],
     ["backtick sql", "db/a.sql", "CREATE TABLE mfa_factors (\n  user_id int,\n  `secret` varchar(64)\n);\n", [3]],
+    ["rails table named authenticator apps", "db/schema.rb", 'create_table "authenticator_apps" do |t|\n  t.string "secret"\nend\n', [2]],
     ["go struct", "models/factor.go", 'type TotpFactor struct {\n\tSecret string `json:"secret"`\n}\n', [2]],
     ["rust struct", "src/factor.rs", "pub struct TotpFactor {\n    pub secret: String,\n}\n", [2]],
   ])("%s", (_n, file, content, lines) => {
