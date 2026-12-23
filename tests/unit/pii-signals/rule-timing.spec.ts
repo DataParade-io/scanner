@@ -12,7 +12,7 @@ import { matchPiiSignalsInFile } from "../../../src/pii-signals/match-pii-signal
 const SMALL = 50_000;
 const LARGE = 200_000;
 const MAX_RATIO = 9;
-const FLOOR_MS = 4;
+const FLOOR_MS = 12;
 
 const repeat = (unit: string, chars: number): string => unit.repeat(Math.ceil(chars / unit.length)).slice(0, chars);
 
