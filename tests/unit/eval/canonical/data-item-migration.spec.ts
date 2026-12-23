@@ -96,7 +96,7 @@ describe("data-item migration", () => {
     expect(result.mapEntry).toBeUndefined();
   });
 
-  it("keeps credential_secret label with password suffix as tier A", () => {
+  it("maps a pd:SecretText label with a password name by the label, now that the scanner detects pd:SecretText", () => {
     const bucket = classifyDataItemRow(
       dataItemRecord({
         id: "redmine-plain-password",
@@ -105,7 +105,7 @@ describe("data-item migration", () => {
       }),
       "skipped",
     ).bucket;
-    expect(bucket).toBe("tier_a_canonical_suffix");
+    expect(bucket).toBe("tier_b_label_guided");
   });
 
   it("keeps directus first_name with person_name label as tier A", () => {

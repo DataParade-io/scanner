@@ -50,6 +50,7 @@ const LOCKED_ROWS: ReadonlyArray<{ ruleId: string; ancestry: readonly string[] }
   { ruleId: "pd:UID", ancestry: ["pd:External", "pd:Identifying", "pd:UID"] },
   { ruleId: "pd:EmailAddress", ancestry: ["pd:Tracking", "pd:Contact", "pd:EmailAddress"] },
   { ruleId: "pd:Password", ancestry: ["pd:Internal", "pd:Authenticating", "pd:Password"] },
+  { ruleId: "pd:SecretText", ancestry: ["pd:Internal", "pd:Authenticating", "pd:SecretText"] },
 ];
 
 describe("personal data concept map", () => {
