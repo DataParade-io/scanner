@@ -1,0 +1,1083 @@
+schema: rules/v1
+pack: stored-field-decisions
+kind: field_decision
+version: 1
+description: >-
+  Decides, from the parsed store of a stored field, whether a name that could be personal data is. A store is
+  written as one header line and one line per field (name, type, declaration text). A rule matches the line of
+  the field and reads the other lines of the store: the fields beside it are strong evidence, the word of the
+  store is weak. The strongest rule of a field and type decides: a veto (not_personal), a yes (personal), or
+  nothing (undecided, kept with its reason for the next step). The line rules in pii-signals keep only names
+  that are personal alone.
+settings: {}
+fragments:
+  # One field of a store is one line: `name<TAB>type<TAB>declaration text` (names in snake case), under one header line
+  # `# store: name`. A rule matches the line of the field it judges, and reads the other lines of the store (the
+  # fields beside it, the store word in the header) through near and not_near. A word of a store is weak evidence;
+  # the other fields of the store are the strong evidence.
+  identity_field: '^(?:email|e_mail|email_address|first_name|last_name|full_name|given_name|family_name|middle_name|surname|phone|phone_number|mobile|mobile_number|telephone|date_of_birth|birth_date|birthday|dob|gender|avatar|avatar_url|nickname|ssn|national_id)\t'
+  name_company: '^(?:first_name|last_name|given_name|family_name|middle_name|surname|full_name|ssn|national_id)\t'
+  addr_street_field: '^(?:(?:billing|shipping|home|mailing|work|delivery|ship|bill|customer|contact)_)?(?:street|street_address|street_name|street_line_?[12]|address|address_line_?[12]|address_?[12]|addr_?[12]?|house_number|building_number|apartment|unit_number)\t'
+  street_field: '^(?:(?:billing|shipping|home|mailing|work|delivery|ship|bill|customer|contact)_)?(?:street|street_address|street_name|street_line_?[12]|address_line_?[12]|address_?[12]|addr_?[12]|house_number|building_number|apartment|unit_number)\t'
+  profile_field: '^(?:bio|about|biography|nickname|display_name|avatar|avatar_url|picture|birthday|gender|date_of_birth|birth_date|dob|city|street|street_address|address|address_line_?[12]|zip|zipcode|postal_code|first_name|last_name|full_name|email|phone|phone_number)\t'
+  conn_field: '^(?:host|hostname|port|database|database_name|db_name|driver|ssl|ssl_mode|dsn|connection_string|endpoint|max_connections|max_databases|smtp_host|smtp_port|encryption)\t'
+  visit_field: '^(?:user_agent|session_id|browser|referrer|referer|visitor_id|visit_id|logged_in_at|login_at|last_login_at|last_sign_in_at|current_sign_in_at|sign_in_count|login_count|last_seen_at|device_id|device_type|os|screen|language|locale)\t'
+  address_field: '^(?:(?:billing|shipping|home|mailing|work|delivery|ship|bill|customer|contact)_)?(?:street|street_address|street_name|street_line_?[12]|city|town|zip|zip_code|zipcode|postal_code|postcode|post_code|address|address_line_?[12]|address_?[12]|addr_?[12]?|line_?[12]|country|country_code|locality|suburb)\t'
+  place_field: '^(?:(?:billing|shipping|home|mailing|work|delivery|ship|bill|customer|contact)_)?(?:street|street_address|street_name|street_line_?[12]|city|town|zip|zip_code|zipcode|postal_code|postcode|post_code|address_line_?[12]|address_?[12]|locality|suburb)\t'
+  order_field: '^(?:order_number|order_no|total|total_amount|subtotal|amount|price|currency|quantity|paid_at|payment_method|fulfillment_status|tracking_number|invoice_number|tax_total|shipping_total|discount_total|cart_id)\t'
+  machine_field: '^(?:hostname|host|mac_address|mac|port|cluster|cluster_id|vlan|subnet|gateway|firmware|firmware_version|rack|uptime|cpu|ram|memory|os_version|datacenter|data_center|instance_id|instance_type|availability_zone|health|last_heartbeat|heartbeat_at|ping|ssh_key)\t'
+  system_field: '^(?:host|hostname|port|database|database_name|db_name|driver|ssl|ssl_mode|dsn|connection_string|max_connections|max_databases|remote|database_host_id|server_id|node_id|smtp_host|encryption)\t'
+  token_field: '^(?:expires_at|expires_in|expired_at|expiry|revoked_at|revoked|scope|scopes|provider|token_type|grant_type|client_id|issued_at|audience|last_used_at|refresh_token|access_token)\t'
+  thing_field: '^(?:sku|price|slug|description|url|quantity|code|color|colour|sort_order|position|parent_id|permalink|handle|barcode|weight|stock|currency)\t'
+  token_thing_field: '^(?:dest_url|callback_url|webhook_url|signing_secret|redeemed_at|redeem_code|amount|balance|recipient_name|recipient_email|gift_message|voucher_code|coupon_code)\t'
+  geo_thing_field: '^(?:rate|tax_rate|price|currency|vat|vat_rate|holiday|year|iso_code|calling_code|continent|capital|name_en|timezone)\t'
+  file_field: '^(?:file|filename|file_name|archive|mime_type|content_type|checksum|bytes|file_size|size|download_url|path)\t'
+  person_head: '(?:users?|persons?|people|members?|customers?|buyers?|patients?|students?|employees?|contacts?|applicants?|attendees?|guests?|visitors?|subscribers?|profiles?|leads?|judges?|volunteers?|donors?|youths?|accounts?|identit(?:y|ies)|clients?)'
+  event_head: '(?:sessions?|visits?|logins?|sign_?ins?|sign_?ups?|registrations?|audits?|audit_log|challenges?|activit(?:y|ies))'
+  person_store: '^# store: (?!(?:\w+_)?(?:zones?|groups?|teams?|projects?|roles?|channels?|lists?|plans?|orgs?|organizations?|companies|boards?|rooms?|events?|accounts?)_(?:members?|users?|customers?|subscribers?|contacts?)$)(?:\w+_)?(?:{person_head}|{event_head})(?:_(?:logs?|entries|entry|records?|histor(?:y|ies)|events?|attempts?|activit(?:y|ies)))?$'
+  name_store: '^# store: (?:\w+_)?(?:users?|persons?|people|members?|customers?|buyers?|patients?|students?|employees?|contacts?|applicants?|attendees?|guests?|visitors?|subscribers?|leads?|judges?|volunteers?|donors?|youths?)$'
+  machine_store: '^# store: (?:\w+_)?(?:servers?|hosts?|nodes?|devices?|machines?|clusters?|instances?|proxies|proxy|routers?|gateways?|firewalls?|networks?|subnets?|vpns?|cidrs?|allow_?lists?|deny_?lists?|block_?lists?|whitelists?|blacklists?|probes?|monitors?|pings?|daemons?|registr(?:y|ies))(?:_\w+)?$'
+  system_store: '^# store: (?:\w+_)?(?:databases?|database_hosts?|hosts?|servers?|nodes?|smtp\w*|mail_servers?|proxies|proxy|registr(?:y|ies)|daemons?|clusters?|instances?)(?:_\w+)?$'
+  thing_store: '^# store: (?:\w+_)?(?:tags?|roles?|permissions?|teams?|groups?|products?|categories|category|projects?|companies|company|organizations?|orgs?|brands?|plans?|features?|webhooks?|gifts?|vouchers?|coupons?|settings?|countries|currencies|languages|locales|timezones|tax\w*|holidays?|sites?|stores?|shops?|warehouses?|locations?|places?|zones?|areas?|blocks?|venues?|depots?|hubs?|markets?|cities|buildings?|rooms?|channels?|labels?|topics?|collections?|catalogs?|menus?|pages?|posts?|articles?)(?:_\w+)?(?:_cache|_caches)?$'
+  address_store: '^# store: (?:\w+_)?(?:addresses|address|postal_addresses)(?:_\w+)?$'
+  addr_prefix: '(?:(?:billing|shipping|home|mailing|work|delivery|ship|bill|customer|contact|address|visitor|user|registration|signup|sign_up|last_sign_in|geo|ip))'
+  ip_name: '(?:(?:\w+_)?ip(?:_address|_addr)?|ip_?addr(?:ess)?|ipv[46](?:_address)?|remote_addr)'
+  ip_event: '(?:(?:registration|signup|sign_up|last_sign_in|current_sign_in|last_login|current_login|first_seen|last_seen|visitor|customer|user|member|guest|login|logged_in|creator|requester)_ip(?:_address|_addr)?)'
+  token_name: '(?:token|(?:\w+_)?(?:access|refresh|id|bearer|oauth|api|auth|personal_access|provider)_token)'
+  token_strong: '(?:(?:\w+_)?(?:access|refresh|id|bearer|oauth|api|personal_access)_token)'
+  session_name: '(?:(?:\w+_)?(?:remember|session|cookie|remember_me)_token)'
+  state_name: '(?:state|county|province|state_province|state_code)'
+  region_name: '(?:state|region|county|province|state_province|state_code)'
+  postal_name: '(?:zip|postal|zip_code|zipcode|postal_code|postcode|post_code)'
+  postal_safe: '(?:(?:\w+_)?(?:zip_code|zipcode|postal_code|postcode|post_code))'
+  street_name: '(?:street|street_address|street_name|street_line_?[12]|address_line_?[12]|address_?[12]|addr_?[12]?|line_?[12])'
+  street_safe: '(?:street_address|street_name|street_line_?[12]?|address_line_?[12]?|street_?[12])'
+  loc_name: '(?:country|country_code|country_iso|latitude|longitude|lat|lng|lon)'
+  username_name: '(?:username|user_name|login)'
+  password_name: '(?:password|passwd|pass|pwd|passphrase|encrypted_password|password_hash)'
+rules:
+  - id: stored-field-decisions/ip-address-by-event-word
+    languages: [any]
+    priority: 100
+    match:
+      any:
+        - '^{ip_event}\t'
+      flags: i
+    outcome: {decision: personal, concept: pd:IPAddress, category: identifiers}
+    reason: "A network address named for a person or an event (registration_ip, last_sign_in_ip, customer_ip)."
+    fixtures:
+      positive:
+        - code: "# store: visits\nregistration_ip\tstring\t"
+          line: 2
+          outcome: {decision: personal}
+      negative:
+        - code: "# store: servers\nsource_ip\tstring\t"
+  - id: stored-field-decisions/ip-address-beside-a-person
+    languages: [any]
+    priority: 90
+    requires:
+      near:
+        any:
+          - '{identity_field}'
+          - '{visit_field}'
+        lines: 500
+        exclude_self: true
+    match:
+      any:
+        - '^{ip_name}\t'
+      flags: i
+    outcome: {decision: personal, concept: pd:IPAddress, category: identifiers}
+    reason: "A network address beside fields of a person or a visit (an email, a name, a user agent, a session)."
+    fixtures:
+      positive:
+        - code: "# store: login_attempts\nemail\tstring\t\nip_address\tstring\t\nuser_agent\tstring\t"
+          line: 3
+          outcome: {decision: personal}
+      negative:
+        - code: "# store: machines\nhostname\tstring\t\nip_address\tstring\t"
+  - id: stored-field-decisions/ip-address-of-a-machine
+    languages: [any]
+    priority: 80
+    requires:
+      near:
+        any:
+          - '{machine_field}'
+          - '{machine_store}'
+        lines: 500
+        exclude_self: true
+      not_near:
+        any:
+          - '{identity_field}'
+          - '{visit_field}'
+          - '{person_store}'
+        lines: 500
+        exclude_self: true
+    match:
+      any:
+        - '^{ip_name}\t'
+      flags: i
+    outcome: {decision: not_personal, concept: pd:IPAddress, category: identifiers}
+    reason: "A network address in a store of machines (a hostname, a port, a mac address) with no field of a person."
+    fixtures:
+      positive:
+        - code: "# store: hosts\nhostname\tstring\t\nip_address\tstring\t\nport\tstring\t"
+          line: 3
+          outcome: {decision: not_personal}
+      negative:
+        - code: "# store: hosts\nemail\tstring\t\nip_address\tstring\t\nhostname\tstring\t"
+  - id: stored-field-decisions/ip-address-in-a-store-of-people
+    languages: [any]
+    priority: 70
+    requires:
+      near:
+        any:
+          - '{person_store}'
+        lines: 500
+        exclude_self: true
+      not_near:
+        any:
+          - '{machine_field}'
+          - '{machine_store}'
+        lines: 500
+        exclude_self: true
+    match:
+      any:
+        - '^{ip_name}\t'
+      flags: i
+    outcome: {decision: personal, concept: pd:IPAddress, category: identifiers}
+    reason: "A network address in a store named for people, visits or logins, with no sign of machines."
+    fixtures:
+      positive:
+        - code: "# store: login_events\nip\tstring\t"
+          line: 2
+          outcome: {decision: personal}
+      negative:
+        - code: "# store: servers\nip\tstring\t"
+  - id: stored-field-decisions/ip-address-undecided
+    languages: [any]
+    match:
+      any:
+        - '^{ip_name}\t'
+      flags: i
+    outcome: {decision: undecided, concept: pd:IPAddress, category: identifiers}
+    reason: "The name may be the network address of a person; nothing in the table says whether it belongs to a person or to a machine."
+    fixtures:
+      positive:
+        - code: "# store: events\nip\tstring\t"
+          line: 2
+          outcome: {decision: undecided}
+      negative:
+        - code: "# store: events\nport\tinteger\t"
+  - id: stored-field-decisions/token-of-a-thing
+    languages: [any]
+    priority: 100
+    requires:
+      near:
+        any:
+          - '{thing_store}'
+          - '{token_thing_field}'
+        lines: 500
+        exclude_self: true
+      not_near:
+        any:
+          - '{identity_field}'
+        lines: 500
+        exclude_self: true
+    match:
+      any:
+        - '^{token_name}\t'
+      flags: i
+    outcome: {decision: not_personal, concept: dpx:AccessToken, category: credentials}
+    reason: "A token in a store of gifts, vouchers, webhooks, teams or projects, or beside a destination address: the token of a thing, not of a person."
+    fixtures:
+      positive:
+        - code: "# store: webhook_subscriptions\ntoken\tstring\t"
+          line: 2
+          outcome: {decision: not_personal}
+      negative:
+        - code: "# store: users\nemail\tstring\t\ntoken\tstring\t"
+  - id: stored-field-decisions/access-token-by-name
+    languages: [any]
+    priority: 90
+    match:
+      any:
+        - '^{token_strong}\t'
+      flags: i
+    outcome: {decision: personal, concept: dpx:AccessToken, category: credentials}
+    reason: "An access, refresh, id, bearer, OAuth or API token field holds a credential issued to a person."
+    fixtures:
+      positive:
+        - code: "# store: authorizations\naccess_token\tstring\t"
+          line: 2
+          outcome: {decision: personal}
+      negative:
+        - code: "# store: pages\ntoken_type\tstring\t"
+  - id: stored-field-decisions/token-beside-a-person-or-a-grant
+    languages: [any]
+    priority: 80
+    requires:
+      near:
+        any:
+          - '{token_field}'
+          - '{identity_field}'
+        lines: 500
+        exclude_self: true
+    match:
+      any:
+        - '^token\t'
+      flags: i
+    outcome: {decision: personal, concept: dpx:AccessToken, category: credentials}
+    reason: "A token beside an expiry, a scope, a provider or a field of a person holds a credential issued to a person."
+    fixtures:
+      positive:
+        - code: "# store: api_keys\ntoken\tstring\t\nexpires_at\tstring\t"
+          line: 2
+          outcome: {decision: personal}
+      negative:
+        - code: "# store: pages\ntoken\tstring\t"
+  - id: stored-field-decisions/token-in-a-store-of-people
+    languages: [any]
+    priority: 60
+    requires:
+      near:
+        any:
+          - '{person_store}'
+        lines: 500
+        exclude_self: true
+    match:
+      any:
+        - '^token\t'
+      flags: i
+    outcome: {decision: personal, concept: dpx:AccessToken, category: credentials}
+    reason: "A token in a store named for people, accounts or sessions."
+    fixtures:
+      positive:
+        - code: "# store: user_sessions\ntoken\tstring\t"
+          line: 2
+          outcome: {decision: personal}
+      negative:
+        - code: "# store: pages\ntoken\tstring\t"
+  - id: stored-field-decisions/token-undecided
+    languages: [any]
+    match:
+      any:
+        - '^token\t'
+      flags: i
+    outcome: {decision: undecided, concept: dpx:AccessToken, category: credentials}
+    reason: "The name may be a token issued to a person; nothing in the table says whose token it is."
+    fixtures:
+      positive:
+        - code: "# store: records\ntoken\tstring\t"
+          line: 2
+          outcome: {decision: undecided}
+      negative:
+        - code: "# store: records\ntokens\tstring\t"
+  - id: stored-field-decisions/session-token-of-a-thing
+    languages: [any]
+    priority: 100
+    requires:
+      near:
+        any:
+          - '{thing_store}'
+        lines: 500
+        exclude_self: true
+      not_near:
+        any:
+          - '{identity_field}'
+        lines: 500
+        exclude_self: true
+    match:
+      any:
+        - '^{session_name}\t'
+      flags: i
+    outcome: {decision: not_personal, concept: dpx:SessionToken, category: credentials}
+    reason: "A session or remember token in a store of gifts, teams or projects."
+    fixtures:
+      positive:
+        - code: "# store: teams\nsession_token\tstring\t"
+          line: 2
+          outcome: {decision: not_personal}
+      negative:
+        - code: "# store: users\nremember_token\tstring\t"
+  - id: stored-field-decisions/session-token-by-name
+    languages: [any]
+    priority: 90
+    match:
+      any:
+        - '^{session_name}\t'
+      flags: i
+    outcome: {decision: personal, concept: dpx:SessionToken, category: credentials}
+    reason: "A remember-me, session or cookie token field holds the credential that keeps a person signed in."
+    fixtures:
+      positive:
+        - code: "# store: users\nremember_token\tstring\t"
+          line: 2
+          outcome: {decision: personal}
+      negative:
+        - code: "# store: users\nremember\tboolean\t"
+  - id: stored-field-decisions/region-with-an-address-word
+    languages: [any]
+    priority: 100
+    match:
+      any:
+        - '^{addr_prefix}_(?:{region_name})\t'
+      flags: i
+    outcome: {decision: personal, concept: pd:Region, category: profile_data}
+    reason: "A state or region named for an address (billing_state, shipping_region)."
+    fixtures:
+      positive:
+        - code: "# store: orders\nshipping_state\tstring\t"
+          line: 2
+          outcome: {decision: personal}
+      negative:
+        - code: "# store: orders\nstate\tstring\t"
+  - id: stored-field-decisions/email-setting-of-a-flag
+    languages: [any]
+    priority: 100
+    match:
+      any:
+        - '^(?:[a-z0-9_]{0,40}_)?(?:notifications|receive(?:_[a-z]{1,30})?|opt_?(?:in|out)|subscribe(?:_[a-z]{1,20})?|newsletter)_(?:email|mail)\t(?:[\w.]*\.)?(?:null)?(?:bool|boolean|tinyint|bit)(?:ean)?(?:field)?\t'
+      flags: i
+    outcome: {decision: not_personal, concept: pd:EmailAddress, category: profile_data}
+    reason: "A name that puts a notifications, receive, opt-in or subscribe word before email and is declared as a flag is a setting about the channel, not an address."
+    fixtures:
+      positive:
+        - code: "# store: profiles\nreceive_reimbursement_email\tboolean\t"
+          line: 2
+          outcome: {decision: not_personal}
+        - code: "# store: profiles\nnew_string_notifications_email\tBooleanField\t"
+          line: 2
+          outcome: {decision: not_personal}
+      negative:
+        - code: "# store: stores\nnew_order_notifications_email\tstring\t"
+        - code: "# store: stores\nnotifications_email\t\t"
+  - id: stored-field-decisions/phone-setting-of-a-flag
+    languages: [any]
+    priority: 100
+    match:
+      any:
+        - '^(?:[a-z0-9_]{0,40}_)?(?:notifications|receive(?:_[a-z]{1,30})?|opt_?(?:in|out)|subscribe(?:_[a-z]{1,20})?|newsletter)_(?:phone|sms|telephone)\t(?:[\w.]*\.)?(?:null)?(?:bool|boolean|tinyint|bit)(?:ean)?(?:field)?\t'
+      flags: i
+    outcome: {decision: not_personal, concept: pd:TelephoneNumber, category: profile_data}
+    reason: "A name that puts a notifications, receive, opt-in or subscribe word before phone or sms and is declared as a flag is a setting about the channel, not a number."
+    fixtures:
+      positive:
+        - code: "# store: profiles\nopt_in_sms\tboolean\t"
+          line: 2
+          outcome: {decision: not_personal}
+      negative:
+        - code: "# store: stores\nopt_in_phone\tstring\t"
+  - id: stored-field-decisions/state-of-a-status
+    languages: [any]
+    priority: 95
+    match:
+      any:
+        - '^(?:{region_name})\t[^\t]*\t[^\n]*(?:\bdefault\W{0,6}(?:pending|new|draft|open|active|inactive|closed|created|started|queued|waiting|enabled|disabled|published|unpublished|archived|processing|completed|done|failed)\b|\benum\b|\bchoices\b|\baasm\b|\bstate_machine\b|\bstatus\b)'
+      flags: i
+    outcome: {decision: not_personal, concept: pd:Region, category: profile_data}
+    reason: "A state with a default or a list of values of a status (pending, active, an enum): the state of a thing, not a place."
+    fixtures:
+      positive:
+        - code: "# store: tickets\nstate\tstring\tdefault 'pending'"
+          line: 2
+          outcome: {decision: not_personal}
+      negative:
+        - code: "# store: addresses\nstate\tstring\t"
+  - id: stored-field-decisions/state-beside-an-address
+    languages: [any]
+    priority: 90
+    requires:
+      near:
+        any:
+          - '{addr_street_field}'
+        lines: 2
+        exclude_self: true
+    match:
+      any:
+        - '^(?:{state_name})\t'
+      flags: i
+    outcome: {decision: personal, concept: pd:Region, category: profile_data}
+    reason: "A state or region next to a street line."
+    fixtures:
+      positive:
+        - code: "# store: contacts\nstreet\tstring\t\ncity\tstring\t\nstate\tstring\t\nzip\tstring\t"
+          line: 4
+          outcome: {decision: personal}
+      negative:
+        - code: "# store: contacts\nname\tstring\t\nstate\tstring\t\ncreated_at\tstring\t"
+  - id: stored-field-decisions/state-in-an-address-store
+    languages: [any]
+    priority: 85
+    requires:
+      near:
+        any:
+          - '{addr_street_field}'
+          - '{address_store}'
+        lines: 500
+        exclude_self: true
+      not_near:
+        any:
+          - '{order_field}'
+        lines: 500
+        exclude_self: true
+    match:
+      any:
+        - '^(?:{state_name})\t'
+      flags: i
+    outcome: {decision: personal, concept: pd:Region, category: profile_data}
+    reason: "A state or region in a store with a street line, or in a table of addresses, and no order fields."
+    fixtures:
+      positive:
+        - code: "# store: addresses\nstreet\tstring\t\nphone\tstring\t\ncity\tstring\t\nemail\tstring\t\nstate\tstring\t"
+          line: 6
+          outcome: {decision: personal}
+        - code: "# store: addresses\ncity\tstring\t\nstate\tstring\t"
+          line: 3
+          outcome: {decision: personal}
+      negative:
+        - code: "# store: addresses\ntotal\tstring\t\nstreet\tstring\t\nstate\tstring\t"
+  - id: stored-field-decisions/state-of-an-order-or-an-address
+    languages: [any]
+    priority: 70
+    requires:
+      near:
+        any:
+          - '{addr_street_field}'
+        lines: 500
+        exclude_self: true
+    match:
+      any:
+        - '^(?:{state_name})\t'
+      flags: i
+    outcome: {decision: undecided, concept: pd:Region, category: profile_data}
+    reason: "The table has a street line and order fields, and no neighbour of the name is a street line: the name may be a place or the state of the order."
+    fixtures:
+      positive:
+        - code: "# store: orders\nstreet\tstring\t\ntotal\tstring\t\ncreated_at\tstring\t\npaid_at\tstring\t\nstate\tstring\t"
+          line: 6
+          outcome: {decision: undecided}
+      negative:
+        - code: "# store: orders\ntotal\tstring\t\nstate\tstring\t"
+  - id: stored-field-decisions/region-beside-a-street
+    languages: [any]
+    priority: 89
+    requires:
+      near:
+        any:
+          - '{street_field}'
+        lines: 500
+        exclude_self: true
+      not_near:
+        any:
+          - '{order_field}'
+        lines: 500
+        exclude_self: true
+    match:
+      any:
+        - '^region\t'
+      flags: i
+    outcome: {decision: personal, concept: pd:Region, category: profile_data}
+    reason: "A region in a store with a street line and no order fields."
+    fixtures:
+      positive:
+        - code: "# store: contacts\nstreet\tstring\t\nregion\tstring\t"
+          line: 3
+          outcome: {decision: personal}
+      negative:
+        - code: "# store: buckets\nlocation\tstring\t\nregion\tstring\t\naddress\tstring\t"
+  - id: stored-field-decisions/region-beside-a-visit
+    languages: [any]
+    priority: 88
+    requires:
+      near:
+        any:
+          - '{visit_field}'
+          - '^(?:ip|ip_address|ip_addr|remote_ip|client_ip|user_ip)\t'
+        lines: 500
+        exclude_self: true
+      not_near:
+        any:
+          - '{order_field}'
+        lines: 500
+        exclude_self: true
+    match:
+      any:
+        - '^region\t'
+      flags: i
+    outcome: {decision: personal, concept: pd:Region, category: profile_data}
+    reason: "A region in a store of visits or sessions (an address of the network, a browser, a device)."
+    fixtures:
+      positive:
+        - code: "# store: login_activities\nuser_agent\tstring\t\nregion\tstring\t"
+          line: 3
+          outcome: {decision: personal}
+        - code: "# store: login_activities\nip\tstring\t\nregion\tstring\t"
+          line: 3
+          outcome: {decision: personal}
+      negative:
+        - code: "# store: buckets\nlocation\tstring\t\nregion\tstring\t\naddress\tstring\t"
+  - id: stored-field-decisions/region-undecided
+    languages: [any]
+    match:
+      any:
+        - '^(?:{region_name})\t'
+      flags: i
+    outcome: {decision: undecided, concept: pd:Region, category: profile_data}
+    reason: "The name may be a state or region of an address; nothing in the table says so."
+    fixtures:
+      positive:
+        - code: "# store: things\nstate\tstring\t"
+          line: 2
+          outcome: {decision: undecided}
+      negative:
+        - code: "# store: things\nstatement\tstring\t"
+  - id: stored-field-decisions/postal-code-with-an-address-word
+    languages: [any]
+    priority: 100
+    match:
+      any:
+        - '^{addr_prefix}_(?:{postal_name})\t'
+      flags: i
+    outcome: {decision: personal, concept: pd:PostalCode, category: profile_data}
+    reason: "A postcode named for an address, a person or a visit (shipping_zip, billing_postal_code)."
+    fixtures:
+      positive:
+        - code: "# store: orders\nshipping_zip\tstring\t"
+          line: 2
+          outcome: {decision: personal}
+      negative:
+        - code: "# store: addresses\npostal\tstring\t"
+  - id: stored-field-decisions/postal-code-by-name
+    languages: [any]
+    priority: 94
+    requires:
+      near:
+        any:
+          - '{street_field}'
+          - '{name_company}'
+          - '{visit_field}'
+          - '{person_store}'
+          - '{address_store}'
+        lines: 500
+        exclude_self: true
+    match:
+      any:
+        - '^{postal_safe}\t'
+      flags: i
+    outcome: {decision: personal, concept: pd:PostalCode, category: profile_data}
+    reason: "A postcode field (postal_code, zip_code) in a store with a street line, a field of a person, or an address table."
+    fixtures:
+      positive:
+        - code: "# store: addresses\npostal_code\tstring\t"
+          line: 2
+          outcome: {decision: personal}
+        - code: "# store: shops\nstreet\tstring\t\npostcode\tstring\t"
+          line: 3
+          outcome: {decision: personal}
+      negative:
+        - code: "# store: geoip_blocks\nnetwork\tstring\t\ncountry_code\tstring\t\npostal_code\tstring\t\nlatitude\tstring\t"
+        - code: "# store: tax_rates\nzip_code\tstring\t\nrate\tstring\t"
+  - id: stored-field-decisions/region-of-a-thing
+    languages: [any]
+    priority: 95
+    requires:
+      not_near:
+        any:
+          - '{name_company}'
+          - '{visit_field}'
+          - '{person_store}'
+        lines: 500
+        exclude_self: true
+      file_has:
+        - '{thing_store}'
+    match:
+      any:
+        - '^(?:{region_name})\t'
+      flags: i
+    outcome: {decision: undecided, concept: pd:Region, category: profile_data}
+    reason: "The name may be a state or region, but the table is a store of things (a warehouse, a site) and nothing in it names a person: the place of a thing is not personal data."
+    fixtures:
+      positive:
+        - code: "# store: stock_locations\nname\tstring\t\naddress1\tstring\t\nstate\tstring\t\nzipcode\tstring\t"
+          line: 4
+          outcome: {decision: undecided}
+      negative:
+        - code: "# store: contacts\nfirst_name\tstring\t\nstate\tstring\t"
+  - id: stored-field-decisions/postal-code-of-a-thing
+    languages: [any]
+    priority: 95
+    requires:
+      not_near:
+        any:
+          - '{name_company}'
+          - '{visit_field}'
+          - '{person_store}'
+        lines: 500
+        exclude_self: true
+      file_has:
+        - '{thing_store}'
+    match:
+      any:
+        - '^(?:{postal_name})\t'
+      flags: i
+    outcome: {decision: undecided, concept: pd:PostalCode, category: profile_data}
+    reason: "The name may be a postcode, but the table is a store of things (a warehouse, a site) and nothing in it names a person: the place of a thing is not personal data."
+    fixtures:
+      positive:
+        - code: "# store: stock_locations\nname\tstring\t\naddress1\tstring\t\nzipcode\tstring\t"
+          line: 4
+          outcome: {decision: undecided}
+      negative:
+        - code: "# store: contacts\nfirst_name\tstring\t\nzip\tstring\t"
+  - id: stored-field-decisions/street-of-a-thing
+    languages: [any]
+    priority: 95
+    requires:
+      not_near:
+        any:
+          - '{name_company}'
+          - '{visit_field}'
+          - '{person_store}'
+        lines: 500
+        exclude_self: true
+      file_has:
+        - '{thing_store}'
+    match:
+      any:
+        - '^(?:{street_name})\t'
+      flags: i
+    outcome: {decision: undecided, concept: pd:Street, category: profile_data}
+    reason: "The name may be a street line, but the table is a store of things (a warehouse, a site) and nothing in it names a person: the place of a thing is not personal data."
+    fixtures:
+      positive:
+        - code: "# store: stock_locations\nname\tstring\t\naddress1\tstring\t\nzipcode\tstring\t"
+          line: 3
+          outcome: {decision: undecided}
+      negative:
+        - code: "# store: contacts\nfirst_name\tstring\t\nstreet\tstring\t"
+  - id: stored-field-decisions/city-of-a-thing
+    languages: [any]
+    priority: 95
+    requires:
+      not_near:
+        any:
+          - '{name_company}'
+          - '{visit_field}'
+          - '{person_store}'
+        lines: 500
+        exclude_self: true
+      file_has:
+        - '{thing_store}'
+    match:
+      any:
+        - '^(?:(?:\w+_)?city|town|suburb|locality)\t'
+      flags: i
+    outcome: {decision: undecided, concept: pd:City, category: profile_data}
+    reason: "The name may be a city, but the table is a store of things (a warehouse, a rate, a site) and nothing in it names a person: the place of a thing is not personal data."
+    fixtures:
+      positive:
+        - code: "# store: tax_rates\ncountry\tstring\t\ncity\tstring\t\nrate\tstring\t"
+          line: 3
+          outcome: {decision: undecided}
+      negative:
+        - code: "# store: contacts\nfirst_name\tstring\t\ncity\tstring\t"
+  - id: stored-field-decisions/location-of-a-thing-undecided
+    languages: [any]
+    priority: 95
+    requires:
+      not_near:
+        any:
+          - '{name_company}'
+          - '{visit_field}'
+          - '{person_store}'
+        lines: 500
+        exclude_self: true
+      file_has:
+        - '{thing_store}'
+    match:
+      any:
+        - '^(?:{loc_name})\t'
+      flags: i
+    outcome: {decision: undecided, concept: pd:Location, category: profile_data}
+    reason: "The name may be a place of a person, but the table is a store of things (a warehouse, a site) and nothing in it names a person: the place of a thing is not personal data."
+    fixtures:
+      positive:
+        - code: "# store: delivery_zones\nname\tstring\t\ncountry\tstring\t"
+          line: 3
+          outcome: {decision: undecided}
+      negative:
+        - code: "# store: contacts\nfirst_name\tstring\t\ncountry\tstring\t"
+  - id: stored-field-decisions/zip-file
+    languages: [any]
+    priority: 95
+    requires:
+      near:
+        any:
+          - '{file_field}'
+        lines: 500
+        exclude_self: true
+    match:
+      any:
+        - '^(?:{postal_name})\t'
+      flags: i
+    outcome: {decision: not_personal, concept: pd:PostalCode, category: profile_data}
+    reason: "A zip beside file fields (a file name, a size, a mime type): an archive, not a postcode."
+    fixtures:
+      positive:
+        - code: "# store: downloads\nzip\tstring\t\nfilename\tstring\t\nsize\tstring\t"
+          line: 2
+          outcome: {decision: not_personal}
+      negative:
+        - code: "# store: addresses\ncity\tstring\t\nzip\tstring\t"
+  - id: stored-field-decisions/zip-in-an-address
+    languages: [any]
+    priority: 90
+    requires:
+      near:
+        any:
+          - '{street_field}'
+          - '{name_company}'
+          - '{person_store}'
+          - '{address_store}'
+        lines: 500
+        exclude_self: true
+    match:
+      any:
+        - '^(?:{postal_name})\t'
+      flags: i
+    outcome: {decision: personal, concept: pd:PostalCode, category: profile_data}
+    reason: "A zip or postal field beside a street line or a name of a person, or in a store named for people."
+    fixtures:
+      positive:
+        - code: "# store: contacts\nstreet\tstring\t\nzip\tstring\t"
+          line: 3
+          outcome: {decision: personal}
+      negative:
+        - code: "# store: rooms\nname\tstring\t\nzip\tstring\t"
+        - code: "# store: tax_rates\ncountry\tstring\t\nstate\tstring\t\nzip\tstring\t\nrate\tstring\t"
+  - id: stored-field-decisions/postal-undecided
+    languages: [any]
+    match:
+      any:
+        - '^(?:{postal_name})\t'
+      flags: i
+    outcome: {decision: undecided, concept: pd:PostalCode, category: profile_data}
+    reason: "The name may be a postcode; nothing in the table says so."
+    fixtures:
+      positive:
+        - code: "# store: things\nzip\tstring\t"
+          line: 2
+          outcome: {decision: undecided}
+      negative:
+        - code: "# store: things\nzipper\tstring\t"
+  - id: stored-field-decisions/street-by-name
+    languages: [any]
+    priority: 100
+    match:
+      any:
+        - '^{street_safe}\t'
+        - '^{addr_prefix}_(?:street|street_line_?[12])\t'
+      flags: i
+    outcome: {decision: personal, concept: pd:Street, category: profile_data}
+    reason: "A street line field (street_address, address_line1, shipping_street)."
+    fixtures:
+      positive:
+        - code: "# store: addresses\naddress_line1\tstring\t"
+          line: 2
+          outcome: {decision: personal}
+      negative:
+        - code: "# store: addresses\nline\tstring\t"
+  - id: stored-field-decisions/street-in-an-address
+    languages: [any]
+    priority: 90
+    requires:
+      near:
+        any:
+          - '{address_field}'
+        lines: 500
+        exclude_self: true
+    match:
+      any:
+        - '^(?:{street_name})\t'
+      flags: i
+    outcome: {decision: personal, concept: pd:Street, category: profile_data}
+    reason: "A street or address line beside a city, a postcode or a country."
+    fixtures:
+      positive:
+        - code: "# store: places\nstreet\tstring\t\ncity\tstring\t"
+          line: 2
+          outcome: {decision: personal}
+      negative:
+        - code: "# store: things\nstreet\tstring\t"
+  - id: stored-field-decisions/street-undecided
+    languages: [any]
+    match:
+      any:
+        - '^(?:{street_name})\t'
+      flags: i
+    outcome: {decision: undecided, concept: pd:Street, category: profile_data}
+    reason: "The name may be a street of an address; nothing in the table says so."
+    fixtures:
+      positive:
+        - code: "# store: things\nstreet\tstring\t"
+          line: 2
+          outcome: {decision: undecided}
+      negative:
+        - code: "# store: things\nstreets\tstring\t"
+  - id: stored-field-decisions/location-with-an-address-word
+    languages: [any]
+    priority: 100
+    match:
+      any:
+        - '^{addr_prefix}_(?:{loc_name})\t'
+      flags: i
+    outcome: {decision: personal, concept: pd:Location, category: profile_data}
+    reason: "A country or a coordinate named for a person, a visit or an address (billing_country, geo_latitude)."
+    fixtures:
+      positive:
+        - code: "# store: orders\nbilling_country\tstring\t"
+          line: 2
+          outcome: {decision: personal}
+      negative:
+        - code: "# store: orders\ncountry\tstring\t"
+  - id: stored-field-decisions/location-of-a-thing
+    languages: [any]
+    priority: 95
+    requires:
+      near:
+        any:
+          - '{thing_store}'
+          - '{geo_thing_field}'
+        lines: 500
+        exclude_self: true
+      not_near:
+        any:
+          - '{identity_field}'
+          - '{visit_field}'
+          - '{person_store}'
+        lines: 500
+        exclude_self: true
+    match:
+      any:
+        - '^(?:{loc_name})\t'
+      flags: i
+    outcome: {decision: not_personal, concept: pd:Location, category: profile_data}
+    reason: "A country or a coordinate in a store of rates, holidays, places or sites, with no field of a person: where a thing is, not a person."
+    fixtures:
+      positive:
+        - code: "# store: tax_rates\ncountry\tstring\t\nrate\tstring\t"
+          line: 2
+          outcome: {decision: not_personal}
+      negative:
+        - code: "# store: tax_rates\nemail\tstring\t\ncountry\tstring\t\nrate\tstring\t"
+  - id: stored-field-decisions/location-beside-a-person
+    languages: [any]
+    priority: 90
+    requires:
+      near:
+        any:
+          - '{name_company}'
+          - '{visit_field}'
+          - '{street_field}'
+          - '{person_store}'
+        lines: 500
+        exclude_self: true
+    match:
+      any:
+        - '^(?:{loc_name})\t'
+      flags: i
+    outcome: {decision: personal, concept: pd:Location, category: profile_data}
+    reason: "A country or a coordinate beside a name of a person, a visit field, a street line, or in a store of people."
+    fixtures:
+      positive:
+        - code: "# store: visits\nuser_agent\tstring\t\ncountry\tstring\t"
+          line: 3
+          outcome: {decision: personal}
+      negative:
+        - code: "# store: things\nname\tstring\t\ncountry\tstring\t"
+  - id: stored-field-decisions/location-in-a-store-of-people
+    languages: [any]
+    priority: 60
+    requires:
+      near:
+        any:
+          - '{person_store}'
+        lines: 500
+        exclude_self: true
+    match:
+      any:
+        - '^(?:{loc_name})\t'
+      flags: i
+    outcome: {decision: personal, concept: pd:Location, category: profile_data}
+    reason: "A country or a coordinate in a store named for people, visits or sessions."
+    fixtures:
+      positive:
+        - code: "# store: sessions\ncountry\tstring\t"
+          line: 2
+          outcome: {decision: personal}
+      negative:
+        - code: "# store: rooms\ncountry\tstring\t"
+  - id: stored-field-decisions/location-undecided
+    languages: [any]
+    match:
+      any:
+        - '^(?:{loc_name})\t'
+      flags: i
+    outcome: {decision: undecided, concept: pd:Location, category: profile_data}
+    reason: "The name may be a place of a person; nothing in the table says so."
+    fixtures:
+      positive:
+        - code: "# store: things\ncountry\tstring\t"
+          line: 2
+          outcome: {decision: undecided}
+      negative:
+        - code: "# store: things\ncountryside\tstring\t"
+  - id: stored-field-decisions/name-of-a-thing
+    languages: [any]
+    priority: 100
+    requires:
+      near:
+        any:
+          - '{thing_store}'
+          - '{thing_field}'
+        lines: 500
+        exclude_self: true
+      not_near:
+        any:
+          - '{name_company}'
+        lines: 500
+        exclude_self: true
+    match:
+      any:
+        - '^name\t'
+      flags: i
+    outcome: {decision: not_personal, concept: pd:Name, category: profile_data}
+    reason: "A name in a store of products, tags, teams or places, or beside a price or a slug, with no field of a person."
+    fixtures:
+      positive:
+        - code: "# store: products\nname\tstring\t\nprice\tstring\t"
+          line: 2
+          outcome: {decision: not_personal}
+        - code: "# store: warehouses\nname\tstring\t\nphone\tstring\t\ncapacity\tstring\t"
+          line: 2
+          outcome: {decision: not_personal}
+      negative:
+        - code: "# store: products\nname\tstring\t\nfirst_name\tstring\t"
+  - id: stored-field-decisions/name-beside-a-person
+    languages: [any]
+    priority: 90
+    requires:
+      near:
+        any:
+          - '{name_company}'
+        lines: 500
+        exclude_self: true
+    match:
+      any:
+        - '^name\t'
+      flags: i
+    outcome: {decision: personal, concept: pd:Name, category: profile_data}
+    reason: "A name beside a first, last or full name or a national identifier."
+    fixtures:
+      positive:
+        - code: "# store: contacts\nname\tstring\t\nfirst_name\tstring\t"
+          line: 2
+          outcome: {decision: personal}
+      negative:
+        - code: "# store: items\nname\tstring\t"
+        - code: "# store: warehouses\nname\tstring\t\nphone\tstring\t"
+        - code: "# store: inboxes\nname\tstring\t\nemail\tstring\t"
+  - id: stored-field-decisions/name-in-a-store-of-people
+    languages: [any]
+    priority: 60
+    requires:
+      near:
+        any:
+          - '{name_store}'
+        lines: 500
+        exclude_self: true
+    match:
+      any:
+        - '^name\t'
+      flags: i
+    outcome: {decision: personal, concept: pd:Name, category: profile_data}
+    reason: "A name in a store named for people (a buyer, a judge, a patient)."
+    fixtures:
+      positive:
+        - code: "# store: buyers\nidentity_guid\tstring\t\nname\tstring\t"
+          line: 3
+          outcome: {decision: personal}
+      negative:
+        - code: "# store: items\nname\tstring\t"
+        - code: "# store: bank_accounts\nname\tstring\t"
+        - code: "# store: contact_types\nname\tstring\t"
+  - id: stored-field-decisions/username-of-a-system
+    languages: [any]
+    priority: 100
+    requires:
+      near:
+        any:
+          - '{conn_field}'
+        lines: 500
+        exclude_self: true
+      not_near:
+        any:
+          - '{identity_field}'
+          - '{profile_field}'
+          - '{person_store}'
+        lines: 500
+        exclude_self: true
+      file_has:
+        - '{system_store}'
+    match:
+      any:
+        - '^(?:{username_name})\t'
+      flags: i
+    outcome: {decision: not_personal, concept: pd:Username, category: credentials}
+    reason: "A user name in a store of databases, hosts or servers that has connection fields (a host, a port, a database) and no sign of a person: the login of a system."
+    fixtures:
+      positive:
+        - code: "# store: database_hosts\nhost\tstring\t\nport\tstring\t\nusername\tstring\t\npassword\tstring\t"
+          line: 4
+          outcome: {decision: not_personal}
+      negative:
+        - code: "# store: database_hosts\nhost\tstring\t\nemail\tstring\t\nusername\tstring\t"
+        - code: "# store: admins\nusername\tstring\t\npassword\tstring\t\nserver_id\tstring\t"
+        - code: "# store: staff\nusername\tstring\t\nport\tstring\t"
+        - code: "# store: hosts\nusername\tstring\t\npassword\tstring\t\nbio\tstring\t\ncity\tstring\t"
+        - code: "# store: node_operators\nlogin\tstring\t\nencrypted_password\tstring\t\nusername\tstring\t"
+        - code: "# store: teachers\nusername\tstring\t\npassword\tstring\t\nremote\tstring\t"
+  - id: stored-field-decisions/password-of-a-system
+    languages: [any]
+    priority: 100
+    requires:
+      near:
+        any:
+          - '{conn_field}'
+        lines: 500
+        exclude_self: true
+      not_near:
+        any:
+          - '{identity_field}'
+          - '{profile_field}'
+          - '{person_store}'
+        lines: 500
+        exclude_self: true
+      file_has:
+        - '{system_store}'
+    match:
+      any:
+        - '^(?:{password_name})\t'
+      flags: i
+    outcome: {decision: not_personal, concept: pd:Password, category: credentials}
+    reason: "A password in a store of databases, hosts or servers that has connection fields (a host, a port, a database) and no sign of a person: the login of a system."
+    fixtures:
+      positive:
+        - code: "# store: database_hosts\nhost\tstring\t\nport\tstring\t\nusername\tstring\t\npassword\tstring\t"
+          line: 5
+          outcome: {decision: not_personal}
+      negative:
+        - code: "# store: database_hosts\nhost\tstring\t\nemail\tstring\t\npassword\tstring\t"
+        - code: "# store: admins\nusername\tstring\t\npassword\tstring\t\nserver_id\tstring\t"
+        - code: "# store: couriers\nusername\tstring\t\npassword\tstring\t\nhost\tstring\t"
+        - code: "# store: hosts\nusername\tstring\t\npassword\tstring\t\nbio\tstring\t\ncity\tstring\t"

@@ -608,3 +608,144 @@ rules:
           outcome: { replacement: KIND }
       negative:
         - code: 'sendSms(contact.mobile, body)'
+
+  # A setting about a contact channel holds a choice or a flag, not the address: who may see the email, whether to
+  # notify by email, whether to receive a mail. A visibility is a choice whatever its type; the other words say a
+  # setting only when the declared type is a flag (a string named order_notifications_email holds an address).
+  - id: pii-text-blanking/contact-visibility-name
+    languages: [any]
+    match:
+      any: ['(?<![a-z])visibility_(?:email|mail|phone|sms|telephone)\b']
+      flags: i
+      scope: span
+    outcome: { replacement: 'setting' }
+    reason: A name that puts visibility before email, mail, phone or sms is a choice of who may see the contact (visibility_email), whatever its type, not the address or number.
+    fixtures:
+      positive:
+        - code: 'visibility_email = models.CharField(max_length=20)'
+          outcome: { replacement: 'setting' }
+      negative:
+        - code: 'user_email = models.EmailField()'
+  - id: pii-text-blanking/contact-setting-name
+    languages: [any]
+    match:
+      any:
+        - '(?<![a-z])(?:notifications|receive(?:_[a-z]{1,30})?|opt[_-]?(?:in|out)|subscribe(?:_[a-z]{1,20})?|newsletter)_(?:email|mail|phone|sms|telephone)\b(?=[^\n]{0,80}(?:(?<![a-z])(?:null)?bool(?:ean)?(?:field)?\b|\b(?:tinyint|bit)\b))'
+        - '(?<=(?<![a-z])(?:null)?bool(?:ean)?(?:field)?\b[^\n]{0,40})(?<![a-z])(?:notifications|receive(?:_[a-z]{1,30})?|opt[_-]?(?:in|out)|subscribe(?:_[a-z]{1,20})?|newsletter)_(?:email|mail|phone|sms|telephone)\b'
+      flags: i
+      scope: span
+    outcome: { replacement: 'setting' }
+    reason: A notifications, receive, opt-in or subscribe word before email, mail, phone or sms is a setting about the channel when its own line declares a flag type. Without a type on the line, the parsed store decides.
+    fixtures:
+      positive:
+        - code: 'new_string_notifications_email = models.BooleanField(default=False)'
+          outcome: { replacement: 'setting' }
+        - code: '#  receive_reimbursement_email   :boolean          default(FALSE)'
+          outcome: { replacement: 'setting' }
+        - code: 't.boolean "notifications_email", default: true'
+          outcome: { replacement: 'setting' }
+      negative:
+        - code: 't.string "order_notifications_email"'
+        - code: '#  invoice_notifications_email :string'
+        - code: "    'invoice_notifications_email',"
+        - code: '    notifications_email: { type: String },'
+        - code: 'if supervisor.receive_reimbursement_email'
+        - code: 'add_column :stores, :new_order_notifications_email, :string'
+        - code: 'notifications_email = models.CharField(max_length=80)'
+        - code: 'notification_email = models.EmailField()'
+        - code: 'addCriterion("bill_receiver_email is not null");'
+        - code: 'subscriber_email = models.EmailField()'
+        - code: 'user_email = models.EmailField()'
+
+  # A token of an email address or a phone number (a token that confirms or changes it) is a token, not the address.
+  - id: pii-text-blanking/contact-token-name
+    languages: [any]
+    match:
+      any: ['(?<![a-z])(?:email|mail|phone|sms)\w{0,20}?_?token\b']
+      flags: i
+      scope: span
+    outcome: { replacement: 'token' }
+    reason: A name that holds both a contact word and token (phone_change_token, email_confirmation_token) is the token that confirms or changes the contact, not the address or the number.
+    fixtures:
+      positive:
+        - code: 'PhoneChangeToken  string `json:"-" db:"phone_change_token"`'
+          outcome: { replacement: 'token' }
+        - code: 'email_change_token = Column(String)'
+          outcome: { replacement: 'token' }
+      negative:
+        - code: 'user_email = Column(String)'
+        - code: 'refresh_token = Column(String)'
+
+  # A field declared Boolean (a flag) is not the value its name says: email = models.BooleanField(), phone: boolean.
+  - id: pii-text-blanking/boolean-field-name
+    languages: [any]
+    match:
+      any:
+        - '^(\W*)\w+(\s*=\s*(?:\w+\.){0,4}\w{0,20}Bool\w{0,20}\()'
+        - '^(\W*)\w+(\??\s*:\s*(?:bool|boolean)\b)'
+        - '^(\W*)\w+(\s+(?:bool|boolean)\b)'
+        - '^(\W*)\w+(\s+:boolean\b)'
+      flags: i
+      scope: span
+    outcome: { replacement: '$1flag$2' }
+    reason: A field whose declared type is Boolean holds a flag about the thing its name says (email = BooleanField, phone Boolean), not the value itself.
+    fixtures:
+      positive:
+        - code: 'email = models.BooleanField(default=False)'
+          outcome: { replacement: 'flag = models.BooleanField(' }
+        - code: '#  phone   :boolean'
+          outcome: { replacement: '#  flag   :boolean' }
+        - code: '  email: boolean;'
+          outcome: { replacement: '  flag: boolean' }
+        - code: '  email Boolean @default(false)'
+          outcome: { replacement: '  flag Boolean' }
+      negative:
+        - code: 'email = models.EmailField()'
+        - code: '  email: string;'
+
+  - id: pii-text-blanking/boolean-column-call
+    languages: [any]
+    match:
+      any: ['((?:\bt\.|\$table->)boolean\(?\s*[''":])\w+']
+      flags: i
+      scope: span
+    outcome: { replacement: '$1flag' }
+    reason: A column added with a Boolean call (t.boolean "email", $table->boolean('phone')) holds a flag about the thing its name says, not the value itself.
+    fixtures:
+      positive:
+        - code: '  t.boolean "email"'
+          outcome: { replacement: 't.boolean "flag' }
+        - code: "$table->boolean('phone')->default(false);"
+          outcome: { replacement: "$table->boolean('flag" }
+      negative:
+        - code: '  t.string "email"'
+
+  # An environment variable, a build or CI setting is written in capitals with underscores (ZOOM_REFRESH_TOKEN,
+  # DB_PASSWORD). Its name is the application's own setting, not a person's data. Three ways to tell one apart from a
+  # constant that holds a value (ADMIN_EMAIL = "a@b.c"): the name is a quoted string, it follows an env accessor, or
+  # it is the key of a line that ends in a credential word (NPM_ACCESS_TOKEN: or API_KEY=).
+  - id: pii-text-blanking/env-variable-name
+    languages: [any]
+    match:
+      any:
+        - '([''"`])[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)+\1'
+        - '(?<![A-Za-z0-9_])(?:process\.env|import\.meta\.env|Deno\.env\.get\(\s*|env|ENV)(?:\.|\[\s*)[A-Z][A-Z0-9_]*'
+        - '^\W*(?:export\s+|-\s+)?[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)*_(?:TOKEN|SECRET|PASSWORD|PASSWD|PWD|KEY)(?=\s*[:=])'
+      scope: span
+    outcome: { replacement: 'CONSTANT' }
+    reason: A quoted name in capitals (ZOOM_REFRESH_TOKEN), a name after process.env or ENV, and the key of an env or CI line that ends in TOKEN, SECRET, PASSWORD or KEY is the name of an environment variable of the application, not a stored field of a person.
+    fixtures:
+      positive:
+        - code: '    "ZOOM_REFRESH_TOKEN",'
+          outcome: { replacement: 'CONSTANT' }
+        - code: 'const t = process.env.GITHUB_ACCESS_TOKEN;'
+          outcome: { replacement: 'CONSTANT' }
+        - code: 'REFRESH_TOKEN=abc'
+          outcome: { replacement: 'CONSTANT' }
+        - code: '  NPM_ACCESS_TOKEN: ${{ secrets.NPM_TOKEN }}'
+          outcome: { replacement: 'CONSTANT' }
+      negative:
+        - code: 'ADMIN_EMAIL = "a@b.c"'
+        - code: 'ATTENDEE_PHONE_NUMBER_FIELD,'
+        - code: 'refresh_token = Column(String)'
+        - code: 'RefreshToken string'

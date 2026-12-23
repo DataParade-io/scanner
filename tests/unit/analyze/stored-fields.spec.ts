@@ -395,11 +395,11 @@ describe("stored fields: one style at a time", () => {
     const { fields, coverage } = run([], [file]);
     expect(lines(fields)).toEqual([
       "accounts.age integer - null unknown",
-      // The detection does not read .sql files, so no field of one is classified, whatever its name.
-      "accounts.email varchar 254 notnull unknown",
+      // A field of a .sql file has no source scan; the signal rules judge it once, alone.
+      "accounts.email varchar 254 notnull personal",
       "accounts.id integer - notnull unknown",
       "accounts.nickname text - null unknown",
-      "accounts.owner_id integer - null ->owners unknown",
+      "accounts.owner_id integer - null ->owners personal",
       "accounts.team_id integer - null ->teams unknown",
     ]);
     expect(fields.find((f) => f.name === "age")?.validators).toEqual(["check"]);
@@ -736,7 +736,7 @@ describe("stored fields: comments, lists and operations", () => {
     const { fields, coverage } = run([context, order, entity, customer, other, config]);
     expect(lines(fields)).toEqual([
       "Entity.Id int - ? unknown",
-      "Order.BuyerName string - ? unknown",
+      "Order.BuyerName string - ? personal",
       "Order.PlacedAt DateTime - ? unknown",
       "Order.Total decimal? - null unknown",
       "Postal.Street string - ? personal",

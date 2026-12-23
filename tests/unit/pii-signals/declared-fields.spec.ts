@@ -160,3 +160,23 @@ describe("a factor secret of a person", () => {
     }
   });
 });
+
+describe("a Django migration names a field as a string", () => {
+  const found = (content: string, concept: string): boolean =>
+    matchPiiSignalsInFile({ filePath: "app/migrations/0002_x.py", content }).some((hit) => hit.id === concept);
+  it.each([
+    ["create model tuple", "        ('mobile', models.CharField(max_length=20)),", PHONE],
+    ["add field", "        migrations.AddField(model_name='member', name='cell', field=models.CharField(max_length=15)),", PHONE],
+    ["login tuple", "        ('login', models.CharField(max_length=64, unique=True)),", USER],
+    ["phone field", "        ('tel', phonenumber_field.modelfields.PhoneNumberField(max_length=128)),", PHONE],
+  ])("%s", (_n, line, concept) => {
+    expect(found(line, concept)).toBe(true);
+  });
+  it.each([
+    ["boolean tuple", "        ('mobile', models.BooleanField(default=False)),", PHONE],
+    ["boolean add field", "        migrations.AddField(model_name='layout', name='mobile', field=models.BooleanField()),", PHONE],
+    ["integer login count", "        ('login', models.IntegerField(default=0)),", USER],
+  ])("not %s", (_n, line, concept) => {
+    expect(found(line, concept)).toBe(false);
+  });
+});

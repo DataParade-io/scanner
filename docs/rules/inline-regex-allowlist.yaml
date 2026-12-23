@@ -19,6 +19,14 @@ files:
     count: 52
     reason: parser
     note: 'Reads syntax: Prisma model, enum and field lines and @relation field lists, SQL CREATE TABLE and ALTER TABLE definitions with their parentheses, SQL constraint keywords and table-level FOREIGN KEY lines, Go struct tag pairs, tag options and foreignKey tags, string-literal arguments, Python Mapped[...] and Optional[...] annotations, the spread and the identifier-or-call shape of a schema argument, a word boundary after a migration type, identifier validation, and case, quote, comment and line splitting. Which types, names, calls and paths mean what is in patterns/column-catalog.rules.yaml, patterns/migration-calls.rules.yaml and patterns/stored-fields.rules.yaml.'
+  src/analyze/field-decisions.ts:
+    count: 1
+    reason: utility
+    note: 'Collapses the white space of a declaration into one line for the text a stored-field rule reads. Which names and company mean what is in patterns/stored-field-decisions.rules.yaml.'
+  src/analyze/name-coverage.ts:
+    count: 6
+    reason: utility
+    note: 'Finds a name in a line (snake or camel case, whole words) and runs the patterns of a pii rule over the line to see whether the match covers the name. Escapes the words of the name. The words and shapes that mean something are in patterns/pii-signals.rules.yaml.'
   src/analyze/stored-field-details.ts:
     count: 3
     reason: parser
@@ -531,7 +539,7 @@ files:
     count: 9
     reason: rule-engine
   src/rules/kinds-signals.ts:
-    count: 3
+    count: 4
     reason: rule-engine
   src/rules/kinds.ts:
     count: 3

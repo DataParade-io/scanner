@@ -1,0 +1,50 @@
+schema: rules/v1
+pack: name-list-lines
+kind: line_class
+version: 1
+description: >-
+  Marks the lines that list the names of fields (a hidden or fillable list of a model, the parameters a log
+  filter hides) and are not declarations of them. An occurrence on such a line repeats a field that a
+  declaration elsewhere already counts; the scan drops it only when that declaration is found.
+settings: {}
+fragments:
+  list_opener: '(?:#\[\s*(?:Hidden|Fillable|Guarded|Visible|Appends)\s*\(|\$(?:hidden|fillable|guarded|visible|appends)\b|\b(?:filter_parameters|filter_attributes|attr_accessible|attr_protected|attr_readonly)\b)'
+  list_item: '(?:[''"`][\w.-]{1,60}[''"`]|:[\w]{1,60}|[\w]{1,60}:)'
+rules:
+  - id: name-list-lines/list-on-one-line
+    languages: [any]
+    match:
+      any: ['{list_opener}[^\n]{0,200}\[\s*{list_item}']
+      flags: i
+    outcome: { class: name_list }
+    reason: "A line that opens a list of field names (a hidden or fillable list, the parameters a log filter hides) and names fields in it lists names; it declares none."
+    fixtures:
+      positive:
+        - code: "#[Hidden(['password', 'remember_token'])]"
+          outcome: { class: name_list }
+        - code: "Rails.application.config.filter_parameters += [:password, :otp_secret]"
+          outcome: { class: name_list }
+        - code: "protected $hidden = ['password', 'remember_token'];"
+          outcome: { class: name_list }
+      negative:
+        - code: "    'username',"
+        - code: "$user = new User(['password' => $hash]);"
+  - id: name-list-lines/list-continued
+    languages: [any]
+    requires:
+      inside: { start: '{list_opener}[^\n]{0,60}\[\s*$', end: '^\s*\]', max_lines: 60 }
+    match:
+      any: ['^\s*{list_item}(?:\s*,\s*{list_item})*\s*,?\s*$']
+      flags: i
+    outcome: { class: name_list }
+    reason: "A line of nothing but names, below the line that opens a list of field names, lists names; it declares none."
+    fixtures:
+      positive:
+        - code: "#[Fillable([\n    'external_id',\n    'username',\n])]"
+          line: 2
+          outcome: { class: name_list }
+        - code: "config.filter_parameters += [\n  :password, :otp_secret\n]"
+          line: 2
+          outcome: { class: name_list }
+      negative:
+        - code: "$names = [\n    'username',\n];"

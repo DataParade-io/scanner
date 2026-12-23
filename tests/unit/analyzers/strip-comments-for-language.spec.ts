@@ -2,7 +2,7 @@ import {
   blankPythonDocstrings,
   stripCommentsForLanguage,
 } from "../../../src/analyzers/shared/strip-comments-for-language";
-import { buildPersonalDataInventoryFromIngest } from "../../../src/eval-layers/personal-data-inventory";
+import { buildPersonalDataInventoryFromIngest, ensureDeclarationEngine } from "../../../src/eval-layers/personal-data-inventory";
 import { projectPersonalDataFindings } from "../../../src/eval-layers/collect-personal-data-findings";
 import type { FileInfo } from "../../../src/core/types/file";
 
@@ -74,6 +74,11 @@ describe("stripCommentsForLanguage", () => {
 });
 
 describe("personal-data inventory tags comment matches", () => {
+  // The stored-field rules read the parsed store, which needs the analysis engine.
+  beforeAll(async () => {
+    await ensureDeclarationEngine();
+  }, 60_000);
+
   function emailHits(path: string, language: FileInfo["language"], lines: string[]) {
     const { hits } = buildPersonalDataInventoryFromIngest([file(path, language, lines.join("\n"))], []);
     return hits.filter((hit) => hit.id === "pd:EmailAddress");
@@ -94,6 +99,27 @@ describe("personal-data inventory tags comment matches", () => {
     expect(occurrences.map((f) => f.evidenceLocations[0]?.startLine)).toEqual([2]);
     const raw = projectPersonalDataFindings(inventory, "raw-hits").filter((f) => f.subjectKey.includes("pd:EmailAddress"));
     expect(raw).toHaveLength(2);
+  });
+
+  it("a short name declared in a schema comment counts with the company of its table, and only then", () => {
+    const person = [
+      "# == Schema Information",
+      "#",
+      "# Table name: login_activities",
+      "#",
+      "#  city           :string",
+      "#  ip             :string",
+      "#  user_agent     :text",
+    ].join("\n");
+    const server = ["# Table name: servers", "#", "#  hostname       :string", "#  ip             :string", "#  port           :integer"].join("\n");
+    const lines = (path: string, content: string, key: string) => {
+      const inventory = buildPersonalDataInventoryFromIngest([file(path, "ruby", content)], []);
+      return projectPersonalDataFindings(inventory, "data-items")
+        .find((f) => f.subjectKey === key)
+        ?.evidenceLocations.map((loc) => loc.startLine);
+    };
+    expect(lines("app/models/login_activity.rb", person, "data_item:pd:IPAddress")).toEqual([6]);
+    expect(lines("app/models/server.rb", server, "data_item:pd:IPAddress")).toBeUndefined();
   });
 
   it("a comment that declares a field counts toward the data item, not toward occurrences", () => {

@@ -618,7 +618,7 @@ function issues(error: z.ZodError): string[] {
   return error.issues.map((i) => `${i.path.length ? i.path.join(".") + ": " : ""}${i.message}`);
 }
 
-const FRAGMENT_REF = /(?<!\\)\{([a-z_][a-z0-9_]*)(?:\(([^(){}]*)\))?\}/g;
+const FRAGMENT_REF = /(?<!\\)\{([a-z_][a-z0-9_]*)(?:\(((?:[^(){}]|\{[a-z_][a-z0-9_]*\})*)\))?\}/g;
 
 /** Where a fragment written {name(words)} puts its words. */
 const FRAGMENT_ARGUMENT = "@@";
@@ -629,12 +629,14 @@ function escapeWord(word: string): string {
 
 /**
  * Replaces {name} with the fragment's source, fragments in fragments included. {name(a|b)} puts
- * `(?:a|b)` in every `@@` of the fragment, so one set of shapes serves several words.
+ * `(?:a|b)` in every `@@` of the fragment, so one set of shapes serves several words. The words may
+ * hold fragments of their own ({name({role_words}[_-]?name)}) but no parentheses and no braces otherwise.
  */
 export function expandFragments(source: string, fragments: Readonly<Record<string, string>>, stack: string[] = []): string {
   return source.replace(FRAGMENT_REF, (_, name: string, argument: string | undefined) => {
     const raw = fragments[name];
-    const body = raw !== undefined && argument !== undefined ? raw.split(FRAGMENT_ARGUMENT).join(`(?:${argument})`) : raw;
+    const words = argument === undefined ? undefined : expandFragments(argument, fragments, stack);
+    const body = raw !== undefined && words !== undefined ? raw.split(FRAGMENT_ARGUMENT).join(`(?:${words})`) : raw;
     if (body === undefined) throw new Error(`unknown fragment {${name}} (write \\{ for a literal brace)`);
     if (stack.includes(name)) throw new Error(`fragment {${name}} refers to itself (${[...stack, name].join(" -> ")})`);
     return expandFragments(body, fragments, [...stack, name]);

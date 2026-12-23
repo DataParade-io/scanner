@@ -1308,6 +1308,9 @@ function dynamicSchemaSites(analyzed: AnalyzedFile, file: FileInfo): DynamicSche
  * others are the ones `collectColumnFacts` returns. It also lists the schema calls that are built in
  * code. The analysis engine must be initialized.
  */
+/** What the all-types read of the stored columns gives; the scan reads it once and shares it. */
+export type StoredCatalog = ReturnType<typeof collectStoredColumnCandidates>;
+
 export function collectStoredColumnCandidates(
   files: readonly FileInfo[],
   schemaFiles: readonly SchemaFile[] = [],

@@ -62,7 +62,7 @@ describe("data-item migration", () => {
       dataItemRecord({
         id: "tier-a",
         subject: { key: "data_item:first_name", name: "firstName" },
-        expected: { status: "positive", labels: ["pd:Name"] },
+        expected: { status: "positive", labels: ["pd:Identifying"] },
       }),
       "verified",
     ).bucket;
@@ -113,7 +113,7 @@ describe("data-item migration", () => {
       dataItemRecord({
         id: "directus-user-first-name",
         subject: { key: "data_item:first_name", name: "first_name" },
-        expected: { status: "positive", labels: ["pd:Name"] },
+        expected: { status: "positive", labels: ["pd:Identifying"] },
       }),
       "skipped",
     ).bucket;

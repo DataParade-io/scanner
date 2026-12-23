@@ -38,7 +38,7 @@ describe("data-item adjudication", () => {
     const record = dataItemRecord({
       id: "tier-a",
       subject: { key: "data_item:first_name", name: "firstName" },
-      expected: { status: "positive", labels: ["pd:Name"] },
+      expected: { status: "positive", labels: ["pd:Identifying"] },
     });
     const classified = classifyDataItemRow(record, "verified");
     const entry = adjudicateDataItemRow({
@@ -131,7 +131,7 @@ describe("data-item adjudication", () => {
     const record = dataItemRecord({
       id: "person-name-first",
       subject: { key: "data_item:first_name", name: "firstName" },
-      expected: { status: "positive", labels: ["pd:Name"] },
+      expected: { status: "positive", labels: ["pd:Identifying"] },
     });
     const classified = classifyDataItemRow(record, "verified");
     const entry = adjudicateDataItemRow({
