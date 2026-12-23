@@ -791,12 +791,30 @@ rules:
 
   - id: stored-fields/ruby-model-class
     languages: [ruby]
-    match: { any: ['^[ \t]*class\s+[\w:]+\s*<\s*[\w:]*(?:Record|ActiveRecord::Base|Base|Model)[ \t]*(?:#.*)?$'], scope: span, flags: m }
+    match: { any: ['^[ \t]*class\s+[\w:]+\s*<\s*[\w:]*(?:Record|ActiveRecord::Base|Base|Model(?:\([^)\n]*\))?)[ \t]*(?:#.*)?$'], scope: span, flags: m }
     outcome: { signal: ruby_model_class }
     reason: A Rails annotate block describes a table only in the class of a model. A form object, a serializer or a factory can carry a copy of the comment and stores nothing itself.
     fixtures:
-      positive: [{ code: 'class Patient < ApplicationRecord', outcome: { signal: ruby_model_class } }, { code: 'class Spree::Order < Spree::Base', outcome: { signal: ruby_model_class } }]
+      positive: [{ code: 'class Patient < ApplicationRecord', outcome: { signal: ruby_model_class } }, { code: 'class Lead < Sequel::Model(:leads)', outcome: { signal: ruby_model_class } }, { code: 'class Spree::Order < Spree::Base', outcome: { signal: ruby_model_class } }]
       negative: [{ code: 'class SignupForm' }, { code: 'class PatientSerializer < ActiveModel::Serializer' }]
+
+  - id: stored-fields/ruby-class-name
+    languages: [ruby]
+    match: { any: ['^[ \t]*class\s+(?:[\w]+::)*(\w+)'], scope: span, flags: m }
+    outcome: { signal: ruby_class_name, value: '$1' }
+    reason: The name of a Ruby class; a class that inherits from a model is a model too.
+    fixtures:
+      positive: [{ code: 'class Admin::SuperUser < User', outcome: { signal: ruby_class_name, value: SuperUser } }]
+      negative: [{ code: 'module Core' }]
+
+  - id: stored-fields/ruby-class-base
+    languages: [ruby]
+    match: { any: ['^[ \t]*class\s+[\w:]+\s*<\s*(?:[\w]+::)*(\w+)'], scope: span, flags: m }
+    outcome: { signal: ruby_class_base, value: '$1' }
+    reason: The class a Ruby class inherits from, by its last name.
+    fixtures:
+      positive: [{ code: 'class SuperUser < Core::User', outcome: { signal: ruby_class_base, value: User } }]
+      negative: [{ code: 'class Plain' }]
 
   - id: stored-fields/model-folder-path
     languages: [any]
@@ -974,12 +992,39 @@ rules:
 
   - id: stored-fields/csharp-using
     languages: [csharp]
-    match: { any: ['^[ \t]*(?:global[ \t]+)?using[ \t]+(?:static[ \t]+)?({ident}(?:\.{ident})*)[ \t]*;'], scope: span, flags: m }
+    match: { any: ['^[ \t]*using[ \t]+(?:static[ \t]+)?({ident}(?:\.{ident})*)[ \t]*;'], scope: span, flags: m }
     outcome: { signal: csharp_using, value: '$1' }
     reason: A using directive says which namespaces a C# file reads class names from, so a class name in the file stands for the class of one of them.
     fixtures:
       positive: [{ code: 'using Shop.Domain;', outcome: { signal: csharp_using, value: Shop.Domain } }]
       negative: [{ code: 'using var scope = provider.CreateScope();' }, { code: 'using Alias = Shop.Domain.Order;' }]
+
+  - id: stored-fields/csharp-global-using
+    languages: [csharp]
+    match: { any: ['^[ \t]*global[ \t]+using[ \t]+(?:static[ \t]+)?({ident}(?:\.{ident})*)[ \t]*;'], scope: span, flags: m }
+    outcome: { signal: csharp_global_using, value: '$1' }
+    reason: A global using directive makes a namespace readable in every file of the project, so a class name in any file may stand for a class of it.
+    fixtures:
+      positive: [{ code: 'global using Shop.Domain;', outcome: { signal: csharp_global_using, value: Shop.Domain } }]
+      negative: [{ code: 'using Shop.Domain;' }]
+
+  - id: stored-fields/csharp-using-alias
+    languages: [csharp]
+    match: { any: ['^[ \t]*(?:global[ \t]+)?using[ \t]+({ident})[ \t]*='], scope: span, flags: m }
+    outcome: { signal: csharp_using_alias, value: '$1' }
+    reason: A using alias gives another name to a class; a context that names the alias names that class.
+    fixtures:
+      positive: [{ code: 'using CustomerEntity = Shop.Domain.Customer;', outcome: { signal: csharp_using_alias, value: CustomerEntity } }]
+      negative: [{ code: 'using Shop.Domain;' }]
+
+  - id: stored-fields/csharp-using-alias-target
+    languages: [csharp]
+    match: { any: ['^[ \t]*(?:global[ \t]+)?using[ \t]+{ident}[ \t]*=[ \t]*({ident}(?:\.{ident})*)[ \t]*;'], scope: span, flags: m }
+    outcome: { signal: csharp_using_alias_target, value: '$1' }
+    reason: The class that a using alias stands for.
+    fixtures:
+      positive: [{ code: 'using CustomerEntity = Shop.Domain.Customer;', outcome: { signal: csharp_using_alias_target, value: Shop.Domain.Customer } }]
+      negative: [{ code: 'using Shop.Domain;' }]
 
   - id: stored-fields/csharp-class-decl
     languages: [csharp]

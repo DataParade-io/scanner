@@ -19,6 +19,8 @@ export interface PartialSource {
   style: string;
   detail: string;
   store?: string;
+  /** Said only when no other source gave a field to this store (a copy of a comment in a factory needs no note). */
+  onlyWithoutFields?: boolean;
 }
 
 const ALL_TYPES = { allTypesOnly: true } as const;
@@ -145,14 +147,41 @@ function braceMap(file: FileInfo): Map<number, number> {
 
 // ---- Rails annotate comments ----------------------------------------------------------------
 
-function annotateCandidates(file: FileInfo, partial: PartialSource[]): ColumnCandidate[] {
+function annotateCandidates(file: FileInfo, partial: PartialSource[], modelNames: () => Set<string>): ColumnCandidate[] {
   const out: ColumnCandidate[] = [];
   // A copy of the comment in a form object, a serializer or a factory describes the model, not a table of its own.
-  if (!storedHas(file.path, "model_folder_path") && spanHits(file.content, "ruby_model_class", "ruby").length === 0) return out;
+  // A model is a class of a models folder, one that inherits from a record or model base, or from a known model.
+  const isModel =
+    storedHas(file.path, "model_folder_path") ||
+    spanHits(file.content, "ruby_model_class", "ruby").length > 0 ||
+    spanHits(file.content, "ruby_class_base", "ruby").some((base) => base.value !== undefined && modelNames().has(base.value));
   const lines = file.content.split("\n");
   const lineOf = lineIndex(file.content);
   const tables = spanHits(file.content, "rails_annotate_table", "ruby");
   const tableLines = new Set(tables.map((table) => lineOf(table.index)));
+  if (!isModel) {
+    // The block lists columns, and no model reads them: said, unless another source gave the table its fields.
+    for (const table of tables) {
+      if (table.value === undefined) continue;
+      let columns = 0;
+      for (let number = lineOf(table.index) + 1; number <= lines.length; number += 1) {
+        const text = lines[number - 1].trim();
+        if (!text.startsWith("#") || tableLines.has(number) || spanHits(text, "rails_annotate_end", "ruby").length > 0) break;
+        if (firstSpanValue(text, "rails_annotate_column", "ruby") !== undefined) columns += 1;
+      }
+      if (columns > 0) {
+        partial.push({
+          file: file.path,
+          line: lineOf(table.index),
+          style: "rails-annotate-comment",
+          store: table.value,
+          onlyWithoutFields: true,
+          detail: `The comment above lists the columns of "${table.value}", and the scanner did not read it because the file is no model it knows.`,
+        });
+      }
+    }
+    return out;
+  }
   for (const table of tables) {
     if (table.value === undefined) continue;
     let unread = 0;
@@ -300,18 +329,34 @@ function entityFrameworkCandidates(files: readonly FileInfo[], partial: PartialS
     if (list) list.push(cls);
     else byName.set(cls.name, [cls]);
   }
-  // The namespaces a file reads names from: its own and its using directives.
+  // The namespaces a file reads names from: its own and the ones above it, its using directives, and the global usings of the scan.
+  const globals = new Set<string>();
+  for (const file of csharp) for (const hit of spanHits(file.content, "csharp_global_using", "csharp")) if (hit.value) globals.add(hit.value);
   const readsFrom = new Map<FileInfo, Set<string>>();
+  const aliasesOf = new Map<FileInfo, Map<string, string>>();
   const namespacesOf = (file: FileInfo): Set<string> => {
     let known = readsFrom.get(file);
     if (!known) {
-      known = new Set([firstSpanValue(file.content, "csharp_namespace", "csharp") ?? "", ...spanHits(file.content, "csharp_using", "csharp").flatMap((hit) => (hit.value ? [hit.value] : []))]);
+      const own = firstSpanValue(file.content, "csharp_namespace", "csharp") ?? "";
+      known = new Set([own, ...globals, ...spanHits(file.content, "csharp_using", "csharp").flatMap((hit) => (hit.value ? [hit.value] : []))]);
+      for (let at = own.lastIndexOf("."); at > 0; at = own.lastIndexOf(".", at - 1)) known.add(own.slice(0, at));
       readsFrom.set(file, known);
     }
     return known;
   };
+  // `using CustomerEntity = Shop.Domain.Customer;` gives a class another name.
+  const aliasTarget = (name: string, file: FileInfo): string => {
+    let known = aliasesOf.get(file);
+    if (!known) {
+      const targets = new Map(spanHits(file.content, "csharp_using_alias_target", "csharp").map((hit) => [hit.index, hit.value]));
+      known = new Map(spanHits(file.content, "csharp_using_alias", "csharp").flatMap((hit) => (hit.value && targets.get(hit.index) ? [[hit.value, targets.get(hit.index) as string] as [string, string]] : [])));
+      aliasesOf.set(file, known);
+    }
+    return known.get(name) ?? name;
+  };
   /** The class a name stands for in a file: the one of the qualified namespace, else the one of a namespace the file reads. Undefined when no class or more than one fits. */
-  const resolve = (reference: string, from: FileInfo): { found?: CSharpClass; ambiguous: boolean } => {
+  const resolve = (written: string, from: FileInfo): { found?: CSharpClass; ambiguous: boolean } => {
+    const reference = aliasTarget(written, from);
     const at = reference.lastIndexOf(".");
     const name = reference.slice(at + 1);
     const candidates = byName.get(name) ?? [];
@@ -332,18 +377,19 @@ function entityFrameworkCandidates(files: readonly FileInfo[], partial: PartialS
   const sayAmbiguous = new Set<string>();
   for (const site of named) {
     const { found, ambiguous } = resolve(site.name, site.from);
+    const written = aliasTarget(site.name, site.from);
     if (found) pending.push(found);
     else if (ambiguous) {
       const key = `${site.from.path}\u0000${site.name}`;
       if (!sayAmbiguous.has(key)) {
         sayAmbiguous.add(key);
-        partial.push({ file: site.from.path, line: site.line, style: "ef-core-entity", store: site.name.slice(site.name.lastIndexOf(".") + 1), detail: `The entity class "${site.name}" exists in more than one namespace and the scanner could not tell which one is meant, so its columns are not listed.` });
+        partial.push({ file: site.from.path, line: site.line, style: "ef-core-entity", store: written.slice(written.lastIndexOf(".") + 1), detail: `The entity class "${written}" exists in more than one namespace and the scanner could not tell which one is meant, so its columns are not listed.` });
       }
     } else {
       const key = `${site.from.path}\u0000${site.name}`;
       if (!sayAmbiguous.has(key)) {
         sayAmbiguous.add(key);
-        partial.push({ file: site.from.path, line: site.line, style: "ef-core-entity", store: site.name.slice(site.name.lastIndexOf(".") + 1), detail: `The entity class "${site.name}" is named here and its source is not in the scan, so its columns are not listed.` });
+        partial.push({ file: site.from.path, line: site.line, style: "ef-core-entity", store: written.slice(written.lastIndexOf(".") + 1), detail: `The entity class "${written}" is named here and its source is not in the scan, so its columns are not listed.` });
       }
     }
   }
@@ -646,8 +692,20 @@ function djangoCandidates(files: readonly FileInfo[], partial: PartialSource[]):
 export function sourceCandidates(files: readonly FileInfo[]): { candidates: ColumnCandidate[]; partial: PartialSource[] } {
   const candidates: ColumnCandidate[] = [];
   const partial: PartialSource[] = [];
+  // The classes of the model files, by name: a class that inherits from one is a model too (found once, when needed).
+  let known: Set<string> | undefined;
+  const modelNames = (): Set<string> => {
+    if (known) return known;
+    known = new Set();
+    for (const file of files) {
+      if (file.language !== "ruby" || !file.content.includes("class")) continue;
+      if (!storedHas(file.path, "model_folder_path") && spanHits(file.content, "ruby_model_class", "ruby").length === 0) continue;
+      for (const hit of spanHits(file.content, "ruby_class_name", "ruby")) if (hit.value !== undefined) known.add(hit.value);
+    }
+    return known;
+  };
   for (const file of files) {
-    if (file.language === "ruby" && file.content.includes("Table name")) candidates.push(...annotateCandidates(file, partial));
+    if (file.language === "ruby" && file.content.includes("Table name")) candidates.push(...annotateCandidates(file, partial, modelNames));
     else if (file.language === "php" && (file.content.includes("@property") || file.content.includes("$") || file.content.includes("#["))) candidates.push(...phpCandidates(file));
   }
   candidates.push(...djangoCandidates(files, partial));

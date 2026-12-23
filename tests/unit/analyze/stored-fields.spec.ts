@@ -806,11 +806,11 @@ describe("stored fields: one entry for each field, whatever the sources", () => 
     expect(fields.flatMap((f) => f.locations.map((l) => l.file))).not.toContain("app/serializers/patient_serializer.rb");
   });
 
-  it("a form object whose comment starts with Table name is not a table, and says nothing", () => {
+  it("a form object whose comment lists columns is no table, and is said as a skipped block", () => {
     const form = source("app/forms/signup_form.rb", "ruby", [...annotate("signups"), "class SignupForm", "  include ActiveModel::Model", "end"]);
     const { fields, coverage } = run([form]);
     expect(fields).toEqual([]);
-    expect(coverage.notUnderstood).toEqual([]);
+    expect(coverage.notUnderstood.map((n) => `${n.kind} ${n.store}`)).toEqual(["partly_read_schema_source signups"]);
   });
 
   it("reads the markdown format of annotate", () => {
@@ -833,6 +833,23 @@ describe("stored fields: one entry for each field, whatever the sources", () => 
     const { fields, coverage } = run([lease, tenant, ...migrations.map(ingested)], migrations);
     expect(fields.map((f) => `${f.store}.${f.name}`).sort()).toEqual(["Tenant.email", "Tenant.id", "rental_leases.id"]);
     expect(coverage.stores).toBe(2);
+  });
+
+  it("a skipped annotate block is said, unless another source gave its table fields or it lists no column", () => {
+    const orphan = source("spec/factories/orphans.rb", "ruby", [...annotate("orphans"), "FactoryBot.define do", "end"]);
+    const copy = source("spec/factories/patients.rb", "ruby", [...annotate("patients"), "FactoryBot.define do", "end"]);
+    const model = source("app/models/patient.rb", "ruby", [...annotate("patients"), "class Patient < ApplicationRecord", "end"]);
+    const bare = source("app/forms/signup.rb", "ruby", ["# Table name: signups", "class Signup", "end"]);
+    const { coverage } = run([orphan, copy, model, bare]);
+    expect(coverage.notUnderstood.map((n) => `${n.kind} ${n.store}`)).toEqual(["partly_read_schema_source orphans"]);
+  });
+
+  it("reads a Sequel model and a subclass of a known model outside a models folder", () => {
+    const user = source("app/models/user.rb", "ruby", ["class User < ApplicationRecord", "end"]);
+    const sub = source("app/admin/super_user.rb", "ruby", [...annotate("super_users"), "class SuperUser < User", "end"]);
+    const lead = source("components/crm/lead.rb", "ruby", [...annotate("leads"), "class Lead < Sequel::Model(:leads)", "end"]);
+    const { fields } = run([user, sub, lead]);
+    expect(fields.map((f) => f.store).sort()).toEqual(["leads", "leads", "super_users", "super_users"]);
   });
 
   it("a DTO or configuration class with @property lines is no note", () => {
@@ -885,6 +902,23 @@ describe("stored fields: Entity Framework classes", () => {
     const context = source("Data/Db.cs", "csharp", ["using Domain.Sales;", "public class Db : DbContext", "{", "    public DbSet<Customer> Customers { get; set; }", "}"]);
     const { fields } = run([sales, support, context]);
     expect(fields.map((f) => `${f.file} ${f.name}`).sort()).toEqual(["Domain/Sales/Customer.cs Email", "Domain/Sales/Customer.cs Id", "Domain/Sales/Customer.cs PasswordHash"]);
+  });
+
+  it("reads a global using, a namespace above the context, and a using alias", () => {
+    const domain = source("Domain/Customer.cs", "csharp", ["namespace Shop.Domain;", "public class Customer", "{", "    public string Email { get; set; }", "}"]);
+    const api = source("Api/Customer.cs", "csharp", ["namespace Shop.Api;", "public class Customer", "{", "    public string Password { get; set; }", "}"]);
+    const globals = source("Infra/GlobalUsings.cs", "csharp", ["global using Shop.Domain;"]);
+    const context = source("Infra/Db.cs", "csharp", ["namespace Shop.Infra;", "public class Db : DbContext", "{", "    public DbSet<Customer> Customers { get; set; }", "}"]);
+    expect(run([domain, api, globals, context]).fields.map((f) => f.name)).toEqual(["Email"]);
+
+    const aliased = source("Infra/Db.cs", "csharp", ["using Entity = Shop.Domain.Customer;", "public class Db : DbContext", "{", "    public DbSet<Entity> Customers { get; set; }", "}"]);
+    const result = run([domain, api, aliased]);
+    expect(result.fields.map((f) => f.name)).toEqual(["Email"]);
+    expect(result.coverage.notUnderstood).toEqual([]);
+
+    const parent = source("Shop/Domain/Customer.cs", "csharp", ["namespace Shop;", "public class Customer", "{", "    public string Name { get; set; }", "}"]);
+    const nested = source("Shop/Data/Db.cs", "csharp", ["namespace Shop.Data;", "public class Db : DbContext", "{", "    public DbSet<Customer> Customers { get; set; }", "}"]);
+    expect(run([parent, api, nested]).fields.map((f) => f.name)).toEqual(["Name"]);
   });
 
   it("says so when a class name stands for two classes and the context does not tell which", () => {

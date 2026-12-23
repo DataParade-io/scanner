@@ -464,6 +464,7 @@ function coverageOf(
 
   // Schema sources the catalog reads, and read only in part.
   for (const source of partialSources) {
+    if (source.onlyWithoutFields && source.store !== undefined && storeNames.has(storeKey(source.store))) continue;
     notUnderstood.push({ kind: "partly_read_schema_source", detail: source.detail, file: source.file, line: source.line, ...(source.store ? { store: source.store } : {}), style: source.style });
   }
 
