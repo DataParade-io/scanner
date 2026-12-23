@@ -610,24 +610,48 @@ rules:
         - code: 'sendSms(contact.mobile, body)'
 
   # A setting about a contact channel holds a choice or a flag, not the address: who may see the email, whether to
-  # notify by email, whether to receive a mail. The words in front of email, mail, phone or sms say it is a setting.
-  - id: pii-text-blanking/contact-setting-name
+  # notify by email, whether to receive a mail. A visibility is a choice whatever its type; the other words say a
+  # setting only when the declared type is a flag (a string named order_notifications_email holds an address).
+  - id: pii-text-blanking/contact-visibility-name
     languages: [any]
     match:
-      any: ['(?<![a-z])(?:notifications|visibility|receive(?:_[a-z]{1,30})?|opt[_-]?(?:in|out)|subscribe(?:_[a-z]{1,20})?|newsletter)_(?:email|mail|phone|sms|telephone)\b']
+      any: ['(?<![a-z])visibility_(?:email|mail|phone|sms|telephone)\b']
       flags: i
       scope: span
     outcome: { replacement: 'setting' }
-    reason: A name that puts a notifications, visibility, receive, opt-in or subscribe word before email, mail, phone or sms is a setting about a contact channel (new_string_notifications_email, visibility_email, receive_reimbursement_email), not the address or number.
+    reason: A name that puts visibility before email, mail, phone or sms is a choice of who may see the contact (visibility_email), whatever its type, not the address or number.
+    fixtures:
+      positive:
+        - code: 'visibility_email = models.CharField(max_length=20)'
+          outcome: { replacement: 'setting' }
+      negative:
+        - code: 'user_email = models.EmailField()'
+  - id: pii-text-blanking/contact-setting-name
+    languages: [any]
+    match:
+      any:
+        - '(?<!\b(?:string|text|varchar|char|citext|str)\b[\s,("'':]{1,4}[a-z0-9_]{0,40})(?<![a-z])(?:notifications|receive(?:_[a-z]{1,30})?|opt[_-]?(?:in|out)|subscribe(?:_[a-z]{1,20})?|newsletter)_(?:email|mail|phone|sms|telephone)\b(?![^\n]{0,80}(?<![a-z])(?:(?:char|text|email)field|var_?char|citext|string|str|text)\b)'
+      flags: i
+      scope: span
+    outcome: { replacement: 'setting' }
+    reason: A name that puts a notifications, receive, opt-in or subscribe word before email, mail, phone or sms is a setting about a contact channel (receive_reimbursement_email), unless its line declares a text type; a string of that name holds the address.
     fixtures:
       positive:
         - code: 'new_string_notifications_email = models.BooleanField(default=False)'
           outcome: { replacement: 'setting' }
-        - code: 'visibility_email = models.CharField(max_length=20)'
-          outcome: { replacement: 'setting' }
         - code: '#  receive_reimbursement_email   :boolean          default(FALSE)'
           outcome: { replacement: 'setting' }
+        - code: 't.boolean "notifications_email", default: true'
+          outcome: { replacement: 'setting' }
+        - code: '    name="comment_notifications_email",'
+          outcome: { replacement: 'setting' }
+        - code: 'if supervisor.receive_reimbursement_email'
+          outcome: { replacement: 'setting' }
       negative:
+        - code: 't.string "order_notifications_email"'
+        - code: 't.string :new_order_notifications_email'
+        - code: 'add_column :stores, :new_order_notifications_email, :string'
+        - code: 'notifications_email = models.CharField(max_length=80)'
         - code: 'notification_email = models.EmailField()'
         - code: 'addCriterion("bill_receiver_email is not null");'
         - code: 'subscriber_email = models.EmailField()'
