@@ -61,12 +61,18 @@ function analyse(files: FileInfo[], schemaFiles: SchemaFile[]): { ms: number; co
   return { ms: elapsed, count: storedFields.length };
 }
 
-/** The smallest of a few runs, in milliseconds. */
+/** The smallest of several runs, in milliseconds: noise and garbage collection only ever add time. */
 function best(run: () => { ms: number }): number {
-  return Math.min(run().ms, run().ms, run().ms);
+  let lowest = Infinity;
+  for (let i = 0; i < RUNS; i++) lowest = Math.min(lowest, run().ms);
+  return lowest;
 }
 
-const SMALL = 1000;
+const RUNS = 4;
+const SMALL = 2000;
+// Four times the input: linear time grows 4 times, quadratic time 16 times. The limit sits between, far from both.
+const FACTOR = 4;
+const LIMIT = 6;
 
 beforeAll(async () => {
   await ensureDeclarationEngine();
@@ -89,13 +95,13 @@ describe("stored fields: the time of a reader grows with the size of its input, 
     const warm = c.make(100);
     analyse(warm.files, warm.schemas);
     const small = c.make(SMALL);
-    const large = c.make(SMALL * 2);
+    const large = c.make(SMALL * FACTOR);
     const first = best(() => analyse(small.files, small.schemas));
     const second = best(() => analyse(large.files, large.schemas));
     if (!c.none) {
       expect(analyse(large.files, large.schemas).count).toBeGreaterThan(SMALL);
     }
-    // Linear is 2; quadratic is 4. Allow noise, and a floor so that a few milliseconds are not a ratio.
-    expect(second / Math.max(first, 50)).toBeLessThan(3.3);
+    // Linear is 4; quadratic is 16. A floor so that a few milliseconds are not a ratio.
+    expect(second / Math.max(first, 30)).toBeLessThan(LIMIT);
   }, 120_000);
 });

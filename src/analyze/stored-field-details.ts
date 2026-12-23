@@ -139,7 +139,8 @@ export function hasDocComment(lines: readonly string[], block: DeclarationBlock,
   const above = (lines[block.start - 2] ?? "").trim();
   if (above !== "" && storedHas(above, "comment_line")) return true;
   const own = lines[line - 1] ?? "";
-  return storedHas(own, "trailing_comment");
+  // A line too long to read (a minified file) is not searched for a comment, for each of its fields.
+  return own.length <= MAX_LINE_CHARS && storedHas(own, "trailing_comment");
 }
 
 /** The declared length, when the declaration states one. */

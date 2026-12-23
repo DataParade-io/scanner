@@ -316,25 +316,38 @@ export function buildStoredFields(input: StoredFieldInput): StoredFieldResult {
 /** The store each field belongs to: its name, and the service whose root is related to the file of the field. */
 function storeIdentities(fields: readonly StoredField[], storeKey: (store: string) => string): Map<StoredField, string> {
   const byName = new Map<string, StoredField[]>();
-  for (const field of fields) byName.set(storeKey(field.store), [...(byName.get(storeKey(field.store)) ?? []), field]);
+  for (const field of fields) {
+    const name = storeKey(field.store);
+    const list = byName.get(name);
+    if (list) list.push(field);
+    else byName.set(name, [field]);
+  }
+  const roots = new Map<string, string>();
+  const rootOf = (file: string): string => {
+    let root = roots.get(file);
+    if (root === undefined) {
+      root = serviceRoot(file);
+      roots.set(file, root);
+    }
+    return root;
+  };
   const out = new Map<StoredField, string>();
   for (const [name, own] of byName) {
-    // Fields whose files have related roots are one store (a union of the roots).
-    const clusters: Array<{ roots: string[]; fields: StoredField[] }> = [];
-    for (const field of own) {
-      const root = serviceRoot(field.file);
-      const joined = clusters.filter((cluster) => cluster.roots.some((other) => relatedRoots(other, root)));
-      const merged = { roots: [root], fields: [field] };
+    // The roots of the store, joined when related (a union of the roots), read once for each distinct root.
+    const roots = [...new Set(own.map((field) => rootOf(field.file)))];
+    const clusterOf = new Map<string, number>();
+    const clusters: string[][] = [];
+    for (const root of roots) {
+      const joined = clusters.filter((cluster) => cluster.some((other) => relatedRoots(other, root)));
+      const merged = [root];
       for (const cluster of joined) {
-        merged.roots.push(...cluster.roots);
-        merged.fields.push(...cluster.fields);
+        merged.push(...cluster);
         clusters.splice(clusters.indexOf(cluster), 1);
       }
       clusters.push(merged);
     }
-    clusters.forEach((cluster, index) => {
-      for (const field of cluster.fields) out.set(field, `${name}\u0000${index}`);
-    });
+    clusters.forEach((cluster, index) => cluster.forEach((root) => clusterOf.set(root, index)));
+    for (const field of own) out.set(field, `${name}\u0000${clusterOf.get(rootOf(field.file))}`);
   }
   return out;
 }
