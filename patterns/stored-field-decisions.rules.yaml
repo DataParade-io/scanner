@@ -331,6 +331,42 @@ rules:
           outcome: {decision: personal}
       negative:
         - code: "# store: orders\nstate\tstring\t"
+  - id: stored-field-decisions/email-setting-of-a-flag
+    languages: [any]
+    priority: 100
+    match:
+      any:
+        - '^(?:[a-z0-9_]{0,40}_)?(?:notifications|receive(?:_[a-z]{1,30})?|opt_?(?:in|out)|subscribe(?:_[a-z]{1,20})?|newsletter)_(?:email|mail)\t(?:[\w.]*\.)?(?:null)?(?:bool|boolean|tinyint|bit)(?:ean)?(?:field)?\t'
+      flags: i
+    outcome: {decision: not_personal, concept: pd:EmailAddress, category: profile_data}
+    reason: "A name that puts a notifications, receive, opt-in or subscribe word before email and is declared as a flag is a setting about the channel, not an address."
+    fixtures:
+      positive:
+        - code: "# store: profiles\nreceive_reimbursement_email\tboolean\t"
+          line: 2
+          outcome: {decision: not_personal}
+        - code: "# store: profiles\nnew_string_notifications_email\tBooleanField\t"
+          line: 2
+          outcome: {decision: not_personal}
+      negative:
+        - code: "# store: stores\nnew_order_notifications_email\tstring\t"
+        - code: "# store: stores\nnotifications_email\t\t"
+  - id: stored-field-decisions/phone-setting-of-a-flag
+    languages: [any]
+    priority: 100
+    match:
+      any:
+        - '^(?:[a-z0-9_]{0,40}_)?(?:notifications|receive(?:_[a-z]{1,30})?|opt_?(?:in|out)|subscribe(?:_[a-z]{1,20})?|newsletter)_(?:phone|sms|telephone)\t(?:[\w.]*\.)?(?:null)?(?:bool|boolean|tinyint|bit)(?:ean)?(?:field)?\t'
+      flags: i
+    outcome: {decision: not_personal, concept: pd:TelephoneNumber, category: profile_data}
+    reason: "A name that puts a notifications, receive, opt-in or subscribe word before phone or sms and is declared as a flag is a setting about the channel, not a number."
+    fixtures:
+      positive:
+        - code: "# store: profiles\nopt_in_sms\tboolean\t"
+          line: 2
+          outcome: {decision: not_personal}
+      negative:
+        - code: "# store: stores\nopt_in_phone\tstring\t"
   - id: stored-field-decisions/state-of-a-status
     languages: [any]
     priority: 95

@@ -630,11 +630,12 @@ rules:
     languages: [any]
     match:
       any:
-        - '(?<!\b(?:string|text|varchar|char|citext|str)\b[\s,("'':]{1,4}[a-z0-9_]{0,40})(?<![a-z])(?:notifications|receive(?:_[a-z]{1,30})?|opt[_-]?(?:in|out)|subscribe(?:_[a-z]{1,20})?|newsletter)_(?:email|mail|phone|sms|telephone)\b(?![^\n]{0,80}(?<![a-z])(?:(?:char|text|email)field|var_?char|citext|string|str|text)\b)'
+        - '(?<![a-z])(?:notifications|receive(?:_[a-z]{1,30})?|opt[_-]?(?:in|out)|subscribe(?:_[a-z]{1,20})?|newsletter)_(?:email|mail|phone|sms|telephone)\b(?=[^\n]{0,80}(?:(?<![a-z])(?:null)?bool(?:ean)?(?:field)?\b|\b(?:tinyint|bit)\b))'
+        - '(?<=(?<![a-z])(?:null)?bool(?:ean)?(?:field)?\b[^\n]{0,40})(?<![a-z])(?:notifications|receive(?:_[a-z]{1,30})?|opt[_-]?(?:in|out)|subscribe(?:_[a-z]{1,20})?|newsletter)_(?:email|mail|phone|sms|telephone)\b'
       flags: i
       scope: span
     outcome: { replacement: 'setting' }
-    reason: A name that puts a notifications, receive, opt-in or subscribe word before email, mail, phone or sms is a setting about a contact channel (receive_reimbursement_email), unless its line declares a text type; a string of that name holds the address.
+    reason: A notifications, receive, opt-in or subscribe word before email, mail, phone or sms is a setting about the channel when its own line declares a flag type. Without a type on the line, the parsed store decides.
     fixtures:
       positive:
         - code: 'new_string_notifications_email = models.BooleanField(default=False)'
@@ -643,13 +644,12 @@ rules:
           outcome: { replacement: 'setting' }
         - code: 't.boolean "notifications_email", default: true'
           outcome: { replacement: 'setting' }
-        - code: '    name="comment_notifications_email",'
-          outcome: { replacement: 'setting' }
-        - code: 'if supervisor.receive_reimbursement_email'
-          outcome: { replacement: 'setting' }
       negative:
         - code: 't.string "order_notifications_email"'
-        - code: 't.string :new_order_notifications_email'
+        - code: '#  invoice_notifications_email :string'
+        - code: "    'invoice_notifications_email',"
+        - code: '    notifications_email: { type: String },'
+        - code: 'if supervisor.receive_reimbursement_email'
         - code: 'add_column :stores, :new_order_notifications_email, :string'
         - code: 'notifications_email = models.CharField(max_length=80)'
         - code: 'notification_email = models.EmailField()'
