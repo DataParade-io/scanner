@@ -52,7 +52,7 @@ export interface MigrationLine {
  * The first rule of `source` (Rails or Laravel) and `role` that matches the line, with its captures
  * filled in; undefined when none does.
  */
-export function migrationLine(line: string, source: "rails" | "laravel", role: "open_table" | "column" | "add_column"): MigrationLine | undefined {
+export function migrationLine(line: string, source: "rails" | "laravel", role: "open_table" | "column" | "second_column" | "add_column"): MigrationLine | undefined {
   migrationPack ??= getRuleEngine().pack("migration-calls", "migration_call");
   const hit = migrationPack.firstString(line, { filter: (rule) => rule.outcome.source === source && rule.outcome.role === role });
   if (!hit) return undefined;

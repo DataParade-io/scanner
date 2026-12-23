@@ -4,6 +4,37 @@ This page lists changes to the scan result that consumers can see. The newest ch
 first. Read it before you upgrade the scanner in a tool that stores or compares scan
 results.
 
+## Stored fields: a result for every field, and coverage
+
+Two new keys next to `occurrences` and `dataItems` in the scan result (`OrchestratorScanResult`): `storedFields` and `storedFieldCoverage`.
+Every other key is byte-identical to the scan before; the change is measured on the benchmark repositories
+(`tests/benchmark/README.md`, "Stored-field results"). Full description: [stored-fields.md](./stored-fields.md).
+
+- `storedFields` lists every column, property or key that a schema declares, of every type. Before, the catalog kept only text columns and
+  used them to group name matches. Each field has `store`, `name`, `file`, `line`, `locations`, `source`, `declaredType`, `length`,
+  `nullable`, `references`, `validators`, `docComment` and a `state`. A property the declaration does not settle is absent.
+- `state` is `personal` or `unknown` today, the words of the evaluation of the scanner. `personal` means the detection matched a
+  personal-data type on the field's declaration, and the field's own name is an occurrence of that type by the same name rule; `types`
+  lists the types, `reasons` the rule ids and a short text, `decidedBy` is `scanner`, and `producedByRules` names the rules. `unknown`
+  means the scanner has no result: it is not a statement that the field is not personal. `possible` (with `possibleTypes`) and
+  `not_personal` are in the type for later steps and are never set now. A possible field is never counted as found.
+- A field `id` is `stored_field:<store>.<name>@<file>`: the store is the model or table, never a variable, and the file always tells two
+  models of one name apart. `source` is the schema style (`django-model`, `prisma-model`, `sql-ddl`), an open string. Doc comment text is
+  not copied; `docComment` is a flag.
+- `storedFieldCoverage` gives `stores`, `fields`, `personal`, `unknown`, `possible`, `notPersonal`, `storesWithNoPersonalField`, `read`
+  (the styles and files that gave fields), `dataStoreComponents`, `note` and `notUnderstood`. It never gives a share of coverage: the
+  total is not known, and `note` says that other ways of declaring data may not be listed. `notUnderstood` lists what was found and not
+  read, and is never counted as covered: `table_without_fields` (a table is declared and no column of it could be read), `dynamic_schema`
+  (a schema built in code or with a spread), `unread_schema_source` (a schema style the catalog does not read: Rails annotate comments,
+  PHPDoc `@property` lines, Django migrations, Entity Framework contexts, Sequelize and TypeORM migration table objects, Diesel `table!`,
+  Kotlin Exposed `Table` objects) and `store_without_schema` (a data store component of the scan, listed when the scan has no stored
+  field at all).
+- No detection changed: occurrences, data items, components, data flows and every other key are as before. The scan reads the same files a
+  second time to build the list, so a scan takes somewhat longer (`tests/benchmark/README.md` has the measured times).
+- Checked against the independent stored-field censuses of the development set: the stored-field report prints the share of labelled fields that the list has and the labelled fields it lacks (`benchmark:stored-fields`; `tests/benchmark/README.md`).
+- Not covered: `.sql` schema files are listed but never classified, because the detection does not read them; validators that live in a Rails
+  model or a Laravel request are not read; tables and fields of the types in `unread_schema_source` are listed there instead.
+
 ## Data items round 5: address parts
 
 - A field that holds one part of a postal address now reports that part's concept, not `pd:PhysicalAddress` (owner decision 2

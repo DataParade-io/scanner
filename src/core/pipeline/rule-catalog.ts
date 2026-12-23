@@ -34,12 +34,14 @@ export function attachRuleCatalog(result: OrchestratorScanResult): OrchestratorS
   collectRuleIds(result.scanResult, ids);
   collectRuleIds(result.occurrences, ids);
   collectRuleIds(result.dataItems, ids);
+  collectRuleIds(result.storedFields, ids);
   const { rules, unresolved } = buildRuleCatalog(ids);
   if (unresolved.length > 0) {
     const drop = new Set(unresolved);
     pruneRuleIds(result.scanResult, drop);
     pruneRuleIds(result.occurrences, drop);
     pruneRuleIds(result.dataItems, drop);
+    pruneRuleIds(result.storedFields, drop);
   }
   result.scanResult.rules = rules;
   return result;

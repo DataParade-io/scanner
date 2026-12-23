@@ -622,6 +622,14 @@ If materialization cannot finish (network/disk), land the runner and unit tests,
 
 **This script is not part of `pnpm test`.** CI validates the runner via mocked unit tests only.
 
+## Stored-field list (coverage)
+
+The scan result lists every stored field and a coverage total (`storedFields`, `storedFieldCoverage`; [docs/stored-fields.md](../../docs/stored-fields.md)).
+The stored-field report (`pnpm run benchmark:stored-fields`) also checks the list against the censuses: the share of labelled fields that the list
+has (`listed_share` in the run record), the listed fields of census files that no label knows, the labelled fields the list lacks, and for the personal
+fields that the list has, whether the list classifies them as the scorer finds them. A table gives each packet's coverage line (fields, classified,
+stores with no classified field, not understood). The list measures what the scanner read, not what it found, and the coverage line is not scored.
+
 ## Adding a repository
 
 1. Create `repos/<key>/manifest.yaml` per [ground-truth-schema.md](../eval/ground-truth-schema.md).

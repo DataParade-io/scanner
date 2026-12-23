@@ -50,6 +50,10 @@ import {
   type ScoreOptions,
   nameWords,
 } from "./stored-field-score";
+import { scoreListing, sumListings, type ListingScore } from "./stored-field-listing";
+import { buildStoredFields } from "../../src/analyze/stored-fields";
+import { readSchemaFiles } from "../../src/ingest/schema-files";
+import type { StoredField, StoredFieldCoverage } from "../../src/core/types/stored-field";
 import { isInManifestScope } from "./third-party-labels";
 import { strideCloneRoot, stridePacketDir } from "./stride-report";
 
@@ -64,6 +68,10 @@ export interface StoredFieldPacketRow {
   typeList: TypeListScore;
   /** The same, for the census files only. */
   typeListInCensusFiles: TypeListScore;
+  /** The share of labelled fields that the scanner's stored-field list has. */
+  listing?: ListingScore;
+  /** The coverage line of the scan result for the whole repository (components are not part of this scan). */
+  coverage?: StoredFieldCoverage;
 }
 
 /**
@@ -273,6 +281,9 @@ export function checkStoredFieldPacket(
 }
 
 export interface StoredFieldScan {
+  /** The scanner's stored-field list for the directory (`storedFields` of the scan result). */
+  storedFields: StoredField[];
+  coverage: StoredFieldCoverage;
   hits: ScannerFieldHit[];
   /** Paths (as the hits name them) of the files the scanner ingested. */
   ingested: Set<string>;
@@ -284,7 +295,15 @@ export async function scanStoredFields(
 ): Promise<StoredFieldScan> {
   await ensureDeclarationEngine();
   const inventory = await buildPersonalDataInventory(cloneRoot);
+  const { storedFields, coverage } = buildStoredFields({
+    files: inventory.files,
+    schemaFiles: await readSchemaFiles(cloneRoot),
+    hits: inventory.hits,
+    components: [],
+  });
   return {
+    storedFields,
+    coverage,
     hits: toScannerFieldHits(inventory.hits),
     ingested: new Set(inventory.files.map((f) => normalizeEvalPath(f.path))),
   };
@@ -420,10 +439,20 @@ export async function runStoredFieldPacket(
       matchesName: cloneMatchesName(cloneRoot),
     },
   );
+  const listing = scoreListing(
+    packet.censuses.map((c) => c.census),
+    scan.storedFields,
+    {
+      reviewStates: options.reviewStates,
+      outcomes: scoring.score.outcomes,
+    },
+  );
   return {
     repoKey,
     commit: manifest.commit,
     ...scoring,
+    listing,
+    coverage: scan.coverage,
     outcomes: scoring.score.outcomes,
     hits: scan.hits.filter(
       (h) => inScope(h.filePath) && h.type !== options.withoutType,
@@ -449,6 +478,8 @@ export interface StoredFieldReport {
     nameSays: StoredFieldScore["nameSays"];
     ambiguousHits: number;
     hitsOutsideFields: number;
+    /** The share of labelled fields that the stored-field list has, summed over packets. */
+    listing?: ReturnType<typeof sumListings>;
     /** Type-list precision summed over packets: held over listed, repository-wide. A lower bound when the census covers only part of a repository. */
     typeList: {
       listed: number;
@@ -500,6 +531,9 @@ function totalsOf(rows: StoredFieldPacketRow[]): StoredFieldReport["totals"] {
     ...summariseOutcomes(outcomes),
     ambiguousHits: rows.reduce((n, r) => n + r.score.ambiguousHits, 0),
     hitsOutsideFields: rows.reduce((n, r) => n + r.score.hitsOutsideFields, 0),
+    ...(rows.every((r) => r.listing !== undefined) && rows.length > 0
+      ? { listing: sumListings(rows.map((r) => r.listing as ListingScore)) }
+      : {}),
     typeList: sumTypeLists(rows.map((r) => r.typeList)),
     typeListInCensusFiles: sumTypeLists(
       rows.map((r) => r.typeListInCensusFiles),
@@ -631,6 +665,35 @@ export function renderStoredFieldReportMarkdown(
     out.push("");
     for (const [reason, c] of Object.entries(t.notScored.byReason))
       out.push(`- ${reason}: ${c.files} files, ${c.fields} fields`);
+  }
+  if (t.listing) {
+    const l = t.listing;
+    out.push("");
+    out.push("## Stored-field list");
+    out.push("");
+    out.push(
+      `The scan result lists ${l.listed} of ${l.labelled} labelled fields (${pct(l.share)}). It also lists ${l.unlabelled} fields declared in census files that no label knows. ` +
+        `Of ${l.personal.listed} listed personal fields that are scored: ${l.personal.foundAndClassified} found and classified; ${l.personal.foundNotClassified} found, not classified; ${l.personal.classifiedNotFound} classified, not found by the scorer (another type, or a hit elsewhere on the lines). ` +
+        "The list measures what the scanner read, not what it found.",
+    );
+    const missing = report.packets.flatMap((p) => (p.listing?.missing ?? []).map((m) => `${p.repoKey}:${m.census}:${m.line} ${m.name} (${m.state})`));
+    out.push("");
+    out.push("| Packet | Labelled | Listed | Listed share | Unlabelled | Fields in repository | Personal | Stores with none | Not understood |");
+    out.push("| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |");
+    for (const p of report.packets) {
+      if (!p.listing) continue;
+      const c = p.coverage;
+      out.push(
+        `| ${p.repoKey} | ${p.listing.labelled} | ${p.listing.listed} | ${pct(p.listing.labelled === 0 ? null : p.listing.listed / p.listing.labelled)} | ${p.listing.unlabelled} | ${c?.fields ?? "n/a"} | ${c?.personal ?? "n/a"} | ${c?.storesWithNoPersonalField ?? "n/a"} | ${c?.notUnderstood.length ?? "n/a"} |`,
+      );
+    }
+    if (missing.length > 0) {
+      out.push("");
+      out.push("Labelled fields the list lacks:");
+      out.push("");
+      for (const line of missing.slice(0, 40)) out.push(`- ${line}`);
+      if (missing.length > 40) out.push(`- and ${missing.length - 40} more (the packet rows of the JSON report list them all)`);
+    }
   }
   out.push("");
   out.push("## Type list");

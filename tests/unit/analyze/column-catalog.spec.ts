@@ -459,7 +459,7 @@ const SQL = [
   "  CONSTRAINT email_unique UNIQUE (email)", //            6
   ");", //                                                  7
   "ALTER TABLE \"User\" ADD COLUMN \"backupEmail\" TEXT;", // 8
-  "CREATE TABLE \"User\" (\"email\" TEXT, \"phone\" varchar(20));", // 9 (columns on the create line are not read)
+  "CREATE TABLE \"User\" (\"email\" TEXT, \"phone\" varchar(20));", // 9 (a one-line table: its columns are read and the table closes)
 ].join("\n");
 
 function schema(path: string, kind: SchemaFile["kind"], content: string): SchemaFile {
@@ -480,7 +480,21 @@ describe("storage schema files", () => {
 
   it("reads CREATE TABLE column definitions and ALTER TABLE ADD COLUMN, skipping constraints and non-text types", () => {
     const files = [schema("db/schema.sql", "sql", SQL)];
-    expect(summary(declaredColumns([], "pd:EmailAddress", {}, files))).toEqual(["subscribers.email (sql-ddl)", "User.backupEmail (sql-ddl)"]);
+    expect(summary(declaredColumns([], "pd:EmailAddress", {}, files))).toEqual(["subscribers.email (sql-ddl)", "User.backupEmail (sql-ddl)", "User.email (sql-ddl)"]);
+  });
+
+  it("closes a one-line table, so the next table keeps its own columns, and does not read a continuation line as a column", () => {
+    const content = [
+      "CREATE TABLE tags (id integer, email text);", //   1
+      "CREATE TABLE notes (", //                           2
+      "  title text,", //                                   3
+      "  note_email text NOT NULL", //                      4
+      "    DEFAULT '',", //                                 5
+      "  extra text", //                                    6
+      ");", //                                              7
+    ].join("\n");
+    const found = declaredColumns([], "pd:EmailAddress", {}, [schema("db/schema.sql", "sql", content)]);
+    expect(summary(found)).toEqual(["notes.note_email (sql-ddl)", "tags.email (sql-ddl)"]);
   });
 
   it("keeps only schema columns that name the value: the concept last, or before an address word", () => {
@@ -529,7 +543,7 @@ describe("storage schema files", () => {
 
   it("drops the record-type fallback when a schema file declares storage", () => {
     const files = [file("auth/src/lib/types.ts", "typescript", RECORD_TS)];
-    expect(summary(declaredColumns(files, "pd:EmailAddress", {}, [schema("db/schema.sql", "sql", SQL)]))).toEqual(["subscribers.email (sql-ddl)", "User.backupEmail (sql-ddl)"]);
+    expect(summary(declaredColumns(files, "pd:EmailAddress", {}, [schema("db/schema.sql", "sql", SQL)]))).toEqual(["subscribers.email (sql-ddl)", "User.backupEmail (sql-ddl)", "User.email (sql-ddl)"]);
   });
 });
 
