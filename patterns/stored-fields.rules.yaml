@@ -712,6 +712,51 @@ rules:
       positive: [{ code: 'content-type', outcome: { signal: style_label, value: 'Strapi content types' } }]
       negative: [{ code: 'not-a-style' }]
 
+  - id: stored-fields/style-label-rails-annotate
+    languages: [any]
+    match: { any: ['^rails-annotate$'] }
+    outcome: { signal: style_label, value: 'Rails annotate comments' }
+    reason: The plain name of the schema style rails-annotate.
+    fixtures:
+      positive: [{ code: 'rails-annotate', outcome: { signal: style_label, value: 'Rails annotate comments' } }]
+      negative: [{ code: 'not-a-style' }]
+
+  - id: stored-fields/style-label-phpdoc-property
+    languages: [any]
+    match: { any: ['^phpdoc-property$'] }
+    outcome: { signal: style_label, value: 'PHPDoc property lines' }
+    reason: The plain name of the schema style phpdoc-property.
+    fixtures:
+      positive: [{ code: 'phpdoc-property', outcome: { signal: style_label, value: 'PHPDoc property lines' } }]
+      negative: [{ code: 'not-a-style' }]
+
+  - id: stored-fields/style-label-laravel-model-list
+    languages: [any]
+    match: { any: ['^laravel-model-list$'] }
+    outcome: { signal: style_label, value: 'Eloquent attribute lists' }
+    reason: The plain name of the schema style laravel-model-list.
+    fixtures:
+      positive: [{ code: 'laravel-model-list', outcome: { signal: style_label, value: 'Eloquent attribute lists' } }]
+      negative: [{ code: 'not-a-style' }]
+
+  - id: stored-fields/style-label-ef-entity
+    languages: [any]
+    match: { any: ['^ef-entity$'] }
+    outcome: { signal: style_label, value: 'Entity Framework entities' }
+    reason: The plain name of the schema style ef-entity.
+    fixtures:
+      positive: [{ code: 'ef-entity', outcome: { signal: style_label, value: 'Entity Framework entities' } }]
+      negative: [{ code: 'not-a-style' }]
+
+  - id: stored-fields/style-label-django-migration
+    languages: [any]
+    match: { any: ['^django-migration$'] }
+    outcome: { signal: style_label, value: 'Django migrations' }
+    reason: The plain name of the schema style django-migration.
+    fixtures:
+      positive: [{ code: 'django-migration', outcome: { signal: style_label, value: 'Django migrations' } }]
+      negative: [{ code: 'not-a-style' }]
+
   # ---- where one service ends ---------------------------------------------------------------
   - id: stored-fields/schema-root-maven
     languages: [any]
