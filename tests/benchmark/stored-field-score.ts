@@ -335,15 +335,28 @@ export interface ScoreOptions {
   reviewStates?: ReviewState[];
   /** Census files the scanner cannot hit, by file path, with the reason. Their fields are in no rate. */
   notScored?: ReadonlyMap<string, NotScoredReason>;
-  /** True when the scanner's rule for `type` fires on the field name alone (the name as written). Lets a hit that names no column still name the field. */
+  /**
+   * True when the scanner's rule for `type` fires on the field name alone (the name as written), taken out of its
+   * line. A diagnostic only (`rule_fires_on_name`, the agreement with `name_says_type`): it credits no hit.
+   */
   nameFires?: (type: string, fieldName: string) => boolean;
+  /**
+   * True when the detection that fired covers the name `name` of `field` at its declaration: the rule's own match,
+   * run on the declaration lines the hit spans, overlaps the name. This is the evidence that lets a hit that names
+   * no column and carries no alias word still name the field. Without it only hits that give the name count.
+   */
+  matchesName?: (
+    hit: ScannerFieldHit,
+    field: FieldLabel,
+    name: string,
+  ) => boolean;
 }
 
 /** The hit gives the name of the field (or of one of its `also` names). */
 export function hitNamesField(
   hit: ScannerFieldHit,
   field: FieldLabel,
-  nameFires?: ScoreOptions["nameFires"],
+  matchesName?: ScoreOptions["matchesName"],
 ): boolean {
   const hitNames = new Set(hit.names);
   const token = hit.token ? normaliseFieldName(hit.token) : "";
@@ -353,7 +366,7 @@ export function hitNamesField(
     if (hitNames.has(name)) return true;
     if (token.length >= MIN_NAME_OVERLAP && wordRunEquals(raw, token))
       return true;
-    return nameFires?.(hit.type, raw) ?? false;
+    return matchesName?.(hit, field, raw) ?? false;
   });
 }
 
@@ -402,12 +415,12 @@ function nameLineRanges(
 function hitCreditsField(
   hit: ScannerFieldHit,
   field: FieldLabel,
-  nameFires?: ScoreOptions["nameFires"],
+  matchesName?: ScoreOptions["matchesName"],
 ): boolean {
   return (
     nameLineRanges(field).some(
       (r) => r.from <= hit.endLine && r.to >= hit.startLine,
-    ) && hitNamesField(hit, field, nameFires)
+    ) && hitNamesField(hit, field, matchesName)
   );
 }
 
@@ -422,7 +435,7 @@ interface Attribution {
 function attribute(
   fields: FieldLabel[],
   hits: ScannerFieldHit[],
-  nameFires: ScoreOptions["nameFires"],
+  matchesName: ScoreOptions["matchesName"],
 ): Attribution {
   const named = new Map<string, ScannerFieldHit[]>();
   const elsewhere = new Map<string, ScannerFieldHit[]>();
@@ -446,14 +459,14 @@ function attribute(
     if (overlapping.length === 1) {
       const owner = overlapping[0]!;
       push(
-        hitCreditsField(hit, owner, nameFires) ? named : elsewhere,
+        hitCreditsField(hit, owner, matchesName) ? named : elsewhere,
         owner.id,
         hit,
       );
       continue;
     }
     const owners = overlapping.filter((f) =>
-      hitCreditsField(hit, f, nameFires),
+      hitCreditsField(hit, f, matchesName),
     );
     if (owners.length === 0) {
       ambiguous += 1;
@@ -615,7 +628,7 @@ export function scoreStoredFields(
     const attributed = attribute(
       census.fields.filter((f) => f.review_state !== "rejected"),
       fileHits,
-      options.nameFires,
+      options.matchesName,
     );
     ambiguousHits += attributed.ambiguous;
     hitsOutsideFields += attributed.outside;
