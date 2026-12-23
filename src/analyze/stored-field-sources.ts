@@ -23,6 +23,24 @@ export interface PartialSource {
 const ALL_TYPES = { allTypesOnly: true } as const;
 
 /** 1-based line of each offset, by binary search over the line starts. */
+const lineIndexes = new WeakMap<object, (offset: number) => number>();
+
+/** The line index of a file, built once for each file. */
+function fileLines(file: FileInfo): { lineOf: (offset: number) => number; lines: string[] } {
+  let lineOf = lineIndexes.get(file);
+  if (!lineOf) {
+    lineOf = lineIndex(file.content);
+    lineIndexes.set(file, lineOf);
+  }
+  let lines = fileLineText.get(file);
+  if (!lines) {
+    lines = file.content.split("\n");
+    fileLineText.set(file, lines);
+  }
+  return { lineOf, lines };
+}
+const fileLineText = new WeakMap<object, string[]>();
+
 function lineIndex(text: string): (offset: number) => number {
   const starts = [0];
   for (let i = 0; i < text.length; i += 1) if (text[i] === "\n") starts.push(i + 1);
@@ -164,7 +182,9 @@ function phpCandidates(file: FileInfo): ColumnCandidate[] {
     return (before ?? classes.find((c) => c.index > offset))?.value;
   };
   const lines = file.content.split("\n");
-  for (const tag of spanHits(file.content, "php_property_tag", "php")) {
+  // A plain class can list @property lines without storing them; they are read in a file that shows a model.
+  const isModel = spanHits(file.content, "php_model_evidence", "php").length > 0;
+  for (const tag of isModel ? spanHits(file.content, "php_property_tag", "php") : []) {
     const model = classAt(tag.index);
     if (!model || tag.value === undefined) continue;
     const line = lineOf(tag.index);
@@ -249,20 +269,22 @@ function entityFrameworkCandidates(files: readonly FileInfo[], partial: PartialS
   for (const name of entities) {
     for (const cls of byName.get(name) ?? []) {
       const body = cls.file.content.slice(cls.body.from, cls.body.to);
-      const lineOf = lineIndex(cls.file.content);
-      const lines = cls.file.content.split("\n");
+      const { lineOf, lines } = fileLines(cls.file);
       for (const property of spanHits(body, "csharp_property", "csharp")) {
         if (property.value === undefined) continue;
         const line = lineOf(cls.body.from + property.index);
         const text = lines[line - 1] ?? "";
         const type = firstSpanValue(body.slice(property.index, property.end), "csharp_property_type", "csharp");
-        const previous = (lines[line - 2] ?? "").trim();
-        if (spanHits(previous, "csharp_not_mapped", "csharp").length > 0 || spanHits(text, "csharp_not_mapped", "csharp").length > 0) continue;
+        // The attribute lines above the property (`[Required]`, `[NotMapped]`, `[Column("x")]`) and any on its own line.
+        let attributes = text;
+        for (let above = line - 2; above >= 0 && line - 2 - above < 8 && (lines[above] ?? "").trim().startsWith("["); above -= 1) attributes += `\n${lines[above]}`;
+        if (spanHits(attributes, "csharp_not_mapped", "csharp").length > 0) continue;
+        const column = firstSpanValue(attributes, "csharp_column_name", "csharp") ?? property.value;
         // A property typed with a class of the scan (a related entity, a collection of them, an owned value object) stores no column of this table.
         const plain = (type ?? "").endsWith("?") ? (type ?? "").slice(0, -1) : (type ?? "");
         const element = storedValue(plain, "csharp_collection_type") ?? plain;
         if (byName.has(element) && element !== name) continue;
-        out.push({ table: cls.name, model: cls.name, column: property.value, ...(type ? { type } : {}), file: cls.file.path, line, evidence: "orm-field", style: "ef-entity", ...ALL_TYPES });
+        out.push({ table: cls.name, model: cls.name, column, ...(type ? { type } : {}), file: cls.file.path, line, evidence: "orm-field", style: "ef-entity", ...ALL_TYPES });
       }
     }
   }
@@ -286,9 +308,12 @@ function djangoMigrationCandidates(file: FileInfo, partial: PartialSource[]): Co
     if (close < 0) return;
     let unread = 0;
     let depth = 0;
+    let stray = false;
     for (let i = open.end; i < close; i += 1) {
       const char = file.content[i];
-      if (char === "'" || char === '"') {
+      if (char === "#") {
+        while (i < close && file.content[i] !== "\n") i += 1;
+      } else if (char === "'" || char === '"') {
         const end = stringEnd(file.content, i);
         if (end < 0) break;
         i = end;
@@ -304,7 +329,13 @@ function djangoMigrationCandidates(file: FileInfo, partial: PartialSource[]): Co
           i = end;
         } else depth += 1;
       } else if (char === "]" || char === ")" || char === "}") depth -= 1;
+      else if (depth === 0 && char === ",") {
+        if (stray) unread += 1;
+        stray = false;
+      } else if (depth === 0 && char !== " " && char !== "\n" && char !== "\t" && char !== "\r") stray = true;
     }
+    // An item that is no field tuple (`*EXTRA_FIELDS`, a call that makes one) may hold fields the scan cannot see.
+    if (stray) unread += 1;
     if (unread > 0) {
       partial.push({ file: file.path, line: lineOf(create.index), style: "django-migration", store: create.value, detail: `The migration that creates "${create.value}" has ${unread} field${unread === 1 ? "" : "s"} the scanner could not read.` });
     }

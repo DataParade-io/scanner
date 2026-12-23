@@ -802,6 +802,33 @@ rules:
         - { code: ' * @property Collection<string, mixed> $properties', outcome: { signal: php_property_tag, value: properties } }
       negative: [{ code: ' * @property-read Node $node' }, { code: '$this->email = 1;' }]
 
+  - id: stored-fields/php-model-evidence
+    languages: [php]
+    match:
+      any:
+        - 'extends\s+\\?[\w\\]*(?:Model|Authenticatable|Pivot|Eloquent)\b'
+        - 'Illuminate\\Database\\Eloquent'
+        - '\$(?:fillable|guarded|casts|table|hidden|visible)\b'
+        - '\buse\s+HasFactory\b'
+      scope: span
+    outcome: { signal: php_model_evidence }
+    reason: A PHP file that shows an Eloquent model. @property lines are read as columns only in a file like that; a plain class can list @property lines without storing anything.
+    fixtures:
+      positive:
+        - { code: 'class Customer extends Model', outcome: { signal: php_model_evidence } }
+        - { code: 'protected $fillable = [];', outcome: { signal: php_model_evidence } }
+        - { code: 'use Illuminate\Database\Eloquent\Model;', outcome: { signal: php_model_evidence } }
+      negative: [{ code: 'class MailDto' }, { code: 'class Meta extends ModelFactoryHelperBase' }]
+
+  - id: stored-fields/unread-phpdoc-property
+    languages: [php]
+    match: { any: ['@property(?:-write)?[ \t]+[^$\n]*?\$({ident})'], scope: span }
+    outcome: { signal: unread_phpdoc_property_comment }
+    reason: A PHP class that lists @property lines and shows no Eloquent model; the scanner does not know whether it stores them.
+    fixtures:
+      positive: [{ code: ' * @property string $subject', outcome: { signal: unread_phpdoc_property_comment } }]
+      negative: [{ code: ' * @return string' }]
+
   - id: stored-fields/php-property-type
     languages: [php]
     match: { any: ['@property(?:-write)?[ \t]+([^$\n]*?)[ \t]+\$'], scope: span }
@@ -892,6 +919,15 @@ rules:
       positive: [{ code: 'public List<Item> Items { get; set; }', outcome: { signal: csharp_property_type, value: 'List<Item>' } }]
       negative: [{ code: 'public static int Count { get; set; }' }]
 
+  - id: stored-fields/csharp-column-name
+    languages: [csharp]
+    match: { any: ['\[\s*Column\(\s*(?:Name\s*=\s*)?"([^"]+)"'], scope: span }
+    outcome: { signal: csharp_column_name, value: '$1' }
+    reason: A Column attribute names the column of a property when it differs from the property name.
+    fixtures:
+      positive: [{ code: '[Column("email_address")]', outcome: { signal: csharp_column_name, value: email_address } }, { code: '[Column(Name = "mail")]', outcome: { signal: csharp_column_name, value: mail } }]
+      negative: [{ code: '[Key]' }, { code: '[Column(TypeName = "decimal(5,2)")]' }]
+
   - id: stored-fields/ef-owned
     languages: [csharp]
     match: { any: ['\.OwnsOne\(\s*\w+\s*=>\s*\w+\.({ident})'], scope: span }
@@ -903,12 +939,12 @@ rules:
 
   - id: stored-fields/csharp-not-mapped
     languages: [csharp]
-    match: { any: ['\[(?:NotMapped|JsonIgnore)\]'], scope: span }
+    match: { any: ['[\[,]\s*(?:NotMapped|JsonIgnore)\s*[\],(]'], scope: span }
     outcome: { signal: csharp_not_mapped }
     reason: An attribute that says the property below it is not a column.
     fixtures:
-      positive: [{ code: '[NotMapped]', outcome: { signal: csharp_not_mapped } }]
-      negative: [{ code: '[Required]' }]
+      positive: [{ code: '[NotMapped]', outcome: { signal: csharp_not_mapped } }, { code: '[Required, NotMapped]', outcome: { signal: csharp_not_mapped } }]
+      negative: [{ code: '[Required]' }, { code: '[NotMappedTo]' }]
 
   - id: stored-fields/csharp-collection-type
     languages: [any]

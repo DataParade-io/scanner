@@ -454,9 +454,12 @@ function coverageOf(
   }
 
   // Schema sources of a kind the catalog does not read, unless the fields of that store were read from another source.
+  const filesWithFields = new Set(fields.flatMap((field) => field.locations.map((location) => location.file)));
   for (const signal of unreadSourceSignals()) {
     const style = signal.slice("unread_".length).replace(/_/g, "-");
     for (const file of input.files) {
+      // A file that gave fields is read, whatever else it says.
+      if (filesWithFields.has(file.path)) continue;
       const matches = unreadSourceMatches(file, signal);
       if (matches.length === 0) continue;
       // A source is covered when the fields of every store it names were read from another source.

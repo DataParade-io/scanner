@@ -34,6 +34,13 @@ const CASES: Case[] = [
   { name: "SQLAlchemy model", path: "app/db.py", language: "python", build: (n) => `class Item(Base):\n    __tablename__ = 'items'\n${rows(n, (i) => `    f${i} = Column(String(5))`)}\n` },
   { name: "JPA entity", path: "src/Item.java", language: "java", build: (n) => `@Entity\npublic class Item {\n${rows(n, (i) => `  @Column(length = 5)\n  private String f${i};`)}\n}` },
   { name: "Go struct", path: "models/item.go", language: "go", build: (n) => `type Item struct {\n${rows(n, (i) => `  F${i} string \`db:"f${i}"\``)}\n}` },
+  { name: "Rails annotate block", path: "app/models/item.rb", language: "ruby", build: (n) => `# == Schema Information\n#\n# Table name: items\n#\n${rows(n, (i) => `#  f${i} :string(5)`)}\n#\nclass Item < ApplicationRecord\nend\n` },
+  { name: "PHPDoc @property lines", path: "app/Models/Item.php", language: "php", build: (n) => `<?php\nuse Illuminate\\Database\\Eloquent\\Model;\n/**\n${rows(n, (i) => ` * @property string $f${i}`)}\n */\nclass Item extends Model\n{\n}\n` },
+  { name: "Eloquent $fillable list", path: "app/Models/Listed.php", language: "php", build: (n) => `<?php\nclass Listed extends Model\n{\n    protected $fillable = [\n${rows(n, (i) => `        'f${i}',`)}\n    ];\n}\n` },
+  { name: "Entity Framework entity", path: "Data/Item.cs", language: "csharp", build: (n) => `public class Ctx : DbContext { public DbSet<Item> Items { get; set; } }\npublic class Item\n{\n${rows(n, (i) => `    public string F${i} { get; set; }`)}\n}\n` },
+  { name: "Entity Framework, many entities", path: "Data/Many.cs", language: "csharp", build: (n) => `public class Ctx : DbContext\n{\n${rows(n, (i) => `    public DbSet<E${i}> E${i}s { get; set; }`)}\n}\n${rows(n, (i) => `public class E${i} { public string A { get; set; } }`)}\n` },
+  { name: "Django migration, one model", path: "app/migrations/0001_initial.py", language: "python", build: (n) => `from django.db import migrations, models\nclass Migration(migrations.Migration):\n    operations = [\n        migrations.CreateModel(\n            name='Item',\n            fields=[\n${rows(n, (i) => `                ('f${i}', models.CharField(max_length=5)),`)}\n            ],\n        ),\n    ]\n` },
+  { name: "Django migration, many operations", path: "app/migrations/0002_more.py", language: "python", build: (n) => `from django.db import migrations, models\nclass Migration(migrations.Migration):\n    operations = [\n${rows(n, (i) => `        migrations.AddField(model_name='item', name='f${i}', field=models.CharField(max_length=5)),`)}\n    ]\n` },
 ];
 
 const SCHEMA_CASES: Array<{ name: string; path: string; build: (n: number) => string }> = [
