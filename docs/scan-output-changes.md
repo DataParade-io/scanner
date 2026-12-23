@@ -29,6 +29,7 @@ Every other key is byte-identical to the scan before; the change is measured on 
   PHPDoc `@property` lines, Django migrations, Entity Framework contexts, Sequelize and TypeORM migration table objects, Diesel `table!`,
   Kotlin Exposed `Table` objects) and `store_without_schema` (a data store component of the scan, listed when the scan has no stored
   field at all).
+- The catalog reads Rails annotate comments, PHPDoc `@property` lines and Eloquent attribute lists, Entity Framework entity classes and Django migration operations (`source` is `rails-annotate` or `phpdoc-property` for the comment styles).
 - No detection changed: occurrences, data items, components, data flows and every other key are as before. The scan reads the same files a
   second time to build the list, so a scan takes somewhat longer (`tests/benchmark/README.md` has the measured times).
 - Checked against the independent stored-field censuses of the development set: the stored-field report prints the share of labelled fields that the list has and the labelled fields it lacks (`benchmark:stored-fields`; `tests/benchmark/README.md`).

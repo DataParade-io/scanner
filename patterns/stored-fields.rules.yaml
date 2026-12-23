@@ -120,7 +120,7 @@ rules:
 
   - id: stored-fields/nullable-default
     languages: [any]
-    match: { any: ['^(?:django-model|typeorm-entity|prisma-model|laravel-migration|schema-object|medusa-model|sqlalchemy-mapped)$'] }
+    match: { any: ['^(?:django-migration|django-model|typeorm-entity|prisma-model|laravel-migration|schema-object|medusa-model|sqlalchemy-mapped)$'] }
     outcome: { signal: nullable_default, value: 'false' }
     reason: In these schema styles a column that does not say it is nullable cannot be null.
     fixtures:
@@ -131,7 +131,7 @@ rules:
 
   - id: stored-fields/nullable-default-true
     languages: [any]
-    match: { any: ['^(?:sql-ddl|rails-migration|knex-migration|jpa-entity|sequelize-model|mongoose-schema|content-type|drizzle-table|sqlalchemy-column)$'] }
+    match: { any: ['^(?:sql-ddl|rails-annotate|rails-migration|knex-migration|jpa-entity|sequelize-model|mongoose-schema|content-type|drizzle-table|sqlalchemy-column)$'] }
     outcome: { signal: nullable_default, value: 'true' }
     reason: In these schema styles a column that does not say it is required can be null.
     fixtures:
@@ -712,6 +712,51 @@ rules:
       positive: [{ code: 'content-type', outcome: { signal: style_label, value: 'Strapi content types' } }]
       negative: [{ code: 'not-a-style' }]
 
+  - id: stored-fields/style-label-rails-annotate
+    languages: [any]
+    match: { any: ['^rails-annotate$'] }
+    outcome: { signal: style_label, value: 'Rails annotate comments' }
+    reason: The plain name of the schema style rails-annotate.
+    fixtures:
+      positive: [{ code: 'rails-annotate', outcome: { signal: style_label, value: 'Rails annotate comments' } }]
+      negative: [{ code: 'not-a-style' }]
+
+  - id: stored-fields/style-label-phpdoc-property
+    languages: [any]
+    match: { any: ['^phpdoc-property$'] }
+    outcome: { signal: style_label, value: 'PHPDoc property lines' }
+    reason: The plain name of the schema style phpdoc-property.
+    fixtures:
+      positive: [{ code: 'phpdoc-property', outcome: { signal: style_label, value: 'PHPDoc property lines' } }]
+      negative: [{ code: 'not-a-style' }]
+
+  - id: stored-fields/style-label-laravel-model-list
+    languages: [any]
+    match: { any: ['^laravel-model-list$'] }
+    outcome: { signal: style_label, value: 'Eloquent attribute lists' }
+    reason: The plain name of the schema style laravel-model-list.
+    fixtures:
+      positive: [{ code: 'laravel-model-list', outcome: { signal: style_label, value: 'Eloquent attribute lists' } }]
+      negative: [{ code: 'not-a-style' }]
+
+  - id: stored-fields/style-label-ef-entity
+    languages: [any]
+    match: { any: ['^ef-entity$'] }
+    outcome: { signal: style_label, value: 'Entity Framework entities' }
+    reason: The plain name of the schema style ef-entity.
+    fixtures:
+      positive: [{ code: 'ef-entity', outcome: { signal: style_label, value: 'Entity Framework entities' } }]
+      negative: [{ code: 'not-a-style' }]
+
+  - id: stored-fields/style-label-django-migration
+    languages: [any]
+    match: { any: ['^django-migration$'] }
+    outcome: { signal: style_label, value: 'Django migrations' }
+    reason: The plain name of the schema style django-migration.
+    fixtures:
+      positive: [{ code: 'django-migration', outcome: { signal: style_label, value: 'Django migrations' } }]
+      negative: [{ code: 'not-a-style' }]
+
   # ---- where one service ends ---------------------------------------------------------------
   - id: stored-fields/schema-root-maven
     languages: [any]
@@ -733,47 +778,490 @@ rules:
       negative: [{ code: 'src/models/user.py' }]
 
   # ---- schema sources the catalog cannot read -----------------------------------------------
-  - id: stored-fields/unread-rails-annotate
+  # ---- schema sources the catalog reads from a comment, a list or an operation ----------------
+
+  - id: stored-fields/rails-annotate-table
     languages: [ruby]
-    match: { any: ['^#\s*Table name:\s*({ident})'], scope: span, flags: m }
-    outcome: { signal: unread_rails_annotate_comment, value: '$1' }
-    reason: A Rails model file with an annotate block declares its columns in a comment, which the catalog does not read.
+    match: { any: ['^#\s*Table name:\s*[`"]?({ident})'], scope: span, flags: m }
+    outcome: { signal: rails_annotate_table, value: '$1' }
+    reason: A Rails annotate block names the table whose columns the comment lists.
     fixtures:
-      positive: [{ code: "# == Schema Information\n#\n# Table name: users\n#\n#  id :integer", outcome: { signal: unread_rails_annotate_comment, value: users } }]
-      negative: [{ code: 'class User < ApplicationRecord' }]
+      positive: [{ code: "# == Schema Information\n#\n# Table name: users\n#\n#  id :integer", outcome: { signal: rails_annotate_table, value: users } }, { code: '# Table name: `users`', outcome: { signal: rails_annotate_table, value: users } }]
+      negative: [{ code: 'class User < ApplicationRecord' }, { code: '# The table name is users' }]
 
-  - id: stored-fields/unread-phpdoc-model
-    languages: [php]
-    match: { any: ['@property(?:-read|-write)?\s+\S+\s+\$({ident})'], scope: span }
-    outcome: { signal: unread_phpdoc_property_comment }
-    reason: A PHP model file that lists its attributes as @property lines in a comment, which the catalog does not read.
+  - id: stored-fields/ruby-model-class
+    languages: [ruby]
+    match: { any: ['^[ \t]*class\s+[\w:]+\s*<\s*[\w:]*(?:Record|ActiveRecord::Base|Base|Model(?:\([^)\n]*\))?)[ \t]*(?:#.*)?$'], scope: span, flags: m }
+    outcome: { signal: ruby_model_class }
+    reason: A Rails annotate block describes a table only in the class of a model. A form object, a serializer or a factory can carry a copy of the comment and stores nothing itself.
     fixtures:
-      positive: [{ code: ' * @property string $email', outcome: { signal: unread_phpdoc_property_comment } }]
-      negative: [{ code: '$this->email = 1;' }]
+      positive: [{ code: 'class Patient < ApplicationRecord', outcome: { signal: ruby_model_class } }, { code: 'class Lead < Sequel::Model(:leads)', outcome: { signal: ruby_model_class } }, { code: 'class Spree::Order < Spree::Base', outcome: { signal: ruby_model_class } }]
+      negative: [{ code: 'class SignupForm' }, { code: 'class PatientSerializer < ActiveModel::Serializer' }]
 
-  - id: stored-fields/unread-django-migration
-    languages: [python]
-    match:
-      any:
-        - '\bmigrations\.CreateModel\(\s*name\s*=\s*[''"]({ident})[''"]'
-        - '\bmigrations\.AddField\(\s*model_name\s*=\s*[''"]({ident})[''"]'
-      scope: span
-    outcome: { signal: unread_django_migration, value: '$1' }
-    reason: A Django migration declares the fields of a model in operations, which the catalog does not read.
+  - id: stored-fields/ruby-class-name
+    languages: [ruby]
+    match: { any: ['^[ \t]*class\s+(?:[\w]+::)*(\w+)'], scope: span, flags: m }
+    outcome: { signal: ruby_class_name, value: '$1' }
+    reason: The name of a Ruby class; a class that inherits from a model is a model too.
+    fixtures:
+      positive: [{ code: 'class Admin::SuperUser < User', outcome: { signal: ruby_class_name, value: SuperUser } }]
+      negative: [{ code: 'module Core' }]
+
+  - id: stored-fields/ruby-class-base
+    languages: [ruby]
+    match: { any: ['^[ \t]*class\s+[\w:]+\s*<\s*(?:[\w]+::)*(\w+)'], scope: span, flags: m }
+    outcome: { signal: ruby_class_base, value: '$1' }
+    reason: The class a Ruby class inherits from, by its last name.
+    fixtures:
+      positive: [{ code: 'class SuperUser < Core::User', outcome: { signal: ruby_class_base, value: User } }]
+      negative: [{ code: 'class Plain' }]
+
+  - id: stored-fields/model-folder-path
+    languages: [any]
+    match: { any: ['(?:^|/)(?:[Mm]odels?|Entities|Entity|Domain)/'] }
+    outcome: { signal: model_folder_path }
+    reason: A file in a models, entities or domain folder holds a model, whatever its base class is called. A comment that lists columns outside such a folder (a DTO, a configuration class, a form object) is not taken for a table.
+    fixtures:
+      positive: [{ code: 'app/models/patient.rb', outcome: { signal: model_folder_path } }, { code: 'app/Models/Lease.php', outcome: { signal: model_folder_path } }]
+      negative: [{ code: 'app/serializers/patient_serializer.rb' }, { code: 'src/Config/MailSettings.php' }]
+
+  - id: stored-fields/rails-annotate-column
+    languages: [ruby]
+    match: { any: ['^#\s{1,4}({ident})\s+:[a-z]', '^#\s*\*\*`({ident})`\*\*\s*\|'], scope: span, flags: m }
+    outcome: { signal: rails_annotate_column, value: '$1' }
+    reason: A line of a Rails annotate block that declares one column, as name and :type.
     fixtures:
       positive:
-        - { code: "migrations.CreateModel(name='User', fields=[])", outcome: { signal: unread_django_migration, value: User } }
-        - { code: "migrations.AddField(model_name='user', name='nick', field=models.TextField())", outcome: { signal: unread_django_migration, value: user } }
+        - { code: '#  email      :string           not null', outcome: { signal: rails_annotate_column, value: email } }
+        - { code: '#  id         :bigint           not null, primary key', outcome: { signal: rails_annotate_column, value: id } }
+        - { code: '# **`email`**           | `string`           | `not null`', outcome: { signal: rails_annotate_column, value: email } }
+      negative: [{ code: '#  index_users_on_email  (email)' }, { code: '# Table name: users' }, { code: '# a note about :symbols' }]
+
+  - id: stored-fields/rails-annotate-heading
+    languages: [ruby]
+    match: { any: ['^#[ \t#]*(?:Columns\b|Name\s*\|\s*Type\b|-{3,}\s*\|)'], scope: span, flags: m }
+    outcome: { signal: rails_annotate_heading }
+    reason: A heading or table header of the markdown format of a Rails annotate block. It holds no column, and an unread line is counted only when it could have held one.
+    fixtures:
+      positive: [{ code: '# ### Columns', outcome: { signal: rails_annotate_heading } }, { code: '# Name                  | Type               | Attributes', outcome: { signal: rails_annotate_heading } }, { code: '# --------------------- | ------------------ | ----------', outcome: { signal: rails_annotate_heading } }]
+      negative: [{ code: '#  email :string' }]
+
+  - id: stored-fields/rails-annotate-type
+    languages: [ruby]
+    match: { any: ['^#\s{1,4}{ident}\s+:([a-z_]+)', '^#\s*\*\*`{ident}`\*\*\s*\|\s*`([a-z_]+)'], scope: span, flags: m }
+    outcome: { signal: rails_annotate_type, value: '$1' }
+    reason: The column type of an annotate line.
+    fixtures:
+      positive: [{ code: '#  email      :string(255)      not null', outcome: { signal: rails_annotate_type, value: string } }, { code: '# **`email`**           | `string`           | `not null`', outcome: { signal: rails_annotate_type, value: string } }]
+      negative: [{ code: '#  index_users_on_email  (email)' }]
+
+  - id: stored-fields/rails-annotate-foreign-key
+    languages: [ruby]
+    match: { any: ['^#\s+\S+\s+\(({ident})\s*=>\s*({ident})\.'], scope: span, flags: m }
+    outcome: { signal: rails_annotate_foreign_key, value: '$1' }
+    reason: A foreign key line of a Rails annotate block names a column and the table it points at. The column is a field even when no column line lists it.
+    fixtures:
+      positive: [{ code: '#  fk_rails_1a2b3c  (user_id => users.id)', outcome: { signal: rails_annotate_foreign_key, value: user_id } }]
+      negative: [{ code: '#  index_users_on_email  (email) UNIQUE' }]
+
+  - id: stored-fields/rails-annotate-foreign-key-target
+    languages: [ruby]
+    match: { any: ['^#\s+\S+\s+\({ident}\s*=>\s*({ident})\.'], scope: span, flags: m }
+    outcome: { signal: rails_annotate_foreign_key_target, value: '$1' }
+    reason: The table a foreign key line of a Rails annotate block points at.
+    fixtures:
+      positive: [{ code: '#  fk_rails_1a2b3c  (user_id => users.id)', outcome: { signal: rails_annotate_foreign_key_target, value: users } }]
+      negative: [{ code: '#  index_users_on_email  (email) UNIQUE' }]
+
+  - id: stored-fields/rails-annotate-end
+    languages: [ruby]
+    match: { any: ['^#[ \t#]*(?:Indexes|Foreign Keys|Check constraints|Table name:|== Schema|Schema version)'], scope: span, flags: m }
+    outcome: { signal: rails_annotate_end }
+    reason: A heading that ends the column list of a Rails annotate block.
+    fixtures:
+      positive: [{ code: '# Indexes', outcome: { signal: rails_annotate_end } }, { code: '# Foreign Keys', outcome: { signal: rails_annotate_end } }, { code: '# ### Indexes', outcome: { signal: rails_annotate_end } }]
+      negative: [{ code: '#  email :string' }]
+
+  - id: stored-fields/php-property-tag
+    languages: [php]
+    match: { any: ['@property(?:-write)?[ \t]+[^$\n]*?\$({ident})'], scope: span }
+    outcome: { signal: php_property_tag, value: '$1' }
+    reason: A PHP model lists an attribute as a @property line in its doc comment. Read-only properties are computed, not stored.
+    fixtures:
+      positive:
+        - { code: ' * @property string $email', outcome: { signal: php_property_tag, value: email } }
+        - { code: ' * @property Collection<string, mixed> $properties', outcome: { signal: php_property_tag, value: properties } }
+      negative: [{ code: ' * @property-read Node $node' }, { code: '$this->email = 1;' }]
+
+  - id: stored-fields/php-model-evidence
+    languages: [php]
+    match:
+      any:
+        - 'extends\s+\\?[\w\\]*(?:Model|Authenticatable|Pivot|Eloquent)\b'
+        - 'Illuminate\\Database\\Eloquent'
+        - '\$(?:fillable|guarded|casts|table|hidden|visible)\b'
+        - '\buse\s+HasFactory\b'
+      scope: span
+    outcome: { signal: php_model_evidence }
+    reason: A PHP file that shows an Eloquent model. @property lines are read as columns only in a file like that; a plain class can list @property lines without storing anything.
+    fixtures:
+      positive:
+        - { code: 'class Customer extends Model', outcome: { signal: php_model_evidence } }
+        - { code: 'protected $fillable = [];', outcome: { signal: php_model_evidence } }
+        - { code: 'use Illuminate\Database\Eloquent\Model;', outcome: { signal: php_model_evidence } }
+      negative: [{ code: 'class MailDto' }, { code: 'class Meta extends ModelFactoryHelperBase' }]
+
+  - id: stored-fields/unread-phpdoc-property
+    languages: [php]
+    match: { any: ['@property(?:-write)?[ \t]+[^$\n]*?\$({ident})'], scope: span }
+    outcome: { signal: unread_phpdoc_property_comment }
+    reason: A PHP class that lists @property lines and shows no Eloquent model; the scanner does not know whether it stores them.
+    fixtures:
+      positive: [{ code: ' * @property string $subject', outcome: { signal: unread_phpdoc_property_comment } }]
+      negative: [{ code: ' * @return string' }]
+
+  - id: stored-fields/php-property-type
+    languages: [php]
+    match: { any: ['@property(?:-write)?[ \t]+([^$\n]*?)[ \t]+\$'], scope: span }
+    outcome: { signal: php_property_type, value: '$1' }
+    reason: The type of a @property line.
+    fixtures:
+      positive: [{ code: ' * @property int $subject_id', outcome: { signal: php_property_type, value: int } }]
+      negative: [{ code: ' * @return int' }]
+
+  - id: stored-fields/php-class-decl
+    languages: [php]
+    match: { any: ['^[ \t]*(?:(?:final|abstract|readonly)\s+)*class\s+({ident})'], scope: span, flags: m }
+    outcome: { signal: php_class_decl, value: '$1' }
+    reason: A PHP class declaration names the model that the lists and doc comments around it describe.
+    fixtures:
+      positive: [{ code: 'final class Server extends Model', outcome: { signal: php_class_decl, value: Server } }]
+      negative: [{ code: '$name = Server::class;' }]
+
+  - id: stored-fields/php-table-name
+    languages: [php]
+    match: { any: ['\$table\s*=\s*[''"]({ident})[''"]'], scope: span }
+    outcome: { signal: php_table_name, value: '$1' }
+    reason: An Eloquent model names its table in the $table property; the migrations use that name, so the model and the migration are one table.
+    fixtures:
+      positive: [{ code: "protected $table = 'rental_leases';", outcome: { signal: php_table_name, value: rental_leases } }]
+      negative: [{ code: '$table->string(''name'');' }]
+
+  - id: stored-fields/php-model-list
+    languages: [php]
+    match:
+      any:
+        - '\$(?:fillable|guarded|hidden|visible|casts|attributes|dates)\s*=\s*\['
+        - '#\[(?:Fillable|Guarded|Hidden|Visible)\(\s*\['
+        - 'function\s+casts\s*\(\s*\)\s*(?::\s*array\s*)?\{\s*return\s*\['
+      scope: span
+    outcome: { signal: php_model_list }
+    reason: An Eloquent model names its columns in a property or attribute list, or in the casts() method. The list opens at the bracket this rule ends on.
+    fixtures:
+      positive:
+        - { code: 'protected $fillable = [', outcome: { signal: php_model_list } }
+        - { code: "#[Guarded(['id'", outcome: { signal: php_model_list } }
+        - { code: 'protected function casts(): array { return [', outcome: { signal: php_model_list } }
+      negative: [{ code: '$items = [' }, { code: 'protected $table = "users";' }]
+
+  - id: stored-fields/ef-entity
+    languages: [csharp]
+    match:
+      any:
+        - '\bDbSet<\s*({ident}(?:\.{ident})*)\s*>'
+        - '\.Entity<\s*({ident}(?:\.{ident})*)\s*>\s*\('
+        - 'IEntityTypeConfiguration<\s*({ident}(?:\.{ident})*)\s*>'
+        - 'IdentityDbContext<\s*({ident}(?:\.{ident})*)'
+      scope: span
+    outcome: { signal: ef_entity, value: '$1' }
+    reason: An Entity Framework context or configuration names a class whose properties are columns.
+    fixtures:
+      positive:
+        - { code: 'public DbSet<Order> Orders { get; set; }', outcome: { signal: ef_entity, value: Order } }
+        - { code: 'class OrderConfig : IEntityTypeConfiguration<Order>', outcome: { signal: ef_entity, value: Order } }
+      negative: [{ code: 'public List<Order> Orders { get; set; }' }]
+
+  - id: stored-fields/csharp-namespace
+    languages: [csharp]
+    match: { any: ['^[ \t]*namespace[ \t]+({ident}(?:\.{ident})*)'], scope: span, flags: m }
+    outcome: { signal: csharp_namespace, value: '$1' }
+    reason: The namespace of a C# file. Two classes of one name in two namespaces are two classes, and only one of them may be the entity a context names.
+    fixtures:
+      positive: [{ code: 'namespace Shop.Domain;', outcome: { signal: csharp_namespace, value: Shop.Domain } }, { code: 'namespace Shop.Api.Models {', outcome: { signal: csharp_namespace, value: Shop.Api.Models } }]
+      negative: [{ code: 'var namespaceName = 1;' }]
+
+  - id: stored-fields/csharp-using
+    languages: [csharp]
+    match: { any: ['^[ \t]*using[ \t]+(?:static[ \t]+)?({ident}(?:\.{ident})*)[ \t]*;'], scope: span, flags: m }
+    outcome: { signal: csharp_using, value: '$1' }
+    reason: A using directive says which namespaces a C# file reads class names from, so a class name in the file stands for the class of one of them.
+    fixtures:
+      positive: [{ code: 'using Shop.Domain;', outcome: { signal: csharp_using, value: Shop.Domain } }]
+      negative: [{ code: 'using var scope = provider.CreateScope();' }, { code: 'using Alias = Shop.Domain.Order;' }]
+
+  - id: stored-fields/csharp-global-using
+    languages: [csharp]
+    match: { any: ['^[ \t]*global[ \t]+using[ \t]+(?:static[ \t]+)?({ident}(?:\.{ident})*)[ \t]*;'], scope: span, flags: m }
+    outcome: { signal: csharp_global_using, value: '$1' }
+    reason: A global using directive makes a namespace readable in every file of the project, so a class name in any file may stand for a class of it.
+    fixtures:
+      positive: [{ code: 'global using Shop.Domain;', outcome: { signal: csharp_global_using, value: Shop.Domain } }]
+      negative: [{ code: 'using Shop.Domain;' }]
+
+  - id: stored-fields/csharp-using-alias
+    languages: [csharp]
+    match: { any: ['^[ \t]*(?:global[ \t]+)?using[ \t]+({ident})[ \t]*='], scope: span, flags: m }
+    outcome: { signal: csharp_using_alias, value: '$1' }
+    reason: A using alias gives another name to a class; a context that names the alias names that class.
+    fixtures:
+      positive: [{ code: 'using CustomerEntity = Shop.Domain.Customer;', outcome: { signal: csharp_using_alias, value: CustomerEntity } }]
+      negative: [{ code: 'using Shop.Domain;' }]
+
+  - id: stored-fields/csharp-using-alias-target
+    languages: [csharp]
+    match: { any: ['^[ \t]*(?:global[ \t]+)?using[ \t]+{ident}[ \t]*=[ \t]*({ident}(?:\.{ident})*)[ \t]*;'], scope: span, flags: m }
+    outcome: { signal: csharp_using_alias_target, value: '$1' }
+    reason: The class that a using alias stands for.
+    fixtures:
+      positive: [{ code: 'using CustomerEntity = Shop.Domain.Customer;', outcome: { signal: csharp_using_alias_target, value: Shop.Domain.Customer } }]
+      negative: [{ code: 'using Shop.Domain;' }]
+
+  - id: stored-fields/csharp-class-decl
+    languages: [csharp]
+    match: { any: ['^[ \t]*(?:(?:public|internal|private|protected|sealed|abstract|partial|static)\s+)*class\s+({ident})'], scope: span, flags: m }
+    outcome: { signal: csharp_class_decl, value: '$1' }
+    reason: A C# class declaration.
+    fixtures:
+      positive: [{ code: 'public class Order : Entity', outcome: { signal: csharp_class_decl, value: Order } }]
+      negative: [{ code: 'var order = new Order();' }]
+
+  - id: stored-fields/csharp-class-base
+    languages: [csharp]
+    match: { any: ['\bclass\s+{ident}(?:<[^>\n]*>)?\s*:\s*({ident}(?:\.{ident})*)'], scope: span }
+    outcome: { signal: csharp_class_base, value: '$1' }
+    reason: The base class of a C# class; its properties are columns of the derived entity too.
+    fixtures:
+      positive: [{ code: 'public class Order : Entity, IAggregateRoot', outcome: { signal: csharp_class_base, value: Entity } }]
+      negative: [{ code: 'public class Order' }]
+
+  - id: stored-fields/csharp-property
+    languages: [csharp]
+    match: { any: ['^[ \t]*public[ \t]+(?!static\b)(?:(?:virtual|required|override)[ \t]+)*[\w.]+(?:<[^\n{};()=]*>)?[?\[\]]*[ \t]+({ident})\s*\{\s*(?:get\s*;|get\s*\{[^{}]*\}\s*(?:(?:private|protected|internal)\s+)?(?:set|init)\b)'], scope: span, flags: m }
+    outcome: { signal: csharp_property, value: '$1' }
+    reason: An auto-property of a C# class (`{ get; set; }`). On an entity class it is a column, unless it is a relation or marked NotMapped. A property with a body (`get => ...`) is computed, not stored.
+    fixtures:
+      positive:
+        - { code: 'public string Name { get; set; }', outcome: { signal: csharp_property, value: Name } }
+        - { code: 'public decimal? Price { get; private set; }', outcome: { signal: csharp_property, value: Price } }
+        - { code: 'public int Id { get { return _id; } protected set { _id = value; } }', outcome: { signal: csharp_property, value: Id } }
+      negative: [{ code: 'public static int Count { get; set; }' }, { code: 'public void Run() { }' }, { code: 'public string FullName { get => First + Last; }' }, { code: 'public string Label { get { return Name; } }' }]
+
+  - id: stored-fields/csharp-property-type
+    languages: [csharp]
+    match: { any: ['^[ \t]*public[ \t]+(?!static\b)(?:(?:virtual|required|override)[ \t]+)*([\w.]+(?:<[^\n{};()=]*>)?[?\[\]]*)[ \t]+{ident}\s*\{\s*(?:get\s*;|get\s*\{[^{}]*\}\s*(?:(?:private|protected|internal)\s+)?(?:set|init)\b)'], scope: span, flags: m }
+    outcome: { signal: csharp_property_type, value: '$1' }
+    reason: The type of an auto-property.
+    fixtures:
+      positive: [{ code: 'public List<Item> Items { get; set; }', outcome: { signal: csharp_property_type, value: 'List<Item>' } }]
+      negative: [{ code: 'public static int Count { get; set; }' }]
+
+  - id: stored-fields/csharp-column-name
+    languages: [csharp]
+    match: { any: ['\[\s*Column\(\s*(?:Name\s*=\s*)?"([^"]+)"'], scope: span }
+    outcome: { signal: csharp_column_name, value: '$1' }
+    reason: A Column attribute names the column of a property when it differs from the property name.
+    fixtures:
+      positive: [{ code: '[Column("email_address")]', outcome: { signal: csharp_column_name, value: email_address } }, { code: '[Column(Name = "mail")]', outcome: { signal: csharp_column_name, value: mail } }]
+      negative: [{ code: '[Key]' }, { code: '[Column(TypeName = "decimal(5,2)")]' }]
+
+  - id: stored-fields/ef-owned
+    languages: [csharp]
+    match: { any: ['\.OwnsOne\(\s*\w+\s*=>\s*\w+\.({ident})'], scope: span }
+    outcome: { signal: ef_owned, value: '$1' }
+    reason: An entity configuration says a property holds an owned value object, whose properties are columns of the owner's table.
+    fixtures:
+      positive: [{ code: 'builder.OwnsOne(o => o.Address, a => { a.WithOwner(); });', outcome: { signal: ef_owned, value: Address } }]
+      negative: [{ code: 'builder.HasOne(o => o.Address)' }]
+
+  - id: stored-fields/csharp-not-mapped
+    languages: [csharp]
+    match: { any: ['[\[,]\s*NotMapped\s*[\],(]'], scope: span }
+    outcome: { signal: csharp_not_mapped }
+    reason: An attribute that says the property below it is not a column. JsonIgnore only hides a value from JSON; it is the usual mark on a stored password hash, so the property stays a column.
+    fixtures:
+      positive: [{ code: '[NotMapped]', outcome: { signal: csharp_not_mapped } }, { code: '[Required, NotMapped]', outcome: { signal: csharp_not_mapped } }]
+      negative: [{ code: '[Required]' }, { code: '[NotMappedTo]' }, { code: '[JsonIgnore]' }]
+
+  - id: stored-fields/csharp-collection-type
+    languages: [any]
+    match: { any: ['^(?:I?(?:Collection|List|Enumerable|ReadOnlyCollection|ReadOnlyList)|HashSet|ISet)<\s*({ident})\s*>$'] }
+    outcome: { signal: csharp_collection_type, value: '$1' }
+    reason: A collection of entities is a relation, not a column of this table.
+    fixtures:
+      positive: [{ code: 'ICollection<OrderItem>', outcome: { signal: csharp_collection_type, value: OrderItem } }]
+      negative: [{ code: 'string' }, { code: 'Dictionary<string, string>' }]
+
+  - id: stored-fields/django-migration-create-model
+    languages: [python]
+    match: { any: ['\bmigrations\.CreateModel\(\s*name\s*=\s*[''"]({ident})[''"]'], scope: span }
+    outcome: { signal: django_migration_create_model, value: '$1' }
+    reason: A Django migration creates a model; its fields are listed in the fields argument.
+    fixtures:
+      positive: [{ code: "migrations.CreateModel(name='User', fields=[])", outcome: { signal: django_migration_create_model, value: User } }]
       negative: [{ code: 'class User(models.Model):' }]
 
-  - id: stored-fields/unread-ef-core
-    languages: [csharp]
-    match: { any: ['\bDbSet<\s*({ident})\s*>', ':\s*(?:[A-Za-z.]*)?DbContext\b'], scope: span }
-    outcome: { signal: unread_ef_core_entity }
-    reason: A C# Entity Framework context lists entity classes whose properties are columns, which the catalog does not read.
+  - id: stored-fields/django-migration-fields-open
+    languages: [python]
+    match: { any: ['\bfields\s*=\s*\['], scope: span }
+    outcome: { signal: django_migration_fields_open }
+    reason: The list of fields of a CreateModel operation opens at the bracket this rule ends on.
     fixtures:
-      positive: [{ code: 'public DbSet<Order> Orders { get; set; }', outcome: { signal: unread_ef_core_entity } }]
-      negative: [{ code: 'public List<Order> Orders { get; set; }' }]
+      positive: [{ code: 'fields=[', outcome: { signal: django_migration_fields_open } }]
+      negative: [{ code: 'fieldsets = (' }]
+
+  - id: stored-fields/django-migration-field-name
+    languages: [python]
+    match: { any: ['^\(\s*[''"]({ident})[''"]\s*,'], scope: span }
+    outcome: { signal: django_migration_field_name, value: '$1' }
+    reason: A field of a CreateModel operation is a tuple that starts with its name.
+    fixtures:
+      positive: [{ code: "('email', models.EmailField(max_length=254))", outcome: { signal: django_migration_field_name, value: email } }]
+      negative: [{ code: "models.EmailField()" }]
+
+  - id: stored-fields/django-migration-field-type
+    languages: [python]
+    match: { any: ['^\(\s*[''"]{ident}[''"]\s*,\s*(?:[\w.]*\.)?(\w+)\('], scope: span }
+    outcome: { signal: django_migration_field_type, value: '$1' }
+    reason: The field class of a CreateModel field tuple.
+    fixtures:
+      positive: [{ code: "('email', models.EmailField(max_length=254))", outcome: { signal: django_migration_field_type, value: EmailField } }]
+      negative: [{ code: "models.EmailField()" }]
+
+  - id: stored-fields/django-migration-dependencies-open
+    languages: [python]
+    match: { any: ['\bdependencies\s*=\s*\['], scope: span }
+    outcome: { signal: django_migration_dependencies_open }
+    reason: A Django migration lists the migrations it must run after. The list opens at the bracket this rule ends on; the order of the operations of an app follows from it.
+    fixtures:
+      positive: [{ code: "dependencies = [('shop', '0001_initial')]", outcome: { signal: django_migration_dependencies_open } }]
+      negative: [{ code: 'operations = []' }]
+
+  - id: stored-fields/django-migration-dependency-app
+    languages: [python]
+    match: { any: ['\(\s*[''"]({ident})[''"](?=\s*,\s*[''"]\w+[''"]\s*\))'], scope: span }
+    outcome: { signal: django_migration_dependency_app, value: '$1' }
+    reason: The app of a dependency of a Django migration.
+    fixtures:
+      positive: [{ code: "('shop', '0001_initial')", outcome: { signal: django_migration_dependency_app, value: shop } }]
+      negative: [{ code: "migrations.swappable_dependency(settings.AUTH_USER_MODEL)" }]
+
+  - id: stored-fields/django-migration-dependency-name
+    languages: [python]
+    match: { any: ['\(\s*[''"]{ident}[''"]\s*,\s*[''"](\w+)[''"](?=\s*\))'], scope: span }
+    outcome: { signal: django_migration_dependency_name, value: '$1' }
+    reason: The migration of a dependency of a Django migration, by name.
+    fixtures:
+      positive: [{ code: "('shop', '0001_initial')", outcome: { signal: django_migration_dependency_name, value: 0001_initial } }]
+      negative: [{ code: "migrations.swappable_dependency(settings.AUTH_USER_MODEL)" }]
+
+  - id: stored-fields/django-migration-delete-model
+    languages: [python]
+    match: { any: ['\bmigrations\.DeleteModel\(\s*(?:name\s*=\s*)?[''"]({ident})[''"]'], scope: span }
+    outcome: { signal: django_migration_delete_model, value: '$1' }
+    reason: A later migration deletes a model, so the fields an earlier one created are gone.
+    fixtures:
+      positive: [{ code: "migrations.DeleteModel(name='Old')", outcome: { signal: django_migration_delete_model, value: Old } }]
+      negative: [{ code: "migrations.CreateModel(name='Old')" }]
+
+  - id: stored-fields/django-migration-remove-field-model
+    languages: [python]
+    match: { any: ['\bmigrations\.RemoveField\(\s*model_name\s*=\s*[''"]({ident})[''"]'], scope: span }
+    outcome: { signal: django_migration_remove_field_model, value: '$1' }
+    reason: A later migration removes a field from a model.
+    fixtures:
+      positive: [{ code: "migrations.RemoveField(model_name='user', name='nick')", outcome: { signal: django_migration_remove_field_model, value: user } }]
+      negative: [{ code: "migrations.AddField(model_name='user', name='nick')" }]
+
+  - id: stored-fields/django-migration-remove-field-name
+    languages: [python]
+    match: { any: ['\bmigrations\.RemoveField\(\s*model_name\s*=\s*[''"]{ident}[''"]\s*,\s*name\s*=\s*[''"]({ident})[''"]'], scope: span }
+    outcome: { signal: django_migration_remove_field_name, value: '$1' }
+    reason: The name of the field a RemoveField operation removes.
+    fixtures:
+      positive: [{ code: "migrations.RemoveField(model_name='user', name='nick')", outcome: { signal: django_migration_remove_field_name, value: nick } }]
+      negative: [{ code: "migrations.AddField(model_name='user', name='nick')" }]
+
+  - id: stored-fields/django-migration-rename-field-model
+    languages: [python]
+    match: { any: ['\bmigrations\.RenameField\(\s*model_name\s*=\s*[''"]({ident})[''"]'], scope: span }
+    outcome: { signal: django_migration_rename_field_model, value: '$1' }
+    reason: A later migration renames a field of a model.
+    fixtures:
+      positive: [{ code: "migrations.RenameField(model_name='user', old_name='a', new_name='b')", outcome: { signal: django_migration_rename_field_model, value: user } }]
+      negative: [{ code: "migrations.RemoveField(model_name='user', name='a')" }]
+
+  - id: stored-fields/django-migration-rename-field-old
+    languages: [python]
+    match: { any: ['\bmigrations\.RenameField\(\s*model_name\s*=\s*[''"]{ident}[''"]\s*,\s*old_name\s*=\s*[''"]({ident})[''"]'], scope: span }
+    outcome: { signal: django_migration_rename_field_old, value: '$1' }
+    reason: The old name of a renamed field.
+    fixtures:
+      positive: [{ code: "migrations.RenameField(model_name='user', old_name='a', new_name='b')", outcome: { signal: django_migration_rename_field_old, value: a } }]
+      negative: [{ code: "migrations.RemoveField(model_name='user', name='a')" }]
+
+  - id: stored-fields/django-migration-rename-field-new
+    languages: [python]
+    match: { any: ['\bmigrations\.RenameField\(\s*model_name\s*=\s*[''"]{ident}[''"]\s*,\s*old_name\s*=\s*[''"]{ident}[''"]\s*,\s*new_name\s*=\s*[''"]({ident})[''"]'], scope: span }
+    outcome: { signal: django_migration_rename_field_new, value: '$1' }
+    reason: The new name of a renamed field.
+    fixtures:
+      positive: [{ code: "migrations.RenameField(model_name='user', old_name='a', new_name='b')", outcome: { signal: django_migration_rename_field_new, value: b } }]
+      negative: [{ code: "migrations.RemoveField(model_name='user', name='a')" }]
+
+  - id: stored-fields/django-migration-rename-model-old
+    languages: [python]
+    match: { any: ['\bmigrations\.RenameModel\(\s*old_name\s*=\s*[''"]({ident})[''"]'], scope: span }
+    outcome: { signal: django_migration_rename_model_old, value: '$1' }
+    reason: A later migration renames a model.
+    fixtures:
+      positive: [{ code: "migrations.RenameModel(old_name='A', new_name='B')", outcome: { signal: django_migration_rename_model_old, value: A } }]
+      negative: [{ code: "migrations.DeleteModel(name='A')" }]
+
+  - id: stored-fields/django-migration-rename-model-new
+    languages: [python]
+    match: { any: ['\bmigrations\.RenameModel\(\s*old_name\s*=\s*[''"]{ident}[''"]\s*,\s*new_name\s*=\s*[''"]({ident})[''"]'], scope: span }
+    outcome: { signal: django_migration_rename_model_new, value: '$1' }
+    reason: The new name of a renamed model.
+    fixtures:
+      positive: [{ code: "migrations.RenameModel(old_name='A', new_name='B')", outcome: { signal: django_migration_rename_model_new, value: B } }]
+      negative: [{ code: "migrations.DeleteModel(name='A')" }]
+
+  - id: stored-fields/django-migration-add-field-model
+    languages: [python]
+    match: { any: ['\bmigrations\.AddField\(\s*model_name\s*=\s*[''"]({ident})[''"]'], scope: span }
+    outcome: { signal: django_migration_add_field_model, value: '$1' }
+    reason: A Django migration adds a field to a model.
+    fixtures:
+      positive: [{ code: "migrations.AddField(model_name='user', name='nick', field=models.TextField())", outcome: { signal: django_migration_add_field_model, value: user } }]
+      negative: [{ code: "migrations.RemoveField(model_name='user', name='nick')" }]
+
+  - id: stored-fields/django-migration-add-field-name
+    languages: [python]
+    match: { any: ['\bmigrations\.AddField\(\s*model_name\s*=\s*[''"]{ident}[''"]\s*,\s*name\s*=\s*[''"]({ident})[''"]'], scope: span }
+    outcome: { signal: django_migration_add_field_name, value: '$1' }
+    reason: The name of the field an AddField operation adds.
+    fixtures:
+      positive: [{ code: "migrations.AddField(model_name='user', name='nick', field=models.TextField())", outcome: { signal: django_migration_add_field_name, value: nick } }]
+      negative: [{ code: "migrations.AlterField(model_name='user', name='nick')" }]
+
+  - id: stored-fields/django-migration-add-field-type
+    languages: [python]
+    match: { any: ['\bmigrations\.AddField\([^)]*?field\s*=\s*(?:[\w.]*\.)?(\w+)\('], scope: span, flags: s }
+    outcome: { signal: django_migration_add_field_type, value: '$1' }
+    reason: The field class of an AddField operation.
+    fixtures:
+      positive: [{ code: "migrations.AddField(model_name='user', name='nick', field=models.TextField())", outcome: { signal: django_migration_add_field_type, value: TextField } }]
+      negative: [{ code: "migrations.RemoveField(model_name='user', name='nick')" }]
 
   - id: stored-fields/unread-queryinterface-table
     languages: [typescript, javascript]

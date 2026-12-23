@@ -182,7 +182,7 @@ describe("stored fields: one style at a time", () => {
     expect(fields[1].docComment).toBe(true);
   });
 
-  it("Rails: schema dump and migrations are read; an annotate comment is not understood", () => {
+  it("Rails: schema dump, migrations and an annotate comment are read", () => {
     const dump = schema("db/schema.rb", [
       'ActiveRecord::Schema.define(version: 2024_01_01) do', //                                1
       '  create_table "users", force: :cascade do |t|', //                                     2
@@ -214,6 +214,8 @@ describe("stored fields: one style at a time", () => {
     ]);
     const { fields, coverage } = run([annotated, ingested(dump), ingested(migration)], [dump, migration]);
     expect(lines(fields)).toEqual([
+      "invoices.id integer - notnull unknown",
+      "invoices.recipient string - null unknown",
       "users.account_id references - null ->account unknown",
       "users.created_at datetime - notnull unknown",
       "users.email string 254 notnull personal",
@@ -221,12 +223,11 @@ describe("stored fields: one style at a time", () => {
       "users.nickname string - null unknown",
       "users.team_id bigint - null unknown",
     ]);
-    expect(coverage.notUnderstood).toEqual([
-      expect.objectContaining({ kind: "unread_schema_source", style: "rails-annotate-comment", file: "app/models/invoice.rb", store: "invoices" }),
-    ]);
+    expect(coverage.notUnderstood).toEqual([]);
+    expect(fields.find((f) => f.name === "recipient")).toMatchObject({ source: "rails-annotate", line: 6, file: "app/models/invoice.rb" });
   });
 
-  it("Laravel: migration columns of every type, a nullable, a constrained key; PHPDoc @property is not understood", () => {
+  it("Laravel: migration columns of every type, a nullable, a constrained key; PHPDoc @property lines are read", () => {
     const migration = schema("database/migrations/2024_01_01_000000_create_orders_table.php", [
       "<?php", //                                                                              1
       "Schema::create('orders', function (Blueprint $table) {", //                             2
@@ -248,14 +249,14 @@ describe("stored fields: one style at a time", () => {
     ]);
     const { fields, coverage } = run([model, ingested(migration)], [migration]);
     expect(lines(fields)).toEqual([
+      "Invoice.id int - ? unknown",
+      "Invoice.recipient string - ? unknown",
       "orders.customer_email string 191 null personal",
       "orders.id id - notnull unknown",
       "orders.total decimal - notnull unknown",
       "orders.user_id foreignId - notnull ->users personal",
     ]);
-    expect(coverage.notUnderstood.map((n) => `${n.kind} ${n.style} ${n.file}`)).toEqual([
-      "unread_schema_source phpdoc-property-comment app/Models/Invoice.php",
-    ]);
+    expect(coverage.notUnderstood).toEqual([]);
   });
 
   it("JavaScript schema object: a table of columns with lengths, a reference and a validation", () => {
@@ -617,45 +618,316 @@ describe("stored fields: what is not understood", () => {
     expect(coverage.notUnderstood.map((n) => `${n.kind}@${n.line}`)).toEqual(["dynamic_schema@3", "dynamic_schema@4"]);
   });
 
-  it("lists a Django migration, an Entity Framework context and a migration table object", () => {
-    const django = source("shop/migrations/0001_initial.py", "python", [
-      "class Migration(migrations.Migration):", //                                          1
-      "    operations = [migrations.CreateModel(name='Thing', fields=[])]", //                2
-    ]);
-    const ef = source("Data/ShopContext.cs", "csharp", [
-      "public class ShopContext : DbContext", //                                            1
-      "{", //                                                                                2
-      "    public DbSet<Order> Orders { get; set; }", //                                     3
-      "}", //                                                                                4
-    ]);
+  it("lists a migration table object that the catalog does not read", () => {
     const sequelize = source("migrations/20240101-create-widgets.js", "javascript", [
       "module.exports = { up: (queryInterface, Sequelize) => queryInterface.createTable('widgets', { id: { type: Sequelize.INTEGER } }) };", // 1
     ]);
-    const { coverage } = run([django, ef, sequelize]);
+    const { coverage } = run([sequelize]);
     expect(coverage.fields).toBe(0);
-    expect(coverage.notUnderstood.map((n) => `${n.style} ${n.file}`).sort()).toEqual([
-      "django-migration shop/migrations/0001_initial.py",
-      "ef-core-entity Data/ShopContext.cs",
-      "migration-table-object migrations/20240101-create-widgets.js",
-    ]);
-  });
-
-  it("does not list a Django migration whose model was read from its models file", () => {
-    const models = source("shop/models.py", "python", ["class Thing(models.Model):", "    label = models.CharField(max_length=10)"]);
-    const migration = source("shop/migrations/0001_initial.py", "python", [
-      "class Migration(migrations.Migration):", //                                         1
-      "    operations = [migrations.CreateModel(name='Thing', fields=[]), migrations.CreateModel(name='Other', fields=[])]", // 2
-    ]);
-    const { coverage } = run([models, migration]);
-    expect(coverage.notUnderstood.map((n) => `${n.kind} ${n.store}`)).toEqual(["unread_schema_source Other"]);
-    const covered = run([models, source("shop/migrations/0002_label.py", "python", ["migrations.AddField(model_name='thing', name='x', field=f)"])]);
-    expect(covered.coverage.notUnderstood).toEqual([]);
+    expect(coverage.notUnderstood.map((n) => `${n.kind} ${n.style} ${n.file}`)).toEqual(["unread_schema_source migration-table-object migrations/20240101-create-widgets.js"]);
   });
 
   it("lists a data store with no readable schema when the scan has no field at all", () => {
     const { coverage } = run([], [], [{ id: "c1", name: "Main database", type: "asset", subType: "database" }]);
     expect(coverage).toMatchObject({ stores: 0, fields: 0, dataStoreComponents: 1 });
     expect(coverage.notUnderstood).toEqual([expect.objectContaining({ kind: "store_without_schema", store: "Main database" })]);
+  });
+});
+
+describe("stored fields: comments, lists and operations", () => {
+  it("Rails annotate: a table repeated in several files is one field with every location; a heading ends the block; a line it cannot read is partial", () => {
+    const user = source("app/models/user.rb", "ruby", [
+      "class User < ApplicationRecord", //                                              1
+      "end", //                                                                         2
+      "# == Schema Information", //                                                     3
+      "#", //                                                                           4
+      "# Table name: users", //                                                         5
+      "#", //                                                                           6
+      "#  id            :bigint           not null, primary key", //                      7
+      "#  email         :string(255)      default(\"\"), not null", //                  8
+      "#  mystery line the annotate gem would not write", //                            9
+      "#", //                                                                           10
+      "# Indexes", //                                                                   11
+      "#", //                                                                           12
+      "#  index_users_on_email  (email) UNIQUE", //                                     13
+      "#", //                                                                           14
+      "# Foreign Keys", //                                                              15
+      "#", //                                                                           16
+      "#  fk_rails_1a2b3c  (team_id => teams.id)", //                                   17
+    ]);
+    const admin = source("app/models/admin.rb", "ruby", [
+      "class Admin < User", //                                                          1
+      "end", //                                                                         2
+      "# Table name: users", //                                                         3
+      "#", //                                                                           4
+      "#  email         :string(255)      default(\"\"), not null", //                  5
+    ]);
+    const note = source("app/models/note.rb", "ruby", ["# A note about the table name: it has no annotate block.", "class Note; end"]);
+    const { fields, coverage } = run([user, admin, note]);
+    expect(fields.map((f) => `${f.store}.${f.name} ${f.declaredType} ${f.nullable} ${f.locations.map((l) => `${l.file}:${l.line}`).join(",")}`)).toEqual([
+      "users.email string false app/models/admin.rb:5,app/models/user.rb:8",
+      "users.id bigint false app/models/user.rb:7",
+      "users.team_id undefined true app/models/user.rb:17",
+    ]);
+    expect(fields.find((f) => f.name === "team_id")?.references).toBe("teams");
+    expect(coverage.notUnderstood).toEqual([expect.objectContaining({ kind: "partly_read_schema_source", style: "rails-annotate-comment", file: "app/models/user.rb", line: 5 })]);
+  });
+
+  it("PHP: @property lines and Eloquent attribute lists give the columns; a read-only property and a plain array do not", () => {
+    const model = source("app/Models/Backup.php", "php", [
+      "<?php", //                                                                                     1
+      "/**", //                                                                                       2
+      " * @property int $server_id", //                                                               3
+      " * @property-read Server $server", //                                                          4
+      " */", //                                                                                       5
+      "#[Guarded(['id', 'created_at'])]", //                                                          6
+      "class Backup extends Model", //                                                                7
+      "{", //                                                                                         8
+      "    protected $fillable = ['name', 'is_locked'];", //                                           9
+      "    protected $casts = [", //                                                                   10
+      "        'bytes' => 'integer',", //                                                              11
+      "        'is_successful' => 'boolean',", //                                                      12
+      "    ];", //                                                                                     13
+      "    public function rules(): array { $other = ['not_a_column', 'also_not']; return $other; }", // 14
+      "}", //                                                                                         15
+    ]);
+    const { fields } = run([model]);
+    expect(fields.map((f) => `${f.name}@${f.line}`)).toEqual([
+      "bytes@11",
+      "created_at@6",
+      "id@6",
+      "is_locked@9",
+      "is_successful@12",
+      "name@9",
+      "server_id@3",
+    ]);
+    expect(fields.find((f) => f.name === "server_id")).toMatchObject({ declaredType: "int", source: "phpdoc-property" });
+  });
+
+  it("Entity Framework: the properties of the entities of a context and their base class are columns; relations, NotMapped and other classes are not", () => {
+    const context = source("Data/ShopContext.cs", "csharp", [
+      "public class ShopContext : DbContext", //                                                       1
+      "{", //                                                                                          2
+      "    public DbSet<Order> Orders { get; set; }", //                                                3
+      "    public DbSet<Gone> Gones { get; set; }", //                                                  4
+      "}", //                                                                                          5
+    ]);
+    const order = source("Domain/Order.cs", "csharp", [
+      "public class Order : Entity", //                                                                1
+      "{", //                                                                                          2
+      "    public DateTime PlacedAt { get; private set; }", //                                         3
+      "    public string BuyerName { get; set; }", //                                                   4
+      "    public decimal? Total { get; set; }", //                                                     5
+      "    public Customer Customer { get; set; }", //                                                  6
+      "    public Postal Ship { get; set; }", //
+      "    public ICollection<OrderLine> Lines { get; set; }", //                                       7
+      "    [NotMapped]", //                                                                             8
+      "    public string Label { get; set; }", //                                                       9
+      "    public static int Count { get; set; }", //                                                   10
+      "    public void Ship() { }", //                                                                  11
+      "}", //                                                                                          12
+      "public class OrderLine { public int Qty { get; set; } }", //                                     13
+      "public class Postal", "{", "    public string Street { get; set; }", "}", //
+    ]);
+    const entity = source("Domain/Entity.cs", "csharp", ["public abstract class Entity", "{", "    public virtual int Id", "    {", "        get { return _id; }", "        protected set { _id = value; }", "    }", "}"]);
+    const config = source("Data/OrderConfig.cs", "csharp", ["class OrderConfig : IEntityTypeConfiguration<Order>", "{", "    void Configure(B b) { b.OwnsOne(o => o.Ship); }", "}"]);
+    const customer = source("Domain/Customer.cs", "csharp", ["public class Customer", "{", "    public string Name { get; set; }", "}"]);
+    const other = source("Web/ViewModel.cs", "csharp", ["public class ViewModel", "{", "    public string Title { get; set; }", "}"]);
+    const { fields, coverage } = run([context, order, entity, customer, other, config]);
+    expect(lines(fields)).toEqual([
+      "Entity.Id int - ? unknown",
+      "Order.BuyerName string - ? unknown",
+      "Order.PlacedAt DateTime - ? unknown",
+      "Order.Total decimal? - null unknown",
+      "Postal.Street string - ? personal",
+    ]);
+    expect(coverage.notUnderstood).toEqual([expect.objectContaining({ kind: "partly_read_schema_source", style: "ef-core-entity", store: "Gone", file: "Data/ShopContext.cs", line: 4 })]);
+  });
+
+  it("Django migrations: fields that a later operation removes or renames, and models it deletes or renames, are not listed as they were created", () => {
+    const first = source("shop/migrations/0001_initial.py", "python", [
+      "operations = [", //                                                                           1
+      "    migrations.CreateModel(name='Old', fields=[('id', models.AutoField(primary_key=True))]),", // 2
+      "    migrations.CreateModel(name='Item', fields=[('id', models.AutoField(primary_key=True)), ('label', models.CharField(max_length=5)), ('legacy', models.TextField())]),", // 3
+      "    migrations.CreateModel(name='Draft', fields=[('title', models.TextField())]),", //            4
+      "]", //                                                                                          5
+    ]);
+    const second = source("shop/migrations/0002_cleanup.py", "python", [
+      "operations = [", //                                                                           1
+      "    migrations.DeleteModel(name='Old'),", //                                                    2
+      "    migrations.RemoveField(model_name='item', name='legacy'),", //                              3
+      "    migrations.RenameField(model_name='item', old_name='label', new_name='caption'),", //       4
+      "    migrations.RenameModel(old_name='Draft', new_name='Post'),", //                             5
+      "]", //                                                                                          6
+    ]);
+    const { fields } = run([first, second]);
+    expect(fields.map((f) => `${f.store}.${f.name}`).sort()).toEqual(["Item.caption", "Item.id", "Post.title"]);
+  });
+
+  it("Django migrations: CreateModel fields and AddField give fields when no models file has them; a field it cannot read is partial", () => {
+    const migration = source("shop/migrations/0001_initial.py", "python", [
+      "class Migration(migrations.Migration):", //                                                      1
+      "    operations = [", //                                                                          2
+      "        migrations.CreateModel(", //                                                              3
+      "            name='Ghost',", //                                                                    4
+      "            fields=[", //                                                                         5
+      "                ('id', models.AutoField(primary_key=True)),", //                                  6
+      "                ('email', models.EmailField(max_length=254)),", //                                7
+      "                ('owner', models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, to='shop.owner')),", // 8
+      "                (make_name(), models.TextField()),", //                                                               9
+      "            ],", //                                                                               10
+      "        ),", //                                                                                   11
+      "        migrations.AddField(", //                                                                 12
+      "            model_name='ghost',", //                                                              13
+      "            name='nickname',", //                                                                 14
+      "            field=models.CharField(max_length=40, null=True),", //                                15
+      "        ),", //                                                                                   16
+      "        migrations.RemoveField(model_name='ghost', name='old'),", //                              17
+      "    ]",
+    ]);
+    const { fields, coverage } = run([migration]);
+    expect(fields.map((f) => `${f.name} ${f.declaredType} ${f.line}`).sort()).toEqual(["email EmailField 7", "id AutoField 6", "nickname CharField 12", "owner ForeignKey 8"]);
+    expect(new Set(fields.map((f) => f.store.toLowerCase())).size).toBe(1);
+    expect(coverage.notUnderstood.map((n) => n.kind)).toEqual(["partly_read_schema_source"]);
+  });
+});
+
+describe("stored fields: one entry for each field, whatever the sources", () => {
+  const annotate = (table: string): string[] => ["# == Schema Information", "#", `# Table name: ${table}`, "#", "#  id    :integer          not null, primary key", "#  email :string           not null", "#"];
+
+  it("a table that an annotate comment and schema.rb both declare lists each field once, and copies of the comment in a serializer and a factory are no table", () => {
+    const model = source("app/models/patient.rb", "ruby", [...annotate("patients"), "class Patient < ApplicationRecord", "end"]);
+    const serializer = source("app/serializers/patient_serializer.rb", "ruby", [...annotate("patients"), "class PatientSerializer < ActiveModel::Serializer", "end"]);
+    const factory = source("spec/factories/patients.rb", "ruby", [...annotate("patients"), "FactoryBot.define do", "end"]);
+    const rails = schema("db/schema.rb", ["ActiveRecord::Schema.define do", '  create_table "patients", force: :cascade do |t|', '    t.string "email", null: false', "  end", "end"]);
+    const { fields, coverage } = run([model, serializer, factory, ingested(rails)], [rails]);
+    expect(fields.map((f) => f.name).sort()).toEqual(["email", "id"]);
+    expect(coverage.stores).toBe(1);
+    expect(fields.flatMap((f) => f.locations.map((l) => l.file))).not.toContain("app/serializers/patient_serializer.rb");
+  });
+
+  it("a form object whose comment lists columns is no table, and is said as a skipped block", () => {
+    const form = source("app/forms/signup_form.rb", "ruby", [...annotate("signups"), "class SignupForm", "  include ActiveModel::Model", "end"]);
+    const { fields, coverage } = run([form]);
+    expect(fields).toEqual([]);
+    expect(coverage.notUnderstood.map((n) => `${n.kind} ${n.store}`)).toEqual(["partly_read_schema_source signups"]);
+  });
+
+  it("reads the markdown format of annotate", () => {
+    const model = source("app/models/user.rb", "ruby", [
+      "# == Schema Information", "#", "# Table name: `users`", "#", "# ### Columns", "#", "# Name                  | Type               | Attributes", "# --------------------- | ------------------ | -----------",
+      "# **`id`**              | `bigint`           | `not null, primary key`", "# **`email`**           | `string`           | `not null`", "#", "class User < ApplicationRecord", "end",
+    ]);
+    const { fields, coverage } = run([model]);
+    expect(fields.map((f) => `${f.store}.${f.name}`)).toEqual(["users.email", "users.id"]);
+    expect(coverage.notUnderstood).toEqual([]);
+  });
+
+  it("a PHPDoc id beside a migration id is one field, with one text for the table, also when the model names its table", () => {
+    const lease = source("app/Models/Lease.php", "php", ["<?php", "/**", " * @property int $id", " */", "class Lease extends Model", "{", "    protected $table = 'rental_leases';", "}"]);
+    const tenant = source("app/Models/Tenant.php", "php", ["<?php", "/**", " * @property int $id", " */", "class Tenant extends Model", "{", "    protected $fillable = ['email'];", "}"]);
+    const migrations = [
+      schema("database/migrations/2024_01_01_leases.php", ["<?php", "Schema::create('rental_leases', function (Blueprint $table) {", "    $table->id();", "});"]),
+      schema("database/migrations/2024_01_02_tenants.php", ["<?php", "Schema::create('tenants', function (Blueprint $table) {", "    $table->id();", "    $table->string('email');", "});"]),
+    ];
+    const { fields, coverage } = run([lease, tenant, ...migrations.map(ingested)], migrations);
+    expect(fields.map((f) => `${f.store}.${f.name}`).sort()).toEqual(["Tenant.email", "Tenant.id", "rental_leases.id"]);
+    expect(coverage.stores).toBe(2);
+  });
+
+  it("a skipped annotate block is said, unless another source gave its table fields or it lists no column", () => {
+    const orphan = source("spec/factories/orphans.rb", "ruby", [...annotate("orphans"), "FactoryBot.define do", "end"]);
+    const copy = source("spec/factories/patients.rb", "ruby", [...annotate("patients"), "FactoryBot.define do", "end"]);
+    const model = source("app/models/patient.rb", "ruby", [...annotate("patients"), "class Patient < ApplicationRecord", "end"]);
+    const bare = source("app/forms/signup.rb", "ruby", ["# Table name: signups", "class Signup", "end"]);
+    const { coverage } = run([orphan, copy, model, bare]);
+    expect(coverage.notUnderstood.map((n) => `${n.kind} ${n.store}`)).toEqual(["partly_read_schema_source orphans"]);
+  });
+
+  it("reads a Sequel model and a subclass of a known model outside a models folder", () => {
+    const user = source("app/models/user.rb", "ruby", ["class User < ApplicationRecord", "end"]);
+    const sub = source("app/admin/super_user.rb", "ruby", [...annotate("super_users"), "class SuperUser < User", "end"]);
+    const lead = source("components/crm/lead.rb", "ruby", [...annotate("leads"), "class Lead < Sequel::Model(:leads)", "end"]);
+    const { fields } = run([user, sub, lead]);
+    expect(fields.map((f) => f.store).sort()).toEqual(["leads", "leads", "super_users", "super_users"]);
+  });
+
+  it("a DTO or configuration class with @property lines is no note", () => {
+    const dto = source("app/Config/Mail.php", "php", ["<?php", "/**", " * @property string $host", " * @property int $port", " */", "class Mail { }"]);
+    expect(run([dto]).coverage.notUnderstood).toEqual([]);
+  });
+});
+
+describe("stored fields: the history of Django migrations", () => {
+  const migration = (path: string, dependencies: string, operations: string[]): FileInfo =>
+    source(path, "python", ["from django.db import migrations, models", "class Migration(migrations.Migration):", `    dependencies = [${dependencies}]`, "    operations = [", ...operations.map((o) => `        ${o},`), "    ]"]);
+
+  it("replays each app in the order of its dependencies: a removed or renamed field and a deleted model are not listed as created", () => {
+    const files = [
+      migration("shop/migrations/0001_initial.py", "", ["migrations.CreateModel(name='Entity', fields=[('id', models.AutoField(primary_key=True)), ('old_key', models.CharField(max_length=5)), ('name', models.CharField(max_length=9))])", "migrations.CreateModel(name='Temp', fields=[('note', models.TextField())])"]),
+      migration("shop/migrations/0002_cleanup.py", "('shop', '0001_initial')", ["migrations.RemoveField(model_name='entity', name='old_key')", "migrations.DeleteModel(name='Temp')"]),
+      migration("shop/migrations/0003_rename.py", "('shop', '0002_cleanup')", ["migrations.RenameField(model_name='entity', old_name='name', new_name='title')", "migrations.AddField(model_name='entity', name='phone', field=models.CharField(max_length=20))"]),
+      migration("blog/migrations/0001_initial.py", "", ["migrations.CreateModel(name='Entity', fields=[('id', models.AutoField(primary_key=True)), ('old_key', models.CharField(max_length=5))])"]),
+    ];
+    const { fields, coverage } = run(files);
+    expect(fields.map((f) => `${f.file.split("/")[0]}:${f.name}`).sort()).toEqual(["blog:id", "blog:old_key", "shop:id", "shop:phone", "shop:title"]);
+    expect(coverage.notUnderstood).toEqual([]);
+  });
+
+  it("a name that was removed in one app is still a field of another app", () => {
+    const files = [
+      migration("a/migrations/0001_initial.py", "", ["migrations.CreateModel(name='Thing', fields=[('x', models.TextField())])"]),
+      migration("a/migrations/0002_drop.py", "('a', '0001_initial')", ["migrations.RemoveField(model_name='thing', name='x')"]),
+      migration("b/migrations/0001_initial.py", "", ["migrations.CreateModel(name='Thing', fields=[('x', models.TextField())])"]),
+    ];
+    expect(run(files).fields.map((f) => f.file)).toEqual(["b/migrations/0001_initial.py"]);
+  });
+
+  it("says so when the order of the migrations of an app cannot be told", () => {
+    const files = [
+      migration("loose/migrations/initial_b.py", "", ["migrations.CreateModel(name='Gadget', fields=[('code', models.CharField(max_length=5))])"]),
+      migration("loose/migrations/initial_a.py", "", ["migrations.RemoveField(model_name='gadget', name='code')"]),
+    ];
+    const { coverage } = run(files);
+    expect(coverage.notUnderstood.map((n) => `${n.kind} ${n.style}`)).toEqual(["partly_read_schema_source django-migration"]);
+  });
+});
+
+describe("stored fields: Entity Framework classes", () => {
+  it("keeps a JsonIgnore property (a password hash is stored), drops NotMapped and computed properties, and does not merge a class of another namespace", () => {
+    const sales = source("Domain/Sales/Customer.cs", "csharp", [
+      "namespace Domain.Sales;", "public class Customer", "{", "    public int Id { get; set; }", "    [JsonIgnore]", "    public string PasswordHash { get; set; }", "    public string Label => Email;", "    public string Full { get { return Email + Id; } }", "    public string Email { get; set; }", "}",
+    ]);
+    const support = source("Domain/Support/Customer.cs", "csharp", ["namespace Domain.Support;", "public class Customer", "{", "    public int Id { get; set; }", "    public string TicketNote { get; set; }", "}"]);
+    const context = source("Data/Db.cs", "csharp", ["using Domain.Sales;", "public class Db : DbContext", "{", "    public DbSet<Customer> Customers { get; set; }", "}"]);
+    const { fields } = run([sales, support, context]);
+    expect(fields.map((f) => `${f.file} ${f.name}`).sort()).toEqual(["Domain/Sales/Customer.cs Email", "Domain/Sales/Customer.cs Id", "Domain/Sales/Customer.cs PasswordHash"]);
+  });
+
+  it("reads a global using, a namespace above the context, and a using alias", () => {
+    const domain = source("Domain/Customer.cs", "csharp", ["namespace Shop.Domain;", "public class Customer", "{", "    public string Email { get; set; }", "}"]);
+    const api = source("Api/Customer.cs", "csharp", ["namespace Shop.Api;", "public class Customer", "{", "    public string Password { get; set; }", "}"]);
+    const globals = source("Infra/GlobalUsings.cs", "csharp", ["global using Shop.Domain;"]);
+    const context = source("Infra/Db.cs", "csharp", ["namespace Shop.Infra;", "public class Db : DbContext", "{", "    public DbSet<Customer> Customers { get; set; }", "}"]);
+    expect(run([domain, api, globals, context]).fields.map((f) => f.name)).toEqual(["Email"]);
+
+    const aliased = source("Infra/Db.cs", "csharp", ["using Entity = Shop.Domain.Customer;", "public class Db : DbContext", "{", "    public DbSet<Entity> Customers { get; set; }", "}"]);
+    const result = run([domain, api, aliased]);
+    expect(result.fields.map((f) => f.name)).toEqual(["Email"]);
+    expect(result.coverage.notUnderstood).toEqual([]);
+
+    const parent = source("Shop/Domain/Customer.cs", "csharp", ["namespace Shop;", "public class Customer", "{", "    public string Name { get; set; }", "}"]);
+    const nested = source("Shop/Data/Db.cs", "csharp", ["namespace Shop.Data;", "public class Db : DbContext", "{", "    public DbSet<Customer> Customers { get; set; }", "}"]);
+    expect(run([parent, api, nested]).fields.map((f) => f.name)).toEqual(["Name"]);
+  });
+
+  it("says so when a class name stands for two classes and the context does not tell which", () => {
+    const a = source("A/Customer.cs", "csharp", ["namespace A;", "public class Customer", "{", "    public string X { get; set; }", "}"]);
+    const b = source("B/Customer.cs", "csharp", ["namespace B;", "public class Customer", "{", "    public string Y { get; set; }", "}"]);
+    const context = source("Data/Db.cs", "csharp", ["public class Db : DbContext", "{", "    public DbSet<Customer> Customers { get; set; }", "}"]);
+    const { fields, coverage } = run([a, b, context]);
+    expect(fields).toEqual([]);
+    expect(coverage.notUnderstood.map((n) => n.kind)).toContain("partly_read_schema_source");
   });
 });
 
