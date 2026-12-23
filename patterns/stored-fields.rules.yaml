@@ -713,6 +713,16 @@ rules:
       negative: [{ code: 'not-a-style' }]
 
   # ---- where one service ends ---------------------------------------------------------------
+  - id: stored-fields/schema-root-maven
+    languages: [any]
+    priority: 10
+    match: { any: ['^(.*?)/?src/(?:main|test)/'] }
+    outcome: { signal: schema_root, value: '$1' }
+    reason: In a Maven or Gradle layout the folder above `src/main` is the root of one service, for the Java model under `src/main/java` and for the migration under `src/main/resources/db`. A module in a subfolder has the subfolder as its root.
+    fixtures:
+      positive: [{ code: 'src/main/java/com/shop/Customer.java', outcome: { signal: schema_root, value: '' } }, { code: 'src/main/resources/db/migration/V1__init.sql', outcome: { signal: schema_root, value: '' } }, { code: 'billing/src/main/resources/schema.sql', outcome: { signal: schema_root, value: billing } }]
+      negative: [{ code: 'app/models/user.py' }]
+
   - id: stored-fields/schema-root
     languages: [any]
     match: { any: ['^(.*?)/?(?:db|database|migrations|migrate|schema|sql|prisma|alembic)/'] }

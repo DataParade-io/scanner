@@ -1,4 +1,5 @@
 import { storedHas, storedValue, storedValues } from "./stored-field-rules";
+import { countWork } from "./stored-field-work";
 
 /**
  * What one declaration says about its field (KDATAP-ac0e6f): its text, its length, whether it can be
@@ -38,6 +39,7 @@ function isIdentifierChar(char: string | undefined): boolean {
 
 /** Where the name stands as a whole word in the line. */
 function occurrences(line: string, name: string): number[] {
+  countWork("ruleChars", line.length);
   const out: number[] = [];
   for (let at = line.indexOf(name); at >= 0; at = line.indexOf(name, at + 1)) {
     if (!isIdentifierChar(line[at - 1]) && !isIdentifierChar(line[at + name.length])) out.push(at);

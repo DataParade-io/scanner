@@ -22,6 +22,7 @@ import type {
 } from "./types";
 import { nameHas } from "../column-rules";
 import { wordList } from "../../rules/word-list";
+import { countWork } from "../stored-field-work";
 
 type ScopeKind = "module" | "function" | "class" | "block";
 type DefinitionKind = "function" | "class" | "parameter" | "local" | "field" | "key" | "import";
@@ -1661,6 +1662,7 @@ function argumentLiterals(args: Node | null | undefined): { strings: string[]; o
 }
 
 function pairKeys(object: Node): string[] {
+  countWork("objectReads", object.namedChildCount);
   return object.namedChildren
     .filter((c): c is Node => !!c && c.type === "pair")
     .map((pair) => unquote(pair.childForFieldName("key")?.text ?? ""));
@@ -1672,6 +1674,7 @@ function pairKeys(object: Node): string[] {
  * dotted keys (`info.name`).
  */
 function objectStrings(object: Node, depth: number): Record<string, string> {
+  countWork("objectReads", object.namedChildCount);
   const out: Record<string, string> = {};
   for (const pair of object.namedChildren) {
     if (!pair || pair.type !== "pair") continue;

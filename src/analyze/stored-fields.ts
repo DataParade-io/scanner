@@ -26,6 +26,7 @@ import {
   hasDocComment,
 } from "./stored-field-details";
 import { storedHas, storedValue, styleLabel, unreadSourceMatches, unreadSourceSignals } from "./stored-field-rules";
+import { countWork } from "./stored-field-work";
 
 /**
  * Stored fields (KDATAP-ac0e6f): the column catalog read for every type, one entry per field, with a
@@ -82,51 +83,106 @@ interface Group {
  * `backend/migrations/1.sql` are in `backend`. An empty root is the top of the repository.
  */
 export function serviceRoot(file: string): string {
+  countWork("rootLookups", 1);
   if (storedHas(file, "schema_root")) return storedValue(file, "schema_root") ?? "";
   const folder = path.posix.dirname(file.split("\\").join("/"));
   return folder === "." ? "" : folder;
 }
 
-/** Two roots are of one service when they are the same, or one holds the other (`app` and `app/models`). */
-function relatedRoots(a: string, b: string): boolean {
-  return a === b || a === "" || b === "" || a.startsWith(`${b}/`) || b.startsWith(`${a}/`);
+/**
+ * The service each root belongs to, by the root that stands for it: roots are joined when they are the same,
+ * when one is the top of the repository, or when one is above the other. A root is looked up under each of its
+ * own parents, so the work grows with the roots and not with their square. One answer for the groups of a field
+ * and the identity of a store, so that both count the same services.
+ */
+export function joinRoots(roots: Iterable<string>): Map<string, string> {
+  const distinct = [...new Set(roots)];
+  const parent = new Map<string, string>(distinct.map((root) => [root, root]));
+  const find = (root: string): string => {
+    let top = root;
+    while (parent.get(top) !== top) top = parent.get(top) as string;
+    parent.set(root, top);
+    return top;
+  };
+  const join = (a: string, b: string): void => {
+    countWork("rootComparisons", 1);
+    parent.set(find(a), find(b));
+  };
+  for (const root of distinct) {
+    if (root === "") continue;
+    if (parent.has("")) join(root, "");
+    for (let at = root.lastIndexOf("/"); at > 0; at = root.lastIndexOf("/", at - 1)) {
+      const above = root.slice(0, at);
+      if (parent.has(above)) join(root, above);
+    }
+  }
+  return new Map(distinct.map((root) => [root, find(root)]));
 }
 
 /** One group per field: a model and the migrations of its own service that create its column are one field. */
 function groupFields(candidates: readonly ColumnCandidate[]): Group[] {
+  // The service of a file is read once, and the services of one store are joined once for all its columns.
+  const rootOfFile = new Map<string, string>();
+  const rootOf = (file: string): string => {
+    let root = rootOfFile.get(file);
+    if (root === undefined) {
+      root = serviceRoot(file);
+      rootOfFile.set(file, root);
+    }
+    return root;
+  };
+  const rootsOfStore = new Map<string, Set<string>>();
+  for (const candidate of candidates) {
+    const store = entityKey(candidate);
+    const roots = rootsOfStore.get(store) ?? new Set<string>();
+    roots.add(rootOf(candidate.file));
+    rootsOfStore.set(store, roots);
+  }
+  const serviceOfStore = new Map<string, Map<string, string>>([...rootsOfStore].map(([store, roots]) => [store, joinRoots(roots)]));
+  const serviceOf = (candidate: ColumnCandidate): string => serviceOfStore.get(entityKey(candidate))?.get(rootOf(candidate.file)) ?? "";
+
   const byKey = new Map<string, ColumnCandidate[]>();
   for (const candidate of candidates) {
     const key = `${entityKey(candidate)}\u0000${candidate.column.toLowerCase()}`;
-    const list = byKey.get(key) ?? [];
-    list.push(candidate);
-    byKey.set(key, list);
+    const list = byKey.get(key);
+    if (list) list.push(candidate);
+    else byKey.set(key, [candidate]);
   }
   const groups: Group[] = [];
-  const byRoot = (key: string, entries: ColumnCandidate[]): void => {
+  const byService = (key: string, entries: ColumnCandidate[]): void => {
     // Migrations and DDL of two services repeat one table name; they are two tables.
-    const roots = new Map<string, ColumnCandidate[]>();
+    const services = new Map<string, ColumnCandidate[]>();
     for (const entry of entries) {
-      const root = serviceRoot(entry.file);
-      roots.set(root, [...(roots.get(root) ?? []), entry]);
+      const service = serviceOf(entry);
+      const list = services.get(service);
+      if (list) list.push(entry);
+      else services.set(service, [entry]);
     }
-    for (const own of roots.values()) groups.push({ key, entries: own });
+    for (const own of services.values()) groups.push({ key, entries: own });
   };
   for (const [key, entries] of byKey) {
     const primaryFiles = [...new Set(entries.filter((e) => PRIMARY.has(e.evidence)).map((e) => e.file))].sort();
     if (primaryFiles.length === 0) {
-      byRoot(key, entries);
+      byService(key, entries);
       continue;
     }
     // Several models of one name (Django apps) stay several fields; a migration joins the first model of its own service.
-    const owned = new Map<string, ColumnCandidate[]>(primaryFiles.map((file) => [file, entries.filter((e) => PRIMARY.has(e.evidence) && e.file === file)]));
+    const owned = new Map<string, ColumnCandidate[]>(primaryFiles.map((file) => [file, []]));
+    for (const entry of entries) if (PRIMARY.has(entry.evidence)) owned.get(entry.file)?.push(entry);
+    const homeOfService = new Map<string, string>();
+    for (const file of primaryFiles) {
+      const service = serviceOfStore.get(key.slice(0, key.indexOf("\u0000")))?.get(rootOf(file)) ?? "";
+      if (!homeOfService.has(service)) homeOfService.set(service, file);
+    }
     const loose: ColumnCandidate[] = [];
-    for (const entry of entries.filter((e) => !PRIMARY.has(e.evidence))) {
-      const home = primaryFiles.find((file) => relatedRoots(serviceRoot(file), serviceRoot(entry.file)));
+    for (const entry of entries) {
+      if (PRIMARY.has(entry.evidence)) continue;
+      const home = homeOfService.get(serviceOf(entry));
       if (home) owned.get(home)?.push(entry);
       else loose.push(entry);
     }
     for (const [file, own] of owned) groups.push({ key, primaryFile: file, entries: own });
-    if (loose.length > 0) byRoot(key, loose);
+    if (loose.length > 0) byService(key, loose);
   }
   return groups;
 }
@@ -314,7 +370,7 @@ export function buildStoredFields(input: StoredFieldInput): StoredFieldResult {
 }
 
 /** The store each field belongs to: its name, and the service whose root is related to the file of the field. */
-function storeIdentities(fields: readonly StoredField[], storeKey: (store: string) => string): Map<StoredField, string> {
+export function storeIdentities(fields: readonly StoredField[], storeKey: (store: string) => string): Map<StoredField, string> {
   const byName = new Map<string, StoredField[]>();
   for (const field of fields) {
     const name = storeKey(field.store);
@@ -333,20 +389,7 @@ function storeIdentities(fields: readonly StoredField[], storeKey: (store: strin
   };
   const out = new Map<StoredField, string>();
   for (const [name, own] of byName) {
-    // The roots of the store, joined when related (a union of the roots), read once for each distinct root.
-    const roots = [...new Set(own.map((field) => rootOf(field.file)))];
-    const clusterOf = new Map<string, number>();
-    const clusters: string[][] = [];
-    for (const root of roots) {
-      const joined = clusters.filter((cluster) => cluster.some((other) => relatedRoots(other, root)));
-      const merged = [root];
-      for (const cluster of joined) {
-        merged.push(...cluster);
-        clusters.splice(clusters.indexOf(cluster), 1);
-      }
-      clusters.push(merged);
-    }
-    clusters.forEach((cluster, index) => cluster.forEach((root) => clusterOf.set(root, index)));
+    const clusterOf = joinRoots(own.map((field) => rootOf(field.file)));
     for (const field of own) out.set(field, `${name}\u0000${clusterOf.get(rootOf(field.file))}`);
   }
   return out;

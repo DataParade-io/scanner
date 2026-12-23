@@ -116,7 +116,7 @@ A state never claims more than was checked. Fields of `.sql` files are never `pe
 
 The coverage says what was read. It never gives a share of coverage, because the number of data fields of a repository is not known.
 
-- `stores` counts the stores (tables, collections, models) that have a field, by name with case and plurals folded. The same name under two unrelated service roots is two stores, as it is two ids.
+- `stores` counts the stores (tables, collections, models) that have a field, by name with case and plurals folded. The same name under two unrelated service roots is two stores, as it is two ids. The root of a service is the folder above its `db`, `migrations` or `schema` folder, or above `src/main` in a Maven or Gradle layout, else the folder of the file. Roots that are the same, or one above the other, are one service; the entries of a field and the count of stores use the same rule.
 - `personal`, `unknown`, `possible` and `notPersonal` add up to `fields`. A possible field is shown apart, never as found.
 - `storesWithNoPersonalField` counts the stores with fields and no personal field.
 - `read` names each schema style that gave fields, with the stores, fields and files it gave. A style that is not in `read` was not read.

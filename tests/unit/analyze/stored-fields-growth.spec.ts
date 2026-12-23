@@ -1,11 +1,12 @@
-import { buildStoredFields } from "../../../src/analyze/stored-fields";
+import { buildStoredFields, storeIdentities } from "../../../src/analyze/stored-fields";
 import { ensureDeclarationEngine, buildPersonalDataInventoryFromIngest } from "../../../src/eval-layers/personal-data-inventory";
 import { schemaFileKind, type SchemaFile } from "../../../src/ingest/schema-files";
+import { readWork, resetWork, type WorkKind } from "../../../src/analyze/stored-field-work";
 import type { FileInfo } from "../../../src/core/types/file";
 
-// Invented generators: each builds one file with n fields in one style. The time of the whole analysis
-// at n and at 2n must grow about twice, not four times (a reader that is quadratic in the size of one
-// object, class or table shows up here).
+// Invented generators: each builds one file with n fields in one style. The work of the reader at n and at
+// 4n must grow about four times, not sixteen (a reader that is quadratic in the size of one object, class,
+// table or line shows up here).
 
 type Language = FileInfo["language"];
 
@@ -53,32 +54,27 @@ function toSchema(path: string, content: string): SchemaFile {
   return { path, kind, content };
 }
 
-function analyse(files: FileInfo[], schemaFiles: SchemaFile[]): { ms: number; count: number } {
-  const started = process.hrtime.bigint();
+function analyse(files: FileInfo[], schemaFiles: SchemaFile[]): { work: Record<WorkKind, number>; count: number } {
   const inventory = buildPersonalDataInventoryFromIngest(files, [], schemaFiles);
+  resetWork();
   const { storedFields } = buildStoredFields({ files, schemaFiles, hits: inventory.hits, components: [] });
-  const elapsed = Number(process.hrtime.bigint() - started) / 1e6;
-  return { ms: elapsed, count: storedFields.length };
+  return { work: readWork(), count: storedFields.length };
 }
 
-/** The smallest of several runs, in milliseconds: noise and garbage collection only ever add time. */
-function best(run: () => { ms: number }): number {
-  let lowest = Infinity;
-  for (let i = 0; i < RUNS; i++) lowest = Math.min(lowest, run().ms);
-  return lowest;
-}
-
-const RUNS = 4;
-const SMALL = 2000;
-// Four times the input: linear time grows 4 times, quadratic time 16 times. The limit sits between, far from both.
+// The reader counts its work (characters given to a rule, object members read, service-root lookups, characters
+// indexed) instead of timing it, so the answer is the same on a busy machine and a quiet one. At four times the
+// input, linear work is four times larger and quadratic work sixteen times. Each count may grow 4.4 times, plus
+// a constant for the fixed costs of a file.
+const SMALL = 250;
 const FACTOR = 4;
-const LIMIT = 6;
+const GROWTH = 4.4;
+const CONSTANT = 300;
 
 beforeAll(async () => {
   await ensureDeclarationEngine();
 }, 60_000);
 
-describe("stored fields: the time of a reader grows with the size of its input, not with its square", () => {
+describe("stored fields: the work of a reader grows with the size of its input, not with its square", () => {
   const all = [
     ...CASES.map((c) => ({ name: c.name, none: c.none, make: (n: number) => ({ files: [toFile(c.path, c.language, c.build(n))], schemas: [] as SchemaFile[] }) })),
     ...SCHEMA_CASES.map((c) => ({
@@ -92,16 +88,49 @@ describe("stored fields: the time of a reader grows with the size of its input, 
     })),
   ];
   it.each(all.map((c) => [c.name, c] as const))("%s", (_name, c) => {
-    const warm = c.make(100);
-    analyse(warm.files, warm.schemas);
     const small = c.make(SMALL);
     const large = c.make(SMALL * FACTOR);
-    const first = best(() => analyse(small.files, small.schemas));
-    const second = best(() => analyse(large.files, large.schemas));
-    if (!c.none) {
-      expect(analyse(large.files, large.schemas).count).toBeGreaterThan(SMALL);
+    const first = analyse(small.files, small.schemas);
+    const second = analyse(large.files, large.schemas);
+    if (!c.none) expect(second.count).toBeGreaterThan(SMALL);
+    for (const kind of Object.keys(first.work) as WorkKind[]) {
+      expect({ kind, work: second.work[kind] <= first.work[kind] * GROWTH + CONSTANT }).toEqual({ kind, work: true });
     }
-    // Linear is 4; quadratic is 16. A floor so that a few milliseconds are not a ratio.
-    expect(second / Math.max(first, 30)).toBeLessThan(LIMIT);
-  }, 120_000);
+  }, 60_000);
+});
+
+describe("stored fields: the services of one store", () => {
+  // Many files of one store, each in a folder of its own: the comparisons of services are counted.
+  it("joining the services of a store grows with their number, not with its square", () => {
+    const work = (n: number): { rootComparisons: number; rootLookups: number; count: number } => {
+      const schemas = Array.from({ length: n }, (_, i) => toSchema(`pkg${i}/db/schema.sql`, `CREATE TABLE users (email text);`));
+      const files = schemas.map((schema) => toFile(schema.path, "sql" as Language, schema.content));
+      const result = analyse(files, schemas);
+      return { rootComparisons: result.work.rootComparisons, rootLookups: result.work.rootLookups, count: result.count };
+    };
+    const first = work(SMALL);
+    const second = work(SMALL * FACTOR);
+    expect(second.count).toBe(SMALL * FACTOR);
+    expect(second.rootComparisons).toBeLessThanOrEqual(first.rootComparisons * GROWTH + CONSTANT);
+    expect(second.rootLookups).toBeLessThanOrEqual(first.rootLookups * GROWTH + CONSTANT);
+  });
+
+  // Copying a list for each field cannot be counted, so the time is compared with a control that does one pass
+  // over the same fields in the same run: a busy machine slows both. Linear is a few times the control; the old
+  // code was 150 times at 4,000 fields and 1,900 times at 16,000.
+  it("giving the fields of one store and one service an identity takes a few passes over the fields, not one for each field", () => {
+    const fields = Array.from({ length: 12_000 }, (_, i) => ({ store: "items", name: `f${i}`, file: "src/a.js" })) as unknown as Parameters<typeof storeIdentities>[0];
+    let identity = Infinity;
+    let control = Infinity;
+    for (let run = 0; run < 7; run++) {
+      let started = process.hrtime.bigint();
+      storeIdentities(fields, (store) => store.toLowerCase());
+      identity = Math.min(identity, Number(process.hrtime.bigint() - started));
+      started = process.hrtime.bigint();
+      const pass = new Map<unknown, string>();
+      for (const field of fields) pass.set(field, `${field.store.toLowerCase()}\u0000${field.file}`);
+      control = Math.min(control, Number(process.hrtime.bigint() - started));
+    }
+    expect(identity / control).toBeLessThan(25);
+  });
 });

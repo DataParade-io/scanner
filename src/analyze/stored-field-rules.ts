@@ -6,21 +6,25 @@
  */
 import { signalsOf } from "../data-flow/rule-signals";
 import { getRuleEngine } from "../rules";
+import { countWork } from "./stored-field-work";
 
 const PACK = "stored-fields";
 
 /** True when the text (a type, a call name, a decorator name) carries the signal. */
 export function storedHas(text: string, signal: string): boolean {
+  countWork("ruleChars", text.length);
   return signalsOf(PACK).has(text, signal);
 }
 
 /** The `value` that the best rule of the signal captures from the text, or undefined. */
 export function storedValue(text: string, signal: string): string | undefined {
+  countWork("ruleChars", text.length);
   return signalsOf(PACK).value(text, signal);
 }
 
 /** The `value` of every match of the signal's span rules, in the order of the text. */
 export function storedValues(text: string, signal: string): string[] {
+  countWork("ruleChars", text.length);
   return signalsOf(PACK).values(text, signal);
 }
 
@@ -35,6 +39,7 @@ export function unreadSourceMatches(
   file: { path: string; content: string; language?: string },
   signal: string,
 ): Array<{ line: number; value?: string }> {
+  countWork("ruleChars", file.content.length);
   const pack = getRuleEngine().pack(PACK, "span_signal");
   const out: Array<{ line: number; value?: string }> = [];
   for (const hit of pack.matchAll(file.content, { language: file.language, filter: (rule) => rule.outcome.signal === signal })) {
@@ -45,6 +50,7 @@ export function unreadSourceMatches(
 
 /** Like `storedHas`, for the rules that apply to one language only. */
 export function storedHasFor(text: string, signal: string, language: string | undefined): boolean {
+  countWork("ruleChars", text.length);
   const pack = getRuleEngine().pack(PACK, "span_signal");
   return pack.firstString(text, { language, filter: (rule) => rule.outcome.signal === signal }) !== undefined;
 }
@@ -55,6 +61,7 @@ export function spanHits(
   signal: string,
   language?: string,
 ): Array<{ index: number; end: number; value?: string }> {
+  countWork("ruleChars", text.length);
   const pack = getRuleEngine().pack(PACK, "span_signal");
   return pack
     .matchAll(text, { language, filter: (rule) => rule.outcome.signal === signal })

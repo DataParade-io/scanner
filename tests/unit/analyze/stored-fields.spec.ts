@@ -32,7 +32,28 @@ function run(
 ): { fields: StoredField[]; coverage: StoredFieldCoverage } {
   const inventory = buildPersonalDataInventoryFromIngest(files, [], schemaFiles);
   const { storedFields, coverage } = buildStoredFields({ files, schemaFiles, hits: inventory.hits, components });
+  expectInvariants(storedFields, coverage, [...files.map((f) => f.path), ...schemaFiles.map((f) => f.path)]);
   return { fields: storedFields, coverage };
+}
+
+/**
+ * What holds for every result, whatever the style: ids are unique, the counts equal the list, every location is
+ * a file that was read, and a store lists a field once (a name repeats only as often as the scan counts more
+ * stores than names, that is, for tables of two services).
+ */
+function expectInvariants(fields: StoredField[], coverage: StoredFieldCoverage, paths: string[]): void {
+  expect(new Set(fields.map((f) => f.id)).size).toBe(fields.length);
+  expect(coverage.fields).toBe(fields.length);
+  expect(coverage.personal + coverage.unknown + coverage.possible + coverage.notPersonal).toBe(fields.length);
+  for (const field of fields) {
+    for (const location of [{ file: field.file, line: field.line }, ...field.locations]) expect(paths).toContain(location.file);
+    expect(field.locations.some((l) => l.file === field.file && l.line === field.line)).toBe(true);
+  }
+  const names = new Map<string, number>();
+  for (const field of fields) names.set(`${field.store.toLowerCase()}\u0000${field.name.toLowerCase()}`, (names.get(`${field.store.toLowerCase()}\u0000${field.name.toLowerCase()}`) ?? 0) + 1);
+  const stores = new Set(fields.map((f) => f.store.toLowerCase()));
+  const surplus = [...names.values()].reduce((sum, count) => sum + count - 1, 0);
+  expect(surplus).toBeLessThanOrEqual(Math.max(0, coverage.stores - stores.size));
 }
 
 /** `store.name type length nullable ->reference state` for compact assertions. */
@@ -529,6 +550,37 @@ describe("stored fields: the service root", () => {
     expect(fields.map((f) => `${f.id} ${f.locations.length}`).sort()).toEqual(["stored_field:users.email@backend/migrations/001.sql 2", "stored_field:users.email@supabase/migrations/001.sql 2"].sort());
     expect(coverage.stores).toBe(2);
     expect(coverage.read).toEqual([{ style: "sql-ddl", stores: 2, fields: 2, files: 4 }]);
+  });
+
+  it("the default Maven layout is one service: the model under src/main/java and the migration under src/main/resources/db", () => {
+    const model = source("src/main/java/com/shop/Customer.java", "java", [
+      "@Entity", "public class Customer {", "  @Id private Long id;", "  @Column(name = \"email\") private String email;", "}",
+    ]);
+    const migration = schema("src/main/resources/db/migration/V1__init.sql", ["CREATE TABLE customer (id bigint, email varchar(100));"]);
+    const { fields, coverage } = run([model], [migration]);
+    expect(fields.map((f) => `${f.name} ${f.locations.length}`).sort()).toEqual(["email 2", "id 2"]);
+    expect(coverage.stores).toBe(1);
+  });
+
+  it("a module in a subfolder is its own service, with the same layout", () => {
+    const files = [
+      schema("billing/src/main/resources/schema.sql", ["CREATE TABLE invoice (email varchar(100));"]),
+      schema("shipping/src/main/resources/schema.sql", ["CREATE TABLE invoice (email varchar(100));"]),
+    ];
+    const { fields, coverage } = run([], files);
+    expect(fields).toHaveLength(2);
+    expect(coverage.stores).toBe(2);
+  });
+
+  it("roots that are related are one identity for the fields and for the store: tables in app and app/models are one table", () => {
+    const files = [
+      schema("app/schema.sql", ["CREATE TABLE users (email text, name text);"]),
+      schema("app/models/schema.sql", ["CREATE TABLE users (email text, name text);"]),
+      schema("app/other/schema.sql", ["CREATE TABLE users (email text, name text);"]),
+    ];
+    const { fields, coverage } = run([], files);
+    expect(fields.map((f) => f.name).sort()).toEqual(["email", "name"]);
+    expect(coverage.stores).toBe(1);
   });
 
   it("a migration does not join a model of another service", () => {
