@@ -1,0 +1,35 @@
+{
+  "id": "KDATAP-cd8a8d13-f881-411d-a72f-cdf30ccda062",
+  "title": "Build the stored-field list, states and coverage in the scanner (S2)",
+  "description": "Catalog keeps every column of every type; scan result gains storedFields and storedFieldCoverage; docs/scan-output-changes.md and the output docs; tests per schema style; byte-identical proof on the development repositories.",
+  "type": "task",
+  "status": "closed",
+  "priority": 2,
+  "assignee": null,
+  "creator": null,
+  "parent": "KDATAP-ac0e6f60-de27-4e86-a96e-7373da6c9ecf",
+  "labels": [],
+  "dependencies": [],
+  "comments": [
+    {
+      "id": "cfa86238-2a9d-445c-bf31-ac5f49506860",
+      "author": "home",
+      "text": "Plan and progress. The catalog readers keep every column type in a second, all-types read (a module flag; the concept catalog read is unchanged and a test compares the two candidate lists). New pack patterns/stored-fields.rules.yaml holds the declaration rules (length, nullable, references, validators, comments), the types and decorators kept by the all-types read, and the schema styles the catalog cannot read. New src/analyze/stored-fields.ts builds the list and coverage; enrich-personal-data-layers.ts adds storedFields and storedFieldCoverage next to occurrences and dataItems. Tests: tests/unit/analyze/stored-fields.spec.ts, one invented fixture per style.",
+      "created_at": "2026-12-22T22:52:59.334207Z",
+      "comment_type": "default"
+    },
+    {
+      "id": "a5d8993e-cab3-4542-82a1-d824b8a36923",
+      "author": "home",
+      "text": "Done on branch feat/stored-field-results. Result keys storedFields and storedFieldCoverage added; the other keys of the scan result are byte-identical on 13 benchmark repositories (7 development, 6 main). Added tests, rule pack, docs/stored-fields.md and a scan-output-changes entry. Styles not read are listed as not understood: Rails annotate comments, PHPDoc property lines, Django migrations, Entity Framework, Sequelize and TypeORM migration table objects.",
+      "created_at": "2026-12-22T23:12:45.331728Z",
+      "comment_type": "default"
+    }
+  ],
+  "created_at": "2026-12-22T22:32:43.201956Z",
+  "updated_at": "2026-12-22T23:12:45.395693Z",
+  "closed_at": "2026-12-22T23:12:45.395655Z",
+  "right_now_summary": null,
+  "right_now_updated_at": null,
+  "custom": {}
+}

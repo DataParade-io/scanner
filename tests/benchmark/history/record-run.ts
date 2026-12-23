@@ -682,6 +682,7 @@ export function storedFieldMetrics(report: {
     };
     typeList: TypeListTotalsLike;
     typeListInCensusFiles: TypeListTotalsLike;
+    listing?: { labelled: number; listed: number; unlabelled: number; share: Rate };
   };
 }): Record<string, number> {
   const t = report.totals;
@@ -715,6 +716,10 @@ export function storedFieldMetrics(report: {
     name_says_type_rule_accuracy: t.nameSays.agreement,
     not_scored_fields: t.notScored.fields,
     not_scored_files: t.notScored.files,
+    listed_labelled_fields: t.listing?.labelled,
+    listed_in_scan_result: t.listing?.listed,
+    listed_share: t.listing?.share,
+    listed_unlabelled_fields: t.listing?.unlabelled,
     type_list_listed: t.typeList.listed,
     type_list_held: t.typeList.held,
     type_list_precision: t.typeList.precision,
