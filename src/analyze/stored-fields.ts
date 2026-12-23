@@ -78,6 +78,8 @@ function entityKey(candidate: ColumnCandidate): string {
 
 interface Group {
   key: string;
+  /** The store and its service: every field of one table has one identity, whichever source declared it. */
+  identity: string;
   primaryFile?: string;
   entries: ColumnCandidate[];
 }
@@ -163,7 +165,7 @@ function groupFields(candidates: readonly ColumnCandidate[]): Group[] {
       if (list) list.push(entry);
       else services.set(service, [entry]);
     }
-    for (const own of services.values()) groups.push({ key, entries: own });
+    for (const [service, own] of services) groups.push({ key, identity: `${key.slice(0, key.indexOf("\u0000"))}\u0000${service}`, entries: own });
   };
   for (const [key, entries] of byKey) {
     const primaryFiles = [...new Set(entries.filter((e) => PRIMARY.has(e.evidence)).map((e) => e.file))].sort();
@@ -186,7 +188,7 @@ function groupFields(candidates: readonly ColumnCandidate[]): Group[] {
       if (home) owned.get(home)?.push(entry);
       else loose.push(entry);
     }
-    for (const [file, own] of owned) groups.push({ key, primaryFile: file, entries: own });
+    for (const [file, own] of owned) groups.push({ key, identity: `${key.slice(0, key.indexOf("\u0000"))}\u0000${serviceOf(own[0] ?? entries[0])}`, primaryFile: file, entries: own });
     if (loose.length > 0) byService(key, loose);
   }
   return groups;
@@ -295,7 +297,19 @@ export function buildStoredFields(input: StoredFieldInput): StoredFieldResult {
     const names = namesOnLine.get(`${file}\u0000${line}`) ?? [];
     return declarationBlock(fileLines, line, names.length > 1 ? { name: candidate.property ?? candidate.column, names } : undefined);
   };
-  const fields: StoredField[] = groupFields(used).map((group) => {
+  const grouped = groupFields(used);
+  // One text for a table in the whole list: the one that the best source of the table gives (`Tenant` or `tenants`).
+  const storeText = new Map<string, { rank: number; file: string; line: number; text: string }>();
+  for (const group of grouped) {
+    for (const entry of group.entries) {
+      const rank = sourceRank(entry.evidence);
+      const known = storeText.get(group.identity);
+      if (!known || rank < known.rank || (rank === known.rank && (entry.file.localeCompare(known.file) || entry.line - known.line) < 0)) {
+        storeText.set(group.identity, { rank, file: entry.file, line: entry.line, text: entry.table ?? entry.model ?? "?" });
+      }
+    }
+  }
+  const fields: StoredField[] = grouped.map((group) => {
     const entries = [...group.entries].sort((a, b) => sourceRank(a.evidence) - sourceRank(b.evidence) || a.file.localeCompare(b.file) || a.line - b.line);
     const main = entries[0];
     const locations = [...new Map(entries.map((e) => [`${e.file}:${e.line}`, { file: e.file, line: e.line }])).values()].sort(
@@ -335,7 +349,7 @@ export function buildStoredFields(input: StoredFieldInput): StoredFieldResult {
       }
     }
     const classified = [...classification.values()].sort((a, b) => a.type.localeCompare(b.type));
-    const store = main.table ?? main.model ?? "?";
+    const store = storeText.get(group.identity)?.text ?? main.table ?? main.model ?? "?";
     const model = main.model !== undefined && main.model !== store ? main.model : undefined;
     const reasons: StoredFieldReason[] = classified.map((c) => ({ ...(c.ruleId ? { ruleId: c.ruleId } : {}), text: `The name of the field is an occurrence of ${c.type}.` }));
     return {
@@ -460,6 +474,8 @@ function coverageOf(
     for (const file of input.files) {
       // A file that gave fields is read, whatever else it says.
       if (filesWithFields.has(file.path)) continue;
+      // A doc comment that lists properties is a note only in a model folder; elsewhere it describes a DTO or a configuration.
+      if (signal === "unread_phpdoc_property_comment" && !storedHas(file.path, "model_folder_path")) continue;
       const matches = unreadSourceMatches(file, signal);
       if (matches.length === 0) continue;
       // A source is covered when the fields of every store it names were read from another source.

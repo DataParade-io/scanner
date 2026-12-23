@@ -4,7 +4,7 @@
  * service-root lookups) and not time, so the answer is the same on every machine. Adding to a number is cheap.
  */
 export type WorkKind =
-  /** Characters of text given to a rule of the stored-fields pack, or searched for a name. */
+  /** Characters of text given to a rule of the stored-fields pack, searched for a name, or scanned for a closing bracket. */
   | "ruleChars"
   /** Members of an object literal read to find the keys and strings beside a key. */
   | "objectReads"
