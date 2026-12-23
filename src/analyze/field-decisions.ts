@@ -3,8 +3,11 @@ import type { SchemaFile } from "../ingest/schema-files";
 import { getRuleEngine } from "../rules";
 import { splitWords } from "../pii-signals/signal-token";
 import { ruleIdField } from "../rules/provenance";
-import type { ColumnCandidate, ColumnEvidence } from "./column-catalog";
-import { collectStoredColumnCandidates } from "./column-catalog";
+import type { ColumnEvidence } from "./column-catalog";
+import { collectStoredColumnCandidates, type StoredCatalog } from "./column-catalog";
+import { matchPiiSignalsInFile } from "../pii-signals/match-pii-signals";
+import { piiRuleIdForConcept } from "../pii-signals/pii-signal-rules";
+import { ruleCoversName } from "./name-coverage";
 import { declarationReader, fieldCandidates, groupFields, sourceRank } from "./stored-fields";
 
 /**
@@ -79,15 +82,50 @@ export interface StoredFieldVerdict extends FieldVerdict {
   store: string;
   /** Every place that declares the field: the model, the migrations, the DDL. */
   locations: Array<{ file: string; line: number; endLine: number; evidence: ColumnEvidence }>;
+  /** The verdict is a match of a signal rule on the declaration of the field, not a decision of the stored-field rules. */
+  fromSignal?: true;
+}
+
+export interface JudgedStoredFields {
+  /** The stored-field rules' decisions, store by store. */
+  verdicts: StoredFieldVerdict[];
+  /** Matches of the signal rules on fields that no source scan reads (SQL files), once per field. */
+  signalVerdicts: StoredFieldVerdict[];
+}
+
+/**
+ * The signal rules on the declaration of one field, run alone: the declaration is put in a table of its own, so a
+ * word of a neighbour cannot vouch for it. A match counts when it covers the name of the field.
+ */
+function signalVerdictsOf(store: string, field: FieldToJudge, place: StoredFieldVerdict["locations"][number], declared: readonly string[]): FieldVerdict[] {
+  if (declared.length === 0) return [];
+  const content = [`CREATE TABLE ${snake(store)} (`, ...declared, ");"].join("\n");
+  const verdicts: FieldVerdict[] = [];
+  const seen = new Set<string>();
+  for (const hit of matchPiiSignalsInFile({ filePath: place.file, content })) {
+    if (hit.location === "comment" || hit.evidence.startLine < 2 || seen.has(hit.id)) continue;
+    if (!ruleCoversName(hit.id, field.name, declared)) continue;
+    seen.add(hit.id);
+    verdicts.push({
+      name: field.name,
+      concept: hit.id,
+      category: hit.category as FieldVerdict["category"],
+      state: "personal",
+      ruleId: piiRuleIdForConcept(hit.id) ?? hit.id,
+      reason: `The name of the field is an occurrence of ${hit.id}.`,
+    });
+  }
+  return verdicts;
 }
 
 /** The decisions for every stored field of the repository, store by store. A store split over several sources is judged whole. */
 export function judgeStoredFields(
   files: readonly FileInfo[],
   schemaFiles: readonly SchemaFile[],
-  candidates?: readonly ColumnCandidate[],
-): StoredFieldVerdict[] {
-  const all = candidates ?? collectStoredColumnCandidates(files, schemaFiles).candidates;
+  catalog?: StoredCatalog,
+  hitRanges: ReadonlyMap<string, ReadonlyArray<readonly [number, number]>> = new Map(),
+): JudgedStoredFields {
+  const all = (catalog ?? collectStoredColumnCandidates(files, schemaFiles)).candidates;
   const used = fieldCandidates(all);
   const { linesOf, blockOf } = declarationReader(files, schemaFiles, used);
   const groups = groupFields(used);
@@ -107,6 +145,7 @@ export function judgeStoredFields(
     }
   }
   const verdicts: StoredFieldVerdict[] = [];
+  const signalVerdicts: StoredFieldVerdict[] = [];
   for (const store of stores.values()) {
     const judged = store.groups.map((group) => {
       const entries = [...group.entries].sort((a, b) => sourceRank(a.evidence) - sourceRank(b.evidence) || a.file.localeCompare(b.file) || a.line - b.line);
@@ -118,7 +157,8 @@ export function judgeStoredFields(
         const end = entryLines ? (blockOf(e.file, e.line, e)?.end ?? e.line) : e.line;
         return { file: e.file, line: e.line, endLine: Math.max(end, e.line), evidence: e.evidence };
       });
-      return { field: { name: main.column, type, text: block?.text } as FieldToJudge, locations };
+      const readBySource = locations.some((place) => (hitRanges.get(place.file) ?? []).some(([from, to]) => from <= place.endLine && to >= place.line));
+      return { field: { name: main.column, type, text: block?.text } as FieldToJudge, locations, readBySource, mainFile: main.file };
     });
     const byName = new Map<string, (typeof judged)[number]>();
     for (const j of judged) if (!byName.has(j.field.name)) byName.set(j.field.name, j);
@@ -127,8 +167,19 @@ export function judgeStoredFields(
       const home = byName.get(verdict.name);
       if (home) verdicts.push({ ...verdict, store: store.text, locations: home.locations });
     }
+    // A field that no signal rule read (a SQL file, or a class of a file the rules skip because the DbSet is elsewhere) is judged here.
+    for (const home of fields) {
+      if (home.readBySource) continue;
+      const place = home.locations[0];
+      const fileLines = linesOf(place.file);
+      if (!fileLines) continue;
+      const declared = fileLines.slice(place.line - 1, place.endLine);
+      for (const verdict of signalVerdictsOf(store.text, home.field, place, declared)) {
+        signalVerdicts.push({ ...verdict, store: store.text, locations: home.locations, fromSignal: true });
+      }
+    }
   }
-  return verdicts;
+  return { verdicts, signalVerdicts };
 }
 
 /** Provenance fields (rule ids) of verdicts, for a result that carries them. */

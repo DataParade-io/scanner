@@ -8,8 +8,10 @@ import { analyzeSource, initAnalysisEngine, isAnalysisEngineReady } from "../ana
 import { LANGUAGE_PACKS, packForFile } from "../analyze/languages";
 import { resolveOccurrenceDeclaration } from "../analyze/occurrence-declaration";
 import { occurrenceReceiver, type ReceiverVia } from "../analyze/occurrence-receiver";
-import { collapseColumns, collectColumnFacts } from "../analyze/column-catalog";
-import { judgeStoredFields } from "../analyze/field-decisions";
+import { collapseColumns, collectColumnFacts, collectStoredColumnCandidates, type ColumnCandidate, type StoredCatalog } from "../analyze/column-catalog";
+import { judgeStoredFields, type StoredFieldVerdict } from "../analyze/field-decisions";
+import { nameListLines } from "../analyze/name-lists";
+import { ruleCoversName } from "../analyze/name-coverage";
 import { getRuleEngine } from "../rules";
 import { signalsOf } from "../data-flow/rule-signals";
 import { readSchemaFiles, type SchemaFile } from "../ingest/schema-files";
@@ -49,6 +51,8 @@ export interface PersonalDataInventory {
   hits: PiiSignalHit[];
   /** Fields that may be personal and that the stored-field rules left open (the next step turns them into questions). */
   undecidedFields?: UndecidedField[];
+  /** The all-types read of the stored columns, shared with the stored-field list. */
+  storedCatalog?: StoredCatalog;
   files: FileInfo[];
   ingestOutcomes: PathEligibilityOutcome[];
 }
@@ -357,16 +361,18 @@ function withColumns(hits: PiiSignalHit[], files: FileInfo[], schemaFiles: reado
 /**
  * The stored-field rules decide each field from its parsed store (patterns/stored-field-decisions.rules.yaml). A field
  * judged personal has an occurrence at its declaration (the line hit that is there takes the decision's reason, else a
- * hit is added); a field the store rules out loses the line hits of that type; a field left open is listed.
+ * hit is added); a field the store rules out loses the line hits of that type; a field left open is listed. A field
+ * that only a SQL file declares has no source scan: the signal rules judge it once, alone. An occurrence on a line that
+ * lists field names (a hidden list, a log filter) is dropped when a declaration of the field is found elsewhere.
  */
 function withFieldDecisions(
   hits: PiiSignalHit[],
   files: FileInfo[],
   schemaFiles: readonly SchemaFile[],
-): { hits: PiiSignalHit[]; undecided: UndecidedField[] } {
+): { hits: PiiSignalHit[]; undecided: UndecidedField[]; catalog?: StoredCatalog } {
   if (!isAnalysisEngineReady()) return { hits, undecided: [] };
-  const verdicts = judgeStoredFields(files, schemaFiles);
-  if (verdicts.length === 0) return { hits, undecided: [] };
+  const catalog = collectStoredColumnCandidates(files, schemaFiles);
+  const { verdicts, signalVerdicts } = judgeStoredFields(files, schemaFiles, catalog, hitRangesOf(hits));
   const byFile = new Map<string, PiiSignalHit[]>();
   for (const hit of hits) {
     const list = byFile.get(hit.evidence.filePath) ?? [];
@@ -378,50 +384,128 @@ function withFieldDecisions(
   const added: PiiSignalHit[] = [];
   const undecided: UndecidedField[] = [];
   const overlaps = (hit: PiiSignalHit, line: number, endLine: number): boolean => hit.evidence.startLine <= endLine && hit.evidence.endLine >= line;
-  for (const verdict of verdicts) {
-    const decidedBy = { ruleId: verdict.ruleId, reason: verdict.reason };
+  const markPersonal = (verdict: StoredFieldVerdict, found: PiiSignalHit[]): void => {
+    const decidedBy = verdict.fromSignal ? undefined : { ruleId: verdict.ruleId, reason: verdict.reason };
+    if (found.length > 0) {
+      for (const hit of found) {
+        replaced.set(hit, {
+          ...(replaced.get(hit) ?? hit),
+          ...(decidedBy ? { decidedBy } : {}),
+          column: hit.column ?? verdict.name,
+          columnDeclared: true,
+          ...(hit.location === "comment" ? { declaredBy: hit.declaredBy ?? verdict.ruleId } : {}),
+        });
+      }
+      return;
+    }
+    const place = verdict.locations[0];
+    const inComment = place.evidence === "comment-schema";
+    added.push({
+      id: verdict.concept,
+      category: verdict.category,
+      labels: [verdict.concept],
+      evidence: { filePath: place.file, startLine: place.line, endLine: place.line, reason: `decided ${verdict.ruleId}` },
+      location: inComment ? "comment" : "code",
+      ...(inComment ? { declaredBy: verdict.ruleId } : {}),
+      column: verdict.name,
+      columnDeclared: true,
+      ...(decidedBy ? { decidedBy } : {}),
+    });
+  };
+  const hitsAt = (verdict: StoredFieldVerdict): PiiSignalHit[] => {
     const found: PiiSignalHit[] = [];
     for (const place of verdict.locations) {
       for (const hit of byFile.get(place.file) ?? []) {
         if (hit.id === verdict.concept && overlaps(hit, place.line, place.endLine) && !removed.has(hit)) found.push(hit);
       }
     }
+    return found;
+  };
+  const decided = new Set<string>();
+  for (const verdict of verdicts) {
+    decided.add(`${verdict.locations[0].file}:${verdict.locations[0].line}\u0000${verdict.concept}`);
+    const found = hitsAt(verdict);
     if (verdict.state === "not_personal") {
       for (const hit of found) removed.add(hit);
     } else if (verdict.state === "personal") {
-      if (found.length > 0) {
-        for (const hit of found) replaced.set(hit, {
-          ...(replaced.get(hit) ?? hit),
-          decidedBy,
-          column: hit.column ?? verdict.name,
-          columnDeclared: true,
-          ...(hit.location === "comment" ? { declaredBy: hit.declaredBy ?? verdict.ruleId } : {}),
-        });
-      } else {
-        const place = verdict.locations[0];
-        const inComment = place.evidence === "comment-schema";
-        added.push({
-          id: verdict.concept,
-          category: verdict.category,
-          labels: [verdict.concept],
-          evidence: { filePath: place.file, startLine: place.line, endLine: place.line, reason: `decided ${verdict.ruleId}` },
-          location: inComment ? "comment" : "code",
-          ...(inComment ? { declaredBy: verdict.ruleId } : {}),
-          column: verdict.name,
-          columnDeclared: true,
-          decidedBy,
-        });
-      }
+      markPersonal(verdict, found);
     } else {
       const place = verdict.locations[0];
       undecided.push({ store: verdict.store, name: verdict.name, concept: verdict.concept, file: place.file, line: place.line, ruleId: verdict.ruleId, reason: verdict.reason });
     }
   }
+  for (const verdict of signalVerdicts) {
+    if (decided.has(`${verdict.locations[0].file}:${verdict.locations[0].line}\u0000${verdict.concept}`)) continue;
+    markPersonal(verdict, hitsAt(verdict));
+  }
   const order = new Map(files.map((file, index) => [file.path, index] as const));
   for (const file of schemaFiles) if (!order.has(file.path)) order.set(file.path, order.size);
   const kept = [...hits.filter((hit) => !removed.has(hit)).map((hit) => replaced.get(hit) ?? hit), ...added];
   kept.sort((a, b) => (order.get(a.evidence.filePath) ?? Infinity) - (order.get(b.evidence.filePath) ?? Infinity) || a.evidence.startLine - b.evidence.startLine);
-  return { hits: kept, undecided };
+  return { hits: withoutNameLists(kept, files, catalog.candidates), undecided, catalog };
+}
+
+/** The lines each file has an occurrence on, for the fields that no rule read. */
+function hitRangesOf(hits: readonly PiiSignalHit[]): Map<string, Array<readonly [number, number]>> {
+  const ranges = new Map<string, Array<readonly [number, number]>>();
+  for (const hit of hits) {
+    const list = ranges.get(hit.evidence.filePath) ?? [];
+    list.push([hit.evidence.startLine, hit.evidence.endLine] as const);
+    ranges.set(hit.evidence.filePath, list);
+  }
+  return ranges;
+}
+
+/**
+ * Drops the occurrences on lines that only list field names (patterns/name-list-lines.rules.yaml), but only an
+ * occurrence of a field that a declaration elsewhere carries: the list repeats it, and where no declaration is
+ * found the list stays the only evidence.
+ */
+function withoutNameLists(hits: PiiSignalHit[], files: FileInfo[], candidates: readonly ColumnCandidate[]): PiiSignalHit[] {
+  const lists = new Map<string, Set<number>>();
+  const listLines = (file: FileInfo): Set<number> => {
+    let found = lists.get(file.path);
+    if (!found) {
+      found = nameListLines(file.path, file.content.split("\n"));
+      lists.set(file.path, found);
+    }
+    return found;
+  };
+  const filesByPath = new Map(files.map((file) => [file.path, file] as const));
+  const onList = (hit: PiiSignalHit): FileInfo | undefined => {
+    const file = filesByPath.get(hit.evidence.filePath);
+    return file && hit.evidence.startLine === hit.evidence.endLine && listLines(file).has(hit.evidence.startLine) ? file : undefined;
+  };
+  const listed = hits.filter((hit) => onList(hit) !== undefined);
+  if (listed.length === 0) return hits;
+  const declared = new Map<string, ColumnCandidate[]>();
+  for (const candidate of candidates) {
+    for (const name of new Set([candidate.column, candidate.property ?? candidate.column])) {
+      const key = name.toLowerCase();
+      declared.set(key, [...(declared.get(key) ?? []), candidate]);
+    }
+  }
+  const byFile = new Map<string, PiiSignalHit[]>();
+  for (const hit of hits) {
+    if (onList(hit)) continue;
+    byFile.set(hit.evidence.filePath, [...(byFile.get(hit.evidence.filePath) ?? []), hit]);
+  }
+  const carriesDeclaration = (hit: PiiSignalHit, candidate: ColumnCandidate): boolean =>
+    (byFile.get(candidate.file) ?? []).some((other) => other.id === hit.id && other.evidence.startLine <= candidate.line && other.evidence.endLine >= candidate.line);
+  const drop = new Set<PiiSignalHit>();
+  for (const hit of listed) {
+    const file = onList(hit);
+    const text = file?.content.split("\n")[hit.evidence.startLine - 1] ?? "";
+    const lower = text.toLowerCase();
+    for (const [name, found] of declared) {
+      if (!lower.includes(name) || !ruleCoversName(hit.id, name, [text])) continue;
+      if (found.some((candidate) => !(candidate.file === hit.evidence.filePath && candidate.line === hit.evidence.startLine) && carriesDeclaration(hit, candidate))) {
+        drop.add(hit);
+        break;
+      }
+    }
+  }
+  return hits.filter((hit) => !drop.has(hit));
 }
 
 function matchedHitsForFile(file: FileInfo): PiiSignalHit[] {
@@ -513,6 +597,7 @@ export function buildPersonalDataInventoryFromIngest(
   return {
     hits,
     undecidedFields: decided.undecided,
+    ...(decided.catalog ? { storedCatalog: decided.catalog } : {}),
     files,
     ingestOutcomes,
   };

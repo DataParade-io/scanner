@@ -15,6 +15,7 @@ import {
   type ColumnEvidence,
   type DynamicSchemaSite,
   type EmptyTable,
+  type StoredCatalog,
 } from "./column-catalog";
 import {
   declarationBlock,
@@ -50,6 +51,8 @@ export interface StoredFieldInput {
   schemaFiles: readonly SchemaFile[];
   hits: readonly PiiSignalHit[];
   components: readonly Pick<DetectedComponent, "id" | "name" | "type" | "subType">[];
+  /** The all-types read of the stored columns, when the scan already made it. */
+  catalog?: StoredCatalog;
 }
 
 export interface StoredFieldResult {
@@ -285,7 +288,7 @@ export function declarationReader(
 }
 
 export function buildStoredFields(input: StoredFieldInput): StoredFieldResult {
-  const { candidates, dynamicSchemas, emptyTables, partialSources } = collectStoredColumnCandidates(input.files, input.schemaFiles);
+  const { candidates, dynamicSchemas, emptyTables, partialSources } = input.catalog ?? collectStoredColumnCandidates(input.files, input.schemaFiles);
   // Hits by file, for the classification: the matches that count toward a data item (code, and comments on a line that declares the field).
   const hitsByFile = new Map<string, PiiSignalHit[]>();
   for (const hit of input.hits) {

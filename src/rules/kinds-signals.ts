@@ -67,6 +67,17 @@ const fieldDecision = {
   }),
 };
 
+/**
+ * A class of a line of a file (patterns/name-list-lines.rules.yaml): a line that lists the names of fields and
+ * declares none of them.
+ */
+const lineClass = {
+  settings: z.strictObject({}),
+  outcome: z.strictObject({
+    class: z.enum(["name_list"]),
+  }),
+};
+
 /** Words that show data which is not personal data by itself (patterns/non-pii-signals.rules.yaml). */
 const nonPiiSignal = {
   settings: z.strictObject({}),
@@ -127,6 +138,7 @@ export const signalKinds = {
   data_action: dataActionKind,
   pii_signal: piiSignal,
   field_decision: fieldDecision,
+  line_class: lineClass,
   non_pii_signal: nonPiiSignal,
   property_signal: propertySignal,
   actor_signal: actorSignal,

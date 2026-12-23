@@ -32,6 +32,7 @@ export async function enrichOrchestratorResultWithPersonalDataLayers(
     schemaFiles,
     hits: inventory.hits,
     components: result.scanResult.components,
+    ...(inventory.storedCatalog ? { catalog: inventory.storedCatalog } : {}),
   });
   return attachRuleCatalog({ ...result, occurrences, dataItems, storedFields, storedFieldCoverage: coverage });
 }
