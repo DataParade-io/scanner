@@ -6,9 +6,11 @@ import { matchPiiSignalsInFile } from "../../../src/pii-signals/match-pii-signal
  * on one long line; a rule with an unbounded look-behind or a repeat inside a repeat does that.
  * The test runs every regex of the pii-signals and pii-text-blanking packs on lines of several kinds at
  * 50k and 200k characters. A linear regex takes 4 times as long on the longer line, a quadratic one 16
- * times. The test compares that ratio after a warm-up (lowest of five runs), never an absolute time. When a
- * rule's ratio is above the limit, the ratio of a known linear regex on the same lines is measured too and
- * divides it (never below the linear 4), so load on the machine does not fail a linear rule.
+ * times. The test compares that ratio after a warm-up, never an absolute time. The small and the large
+ * line are timed in turns (lowest of seven rounds each), so a pause of the machine falls on both. When a rule's
+ * ratio is above the limit, a known linear regex is timed the same way and divides it (never below the linear
+ * 4), and the rule is measured again on lines twice and four times as long before it fails: a quadratic rule
+ * stays above the limit at every size, a linear one that met a pause does not.
  * A regex that is quadratic must not hang the test: each regex is probed first at 5k and 20k characters,
  * which costs milliseconds even for a quadratic one. A regex that fails the probe is reported at once and
  * is not run at the long sizes, and one kind of line has a time budget, so a fault shows in seconds.
@@ -22,6 +24,8 @@ const PROBE_SMALL = 5_000;
 const PROBE_LARGE = 20_000;
 const PROBE_FLOOR_MS = 3;
 const BUDGET_MS = 25_000;
+const ROUNDS = 7;
+const CONFIRM_PASSES = 2;
 
 const repeat = (unit: string, chars: number): string => unit.repeat(Math.ceil(chars / unit.length)).slice(0, chars);
 
@@ -56,16 +60,6 @@ const kinds: Record<string, (n: number) => string> = {
   "sql columns": (n) => repeat("`mobile` varchar(20), [login] NVARCHAR(20), ", n),
 };
 
-function bestOf(runs: number, fn: () => void): number {
-  let best = Infinity;
-  for (let i = 0; i < runs; i += 1) {
-    const start = process.hrtime.bigint();
-    fn();
-    best = Math.min(best, Number(process.hrtime.bigint() - start) / 1e6);
-  }
-  return best;
-}
-
 /** A regex known to run in linear time: one pass over the line, no repeat inside a repeat. */
 const CONTROL = /\bzqxjv(?:kw|wk)\b/;
 const controlRun = (line: string): void => {
@@ -73,14 +67,39 @@ const controlRun = (line: string): void => {
   CONTROL.test(line);
 };
 
+/** One timed run of `fn` on `line`, in milliseconds. */
+function timeOnce(fn: (line: string) => void, line: string): number {
+  const start = process.hrtime.bigint();
+  fn(line);
+  return Number(process.hrtime.bigint() - start) / 1e6;
+}
+
 /**
- * The growth of the run time from the small to the large line, as the lowest of five runs each, divided
- * by the growth of the control regex on the same two lines. Load on the machine (a full test run, GC) slows
- * the small and the large run alike, so the control takes it out: a linear rule gives a ratio near 4 for
- * itself and for the control, a quadratic one near 16 against 4. The ratio is scaled to the 4 of a linear
- * run (the control's ratio is never taken below 4, so the limit is not loosened).
+ * The growth of the run time from the small to the large line. The small and the large run are taken in
+ * turns, round after round, so a pause of the machine (a full test run, garbage collection) falls on both
+ * and not on one; each time is the lowest of its rounds, which is the run that load disturbed least.
  */
-function ratioAt(
+function growthOf(
+  run: (line: string) => void,
+  small: string,
+  large: string,
+  floor: number,
+): { smallMs: number; largeMs: number; ratio: number } {
+  let smallMs = Infinity;
+  let largeMs = Infinity;
+  for (let round = 0; round < ROUNDS; round += 1) {
+    smallMs = Math.min(smallMs, timeOnce(run, small));
+    largeMs = Math.min(largeMs, timeOnce(run, large));
+  }
+  return { smallMs, largeMs, ratio: largeMs / Math.max(smallMs, floor) };
+}
+
+/**
+ * The ratio of one measurement at the given sizes: the growth of the rule, divided by the growth of a linear
+ * control regex taken in the same way on the same lines when the rule looks slow (never below the linear 4,
+ * so the limit is not loosened).
+ */
+function measureAt(
   fn: (line: string) => void,
   make: (n: number) => string,
   sizes: { small: number; large: number; floor: number },
@@ -88,16 +107,30 @@ function ratioAt(
   const small = make(sizes.small);
   const large = make(sizes.large);
   fn(make(2_000));
-  const growth = (run: (line: string) => void): { smallMs: number; largeMs: number; ratio: number } => {
-    const smallMs = bestOf(5, () => run(small));
-    const largeMs = bestOf(5, () => run(large));
-    return { smallMs, largeMs, ratio: largeMs / Math.max(smallMs, sizes.floor) };
-  };
-  const rule = growth(fn);
+  const rule = growthOf(fn, small, large, sizes.floor);
   if (rule.ratio <= MAX_RATIO) return { small: rule.smallMs, large: rule.largeMs, ratio: rule.ratio };
-  const control = growth(controlRun);
+  const control = growthOf(controlRun, small, large, sizes.floor);
   const noise = Math.max(control.ratio / (sizes.large / sizes.small), 1);
   return { small: rule.smallMs, large: rule.largeMs, ratio: rule.ratio / noise };
+}
+
+/**
+ * A rule that looks slow is measured again on lines twice as long before it fails. A rule that is quadratic
+ * stays above the limit on every size (its ratio is near 16 at each); a linear rule that met a pause of the
+ * machine does not, and the lower of the ratios stands. The limit is the same on every pass.
+ */
+function ratioAt(
+  fn: (line: string) => void,
+  make: (n: number) => string,
+  sizes: { small: number; large: number; floor: number },
+): { small: number; large: number; ratio: number } {
+  let result = measureAt(fn, make, sizes);
+  for (let pass = 1; pass <= CONFIRM_PASSES && result.ratio > MAX_RATIO; pass += 1) {
+    const again = measureAt(fn, make, { ...sizes, small: sizes.small * 2 ** pass, large: sizes.large * 2 ** pass });
+    if (again.ratio < result.ratio) result = { ...again, small: result.small, large: result.large };
+    else break;
+  }
+  return result;
 }
 
 /** The cheap probe first; the long sizes only for a function that passed it. */
