@@ -240,10 +240,10 @@ fields:
     line: 201
     state: personal
     type: dpx:AccessToken
-    settled_by: name
-    name_says_type: true
+    settled_by: write_site
+    name_says_type: false
     in_comment: true
-    rationale: Devise confirmable stores the raw email-confirmation token on the user row; no write site in the tree changes that.
+    rationale: 'Raw value: User has the Devise module confirmable (user.rb:17, devise 5.0.4 in Gemfile.lock), which stores the token it mails as it is; no write site in the tree stores a digest. The name does not say raw or digest, so the code settles it.'
     review_state: accepted
     proposed_by: claude-sonnet-pass
     proposed_at: 2026-12-22
@@ -252,7 +252,8 @@ fields:
       reviewed_by: claude-adjudicator
       adjudicated_in_run: dev-round-1 (casa-b, two passes and one adjudicator, 2026-12-22)
       reviewed_at: 2026-12-22
-      adjudication_note: "D10: the name holds the word token and the label is a token type."
+      adjudication_note: 'D15 (link tokens): a confirmation, reset, invitation, recovery, unlock or change token is labelled by what the code stores. A raw value is personal, dpx:AccessToken, name_says_type false. The framework default settles it here.'
+      relabelled_in_run: link-token-rule (casa, one adjudicator, 2026-12-22)
   - id: User.confirmed_at
     entity: User
     name: confirmed_at
