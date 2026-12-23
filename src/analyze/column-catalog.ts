@@ -551,21 +551,121 @@ export function sqlCandidates(file: SchemaFile): ColumnCandidate[] {
   let table: string | undefined;
   let tableStart = 0;
   let tableLine = 0;
+  let opened = false;
   let depth = 0;
+  // A column definition starts right after the opening bracket or after a comma at depth 1; any other
+  // text at depth 1 continues the definition before it (`DEFAULT now()` on its own line).
+  let expectColumn = false;
   // A table-level `FOREIGN KEY (col) REFERENCES target` names the target of a column defined before it.
   const foreignKey = new RegExp(`foreign\\s+key\\s*\\(\\s*(${NAME})\\s*\\)\\s*references\\s+(${QUALIFIED})`, "i");
   const referenceOf = new Map<string, string>();
+
+  const finishTable = (): void => {
+    if (table === undefined) return;
+    for (const candidate of out.slice(tableStart)) {
+      const target = referenceOf.get(candidate.column);
+      if (target && !candidate.references) candidate.references = target;
+    }
+    if (opened && out.length === tableStart) emptyTables?.push({ file: file.path, line: tableLine, store: table, style: "sql-ddl" });
+    table = undefined;
+    opened = false;
+    depth = 0;
+    expectColumn = false;
+  };
+
+  const readSegment = (text: string, lineNo: number): void => {
+    if (table === undefined) return;
+    if (allTypesRead) {
+      const fk = foreignKey.exec(text);
+      if (fk) referenceOf.set(sqlName(fk[1]), sqlName(fk[2]));
+    }
+    const def = columnDef.exec(text);
+    if (!def || SQL_CONSTRAINT.test(def[1])) return;
+    const type = def[2].trim().split(/\s+/)[0];
+    takeSkippedType();
+    if (!isNonText(type)) out.push({ table, column: sqlName(def[1]), type, file: file.path, line: lineNo, evidence: "sql-ddl", ...(allTypesRead ? { style: "sql-ddl" } : {}), ...(takeSkippedType() ? ALL_TYPES : {}) });
+  };
+
+  /** Reads the text of a line inside a table; returns what follows the closing bracket, or "" while the table stays open. */
+  const readBody = (text: string, lineNo: number): string => {
+    let segment = -1;
+    let quote: string | undefined;
+    const flush = (end: number): void => {
+      if (segment >= 0) readSegment(text.slice(segment, end), lineNo);
+      segment = -1;
+    };
+    for (let i = 0; i < text.length; i += 1) {
+      const char = text[i];
+      if (quote) {
+        if (char === quote) quote = undefined;
+        continue;
+      }
+      if (char === "'" || char === '"' || char === "`") {
+        quote = char;
+        if (depth === 1 && expectColumn && segment < 0) {
+          segment = i;
+          expectColumn = false;
+        }
+        continue;
+      }
+      if (char === "(") {
+        depth += 1;
+        if (depth === 1) {
+          opened = true;
+          expectColumn = true;
+        }
+        continue;
+      }
+      if (char === ")") {
+        depth -= 1;
+        if (depth <= 0) {
+          flush(i);
+          finishTable();
+          return text.slice(i + 1);
+        }
+        continue;
+      }
+      if (char === ";" && depth === 0) {
+        finishTable();
+        return text.slice(i + 1);
+      }
+      if (depth !== 1) continue;
+      if (char === ",") {
+        flush(i);
+        expectColumn = true;
+      } else if (expectColumn && segment < 0 && !/\s/.test(char)) {
+        segment = i;
+        expectColumn = false;
+      }
+    }
+    flush(text.length);
+    return "";
+  };
+
   lines.forEach((raw, index) => {
-    const line = raw.replace(/--.*$/, "");
-    if (table === undefined) {
+    let line = raw.replace(/--.*$/, "");
+    for (let guard = 0; guard < 64 && line.trim() !== ""; guard += 1) {
+      if (table !== undefined) {
+        line = readBody(line, index + 1);
+        continue;
+      }
       const created = createTable.exec(line);
       if (created) {
         table = sqlName(created[1]);
         tableStart = out.length;
         tableLine = index + 1;
         referenceOf.clear();
-        depth = (line.match(/\(/g) ?? []).length - (line.match(/\)/g) ?? []).length;
-        return;
+        depth = 0;
+        opened = false;
+        expectColumn = false;
+        line = line.slice(created[0].length - (created[0].endsWith("(") ? 1 : 0));
+        // `CREATE TABLE t AS SELECT ...` and `... LIKE other` have no column list of their own.
+        if (line.trim() !== "" && !line.trimStart().startsWith("(")) {
+          table = undefined;
+          const semicolon = line.indexOf(";");
+          line = semicolon >= 0 ? line.slice(semicolon + 1) : "";
+        }
+        continue;
       }
       const added = addColumn.exec(line);
       if (added) {
@@ -573,30 +673,9 @@ export function sqlCandidates(file: SchemaFile): ColumnCandidate[] {
         takeSkippedType();
         if (!isNonText(type)) out.push({ table: sqlName(added[1]), column: sqlName(added[2]), type, file: file.path, line: index + 1, evidence: "sql-ddl", ...(allTypesRead ? { style: "sql-ddl" } : {}), ...(takeSkippedType() ? ALL_TYPES : {}) });
       }
-      return;
-    }
-    // Inside `CREATE TABLE name (`: one column per definition at depth 1.
-    const atTop = depth === 1;
-    depth += (line.match(/\(/g) ?? []).length - (line.match(/\)/g) ?? []).length;
-    if (atTop && allTypesRead) {
-      const fk = foreignKey.exec(line);
-      if (fk) referenceOf.set(sqlName(fk[1]), sqlName(fk[2]));
-    }
-    if (atTop) {
-      const def = columnDef.exec(line);
-      if (def && !SQL_CONSTRAINT.test(def[1])) {
-        const type = def[2].trim().split(/\s+/)[0];
-        takeSkippedType();
-        if (!isNonText(type)) out.push({ table, column: sqlName(def[1]), type, file: file.path, line: index + 1, evidence: "sql-ddl", ...(allTypesRead ? { style: "sql-ddl" } : {}), ...(takeSkippedType() ? ALL_TYPES : {}) });
-      }
-    }
-    if (depth <= 0 && /\)/.test(line)) {
-      for (const candidate of out.slice(tableStart)) {
-        const target = referenceOf.get(candidate.column);
-        if (target && !candidate.references) candidate.references = target;
-      }
-      if (out.length === tableStart) emptyTables?.push({ file: file.path, line: tableLine, store: table, style: "sql-ddl" });
-      table = undefined;
+      // Another statement after a `;` on the same line.
+      const semicolon = line.indexOf(";");
+      line = semicolon >= 0 ? line.slice(semicolon + 1) : "";
     }
   });
   return out;
