@@ -77,7 +77,8 @@ export type NotUnderstoodKind =
   | "store_without_schema"
   | "table_without_fields"
   | "dynamic_schema"
-  | "unread_schema_source";
+  | "unread_schema_source"
+  | "partly_read_schema_source";
 
 export interface NotUnderstood {
   kind: NotUnderstoodKind;

@@ -7,7 +7,7 @@ import { ruleIdField } from "../rules/provenance";
 import { piiRuleIdForConcept } from "../pii-signals/pii-signal-rules";
 import { signalNameFires, splitWords } from "../pii-signals/signal-token";
 import { strideComponentKind } from "../threats/stride";
-import type { PiiSignalHit } from "../pii-signals/match-pii-signals";
+import { countsTowardDataItem, type PiiSignalHit } from "../pii-signals/match-pii-signals";
 import {
   collectStoredColumnCandidates,
   ownerEntity,
@@ -25,6 +25,7 @@ import {
   declaredValidators,
   hasDocComment,
 } from "./stored-field-details";
+import type { PartialSource } from "./stored-field-sources";
 import { storedHas, storedValue, styleLabel, unreadSourceMatches, unreadSourceSignals } from "./stored-field-rules";
 import { countWork } from "./stored-field-work";
 
@@ -38,7 +39,7 @@ import { countWork } from "./stored-field-work";
  */
 
 /** Sources that declare a stored field. Record types, copy writes and configured keys are not fields. */
-const STORAGE: ReadonlySet<ColumnEvidence> = new Set(["orm-field", "schema-object", "migration", "content-type", "prisma-model", "sql-ddl"]);
+const STORAGE: ReadonlySet<ColumnEvidence> = new Set(["orm-field", "schema-object", "migration", "content-type", "prisma-model", "sql-ddl", "comment-schema"]);
 
 /** Sources that declare a model or table themselves; migrations and DDL repeat what a model says. */
 const PRIMARY: ReadonlySet<ColumnEvidence> = new Set(["orm-field", "schema-object", "content-type", "prisma-model"]);
@@ -66,9 +67,13 @@ function fieldCandidates(candidates: readonly ColumnCandidate[]): ColumnCandidat
   });
 }
 
+/** One name for a store: case, plurals and underscores folded (`ActionLog`, `actionlog` and `action_logs`). */
+function storeName(owner: string): string {
+  return (ownerEntity(owner) ?? owner.toLowerCase()).split("_").join("");
+}
+
 function entityKey(candidate: ColumnCandidate): string {
-  const owner = candidate.table ?? candidate.model ?? "?";
-  return `${ownerEntity(owner) ?? owner.toLowerCase()}`;
+  return storeName(candidate.table ?? candidate.model ?? "?");
 }
 
 interface Group {
@@ -187,7 +192,7 @@ function groupFields(candidates: readonly ColumnCandidate[]): Group[] {
   return groups;
 }
 
-const SOURCE_ORDER: ColumnEvidence[] = ["orm-field", "prisma-model", "content-type", "schema-object", "migration", "sql-ddl"];
+const SOURCE_ORDER: ColumnEvidence[] = ["orm-field", "prisma-model", "content-type", "schema-object", "migration", "sql-ddl", "comment-schema"];
 
 function sourceRank(evidence: ColumnEvidence): number {
   const index = SOURCE_ORDER.indexOf(evidence);
@@ -240,7 +245,7 @@ function hitNamesField(hit: PiiSignalHit, column: string, fires: (token: string)
 }
 
 export function buildStoredFields(input: StoredFieldInput): StoredFieldResult {
-  const { candidates, dynamicSchemas, emptyTables } = collectStoredColumnCandidates(input.files, input.schemaFiles);
+  const { candidates, dynamicSchemas, emptyTables, partialSources } = collectStoredColumnCandidates(input.files, input.schemaFiles);
   const filesByPath = new Map<string, FileInfo | SchemaFile>();
   for (const file of input.schemaFiles) filesByPath.set(file.path, file);
   for (const file of input.files) filesByPath.set(file.path, file);
@@ -255,10 +260,10 @@ export function buildStoredFields(input: StoredFieldInput): StoredFieldResult {
     return lines;
   };
 
-  // Hits by file, for the classification: the detection's own matches on declaration lines.
+  // Hits by file, for the classification: the matches that count toward a data item (code, and comments on a line that declares the field).
   const hitsByFile = new Map<string, PiiSignalHit[]>();
   for (const hit of input.hits) {
-    if (hit.location === "comment") continue;
+    if (!countsTowardDataItem(hit)) continue;
     const list = hitsByFile.get(hit.evidence.filePath) ?? [];
     list.push(hit);
     hitsByFile.set(hit.evidence.filePath, list);
@@ -366,7 +371,7 @@ export function buildStoredFields(input: StoredFieldInput): StoredFieldResult {
   }
   fields.sort((a, b) => a.store.localeCompare(b.store) || a.name.localeCompare(b.name) || a.file.localeCompare(b.file) || a.line - b.line);
 
-  return { storedFields: fields, coverage: coverageOf(fields, input, dynamicSchemas, emptyTables) };
+  return { storedFields: fields, coverage: coverageOf(fields, input, dynamicSchemas, emptyTables, partialSources) };
 }
 
 /** The store each field belongs to: its name, and the service whose root is related to the file of the field. */
@@ -400,8 +405,9 @@ function coverageOf(
   input: StoredFieldInput,
   dynamicSchemas: readonly DynamicSchemaSite[],
   emptyTables: readonly EmptyTable[],
+  partialSources: readonly PartialSource[],
 ): StoredFieldCoverage {
-  const storeKey = (store: string): string => ownerEntity(store) ?? store.toLowerCase();
+  const storeKey = storeName;
   // A store is one table or model of one service: the same name under two unrelated service roots is two stores,
   // as it is two ids.
   const identityOf = storeIdentities(fields, storeKey);
@@ -440,6 +446,11 @@ function coverageOf(
       file: site.file,
       line: site.line,
     });
+  }
+
+  // Schema sources the catalog reads, and read only in part.
+  for (const source of partialSources) {
+    notUnderstood.push({ kind: "partly_read_schema_source", detail: source.detail, file: source.file, line: source.line, ...(source.store ? { store: source.store } : {}), style: source.style });
   }
 
   // Schema sources of a kind the catalog does not read, unless the fields of that store were read from another source.
