@@ -7,12 +7,19 @@ import { matchPiiSignalsInFile } from "../../../src/pii-signals/match-pii-signal
  * The test runs every regex of the pii-signals and pii-text-blanking packs on lines of several kinds at
  * 50k and 200k characters. A linear regex takes 4 times as long on the longer line, a quadratic one 16
  * times. The test compares that ratio after a warm-up (best of three runs), never an absolute time.
+ * A regex that is quadratic must not hang the test: each regex is probed first at 5k and 20k characters,
+ * which costs milliseconds even for a quadratic one. A regex that fails the probe is reported at once and
+ * is not run at the long sizes, and one kind of line has a time budget, so a fault shows in seconds.
  */
 
 const SMALL = 50_000;
 const LARGE = 200_000;
 const MAX_RATIO = 9;
 const FLOOR_MS = 12;
+const PROBE_SMALL = 5_000;
+const PROBE_LARGE = 20_000;
+const PROBE_FLOOR_MS = 3;
+const BUDGET_MS = 25_000;
 
 const repeat = (unit: string, chars: number): string => unit.repeat(Math.ceil(chars / unit.length)).slice(0, chars);
 
@@ -51,13 +58,24 @@ function bestOf(runs: number, fn: () => void): number {
   return best;
 }
 
-function ratio(fn: (line: string) => void, make: (n: number) => string): { small: number; large: number; ratio: number } {
-  const small = make(SMALL);
-  const large = make(LARGE);
+function ratioAt(
+  fn: (line: string) => void,
+  make: (n: number) => string,
+  sizes: { small: number; large: number; floor: number },
+): { small: number; large: number; ratio: number } {
+  const small = make(sizes.small);
+  const large = make(sizes.large);
   fn(make(2_000));
   const smallMs = bestOf(3, () => fn(small));
   const largeMs = bestOf(3, () => fn(large));
-  return { small: smallMs, large: largeMs, ratio: largeMs / Math.max(smallMs, FLOOR_MS) };
+  return { small: smallMs, large: largeMs, ratio: largeMs / Math.max(smallMs, sizes.floor) };
+}
+
+/** The cheap probe first; the long sizes only for a function that passed it. */
+function ratio(fn: (line: string) => void, make: (n: number) => string): { small: number; large: number; ratio: number; probe: boolean } {
+  const probe = ratioAt(fn, make, { small: PROBE_SMALL, large: PROBE_LARGE, floor: PROBE_FLOOR_MS });
+  if (probe.ratio > MAX_RATIO) return { ...probe, probe: true };
+  return { ...ratioAt(fn, make, { small: SMALL, large: LARGE, floor: FLOOR_MS }), probe: false };
 }
 
 describe("PII rules take time in proportion to the length of a line", () => {
@@ -75,14 +93,20 @@ describe("PII rules take time in proportion to the length of a line", () => {
     for (const [kind, make] of Object.entries(kinds)) {
       it(`${pack.name}: every regex on ${kind}`, () => {
         const slow: string[] = [];
+        const started = Date.now();
         for (const rule of rules) {
+          if (Date.now() - started > BUDGET_MS) {
+            slow.push(`time budget of ${BUDGET_MS} ms used up before ${rule.id}`);
+            break;
+          }
           rule.regexes.forEach((re, index) => {
             const result = ratio((line) => {
               re.lastIndex = 0;
               re.test(line);
             }, make);
             if (result.ratio > MAX_RATIO) {
-              slow.push(`${rule.id} #${index}: ${result.small.toFixed(1)} ms at ${SMALL}, ${result.large.toFixed(1)} ms at ${LARGE}`);
+              const [a, b] = result.probe ? [PROBE_SMALL, PROBE_LARGE] : [SMALL, LARGE];
+              slow.push(`${rule.id} #${index}: ${result.small.toFixed(1)} ms at ${a}, ${result.large.toFixed(1)} ms at ${b}`);
             }
           });
         }
