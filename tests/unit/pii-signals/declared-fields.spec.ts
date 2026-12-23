@@ -80,6 +80,12 @@ const otherMeanings: Array<[string, string]> = [
   [PHONE, "if (args.Cell.RowData.Value != null) {"],
   [USER, "'login',"],
   [USER, 'const loginPath = "/login";'],
+  [PHONE, '<nav class="flex sm:hidden px-4" aria-label="Mobile Top">'],
+  [PHONE, "// But if it's mobile view, only one layout is supported, the 'mobile' one"],
+  [USER, "$this->middleware('guest', ['only' => ['getLogin', 'login']]);"],
+  [USER, "export const login = async ({ email }) => {"],
+  [USER, "login: function (form, event) {"],
+  [SECRET, "class LastfmAuthenticator\n{\n    private readonly string $secret;\n}"],
 ];
 
 describe("the same word in another meaning", () => {
@@ -106,6 +112,29 @@ describe.each([
   });
   it.each(rows.map((r) => [r.name, r] as const))("%s: other meaning", (_n, row) => {
     expect([row.other, [...ids(row.other, row.file)].includes(row.concept)]).toEqual([row.other, false]);
+  });
+});
+
+describe("a bare secret is read inside a block that names a second factor", () => {
+  const secretLines = (filePath: string, content: string): number[] =>
+    matchPiiSignalsInFile({ filePath, content }).filter((h) => h.id === SECRET).map((h) => h.evidence.startLine);
+  it.each([
+    ["django model", "app/models.py", "class OtpDevice(models.Model):\n    secret = models.CharField(max_length=64)\n", [2]],
+    ["rails table", "db/schema.rb", 'create_table "user_second_factors" do |t|\n  t.integer "user_id"\n  t.string "secret"\nend\n', [3]],
+    ["c# class", "src/SecondFactor.cs", "public class SecondFactor {\n  public string Secret { get; set; }\n}\n", [2]],
+    ["backtick sql", "db/a.sql", "CREATE TABLE mfa_factors (\n  user_id int,\n  `secret` varchar(64)\n);\n", [3]],
+    ["go struct", "models/factor.go", 'type TotpFactor struct {\n\tSecret string `json:"secret"`\n}\n', [2]],
+    ["rust struct", "src/factor.rs", "pub struct TotpFactor {\n    pub secret: String,\n}\n", [2]],
+  ])("%s", (_n, file, content, lines) => {
+    expect(secretLines(file, content)).toEqual(lines);
+  });
+  it.each([
+    ["a webhook table after a two-factor column", 't.boolean "two_factor_enabled"\nend\n\ncreate_table "webhooks" do |t|\n  t.string "url"\n  t.string "secret"\nend\n'],
+    ["an oauth table before an mfa table", 'create_table "oauth_applications" do |t|\n  t.string "secret"\nend\n\ncreate_table "mfa_methods" do |t|\n'],
+    ["a class after a two-factor class", "class OtpDevice:\n    pass\nclass Webhook(models.Model):\n    secret = models.CharField(max_length=64)\n"],
+    ["a config struct near an mfa config", "type MFAConfiguration struct {\n\tEnabled bool\n}\n\ntype JWTConfiguration struct {\n\tSecret string `json:\"secret\"`\n}\n"],
+  ])("not %s", (_n, content) => {
+    expect(secretLines("db/schema.rb", content)).toEqual([]);
   });
 });
 

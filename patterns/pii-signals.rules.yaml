@@ -29,7 +29,7 @@ fragments:
   decl_assigned: '^\W*@@\s*=\s*(?:\w+\.){0,4}\w{0,40}(?:Column|Char|String|Text|Phone)\w{0,40}\('
   decl_sql: '\b(?:add\s+column|alter\s+column|column)\s+(?:if\s+not\s+exists\s+)?{ql}@@\b{qr}'
   decl_tag: '\b(?:column|field|json|db|bson|yaml|gorm|form|xml|mapstructure|csv|toml|sql)\s*:\s*"(?:[^"]{0,100}[;,:])?@@\b|@\w{0,20}(?:Column|Field|Property|Attribute|JsonProperty|SerializedName)\s*\([^)]{0,200}\bname\s*=\s*[''"]@@\b|@(?:JsonProperty|SerializedName|JsonAlias)\s*\(\s*[''"]@@\b|<(?:property|field|column|attribute|element)\b(?![^>]{0,200}bool)[^>]{0,200}\bname\s*=\s*[''"]@@[''"]'
-  decl_name_list: '\b(?:fillable|guarded|visible|hidden|fields|columns|attributes|permit(?:ted)?|only|except|pluck|attr_accessible|attr_accessor|attr_reader|validates\w{0,20})\b[^\n]{0,80}?[''"`:]@@\b'
+  decl_name_list: '\b(?:fillable|guarded)\b[^\n]{0,80}?[''"`:]@@\b|\$(?:hidden|visible|appends)\b[^\n]{0,80}?[''"`:]@@\b|\b(?:fields|columns|attributes|permit(?:ted)?|attr_accessible|attr_accessor|attr_reader|validates\w{0,20})\b[^\n]{0,80}?[''"`:]@@\b'
   decl_keyword: ':[\w.-]{1,40}/@@\s+:[^\n]{0,60}?(?:string|text|varchar)\b'
   decl_next_line: '^\s*{ql}@@{qr}\s*:\s*\n\s*type\s*:\s*[''"]?(?:string|text)\b'
   # The receivers of a member that are a screen, a style, a table or an environment, not a person.
@@ -37,7 +37,8 @@ fragments:
   decl_member: '(?<![\w$.<\/''"`-])(?!(?:{ui_receivers})\b)\w+(?:(?:\?\.|\.|->|::)\w+)*(?<!\b(?:{ui_receivers}))(?:\?\.|\.|->|::)@@\b(?!\s*\()(?!\s*=\s*(?:true|false)\b)'
   # The opener of a table, class or model, and the name words of a two-factor type; the factor-secret rule reads them.
   block_opener: '(?:^\s*(?:(?:public|internal|private|export|abstract|final|sealed|partial|static|data|pub)\s+){0,4}(?:class|struct|interface|enum|record|object|message|model|trait)\s+(?=\w)|^\s*create_table\b|^\s*create\s+table\b|^\s*type\s+(?=\w+\s*(?:=|struct|interface))|\b(?:pg|mysql|sqlite)Table\s*\()'
-  factor_word: '(?:two[_-]?factor|second[_-]?factor|totp|hotp|mfa|2fa|(?:\b|_)otp|authenticator|one[_-]?time)'
+  factor_name: '(?:two[_-]?factor|second[_-]?factor|totp|hotp|mfa|2fa|(?:\b|_)otp|authenticator|one[_-]?time)'
+  factor_word: '(?:two[_-]?factor|second[_-]?factor|totp|hotp|mfa|2fa|(?:\b|_)otp|one[_-]?time|authenticators\b|(?:\b|_)factors?\b)'
 rules:
   - id: pii-signals/first-name
     languages: [any]
@@ -600,12 +601,12 @@ rules:
     languages: [any]
     requires:
       inside:
-        start: '{block_opener}[^\n]{0,120}?{factor_word}|{factor_word}[_-]?(?:secret|seed)'
+        start: '{block_opener}[^\n]{0,120}?{factor_word}|{factor_name}[_-]?(?:secret|seed)'
         end: '{block_opener}|^(?:end|\}\)?;?|\)\s*;?)\s*$'
         max_lines: 80
     match:
       any:
-        - '{factor_word}[_-]?(?:secret|seed)'
+        - '{factor_name}[_-]?(?:secret|seed)'
         - '{decl_call(secret)}'
         - '{decl_type_after(secret)}'
         - '{decl_list(secret)}'
