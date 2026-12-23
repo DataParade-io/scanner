@@ -608,3 +608,88 @@ rules:
           outcome: { replacement: KIND }
       negative:
         - code: 'sendSms(contact.mobile, body)'
+
+  # A setting about a contact channel holds a choice or a flag, not the address: who may see the email, whether to
+  # notify by email, whether to receive a mail. The words in front of email, mail, phone or sms say it is a setting.
+  - id: pii-text-blanking/contact-setting-name
+    languages: [any]
+    match:
+      any: ['(?<![a-z])(?:notifications|visibility|receive\w{0,30}|opt[_-]?(?:in|out)|subscribe\w{0,20}|newsletter)_(?:email|mail|phone|sms|telephone)\b']
+      flags: i
+      scope: span
+    outcome: { replacement: 'setting' }
+    reason: A name that puts a notifications, visibility, receive, opt-in or subscribe word before email, mail, phone or sms is a setting about a contact channel (new_string_notifications_email, visibility_email, receive_reimbursement_email), not the address or number.
+    fixtures:
+      positive:
+        - code: 'new_string_notifications_email = models.BooleanField(default=False)'
+          outcome: { replacement: 'setting' }
+        - code: 'visibility_email = models.CharField(max_length=20)'
+          outcome: { replacement: 'setting' }
+        - code: '#  receive_reimbursement_email   :boolean          default(FALSE)'
+          outcome: { replacement: 'setting' }
+      negative:
+        - code: 'notification_email = models.EmailField()'
+        - code: 'user_email = models.EmailField()'
+
+  # A token of an email address or a phone number (a token that confirms or changes it) is a token, not the address.
+  - id: pii-text-blanking/contact-token-name
+    languages: [any]
+    match:
+      any: ['(?<![a-z])(?:email|mail|phone|sms)\w{0,20}?_?token\b']
+      flags: i
+      scope: span
+    outcome: { replacement: 'token' }
+    reason: A name that holds both a contact word and token (phone_change_token, email_confirmation_token) is the token that confirms or changes the contact, not the address or the number.
+    fixtures:
+      positive:
+        - code: 'PhoneChangeToken  string `json:"-" db:"phone_change_token"`'
+          outcome: { replacement: 'token' }
+        - code: 'email_change_token = Column(String)'
+          outcome: { replacement: 'token' }
+      negative:
+        - code: 'user_email = Column(String)'
+        - code: 'refresh_token = Column(String)'
+
+  # A field declared Boolean (a flag) is not the value its name says: email = models.BooleanField(), phone: boolean.
+  - id: pii-text-blanking/boolean-field-name
+    languages: [any]
+    match:
+      any:
+        - '^(\W*)\w+(\s*=\s*(?:\w+\.){0,4}\w{0,20}Bool\w{0,20}\()'
+        - '^(\W*)\w+(\??\s*:\s*(?:bool|boolean)\b)'
+        - '^(\W*)\w+(\s+(?:bool|boolean)\b)'
+        - '^(\W*)\w+(\s+:boolean\b)'
+      flags: i
+      scope: span
+    outcome: { replacement: '$1flag$2' }
+    reason: A field whose declared type is Boolean holds a flag about the thing its name says (email = BooleanField, phone Boolean), not the value itself.
+    fixtures:
+      positive:
+        - code: 'email = models.BooleanField(default=False)'
+          outcome: { replacement: 'flag = models.BooleanField(' }
+        - code: '#  phone   :boolean'
+          outcome: { replacement: '#  flag   :boolean' }
+        - code: '  email: boolean;'
+          outcome: { replacement: '  flag: boolean' }
+        - code: '  email Boolean @default(false)'
+          outcome: { replacement: '  flag Boolean' }
+      negative:
+        - code: 'email = models.EmailField()'
+        - code: '  email: string;'
+
+  - id: pii-text-blanking/boolean-column-call
+    languages: [any]
+    match:
+      any: ['((?:\bt\.|\$table->)boolean\(?\s*[''":])\w+']
+      flags: i
+      scope: span
+    outcome: { replacement: '$1flag' }
+    reason: A column added with a Boolean call (t.boolean "email", $table->boolean('phone')) holds a flag about the thing its name says, not the value itself.
+    fixtures:
+      positive:
+        - code: '  t.boolean "email"'
+          outcome: { replacement: 't.boolean "flag' }
+        - code: "$table->boolean('phone')->default(false);"
+          outcome: { replacement: "$table->boolean('flag" }
+      negative:
+        - code: '  t.string "email"'

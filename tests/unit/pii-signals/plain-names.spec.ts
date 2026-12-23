@@ -16,3 +16,27 @@ describe("plainly named stored fields: the same word in another meaning", () => 
     expect([c.code, GROUP_CONCEPTS[c.group].filter((concept) => ids.has(concept))]).toEqual([c.code, []]);
   });
 });
+
+describe("the login of a system is not the login of a person", () => {
+  const fillable = (table: string): string =>
+    ["    protected $fillable = [", "        'name', 'host', 'username', 'password', 'max_databases',", "    ];", "", `class ${table} extends Model`, "{", "}"].join("\n");
+  const sqlTable = (table: string): string =>
+    [`create table ${table} (`, "  id bigint primary key,", "  username varchar(64),", "  password varchar(255)", ");"].join("\n");
+
+  it.each([
+    ["php model of a database host", "app/Models/DatabaseHost.php", fillable("DatabaseHost")],
+    ["php model of a mail server", "app/Models/SmtpServer.php", fillable("SmtpServer")],
+    ["sql table of proxies", "db/schema.sql", sqlTable("proxy_hosts")],
+  ])("%s", (_name, file, code) => {
+    const ids = hitIds(file, code);
+    expect([ids.has("pd:Username"), ids.has("pd:Password")]).toEqual([false, false]);
+  });
+
+  it.each([
+    ["php model of a person", "app/Models/Member.php", fillable("Member")],
+    ["sql table of people", "db/schema.sql", sqlTable("members")],
+  ])("%s", (_name, file, code) => {
+    const ids = hitIds(file, code);
+    expect([ids.has("pd:Username"), ids.has("pd:Password")]).toEqual([true, true]);
+  });
+});

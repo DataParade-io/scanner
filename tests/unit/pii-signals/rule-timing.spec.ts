@@ -45,6 +45,9 @@ const kinds: Record<string, (n: number) => string> = {
   "typed keys after an open paren": (n) => `f(${repeat("mobile: str, login: str, ", n)}`,
   "nested parens": (n) => `${repeat("(", n)}mobile: string`,
   "quoted words": (n) => repeat("'mobile','login','secret',", n),
+  "annotate comment lines": (n) => repeat("#  ip             :string  ", n),
+  "type then name": (n) => repeat("string ip, string zip, string state, string country, ", n),
+  "role names": (n) => repeat("student_name, guardian_name, name, ", n),
   "sql columns": (n) => repeat("`mobile` varchar(20), [login] NVARCHAR(20), ", n),
 };
 

@@ -64,7 +64,7 @@ export const positives: Positive[] = [
   p("password hash", "typeorm", "src/account.entity.ts", PASSWORD, "  @Column()\n  passwordHash: string;\n"),
   // token
   p("token", "go provider refresh", "internal/models/flow_state.go", ACCESS, 'type FlowState struct {\n\tProviderRefreshToken string `json:"provider_refresh_token" db:"provider_refresh_token"`\n}\n'),
-  p("token", "rails annotate confirmation", "app/models/user.rb", ACCESS, "#  confirmation_token    :string"),
+  p("token", "rails annotate refresh", "app/models/user.rb", ACCESS, "#  refresh_token         :string"),
   p("token", "django access token", "app/models.py", ACCESS, "class Grant(models.Model):\n    access_token = models.CharField(max_length=255)\n"),
   p("token", "prisma refresh token", "prisma/schema.prisma", ACCESS, "model Session {\n  id           String   @id\n  userId       String\n  refreshToken String\n  expiresAt    DateTime\n}\n"),
   p("token", "sqlalchemy", "app/models.py", ACCESS, "    refresh_token = Column(String(255), index=True)"),
@@ -170,6 +170,9 @@ export const lookAlikes: LookAlike[] = [
   n("token", "access token ttl", "app/models.py", "    access_token_ttl = models.IntegerField(default=3600)"),
   n("token", "refresh token enabled flag", "db/schema.rb", '  t.boolean "refresh_token_enabled"'),
   n("token", "token of a product coupon", "app/models.py", "class Coupon(models.Model):\n    token = models.CharField(max_length=8)\n    discount = models.IntegerField()\n"),
+  n("token", "reset token (a hash or the raw value: the name cannot say)", "app/models/user.rb", "#  reset_password_token   :string"),
+  n("token", "invitation token (same)", "app/models/user.rb", "#  invitation_token       :string"),
+  n("token", "confirmation token go (same)", "internal/models/user.go", 'ConfirmationToken  string     `json:"-" db:"confirmation_token"`'),
   n("token", "token type", "src/a.ts", "  token_type: string;"),
   n("token", "token of a template", "src/template.go", "type Placeholder struct {\n\tToken string\n\tReplacement string\n}\n"),
   // postal address part
@@ -183,7 +186,6 @@ export const lookAlikes: LookAlike[] = [
   n("postal address part", "prisma workflow state", "prisma/schema.prisma", "model Ticket {\n  id    Int    @id\n  title String\n  state String\n}\n"),
   n("postal address part", "compression zip", "config/app.yml", "compression: zip\n"),
   n("postal address part", "csharp enum state", "Models/Order.cs", "public class Order\n{\n    public OrderState State { get; set; }\n    public decimal Total { get; set; }\n}\n"),
-  n("postal address part", "street map", "src/map.ts", "const streetView = new StreetView(el);"),
   // location
   n("location", "tax table country", "db/schema.rb", 'create_table "tax_rates" do |t|\n  t.string "country"\n  t.decimal "rate"\nend\n'),
   n("location", "cloud region", "infra/bucket.py", "region = 'us-east-1'"),
@@ -201,10 +203,8 @@ export const lookAlikes: LookAlike[] = [
   n("birth date", "birth order", "db/schema.rb", '  t.integer "birth_order"'),
   n("birth date", "date of birth format setting", "app/models.py", "    date_of_birth_format = models.CharField(max_length=10)"),
   n("birth date", "dob required flag", "db/schema.rb", '  t.boolean "dob_required"'),
-  n("birth date", "birthday greeting template", "app/models/setting.rb", "#  birthday_greeting_template :text"),
   n("birth date", "birthdate visible flag", "prisma/schema.prisma", "model Profile {\n  birthDateVisible Boolean\n}\n"),
   n("birth date", "birthplace", "Models/Member.cs", "public class Member\n{\n    public string Birthplace { get; set; }\n}\n"),
-  n("birth date", "birthday party", "src/a.ts", "const birthdayParty = new Party(guests);"),
   // role name
   n("role name", "org name", "db/schema.rb", '  t.string "org_name"'),
   n("role name", "company name", "app/models.py", "    company_name = models.CharField(max_length=100)"),

@@ -367,7 +367,12 @@ function matchedHitsForFile(file: FileInfo): PiiSignalHit[] {
   const declaredIn = (line: number): Map<string, string> => {
     let declared = declaredByLine.get(line);
     if (!declared) {
-      declared = conceptsDeclaredInComment(lines[line - 1] ?? "", file.path, file.language);
+      declared = conceptsDeclaredInComment(
+        lines[line - 1] ?? "",
+        file.path,
+        file.language,
+        rawHits.filter((hit) => hit.evidence.endLine === line && !hit.evidence.reason.includes(" alias:")).map((hit) => hit.id),
+      );
       declaredByLine.set(line, declared);
     }
     return declared;

@@ -44,19 +44,22 @@ fragments:
   col_call: '\b(?:string|text|char|varchar|citext|column|field|attribute|add_?column|change_?column|inet|ip_?address|uuid|date|datetime|timestamp|float|double|decimal|integer|bigint|binary|jsonb?|geography|point|tinytext|longtext|mediumtext)\s*\(?\s*(?:[^,()\n]{1,60}\s*,\s*){0,3}?[''''"`:]@@[''''"`]?\b(?![^\n]{0,100}\bbool)'
   col_map: '@map\(\s*[''"]@@[''"]'
   company_place: '(?<![a-z])(?:city|zip|postal|street|address|user|session|visit|login|sign[_-]?in|device|browser|referrer|member|customer|profile|person|email)'
+  company_loc: '(?<![a-z])ip(?![a-z])|{company_place}'
   company_addr: '(?<![a-z])(?:street|city|zip|postal|postcode|address|country|county|province)'
-  company_token: '(?<![a-z])(?:user|refresh|expir|revoked|session|provider|grant|scope|client[_-]?id|issued|audience)'
-  ip_strong: 'ip[_-]?address|ip[_-]?addr|ipv[46]|(?:last|current|previous|remote|client|user|source|origin|sign[_-]?in|login|request|visitor|forwarded|real|public|peer)[_-]?ip|remote[_-]?addr|client[_-]?addr'
-  access_strong: '{np}(?:access|refresh|id|bearer|oauth|api|personal[_-]?access|confirmation|activation|verification|invite|invitation|recovery|reset[_-]?password|magic[_-]?link)[_-]?token'
+  company_token: '(?<![a-z])(?:refresh|expir|revoked|session|provider|grant|scope|client[_-]?id|issued|audience)'
+  ip_strong: 'ip[_-]?address|ip[_-]?addr|ipv[46]|(?:last|current|previous)[_-]?(?:sign[_-]?in|login)[_-]?ip|(?:last|current|previous|remote|client|user|source|origin|sign[_-]?in|login|request|visitor|forwarded|real|public|peer)[_-]?ip|remote[_-]?addr|client[_-]?addr'
+  access_strong: '{np}(?:access|refresh|id|bearer|oauth|api|personal[_-]?access)[_-]?token'
   session_strong: '{np}(?:remember|session|remember[_-]?me|cookie)[_-]?token'
   hash_strong: '{np}(?:(?:encrypted|hashed|crypted|digest)[_-]?(?:password|passwd|pass|pwd)|(?:password|passwd|pwd)[_-]?(?:hash|digest|hashed|crypt)|(?:pass|pwd)[_-]?hash)'
   birth_words: '{np}(?:dob|birth[_-]?date|birthdate|date[_-]?of[_-]?birth|birthday|birth[_-]?(?:month[_-]?year|year|month))(?:[_-](?:youth|child|student|patient|member|customer|user|guardian|employee|donor|volunteer))?'
   click_words: 'gclid|fbclid|msclkid|ttclid|twclid|lifatid|li[_-]?fat[_-]?id|dclid|gbraid|wbraid|yclid|igshid|scclid|rdt[_-]?cid'
   role_words: 'youth|child|student|patient|customer|buyer|seller|guardian|volunteer|employee|member|applicant|recipient|attendee|guest|teacher|judge|supervisor|donor|contact|author|reporter|assignee|requester|visitor|passenger|driver|spouse'
   role_name: '(?:[a-z0-9]{1,15}[_-])?(?:{role_words})[_-]?name'
-  person_noun: '(?<![a-z])\w*(?:user|person|people|member|customer|buyer|judge|patient|student|employee|volunteer|contact|applicant|attendee|guest|teacher|supervisor|donor|visitor|passenger|driver|author|reporter|assignee|youth|child|guardian|profile)s?\b'
+  person_noun: '(?<![a-z])\w{0,40}(?:user|person|people|member|customer|buyer|judge|patient|student|employee|volunteer|contact|applicant|attendee|guest|teacher|supervisor|donor|visitor|passenger|driver|author|reporter|assignee|youth|child|guardian|profile)s?\b'
   table_start: '(?:\b(?:class|struct|model|record|interface|entity|type|create_table|create\s+table)\s+["''`:\[]?{person_noun}|\btable\s+name:\s*{person_noun})'
   table_end: '\b(?:class|struct|model|record|interface|enum|create_table|create\s+table|table\s+name:)\b'
+  # The opener of a table or class named for a system (a database, host, server, node): its username and password log in to that system.
+  system_table: '(?:\b(?:class|struct|model|record|entity)\s+\w{0,40}(?:database|host|server|node|smtp|proxy|registry|daemon)\w{0,40}\b|\bcreate_table\s+["'':]\w{0,40}(?:database|host|server|node|smtp|proxy|registry|daemon)|\bcreate\s+table\s+["''`]?\w{0,40}(?:database|host|server|node|smtp|proxy|registry|daemon))'
   # The receivers of a member that are a screen, a style, a table or an environment, not a person.
   ui_receivers: 'args?|sender|evt|ua|breakpoints?|devices?|platforms?|screens?|themes?|styles?|media|layouts?|navigator|window|props|config|settings|options|opts|responsive|viewport|classes|css|ui|display|sizes?|env|agent|browser|os|vars|tokens|mq|matches|query|views?|flags|features|defaults|is|tables?|rows?|grid|sheet|worksheet|ws|matrix|board|tr|td|cols?|cells|spreadsheet|excel|document|html|dom|events?|e|ev|state|store|context|ctx|bp|bps|sass|less|tailwind|bootstrap|vuetify'
   decl_member: '(?<![\w$.<\/''"`-])(?!(?:{ui_receivers})\b)\w+(?:(?:\?\.|\.|->|::)\w+)*(?<!\b(?:{ui_receivers}))(?:\?\.|\.|->|::)@@\b(?!\s*\()(?!\s*=\s*(?:true|false)\b)'
@@ -292,9 +295,25 @@ rules:
 
   - id: pii-signals/street
     languages: [any]
+    requires:
+      near:
+        any:
+          - '\b(street[_-]?address(?:[_-]?[12])?|street[_-]?(?:line[_-]?)?[12]|street[_-]?name|address[_-]?line[_-]?[12]|address[_-]?[12])\b'
+          - '{company_addr}'
+        lines_before: 30
+        lines_after: 30
     match:
       any:
         - '\b(street[_-]?address(?:[_-]?[12])?|street[_-]?(?:line[_-]?)?[12]|street[_-]?name|address[_-]?line[_-]?[12]|address[_-]?[12])\b'
+        - '{col_spaced(street|addr[_-]?line[_-]?[12]?)}'
+        - '{col_prefix(street|addr[_-]?line[_-]?[12]?)}'
+        - '{col_typed(street|addr[_-]?line[_-]?[12]?)}'
+        - '{col_assigned(street|addr[_-]?line[_-]?[12]?)}'
+        - '{col_call(street|addr[_-]?line[_-]?[12]?)}'
+        - '{col_map(street|addr[_-]?line[_-]?[12]?)}'
+        - '{decl_tag(street|addr[_-]?line[_-]?[12]?)}'
+        - '{decl_list(street|addr[_-]?line[_-]?[12]?)}'
+        - '{decl_sql(street|addr[_-]?line[_-]?[12]?)}'
       flags: i
     outcome: {concept: pd:Street, category: profile_data, name_words: [street], aliases: [street, street1, street2, address1, address2]}
     reason: >-
@@ -312,9 +331,25 @@ rules:
 
   - id: pii-signals/postal-code
     languages: [any]
+    requires:
+      near:
+        any:
+          - '\b(?:zip[_-]?)?(?:postal[_-]?code|zip[_-]?code|postcode)\b'
+          - '{company_addr}'
+        lines_before: 30
+        lines_after: 30
     match:
       any:
         - '\b(?:zip[_-]?)?(?:postal[_-]?code|zip[_-]?code|postcode)\b'
+        - '{col_spaced(zip|postal)}'
+        - '{col_prefix(zip|postal)}'
+        - '{col_typed(zip|postal)}'
+        - '{col_assigned(zip|postal)}'
+        - '{col_call(zip|postal)}'
+        - '{col_map(zip|postal)}'
+        - '{decl_tag(zip|postal)}'
+        - '{decl_list(zip|postal)}'
+        - '{decl_sql(zip|postal)}'
       flags: i
     outcome: {concept: pd:PostalCode, category: profile_data, name_words: [postal, code], aliases: [zipcode, zip_code, postcode, postal_code]}
     reason: A zip code, postcode or postal code field holds the postal-code part of an address, a part held on its own (owner decision of 2026-12-14).
@@ -348,9 +383,25 @@ rules:
 
   - id: pii-signals/region
     languages: [any]
+    requires:
+      near:
+        any:
+          - '\b(county|province|state[_-]?province|country[_-]?area|city[_-]?area)\b'
+          - '{company_addr}'
+        lines_before: 30
+        lines_after: 30
     match:
       any:
         - '\b(county|province|state[_-]?province|country[_-]?area|city[_-]?area)\b'
+        - '{col_spaced(state|region|county|province)}'
+        - '{col_prefix(state|region|county|province)}'
+        - '{col_typed(state|region|county|province)}'
+        - '{col_assigned(state|region|county|province)}'
+        - '{col_call(state|region|county|province)}'
+        - '{col_map(state|region|county|province)}'
+        - '{decl_tag(state|region|county|province)}'
+        - '{decl_list(state|region|county|province)}'
+        - '{decl_sql(state|region|county|province)}'
       flags: i
     outcome: {concept: pd:Region, category: profile_data, name_words: [county], aliases: [county, province, state_province, country_area, city_area]}
     reason: >-
@@ -463,6 +514,12 @@ rules:
     # action, a route and prose (the login page, /login, Too many login attempts), so it counts only
     # as the name of a declared field (see fragments), a member (user.login), a symbol (:login), a key
     # (['login'], json:"login"), a name assigned or typed (login = ..., login: str) or a login and password pair.
+    requires:
+      not_near:
+        any:
+          - '{system_table}'
+        lines_before: 40
+        lines_after: 40
     match:
       any:
         - '\b(username|user[_-]?name|login[_-]?id)\b'
@@ -629,6 +686,12 @@ rules:
 
   - id: pii-signals/password
     languages: [any]
+    requires:
+      not_near:
+        any:
+          - '{system_table}'
+        lines_before: 40
+        lines_after: 40
     match:
       any:
         - '\b(password|passwd|pass|pwd|passphrase)\b'
@@ -819,6 +882,7 @@ rules:
             class ApiKey(models.Model):
                 user = models.ForeignKey(User)
                 token = models.CharField(max_length=64)
+                expires_at = models.DateTimeField()
           outcome: {concept: dpx:AccessToken}
       negative:
         - code: |
@@ -858,7 +922,7 @@ rules:
       near:
         any:
           - '(?!)'
-          - '{company_place}'
+          - '{company_loc}'
         lines_before: 30
         lines_after: 30
     match:

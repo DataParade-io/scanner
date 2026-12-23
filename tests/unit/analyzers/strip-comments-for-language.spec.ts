@@ -96,6 +96,27 @@ describe("personal-data inventory tags comment matches", () => {
     expect(raw).toHaveLength(2);
   });
 
+  it("a short name declared in a schema comment counts with the company of its table, and only then", () => {
+    const person = [
+      "# == Schema Information",
+      "#",
+      "# Table name: login_activities",
+      "#",
+      "#  city           :string",
+      "#  ip             :string",
+      "#  user_agent     :text",
+    ].join("\n");
+    const server = ["# Table name: servers", "#", "#  hostname       :string", "#  ip             :string", "#  port           :integer"].join("\n");
+    const lines = (path: string, content: string, key: string) => {
+      const inventory = buildPersonalDataInventoryFromIngest([file(path, "ruby", content)], []);
+      return projectPersonalDataFindings(inventory, "data-items")
+        .find((f) => f.subjectKey === key)
+        ?.evidenceLocations.map((loc) => loc.startLine);
+    };
+    expect(lines("app/models/login_activity.rb", person, "data_item:pd:IPAddress")).toEqual([6]);
+    expect(lines("app/models/server.rb", server, "data_item:pd:IPAddress")).toBeUndefined();
+  });
+
   it("a comment that declares a field counts toward the data item, not toward occurrences", () => {
     const content = [
       "class User < ActiveRecord::Base",
