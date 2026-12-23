@@ -51,6 +51,22 @@ const piiSignal = {
   }),
 };
 
+/**
+ * A decision on one stored field from its parsed store (patterns/stored-field-decisions.rules.yaml). The text a rule
+ * reads is one header line and one line per field of the store; the rule matches the line of the field it judges.
+ */
+const fieldDecision = {
+  settings: z.strictObject({}),
+  outcome: z.strictObject({
+    /** `personal`: the field holds the type. `not_personal`: it does not. `undecided`: it may, and the table does not say. */
+    decision: z.enum(["personal", "not_personal", "undecided"]),
+    /** The type: a concept CURIE in personal-data-taxonomy.yaml. */
+    concept: z.string().regex(/^[a-z][a-z0-9]*:[A-Z][A-Za-z0-9]*$/, "use a CURIE such as pd:EmailAddress"),
+    /** Report bucket, as in the pii_signal outcome. */
+    category: z.enum(["identifiers", "profile_data", "credentials"]),
+  }),
+};
+
 /** Words that show data which is not personal data by itself (patterns/non-pii-signals.rules.yaml). */
 const nonPiiSignal = {
   settings: z.strictObject({}),
@@ -110,6 +126,7 @@ const httpClientCall = {
 export const signalKinds = {
   data_action: dataActionKind,
   pii_signal: piiSignal,
+  field_decision: fieldDecision,
   non_pii_signal: nonPiiSignal,
   property_signal: propertySignal,
   actor_signal: actorSignal,

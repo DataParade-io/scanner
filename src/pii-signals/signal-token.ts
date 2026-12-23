@@ -32,8 +32,8 @@ export function splitWords(identifier: string): string[] {
  * an email by this test; a field `email` is.
  */
 export function signalNameFires(signalId: string, filePath: string): (token: string) => boolean {
-  const rule = loadPiiSignalRules().find((candidate) => candidate.id === signalId);
+  const rules = loadPiiSignalRules().filter((candidate) => candidate.id === signalId);
   return (token) =>
-    (rule?.patterns.some((pattern) => pattern.test(token)) ?? false) ||
+    rules.some((rule) => rule.patterns.some((pattern) => pattern.test(token))) ||
     resolveAliasRuleIdsForToken(token, token, 0, filePath).includes(signalId);
 }

@@ -28,6 +28,7 @@ import {
 import type { PartialSource } from "./stored-field-sources";
 import { storedHas, storedValue, styleLabel, unreadSourceMatches, unreadSourceSignals } from "./stored-field-rules";
 import { countWork } from "./stored-field-work";
+import { ruleCoversName } from "./name-coverage";
 
 /**
  * Stored fields (KDATAP-ac0e6f): the column catalog read for every type, one entry per field, with a
@@ -57,7 +58,7 @@ export interface StoredFieldResult {
 }
 
 /** The candidates that make fields: ghost-style objects count only on a table that also has a text column. */
-function fieldCandidates(candidates: readonly ColumnCandidate[]): ColumnCandidate[] {
+export function fieldCandidates(candidates: readonly ColumnCandidate[]): ColumnCandidate[] {
   const evidenced = new Set(candidates.filter((c) => c.evidence === "schema-object" && !c.allTypesOnly).map((c) => `${c.file}\u0000${c.table}`));
   return candidates.filter((candidate) => {
     if (!STORAGE.has(candidate.evidence)) return false;
@@ -76,7 +77,7 @@ function entityKey(candidate: ColumnCandidate): string {
   return storeName(candidate.table ?? candidate.model ?? "?");
 }
 
-interface Group {
+export interface Group {
   key: string;
   /** The store and its service: every field of one table has one identity, whichever source declared it. */
   identity: string;
@@ -127,7 +128,7 @@ export function joinRoots(roots: Iterable<string>): Map<string, string> {
 }
 
 /** One group per field: a model and the migrations of its own service that create its column are one field. */
-function groupFields(candidates: readonly ColumnCandidate[]): Group[] {
+export function groupFields(candidates: readonly ColumnCandidate[]): Group[] {
   // The service of a file is read once, and the services of one store are joined once for all its columns.
   const rootOfFile = new Map<string, string>();
   const rootOf = (file: string): string => {
@@ -196,7 +197,7 @@ function groupFields(candidates: readonly ColumnCandidate[]): Group[] {
 
 const SOURCE_ORDER: ColumnEvidence[] = ["orm-field", "prisma-model", "content-type", "schema-object", "migration", "sql-ddl", "comment-schema"];
 
-function sourceRank(evidence: ColumnEvidence): number {
+export function sourceRank(evidence: ColumnEvidence): number {
   const index = SOURCE_ORDER.indexOf(evidence);
   return index < 0 ? SOURCE_ORDER.length : index;
 }
@@ -246,11 +247,15 @@ function hitNamesField(hit: PiiSignalHit, column: string, fires: (token: string)
   return fires(column);
 }
 
-export function buildStoredFields(input: StoredFieldInput): StoredFieldResult {
-  const { candidates, dynamicSchemas, emptyTables, partialSources } = collectStoredColumnCandidates(input.files, input.schemaFiles);
+/** The lines of a file, and the declaration of a field from its name line (several names on one line: the part of each). */
+export function declarationReader(
+  files: readonly FileInfo[],
+  schemaFiles: readonly SchemaFile[],
+  used: readonly ColumnCandidate[],
+): { linesOf: (file: string) => string[] | undefined; blockOf: (file: string, line: number, candidate: ColumnCandidate) => DeclarationBlock | undefined } {
   const filesByPath = new Map<string, FileInfo | SchemaFile>();
-  for (const file of input.schemaFiles) filesByPath.set(file.path, file);
-  for (const file of input.files) filesByPath.set(file.path, file);
+  for (const file of schemaFiles) filesByPath.set(file.path, file);
+  for (const file of files) filesByPath.set(file.path, file);
   const contents = new Map<string, string[]>();
   const linesOf = (file: string): string[] | undefined => {
     let lines = contents.get(file);
@@ -261,7 +266,26 @@ export function buildStoredFields(input: StoredFieldInput): StoredFieldResult {
     contents.set(file, lines);
     return lines;
   };
+  // The names declared on each line, in order: with several on one line, the text of each is cut to its own part.
+  const namesOnLine = new Map<string, string[]>();
+  for (const candidate of used) {
+    const key = `${candidate.file}\u0000${candidate.line}`;
+    const name = candidate.property ?? candidate.column;
+    const list = namesOnLine.get(key) ?? [];
+    if (!list.includes(name)) list.push(name);
+    namesOnLine.set(key, list);
+  }
+  const blockOf = (file: string, line: number, candidate: ColumnCandidate): DeclarationBlock | undefined => {
+    const fileLines = linesOf(file);
+    if (!fileLines) return undefined;
+    const names = namesOnLine.get(`${file}\u0000${line}`) ?? [];
+    return declarationBlock(fileLines, line, names.length > 1 ? { name: candidate.property ?? candidate.column, names } : undefined);
+  };
+  return { linesOf, blockOf };
+}
 
+export function buildStoredFields(input: StoredFieldInput): StoredFieldResult {
+  const { candidates, dynamicSchemas, emptyTables, partialSources } = collectStoredColumnCandidates(input.files, input.schemaFiles);
   // Hits by file, for the classification: the matches that count toward a data item (code, and comments on a line that declares the field).
   const hitsByFile = new Map<string, PiiSignalHit[]>();
   for (const hit of input.hits) {
@@ -281,22 +305,8 @@ export function buildStoredFields(input: StoredFieldInput): StoredFieldResult {
     return matcher(token);
   };
 
-  // The names declared on each line, in order: with several on one line, the text of each is cut to its own part.
   const used = fieldCandidates(candidates);
-  const namesOnLine = new Map<string, string[]>();
-  for (const candidate of used) {
-    const key = `${candidate.file}\u0000${candidate.line}`;
-    const name = candidate.property ?? candidate.column;
-    const list = namesOnLine.get(key) ?? [];
-    if (!list.includes(name)) list.push(name);
-    namesOnLine.set(key, list);
-  }
-  const blockOf = (file: string, line: number, candidate: ColumnCandidate): DeclarationBlock | undefined => {
-    const fileLines = linesOf(file);
-    if (!fileLines) return undefined;
-    const names = namesOnLine.get(`${file}\u0000${line}`) ?? [];
-    return declarationBlock(fileLines, line, names.length > 1 ? { name: candidate.property ?? candidate.column, names } : undefined);
-  };
+  const { linesOf, blockOf } = declarationReader(input.files, input.schemaFiles, used);
   const grouped = groupFields(used);
   // One text for a table in the whole list: the one that the best source of the table gives (`Tenant` or `tenants`).
   const storeText = new Map<string, { rank: number; file: string; line: number; text: string }>();
@@ -331,7 +341,7 @@ export function buildStoredFields(input: StoredFieldInput): StoredFieldResult {
     const nullable = block?.read ? declaredNullable(text, style, block.shared) : undefined;
 
     // Classification: a match of the detection on a declaration line, whose type the field's own name names.
-    const classification = new Map<string, { type: string; ruleId?: string }>();
+    const classification = new Map<string, { type: string; ruleId?: string; reason?: string }>();
     for (const location of locations) {
       // The declaration from its name line to its last line (a call that continues on the next lines).
       const locationLines = linesOf(location.file);
@@ -343,15 +353,17 @@ export function buildStoredFields(input: StoredFieldInput): StoredFieldResult {
         const onCompanion = companionLine !== undefined && hit.evidence.startLine <= companionLine && hit.evidence.endLine >= companionLine;
         if (!onCompanion && (hit.evidence.startLine > last || hit.evidence.endLine < location.line)) continue;
         const names = onCompanion ? [`${main.column}_id`] : [...new Set([main.column, ...entries.flatMap((e) => (e.property ? [e.property] : []))])];
-        if (classification.has(hit.id) || !names.some((name) => hitNamesField(hit, name, (token) => isConcept(hit.id, location.file, token)))) continue;
-        const ruleId = piiRuleIdForConcept(hit.id);
-        classification.set(hit.id, { type: hit.id, ...(ruleId ? { ruleId } : {}) });
+        if (classification.has(hit.id)) continue;
+        const declared = locationLines && !onCompanion ? locationLines.slice(location.line - 1, last) : [];
+        if (!names.some((name) => hitNamesField(hit, name, (token) => isConcept(hit.id, location.file, token)) || (declared.length > 0 && ruleCoversName(hit.id, name, declared)))) continue;
+        const ruleId = hit.decidedBy?.ruleId ?? piiRuleIdForConcept(hit.id);
+        classification.set(hit.id, { type: hit.id, ...(ruleId ? { ruleId } : {}), ...(hit.decidedBy ? { reason: hit.decidedBy.reason } : {}) });
       }
     }
     const classified = [...classification.values()].sort((a, b) => a.type.localeCompare(b.type));
     const store = storeText.get(group.identity)?.text ?? main.table ?? main.model ?? "?";
     const model = main.model !== undefined && main.model !== store ? main.model : undefined;
-    const reasons: StoredFieldReason[] = classified.map((c) => ({ ...(c.ruleId ? { ruleId: c.ruleId } : {}), text: `The name of the field is an occurrence of ${c.type}.` }));
+    const reasons: StoredFieldReason[] = classified.map((c) => ({ ...(c.ruleId ? { ruleId: c.ruleId } : {}), text: c.reason ?? `The name of the field is an occurrence of ${c.type}.` }));
     return {
       id: `stored_field:${store}.${main.column}@${main.file}`,
       store,

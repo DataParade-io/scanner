@@ -52,6 +52,11 @@ export interface PiiSignalHit {
   /** Set during matching: the qualifier is only a receiver variable's name. */
   weakName?: boolean;
   /**
+   * The hit is the decision of the stored-field rule pack on a field of a parsed store, not a match of a line rule:
+   * the rule that decided and its reason in words for a customer.
+   */
+  decidedBy?: { ruleId: string; reason: string };
+  /**
    * Same-file declaration of the mentioned name, or `unresolved` (KDATAP-8e47c2).
    * Absent when the line has no code occurrence to declare or the file is not analyzed.
    */
@@ -272,7 +277,7 @@ export function matchPiiSignalsInFile(
       if (!matched) {
         continue;
       }
-      if (rule.guards && !guardsHoldAt(rule.guards, lines, lineIndex, fileHasCache, input.filePath)) continue;
+      if (rule.guards && !guardsHoldAt(rule.guards, lines, lineIndex, fileHasCache)) continue;
       regexMatchedRuleIds.add(rule.id);
       hits.push({
         id: rule.id,

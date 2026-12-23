@@ -75,12 +75,6 @@ describe("context guards", () => {
         '{ code: "dry_run = true\\nmodel.save(x)" }',
       ) +
       rule(
-        "path-has",
-        "    match: { any: ['\\.exec\\('] }\n    requires: { file_has: ['^import .*\\bpg\\b'], path_has: ['\\.sql$'] }\n    outcome: { control: path-has, effect: mitigates }",
-        '{ code: "import pg from \\"pg\\"\\nrun.exec(1)", line: 2, outcome: { control: path-has } }',
-        '{ code: "run.exec(1)" }',
-      ) +
-      rule(
         "near",
         "    match: { any: ['\\bsend\\('] }\n    requires: { near: { any: ['\\btls\\b'], lines: 2 } }\n    outcome: { control: near, effect: mitigates }",
         '{ code: "tls = true\\nx = 1\\nsend(x)", line: 3, outcome: { control: near } }, { code: "send(x)\\ny = 1\\ntls = on", line: 1, outcome: { control: near } }',
@@ -105,18 +99,12 @@ describe("context guards", () => {
         '{ code: "class Post < ApplicationRecord\\nend\\nhas_many :tags" }, { code: "class Plain\\n  has_many :tags\\nend" }',
       ),
   );
-  const run = (id: string, code: string, path = "f") =>
-    pack.matchLines({ path, lines: code.split("\n") }, { filter: (r) => r.id === `demo/${id}` }).map((m) => m.evidence.startLine);
+  const run = (id: string, code: string) =>
+    pack.matchLines({ path: "f", lines: code.split("\n") }, { filter: (r) => r.id === `demo/${id}` }).map((m) => m.evidence.startLine);
 
   it("file_has needs an import (or any line) elsewhere in the file", () => {
     expect(run("file-has", 'import pg from "pg"\n\nconst r = await db.query(sql)')).toEqual([3]);
     expect(run("file-has", "const r = await db.query(sql)")).toEqual([]);
-  });
-
-  it("path_has satisfies file_has by the path of the file", () => {
-    expect(run("path-has", "run.exec(1)")).toEqual([]);
-    expect(run("path-has", "run.exec(1)", "db/q.sql")).toEqual([1]);
-    expect(run("path-has", 'import pg from "pg"\nrun.exec(1)')).toEqual([2]);
   });
 
   it("file_lacks drops the match when the file has the line", () => {

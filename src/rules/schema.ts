@@ -60,13 +60,6 @@ const nearSchema = z
 const requiresSchema = z.strictObject({
   /** The file must contain a match of at least one of these regexes, such as an import. */
   file_has: z.array(z.string().min(1)).min(1).optional(),
-  /**
-   * With `file_has`: the guard also holds when the path of the file matches one of these regexes. Alone:
-   * the path must match one of them. A rule that needs "a file that declares stored data" names the
-   * markers in `file_has` and the kinds of file that always declare data (a model directory, a schema
-   * file) here.
-   */
-  path_has: z.array(z.string().min(1)).min(1).optional(),
   /** The file must contain no match of any of these regexes. */
   file_lacks: z.array(z.string().min(1)).min(1).optional(),
   /**

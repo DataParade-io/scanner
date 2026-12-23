@@ -2,7 +2,7 @@ import {
   blankPythonDocstrings,
   stripCommentsForLanguage,
 } from "../../../src/analyzers/shared/strip-comments-for-language";
-import { buildPersonalDataInventoryFromIngest } from "../../../src/eval-layers/personal-data-inventory";
+import { buildPersonalDataInventoryFromIngest, ensureDeclarationEngine } from "../../../src/eval-layers/personal-data-inventory";
 import { projectPersonalDataFindings } from "../../../src/eval-layers/collect-personal-data-findings";
 import type { FileInfo } from "../../../src/core/types/file";
 
@@ -74,6 +74,11 @@ describe("stripCommentsForLanguage", () => {
 });
 
 describe("personal-data inventory tags comment matches", () => {
+  // The stored-field rules read the parsed store, which needs the analysis engine.
+  beforeAll(async () => {
+    await ensureDeclarationEngine();
+  }, 60_000);
+
   function emailHits(path: string, language: FileInfo["language"], lines: string[]) {
     const { hits } = buildPersonalDataInventoryFromIngest([file(path, language, lines.join("\n"))], []);
     return hits.filter((hit) => hit.id === "pd:EmailAddress");

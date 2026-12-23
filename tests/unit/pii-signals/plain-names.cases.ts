@@ -2,7 +2,8 @@
  * Cases for the plainly named stored fields (2026-12-23), written before the rules. A positive is a
  * declared field whose name says its type; a look-alike is the same word in another meaning, in the same
  * style where one exists. A short word (state, code, token, ip, name, country) is a positive only with
- * the company it keeps: the other fields of the same table, or the name of the table.
+ * the company it keeps: the other fields of the same store, which the stored-field rules read. A case
+ * here is one snippet; the stores with their company are in stored-field-decisions.cases.ts.
  */
 export const IP = "pd:IPAddress";
 export const PASSWORD = "pd:Password";
@@ -43,12 +44,9 @@ export const positives: Positive[] = [
   p("network address", "sqlalchemy bare ip", "app/models.py", IP, "class UserSession(Base):\n    user_id = Column(Integer)\n    ip = Column(String(45))\n    user_agent = Column(String)\n"),
   p("network address", "go struct tag", "internal/models/audit.go", IP, 'type AuditLogEntry struct {\n\tID uuid.UUID `db:"id"`\n\tIPAddress string `json:"ip_address" db:"ip_address"`\n}\n'),
   p("network address", "prisma bare ip", "prisma/schema.prisma", IP, "model Visit {\n  id        String @id\n  sessionId String\n  ip        String?\n  country   String?\n}\n"),
-  p("network address", "laravel", "database/migrations/1_x.php", IP, "            $table->string('ip_address', 45)->nullable();"),
   p("network address", "typeorm camel", "src/login-attempt.entity.ts", IP, "  @Column({ nullable: true })\n  clientIp: string;\n"),
   p("network address", "jpa", "src/main/java/LoginAttempt.java", IP, '  @Column(name = "remote_ip")\n  private String remoteIp;\n'),
-  p("network address", "entity framework", "Models/Visit.cs", IP, "public class Visit\n{\n    public string? IpAddress { get; set; }\n}\n"),
   p("network address", "sql inet", "db/001.sql", IP, "CREATE TABLE login_attempts (\n  user_id int,\n  ip inet,\n  created_at timestamp\n);\n"),
-  p("network address", "mongoose", "src/visit.js", IP, "const schema = new Schema({\n  ipAddress: { type: String },\n});\n"),
   // password hash
   p("password hash", "rails annotate", "app/models/user.rb", PASSWORD, '#  encrypted_password     :string           default(""), not null'),
   p("password hash", "rails schema", "db/schema.rb", PASSWORD, '  t.string "encrypted_password", default: "", null: false'),
@@ -64,39 +62,25 @@ export const positives: Positive[] = [
   p("password hash", "typeorm", "src/account.entity.ts", PASSWORD, "  @Column()\n  passwordHash: string;\n"),
   // token
   p("token", "go provider refresh", "internal/models/flow_state.go", ACCESS, 'type FlowState struct {\n\tProviderRefreshToken string `json:"provider_refresh_token" db:"provider_refresh_token"`\n}\n'),
-  p("token", "rails annotate refresh", "app/models/user.rb", ACCESS, "#  refresh_token         :string"),
   p("token", "django access token", "app/models.py", ACCESS, "class Grant(models.Model):\n    access_token = models.CharField(max_length=255)\n"),
   p("token", "prisma refresh token", "prisma/schema.prisma", ACCESS, "model Session {\n  id           String   @id\n  userId       String\n  refreshToken String\n  expiresAt    DateTime\n}\n"),
   p("token", "sqlalchemy", "app/models.py", ACCESS, "    refresh_token = Column(String(255), index=True)"),
-  p("token", "jpa", "src/main/java/Grant.java", ACCESS, "  private String accessToken;"),
   p("token", "laravel api token", "database/migrations/1_x.php", ACCESS, "            $table->string('api_token', 80)->unique()->nullable();"),
-  p("token", "csharp", "Models/Grant.cs", ACCESS, "public class Grant\n{\n    public string AccessToken { get; set; }\n}\n"),
   p("token", "mongoose", "src/grant.js", ACCESS, "const schema = new Schema({\n  refreshToken: String,\n});\n"),
-  p("token", "rails remember", "db/schema.rb", SESSION, '  t.string "remember_token"'),
   p("token", "go bare token with company", "internal/models/refresh_token.go", ACCESS, 'type RefreshToken struct {\n\tToken  string    `db:"token"`\n\tUserID uuid.UUID `db:"user_id"`\n\tRevoked bool     `db:"revoked"`\n}\n'),
   p("token", "django bare token with company", "app/models.py", ACCESS, "class ApiKey(models.Model):\n    user = models.ForeignKey(User)\n    token = models.CharField(max_length=64)\n    expires_at = models.DateTimeField()\n"),
-  p("token", "php fillable bare token with company", "app/Models/ApiKey.php", ACCESS, "    protected $fillable = [\n        'user_id',\n        'token',\n        'expires_at',\n    ];\n"),
   // postal address part
-  p("postal address part", "rails annotate zip", "app/models/address.rb", POSTAL, "#  city       :string\n#  state      :string\n#  zip        :string\n"),
-  p("postal address part", "rails annotate state", "app/models/address.rb", REGION, "#  city       :string\n#  state      :string\n#  zip        :string\n"),
   p("postal address part", "prisma state", "prisma/schema.prisma", REGION, "model Address {\n  street String\n  city   String\n  state  String\n  zip    String\n}\n"),
   p("postal address part", "prisma zip", "prisma/schema.prisma", POSTAL, "model Address {\n  street String\n  city   String\n  state  String\n  zip    String\n}\n"),
   p("postal address part", "django state", "app/models.py", REGION, "class Address(models.Model):\n    city = models.CharField(max_length=80)\n    state = models.CharField(max_length=2)\n"),
-  p("postal address part", "csharp state", "Models/Address.cs", REGION, "public class Address\n{\n    public string City { get; set; }\n    public string State { get; set; }\n}\n"),
   p("postal address part", "sql zip", "db/001.sql", POSTAL, "CREATE TABLE addresses (\n  street varchar(100),\n  city varchar(50),\n  state char(2),\n  zip varchar(10)\n);\n"),
-  p("postal address part", "laravel zip", "database/migrations/1_x.php", POSTAL, "            $table->string('city');\n            $table->string('zip', 10);\n"),
-  p("postal address part", "typeorm zip", "src/address.entity.ts", POSTAL, "  @Column()\n  city: string;\n\n  @Column()\n  zip: string;\n"),
-  p("postal address part", "go struct zip", "models/address.go", POSTAL, "type Address struct {\n\tCity string\n\tZip  string\n}\n"),
-  p("postal address part", "jpa state", "src/main/java/Address.java", REGION, "  private String city;\n  private String state;\n"),
   p("postal address part", "bare street", "models/address.go", STREET, "type Address struct {\n\tStreet string\n\tCity   string\n}\n"),
   // location
   p("location", "rails annotate country", "app/models/login_activity.rb", LOCATION, "# Table name: login_activities\n#\n#  country        :string\n#  ip             :string\n#  region         :string\n"),
-  p("location", "rails annotate region", "app/models/login_activity.rb", REGION, "# Table name: login_activities\n#\n#  country        :string\n#  ip             :string\n#  region         :string\n"),
   p("location", "prisma session", "prisma/schema.prisma", LOCATION, "model Session {\n  id      String  @id\n  browser String?\n  country String? @db.Char(2)\n  region  String? @db.VarChar(20)\n}\n"),
   p("location", "django country", "app/models.py", LOCATION, "class LoginEvent(models.Model):\n    ip_address = models.GenericIPAddressField()\n    country = models.CharField(max_length=2)\n"),
   p("location", "go latitude", "models/visit.go", LOCATION, 'type Visit struct {\n\tUserID    string  `db:"user_id"`\n\tLatitude  float64 `db:"latitude"`\n\tLongitude float64 `db:"longitude"`\n}\n'),
   p("location", "sqlalchemy coordinates", "app/models.py", LOCATION, "class Visit(Base):\n    ip = Column(String)\n    latitude = Column(Float)\n    longitude = Column(Float)\n"),
-  p("location", "csharp country", "Models/ApplicationUser.cs", LOCATION, "public class ApplicationUser\n{\n    public string Email { get; set; }\n    public string Country { get; set; }\n}\n"),
   p("location", "laravel coordinates", "database/migrations/1_x.php", LOCATION, "Schema::create('visits', function (Blueprint $table) {\n            $table->unsignedBigInteger('user_id');\n            $table->decimal('latitude', 10, 7);\n});\n"),
   p("location", "jpa", "src/main/java/Visit.java", LOCATION, "@Entity\npublic class Visit {\n  private String ip;\n  private Double longitude;\n}\n"),
   // birth date
@@ -111,26 +95,16 @@ export const positives: Positive[] = [
   p("birth date", "laravel", "database/migrations/1_x.php", BIRTH, "            $table->date('date_of_birth');"),
   p("birth date", "sqlalchemy compound", "app/models.py", BIRTH, "    youth_dob = Column(Date)"),
   // role name
-  p("role name", "rails annotate youth", "app/models/fund_request.rb", NAME, "#  youth_name                    :text"),
-  p("role name", "django student", "app/models.py", NAME, "    student_name = models.CharField(max_length=100)"),
   p("role name", "prisma patient", "prisma/schema.prisma", NAME, "model Visit {\n  patientName String\n}\n"),
-  p("role name", "csharp guardian", "Models/Enrollment.cs", NAME, "public class Enrollment\n{\n    public string GuardianName { get; set; }\n}\n"),
   p("role name", "laravel volunteer", "database/migrations/1_x.php", NAME, "            $table->string('volunteer_name');"),
-  p("role name", "go supervisor", "models/shift.go", NAME, "type Shift struct {\n\tSupervisorName string\n}\n"),
-  p("role name", "jpa contact", "src/main/java/Lead.java", NAME, "  private String contactName;"),
   p("role name", "typeorm customer", "src/order.entity.ts", NAME, "  @Column()\n  customerName: string;\n"),
   p("role name", "sql buyer", "db/001.sql", NAME, "CREATE TABLE orders (\n  id int,\n  buyer_name VARCHAR(100)\n);\n"),
-  p("role name", "bare name in a person table (csharp)", "Models/Buyer.cs", NAME, "public class Buyer\n{\n    public string IdentityGuid { get; private set; }\n    public string Name { get; private set; }\n}\n"),
   p("role name", "bare name in a person table (django)", "app/models.py", NAME, "class Patient(models.Model):\n    name = models.CharField(max_length=100)\n    email = models.EmailField()\n"),
   p("role name", "bare name in a person table (annotate)", "app/models/judge.rb", NAME, "# == Schema Information\n#\n# Table name: judges\n#\n#  id          :bigint           not null, primary key\n#  name        :string\n"),
   // click id
   p("click id", "prisma", "prisma/schema.prisma", TRACKING, "model WebsiteEvent {\n  gclid String? @db.VarChar(255)\n}\n"),
-  p("click id", "rails", "db/schema.rb", TRACKING, '  t.string "fbclid"'),
-  p("click id", "django", "app/models.py", TRACKING, "    msclkid = models.CharField(max_length=255, blank=True)"),
   p("click id", "sql", "db/001.sql", TRACKING, "CREATE TABLE visits (\n  id int,\n  ttclid VARCHAR(255)\n);\n"),
   p("click id", "go", "models/visit.go", TRACKING, 'type Visit struct {\n\tGclid string `db:"gclid"`\n}\n'),
-  p("click id", "typescript", "src/visit.entity.ts", TRACKING, "export interface Visit {\n  twclid?: string;\n}\n"),
-  p("click id", "csharp", "Models/Visit.cs", TRACKING, "public class Visit\n{\n    public string Dclid { get; set; }\n}\n"),
   p("click id", "prisma map", "prisma/schema.prisma", TRACKING, 'model WebsiteEvent {\n  lifatid String? @map("li_fat_id") @db.VarChar(255)\n}\n'),
   p("click id", "laravel", "database/migrations/1_x.php", TRACKING, "            $table->string('yclid')->nullable();"),
   p("click id", "mongoose", "src/visit.js", TRACKING, "const schema = new Schema({\n  gbraid: String,\n});\n"),
@@ -138,7 +112,6 @@ export const positives: Positive[] = [
   p("token", "typeorm entity", "src/entity/Account.ts", ACCESS, "@Entity()\nexport class UserAccount {\n  @Column()\n  email: string;\n  @Column()\n  accessToken: string;\n}"),
   p("location", "session model", "prisma/schema.prisma", LOCATION, "model Session {\n  id Int @id\n  browser String?\n  country String? @db.Char(2)\n}\n"),
   p("location", "annotate comment", "app/models/login_activity.rb", LOCATION, "# == Schema Information\n#\n# Table name: login_activities\n#\n#  ip      :string\n#  country :string\n#  city    :string"),
-  p("network address", "c# identity user", "Model/ApplicationUser.cs", IP, "public class ApplicationUser : IdentityUser\n{\n    public string City { get; set; }\n    public string LastIp { get; set; }\n}"),
   p("click id", "prisma session", "prisma/schema.prisma", TRACKING, "model Session {\n  id Int @id\n  gclid String? @db.VarChar(255)\n}\n"),
 ];
 

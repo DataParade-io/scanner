@@ -736,7 +736,7 @@ describe("stored fields: comments, lists and operations", () => {
     const { fields, coverage } = run([context, order, entity, customer, other, config]);
     expect(lines(fields)).toEqual([
       "Entity.Id int - ? unknown",
-      "Order.BuyerName string - ? unknown",
+      "Order.BuyerName string - ? personal",
       "Order.PlacedAt DateTime - ? unknown",
       "Order.Total decimal? - null unknown",
       "Postal.Street string - ? personal",

@@ -1,8 +1,21 @@
-import { matchPiiSignalsInFile } from "../../../src/pii-signals/match-pii-signals";
+import { buildPersonalDataInventoryFromIngest, ensureDeclarationEngine } from "../../../src/eval-layers/personal-data-inventory";
+import { getFileLanguage } from "../../../src/ingest/file-system";
+import { schemaFileKind } from "../../../src/ingest/schema-files";
 import { GROUP_CONCEPTS, lookAlikes, positives } from "./plain-names.cases";
 
-const hitIds = (file: string, code: string): Set<string> =>
-  new Set(matchPiiSignalsInFile({ filePath: file, content: code }).map((hit) => hit.id));
+// The names that say their type alone are line rules (pii-signals); the short words and the logins of a system are
+// decided from the parsed store (stored-field-decisions). The cases run through the inventory, which does both.
+beforeAll(async () => {
+  await ensureDeclarationEngine();
+}, 60_000);
+
+const hitIds = (filePath: string, content: string): Set<string> => {
+  const language = getFileLanguage(filePath) ?? "text";
+  const file = { path: filePath, name: filePath.split("/").pop() as string, language, content, size: content.length } as Parameters<typeof buildPersonalDataInventoryFromIngest>[0][number];
+  const kind = schemaFileKind(filePath);
+  const schemaFiles = kind ? [{ path: filePath, kind, content }] : [];
+  return new Set(buildPersonalDataInventoryFromIngest([file], [], schemaFiles).hits.map((hit) => hit.id));
+};
 
 describe("plainly named stored fields: a declared field", () => {
   it.each(positives.map((c) => [`${c.group}: ${c.name}`, c] as const))("%s", (_name, c) => {
