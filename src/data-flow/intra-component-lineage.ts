@@ -86,9 +86,41 @@ function buildContextSpan(lines: string[], centerLine: number): string {
   return lines.slice(start, end).join("\n");
 }
 
-function hasPersonalDataReference(span: string, contextSpan: string): boolean {
-  const text = `${span}\n${contextSpan}`;
+/**
+ * What the personal-data patterns found in the last scope read: the pattern that matched, or none. The
+ * lines of one function or class are asked about one after another, each with the text of the whole scope.
+ */
+let lastScope: { text: string; found: RegExp | undefined } | undefined;
 
+/** How much of a scope is read again with each line when no pattern matched the scope before. */
+const SCOPE_HEAD_CHARS = 2_000;
+
+/** Whether a personal-data pattern matches the line followed by the text of its scope. */
+export function namesPersonalData(span: string, scopeText: string): boolean {
+  const text = `${span}\n${scopeText}`;
+  if (lastScope?.text === scopeText) {
+    if (lastScope.found?.test(text)) return true;
+    // Nothing in this scope matched after another line, so a match now has to begin in this line or just
+    // after it. A match in the shortened text is confirmed below on the whole text.
+    if (!lastScope.found && scopeText.length > SCOPE_HEAD_CHARS) {
+      const head = text.slice(0, span.length + SCOPE_HEAD_CHARS);
+      if (!personalDataPattern(head)) return false;
+    }
+  }
+  const found = personalDataPattern(text);
+  lastScope = { text: scopeText, found };
+  return found !== undefined;
+}
+
+function personalDataPattern(text: string): RegExp | undefined {
+  for (const rule of loadPiiSignalRules()) {
+    const found = rule.patterns.find((pattern) => pattern.test(text));
+    if (found) return found;
+  }
+  return undefined;
+}
+
+function hasPersonalDataReference(span: string, contextSpan: string): boolean {
   if (
     isRouteDeclarationSpan(span, contextSpan) &&
     isRouteDeclarationWithPersonalData(span, contextSpan)
@@ -96,10 +128,8 @@ function hasPersonalDataReference(span: string, contextSpan: string): boolean {
     return true;
   }
 
-  for (const rule of loadPiiSignalRules()) {
-    if (rule.patterns.some((pattern) => pattern.test(text))) {
-      return true;
-    }
+  if (namesPersonalData(span, contextSpan)) {
+    return true;
   }
 
   if (inferDataCategoriesFromSpan(span, contextSpan).length > 0) {

@@ -369,7 +369,7 @@ rules:
     languages: [ruby]
     match:
       any:
-        - '\b[A-Z][A-Za-z0-9_:]*\.(create|create!|update|update!|upsert|upsert_all)\s*\('
+        - '\.(?<=\b[A-Z][A-Za-z0-9_:]*\.)(create|create!|update|update!|upsert|upsert_all)\s*\('
         - '\b[a-z_][A-Za-z0-9_]*\.(save|save!|update|update!)\s*(\(|$)'
       flags: i
     outcome: {action: store}
@@ -1100,7 +1100,7 @@ rules:
     languages: [ruby]
     match:
       any:
-        - '\b[A-Z][A-Za-z0-9_:]*\.(destroy|destroy_by|delete|delete_by|delete_all)\s*\('
+        - '\.(?<=\b[A-Z][A-Za-z0-9_:]*\.)(destroy|destroy_by|delete|delete_by|delete_all)\s*\('
         - '\b[a-z_][A-Za-z0-9_]*\.(destroy|destroy!|delete)\s*(\(|$)'
       flags: i
     outcome: {action: delete}

@@ -188,7 +188,7 @@ rules:
     languages: [java, csharp]
     match:
       scope: span
-      any: ['\b(?<type>[A-Z]\w*)(?:<[^>]*>)?\s+(?<name>[a-z_]\w*)\s*(?:[;=,)]|$)']
+      any: ['\b(?<type>[A-Z]\w*)(?:<[^<>]*>)?\s+(?<name>[a-z_]\w*)\s*(?:[;=,)]|$)']
     outcome: { signal: typed_member, value: '${name}:${type}' }
     reason: A Java or C# field, parameter or local writes its type first and its name second.
     fixtures:

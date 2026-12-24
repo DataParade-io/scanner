@@ -4,6 +4,7 @@ import { promises as fs } from "fs";
 
 import type { BudgetState } from "./manifest-budgets";
 import {
+  gitignorePatternToRegex,
   gitignoreRulesForDir,
   isPathIgnored,
   type IgnoreRule,
@@ -19,14 +20,6 @@ export interface WalkForManifestsOptions {
    * Predicate that selects which files in a directory should be treated as manifests.
    */
   isManifestFile: (entry: Dirent, entryPath: string) => boolean;
-}
-
-function patternToRegex(pattern: string): RegExp {
-  let escaped = pattern.replace(/[-\\^$+?.()|[\]{}*?]/g, "\\$&");
-  escaped = escaped.replace(/\\\*\\\*/g, ".*");
-  escaped = escaped.replace(/\\\*/g, "[^/]*");
-  escaped = escaped.replace(/\\\?/g, "[^/]");
-  return new RegExp(`^${escaped}$`);
 }
 
 function normalizeUserPattern(pattern: string): string {
@@ -47,7 +40,7 @@ function isExcludedByUserPatterns(
       if (rel === prefix || rel.startsWith(`${prefix}/`)) return true;
     }
 
-    if (patternToRegex(pattern).test(rel)) return true;
+    if (gitignorePatternToRegex(pattern, false).test(rel)) return true;
   }
   return false;
 }

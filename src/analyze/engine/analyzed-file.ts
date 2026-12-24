@@ -121,6 +121,9 @@ export class AnalyzedFile {
   readonly hasSyntaxError: boolean;
   private readonly config: PackConfig;
   private readonly scopes = new Map<number, Scope>();
+  /** The nearest scope of nodes already asked for (see `scopeAround`). */
+  private readonly scopeByNode = new Map<number, Scope>();
+  private readonly parents = new Map<number, Node | null>();
   private readonly rootScope: Scope;
   private readonly sitesByLine = new Map<number, Site[]>();
   /** Reference sites by name, in source order; built on first use (see `referencesBetween`). */
@@ -492,14 +495,14 @@ export class AnalyzedFile {
     for (const sites of this.sitesByLine.values()) {
       for (const site of sites) {
         if (site.role !== "member") continue;
-        const holder = site.node.parent;
+        const holder = this.parentOf(site.node);
         const access = holder && this.memberByNode.get(holder.id)?.property.id === site.node.id ? holder : undefined;
+        const user = access ? this.parentOf(access) : null;
         const className = this.classOfSiteReceiver(site);
         const write =
-          access?.parent !== undefined &&
-          access.parent !== null &&
-          /^(assignment|assignment_expression|augmented_assignment|augmented_assignment_expression)$/.test(access.parent.type) &&
-          access.parent.childForFieldName("left")?.id === access.id;
+          user !== null &&
+          /^(assignment|assignment_expression|augmented_assignment|augmented_assignment_expression)$/.test(user.type) &&
+          user.childForFieldName("left")?.id === access?.id;
         const receiverName = this.chainName(site.object);
         out.push({
           name: site.name,
@@ -508,9 +511,9 @@ export class AnalyzedFile {
           ...(className ? { receiverClass: className } : {}),
           ...(receiverName ? { receiverName } : {}),
           called:
-            access?.parent != null &&
-            (access.parent.type === "call_expression" || access.parent.type === "call") &&
-            access.parent.childForFieldName("function")?.id === access.id,
+            user !== null &&
+            (user.type === "call_expression" || user.type === "call") &&
+            user.childForFieldName("function")?.id === access?.id,
           write,
         });
       }
@@ -593,7 +596,7 @@ export class AnalyzedFile {
   private enclosingCalls(node: Node): Array<{ callee: string; firstString?: string }> {
     const out: Array<{ callee: string; firstString?: string }> = [];
     let child: Node = node;
-    for (let parent = node.parent; parent && out.length < 4; child = parent, parent = parent.parent) {
+    for (let parent = this.parentOf(node); parent && out.length < 4; child = parent, parent = this.parentOf(parent)) {
       if (parent.type !== "call_expression" && parent.type !== "call" && parent.type !== "new_expression") continue;
       const callee = parent.childForFieldName("function") ?? parent.childForFieldName("constructor");
       if (!callee || callee.id === child.id) continue;
@@ -683,7 +686,7 @@ export class AnalyzedFile {
     for (const sites of this.sitesByLine.values()) {
       for (const site of sites) {
         if (site.role !== "definition" || site.kind !== "key") continue;
-        const pair = site.node.parent;
+        const pair = this.parentOf(site.node);
         const value = pair?.type === "pair" ? pair.childForFieldName("value") : undefined;
         if (!pair || !value) continue;
         const path: string[] = [];
@@ -1302,17 +1305,31 @@ export class AnalyzedFile {
     }
     const scope: Scope = { node, kind, defs: new Map(), implicitFields: new Map() };
     this.scopes.set(node.id, scope);
+    this.scopeByNode.clear();
     return scope;
   }
 
-  private scopeAround(node: Node): Scope {
-    let current: Node | null = node;
-    while (current) {
-      const scope = this.scopes.get(current.id);
-      if (scope) return scope;
-      current = current.parent;
+  /** `node.parent`, read from the tree once per node. */
+  private parentOf(node: Node): Node | null {
+    let parent = this.parents.get(node.id);
+    if (parent === undefined) {
+      parent = node.parent;
+      this.parents.set(node.id, parent);
     }
-    return this.rootScope;
+    return parent;
+  }
+
+  private scopeAround(node: Node): Scope {
+    // A parent lookup walks down from the root of the tree, so the answer is kept for every node on the way.
+    const passed: number[] = [];
+    let found: Scope | undefined;
+    for (let current: Node | null = node; current && !found; current = this.parentOf(current)) {
+      found = this.scopes.get(current.id) ?? this.scopeByNode.get(current.id);
+      if (!found) passed.push(current.id);
+    }
+    const scope = found ?? this.rootScope;
+    for (const id of passed) this.scopeByNode.set(id, scope);
+    return scope;
   }
 
   private enclosing(line: number, column: number, kind: ScopeKind): EnclosingRange | undefined {
@@ -1378,8 +1395,8 @@ export class AnalyzedFile {
     for (const { node, kind } of scopeNodes) this.newScope(node, kind);
     for (const scope of this.scopes.values()) {
       if (scope === this.rootScope) continue;
-      let ancestor = scope.node.parent;
-      while (ancestor && !this.scopes.has(ancestor.id)) ancestor = ancestor.parent;
+      let ancestor = this.parentOf(scope.node);
+      while (ancestor && !this.scopes.has(ancestor.id)) ancestor = this.parentOf(ancestor);
       scope.parent = ancestor ? this.scopes.get(ancestor.id) : this.rootScope;
     }
 
@@ -1525,11 +1542,11 @@ export class AnalyzedFile {
   }
 
   private hoistsToFunction(node: Node): boolean {
-    let current: Node | null = node.parent;
+    let current: Node | null = this.parentOf(node);
     for (let depth = 0; current && depth < 6; depth += 1) {
       if (this.config.hoistedDeclarationParents.includes(current.type)) return true;
       if (this.scopes.has(current.id)) return false;
-      current = current.parent;
+      current = this.parentOf(current);
     }
     return false;
   }
@@ -1603,7 +1620,7 @@ export class AnalyzedFile {
   private isWithinCallee(node: Node): boolean {
     let current: Node = node;
     for (let depth = 0; depth < 24; depth += 1) {
-      const parent = current.parent;
+      const parent = this.parentOf(current);
       if (!parent) return false;
       const callee = this.callByNode.get(parent.id);
       if (callee) return callee.id === current.id;

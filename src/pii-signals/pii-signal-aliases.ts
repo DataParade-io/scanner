@@ -43,14 +43,28 @@ export function normalizeIdentifierToken(token: string): string {
 }
 
 /** Split camelCase / PascalCase identifiers into lower-case parts. */
-export function splitCamelCaseParts(token: string): string[] {
-  return token
-    .replace(/([a-z0-9])([A-Z])/g, "$1_$2")
-    .replace(/([A-Z]+)([A-Z][a-z])/g, "$1_$2")
-    .split("_")
-    .filter(Boolean)
-    .map((part) => part.toLowerCase());
+export function splitCamelCaseParts(token: string): readonly string[] {
+  // The same identifiers come back on line after line, and several tests split each one.
+  let parts = splitTokens.get(token);
+  if (!parts) {
+    parts = token
+      .replace(/([a-z0-9])([A-Z])/g, "$1_$2")
+      .replace(/([A-Z]+)([A-Z][a-z])/g, "$1_$2")
+      .split("_")
+      .filter(Boolean)
+      .map((part) => part.toLowerCase());
+    if (token.length <= SPLIT_TOKEN_CHARS) {
+      if (splitTokens.size >= SPLIT_TOKENS) splitTokens.clear();
+      splitTokens.set(token, parts);
+    }
+  }
+  return parts;
 }
+
+const splitTokens = new Map<string, readonly string[]>();
+/** Limits on what the cache keeps, so that a large repository does not fill the memory. */
+const SPLIT_TOKENS = 50_000;
+const SPLIT_TOKEN_CHARS = 100;
 
 /** Lookup keys for a single identifier token (whole token + camelCase parts). */
 export function identifierLookupKeys(token: string): string[] {

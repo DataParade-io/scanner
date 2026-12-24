@@ -496,7 +496,7 @@ rules:
     languages: [ruby]
     match:
       any:
-        - '^\s*\(?\s*\w+\s*\(?\s*["'']([^"'']*)["'']'
+        - '^\s*(?:\(\s*)?\w+\s*(?:\(\s*)?["'']([^"'']*)["'']'
     outcome: { entry: rails, role: route_pattern, route_kind: path, path_group: 1 }
     reason: 'The first quoted string after a route verb is the route path. An empty path is a route too.'
     fixtures:
@@ -1520,7 +1520,7 @@ rules:
     languages: [csharp]
     match:
       any:
-        - '(\w+)\s*=\s*(\w+)\.MapGroup\(\s*@?"([^"]*)"'
+        - '(?<!\w)(\w+)\s*=\s*(\w+)\.MapGroup\(\s*@?"([^"]*)"'
     outcome: { entry: aspnet_core_minimal_api, role: route_pattern, route_kind: group_declaration }
     reason: 'var orders = app.MapGroup("/orders") holds the routes of one resource under a path prefix: they are one API.'
     fixtures:
