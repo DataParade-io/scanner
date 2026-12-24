@@ -7,8 +7,9 @@ import type { ColumnEvidence } from "./column-catalog";
 import { collectStoredColumnCandidates, type StoredCatalog } from "./column-catalog";
 import { matchPiiSignalsInFile } from "../pii-signals/match-pii-signals";
 import { piiRuleIdForConcept } from "../pii-signals/pii-signal-rules";
-import { ruleCoversName } from "./name-coverage";
+import { ruleNamesField } from "./name-coverage";
 import type { LineIndex } from "./line-index";
+import { declaredReference } from "./stored-field-details";
 import { declarationReader, fieldCandidates, groupFields, sourceRank } from "./stored-fields";
 
 /**
@@ -28,6 +29,8 @@ export interface FieldToJudge {
   type?: string;
   /** The declaration of the field, its default and its values; one line. */
   text?: string;
+  /** The table or model the declaration points at. */
+  references?: string;
 }
 
 /** The pack's answer for one field and one type. */
@@ -45,9 +48,17 @@ export interface FieldVerdict {
 const snake = (name: string): string => splitWords(name).join("_");
 const oneLine = (text: string): string => text.replace(/\s+/g, " ").trim().slice(0, 240);
 
-/** The text the pack reads for a store: a header line, then a line for each field (tab between name, type and text). */
+/** The table a declaration points at, without its schema or module, as the header writes a store (`auth.User` is `user`). */
+const target = (references: string): string => snake(references.slice(references.lastIndexOf(".") + 1));
+
+/**
+ * The text the pack reads for a store: a header line, then a line for each field (tab between name, type and text). A
+ * field that points at another table ends with one more column, `-> table`.
+ */
 export function renderStore(store: string, fields: readonly FieldToJudge[]): string[] {
-  return [`# store: ${snake(store)}`, ...fields.map((f) => `${snake(f.name)}\t${f.type ? oneLine(f.type) : "-"}\t${oneLine(f.text ?? "")}`)];
+  const line = (f: FieldToJudge): string =>
+    [snake(f.name), f.type ? oneLine(f.type) : "-", oneLine(f.text ?? ""), ...(f.references ? [`-> ${target(f.references)}`] : [])].join("\t");
+  return [`# store: ${snake(store)}`, ...fields.map(line)];
 }
 
 /**
@@ -105,7 +116,7 @@ function signalVerdictsOf(store: string, field: FieldToJudge, place: StoredField
   const seen = new Set<string>();
   for (const hit of matchPiiSignalsInFile({ filePath: place.file, content })) {
     if (hit.location === "comment" || hit.evidence.startLine < 2 || seen.has(hit.id)) continue;
-    if (!ruleCoversName(hit.id, field.name, declared)) continue;
+    if (!ruleNamesField(hit.id, place.file, field.name, declared)) continue;
     seen.add(hit.id);
     verdicts.push({
       name: field.name,
@@ -159,7 +170,8 @@ export function judgeStoredFields(
         return { file: e.file, line: e.line, endLine: Math.max(end, e.line), evidence: e.evidence };
       });
       const readBySource = locations.some((place) => (hitLines.get(place.file)?.overlapping(place.line, place.endLine).length ?? 0) > 0);
-      return { field: { name: main.column, type, text: block?.text } as FieldToJudge, locations, readBySource, mainFile: main.file };
+      const references = entries.find((e) => e.references !== undefined)?.references ?? declaredReference(block?.text ?? "");
+      return { field: { name: main.column, type, text: block?.text, references } as FieldToJudge, locations, readBySource, mainFile: main.file };
     });
     const byName = new Map<string, (typeof judged)[number]>();
     for (const j of judged) if (!byName.has(j.field.name)) byName.set(j.field.name, j);

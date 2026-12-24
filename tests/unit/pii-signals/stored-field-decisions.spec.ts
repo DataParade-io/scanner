@@ -57,6 +57,10 @@ describe("the rules of a store", () => {
     ]);
   });
 
+  it("ends the line of a field that points at another table with that table, without its module", () => {
+    expect(renderStore("BanLog", [{ name: "performedBy", text: "x", references: "auth.User" }])[1]).toBe("performed_by\t-\tx\t-> user");
+  });
+
   it("decides a network address by the fields beside it", () => {
     expect(verdict("login_events", [["email"], ["ip"]], "ip", "pd:IPAddress")?.state).toBe("personal");
     expect(verdict("servers", [["hostname"], ["ip"], ["port"]], "ip", "pd:IPAddress")?.state).toBe("not_personal");

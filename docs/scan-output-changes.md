@@ -4,6 +4,20 @@ This page lists changes to the scan result that consumers can see. The newest ch
 first. Read it before you upgrade the scanner in a tool that stores or compares scan
 results.
 
+## Stored fields: the key of a person, and names with a word before the type in SQL files
+
+More stored fields are `personal`, and their occurrences and data items follow. No type is new and no field stops being personal.
+
+- `pd:UID` is now reported for four kinds of field, by rules of `patterns/stored-field-decisions.rules.yaml`:
+  - the key of a table whose rows are people (`users.id`, `patients.id`), unless the table points at a user by another key (`key-of-a-person`);
+  - a field that points at such a table, whatever its name (`performed_by = ForeignKey(User)`, `handler integer references users(id)`)
+    (`reference-to-a-person`);
+  - an id named for a role or for who acted (`creator_id`, `volunteer_id`, `invited_by_id`) (`key-of-a-role`);
+  - `created_by`, `approved_by` and the like when the declaration is a number or a uuid (`actor-by-id-type`). A text `created_by` may be a
+    user name or a system, so it is left open and not reported.
+- A field that only a SQL file declares is now judged by the names the signal rules list and not only by their patterns:
+  `contact_email`, `emergency_phone` and `owner_first_name` were found in every other schema style and missed there.
+
 ## Stored fields: a result for every field, and coverage
 
 Two new keys next to `occurrences` and `dataItems` in the scan result (`OrchestratorScanResult`): `storedFields` and `storedFieldCoverage`.

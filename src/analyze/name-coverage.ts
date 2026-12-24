@@ -1,5 +1,5 @@
 import { loadPiiSignalRules } from "../pii-signals/pii-signal-rules";
-import { splitWords } from "../pii-signals/signal-token";
+import { signalNameFires, splitWords } from "../pii-signals/signal-token";
 
 /** Longest line the position check reads; a minified line is not a declaration. */
 const MAX_LINE = 2000;
@@ -55,4 +55,13 @@ export function ruleCoversName(conceptId: string, name: string, lines: readonly 
     }
   }
   return false;
+}
+
+/**
+ * True when the declared name itself is an occurrence of the type: by a pattern of its rules (`ruleCoversName`), or by
+ * the names the rules list for it (`contact_email`, `emergency_phone`), which the patterns alone do not read. A name
+ * that only holds the word of a type (`email_change`) is not one.
+ */
+export function ruleNamesField(conceptId: string, filePath: string, name: string, lines: readonly string[]): boolean {
+  return ruleCoversName(conceptId, name, lines) || signalNameFires(conceptId, filePath)(name);
 }
