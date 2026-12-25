@@ -42,7 +42,11 @@ export interface ListingScore {
    * the lines).
    */
   personal: { listed: number; foundAndClassified: number; foundNotClassified: number; classifiedNotFound: number };
+  /** Listed labelled fields by the label's state, then by the state the list gives (`possible` -> `unknown`: 20). */
+  states: StateTable;
 }
+
+export type StateTable = Record<string, Record<string, number>>;
 
 interface Declaration {
   field: StoredField;
@@ -80,6 +84,7 @@ export function scoreListing(
     unlabelled: 0,
     unlabelledIds: [],
     personal: { listed: 0, foundAndClassified: 0, foundNotClassified: 0, classifiedNotFound: 0 },
+    states: {},
   };
   for (const census of censuses) {
     const candidates = byFile.get(census.file_path) ?? [];
@@ -102,6 +107,8 @@ export function scoreListing(
       taken.add(hit);
       known.add(hit.field.id);
       score.listed += 1;
+      const row = (score.states[label.state] ??= {});
+      row[hit.field.state] = (row[hit.field.state] ?? 0) + 1;
       const outcome = outcomeOf.get(`${census.file_path}\u0000${label.id}`);
       if (label.state === "personal" && outcome?.scored) {
         const found = outcome.result === "exact" || outcome.result === "related";
@@ -127,6 +134,13 @@ export function sumListings(listings: ListingScore[]): Omit<ListingScore, "missi
   const sum = (pick: (l: ListingScore) => number): number => listings.reduce((n, l) => n + pick(l), 0);
   const labelled = sum((l) => l.labelled);
   const listed = sum((l) => l.listed);
+  const states: StateTable = {};
+  for (const listing of listings) {
+    for (const [label, row] of Object.entries(listing.states)) {
+      const total = (states[label] ??= {});
+      for (const [state, count] of Object.entries(row)) total[state] = (total[state] ?? 0) + count;
+    }
+  }
   return {
     labelled,
     listed,
@@ -137,6 +151,7 @@ export function sumListings(listings: ListingScore[]): Omit<ListingScore, "missi
       foundNotClassified: sum((l) => l.personal.foundNotClassified),
       classifiedNotFound: sum((l) => l.personal.classifiedNotFound),
     },
+    states,
     share: labelled === 0 ? null : listed / labelled,
   };
 }

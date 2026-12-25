@@ -48,8 +48,8 @@ async function main(): Promise<void> {
     console.log(`    ${item.id}: ${item.occurrenceIds.length} occurrences${groups}`);
   }
   if (storedFieldCoverage) {
-    const { stores, fields, personal, storesWithNoPersonalField, notUnderstood, note } = storedFieldCoverage;
-    console.log(`  stored fields: ${fields} in ${stores} stores, ${personal} personal, ${storesWithNoPersonalField} stores with no personal field, ${notUnderstood.length} not understood`);
+    const { stores, fields, personal, possible, storesWithNoPersonalField, notUnderstood, note } = storedFieldCoverage;
+    console.log(`  stored fields: ${fields} in ${stores} stores, ${personal} personal, ${possible} possibly personal, ${storesWithNoPersonalField} stores with no personal field, ${notUnderstood.length} not understood`);
     console.log(`    ${note}`);
   }
   for (const warning of scanResult.warnings ?? []) console.error(`warning: ${warning}`);

@@ -6,11 +6,12 @@ import type { RuleProvenance } from "./provenance";
  * One vocabulary with the evaluation of the scanner. A state never claims more than was checked:
  *   - `personal`: today's detection names a personal-data type for the field; `types` and `reasons` say which
  *     and why;
+ *   - `possible`: a rule says the field may hold personal data and the code does not settle it; `reasons` says
+ *     why, and `possibleTypes` names the types when the rule can (a free text can hold any). A possible field is
+ *     never counted as found;
+ *   - `not_personal`: a rule ruled the field out (a setting about email, the name of a product);
  *   - `unknown`: the scanner read the field and has no result for it. This is not a statement that the field
- *     is not personal;
- *   - `possible` ("this may be personal, ask", with `possibleTypes`) and `not_personal` are in the type so that
- *     later steps can set them with their reasons. No code sets them yet. A possible field is never counted
- *     as found.
+ *     is not personal.
  */
 export type StoredFieldState = "personal" | "possible" | "not_personal" | "unknown";
 
@@ -64,7 +65,7 @@ export interface StoredField extends RuleProvenance {
   state: StoredFieldState;
   /** Taxonomy ids of the personal-data types, such as `pd:EmailAddress`; set when `state` is `personal`. */
   types: string[];
-  /** Taxonomy ids the field may hold; set when `state` is `possible`. */
+  /** Taxonomy ids the field may hold; set when `state` is `possible` and the rule names a type. */
   possibleTypes: string[];
   /** The reasons of the state, rule id and a short text. Empty for `unknown`. */
   reasons: StoredFieldReason[];

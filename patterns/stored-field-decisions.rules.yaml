@@ -64,6 +64,11 @@ fragments:
   role_key: '(?:creator|editor|assignee|assigner|reviewer|approver|requester|inviter|invitee|uploader|moderator|supervisor|employee|patient|student|teacher|volunteer|judge|donor|buyer|guest|visitor|subscriber|participant|attendee|applicant|person|admin|doctor|physician|instructor|follower|impersonator)'
   actor_name: '(?:(?:created|updated|modified|last_modified|last_updated|deleted|approved|rejected|reviewed|invited|assigned|performed|uploaded|requested|submitted|reported|owned|added|archived|published|cancelled|canceled|closed|resolved|banned|granted|changed|edited|verified|impersonated)_by|assigned_to)'
   id_type: '(?:[\w.]*\.)?(?:big|small)?(?:int|integer|serial|long|uuid|guid|objectid|bigserial)(?:field)?(?:\d+)?\b'
+  # A type that cannot hold a sentence: a flag, a number, a date, a key. The pack leaves such a field out of free text.
+  not_text_type: '(?:[\w.]*\.)?(?:null|positive|big|small|tiny|medium|unsigned)*(?:bool|int|float|double|decimal|numeric|number|money|date|time|uuid|guid|serial|long\b|bit\b|enum|relation|year|foreign|onetoone|manytomany|file|image|binary|bytea|blob)'
+  free_text_name: '(?:description|notes?|comments?|remarks?|memo|message|body|details|reason|feedback|answer|explanation|justification|observations?|instructions?|information|additional_info|free_text|payload|content|transcript|bio|biography|about|about_me)'
+  # Stores whose text is written to be published or translated, or that describe a kind of thing: their text is not about a person.
+  published_store: '^# store: (?:\w+_)?(?:translations?|terms?|glossar(?:y|ies)|templates?|email_contents?|pages?|articles?|products?|variants?|categor(?:y|ies)|roles?|permissions?|tags?|plans?|patch_notes?|release_notes?|releases?|changelogs?|countries|country|currenc(?:y|ies)|languages?|locales?|timezones?|features?)$'
 rules:
   - id: stored-field-decisions/ip-address-by-event-word
     languages: [any]
@@ -525,6 +530,22 @@ rules:
           outcome: {decision: personal}
       negative:
         - code: "# store: buckets\nlocation\tstring\t\nregion\tstring\t\naddress\tstring\t"
+  - id: stored-field-decisions/state-without-an-address
+    languages: [any]
+    priority: 10
+    match:
+      any:
+        - '^state\t'
+      flags: i
+    outcome: {decision: undecided, concept: pd:Region, category: profile_data, ask: false}
+    reason: "A bare state with no address field beside it is usually the status of a thing."
+    fixtures:
+      positive:
+        - code: "# store: payments\nstate\tstring\t"
+          line: 2
+          outcome: {decision: undecided}
+      negative:
+        - code: "# store: payments\ncounty\tstring\t"
   - id: stored-field-decisions/region-undecided
     languages: [any]
     match:
@@ -603,7 +624,7 @@ rules:
       any:
         - '^(?:{region_name})\t'
       flags: i
-    outcome: {decision: undecided, concept: pd:Region, category: profile_data}
+    outcome: {decision: undecided, concept: pd:Region, category: profile_data, ask: false}
     reason: "The name may be a state or region, but the table is a store of things (a warehouse, a site) and nothing in it names a person: the place of a thing is not personal data."
     fixtures:
       positive:
@@ -629,7 +650,7 @@ rules:
       any:
         - '^(?:{postal_name})\t'
       flags: i
-    outcome: {decision: undecided, concept: pd:PostalCode, category: profile_data}
+    outcome: {decision: undecided, concept: pd:PostalCode, category: profile_data, ask: false}
     reason: "The name may be a postcode, but the table is a store of things (a warehouse, a site) and nothing in it names a person: the place of a thing is not personal data."
     fixtures:
       positive:
@@ -655,7 +676,7 @@ rules:
       any:
         - '^(?:{street_name})\t'
       flags: i
-    outcome: {decision: undecided, concept: pd:Street, category: profile_data}
+    outcome: {decision: undecided, concept: pd:Street, category: profile_data, ask: false}
     reason: "The name may be a street line, but the table is a store of things (a warehouse, a site) and nothing in it names a person: the place of a thing is not personal data."
     fixtures:
       positive:
@@ -681,7 +702,7 @@ rules:
       any:
         - '^(?:(?:\w+_)?city|town|suburb|locality)\t'
       flags: i
-    outcome: {decision: undecided, concept: pd:City, category: profile_data}
+    outcome: {decision: undecided, concept: pd:City, category: profile_data, ask: false}
     reason: "The name may be a city, but the table is a store of things (a warehouse, a rate, a site) and nothing in it names a person: the place of a thing is not personal data."
     fixtures:
       positive:
@@ -707,7 +728,7 @@ rules:
       any:
         - '^(?:{loc_name})\t'
       flags: i
-    outcome: {decision: undecided, concept: pd:Location, category: profile_data}
+    outcome: {decision: undecided, concept: pd:Location, category: profile_data, ask: false}
     reason: "The name may be a place of a person, but the table is a store of things (a warehouse, a site) and nothing in it names a person: the place of a thing is not personal data."
     fixtures:
       positive:
@@ -1203,3 +1224,88 @@ rules:
           outcome: {decision: undecided}
       negative:
         - code: "# store: websites\ncreated_at\ttimestamp\t"
+  - id: stored-field-decisions/free-text
+    languages: [any]
+    requires:
+      not_near:
+        any:
+          - '{published_store}'
+        lines: 500
+        exclude_self: true
+    match:
+      any:
+        - '^(?!utm_)(?:[a-z0-9]{1,30}_){0,4}{free_text_name}\t(?!{not_text_type})[^\t]*\t(?![^\n]*\t-> )'
+      flags: i
+    outcome: {decision: undecided}
+    reason: "Free text: people can write names or other personal data in it, and the code does not say whether they do."
+    fixtures:
+      positive:
+        - code: "# store: tickets\ninternal_notes\ttext\t"
+          line: 2
+          outcome: {decision: undecided}
+        - code: "# store: tickets\ndescription\t-\t"
+          line: 2
+          outcome: {decision: undecided}
+      negative:
+        - code: "# store: tickets\ntitle\tstring\t"
+        - code: "# store: tickets\ncomments\tinteger\t"
+        - code: "# store: tickets\nmessage\tinteger\tmessage integer references messages(id)\t-> messages"
+        - code: "# store: tickets\ndescription_format\tstring\t"
+        - code: "# store: products\ndescription\ttext\t"
+  - id: stored-field-decisions/open-json
+    languages: [any]
+    match:
+      any:
+        - '^(?!(?:[a-z0-9]{1,30}_){0,5}(?:config|configuration|settings|options|permissions|features|flags|schema|layout|theme|rules|scopes|roles|preferences|types|uris|urls|ids|models|list|overrides|revisions|errors|validation|conditions)\t)[^\t]+\t(?:[\w.]*\.)?(?:null)?jsonb?(?:field|map|object|text)?\b[^\t]*\t'
+      flags: i
+    outcome: {decision: undecided}
+    reason: "Open JSON: the schema does not say which keys it holds, and any of them can be personal data."
+    fixtures:
+      positive:
+        - code: "# store: events\npayload\tjsonb\t"
+          line: 2
+          outcome: {decision: undecided}
+        - code: "# store: events\nextra\tmodels.JSONField\t"
+          line: 2
+          outcome: {decision: undecided}
+      negative:
+        - code: "# store: events\njson_version\tinteger\t"
+        - code: "# store: events\ndisplay_options\tjsonb\t"
+  - id: stored-field-decisions/visited-page
+    languages: [any]
+    match:
+      any:
+        - '^(?:url_path|url_query|query_string|referr?er(?:_url|_path|_query)?|page_title|page_url|landing_page|current_url|request_url|search_(?:term|query))\t(?!{not_text_type})'
+      flags: i
+    outcome: {decision: undecided}
+    reason: "The page someone visited or came from, or what they searched for: an address or a query can hold a name, an email or an id."
+    fixtures:
+      positive:
+        - code: "# store: visits\nreferrer\ttext\t"
+          line: 2
+          outcome: {decision: undecided}
+      negative:
+        - code: "# store: visits\nreferrer_id\tinteger\t"
+        - code: "# store: visits\nwebhook_url\tstring\t"
+  - id: stored-field-decisions/value-of-a-key
+    languages: [any]
+    requires:
+      near:
+        any:
+          - '^(?:[a-z0-9]+_)?(?:key|property|attribute|field|setting|topic|question)(?:_id|_name)?\t'
+        lines: 500
+        exclude_self: true
+    match:
+      any:
+        - '^(?:(?:string|text)_)?value\t(?!{not_text_type})'
+      flags: i
+    outcome: {decision: undecided}
+    reason: "The value of a key that is itself data (a setting, an answer, a custom property): what it holds depends on the row."
+    fixtures:
+      positive:
+        - code: "# store: settings\nkey\tstring\t\nvalue\ttext\t"
+          line: 3
+          outcome: {decision: undecided}
+      negative:
+        - code: "# store: coupons\nvalue\tdecimal\t\nkey\tstring\t"
+        - code: "# store: coupons\ncurrency\tstring\t\nvalue\tstring\t"

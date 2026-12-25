@@ -24,9 +24,9 @@ async function scan(filePath: string, content: string) {
     const ingest = await ingestFileSystemWithOutcomes(root);
     const schemaFiles = await readSchemaFiles(root);
     const inventory = buildPersonalDataInventoryFromIngest(ingest.files, ingest.outcomes, schemaFiles);
-    const { storedFields } = buildStoredFields({ files: inventory.files, schemaFiles, hits: inventory.hits, components: [], ...(inventory.storedCatalog ? { catalog: inventory.storedCatalog } : {}) });
+    const { storedFields } = buildStoredFields({ files: inventory.files, schemaFiles, hits: inventory.hits, decisions: inventory.fieldDecisions, components: [], ...(inventory.storedCatalog ? { catalog: inventory.storedCatalog } : {}) });
     const personalLines = new Set(storedFields.filter((f) => f.state === "personal").flatMap((f) => f.locations.filter((l) => l.file === filePath).map((l) => l.line)));
-    return { inventory, personalLines };
+    return { inventory, personalLines, storedFields };
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
   }
@@ -84,5 +84,42 @@ describe("the rules of a store", () => {
   it("takes the login of a system out, and keeps a person's", () => {
     expect(verdict("database_hosts", [["host"], ["port"], ["username"], ["password"]], "username", "pd:Username")?.state).toBe("not_personal");
     expect(verdict("database_hosts", [["host"], ["email"], ["username"]], "username", "pd:Username")?.state).not.toBe("not_personal");
+  });
+});
+
+describe("the state of a field the code does not settle", () => {
+  const fieldsOf = async (path: string, content: string) => {
+    const { inventory, storedFields } = await scan(path, content);
+    return { inventory, of: (name: string) => storedFields.find((f) => f.name === name) };
+  };
+
+  it("lists free text, open JSON and an unclear name as possible, with the reason, and adds no occurrence for them", async () => {
+    const { inventory, of } = await fieldsOf(
+      "db/schema.sql",
+      [
+        "CREATE TABLE tickets (",
+        "  id BIGINT,",
+        "  internal_notes TEXT,",
+        "  payload JSONB,",
+        "  created_by VARCHAR(50),",
+        "  contact_email VARCHAR(255),",
+        "  state VARCHAR(20),",
+        "  display_options JSONB,",
+        "  priority INTEGER",
+        ");",
+      ].join("\n"),
+    );
+    expect(of("internal_notes")).toMatchObject({ state: "possible", types: [], possibleTypes: [], reasons: [{ ruleId: "stored-field-decisions/free-text" }], producedByRules: ["stored-field-decisions/free-text"] });
+    expect(of("payload")).toMatchObject({ state: "possible" });
+    expect(of("created_by")).toMatchObject({ state: "possible", types: [], possibleTypes: ["pd:UID"] });
+    expect(of("contact_email")).toMatchObject({ state: "personal", possibleTypes: [] });
+    for (const name of ["state", "display_options", "priority"]) expect(of(name)).toMatchObject({ state: "unknown", reasons: [] });
+    expect(inventory.hits.map((h) => h.evidence.startLine)).toEqual([6]);
+  });
+
+  it("lists a field a rule ruled out as not personal, with the reason", async () => {
+    const { of } = await fieldsOf("db/schema.sql", ["CREATE TABLE products (", "  id BIGINT,", "  name VARCHAR(50),", "  description TEXT,", "  price DECIMAL", ");"].join("\n"));
+    expect(of("name")).toMatchObject({ state: "not_personal", types: [], possibleTypes: [], reasons: [{ ruleId: "stored-field-decisions/name-of-a-thing" }] });
+    expect(of("description")).toMatchObject({ state: "unknown" });
   });
 });

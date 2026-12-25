@@ -37,11 +37,15 @@ import {
   type PiiSignalHit,
 } from "../pii-signals/match-pii-signals";
 
-/** A field the stored-field rules could not decide: it may hold the type, and the table does not say. Not shown yet. */
-export interface UndecidedField {
+/**
+ * A decision of the stored-field rules on a field that is no occurrence of personal data: `undecided`, it may hold the
+ * type (or, with no `concept`, any type) and the table does not say; `not_personal`, the store rules the type out.
+ */
+export interface StoredFieldDecision {
+  state: "undecided" | "not_personal";
   store: string;
   name: string;
-  concept: string;
+  concept?: string;
   file: string;
   line: number;
   ruleId: string;
@@ -50,8 +54,8 @@ export interface UndecidedField {
 
 export interface PersonalDataInventory {
   hits: PiiSignalHit[];
-  /** Fields that may be personal and that the stored-field rules left open (the next step turns them into questions). */
-  undecidedFields?: UndecidedField[];
+  /** What the stored-field rules said of the fields they left open or ruled out; the stored-field list shows them. */
+  fieldDecisions?: StoredFieldDecision[];
   /** The all-types read of the stored columns, shared with the stored-field list. */
   storedCatalog?: StoredCatalog;
   files: FileInfo[];
@@ -371,15 +375,15 @@ function withFieldDecisions(
   hits: PiiSignalHit[],
   files: FileInfo[],
   schemaFiles: readonly SchemaFile[],
-): { hits: PiiSignalHit[]; undecided: UndecidedField[]; catalog?: StoredCatalog } {
-  if (!isAnalysisEngineReady()) return { hits, undecided: [] };
+): { hits: PiiSignalHit[]; decisions: StoredFieldDecision[]; catalog?: StoredCatalog } {
+  if (!isAnalysisEngineReady()) return { hits, decisions: [] };
   const catalog = collectStoredColumnCandidates(files, schemaFiles);
   const hitLines = hitLinesOf(hits);
-  const { verdicts, signalVerdicts } = judgeStoredFields(files, schemaFiles, catalog, hitLines);
+  const { verdicts, signalVerdicts, openFields } = judgeStoredFields(files, schemaFiles, catalog, hitLines);
   const removed = new Set<PiiSignalHit>();
   const replaced = new Map<PiiSignalHit, PiiSignalHit>();
   const added: PiiSignalHit[] = [];
-  const undecided: UndecidedField[] = [];
+  const decisions: StoredFieldDecision[] = [];
   const overlaps = (hit: PiiSignalHit, line: number, endLine: number): boolean => hit.evidence.startLine <= endLine && hit.evidence.endLine >= line;
   const markPersonal = (verdict: StoredFieldVerdict, found: PiiSignalHit[]): void => {
     const decidedBy = verdict.fromSignal ? undefined : { ruleId: verdict.ruleId, reason: verdict.reason };
@@ -422,14 +426,18 @@ function withFieldDecisions(
   for (const verdict of verdicts) {
     decided.add(`${verdict.locations[0].file}:${verdict.locations[0].line}\u0000${verdict.concept}`);
     const found = hitsAt(verdict);
-    if (verdict.state === "not_personal") {
-      for (const hit of found) removed.add(hit);
-    } else if (verdict.state === "personal") {
+    if (verdict.state === "personal") {
       markPersonal(verdict, found);
-    } else {
-      const place = verdict.locations[0];
-      undecided.push({ store: verdict.store, name: verdict.name, concept: verdict.concept, file: place.file, line: place.line, ruleId: verdict.ruleId, reason: verdict.reason });
+      continue;
     }
+    if (verdict.state === "not_personal") for (const hit of found) removed.add(hit);
+    if (verdict.ask === false) continue;
+    const place = verdict.locations[0];
+    decisions.push({ state: verdict.state, store: verdict.store, name: verdict.name, concept: verdict.concept, file: place.file, line: place.line, ruleId: verdict.ruleId, reason: verdict.reason });
+  }
+  for (const open of openFields) {
+    const place = open.locations[0];
+    decisions.push({ state: "undecided", store: open.store, name: open.name, file: place.file, line: place.line, ruleId: open.ruleId, reason: open.reason });
   }
   for (const verdict of signalVerdicts) {
     if (decided.has(`${verdict.locations[0].file}:${verdict.locations[0].line}\u0000${verdict.concept}`)) continue;
@@ -439,7 +447,7 @@ function withFieldDecisions(
   for (const file of schemaFiles) if (!order.has(file.path)) order.set(file.path, order.size);
   const kept = [...hits.filter((hit) => !removed.has(hit)).map((hit) => replaced.get(hit) ?? hit), ...added];
   kept.sort((a, b) => (order.get(a.evidence.filePath) ?? Infinity) - (order.get(b.evidence.filePath) ?? Infinity) || a.evidence.startLine - b.evidence.startLine);
-  return { hits: withoutNameLists(kept, files, catalog.candidates), undecided, catalog };
+  return { hits: withoutNameLists(kept, files, catalog.candidates), decisions, catalog };
 }
 
 /** The occurrences of each file by line, so a field reads the ones on its own lines. */
@@ -600,7 +608,7 @@ export function buildPersonalDataInventoryFromIngest(
 
   return {
     hits,
-    undecidedFields: decided.undecided,
+    fieldDecisions: decided.decisions,
     ...(decided.catalog ? { storedCatalog: decided.catalog } : {}),
     files,
     ingestOutcomes,

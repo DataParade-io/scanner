@@ -1456,6 +1456,7 @@ File `patterns/stored-field-decisions.rules.yaml`, kind `field_decision`, versio
 | `stored-field-decisions/token-in-a-store-of-people` | any | decision=personal, concept=dpx:AccessToken, category=credentials | A token in a store named for people, accounts or sessions. | 1/1 |
 | `stored-field-decisions/location-in-a-store-of-people` | any | decision=personal, concept=pd:Location, category=profile_data | A country or a coordinate in a store named for people, visits or sessions. | 1/1 |
 | `stored-field-decisions/name-in-a-store-of-people` | any | decision=personal, concept=pd:Name, category=profile_data | A name in a store named for people (a buyer, a judge, a patient). | 1/3 |
+| `stored-field-decisions/state-without-an-address` | any | decision=undecided, concept=pd:Region, category=profile_data | A bare state with no address field beside it is usually the status of a thing. | 1/1 |
 | `stored-field-decisions/ip-address-undecided` | any | decision=undecided, concept=pd:IPAddress, category=identifiers | The name may be the network address of a person; nothing in the table says whether it belongs to a person or to a machine. | 1/1 |
 | `stored-field-decisions/token-undecided` | any | decision=undecided, concept=dpx:AccessToken, category=credentials | The name may be a token issued to a person; nothing in the table says whose token it is. | 1/1 |
 | `stored-field-decisions/region-undecided` | any | decision=undecided, concept=pd:Region, category=profile_data | The name may be a state or region of an address; nothing in the table says so. | 1/1 |
@@ -1463,6 +1464,10 @@ File `patterns/stored-field-decisions.rules.yaml`, kind `field_decision`, versio
 | `stored-field-decisions/street-undecided` | any | decision=undecided, concept=pd:Street, category=profile_data | The name may be a street of an address; nothing in the table says so. | 1/1 |
 | `stored-field-decisions/location-undecided` | any | decision=undecided, concept=pd:Location, category=profile_data | The name may be a place of a person; nothing in the table says so. | 1/1 |
 | `stored-field-decisions/actor-undecided` | any | decision=undecided, concept=pd:UID, category=identifiers | The field says who acted; its declaration does not say whether it holds a person's key, a user name or the name of a system. | 1/1 |
+| `stored-field-decisions/free-text` | any | decision=undecided | Free text: people can write names or other personal data in it, and the code does not say whether they do. | 2/5 |
+| `stored-field-decisions/open-json` | any | decision=undecided | Open JSON: the schema does not say which keys it holds, and any of them can be personal data. | 2/2 |
+| `stored-field-decisions/visited-page` | any | decision=undecided | The page someone visited or came from, or what they searched for: an address or a query can hold a name, an email or an id. | 1/2 |
+| `stored-field-decisions/value-of-a-key` | any | decision=undecided | The value of a key that is itself data (a setting, an answer, a custom property): what it holds depends on the row. | 1/2 |
 
 ## stored-fields
 
